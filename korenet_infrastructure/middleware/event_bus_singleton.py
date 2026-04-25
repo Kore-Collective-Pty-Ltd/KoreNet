@@ -14,6 +14,7 @@ Environment vars (from koreconfigsa via fcmo_env.sh):
     SUPERADMIN_JWT_TOKEN          — Bearer token for sovereign API calls
     UNIVERSAL_LICK_HMAC_KEY       — LICK HMAC-SHA256 signing key
 """
+
 from __future__ import annotations
 
 import logging
@@ -43,10 +44,12 @@ def _init() -> None:
     if _initialized:
         return
     try:
+        from korenet_infrastructure.middleware.event_bus_connector import (
+            EventBusConnector,
+        )
         from korenet_infrastructure.sovereign.teams_graph_integration import (
             TeamsGraphIntegration,
         )
-        from korenet_infrastructure.middleware.event_bus_connector import EventBusConnector
 
         _teams = TeamsGraphIntegration()
         _teams.initialize()
@@ -61,7 +64,9 @@ def _init() -> None:
             getattr(_event_bus, "connector_id", "N/A"),
         )
     except Exception as exc:
-        logger.error("Event bus singleton init failed: %s — operating in degraded mode", exc)
+        logger.error(
+            "Event bus singleton init failed: %s — operating in degraded mode", exc
+        )
         _initialized = True  # mark as attempted, avoid infinite retry
 
 
@@ -94,67 +99,91 @@ def _publish(topic: str, payload: Dict) -> None:
         if bus is not None:
             bus.publish(topic, payload)
     except Exception as exc:
-        logger.debug("_publish fire-and-forget suppressed error topic=%s: %s", topic, exc)
+        logger.debug(
+            "_publish fire-and-forget suppressed error topic=%s: %s", topic, exc
+        )
 
 
 def publish_compliance(event_type: str, details: Dict, severity: str = "INFO") -> None:
     """Convenience: publish to compliance-events topic."""
-    _publish("compliance-events", {
-        "event_type": event_type,
-        "severity": severity,
-        "details": details,
-        "sovereign_version": VERSION,
-    })
+    _publish(
+        "compliance-events",
+        {
+            "event_type": event_type,
+            "severity": severity,
+            "details": details,
+            "sovereign_version": VERSION,
+        },
+    )
 
 
-def publish_enforcement(event_type: str, details: Dict, severity: str = "WARNING") -> None:
+def publish_enforcement(
+    event_type: str, details: Dict, severity: str = "WARNING"
+) -> None:
     """Convenience: publish to enforcement-events topic."""
-    _publish("enforcement-events", {
-        "event_type": event_type,
-        "severity": severity,
-        "details": details,
-        "sovereign_version": VERSION,
-    })
+    _publish(
+        "enforcement-events",
+        {
+            "event_type": event_type,
+            "severity": severity,
+            "details": details,
+            "sovereign_version": VERSION,
+        },
+    )
 
 
 def publish_settlement(event_type: str, details: Dict, severity: str = "INFO") -> None:
     """Convenience: publish to settlement-events topic."""
-    _publish("settlement-events", {
-        "event_type": event_type,
-        "severity": severity,
-        "details": details,
-        "sovereign_version": VERSION,
-    })
+    _publish(
+        "settlement-events",
+        {
+            "event_type": event_type,
+            "severity": severity,
+            "details": details,
+            "sovereign_version": VERSION,
+        },
+    )
 
 
 def publish_security(event_type: str, details: Dict, severity: str = "WARNING") -> None:
     """Convenience: publish to security-events topic."""
-    _publish("security-events", {
-        "event_type": event_type,
-        "severity": severity,
-        "details": details,
-        "sovereign_version": VERSION,
-    })
+    _publish(
+        "security-events",
+        {
+            "event_type": event_type,
+            "severity": severity,
+            "details": details,
+            "sovereign_version": VERSION,
+        },
+    )
 
 
-def publish_control_plane(event_type: str, details: Dict, severity: str = "INFO") -> None:
+def publish_control_plane(
+    event_type: str, details: Dict, severity: str = "INFO"
+) -> None:
     """Convenience: publish to control-plane-events topic."""
-    _publish("control-plane-events", {
-        "event_type": event_type,
-        "severity": severity,
-        "details": details,
-        "sovereign_version": VERSION,
-    })
+    _publish(
+        "control-plane-events",
+        {
+            "event_type": event_type,
+            "severity": severity,
+            "details": details,
+            "sovereign_version": VERSION,
+        },
+    )
 
 
 def publish_vault(event_type: str, details: Dict, severity: str = "INFO") -> None:
     """Convenience: publish to vault-events topic."""
-    _publish("vault-events", {
-        "event_type": event_type,
-        "severity": severity,
-        "details": details,
-        "sovereign_version": VERSION,
-    })
+    _publish(
+        "vault-events",
+        {
+            "event_type": event_type,
+            "severity": severity,
+            "details": details,
+            "sovereign_version": VERSION,
+        },
+    )
 
 
 def publish_arming_transition(
@@ -164,12 +193,178 @@ def publish_arming_transition(
     commanded_by: str = "SOVEREIGN",
 ) -> None:
     """Convenience: publish to arming-transitions topic (GBCC Command channel)."""
-    _publish("arming-transitions", {
-        "event_type": "ARMING_TRANSITION",
-        "system": system,
-        "old_state": old_state,
-        "new_state": new_state,
-        "commanded_by": commanded_by,
-        "severity": "INFO",
-        "sovereign_version": VERSION,
-    })
+    _publish(
+        "arming-transitions",
+        {
+            "event_type": "ARMING_TRANSITION",
+            "system": system,
+            "old_state": old_state,
+            "new_state": new_state,
+            "commanded_by": commanded_by,
+            "severity": "INFO",
+            "sovereign_version": VERSION,
+        },
+    )
+
+
+# ---------------------------------------------------------------------------
+# Two-way integration publishers — toggles, corridors, connectors,
+# middleware, rails, accounts, nostros, vaults, ledgers, control planes,
+# agents, personas, bots, teams
+# ---------------------------------------------------------------------------
+
+
+def publish_toggle(event_type: str, details: Dict, severity: str = "INFO") -> None:
+    """Publish to toggle-events topic — corridor toggles, feature toggles."""
+    _publish(
+        "toggle-events",
+        {
+            "event_type": event_type,
+            "severity": severity,
+            "details": details,
+            "sovereign_version": VERSION,
+        },
+    )
+
+
+def publish_corridor(event_type: str, details: Dict, severity: str = "INFO") -> None:
+    """Publish to corridor-events topic — corridor lifecycle and mesh updates."""
+    _publish(
+        "corridor-events",
+        {
+            "event_type": event_type,
+            "severity": severity,
+            "details": details,
+            "sovereign_version": VERSION,
+        },
+    )
+
+
+def publish_connector(event_type: str, details: Dict, severity: str = "INFO") -> None:
+    """Publish to connector-events topic — bank/rail connector status."""
+    _publish(
+        "connector-events",
+        {
+            "event_type": event_type,
+            "severity": severity,
+            "details": details,
+            "sovereign_version": VERSION,
+        },
+    )
+
+
+def publish_middleware(event_type: str, details: Dict, severity: str = "INFO") -> None:
+    """Publish to middleware-events topic — middleware pipeline transitions."""
+    _publish(
+        "middleware-events",
+        {
+            "event_type": event_type,
+            "severity": severity,
+            "details": details,
+            "sovereign_version": VERSION,
+        },
+    )
+
+
+def publish_rail(event_type: str, details: Dict, severity: str = "INFO") -> None:
+    """Publish to rail-events topic — rail switches, rail health, PASA/RTGS updates."""
+    _publish(
+        "rail-events",
+        {
+            "event_type": event_type,
+            "severity": severity,
+            "details": details,
+            "sovereign_version": VERSION,
+        },
+    )
+
+
+def publish_account(event_type: str, details: Dict, severity: str = "INFO") -> None:
+    """Publish to account-events topic — sub-account lifecycle."""
+    _publish(
+        "account-events",
+        {
+            "event_type": event_type,
+            "severity": severity,
+            "details": details,
+            "sovereign_version": VERSION,
+        },
+    )
+
+
+def publish_nostro(event_type: str, details: Dict, severity: str = "INFO") -> None:
+    """Publish to nostro-events topic — nostro/vostro reconciliation."""
+    _publish(
+        "nostro-events",
+        {
+            "event_type": event_type,
+            "severity": severity,
+            "details": details,
+            "sovereign_version": VERSION,
+        },
+    )
+
+
+def publish_ledger(event_type: str, details: Dict, severity: str = "INFO") -> None:
+    """Publish to ledger-events topic — ledger postings, finality, repairs."""
+    _publish(
+        "ledger-events",
+        {
+            "event_type": event_type,
+            "severity": severity,
+            "details": details,
+            "sovereign_version": VERSION,
+        },
+    )
+
+
+def publish_agent(event_type: str, details: Dict, severity: str = "INFO") -> None:
+    """Publish to agent-fleet-events topic — agent lifecycle and task events."""
+    _publish(
+        "agent-fleet-events",
+        {
+            "event_type": event_type,
+            "severity": severity,
+            "details": details,
+            "sovereign_version": VERSION,
+        },
+    )
+
+
+def publish_persona(event_type: str, details: Dict, severity: str = "INFO") -> None:
+    """Publish to persona-events topic — sovereign persona actions."""
+    _publish(
+        "persona-events",
+        {
+            "event_type": event_type,
+            "severity": severity,
+            "details": details,
+            "sovereign_version": VERSION,
+        },
+    )
+
+
+def publish_bot(event_type: str, details: Dict, severity: str = "INFO") -> None:
+    """Publish to bot-events topic — Copilot Studio / Teams bot lifecycle."""
+    _publish(
+        "bot-events",
+        {
+            "event_type": event_type,
+            "severity": severity,
+            "details": details,
+            "sovereign_version": VERSION,
+        },
+    )
+
+
+def publish_teams(event_type: str, details: Dict, severity: str = "INFO") -> None:
+    """Publish to teams-events topic — Teams channel routing confirmations."""
+    _publish(
+        "teams-events",
+        {
+            "event_type": event_type,
+            "severity": severity,
+            "details": details,
+            "sovereign_version": VERSION,
+        },
+    )
