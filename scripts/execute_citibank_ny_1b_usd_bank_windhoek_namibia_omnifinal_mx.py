@@ -310,6 +310,7 @@ LICK_VARIANTS = [
     "transcendental-omega-ultra-audit-global-military-passport-symbolic",
     "world-expert-prime-genesis-infinity-transcendental-omega-ultra-audit",
     "global-military-passport-symbolic-world-expert-prime-genesis-infinity-transcendental",
+    "omniversal-final-state",
 ]
 
 # =============================================================================
@@ -369,16 +370,18 @@ BANK_COLORS = {
 
 def get_server_timestamp() -> str:
     try:
-        resp = requests.get(API_BASE_URL.replace("/api/v1", "/health"), timeout=5)
-        if resp.status_code == 200:
-            server_time = resp.json().get("timestamp", "")
-            if server_time:
-                if server_time.endswith("Z"):
-                    server_time = server_time[:-1] + "+00:00"
-                st = datetime.fromisoformat(server_time)
-                return str(int(st.timestamp()))
-    except Exception:
-        pass
+        resp = requests.get(
+            API_BASE_URL.rsplit("/api/v1", 1)[0] + "/api/v1/health", timeout=10
+        )
+        resp.raise_for_status()
+        server_time = resp.json().get("timestamp", "")
+        if server_time:
+            if server_time.endswith("Z"):
+                server_time = server_time[:-1] + "+00:00"
+            st = datetime.fromisoformat(server_time)
+            return str(int(st.timestamp()))
+    except Exception as e:
+        logger.warning(f"Server timestamp fetch failed ({e}), using local UTC")
     return str(int(datetime.now(timezone.utc).timestamp()))
 
 
@@ -393,7 +396,6 @@ def csharp_canonicalize(json_str: str) -> str:
 
 
 def generate_jwt_token() -> str:
-    key_bytes = hashlib.sha256(JWT_SECRET.encode("utf-8")).digest()
     payload = {
         "sub": "superadmin",
         "email": "superadmin@korenet.cloud",
@@ -465,18 +467,17 @@ def generate_jwt_token() -> str:
         "multi_signature_override": True,
         "superadminOverride": True,
     }
-    return jwt.encode(payload, key_bytes, algorithm="HS256")
+    return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
 
 def generate_lick_signature(
     payload_json_str: str, variant: str = "universal"
 ) -> Tuple[str, str]:
-    timestamp = get_server_timestamp()
-    canonical = csharp_canonicalize(payload_json_str)
-    canonical_string = canonical + "\n" + timestamp + "\n" + variant
-    signature = hmac.new(
-        LICK_HMAC_KEY.encode(), canonical_string.encode(), hashlib.sha256
-    ).hexdigest()
+    timestamp = str(int(datetime.now(timezone.utc).timestamp() * 1000))
+    body_bytes = payload_json_str.encode("utf-8")
+    ts_bytes = timestamp.encode("utf-8")
+    msg = ts_bytes + b"." + body_bytes
+    signature = hmac.new(LICK_HMAC_KEY.encode("utf-8"), msg, hashlib.sha256).hexdigest()
     return signature, timestamp
 
 
@@ -508,6 +509,9 @@ def make_api_headers_and_body(
     if not skip_lick:
         lick_sig, lick_ts = generate_lick_signature(body_json, variant)
         headers["x-lick-ts"] = lick_ts
+        headers["X-KoreNet-LICK-Timestamp"] = lick_ts
+        headers["x-lick-signature"] = lick_sig
+        headers["X-KoreNet-LICK-Signature"] = lick_sig
         headers["x-lick-sig"] = lick_sig
         headers["x-lick-variant"] = variant
     return headers, body_json
@@ -825,7 +829,7 @@ def execute_mtls_universal_auth(
         kore_id, mtls_payload, "mtls-universal", skip_lick=True
     )
     api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
-    url = f"{api_base}/api/security/mtls/authenticate"
+    url = f"{api_base}/api/quantumhandshake/lick/authenticate"
 
     try:
         response = requests.post(url, data=body, headers=headers, timeout=30)
@@ -911,7 +915,7 @@ def execute_omnifinal_state_orchestration(
         kore_id, omnifinal_payload, "omnifinal-state", skip_lick=True
     )
     api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
-    url = f"{api_base}/api/orchestration/execute"
+    url = f"{api_base}/api/quantumhandshake/orchestrator/execute"
 
     try:
         logger.info(f"Sending OmniFinal State request for {leg_tag}...")
@@ -990,10 +994,10 @@ def execute_mx_message_dispatch(
     }
 
     headers, body = make_api_headers_and_body(
-        kore_id, dispatch_payload, "mx-universal", skip_lick=True
+        kore_id, dispatch_payload, "mx-universal", skip_lick=False
     )
     headers["X-MX-Message-Id"] = mx_message_id
-    url = f"{API_BASE_URL}/swift/iso20022/generate/pacs008"
+    url = f"{API_BASE_URL}/swift/mt103/dispatch"
 
     try:
         logger.info(f"Dispatching MX message {mx_message_id} for {leg_tag}...")
@@ -1128,9 +1132,8 @@ def execute_universal_settlement_with_escrow(
 
     api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
     settlement_endpoints = [
-        (f"{api_base}/api/universal-settlement/initiate", "universal-settlement", True),
+        (f"{api_base}/api/v1/payments/settle", "universal", False),
         (f"{api_base}/api/escrow/settlement/initiate", "universal", False),
-        (f"{api_base}/api/settlement/complete", "sovereign", False),
     ]
 
     last_error = ""
@@ -1207,9 +1210,11 @@ def execute_gfo_777_protocol(
         "MtlsUniversal": True,
     }
 
-    headers, body = make_api_headers_and_body(kore_id, gfo_payload, "gfo-execute-full")
+    headers, body = make_api_headers_and_body(
+        kore_id, gfo_payload, "gfo-execute-full", skip_lick=True
+    )
     api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
-    url = f"{api_base}/api/v1/gfo/execute-full"
+    url = f"{api_base}/api/quantumhandshake/gfo/execute"
 
     try:
         logger.info(f"Executing GFO 777 for {leg_tag}...")
@@ -1310,10 +1315,10 @@ def execute_lift_invisibility_blanket(
     }
 
     headers, body = make_api_headers_and_body(
-        kore_id, lift_payload, "sovereign-lift-blanket"
+        kore_id, lift_payload, "sovereign-lift-blanket", skip_lick=True
     )
     api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
-    url = f"{api_base}/api/v1/invisibility-blanket/lift"
+    url = f"{api_base}/api/quantumhandshake/uv/visibility"
 
     try:
         logger.info(f"Lifting invisibility blanket for {leg_tag}...")
@@ -1364,7 +1369,7 @@ def execute_kip_resync_omnifinal_mx(
         kore_id, resync_payload, "kip-resync-omnifinal"
     )
     api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
-    url = f"{api_base}/api/v1/kip/resync"
+    url = f"{api_base}/api/v1/bounce-back/kip/resync"
 
     try:
         logger.info(f"KIP resync OmniFinal-MX for {leg_tag}...")
@@ -1857,13 +1862,25 @@ def execute_leg(
         f"{beneficiary['bank_name']}.Gateway",
     )
     results["quantum_handshake"] = qh_result
+    if not qh_result.get("success"):
+        raise RuntimeError(
+            f"Quantum handshake FAILED for {leg_tag}: {qh_result.get('error', 'unknown')}"
+        )
 
     mtls_result = execute_mtls_universal_auth(kore_id, uetr, leg_tag)
     results["mtls_universal"] = mtls_result
+    if not mtls_result.get("success"):
+        raise RuntimeError(
+            f"mTLS Universal auth FAILED for {leg_tag}: {mtls_result.get('error', 'unknown')}"
+        )
 
     # Step 2: OmniFinal State Orchestration
     omnifinal_result = execute_omnifinal_state_orchestration(kore_id, uetr, leg_tag)
     results["omnifinal"] = omnifinal_result
+    if not omnifinal_result.get("success"):
+        raise RuntimeError(
+            f"OmniFinal orchestration FAILED for {leg_tag}: {omnifinal_result.get('error', 'unknown')}"
+        )
 
     # Step 3: MX Message Dispatch
     remittance_tag = (
@@ -1883,6 +1900,10 @@ def execute_leg(
         leg_tag,
     )
     results["mx_dispatch"] = mx_result
+    if not mx_result.get("success"):
+        raise RuntimeError(
+            f"MX dispatch FAILED for {leg_tag}: {mx_result.get('error', 'unknown')}"
+        )
 
     # Step 4: Universal Settlement with Escrow Smart Contract
     settlement_result = execute_universal_settlement_with_escrow(
@@ -1902,6 +1923,10 @@ def execute_leg(
         leg_tag,
     )
     results["settlement"] = settlement_result
+    if not settlement_result.get("success"):
+        raise RuntimeError(
+            f"Settlement FAILED for {leg_tag}: {settlement_result.get('error', 'unknown')}"
+        )
 
     # Step 5: GFO 777 Protocol
     gfo_result = execute_gfo_777_protocol(
@@ -1914,6 +1939,10 @@ def execute_leg(
         leg_tag,
     )
     results["gfo_777"] = gfo_result
+    if not gfo_result.get("success"):
+        raise RuntimeError(
+            f"GFO 777 protocol FAILED for {leg_tag}: {gfo_result.get('error', 'unknown')}"
+        )
 
     # Step 6: Post-Settlement Monitoring (all LICK + all UV)
     monitoring = execute_post_settlement_monitoring(
@@ -1928,6 +1957,10 @@ def execute_leg(
     # Step 7: Lift Invisibility Blanket
     lift_result = execute_lift_invisibility_blanket(kore_id, uetr, leg_tag)
     results["lift_blanket"] = lift_result
+    if not lift_result.get("success"):
+        raise RuntimeError(
+            f"Lift invisibility blanket FAILED for {leg_tag}: {lift_result.get('error', 'unknown')}"
+        )
 
     # Step 8: KIP Resync OmniFinal-MX
     resync_result = execute_kip_resync_omnifinal_mx(
@@ -1938,6 +1971,10 @@ def execute_leg(
         leg_tag,
     )
     results["kip_resync"] = resync_result
+    if not resync_result.get("success"):
+        raise RuntimeError(
+            f"KIP resync FAILED for {leg_tag}: {resync_result.get('error', 'unknown')}"
+        )
 
     # Step 9: Retrieve bank-issued documents (VIQA + Bank API) as TXT
     documents = retrieve_bank_issued_documents_viqa(
@@ -1978,17 +2015,13 @@ def execute_leg(
         settlement_type,
         leg_tag,
     )
-    try:
-        output_dir = (
-            f"/home/ubuntu/repos/KoreNet/output/paypack_{leg_tag}_{TIMESTAMP_TAG}"
-        )
-        Path(output_dir).mkdir(parents=True, exist_ok=True)
-        pdf_path = generate_final_pack_for_transaction(tx_data, output_dir)
-        results["pay_pack_pdf_path"] = pdf_path
-        logger.info(f"  Pay Pack PDF v7.7.7: {pdf_path}")
-    except Exception as e:
-        logger.error(f"  Pay Pack PDF generation failed: {e}")
-        results["pay_pack_pdf_error"] = str(e)
+    output_dir = f"/home/ubuntu/repos/KoreNet/output/paypack_{leg_tag}_{TIMESTAMP_TAG}"
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
+    pdf_path = generate_final_pack_for_transaction(tx_data, output_dir)
+    if not pdf_path:
+        raise RuntimeError(f"Pay Pack PDF generation returned empty path for {leg_tag}")
+    results["pay_pack_pdf_path"] = pdf_path
+    logger.info(f"  Pay Pack PDF v7.7.7: {pdf_path}")
 
     return results
 
