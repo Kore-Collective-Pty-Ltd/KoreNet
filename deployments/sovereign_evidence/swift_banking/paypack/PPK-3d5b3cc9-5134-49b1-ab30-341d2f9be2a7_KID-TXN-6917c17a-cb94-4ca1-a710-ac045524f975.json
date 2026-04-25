@@ -1,0 +1,103 @@
+{
+  "paypack_id": "PPK-3d5b3cc9-5134-49b1-ab30-341d2f9be2a7",
+  "version": "7.7.7",
+  "kore_id": "KID-TXN-6917c17a-cb94-4ca1-a710-ac045524f975",
+  "uetr": "013c4ac7-eab8-4132-a09c-366be3e889cf",
+  "generated_at": "2026-04-25T03:02:14.638368+00:00",
+  "transaction_summary": {
+    "amount": 10.0,
+    "currency": "ZAR",
+    "sender": "Standard Bank Treasury",
+    "sender_bic": "SBZAZAJJ",
+    "beneficiary": "Capiteus Pty Ltd",
+    "beneficiary_account": "1051305969",
+    "beneficiary_country": "ZA",
+    "risk_classification": "domestic",
+    "payment_type": "RTGS",
+    "created_at": "2026-04-25T03:02:14.637319+00:00"
+  },
+  "settlement": {
+    "settlement_id": "STL-9f6c3379-5caf-42c1-abea-ae9f37e7f62e",
+    "proof_hash": "59fb6cab2175ce2bed7a19f85e16d167ad9749675ae370e8594cbd497b949c8c",
+    "settled_at": "2026-04-25T03:02:14.638079+00:00",
+    "status": "SETTLED"
+  },
+  "compliance": {
+    "compliance_id": "CMP-0f2c4ccf-1ac0-4be6-85b0-8b43b5024bf5",
+    "status": "COMPLIANCE_PASS",
+    "certificate_hash": "7943b4c91b20feaf09a6d99695da70acded1ccb1ba6e8e64f6fd172dd159621c",
+    "aml_passed": true,
+    "pep_passed": true,
+    "sanctions_passed": true
+  },
+  "ledger_records": [
+    {
+      "record_id": "LED-f9b52733-934c-4411-bc8e-ac5e0758a3ca",
+      "entry_type": "DEBIT",
+      "amount": 10.0,
+      "currency": "ZAR",
+      "account": "STANDARD-BANK-TREASURY-ZAR-001",
+      "layer": "core-ledger",
+      "posted_at": "2026-04-25T03:02:14.638148+00:00"
+    },
+    {
+      "record_id": "LED-8f82987e-7eeb-478c-8bf6-4afa6b6235d7",
+      "entry_type": "CREDIT",
+      "amount": 10.0,
+      "currency": "ZAR",
+      "account": "1051305969",
+      "layer": "core-ledger",
+      "posted_at": "2026-04-25T03:02:14.638181+00:00"
+    }
+  ],
+  "bank_slip": {
+    "slip_id": "KID-SLP-b1520552-fe5d-486c-9765-bad2d8d60e5f",
+    "slip_type": "SAMOS_RTGS_CONFIRMATION",
+    "kore_id": "KID-TXN-6917c17a-cb94-4ca1-a710-ac045524f975",
+    "uetr": "013c4ac7-eab8-4132-a09c-366be3e889cf",
+    "captured_at": "2026-04-25T03:02:14.638284+00:00",
+    "artifact_path": null,
+    "artifact_hash": null
+  },
+  "reconciliation": {
+    "recon_id": "REC-71157f87-6074-480c-b52f-3b6acbf98624",
+    "kore_id": "KID-TXN-6917c17a-cb94-4ca1-a710-ac045524f975",
+    "uetr": "013c4ac7-eab8-4132-a09c-366be3e889cf",
+    "total_debits": 10.0,
+    "total_credits": 10.0,
+    "settlement_amount": 10.0,
+    "balanced": true,
+    "matches_settlement": true,
+    "proof_hash": "06d5211dfeb20cb365d2dcb55bb22bbc85fd3821311749b156ff93bcd030ede5",
+    "status": "RECONCILIATION_CONFIRMED",
+    "entry_count": 2,
+    "timestamp": "2026-04-25T03:02:14.638247+00:00"
+  },
+  "visibility_broadcast": {
+    "broadcast_id": "VIS-0034aad7-c45c-4a0f-a0b2-429b9da51b9e",
+    "kore_id": "KID-TXN-6917c17a-cb94-4ca1-a710-ac045524f975",
+    "uetr": "013c4ac7-eab8-4132-a09c-366be3e889cf",
+    "status": "FUNDS_SPENDABLE",
+    "beneficiary_name": "Capiteus Pty Ltd",
+    "amount": 10.0,
+    "currency": "ZAR",
+    "hubs_notified": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "ULL"
+    ],
+    "hub_count": 6,
+    "broadcast_at": "2026-04-25T03:02:14.638314+00:00"
+  },
+  "signatures": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "signature_count": 4,
+  "verification_hash": "52862434a92ddca5eb3a20712095a919b8d665ed300c637ac9c1f05fc6c46af9"
+}

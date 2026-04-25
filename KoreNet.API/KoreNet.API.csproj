@@ -59,6 +59,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
+    <ProjectReference Include="../AtomicSettlement.Module/AtomicSettlement.Module.csproj" />
     <ProjectReference Include="../MSTeamsNotification.Module/MSTeamsNotification.Module.csproj" />
     <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
     <ProjectReference Include="../LICK.Module/LICK.Module.csproj" />

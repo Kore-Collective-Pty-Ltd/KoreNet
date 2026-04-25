@@ -17,6 +17,9 @@ function resolveAccounts(chainEnvVar) {
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
+  paths: {
+    sources: "./contracts"
+  },
   solidity: {
     compilers: [
       {

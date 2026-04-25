@@ -457,6 +457,8 @@ Migrations/
   20260217034045_AzurePostgreSQLUpdate.Designer.cs
   20260217034440_ProductionSync_20260217.cs
   20260217034440_ProductionSync_20260217.Designer.cs
+  20260425043639_PendingModelSync_OpenBankingPayments.cs
+  20260425043639_PendingModelSync_OpenBankingPayments.Designer.cs
   KoreNetDbContextModelSnapshot.cs
 Models/
  AccountLinkingModels.cs
@@ -1037,6 +1039,7 @@ Utilities/LogSanitizer.cs
 
 [metadataReferences]
 ../
+ AtomicSettlement.Module/obj/Debug/net10.0/ref/AtomicSettlement.Module.dll
  Common.Fabric/obj/Debug/net10.0/ref/Common.Fabric.dll
  CoreBanking.Connectors.Module/obj/Debug/net10.0/ref/CoreBanking.Connectors.Module.dll
  Escrow.Module/obj/Debug/net10.0/ref/Escrow.Module.dll
@@ -1730,6 +1733,7 @@ obj/Debug/net10.0/KoreNet.API.GeneratedMSBuildEditorConfig.editorconfig
 
 [additionalFiles]
 ../
+ AtomicSettlement.Module/bin/Debug/net10.0/AtomicSettlement.Module.xml
  Common.Fabric/bin/Debug/net10.0/Common.Fabric.xml
  CoreBanking.Connectors.Module/bin/Debug/net10.0/CoreBanking.Connectors.Module.xml
  Escrow.Module/bin/Debug/net10.0/Escrow.Module.xml

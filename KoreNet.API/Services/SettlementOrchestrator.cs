@@ -78,6 +78,44 @@ namespace KoreNet.API.Services
                     timestamp = result.StartedAt
                 });
 
+                if (RequiresAtomicSettlement(request))
+                {
+                    var atomicResult = await _atomicSettlement.ExecuteAtomicSettlementAsync(new Models.AtomicSettlementExecutionRequest
+                    {
+                        SettlementId = request.SettlementId,
+                        ObligeeAmount = request.TotalAmount,
+                        LenderAmount = 0m,
+                        Currency = request.Currency
+                    }, ct);
+
+                    if (!atomicResult.Success)
+                    {
+                        result.CompletedAt = DateTime.UtcNow;
+                        result.Status = "failed_atomic_settlement";
+                        result.Success = false;
+                        result.Errors.Add($"Atomic settlement failed: {atomicResult.ErrorMessage}");
+
+                        await _auditTrail.LogAsync("ComprehensiveSettlementAtomicFailed", new
+                        {
+                            settlementId = request.SettlementId,
+                            transactionId = atomicResult.TransactionId,
+                            status = atomicResult.Status,
+                            error = atomicResult.ErrorMessage,
+                            timestamp = result.CompletedAt
+                        });
+
+                        return result;
+                    }
+
+                    await _auditTrail.LogAsync("ComprehensiveSettlementAtomicInitiated", new
+                    {
+                        settlementId = request.SettlementId,
+                        transactionId = atomicResult.TransactionId,
+                        status = atomicResult.Status,
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+
                 var ledgerTargets = request.LedgerMergeTargets.Count > 0
                     ? request.LedgerMergeTargets
                     : new List<string> { "KoreLedger", "VaultLedger", "SettlementLedger", "BankLedger", "RegulatoryLedger", "BALKC" };
@@ -90,6 +128,23 @@ namespace KoreNet.API.Services
                     if (ledgerResult.Status == "failed")
                     {
                         result.Errors.Add($"Ledger {ledgerTarget} settlement failed: {ledgerResult.ErrorMessage}");
+
+                        if (RequiresAtomicSettlement(request))
+                        {
+                            result.CompletedAt = DateTime.UtcNow;
+                            result.Status = "failed_atomic_settlement";
+                            result.Success = false;
+
+                            await _auditTrail.LogAsync("ComprehensiveSettlementAtomicAborted", new
+                            {
+                                settlementId = request.SettlementId,
+                                ledgerTarget,
+                                error = ledgerResult.ErrorMessage,
+                                timestamp = result.CompletedAt
+                            });
+
+                            return result;
+                        }
                     }
                 }
 
@@ -157,6 +212,12 @@ namespace KoreNet.API.Services
                 _logger.LogError(ex, "Comprehensive settlement failed: {SettlementId}", request.SettlementId);
                 throw;
             }
+        }
+
+        private static bool RequiresAtomicSettlement(ComprehensiveSettlementRequestModel request)
+        {
+            return request.RequireAtomicSettlement
+                || request.SettlementType.Contains("ATOMIC", StringComparison.OrdinalIgnoreCase);
         }
 
         private async Task<LedgerSettlementResultModel> SettleToLedgerAsync(

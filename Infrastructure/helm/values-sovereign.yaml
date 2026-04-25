@@ -147,7 +147,7 @@ global:
     sslMode: verify-full  # Upgraded from 'Require' for sovereign production
     # Sovereign-specific extensions (aspirational — templates don't consume these yet)
     postgresql:
-      enabled: true
+      enabled: false
       cmkEncryption: true
       cmkKeyName: KORE-DB-ENCRYPTION-KEY
       cmkKeyVault: korenet-mhsm

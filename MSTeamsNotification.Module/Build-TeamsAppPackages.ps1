@@ -23,6 +23,8 @@ $ManifestsRoot = Join-Path $ScriptDir "TeamsAgentManifests"
 $MainManifest  = Join-Path $ScriptDir "TeamsAppManifest"
 $OutputDir     = Join-Path $ScriptDir "TeamsAppPackages"
 $IconSourceDir = Join-Path $ManifestsRoot "sentinel"   # fallback icon source
+$CopilotSchema = "https://developer.microsoft.com/json-schemas/copilot/declarative-agent/v1.6/schema.json"
+$CopilotVersion = "v1.6"
 
 # Required files in every manifest folder
 $RequiredFiles = @("manifest.json", "color.png", "outline.png")
@@ -43,6 +45,24 @@ function Test-ManifestJson([string]$path) {
         return $true
     } catch {
         Write-Host "    [JSON ERROR] $_" -ForegroundColor Red
+        return $false
+    }
+}
+
+function Test-DeclarativeAgentManifest([string]$path) {
+    try {
+        $manifest = Get-Content $path -Raw | ConvertFrom-Json -ErrorAction Stop
+        if ($manifest.'$schema' -ne $CopilotSchema) {
+            Write-Host "    [COPILOT SCHEMA] Expected $CopilotSchema but found $($manifest.'$schema')" -ForegroundColor Red
+            return $false
+        }
+        if ($manifest.version -ne $CopilotVersion) {
+            Write-Host "    [COPILOT VERSION] Expected $CopilotVersion but found $($manifest.version)" -ForegroundColor Red
+            return $false
+        }
+        return $true
+    } catch {
+        Write-Host "    [COPILOT JSON ERROR] $_" -ForegroundColor Red
         return $false
     }
 }
@@ -74,7 +94,7 @@ function Copy-MissingIcons([string]$targetDir) {
                 Copy-Item $src $dest -Force
                 Write-Host "    [ICON] Copied placeholder $icon from sentinel" -ForegroundColor DarkYellow
             } else {
-                Write-Host "    [WARN] Missing $icon — add a 192x192 PNG (color) or 32x32 PNG (outline)" -ForegroundColor Yellow
+                Write-Host "    [WARN] Missing $icon. Add a 192x192 PNG (color) or 32x32 PNG (outline)." -ForegroundColor Yellow
             }
         }
     }
@@ -84,6 +104,11 @@ function Build-Package([string]$sourceDir, [string]$packageName) {
     # Validate JSON
     $manifestPath = Join-Path $sourceDir "manifest.json"
     if (-not (Test-ManifestJson $manifestPath)) { return $false }
+
+    $declarativePath = Join-Path $sourceDir "declarative-agent-manifest.json"
+    if (Test-Path $declarativePath) {
+        if (-not (Test-DeclarativeAgentManifest $declarativePath)) { return $false }
+    }
 
     # Validate bot ID alignment
     $aligned = Assert-BotIdAlignment (Split-Path $sourceDir -Leaf) $manifestPath
@@ -177,12 +202,12 @@ if (-not $ValidateOnly) {
     Write-Host "  Packages written to:" -ForegroundColor White
     Write-Host "    $OutputDir" -ForegroundColor Gray
     Write-Host ""
-    Write-Host "  Upload each .zip via Teams Admin Center:" -ForegroundColor White
+    Write-Host "  Upload each package in the Teams Admin Center:" -ForegroundColor White
     Write-Host "    https://admin.teams.microsoft.com" -ForegroundColor Gray
-    Write-Host "    Teams apps > Manage apps > Upload an app" -ForegroundColor Gray
+    Write-Host "    Open Teams apps, then Manage apps, then Upload an app" -ForegroundColor Gray
     Write-Host ""
     Write-Host "  For org-wide deployment (sideloading disabled tenant):" -ForegroundColor White
-    Write-Host "    Teams Admin > Setup policies > Add app to Global policy" -ForegroundColor Gray
+    Write-Host "    Open Setup policies and add the app to the Global policy" -ForegroundColor Gray
 }
 
 Write-Host ("=" * 75) -ForegroundColor Cyan

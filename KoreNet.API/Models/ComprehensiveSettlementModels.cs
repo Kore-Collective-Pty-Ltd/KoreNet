@@ -10,6 +10,7 @@ namespace KoreNet.API.Models
         public decimal TotalAmount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string SettlementType { get; set; } = "T+0";
+        public bool RequireAtomicSettlement { get; set; }
         public List<string> LedgerMergeTargets { get; set; } = new List<string>();
         public bool RunReconciliation { get; set; } = true;
         public bool GenerateReports { get; set; } = true;

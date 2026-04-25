@@ -57,7 +57,9 @@ TemporaryDependencyNodeTargetIdentifier=net10.0
 [sourceFiles]
 ALIE/
  Interfaces/IAlieServices.cs
- Models/AlieModels.cs
+ Models/
+  AlieConfigRegistrySnapshot.cs
+  AlieModels.cs
  Services/
   AlieConfigRegistryService.cs
   AlieConfigValidationService.cs
@@ -191,6 +193,7 @@ GBCC/
  GBCCOperationalAuthorityService.cs
  GBCCOperationalDashboardService.cs
  GBCCPerBankAutomationService.cs
+ GBCCStateSnapshot.cs
 Genesis/Activation/
  ActivationModels.cs
  ActivationService.cs
@@ -314,6 +317,7 @@ Payments/
  PaystackService.cs
  WiseBeneficiaryRequest.cs
  WiseTransferResult.cs
+Persistence/PostgresJsonStateStore.cs
 ProgrammableBalanceSheet/
  Interfaces/IProgrammableBalanceSheetServices.cs
  Models/ProgrammableBalanceSheetModels.cs
@@ -347,6 +351,7 @@ RetroOps/
  Orchestrator/
   IRetroOpsOrchestrator.cs
   RetroOpsOrchestrator.cs
+ Persistence/PostgresRetroOpsRepositories.cs
  Resilience/
   IConnectorResilience.cs
   PollyConnectorResilience.cs

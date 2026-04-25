@@ -12,20 +12,79 @@ internal static class SettlementTruthProductionGuard
             return;
         }
 
-        var hasPersistentStore =
-            !string.IsNullOrWhiteSpace(configuration["SettlementTruth:Persistence:ConnectionString"]) ||
-            !string.IsNullOrWhiteSpace(configuration["ConnectionStrings:SettlementTruth"]) ||
-            !string.IsNullOrWhiteSpace(configuration["SettlementTruth:Persistence:Redis"]) ||
-            !string.IsNullOrWhiteSpace(configuration["Redis:ConnectionString"]) ||
-            !string.IsNullOrWhiteSpace(configuration["ConnectionStrings:Redis"]);
+        RejectLocalBackends(configuration, serviceName);
 
-        if (!hasPersistentStore)
+        var redisConnectionString =
+            configuration["SettlementTruth:Persistence:Redis"] ??
+            configuration["Redis:ConnectionString"] ??
+            configuration["ConnectionStrings:Redis"] ??
+            Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING") ??
+            Environment.GetEnvironmentVariable("REDIS_CONNECTIONSTRING");
+
+        if (string.IsNullOrWhiteSpace(redisConnectionString))
         {
             throw new InvalidOperationException(
                 $"{serviceName} uses runtime settlement-truth state and cannot run against in-memory storage in production. " +
-                "Configure SettlementTruth persistence via ConnectionStrings:SettlementTruth, SettlementTruth:Persistence:ConnectionString, " +
-                "SettlementTruth:Persistence:Redis, Redis:ConnectionString, or ConnectionStrings:Redis.");
+                "Configure Azure-managed Redis via SettlementTruth:Persistence:Redis, Redis:ConnectionString, ConnectionStrings:Redis, or REDIS_CONNECTION_STRING.");
         }
+
+        if (!IsAzureManagedRedis(redisConnectionString))
+        {
+            throw new InvalidOperationException(
+                $"{serviceName} requires Azure-managed Redis in production. The configured Redis endpoint is not an Azure managed Redis host.");
+        }
+    }
+
+    private static void RejectLocalBackends(IConfiguration configuration, string serviceName)
+    {
+        var candidates = new[]
+        {
+            configuration["SettlementTruth:Persistence:ConnectionString"],
+            configuration["ConnectionStrings:SettlementTruth"],
+            configuration["Redis:ConnectionString"],
+            configuration["ConnectionStrings:Redis"],
+            configuration["RabbitMQ:ConnectionString"],
+            configuration["ConnectionStrings:RabbitMQ"],
+            Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING"),
+            Environment.GetEnvironmentVariable("REDIS_CONNECTIONSTRING"),
+            Environment.GetEnvironmentVariable("RABBITMQ_CONNECTIONSTRING"),
+            Environment.GetEnvironmentVariable("RABBITMQ_URL"),
+            Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING"),
+            Environment.GetEnvironmentVariable("POSTGRES_URL")
+        };
+
+        foreach (var candidate in candidates)
+        {
+            if (IsLocalBackend(candidate))
+            {
+                throw new InvalidOperationException(
+                    $"{serviceName} cannot run with local Redis, Postgres, or RabbitMQ endpoints in production. Found local backend configuration: {candidate}");
+            }
+        }
+    }
+
+    private static bool IsAzureManagedRedis(string connectionString)
+    {
+        return connectionString.Contains("redis.cache.windows.net", StringComparison.OrdinalIgnoreCase) ||
+               connectionString.Contains("redisenterprise.cache.azure.net", StringComparison.OrdinalIgnoreCase) ||
+               connectionString.Contains("redis.azure.net", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsLocalBackend(string? connectionString)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            return false;
+        }
+
+        return connectionString.Contains("localhost", StringComparison.OrdinalIgnoreCase) ||
+               connectionString.Contains("127.0.0.1", StringComparison.OrdinalIgnoreCase) ||
+               connectionString.Contains("::1", StringComparison.OrdinalIgnoreCase) ||
+               connectionString.Contains("host.docker.internal", StringComparison.OrdinalIgnoreCase) ||
+               connectionString.Contains("korenet-fabric-data", StringComparison.OrdinalIgnoreCase) ||
+               connectionString.Contains("host=fabric-data", StringComparison.OrdinalIgnoreCase) ||
+               connectionString.Contains("server=fabric-data", StringComparison.OrdinalIgnoreCase) ||
+               connectionString.Contains("rabbitmq", StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool IsProduction(IConfiguration configuration)

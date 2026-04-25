@@ -158,10 +158,10 @@ namespace Common.Fabric.Genesis.Reconcile
                         break;
                     case TargetScopeType.RANGE:
                     case TargetScopeType.TAG:
-                        _logger.LogWarning(
-                            "CoreLedger DB fallback does not support {ScopeType} filtering, returning unscoped results",
+                        _logger.LogError(
+                            "CoreLedger DB fallback does not support {ScopeType} filtering and will fail closed",
                             scope.Type);
-                        break;
+                        return new List<CoreLedgerTransaction>();
                 }
 
                 if (conditions.Count > 0)
@@ -416,10 +416,10 @@ namespace Common.Fabric.Genesis.Reconcile
                         break;
                     case TargetScopeType.RANGE:
                     case TargetScopeType.TAG:
-                        _logger.LogWarning(
-                            "KoreLedger DB fallback does not support {ScopeType} filtering, returning unscoped results",
+                        _logger.LogError(
+                            "KoreLedger DB fallback does not support {ScopeType} filtering and will fail closed",
                             scope.Type);
-                        break;
+                        return new List<KoreLedgerTransaction>();
                 }
 
                 if (conditions.Count > 0)
