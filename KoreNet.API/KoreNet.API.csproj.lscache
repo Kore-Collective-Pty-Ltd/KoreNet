@@ -158,6 +158,7 @@ Controllers/
  GBCCController.cs
  GBCCOperationalAuthorityController.cs
  GBCCOpsDashboardController.cs
+ GbccTeamsCommandsController.cs
  GenesisCelestialPortalController.cs
  GenesisController.cs
  GfoController.cs
@@ -719,6 +720,8 @@ Services/
  ForcedCreditService.cs
  ForumPayService.cs
  FraudDetectionService.cs
+ GbccTeamsBridgeService.cs
+ GbccTeamsEventMapper.cs
  GlobalPaymentResyncService.cs
  GovernanceStatusProvider.cs
  IAbsaApiService.cs
@@ -1023,6 +1026,9 @@ Services/
  ZimbabweNostroService.cs
 Tests/
  BounceBackControllerTests.cs
+ GbccTeamsBridgeServiceTests.cs
+ GbccTeamsCommandsControllerTests.cs
+ GbccTeamsEventMapperTests.cs
  KoreIdControllerTests.cs
  KoreNowGlobalPatchIntegrationTest.cs
  OrchestrationIntegrationTests.cs

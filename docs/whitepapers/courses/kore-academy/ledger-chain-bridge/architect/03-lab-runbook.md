@@ -14,12 +14,19 @@ under faculty challenge.
 4. Build assurance for auditors, not just operators.
 5. Record ratification logic.
 
-## 3. Corridor Topology
+## 3. Studio Objective
+
+The studio objective is to prove that the candidate can turn corridor design
+questions into explicit doctrine, topology, authority, and assurance decisions.
+This is not a simulation of heroic incident response; it is a simulation of how
+sovereign architecture is ratified before incident time.
+
+## 4. Corridor Topology
 
 Sandbox corridor family: `corridor:sandbox:ka-lcb-x:*` with architecture studio,
 policy packs, and simulated regulator review surfaces.
 
-## 4. Pre-Flight Checklist
+## 5. Pre-Flight Checklist
 
 1. Engineer artefacts reviewed.
 2. Studio templates loaded.
@@ -37,34 +44,93 @@ policy packs, and simulated regulator review surfaces.
 14. Regulator-question pack loaded.
 15. Evidence folder created.
 
-## 5. Lab Exercises
+### 5.1 Baseline discipline
 
-1. Write corridor-specific external-anchor policy.
-2. Redesign validator and observer topology.
-3. Produce a bridge-recovery authority matrix.
-4. Design route-isolation controls for a treaty corridor.
-5. Define checkpoint cadence and retention policy.
-6. Draft regulator-facing assurance view.
-7. Approve a replay governance model.
-8. Judge a slashing-governance case design.
-9. Produce a cross-track doctrine note with Custody and Compliance dependencies.
-10. Defend the full charter to faculty.
+Before beginning, the candidate should state:
 
-## 6. Advanced Exercises
+1. Which doctrine question is being answered.
+2. Which authority boundary is being changed or preserved.
+3. Which assurance audience must understand the result.
+4. Which ratification path applies if the studio chooses amendment over approval.
 
-1. Multi-jurisdiction corridor design.
-2. Emergency bridge-recovery doctrine under sanctions pressure.
-3. Federation of observer sets across sovereign regions.
+## 6. Lab Exercises
 
-## 7. Laboratory Invariants
+### 6.1 LCB-X-L01 — Write corridor-specific external-anchor policy
+
+Objective: define what external anchoring means for this corridor, who approves
+it, and what evidentiary consequence follows.
+
+Evidence required: anchor-policy draft, authority map, assurance note.
+
+### 6.2 LCB-X-L02 — Redesign validator and observer topology
+
+Objective: remove independence concerns while preserving constitutional caution
+and replay legibility.
+
+Evidence required: topology diagrams, independence argument, ratification note.
+
+### 6.3 LCB-X-L03 — Produce a bridge-recovery authority matrix
+
+Objective: allocate recovery powers explicitly by severity, custody linkage, and
+corridor type.
+
+Evidence required: authority matrix, escalation ladder, conflict-resolution note.
+
+### 6.4 LCB-X-L04 — Design route-isolation controls for a treaty corridor
+
+Objective: prove that route evidence cannot cross treaty boundaries without an
+explicit doctrinal allowance.
+
+Evidence required: route-isolation design, exception path, regulator-facing
+explanation.
+
+### 6.5 LCB-X-L05 — Define checkpoint cadence and retention policy
+
+Objective: choose checkpoint and retention doctrine that preserves future
+legibility without casual policy drift.
+
+Evidence required: cadence rationale, retention policy, replay consequence note.
+
+### 6.6 LCB-X-L06 — Draft regulator-facing assurance view
+
+Objective: create an assurance surface that an external reviewer can interpret
+without relying on insider operator knowledge.
+
+Evidence required: assurance mock-up, evidence lineage, review audience notes.
+
+### 6.7 Studio completion standard
+
+Each completed exercise should end with:
+
+1. The doctrine question answered.
+2. The authority boundary allocated.
+3. The evidentiary and assurance consequence.
+4. The ratification path.
+
+## 7. Advanced Exercises
+
+### 7.1 Multi-jurisdiction corridor design
+
+Candidates should defend how doctrine remains coherent where corridor law,
+assurance expectations, and route policy differ by jurisdiction.
+
+### 7.2 Emergency bridge-recovery doctrine under sanctions pressure
+
+Candidates should prove that emergency powers remain ratified and reviewable,
+not merely urgent.
+
+### 7.3 Federation of observer sets across sovereign regions
+
+Candidates should explain how observer diversity is preserved without creating
+constitutional ambiguity about who may certify what.
+
+## 8. Laboratory Invariants
 
 Every architectural decision must state authority, evidence implications,
 regulator legibility, and replay consequences.
 
-## 8. Incident Doctrine
-
-If a design simulation reveals contradictory doctrine, the candidate records the
-conflict and proposes a ratification path rather than burying the inconsistency.
+No studio outcome may hide a doctrinal conflict inside a diagram or topology
+choice. Contradictions must be surfaced and ratified explicitly.
 
 ## 9. Submission & Evaluation Rubric
 
@@ -76,11 +142,26 @@ conflict and proposes a ratification path rather than burying the inconsistency.
 | Assurance design | 20% |
 | Defence quality | 20% |
 
-## 10. References
+### 9.1 Automatic fail conditions
+
+Automatic failure applies where a candidate:
+
+1. Leaves recovery authority ambiguous.
+2. Treats route isolation as an implementation detail.
+3. Produces assurance that only insiders can interpret.
+4. Approves doctrine without a ratification path.
+5. Ignores cross-track boundary consequences.
+
+## 10. Incident Doctrine
+
+If a design simulation reveals contradictory doctrine, the candidate records the
+conflict and proposes a ratification path rather than burying the inconsistency.
+
+## 11. References
 
 Architect handbook, Engineer artefacts, Academy doctrine standards.
 
-## 11. Closing Statement
+## 12. Closing Statement
 
 The Architect lab measures the candidate's ability to define how sovereign chain
 and bridge evidence will be governed before the next crisis arrives.

@@ -33,6 +33,42 @@ custody shorthand.
 7. What is the sovereign purpose of `CustodyAttestation`?
 8. Why is `RehypothecationGuard` treated as constitutional protection?
 
+### 4.1 Answer standard for Section A
+
+High-mark short answers should be two to four sentences and should do four
+things quickly:
+
+1. Name the decisive custody, treasury, escrow, quorum, or anchor artefact.
+2. State the exact APO, liquidity, lock, or authority issue.
+3. Explain why the current packet is sufficient or insufficient.
+4. State what minimum record a later reviewer would need before release comfort could grow.
+
+### 4.2 Worked answer expectations
+
+Faculty should calibrate Section A with the following answer shapes:
+
+1. `VaultCompartment`: describe it as the governed custody container whose
+   classification, authority state, and evidence lineage outrank a mere balance view.
+2. APO: explain that visibility does not create release power and that
+   `DEPENDABLE` is not `SPENDABLE`.
+3. `PayLockX Lock`: explain that it preserves a lawful hold boundary until the
+   release conditions and evidence are complete.
+4. `EscrowContract` with missing quorum: explain that a valid contract cannot
+   cure absent release authority or missing witness completion.
+5. `LiquidityTierLadder`: explain that treasury movement starts with the
+   classification posture and not with the convenience of a sweep plan.
+6. `DoubleAnchorReceipt`: explain that custody closure needs both the vault-side
+   and chain-side evidence before later review is safe.
+7. `CustodyAttestation`: explain that it creates attributable proof of what the
+   operator, signer, or reviewer actually confirmed.
+8. `RehypothecationGuard`: explain that it is constitutional because it prevents
+   value from silently widening beyond the lawful custody boundary.
+
+For every short answer, the candidate should move from the named artefact to the
+lawful consequence. Strong answers say what still blocks release, sweep, or
+comfort and what exact compartment, lock, quorum, anchor, or attestation record
+would be needed before the matter could later close safely.
+
 ## 5. Section B — Scenario Questions
 
 ### Scenario 1
@@ -93,13 +129,30 @@ Model outlines must name `KoreVault`, `KoreTreasury`, `PayLockX`, `Escrow`, and
 | Section C | 15% |
 | Section D | 20% |
 
-## 9. Appeals Doctrine
+## 9. Marking Guidance
+
+Strong answers state the liquidity and APO posture first, identify the decisive
+custody control, and explain what evidence keeps release blocked or permitted.
+
+Top scripts also make the closure threshold explicit. Weak scripts often reach
+the right result but never say which lock, quorum, anchor, or compartment
+record would justify the conclusion safely.
+
+Marks should also drop where the candidate:
+
+1. Treats a visible balance as release authority.
+2. Lets sweep convenience outrank liquidity classification.
+3. Uses a valid contract to mask missing quorum.
+4. Speaks about custody safety without naming the anchor or attestation record.
+5. Suggests that refusal or hold is merely a temporary inconvenience rather than a lawful success state.
+
+## 10. Appeals Doctrine
 
 Appeals must identify a specific marking error, cite the submitted answer, and
 be lodged within ten business days. Disagreement with custody doctrine is not
 grounds for appeal.
 
-## 10. Closing Statement
+## 11. Closing Statement
 
 The mock exam rewards precise custody reasoning, not fluency alone. Candidates
 earn marks by proving that they can refuse, hold, classify, and evidence value

@@ -34,7 +34,7 @@ public sealed class LiquidityOptimizationService : ILiquidityOptimizationService
         if (operationalRails.Count == 0)
         {
             _logger.LogWarning("No operational rails available for asset {AssetId}", assetId);
-            return CreateFallbackResult(assetId, target);
+            throw new InvalidOperationException($"No operational rails available for {assetId}. Sovereign routing refuses placeholder fallback paths.");
         }
 
         var bestRail = target switch
@@ -113,8 +113,8 @@ public sealed class LiquidityOptimizationService : ILiquidityOptimizationService
             results.Add(result);
         }
 
-        return results.OrderByDescending(r => r.StabilityScore).FirstOrDefault()
-               ?? CreateFallbackResult("system", OptimizationTarget.Balanced);
+         return results.OrderByDescending(r => r.StabilityScore).FirstOrDefault()
+             ?? throw new InvalidOperationException("Liquidity allocation requires at least one actionable optimization result.");
     }
 
     public Task<IReadOnlyList<OptimizationResult>> GetOptimizationHistoryAsync(
@@ -128,19 +128,4 @@ public sealed class LiquidityOptimizationService : ILiquidityOptimizationService
 
         return Task.FromResult(result);
     }
-
-    private static OptimizationResult CreateFallbackResult(string assetId, OptimizationTarget target) =>
-        new()
-        {
-            OptimizationId = $"OPT-FALLBACK-{Guid.NewGuid():N}",
-            Target = target,
-            AssetId = assetId,
-            RecommendedRailId = "internal-fallback",
-            ExpectedCost = 0m,
-            ExpectedLatency = 0m,
-            StabilityScore = 0m,
-            UtilizationScore = 0m,
-            SystemicRiskScore = 1m,
-            RoutingPlan = new List<RoutingStep>()
-        };
 }

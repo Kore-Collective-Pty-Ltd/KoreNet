@@ -1,8 +1,10 @@
-# KoreChain-DLT - Double Anchor & Proofs - Engineer (KN-E-DLT-DAP) - Laboratory Corridor Runbook
+# KoreChain-DLT — Double Anchor & Proofs — Engineer (KN-E-DLT-DAP) — Laboratory Runbook
 
 ## 1. Abstract
 
-This laboratory runbook is the sovereign procedural companion to the Double Anchor & Proofs Engineer credential. It defines the sandbox or orientation topology, the pre-flight checks, the required exercises, the invariants that bind every sitting, the incident doctrine used when the corridor goes off-nominal, and the scoring logic by which the faculty marks the practical component.
+This runbook is the sovereign operating manual for the laboratory component of the KoreChain-DLT Double Anchor & Proofs Engineer credential (`KN-E-DLT-DAP`). It covers the sandbox corridor topology, the pre-flight checklist, ten numbered lab exercises (L-01 through L-10), three advanced exercises for progression preparation, laboratory invariants, incident doctrine, and the submission and evaluation rubric.
+
+Candidates arrive at the laboratory after completing the handbook readings for the relevant week. The runbook assumes handbook literacy; candidates who encounter conceptual gaps consult the handbook, not the runbook. The invigilator does not explain concepts covered in the handbook.
 
 ## 2. Sovereign Pillars
 
@@ -12,326 +14,623 @@ This laboratory runbook is the sovereign procedural companion to the Double Anch
 4. Proof retention, rotation, and revocation.
 5. Cross-ledger reconciliation with cryptographic witness.
 6. Audit-chain integrity under institutional review.
-7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
+7. **Evidence over assertion.** No exercise passes on assertion alone; every pass criterion requires a machine-verifiable artefact.
+8. **Bond of Honour.** Candidates are on Bond throughout the laboratory session.
 
 ## 3. Corridor Topology
 
-The issued training environment is `corridor:sandbox:double-anchor-proofs:engineer`. Candidates receive a KoreID training persona, a faculty-issued signing handle, a bounded evidence workspace, and access only to the modules listed in the curriculum for this track. Reset discipline follows the Academy rule: evidence survives, mutable working state does not.
+### 3.1 Sandbox corridor
+
+Candidates work on the sovereign sandbox corridor `corridor:sandbox:double-anchor-proofs-e`. The corridor is isolated from production; its inventory is sandbox inventory; its counterparties are sovereign-controlled test agents.
+
+### 3.2 Sandbox credentials
+
+Each candidate receives the following at cohort opening:
+
+- KoreID persona: `persona:kn:sandbox:double-anchor-proofs:e:candidate-<NNN>`
+- Sovereign client config: `/home/candidate/.korenet/candidate-<NNN>.toml`
+- LICK key family handle: `lick-family:sandbox:double-anchor-proofs:e:<NNN>`
+- Track entitlements: `entitlement:double-anchor-proofs:sandbox:e`
+
+### 3.3 Endpoint map
+
+| Endpoint | Host |
+|---|---|
+| Gateway | `gw.sandbox.double-anchor-proofs.kore.net` |
+| KoreChain | internal via gateway |
+| KoreChain (read) | `chain.sandbox.double-anchor-proofs.kore.net` |
+| Observability | `obs.sandbox.double-anchor-proofs.kore.net` |
+| Sentinel (read) | internal via gateway |
+
+### 3.4 Reset discipline
+
+- Sessions reset on sovereign cadence (18:00 UTC daily).
+- Mid-session resets are at invigilator discretion on Bond infraction or systemic failure.
+- Reset retains evidence anchors on the sandbox KoreChain.
 
 ## 4. Pre-Flight Checklist
 
-1. Verify KoreChain is reachable and its evidence surfaces are current.
-2. Verify KoreChain.Validators is reachable and its evidence surfaces are current.
-3. Verify PostgreSQL (Fabric.Data) is reachable and its evidence surfaces are current.
-4. Verify KoreChain is reachable and its evidence surfaces are current.
-5. Verify KoreChain.Validators is reachable and its evidence surfaces are current.
-6. Verify PostgreSQL (Fabric.Data) is reachable and its evidence surfaces are current.
-7. Verify KoreChain is reachable and its evidence surfaces are current.
-8. Verify KoreChain.Validators is reachable and its evidence surfaces are current.
-9. Verify PostgreSQL (Fabric.Data) is reachable and its evidence surfaces are current.
-10. Verify KoreChain is reachable and its evidence surfaces are current.
-11. Verify KoreChain.Validators is reachable and its evidence surfaces are current.
-12. Verify PostgreSQL (Fabric.Data) is reachable and its evidence surfaces are current.
-13. Verify KoreChain is reachable and its evidence surfaces are current.
-14. Verify KoreChain.Validators is reachable and its evidence surfaces are current.
-15. Verify PostgreSQL (Fabric.Data) is reachable and its evidence surfaces are current.
+1. Candidate handle issued and acknowledged.
+2. Workstation NTP-synced; clock drift under 100 ms.
+3. Sovereign client SDK installed and verified at current version.
+4. LICK key family provisioned; candidate signs a known test body and verifies against `KoreChain`.
+5. KoreID persona certificate valid and visible in the entitlement endpoint.
+6. Track entitlements visible: `entitlement:double-anchor-proofs:sandbox:e`.
+7. Corridor manifest version recorded for the session log.
+8. Sandbox gateway health returns 200 on `/v1/health`.
+9. Sandbox `KoreChain` health returns 200 via gateway.
+10. Sandbox KoreChain reader reachable; last anchor within 15 minutes.
+11. Observability dashboard loaded; candidate identifies own spans.
+12. Sentinel case dashboard loaded; candidate confirms zero open cases.
+13. Evidence folder created: `/home/candidate/evidence/<exercise>/`.
+14. Invigilator acknowledgement recorded on Bond ledger.
+15. Candidate recites Bond of Honour; invigilator counter-signs.
 
 ## 5. Lab Exercises
 
-### 5.1 L-01 - DoubleAnchorReceipt
+### 5.1 L-01 — DoubleAnchorReceipt
 
-Outcome mapping: `LO-DAP-E-01`.
+**Outcome mapping.** LO-DAP-E-01.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreChain` evidence surface are active and attributable.
+**Objective.** Demonstrate sovereign handling of `DoubleAnchorReceipt` within `KoreChain`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-Objective: inspect or operate `DoubleAnchorReceipt` in `KoreChain` and show why the following concept description matters in practice: Pair (DB write, chain anchor) emitted atomically..
+**Pre-conditions.** Pre-flight complete.
 
-Procedure:
+**Sovereign commands.**
 
-1. Open the issued corridor or workshop lane for `KoreChain`.
-2. Retrieve the signed identifier or evidence reference for `DoubleAnchorReceipt`.
-3. Compare observed state against the doctrinal pillar 'Atomic double-anchor — DB write and chain anchor as one receipt.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+```bash
+korecli double-anchor-proofs review \
+  --corridor corridor:sandbox:double-anchor-proofs-e \
+  --concept doubleanchorreceipt \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-01/result.json
+```
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Expected observable state.**
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `DoubleAnchorReceipt` and produces a complete submission bundle.
+- Gateway accepts the LICK-signed envelope.
+- `KoreChain` processes the request; state transitions to the expected ordinal.
+- A `DoubleAnchorReceipt` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Pass criteria.**
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `DoubleAnchorReceipt` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.
+- Sentinel confirms zero new open cases after exercise completion.
 
-Estimated time budget: 38 minutes.
-### 5.2 L-02 - MerkleRoot
+**Failure branches.**
 
-Outcome mapping: `LO-DAP-E-02`.
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreChain.Validators` evidence surface are active and attributable.
+**Evidentiary artefacts.**
 
-Objective: inspect or operate `MerkleRoot` in `KoreChain.Validators` and show why the following concept description matters in practice: Committed root over a block of sovereign events..
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `DoubleAnchorReceipt` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-01/`.
 
-Procedure:
+**Time budget.** 40 minutes.
 
-1. Open the issued corridor or workshop lane for `KoreChain.Validators`.
-2. Retrieve the signed identifier or evidence reference for `MerkleRoot`.
-3. Compare observed state against the doctrinal pillar 'Merkle root construction and witness retention.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+### 5.2 L-02 — MerkleRoot
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `MerkleRoot` and produces a complete submission bundle.
+**Outcome mapping.** LO-DAP-E-02.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Objective.** Demonstrate sovereign handling of `MerkleRoot` within `KoreChain.Validators`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-1 passed.
 
-Estimated time budget: 41 minutes.
-### 5.3 L-03 - InclusionProof
+**Sovereign commands.**
 
-Outcome mapping: `LO-DAP-E-03`.
+```bash
+korecli double-anchor-proofs attest \
+  --corridor corridor:sandbox:double-anchor-proofs-e \
+  --concept merkleroot \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-02/result.json
+```
 
-Pre-conditions: candidate persona, corridor entitlement, and the `PostgreSQL (Fabric.Data)` evidence surface are active and attributable.
+**Expected observable state.**
 
-Objective: inspect or operate `InclusionProof` in `PostgreSQL (Fabric.Data)` and show why the following concept description matters in practice: Merkle path proving membership of a leaf in a root..
+- Gateway accepts the LICK-signed envelope.
+- `KoreChain.Validators` processes the request; state transitions to the expected ordinal.
+- A `MerkleRoot` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
 
-Procedure:
+**Pass criteria.**
 
-1. Open the issued corridor or workshop lane for `PostgreSQL (Fabric.Data)`.
-2. Retrieve the signed identifier or evidence reference for `InclusionProof`.
-3. Compare observed state against the doctrinal pillar 'Inclusion/exclusion proof production and verification.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `MerkleRoot` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Merkle root construction and witness retention.'*.
+- Sentinel confirms zero new open cases after exercise completion.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Failure branches.**
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `InclusionProof` and produces a complete submission bundle.
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Evidentiary artefacts.**
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `MerkleRoot` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-02/`.
 
-Estimated time budget: 44 minutes.
-### 5.4 L-04 - ExclusionProof
+**Time budget.** 50 minutes.
 
-Outcome mapping: `LO-DAP-E-04`.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreChain` evidence surface are active and attributable.
+### 5.3 L-03 — InclusionProof
 
-Objective: inspect or operate `ExclusionProof` in `KoreChain` and show why the following concept description matters in practice: Proof that a claimed leaf is not in a committed root..
+**Outcome mapping.** LO-DAP-E-03.
 
-Procedure:
+**Objective.** Demonstrate sovereign handling of `InclusionProof` within `PostgreSQL (Fabric.Data)`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-1. Open the issued corridor or workshop lane for `KoreChain`.
-2. Retrieve the signed identifier or evidence reference for `ExclusionProof`.
-3. Compare observed state against the doctrinal pillar 'Proof retention, rotation, and revocation.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-2 passed.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Sovereign commands.**
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `ExclusionProof` and produces a complete submission bundle.
+```bash
+korecli double-anchor-proofs anchor \
+  --corridor corridor:sandbox:double-anchor-proofs-e \
+  --concept inclusionproof \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-03/result.json
+```
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Expected observable state.**
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+- Gateway accepts the LICK-signed envelope.
+- `PostgreSQL (Fabric.Data)` processes the request; state transitions to the expected ordinal.
+- A `InclusionProof` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
 
-Estimated time budget: 47 minutes.
-### 5.5 L-05 - ProofRetentionPolicy
+**Pass criteria.**
 
-Outcome mapping: `LO-DAP-E-05`.
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `InclusionProof` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Inclusion/exclusion proof production and verification.'*.
+- Sentinel confirms zero new open cases after exercise completion.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreChain.Validators` evidence surface are active and attributable.
+**Failure branches.**
 
-Objective: inspect or operate `ProofRetentionPolicy` in `KoreChain.Validators` and show why the following concept description matters in practice: Retention schedule for proof artefacts per asset class..
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
 
-Procedure:
+**Evidentiary artefacts.**
 
-1. Open the issued corridor or workshop lane for `KoreChain.Validators`.
-2. Retrieve the signed identifier or evidence reference for `ProofRetentionPolicy`.
-3. Compare observed state against the doctrinal pillar 'Cross-ledger reconciliation with cryptographic witness.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `InclusionProof` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-03/`.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Time budget.** 30 minutes.
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `ProofRetentionPolicy` and produces a complete submission bundle.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+### 5.4 L-04 — ExclusionProof
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+**Outcome mapping.** LO-DAP-E-04.
 
-Estimated time budget: 50 minutes.
-### 5.6 L-06 - ProofRevocation
+**Objective.** Demonstrate sovereign handling of `ExclusionProof` within `KoreChain`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-Outcome mapping: `LO-DAP-E-06`.
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-3 passed.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `PostgreSQL (Fabric.Data)` evidence surface are active and attributable.
+**Sovereign commands.**
 
-Objective: inspect or operate `ProofRevocation` in `PostgreSQL (Fabric.Data)` and show why the following concept description matters in practice: Documented revocation of a previously published proof..
+```bash
+korecli double-anchor-proofs evidence \
+  --corridor corridor:sandbox:double-anchor-proofs-e \
+  --concept exclusionproof \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-04/result.json
+```
 
-Procedure:
+**Expected observable state.**
 
-1. Open the issued corridor or workshop lane for `PostgreSQL (Fabric.Data)`.
-2. Retrieve the signed identifier or evidence reference for `ProofRevocation`.
-3. Compare observed state against the doctrinal pillar 'Audit-chain integrity under institutional review.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+- Gateway accepts the LICK-signed envelope.
+- `KoreChain` processes the request; state transitions to the expected ordinal.
+- A `ExclusionProof` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Pass criteria.**
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `ProofRevocation` and produces a complete submission bundle.
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `ExclusionProof` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Proof retention, rotation, and revocation.'*.
+- Sentinel confirms zero new open cases after exercise completion.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Failure branches.**
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
 
-Estimated time budget: 53 minutes.
-### 5.7 L-07 - AnchorCompactor
+**Evidentiary artefacts.**
 
-Outcome mapping: `LO-DAP-E-07`.
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `ExclusionProof` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-04/`.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreChain` evidence surface are active and attributable.
+**Time budget.** 40 minutes.
 
-Objective: inspect or operate `AnchorCompactor` in `KoreChain` and show why the following concept description matters in practice: Periodic compaction of anchor artefacts into audit bundles..
 
-Procedure:
+### 5.5 L-05 — ProofRetentionPolicy
 
-1. Open the issued corridor or workshop lane for `KoreChain`.
-2. Retrieve the signed identifier or evidence reference for `AnchorCompactor`.
-3. Compare observed state against the doctrinal pillar 'Atomic double-anchor — DB write and chain anchor as one receipt.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+**Outcome mapping.** LO-DAP-E-05.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Objective.** Demonstrate sovereign handling of `ProofRetentionPolicy` within `KoreChain.Validators`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `AnchorCompactor` and produces a complete submission bundle.
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-4 passed.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Sovereign commands.**
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+```bash
+korecli double-anchor-proofs status \
+  --corridor corridor:sandbox:double-anchor-proofs-e \
+  --concept proofretentionpolicy \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-05/result.json
+```
 
-Estimated time budget: 56 minutes.
-### 5.8 L-08 - ChainWitness
+**Expected observable state.**
 
-Outcome mapping: `LO-DAP-E-08`.
+- Gateway accepts the LICK-signed envelope.
+- `KoreChain.Validators` processes the request; state transitions to the expected ordinal.
+- A `ProofRetentionPolicy` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreChain.Validators` evidence surface are active and attributable.
+**Pass criteria.**
 
-Objective: inspect or operate `ChainWitness` in `KoreChain.Validators` and show why the following concept description matters in practice: Independent observer co-signing external anchor confirmations..
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `ProofRetentionPolicy` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Cross-ledger reconciliation with cryptographic witness.'*.
+- Sentinel confirms zero new open cases after exercise completion.
 
-Procedure:
+**Failure branches.**
 
-1. Open the issued corridor or workshop lane for `KoreChain.Validators`.
-2. Retrieve the signed identifier or evidence reference for `ChainWitness`.
-3. Compare observed state against the doctrinal pillar 'Merkle root construction and witness retention.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Evidentiary artefacts.**
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `ChainWitness` and produces a complete submission bundle.
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `ProofRetentionPolicy` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-05/`.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Time budget.** 50 minutes.
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
 
-Estimated time budget: 59 minutes.
-### 5.9 L-09 - HashChainLedger
+### 5.6 L-06 — ProofRevocation
 
-Outcome mapping: `LO-DAP-E-09`.
+**Outcome mapping.** LO-DAP-E-06.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `PostgreSQL (Fabric.Data)` evidence surface are active and attributable.
+**Objective.** Demonstrate sovereign handling of `ProofRevocation` within `PostgreSQL (Fabric.Data)`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-Objective: inspect or operate `HashChainLedger` in `PostgreSQL (Fabric.Data)` and show why the following concept description matters in practice: SHA-256 forward-chained audit log..
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-5 passed.
 
-Procedure:
+**Sovereign commands.**
 
-1. Open the issued corridor or workshop lane for `PostgreSQL (Fabric.Data)`.
-2. Retrieve the signed identifier or evidence reference for `HashChainLedger`.
-3. Compare observed state against the doctrinal pillar 'Inclusion/exclusion proof production and verification.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+```bash
+korecli double-anchor-proofs review \
+  --corridor corridor:sandbox:double-anchor-proofs-e \
+  --concept proofrevocation \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-06/result.json
+```
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Expected observable state.**
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `HashChainLedger` and produces a complete submission bundle.
+- Gateway accepts the LICK-signed envelope.
+- `PostgreSQL (Fabric.Data)` processes the request; state transitions to the expected ordinal.
+- A `ProofRevocation` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Pass criteria.**
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `ProofRevocation` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Audit-chain integrity under institutional review.'*.
+- Sentinel confirms zero new open cases after exercise completion.
 
-Estimated time budget: 62 minutes.
-### 5.10 L-10 - RootCommitSchedule
+**Failure branches.**
 
-Outcome mapping: `LO-DAP-E-10`.
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreChain` evidence surface are active and attributable.
+**Evidentiary artefacts.**
 
-Objective: inspect or operate `RootCommitSchedule` in `KoreChain` and show why the following concept description matters in practice: Cadence at which roots are committed and externally anchored..
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `ProofRevocation` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-06/`.
 
-Procedure:
+**Time budget.** 30 minutes.
 
-1. Open the issued corridor or workshop lane for `KoreChain`.
-2. Retrieve the signed identifier or evidence reference for `RootCommitSchedule`.
-3. Compare observed state against the doctrinal pillar 'Proof retention, rotation, and revocation.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+### 5.7 L-07 — AnchorCompactor
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `RootCommitSchedule` and produces a complete submission bundle.
+**Outcome mapping.** LO-DAP-E-07.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Objective.** Demonstrate sovereign handling of `AnchorCompactor` within `KoreChain`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-6 passed.
 
-Estimated time budget: 65 minutes.
+**Sovereign commands.**
 
+```bash
+korecli double-anchor-proofs attest \
+  --corridor corridor:sandbox:double-anchor-proofs-e \
+  --concept anchorcompactor \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-07/result.json
+```
 
-## 6. Advanced Exercises
+**Expected observable state.**
 
-1. Advanced drill on `DisputeResolutionPack` under mixed evidence and escalated review posture.
-2. Advanced drill on `ProofPortal` under mixed evidence and escalated review posture.
-3. Advanced drill on `AuditBundleEnvelope` under mixed evidence and escalated review posture.
+- Gateway accepts the LICK-signed envelope.
+- `KoreChain` processes the request; state transitions to the expected ordinal.
+- A `AnchorCompactor` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
+
+**Pass criteria.**
+
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `AnchorCompactor` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.
+- Sentinel confirms zero new open cases after exercise completion.
+
+**Failure branches.**
+
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
+
+**Evidentiary artefacts.**
+
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `AnchorCompactor` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-07/`.
+
+**Time budget.** 40 minutes.
+
+
+### 5.8 L-08 — ChainWitness
+
+**Outcome mapping.** LO-DAP-E-08.
+
+**Objective.** Demonstrate sovereign handling of `ChainWitness` within `KoreChain.Validators`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
+
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-7 passed.
+
+**Sovereign commands.**
+
+```bash
+korecli double-anchor-proofs anchor \
+  --corridor corridor:sandbox:double-anchor-proofs-e \
+  --concept chainwitness \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-08/result.json
+```
+
+**Expected observable state.**
+
+- Gateway accepts the LICK-signed envelope.
+- `KoreChain.Validators` processes the request; state transitions to the expected ordinal.
+- A `ChainWitness` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
+
+**Pass criteria.**
+
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `ChainWitness` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.
+- Sentinel confirms zero new open cases after exercise completion.
+
+**Failure branches.**
+
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
+
+**Evidentiary artefacts.**
+
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `ChainWitness` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-08/`.
+
+**Time budget.** 50 minutes.
+
+
+### 5.9 L-09 — HashChainLedger
+
+**Outcome mapping.** LO-DAP-E-09.
+
+**Objective.** Demonstrate sovereign handling of `HashChainLedger` within `PostgreSQL (Fabric.Data)`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
+
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-8 passed.
+
+**Sovereign commands.**
+
+```bash
+korecli double-anchor-proofs evidence \
+  --corridor corridor:sandbox:double-anchor-proofs-e \
+  --concept hashchainledger \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-09/result.json
+```
+
+**Expected observable state.**
+
+- Gateway accepts the LICK-signed envelope.
+- `PostgreSQL (Fabric.Data)` processes the request; state transitions to the expected ordinal.
+- A `HashChainLedger` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
+
+**Pass criteria.**
+
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `HashChainLedger` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Merkle root construction and witness retention.'*.
+- Sentinel confirms zero new open cases after exercise completion.
+
+**Failure branches.**
+
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
+
+**Evidentiary artefacts.**
+
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `HashChainLedger` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-09/`.
+
+**Time budget.** 30 minutes.
+
+
+### 5.10 L-10 — RootCommitSchedule
+
+**Outcome mapping.** LO-DAP-E-10.
+
+**Objective.** Demonstrate sovereign handling of `RootCommitSchedule` within `KoreChain`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
+
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-9 passed.
+
+**Sovereign commands.**
+
+```bash
+korecli double-anchor-proofs status \
+  --corridor corridor:sandbox:double-anchor-proofs-e \
+  --concept rootcommitschedule \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-10/result.json
+```
+
+**Expected observable state.**
+
+- Gateway accepts the LICK-signed envelope.
+- `KoreChain` processes the request; state transitions to the expected ordinal.
+- A `RootCommitSchedule` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
+
+**Pass criteria.**
+
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `RootCommitSchedule` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Inclusion/exclusion proof production and verification.'*.
+- Sentinel confirms zero new open cases after exercise completion.
+
+**Failure branches.**
+
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
+
+**Evidentiary artefacts.**
+
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `RootCommitSchedule` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-10/`.
+
+**Time budget.** 40 minutes.
+
+
+
+## 6. Advanced Exercises (Progression Preparation)
+
+### 6.1 AL-01 — Advanced: DisputeResolutionPack
+
+**Objective.** Explore edge-case behaviour of `DisputeResolutionPack` in `KoreChain.Validators`.  This exercise is unguided; the candidate works without step-by-step prompts and produces an evidence bundle meeting the next-tier standard.
+
+**Scenario hint.** Invoke `DisputeResolutionPack` in a way that produces a `CASE_ELEVATED` in Sentinel, then document the recovery path without invoking `SovereignIntervention`. The candidate must demonstrate that the recovery path is sovereign, attributable, and anchored.
+
+**Time budget.** 45 minutes.
+
+
+### 6.2 AL-02 — Advanced: ProofPortal
+
+**Objective.** Explore edge-case behaviour of `ProofPortal` in `PostgreSQL (Fabric.Data)`.  This exercise is unguided; the candidate works without step-by-step prompts and produces an evidence bundle meeting the next-tier standard.
+
+**Scenario hint.** Invoke `ProofPortal` in a way that produces a `CASE_ELEVATED` in Sentinel, then document the recovery path without invoking `SovereignIntervention`. The candidate must demonstrate that the recovery path is sovereign, attributable, and anchored.
+
+**Time budget.** 45 minutes.
+
+
+### 6.3 AL-03 — Advanced: AuditBundleEnvelope
+
+**Objective.** Explore edge-case behaviour of `AuditBundleEnvelope` in `KoreChain`.  This exercise is unguided; the candidate works without step-by-step prompts and produces an evidence bundle meeting the next-tier standard.
+
+**Scenario hint.** Invoke `AuditBundleEnvelope` in a way that produces a `CASE_ELEVATED` in Sentinel, then document the recovery path without invoking `SovereignIntervention`. The candidate must demonstrate that the recovery path is sovereign, attributable, and anchored.
+
+**Time budget.** 45 minutes.
+
+
 
 ## 7. Laboratory Invariants
 
-1. Preserve attributable evidence for `DoubleAnchorReceipt` at every step.
-2. Preserve attributable evidence for `MerkleRoot` at every step.
-3. Preserve attributable evidence for `InclusionProof` at every step.
-4. Preserve attributable evidence for `ExclusionProof` at every step.
-5. Preserve attributable evidence for `ProofRetentionPolicy` at every step.
-6. Preserve attributable evidence for `ProofRevocation` at every step.
+The following invariants must hold at the end of every session:
+
+1. `DoubleAnchorReceipt` records must always reach an anchored state before being accepted as sovereign evidence.
+2. `MerkleRoot` records must always reach an anchored state before being accepted as sovereign evidence.
+3. `InclusionProof` records must always reach an anchored state before being accepted as sovereign evidence.
+4. `ExclusionProof` records must always reach an anchored state before being accepted as sovereign evidence.
+5. `ProofRetentionPolicy` records must always reach an anchored state before being accepted as sovereign evidence.
+6. `ProofRevocation` records must always reach an anchored state before being accepted as sovereign evidence.
+7. `AnchorCompactor` records must always reach an anchored state before being accepted as sovereign evidence.
+8. No candidate persona has an open Sentinel case from a production-equivalent operation.
+9. Every exercise evidence bundle is signed, dated, and archived at session end.
+10. The invigilator has countersigned the session close on the Bond ledger.
 
 ## 8. Incident Doctrine
 
-If the corridor, workshop surface, or role lane behaves unexpectedly, the candidate pauses immediately, records the last healthy identifier set, timestamps the deviation, captures the affected module, and alerts the invigilator. No candidate may improvise escalation powers or rewrite evidence after the fact.
+If a systemic incident occurs during a lab session, candidates:
+
+1. Stop the current exercise immediately; preserve the current state.
+2. Inform the invigilator at once.
+3. The invigilator opens a session incident record in the Bond ledger.
+4. Candidates do not attempt workarounds; all actions are logged.
+5. The invigilator escalates to the Academy infrastructure team.
+6. Time lost to a systemic incident is credited by the Board of Examiners on application.
 
 ## 9. Submission and Evaluation Rubric
 
-| Dimension | Weight |
+After each session, candidates archive evidence bundles and submit via the Academy Corridor for evaluation.
+
+| Criterion | Weight |
 |---|---:|
-| Corridor and entitlement discipline | 20% |
-| Evidence and identifier quality | 20% |
-| Doctrinal reasoning | 20% |
-| Module-state interpretation | 20% |
-| Submission quality | 20% |
+| Evidence artefact present and machine-verifiable | 30% |
+| Correct state transitions documented | 25% |
+| Doctrinal pillar cited correctly | 20% |
+| Failure branches explored and documented | 15% |
+| Bond of Honour maintained throughout | 10% |
 
-## 10. References
+Pass threshold per session: 60%. Candidates failing a session may re-sit with fresh evidence under invigilator supervision.
 
-1. docs/whitepapers/korechain-certification.md
-2. docs/whitepapers/build/courses/curriculum.py
-3. ISO 20022 — asset tokenisation messaging
-4. Basel Committee — cryptoasset prudential treatment
-5. NIST SP 800-107 (hash function security recommendations)
-6. RFC 6962 (Certificate Transparency, Merkle tree patterns)
-7. ISO/IEC 27037 (digital evidence handling)
-8. KoreChain doctrine and production operating notes
-9. KoreChain.Validators doctrine and production operating notes
-10. PostgreSQL (Fabric.Data) doctrine and production operating notes
+## 10. Closing Statement
 
-## 11. Closing Statement
+The laboratory exercises in this runbook anchor the candidate's doctrinal understanding to production-faithful experience. Every exercise produces evidence; every piece of evidence is sovereign. The standard set here is the standard maintained throughout the holder's career.
 
-The laboratory component exists to teach candidates how to handle real subsystem evidence under institutional discipline. The candidate who completes it can work inside the track's corridor without losing attribution, doctrine, or reviewability.
+*End of lab runbook.*

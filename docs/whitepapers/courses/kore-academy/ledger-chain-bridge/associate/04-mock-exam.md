@@ -274,12 +274,21 @@ Candidate identifies missing epoch reference and signer count.
 | C | 15% | 30 |
 | D | 20% | 40 |
 
-## 9. Appeals Doctrine
+## 9. Marking Guidance
+
+Strong answers identify the decisive proof surface, distinguish committed from
+provisional evidence, and explain what can be safely asserted at Associate tier.
+
+Top scripts also make the closure threshold explicit. Weak scripts often find
+the right issue but never say which checkpoint, receipt, observer record, or
+proof branch would justify the conclusion.
+
+## 10. Appeals Doctrine
 
 Appeals must identify the question, the candidate answer, and the alleged
 marking inconsistency. General dissatisfaction is not grounds for appeal.
 
-## 10. Closing Statement
+## 11. Closing Statement
 
 The mock examination conditions the candidate to answer with evidence,
 subsystems, and doctrinal precision. Passing it signals readiness for the live

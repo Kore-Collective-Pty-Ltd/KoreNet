@@ -31,5 +31,6 @@
 
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
+    <ProjectReference Include="../KoreNet.Shared/KoreNet.Shared.csproj" />
   </ItemGroup>
 </Project>

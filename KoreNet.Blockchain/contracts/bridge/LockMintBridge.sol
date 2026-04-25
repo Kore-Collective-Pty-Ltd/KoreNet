@@ -2,10 +2,9 @@
 pragma solidity ^0.8.24;
 
 import "@openzeppelin/contracts/access/AccessControl.sol";
-import "@openzeppelin/contracts/utils/Pausable.sol";
-import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/security/Pausable.sol";
+import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
 import "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
-import "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
 
 import "./WrappedAsset.sol";
 
@@ -28,7 +27,6 @@ import "./WrappedAsset.sol";
  */
 contract LockMintBridge is AccessControl, Pausable, ReentrancyGuard {
     using ECDSA for bytes32;
-    using MessageHashUtils for bytes32;
 
     // ── roles ──────────────────────────────────────────────────────────────
     bytes32 public constant PAUSER_ROLE  = keccak256("PAUSER_ROLE");
@@ -302,7 +300,7 @@ contract LockMintBridge is AccessControl, Pausable, ReentrancyGuard {
         require(signatures.length >= threshold, "lmb: too few sigs");
         require(!usedAttestations[digest], "lmb: digest-replay");
 
-        bytes32 ethHash = digest.toEthSignedMessageHash();
+        bytes32 ethHash = ECDSA.toEthSignedMessageHash(digest);
 
         address[] memory seen = new address[](signatures.length);
         uint256 validCount = 0;

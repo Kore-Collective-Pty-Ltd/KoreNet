@@ -22,4 +22,12 @@
     <ProjectReference Include="..\KoreNet.Approvals.Infrastructure\KoreNet.Approvals.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="..\..\..\..\artifacts\isin_registration_proof_20260424T121636Z.json">
+      <Link>artifacts\isin_registration_proof_20260424T121636Z.json</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>

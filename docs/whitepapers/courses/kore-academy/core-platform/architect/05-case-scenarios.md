@@ -20,6 +20,11 @@ The required answer structure is: proposed design summary, governing doctrine,
 principal defect or acceptance condition, expected runtime consequence,
 escalation path, and minimum evidence required before implementation.
 
+The panel should require a full architectural defence: constitutional question,
+design ruling, authority consequence, evidence consequence, and ratification or
+rollback path. A candidate who only critiques style has not completed the
+Architect task.
+
 ## 4. Cases
 
 ### 4.1 CP-X-01 — Regional Replay Split
@@ -61,11 +66,21 @@ Model defence: reject. Release authority must be explicit, lawful, and evidenced
 For each case, the panel should also test whether the candidate can identify a
 safer redesign rather than merely issuing a flat refusal.
 
-## 5. Composite Defence Drill
+## 5. Panel Challenge Prompts
+
+Panels should press candidates on:
+
+1. The governing doctrine actually controlling the decision.
+2. The single disqualifying defect or acceptance condition.
+3. The authority, evidence, or readiness harm if accepted unchanged.
+4. The proving artefact needed before implementation.
+5. The redesign or rollback path if the proposal fails.
+
+## 6. Composite Defence Drill
 
 Candidates assess a package combining topology change, signing adjustment, and go-live pressure. They must identify which defect is disqualifying and which can be redesigned.
 
-## 6. Evidentiary Recording
+## 7. Evidentiary Recording
 
 Panels must record proposal, questions, candidate judgement, doctrinal basis, and final disposition.
 
@@ -74,6 +89,16 @@ disqualifying defect early, whether the candidate widened scope unnecessarily,
 and whether the candidate preserved the canonical state and authority vocabulary
 under pressure.
 
-## 7. Closing Statement
+## 8. Panel Notes
+
+Reward candidates who can refuse unsafe structure cleanly and still offer a
+bounded redesign. Penalise answers that confuse resilience language with lawful
+authority, or speed with readiness.
+
+Top marks go to candidates who explain how the system remains defensible after
+scale, failover, and audit reconstruction rather than simply describing how the
+proposal might work on a good day.
+
+## 9. Closing Statement
 
 Architect case defence proves whether the candidate can stop unsafe system change before it enters the sovereign runtime.

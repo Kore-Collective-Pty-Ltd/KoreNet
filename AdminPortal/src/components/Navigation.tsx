@@ -70,6 +70,8 @@ export const Navigation: React.FC<NavigationProps> = ({
     { id: 'users',      label: 'User Management', icon: <Users size={20} />,   path: '/users' },
     { id: 'security',   label: 'Security Rights', icon: <Lock size={20} />,    path: '/security' },
     { id: 'monitoring', label: 'System Monitoring',icon: <Monitor size={20} />,path: '/monitoring' },
+    { id: 'approvals-console', label: 'Request Approvals', icon: <Activity size={20} />, path: '/approvals-console' },
+    { id: 'instrument-searchability', label: 'ISIN Searchability', icon: <Search size={20} />, path: '/instrument-searchability' },
   ];
 
   const groupedDashboards = dashboards.reduce((acc, dashboard) => {

@@ -52,11 +52,12 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 # CONFIGURATION
 # =============================================================================
 
-# API Base URL — configurable per environment
-if os.getenv("ENVIRONMENT") == "development":
-    KORENET_API_URL = os.getenv("KORENET_API_URL", "http://localhost:8081")
-else:
-    KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+# API Base URL — production-safe by default
+KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+if KORENET_API_URL.startswith("http://") and os.getenv("ENVIRONMENT") != "development":
+    raise RuntimeError("KORENET_API_URL must use HTTPS outside development")
+if "localhost" in KORENET_API_URL.lower() and os.getenv("ENVIRONMENT") != "development":
+    raise RuntimeError("localhost KoreNet API endpoints are forbidden outside development")
 
 INVESTEC_OPENBANKING_URL = f"{KORENET_API_URL}/api/investec/openbanking"
 INVESTEC_API_BASE = "https://openapi.investec.com"

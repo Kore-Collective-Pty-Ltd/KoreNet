@@ -4,10 +4,9 @@ pragma solidity ^0.8.24;
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import "@openzeppelin/contracts/access/AccessControl.sol";
-import "@openzeppelin/contracts/utils/Pausable.sol";
-import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/security/Pausable.sol";
+import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
 import "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
-import "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
 
 /**
  * @title EscrowVault
@@ -40,7 +39,6 @@ import "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
 contract EscrowVault is AccessControl, Pausable, ReentrancyGuard {
     using SafeERC20 for IERC20;
     using ECDSA for bytes32;
-    using MessageHashUtils for bytes32;
 
     // ── roles ──────────────────────────────────────────────────────────────
     bytes32 public constant PAUSER_ROLE  = keccak256("PAUSER_ROLE");
@@ -274,7 +272,7 @@ contract EscrowVault is AccessControl, Pausable, ReentrancyGuard {
         require(signatures.length >= threshold, "vault: too few sigs");
         require(!usedAttestations[digest], "vault: digest-replay");
 
-        bytes32 ethHash = digest.toEthSignedMessageHash();
+        bytes32 ethHash = ECDSA.toEthSignedMessageHash(digest);
 
         address[] memory seen = new address[](signatures.length);
         uint256 validCount = 0;

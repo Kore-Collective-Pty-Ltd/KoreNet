@@ -1,0 +1,34 @@
+{
+  "artefact_type": "NCD_CERTIFICATE",
+  "ncd_id": "ABN-NCD-20260424-56793461",
+  "kore_id": "KORE-NCD-0B333E78-B87D",
+  "uetr": "20cc046f-f777-424d-b8d1-f3c84f5bd1f5",
+  "isin": "B074A3B23046",
+  "coreledger_isin": "CLBK2026042455C04C",
+  "issuer": {
+    "bank_name": "ABN AMRO Bank N.V.",
+    "swift": "ABNANL2A",
+    "address": "Gustav Mahlerlaan 10, 1082 PP Amsterdam, Netherlands",
+    "jurisdiction": "Netherlands"
+  },
+  "holder": {
+    "name": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07",
+    "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4"
+  },
+  "instrument": {
+    "principal": 1150000000000,
+    "currency": "EUR",
+    "rate": "5.00% per annum",
+    "term": "5 Years",
+    "issue_date": "2026-04-24",
+    "maturity_date": "2031-04-23",
+    "status": "ISSUED | ACTIVE | ANCHORED"
+  },
+  "hashes": {
+    "cert_hash": "8dbd44f1f596afe2a1deb3307f069df93b6b30b2c44ae28998885a67ae680a94",
+    "anchor": "6a106713618fdd06ea6ece36dbc4217336cfb3b189570ba1df6de23ce351e13d",
+    "lick_sig": "3c3268e4d3ed2b66d2a5092ea7d2171e51495e66a80a468dea5f5845b828d1b7"
+  },
+  "generated_at": "2026-04-24T23:45:18Z"
+}

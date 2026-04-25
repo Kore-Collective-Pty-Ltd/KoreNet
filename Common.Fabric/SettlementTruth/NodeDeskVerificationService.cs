@@ -12,6 +12,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Messaging;
 using Common.Fabric.DLT;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace Common.Fabric.SettlementTruth
@@ -167,6 +168,7 @@ namespace Common.Fabric.SettlementTruth
         private readonly IAuditTrail _auditTrail;
         private readonly ILickSigner _lickSigner;
         private readonly IMessageBus _messageBus;
+        private readonly IConfiguration _configuration;
 
         // In-memory storage for node desk states
         private static readonly Dictionary<string, NodeDeskState> _nodeDeskStates = new();
@@ -176,12 +178,18 @@ namespace Common.Fabric.SettlementTruth
             ILogger<NodeDeskVerificationService> logger,
             IAuditTrail auditTrail,
             ILickSigner lickSigner,
-            IMessageBus messageBus)
+            IMessageBus messageBus,
+            IConfiguration configuration)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _lickSigner = lickSigner;
             _messageBus = messageBus;
+            _configuration = configuration;
+
+            SettlementTruthProductionGuard.EnsurePersistentStoreConfigured(
+                _configuration,
+                nameof(NodeDeskVerificationService));
         }
 
         public async Task<NodeDeskSubmissionResult> SubmitToNodeDeskAsync(

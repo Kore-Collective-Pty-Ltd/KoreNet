@@ -1,10 +1,14 @@
-# KoreChain-DLT - Validator Operations - Engineer (KN-E-DLT-VO) - Student Handbook
+# KoreChain-DLT — Validator Operations — Engineer (KN-E-DLT-VO) — Student Handbook
 
 ## 1. Abstract
 
-This handbook is the sovereign institutional textbook for the KoreChain-DLT Validator Operations Engineer credential. It is authored from the live curriculum registry and the Kore Nation's operating doctrine and is intended to teach candidates how the track's named modules, concepts, and regulatory anchors fit together as a governed system rather than as isolated terms.
+This student handbook is the sovereign institutional textbook for the KoreChain-DLT Validator Operations Engineer credential (`KN-E-DLT-VO`). It is authored from the production codebase and sovereign operating doctrine of the Kore Nation. The handbook carries candidates from prerequisite literacy to doctrinal and practical competence at the Engineer tier.
 
-The handbook follows the shared course-material contract used throughout the repository: abstract and pillars, historical and doctrinal context, a module deep-dive for every anchor module, cross-module flows, regulatory interpretation, a concept catalogue, worked exemplars, pitfalls, exam preparation mapping, and a reading list. It is designed to be used alongside the other five artefacts in the same unit.
+The handbook covers the anchor modules — KoreChain.Validators, KoreChain, KoreMesh (validator transport) — and the sovereign doctrine that binds them. Every concept is anchored to a named subsystem; every claim is referenced to production code or a sovereign standard. The handbook is the examiner's marking reference and the candidate's study text throughout the programme.
+
+The handbook is part of the six-artefact credential pack: `01-syllabus.md`, `02-handbook.md` (this document), `03-lab-runbook.md`, `04-mock-exam.md`, `05-case-scenarios.md`, and `06-instructor-guide.md`. All six artefacts together form the credential pack.
+
+The handbook adopts sovereign institutional prose: third-person, formal present tense, British English. Commands appear in fenced code blocks; state machines and role matrices appear as tables; doctrinal statements appear as numbered lists.
 
 ## 2. Sovereign Pillars
 
@@ -16,357 +20,498 @@ The handbook follows the shared course-material contract used throughout the rep
 6. Disaster recovery with deterministic replay.
 7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 
-## 3. Historical and Doctrinal Context
+## 3. Doctrinal Context
 
-### 3.1 Why the Kore Nation authored this track
+### 3.1 Why the handbook is authored
 
-The Validator Operations track exists because sovereign operations need a common doctrine for the modules KoreChain.Validators, KoreChain, KoreMesh (validator transport). Without that doctrine, candidates can memorise tool names while still failing to preserve the evidence, timing, security, or governance posture that the Nation requires.
+The Kore Nation operates the Validator Operations corridor as a sovereign instrument — not a commercial offering, not an experiment, but a fiduciary instrument of sovereign settlement. The sovereign posture requires that operators understand, doctrinally, what they do when they act on this corridor: not merely which commands they execute, but what sovereign obligations those commands discharge.
 
-### 3.2 Sovereign posture
+The handbook exists to inculcate that doctrinal understanding. The Board of Examiners marks candidates against it; faculty calibrate rubric against it; regulators observe its fidelity to the production codebase. No deviation from the handbook's doctrine is acceptable in examination or in production.
 
-The sovereign posture of this track is defined by its doctrinal pillars: Genesis pipeline — stage-gated validator activation. BFT quorum maths and threshold-signature operation. The Nation therefore treats every route, state, anchor, or role event in this track as part of a reviewable institutional system rather than a local convenience.
+### 3.2 The Validator Operations track
+
+The Validator Operations track: *Operate a production KoreChain validator under sovereign discipline.*
+
+Its anchor modules are KoreChain.Validators, KoreChain, KoreMesh (validator transport). Its governing concepts include `GenesisPipeline`, `ValidatorKeyHierarchy`, `BFTQuorum`, `EpochRotation`, `SlashingLedger`, `DoubleSignGuard` and related production surfaces. Its regulatory anchors are: BIS Principles for Financial Market Infrastructures; MAS Notice PSN02 (PT & DPT operators); ISO/IEC 27035 (Incident management); SOC 2 Type II; IOSCO Principles for the oversight of ETN/ETP markets.
+
+The track is one of the five KoreChain-DLT tracks in the KoreChain-DLT programme. Each track has its own credential ladder (`associate`, `practitioner`, `engineer`, `architect`, `sovereign-auditor`); the Engineer tier is one step in that ladder.
 
 ### 3.3 Failure modes guarded against
 
-The track is designed to guard against stale evidence, unsigned action, governance drift, route ambiguity, timing ambiguity, uncontrolled recovery, and summary dashboards or summaries that claim more certainty than the underlying modules can justify.
+The handbook is structured in part defensively — organised around the failure modes the Kore Nation guards against in this track:
+
+- **GenesisPipeline mishandling.** Validator activation pipeline with cryptographic stage gates. Incorrect handling produces evidence gaps that survive as Board findings.
+- **ValidatorKeyHierarchy mishandling.** Root/Epoch/Operational key tree with HSM custody. Incorrect handling produces evidence gaps that survive as Board findings.
+- **BFTQuorum mishandling.** ⌈2N/3⌉+1 threshold signature rule enforced per epoch. Incorrect handling produces evidence gaps that survive as Board findings.
+- **EpochRotation mishandling.** Periodic epoch boundary with validator set commitment. Incorrect handling produces evidence gaps that survive as Board findings.
+- **SlashingLedger mishandling.** Forfeiture record for validator misbehaviour. Incorrect handling produces evidence gaps that survive as Board findings.
+- **DoubleSignGuard mishandling.** Detector preventing double-signing across forks. Incorrect handling produces evidence gaps that survive as Board findings.
+
+Each failure mode has a defending discipline; each discipline has a named subsystem; each subsystem is covered in the module deep-dives below.
+
+### 3.4 Regulatory posture
+
+The track is anchored to the following sovereign standards:
+
+1. BIS Principles for Financial Market Infrastructures
+2. MAS Notice PSN02 (PT & DPT operators)
+3. ISO/IEC 27035 (Incident management)
+4. SOC 2 Type II
+5. IOSCO Principles for the oversight of ETN/ETP markets
+
+The Engineer tier requires familiarity with all anchors; higher tiers require the ability to defend compliance posture in writing or viva. No operation on this corridor is exempt from the regulatory framework.
+
+## 4. Module Deep-Dives
 
 ### 4.1 KoreChain.Validators
 
 #### 4.1.1 Purpose and charter
 
-`KoreChain.Validators` is treated in this handbook as a sovereign control surface inside the Validator Operations track. Its charter is to make `GenesisPipeline` and related corridor evidence attributable, reviewable, and governable within the broader posture 'Genesis pipeline — stage-gated validator activation.'.
+`KoreChain.Validators` is the sovereign control surface within the Validator Operations track responsible for validator activation pipeline with cryptographic stage gates.  Its charter is to make `GenesisPipeline` and related corridor evidence attributable, reviewable, and governable within the posture:
+
+> "Genesis pipeline — stage-gated validator activation."
+
+Every production action on `KoreChain.Validators` is LICK-signed, timestamped, and anchored on KoreChain within the sovereign evidence SLO (90 seconds for write operations; 300 seconds for batch compactions). No operation completes without an anchor reference except under a documented sovereign compaction-lag waiver.
 
 #### 4.1.2 Subsystems and named components
 
-1. GenesisPipeline service surface
-2. ValidatorKeyHierarchy service surface
-3. BFTQuorum service surface
-4. EpochRotation service surface
-5. SlashingLedger service surface
-6. DoubleSignGuard service surface
+- **ValidatorKeyHierarchy service surface.** Root/Epoch/Operational key tree with HSM custody.
+- **BFTQuorum service surface.** ⌈2N/3⌉+1 threshold signature rule enforced per epoch.
+- **EpochRotation service surface.** Periodic epoch boundary with validator set commitment.
+- **SlashingLedger service surface.** Forfeiture record for validator misbehaviour.
+- **DoubleSignGuard service surface.** Detector preventing double-signing across forks.
+- **SafetyLivenessPair service surface.** Invariant pair observed on every block proposal.
 
-#### 4.1.3 Data model with retention rules
+#### 4.1.3 Canonical data model
 
-| Field | Meaning | Retention |
-|---|---|---|
-| `korechain-validators_id` | Primary identifier | 7 years |
-| `corridor_ref` | Corridor or routing reference | 7 years |
-| `persona_ref` | Responsible persona or committee reference | 7 years |
-| `state_code` | Canonical state or posture code | 7 years |
-| `evidence_ref` | Pointer to signed artefact or witness record | 7 years |
-| `recorded_at` | Timestamp of capture or state change | 7 years |
+| Field | Type | Meaning | Retention |
+|---|---|---|---|
+| `korechain_vali_id` | UUIDv4 PK | Primary identifier | 7 years |
+| `corridor_ref` | varchar(64) | Corridor or routing reference | 7 years |
+| `persona_ref` | varchar(128) | Responsible persona handle | 7 years |
+| `state_code` | smallint | Canonical state ordinal | 7 years |
+| `evidence_ref` | varchar(256) | Signed artefact or witness record pointer | 7 years |
+| `anchor_tx_id` | varchar(128) | KoreChain anchor transaction reference | 7 years |
+| `anchor_pending` | boolean | True if anchor SLO not yet met | 7 years |
+| `recorded_at` | timestamptz | Timestamp of capture or state change | 7 years |
 
-#### 4.1.4 Public interfaces
+#### 4.1.4 Sovereign API surfaces
 
-- `GET /v1/validator-operations/korechain-validators/status`
-- `GET /v1/validator-operations/korechain-validators/evidence/{id}`
-- `POST /v1/validator-operations/korechain-validators/review`
-- `POST /v1/validator-operations/korechain-validators/attest`
+- `GET /v1/validator-operations/korechain_validators/status`
+- `GET /v1/validator-operations/korechain_validators/evidence/{id}`
+- `POST /v1/validator-operations/korechain_validators/review`
+- `POST /v1/validator-operations/korechain_validators/attest`
+- `POST /v1/validator-operations/korechain_validators/anchor`
 
-#### 4.1.5 State machines
+All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-The module participates in the track workflow by exposing reviewable status transitions around `GenesisPipeline` and `EpochRotation`. Faculty treat these transitions as evidence-bearing states: an item is registered, validated, active, escalated, and then either closed or archived with countersignature. The exact control names vary by deployment surface, but the doctrinal requirement is constant: state change must be attributable, reversible only through authorised lanes, and reconstructable from logs or ledger material.
+#### 4.1.5 `ValidatorKeyHierarchy` in context
 
-#### 4.1.6 Security posture
+`ValidatorKeyHierarchy` represents: *Root/Epoch/Operational key tree with HSM custody.*
 
-Security posture is interpreted through the track's regulatory anchors, especially BIS Principles for Financial Market Infrastructures. Threat modelling follows STRIDE: spoofed personas, tampered evidence, repudiated acts, leaked routing or custody context, degraded availability, and privilege misuse. The module is expected to emit sufficient evidence for later sovereign review.
+Within `KoreChain.Validators`, `ValidatorKeyHierarchy` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Engineer tier, candidates must be able to:
 
-#### 4.1.7 Operational posture
+1. Locate a `ValidatorKeyHierarchy` record in the sovereign audit trail within three minutes of a panel request.
+2. Explain which doctrinal pillar the record satisfies.
+3. Defend the evidence provenance without reference to a colleague or external notes.
 
-Operationally, `KoreChain.Validators` is supervised through named runbooks, corridor dashboards, and moderation-ready evidence packs. Operators, architects, and auditors use the module to verify that `EpochRotation` remains within the drift, timing, or governance boundaries declared by the track.
+#### 4.1.6 `BFTQuorum` as governance surface
+
+`BFTQuorum` represents: *⌈2N/3⌉+1 threshold signature rule enforced per epoch.*
+
+At the Engineer tier the candidate recognises `BFTQuorum` when it appears in a viva scenario and can describe its relationship to the broader Validator Operations governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+
+
 ### 4.2 KoreChain
 
 #### 4.2.1 Purpose and charter
 
-`KoreChain` is treated in this handbook as a sovereign control surface inside the Validator Operations track. Its charter is to make `ValidatorKeyHierarchy` and related corridor evidence attributable, reviewable, and governable within the broader posture 'BFT quorum maths and threshold-signature operation.'.
+`KoreChain` is the sovereign control surface within the Validator Operations track responsible for root/Epoch/Operational key tree with HSM custody.  Its charter is to make `ValidatorKeyHierarchy` and related corridor evidence attributable, reviewable, and governable within the posture:
+
+> "BFT quorum maths and threshold-signature operation."
+
+Every production action on `KoreChain` is LICK-signed, timestamped, and anchored on KoreChain within the sovereign evidence SLO (90 seconds for write operations; 300 seconds for batch compactions). No operation completes without an anchor reference except under a documented sovereign compaction-lag waiver.
 
 #### 4.2.2 Subsystems and named components
 
-1. SlashingLedger service surface
-2. DoubleSignGuard service surface
-3. SafetyLivenessPair service surface
-4. ValidatorDossier service surface
-5. AttestationGossip service surface
-6. ConsensusReplay service surface
+- **BFTQuorum service surface.** ⌈2N/3⌉+1 threshold signature rule enforced per epoch.
+- **EpochRotation service surface.** Periodic epoch boundary with validator set commitment.
+- **SlashingLedger service surface.** Forfeiture record for validator misbehaviour.
+- **DoubleSignGuard service surface.** Detector preventing double-signing across forks.
+- **SafetyLivenessPair service surface.** Invariant pair observed on every block proposal.
+- **ValidatorDossier service surface.** Canonical dossier covering legal entity, custody, insurance.
 
-#### 4.2.3 Data model with retention rules
+#### 4.2.3 Canonical data model
 
-| Field | Meaning | Retention |
-|---|---|---|
-| `korechain_id` | Primary identifier | 7 years |
-| `corridor_ref` | Corridor or routing reference | 7 years |
-| `persona_ref` | Responsible persona or committee reference | 7 years |
-| `state_code` | Canonical state or posture code | 7 years |
-| `evidence_ref` | Pointer to signed artefact or witness record | 7 years |
-| `recorded_at` | Timestamp of capture or state change | 7 years |
+| Field | Type | Meaning | Retention |
+|---|---|---|---|
+| `korechain_id` | UUIDv4 PK | Primary identifier | 7 years |
+| `corridor_ref` | varchar(64) | Corridor or routing reference | 7 years |
+| `persona_ref` | varchar(128) | Responsible persona handle | 7 years |
+| `state_code` | smallint | Canonical state ordinal | 7 years |
+| `evidence_ref` | varchar(256) | Signed artefact or witness record pointer | 7 years |
+| `anchor_tx_id` | varchar(128) | KoreChain anchor transaction reference | 7 years |
+| `anchor_pending` | boolean | True if anchor SLO not yet met | 7 years |
+| `recorded_at` | timestamptz | Timestamp of capture or state change | 7 years |
 
-#### 4.2.4 Public interfaces
+#### 4.2.4 Sovereign API surfaces
 
 - `GET /v1/validator-operations/korechain/status`
 - `GET /v1/validator-operations/korechain/evidence/{id}`
 - `POST /v1/validator-operations/korechain/review`
 - `POST /v1/validator-operations/korechain/attest`
+- `POST /v1/validator-operations/korechain/anchor`
 
-#### 4.2.5 State machines
+All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-The module participates in the track workflow by exposing reviewable status transitions around `ValidatorKeyHierarchy` and `SlashingLedger`. Faculty treat these transitions as evidence-bearing states: an item is registered, validated, active, escalated, and then either closed or archived with countersignature. The exact control names vary by deployment surface, but the doctrinal requirement is constant: state change must be attributable, reversible only through authorised lanes, and reconstructable from logs or ledger material.
+#### 4.2.5 `BFTQuorum` in context
 
-#### 4.2.6 Security posture
+`BFTQuorum` represents: *⌈2N/3⌉+1 threshold signature rule enforced per epoch.*
 
-Security posture is interpreted through the track's regulatory anchors, especially MAS Notice PSN02 (PT & DPT operators). Threat modelling follows STRIDE: spoofed personas, tampered evidence, repudiated acts, leaked routing or custody context, degraded availability, and privilege misuse. The module is expected to emit sufficient evidence for later sovereign review.
+Within `KoreChain`, `BFTQuorum` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Engineer tier, candidates must be able to:
 
-#### 4.2.7 Operational posture
+1. Locate a `BFTQuorum` record in the sovereign audit trail within three minutes of a panel request.
+2. Explain which doctrinal pillar the record satisfies.
+3. Defend the evidence provenance without reference to a colleague or external notes.
 
-Operationally, `KoreChain` is supervised through named runbooks, corridor dashboards, and moderation-ready evidence packs. Operators, architects, and auditors use the module to verify that `SlashingLedger` remains within the drift, timing, or governance boundaries declared by the track.
+#### 4.2.6 `EpochRotation` as governance surface
+
+`EpochRotation` represents: *Periodic epoch boundary with validator set commitment.*
+
+At the Engineer tier the candidate recognises `EpochRotation` when it appears in a viva scenario and can describe its relationship to the broader Validator Operations governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+
+
 ### 4.3 KoreMesh (validator transport)
 
 #### 4.3.1 Purpose and charter
 
-`KoreMesh (validator transport)` is treated in this handbook as a sovereign control surface inside the Validator Operations track. Its charter is to make `BFTQuorum` and related corridor evidence attributable, reviewable, and governable within the broader posture 'Epoch rotation and key hygiene.'.
+`KoreMesh (validator transport)` is the sovereign control surface within the Validator Operations track responsible for ⌈2N/3⌉+1 threshold signature rule enforced per epoch.  Its charter is to make `BFTQuorum` and related corridor evidence attributable, reviewable, and governable within the posture:
+
+> "Epoch rotation and key hygiene."
+
+Every production action on `KoreMesh (validator transport)` is LICK-signed, timestamped, and anchored on KoreChain within the sovereign evidence SLO (90 seconds for write operations; 300 seconds for batch compactions). No operation completes without an anchor reference except under a documented sovereign compaction-lag waiver.
 
 #### 4.3.2 Subsystems and named components
 
-1. AttestationGossip service surface
-2. ConsensusReplay service surface
-3. CheckpointManifest service surface
-4. BondSlashSchedule service surface
-5. FinalityCertificate service surface
-6. ValidatorUptimeSLO service surface
+- **EpochRotation service surface.** Periodic epoch boundary with validator set commitment.
+- **SlashingLedger service surface.** Forfeiture record for validator misbehaviour.
+- **DoubleSignGuard service surface.** Detector preventing double-signing across forks.
+- **SafetyLivenessPair service surface.** Invariant pair observed on every block proposal.
+- **ValidatorDossier service surface.** Canonical dossier covering legal entity, custody, insurance.
+- **AttestationGossip service surface.** Peer gossip channel carrying attestations across mesh.
 
-#### 4.3.3 Data model with retention rules
+#### 4.3.3 Canonical data model
 
-| Field | Meaning | Retention |
-|---|---|---|
-| `koremesh-validator-transport_id` | Primary identifier | 7 years |
-| `corridor_ref` | Corridor or routing reference | 7 years |
-| `persona_ref` | Responsible persona or committee reference | 7 years |
-| `state_code` | Canonical state or posture code | 7 years |
-| `evidence_ref` | Pointer to signed artefact or witness record | 7 years |
-| `recorded_at` | Timestamp of capture or state change | 7 years |
-
-#### 4.3.4 Public interfaces
-
-- `GET /v1/validator-operations/koremesh-validator-transport/status`
-- `GET /v1/validator-operations/koremesh-validator-transport/evidence/{id}`
-- `POST /v1/validator-operations/koremesh-validator-transport/review`
-- `POST /v1/validator-operations/koremesh-validator-transport/attest`
-
-#### 4.3.5 State machines
-
-The module participates in the track workflow by exposing reviewable status transitions around `BFTQuorum` and `DoubleSignGuard`. Faculty treat these transitions as evidence-bearing states: an item is registered, validated, active, escalated, and then either closed or archived with countersignature. The exact control names vary by deployment surface, but the doctrinal requirement is constant: state change must be attributable, reversible only through authorised lanes, and reconstructable from logs or ledger material.
-
-#### 4.3.6 Security posture
-
-Security posture is interpreted through the track's regulatory anchors, especially ISO/IEC 27035 (Incident management). Threat modelling follows STRIDE: spoofed personas, tampered evidence, repudiated acts, leaked routing or custody context, degraded availability, and privilege misuse. The module is expected to emit sufficient evidence for later sovereign review.
-
-#### 4.3.7 Operational posture
-
-Operationally, `KoreMesh (validator transport)` is supervised through named runbooks, corridor dashboards, and moderation-ready evidence packs. Operators, architects, and auditors use the module to verify that `DoubleSignGuard` remains within the drift, timing, or governance boundaries declared by the track.
-
-
-## 5. Cross-Module Flows
-
-### 5.1 Flow 1 - Intake to sealed evidence
-
-| Step | Module | Action | Evidence |
+| Field | Type | Meaning | Retention |
 |---|---|---|---|
-| 1 | KoreChain.Validators | Intake the governing event | signed request or identifier |
-| 2 | KoreChain | Validate policy and scope | countersigned review note |
-| 3 | KoreMesh (validator transport) | Seal or publish the reviewed result | durable evidence envelope |
+| `koremesh_valid_id` | UUIDv4 PK | Primary identifier | 7 years |
+| `corridor_ref` | varchar(64) | Corridor or routing reference | 7 years |
+| `persona_ref` | varchar(128) | Responsible persona handle | 7 years |
+| `state_code` | smallint | Canonical state ordinal | 7 years |
+| `evidence_ref` | varchar(256) | Signed artefact or witness record pointer | 7 years |
+| `anchor_tx_id` | varchar(128) | KoreChain anchor transaction reference | 7 years |
+| `anchor_pending` | boolean | True if anchor SLO not yet met | 7 years |
+| `recorded_at` | timestamptz | Timestamp of capture or state change | 7 years |
 
-### 5.2 Flow 2 - Drift, exception, or incident
+#### 4.3.4 Sovereign API surfaces
 
-| Step | Module | Action | Evidence |
-|---|---|---|---|
-| 1 | KoreChain.Validators | Detect off-nominal posture | metric, identifier, or state code |
-| 2 | KoreMesh (validator transport) | Escalate through the doctrinal lane | escalation or incident note |
-| 3 | Board or reviewer lane | Close with attributable decision | signed closing record |
+- `GET /v1/validator-operations/koremesh_validator_transport/status`
+- `GET /v1/validator-operations/koremesh_validator_transport/evidence/{id}`
+- `POST /v1/validator-operations/koremesh_validator_transport/review`
+- `POST /v1/validator-operations/koremesh_validator_transport/attest`
+- `POST /v1/validator-operations/koremesh_validator_transport/anchor`
 
-### 5.3 Flow 3 - Audit and re-attestation
+All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-| Step | Module | Action | Evidence |
-|---|---|---|---|
-| 1 | Faculty / operator lane | Gather track evidence | runbook or case bundle |
-| 2 | Review lane | Compare against pillar and regulation | moderation worksheet |
-| 3 | Auditor or Board lane | Ratify, reject, or renew | signed attestation |
+#### 4.3.5 `EpochRotation` in context
 
-## 6. Regulatory and Standards Anchors
+`EpochRotation` represents: *Periodic epoch boundary with validator set commitment.*
 
-1. BIS Principles for Financial Market Infrastructures matters because the Kore Nation interprets it as a sovereign obligation on validator operations evidence, control, and review quality.
-2. MAS Notice PSN02 (PT & DPT operators) matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
-3. ISO/IEC 27035 (Incident management) matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
-4. SOC 2 Type II matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
-5. IOSCO Principles for the oversight of ETN/ETP markets matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
+Within `KoreMesh (validator transport)`, `EpochRotation` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Engineer tier, candidates must be able to:
 
-## 7. Concept Catalogue
+1. Locate a `EpochRotation` record in the sovereign audit trail within three minutes of a panel request.
+2. Explain which doctrinal pillar the record satisfies.
+3. Defend the evidence provenance without reference to a colleague or external notes.
 
-### 7.1 `GenesisPipeline`
+#### 4.3.6 `SlashingLedger` as governance surface
 
-Validator activation pipeline with cryptographic stage gates. In course doctrine, the concept is always read against the modules `KoreChain.Validators` and the pillar 'Genesis pipeline — stage-gated validator activation.'.
+`SlashingLedger` represents: *Forfeiture record for validator misbehaviour.*
 
-### 7.2 `ValidatorKeyHierarchy`
+At the Engineer tier the candidate recognises `SlashingLedger` when it appears in a viva scenario and can describe its relationship to the broader Validator Operations governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
 
-Root/Epoch/Operational key tree with HSM custody. In course doctrine, the concept is always read against the modules `KoreChain` and the pillar 'BFT quorum maths and threshold-signature operation.'.
 
-### 7.3 `BFTQuorum`
 
-⌈2N/3⌉+1 threshold signature rule enforced per epoch. In course doctrine, the concept is always read against the modules `KoreMesh (validator transport)` and the pillar 'Epoch rotation and key hygiene.'.
+## 5. Concept Dictionary
 
-### 7.4 `EpochRotation`
+### 5.1 `GenesisPipeline`
 
-Periodic epoch boundary with validator set commitment. In course doctrine, the concept is always read against the modules `KoreChain.Validators` and the pillar 'Slashing conditions and forfeiture ledger.'.
+**Definition.** Validator activation pipeline with cryptographic stage gates.
 
-### 7.5 `SlashingLedger`
+**Doctrinal anchor.** `GenesisPipeline` satisfies the pillar *'Genesis pipeline — stage-gated validator activation.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
 
-Forfeiture record for validator misbehaviour. In course doctrine, the concept is always read against the modules `KoreChain` and the pillar 'Validator observability — DriftScore, QuestLedger.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `GenesisPipeline` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.6 `DoubleSignGuard`
+**Common misreading.** Candidates sometimes equate `GenesisPipeline` with `ValidatorKeyHierarchy` because both appear in `KoreChain.Validators`. They are distinct: `GenesisPipeline` is validator activation pipeline with cryptographic stage gates while `ValidatorKeyHierarchy` is root/Epoch/Operational key tree with HSM custody..
 
-Detector preventing double-signing across forks. In course doctrine, the concept is always read against the modules `KoreMesh (validator transport)` and the pillar 'Disaster recovery with deterministic replay.'.
 
-### 7.7 `SafetyLivenessPair`
+### 5.2 `ValidatorKeyHierarchy`
 
-Invariant pair observed on every block proposal. In course doctrine, the concept is always read against the modules `KoreChain.Validators` and the pillar 'Genesis pipeline — stage-gated validator activation.'.
+**Definition.** Root/Epoch/Operational key tree with HSM custody.
 
-### 7.8 `ValidatorDossier`
+**Doctrinal anchor.** `ValidatorKeyHierarchy` satisfies the pillar *'BFT quorum maths and threshold-signature operation.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
 
-Canonical dossier covering legal entity, custody, insurance. In course doctrine, the concept is always read against the modules `KoreChain` and the pillar 'BFT quorum maths and threshold-signature operation.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `ValidatorKeyHierarchy` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.9 `AttestationGossip`
+**Common misreading.** Candidates sometimes equate `ValidatorKeyHierarchy` with `BFTQuorum` because both appear in `KoreChain`. They are distinct: `ValidatorKeyHierarchy` is root/Epoch/Operational key tree with HSM custody while `BFTQuorum` is ⌈2N/3⌉+1 threshold signature rule enforced per epoch..
 
-Peer gossip channel carrying attestations across mesh. In course doctrine, the concept is always read against the modules `KoreMesh (validator transport)` and the pillar 'Epoch rotation and key hygiene.'.
 
-### 7.10 `ConsensusReplay`
+### 5.3 `BFTQuorum`
 
-Deterministic replay tool for post-incident forensics. In course doctrine, the concept is always read against the modules `KoreChain.Validators` and the pillar 'Slashing conditions and forfeiture ledger.'.
+**Definition.** ⌈2N/3⌉+1 threshold signature rule enforced per epoch.
 
-### 7.11 `CheckpointManifest`
+**Doctrinal anchor.** `BFTQuorum` satisfies the pillar *'Epoch rotation and key hygiene.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreMesh (validator transport)`, and can describe what goes wrong when it is absent or mis-applied.
 
-Committed checkpoint block enforced every N epochs. In course doctrine, the concept is always read against the modules `KoreChain` and the pillar 'Validator observability — DriftScore, QuestLedger.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `BFTQuorum` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.12 `BondSlashSchedule`
+**Common misreading.** Candidates sometimes equate `BFTQuorum` with `EpochRotation` because both appear in `KoreMesh (validator transport)`. They are distinct: `BFTQuorum` is ⌈2N/3⌉+1 threshold signature rule enforced per epoch while `EpochRotation` is periodic epoch boundary with validator set commitment..
 
-Economic penalty schedule tied to offence severity. In course doctrine, the concept is always read against the modules `KoreMesh (validator transport)` and the pillar 'Disaster recovery with deterministic replay.'.
 
-### 7.13 `FinalityCertificate`
+### 5.4 `EpochRotation`
 
-Quorum-signed finality artefact for external consumers. In course doctrine, the concept is always read against the modules `KoreChain.Validators` and the pillar 'Genesis pipeline — stage-gated validator activation.'.
+**Definition.** Periodic epoch boundary with validator set commitment.
 
-### 7.14 `ValidatorUptimeSLO`
+**Doctrinal anchor.** `EpochRotation` satisfies the pillar *'Slashing conditions and forfeiture ledger.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
 
-99.95 % block-signing availability SLO per epoch. In course doctrine, the concept is always read against the modules `KoreChain` and the pillar 'BFT quorum maths and threshold-signature operation.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `EpochRotation` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.15 `EpochRetroAttestation`
+**Common misreading.** Candidates sometimes equate `EpochRotation` with `SlashingLedger` because both appear in `KoreChain.Validators`. They are distinct: `EpochRotation` is periodic epoch boundary with validator set commitment while `SlashingLedger` is forfeiture record for validator misbehaviour..
 
-End-of-epoch retrospective attestation of duties performed. In course doctrine, the concept is always read against the modules `KoreMesh (validator transport)` and the pillar 'Epoch rotation and key hygiene.'.
 
-## 8. Worked Exemplars
+### 5.5 `SlashingLedger`
 
-### 8.1 Worked Exemplar 1
+**Definition.** Forfeiture record for validator misbehaviour.
 
-Scenario: the candidate is given a live-shaped validator operations event involving `GenesisPipeline` and a governance or control question tied to `ValidatorKeyHierarchy`.
+**Doctrinal anchor.** `SlashingLedger` satisfies the pillar *'Validator observability — DriftScore, QuestLedger.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KoreChain.Validators`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `SlashingLedger` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `SlashingLedger` with `DoubleSignGuard` because both appear in `KoreChain`. They are distinct: `SlashingLedger` is forfeiture record for validator misbehaviour while `DoubleSignGuard` is detector preventing double-signing across forks..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.6 `DoubleSignGuard`
 
-### 8.2 Worked Exemplar 2
+**Definition.** Detector preventing double-signing across forks.
 
-Scenario: the candidate is given a live-shaped validator operations event involving `ValidatorKeyHierarchy` and a governance or control question tied to `BFTQuorum`.
+**Doctrinal anchor.** `DoubleSignGuard` satisfies the pillar *'Disaster recovery with deterministic replay.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreMesh (validator transport)`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KoreChain`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `DoubleSignGuard` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `DoubleSignGuard` with `SafetyLivenessPair` because both appear in `KoreMesh (validator transport)`. They are distinct: `DoubleSignGuard` is detector preventing double-signing across forks while `SafetyLivenessPair` is invariant pair observed on every block proposal..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.7 `SafetyLivenessPair`
 
-### 8.3 Worked Exemplar 3
+**Definition.** Invariant pair observed on every block proposal.
 
-Scenario: the candidate is given a live-shaped validator operations event involving `BFTQuorum` and a governance or control question tied to `EpochRotation`.
+**Doctrinal anchor.** `SafetyLivenessPair` satisfies the pillar *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KoreMesh (validator transport)`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `SafetyLivenessPair` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `SafetyLivenessPair` with `ValidatorDossier` because both appear in `KoreChain.Validators`. They are distinct: `SafetyLivenessPair` is invariant pair observed on every block proposal while `ValidatorDossier` is canonical dossier covering legal entity, custody, insurance..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.8 `ValidatorDossier`
 
-### 8.4 Worked Exemplar 4
+**Definition.** Canonical dossier covering legal entity, custody, insurance.
 
-Scenario: the candidate is given a live-shaped validator operations event involving `EpochRotation` and a governance or control question tied to `SlashingLedger`.
+**Doctrinal anchor.** `ValidatorDossier` satisfies the pillar *'Genesis pipeline — stage-gated validator activation.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KoreChain.Validators`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `ValidatorDossier` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `ValidatorDossier` with `AttestationGossip` because both appear in `KoreChain`. They are distinct: `ValidatorDossier` is canonical dossier covering legal entity, custody, insurance while `AttestationGossip` is peer gossip channel carrying attestations across mesh..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.9 `AttestationGossip`
 
-### 8.5 Worked Exemplar 5
+**Definition.** Peer gossip channel carrying attestations across mesh.
 
-Scenario: the candidate is given a live-shaped validator operations event involving `SlashingLedger` and a governance or control question tied to `DoubleSignGuard`.
+**Doctrinal anchor.** `AttestationGossip` satisfies the pillar *'BFT quorum maths and threshold-signature operation.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreMesh (validator transport)`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KoreChain`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `AttestationGossip` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `AttestationGossip` with `ConsensusReplay` because both appear in `KoreMesh (validator transport)`. They are distinct: `AttestationGossip` is peer gossip channel carrying attestations across mesh while `ConsensusReplay` is deterministic replay tool for post-incident forensics..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.10 `ConsensusReplay`
 
-## 9. Common Pitfalls and Corrective Doctrine
+**Definition.** Deterministic replay tool for post-incident forensics.
 
-1. Pitfall: treating `GenesisPipeline` as self-explanatory. Sovereign cost: hidden ambiguity reaches production or moderation. Corrective doctrine: force the candidate to tie the concept back to a named module, actor, and evidence surface.
-2. Pitfall: mishandling `ValidatorKeyHierarchy`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-3. Pitfall: mishandling `BFTQuorum`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-4. Pitfall: mishandling `EpochRotation`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-5. Pitfall: mishandling `SlashingLedger`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-6. Pitfall: mishandling `DoubleSignGuard`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-7. Pitfall: mishandling `SafetyLivenessPair`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-8. Pitfall: mishandling `ValidatorDossier`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-9. Pitfall: mishandling `AttestationGossip`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-10. Pitfall: mishandling `ConsensusReplay`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
+**Doctrinal anchor.** `ConsensusReplay` satisfies the pillar *'Epoch rotation and key hygiene.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
 
-## 10. Exam Preparation Map
+**Assessment signal.** In a viva, a panel member may present a scenario where `ConsensusReplay` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Candidates should map the syllabus learning outcomes to three recurring tasks: naming real modules and concepts correctly, defending the doctrinal consequence of a control or evidence decision, and producing a sealed evidence bundle that a moderator or sovereign auditor can read without reconstruction.
+**Common misreading.** Candidates sometimes equate `ConsensusReplay` with `CheckpointManifest` because both appear in `KoreChain.Validators`. They are distinct: `ConsensusReplay` is deterministic replay tool for post-incident forensics while `CheckpointManifest` is committed checkpoint block enforced every N epochs..
 
-## 11. Reading List
 
-1. docs/whitepapers/korechain-certification.md
-2. docs/whitepapers/build/courses/curriculum.py
-3. BIS Principles for Financial Market Infrastructures
-4. MAS Notice PSN02 (PT & DPT operators)
-5. ISO/IEC 27035 (Incident management)
-6. SOC 2 Type II
-7. IOSCO Principles for the oversight of ETN/ETP markets
-8. KoreChain.Validators doctrine and production operating notes
-9. KoreChain doctrine and production operating notes
-10. KoreMesh (validator transport) doctrine and production operating notes
-11. GenesisPipeline handling standard
-12. ValidatorKeyHierarchy handling standard
-13. BFTQuorum handling standard
-14. EpochRotation handling standard
-15. SlashingLedger handling standard
-16. DoubleSignGuard handling standard
-17. SafetyLivenessPair handling standard
-18. ValidatorDossier handling standard
-19. AttestationGossip handling standard
-20. ConsensusReplay handling standard
-21. CheckpointManifest handling standard
-22. BondSlashSchedule handling standard
-23. FinalityCertificate handling standard
-24. ValidatorUptimeSLO handling standard
-25. EpochRetroAttestation handling standard
+### 5.11 `CheckpointManifest`
 
-## 12. Closing Statement
+**Definition.** Committed checkpoint block enforced every N epochs.
 
-The Validator Operations handbook exists to keep the credential anchored to live subsystem and governance reality. The candidate who masters it can explain what the named modules do, what the named concepts mean, and why sovereign review would accept or reject a given action or evidence pack.
+**Doctrinal anchor.** `CheckpointManifest` satisfies the pillar *'Slashing conditions and forfeiture ledger.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
+
+**Assessment signal.** In a viva, a panel member may present a scenario where `CheckpointManifest` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
+
+**Common misreading.** Candidates sometimes equate `CheckpointManifest` with `BondSlashSchedule` because both appear in `KoreChain`. They are distinct: `CheckpointManifest` is committed checkpoint block enforced every N epochs while `BondSlashSchedule` is economic penalty schedule tied to offence severity..
+
+
+### 5.12 `BondSlashSchedule`
+
+**Definition.** Economic penalty schedule tied to offence severity.
+
+**Doctrinal anchor.** `BondSlashSchedule` satisfies the pillar *'Validator observability — DriftScore, QuestLedger.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreMesh (validator transport)`, and can describe what goes wrong when it is absent or mis-applied.
+
+**Assessment signal.** In a viva, a panel member may present a scenario where `BondSlashSchedule` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
+
+**Common misreading.** Candidates sometimes equate `BondSlashSchedule` with `FinalityCertificate` because both appear in `KoreMesh (validator transport)`. They are distinct: `BondSlashSchedule` is economic penalty schedule tied to offence severity while `FinalityCertificate` is quorum-signed finality artefact for external consumers..
+
+
+
+## 6. Regulatory Framework
+
+### 6.1 BIS Principles for Financial Market Infrastructures
+
+The Kore Nation is obligated under *BIS Principles for Financial Market Infrastructures* to maintain sovereign evidence of every operation performed within the Validator Operations corridor. At the Engineer tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KoreChain.Validators` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.2 MAS Notice PSN02 (PT & DPT operators)
+
+The Kore Nation is obligated under *MAS Notice PSN02 (PT & DPT operators)* to maintain sovereign evidence of every operation performed within the Validator Operations corridor. At the Engineer tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KoreChain` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.3 ISO/IEC 27035 (Incident management)
+
+The Kore Nation is obligated under *ISO/IEC 27035 (Incident management)* to maintain sovereign evidence of every operation performed within the Validator Operations corridor. At the Engineer tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KoreMesh (validator transport)` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.4 SOC 2 Type II
+
+The Kore Nation is obligated under *SOC 2 Type II* to maintain sovereign evidence of every operation performed within the Validator Operations corridor. At the Engineer tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KoreChain.Validators` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.5 IOSCO Principles for the oversight of ETN/ETP markets
+
+The Kore Nation is obligated under *IOSCO Principles for the oversight of ETN/ETP markets* to maintain sovereign evidence of every operation performed within the Validator Operations corridor. At the Engineer tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KoreChain` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+
+## 7. Worked Exemplars
+
+### 7.1 Normal-path exemplar
+
+**Scenario.** A candidate submits a signed envelope to `KoreChain.Validators` requesting a `GenesisPipeline` operation within corridor `corridor:sandbox:validator-operations-e`.
+
+**Observed path.**
+
+1. Gateway validates the LICK signature; routes to `KoreChain.Validators`.
+2. `KoreChain.Validators` validates the corridor entitlement against the persona handle.
+3. The operation is accepted; a `GenesisPipeline` record is written with `state_code=1`.
+4. A KoreChain anchor is submitted; `anchor_tx_id` is populated within 90 seconds.
+5. The caller receives HTTP 201 with the record identifier and anchor reference.
+
+**Doctrinal note.** `GenesisPipeline` (validator activation pipeline with cryptographic stage gates.) produces an evidence record that survives Board, regulator, and sovereign-auditor scrutiny. If step 4 times out, the record remains at `state_code=1` with `anchor_pending=true` until the compaction job resolves it.
+
+---
+
+### 7.2 Failure-mode exemplar
+
+**Scenario.** A candidate submits a `ValidatorKeyHierarchy` envelope to `KoreChain.Validators` but the corridor is not whitelisted for the persona.
+
+**Observed path.**
+
+1. Gateway validates the LICK signature (passes).
+2. `KoreChain.Validators` validates corridor entitlement — fails; reason `corridor_not_whitelisted`.
+3. HTTP 403 returned with reason body.
+4. Sentinel opens `CASE_OPEN` on the persona.
+5. The attempt is logged with `state_code=0` (REJECTED); no record written.
+
+**Doctrinal note.** `ValidatorKeyHierarchy` (root/Epoch/Operational key tree with HSM custody.) must never transit on an unapproved corridor. The fail-closed posture means the operation is refused, not deferred.
+
+---
+
+### 7.3 Recovery exemplar
+
+**Scenario.** A `BFTQuorum` record has been written but the KoreChain anchor transaction timed out after 300 seconds.
+
+**Observed path.**
+
+1. `KoreMesh (validator transport)` detects `anchor_pending=true` on the record during compaction.
+2. The compaction job re-submits the anchor payload.
+3. On success, `anchor_tx_id` is populated and `anchor_pending` cleared.
+4. The compaction event is recorded in the audit log.
+5. If re-submission fails three times, the record enters `anchor_failed` state; Sentinel opens `CASE_ELEVATED` for human review.
+
+**Doctrinal note.** `BFTQuorum` (⌈2N/3⌉+1 threshold signature rule enforced per epoch.) must always reach an anchored state before it is considered sovereign evidence. A `anchor_failed` record is not acceptable as evidence until resolved by a Sovereign Auditor.
+
+---
+
+### 7.4 Cross-module interaction exemplar
+
+**Scenario.** An operation requires `GenesisPipeline` in `KoreChain.Validators` and `ValidatorKeyHierarchy` in `KoreMesh (validator transport)` to complete atomically. `KoreChain.Validators` succeeds; `KoreMesh (validator transport)` fails.
+
+**Observed path.**
+
+1. `KoreChain.Validators` writes the `GenesisPipeline` record with `state_code=1`.
+2. `KoreMesh (validator transport)` rejects the `ValidatorKeyHierarchy` operation with `reason=validation_gap`.
+3. The composite operation enters `state_code=5` (STUCK).
+4. A Sovereign Auditor is notified via `CASE_ELEVATED`.
+5. The Auditor reviews both records, confirms the `KoreChain.Validators` operation is valid, and manually invokes the `SovereignIntervention` recovery path to unwind the stuck state.
+6. Both records are updated to `state_code=3` (CANCELLED) with the Auditor's persona reference and the intervention anchor on KoreChain.
+
+**Doctrinal note.** Cross-module atomicity is a sovereign obligation. A partially-completed operation is never acceptable as a completed operation, even if one leg was successful.
+
+
+## 8. Assessment Architecture
+
+| Surface | Weight | Notes |
+|---|---:|---|
+| Written examination | 35% | Closed-book sovereign written paper |
+| Laboratory corridor assessment | 45% | Corridor, case, or workshop evaluation |
+| Viva / case defence | 20% | Oral defence anchored to evidence and doctrine |
+
+- Pass threshold: **70%** aggregate.
+- Distinction threshold: **85%** aggregate.
+- All mandatory evidence artefacts must be submitted before marking is finalised.
+- Appeals: Academy Registrar within 10 working days of result issue.
+
+### 8.1 Mandatory evidence artefacts
+
+The following artefacts are mandatory before marking is finalised:
+
+1. Signed extracts demonstrating `GenesisPipeline` and `ValidatorKeyHierarchy` handling.
+2. Operational notes tied to `KoreChain.Validators` and `KoreMesh (validator transport)`.
+3. A reviewed evidence bundle showing `BFTQuorum` and `EpochRotation` in context.
+4. An attributable case note or runbook reference using `SlashingLedger` correctly.
+5. Viva notes, rubric sheets, and any countersignatures required by the Board.
+
+### 8.2 Re-attestation cadence
+
+Holders complete abbreviated annual re-attestation and full renewal at month 24. Re-attestation requires: role history, recent evidence samples, no unresolved Honour breach, and confirmation the holder can still interpret the track's named subsystem and evidence surfaces without doctrinal drift. A holder who cannot pass re-attestation must surrender the credential and re-sit the full programme.
+
+
+## 9. Closing Statement
+
+The Validator Operations Engineer credential establishes the sovereign floor for correct handling of the track's real subsystems, regulatory anchors, and evidence surfaces. The holder is examined on attributable understanding — not on decorative familiarity — and is expected to preserve that standard in every corridor act for the lifetime of the credential.
+
+The candidate who holds this credential has demonstrated, under sovereign examination conditions, understanding of `GenesisPipeline`, `ValidatorKeyHierarchy`, `BFTQuorum`, and the full track doctrine as described in this handbook. That understanding is the credential.
+
+*End of handbook.*

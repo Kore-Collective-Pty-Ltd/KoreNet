@@ -1,8 +1,10 @@
-# Role Family - Operative Family - Orientation (KN-RF-OPS) - Laboratory Corridor Runbook
+# Role Family — Operative Family — Orientation (KN-RF-OPS) — Laboratory Runbook
 
 ## 1. Abstract
 
-This laboratory runbook is the sovereign procedural companion to the Operative Family Orientation credential. It defines the sandbox or orientation topology, the pre-flight checks, the required exercises, the invariants that bind every sitting, the incident doctrine used when the corridor goes off-nominal, and the scoring logic by which the faculty marks the practical component.
+This runbook is the sovereign operating manual for the laboratory component of the Role Family Operative Family Orientation credential (`KN-RF-OPS`). It covers the sandbox corridor topology, the pre-flight checklist, ten numbered lab exercises (L-01 through L-10), three advanced exercises for progression preparation, laboratory invariants, incident doctrine, and the submission and evaluation rubric.
+
+Candidates arrive at the laboratory after completing the handbook readings for the relevant week. The runbook assumes handbook literacy; candidates who encounter conceptual gaps consult the handbook, not the runbook. The invigilator does not explain concepts covered in the handbook.
 
 ## 2. Sovereign Pillars
 
@@ -12,326 +14,623 @@ This laboratory runbook is the sovereign procedural companion to the Operative F
 4. Incident first-responder duties.
 5. Teller operations and client-facing conduct.
 6. Watch rotation and fatigue management.
-7. Role conduct remains attributable under Bond of Honour discipline.
+7. **Evidence over assertion.** No exercise passes on assertion alone; every pass criterion requires a machine-verifiable artefact.
+8. **Bond of Honour.** Candidates are on Bond throughout the laboratory session.
 
 ## 3. Corridor Topology
 
-The issued training environment is `corridor:sandbox:operative:orientation`. Candidates receive a KoreID training persona, a faculty-issued signing handle, a bounded evidence workspace, and access only to the modules listed in the curriculum for this track. Reset discipline follows the Academy rule: evidence survives, mutable working state does not.
+### 3.1 Sandbox corridor
+
+Candidates work on the sovereign sandbox corridor `corridor:sandbox:operative-or`. The corridor is isolated from production; its inventory is sandbox inventory; its counterparties are sovereign-controlled test agents.
+
+### 3.2 Sandbox credentials
+
+Each candidate receives the following at cohort opening:
+
+- KoreID persona: `persona:kn:sandbox:operative:or:candidate-<NNN>`
+- Sovereign client config: `/home/candidate/.korenet/candidate-<NNN>.toml`
+- LICK key family handle: `lick-family:sandbox:operative:or:<NNN>`
+- Track entitlements: `entitlement:operative:sandbox:or`
+
+### 3.3 Endpoint map
+
+| Endpoint | Host |
+|---|---|
+| Gateway | `gw.sandbox.operative.kore.net` |
+| KoreNet.API (operations plane) | internal via gateway |
+| KoreChain (read) | `chain.sandbox.operative.kore.net` |
+| Observability | `obs.sandbox.operative.kore.net` |
+| Sentinel (read) | internal via gateway |
+
+### 3.4 Reset discipline
+
+- Sessions reset on sovereign cadence (18:00 UTC daily).
+- Mid-session resets are at invigilator discretion on Bond infraction or systemic failure.
+- Reset retains evidence anchors on the sandbox KoreChain.
 
 ## 4. Pre-Flight Checklist
 
-1. Verify KoreNet.API (operations plane) is reachable and its evidence surfaces are current.
-2. Verify OmniView is reachable and its evidence surfaces are current.
-3. Verify KorePulse is reachable and its evidence surfaces are current.
-4. Verify KoreCard (teller operations) is reachable and its evidence surfaces are current.
-5. Verify KoreNet.API (operations plane) is reachable and its evidence surfaces are current.
-6. Verify OmniView is reachable and its evidence surfaces are current.
-7. Verify KorePulse is reachable and its evidence surfaces are current.
-8. Verify KoreCard (teller operations) is reachable and its evidence surfaces are current.
-9. Verify KoreNet.API (operations plane) is reachable and its evidence surfaces are current.
-10. Verify OmniView is reachable and its evidence surfaces are current.
-11. Verify KorePulse is reachable and its evidence surfaces are current.
-12. Verify KoreCard (teller operations) is reachable and its evidence surfaces are current.
-13. Verify KoreNet.API (operations plane) is reachable and its evidence surfaces are current.
-14. Verify OmniView is reachable and its evidence surfaces are current.
-15. Verify KorePulse is reachable and its evidence surfaces are current.
+1. Candidate handle issued and acknowledged.
+2. Workstation NTP-synced; clock drift under 100 ms.
+3. Sovereign client SDK installed and verified at current version.
+4. LICK key family provisioned; candidate signs a known test body and verifies against `KoreNet.API (operations plane)`.
+5. KoreID persona certificate valid and visible in the entitlement endpoint.
+6. Track entitlements visible: `entitlement:operative:sandbox:or`.
+7. Corridor manifest version recorded for the session log.
+8. Sandbox gateway health returns 200 on `/v1/health`.
+9. Sandbox `KoreNet.API (operations plane)` health returns 200 via gateway.
+10. Sandbox KoreChain reader reachable; last anchor within 15 minutes.
+11. Observability dashboard loaded; candidate identifies own spans.
+12. Sentinel case dashboard loaded; candidate confirms zero open cases.
+13. Evidence folder created: `/home/candidate/evidence/<exercise>/`.
+14. Invigilator acknowledgement recorded on Bond ledger.
+15. Candidate recites Bond of Honour; invigilator counter-signs.
 
 ## 5. Lab Exercises
 
-### 5.1 L-01 - RoleClaim (OPS)
+### 5.1 L-01 — RoleClaim (OPS)
 
-Outcome mapping: `LO-OPS-ORI-01`.
+**Outcome mapping.** LO-OPS-OR-01.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreNet.API (operations plane)` evidence surface are active and attributable.
+**Objective.** Demonstrate sovereign handling of `RoleClaim (OPS)` within `KoreNet.API (operations plane)`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-Objective: inspect or operate `RoleClaim (OPS)` in `KoreNet.API (operations plane)` and show why the following concept description matters in practice: KoreID JSON claim marking a principal as Operative family..
+**Pre-conditions.** Pre-flight complete.
 
-Procedure:
+**Sovereign commands.**
 
-1. Open the issued corridor or workshop lane for `KoreNet.API (operations plane)`.
-2. Retrieve the signed identifier or evidence reference for `RoleClaim (OPS)`.
-3. Compare observed state against the doctrinal pillar 'Line-operator entitlement and scope.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+```bash
+korecli operative review \
+  --corridor corridor:sandbox:operative-or \
+  --concept roleclaim-(ops) \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-01/result.json
+```
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Expected observable state.**
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `RoleClaim (OPS)` and produces a complete submission bundle.
+- Gateway accepts the LICK-signed envelope.
+- `KoreNet.API (operations plane)` processes the request; state transitions to the expected ordinal.
+- A `RoleClaim (OPS)` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Pass criteria.**
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `RoleClaim (OPS)` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Line-operator entitlement and scope.'*.
+- Sentinel confirms zero new open cases after exercise completion.
 
-Estimated time budget: 38 minutes.
-### 5.2 L-02 - ShiftHandoverEnvelope
+**Failure branches.**
 
-Outcome mapping: `LO-OPS-ORI-02`.
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `OmniView` evidence surface are active and attributable.
+**Evidentiary artefacts.**
 
-Objective: inspect or operate `ShiftHandoverEnvelope` in `OmniView` and show why the following concept description matters in practice: Signed handover record with witness persona..
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `RoleClaim (OPS)` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-01/`.
 
-Procedure:
+**Time budget.** 40 minutes.
 
-1. Open the issued corridor or workshop lane for `OmniView`.
-2. Retrieve the signed identifier or evidence reference for `ShiftHandoverEnvelope`.
-3. Compare observed state against the doctrinal pillar 'Shift handover with sovereign witness.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+### 5.2 L-02 — ShiftHandoverEnvelope
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `ShiftHandoverEnvelope` and produces a complete submission bundle.
+**Outcome mapping.** LO-OPS-OR-02.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Objective.** Demonstrate sovereign handling of `ShiftHandoverEnvelope` within `OmniView`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-1 passed.
 
-Estimated time budget: 41 minutes.
-### 5.3 L-03 - LineRunbookEnvelope
+**Sovereign commands.**
 
-Outcome mapping: `LO-OPS-ORI-03`.
+```bash
+korecli operative attest \
+  --corridor corridor:sandbox:operative-or \
+  --concept shifthandoverenvelope \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-02/result.json
+```
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KorePulse` evidence surface are active and attributable.
+**Expected observable state.**
 
-Objective: inspect or operate `LineRunbookEnvelope` in `KorePulse` and show why the following concept description matters in practice: Signed runbook envelope tied to a specific operation..
+- Gateway accepts the LICK-signed envelope.
+- `OmniView` processes the request; state transitions to the expected ordinal.
+- A `ShiftHandoverEnvelope` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
 
-Procedure:
+**Pass criteria.**
 
-1. Open the issued corridor or workshop lane for `KorePulse`.
-2. Retrieve the signed identifier or evidence reference for `LineRunbookEnvelope`.
-3. Compare observed state against the doctrinal pillar 'Runbook execution under LICK-signed persona.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `ShiftHandoverEnvelope` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Shift handover with sovereign witness.'*.
+- Sentinel confirms zero new open cases after exercise completion.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Failure branches.**
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `LineRunbookEnvelope` and produces a complete submission bundle.
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Evidentiary artefacts.**
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `ShiftHandoverEnvelope` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-02/`.
 
-Estimated time budget: 44 minutes.
-### 5.4 L-04 - FirstResponderDossier
+**Time budget.** 50 minutes.
 
-Outcome mapping: `LO-OPS-ORI-04`.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreCard (teller operations)` evidence surface are active and attributable.
+### 5.3 L-03 — LineRunbookEnvelope
 
-Objective: inspect or operate `FirstResponderDossier` in `KoreCard (teller operations)` and show why the following concept description matters in practice: Dossier produced by the first responder to an incident..
+**Outcome mapping.** LO-OPS-OR-03.
 
-Procedure:
+**Objective.** Demonstrate sovereign handling of `LineRunbookEnvelope` within `KorePulse`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-1. Open the issued corridor or workshop lane for `KoreCard (teller operations)`.
-2. Retrieve the signed identifier or evidence reference for `FirstResponderDossier`.
-3. Compare observed state against the doctrinal pillar 'Incident first-responder duties.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-2 passed.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Sovereign commands.**
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `FirstResponderDossier` and produces a complete submission bundle.
+```bash
+korecli operative anchor \
+  --corridor corridor:sandbox:operative-or \
+  --concept linerunbookenvelope \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-03/result.json
+```
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Expected observable state.**
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+- Gateway accepts the LICK-signed envelope.
+- `KorePulse` processes the request; state transitions to the expected ordinal.
+- A `LineRunbookEnvelope` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
 
-Estimated time budget: 47 minutes.
-### 5.5 L-05 - TellerSession
+**Pass criteria.**
 
-Outcome mapping: `LO-OPS-ORI-05`.
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `LineRunbookEnvelope` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Runbook execution under LICK-signed persona.'*.
+- Sentinel confirms zero new open cases after exercise completion.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreNet.API (operations plane)` evidence surface are active and attributable.
+**Failure branches.**
 
-Objective: inspect or operate `TellerSession` in `KoreNet.API (operations plane)` and show why the following concept description matters in practice: Authorised teller session with customer-facing entitlement..
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
 
-Procedure:
+**Evidentiary artefacts.**
 
-1. Open the issued corridor or workshop lane for `KoreNet.API (operations plane)`.
-2. Retrieve the signed identifier or evidence reference for `TellerSession`.
-3. Compare observed state against the doctrinal pillar 'Teller operations and client-facing conduct.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `LineRunbookEnvelope` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-03/`.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Time budget.** 30 minutes.
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `TellerSession` and produces a complete submission bundle.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+### 5.4 L-04 — FirstResponderDossier
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+**Outcome mapping.** LO-OPS-OR-04.
 
-Estimated time budget: 50 minutes.
-### 5.6 L-06 - WatchRotation
+**Objective.** Demonstrate sovereign handling of `FirstResponderDossier` within `KoreCard (teller operations)`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-Outcome mapping: `LO-OPS-ORI-06`.
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-3 passed.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `OmniView` evidence surface are active and attributable.
+**Sovereign commands.**
 
-Objective: inspect or operate `WatchRotation` in `OmniView` and show why the following concept description matters in practice: Rotation schedule with fatigue and on-call constraints..
+```bash
+korecli operative evidence \
+  --corridor corridor:sandbox:operative-or \
+  --concept firstresponderdossier \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-04/result.json
+```
 
-Procedure:
+**Expected observable state.**
 
-1. Open the issued corridor or workshop lane for `OmniView`.
-2. Retrieve the signed identifier or evidence reference for `WatchRotation`.
-3. Compare observed state against the doctrinal pillar 'Watch rotation and fatigue management.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+- Gateway accepts the LICK-signed envelope.
+- `KoreCard (teller operations)` processes the request; state transitions to the expected ordinal.
+- A `FirstResponderDossier` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Pass criteria.**
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `WatchRotation` and produces a complete submission bundle.
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `FirstResponderDossier` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Incident first-responder duties.'*.
+- Sentinel confirms zero new open cases after exercise completion.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Failure branches.**
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
 
-Estimated time budget: 53 minutes.
-### 5.7 L-07 - EscalationLadder
+**Evidentiary artefacts.**
 
-Outcome mapping: `LO-OPS-ORI-07`.
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `FirstResponderDossier` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-04/`.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KorePulse` evidence surface are active and attributable.
+**Time budget.** 40 minutes.
 
-Objective: inspect or operate `EscalationLadder` in `KorePulse` and show why the following concept description matters in practice: Defined ladder — operator → architect → auditor..
 
-Procedure:
+### 5.5 L-05 — TellerSession
 
-1. Open the issued corridor or workshop lane for `KorePulse`.
-2. Retrieve the signed identifier or evidence reference for `EscalationLadder`.
-3. Compare observed state against the doctrinal pillar 'Line-operator entitlement and scope.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+**Outcome mapping.** LO-OPS-OR-05.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Objective.** Demonstrate sovereign handling of `TellerSession` within `KoreNet.API (operations plane)`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `EscalationLadder` and produces a complete submission bundle.
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-4 passed.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Sovereign commands.**
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+```bash
+korecli operative status \
+  --corridor corridor:sandbox:operative-or \
+  --concept tellersession \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-05/result.json
+```
 
-Estimated time budget: 56 minutes.
-### 5.8 L-08 - OperativeAttestation
+**Expected observable state.**
 
-Outcome mapping: `LO-OPS-ORI-08`.
+- Gateway accepts the LICK-signed envelope.
+- `KoreNet.API (operations plane)` processes the request; state transitions to the expected ordinal.
+- A `TellerSession` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreCard (teller operations)` evidence surface are active and attributable.
+**Pass criteria.**
 
-Objective: inspect or operate `OperativeAttestation` in `KoreCard (teller operations)` and show why the following concept description matters in practice: Weekly attestation of operative scope and training..
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `TellerSession` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Teller operations and client-facing conduct.'*.
+- Sentinel confirms zero new open cases after exercise completion.
 
-Procedure:
+**Failure branches.**
 
-1. Open the issued corridor or workshop lane for `KoreCard (teller operations)`.
-2. Retrieve the signed identifier or evidence reference for `OperativeAttestation`.
-3. Compare observed state against the doctrinal pillar 'Shift handover with sovereign witness.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Evidentiary artefacts.**
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `OperativeAttestation` and produces a complete submission bundle.
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `TellerSession` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-05/`.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Time budget.** 50 minutes.
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
 
-Estimated time budget: 59 minutes.
-### 5.9 L-09 - BranchLedger
+### 5.6 L-06 — WatchRotation
 
-Outcome mapping: `LO-OPS-ORI-09`.
+**Outcome mapping.** LO-OPS-OR-06.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `KoreNet.API (operations plane)` evidence surface are active and attributable.
+**Objective.** Demonstrate sovereign handling of `WatchRotation` within `OmniView`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-Objective: inspect or operate `BranchLedger` in `KoreNet.API (operations plane)` and show why the following concept description matters in practice: Ledger of branch-level operative events..
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-5 passed.
 
-Procedure:
+**Sovereign commands.**
 
-1. Open the issued corridor or workshop lane for `KoreNet.API (operations plane)`.
-2. Retrieve the signed identifier or evidence reference for `BranchLedger`.
-3. Compare observed state against the doctrinal pillar 'Runbook execution under LICK-signed persona.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
+```bash
+korecli operative review \
+  --corridor corridor:sandbox:operative-or \
+  --concept watchrotation \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-06/result.json
+```
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+**Expected observable state.**
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `BranchLedger` and produces a complete submission bundle.
+- Gateway accepts the LICK-signed envelope.
+- `OmniView` processes the request; state transitions to the expected ordinal.
+- A `WatchRotation` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Pass criteria.**
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `WatchRotation` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Watch rotation and fatigue management.'*.
+- Sentinel confirms zero new open cases after exercise completion.
 
-Estimated time budget: 62 minutes.
-### 5.10 L-10 - CustomerContactLog
+**Failure branches.**
 
-Outcome mapping: `LO-OPS-ORI-10`.
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
 
-Pre-conditions: candidate persona, corridor entitlement, and the `OmniView` evidence surface are active and attributable.
+**Evidentiary artefacts.**
 
-Objective: inspect or operate `CustomerContactLog` in `OmniView` and show why the following concept description matters in practice: Signed contact log for every customer interaction..
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `WatchRotation` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-06/`.
 
-Procedure:
+**Time budget.** 30 minutes.
 
-1. Open the issued corridor or workshop lane for `OmniView`.
-2. Retrieve the signed identifier or evidence reference for `CustomerContactLog`.
-3. Compare observed state against the doctrinal pillar 'Incident first-responder duties.'.
-4. Record expected state, exception posture, and countersignature requirement.
-5. Seal the exercise evidence in the candidate workspace.
 
-Expected observable state: attributable identifiers, named module state, and a sealed record that can be moderated without reconstruction.
+### 5.7 L-07 — EscalationLadder
 
-Pass criteria: the candidate identifies the correct control or evidence consequence of `CustomerContactLog` and produces a complete submission bundle.
+**Outcome mapping.** LO-OPS-OR-07.
 
-Failure branches: stale evidence, unsigned activity, wrong corridor, or doctrinal overreach trigger pause and escalation.
+**Objective.** Demonstrate sovereign handling of `EscalationLadder` within `KorePulse`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
 
-Evidentiary artefacts: signed extracts, countersigned notes, rubric references, and the sealed exercise bundle.
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-6 passed.
 
-Estimated time budget: 65 minutes.
+**Sovereign commands.**
 
+```bash
+korecli operative attest \
+  --corridor corridor:sandbox:operative-or \
+  --concept escalationladder \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-07/result.json
+```
 
-## 6. Advanced Exercises
+**Expected observable state.**
 
-1. Advanced drill on `FloorManagerManifest` under mixed evidence and escalated review posture.
-2. Advanced drill on `OpsBreakGlass` under mixed evidence and escalated review posture.
-3. Advanced drill on `OpsReattestation` under mixed evidence and escalated review posture.
+- Gateway accepts the LICK-signed envelope.
+- `KorePulse` processes the request; state transitions to the expected ordinal.
+- A `EscalationLadder` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
+
+**Pass criteria.**
+
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `EscalationLadder` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.
+- Sentinel confirms zero new open cases after exercise completion.
+
+**Failure branches.**
+
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
+
+**Evidentiary artefacts.**
+
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `EscalationLadder` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-07/`.
+
+**Time budget.** 40 minutes.
+
+
+### 5.8 L-08 — OperativeAttestation
+
+**Outcome mapping.** LO-OPS-OR-08.
+
+**Objective.** Demonstrate sovereign handling of `OperativeAttestation` within `KoreCard (teller operations)`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
+
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-7 passed.
+
+**Sovereign commands.**
+
+```bash
+korecli operative anchor \
+  --corridor corridor:sandbox:operative-or \
+  --concept operativeattestation \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-08/result.json
+```
+
+**Expected observable state.**
+
+- Gateway accepts the LICK-signed envelope.
+- `KoreCard (teller operations)` processes the request; state transitions to the expected ordinal.
+- A `OperativeAttestation` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
+
+**Pass criteria.**
+
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `OperativeAttestation` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Line-operator entitlement and scope.'*.
+- Sentinel confirms zero new open cases after exercise completion.
+
+**Failure branches.**
+
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
+
+**Evidentiary artefacts.**
+
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `OperativeAttestation` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-08/`.
+
+**Time budget.** 50 minutes.
+
+
+### 5.9 L-09 — BranchLedger
+
+**Outcome mapping.** LO-OPS-OR-09.
+
+**Objective.** Demonstrate sovereign handling of `BranchLedger` within `KoreNet.API (operations plane)`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
+
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-8 passed.
+
+**Sovereign commands.**
+
+```bash
+korecli operative evidence \
+  --corridor corridor:sandbox:operative-or \
+  --concept branchledger \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-09/result.json
+```
+
+**Expected observable state.**
+
+- Gateway accepts the LICK-signed envelope.
+- `KoreNet.API (operations plane)` processes the request; state transitions to the expected ordinal.
+- A `BranchLedger` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
+
+**Pass criteria.**
+
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `BranchLedger` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Shift handover with sovereign witness.'*.
+- Sentinel confirms zero new open cases after exercise completion.
+
+**Failure branches.**
+
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
+
+**Evidentiary artefacts.**
+
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `BranchLedger` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-09/`.
+
+**Time budget.** 30 minutes.
+
+
+### 5.10 L-10 — CustomerContactLog
+
+**Outcome mapping.** LO-OPS-OR-10.
+
+**Objective.** Demonstrate sovereign handling of `CustomerContactLog` within `OmniView`.  Produce a machine-verifiable evidence artefact showing correct invocation and state transition.
+
+**Pre-conditions.** Pre-flight complete. Prior exercises L-01 through L-9 passed.
+
+**Sovereign commands.**
+
+```bash
+korecli operative status \
+  --corridor corridor:sandbox:operative-or \
+  --concept customercontactlog \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-10/result.json
+```
+
+**Expected observable state.**
+
+- Gateway accepts the LICK-signed envelope.
+- `OmniView` processes the request; state transitions to the expected ordinal.
+- A `CustomerContactLog` record is written with `anchor_tx_id` populated within 90 seconds.
+- Observability dashboard shows the candidate's span with correct corridor tag.
+- Sentinel shows no new cases for the candidate persona.
+
+**Pass criteria.**
+
+- Evidence artefact `result.json` is signed and machine-verifiable.
+- The candidate identifies the `CustomerContactLog` record in the audit trail within 3 minutes.
+- The candidate explains the doctrinal pillar satisfied: *'Runbook execution under LICK-signed persona.'*.
+- Sentinel confirms zero new open cases after exercise completion.
+
+**Failure branches.**
+
+- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
+- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
+- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
+
+**Evidentiary artefacts.**
+
+- `result.json` — full API response with `anchor_tx_id`.
+- Span identifier from the observability dashboard.
+- Screenshot of the `CustomerContactLog` record in the audit trail.
+- Evidence bundle at `/home/candidate/evidence/L-10/`.
+
+**Time budget.** 40 minutes.
+
+
+
+## 6. Advanced Exercises (Progression Preparation)
+
+### 6.1 AL-01 — Advanced: FloorManagerManifest
+
+**Objective.** Explore edge-case behaviour of `FloorManagerManifest` in `OmniView`.  This exercise is unguided; the candidate works without step-by-step prompts and produces an evidence bundle meeting the next-tier standard.
+
+**Scenario hint.** Invoke `FloorManagerManifest` in a way that produces a `CASE_ELEVATED` in Sentinel, then document the recovery path without invoking `SovereignIntervention`. The candidate must demonstrate that the recovery path is sovereign, attributable, and anchored.
+
+**Time budget.** 45 minutes.
+
+
+### 6.2 AL-02 — Advanced: OpsBreakGlass
+
+**Objective.** Explore edge-case behaviour of `OpsBreakGlass` in `KorePulse`.  This exercise is unguided; the candidate works without step-by-step prompts and produces an evidence bundle meeting the next-tier standard.
+
+**Scenario hint.** Invoke `OpsBreakGlass` in a way that produces a `CASE_ELEVATED` in Sentinel, then document the recovery path without invoking `SovereignIntervention`. The candidate must demonstrate that the recovery path is sovereign, attributable, and anchored.
+
+**Time budget.** 45 minutes.
+
+
+### 6.3 AL-03 — Advanced: OpsReattestation
+
+**Objective.** Explore edge-case behaviour of `OpsReattestation` in `KoreCard (teller operations)`.  This exercise is unguided; the candidate works without step-by-step prompts and produces an evidence bundle meeting the next-tier standard.
+
+**Scenario hint.** Invoke `OpsReattestation` in a way that produces a `CASE_ELEVATED` in Sentinel, then document the recovery path without invoking `SovereignIntervention`. The candidate must demonstrate that the recovery path is sovereign, attributable, and anchored.
+
+**Time budget.** 45 minutes.
+
+
 
 ## 7. Laboratory Invariants
 
-1. Preserve attributable evidence for `RoleClaim (OPS)` at every step.
-2. Preserve attributable evidence for `ShiftHandoverEnvelope` at every step.
-3. Preserve attributable evidence for `LineRunbookEnvelope` at every step.
-4. Preserve attributable evidence for `FirstResponderDossier` at every step.
-5. Preserve attributable evidence for `TellerSession` at every step.
-6. Preserve attributable evidence for `WatchRotation` at every step.
+The following invariants must hold at the end of every session:
+
+1. `RoleClaim (OPS)` records must always reach an anchored state before being accepted as sovereign evidence.
+2. `ShiftHandoverEnvelope` records must always reach an anchored state before being accepted as sovereign evidence.
+3. `LineRunbookEnvelope` records must always reach an anchored state before being accepted as sovereign evidence.
+4. `FirstResponderDossier` records must always reach an anchored state before being accepted as sovereign evidence.
+5. `TellerSession` records must always reach an anchored state before being accepted as sovereign evidence.
+6. `WatchRotation` records must always reach an anchored state before being accepted as sovereign evidence.
+7. `EscalationLadder` records must always reach an anchored state before being accepted as sovereign evidence.
+8. No candidate persona has an open Sentinel case from a production-equivalent operation.
+9. Every exercise evidence bundle is signed, dated, and archived at session end.
+10. The invigilator has countersigned the session close on the Bond ledger.
 
 ## 8. Incident Doctrine
 
-If the corridor, workshop surface, or role lane behaves unexpectedly, the candidate pauses immediately, records the last healthy identifier set, timestamps the deviation, captures the affected module, and alerts the invigilator. No candidate may improvise escalation powers or rewrite evidence after the fact.
+If a systemic incident occurs during a lab session, candidates:
+
+1. Stop the current exercise immediately; preserve the current state.
+2. Inform the invigilator at once.
+3. The invigilator opens a session incident record in the Bond ledger.
+4. Candidates do not attempt workarounds; all actions are logged.
+5. The invigilator escalates to the Academy infrastructure team.
+6. Time lost to a systemic incident is credited by the Board of Examiners on application.
 
 ## 9. Submission and Evaluation Rubric
 
-| Dimension | Weight |
+After each session, candidates archive evidence bundles and submit via the Academy Corridor for evaluation.
+
+| Criterion | Weight |
 |---|---:|
-| Corridor and entitlement discipline | 20% |
-| Evidence and identifier quality | 20% |
-| Doctrinal reasoning | 20% |
-| Module-state interpretation | 20% |
-| Submission quality | 20% |
+| Evidence artefact present and machine-verifiable | 30% |
+| Correct state transitions documented | 25% |
+| Doctrinal pillar cited correctly | 20% |
+| Failure branches explored and documented | 15% |
+| Bond of Honour maintained throughout | 10% |
 
-## 10. References
+Pass threshold per session: 60%. Candidates failing a session may re-sit with fresh evidence under invigilator supervision.
 
-1. docs/whitepapers/korenet-certification-roles.md
-2. docs/whitepapers/build/courses/curriculum.py
-3. ISO/IEC 27035 (Incident management)
-4. ISO 22301 (Business continuity management)
-5. ISO 10002 (Customer complaint handling)
-6. FCA / FINRA conduct of business rules
-7. OSH / ILO guidelines on shift work
-8. KoreNet.API (operations plane) doctrine and production operating notes
-9. OmniView doctrine and production operating notes
-10. KorePulse doctrine and production operating notes
+## 10. Closing Statement
 
-## 11. Closing Statement
+The laboratory exercises in this runbook anchor the candidate's doctrinal understanding to production-faithful experience. Every exercise produces evidence; every piece of evidence is sovereign. The standard set here is the standard maintained throughout the holder's career.
 
-The laboratory component exists to teach candidates how to handle real subsystem evidence under institutional discipline. The candidate who completes it can work inside the track's corridor without losing attribution, doctrine, or reviewability.
+*End of lab runbook.*

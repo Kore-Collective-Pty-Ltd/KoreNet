@@ -12,6 +12,18 @@ public static class TeamsConstants
     {
         public const string PaymentLimboDetected = "PAYMENT.LIMBO_DETECTED";
         public const string PaymentStateChanged = "PAYMENT.STATE_CHANGED";
+        public const string GbccDecisionRegistered = "GBCC.DECISION_REGISTERED";
+        public const string GbccSentinelCommandIssued = "GBCC.SENTINEL_COMMAND_ISSUED";
+        public const string GbccLiveWithdrawalExecuted = "GBCC.LIVE_WITHDRAWAL_EXECUTED";
+        public const string GbccRegulatorPackDispatched = "GBCC.REGULATOR_PACK_DISPATCHED";
+        public const string GbccEmergencyHoldActivated = "GBCC.EMERGENCY_HOLD_ACTIVATED";
+        public const string PaymentMirrorMinted = "PAYMENT_MIRROR.MINTED";
+        public const string PaymentMirrorMintAborted = "PAYMENT_MIRROR.MINT_ABORTED";
+        public const string PaymentMirrorSettled = "PAYMENT_MIRROR.SETTLED";
+        public const string PaymentMirrorRedeemed = "PAYMENT_MIRROR.REDEEMED";
+        public const string PaymentMirrorProceedsCaptured = "PAYMENT_MIRROR.PROCEEDS_CAPTURED";
+        public const string PaymentMirrorClosed = "PAYMENT_MIRROR.CLOSED";
+        public const string PaymentMirrorPaused = "PAYMENT_MIRROR.PAUSED";
         public const string CaseCreated = "CASE.CREATED";
         public const string CaseUpdated = "CASE.UPDATED";
         public const string CaseResolved = "CASE.RESOLVED";
@@ -129,6 +141,9 @@ public static class TeamsConstants
     public static class DefaultChannels
     {
         public const string KoreNetOps = "#korenet-ops";
+        public const string KoreNetGbcc = "#korenet-gbcc";
+        public const string KoreNetErrors = "#korenet-errors";
+        public const string KoreNetPaymentMirror = "#korenet-paymentmirror";
         public const string KoreNetTreasury = "#korenet-treasury";
         public const string KoreNetCompliance = "#korenet-compliance";
         public const string BankEscalations = "#bank-escalations";
@@ -227,6 +242,9 @@ public static class TeamsConstants
     public static class ChannelCategories
     {
         public const string Operations = "OPERATIONS";
+        public const string Gbcc = "GBCC";
+        public const string Errors = "ERRORS";
+        public const string PaymentMirror = "PAYMENT_MIRROR";
         public const string Treasury = "TREASURY";
         public const string Compliance = "COMPLIANCE";
         public const string BankEscalations = "BANK_ESCALATIONS";

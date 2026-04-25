@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Users, Plus, Edit, Trash2, Shield, Search, Brain, UserCheck, AlertTriangle } from 'lucide-react';
+import { Users, Plus, Edit, Trash2, Shield, Search } from 'lucide-react';
 
 interface User {
   id: string;
