@@ -259,6 +259,35 @@ class GBCCAutonomous:
             "global_endpoints": len(self.global_endpoints),
         }
 
+    def assert_sovereignty(self) -> Dict:
+        """Assert sovereignty across all 54 nations and broadcast globally."""
+        if self.kill_switch_active:
+            return {"status": "BLOCKED", "reason": "Kill switch is active"}
+
+        assertion = self._assert_sovereignty()
+        evt = self._create_event("SOVEREIGNTY_ASSERTED", {
+            "scope": "ALL_54_NATIONS",
+            "declaration": assertion.declaration,
+            "asserted_by": "GBCC_AUTONOMOUS",
+            "kill_switch_only": True,
+            "fully_armed": True,
+        })
+        self._broadcast_to_ull("SOVEREIGNTY_ASSERTED", evt.to_dict())
+        self._broadcast_to_global("SOVEREIGNTY_ASSERTED", evt.to_dict())
+
+        self.sovereignty_asserted = True
+
+        return {
+            "status": "SOVEREIGNTY_ASSERTED",
+            "system_id": self.system_id,
+            "armed": self.armed,
+            "nations": 54,
+            "assertion": assertion.to_dict(),
+            "event": evt.to_dict(),
+            "ull_nodes": len(self.ull_nodes),
+            "global_endpoints": len(self.global_endpoints),
+        }
+
     def fire_vault_activation_broadcast(self, country_iso2: str, country_name: str, vault_id: str, grant_usd: float) -> Dict:
         """Fire vault activation trigger broadcast globally."""
         if self.kill_switch_active:

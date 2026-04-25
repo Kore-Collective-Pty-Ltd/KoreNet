@@ -207,7 +207,9 @@ public sealed class ProactiveMessagingService : IProactiveMessagingService
             }
 
             var teamId = caseDto.TeamsTeamId ?? _options.Graph.TeamId;
-            var channelId = caseDto.TeamsChannelId ?? _options.ChannelRouting.OpsChannelId;
+            var channelId = caseDto.TeamsChannelId ?? (success
+                ? _options.ChannelRouting.OpsChannelId
+                : _options.ChannelRouting.ErrorsChannelId);
 
             var formattedMessage = $"[{DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}] {updateMessage}";
 
@@ -373,6 +375,7 @@ public sealed class ProactiveMessagingService : IProactiveMessagingService
     {
         return severity switch
         {
+            >= 5 => _options.ChannelRouting.ErrorsChannelId,
             >= 4 => _options.ChannelRouting.ComplianceChannelId,
             >= 3 => _options.ChannelRouting.TreasuryChannelId,
             _ => _options.ChannelRouting.OpsChannelId

@@ -106,13 +106,23 @@ KoreChain evidence anchoring where relevant.
 | Section C | 20% |
 | Section D | 20% |
 
-## 9. Appeals Doctrine
+## 9. Marking Guidance
+
+Strong answers identify the decisive identity control, state the correct
+pause, denial, or restoration outcome, and explain what evidence survives
+review or appeal.
+
+Top scripts also make the restoration threshold explicit. Weak scripts often
+reach the right result but never name which ResolveContext, revocation, device,
+or Honour record would justify it.
+
+## 10. Appeals Doctrine
 
 Appeals must identify a specific marking error, cite the submitted evidence, and
 be lodged within ten business days. Disagreement with doctrine is not grounds
 for appeal; failure to consider correctly submitted evidence may be.
 
-## 10. Closing Statement
+## 11. Closing Statement
 
 The mock exam prepares the practitioner to defend decisions in exact sovereign
 language. Marks are awarded for precision, evidence, and control fidelity.

@@ -37,10 +37,12 @@ interface ClusterRegion {
   label: string;
   pods: number;
   healthy: number;
-  status: 'healthy' | 'degraded' | 'offline';
+  status: 'healthy' | 'degraded' | 'offline' | 'loading';
   latency: number;
   lastCheck: Date;
 }
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.korenet.cloud';
 
 interface ActivityEntry {
   id: number;
@@ -68,7 +70,7 @@ const CATEGORY_ICONS: Record<string, React.ReactNode> = {
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserAction }) => {
   const navigate = useNavigate();
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const [metrics, setMetrics] = useState<SystemMetrics>({
     totalUsers: 0,
@@ -96,7 +98,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
   const [signalRConnected, setSignalRConnected] = useState(false);
 
   const loadMetrics = useCallback(async () => {
-    const apiBase = process.env.REACT_APP_API_URL || 'https://api.korenet.cloud';
+    const apiBase = API_BASE_URL;
     const token = localStorage.getItem('korenet_admin_token');
     try {
       const res = await fetch(`${apiBase}/api/v1/admin/metrics`, {
@@ -123,7 +125,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
   }, []);
 
   const loadClusters = useCallback(async () => {
-    const apiBase = process.env.REACT_APP_API_URL || 'https://api.korenet.cloud';
+    const apiBase = API_BASE_URL;
     const token = localStorage.getItem('korenet_admin_token');
     try {
       const res = await fetch(`${apiBase}/api/v1/admin/clusters`, {
@@ -139,7 +141,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
   }, []);
 
   const loadActivities = useCallback(async () => {
-    const apiBase = process.env.REACT_APP_API_URL || 'https://api.korenet.cloud';
+    const apiBase = API_BASE_URL;
     const token = localStorage.getItem('korenet_admin_token');
     try {
       const res = await fetch(`${apiBase}/api/v1/admin/activity?limit=20`, {
@@ -155,7 +157,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
   }, []);
 
   const loadOrchestrationStatus = useCallback(async () => {
-    const apiBase = process.env.REACT_APP_API_URL || 'https://api.korenet.cloud';
+    const apiBase = API_BASE_URL;
     const token = localStorage.getItem('korenet_admin_token');
     try {
       const res = await fetch(`${apiBase}/api/v1/admin/orchestration/status`, {

@@ -204,6 +204,20 @@ def rotation(request: Request):
     return templates.TemplateResponse("rotation.html", ctx(request, t=t))
 
 
+@app.get("/trade-finance", response_class=HTMLResponse)
+def trade_finance(request: Request):
+    t = require_tenant(request)
+    return templates.TemplateResponse(
+        request=request,
+        name="trade_finance.html",
+        context=ctx(
+            request,
+            t=t,
+            workflow_url="/api/v1/trade-finance/usance-lcs/portal",
+        ),
+    )
+
+
 # Rotation endpoints — real cryptographic operation: mints a new
 # client_secret for the signed-in tenant and updates the in-memory registry.
 # In production this calls the KoreNet Rails identity service; here the

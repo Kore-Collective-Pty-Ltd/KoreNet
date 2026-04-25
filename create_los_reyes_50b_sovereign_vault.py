@@ -42,7 +42,6 @@ import io
 
 # API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-LOCAL_API_URL = "http://korenet-fabric-data:5001"
 
 # Vault Configuration
 VAULT_OWNER = "LOS REYES GROUP, INC."
@@ -307,12 +306,8 @@ class LosReyesSovereignVaultOrchestrator:
             self.vault_id = result.get("vaultId", self.vault_id)
             return True
         
-        # Continue with local generation if API unavailable
-        print("\n📝 Generating vault configuration locally...")
-        print(f"✅ Vault ID: {self.vault_id}")
-        print(f"✅ KoreID: {self.kore_id}")
-        print(f"✅ Local Bank ID: {self.local_bank_id}")
-        return True
+        print("\n❌ Sovereign vault creation failed: production API did not accept the request")
+        return False
     
     # =========================================================================
     # SURETY BOND CREATION

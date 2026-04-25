@@ -212,7 +212,7 @@ resource serviceBusConnectionSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-0
   parent: keyVault
   name: 'servicebus-connection-string'
   properties: {
-    value: serviceBusNamespace.listKeys().primaryConnectionString
+    value: listKeys('${serviceBusNamespace.id}/AuthorizationRules/RootManageSharedAccessKey', serviceBusNamespace.apiVersion).primaryConnectionString
   }
 }
 
@@ -645,7 +645,7 @@ resource symbolicCoreApp 'Microsoft.App/containerApps@2023-05-01' = {
     configuration: {
       ingress: {
         external: false
-        targetPort: 8000
+        targetPort: 8080
         corsPolicy: {
           allowCredentials: true
           allowedOrigins: ['*']
@@ -710,7 +710,7 @@ resource productionDashboardApp 'Microsoft.App/containerApps@2023-05-01' = {
     configuration: {
       ingress: {
         external: true
-        targetPort: 3000
+        targetPort: 9000
         corsPolicy: {
           allowCredentials: true
           allowedOrigins: ['*']

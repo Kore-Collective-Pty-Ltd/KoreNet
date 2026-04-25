@@ -744,6 +744,12 @@
       },
       "korenet.common": {
         "type": "Project"
+      },
+      "korenet.shared": {
+        "type": "Project",
+        "dependencies": {
+          "KoreNet.Common": "[7.7.7, )"
+        }
       }
     }
   }

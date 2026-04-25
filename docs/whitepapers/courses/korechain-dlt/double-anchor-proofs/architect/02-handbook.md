@@ -1,10 +1,14 @@
-# KoreChain-DLT - Double Anchor & Proofs - Architect (KN-X-DLT-DAP) - Student Handbook
+# KoreChain-DLT — Double Anchor & Proofs — Architect (KN-X-DLT-DAP) — Student Handbook
 
 ## 1. Abstract
 
-This handbook is the sovereign institutional textbook for the KoreChain-DLT Double Anchor & Proofs Architect credential. It is authored from the live curriculum registry and the Kore Nation's operating doctrine and is intended to teach candidates how the track's named modules, concepts, and regulatory anchors fit together as a governed system rather than as isolated terms.
+This student handbook is the sovereign institutional textbook for the KoreChain-DLT Double Anchor & Proofs Architect credential (`KN-X-DLT-DAP`). It is authored from the production codebase and sovereign operating doctrine of the Kore Nation. The handbook carries candidates from prerequisite literacy to doctrinal and practical competence at the Architect tier.
 
-The handbook follows the shared course-material contract used throughout the repository: abstract and pillars, historical and doctrinal context, a module deep-dive for every anchor module, cross-module flows, regulatory interpretation, a concept catalogue, worked exemplars, pitfalls, exam preparation mapping, and a reading list. It is designed to be used alongside the other five artefacts in the same unit.
+The handbook covers the anchor modules — KoreChain, KoreChain.Validators, PostgreSQL (Fabric.Data) — and the sovereign doctrine that binds them. Every concept is anchored to a named subsystem; every claim is referenced to production code or a sovereign standard. The handbook is the examiner's marking reference and the candidate's study text throughout the programme.
+
+The handbook is part of the six-artefact credential pack: `01-syllabus.md`, `02-handbook.md` (this document), `03-lab-runbook.md`, `04-mock-exam.md`, `05-case-scenarios.md`, and `06-instructor-guide.md`. All six artefacts together form the credential pack.
+
+The handbook adopts sovereign institutional prose: third-person, formal present tense, British English. Commands appear in fenced code blocks; state machines and role matrices appear as tables; doctrinal statements appear as numbered lists.
 
 ## 2. Sovereign Pillars
 
@@ -16,357 +20,498 @@ The handbook follows the shared course-material contract used throughout the rep
 6. Audit-chain integrity under institutional review.
 7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 
-## 3. Historical and Doctrinal Context
+## 3. Doctrinal Context
 
-### 3.1 Why the Kore Nation authored this track
+### 3.1 Why the handbook is authored
 
-The Double Anchor & Proofs track exists because sovereign operations need a common doctrine for the modules KoreChain, KoreChain.Validators, PostgreSQL (Fabric.Data). Without that doctrine, candidates can memorise tool names while still failing to preserve the evidence, timing, security, or governance posture that the Nation requires.
+The Kore Nation operates the Double Anchor & Proofs corridor as a sovereign instrument — not a commercial offering, not an experiment, but a fiduciary instrument of sovereign settlement. The sovereign posture requires that operators understand, doctrinally, what they do when they act on this corridor: not merely which commands they execute, but what sovereign obligations those commands discharge.
 
-### 3.2 Sovereign posture
+The handbook exists to inculcate that doctrinal understanding. The Board of Examiners marks candidates against it; faculty calibrate rubric against it; regulators observe its fidelity to the production codebase. No deviation from the handbook's doctrine is acceptable in examination or in production.
 
-The sovereign posture of this track is defined by its doctrinal pillars: Atomic double-anchor — DB write and chain anchor as one receipt. Merkle root construction and witness retention. The Nation therefore treats every route, state, anchor, or role event in this track as part of a reviewable institutional system rather than a local convenience.
+### 3.2 The Double Anchor & Proofs track
+
+The Double Anchor & Proofs track: *Anchor sovereign state to two independent ledgers and prove inclusion.*
+
+Its anchor modules are KoreChain, KoreChain.Validators, PostgreSQL (Fabric.Data). Its governing concepts include `DoubleAnchorReceipt`, `MerkleRoot`, `InclusionProof`, `ExclusionProof`, `ProofRetentionPolicy`, `ProofRevocation` and related production surfaces. Its regulatory anchors are: ISO 20022 — asset tokenisation messaging; Basel Committee — cryptoasset prudential treatment; NIST SP 800-107 (hash function security recommendations); RFC 6962 (Certificate Transparency, Merkle tree patterns); ISO/IEC 27037 (digital evidence handling).
+
+The track is one of the five KoreChain-DLT tracks in the KoreChain-DLT programme. Each track has its own credential ladder (`associate`, `practitioner`, `engineer`, `architect`, `sovereign-auditor`); the Architect tier is one step in that ladder.
 
 ### 3.3 Failure modes guarded against
 
-The track is designed to guard against stale evidence, unsigned action, governance drift, route ambiguity, timing ambiguity, uncontrolled recovery, and summary dashboards or summaries that claim more certainty than the underlying modules can justify.
+The handbook is structured in part defensively — organised around the failure modes the Kore Nation guards against in this track:
+
+- **DoubleAnchorReceipt mishandling.** Pair (DB write, chain anchor) emitted atomically. Incorrect handling produces evidence gaps that survive as Board findings.
+- **MerkleRoot mishandling.** Committed root over a block of sovereign events. Incorrect handling produces evidence gaps that survive as Board findings.
+- **InclusionProof mishandling.** Merkle path proving membership of a leaf in a root. Incorrect handling produces evidence gaps that survive as Board findings.
+- **ExclusionProof mishandling.** Proof that a claimed leaf is not in a committed root. Incorrect handling produces evidence gaps that survive as Board findings.
+- **ProofRetentionPolicy mishandling.** Retention schedule for proof artefacts per asset class. Incorrect handling produces evidence gaps that survive as Board findings.
+- **ProofRevocation mishandling.** Documented revocation of a previously published proof. Incorrect handling produces evidence gaps that survive as Board findings.
+
+Each failure mode has a defending discipline; each discipline has a named subsystem; each subsystem is covered in the module deep-dives below.
+
+### 3.4 Regulatory posture
+
+The track is anchored to the following sovereign standards:
+
+1. ISO 20022 — asset tokenisation messaging
+2. Basel Committee — cryptoasset prudential treatment
+3. NIST SP 800-107 (hash function security recommendations)
+4. RFC 6962 (Certificate Transparency, Merkle tree patterns)
+5. ISO/IEC 27037 (digital evidence handling)
+
+The Architect tier requires familiarity with all anchors; higher tiers require the ability to defend compliance posture in writing or viva. No operation on this corridor is exempt from the regulatory framework.
+
+## 4. Module Deep-Dives
 
 ### 4.1 KoreChain
 
 #### 4.1.1 Purpose and charter
 
-`KoreChain` is treated in this handbook as a sovereign control surface inside the Double Anchor & Proofs track. Its charter is to make `DoubleAnchorReceipt` and related corridor evidence attributable, reviewable, and governable within the broader posture 'Atomic double-anchor — DB write and chain anchor as one receipt.'.
+`KoreChain` is the sovereign control surface within the Double Anchor & Proofs track responsible for pair (DB write, chain anchor) emitted atomically.  Its charter is to make `DoubleAnchorReceipt` and related corridor evidence attributable, reviewable, and governable within the posture:
+
+> "Atomic double-anchor — DB write and chain anchor as one receipt."
+
+Every production action on `KoreChain` is LICK-signed, timestamped, and anchored on KoreChain within the sovereign evidence SLO (90 seconds for write operations; 300 seconds for batch compactions). No operation completes without an anchor reference except under a documented sovereign compaction-lag waiver.
 
 #### 4.1.2 Subsystems and named components
 
-1. DoubleAnchorReceipt service surface
-2. MerkleRoot service surface
-3. InclusionProof service surface
-4. ExclusionProof service surface
-5. ProofRetentionPolicy service surface
-6. ProofRevocation service surface
+- **MerkleRoot service surface.** Committed root over a block of sovereign events.
+- **InclusionProof service surface.** Merkle path proving membership of a leaf in a root.
+- **ExclusionProof service surface.** Proof that a claimed leaf is not in a committed root.
+- **ProofRetentionPolicy service surface.** Retention schedule for proof artefacts per asset class.
+- **ProofRevocation service surface.** Documented revocation of a previously published proof.
+- **AnchorCompactor service surface.** Periodic compaction of anchor artefacts into audit bundles.
 
-#### 4.1.3 Data model with retention rules
+#### 4.1.3 Canonical data model
 
-| Field | Meaning | Retention |
-|---|---|---|
-| `korechain_id` | Primary identifier | 7 years |
-| `corridor_ref` | Corridor or routing reference | 7 years |
-| `persona_ref` | Responsible persona or committee reference | 7 years |
-| `state_code` | Canonical state or posture code | 7 years |
-| `evidence_ref` | Pointer to signed artefact or witness record | 7 years |
-| `recorded_at` | Timestamp of capture or state change | 7 years |
+| Field | Type | Meaning | Retention |
+|---|---|---|---|
+| `korechain_id` | UUIDv4 PK | Primary identifier | 7 years |
+| `corridor_ref` | varchar(64) | Corridor or routing reference | 7 years |
+| `persona_ref` | varchar(128) | Responsible persona handle | 7 years |
+| `state_code` | smallint | Canonical state ordinal | 7 years |
+| `evidence_ref` | varchar(256) | Signed artefact or witness record pointer | 7 years |
+| `anchor_tx_id` | varchar(128) | KoreChain anchor transaction reference | 7 years |
+| `anchor_pending` | boolean | True if anchor SLO not yet met | 7 years |
+| `recorded_at` | timestamptz | Timestamp of capture or state change | 7 years |
 
-#### 4.1.4 Public interfaces
+#### 4.1.4 Sovereign API surfaces
 
 - `GET /v1/double-anchor-proofs/korechain/status`
 - `GET /v1/double-anchor-proofs/korechain/evidence/{id}`
 - `POST /v1/double-anchor-proofs/korechain/review`
 - `POST /v1/double-anchor-proofs/korechain/attest`
+- `POST /v1/double-anchor-proofs/korechain/anchor`
 
-#### 4.1.5 State machines
+All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-The module participates in the track workflow by exposing reviewable status transitions around `DoubleAnchorReceipt` and `ExclusionProof`. Faculty treat these transitions as evidence-bearing states: an item is registered, validated, active, escalated, and then either closed or archived with countersignature. The exact control names vary by deployment surface, but the doctrinal requirement is constant: state change must be attributable, reversible only through authorised lanes, and reconstructable from logs or ledger material.
+#### 4.1.5 `MerkleRoot` in context
 
-#### 4.1.6 Security posture
+`MerkleRoot` represents: *Committed root over a block of sovereign events.*
 
-Security posture is interpreted through the track's regulatory anchors, especially ISO 20022 — asset tokenisation messaging. Threat modelling follows STRIDE: spoofed personas, tampered evidence, repudiated acts, leaked routing or custody context, degraded availability, and privilege misuse. The module is expected to emit sufficient evidence for later sovereign review.
+Within `KoreChain`, `MerkleRoot` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Architect tier, candidates must be able to:
 
-#### 4.1.7 Operational posture
+1. Locate a `MerkleRoot` record in the sovereign audit trail within three minutes of a panel request.
+2. Explain which doctrinal pillar the record satisfies.
+3. Defend the evidence provenance without reference to a colleague or external notes.
 
-Operationally, `KoreChain` is supervised through named runbooks, corridor dashboards, and moderation-ready evidence packs. Operators, architects, and auditors use the module to verify that `ExclusionProof` remains within the drift, timing, or governance boundaries declared by the track.
+#### 4.1.6 `InclusionProof` as governance surface
+
+`InclusionProof` represents: *Merkle path proving membership of a leaf in a root.*
+
+At the Architect tier the candidate recognises `InclusionProof` when it appears in a viva scenario and can describe its relationship to the broader Double Anchor & Proofs governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+
+
 ### 4.2 KoreChain.Validators
 
 #### 4.2.1 Purpose and charter
 
-`KoreChain.Validators` is treated in this handbook as a sovereign control surface inside the Double Anchor & Proofs track. Its charter is to make `MerkleRoot` and related corridor evidence attributable, reviewable, and governable within the broader posture 'Merkle root construction and witness retention.'.
+`KoreChain.Validators` is the sovereign control surface within the Double Anchor & Proofs track responsible for committed root over a block of sovereign events.  Its charter is to make `MerkleRoot` and related corridor evidence attributable, reviewable, and governable within the posture:
+
+> "Merkle root construction and witness retention."
+
+Every production action on `KoreChain.Validators` is LICK-signed, timestamped, and anchored on KoreChain within the sovereign evidence SLO (90 seconds for write operations; 300 seconds for batch compactions). No operation completes without an anchor reference except under a documented sovereign compaction-lag waiver.
 
 #### 4.2.2 Subsystems and named components
 
-1. ProofRetentionPolicy service surface
-2. ProofRevocation service surface
-3. AnchorCompactor service surface
-4. ChainWitness service surface
-5. HashChainLedger service surface
-6. RootCommitSchedule service surface
+- **InclusionProof service surface.** Merkle path proving membership of a leaf in a root.
+- **ExclusionProof service surface.** Proof that a claimed leaf is not in a committed root.
+- **ProofRetentionPolicy service surface.** Retention schedule for proof artefacts per asset class.
+- **ProofRevocation service surface.** Documented revocation of a previously published proof.
+- **AnchorCompactor service surface.** Periodic compaction of anchor artefacts into audit bundles.
+- **ChainWitness service surface.** Independent observer co-signing external anchor confirmations.
 
-#### 4.2.3 Data model with retention rules
+#### 4.2.3 Canonical data model
 
-| Field | Meaning | Retention |
-|---|---|---|
-| `korechain-validators_id` | Primary identifier | 7 years |
-| `corridor_ref` | Corridor or routing reference | 7 years |
-| `persona_ref` | Responsible persona or committee reference | 7 years |
-| `state_code` | Canonical state or posture code | 7 years |
-| `evidence_ref` | Pointer to signed artefact or witness record | 7 years |
-| `recorded_at` | Timestamp of capture or state change | 7 years |
+| Field | Type | Meaning | Retention |
+|---|---|---|---|
+| `korechain_vali_id` | UUIDv4 PK | Primary identifier | 7 years |
+| `corridor_ref` | varchar(64) | Corridor or routing reference | 7 years |
+| `persona_ref` | varchar(128) | Responsible persona handle | 7 years |
+| `state_code` | smallint | Canonical state ordinal | 7 years |
+| `evidence_ref` | varchar(256) | Signed artefact or witness record pointer | 7 years |
+| `anchor_tx_id` | varchar(128) | KoreChain anchor transaction reference | 7 years |
+| `anchor_pending` | boolean | True if anchor SLO not yet met | 7 years |
+| `recorded_at` | timestamptz | Timestamp of capture or state change | 7 years |
 
-#### 4.2.4 Public interfaces
+#### 4.2.4 Sovereign API surfaces
 
-- `GET /v1/double-anchor-proofs/korechain-validators/status`
-- `GET /v1/double-anchor-proofs/korechain-validators/evidence/{id}`
-- `POST /v1/double-anchor-proofs/korechain-validators/review`
-- `POST /v1/double-anchor-proofs/korechain-validators/attest`
+- `GET /v1/double-anchor-proofs/korechain_validators/status`
+- `GET /v1/double-anchor-proofs/korechain_validators/evidence/{id}`
+- `POST /v1/double-anchor-proofs/korechain_validators/review`
+- `POST /v1/double-anchor-proofs/korechain_validators/attest`
+- `POST /v1/double-anchor-proofs/korechain_validators/anchor`
 
-#### 4.2.5 State machines
+All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-The module participates in the track workflow by exposing reviewable status transitions around `MerkleRoot` and `ProofRetentionPolicy`. Faculty treat these transitions as evidence-bearing states: an item is registered, validated, active, escalated, and then either closed or archived with countersignature. The exact control names vary by deployment surface, but the doctrinal requirement is constant: state change must be attributable, reversible only through authorised lanes, and reconstructable from logs or ledger material.
+#### 4.2.5 `InclusionProof` in context
 
-#### 4.2.6 Security posture
+`InclusionProof` represents: *Merkle path proving membership of a leaf in a root.*
 
-Security posture is interpreted through the track's regulatory anchors, especially Basel Committee — cryptoasset prudential treatment. Threat modelling follows STRIDE: spoofed personas, tampered evidence, repudiated acts, leaked routing or custody context, degraded availability, and privilege misuse. The module is expected to emit sufficient evidence for later sovereign review.
+Within `KoreChain.Validators`, `InclusionProof` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Architect tier, candidates must be able to:
 
-#### 4.2.7 Operational posture
+1. Locate a `InclusionProof` record in the sovereign audit trail within three minutes of a panel request.
+2. Explain which doctrinal pillar the record satisfies.
+3. Defend the evidence provenance without reference to a colleague or external notes.
 
-Operationally, `KoreChain.Validators` is supervised through named runbooks, corridor dashboards, and moderation-ready evidence packs. Operators, architects, and auditors use the module to verify that `ProofRetentionPolicy` remains within the drift, timing, or governance boundaries declared by the track.
+#### 4.2.6 `ExclusionProof` as governance surface
+
+`ExclusionProof` represents: *Proof that a claimed leaf is not in a committed root.*
+
+At the Architect tier the candidate recognises `ExclusionProof` when it appears in a viva scenario and can describe its relationship to the broader Double Anchor & Proofs governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+
+
 ### 4.3 PostgreSQL (Fabric.Data)
 
 #### 4.3.1 Purpose and charter
 
-`PostgreSQL (Fabric.Data)` is treated in this handbook as a sovereign control surface inside the Double Anchor & Proofs track. Its charter is to make `InclusionProof` and related corridor evidence attributable, reviewable, and governable within the broader posture 'Inclusion/exclusion proof production and verification.'.
+`PostgreSQL (Fabric.Data)` is the sovereign control surface within the Double Anchor & Proofs track responsible for merkle path proving membership of a leaf in a root.  Its charter is to make `InclusionProof` and related corridor evidence attributable, reviewable, and governable within the posture:
+
+> "Inclusion/exclusion proof production and verification."
+
+Every production action on `PostgreSQL (Fabric.Data)` is LICK-signed, timestamped, and anchored on KoreChain within the sovereign evidence SLO (90 seconds for write operations; 300 seconds for batch compactions). No operation completes without an anchor reference except under a documented sovereign compaction-lag waiver.
 
 #### 4.3.2 Subsystems and named components
 
-1. HashChainLedger service surface
-2. RootCommitSchedule service surface
-3. DisputeResolutionPack service surface
-4. ProofPortal service surface
-5. AuditBundleEnvelope service surface
-6. ForensicReplayKit service surface
+- **ExclusionProof service surface.** Proof that a claimed leaf is not in a committed root.
+- **ProofRetentionPolicy service surface.** Retention schedule for proof artefacts per asset class.
+- **ProofRevocation service surface.** Documented revocation of a previously published proof.
+- **AnchorCompactor service surface.** Periodic compaction of anchor artefacts into audit bundles.
+- **ChainWitness service surface.** Independent observer co-signing external anchor confirmations.
+- **HashChainLedger service surface.** SHA-256 forward-chained audit log.
 
-#### 4.3.3 Data model with retention rules
+#### 4.3.3 Canonical data model
 
-| Field | Meaning | Retention |
-|---|---|---|
-| `postgresql-fabric-data_id` | Primary identifier | 7 years |
-| `corridor_ref` | Corridor or routing reference | 7 years |
-| `persona_ref` | Responsible persona or committee reference | 7 years |
-| `state_code` | Canonical state or posture code | 7 years |
-| `evidence_ref` | Pointer to signed artefact or witness record | 7 years |
-| `recorded_at` | Timestamp of capture or state change | 7 years |
-
-#### 4.3.4 Public interfaces
-
-- `GET /v1/double-anchor-proofs/postgresql-fabric-data/status`
-- `GET /v1/double-anchor-proofs/postgresql-fabric-data/evidence/{id}`
-- `POST /v1/double-anchor-proofs/postgresql-fabric-data/review`
-- `POST /v1/double-anchor-proofs/postgresql-fabric-data/attest`
-
-#### 4.3.5 State machines
-
-The module participates in the track workflow by exposing reviewable status transitions around `InclusionProof` and `ProofRevocation`. Faculty treat these transitions as evidence-bearing states: an item is registered, validated, active, escalated, and then either closed or archived with countersignature. The exact control names vary by deployment surface, but the doctrinal requirement is constant: state change must be attributable, reversible only through authorised lanes, and reconstructable from logs or ledger material.
-
-#### 4.3.6 Security posture
-
-Security posture is interpreted through the track's regulatory anchors, especially NIST SP 800-107 (hash function security recommendations). Threat modelling follows STRIDE: spoofed personas, tampered evidence, repudiated acts, leaked routing or custody context, degraded availability, and privilege misuse. The module is expected to emit sufficient evidence for later sovereign review.
-
-#### 4.3.7 Operational posture
-
-Operationally, `PostgreSQL (Fabric.Data)` is supervised through named runbooks, corridor dashboards, and moderation-ready evidence packs. Operators, architects, and auditors use the module to verify that `ProofRevocation` remains within the drift, timing, or governance boundaries declared by the track.
-
-
-## 5. Cross-Module Flows
-
-### 5.1 Flow 1 - Intake to sealed evidence
-
-| Step | Module | Action | Evidence |
+| Field | Type | Meaning | Retention |
 |---|---|---|---|
-| 1 | KoreChain | Intake the governing event | signed request or identifier |
-| 2 | KoreChain.Validators | Validate policy and scope | countersigned review note |
-| 3 | PostgreSQL (Fabric.Data) | Seal or publish the reviewed result | durable evidence envelope |
+| `postgresql_fab_id` | UUIDv4 PK | Primary identifier | 7 years |
+| `corridor_ref` | varchar(64) | Corridor or routing reference | 7 years |
+| `persona_ref` | varchar(128) | Responsible persona handle | 7 years |
+| `state_code` | smallint | Canonical state ordinal | 7 years |
+| `evidence_ref` | varchar(256) | Signed artefact or witness record pointer | 7 years |
+| `anchor_tx_id` | varchar(128) | KoreChain anchor transaction reference | 7 years |
+| `anchor_pending` | boolean | True if anchor SLO not yet met | 7 years |
+| `recorded_at` | timestamptz | Timestamp of capture or state change | 7 years |
 
-### 5.2 Flow 2 - Drift, exception, or incident
+#### 4.3.4 Sovereign API surfaces
 
-| Step | Module | Action | Evidence |
-|---|---|---|---|
-| 1 | KoreChain | Detect off-nominal posture | metric, identifier, or state code |
-| 2 | PostgreSQL (Fabric.Data) | Escalate through the doctrinal lane | escalation or incident note |
-| 3 | Board or reviewer lane | Close with attributable decision | signed closing record |
+- `GET /v1/double-anchor-proofs/postgresql_fabric_data/status`
+- `GET /v1/double-anchor-proofs/postgresql_fabric_data/evidence/{id}`
+- `POST /v1/double-anchor-proofs/postgresql_fabric_data/review`
+- `POST /v1/double-anchor-proofs/postgresql_fabric_data/attest`
+- `POST /v1/double-anchor-proofs/postgresql_fabric_data/anchor`
 
-### 5.3 Flow 3 - Audit and re-attestation
+All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-| Step | Module | Action | Evidence |
-|---|---|---|---|
-| 1 | Faculty / operator lane | Gather track evidence | runbook or case bundle |
-| 2 | Review lane | Compare against pillar and regulation | moderation worksheet |
-| 3 | Auditor or Board lane | Ratify, reject, or renew | signed attestation |
+#### 4.3.5 `ExclusionProof` in context
 
-## 6. Regulatory and Standards Anchors
+`ExclusionProof` represents: *Proof that a claimed leaf is not in a committed root.*
 
-1. ISO 20022 — asset tokenisation messaging matters because the Kore Nation interprets it as a sovereign obligation on double anchor & proofs evidence, control, and review quality.
-2. Basel Committee — cryptoasset prudential treatment matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
-3. NIST SP 800-107 (hash function security recommendations) matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
-4. RFC 6962 (Certificate Transparency, Merkle tree patterns) matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
-5. ISO/IEC 27037 (digital evidence handling) matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
+Within `PostgreSQL (Fabric.Data)`, `ExclusionProof` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Architect tier, candidates must be able to:
 
-## 7. Concept Catalogue
+1. Locate a `ExclusionProof` record in the sovereign audit trail within three minutes of a panel request.
+2. Explain which doctrinal pillar the record satisfies.
+3. Defend the evidence provenance without reference to a colleague or external notes.
 
-### 7.1 `DoubleAnchorReceipt`
+#### 4.3.6 `ProofRetentionPolicy` as governance surface
 
-Pair (DB write, chain anchor) emitted atomically. In course doctrine, the concept is always read against the modules `KoreChain` and the pillar 'Atomic double-anchor — DB write and chain anchor as one receipt.'.
+`ProofRetentionPolicy` represents: *Retention schedule for proof artefacts per asset class.*
 
-### 7.2 `MerkleRoot`
+At the Architect tier the candidate recognises `ProofRetentionPolicy` when it appears in a viva scenario and can describe its relationship to the broader Double Anchor & Proofs governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
 
-Committed root over a block of sovereign events. In course doctrine, the concept is always read against the modules `KoreChain.Validators` and the pillar 'Merkle root construction and witness retention.'.
 
-### 7.3 `InclusionProof`
 
-Merkle path proving membership of a leaf in a root. In course doctrine, the concept is always read against the modules `PostgreSQL (Fabric.Data)` and the pillar 'Inclusion/exclusion proof production and verification.'.
+## 5. Concept Dictionary
 
-### 7.4 `ExclusionProof`
+### 5.1 `DoubleAnchorReceipt`
 
-Proof that a claimed leaf is not in a committed root. In course doctrine, the concept is always read against the modules `KoreChain` and the pillar 'Proof retention, rotation, and revocation.'.
+**Definition.** Pair (DB write, chain anchor) emitted atomically.
 
-### 7.5 `ProofRetentionPolicy`
+**Doctrinal anchor.** `DoubleAnchorReceipt` satisfies the pillar *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.  At the Architect tier the candidate evaluates the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
 
-Retention schedule for proof artefacts per asset class. In course doctrine, the concept is always read against the modules `KoreChain.Validators` and the pillar 'Cross-ledger reconciliation with cryptographic witness.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `DoubleAnchorReceipt` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.6 `ProofRevocation`
+**Common misreading.** Candidates sometimes equate `DoubleAnchorReceipt` with `MerkleRoot` because both appear in `KoreChain`. They are distinct: `DoubleAnchorReceipt` is pair (DB write, chain anchor) emitted atomically while `MerkleRoot` is committed root over a block of sovereign events..
 
-Documented revocation of a previously published proof. In course doctrine, the concept is always read against the modules `PostgreSQL (Fabric.Data)` and the pillar 'Audit-chain integrity under institutional review.'.
 
-### 7.7 `AnchorCompactor`
+### 5.2 `MerkleRoot`
 
-Periodic compaction of anchor artefacts into audit bundles. In course doctrine, the concept is always read against the modules `KoreChain` and the pillar 'Atomic double-anchor — DB write and chain anchor as one receipt.'.
+**Definition.** Committed root over a block of sovereign events.
 
-### 7.8 `ChainWitness`
+**Doctrinal anchor.** `MerkleRoot` satisfies the pillar *'Merkle root construction and witness retention.'*.  At the Architect tier the candidate evaluates the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
 
-Independent observer co-signing external anchor confirmations. In course doctrine, the concept is always read against the modules `KoreChain.Validators` and the pillar 'Merkle root construction and witness retention.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `MerkleRoot` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.9 `HashChainLedger`
+**Common misreading.** Candidates sometimes equate `MerkleRoot` with `InclusionProof` because both appear in `KoreChain.Validators`. They are distinct: `MerkleRoot` is committed root over a block of sovereign events while `InclusionProof` is merkle path proving membership of a leaf in a root..
 
-SHA-256 forward-chained audit log. In course doctrine, the concept is always read against the modules `PostgreSQL (Fabric.Data)` and the pillar 'Inclusion/exclusion proof production and verification.'.
 
-### 7.10 `RootCommitSchedule`
+### 5.3 `InclusionProof`
 
-Cadence at which roots are committed and externally anchored. In course doctrine, the concept is always read against the modules `KoreChain` and the pillar 'Proof retention, rotation, and revocation.'.
+**Definition.** Merkle path proving membership of a leaf in a root.
 
-### 7.11 `DisputeResolutionPack`
+**Doctrinal anchor.** `InclusionProof` satisfies the pillar *'Inclusion/exclusion proof production and verification.'*.  At the Architect tier the candidate evaluates the sovereign meaning of this concept, locates it in `PostgreSQL (Fabric.Data)`, and can describe what goes wrong when it is absent or mis-applied.
 
-Evidence bundle for cryptographic dispute resolution. In course doctrine, the concept is always read against the modules `KoreChain.Validators` and the pillar 'Cross-ledger reconciliation with cryptographic witness.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `InclusionProof` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.12 `ProofPortal`
+**Common misreading.** Candidates sometimes equate `InclusionProof` with `ExclusionProof` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `InclusionProof` is merkle path proving membership of a leaf in a root while `ExclusionProof` is proof that a claimed leaf is not in a committed root..
 
-Public-facing API emitting proofs with rate-limit and entitlement. In course doctrine, the concept is always read against the modules `PostgreSQL (Fabric.Data)` and the pillar 'Audit-chain integrity under institutional review.'.
 
-### 7.13 `AuditBundleEnvelope`
+### 5.4 `ExclusionProof`
 
-Signed audit bundle with proof metadata and scope. In course doctrine, the concept is always read against the modules `KoreChain` and the pillar 'Atomic double-anchor — DB write and chain anchor as one receipt.'.
+**Definition.** Proof that a claimed leaf is not in a committed root.
 
-### 7.14 `ForensicReplayKit`
+**Doctrinal anchor.** `ExclusionProof` satisfies the pillar *'Proof retention, rotation, and revocation.'*.  At the Architect tier the candidate evaluates the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
 
-Tool reproducing a proof from raw ledger data. In course doctrine, the concept is always read against the modules `KoreChain.Validators` and the pillar 'Merkle root construction and witness retention.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `ExclusionProof` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.15 `WitnessLedger`
+**Common misreading.** Candidates sometimes equate `ExclusionProof` with `ProofRetentionPolicy` because both appear in `KoreChain`. They are distinct: `ExclusionProof` is proof that a claimed leaf is not in a committed root while `ProofRetentionPolicy` is retention schedule for proof artefacts per asset class..
 
-Ledger of external anchor confirmations with independent signers. In course doctrine, the concept is always read against the modules `PostgreSQL (Fabric.Data)` and the pillar 'Inclusion/exclusion proof production and verification.'.
 
-## 8. Worked Exemplars
+### 5.5 `ProofRetentionPolicy`
 
-### 8.1 Worked Exemplar 1
+**Definition.** Retention schedule for proof artefacts per asset class.
 
-Scenario: the candidate is given a live-shaped double anchor & proofs event involving `DoubleAnchorReceipt` and a governance or control question tied to `MerkleRoot`.
+**Doctrinal anchor.** `ProofRetentionPolicy` satisfies the pillar *'Cross-ledger reconciliation with cryptographic witness.'*.  At the Architect tier the candidate evaluates the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KoreChain`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `ProofRetentionPolicy` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `ProofRetentionPolicy` with `ProofRevocation` because both appear in `KoreChain.Validators`. They are distinct: `ProofRetentionPolicy` is retention schedule for proof artefacts per asset class while `ProofRevocation` is documented revocation of a previously published proof..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.6 `ProofRevocation`
 
-### 8.2 Worked Exemplar 2
+**Definition.** Documented revocation of a previously published proof.
 
-Scenario: the candidate is given a live-shaped double anchor & proofs event involving `MerkleRoot` and a governance or control question tied to `InclusionProof`.
+**Doctrinal anchor.** `ProofRevocation` satisfies the pillar *'Audit-chain integrity under institutional review.'*.  At the Architect tier the candidate evaluates the sovereign meaning of this concept, locates it in `PostgreSQL (Fabric.Data)`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KoreChain.Validators`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `ProofRevocation` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `ProofRevocation` with `AnchorCompactor` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `ProofRevocation` is documented revocation of a previously published proof while `AnchorCompactor` is periodic compaction of anchor artefacts into audit bundles..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.7 `AnchorCompactor`
 
-### 8.3 Worked Exemplar 3
+**Definition.** Periodic compaction of anchor artefacts into audit bundles.
 
-Scenario: the candidate is given a live-shaped double anchor & proofs event involving `InclusionProof` and a governance or control question tied to `ExclusionProof`.
+**Doctrinal anchor.** `AnchorCompactor` satisfies the pillar *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.  At the Architect tier the candidate evaluates the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `PostgreSQL (Fabric.Data)`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `AnchorCompactor` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `AnchorCompactor` with `ChainWitness` because both appear in `KoreChain`. They are distinct: `AnchorCompactor` is periodic compaction of anchor artefacts into audit bundles while `ChainWitness` is independent observer co-signing external anchor confirmations..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.8 `ChainWitness`
 
-### 8.4 Worked Exemplar 4
+**Definition.** Independent observer co-signing external anchor confirmations.
 
-Scenario: the candidate is given a live-shaped double anchor & proofs event involving `ExclusionProof` and a governance or control question tied to `ProofRetentionPolicy`.
+**Doctrinal anchor.** `ChainWitness` satisfies the pillar *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.  At the Architect tier the candidate evaluates the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KoreChain`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `ChainWitness` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `ChainWitness` with `HashChainLedger` because both appear in `KoreChain.Validators`. They are distinct: `ChainWitness` is independent observer co-signing external anchor confirmations while `HashChainLedger` is sHA-256 forward-chained audit log..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.9 `HashChainLedger`
 
-### 8.5 Worked Exemplar 5
+**Definition.** SHA-256 forward-chained audit log.
 
-Scenario: the candidate is given a live-shaped double anchor & proofs event involving `ProofRetentionPolicy` and a governance or control question tied to `ProofRevocation`.
+**Doctrinal anchor.** `HashChainLedger` satisfies the pillar *'Merkle root construction and witness retention.'*.  At the Architect tier the candidate evaluates the sovereign meaning of this concept, locates it in `PostgreSQL (Fabric.Data)`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KoreChain.Validators`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `HashChainLedger` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `HashChainLedger` with `RootCommitSchedule` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `HashChainLedger` is sHA-256 forward-chained audit log while `RootCommitSchedule` is cadence at which roots are committed and externally anchored..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.10 `RootCommitSchedule`
 
-## 9. Common Pitfalls and Corrective Doctrine
+**Definition.** Cadence at which roots are committed and externally anchored.
 
-1. Pitfall: treating `DoubleAnchorReceipt` as self-explanatory. Sovereign cost: hidden ambiguity reaches production or moderation. Corrective doctrine: force the candidate to tie the concept back to a named module, actor, and evidence surface.
-2. Pitfall: mishandling `MerkleRoot`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-3. Pitfall: mishandling `InclusionProof`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-4. Pitfall: mishandling `ExclusionProof`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-5. Pitfall: mishandling `ProofRetentionPolicy`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-6. Pitfall: mishandling `ProofRevocation`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-7. Pitfall: mishandling `AnchorCompactor`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-8. Pitfall: mishandling `ChainWitness`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-9. Pitfall: mishandling `HashChainLedger`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-10. Pitfall: mishandling `RootCommitSchedule`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
+**Doctrinal anchor.** `RootCommitSchedule` satisfies the pillar *'Inclusion/exclusion proof production and verification.'*.  At the Architect tier the candidate evaluates the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
 
-## 10. Exam Preparation Map
+**Assessment signal.** In a viva, a panel member may present a scenario where `RootCommitSchedule` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Candidates should map the syllabus learning outcomes to three recurring tasks: naming real modules and concepts correctly, defending the doctrinal consequence of a control or evidence decision, and producing a sealed evidence bundle that a moderator or sovereign auditor can read without reconstruction.
+**Common misreading.** Candidates sometimes equate `RootCommitSchedule` with `DisputeResolutionPack` because both appear in `KoreChain`. They are distinct: `RootCommitSchedule` is cadence at which roots are committed and externally anchored while `DisputeResolutionPack` is evidence bundle for cryptographic dispute resolution..
 
-## 11. Reading List
 
-1. docs/whitepapers/korechain-certification.md
-2. docs/whitepapers/build/courses/curriculum.py
-3. ISO 20022 — asset tokenisation messaging
-4. Basel Committee — cryptoasset prudential treatment
-5. NIST SP 800-107 (hash function security recommendations)
-6. RFC 6962 (Certificate Transparency, Merkle tree patterns)
-7. ISO/IEC 27037 (digital evidence handling)
-8. KoreChain doctrine and production operating notes
-9. KoreChain.Validators doctrine and production operating notes
-10. PostgreSQL (Fabric.Data) doctrine and production operating notes
-11. DoubleAnchorReceipt handling standard
-12. MerkleRoot handling standard
-13. InclusionProof handling standard
-14. ExclusionProof handling standard
-15. ProofRetentionPolicy handling standard
-16. ProofRevocation handling standard
-17. AnchorCompactor handling standard
-18. ChainWitness handling standard
-19. HashChainLedger handling standard
-20. RootCommitSchedule handling standard
-21. DisputeResolutionPack handling standard
-22. ProofPortal handling standard
-23. AuditBundleEnvelope handling standard
-24. ForensicReplayKit handling standard
-25. WitnessLedger handling standard
+### 5.11 `DisputeResolutionPack`
 
-## 12. Closing Statement
+**Definition.** Evidence bundle for cryptographic dispute resolution.
 
-The Double Anchor & Proofs handbook exists to keep the credential anchored to live subsystem and governance reality. The candidate who masters it can explain what the named modules do, what the named concepts mean, and why sovereign review would accept or reject a given action or evidence pack.
+**Doctrinal anchor.** `DisputeResolutionPack` satisfies the pillar *'Proof retention, rotation, and revocation.'*.  At the Architect tier the candidate evaluates the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
+
+**Assessment signal.** In a viva, a panel member may present a scenario where `DisputeResolutionPack` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
+
+**Common misreading.** Candidates sometimes equate `DisputeResolutionPack` with `ProofPortal` because both appear in `KoreChain.Validators`. They are distinct: `DisputeResolutionPack` is evidence bundle for cryptographic dispute resolution while `ProofPortal` is public-facing API emitting proofs with rate-limit and entitlement..
+
+
+### 5.12 `ProofPortal`
+
+**Definition.** Public-facing API emitting proofs with rate-limit and entitlement.
+
+**Doctrinal anchor.** `ProofPortal` satisfies the pillar *'Cross-ledger reconciliation with cryptographic witness.'*.  At the Architect tier the candidate evaluates the sovereign meaning of this concept, locates it in `PostgreSQL (Fabric.Data)`, and can describe what goes wrong when it is absent or mis-applied.
+
+**Assessment signal.** In a viva, a panel member may present a scenario where `ProofPortal` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
+
+**Common misreading.** Candidates sometimes equate `ProofPortal` with `AuditBundleEnvelope` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `ProofPortal` is public-facing API emitting proofs with rate-limit and entitlement while `AuditBundleEnvelope` is signed audit bundle with proof metadata and scope..
+
+
+
+## 6. Regulatory Framework
+
+### 6.1 ISO 20022 — asset tokenisation messaging
+
+The Kore Nation is obligated under *ISO 20022 — asset tokenisation messaging* to maintain sovereign evidence of every operation performed within the Double Anchor & Proofs corridor. At the Architect tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KoreChain` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.2 Basel Committee — cryptoasset prudential treatment
+
+The Kore Nation is obligated under *Basel Committee — cryptoasset prudential treatment* to maintain sovereign evidence of every operation performed within the Double Anchor & Proofs corridor. At the Architect tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KoreChain.Validators` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.3 NIST SP 800-107 (hash function security recommendations)
+
+The Kore Nation is obligated under *NIST SP 800-107 (hash function security recommendations)* to maintain sovereign evidence of every operation performed within the Double Anchor & Proofs corridor. At the Architect tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `PostgreSQL (Fabric.Data)` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.4 RFC 6962 (Certificate Transparency, Merkle tree patterns)
+
+The Kore Nation is obligated under *RFC 6962 (Certificate Transparency, Merkle tree patterns)* to maintain sovereign evidence of every operation performed within the Double Anchor & Proofs corridor. At the Architect tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KoreChain` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.5 ISO/IEC 27037 (digital evidence handling)
+
+The Kore Nation is obligated under *ISO/IEC 27037 (digital evidence handling)* to maintain sovereign evidence of every operation performed within the Double Anchor & Proofs corridor. At the Architect tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KoreChain.Validators` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+
+## 7. Worked Exemplars
+
+### 7.1 Normal-path exemplar
+
+**Scenario.** A candidate submits a signed envelope to `KoreChain` requesting a `DoubleAnchorReceipt` operation within corridor `corridor:sandbox:double-anchor-proofs-x`.
+
+**Observed path.**
+
+1. Gateway validates the LICK signature; routes to `KoreChain`.
+2. `KoreChain` validates the corridor entitlement against the persona handle.
+3. The operation is accepted; a `DoubleAnchorReceipt` record is written with `state_code=1`.
+4. A KoreChain anchor is submitted; `anchor_tx_id` is populated within 90 seconds.
+5. The caller receives HTTP 201 with the record identifier and anchor reference.
+
+**Doctrinal note.** `DoubleAnchorReceipt` (pair (DB write, chain anchor) emitted atomically.) produces an evidence record that survives Board, regulator, and sovereign-auditor scrutiny. If step 4 times out, the record remains at `state_code=1` with `anchor_pending=true` until the compaction job resolves it.
+
+---
+
+### 7.2 Failure-mode exemplar
+
+**Scenario.** A candidate submits a `MerkleRoot` envelope to `KoreChain` but the corridor is not whitelisted for the persona.
+
+**Observed path.**
+
+1. Gateway validates the LICK signature (passes).
+2. `KoreChain` validates corridor entitlement — fails; reason `corridor_not_whitelisted`.
+3. HTTP 403 returned with reason body.
+4. Sentinel opens `CASE_OPEN` on the persona.
+5. The attempt is logged with `state_code=0` (REJECTED); no record written.
+
+**Doctrinal note.** `MerkleRoot` (committed root over a block of sovereign events.) must never transit on an unapproved corridor. The fail-closed posture means the operation is refused, not deferred.
+
+---
+
+### 7.3 Recovery exemplar
+
+**Scenario.** A `InclusionProof` record has been written but the KoreChain anchor transaction timed out after 300 seconds.
+
+**Observed path.**
+
+1. `PostgreSQL (Fabric.Data)` detects `anchor_pending=true` on the record during compaction.
+2. The compaction job re-submits the anchor payload.
+3. On success, `anchor_tx_id` is populated and `anchor_pending` cleared.
+4. The compaction event is recorded in the audit log.
+5. If re-submission fails three times, the record enters `anchor_failed` state; Sentinel opens `CASE_ELEVATED` for human review.
+
+**Doctrinal note.** `InclusionProof` (merkle path proving membership of a leaf in a root.) must always reach an anchored state before it is considered sovereign evidence. A `anchor_failed` record is not acceptable as evidence until resolved by a Sovereign Auditor.
+
+---
+
+### 7.4 Cross-module interaction exemplar
+
+**Scenario.** An operation requires `DoubleAnchorReceipt` in `KoreChain` and `MerkleRoot` in `PostgreSQL (Fabric.Data)` to complete atomically. `KoreChain` succeeds; `PostgreSQL (Fabric.Data)` fails.
+
+**Observed path.**
+
+1. `KoreChain` writes the `DoubleAnchorReceipt` record with `state_code=1`.
+2. `PostgreSQL (Fabric.Data)` rejects the `MerkleRoot` operation with `reason=validation_gap`.
+3. The composite operation enters `state_code=5` (STUCK).
+4. A Sovereign Auditor is notified via `CASE_ELEVATED`.
+5. The Auditor reviews both records, confirms the `KoreChain` operation is valid, and manually invokes the `SovereignIntervention` recovery path to unwind the stuck state.
+6. Both records are updated to `state_code=3` (CANCELLED) with the Auditor's persona reference and the intervention anchor on KoreChain.
+
+**Doctrinal note.** Cross-module atomicity is a sovereign obligation. A partially-completed operation is never acceptable as a completed operation, even if one leg was successful.
+
+
+## 8. Assessment Architecture
+
+| Surface | Weight | Notes |
+|---|---:|---|
+| Written examination | 25% | Closed-book sovereign written paper |
+| Laboratory corridor assessment | 40% | Corridor, case, or workshop evaluation |
+| Viva / case defence | 35% | Oral defence anchored to evidence and doctrine |
+
+- Pass threshold: **72%** aggregate.
+- Distinction threshold: **88%** aggregate.
+- All mandatory evidence artefacts must be submitted before marking is finalised.
+- Appeals: Academy Registrar within 10 working days of result issue.
+
+### 8.1 Mandatory evidence artefacts
+
+The following artefacts are mandatory before marking is finalised:
+
+1. Signed extracts demonstrating `DoubleAnchorReceipt` and `MerkleRoot` handling.
+2. Operational notes tied to `KoreChain` and `PostgreSQL (Fabric.Data)`.
+3. A reviewed evidence bundle showing `InclusionProof` and `ExclusionProof` in context.
+4. An attributable case note or runbook reference using `ProofRetentionPolicy` correctly.
+5. Viva notes, rubric sheets, and any countersignatures required by the Board.
+
+### 8.2 Re-attestation cadence
+
+Holders complete abbreviated annual re-attestation and full renewal at month 24. Re-attestation requires: role history, recent evidence samples, no unresolved Honour breach, and confirmation the holder can still interpret the track's named subsystem and evidence surfaces without doctrinal drift. A holder who cannot pass re-attestation must surrender the credential and re-sit the full programme.
+
+
+## 9. Closing Statement
+
+The Double Anchor & Proofs Architect credential establishes the sovereign floor for correct handling of the track's real subsystems, regulatory anchors, and evidence surfaces. The holder is examined on attributable understanding — not on decorative familiarity — and is expected to preserve that standard in every corridor act for the lifetime of the credential.
+
+The candidate who holds this credential has demonstrated, under sovereign examination conditions, understanding of `DoubleAnchorReceipt`, `MerkleRoot`, `InclusionProof`, and the full track doctrine as described in this handbook. That understanding is the credential.
+
+*End of handbook.*

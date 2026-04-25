@@ -234,12 +234,21 @@ Candidate identifies state transition without supporting directive reference.
 | C | 15% | 30 |
 | D | 20% | 40 |
 
-## 9. Appeals Doctrine
+## 9. Marking Guidance
+
+Strong answers distinguish signal, state, and authority cleanly, name the
+decisive subsystem, and state what evidence keeps the packet reviewable.
+
+Top scripts also make the closure threshold explicit. Weak scripts often reach
+the right concern but never say which dossier, chronology, or basis record
+would justify the conclusion safely.
+
+## 10. Appeals Doctrine
 
 Appeals must identify the question, the candidate answer, and the alleged
 marking inconsistency. General dissatisfaction is not grounds for appeal.
 
-## 10. Closing Statement
+## 11. Closing Statement
 
 The mock examination conditions the candidate to answer with subsystem names,
 evidence, chronology, and doctrinal precision. Passing it signals readiness for

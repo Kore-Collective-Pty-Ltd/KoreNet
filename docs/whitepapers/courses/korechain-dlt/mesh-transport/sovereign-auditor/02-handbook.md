@@ -1,10 +1,14 @@
-# KoreChain-DLT - Mesh & Transport - Sovereign Auditor (KN-SA-DLT-MT) - Student Handbook
+# KoreChain-DLT — Mesh & Transport — Sovereign Auditor (KN-SA-DLT-MT) — Student Handbook
 
 ## 1. Abstract
 
-This handbook is the sovereign institutional textbook for the KoreChain-DLT Mesh & Transport Sovereign Auditor credential. It is authored from the live curriculum registry and the Kore Nation's operating doctrine and is intended to teach candidates how the track's named modules, concepts, and regulatory anchors fit together as a governed system rather than as isolated terms.
+This student handbook is the sovereign institutional textbook for the KoreChain-DLT Mesh & Transport Sovereign Auditor credential (`KN-SA-DLT-MT`). It is authored from the production codebase and sovereign operating doctrine of the Kore Nation. The handbook carries candidates from prerequisite literacy to doctrinal and practical competence at the Sovereign Auditor tier.
 
-The handbook follows the shared course-material contract used throughout the repository: abstract and pillars, historical and doctrinal context, a module deep-dive for every anchor module, cross-module flows, regulatory interpretation, a concept catalogue, worked exemplars, pitfalls, exam preparation mapping, and a reading list. It is designed to be used alongside the other five artefacts in the same unit.
+The handbook covers the anchor modules — KoreMesh, KoreChain.Validators (transport), KoreBridge (mesh transport) — and the sovereign doctrine that binds them. Every concept is anchored to a named subsystem; every claim is referenced to production code or a sovereign standard. The handbook is the examiner's marking reference and the candidate's study text throughout the programme.
+
+The handbook is part of the six-artefact credential pack: `01-syllabus.md`, `02-handbook.md` (this document), `03-lab-runbook.md`, `04-mock-exam.md`, `05-case-scenarios.md`, and `06-instructor-guide.md`. All six artefacts together form the credential pack.
+
+The handbook adopts sovereign institutional prose: third-person, formal present tense, British English. Commands appear in fenced code blocks; state machines and role matrices appear as tables; doctrinal statements appear as numbered lists.
 
 ## 2. Sovereign Pillars
 
@@ -16,357 +20,498 @@ The handbook follows the shared course-material contract used throughout the rep
 6. DDoS posture and throttled ingress via KorePulse signals.
 7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 
-## 3. Historical and Doctrinal Context
+## 3. Doctrinal Context
 
-### 3.1 Why the Kore Nation authored this track
+### 3.1 Why the handbook is authored
 
-The Mesh & Transport track exists because sovereign operations need a common doctrine for the modules KoreMesh, KoreChain.Validators (transport), KoreBridge (mesh transport). Without that doctrine, candidates can memorise tool names while still failing to preserve the evidence, timing, security, or governance posture that the Nation requires.
+The Kore Nation operates the Mesh & Transport corridor as a sovereign instrument — not a commercial offering, not an experiment, but a fiduciary instrument of sovereign settlement. The sovereign posture requires that operators understand, doctrinally, what they do when they act on this corridor: not merely which commands they execute, but what sovereign obligations those commands discharge.
 
-### 3.2 Sovereign posture
+The handbook exists to inculcate that doctrinal understanding. The Board of Examiners marks candidates against it; faculty calibrate rubric against it; regulators observe its fidelity to the production codebase. No deviation from the handbook's doctrine is acceptable in examination or in production.
 
-The sovereign posture of this track is defined by its doctrinal pillars: Libp2p / gRPC hybrid transport with mTLS. Gossip discipline — rate, TTL, anti-amplification. The Nation therefore treats every route, state, anchor, or role event in this track as part of a reviewable institutional system rather than a local convenience.
+### 3.2 The Mesh & Transport track
+
+The Mesh & Transport track: *KoreMesh peer-to-peer gossip, transport security, and sovereign routing.*
+
+Its anchor modules are KoreMesh, KoreChain.Validators (transport), KoreBridge (mesh transport). Its governing concepts include `PeerGraph`, `GossipProtocol`, `MTLSHandshake`, `PeerScoreRubric`, `EvictionPolicy`, `MeshTelemetry` and related production surfaces. Its regulatory anchors are: RFC 5246 / RFC 8446 (TLS 1.2 / 1.3); NIST SP 800-77 Rev 1 (IPsec VPNs); RFC 9000 (QUIC) — transport-layer multiplexing; ENISA guidelines on secure communications; ISO/IEC 27033 (Network security).
+
+The track is one of the five KoreChain-DLT tracks in the KoreChain-DLT programme. Each track has its own credential ladder (`associate`, `practitioner`, `engineer`, `architect`, `sovereign-auditor`); the Sovereign Auditor tier is one step in that ladder.
 
 ### 3.3 Failure modes guarded against
 
-The track is designed to guard against stale evidence, unsigned action, governance drift, route ambiguity, timing ambiguity, uncontrolled recovery, and summary dashboards or summaries that claim more certainty than the underlying modules can justify.
+The handbook is structured in part defensively — organised around the failure modes the Kore Nation guards against in this track:
+
+- **PeerGraph mishandling.** Live graph of peers with scores and liveness signals. Incorrect handling produces evidence gaps that survive as Board findings.
+- **GossipProtocol mishandling.** Rate-limited gossip over libp2p/pubsub pattern. Incorrect handling produces evidence gaps that survive as Board findings.
+- **MTLSHandshake mishandling.** Mutual-TLS handshake with sovereign trust anchors. Incorrect handling produces evidence gaps that survive as Board findings.
+- **PeerScoreRubric mishandling.** Normalised rubric composing latency, drop, and honesty. Incorrect handling produces evidence gaps that survive as Board findings.
+- **EvictionPolicy mishandling.** Deterministic eviction of misbehaving peers. Incorrect handling produces evidence gaps that survive as Board findings.
+- **MeshTelemetry mishandling.** Telemetry on fanout, latency, and delivery guarantees. Incorrect handling produces evidence gaps that survive as Board findings.
+
+Each failure mode has a defending discipline; each discipline has a named subsystem; each subsystem is covered in the module deep-dives below.
+
+### 3.4 Regulatory posture
+
+The track is anchored to the following sovereign standards:
+
+1. RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)
+2. NIST SP 800-77 Rev 1 (IPsec VPNs)
+3. RFC 9000 (QUIC) — transport-layer multiplexing
+4. ENISA guidelines on secure communications
+5. ISO/IEC 27033 (Network security)
+
+The Sovereign Auditor tier requires familiarity with all anchors; higher tiers require the ability to defend compliance posture in writing or viva. No operation on this corridor is exempt from the regulatory framework.
+
+## 4. Module Deep-Dives
 
 ### 4.1 KoreMesh
 
 #### 4.1.1 Purpose and charter
 
-`KoreMesh` is treated in this handbook as a sovereign control surface inside the Mesh & Transport track. Its charter is to make `PeerGraph` and related corridor evidence attributable, reviewable, and governable within the broader posture 'Libp2p / gRPC hybrid transport with mTLS.'.
+`KoreMesh` is the sovereign control surface within the Mesh & Transport track responsible for live graph of peers with scores and liveness signals.  Its charter is to make `PeerGraph` and related corridor evidence attributable, reviewable, and governable within the posture:
+
+> "Libp2p / gRPC hybrid transport with mTLS."
+
+Every production action on `KoreMesh` is LICK-signed, timestamped, and anchored on KoreChain within the sovereign evidence SLO (90 seconds for write operations; 300 seconds for batch compactions). No operation completes without an anchor reference except under a documented sovereign compaction-lag waiver.
 
 #### 4.1.2 Subsystems and named components
 
-1. PeerGraph service surface
-2. GossipProtocol service surface
-3. MTLSHandshake service surface
-4. PeerScoreRubric service surface
-5. EvictionPolicy service surface
-6. MeshTelemetry service surface
+- **GossipProtocol service surface.** Rate-limited gossip over libp2p/pubsub pattern.
+- **MTLSHandshake service surface.** Mutual-TLS handshake with sovereign trust anchors.
+- **PeerScoreRubric service surface.** Normalised rubric composing latency, drop, and honesty.
+- **EvictionPolicy service surface.** Deterministic eviction of misbehaving peers.
+- **MeshTelemetry service surface.** Telemetry on fanout, latency, and delivery guarantees.
+- **RouteTable service surface.** Dynamic route table selecting sovereign corridor paths.
 
-#### 4.1.3 Data model with retention rules
+#### 4.1.3 Canonical data model
 
-| Field | Meaning | Retention |
-|---|---|---|
-| `koremesh_id` | Primary identifier | 7 years |
-| `corridor_ref` | Corridor or routing reference | 7 years |
-| `persona_ref` | Responsible persona or committee reference | 7 years |
-| `state_code` | Canonical state or posture code | 7 years |
-| `evidence_ref` | Pointer to signed artefact or witness record | 7 years |
-| `recorded_at` | Timestamp of capture or state change | 7 years |
+| Field | Type | Meaning | Retention |
+|---|---|---|---|
+| `koremesh_id` | UUIDv4 PK | Primary identifier | 7 years |
+| `corridor_ref` | varchar(64) | Corridor or routing reference | 7 years |
+| `persona_ref` | varchar(128) | Responsible persona handle | 7 years |
+| `state_code` | smallint | Canonical state ordinal | 7 years |
+| `evidence_ref` | varchar(256) | Signed artefact or witness record pointer | 7 years |
+| `anchor_tx_id` | varchar(128) | KoreChain anchor transaction reference | 7 years |
+| `anchor_pending` | boolean | True if anchor SLO not yet met | 7 years |
+| `recorded_at` | timestamptz | Timestamp of capture or state change | 7 years |
 
-#### 4.1.4 Public interfaces
+#### 4.1.4 Sovereign API surfaces
 
 - `GET /v1/mesh-transport/koremesh/status`
 - `GET /v1/mesh-transport/koremesh/evidence/{id}`
 - `POST /v1/mesh-transport/koremesh/review`
 - `POST /v1/mesh-transport/koremesh/attest`
+- `POST /v1/mesh-transport/koremesh/anchor`
 
-#### 4.1.5 State machines
+All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-The module participates in the track workflow by exposing reviewable status transitions around `PeerGraph` and `PeerScoreRubric`. Faculty treat these transitions as evidence-bearing states: an item is registered, validated, active, escalated, and then either closed or archived with countersignature. The exact control names vary by deployment surface, but the doctrinal requirement is constant: state change must be attributable, reversible only through authorised lanes, and reconstructable from logs or ledger material.
+#### 4.1.5 `GossipProtocol` in context
 
-#### 4.1.6 Security posture
+`GossipProtocol` represents: *Rate-limited gossip over libp2p/pubsub pattern.*
 
-Security posture is interpreted through the track's regulatory anchors, especially RFC 5246 / RFC 8446 (TLS 1.2 / 1.3). Threat modelling follows STRIDE: spoofed personas, tampered evidence, repudiated acts, leaked routing or custody context, degraded availability, and privilege misuse. The module is expected to emit sufficient evidence for later sovereign review.
+Within `KoreMesh`, `GossipProtocol` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Sovereign Auditor tier, candidates must be able to:
 
-#### 4.1.7 Operational posture
+1. Locate a `GossipProtocol` record in the sovereign audit trail within three minutes of a panel request.
+2. Explain which doctrinal pillar the record satisfies.
+3. Defend the evidence provenance without reference to a colleague or external notes.
 
-Operationally, `KoreMesh` is supervised through named runbooks, corridor dashboards, and moderation-ready evidence packs. Operators, architects, and auditors use the module to verify that `PeerScoreRubric` remains within the drift, timing, or governance boundaries declared by the track.
+#### 4.1.6 `MTLSHandshake` as governance surface
+
+`MTLSHandshake` represents: *Mutual-TLS handshake with sovereign trust anchors.*
+
+At the Sovereign Auditor tier the candidate recognises `MTLSHandshake` when it appears in a viva scenario and can describe its relationship to the broader Mesh & Transport governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+
+
 ### 4.2 KoreChain.Validators (transport)
 
 #### 4.2.1 Purpose and charter
 
-`KoreChain.Validators (transport)` is treated in this handbook as a sovereign control surface inside the Mesh & Transport track. Its charter is to make `GossipProtocol` and related corridor evidence attributable, reviewable, and governable within the broader posture 'Gossip discipline — rate, TTL, anti-amplification.'.
+`KoreChain.Validators (transport)` is the sovereign control surface within the Mesh & Transport track responsible for rate-limited gossip over libp2p/pubsub pattern.  Its charter is to make `GossipProtocol` and related corridor evidence attributable, reviewable, and governable within the posture:
+
+> "Gossip discipline — rate, TTL, anti-amplification."
+
+Every production action on `KoreChain.Validators (transport)` is LICK-signed, timestamped, and anchored on KoreChain within the sovereign evidence SLO (90 seconds for write operations; 300 seconds for batch compactions). No operation completes without an anchor reference except under a documented sovereign compaction-lag waiver.
 
 #### 4.2.2 Subsystems and named components
 
-1. EvictionPolicy service surface
-2. MeshTelemetry service surface
-3. RouteTable service surface
-4. IngressThrottle service surface
-5. DDoSShield service surface
-6. TransportAttestation service surface
+- **MTLSHandshake service surface.** Mutual-TLS handshake with sovereign trust anchors.
+- **PeerScoreRubric service surface.** Normalised rubric composing latency, drop, and honesty.
+- **EvictionPolicy service surface.** Deterministic eviction of misbehaving peers.
+- **MeshTelemetry service surface.** Telemetry on fanout, latency, and delivery guarantees.
+- **RouteTable service surface.** Dynamic route table selecting sovereign corridor paths.
+- **IngressThrottle service surface.** KorePulse-signal-driven throttle on sovereign ingress.
 
-#### 4.2.3 Data model with retention rules
+#### 4.2.3 Canonical data model
 
-| Field | Meaning | Retention |
-|---|---|---|
-| `korechain-validators-transport_id` | Primary identifier | 7 years |
-| `corridor_ref` | Corridor or routing reference | 7 years |
-| `persona_ref` | Responsible persona or committee reference | 7 years |
-| `state_code` | Canonical state or posture code | 7 years |
-| `evidence_ref` | Pointer to signed artefact or witness record | 7 years |
-| `recorded_at` | Timestamp of capture or state change | 7 years |
+| Field | Type | Meaning | Retention |
+|---|---|---|---|
+| `korechain_vali_id` | UUIDv4 PK | Primary identifier | 7 years |
+| `corridor_ref` | varchar(64) | Corridor or routing reference | 7 years |
+| `persona_ref` | varchar(128) | Responsible persona handle | 7 years |
+| `state_code` | smallint | Canonical state ordinal | 7 years |
+| `evidence_ref` | varchar(256) | Signed artefact or witness record pointer | 7 years |
+| `anchor_tx_id` | varchar(128) | KoreChain anchor transaction reference | 7 years |
+| `anchor_pending` | boolean | True if anchor SLO not yet met | 7 years |
+| `recorded_at` | timestamptz | Timestamp of capture or state change | 7 years |
 
-#### 4.2.4 Public interfaces
+#### 4.2.4 Sovereign API surfaces
 
-- `GET /v1/mesh-transport/korechain-validators-transport/status`
-- `GET /v1/mesh-transport/korechain-validators-transport/evidence/{id}`
-- `POST /v1/mesh-transport/korechain-validators-transport/review`
-- `POST /v1/mesh-transport/korechain-validators-transport/attest`
+- `GET /v1/mesh-transport/korechain_validators_transport/status`
+- `GET /v1/mesh-transport/korechain_validators_transport/evidence/{id}`
+- `POST /v1/mesh-transport/korechain_validators_transport/review`
+- `POST /v1/mesh-transport/korechain_validators_transport/attest`
+- `POST /v1/mesh-transport/korechain_validators_transport/anchor`
 
-#### 4.2.5 State machines
+All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-The module participates in the track workflow by exposing reviewable status transitions around `GossipProtocol` and `EvictionPolicy`. Faculty treat these transitions as evidence-bearing states: an item is registered, validated, active, escalated, and then either closed or archived with countersignature. The exact control names vary by deployment surface, but the doctrinal requirement is constant: state change must be attributable, reversible only through authorised lanes, and reconstructable from logs or ledger material.
+#### 4.2.5 `MTLSHandshake` in context
 
-#### 4.2.6 Security posture
+`MTLSHandshake` represents: *Mutual-TLS handshake with sovereign trust anchors.*
 
-Security posture is interpreted through the track's regulatory anchors, especially NIST SP 800-77 Rev 1 (IPsec VPNs). Threat modelling follows STRIDE: spoofed personas, tampered evidence, repudiated acts, leaked routing or custody context, degraded availability, and privilege misuse. The module is expected to emit sufficient evidence for later sovereign review.
+Within `KoreChain.Validators (transport)`, `MTLSHandshake` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Sovereign Auditor tier, candidates must be able to:
 
-#### 4.2.7 Operational posture
+1. Locate a `MTLSHandshake` record in the sovereign audit trail within three minutes of a panel request.
+2. Explain which doctrinal pillar the record satisfies.
+3. Defend the evidence provenance without reference to a colleague or external notes.
 
-Operationally, `KoreChain.Validators (transport)` is supervised through named runbooks, corridor dashboards, and moderation-ready evidence packs. Operators, architects, and auditors use the module to verify that `EvictionPolicy` remains within the drift, timing, or governance boundaries declared by the track.
+#### 4.2.6 `PeerScoreRubric` as governance surface
+
+`PeerScoreRubric` represents: *Normalised rubric composing latency, drop, and honesty.*
+
+At the Sovereign Auditor tier the candidate recognises `PeerScoreRubric` when it appears in a viva scenario and can describe its relationship to the broader Mesh & Transport governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+
+
 ### 4.3 KoreBridge (mesh transport)
 
 #### 4.3.1 Purpose and charter
 
-`KoreBridge (mesh transport)` is treated in this handbook as a sovereign control surface inside the Mesh & Transport track. Its charter is to make `MTLSHandshake` and related corridor evidence attributable, reviewable, and governable within the broader posture 'Peer scoring and eviction doctrine.'.
+`KoreBridge (mesh transport)` is the sovereign control surface within the Mesh & Transport track responsible for mutual-TLS handshake with sovereign trust anchors.  Its charter is to make `MTLSHandshake` and related corridor evidence attributable, reviewable, and governable within the posture:
+
+> "Peer scoring and eviction doctrine."
+
+Every production action on `KoreBridge (mesh transport)` is LICK-signed, timestamped, and anchored on KoreChain within the sovereign evidence SLO (90 seconds for write operations; 300 seconds for batch compactions). No operation completes without an anchor reference except under a documented sovereign compaction-lag waiver.
 
 #### 4.3.2 Subsystems and named components
 
-1. DDoSShield service surface
-2. TransportAttestation service surface
-3. NATTraversalKit service surface
-4. QuicMultiplexer service surface
-5. SessionResumptionCache service surface
-6. MeshForensicsKit service surface
+- **PeerScoreRubric service surface.** Normalised rubric composing latency, drop, and honesty.
+- **EvictionPolicy service surface.** Deterministic eviction of misbehaving peers.
+- **MeshTelemetry service surface.** Telemetry on fanout, latency, and delivery guarantees.
+- **RouteTable service surface.** Dynamic route table selecting sovereign corridor paths.
+- **IngressThrottle service surface.** KorePulse-signal-driven throttle on sovereign ingress.
+- **DDoSShield service surface.** Rate-limiting ingress protection with cryptographic hashing.
 
-#### 4.3.3 Data model with retention rules
+#### 4.3.3 Canonical data model
 
-| Field | Meaning | Retention |
-|---|---|---|
-| `korebridge-mesh-transport_id` | Primary identifier | 7 years |
-| `corridor_ref` | Corridor or routing reference | 7 years |
-| `persona_ref` | Responsible persona or committee reference | 7 years |
-| `state_code` | Canonical state or posture code | 7 years |
-| `evidence_ref` | Pointer to signed artefact or witness record | 7 years |
-| `recorded_at` | Timestamp of capture or state change | 7 years |
-
-#### 4.3.4 Public interfaces
-
-- `GET /v1/mesh-transport/korebridge-mesh-transport/status`
-- `GET /v1/mesh-transport/korebridge-mesh-transport/evidence/{id}`
-- `POST /v1/mesh-transport/korebridge-mesh-transport/review`
-- `POST /v1/mesh-transport/korebridge-mesh-transport/attest`
-
-#### 4.3.5 State machines
-
-The module participates in the track workflow by exposing reviewable status transitions around `MTLSHandshake` and `MeshTelemetry`. Faculty treat these transitions as evidence-bearing states: an item is registered, validated, active, escalated, and then either closed or archived with countersignature. The exact control names vary by deployment surface, but the doctrinal requirement is constant: state change must be attributable, reversible only through authorised lanes, and reconstructable from logs or ledger material.
-
-#### 4.3.6 Security posture
-
-Security posture is interpreted through the track's regulatory anchors, especially RFC 9000 (QUIC) — transport-layer multiplexing. Threat modelling follows STRIDE: spoofed personas, tampered evidence, repudiated acts, leaked routing or custody context, degraded availability, and privilege misuse. The module is expected to emit sufficient evidence for later sovereign review.
-
-#### 4.3.7 Operational posture
-
-Operationally, `KoreBridge (mesh transport)` is supervised through named runbooks, corridor dashboards, and moderation-ready evidence packs. Operators, architects, and auditors use the module to verify that `MeshTelemetry` remains within the drift, timing, or governance boundaries declared by the track.
-
-
-## 5. Cross-Module Flows
-
-### 5.1 Flow 1 - Intake to sealed evidence
-
-| Step | Module | Action | Evidence |
+| Field | Type | Meaning | Retention |
 |---|---|---|---|
-| 1 | KoreMesh | Intake the governing event | signed request or identifier |
-| 2 | KoreChain.Validators (transport) | Validate policy and scope | countersigned review note |
-| 3 | KoreBridge (mesh transport) | Seal or publish the reviewed result | durable evidence envelope |
+| `korebridge_mes_id` | UUIDv4 PK | Primary identifier | 7 years |
+| `corridor_ref` | varchar(64) | Corridor or routing reference | 7 years |
+| `persona_ref` | varchar(128) | Responsible persona handle | 7 years |
+| `state_code` | smallint | Canonical state ordinal | 7 years |
+| `evidence_ref` | varchar(256) | Signed artefact or witness record pointer | 7 years |
+| `anchor_tx_id` | varchar(128) | KoreChain anchor transaction reference | 7 years |
+| `anchor_pending` | boolean | True if anchor SLO not yet met | 7 years |
+| `recorded_at` | timestamptz | Timestamp of capture or state change | 7 years |
 
-### 5.2 Flow 2 - Drift, exception, or incident
+#### 4.3.4 Sovereign API surfaces
 
-| Step | Module | Action | Evidence |
-|---|---|---|---|
-| 1 | KoreMesh | Detect off-nominal posture | metric, identifier, or state code |
-| 2 | KoreBridge (mesh transport) | Escalate through the doctrinal lane | escalation or incident note |
-| 3 | Board or reviewer lane | Close with attributable decision | signed closing record |
+- `GET /v1/mesh-transport/korebridge_mesh_transport/status`
+- `GET /v1/mesh-transport/korebridge_mesh_transport/evidence/{id}`
+- `POST /v1/mesh-transport/korebridge_mesh_transport/review`
+- `POST /v1/mesh-transport/korebridge_mesh_transport/attest`
+- `POST /v1/mesh-transport/korebridge_mesh_transport/anchor`
 
-### 5.3 Flow 3 - Audit and re-attestation
+All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-| Step | Module | Action | Evidence |
-|---|---|---|---|
-| 1 | Faculty / operator lane | Gather track evidence | runbook or case bundle |
-| 2 | Review lane | Compare against pillar and regulation | moderation worksheet |
-| 3 | Auditor or Board lane | Ratify, reject, or renew | signed attestation |
+#### 4.3.5 `PeerScoreRubric` in context
 
-## 6. Regulatory and Standards Anchors
+`PeerScoreRubric` represents: *Normalised rubric composing latency, drop, and honesty.*
 
-1. RFC 5246 / RFC 8446 (TLS 1.2 / 1.3) matters because the Kore Nation interprets it as a sovereign obligation on mesh & transport evidence, control, and review quality.
-2. NIST SP 800-77 Rev 1 (IPsec VPNs) matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
-3. RFC 9000 (QUIC) — transport-layer multiplexing matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
-4. ENISA guidelines on secure communications matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
-5. ISO/IEC 27033 (Network security) matters because the track maps it to a specific evidence, control, or review obligation inside the named modules.
+Within `KoreBridge (mesh transport)`, `PeerScoreRubric` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Sovereign Auditor tier, candidates must be able to:
 
-## 7. Concept Catalogue
+1. Locate a `PeerScoreRubric` record in the sovereign audit trail within three minutes of a panel request.
+2. Explain which doctrinal pillar the record satisfies.
+3. Defend the evidence provenance without reference to a colleague or external notes.
 
-### 7.1 `PeerGraph`
+#### 4.3.6 `EvictionPolicy` as governance surface
 
-Live graph of peers with scores and liveness signals. In course doctrine, the concept is always read against the modules `KoreMesh` and the pillar 'Libp2p / gRPC hybrid transport with mTLS.'.
+`EvictionPolicy` represents: *Deterministic eviction of misbehaving peers.*
 
-### 7.2 `GossipProtocol`
+At the Sovereign Auditor tier the candidate recognises `EvictionPolicy` when it appears in a viva scenario and can describe its relationship to the broader Mesh & Transport governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
 
-Rate-limited gossip over libp2p/pubsub pattern. In course doctrine, the concept is always read against the modules `KoreChain.Validators (transport)` and the pillar 'Gossip discipline — rate, TTL, anti-amplification.'.
 
-### 7.3 `MTLSHandshake`
 
-Mutual-TLS handshake with sovereign trust anchors. In course doctrine, the concept is always read against the modules `KoreBridge (mesh transport)` and the pillar 'Peer scoring and eviction doctrine.'.
+## 5. Concept Dictionary
 
-### 7.4 `PeerScoreRubric`
+### 5.1 `PeerGraph`
 
-Normalised rubric composing latency, drop, and honesty. In course doctrine, the concept is always read against the modules `KoreMesh` and the pillar 'NAT traversal and sovereign edge ingress.'.
+**Definition.** Live graph of peers with scores and liveness signals.
 
-### 7.5 `EvictionPolicy`
+**Doctrinal anchor.** `PeerGraph` satisfies the pillar *'Libp2p / gRPC hybrid transport with mTLS.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreMesh`, and can describe what goes wrong when it is absent or mis-applied.
 
-Deterministic eviction of misbehaving peers. In course doctrine, the concept is always read against the modules `KoreChain.Validators (transport)` and the pillar 'Transport observability and sovereign routing metrics.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `PeerGraph` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.6 `MeshTelemetry`
+**Common misreading.** Candidates sometimes equate `PeerGraph` with `GossipProtocol` because both appear in `KoreMesh`. They are distinct: `PeerGraph` is live graph of peers with scores and liveness signals while `GossipProtocol` is rate-limited gossip over libp2p/pubsub pattern..
 
-Telemetry on fanout, latency, and delivery guarantees. In course doctrine, the concept is always read against the modules `KoreBridge (mesh transport)` and the pillar 'DDoS posture and throttled ingress via KorePulse signals.'.
 
-### 7.7 `RouteTable`
+### 5.2 `GossipProtocol`
 
-Dynamic route table selecting sovereign corridor paths. In course doctrine, the concept is always read against the modules `KoreMesh` and the pillar 'Libp2p / gRPC hybrid transport with mTLS.'.
+**Definition.** Rate-limited gossip over libp2p/pubsub pattern.
 
-### 7.8 `IngressThrottle`
+**Doctrinal anchor.** `GossipProtocol` satisfies the pillar *'Gossip discipline — rate, TTL, anti-amplification.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain.Validators (transport)`, and can describe what goes wrong when it is absent or mis-applied.
 
-KorePulse-signal-driven throttle on sovereign ingress. In course doctrine, the concept is always read against the modules `KoreChain.Validators (transport)` and the pillar 'Gossip discipline — rate, TTL, anti-amplification.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `GossipProtocol` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.9 `DDoSShield`
+**Common misreading.** Candidates sometimes equate `GossipProtocol` with `MTLSHandshake` because both appear in `KoreChain.Validators (transport)`. They are distinct: `GossipProtocol` is rate-limited gossip over libp2p/pubsub pattern while `MTLSHandshake` is mutual-TLS handshake with sovereign trust anchors..
 
-Rate-limiting ingress protection with cryptographic hashing. In course doctrine, the concept is always read against the modules `KoreBridge (mesh transport)` and the pillar 'Peer scoring and eviction doctrine.'.
 
-### 7.10 `TransportAttestation`
+### 5.3 `MTLSHandshake`
 
-Periodic attestation of transport health and peer set. In course doctrine, the concept is always read against the modules `KoreMesh` and the pillar 'NAT traversal and sovereign edge ingress.'.
+**Definition.** Mutual-TLS handshake with sovereign trust anchors.
 
-### 7.11 `NATTraversalKit`
+**Doctrinal anchor.** `MTLSHandshake` satisfies the pillar *'Peer scoring and eviction doctrine.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreBridge (mesh transport)`, and can describe what goes wrong when it is absent or mis-applied.
 
-STUN/TURN-style kit for sovereign edge ingress. In course doctrine, the concept is always read against the modules `KoreChain.Validators (transport)` and the pillar 'Transport observability and sovereign routing metrics.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `MTLSHandshake` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.12 `QuicMultiplexer`
+**Common misreading.** Candidates sometimes equate `MTLSHandshake` with `PeerScoreRubric` because both appear in `KoreBridge (mesh transport)`. They are distinct: `MTLSHandshake` is mutual-TLS handshake with sovereign trust anchors while `PeerScoreRubric` is normalised rubric composing latency, drop, and honesty..
 
-QUIC-based multiplexer for validator duties. In course doctrine, the concept is always read against the modules `KoreBridge (mesh transport)` and the pillar 'DDoS posture and throttled ingress via KorePulse signals.'.
 
-### 7.13 `SessionResumptionCache`
+### 5.4 `PeerScoreRubric`
 
-Resumption cache reducing handshake cost. In course doctrine, the concept is always read against the modules `KoreMesh` and the pillar 'Libp2p / gRPC hybrid transport with mTLS.'.
+**Definition.** Normalised rubric composing latency, drop, and honesty.
 
-### 7.14 `MeshForensicsKit`
+**Doctrinal anchor.** `PeerScoreRubric` satisfies the pillar *'NAT traversal and sovereign edge ingress.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreMesh`, and can describe what goes wrong when it is absent or mis-applied.
 
-Forensic toolkit reconstructing mesh state from traces. In course doctrine, the concept is always read against the modules `KoreChain.Validators (transport)` and the pillar 'Gossip discipline — rate, TTL, anti-amplification.'.
+**Assessment signal.** In a viva, a panel member may present a scenario where `PeerScoreRubric` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-### 7.15 `CorridorSdn`
+**Common misreading.** Candidates sometimes equate `PeerScoreRubric` with `EvictionPolicy` because both appear in `KoreMesh`. They are distinct: `PeerScoreRubric` is normalised rubric composing latency, drop, and honesty while `EvictionPolicy` is deterministic eviction of misbehaving peers..
 
-Software-defined networking overlay mapping corridors. In course doctrine, the concept is always read against the modules `KoreBridge (mesh transport)` and the pillar 'Peer scoring and eviction doctrine.'.
 
-## 8. Worked Exemplars
+### 5.5 `EvictionPolicy`
 
-### 8.1 Worked Exemplar 1
+**Definition.** Deterministic eviction of misbehaving peers.
 
-Scenario: the candidate is given a live-shaped mesh & transport event involving `PeerGraph` and a governance or control question tied to `GossipProtocol`.
+**Doctrinal anchor.** `EvictionPolicy` satisfies the pillar *'Transport observability and sovereign routing metrics.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain.Validators (transport)`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KoreMesh`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `EvictionPolicy` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `EvictionPolicy` with `MeshTelemetry` because both appear in `KoreChain.Validators (transport)`. They are distinct: `EvictionPolicy` is deterministic eviction of misbehaving peers while `MeshTelemetry` is telemetry on fanout, latency, and delivery guarantees..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.6 `MeshTelemetry`
 
-### 8.2 Worked Exemplar 2
+**Definition.** Telemetry on fanout, latency, and delivery guarantees.
 
-Scenario: the candidate is given a live-shaped mesh & transport event involving `GossipProtocol` and a governance or control question tied to `MTLSHandshake`.
+**Doctrinal anchor.** `MeshTelemetry` satisfies the pillar *'DDoS posture and throttled ingress via KorePulse signals.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreBridge (mesh transport)`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KoreChain.Validators (transport)`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `MeshTelemetry` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `MeshTelemetry` with `RouteTable` because both appear in `KoreBridge (mesh transport)`. They are distinct: `MeshTelemetry` is telemetry on fanout, latency, and delivery guarantees while `RouteTable` is dynamic route table selecting sovereign corridor paths..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.7 `RouteTable`
 
-### 8.3 Worked Exemplar 3
+**Definition.** Dynamic route table selecting sovereign corridor paths.
 
-Scenario: the candidate is given a live-shaped mesh & transport event involving `MTLSHandshake` and a governance or control question tied to `PeerScoreRubric`.
+**Doctrinal anchor.** `RouteTable` satisfies the pillar *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreMesh`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KoreBridge (mesh transport)`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `RouteTable` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `RouteTable` with `IngressThrottle` because both appear in `KoreMesh`. They are distinct: `RouteTable` is dynamic route table selecting sovereign corridor paths while `IngressThrottle` is korePulse-signal-driven throttle on sovereign ingress..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.8 `IngressThrottle`
 
-### 8.4 Worked Exemplar 4
+**Definition.** KorePulse-signal-driven throttle on sovereign ingress.
 
-Scenario: the candidate is given a live-shaped mesh & transport event involving `PeerScoreRubric` and a governance or control question tied to `EvictionPolicy`.
+**Doctrinal anchor.** `IngressThrottle` satisfies the pillar *'Libp2p / gRPC hybrid transport with mTLS.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain.Validators (transport)`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KoreMesh`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `IngressThrottle` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `IngressThrottle` with `DDoSShield` because both appear in `KoreChain.Validators (transport)`. They are distinct: `IngressThrottle` is korePulse-signal-driven throttle on sovereign ingress while `DDoSShield` is rate-limiting ingress protection with cryptographic hashing..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.9 `DDoSShield`
 
-### 8.5 Worked Exemplar 5
+**Definition.** Rate-limiting ingress protection with cryptographic hashing.
 
-Scenario: the candidate is given a live-shaped mesh & transport event involving `EvictionPolicy` and a governance or control question tied to `MeshTelemetry`.
+**Doctrinal anchor.** `DDoSShield` satisfies the pillar *'Gossip discipline — rate, TTL, anti-amplification.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreBridge (mesh transport)`, and can describe what goes wrong when it is absent or mis-applied.
 
-Actors: named operators, reviewers, and governance holders from `KoreChain.Validators (transport)`.
+**Assessment signal.** In a viva, a panel member may present a scenario where `DDoSShield` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Pre-conditions: corridor entitlement is valid, the relevant evidence bundle exists, and the event is still within the doctrinal time or drift boundary.
+**Common misreading.** Candidates sometimes equate `DDoSShield` with `TransportAttestation` because both appear in `KoreBridge (mesh transport)`. They are distinct: `DDoSShield` is rate-limiting ingress protection with cryptographic hashing while `TransportAttestation` is periodic attestation of transport health and peer set..
 
-Narrative: the exemplar walks step by step through intake, verification, control decision, evidence sealing, and the final moderation or escalation outcome. Expected outputs include attributable state, audit-ready identifiers, and a clear record of who acted and why. Failure branches show what happens when evidence is stale, unsigned, or route-conflicted.
 
-Evidentiary artefacts: signed extracts, countersigned notes, identifiers, and the final review envelope preserved for the Board of Examiners.
+### 5.10 `TransportAttestation`
 
-## 9. Common Pitfalls and Corrective Doctrine
+**Definition.** Periodic attestation of transport health and peer set.
 
-1. Pitfall: treating `PeerGraph` as self-explanatory. Sovereign cost: hidden ambiguity reaches production or moderation. Corrective doctrine: force the candidate to tie the concept back to a named module, actor, and evidence surface.
-2. Pitfall: mishandling `GossipProtocol`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-3. Pitfall: mishandling `MTLSHandshake`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-4. Pitfall: mishandling `PeerScoreRubric`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-5. Pitfall: mishandling `EvictionPolicy`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-6. Pitfall: mishandling `MeshTelemetry`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-7. Pitfall: mishandling `RouteTable`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-8. Pitfall: mishandling `IngressThrottle`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-9. Pitfall: mishandling `DDoSShield`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
-10. Pitfall: mishandling `TransportAttestation`. Sovereign cost: governance, timing, or control drift. Corrective doctrine: return to the named module, doctrinal pillar, and signed evidence pack before acting.
+**Doctrinal anchor.** `TransportAttestation` satisfies the pillar *'Peer scoring and eviction doctrine.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreMesh`, and can describe what goes wrong when it is absent or mis-applied.
 
-## 10. Exam Preparation Map
+**Assessment signal.** In a viva, a panel member may present a scenario where `TransportAttestation` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-Candidates should map the syllabus learning outcomes to three recurring tasks: naming real modules and concepts correctly, defending the doctrinal consequence of a control or evidence decision, and producing a sealed evidence bundle that a moderator or sovereign auditor can read without reconstruction.
+**Common misreading.** Candidates sometimes equate `TransportAttestation` with `NATTraversalKit` because both appear in `KoreMesh`. They are distinct: `TransportAttestation` is periodic attestation of transport health and peer set while `NATTraversalKit` is sTUN/TURN-style kit for sovereign edge ingress..
 
-## 11. Reading List
 
-1. docs/whitepapers/korechain-certification.md
-2. docs/whitepapers/build/courses/curriculum.py
-3. RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)
-4. NIST SP 800-77 Rev 1 (IPsec VPNs)
-5. RFC 9000 (QUIC) — transport-layer multiplexing
-6. ENISA guidelines on secure communications
-7. ISO/IEC 27033 (Network security)
-8. KoreMesh doctrine and production operating notes
-9. KoreChain.Validators (transport) doctrine and production operating notes
-10. KoreBridge (mesh transport) doctrine and production operating notes
-11. PeerGraph handling standard
-12. GossipProtocol handling standard
-13. MTLSHandshake handling standard
-14. PeerScoreRubric handling standard
-15. EvictionPolicy handling standard
-16. MeshTelemetry handling standard
-17. RouteTable handling standard
-18. IngressThrottle handling standard
-19. DDoSShield handling standard
-20. TransportAttestation handling standard
-21. NATTraversalKit handling standard
-22. QuicMultiplexer handling standard
-23. SessionResumptionCache handling standard
-24. MeshForensicsKit handling standard
-25. CorridorSdn handling standard
+### 5.11 `NATTraversalKit`
 
-## 12. Closing Statement
+**Definition.** STUN/TURN-style kit for sovereign edge ingress.
 
-The Mesh & Transport handbook exists to keep the credential anchored to live subsystem and governance reality. The candidate who masters it can explain what the named modules do, what the named concepts mean, and why sovereign review would accept or reject a given action or evidence pack.
+**Doctrinal anchor.** `NATTraversalKit` satisfies the pillar *'NAT traversal and sovereign edge ingress.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain.Validators (transport)`, and can describe what goes wrong when it is absent or mis-applied.
+
+**Assessment signal.** In a viva, a panel member may present a scenario where `NATTraversalKit` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
+
+**Common misreading.** Candidates sometimes equate `NATTraversalKit` with `QuicMultiplexer` because both appear in `KoreChain.Validators (transport)`. They are distinct: `NATTraversalKit` is sTUN/TURN-style kit for sovereign edge ingress while `QuicMultiplexer` is qUIC-based multiplexer for validator duties..
+
+
+### 5.12 `QuicMultiplexer`
+
+**Definition.** QUIC-based multiplexer for validator duties.
+
+**Doctrinal anchor.** `QuicMultiplexer` satisfies the pillar *'Transport observability and sovereign routing metrics.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreBridge (mesh transport)`, and can describe what goes wrong when it is absent or mis-applied.
+
+**Assessment signal.** In a viva, a panel member may present a scenario where `QuicMultiplexer` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
+
+**Common misreading.** Candidates sometimes equate `QuicMultiplexer` with `SessionResumptionCache` because both appear in `KoreBridge (mesh transport)`. They are distinct: `QuicMultiplexer` is qUIC-based multiplexer for validator duties while `SessionResumptionCache` is resumption cache reducing handshake cost..
+
+
+
+## 6. Regulatory Framework
+
+### 6.1 RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)
+
+The Kore Nation is obligated under *RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)* to maintain sovereign evidence of every operation performed within the Mesh & Transport corridor. At the Sovereign Auditor tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KoreMesh` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.2 NIST SP 800-77 Rev 1 (IPsec VPNs)
+
+The Kore Nation is obligated under *NIST SP 800-77 Rev 1 (IPsec VPNs)* to maintain sovereign evidence of every operation performed within the Mesh & Transport corridor. At the Sovereign Auditor tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KoreChain.Validators (transport)` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.3 RFC 9000 (QUIC) — transport-layer multiplexing
+
+The Kore Nation is obligated under *RFC 9000 (QUIC) — transport-layer multiplexing* to maintain sovereign evidence of every operation performed within the Mesh & Transport corridor. At the Sovereign Auditor tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KoreBridge (mesh transport)` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.4 ENISA guidelines on secure communications
+
+The Kore Nation is obligated under *ENISA guidelines on secure communications* to maintain sovereign evidence of every operation performed within the Mesh & Transport corridor. At the Sovereign Auditor tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KoreMesh` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+### 6.5 ISO/IEC 27033 (Network security)
+
+The Kore Nation is obligated under *ISO/IEC 27033 (Network security)* to maintain sovereign evidence of every operation performed within the Mesh & Transport corridor. At the Sovereign Auditor tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+
+The practical implication for `KoreChain.Validators (transport)` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+
+
+
+## 7. Worked Exemplars
+
+### 7.1 Normal-path exemplar
+
+**Scenario.** A candidate submits a signed envelope to `KoreMesh` requesting a `PeerGraph` operation within corridor `corridor:sandbox:mesh-transport-sa`.
+
+**Observed path.**
+
+1. Gateway validates the LICK signature; routes to `KoreMesh`.
+2. `KoreMesh` validates the corridor entitlement against the persona handle.
+3. The operation is accepted; a `PeerGraph` record is written with `state_code=1`.
+4. A KoreChain anchor is submitted; `anchor_tx_id` is populated within 90 seconds.
+5. The caller receives HTTP 201 with the record identifier and anchor reference.
+
+**Doctrinal note.** `PeerGraph` (live graph of peers with scores and liveness signals.) produces an evidence record that survives Board, regulator, and sovereign-auditor scrutiny. If step 4 times out, the record remains at `state_code=1` with `anchor_pending=true` until the compaction job resolves it.
+
+---
+
+### 7.2 Failure-mode exemplar
+
+**Scenario.** A candidate submits a `GossipProtocol` envelope to `KoreMesh` but the corridor is not whitelisted for the persona.
+
+**Observed path.**
+
+1. Gateway validates the LICK signature (passes).
+2. `KoreMesh` validates corridor entitlement — fails; reason `corridor_not_whitelisted`.
+3. HTTP 403 returned with reason body.
+4. Sentinel opens `CASE_OPEN` on the persona.
+5. The attempt is logged with `state_code=0` (REJECTED); no record written.
+
+**Doctrinal note.** `GossipProtocol` (rate-limited gossip over libp2p/pubsub pattern.) must never transit on an unapproved corridor. The fail-closed posture means the operation is refused, not deferred.
+
+---
+
+### 7.3 Recovery exemplar
+
+**Scenario.** A `MTLSHandshake` record has been written but the KoreChain anchor transaction timed out after 300 seconds.
+
+**Observed path.**
+
+1. `KoreBridge (mesh transport)` detects `anchor_pending=true` on the record during compaction.
+2. The compaction job re-submits the anchor payload.
+3. On success, `anchor_tx_id` is populated and `anchor_pending` cleared.
+4. The compaction event is recorded in the audit log.
+5. If re-submission fails three times, the record enters `anchor_failed` state; Sentinel opens `CASE_ELEVATED` for human review.
+
+**Doctrinal note.** `MTLSHandshake` (mutual-TLS handshake with sovereign trust anchors.) must always reach an anchored state before it is considered sovereign evidence. A `anchor_failed` record is not acceptable as evidence until resolved by a Sovereign Auditor.
+
+---
+
+### 7.4 Cross-module interaction exemplar
+
+**Scenario.** An operation requires `PeerGraph` in `KoreMesh` and `GossipProtocol` in `KoreBridge (mesh transport)` to complete atomically. `KoreMesh` succeeds; `KoreBridge (mesh transport)` fails.
+
+**Observed path.**
+
+1. `KoreMesh` writes the `PeerGraph` record with `state_code=1`.
+2. `KoreBridge (mesh transport)` rejects the `GossipProtocol` operation with `reason=validation_gap`.
+3. The composite operation enters `state_code=5` (STUCK).
+4. A Sovereign Auditor is notified via `CASE_ELEVATED`.
+5. The Auditor reviews both records, confirms the `KoreMesh` operation is valid, and manually invokes the `SovereignIntervention` recovery path to unwind the stuck state.
+6. Both records are updated to `state_code=3` (CANCELLED) with the Auditor's persona reference and the intervention anchor on KoreChain.
+
+**Doctrinal note.** Cross-module atomicity is a sovereign obligation. A partially-completed operation is never acceptable as a completed operation, even if one leg was successful.
+
+
+## 8. Assessment Architecture
+
+| Surface | Weight | Notes |
+|---|---:|---|
+| Written examination | 20% | Closed-book sovereign written paper |
+| Laboratory corridor assessment | 30% | Corridor, case, or workshop evaluation |
+| Viva / case defence | 50% | Oral defence anchored to evidence and doctrine |
+
+- Pass threshold: **75%** aggregate.
+- Distinction threshold: **90%** aggregate.
+- All mandatory evidence artefacts must be submitted before marking is finalised.
+- Appeals: Academy Registrar within 10 working days of result issue.
+
+### 8.1 Mandatory evidence artefacts
+
+The following artefacts are mandatory before marking is finalised:
+
+1. Signed extracts demonstrating `PeerGraph` and `GossipProtocol` handling.
+2. Operational notes tied to `KoreMesh` and `KoreBridge (mesh transport)`.
+3. A reviewed evidence bundle showing `MTLSHandshake` and `PeerScoreRubric` in context.
+4. An attributable case note or runbook reference using `EvictionPolicy` correctly.
+5. Viva notes, rubric sheets, and any countersignatures required by the Board.
+
+### 8.2 Re-attestation cadence
+
+Holders complete abbreviated annual re-attestation and full renewal at month 24. Re-attestation requires: role history, recent evidence samples, no unresolved Honour breach, and confirmation the holder can still interpret the track's named subsystem and evidence surfaces without doctrinal drift. A holder who cannot pass re-attestation must surrender the credential and re-sit the full programme.
+
+
+## 9. Closing Statement
+
+The Mesh & Transport Sovereign Auditor credential establishes the sovereign floor for correct handling of the track's real subsystems, regulatory anchors, and evidence surfaces. The holder is examined on attributable understanding — not on decorative familiarity — and is expected to preserve that standard in every corridor act for the lifetime of the credential.
+
+The candidate who holds this credential has demonstrated, under sovereign examination conditions, understanding of `PeerGraph`, `GossipProtocol`, `MTLSHandshake`, and the full track doctrine as described in this handbook. That understanding is the credential.
+
+*End of handbook.*
