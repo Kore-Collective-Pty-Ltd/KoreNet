@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-msteams
   pullPolicy: Always
-  tag: 7.7.7
+  tag: 7.7.8
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -91,6 +91,15 @@ env:
     value: "true"
   - name: GRPC_ENABLED
     value: "true"
+  - name: AZURE_OPENAI_ENDPOINT
+    value: "https://korehubservices.cognitiveservices.azure.com/"
+  - name: AzureOpenAI__Endpoint
+    value: "https://korehubservices.cognitiveservices.azure.com/"
+  - name: AzureOpenAI__ApiKey
+    valueFrom:
+      secretKeyRef:
+        name: azure-foundry-credentials
+        key: api-key
 resources:
   limits:
     cpu: 1000m
