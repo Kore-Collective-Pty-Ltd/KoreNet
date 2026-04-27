@@ -229,6 +229,47 @@ class PayPackGenerator:
         )
         pdf_path = os.path.join(self._output_dir, pdf_filename)
 
+        try:
+            return self._build_pdf_elements(
+                paypack,
+                kore_id,
+                pdf_path,
+                A4,
+                cm,
+                mm,
+                colors,
+                ParagraphStyle,
+                getSampleStyleSheet,
+                PageBreak,
+                Paragraph,
+                SimpleDocTemplate,
+                Spacer,
+                Table,
+                TableStyle,
+            )
+        except Exception:
+            logger.exception("Failed to generate PayPack PDF for %s", kore_id)
+            return ""
+
+    def _build_pdf_elements(
+        self,
+        paypack: Dict[str, Any],
+        kore_id: str,
+        pdf_path: str,
+        A4,
+        cm,
+        mm,
+        colors,
+        ParagraphStyle,
+        getSampleStyleSheet,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    ) -> str:
+        """Build PDF elements and write to disk."""
         doc = SimpleDocTemplate(
             pdf_path,
             pagesize=A4,
@@ -514,13 +555,8 @@ class PayPackGenerator:
             )
         )
 
-        try:
-            doc.build(elements)
-            logger.info("PayPack PDF generated: %s", pdf_path)
-        except Exception:
-            logger.exception("Failed to build PayPack PDF for %s", kore_id)
-            return ""
-
+        doc.build(elements)
+        logger.info("PayPack PDF generated: %s", pdf_path)
         return pdf_path
 
     @property
