@@ -106,3 +106,7 @@ readinessProbe:
 
 ## Namespace override (defaults to release namespace)
 namespaceOverride: "korebtc"
+
+## Bitcoin.conf ConfigMap — set enabled: true to mount bitcoin.conf from this chart
+config:
+  enabled: false
