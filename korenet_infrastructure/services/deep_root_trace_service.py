@@ -104,7 +104,7 @@ class PayPackReference:
 
 
 def _lick_hash(data: str) -> str:
-    """Generate a LICK-compatible HMAC-SHA256 hash."""
+    """Generate a LICK-compatible keyed SHA-256 hash."""
     key = os.getenv("KORENET_LICK_KEY", "korenet-sovereign-lick-key-v7")
     return hashlib.sha256(f"{key}:{data}".encode()).hexdigest()
 
