@@ -1,0 +1,594 @@
+{
+  "network": {
+    "name": "KoreChain",
+    "chainId": 7777,
+    "rpcEndpoint": "https://rpc.korenet.cloud",
+    "explorerUrl": "https://explorer.korenet.cloud",
+    "testnetChainId": 7778,
+    "testnetRpcEndpoint": "https://testnet-rpc.korenet.cloud"
+  },
+  "tokens": [
+    {
+      "name": "KoreStable USD, legacy",
+      "symbol": "KUSD",
+      "standard": "ERC-20",
+      "decimals": 18,
+      "contract": "KoreStable",
+      "contractAddress": "0x6738D1199059e19890eAf40Ac5e6934c8C3bfb30",
+      "addressStatus": "PRODUCTION",
+      "addressSource": "KoreNet.Blockchain/deployments/korechain_1777081425669.json",
+      "category": "Token",
+      "backing": "Legacy USD-pegged stablecoin registered in production",
+      "registrationStatus": "REGISTERED",
+      "endpoints": {
+        "api": "https://stablecoin.korenet.cloud",
+        "exchange": "https://koreexchange.korenet.cloud"
+      }
+    },
+    {
+      "name": "KoreStable v2",
+      "symbol": "KUSDv2",
+      "standard": "ERC-20",
+      "decimals": 6,
+      "contract": "KoreStableV2",
+      "contractAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "KoreNet.Blockchain/deployments/monetary-layer-v2-hardhat.json",
+      "category": "Token",
+      "backing": "M1 reserve-backed transactional stablecoin",
+      "registrationStatus": "ACTIVE-IN-CODE",
+      "endpoints": {
+        "exchange": "https://koreexchange.korenet.cloud"
+      }
+    },
+    {
+      "name": "KoreGold Token",
+      "symbol": "KGOLD",
+      "standard": "ERC-20",
+      "decimals": 18,
+      "contract": "GoldBackedToken",
+      "contractAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "KoreNet.Blockchain/deployments/external-contracts-hardhat.json",
+      "category": "Token",
+      "backing": "LBMA gold-backed token",
+      "registrationStatus": "REGISTERED",
+      "endpoints": {
+        "api": "https://tokenization.korenet.cloud",
+        "exchange": "https://koreexchange.korenet.cloud"
+      }
+    },
+    {
+      "name": "KoreSilver",
+      "symbol": "KAG",
+      "standard": "ERC-20",
+      "decimals": 18,
+      "contract": "KoreSilver",
+      "contractAddress": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "deployments/mainnet/hardhat-ecosystem.json",
+      "category": "Token",
+      "backing": "Silver-backed commodity token",
+      "registrationStatus": "ACTIVE-IN-CODE",
+      "endpoints": null
+    },
+    {
+      "name": "KoreCoin",
+      "symbol": "KORECOIN",
+      "standard": "ERC-20",
+      "decimals": 18,
+      "contract": "KoreCoin",
+      "contractAddress": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "deployments/mainnet/hardhat-ecosystem.json",
+      "category": "Token",
+      "backing": "Governance and utility token, no external peg",
+      "registrationStatus": "ACTIVE-IN-CODE",
+      "endpoints": null
+    },
+    {
+      "name": "KoreSovereign, legacy",
+      "symbol": "KSOV",
+      "standard": "ERC-20",
+      "decimals": 18,
+      "contract": "KoreSovereignCoin",
+      "contractAddress": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "deployments/mainnet/hardhat-ecosystem.json",
+      "category": "Token",
+      "backing": "Legacy reserve-linked sovereign issuance token",
+      "registrationStatus": "ACTIVE-IN-CODE",
+      "endpoints": null
+    },
+    {
+      "name": "KoreSovereign v2",
+      "symbol": "KSOVv2",
+      "standard": "ERC-20",
+      "decimals": 18,
+      "contract": "KoreSovereignV2",
+      "contractAddress": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "KoreNet.Blockchain/deployments/monetary-layer-v2-hardhat.json",
+      "category": "Token",
+      "backing": "M2 sovereign reserve token",
+      "registrationStatus": "ACTIVE-IN-CODE",
+      "endpoints": null
+    },
+    {
+      "name": "PaymentMirror Token",
+      "symbol": "PMIR",
+      "standard": "ERC-20",
+      "decimals": 18,
+      "contract": "PaymentMirrorToken",
+      "contractAddress": "0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "deployments/mainnet/hardhat-ecosystem.json",
+      "category": "Token",
+      "backing": "On-chain mirror of off-chain payment tranches per UETR",
+      "registrationStatus": "REGISTERED",
+      "endpoints": {
+        "api": "https://api.korenet.cloud/api/paymentmirror"
+      }
+    },
+    {
+      "name": "Wrapped KoreBTC",
+      "symbol": "wKBTC",
+      "standard": "ERC-20",
+      "decimals": 18,
+      "contract": "WrappedKoreBTC",
+      "contractAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "KoreNet.Blockchain/deployments/korebtc-bridge-hardhat.json",
+      "category": "Token",
+      "backing": "Wrapped bridge asset for KoreBTC",
+      "registrationStatus": "ACTIVE-IN-CODE",
+      "endpoints": null
+    },
+    {
+      "name": "AFRI Coin",
+      "symbol": "AFRI",
+      "standard": "ERC-20",
+      "decimals": 18,
+      "contract": "AFRIToken",
+      "contractAddress": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "deployments/mainnet/hardhat-ecosystem.json",
+      "category": "Token",
+      "backing": "Pan-African ecosystem staking and governance token",
+      "registrationStatus": "ACTIVE-IN-CODE",
+      "endpoints": null
+    },
+    {
+      "name": "FUX Token",
+      "symbol": "FUX",
+      "standard": "ERC-20",
+      "decimals": 18,
+      "contract": "FUXToken",
+      "contractAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "deployments/mainnet/hardhat-ecosystem.json",
+      "category": "Token",
+      "backing": "Ecosystem token, no peg declared",
+      "registrationStatus": "ACTIVE-IN-CODE",
+      "endpoints": null
+    },
+    {
+      "name": "HELP Token",
+      "symbol": "HELP",
+      "standard": "ERC-20",
+      "decimals": 18,
+      "contract": "HELPToken",
+      "contractAddress": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "deployments/mainnet/hardhat-ecosystem.json",
+      "category": "Token",
+      "backing": "Ecosystem token, no peg declared",
+      "registrationStatus": "ACTIVE-IN-CODE",
+      "endpoints": null
+    },
+    {
+      "name": "KoreNet Master Wallet",
+      "symbol": "KORE-MW",
+      "standard": "ERC-721",
+      "decimals": null,
+      "contract": "MasterWallet",
+      "contractAddress": "0x41Ae9724C79103254EfBb76C940403d8228260f3",
+      "addressStatus": "PRODUCTION",
+      "addressSource": "KoreNet.Blockchain/deployments/korechain_1777081425669.json",
+      "category": "NFT",
+      "backing": "Wallet capacity and metadata NFT",
+      "registrationStatus": "REGISTERED",
+      "endpoints": {
+        "api": "https://vault.korenet.cloud"
+      }
+    },
+    {
+      "name": "KoreGateway Bill of Lading",
+      "symbol": "KBOL",
+      "standard": "ERC-721",
+      "decimals": null,
+      "contract": "BillOfLading",
+      "contractAddress": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "KoreNet.Blockchain/deployments/external-contracts-hardhat.json",
+      "category": "NFT",
+      "backing": "Tokenized trade document NFT with IoT and SWIFT compatibility",
+      "registrationStatus": "REGISTERED",
+      "endpoints": {
+        "api": "https://koregateway.korenet.cloud"
+      }
+    }
+  ],
+  "coins": [
+    {
+      "name": "KoreBTC",
+      "symbol": "KoreBTC",
+      "network": "KoreBTC Mainnet",
+      "chainId": null,
+      "type": "Native Coin",
+      "contractAddress": null,
+      "addressStatus": "NATIVE-COIN",
+      "addressSource": "DeploymentOrchestrator.Module/Presets/korenet-deployment-preset.json",
+      "deploymentModel": "UTXO genesis and miner-issued supply",
+      "notes": "KoreBTC is a sovereign mined coin, so it has no EVM contract address. Use network and genesis evidence rather than a token contract address."
+    }
+  ],
+  "contracts": [
+    {
+      "name": "KoreStableV2",
+      "role": "Current M1 stablecoin",
+      "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "KoreNet.Blockchain/deployments/monetary-layer-v2-hardhat.json",
+      "source": "KoreNet.Blockchain/contracts_v2",
+      "solidity": "0.8.20",
+      "registrationStatus": "ACTIVE-IN-CODE"
+    },
+    {
+      "name": "GoldBackedToken",
+      "role": "Gold-backed ERC-20 token",
+      "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "KoreNet.Blockchain/deployments/external-contracts-hardhat.json",
+      "source": "src/core/smartContracts/GoldBackedToken.sol",
+      "solidity": "0.8.19",
+      "registrationStatus": "REGISTERED"
+    },
+    {
+      "name": "WrappedKoreBTC",
+      "role": "Wrapped KoreBTC bridge asset",
+      "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "KoreNet.Blockchain/deployments/korebtc-bridge-hardhat.json",
+      "source": "KoreNet.Blockchain/contracts/korebtc/WrappedKoreBTC.sol",
+      "solidity": "0.8.20",
+      "registrationStatus": "ACTIVE-IN-CODE"
+    },
+    {
+      "name": "PaymentMirrorToken",
+      "role": "On-chain mirror token for payment tranches",
+      "address": "0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "deployments/mainnet/hardhat-ecosystem.json",
+      "source": "KoreNet.Blockchain/contracts/tokens/PaymentMirrorToken.sol",
+      "solidity": "0.8.24",
+      "registrationStatus": "REGISTERED"
+    },
+    {
+      "name": "KoreSovereignCoin",
+      "role": "Legacy reserve-linked sovereign token",
+      "address": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "deployments/mainnet/hardhat-ecosystem.json",
+      "source": "KoreNet.Blockchain/contracts/tokens/KoreSovereignCoin.sol",
+      "solidity": "0.8.20",
+      "registrationStatus": "ACTIVE-IN-CODE"
+    },
+    {
+      "name": "KoreCoin",
+      "role": "Governance and utility token",
+      "address": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "deployments/mainnet/hardhat-ecosystem.json",
+      "source": "KoreNet.Blockchain/contracts_v2/KoreCoin.sol",
+      "solidity": "0.8.24",
+      "registrationStatus": "ACTIVE-IN-CODE"
+    },
+    {
+      "name": "KoreSilver",
+      "role": "Silver-backed ERC-20 token",
+      "address": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "deployments/mainnet/hardhat-ecosystem.json",
+      "source": "KoreNet.Blockchain/contracts/tokens/KoreSilver.sol",
+      "solidity": "0.8.24",
+      "registrationStatus": "ACTIVE-IN-CODE"
+    },
+    {
+      "name": "AFRIToken",
+      "role": "Pan-African staking and governance token",
+      "address": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "deployments/mainnet/hardhat-ecosystem.json",
+      "source": "KoreNet.Blockchain/contracts_v2/AFRIToken.sol",
+      "solidity": "0.8.20",
+      "registrationStatus": "ACTIVE-IN-CODE"
+    },
+    {
+      "name": "FUXToken",
+      "role": "Ecosystem token",
+      "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "deployments/mainnet/hardhat-ecosystem.json",
+      "source": "KoreNet.Blockchain/contracts/tokens/FUXToken.sol",
+      "solidity": "0.8.20",
+      "registrationStatus": "ACTIVE-IN-CODE"
+    },
+    {
+      "name": "HELPToken",
+      "role": "Ecosystem token",
+      "address": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "deployments/mainnet/hardhat-ecosystem.json",
+      "source": "KoreNet.Blockchain/contracts/tokens/HELPToken.sol",
+      "solidity": "0.8.20",
+      "registrationStatus": "ACTIVE-IN-CODE"
+    },
+    {
+      "name": "KorePaymentMirror",
+      "role": "Controller for PMIR mint and burn flows",
+      "address": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "deployments/mainnet/hardhat-ecosystem.json",
+      "source": "KoreNet.Blockchain/contracts/KorePaymentMirror.sol",
+      "solidity": "0.8.20",
+      "registrationStatus": "REGISTERED"
+    },
+    {
+      "name": "KoreTimelock",
+      "role": "Timelock controller",
+      "address": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "deployments/mainnet/hardhat-ecosystem.json",
+      "source": "KoreNet.Blockchain/contracts_v2/KoreTimelock.sol",
+      "solidity": "0.8.24",
+      "registrationStatus": "ACTIVE-IN-CODE"
+    },
+    {
+      "name": "KoreDAO",
+      "role": "DAO governance contract",
+      "address": "0x0DCd1Bf9A1b36cE34237eEaFef220932846BCD82",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "deployments/mainnet/hardhat-ecosystem.json",
+      "source": "KoreNet.Blockchain/contracts_v2/KoreDAO.sol",
+      "solidity": "0.8.24",
+      "registrationStatus": "ACTIVE-IN-CODE"
+    },
+    {
+      "name": "MonetaryLayerV2",
+      "role": "Reserve-backed M1 and M2 issuance layer",
+      "address": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "KoreNet.Blockchain/deployments/monetary-layer-v2-hardhat.json",
+      "source": "KoreNet.Blockchain/contracts_v2",
+      "solidity": "0.8.20",
+      "registrationStatus": "ACTIVE-IN-CODE"
+    },
+    {
+      "name": "PrivateKoreLiquidityFactory",
+      "role": "Factory for curated private liquidity pairs",
+      "address": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "KoreNet.Blockchain/deployments/private-korestable-pairs-hardhat.json",
+      "source": "KoreNet.Blockchain/contracts/dex/PrivateKoreLiquidityFactory.sol",
+      "solidity": "0.8.20",
+      "registrationStatus": "REGISTERED"
+    },
+    {
+      "name": "KoreEscrow",
+      "role": "ITT settlement escrow",
+      "address": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "KoreNet.Blockchain/deployments/external-contracts-hardhat.json",
+      "source": "src/core/smartContracts/KoreEscrow.sol",
+      "solidity": "0.8.19",
+      "registrationStatus": "REGISTERED"
+    },
+    {
+      "name": "OmniversalEscrow",
+      "role": "Cross-chain, fiat, and CBDC escrow surface",
+      "address": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "KoreNet.Blockchain/deployments/external-contracts-hardhat.json",
+      "source": "src/core/smartContracts/OmniversalEscrow.sol",
+      "solidity": "0.8.19",
+      "registrationStatus": "REGISTERED"
+    },
+    {
+      "name": "EscrowVault",
+      "role": "Origin-side custody for bridge flows",
+      "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "KoreNet.Blockchain/deployments/lockmint-bridge-hardhat.json",
+      "source": "KoreNet.Blockchain/contracts/bridges/EscrowVault.sol",
+      "solidity": "0.8.20",
+      "registrationStatus": "ACTIVE-IN-CODE"
+    },
+    {
+      "name": "LockMintBridge",
+      "role": "Lock-and-mint bridge contract",
+      "address": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "KoreNet.Blockchain/deployments/lockmint-bridge-hardhat.json",
+      "source": "KoreNet.Blockchain/contracts/bridges/LockMintBridge.sol",
+      "solidity": "0.8.20",
+      "registrationStatus": "ACTIVE-IN-CODE"
+    },
+    {
+      "name": "KoreBTCBridge",
+      "role": "Federation bridge for KoreBTC",
+      "address": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "KoreNet.Blockchain/deployments/korebtc-bridge-hardhat.json",
+      "source": "KoreNet.Blockchain/contracts/bridges",
+      "solidity": "0.8.20",
+      "registrationStatus": "ACTIVE-IN-CODE"
+    },
+    {
+      "name": "ABSANostroConnector",
+      "role": "ABSA Ghana STP and Nostro connector",
+      "address": "0x32C93bcCAcB3023ec8FcaDb3a1bc37fFa5969911",
+      "addressStatus": "PRODUCTION",
+      "addressSource": "KoreNet.Blockchain/deployments/korechain_1777081425669.json",
+      "source": "KoreNet.Blockchain/contracts/banking/ABSANostroConnector.sol",
+      "solidity": "0.8.20",
+      "registrationStatus": "REGISTERED"
+    },
+    {
+      "name": "BillOfLading",
+      "role": "Trade finance NFT with SWIFT integration",
+      "address": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "KoreNet.Blockchain/deployments/external-contracts-hardhat.json",
+      "source": "src/core/smartContracts/BillOfLading.sol",
+      "solidity": "0.8.19",
+      "registrationStatus": "REGISTERED"
+    },
+    {
+      "name": "KoreChainNotary",
+      "role": "Document anchoring",
+      "address": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+      "addressStatus": "HARDHAT-REFERENCE",
+      "addressSource": "KoreNet.Blockchain/deployments/external-contracts-hardhat.json",
+      "source": "src/core/smartContracts/KoreChainNotary.sol",
+      "solidity": "0.8.19",
+      "registrationStatus": "REGISTERED"
+    }
+  ],
+  "services": [
+    {
+      "name": "KoreExchange",
+      "endpoint": "https://koreexchange.korenet.cloud",
+      "mode": "PRODUCTION",
+      "registrationStatus": "REGISTERED",
+      "highlights": [
+        "Supports KUSD and KGOLD spot pairs",
+        "Acts as the primary exchange surface for registered tokens"
+      ]
+    },
+    {
+      "name": "KoreDEX",
+      "endpoint": "https://koredex.korenet.cloud",
+      "mode": "PRODUCTION",
+      "registrationStatus": "REGISTERED",
+      "highlights": [
+        "Private pair factory covers M0, M1, USDC, USDT, BTC, KoreBTC, and XRP against KoreStable",
+        "Whitelist-gated private AMM operation"
+      ]
+    },
+    {
+      "name": "CryptoHost",
+      "endpoint": "https://cryptohost.korenet.cloud",
+      "mode": "PRODUCTION",
+      "registrationStatus": "REGISTERED",
+      "highlights": [
+        "Production crypto hosting surface",
+        "Referenced by the production registry"
+      ]
+    }
+  ],
+  "preferredSymbols": [
+    {
+      "asset": "KoreStable",
+      "symbol": "KUSDv2",
+      "notes": "Current preferred stablecoin symbol in code"
+    },
+    {
+      "asset": "Kore Coin",
+      "symbol": "KORECOIN",
+      "notes": "Governance and utility token"
+    },
+    {
+      "asset": "KoreGold",
+      "symbol": "KGOLD",
+      "notes": "Gold-backed token"
+    },
+    {
+      "asset": "Kore Sovereign",
+      "symbol": "KSOVv2",
+      "notes": "Current v2 sovereign monetary token"
+    },
+    {
+      "asset": "Wrapped KoreBTC",
+      "symbol": "wKBTC",
+      "notes": "Wrapped bridge representation of KoreBTC"
+    }
+  ],
+  "swiftReferences": [
+    {
+      "rail": "SWIFT GPI",
+      "bank": "ABSA",
+      "swiftCode": "ABSAZAJJ",
+      "region": "South Africa",
+      "usage": "Treasury and settlement flows appearing across ABSA execution artifacts",
+      "sourceAnchor": "50M_ZAR_ABSA_FNB_Mqwayi_E2E_Comprehensive_20251112_170116.json"
+    },
+    {
+      "rail": "SWIFT GPI",
+      "bank": "FNB",
+      "swiftCode": "FIRNZAJJ",
+      "region": "South Africa",
+      "usage": "Ambient, execution, and MT103-related artifacts for FNB payment flows",
+      "sourceAnchor": "100k_zar_fnb_execution_20251129_125000.json"
+    },
+    {
+      "rail": "SWIFT Correspondent",
+      "bank": "Barclays Kenya",
+      "swiftCode": "BARCKENX",
+      "region": "Kenya",
+      "usage": "Vendor and NCD settlement references",
+      "sourceAnchor": "absa_kenya_48m_usd_ncd_britt_vendors/manifest.json"
+    },
+    {
+      "rail": "SWIFT Correspondent",
+      "bank": "Wells Fargo",
+      "swiftCode": "WFBIUS6S",
+      "region": "United States",
+      "usage": "High-value API transfer result references",
+      "sourceAnchor": "487m_bryan_maiden_hal_hirsch_api_transfer_results_20260322_193926.json"
+    },
+    {
+      "rail": "SWIFT Corporate",
+      "bank": "ABC Bank Kenya",
+      "swiftCode": "ABORKENX",
+      "region": "Kenya",
+      "usage": "Certificate, KYC, and proof-of-reserve reference set",
+      "sourceAnchor": "abc_ncd_1b_usd_5y_manifest_20251206_134246.json"
+    }
+  ],
+  "sourceAnchors": [
+    "docs/BLOCKCHAIN_ASSET_REGISTRY.md",
+    "KoreNet.Blockchain/deployments/contract-registry.json",
+    "KoreNet.Blockchain/deployments/korechain_1777081425669.json",
+    "KoreNet.Blockchain/deployments/monetary-layer-v2-hardhat.json",
+    "KoreNet.Blockchain/deployments/korebtc-bridge-hardhat.json",
+    "KoreNet.Blockchain/deployments/lockmint-bridge-hardhat.json",
+    "KoreNet.Blockchain/deployments/external-contracts-hardhat.json",
+    "deployments/mainnet/hardhat-ecosystem.json",
+    "KoreNet.Blockchain/deployments/private-korestable-pairs-hardhat.json",
+    "KoreNet.Blockchain/contracts",
+    "KoreNet.Blockchain/contracts_v2",
+    "KoreNet.Blockchain/contracts/tokens/KoreSovereignCoin.sol",
+    "KoreNet.Blockchain/contracts_v2/AFRIToken.sol",
+    "KoreNet.Blockchain/contracts/tokens/FUXToken.sol",
+    "KoreNet.Blockchain/contracts/tokens/HELPToken.sol"
+  ],
+  "summary": {
+    "tokenCount": 14,
+    "coinCount": 1,
+    "contractCount": 23,
+    "serviceCount": 3,
+    "swiftReferenceCount": 5,
+    "allRegistered": true
+  }
+}
