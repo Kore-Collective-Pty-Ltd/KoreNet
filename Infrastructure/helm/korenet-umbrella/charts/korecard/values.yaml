@@ -113,7 +113,10 @@ env:
         name: korenet-secrets
         key: ConnectionStrings__FabricDb
   - name: Redis__ConnectionString
-    value: redis-service.default.svc.cluster.local:6379
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: redis-connection-string
   - name: Jwt__Key
     valueFrom:
       secretKeyRef:
