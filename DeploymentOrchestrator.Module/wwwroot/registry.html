@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KoreNet Asset And SWIFT Registry</title>
+    <style>
+        :root {
+            --bg: #071015;
+            --bg-panel: rgba(13, 26, 34, 0.9);
+            --ink: #eef8f4;
+            --muted: #8eb8aa;
+            --line: rgba(142, 184, 170, 0.18);
+            --accent: #39d8a4;
+            --shadow: 0 24px 80px rgba(0, 0, 0, 0.32);
+            --font-ui: "Aptos", "Segoe UI Variable Display", "Bahnschrift", "Trebuchet MS", sans-serif;
+            --font-mono: "Cascadia Code", "Consolas", monospace;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: var(--font-ui);
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(57, 216, 164, 0.18), transparent 32%),
+                radial-gradient(circle at 85% 12%, rgba(255, 205, 112, 0.12), transparent 24%),
+                linear-gradient(160deg, #061016 0%, #0b1921 48%, #061016 100%);
+        }
+
+        .shell { width: min(1500px, calc(100% - 30px)); margin: 22px auto 42px; }
+        .hero, .layout { display: grid; gap: 20px; }
+        .hero {
+            grid-template-columns: 1.2fr 0.8fr;
+            padding: 28px;
+            border-radius: 28px;
+            border: 1px solid var(--line);
+            background: linear-gradient(135deg, rgba(12, 28, 36, 0.96), rgba(8, 18, 24, 0.92));
+            box-shadow: var(--shadow);
+        }
+
+        .layout { grid-template-columns: 1.08fr 0.92fr; margin-top: 20px; }
+        .eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.76rem; margin-bottom: 12px; }
+        h1 { margin: 0; font-size: clamp(2rem, 4vw, 4.2rem); line-height: 0.95; }
+        p { color: var(--muted); line-height: 1.6; }
+        .hero-actions, .toolbar { display: flex; flex-wrap: wrap; gap: 10px; }
+        .hero-actions { margin-top: 18px; }
+        a.button, button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+            padding: 11px 16px;
+            border: 1px solid var(--line);
+            text-decoration: none;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--ink);
+            background: rgba(12, 26, 33, 0.78);
+        }
+
+        button.primary {
+            color: #062119;
+            border: 0;
+            background: linear-gradient(135deg, var(--accent), #81f1d0);
+        }
+
+        .hero-side, .stack { display: grid; gap: 12px; }
+        .mini-card, .panel, .stat, .record, .snippet {
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: var(--bg-panel);
+            box-shadow: var(--shadow);
+        }
+
+        .mini-card, .record { padding: 16px; }
+        .mini-card strong { display: block; margin-bottom: 8px; }
+        .panel { overflow: hidden; }
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: center;
+            padding: 18px 20px 10px;
+        }
+
+        .subsection-head {
+            padding-left: 0;
+            padding-right: 0;
+            padding-top: 18px;
+        }
+
+        .panel-head h2 { margin: 0; font-size: 1.1rem; }
+        .panel-head span,
+        .panel-body small { color: var(--muted); }
+        .panel-body { padding: 0 20px 20px; }
+        .stats { display: grid; gap: 12px; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 18px 0; }
+        .stat { padding: 14px; background: rgba(8, 18, 24, 0.8); }
+        .stat strong { display: block; font-size: 1.3rem; }
+        .stat span { color: var(--muted); font-size: 0.82rem; }
+        .toolbar { margin-bottom: 16px; }
+
+        input, textarea {
+            width: min(100%, 420px);
+            padding: 13px 15px;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            background: rgba(4, 12, 16, 0.84);
+            color: var(--ink);
+            font: inherit;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 320px;
+            resize: vertical;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            text-align: left;
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top;
+            font-size: 0.94rem;
+        }
+
+        th { color: var(--muted); font-weight: 600; }
+        td small { color: var(--muted); display: block; margin-top: 6px; }
+        .record h3 { margin: 0 0 8px; font-size: 0.98rem; }
+        .record p, .record li { margin: 0; color: var(--muted); line-height: 1.55; }
+        .record ul { margin: 0; padding-left: 18px; }
+        .pill {
+            display: inline-block;
+            margin: 0 8px 8px 0;
+            padding: 8px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(9, 20, 26, 0.78);
+            font-size: 0.84rem;
+        }
+
+        pre {
+            margin: 0;
+            padding: 16px;
+            min-height: 180px;
+            overflow: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            color: var(--ink);
+        }
+
+        .status {
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            background: rgba(8, 18, 24, 0.8);
+            color: var(--muted);
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 1180px) {
+            .hero, .layout { grid-template-columns: 1fr; }
+            .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 740px) {
+            .shell { width: min(100% - 18px, 1500px); }
+            .hero, .panel-head, .panel-body { padding-left: 16px; padding-right: 16px; }
+            .stats { grid-template-columns: 1fr; }
+            input { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <section class="hero">
+            <div>
+                <div class="eyebrow">KoreNet Registry Console</div>
+                <h1>Blockchain Assets, Coins, And SWIFT References</h1>
+                <p>Review, edit, and operationalize the live token, coin, contract, service, and preferred-symbol inventory alongside the most commonly referenced SWIFT codes and rails in the current workspace. Tokens carry explicit contract addresses, and native coins are marked when no smart-contract address exists.</p>
+                <div class="hero-actions">
+                    <a class="button" href="/">Open Deployment Console</a>
+                    <a class="button" href="/swagger/index.html">Open Swagger</a>
+                </div>
+            </div>
+            <div class="hero-side">
+                <div class="mini-card">
+                    <strong>Address coverage</strong>
+                    <p>Each token and tracked contract exposes an address value, address status, and source file. Native coins such as KoreBTC are flagged explicitly so operators do not mistake them for missing ERC deployments.</p>
+                </div>
+                <div class="mini-card">
+                    <strong>Operator actions</strong>
+                    <p>Authenticated operators can save the baked registry snapshot and generate or submit selected-asset deployment requests directly from this page.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="layout">
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>Asset Registry</h2>
+                        <span id="networkMeta">Loading network metadata...</span>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div id="statusBox" class="status">Loading registry snapshot...</div>
+                    <div id="stats" class="stats">
+                        <div class="stat"><strong>-</strong><span>Tokens</span></div>
+                        <div class="stat"><strong>-</strong><span>Coins</span></div>
+                        <div class="stat"><strong>-</strong><span>Contracts</span></div>
+                        <div class="stat"><strong>-</strong><span>Services</span></div>
+                        <div class="stat"><strong>-</strong><span>SWIFT References</span></div>
+                        <div class="stat"><strong>-</strong><span>All Registered</span></div>
+                    </div>
+                    <div class="toolbar">
+                        <input id="baseUrl" type="text" placeholder="Base URL">
+                        <input id="tokenInput" type="password" placeholder="JWT bearer token for save and deploy actions">
+                        <input id="tokenSearch" type="search" placeholder="Filter assets, addresses, contracts, symbols, or backing model">
+                        <button id="reloadButton" class="primary" type="button">Reload Registry</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Asset</th>
+                                <th>Standard</th>
+                                <th>Contract</th>
+                                <th>Address</th>
+                                <th>Backing</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tokenRows">
+                            <tr><td colspan="6">Loading assets...</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="panel-head subsection-head">
+                        <div>
+                            <h2>Coin Registry</h2>
+                            <span>Native assets and non-contract deployment surfaces</span>
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Coin</th>
+                                <th>Network</th>
+                                <th>Address</th>
+                                <th>Deployment Model</th>
+                            </tr>
+                        </thead>
+                        <tbody id="coinRows">
+                            <tr><td colspan="4">Loading coins...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="stack">
+                <div class="panel">
+                    <div class="panel-head"><div><h2>Operator Actions</h2><span>Edit registry JSON and deploy selected assets</span></div></div>
+                    <div class="panel-body stack">
+                        <input id="assetSelection" type="text" placeholder="Selected asset symbols or names, comma separated. Example: KUSD,KGOLD,KoreBTC">
+                        <div class="toolbar">
+                            <button id="saveButton" class="primary" type="button">Save Registry</button>
+                            <button id="planButton" type="button">Generate Deployment Request</button>
+                            <button id="deployButton" type="button">Deploy Selected Assets</button>
+                        </div>
+                        <div class="snippet"><pre id="planLog">No deployment plan generated yet.</pre></div>
+                        <textarea id="assetEditor" spellcheck="false" title="Editable asset registry JSON" placeholder="Editable asset registry JSON">Loading registry JSON...</textarea>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head"><div><h2>Preferred Symbols</h2><span>Current canonical symbols for active assets</span></div></div>
+                    <div class="panel-body" id="preferredSymbols"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head"><div><h2>SWIFT Reference Directory</h2><span>Banking rail context from workspace evidence</span></div></div>
+                    <div class="panel-body stack" id="swiftReferences"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head"><div><h2>Integration Snippets</h2><span>Read-only registry access</span></div></div>
+                    <div class="panel-body stack">
+                        <div class="snippet"><pre id="curlSnippet"></pre></div>
+                        <div class="snippet"><pre id="swiftSnippet"></pre></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head"><div><h2>Contracts And Services</h2><span>Operator-facing highlights</span></div></div>
+                    <div class="panel-body stack" id="contractsAndServices"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const statusBox = document.getElementById('statusBox');
+        const networkMeta = document.getElementById('networkMeta');
+        const stats = document.getElementById('stats');
+        const tokenRows = document.getElementById('tokenRows');
+        const coinRows = document.getElementById('coinRows');
+        const preferredSymbols = document.getElementById('preferredSymbols');
+        const swiftReferences = document.getElementById('swiftReferences');
+        const contractsAndServices = document.getElementById('contractsAndServices');
+        const tokenSearch = document.getElementById('tokenSearch');
+        const reloadButton = document.getElementById('reloadButton');
+        const saveButton = document.getElementById('saveButton');
+        const planButton = document.getElementById('planButton');
+        const deployButton = document.getElementById('deployButton');
+        const baseUrlInput = document.getElementById('baseUrl');
+        const tokenInput = document.getElementById('tokenInput');
+        const assetSelection = document.getElementById('assetSelection');
+        const planLog = document.getElementById('planLog');
+        const assetEditor = document.getElementById('assetEditor');
+        const curlSnippet = document.getElementById('curlSnippet');
+        const swiftSnippet = document.getElementById('swiftSnippet');
+
+        let snapshot = null;
+
+        function setStatus(message, error = false) {
+            statusBox.textContent = message;
+            statusBox.style.color = error ? '#ffd6cf' : '#8eb8aa';
+            statusBox.style.borderColor = error ? 'rgba(255, 124, 107, 0.35)' : 'rgba(142, 184, 170, 0.18)';
+        }
+
+        function renderStats(summary) {
+            stats.innerHTML = `
+                <div class="stat"><strong>${summary.tokenCount}</strong><span>Tokens</span></div>
+                <div class="stat"><strong>${summary.coinCount ?? 0}</strong><span>Coins</span></div>
+                <div class="stat"><strong>${summary.contractCount}</strong><span>Contracts</span></div>
+                <div class="stat"><strong>${summary.serviceCount}</strong><span>Services</span></div>
+                <div class="stat"><strong>${summary.swiftReferenceCount}</strong><span>SWIFT References</span></div>
+                <div class="stat"><strong>${summary.allRegistered ? 'Yes' : 'No'}</strong><span>All Registered</span></div>`;
+        }
+
+        function renderTokens() {
+            const query = tokenSearch.value.trim().toLowerCase();
+            const filtered = (snapshot?.tokens || []).filter(token => {
+                if (!query) return true;
+                return [token.name, token.symbol, token.contract, token.contractAddress, token.backing, token.category, token.registrationStatus, token.addressStatus]
+                    .filter(Boolean)
+                    .some(value => value.toLowerCase().includes(query));
+            });
+
+            if (filtered.length === 0) {
+                tokenRows.innerHTML = '<tr><td colspan="6">No assets matched the current filter.</td></tr>';
+                return;
+            }
+
+            tokenRows.innerHTML = filtered.map(token => `
+                <tr>
+                    <td><strong>${token.name}</strong><br><small>${token.symbol} · ${token.category}</small></td>
+                    <td>${token.standard}${token.decimals === null ? '' : `<small>${token.decimals} decimals</small>`}</td>
+                    <td>${token.contract}</td>
+                    <td>${token.contractAddress || 'Native or unpublished'}<small>${token.addressStatus} · ${token.addressSource}</small></td>
+                    <td>${token.backing}</td>
+                    <td>${token.registrationStatus}</td>
+                </tr>`).join('');
+        }
+
+        function renderCoins() {
+            const coins = snapshot?.coins || [];
+            if (coins.length === 0) {
+                coinRows.innerHTML = '<tr><td colspan="4">No coins loaded.</td></tr>';
+                return;
+            }
+
+            coinRows.innerHTML = coins.map(coin => `
+                <tr>
+                    <td><strong>${coin.name}</strong><br><small>${coin.symbol} · ${coin.type}</small></td>
+                    <td>${coin.network}${coin.chainId ? `<small>chain ${coin.chainId}</small>` : ''}</td>
+                    <td>${coin.contractAddress || 'No smart-contract address'}<small>${coin.addressStatus} · ${coin.addressSource}</small></td>
+                    <td>${coin.deploymentModel}<small>${coin.notes}</small></td>
+                </tr>`).join('');
+        }
+
+        function renderPreferredSymbols(items) {
+            preferredSymbols.innerHTML = items.map(item => `<span class="pill">${item.asset}: ${item.symbol}</span>`).join('') || '<small>No preferred symbols loaded.</small>';
+        }
+
+        function renderSwiftReferences(items) {
+            swiftReferences.innerHTML = items.map(item => `
+                <div class="record">
+                    <h3>${item.bank} · ${item.swiftCode}</h3>
+                    <p>${item.rail} · ${item.region}</p>
+                    <p>${item.usage}</p>
+                    <p><small>Source: ${item.sourceAnchor}</small></p>
+                </div>`).join('') || '<div class="record"><p>No SWIFT references loaded.</p></div>';
+        }
+
+        function renderContractsAndServices(contracts, services, sources) {
+            const contractMarkup = contracts.slice(0, 8).map(item => `
+                <div class="record">
+                    <h3>${item.name}</h3>
+                    <p>${item.role}</p>
+                    <p><small>${item.address || 'No smart-contract address recorded'} · ${item.addressStatus}</small></p>
+                    <p><small>${item.addressSource} · ${item.source} · Solidity ${item.solidity} · ${item.registrationStatus}</small></p>
+                </div>`).join('');
+
+            const serviceMarkup = services.map(item => `
+                <div class="record">
+                    <h3>${item.name}</h3>
+                    <p>${item.endpoint}</p>
+                    <ul>${(item.highlights || []).map(highlight => `<li>${highlight}</li>`).join('')}</ul>
+                </div>`).join('');
+
+            const sourceMarkup = `
+                <div class="record">
+                    <h3>Source Anchors</h3>
+                    <ul>${sources.map(source => `<li>${source}</li>`).join('')}</ul>
+                </div>`;
+
+            contractsAndServices.innerHTML = contractMarkup + serviceMarkup + sourceMarkup;
+        }
+
+        function getBaseUrl() {
+            return baseUrlInput.value.trim().replace(/\/$/, '') || window.location.origin;
+        }
+
+        function updateSnippets() {
+            const baseUrl = getBaseUrl();
+            curlSnippet.textContent = `curl "${baseUrl}/api/v1/deployment-orchestrator/asset-registry"`;
+            swiftSnippet.textContent = [
+                'import Foundation',
+                '',
+                `let url = URL(string: "${baseUrl}/api/v1/deployment-orchestrator/asset-registry")!`,
+                'URLSession.shared.dataTask(with: url) { data, _, error in',
+                '    if let error {',
+                '        print("registry fetch failed:", error)',
+                '        return',
+                '    }',
+                '',
+                '    if let data, let text = String(data: data, encoding: .utf8) {',
+                '        print(text)',
+                '    }',
+                '}.resume()'
+            ].join('\n');
+        }
+
+        function getAuthHeaders(includeJson = true) {
+            const headers = {};
+            if (includeJson) {
+                headers['Content-Type'] = 'application/json';
+            }
+
+            const token = tokenInput.value.trim();
+            if (token) {
+                headers.Authorization = `Bearer ${token}`;
+            }
+
+            return headers;
+        }
+
+        async function callApi(path, options = {}) {
+            const response = await fetch(`${getBaseUrl()}${path}`, options);
+            const text = await response.text();
+            let data = {};
+
+            if (text) {
+                try {
+                    data = JSON.parse(text);
+                } catch {
+                    data = { text };
+                }
+            }
+
+            if (!response.ok) {
+                throw new Error(typeof data === 'string' ? data : JSON.stringify(data, null, 2));
+            }
+
+            return data;
+        }
+
+        async function loadRegistry() {
+            reloadButton.disabled = true;
+            setStatus('Loading asset and SWIFT registry...');
+
+            try {
+                const data = await callApi('/api/v1/deployment-orchestrator/asset-registry');
+                snapshot = data;
+                networkMeta.textContent = `${data.network.name} · chain ${data.network.chainId} · RPC ${data.network.rpcEndpoint}`;
+                renderStats(data.summary);
+                renderPreferredSymbols(data.preferredSymbols || []);
+                renderSwiftReferences(data.swiftReferences || []);
+                renderContractsAndServices(data.contracts || [], data.services || [], data.sourceAnchors || []);
+                renderTokens();
+                renderCoins();
+                assetEditor.value = JSON.stringify(data, null, 2);
+                updateSnippets();
+                setStatus(`Registry loaded. Generated ${data.generatedAt}.`);
+            } catch (error) {
+                setStatus(`Registry load failed: ${error}`, true);
+                tokenRows.innerHTML = '<tr><td colspan="6">Unable to load registry.</td></tr>';
+                coinRows.innerHTML = '<tr><td colspan="4">Unable to load coins.</td></tr>';
+            } finally {
+                reloadButton.disabled = false;
+            }
+        }
+
+        async function saveRegistry() {
+            saveButton.disabled = true;
+            setStatus('Saving registry snapshot...');
+
+            try {
+                const payload = JSON.parse(assetEditor.value);
+                const result = await callApi('/api/v1/deployment-orchestrator/asset-registry', {
+                    method: 'PUT',
+                    headers: getAuthHeaders(true),
+                    body: JSON.stringify(payload)
+                });
+                snapshot = result;
+                assetEditor.value = JSON.stringify(result, null, 2);
+                renderStats(result.summary);
+                renderPreferredSymbols(result.preferredSymbols || []);
+                renderSwiftReferences(result.swiftReferences || []);
+                renderContractsAndServices(result.contracts || [], result.services || [], result.sourceAnchors || []);
+                renderTokens();
+                renderCoins();
+                setStatus('Registry snapshot saved.');
+            } catch (error) {
+                setStatus(`Registry save failed: ${error}`, true);
+            } finally {
+                saveButton.disabled = false;
+            }
+        }
+
+        function getSelectedAssets() {
+            return assetSelection.value.split(',').map(value => value.trim()).filter(Boolean);
+        }
+
+        async function generateDeploymentPlan() {
+            planButton.disabled = true;
+            setStatus('Generating selected-asset deployment request...');
+
+            try {
+                const plan = await callApi('/api/v1/deployment-orchestrator/asset-registry/deployment-request', {
+                    method: 'POST',
+                    headers: getAuthHeaders(true),
+                    body: JSON.stringify({
+                        lickSignature: 'env:KORE_LICK_SIGNATURE',
+                        assetSymbols: getSelectedAssets(),
+                        continueOnFailure: false,
+                        deployChains: false,
+                        deploySmartContracts: true,
+                        deployBridges: false,
+                        includeRelatedM1Deployments: true
+                    })
+                });
+                planLog.textContent = JSON.stringify(plan, null, 2);
+                setStatus('Deployment request generated for selected assets. Review the plan log.');
+                return plan;
+            } catch (error) {
+                planLog.textContent = String(error);
+                setStatus(`Deployment request generation failed: ${error}`, true);
+                return null;
+            } finally {
+                planButton.disabled = false;
+            }
+        }
+
+        async function deploySelectedAssets() {
+            deployButton.disabled = true;
+            setStatus('Submitting deploy-all for selected assets...');
+
+            try {
+                const plan = await generateDeploymentPlan();
+                if (!plan) {
+                    return;
+                }
+
+                const result = await callApi('/api/v1/deployment-orchestrator/deploy-all', {
+                    method: 'POST',
+                    headers: getAuthHeaders(true),
+                    body: JSON.stringify(plan.request)
+                });
+                planLog.textContent = JSON.stringify(result, null, 2);
+                setStatus('Selected assets submitted to deploy-all. Review step-level results in the plan log.');
+            } catch (error) {
+                planLog.textContent = String(error);
+                setStatus(`Selected-asset deployment failed: ${error}`, true);
+            } finally {
+                deployButton.disabled = false;
+            }
+        }
+
+        tokenSearch.addEventListener('input', renderTokens);
+        reloadButton.addEventListener('click', loadRegistry);
+        saveButton.addEventListener('click', saveRegistry);
+        planButton.addEventListener('click', generateDeploymentPlan);
+        deployButton.addEventListener('click', deploySelectedAssets);
+        baseUrlInput.addEventListener('input', updateSnippets);
+
+        baseUrlInput.value = window.location.origin;
+        updateSnippets();
+        loadRegistry();
+    </script>
+</body>
+</html>

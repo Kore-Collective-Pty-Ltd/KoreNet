@@ -1,0 +1,17 @@
+{
+  "network": {
+    "chainId": 7777,
+    "name": "korechain"
+  },
+  "deployer": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+  "admin": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+  "oracle": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+  "deployedAt": "2026-04-26T23:31:13.629Z",
+  "contracts": {
+    "GoldBackedToken": "0x940613d2f1E2c62F251bE1A173564F8Defbc16Aa",
+    "BillOfLading": "0xBDCDd5f5D02c84cc3A10F399e95F8B2E8B5261d7",
+    "KoreChainNotary": "0x038969e7F6f4ffc45C23771c64E58f748F083eDb",
+    "OmniversalEscrow": "0xe8e1FbC64758B00427779C9dD2df5ED36a4DB617",
+    "KoreEscrow": "0xA016D1337976a81c75fDA1f47dCA5f1B448E8075"
+  }
+}
