@@ -2245,7 +2245,7 @@
           "Dapper": "[2.*, )",
           "KoreNet.Governance": "[7.7.7, )",
           "Npgsql": "[10.0.0, )",
-          "OpenTelemetry.Api": "[1.11.2, )"
+          "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
       "korenet.bankserv.sa.core": {
@@ -2356,7 +2356,7 @@
           "Microsoft.ApplicationInsights": "[2.*, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )",
-          "OpenTelemetry.Api": "[1.11.2, )"
+          "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
       "korenet.ledger.core": {
@@ -2389,7 +2389,7 @@
           "Dapper": "[2.*, )",
           "KoreNet.Governance": "[7.7.7, )",
           "Npgsql": "[10.0.0, )",
-          "OpenTelemetry.Api": "[1.11.2, )"
+          "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
       "korenet.payments.sa.application": {
@@ -2534,7 +2534,7 @@
           "Dapper": "[2.*, )",
           "KoreNet.Governance": "[7.7.7, )",
           "Npgsql": "[10.0.0, )",
-          "OpenTelemetry.Api": "[1.11.2, )"
+          "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
       "korenet.transactiongate": {
@@ -2543,7 +2543,7 @@
           "KoreNet.BankingLayers": "[7.7.7, )",
           "KoreNet.Governance": "[7.7.7, )",
           "KoreNet.OmegaEngine": "[7.7.7, )",
-          "OpenTelemetry.Api": "[1.11.2, )"
+          "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
       "korenet.treasury.sa.application": {

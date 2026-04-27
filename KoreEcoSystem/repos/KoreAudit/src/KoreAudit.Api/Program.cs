@@ -17,16 +17,18 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddHealthChecks();
 builder.Services.AddSingleton<HashChainService>();
-var allowInMemoryAuditStore = builder.Configuration.GetValue<bool>("Audit:AllowInMemoryStore")
-    || builder.Environment.IsDevelopment();
 
-if (!allowInMemoryAuditStore)
-{
-    throw new InvalidOperationException(
-        "KoreAudit requires a durable IAuditStore outside development. Set Audit:AllowInMemoryStore=true only for explicit non-production overrides.");
-}
+// PRODUCTION ENFORCEMENT: IAuditStore requires PostgreSQL — no in-memory fallback.
+var auditDbCs = builder.Configuration.GetConnectionString("PostgresConnection")
+    ?? builder.Configuration.GetConnectionString("AuditDb")
+    ?? Environment.GetEnvironmentVariable("ConnectionStrings__PostgresConnection")
+    ?? throw new InvalidOperationException(
+        "[PRODUCTION ENFORCEMENT] PostgresConnection connection string is required for KoreAudit. No in-memory fallback allowed.");
 
-builder.Services.AddSingleton<IAuditStore, InMemoryAuditStore>();
+builder.Services.AddSingleton<IAuditStore>(sp =>
+    new PostgresAuditStore(auditDbCs,
+        sp.GetRequiredService<HashChainService>(),
+        sp.GetRequiredService<ILogger<PostgresAuditStore>>()));
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment()) { app.UseSwagger(); app.UseSwaggerUI(); }
