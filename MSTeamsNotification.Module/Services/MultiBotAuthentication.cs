@@ -45,9 +45,9 @@ public class MultiBotAuthentication : BotFrameworkAuthentication
         {
             var appId = agent["AppId"];
             var appPassword = ResolveSecret(agent["AppPassword"]);
-            if (!string.IsNullOrEmpty(appId) && !_authInstances.ContainsKey(appId))
+            if (!string.IsNullOrEmpty(appId) && !string.IsNullOrEmpty(appPassword) && !_authInstances.ContainsKey(appId))
             {
-                _authInstances[appId] = CreateAuthInstance(appId, appPassword ?? "", tenantId, httpClientFactory);
+                _authInstances[appId] = CreateAuthInstance(appId, appPassword, tenantId, httpClientFactory);
                 _logger.LogInformation("Registered bot agent: {AgentName} ({AppId})", agent.Key, appId);
             }
         }
