@@ -1,4 +1,4 @@
-apiVersion: apps/v1
+﻿apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "admin-portal.fullname" . }}
@@ -119,6 +119,8 @@ spec:
           - name: Sentinel__ConfigBasePath
             value: /config
         envFrom:
+          - secretRef:
+              name: korenet-secrets
           - configMapRef:
               name: korenet-topology-hydration
           - configMapRef:
