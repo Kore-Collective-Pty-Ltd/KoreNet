@@ -366,8 +366,38 @@ namespace KoreNet.API.Services
 
             try
             {
+                var canonicalRequest = BuildCanonicalSettlementRequest(request);
                 var canonicalResult = await _canonicalAtomicSettlementService.InitiateAtomicSettlementAsync(
-                    BuildCanonicalSettlementRequest(request),
+                    canonicalRequest,
+                    ct);
+
+                if (!canonicalResult.Success)
+                {
+                    await _auditTrail.LogAsync("AtomicSettlementFinalizationSkipped", new
+                    {
+                        transactionId,
+                        koreId,
+                        canonicalOperationId = canonicalResult.OperationId,
+                        canonicalStatus = canonicalResult.Status,
+                        reason = "Canonical initiation was not successful"
+                    });
+
+                    return new AtomicSettlementResult
+                    {
+                        Success = false,
+                        TransactionId = canonicalResult.OperationId,
+                        Status = canonicalResult.Status,
+                        TotalAmount = totalAmount,
+                        ObligeeAmount = request.ObligeeAmount,
+                        LenderAmount = request.LenderAmount,
+                        ErrorMessage = canonicalResult.ErrorMessage ?? string.Empty
+                    };
+                }
+
+                var finalizeSignature = ResolveAtomicSettlementLickSignature(request, canonicalRequest);
+                var finalizationResult = await _canonicalAtomicSettlementService.FinalizeSettlementAsync(
+                    canonicalResult.OperationId,
+                    finalizeSignature,
                     ct);
 
                 await _auditTrail.LogAsync("AtomicSettlementResponse", new
@@ -376,18 +406,19 @@ namespace KoreNet.API.Services
                     koreId,
                     canonicalOperationId = canonicalResult.OperationId,
                     canonicalStatus = canonicalResult.Status,
-                    success = canonicalResult.Success
+                    finalizationStatus = finalizationResult.Status,
+                    success = finalizationResult.Success
                 });
 
                 return new AtomicSettlementResult
                 {
-                    Success = canonicalResult.Success,
-                    TransactionId = canonicalResult.OperationId,
-                    Status = canonicalResult.Status,
+                    Success = finalizationResult.Success,
+                    TransactionId = finalizationResult.OperationId,
+                    Status = finalizationResult.Status,
                     TotalAmount = totalAmount,
                     ObligeeAmount = request.ObligeeAmount,
                     LenderAmount = request.LenderAmount,
-                    ErrorMessage = canonicalResult.ErrorMessage ?? string.Empty
+                    ErrorMessage = finalizationResult.ErrorMessage ?? string.Empty
                 };
             }
             catch (HttpRequestException ex)
@@ -436,7 +467,14 @@ namespace KoreNet.API.Services
                 sourceChain,
                 destinationChain,
                 legs,
-                ComputeInternalLickSignature(request.SettlementId, request.ObligeeAmount, request.LenderAmount, currency));
+                request.LickSignature ?? ComputeInternalLickSignature(request.SettlementId, request.ObligeeAmount, request.LenderAmount, currency));
+        }
+
+        private string ResolveAtomicSettlementLickSignature(
+            AtomicSettlementExecutionRequest request,
+            CanonicalAtomicSettlementRequest canonicalRequest)
+        {
+            return request.LickSignature ?? canonicalRequest.LickSignature;
         }
 
         private string ComputeInternalLickSignature(string settlementId, decimal obligeeAmount, decimal lenderAmount, string currency)

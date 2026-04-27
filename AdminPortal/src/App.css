@@ -934,6 +934,13 @@
   font-size: 0.9rem;
 }
 
+.live-data-message {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.75);
+  padding: 1rem 0;
+}
+
 /* Metrics Grid */
 .metrics-overview {
   display: grid;

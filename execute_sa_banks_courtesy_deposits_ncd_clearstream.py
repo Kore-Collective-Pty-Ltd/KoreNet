@@ -190,8 +190,8 @@ SA_BANKS = {
     },
     "mercantile_bank": {
         "name": "Mercantile Bank Limited",
-        "swift": "MERCZAJJ",
-        "swift_bic": "MERCZAJJXXX",
+        "swift": "LISAZAJJ",
+        "swift_bic": "LISAZAJJXXX",
         "country": "ZA",
         "deposit_amount_usd": 5_000_000_000,  # 5B USD
         "ncd_maturity_years": 5,

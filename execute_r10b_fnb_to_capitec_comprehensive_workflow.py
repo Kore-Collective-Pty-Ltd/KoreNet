@@ -40,7 +40,7 @@ class R10BFNBToCapitecWorkflow:
             "accountHolder": "NKEZA TRADING AND PROJ",
             "bankName": "Capitec Bank",
             "swiftCode": "CABLZAJJ",
-            "branchCode": "450105",
+            "branchCode": "470010",
             "accountType": "Business",
         }
 
@@ -49,7 +49,7 @@ class R10BFNBToCapitecWorkflow:
             "accountHolder": "bryan@korechain.cloud",
             "bankName": "Capitec Bank",
             "swiftCode": "CABLZAJJ",
-            "branchCode": "450105",
+            "branchCode": "470010",
             "accountType": "Personal",
         }
 

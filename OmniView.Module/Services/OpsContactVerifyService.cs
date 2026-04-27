@@ -283,6 +283,9 @@ namespace OmniView.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex,
+                    "OPS-CONTACT-VERIFY: Verification {VerificationId} failed for institution {InstitutionCode}",
+                    result.VerificationId,
+                    request.InstitutionCode ?? "UNKNOWN");
                 throw;
             }
         }
@@ -467,6 +470,8 @@ namespace OmniView.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex,
+                    "OPS-CONTACT-VERIFY: Contact discovery failed for institution {InstitutionCode}",
+                    institutionCode);
                 throw;
             }
         }

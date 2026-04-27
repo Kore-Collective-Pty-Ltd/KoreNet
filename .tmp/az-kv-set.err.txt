@@ -1,5 +1,0 @@
-ERROR: unrecognized arguments: Mode=Require;Trust Server Certificate=true
-
-Examples from AI knowledge base:
-https://aka.ms/cli_ref
-Read more about the command in reference docs

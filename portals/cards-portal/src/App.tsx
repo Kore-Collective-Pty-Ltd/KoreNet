@@ -38,9 +38,26 @@ function WorkflowDisplay({ steps }: { steps: WorkflowStep[] }) {
   )
 }
 
+function EcosystemBadges({ badges }: { badges: string[] }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {badges.map((badge) => (
+        <span
+          key={badge}
+          className="inline-flex items-center rounded-full border border-emerald-700 bg-emerald-950/50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-300"
+        >
+          {badge}
+        </span>
+      ))}
+    </div>
+  )
+}
+
 function CardPairingTab() {
+  const ecosystemBadges = ['LIVE', 'CARDS', 'ORCHESTRATED', 'CROSS_INTEGRATED', 'VALIDATED', 'MONITORED', 'AUTOMATED', 'GLOBAL_AUDIT', 'WORLD_EXPERT', 'GRANDMASTER', 'QUANTUM', 'SOVEREIGN', 'SYMBOLIC', 'PASSPORT', 'CELESTIAL']
   const [step, setStep] = useState<Step>('form')
   const [cardholderName, setCardholderName] = useState('')
+  const [holderKoreId, setHolderKoreId] = useState('')
   const [cardLast4, setCardLast4] = useState('')
   const [cardNetwork, setCardNetwork] = useState('Visa')
   const [currency, setCurrency] = useState('ZAR')
@@ -52,7 +69,7 @@ function CardPairingTab() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!cardholderName || !cardLast4 || cardLast4.length !== 4) {
+    if (!cardholderName || !holderKoreId || !cardLast4 || cardLast4.length !== 4) {
       setError('Please fill in all required fields. Card last 4 must be exactly 4 digits.')
       return
     }
@@ -107,7 +124,7 @@ function CardPairingTab() {
             vaultId,
             cardLast4,
             cardNetwork,
-            holderKoreId: cardholderName,
+            holderKoreId,
             currency,
             loadAmount: loadAmount / 100,
             noLimitTopUp: true,
@@ -163,6 +180,7 @@ function CardPairingTab() {
         cardLast4,
         cardNetwork,
         cardholderName,
+        holderKoreId,
         loadAmount: `${(loadAmount / 100).toLocaleString()} ${currency}`,
         fundingSource: 'vault-primary, no-limit top-up',
         orchestrationId: prodData.orchestrationId || '',
@@ -184,6 +202,9 @@ function CardPairingTab() {
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center text-xl font-bold">{'\u2713'}</div>
             <h2 className="text-xl font-semibold text-emerald-400">Card Paired Successfully</h2>
+          </div>
+          <div className="mb-4">
+            <EcosystemBadges badges={ecosystemBadges} />
           </div>
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div><p className="text-gray-500">Cardholder</p><p className="font-medium">{result.cardholderName as string}</p></div>
@@ -221,6 +242,10 @@ function CardPairingTab() {
           <label className="block text-sm font-medium text-gray-300 mb-1">Full Name *</label>
           <input type="text" value={cardholderName} onChange={e => setCardholderName(e.target.value)} placeholder="e.g. M Ngoasheng" className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent" required />
         </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-300 mb-1">Holder Kore ID *</label>
+          <input type="text" value={holderKoreId} onChange={e => setHolderKoreId(e.target.value)} placeholder="e.g. KORE-USER-001" className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent" required />
+        </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">Card Last 4 Digits *</label>
@@ -229,7 +254,7 @@ function CardPairingTab() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">Card Network</label>
-            <select value={cardNetwork} onChange={e => setCardNetwork(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+            <select title="Card Network" value={cardNetwork} onChange={e => setCardNetwork(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
               <option value="Visa">Visa</option>
               <option value="Mastercard">Mastercard</option>
               <option value="Amex">Amex</option>
@@ -246,12 +271,12 @@ function CardPairingTab() {
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">Load Amount (cents)</label>
-            <input type="number" value={loadAmount} onChange={e => setLoadAmount(Number(e.target.value))} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent" />
+            <input type="number" title="Load Amount" placeholder="50000000" value={loadAmount} onChange={e => setLoadAmount(Number(e.target.value))} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent" />
             <p className="text-xs text-gray-500 mt-1">{(loadAmount / 100).toLocaleString()} {currency}</p>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">Currency</label>
-            <select value={currency} onChange={e => setCurrency(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+            <select title="Currency" value={currency} onChange={e => setCurrency(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
               <option value="ZAR">ZAR</option>
               <option value="USD">USD</option>
               <option value="EUR">EUR</option>
@@ -386,21 +411,21 @@ function CardIssuanceTab() {
         <div className="grid grid-cols-3 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">Card Type</label>
-            <select value={cardType} onChange={e => setCardType(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+            <select title="Card Type" value={cardType} onChange={e => setCardType(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
               <option value="PHYSICAL">Physical</option>
               <option value="VIRTUAL">Virtual</option>
             </select>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">Network</label>
-            <select value={scheme} onChange={e => setScheme(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+            <select title="Card Scheme" value={scheme} onChange={e => setScheme(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
               <option value="MASTERCARD">Mastercard</option>
               <option value="VISA">Visa</option>
             </select>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">Product Tier</label>
-            <select value={productTier} onChange={e => setProductTier(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+            <select title="Product Tier" value={productTier} onChange={e => setProductTier(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
               <option value="WORLD_ELITE">World Elite</option>
               <option value="INFINITE">Infinite</option>
               <option value="BLACK">Black</option>
@@ -525,7 +550,7 @@ function VirtualCardsTab() {
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">Wallet Provider</label>
-            <select value={walletProvider} onChange={e => setWalletProvider(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+            <select title="Wallet Provider" value={walletProvider} onChange={e => setWalletProvider(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
               <option value="APPLE_PAY">Apple Pay</option>
               <option value="GOOGLE_PAY">Google Pay</option>
               <option value="SAMSUNG_PAY">Samsung Pay</option>

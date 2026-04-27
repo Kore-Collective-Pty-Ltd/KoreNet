@@ -37,7 +37,7 @@ class CapitecReleaseWorkflow:
         self.capitec_account_business = "1051447178"
         self.capitec_swift = "CABLZAJJ"
         self.branch_personal = "250655"
-        self.branch_business = "450105"
+        self.branch_business = "470010"
 
         self.transfer_id = f"CAPITEC-900M-ZAR-RELEASE-{int(time.time())}"
         self.kore_id = f"KORE-TXN-900M-CAPITEC-{uuid.uuid4().hex[:8].upper()}"

@@ -60592,7 +60592,7 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
-          image: "korenetsacr.azurecr.io/koreone-card-issuance:7.7.7"
+          image: "korenetsacr.azurecr.io/korecard:7.7.7"
           imagePullPolicy: Always
           ports:
             - name: http

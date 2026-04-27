@@ -7,7 +7,7 @@ import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol";
 import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol";
 import "@openzeppelin/contracts/security/Pausable.sol";
 import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
-import "@openzeppelin/contracts/utils/structs/Checkpoints.sol";
+import "@openzeppelin/contracts/utils/Checkpoints.sol";
 import "@openzeppelin/contracts/utils/math/SafeCast.sol";
 import "@openzeppelin/contracts/access/AccessControl.sol";
 
@@ -33,7 +33,7 @@ contract AFRIToken is
     ReentrancyGuard,
     AccessControl
 {
-    using Checkpoints for Checkpoints.Trace208;
+    using Checkpoints for Checkpoints.Trace224;
     using SafeCast for uint256;
 
     bytes32 public constant PAUSER_ROLE      = keccak256("PAUSER_ROLE");
@@ -65,7 +65,7 @@ contract AFRIToken is
     // Running total of staked AFRI per user, checkpointed at each stake/unstake
     // so vote() can read a snapshotted balance at a proposal's timepoint
     // (prevents stake-after-snapshot vote-weight manipulation).
-    mapping(address => Checkpoints.Trace208) private _stakedCheckpoints;
+    mapping(address => Checkpoints.Trace224) private _stakedCheckpoints;
     mapping(address => uint256) private _totalStaked;
 
     struct Proposal {
@@ -235,12 +235,12 @@ contract AFRIToken is
     /// @dev Used by `vote()` so that stake-after-snapshot does not inflate voting weight.
     function totalStakedAt(address user, uint256 timepoint) public view returns (uint256) {
         require(timepoint < block.timestamp, "AFRI: future lookup");
-        return _stakedCheckpoints[user].upperLookupRecent(uint48(timepoint));
+        return _stakedCheckpoints[user].upperLookupRecent(uint32(timepoint));
     }
 
     function _pushStakedCheckpoint(address user, uint256 newTotal) internal {
         _totalStaked[user] = newTotal;
-        _stakedCheckpoints[user].push(uint48(block.timestamp), newTotal.toUint208());
+        _stakedCheckpoints[user].push(uint32(block.timestamp), newTotal.toUint224());
     }
 
     // --------------------------------------------------------------- DAO
@@ -305,18 +305,29 @@ contract AFRIToken is
 
     // ---------------------------------------------------------------- hooks
 
-    function _update(address from, address to, uint256 value)
+    function _beforeTokenTransfer(address from, address to, uint256 amount)
         internal
-        override(ERC20, ERC20Votes)
+        override(ERC20)
         whenNotPaused
     {
         if (from != address(0) && blacklisted[from]) revert Blacklisted(from);
         if (to   != address(0) && blacklisted[to])   revert Blacklisted(to);
-        super._update(from, to, value);
+        super._beforeTokenTransfer(from, to, amount);
     }
 
-    function nonces(address owner_) public view override(ERC20Permit, Nonces) returns (uint256) {
-        return super.nonces(owner_);
+    function _afterTokenTransfer(address from, address to, uint256 amount)
+        internal
+        override(ERC20, ERC20Votes)
+    {
+        super._afterTokenTransfer(from, to, amount);
+    }
+
+    function _mint(address to, uint256 amount) internal override(ERC20, ERC20Votes) {
+        super._mint(to, amount);
+    }
+
+    function _burn(address account, uint256 amount) internal override(ERC20, ERC20Votes) {
+        super._burn(account, amount);
     }
 
     function clock() public view override returns (uint48) { return uint48(block.timestamp); }

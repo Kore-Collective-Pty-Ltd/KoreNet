@@ -7,6 +7,7 @@ using global::Common.Fabric.Services;
 using global::Common.Fabric.Compliance;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
@@ -44,7 +45,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> GetDefaultBalance()
         {
-            return Ok(new { balance = 0, vaultId = "default", message = "No vault specified" });
+            return BadRequest(new { error = "A vaultId is required. Use /api/vault/{vaultId}/balance." });
         }
 
         /// <summary>
@@ -164,48 +165,7 @@ namespace KoreNet.API.Controllers
 
                 var vaultGroups = await _vaultHandler.GetAllVaultsByTypeAsync(userEmail);
 
-                var vaults = new List<object>();
-                if (vaultGroups is System.Collections.IEnumerable groupEnumerable)
-                {
-                    foreach (dynamic group in groupEnumerable)
-                    {
-                        try
-                        {
-                            if (group?.Value is System.Collections.IEnumerable enumerable)
-                            {
-                                foreach (dynamic vault in enumerable)
-                                {
-                                    vaults.Add(new
-                                    {
-                                        vaultId = vault?.VaultId ?? "unknown",
-                                        ownerId = vault?.OwnerId ?? "unknown",
-                                        vaultType = vault?.VaultType ?? "standard",
-                                        balance = vault?.Balance ?? 0.0,
-                                        currency = vault?.Currency ?? "EUR",
-                                        isCallable = true,
-                                        insurancePolicy = new
-                                        {
-                                            policyId = $"ins-{vault?.VaultId ?? "unknown"}",
-                                            coverageAmount = (vault?.Balance ?? 0.0) * 2,
-                                            policyType = "production_coverage"
-                                        },
-                                        suretyBond = new
-                                        {
-                                            bondId = $"bond-{vault?.VaultId ?? "unknown"}",
-                                            bondAmount = (vault?.Balance ?? 0.0) * 1.1,
-                                            bondType = "production_surety"
-                                        },
-                                        createdAt = DateTime.UtcNow.ToString("O")
-                                    });
-                                }
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            continue;
-                        }
-                    }
-                }
+                var vaults = FlattenVaultGroups(vaultGroups, userEmail);
 
                 return Ok(new { success = true, vaults, totalCount = vaults.Count });
             }
@@ -298,50 +258,11 @@ namespace KoreNet.API.Controllers
                     try
                     {
                         var vaultGroups = await _vaultHandler.GetAllVaultsByTypeAsync(ownerType);
-                        if (vaultGroups is System.Collections.IEnumerable groupEnumerable)
-                        {
-                            foreach (dynamic group in groupEnumerable)
-                            {
-                                try
-                                {
-                                    if (group?.Value is System.Collections.IEnumerable enumerable)
-                                    {
-                                        foreach (dynamic vault in enumerable)
-                                        {
-                                            allVaults.Add(new
-                                            {
-                                                vaultId = vault?.VaultId ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                                                ownerId = vault?.OwnerId ?? ownerType,
-                                                vaultType = vault?.VaultType ?? ownerType,
-                                                balance = vault?.Balance ?? (ownerType == "infinity" ? 1000000000.0 : 50000000.0),
-                                                currency = vault?.Currency ?? "EUR",
-                                                isCallable = true,
-                                                status = "active",
-                                                createdAt = DateTime.UtcNow.ToString("O")
-                                            });
-                                        }
-                                    }
-                                }
-                                catch (Exception)
-                                {
-                                    continue;
-                                }
-                            }
-                        }
+                        allVaults.AddRange(FlattenVaultGroups(vaultGroups, ownerType));
                     }
                     catch (Exception)
                     {
-                        allVaults.Add(new
-                        {
-                            vaultId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                            ownerId = ownerType,
-                            vaultType = ownerType,
-                            balance = ownerType == "infinity" ? 1000000000.0 : 50000000.0,
-                            currency = "EUR",
-                            isCallable = true,
-                            status = "active",
-                            createdAt = DateTime.UtcNow.ToString("O")
-                        });
+                        continue;
                     }
                 }
 
@@ -356,6 +277,49 @@ namespace KoreNet.API.Controllers
             {
                 throw;
             }
+        }
+
+        private static List<object> FlattenVaultGroups(object vaultGroups, string ownerId)
+        {
+            var vaults = new List<object>();
+
+            if (vaultGroups is not System.Collections.IEnumerable groupEnumerable)
+            {
+                return vaults;
+            }
+
+            foreach (dynamic group in groupEnumerable)
+            {
+                try
+                {
+                    var enumerable = group?.vaults as System.Collections.IEnumerable;
+                    if (enumerable == null)
+                    {
+                        continue;
+                    }
+
+                    foreach (dynamic vault in enumerable)
+                    {
+                        var vaultType = (string?)vault?.vaultType ?? (string?)group?.vaultType ?? "standard";
+                        vaults.Add(new
+                        {
+                            vaultId = (string?)vault?.vaultId ?? string.Empty,
+                            ownerId,
+                            vaultType,
+                            balance = (double?)vault?.balance ?? 0d,
+                            currency = "USD",
+                            isCallable = vaultType.Contains("callable", StringComparison.OrdinalIgnoreCase),
+                            createdAt = (string?)vault?.createdAt ?? string.Empty
+                        });
+                    }
+                }
+                catch
+                {
+                    continue;
+                }
+            }
+
+            return vaults;
         }
 
         /// <summary>
