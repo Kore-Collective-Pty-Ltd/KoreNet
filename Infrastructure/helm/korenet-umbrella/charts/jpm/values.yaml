@@ -91,7 +91,7 @@ autoscaling:
   targetMemoryUtilizationPercentage: 80
 livenessProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: 8080
   initialDelaySeconds: 30
   periodSeconds: 10
@@ -107,7 +107,7 @@ readinessProbe:
   failureThreshold: 3
 startupProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 5

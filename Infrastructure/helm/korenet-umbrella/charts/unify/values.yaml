@@ -25,7 +25,7 @@ securityContext:
     type: RuntimeDefault
 service:
   type: ClusterIP
-  port: 8081
+  port: 8080
   targetPort: 8081
   name: http
 resources:
@@ -268,14 +268,14 @@ env:
         key: storage-connection-string
 livenessProbe:
   httpGet:
-    path: /health
-    port: 8081
+    path: /health/live
+    port: 8080
   initialDelaySeconds: 15
   periodSeconds: 10
 readinessProbe:
   httpGet:
-    path: /health
-    port: 8081
+    path: /health/live
+    port: 8080
   initialDelaySeconds: 3
   periodSeconds: 5
 omegaUltraSovereign:

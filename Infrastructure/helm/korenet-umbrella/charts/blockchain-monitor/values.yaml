@@ -304,13 +304,13 @@ env:
         key: storage-connection-string
 healthCheck:
   liveness:
-    path: /health
+    path: /health/live
     port: 8080
     initialDelaySeconds: 30
     periodSeconds: 30
     timeoutSeconds: 5
   readiness:
-    path: /health
+    path: /health/live
     port: 8080
     initialDelaySeconds: 10
     periodSeconds: 10

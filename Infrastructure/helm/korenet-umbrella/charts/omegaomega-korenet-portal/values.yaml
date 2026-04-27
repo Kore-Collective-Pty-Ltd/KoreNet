@@ -14,7 +14,7 @@ serviceAccount:
 podAnnotations:
   prometheus.io/scrape: 'true'
   prometheus.io/port: '8080'
-  prometheus.io/path: /health
+  prometheus.io/path: /health/live
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 1000
@@ -278,7 +278,7 @@ env:
         key: storage-connection-string
 livenessProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: 8080
   initialDelaySeconds: 30
   periodSeconds: 10
@@ -286,7 +286,7 @@ livenessProbe:
   failureThreshold: 3
 readinessProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 5

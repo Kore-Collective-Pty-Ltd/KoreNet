@@ -53,7 +53,7 @@ podAnnotations:
   prometheus.io/path: /metrics
 livenessProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: 8080
   initialDelaySeconds: 15
   periodSeconds: 30
@@ -61,7 +61,7 @@ livenessProbe:
   failureThreshold: 3
 readinessProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 15

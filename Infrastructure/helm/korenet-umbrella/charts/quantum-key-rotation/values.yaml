@@ -16,7 +16,7 @@ service:
   port: 80
 health:
   enabled: true
-  path: /health
+  path: /health/live
 monitoring:
   enabled: true
   metricsPath: /metrics
