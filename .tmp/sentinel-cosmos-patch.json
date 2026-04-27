@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"sentinel-service","env":[{"name":"Cosmos__ConnectionString","value":"AccountEndpoint=https://korenet-bonds-cosmos.documents.azure.com:443/;AccountKey=2tDnMclgIwe4Tl5qWV9yDCKGBvpOR9LAUjLVxILiqPzstt5OwJAexCWHTg5KTdzRfEEehZdVbbg8ACDbYB0Mvw==;"}]}]}}}}

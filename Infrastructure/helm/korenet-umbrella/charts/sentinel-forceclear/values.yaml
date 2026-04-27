@@ -96,7 +96,7 @@ blobStorage:
   containerName: sentinel-evidence
 healthCheck:
   enabled: true
-  path: /health
+  path: /health/live
   port: 8080
   initialDelaySeconds: 10
   periodSeconds: 30
