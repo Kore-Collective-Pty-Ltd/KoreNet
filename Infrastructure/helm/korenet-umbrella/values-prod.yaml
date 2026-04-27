@@ -306,3 +306,7 @@ sovereign-core:
 treasury:
   metrics:
     enabled: false
+
+# kbtcnode disabled: required secrets (kbtcnode-federation, kbtcnode-rpc-credentials, korenetsacr-secret) not yet provisioned
+kbtcnode:
+  enabled: false
