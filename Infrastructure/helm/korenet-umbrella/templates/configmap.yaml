@@ -4,25 +4,33 @@ metadata:
   name: korenet-config
   namespace: {{ .Release.Namespace }}
 data:
-  database-host: {{ .Values.global.database.host | quote }}
-  database-port: {{ .Values.global.database.port | quote }}
-  database-name: {{ .Values.global.database.name | quote }}
-  messagebus-type: {{ .Values.global.messageBus.type | quote }}
-  messagebus-namespace: {{ .Values.global.messageBus.namespace | quote }}
-  redis-host: {{ .Values.global.redis.host | quote }}
-  redis-port: {{ .Values.global.redis.port | quote }}
-  redis-ssl: {{ .Values.global.redis.ssl | default true | quote }}
-  paylockx-base-url: {{ .Values.global.paylockx.baseUrl | quote }}
-  paylockx-threading-enabled: {{ .Values.global.paylockx.threadingEnabled | quote }}
-  paylockx-max-threads: {{ .Values.global.paylockx.maxConcurrentThreads | quote }}
-  api-domain: {{ .Values.global.domains.api | quote }}
-  hooks-domain: {{ .Values.global.domains.hooks | quote }}
+{{- $cmdb := .Values.global.database | default dict }}
+{{- $cmbus := .Values.global.messageBus | default dict }}
+{{- $cmredis := .Values.global.redis | default dict }}
+{{- $cmpaylockx := .Values.global.paylockx | default dict }}
+{{- $cmdomains := .Values.global.domains | default dict }}
+{{- $cmazure := .Values.global.azure | default dict }}
+{{- $cmlick := $cmpaylockx.lickConfiguration | default dict }}
+{{- $cmaudit := $cmpaylockx.auditConfiguration | default dict }}
+  database-host: {{ $cmdb.host | default "" | quote }}
+  database-port: {{ $cmdb.port | default "5432" | quote }}
+  database-name: {{ $cmdb.name | default "" | quote }}
+  messagebus-type: {{ $cmbus.type | default "" | quote }}
+  messagebus-namespace: {{ $cmbus.namespace | default "" | quote }}
+  redis-host: {{ $cmredis.host | default "" | quote }}
+  redis-port: {{ $cmredis.port | default "6380" | quote }}
+  redis-ssl: {{ $cmredis.ssl | default true | quote }}
+  paylockx-base-url: {{ $cmpaylockx.baseUrl | default "" | quote }}
+  paylockx-threading-enabled: {{ $cmpaylockx.threadingEnabled | default "false" | quote }}
+  paylockx-max-threads: {{ $cmpaylockx.maxConcurrentThreads | default "10" | quote }}
+  api-domain: {{ $cmdomains.api | default "" | quote }}
+  hooks-domain: {{ $cmdomains.hooks | default "" | quote }}
   
-  azure-vault-uri: {{ .Values.global.azure.vaultUri | default "https://koreconfigsa.vault.azure.net" | quote }}
-  lick-key-size: {{ .Values.global.paylockx.lickConfiguration.keySize | default 4096 | quote }}
-  lick-hardware-protected: {{ .Values.global.paylockx.lickConfiguration.hardwareProtected | default true | quote }}
-  lick-fips-compliance: {{ .Values.global.paylockx.lickConfiguration.fipsCompliance | default "140-3" | quote }}
+  azure-vault-uri: {{ $cmazure.vaultUri | default "https://koreconfigsa.vault.azure.net" | quote }}
+  lick-key-size: {{ $cmlick.keySize | default 4096 | quote }}
+  lick-hardware-protected: {{ $cmlick.hardwareProtected | default true | quote }}
+  lick-fips-compliance: {{ $cmlick.fipsCompliance | default "140-3" | quote }}
   
-  blockchain-anchoring-enabled: {{ .Values.global.paylockx.auditConfiguration.enableBlockchainAnchoring | default true | quote }}
-  audit-retention-days: {{ .Values.global.paylockx.auditConfiguration.auditRetentionDays | default 2555 | quote }}
-  blockchain-network: {{ .Values.global.paylockx.auditConfiguration.blockchainNetwork | default "EthereumMainnet" | quote }}
+  blockchain-anchoring-enabled: {{ $cmaudit.enableBlockchainAnchoring | default true | quote }}
+  audit-retention-days: {{ $cmaudit.auditRetentionDays | default 2555 | quote }}
+  blockchain-network: {{ $cmaudit.blockchainNetwork | default "EthereumMainnet" | quote }}
