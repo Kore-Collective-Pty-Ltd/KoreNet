@@ -72,7 +72,7 @@ affinity: {}
 
 livenessProbe:
   httpGet:
-    path: /health/live
+    path: /health
     port: 80
   initialDelaySeconds: 5
   periodSeconds: 10
@@ -81,7 +81,7 @@ livenessProbe:
 
 readinessProbe:
   httpGet:
-    path: /health/live
+    path: /health
     port: 80
   initialDelaySeconds: 3
   periodSeconds: 5
