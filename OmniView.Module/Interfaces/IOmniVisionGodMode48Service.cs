@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using OmniView.Module.Controllers;
 using OmniView.Module.Models;
 
 namespace OmniView.Module.Interfaces
@@ -118,5 +119,17 @@ namespace OmniView.Module.Interfaces
         Task<SovereignVisibilityEnforcementResult> ExecuteSovereignVisibilityEnforcementAsync(
             SovereignVisibilityEnforcementRequest request, 
             CancellationToken ct = default);
+
+        Task<GlobalVaultSyncResult> GlobalSyncAllVaultsAsync(GlobalVaultSyncRequest request, CancellationToken ct = default);
+
+        Task<GlobalMergeSyncResult> GlobalMergeAndSyncAsync(GlobalMergeSyncRequest request, CancellationToken ct = default);
+
+        Task<GlobalCryptoBroadcastResult> GlobalCryptoBroadcastAsync(GlobalCryptoBroadcastRequest request, CancellationToken ct = default);
+
+        Task<GlobalCardRepairResult> GlobalCardRepairAsync(GlobalCardRepairRequest request, CancellationToken ct = default);
+
+        Task<GlobalKipResyncResult> GlobalKipResyncAsync(GlobalKipResyncRequest request, CancellationToken ct = default);
+
+        Task<GlobalLiftBlanketResult> GlobalLiftBlanketAsync(GlobalLiftBlanketRequest request, CancellationToken ct = default);
     }
 }

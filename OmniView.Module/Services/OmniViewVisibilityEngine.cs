@@ -56,7 +56,7 @@ namespace OmniView.Module.Services
             // KoreID integration: Dashboard ID generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var dashboardId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
 
             var systemHealthTask = GetSystemHealthAsync(ct);
             var vaultVisibilityTask = _vaultBankTraceService.GetVaultVisibilitySummaryAsync(ct);
@@ -105,7 +105,7 @@ namespace OmniView.Module.Services
             // KoreID integration: Reconstruction ID generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var reconstructionId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             _logger.LogInformation("Starting visibility reconstruction {ReconstructionId} from {FromDate} to {ToDate}", 
                 reconstructionId, fromDate, toDate);
 
