@@ -32,7 +32,7 @@ Each active case presents a production-faithful scenario in the Administrative F
 
 **Scenario.** A production operator invokes ``RoleClaim (ADM)`` in ``KoreID (admin plane)`` during a live settlement window. Midway through the operation, ``KoreNation (administrative fabric)`` emits a contradicting state event. The operation is in a partially-settled state.
 
-**Candidate brief.** You are the first responder. ``RoleClaim (ADM)`` has entered an inconsistent state. ``KoreID (admin plane)`` shows `state_code=2` but ``KoreNation (administrative fabric)`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
+**Candidate brief.** You are the first responder. ``RoleClaim (ADM)`` has entered an inconsistent state. ``KoreID (admin plane)`` shows `state_code=1` but ``KoreNation (administrative fabric)`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
 
 **Regulatory context.** ISO 9001 (Quality management). Doctrinal pillar: *'Records discipline and cryptographic archival.'*.
 

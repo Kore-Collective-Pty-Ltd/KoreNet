@@ -32,7 +32,7 @@ Each active case presents a production-faithful scenario in the External Anchors
 
 **Scenario.** A production operator invokes ``ExternalAnchorPayload`` in ``KoreChain`` during a live settlement window. Midway through the operation, ``Bitcoin adapter (Nethereum/NBitcoin variants)`` emits a contradicting state event. The operation is in a partially-settled state.
 
-**Candidate brief.** You are the first responder. ``ExternalAnchorPayload`` has entered an inconsistent state. ``KoreChain`` shows `state_code=2` but ``Bitcoin adapter (Nethereum/NBitcoin variants)`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
+**Candidate brief.** You are the first responder. ``ExternalAnchorPayload`` has entered an inconsistent state. ``KoreChain`` shows `state_code=1` but ``Bitcoin adapter (Nethereum/NBitcoin variants)`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
 
 **Regulatory context.** FATF Rec 15 (New Technologies). Doctrinal pillar: *'External chain adapter topology and custody.'*.
 

@@ -13,10 +13,11 @@ This summary consolidates the safe outputs produced for the requested record gro
 
 | Item | Count |
 | --- | ---: |
-| Requested record groups covered | 4 |
+| Requested record groups covered | 9 |
 | Bank-linked record groups | 2 |
 | Australia grant/vault-only record groups | 1 |
 | Internal operational ledger record groups | 1 |
+| Central banks grant-only record groups | 5 |
 | New safe report artifacts created | 8 |
 
 ## Source Anchors Used

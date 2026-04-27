@@ -32,7 +32,7 @@ Each active case presents a production-faithful scenario in the Technical Family
 
 **Scenario.** A production operator invokes ``RoleClaim (TEC)`` in ``All core platform, DLT, and observability modules`` during a live settlement window. Midway through the operation, ``All core platform, DLT, and observability modules`` emits a contradicting state event. The operation is in a partially-settled state.
 
-**Candidate brief.** You are the first responder. ``RoleClaim (TEC)`` has entered an inconsistent state. ``All core platform, DLT, and observability modules`` shows `state_code=2` but ``All core platform, DLT, and observability modules`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
+**Candidate brief.** You are the first responder. ``RoleClaim (TEC)`` has entered an inconsistent state. ``KoreChain (DLT fabric)`` shows `state_code=1` but ``KoreNet.API (operations plane)`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
 
 **Regulatory context.** ISO/IEC 27001 (Information security management). Doctrinal pillar: *'Engineering boundaries — what TEC may author vs. what requires GOV consent.'*.
 

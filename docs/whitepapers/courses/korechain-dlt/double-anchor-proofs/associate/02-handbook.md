@@ -16,9 +16,8 @@ The handbook adopts sovereign institutional prose: third-person, formal present 
 2. Merkle root construction and witness retention.
 3. Inclusion/exclusion proof production and verification.
 4. Proof retention, rotation, and revocation.
-5. Cross-ledger reconciliation with cryptographic witness.
+5. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 6. Audit-chain integrity under institutional review.
-7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 
 ## 3. Doctrinal Context
 
@@ -331,7 +330,7 @@ Note: there is no `LEGAL_HOLD` state code. Matters requiring legal preservation 
 
 **Definition.** Retention schedule for proof artefacts per asset class.
 
-**Doctrinal anchor.** `ProofRetentionPolicy` satisfies the pillar *'Cross-ledger reconciliation with cryptographic witness.'*.  At the Associate tier the candidate understands the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `ProofRetentionPolicy` satisfies the pillar *'Proof retention, rotation, and revocation.'*.  At the Associate tier the candidate understands the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `ProofRetentionPolicy` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
@@ -365,7 +364,11 @@ Note: there is no `LEGAL_HOLD` state code. Matters requiring legal preservation 
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `AnchorCompactor` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `AnchorCompactor` with `ChainWitness` because both appear in `KoreChain`. They are distinct: `AnchorCompactor` is periodic compaction of anchor artefacts into audit bundles while `ChainWitness` is independent observer co-signing external anchor confirmations..
+**Common misreading.** Candidates sometimes equate `AnchorCompactor` with `ChainWitness` because both appear in `KoreChain`. They are distinct: `AnchorCompactor` is periodic compaction of anchor artefacts into audit bundles while `ChainWitness` is independent observer co-signing external anchor confirmations.
+
+**Operational procedure.** After the compaction cycle fires (default cadence 300 seconds), the operator confirms successful execution by querying `KoreChain` for the most recent run: `GET /v1/anchor-compactor/last-run`. The response must carry `status=COMPLETED` and a `compacted_count` greater than zero if anchor records were pending. If the status is `FAILED`, the operator re-triggers compaction manually via `POST /v1/anchor-compactor/run` and monitors until `COMPLETED`. Three consecutive `FAILED` cycles trigger automatic `CASE_ELEVATED`.
+
+**Failure consequence.** If `AnchorCompactor` is absent or non-functional, anchor artefacts accumulate indefinitely in the staging area. Records with `anchor_pending=true` are never resolved; `AuditBundleEnvelope` production is blocked; and any regulatory discovery request during this period cannot be satisfied — the evidence is present in the database but has not been assembled into the sovereign-compliant bundle format required under ISO/IEC 27037. The Sovereign Auditor must issue a remediation directive before any bundle is released to external parties.
 
 
 ### 5.8 `ChainWitness`
@@ -376,7 +379,11 @@ Note: there is no `LEGAL_HOLD` state code. Matters requiring legal preservation 
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `ChainWitness` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `ChainWitness` with `HashChainLedger` because both appear in `KoreChain.Validators`. They are distinct: `ChainWitness` is independent observer co-signing external anchor confirmations while `HashChainLedger` is sHA-256 forward-chained audit log..
+**Common misreading.** Candidates sometimes equate `ChainWitness` with `HashChainLedger` because both appear in `KoreChain.Validators`. They are distinct: `ChainWitness` is independent observer co-signing external anchor confirmations while `HashChainLedger` is SHA-256 forward-chained audit log.
+
+**Operational procedure.** When a `MerkleRoot` commit is submitted, `ChainWitness` broadcasts the proposed root to all registered observers. Each observer independently validates the root against its own replica of the `HashChainLedger` and returns a signed co-signature. The module collects responses for up to 60 minutes (the ChainWitness quorum SLO). When at least 3-of-5 co-signatures are received, the root is confirmed and `anchor_tx_id` is populated. If quorum is not reached within the SLO, the root enters `STUCK` state (`state_code=5`) and the operator must investigate which observers failed to respond before re-attempting.
+
+**Failure consequence.** A `MerkleRoot` record without a valid 3-of-5 `ChainWitness` quorum co-signature cannot be used as independent evidence in a Board or regulatory proceeding — it is self-attesting, violating the `DEPENDABLE` pillar. Any `InclusionProof` or `ExclusionProof` built on an unwitnessed root inherits the defect. Under Basel Committee obligations (§6.2), capital records relying on an unwitnessed root must be disclosed as unverifiable in the relevant regulatory filing until the quorum record is retroactively satisfied under a Sovereign Auditor waiver.
 
 
 ### 5.9 `HashChainLedger`
@@ -387,7 +394,11 @@ Note: there is no `LEGAL_HOLD` state code. Matters requiring legal preservation 
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `HashChainLedger` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `HashChainLedger` with `RootCommitSchedule` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `HashChainLedger` is sHA-256 forward-chained audit log while `RootCommitSchedule` is cadence at which roots are committed and externally anchored..
+**Common misreading.** Candidates sometimes equate `HashChainLedger` with `RootCommitSchedule` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `HashChainLedger` is SHA-256 forward-chained audit log while `RootCommitSchedule` is cadence at which roots are committed and externally anchored.
+
+**Operational procedure.** Every sovereign event appended to `HashChainLedger` carries: `leaf_id` (UUIDv4), `event_ref`, `sha256_hash` of the event payload, and `prev_leaf_hash` (SHA-256 hash of the immediately preceding leaf). The appending module validates that `prev_leaf_hash` matches the stored hash of the previous record before writing. If the validation fails — indicating a chain break — the write is rejected and `CASE_ELEVATED` is opened automatically. The operator must never manually patch a leaf; all corrections are applied by appending a resolution leaf under Sovereign Auditor supervision.
+
+**Failure consequence.** A break in the `HashChainLedger` chain — any leaf where `prev_leaf_hash` does not match — means `ForensicReplayKit` will return `REPLAY_FAILED: raw_leaf_hash_mismatch` for any root built on records at or after the break point. All proofs derived from those records are unverifiable until the chain is repaired. The break is preserved in the audit trail; it cannot be silently corrected. Under RFC 6962 append-only semantics, the original broken leaf remains in the log and a corrective leaf records the resolution.
 
 
 ### 5.10 `RootCommitSchedule`
@@ -398,7 +409,11 @@ Note: there is no `LEGAL_HOLD` state code. Matters requiring legal preservation 
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `RootCommitSchedule` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `RootCommitSchedule` with `DisputeResolutionPack` because both appear in `KoreChain`. They are distinct: `RootCommitSchedule` is cadence at which roots are committed and externally anchored while `DisputeResolutionPack` is evidence bundle for cryptographic dispute resolution..
+**Common misreading.** Candidates sometimes equate `RootCommitSchedule` with `DisputeResolutionPack` because both appear in `KoreChain`. They are distinct: `RootCommitSchedule` is cadence at which roots are committed and externally anchored while `DisputeResolutionPack` is evidence bundle for cryptographic dispute resolution.
+
+**Operational procedure.** At each scheduled commit interval (90 seconds for single-record writes; 300 seconds for batch compactions), `KoreChain` collects all pending `HashChainLedger` entries, constructs the Merkle root, submits it to `ChainWitness` for quorum co-signing, and anchors the confirmed root externally. A successful cycle produces a signed `RootCommitSchedule` record with `state_code=1` (ACCEPTED) and `anchor_tx_id` populated within the SLO. The operator monitors the schedule via `GET /v1/root-commit/last` and must investigate any cycle where the interval exceeds the configured SLO.
+
+**Failure consequence.** A missed `RootCommitSchedule` cycle creates a direct gap in the committed root history. Any event that occurred during the gap period has no committed root on KoreChain — its `InclusionProof` references a root that does not exist externally, making it a sovereign evidence gap for every event in that window. The operator must force an immediate out-of-cycle commit; if the forced commit fails, `CASE_ELEVATED` is opened and the Sovereign Auditor determines which downstream proofs are affected and must be re-issued.
 
 
 ### 5.11 `DisputeResolutionPack`
@@ -409,56 +424,73 @@ Note: there is no `LEGAL_HOLD` state code. Matters requiring legal preservation 
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `DisputeResolutionPack` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `DisputeResolutionPack` with `ProofPortal` because both appear in `KoreChain.Validators`. They are distinct: `DisputeResolutionPack` is evidence bundle for cryptographic dispute resolution while `ProofPortal` is public-facing API emitting proofs with rate-limit and entitlement..
+**Common misreading.** Candidates sometimes equate `DisputeResolutionPack` with `ProofPortal` because both appear in `KoreChain.Validators`. They are distinct: `DisputeResolutionPack` is evidence bundle for cryptographic dispute resolution while `ProofPortal` is public-facing API emitting proofs with rate-limit and entitlement.
+
+**Operational procedure.** To assemble a `DisputeResolutionPack`: (1) identify the disputed transaction by `corridor_ref` and time window; (2) retrieve the relevant `DoubleAnchorReceipt`, `InclusionProof`, `MerkleRoot`, and `ChainWitness` records; (3) run `ForensicReplayKit` against each constituent root — every root must return `REPLAY_VERIFIED` and `leaf_found=true` before inclusion; (4) assemble all verified artefacts into a pack signed by the Sovereign Auditor; (5) record the completed pack in `KoreChain.Validators` with `state_code=1` (ACCEPTED). A pack where any record fails step 3 must be flagged as incomplete and must not be submitted to any adjudication body.
+
+**Failure consequence.** A `DisputeResolutionPack` containing a sovereign evidence gap — any constituent record where `anchor_tx_id=null` or `ForensicReplayKit` returns `REPLAY_FAILED` — is inadmissible in any tribunal or regulatory proceeding. Submitting an incomplete pack is a Bond of Honour infraction and may result in the Sovereign Auditor rescinding the operator's corridor access pending a formal review. The incomplete pack itself must remain in the audit trail marked `evidence_suspect=true`; it must not be deleted or overwritten.
 
 
 ### 5.12 `ProofPortal`
 
 **Definition.** Public-facing API emitting proofs with rate-limit and entitlement.
 
-**Doctrinal anchor.** `ProofPortal` satisfies the pillar *'Cross-ledger reconciliation with cryptographic witness.'*.  At the Associate tier the candidate understands the sovereign meaning of this concept, locates it in `PostgreSQL (Fabric.Data)`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `ProofPortal` satisfies the pillar *'Proof retention, rotation, and revocation.'*.  At the Associate tier the candidate understands the sovereign meaning of this concept, locates it in `PostgreSQL (Fabric.Data)`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `ProofPortal` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `ProofPortal` with `AuditBundleEnvelope` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `ProofPortal` is public-facing API emitting proofs with rate-limit and entitlement while `AuditBundleEnvelope` is signed audit bundle with proof metadata and scope..
+**Common misreading.** Candidates sometimes equate `ProofPortal` with `AuditBundleEnvelope` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `ProofPortal` is public-facing API emitting proofs with rate-limit and entitlement while `AuditBundleEnvelope` is signed audit bundle with proof metadata and scope.
 
+**Operational procedure.** To query `ProofPortal`, the caller presents a LICK-signed request specifying: `persona_handle`, `corridor_ref`, `proof_type` (InclusionProof / ExclusionProof / DoubleAnchorReceipt), and the target `event_ref`. The portal validates the entitlement against the corridor whitelist and applies the rate-limit check before serving the proof record. Rate-limit exhaustion returns HTTP 429 with a `Retry-After` header. The operator must not cache proof responses in any format that strips the sovereign metadata fields (`anchor_tx_id`, `chain_witness_ref`, `state_code`); a proof served without those fields loses its sovereign certification.
+
+**Failure consequence.** If `ProofPortal` entitlement validation fails silently — returning proofs without confirming corridor whitelist status — the confidentiality of sovereign evidence is at risk. An un-entitled caller obtaining a proof constitutes a disclosure event that must be reported immediately to the Sovereign Auditor. If a rate-limit bypass is detected, the corridor administrator must open `CASE_ELEVATED`, revoke the affected session tokens, and audit all proofs delivered in the affected window to determine whether any sovereign evidence was improperly disclosed.
 
 
 ## 6. Regulatory Framework
 
 ### 6.1 ISO 20022 — asset tokenisation messaging
 
-The Kore Nation is obligated under *ISO 20022 — asset tokenisation messaging* to maintain sovereign evidence of every operation performed within the Double Anchor & Proofs corridor. At the Associate tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+ISO 20022 governs the messaging envelope for asset tokenisation events crossing corridor boundaries. Its obligation for the Double Anchor & Proofs track is message traceability: every `DoubleAnchorReceipt` or proof record that forms part of a cross-corridor asset transfer must carry an ISO 20022-compliant message identifier, traceable to the originating transaction.
 
-The practical implication for `KoreChain` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+In practice: the `evidence_ref` field must carry the ISO 20022 message reference for any record generated in a cross-corridor context. Records generated in sandbox or single-corridor contexts are exempt, but a candidate cannot claim exemption for a production corridor record without a written scope determination from the Sovereign Auditor. The minimum retention period under this anchor is 7 years from the date of settlement.
+
+At the Associate tier, candidates must be able to identify which records require ISO 20022 message references and explain what happens when a cross-corridor record lacks one: the record is non-compliant; the corridor administrator must produce a gap analysis; and the `CASE_OPEN` raised by Sentinel must be resolved before any dependent settlement is finalised.
 
 
 ### 6.2 Basel Committee — cryptoasset prudential treatment
 
-The Kore Nation is obligated under *Basel Committee — cryptoasset prudential treatment* to maintain sovereign evidence of every operation performed within the Double Anchor & Proofs corridor. At the Associate tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+The Basel Committee anchor governs capital and risk reporting obligations. For the Double Anchor & Proofs track its obligation is audit-trail completeness: any record that affects an entity's capital or risk position — including `DoubleAnchorReceipt`, `InclusionProof`, and `MerkleRoot` records on capital-affecting corridors — must be complete (no `anchor_tx_id=null` gaps), independently verifiable via KoreChain, and available for regulatory examination within 24 hours of a demand.
 
-The practical implication for `KoreChain.Validators` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+Records supporting capital calculations must carry an independent witness co-signature from `ChainWitness` (minimum 3-of-5 quorum). A `ChainWitness` record without a quorum confirmation is treated as if the witness were absent — the associated capital record is flagged as unverifiable and must be disclosed as such in any regulatory filing.
+
+At the Associate tier, candidates must understand which corridors are capital-affecting and why a sovereign evidence gap on such a corridor is categorically more serious than a gap on a non-capital corridor. The retention period under this anchor is 7 years from the end of the reporting period in which the record appears.
 
 
 ### 6.3 NIST SP 800-107 (hash function security recommendations)
 
-The Kore Nation is obligated under *NIST SP 800-107 (hash function security recommendations)* to maintain sovereign evidence of every operation performed within the Double Anchor & Proofs corridor. At the Associate tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+NIST SP 800-107 governs hash algorithm selection and deprecation. Its obligation for the Double Anchor & Proofs track is algorithm integrity: all `HashChainLedger` entries and `MerkleRoot` constructions must use SHA-256 or a stronger NIST-approved algorithm. MD5 and SHA-1 are deprecated under this anchor and must not appear in any production record.
 
-The practical implication for `PostgreSQL (Fabric.Data)` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+The LICK floor for signature operations is HMAC-SHA256. The sovereign ceiling for high-assurance operations is RSA-4096 using a Hardware Security Module. Any record where the hash algorithm cannot be positively confirmed as SHA-256 or stronger is quarantined by the `AuditBundleEnvelope` assembler and held pending Sovereign Auditor review before inclusion in a discovery bundle.
+
+At the Associate tier, candidates must be able to: (1) name the approved hash algorithm floor and ceiling; (2) describe the discovery consequence of a deprecated-algorithm record; (3) explain that re-hashing a legacy record is only permitted under a documented sovereign waiver and does not retroactively make the original record compliant.
 
 
 ### 6.4 RFC 6962 (Certificate Transparency, Merkle tree patterns)
 
-The Kore Nation is obligated under *RFC 6962 (Certificate Transparency, Merkle tree patterns)* to maintain sovereign evidence of every operation performed within the Double Anchor & Proofs corridor. At the Associate tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+RFC 6962 governs append-only Merkle audit log semantics. Its obligation for the Double Anchor & Proofs track is log consistency: (1) no log entry may be deleted, altered, or superseded without a `ProofRevocation` record; (2) every `MerkleRoot` commit must carry an independent `ChainWitness` co-signature; (3) `ForensicReplayKit` must be able to reproduce any historical root from the retained `HashChainLedger` leaf records.
 
-The practical implication for `KoreChain` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+The RFC 6962 consistency guarantee is operationally enforced by this rule: any two records claiming membership in the same committed root must produce consistent results from `ForensicReplayKit`. A contradiction — one record returning `REPLAY_VERIFIED` and another returning `REPLAY_FAILED: raw_leaf_hash_mismatch` for the same root — is a sovereign evidence crisis requiring immediate `CASE_ELEVATED` and Sovereign Auditor engagement.
+
+At the Associate tier, candidates must be able to cite RFC 6962 in the context of an `InclusionProof` / `ExclusionProof` contradiction scenario, name `ForensicReplayKit` as the arbiter, and describe the escalation sequence from detection to resolution.
 
 
 ### 6.5 ISO/IEC 27037 (digital evidence handling)
 
-The Kore Nation is obligated under *ISO/IEC 27037 (digital evidence handling)* to maintain sovereign evidence of every operation performed within the Double Anchor & Proofs corridor. At the Associate tier, candidates must know which operations require evidence under this standard, what form that evidence must take, and how long it must be retained.
+ISO/IEC 27037 governs the collection, preservation, and chain-of-custody of digital evidence in legal and regulatory proceedings. Its obligation for the Double Anchor & Proofs track is chain-of-custody integrity: all evidence provided in response to a discovery demand must be: (1) scoped in a signed declaration countersigned by both parties; (2) hashed (SHA-256) before transmission; (3) transmitted with an authorisation record from the Registrar or Sovereign Auditor; and (4) delivered in a format that preserves original content without modification.
 
-The practical implication for `KoreChain.Validators` operators is that every state transition must produce a signed record satisfying this anchor's requirements before it is considered sovereign evidence. A record with `anchor_pending=true` beyond the SLO triggers automatic escalation to `CASE_ELEVATED`.
+The `AuditBundleEnvelope` is the standard ISO/IEC 27037-compliant delivery format for discovery responses. Hot-retained records (less than 7 years old) must be accessible within 4 hours of a legal demand. Records that cannot meet the 4-hour access SLA must be reclassified as hot-retained at next maintenance cycle.
+
+At the Associate tier, candidates must understand that the 7-year retention period under sovereign doctrine satisfies the ISO/IEC 27037 preservation requirement for all standard commercial matters. Bond Court matters are retained indefinitely until formally closed. A `deleted=true` flag on a sovereign proof record is not a valid revocation and does not satisfy ISO/IEC 27037 chain-of-custody — only a correctly anchored `ProofRevocation` record meets the chain-of-custody standard.
 
 
 

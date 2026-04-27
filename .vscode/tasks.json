@@ -1,4 +1,4 @@
-{
+﻿{
 	"version": "2.0.0",
 	"tasks": [
 		{
@@ -12,7 +12,7 @@
 				"-File",
 				".\\ops\\generate_issued_records_bundle.ps1",
 				"-BundleDate",
-				"2026-04-27"
+				"2026-04-28"
 			],
 			"isBackground": false
 		},
@@ -27,7 +27,7 @@
 				"-File",
 				".\\ops\\generate_issued_records_bundle.ps1",
 				"-BundleDate",
-				"2026-04-27",
+				"2026-04-28",
 				"-VerifyOnly"
 			],
 			"isBackground": false
@@ -58,7 +58,7 @@
 				"-File",
 				".\\ops\\generate_issued_records_bundle.ps1",
 				"-BundleDate",
-				"2026-04-27",
+				"2026-04-28",
 				"-RefreshThenVerify",
 				"-ShowDrift"
 			],
@@ -108,7 +108,7 @@
 				"-File",
 				".\\ops\\generate_issued_records_bundle.ps1",
 				"-BundleDate",
-				"2026-04-27",
+				"2026-04-28",
 				"-VerifyOnly",
 				"-ShowDrift"
 			],
@@ -142,7 +142,7 @@
 				"-File",
 				".\\ops\\generate_issued_records_bundle.ps1",
 				"-BundleDate",
-				"2026-04-27",
+				"2026-04-28",
 				"-VerifyOnly",
 				"-Strict"
 			],
@@ -159,11 +159,11 @@
 				"-File",
 				".\\ops\\generate_issued_records_bundle.ps1",
 				"-BundleDate",
-				"2026-04-27",
+				"2026-04-28",
 				"-VerifyOnly",
 				"-ShowDrift",
 				"-DriftOutputPath",
-				".\\docs\\reports\\issued_records_drift_report_2026-04-27.json"
+				".\\docs\\reports\\issued_records_drift_report_2026-04-28.json"
 			],
 			"isBackground": false
 		},
@@ -178,7 +178,7 @@
 				"-File",
 				".\\ops\\generate_issued_records_bundle.ps1",
 				"-BundleDate",
-				"2026-04-27",
+				"2026-04-28",
 				"-WhatIf"
 			],
 			"isBackground": false
@@ -194,7 +194,7 @@
 				"-File",
 				".\\ops\\generate_issued_records_bundle.ps1",
 				"-BundleDate",
-				"2026-04-27",
+				"2026-04-28",
 				"-Lint"
 			],
 			"isBackground": false
@@ -210,7 +210,7 @@
 				"-File",
 				".\\ops\\generate_issued_records_bundle.ps1",
 				"-BundleDate",
-				"2026-04-27",
+				"2026-04-28",
 				"-Summary"
 			],
 			"isBackground": false
@@ -226,8 +226,24 @@
 				"-File",
 				".\\ops\\generate_issued_records_bundle.ps1",
 				"-BundleDate",
-				"2026-04-27",
+				"2026-04-28",
 				"-ValidateSources"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "preflight-issued-records-bundle",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				".\\ops\\generate_issued_records_bundle.ps1",
+				"-BundleDate",
+				"2026-04-28",
+				"-PreFlight"
 			],
 			"isBackground": false
 		},
@@ -2439,6 +2455,290 @@
 				"curl.exe -s -o - -w \"`nHTTP:%{http_code}`n\" http://127.0.0.1:18082/health; curl.exe -s -o - -w \"`nHTTP:%{http_code}`n\" http://127.0.0.1:18082/ready"
 			],
 			"isBackground": false
+		},
+		{
+			"label": "customer-portal-health-check-ps",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"$health = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:18082/health; $ready = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:18082/ready; Write-Output $health.Content; Write-Output \"HTTP:$($health.StatusCode)\"; Write-Output $ready.Content; Write-Output \"HTTP:$($ready.StatusCode)\""
+			],
+			"isBackground": false
+		},
+		{
+			"label": "acr-build-admin-portal-livefix1",
+			"type": "shell",
+			"command": "az",
+			"args": [
+				"acr",
+				"build",
+				"--registry",
+				"korenetsacr",
+				"--image",
+				"admin-portal:20260427-admin-livefix1",
+				"--file",
+				"AdminPortal/Dockerfile",
+				"AdminPortal"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "rollout-admin-portal-livefix1",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"kubectl -n default set image deployment/korenet-admin-portal admin-portal=korenetsacr.azurecr.io/admin-portal:20260427-admin-livefix1; kubectl -n default rollout status deployment/korenet-admin-portal --timeout=240s; kubectl -n default get deployment korenet-admin-portal -o wide; kubectl -n default get pods -l app.kubernetes.io/instance=korenet,app.kubernetes.io/name=admin-portal -o wide"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "admin-portal-post-rollout-check",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"kubectl -n default get deployment korenet-admin-portal -o wide; kubectl -n default get pods -l app.kubernetes.io/instance=korenet,app.kubernetes.io/name=admin-portal -o wide; kubectl -n default logs deployment/korenet-admin-portal --tail=40"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "admin-new-pod-diagnose",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"kubectl -n default describe pod korenet-admin-portal-d4f5d54b6-s4dnh; kubectl -n default logs korenet-admin-portal-d4f5d54b6-s4dnh --tail=120; kubectl -n default logs korenet-admin-portal-d4f5d54b6-s4dnh --previous --tail=120"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "acr-build-admin-portal-livefix2",
+			"type": "shell",
+			"command": "az",
+			"args": [
+				"acr",
+				"build",
+				"--registry",
+				"korenetsacr",
+				"--image",
+				"admin-portal:20260427-admin-livefix2",
+				"--file",
+				"AdminPortal/Dockerfile",
+				"AdminPortal"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "rollout-admin-portal-livefix2",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"kubectl -n default set image deployment/korenet-admin-portal admin-portal=korenetsacr.azurecr.io/admin-portal:20260427-admin-livefix2; kubectl -n default patch deployment korenet-admin-portal --type=json -p='[{\"op\":\"replace\",\"path\":\"/spec/template/spec/containers/0/ports/0/containerPort\",\"value\":8080},{\"op\":\"replace\",\"path\":\"/spec/template/spec/containers/0/livenessProbe/httpGet/port\",\"value\":8080},{\"op\":\"replace\",\"path\":\"/spec/template/spec/containers/0/readinessProbe/httpGet/port\",\"value\":8080}]'; kubectl -n default patch service korenet-admin-portal --type=json -p='[{\"op\":\"replace\",\"path\":\"/spec/ports/0/targetPort\",\"value\":8080}]'; kubectl -n default rollout status deployment/korenet-admin-portal --timeout=240s; kubectl -n default get deployment korenet-admin-portal -o wide; kubectl -n default get pods -l app.kubernetes.io/instance=korenet,app.kubernetes.io/name=admin-portal -o wide"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "admin-set-image-livefix2",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"set",
+				"image",
+				"deployment/korenet-admin-portal",
+				"admin-portal=korenetsacr.azurecr.io/admin-portal:20260427-admin-livefix2"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "admin-patch-deployment-ports",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"patch",
+				"deployment",
+				"korenet-admin-portal",
+				"--type=json",
+				"-p",
+				"[{\"op\":\"replace\",\"path\":\"/spec/template/spec/containers/0/ports/0/containerPort\",\"value\":8080},{\"op\":\"replace\",\"path\":\"/spec/template/spec/containers/0/livenessProbe/httpGet/port\",\"value\":8080},{\"op\":\"replace\",\"path\":\"/spec/template/spec/containers/0/readinessProbe/httpGet/port\",\"value\":8080}]"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "admin-patch-service-port",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"patch",
+				"service",
+				"korenet-admin-portal",
+				"--type=json",
+				"-p",
+				"[{\"op\":\"replace\",\"path\":\"/spec/ports/0/targetPort\",\"value\":8080}]"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "admin-patch-deployment-ports-stopparse",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"kubectl --% -n default patch deployment korenet-admin-portal --type=json -p [{\"op\":\"replace\",\"path\":\"/spec/template/spec/containers/0/ports/0/containerPort\",\"value\":8080},{\"op\":\"replace\",\"path\":\"/spec/template/spec/containers/0/livenessProbe/httpGet/port\",\"value\":8080},{\"op\":\"replace\",\"path\":\"/spec/template/spec/containers/0/readinessProbe/httpGet/port\",\"value\":8080}]"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "admin-patch-service-port-stopparse",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"kubectl --% -n default patch service korenet-admin-portal --type=json -p [{\"op\":\"replace\",\"path\":\"/spec/ports/0/targetPort\",\"value\":8080}]"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "admin-mergepatch-service-port",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"patch",
+				"service",
+				"korenet-admin-portal",
+				"--type",
+				"merge",
+				"-p",
+				"{\"spec\":{\"ports\":[{\"port\":80,\"targetPort\":8080,\"protocol\":\"TCP\",\"name\":\"http\"}]}}"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "admin-mergepatch-deployment-portprobes",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"patch",
+				"deployment",
+				"korenet-admin-portal",
+				"--type",
+				"strategic",
+				"-p",
+				"{\"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"admin-portal\",\"ports\":[{\"name\":\"http\",\"containerPort\":8080,\"protocol\":\"TCP\"}],\"livenessProbe\":{\"httpGet\":{\"path\":\"/\",\"port\":8080},\"initialDelaySeconds\":30,\"periodSeconds\":10,\"timeoutSeconds\":1,\"successThreshold\":1,\"failureThreshold\":3},\"readinessProbe\":{\"httpGet\":{\"path\":\"/\",\"port\":8080},\"initialDelaySeconds\":5,\"periodSeconds\":5,\"timeoutSeconds\":1,\"successThreshold\":1,\"failureThreshold\":3}}]}}}}"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "admin-cmd-patch-service-port",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"kubectl -n default patch service korenet-admin-portal --type merge -p \"{\\\"spec\\\":{\\\"ports\\\":[{\\\"port\\\":80,\\\"targetPort\\\":8080,\\\"protocol\\\":\\\"TCP\\\",\\\"name\\\":\\\"http\\\"}]}}\""
+			],
+			"isBackground": false
+		},
+		{
+			"label": "admin-cmd-patch-deployment-portprobes",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"kubectl -n default patch deployment korenet-admin-portal --type strategic -p \"{\\\"spec\\\":{\\\"template\\\":{\\\"spec\\\":{\\\"containers\\\":[{\\\"name\\\":\\\"admin-portal\\\",\\\"ports\\\":[{\\\"name\\\":\\\"http\\\",\\\"containerPort\\\":8080,\\\"protocol\\\":\\\"TCP\\\"}],\\\"livenessProbe\\\":{\\\"httpGet\\\":{\\\"path\\\":\\\"/\\\",\\\"port\\\":8080},\\\"initialDelaySeconds\\\":30,\\\"periodSeconds\\\":10,\\\"timeoutSeconds\\\":1,\\\"successThreshold\\\":1,\\\"failureThreshold\\\":3},\\\"readinessProbe\\\":{\\\"httpGet\\\":{\\\"path\\\":\\\"/\\\",\\\"port\\\":8080},\\\"initialDelaySeconds\\\":5,\\\"periodSeconds\\\":5,\\\"timeoutSeconds\\\":1,\\\"successThreshold\\\":1,\\\"failureThreshold\\\":3}}]}}}}\""
+			],
+			"isBackground": false
+		},
+		{
+			"label": "admin-patch-deployment-from-file",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"patch",
+				"deployment",
+				"korenet-admin-portal",
+				"--type",
+				"strategic",
+				"--patch-file",
+				".tmp\\admin-portal-deployment-port-patch.json"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "admin-patch-service-from-file",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"patch",
+				"service",
+				"korenet-admin-portal",
+				"--type",
+				"merge",
+				"--patch-file",
+				".tmp\\admin-portal-service-port-patch.json"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "admin-jsonpatch-deployment-from-file",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"patch",
+				"deployment",
+				"korenet-admin-portal",
+				"--type",
+				"json",
+				"--patch-file",
+				".tmp\\admin-portal-deployment-jsonpatch.json"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "admin-rollout-status-after-portfix",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"kubectl -n default rollout status deployment/korenet-admin-portal --timeout=240s; kubectl -n default get deployment korenet-admin-portal -o wide; kubectl -n default get pods -l app.kubernetes.io/instance=korenet,app.kubernetes.io/name=admin-portal -o wide; kubectl -n default logs deployment/korenet-admin-portal --tail=40"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "admin-portal-health-check-ps",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"$root = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:18083/; $health = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:18083/health; Write-Output \"ROOT_HTTP:$($root.StatusCode)\"; Write-Output \"HEALTH_HTTP:$($health.StatusCode)\"; Write-Output $health.Content"
+			],
+			"isBackground": false
 		}
 	],
 	"inputs": [
@@ -2446,7 +2746,7 @@
 			"id": "issuedRecordsBundleDate",
 			"type": "promptString",
 			"description": "Issued records bundle date (YYYY-MM-DD)",
-			"default": "2026-04-27"
+			"default": "2026-04-28"
 		}
 	]
 }

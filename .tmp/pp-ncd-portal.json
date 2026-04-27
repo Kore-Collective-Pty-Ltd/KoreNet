@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"ncd-portal","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

@@ -10,9 +10,8 @@ This mock examination is the sovereign institutional rehearsal of the written as
 2. Merkle root construction and witness retention.
 3. Inclusion/exclusion proof production and verification.
 4. Proof retention, rotation, and revocation.
-5. Cross-ledger reconciliation with cryptographic witness.
+5. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 6. Audit-chain integrity under institutional review.
-7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 
 ## 3. Examination Instructions
 
@@ -100,8 +99,6 @@ Twenty questions; marks vary per question (marked). Answers are 2–6 sentences;
 
 *Model answer.* `ForensicReplayKit` is the toolset in `KoreChain.Validators` that reproduces a sovereign proof from raw ledger data — it re-executes the original Merkle construction and witness verification steps independently of the live system's outputs. It satisfies the pillar *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'* In a Board inspection the operator demonstrates that the proof chain can be independently reproduced from archived data, confirming that the evidence is not dependent on the current software state and could survive challenge or system failure.
 
-*Model answer.* A successful `RootCommitSchedule` operation produces a signed record with: (1) `rootcommitschedule_id` (UUIDv4), (2) `corridor_ref`, (3) `state_code=1` (ACCEPTED), (4) `anchor_tx_id` populated within the SLO, (5) `recorded_at` timestamp.  Retained seven years under sovereign doctrine.
-
 
 ### A.11 — An `AuditBundleEnvelope` has `anchor_pending=true` and is retained in the audit trail. Is this record acceptable as sovereign evidence in a regulatory review? Explain. *(3 marks)*
 
@@ -143,9 +140,9 @@ Twenty questions; marks vary per question (marked). Answers are 2–6 sentences;
 *Model answer.* (1) `GET /v1/double-anchor-proofs/korechain/evidence/{id}` — retrieve a specific evidence record by its identifier; (2) `POST /v1/double-anchor-proofs/korechain/attest` — submit a signed attestation for an evidence record; (3) `POST /v1/double-anchor-proofs/korechain/anchor` — re-submit an anchor request for a record where `anchor_pending=true`. All three endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope.
 
 
-### A.19 — A `ProofPortal` response shows `state_code=2` and `anchor_tx_id` populated. List four conditions the operator must verify before accepting this record as complete sovereign evidence. *(3 marks)*
+### A.19 — A `ProofPortal` response returns `state_code=1` with `anchor_tx_id` populated. List four conditions the operator must verify before accepting this record as complete sovereign evidence. *(3 marks)*
 
-*Model answer.* (1) Confirm `state_code=2` maps to ACCEPTED in the canonical enum for `ProofPortal` in `PostgreSQL (Fabric.Data)` — state ordinals must be checked against the subsystem enum, not assumed. (2) Confirm `anchor_tx_id` is a valid KoreChain transaction reference, not a test-environment placeholder or a null-disguised string. (3) Confirm `anchor_pending=false` — a record with both `anchor_tx_id` set and `anchor_pending=true` is in an inconsistent transitional state. (4) Confirm `recorded_at` is within the expected evidence window for the corridor and operation type. Only if all four conditions are met is the record complete sovereign evidence.
+*Model answer.* (1) Confirm `state_code=1` maps to ACCEPTED in the canonical state enum — the valid sovereign state codes are: 0 (REJECTED), 1 (ACCEPTED), 3 (CANCELLED), 5 (STUCK); any value outside this set is a data-integrity anomaly requiring immediate quarantine and escalation. (2) Confirm `anchor_tx_id` is a valid KoreChain transaction reference, not a test-environment placeholder or a null-disguised string. (3) Confirm `anchor_pending=false` — a record with both `anchor_tx_id` set and `anchor_pending=true` is in an inconsistent transitional state and cannot be treated as complete sovereign evidence. (4) Confirm `recorded_at` is within the expected evidence window for the corridor and operation type. Only if all four conditions are met is the record complete sovereign evidence.
 
 
 ### A.20 — Explain what `AnchorCompactor` does when it detects a record with `anchor_pending=true` during nightly compaction. Trace the steps through to either successful resolution or `CASE_ELEVATED`. *(3 marks)*
