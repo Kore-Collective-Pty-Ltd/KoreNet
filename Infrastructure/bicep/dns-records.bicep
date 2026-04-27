@@ -1,7 +1,8 @@
 // =============================================================================
 // Infrastructure/bicep/dns-records.bicep
-// KoreNet DNS A-record repoint: 4.157.37.241 → 52.226.139.55
-// Wildcard *.korenet.cloud → nginx-ingress static IP 172.191.137.241
+// KoreNet DNS A-record repoint for public app ingress.
+// Verified public front door for api/rrr/sahara/korenation: 52.226.139.55
+// Verified public wildcard ingress IP: 52.226.139.55.
 //
 // Deploy:
 //   az deployment group create \
@@ -10,14 +11,14 @@
 //     --parameters dnsZoneResourceGroup=<DNS_RG>
 // =============================================================================
 
-@description('Resource group containing the korenet.cloud DNS zone')
-param dnsZoneResourceGroup string = resourceGroup().name
-
 @description('New external IP for all A-records (previously 4.157.37.241)')
 param newExternalIp string = '52.226.139.55'
 
+@description('Verified public front door for api, korenation, rrr, sahara, and similar named service hosts')
+param serviceFrontDoorIp string = '52.226.139.55'
+
 @description('Nginx ingress static LoadBalancer IP for wildcard *.korenet.cloud')
-param ingressStaticIp string = '172.191.137.241'
+param ingressStaticIp string = '52.226.139.55'
 
 @description('TTL for all records (seconds)')
 param ttl int = 300
@@ -116,6 +117,16 @@ var namedSubdomains = [
   'img'
 ]
 
+// Named application hosts that must land on the verified public front door
+// instead of inheriting stale one-off DNS records.
+var serviceFrontDoorSubdomains = [
+  'api'
+  'korenation'
+  'rrr'
+  'sahara'
+  'credential-lifecycle'
+]
+
 resource namedARecords 'Microsoft.Network/dnsZones/A@2018-05-01' = [for subdomain in namedSubdomains: {
   parent: dnsZone
   name: subdomain
@@ -127,10 +138,22 @@ resource namedARecords 'Microsoft.Network/dnsZones/A@2018-05-01' = [for subdomai
   }
 }]
 
+resource serviceFrontDoorRecords 'Microsoft.Network/dnsZones/A@2018-05-01' = [for subdomain in serviceFrontDoorSubdomains: {
+  parent: dnsZone
+  name: subdomain
+  properties: {
+    TTL: ttl
+    ARecords: [
+      { ipv4Address: serviceFrontDoorIp }
+    ]
+  }
+}]
+
 // ---------------------------------------------------------------------------
 // Outputs
 // ---------------------------------------------------------------------------
 output dnsZoneName string = dnsZone.name
 output wildcardTarget string = ingressStaticIp
 output subdomainTarget string = newExternalIp
+output serviceFrontDoorTarget string = serviceFrontDoorIp
 output recordsUpdated int = length(namedSubdomains)
