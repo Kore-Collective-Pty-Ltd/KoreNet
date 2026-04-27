@@ -302,7 +302,7 @@ healthCheck:
     timeoutSeconds: 5
     failureThreshold: 3
   readiness:
-    path: /health/readiness
+    path: /health/ready
     port: 8080
     initialDelaySeconds: 5
     periodSeconds: 5
