@@ -1,11 +1,15 @@
 {
   "network": "hardhat",
   "trader": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
-  "maxDeviationBps": 50,
+  "operator": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "defaultMaxDeviationBps": 50,
+  "autoGrantTrader": true,
+  "autoFundTrader": true,
   "pairCount": 11,
   "results": [
     {
       "key": "M0_KORESTABLE_PRIVATE",
+      "pairMaxDeviationBps": 50,
       "amountIn": "100000000000000000000",
       "amountOut": "99690060",
       "quotedAmountOut": "99690060",
@@ -15,6 +19,7 @@
     },
     {
       "key": "M1_KORESTABLE_PRIVATE",
+      "pairMaxDeviationBps": 50,
       "amountIn": "100000000000000000000",
       "amountOut": "99690060",
       "quotedAmountOut": "99690060",
@@ -24,6 +29,7 @@
     },
     {
       "key": "M2_KORESTABLE_PRIVATE",
+      "pairMaxDeviationBps": 50,
       "amountIn": "100000000",
       "amountOut": "99690060",
       "quotedAmountOut": "99690060",
@@ -33,6 +39,7 @@
     },
     {
       "key": "M3_KORESTABLE_PRIVATE",
+      "pairMaxDeviationBps": 50,
       "amountIn": "100000000",
       "amountOut": "99690060",
       "quotedAmountOut": "99690060",
@@ -42,6 +49,7 @@
     },
     {
       "key": "M4_KORESTABLE_PRIVATE",
+      "pairMaxDeviationBps": 50,
       "amountIn": "100000000",
       "amountOut": "99690060",
       "quotedAmountOut": "99690060",
@@ -51,6 +59,7 @@
     },
     {
       "key": "USDC_KORESTABLE_PRIVATE",
+      "pairMaxDeviationBps": 50,
       "amountIn": "100000000",
       "amountOut": "99690060",
       "quotedAmountOut": "99690060",
@@ -60,6 +69,7 @@
     },
     {
       "key": "USDT_KORESTABLE_PRIVATE",
+      "pairMaxDeviationBps": 50,
       "amountIn": "100000000",
       "amountOut": "99690060",
       "quotedAmountOut": "99690060",
@@ -69,6 +79,7 @@
     },
     {
       "key": "TRC20_KORESTABLE_PRIVATE",
+      "pairMaxDeviationBps": 50,
       "amountIn": "100000000",
       "amountOut": "99690060",
       "quotedAmountOut": "99690060",
@@ -78,6 +89,7 @@
     },
     {
       "key": "BTC_KORESTABLE_PRIVATE",
+      "pairMaxDeviationBps": 50,
       "amountIn": "1000000",
       "amountOut": "99690060",
       "quotedAmountOut": "99690060",
@@ -87,6 +99,7 @@
     },
     {
       "key": "KOREBTC_KORESTABLE_PRIVATE",
+      "pairMaxDeviationBps": 50,
       "amountIn": "1000000",
       "amountOut": "99690060",
       "quotedAmountOut": "99690060",
@@ -96,6 +109,7 @@
     },
     {
       "key": "XRP_KORESTABLE_PRIVATE",
+      "pairMaxDeviationBps": 50,
       "amountIn": "100000000",
       "amountOut": "99690060",
       "quotedAmountOut": "99690060",
@@ -104,5 +118,5 @@
       "trader": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
     }
   ],
-  "timestamp": "2026-04-25T06:56:12.210Z"
+  "timestamp": "2026-04-25T08:21:20.050Z"
 }

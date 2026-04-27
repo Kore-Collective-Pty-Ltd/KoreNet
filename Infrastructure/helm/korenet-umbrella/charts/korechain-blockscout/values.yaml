@@ -177,6 +177,8 @@ ingress:
     nginx.ingress.kubernetes.io/proxy-body-size: "10m"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
   host: explorer.korenet.cloud
+  aliasHosts:
+    - etherscan.korenet.cloud
   tls:
     secretName: wildcardcloudcert
   # Blockscout default routing: / -> frontend, /api|/graphql|/socket|/token-icons -> backend.

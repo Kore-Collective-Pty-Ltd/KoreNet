@@ -116,6 +116,12 @@
   letter-spacing: 0.5px;
 }
 
+.platform-report-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
+}
+
 .data-table {
   overflow-x: auto;
 }

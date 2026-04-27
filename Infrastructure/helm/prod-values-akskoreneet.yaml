@@ -1157,7 +1157,7 @@ koreone-card-issuance:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/koreone-card-issuance
+    repository: korenetsacr.azurecr.io/korecard
     tag: "7.7.7"
     pullPolicy: Always
   env:

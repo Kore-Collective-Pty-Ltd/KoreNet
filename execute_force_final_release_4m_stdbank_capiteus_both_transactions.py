@@ -24,7 +24,7 @@ TRANSFER DETAILS (BOTH TRANSACTIONS):
 - Beneficiary: Capiteus Pty Ltd
 - Account: 1051305969
 - Bank: Capitec Bank Limited (CABLZAJJ)
-- Branch: 450105
+- Branch: 470010
 - Settlement: T+0 via SAMOS RTGS
 - Message Format: ISO 20022 MX (pacs.008.001.08)
 
@@ -142,7 +142,7 @@ BENEFICIARY_ACCOUNT = {
     "accountNumber": "1051305969",
     "bankName": "Capitec Bank Limited",
     "swiftCode": "CABLZAJJ",
-    "branchCode": "450105",
+    "branchCode": "470010",
     "branchName": "Capitec Bank Head Office",
     "bankAddress": "1 Quantum Street, Techno Park, Stellenbosch, 7600, South Africa",
     "accountType": "Current Account",

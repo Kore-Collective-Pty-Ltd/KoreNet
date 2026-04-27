@@ -43,7 +43,7 @@ class EscrowReleaseWorkflow:
             "accountHolder": "NKEZA TRADING AND PROJ",
             "bankName": "Capitec Bank",
             "swiftCode": "CABLZAJJ",
-            "branchCode": "450105",
+            "branchCode": "470010",
             "accountType": "Business",
         }
 

@@ -138,23 +138,23 @@ public class GoLiveReportService : IGoLiveReportService
                 var anchorResult = await anchorResponse.Content.ReadAsStringAsync(ct);
                 var anchor = JsonSerializer.Deserialize<AuditAnchorResult>(anchorResult,
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-                auditAnchorHash = anchor?.Hash ?? $"ANCHOR_HASH_MISSING_{DateTime.UtcNow:yyyyMMddHHmmss}";
+                auditAnchorHash = anchor?.Hash ?? throw new InvalidOperationException("KoreAudit anchor response did not include a hash.");
             }
             else
             {
-                _logger.LogWarning("[SECTION 16] KoreAudit anchor returned HTTP {StatusCode} — report generated without audit anchor", anchorResponse.StatusCode);
-                auditAnchorHash = $"ANCHOR_UNAVAILABLE_{DateTime.UtcNow:yyyyMMddHHmmss}";
+                throw new InvalidOperationException(
+                    $"KoreAudit anchor returned HTTP {anchorResponse.StatusCode}.");
             }
         }
         catch (HttpRequestException ex)
         {
-            _logger.LogWarning(ex, "[SECTION 16] KoreAudit unreachable — report generated without audit anchor");
-            auditAnchorHash = $"ANCHOR_UNAVAILABLE_{DateTime.UtcNow:yyyyMMddHHmmss}";
+            _logger.LogError(ex, "[SECTION 16] KoreAudit unreachable — FAIL CLOSED");
+            throw new InvalidOperationException("KoreAudit unreachable while anchoring go-live report.", ex);
         }
         catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {
-            _logger.LogWarning(ex, "[SECTION 16] KoreAudit timed out — report generated without audit anchor");
-            auditAnchorHash = $"ANCHOR_TIMEOUT_{DateTime.UtcNow:yyyyMMddHHmmss}";
+            _logger.LogError(ex, "[SECTION 16] KoreAudit timed out — FAIL CLOSED");
+            throw new InvalidOperationException("KoreAudit timed out while anchoring go-live report.", ex);
         }
         catch (Exception ex)
         {

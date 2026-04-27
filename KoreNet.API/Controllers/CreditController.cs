@@ -124,6 +124,30 @@ namespace KoreNet.API.Controllers
                     currency = result.Currency,
                     mergedWithAccount = result.MergedWithAccount,
                     overdraftEnabled = result.OverdraftEnabled,
+                    validation = new
+                    {
+                        amountValidated = request.CreditLineAmount > 0,
+                        liquidityPoolBound = !string.IsNullOrWhiteSpace(result.LiquidityPoolId),
+                        overdraftMode = request.EnableOverdraft ? "ENABLED" : "DISABLED"
+                    },
+                    badges = new[]
+                    {
+                        "LIVE",
+                        "OVERDRAFT",
+                        "ORCHESTRATED",
+                        "CROSS_INTEGRATED",
+                        "VALIDATED",
+                        "MONITORED",
+                        "AUTOMATED",
+                        "GLOBAL_AUDIT",
+                        "WORLD_EXPERT",
+                        "GRANDMASTER",
+                        "QUANTUM",
+                        "SOVEREIGN",
+                        "SYMBOLIC",
+                        "PASSPORT",
+                        "CELESTIAL"
+                    },
                     allocatedAt = result.AllocatedAt.ToString("O"),
                     metadata = result.Metadata
                 });

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './UserProfile.css';
+import { api } from '../services/api';
 
 interface UserProfileProps {
   user: {
@@ -16,11 +17,30 @@ interface ProfileData {
   username: string;
   userType: string;
   vaultAccess: string[];
-  createdAt: string;
-  lastLogin: string;
+  createdAt?: string;
+  lastLogin?: string;
   apiKey?: string;
   signingKeys: string[];
   authorizedOperations: string[];
+}
+
+interface LiveProfileResponse {
+  email?: string;
+  name?: string;
+  objectId?: string;
+  authenticationMethod?: string;
+  roles?: string[];
+  permissions?: {
+    canStageTransfers?: boolean;
+    canReleaseTransfers?: boolean;
+    requiresApproval?: boolean;
+    canViewPdfs?: boolean;
+    canReadVault?: boolean;
+    canWriteVault?: boolean;
+    canReadTransfers?: boolean;
+    canWriteTransfers?: boolean;
+    isSuperAdmin?: boolean;
+  };
 }
 
 const UserProfile: React.FC<UserProfileProps> = ({ user }) => {
@@ -36,50 +56,77 @@ const UserProfile: React.FC<UserProfileProps> = ({ user }) => {
   const loadProfileData = async () => {
     try {
       setLoading(true);
-      
-      const mockProfileData: ProfileData = {
-        email: user.email,
-        username: user.username,
-        userType: user.isVIP ? 'VIP' : 'Standard',
-        vaultAccess: user.isVIP ? ['callable_vaults', 'institutional_vaults', 'high_value_transfers'] : ['standard_vaults'],
-        createdAt: '2024-01-01T00:00:00Z',
-        lastLogin: new Date().toISOString(),
-        apiKey: user.email === 'eddy@korenet.vip' ? 'kn_RFx2upECtAATRzecabk4RTDFg5SIH6oavr5cQjebFc' : undefined,
-        signingKeys: ['RSA-4096-Primary', 'ECDSA-P256-Backup'],
-        authorizedOperations: user.isVIP ? [
-          'vault_creation',
-          'high_value_transfers',
-          'multi_signature_approval',
-          'insurance_management',
-          'surety_bond_operations'
-        ] : ['basic_transfers', 'vault_viewing']
-      };
+      setError('');
 
-      setProfileData(mockProfileData);
+      const response = await api.get<LiveProfileResponse>('/SsoAuth/profile', user.token);
+      setProfileData(mapProfileData(response));
     } catch (error) {
       setError('Failed to load profile data');
+      setProfileData(null);
       console.error('Error loading profile:', error);
     } finally {
       setLoading(false);
     }
   };
 
+  const mapProfileData = (response: LiveProfileResponse): ProfileData => {
+    const roles = response.roles || [];
+    const permissions = response.permissions || {};
+    const vaultAccess: string[] = [];
+    const authorizedOperations: string[] = [];
+
+    if (permissions.canReadVault) {
+      vaultAccess.push('vault_read');
+    }
+
+    if (permissions.canWriteVault) {
+      vaultAccess.push('vault_write');
+    }
+
+    if (permissions.canReadTransfers) {
+      authorizedOperations.push('transfers_read');
+    }
+
+    if (permissions.canStageTransfers) {
+      authorizedOperations.push('transfers_stage');
+    }
+
+    if (permissions.canReleaseTransfers) {
+      authorizedOperations.push('transfers_release');
+    }
+
+    if (permissions.canViewPdfs) {
+      authorizedOperations.push('pdf_view');
+    }
+
+    if (permissions.requiresApproval) {
+      authorizedOperations.push('approval_required');
+    }
+
+    if (permissions.isSuperAdmin) {
+      authorizedOperations.push('superadmin');
+    }
+
+    return {
+      email: response.email || user.email,
+      username: response.name || user.username,
+      userType: permissions.isSuperAdmin ? 'Super Admin' : user.isVIP ? 'VIP' : roles.length > 0 ? 'Authenticated' : 'Standard',
+      vaultAccess,
+      createdAt: undefined,
+      lastLogin: undefined,
+      signingKeys: [],
+      authorizedOperations,
+    };
+  };
+
   const generateNewApiKey = async () => {
     try {
-      const response = await fetch('/api/onboarding/generate-api-key', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${user.token}`
-        },
-        body: JSON.stringify({
+      const result = await api.post<{ apiKey?: string; apiKeyId?: string; success?: boolean }>('/onboarding/generate-api-key', {
           email: user.email,
           permissions: user.permissions
-        })
-      });
+        }, user.token);
 
-      if (response.ok) {
-        const result = await response.json();
+      if (result.success && result.apiKey) {
         setProfileData(prev => prev ? { ...prev, apiKey: result.apiKey } : null);
       } else {
         setError('Failed to generate API key');
@@ -142,11 +189,11 @@ const UserProfile: React.FC<UserProfileProps> = ({ user }) => {
             </div>
             <div className="profile-item">
               <span className="label">Created:</span>
-              <span className="value">{new Date(profileData.createdAt).toLocaleDateString()}</span>
+              <span className="value">{profileData.createdAt ? new Date(profileData.createdAt).toLocaleDateString() : 'Unavailable from live profile'}</span>
             </div>
             <div className="profile-item">
               <span className="label">Last Login:</span>
-              <span className="value">{new Date(profileData.lastLogin).toLocaleString()}</span>
+              <span className="value">{profileData.lastLogin ? new Date(profileData.lastLogin).toLocaleString() : 'Unavailable from live profile'}</span>
             </div>
           </div>
         </div>
@@ -154,24 +201,32 @@ const UserProfile: React.FC<UserProfileProps> = ({ user }) => {
         <div className="profile-section">
           <h3>Vault Access</h3>
           <div className="access-list">
-            {profileData.vaultAccess.map((access, index) => (
+            {profileData.vaultAccess.length > 0 ? profileData.vaultAccess.map((access, index) => (
               <div key={index} className="access-item">
                 <span className="access-icon">✓</span>
                 <span className="access-name">{access.replace('_', ' ').toUpperCase()}</span>
               </div>
-            ))}
+            )) : (
+              <div className="access-item">
+                <span className="access-name">No live vault access entries were returned for this user.</span>
+              </div>
+            )}
           </div>
         </div>
 
         <div className="profile-section">
           <h3>Authorized Operations</h3>
           <div className="operations-list">
-            {profileData.authorizedOperations.map((operation, index) => (
+            {profileData.authorizedOperations.length > 0 ? profileData.authorizedOperations.map((operation, index) => (
               <div key={index} className="operation-item">
                 <span className="operation-icon">🔐</span>
                 <span className="operation-name">{operation.replace('_', ' ').toUpperCase()}</span>
               </div>
-            ))}
+            )) : (
+              <div className="operation-item">
+                <span className="operation-name">No live operation permissions were returned for this user.</span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -247,13 +302,17 @@ const UserProfile: React.FC<UserProfileProps> = ({ user }) => {
         <div className="profile-section">
           <h3>Signing Keys</h3>
           <div className="signing-keys-list">
-            {profileData.signingKeys.map((key, index) => (
+            {profileData.signingKeys.length > 0 ? profileData.signingKeys.map((key, index) => (
               <div key={index} className="signing-key-item">
                 <span className="key-icon">🔑</span>
                 <span className="key-name">{key}</span>
                 <span className="key-status active">Active</span>
               </div>
-            ))}
+            )) : (
+              <div className="signing-key-item">
+                <span className="key-name">Signing key metadata is not exposed by the live profile endpoint.</span>
+              </div>
+            )}
           </div>
         </div>
 

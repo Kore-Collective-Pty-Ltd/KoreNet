@@ -13,6 +13,8 @@ import TransactionHistory from './components/TransactionHistory';
 import OrchestratorDashboard from './components/OrchestratorDashboard';
 import AIFoundryDashboard from './components/AIFoundryDashboard';
 import AccountProperties from './components/AccountProperties';
+import UnifiedAccountsManagement from './components/UnifiedAccountsManagement';
+import NcdManagement from './components/NcdManagement';
 import JPMorganTreasuryBlackscreen from './components/JPMorganTreasuryBlackscreen';
 import InternationalReceptorsDashboard from './components/InternationalReceptorsDashboard';
 import InternationalSwiftTransfer from './components/InternationalSwiftTransfer';
@@ -63,10 +65,12 @@ function AppContent() {
               <a href="/payments" className="nav-link">Payments</a>
               <a href="/transactions" className="nav-link">Transactions</a>
               <a href="/vault-management" className="nav-link">Vaults</a>
+              <a href="/ncds" className="nav-link">NCDs</a>
               {isSuperAdmin && (
                 <a href="/personas" className="nav-link">AI Personas</a>
               )}
               <a href="/accounts" className="nav-link">Accounts</a>
+              <a href="/account-properties" className="nav-link">Account Properties</a>
               <a href="/jpm-treasury" className="nav-link">JPM Treasury</a>
               <a href="/international-receptors" className="nav-link">IRR</a>
               <a href="/swift-transfer" className="nav-link">SWIFT</a>
@@ -156,7 +160,19 @@ function AppContent() {
           <Route 
             path="/accounts" 
             element={
+              user ? <UnifiedAccountsManagement user={user} /> : <Navigate to="/login" />
+            } 
+          />
+          <Route 
+            path="/account-properties" 
+            element={
               user ? <AccountProperties user={user} /> : <Navigate to="/login" />
+            } 
+          />
+          <Route 
+            path="/ncds" 
+            element={
+              user ? <NcdManagement user={user} /> : <Navigate to="/login" />
             } 
           />
           <Route 
