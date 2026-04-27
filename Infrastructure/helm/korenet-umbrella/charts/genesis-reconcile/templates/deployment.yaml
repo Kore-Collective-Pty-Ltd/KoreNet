@@ -1,4 +1,4 @@
-﻿{{- if .Values.enabled }}
+{{- if .Values.enabled }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -38,18 +38,6 @@ spec:
           - name: sentinel-config
             mountPath: /config/sentinel
             readOnly: true
-        livenessProbe:
-          httpGet:
-            path: {{ .Values.health.liveness.path }}
-            port: {{ .Values.health.liveness.port }}
-          initialDelaySeconds: 15
-          periodSeconds: 20
-        readinessProbe:
-          httpGet:
-            path: {{ .Values.health.readiness.path }}
-            port: {{ .Values.health.readiness.port }}
-          initialDelaySeconds: 5
-          periodSeconds: 10
         env:
           {{- range $item := .Values.env }}
           {{- if not (hasKey $reservedEnv $item.name) }}

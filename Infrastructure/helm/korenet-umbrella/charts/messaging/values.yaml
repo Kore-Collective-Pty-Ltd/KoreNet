@@ -47,7 +47,7 @@ messaging:
     enabled: true
     keySecret: messaging-encryption-key
 global:
-  imageTag: 7.7.7
+  imageTag: 77.7.7
 env:
   - name: LICK__HmacKey
     valueFrom:

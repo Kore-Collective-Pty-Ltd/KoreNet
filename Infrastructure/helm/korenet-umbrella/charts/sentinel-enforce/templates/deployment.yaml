@@ -1,4 +1,4 @@
-﻿apiVersion: apps/v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "sentinel-enforce.fullname" . }}
@@ -120,10 +120,6 @@ spec:
                   name: korenet-secrets
                   key: azure-client-secret
             {{- end }}
-          livenessProbe:
-            {{- toYaml .Values.probes.liveness | nindent 12 }}
-          readinessProbe:
-            {{- toYaml .Values.probes.readiness | nindent 12 }}
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration

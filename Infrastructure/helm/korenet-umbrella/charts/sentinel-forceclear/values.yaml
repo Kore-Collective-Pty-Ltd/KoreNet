@@ -1,12 +1,12 @@
 global:
   imageRegistry: korenetsacr.azurecr.io
-  imageTag: 7.7.7
+  imageTag: 77.7.7
 service:
   enabled: true
   replicaCount: 1
   image:
     repository: korenet/sentinel-forceclear-service
-    tag: 7.7.7
+    tag: 77.7.7
     pullPolicy: IfNotPresent
   resources:
     requests:
@@ -28,7 +28,7 @@ engine:
   replicaCount: 1
   image:
     repository: korenet/sentinel-forceclear-engine
-    tag: 7.7.7
+    tag: 77.7.7
     pullPolicy: IfNotPresent
   resources:
     requests:

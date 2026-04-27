@@ -1,6 +1,6 @@
 image:
   repository: korenetsacr.azurecr.io/korenet.data
-  tag: 7.7.7
+  tag: 77.7.7
   pullPolicy: Always
 replicaCount: 1
 service:
