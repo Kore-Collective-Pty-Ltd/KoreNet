@@ -61,7 +61,7 @@ ingress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: superadmin-dashboard-tls
+  - secretName: korenet-wildcard-cloud-tls
     hosts:
     - admin.korenet.cloud
     - superadmin.korenet.cloud
@@ -78,7 +78,7 @@ grpcIngress:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: superadmin-dashboard-grpc-tls
+  - secretName: korenet-wildcard-cloud-tls
     hosts:
     - admin-grpc.korenet.cloud
 resources:
