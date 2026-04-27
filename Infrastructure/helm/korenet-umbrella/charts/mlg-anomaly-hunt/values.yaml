@@ -285,12 +285,7 @@ persistence:
   accessMode: ReadWriteOnce
   size: 50Gi
   mountPath: /cases
-livenessProbe:
-  httpGet:
-    path: /health/live
-    port: 8080
-  initialDelaySeconds: 30
-  periodSeconds: 10
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/ready

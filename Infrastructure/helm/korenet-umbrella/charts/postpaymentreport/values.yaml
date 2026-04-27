@@ -75,12 +75,7 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
-livenessProbe:
-  httpGet:
-    path: /health/live
-    port: http
-  initialDelaySeconds: 15
-  periodSeconds: 20
+livenessProbe: {}
 
 readinessProbe:
   httpGet:

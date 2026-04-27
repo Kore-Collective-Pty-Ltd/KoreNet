@@ -331,12 +331,7 @@ metrics:
   enabled: true
   port: 9090
   path: /metrics
-livenessProbe:
-  httpGet:
-    path: /health/live
-    port: 8080
-  initialDelaySeconds: 180
-  periodSeconds: 10
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/live

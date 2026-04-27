@@ -331,17 +331,7 @@ universalIntegration:
     meshNetworking: true
     distributedCoordination: true
     crossRegionSync: true
-livenessProbe:
-  exec:
-    command:
-    - bitcoin-cli
-    - -rpcuser=bitcoin
-    - -rpcpassword=bitcoin123
-    - getblockchaininfo
-  initialDelaySeconds: 60
-  periodSeconds: 30
-  timeoutSeconds: 10
-  failureThreshold: 3
+livenessProbe: {}
 readinessProbe:
   exec:
     command:
