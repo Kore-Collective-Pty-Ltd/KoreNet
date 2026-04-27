@@ -367,14 +367,14 @@ env:
         key: storage-connection-string
 livenessProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: 8080
   initialDelaySeconds: 60
   periodSeconds: 30
   failureThreshold: 5
 readinessProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: 8080
   initialDelaySeconds: 30
   periodSeconds: 10
