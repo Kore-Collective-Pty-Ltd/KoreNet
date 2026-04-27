@@ -290,14 +290,7 @@ env:
     value: http://omnifinal-mx.korenet.svc:80
   - name: OMNIBRIDGE_ENDPOINT
     value: http://omnibridge.korenet.svc:80
-livenessProbe:
-  httpGet:
-    path: /health/live
-    port: http
-  initialDelaySeconds: 30
-  periodSeconds: 10
-  timeoutSeconds: 5
-  failureThreshold: 6
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/live

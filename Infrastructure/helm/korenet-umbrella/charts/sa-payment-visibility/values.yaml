@@ -51,14 +51,7 @@ podAnnotations:
   prometheus.io/scrape: 'true'
   prometheus.io/port: '8080'
   prometheus.io/path: /metrics
-livenessProbe:
-  httpGet:
-    path: /health/live
-    port: 8080
-  initialDelaySeconds: 15
-  periodSeconds: 30
-  timeoutSeconds: 5
-  failureThreshold: 3
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/live

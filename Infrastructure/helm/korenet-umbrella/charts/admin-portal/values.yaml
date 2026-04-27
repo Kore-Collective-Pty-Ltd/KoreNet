@@ -87,12 +87,7 @@ config:
   enableNVIDIAFoundry: true
   enablePersonas: true
   fallbackToMockData: false
-livenessProbe:
-  httpGet:
-    path: /
-    port: 8080
-  initialDelaySeconds: 30
-  periodSeconds: 10
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /

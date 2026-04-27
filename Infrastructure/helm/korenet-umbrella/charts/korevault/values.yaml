@@ -311,13 +311,7 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-livenessProbe:
-  httpGet:
-    path: /health/live
-    port: 5021
-  initialDelaySeconds: 60
-  periodSeconds: 30
-  failureThreshold: 5
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/live

@@ -49,12 +49,7 @@ env:
         name: korenet-secrets
         key: storage-connection-string
 
-livenessProbe:
-  httpGet:
-    path: /health
-    port: 8080
-  initialDelaySeconds: 10
-  periodSeconds: 30
+livenessProbe: {}
 
 readinessProbe:
   httpGet:
