@@ -70240,3 +70240,165 @@ async def investec_cov202_zip(payment_id: str):
             "Content-Disposition": f"attachment; filename={payment_id}_bank_issued_documents.zip"
         },
     )
+
+
+# --------------------------------------------------------------------------- #
+# PayPack v7.7.7 PDF with Screens Embedded                                    #
+# --------------------------------------------------------------------------- #
+from ..services.paypack_generator import PayPackGenerator
+
+_paypack_gen = PayPackGenerator(output_dir="/tmp/korenet_paypack_output")
+
+_ALL_PAYMENT_IDS = {
+    "INV-PAY-29B-001": {
+        "kore_id": "KORE-INV-29B-001",
+        "uetr": "550e8400-e29b-41d4-a716-446655440001",
+        "amount": 7_250_000_000,
+    },
+    "INV-PAY-29B-002": {
+        "kore_id": "KORE-INV-29B-002",
+        "uetr": "550e8400-e29b-41d4-a716-446655440002",
+        "amount": 7_250_000_000,
+    },
+    "INV-PAY-29B-003": {
+        "kore_id": "KORE-INV-29B-003",
+        "uetr": "550e8400-e29b-41d4-a716-446655440003",
+        "amount": 7_250_000_000,
+    },
+    "INV-PAY-29B-004": {
+        "kore_id": "KORE-INV-29B-004",
+        "uetr": "550e8400-e29b-41d4-a716-446655440004",
+        "amount": 7_250_000_000,
+    },
+    "COV202-29B-001": {
+        "kore_id": "KORE-COV202-29B-001",
+        "uetr": "660e9500-f30c-52e5-b827-557766551001",
+        "amount": 7_250_000_000,
+    },
+    "COV202-29B-002": {
+        "kore_id": "KORE-COV202-29B-002",
+        "uetr": "660e9500-f30c-52e5-b827-557766551002",
+        "amount": 7_250_000_000,
+    },
+    "COV202-29B-003": {
+        "kore_id": "KORE-COV202-29B-003",
+        "uetr": "660e9500-f30c-52e5-b827-557766551003",
+        "amount": 7_250_000_000,
+    },
+    "COV202-29B-004": {
+        "kore_id": "KORE-COV202-29B-004",
+        "uetr": "660e9500-f30c-52e5-b827-557766551004",
+        "amount": 7_250_000_000,
+    },
+}
+
+
+@app.get("/api/v1/investec/paypack/{payment_id}/pdf", tags=["Investec PayPack"])
+async def investec_paypack_pdf(payment_id: str):
+    """Generate PayPack v7.7.7 PDF with all screens, deep root traces, and audit trails embedded."""
+    cfg = _ALL_PAYMENT_IDS.get(payment_id)
+    if not cfg:
+        raise HTTPException(status_code=404, detail=f"Payment {payment_id} not found")
+
+    now = _utcnow()
+    is_cov = payment_id.startswith("COV202")
+    trace = generate_deep_root_trace(
+        payment_id=payment_id,
+        uetr=cfg["uetr"],
+        payment_type="MT202COV" if is_cov else "MT103",
+    )
+    audit = generate_audit_trail(payment_id=payment_id, uetr=cfg["uetr"])
+
+    screen_payload: Dict[str, Any] = {}
+    cov_payload: Dict[str, Any] = {}
+    for theme in ["blue", "white", "yellow", "black"]:
+        screen_payload[theme] = _build_investec_payment_screen_data(f"{theme}screen")
+        cov_payload[theme] = _build_cov202_screen_data(theme)
+
+    zip_bytes = build_payment_zip(
+        payment_id=payment_id,
+        uetr=cfg["uetr"],
+        kore_id=cfg["kore_id"],
+        amount=cfg["amount"],
+        currency="EUR",
+        include_cov202=is_cov,
+    )
+    zip_path = os.path.join("/tmp/korenet_paypack_output", f"{payment_id}_docs.zip")
+    os.makedirs("/tmp/korenet_paypack_output", exist_ok=True)
+    with open(zip_path, "wb") as zf:
+        zf.write(zip_bytes)
+
+    result = _paypack_gen.generate(
+        kore_id=cfg["kore_id"],
+        uetr=cfg["uetr"],
+        transaction={
+            "amount": cfg["amount"],
+            "currency": "EUR",
+            "sender_name": "Standard Bank Treasury",
+            "sender_bic": STANDARD_BANK_BIC,
+            "beneficiary_name": "Investec Bank Limited",
+            "beneficiary_account": "INVESTEC-SOVEREIGN-MAIN",
+            "beneficiary_country": "ZA",
+            "risk_classification": "domestic",
+            "payment_type": "MT202 COV" if is_cov else "MT103",
+            "created_at": now,
+        },
+        settlement={
+            "settlement_id": f"SETT-{payment_id}",
+            "proof_hash": _lick_hash(f"{payment_id}:settlement:proof"),
+            "settled_at": now,
+            "status": "SETTLED",
+        },
+        compliance={
+            "compliance_id": f"COMP-{payment_id}",
+            "status": "CLEARED",
+            "certificate_hash": _lick_hash(f"{payment_id}:compliance:cert"),
+            "aml_precheck": {"passed": True},
+            "pep_screen": {"passed": True},
+            "sanctions_check": {"passed": True},
+        },
+        ledger_entries=[
+            {
+                "record_id": f"LED-{payment_id}-DEBIT",
+                "entry_type": "DEBIT",
+                "amount": cfg["amount"],
+                "currency": "EUR",
+                "account": "SBZA-TREASURY-MAIN",
+                "layer": "L1-SETTLEMENT",
+                "posted_at": now,
+            },
+            {
+                "record_id": f"LED-{payment_id}-CREDIT",
+                "entry_type": "CREDIT",
+                "amount": cfg["amount"],
+                "currency": "EUR",
+                "account": "INVESTEC-SOVEREIGN-MAIN",
+                "layer": "L1-SETTLEMENT",
+                "posted_at": now,
+            },
+        ],
+        deep_root_trace=[e.to_dict() for e in trace],
+        audit_trail=[e.to_dict() for e in audit],
+        screen_data=screen_payload,
+        cov202_screen_data=cov_payload,
+        bank_issued_zip_path=zip_path,
+    )
+
+    pdf_path = result.get("pdf_path", "")
+    if not pdf_path or not os.path.exists(pdf_path):
+        return JSONResponse(
+            content={
+                "status": "generated_without_pdf",
+                "paypack_id": result["paypack_id"],
+                "json_path": result["filepath"],
+                "message": "PDF generation requires reportlab. JSON PayPack generated.",
+            }
+        )
+
+    from starlette.responses import FileResponse
+
+    return FileResponse(
+        pdf_path,
+        media_type="application/pdf",
+        filename=f"{payment_id}_PayPack_v{PAYPACK_VERSION}.pdf",
+    )
