@@ -104,10 +104,6 @@ spec:
                   key: azure-client-secret
             - name: ASPNETCORE_URLS
               value: "http://0.0.0.0:8080"
-          livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 12 }}
-          readinessProbe:
-            {{- toYaml .Values.readinessProbe | nindent 12 }}
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration

@@ -1,4 +1,4 @@
-﻿apiVersion: apps/v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "bank-onboarding.fullname" . }}
@@ -124,18 +124,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: http
-            initialDelaySeconds: 15
-            periodSeconds: 30
-          readinessProbe:
-            httpGet:
-              path: /health/ready
-              port: http
-            initialDelaySeconds: 10
-            periodSeconds: 15
           envFrom:
             - secretRef:
                 name: korenet-secrets

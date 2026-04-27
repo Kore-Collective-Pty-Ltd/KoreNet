@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/ledger-monitor
-  tag: "7.7.7"
+  tag: "77.7.7"
   pullPolicy: Always
 serviceAccount:
   create: true
@@ -43,7 +43,7 @@ cronJob:
   restartPolicy: OnFailure
   image:
     repository: korenetsacr.azurecr.io/ledger-monitor
-    tag: "7.7.7"
+    tag: "77.7.7"
   command:
   - python
   - /app/ledger_monitor.py

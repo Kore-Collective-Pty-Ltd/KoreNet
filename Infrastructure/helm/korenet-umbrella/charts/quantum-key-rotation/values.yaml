@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korecollective.azurecr.io/korenet-quantum-key-rotation
-  tag: 7.7.7
+  tag: 77.7.7
   pullPolicy: IfNotPresent
 resources:
   limits:

@@ -3,7 +3,7 @@ replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/korenet/card-pairing-portal
   pullPolicy: Always
-  tag: 7.7.7
+  tag: 77.7.7
 
 imagePullSecrets:
   - name: korenetsacr-secret
