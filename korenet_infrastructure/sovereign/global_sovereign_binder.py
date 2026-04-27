@@ -921,7 +921,7 @@ Date: 11 March 2026"""
     ops_sections = [
         (
             "1. Vault Access",
-            f"Access your sovereign treasury vault at https://{VAULT_URL}/{vault_id}. "
+            f"Access your sovereign treasury vault at {VAULT_URL}/{vault_id}. "
             f"Authenticate using your mTLS certificate. Your vault ID is {vault_id}.",
         ),
         (
@@ -1048,12 +1048,12 @@ Date: 11 March 2026"""
         ),
         (
             "Step 5: Access Your Vault",
-            f"Navigate to https://{VAULT_URL}/{vault_id} to access your "
+            f"Navigate to {VAULT_URL}/{vault_id} to access your "
             f"sovereign treasury vault.",
         ),
         (
             "Step 6: Review Dashboard",
-            f"Access the tenant portal at https://{TENANT_PORTAL}/{tenant} "
+            f"Access the tenant portal at {TENANT_PORTAL}/{tenant} "
             f"for full oversight.",
         ),
         (
@@ -1085,9 +1085,9 @@ Date: 11 March 2026"""
         ["mTLS Certificate Fingerprint", mtls_fp],
         ["JWT Token (first 60 chars)", jwt_token[:60] + "..."],
         ["KoreNet VIP Login", f"https://{KORENET_DOMAIN}/login/{tenant}"],
-        ["Vault Portal", f"https://{VAULT_URL}/{vault_id}"],
-        ["Tenant Portal", f"https://{TENANT_PORTAL}/{tenant}"],
-        ["User Portal", f"https://{USER_PORTAL}/{iso2.lower()}"],
+        ["Vault Portal", f"{VAULT_URL}/{vault_id}"],
+        ["Tenant Portal", f"{TENANT_PORTAL}/{tenant}"],
+        ["User Portal", f"{USER_PORTAL}/{iso2.lower()}"],
         ["Swagger API Docs", SWAGGER_URL],
         ["LICK Vault Signature", lick_vault[:48] + "..."],
         ["LICK Treasury Signature", lick_treasury[:48] + "..."],
@@ -1186,9 +1186,9 @@ def _build_credential_json(
         "uetr": uetr,
         "portals": {
             "korenet_vip_login": f"https://{KORENET_DOMAIN}/login/{tenant}",
-            "vault_portal": f"https://{VAULT_URL}/{vault_id}",
-            "tenant_portal": f"https://{TENANT_PORTAL}/{tenant}",
-            "user_portal": f"https://{USER_PORTAL}/{nation['iso2'].lower()}",
+            "vault_portal": f"{VAULT_URL}/{vault_id}",
+            "tenant_portal": f"{TENANT_PORTAL}/{tenant}",
+            "user_portal": f"{USER_PORTAL}/{nation['iso2'].lower()}",
             "swagger_api_docs": SWAGGER_URL,
             "onboarding": f"https://{KORENET_CLOUD}",
         },
@@ -1265,7 +1265,9 @@ class GlobalSovereignBinderGenerator:
         lick_treasury = _lick_sig(
             f"TREASURY-{treasury_acct}-{iso2}-{nation['grant_usd']}"
         )
-        uetr = uuid.uuid4().hex[:36]  # 36-char continuous alphanumeric
+        uetr = (uuid.uuid4().hex + uuid.uuid4().hex[:4])[
+            :36
+        ]  # 36-char continuous alphanumeric
 
         # 1. Cover letter (outside ZIP)
         cover_path = os.path.join(
@@ -1314,7 +1316,7 @@ class GlobalSovereignBinderGenerator:
             json.dump(creds, f, indent=2)
 
         # QR code (vault URL)
-        qr_data = _make_qr_bytes(f"https://{VAULT_URL}/{vault_id}")
+        qr_data = _make_qr_bytes(f"{VAULT_URL}/{vault_id}")
         if qr_data:
             qr_path = os.path.join(zip_staging, "vault_qr_code.png")
             with open(qr_path, "wb") as f:
@@ -1329,12 +1331,12 @@ class GlobalSovereignBinderGenerator:
 1. Visit https://{KORENET_CLOUD} to complete onboarding
 2. Install your mTLS certificate (see credentials.json)
 3. Login at https://{KORENET_DOMAIN}/login/{tenant}
-4. Access your vault at https://{VAULT_URL}/{vault_id}
+4. Access your vault at {VAULT_URL}/{vault_id}
 
 ### Portals
-- Vault Portal: https://{VAULT_URL}/{vault_id}
-- Tenant Portal: https://{TENANT_PORTAL}/{tenant}
-- User Portal: https://{USER_PORTAL}/{iso2.lower()}
+- Vault Portal: {VAULT_URL}/{vault_id}
+- Tenant Portal: {TENANT_PORTAL}/{tenant}
+- User Portal: {USER_PORTAL}/{iso2.lower()}
 - Swagger API: {SWAGGER_URL}
 
 ### Credentials
