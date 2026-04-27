@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"gssc","env":[{"name":"Azure__Storage__ConnectionString","valueFrom":{"secretKeyRef":{"name":"korenet-secrets","key":"Azure__Storage__ConnectionString"}}}]}]}}}}

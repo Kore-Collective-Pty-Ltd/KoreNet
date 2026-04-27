@@ -299,7 +299,7 @@ autoscaling:
 healthCheck:
   enabled: true
   liveness:
-    path: /health/liveness
+    path: /health/live
     port: 8080
     initialDelaySeconds: 30
     periodSeconds: 10

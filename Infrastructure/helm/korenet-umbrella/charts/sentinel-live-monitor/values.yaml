@@ -14,7 +14,7 @@ serviceAccount:
 podAnnotations:
   prometheus.io/scrape: 'true'
   prometheus.io/port: '8080'
-  prometheus.io/path: /health
+  prometheus.io/path: /health/live
 podSecurityContext:
   fsGroup: 1000
 securityContext:
@@ -318,7 +318,7 @@ volumeMounts: []
 volumes: []
 livenessProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: 8080
   initialDelaySeconds: 30
   periodSeconds: 10
@@ -326,7 +326,7 @@ livenessProbe:
   failureThreshold: 3
 readinessProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 5
@@ -334,7 +334,7 @@ readinessProbe:
   failureThreshold: 3
 startupProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: 8080
   initialDelaySeconds: 5
   periodSeconds: 5
