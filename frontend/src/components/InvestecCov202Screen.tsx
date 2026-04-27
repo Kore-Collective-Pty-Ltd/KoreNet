@@ -96,7 +96,7 @@ const InvestecCov202Screen: React.FC<InvestecCov202ScreenProps> = ({ theme }) =>
     loadData();
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [theme]);
 
   const loadData = async () => {
     try {
@@ -105,6 +105,7 @@ const InvestecCov202Screen: React.FC<InvestecCov202ScreenProps> = ({ theme }) =>
       const resp = await fetch(`${apiBase}/v1/investec/cov202/${theme}screen`);
       if (resp.ok) {
         setData(await resp.json());
+        setError('');
       } else {
         setError(`Investec COV 202 ${theme}screen data unavailable — awaiting live rail connection.`);
       }
@@ -124,7 +125,10 @@ const InvestecCov202Screen: React.FC<InvestecCov202ScreenProps> = ({ theme }) =>
     }).format(amount);
   };
 
-  const togglePayment = (id: string) => setExpandedPayment(expandedPayment === id ? null : id);
+  const togglePayment = (id: string) => {
+    setExpandedPayment(expandedPayment === id ? null : id);
+    if (expandedPayment !== id) setActiveTab('trace');
+  };
 
   if (loading) {
     return (
