@@ -76,6 +76,10 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
+  - host: admin.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
   - secretName: wildcardcloudcert
     hosts:
@@ -88,6 +92,7 @@ ingress:
     - assets.korenet.cloud
     - entitires.korenet.cloud
     - entities.korenet.cloud
+    - admin.korenet.cloud
   backend:
     service:
       name: '{{ include "controlcenter.fullname" . }}'
@@ -114,6 +119,8 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
+  - name: VITE_API_BASE_URL
+    value: https://api.korenet.cloud
   - name: VITE_API_URL
     value: https://admin.korenet.cloud
   - name: VITE_AUTH_TOKEN

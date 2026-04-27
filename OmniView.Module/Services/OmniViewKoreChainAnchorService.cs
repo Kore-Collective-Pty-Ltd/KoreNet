@@ -79,9 +79,13 @@ namespace OmniView.Module.Services
             {
                 AnchorId = result?.AnchorId ?? throw new InvalidOperationException("KoreChain API did not return anchor ID"),
                 TransactionHash = result?.TransactionHash ?? "",
-                BlockNumber = result?.BlockNumber ?? 0,
-                Timestamp = DateTime.UtcNow,
-                DataHash = dataHash,
+                BlockNumber = (result?.BlockNumber ?? 0).ToString(),
+                ChainId = _chainId,
+                AnchoredData = data,
+                AnchorHash = dataHash,
+                AnchoredAt = DateTime.UtcNow,
+                IsConfirmed = true,
+                Confirmations = 1,
                 Status = "ANCHORED"
             };
         }
@@ -117,12 +121,14 @@ namespace OmniView.Module.Services
             {
                 AnchorId = result?.AnchorId ?? throw new InvalidOperationException("KoreChain API did not return anchor ID"),
                 TransactionHash = result?.TransactionHash ?? "",
-                BlockNumber = result?.BlockNumber ?? 0,
-                Timestamp = DateTime.UtcNow,
-                DataHash = eventHash,
-                Status = "ANCHORED",
-                EntityId = ledgerEvent.EventId,
-                EntityType = "LedgerEvent"
+                BlockNumber = (result?.BlockNumber ?? 0).ToString(),
+                ChainId = _chainId,
+                AnchoredData = ledgerEvent.EventId,
+                AnchorHash = eventHash,
+                AnchoredAt = DateTime.UtcNow,
+                IsConfirmed = true,
+                Confirmations = 1,
+                Status = "ANCHORED"
             };
         }
 
@@ -148,11 +154,14 @@ namespace OmniView.Module.Services
             {
                 AnchorId = result?.AnchorId ?? throw new InvalidOperationException("KoreChain API did not return anchor ID"),
                 TransactionHash = result?.TransactionHash ?? "",
-                BlockNumber = result?.BlockNumber ?? 0,
-                Timestamp = DateTime.UtcNow,
-                Status = "ANCHORED",
-                EntityId = vaultId,
-                EntityType = "Vault"
+                BlockNumber = (result?.BlockNumber ?? 0).ToString(),
+                ChainId = _chainId,
+                AnchoredData = vaultId,
+                AnchorHash = result?.DataHash ?? string.Empty,
+                AnchoredAt = DateTime.UtcNow,
+                IsConfirmed = true,
+                Confirmations = 1,
+                Status = "ANCHORED"
             };
         }
 
@@ -184,12 +193,14 @@ namespace OmniView.Module.Services
             {
                 AnchorId = result?.AnchorId ?? throw new InvalidOperationException("KoreChain API did not return anchor ID"),
                 TransactionHash = result?.TransactionHash ?? "",
-                BlockNumber = result?.BlockNumber ?? 0,
-                Timestamp = DateTime.UtcNow,
-                DataHash = beneficiaryHash,
-                Status = "ANCHORED",
-                EntityId = beneficiary.BeneficiaryId,
-                EntityType = "Beneficiary"
+                BlockNumber = (result?.BlockNumber ?? 0).ToString(),
+                ChainId = _chainId,
+                AnchoredData = beneficiary.BeneficiaryId,
+                AnchorHash = beneficiaryHash,
+                AnchoredAt = DateTime.UtcNow,
+                IsConfirmed = true,
+                Confirmations = 1,
+                Status = "ANCHORED"
             };
         }
 
@@ -207,10 +218,14 @@ namespace OmniView.Module.Services
             {
                 AnchorId = anchorId,
                 TransactionHash = result?.TransactionHash ?? "",
-                BlockNumber = result?.BlockNumber ?? 0,
-                Timestamp = result?.Timestamp ?? DateTime.UtcNow,
-                Status = result?.Verified == true ? "VERIFIED" : "UNVERIFIED",
-                DataHash = result?.DataHash ?? ""
+                BlockNumber = (result?.BlockNumber ?? 0).ToString(),
+                ChainId = _chainId,
+                AnchoredData = anchorId,
+                AnchorHash = result?.DataHash ?? string.Empty,
+                AnchoredAt = result?.Timestamp ?? DateTime.UtcNow,
+                IsConfirmed = result?.Verified == true,
+                Confirmations = result?.Verified == true ? 1 : 0,
+                Status = result?.Verified == true ? "VERIFIED" : "UNVERIFIED"
             };
         }
 
@@ -232,12 +247,14 @@ namespace OmniView.Module.Services
             {
                 AnchorId = r.AnchorId ?? "",
                 TransactionHash = r.TransactionHash ?? "",
-                BlockNumber = r.BlockNumber ?? 0,
-                Timestamp = r.Timestamp ?? DateTime.UtcNow,
-                DataHash = r.DataHash ?? "",
-                Status = r.Status ?? "UNKNOWN",
-                EntityId = entityId,
-                EntityType = entityType
+                BlockNumber = (r.BlockNumber ?? 0).ToString(),
+                ChainId = _chainId,
+                AnchoredData = entityId,
+                AnchorHash = r.DataHash ?? string.Empty,
+                AnchoredAt = r.Timestamp ?? DateTime.UtcNow,
+                IsConfirmed = string.Equals(r.Status, "VERIFIED", StringComparison.OrdinalIgnoreCase),
+                Confirmations = string.Equals(r.Status, "VERIFIED", StringComparison.OrdinalIgnoreCase) ? 1 : 0,
+                Status = r.Status ?? "UNKNOWN"
             }).ToList() ?? new List<ChainAnchorResult>();
         }
 
