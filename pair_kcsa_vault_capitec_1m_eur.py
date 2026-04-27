@@ -44,7 +44,7 @@ def pair_kcsa_vault_with_capitec():
         "bankName": "Capitec Business",
         "swiftCode": "CABLZAJJ",
         "accountNumber": "1560706447",
-        "branchCode": "450105",
+        "branchCode": "470010",
         "accountHolder": "KORE COLLECTIVE (PTY)LTD",
         "accountType": "business",
     }

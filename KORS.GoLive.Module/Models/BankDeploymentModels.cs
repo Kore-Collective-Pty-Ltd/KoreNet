@@ -106,6 +106,7 @@ public class GlobalBankDeploymentResult
     public int InfinityCorridorsActive { get; set; }
     public int OmegaCorridorsActive { get; set; }
     public bool Omega777FullyActive { get; set; }
+    public GlobalBankDeploymentEvidence? VerificationEvidence { get; set; }
     public DateTime DeployedAt { get; set; }
     public string? LickSignature { get; set; }
 }
@@ -187,6 +188,7 @@ public class GlobalEntityMergeResult
     public int OmegaCorridorsSynced { get; set; }
     public bool Omega777Synced { get; set; }
     public bool AllEntitiesSynced { get; set; }
+    public GlobalEntityMergeEvidence? VerificationEvidence { get; set; }
     public List<EntityMergeDetail> Details { get; set; } = new();
     public string? LickSignature { get; set; }
 }
@@ -216,6 +218,7 @@ public class OrchestrationRunResult
     public int ProfileOrchestrations { get; set; }
     public int EventBusOrchestrations { get; set; }
     public int TotalOrchestrations { get; set; }
+    public GlobalOrchestrationEvidence? VerificationEvidence { get; set; }
     public List<OrchestrationDetail> Details { get; set; } = new();
     public string? LickSignature { get; set; }
 }
@@ -227,3 +230,103 @@ public record OrchestrationDetail(
     bool Success,
     string Status,
     DateTime CompletedAt);
+
+public class GlobalBankDeploymentVerificationRequest
+{
+    public int TotalBanks { get; set; }
+    public int TotalAccounts { get; set; }
+    public int TotalVaultsPaired { get; set; }
+    public int TotalCorridors { get; set; }
+    public int TotalConnectors { get; set; }
+    public int InfinityCorridorsActive { get; set; }
+    public int OmegaCorridorsActive { get; set; }
+    public bool Omega777FullyActive { get; set; }
+}
+
+public class GlobalBankDeploymentEvidence
+{
+    public string VerificationId { get; set; } = string.Empty;
+    public bool IsVerified { get; set; }
+    public string EvidenceSource { get; set; } = string.Empty;
+    public string FailureReason { get; set; } = string.Empty;
+    public int VerifiedBanks { get; set; }
+    public int VerifiedAccounts { get; set; }
+    public int VerifiedVaultsPaired { get; set; }
+    public int VerifiedCorridors { get; set; }
+    public int VerifiedConnectors { get; set; }
+    public int VerifiedInfinityCorridors { get; set; }
+    public int VerifiedOmegaCorridors { get; set; }
+    public bool Omega777Verified { get; set; }
+    public Dictionary<string, bool> DependencyHealth { get; set; } = new();
+    public DateTime VerifiedAt { get; set; }
+}
+
+public class GlobalEntityMergeVerificationRequest
+{
+    public int AccountsMerged { get; set; }
+    public int VaultsMerged { get; set; }
+    public int CorridorsMerged { get; set; }
+    public int ConnectorsMerged { get; set; }
+    public int UetrRailsMerged { get; set; }
+    public int UvRailsMerged { get; set; }
+    public int LedgerRailsMerged { get; set; }
+    public bool AllEntitiesSynced { get; set; }
+    public bool Omega777Synced { get; set; }
+}
+
+public class GlobalEntityMergeEvidence
+{
+    public string VerificationId { get; set; } = string.Empty;
+    public bool IsVerified { get; set; }
+    public string EvidenceSource { get; set; } = string.Empty;
+    public string FailureReason { get; set; } = string.Empty;
+    public int VerifiedAccountsMerged { get; set; }
+    public int VerifiedVaultsMerged { get; set; }
+    public int VerifiedCorridorsMerged { get; set; }
+    public int VerifiedConnectorsMerged { get; set; }
+    public int VerifiedUetrRailsMerged { get; set; }
+    public int VerifiedUvRailsMerged { get; set; }
+    public int VerifiedLedgerRailsMerged { get; set; }
+    public bool AllEntitiesSynced { get; set; }
+    public bool Omega777Synced { get; set; }
+    public Dictionary<string, bool> DependencyHealth { get; set; } = new();
+    public DateTime VerifiedAt { get; set; }
+}
+
+public class GlobalOrchestrationVerificationRequest
+{
+    public int TotalOrchestrations { get; set; }
+    public int VaultOrchestrations { get; set; }
+    public int AccountOrchestrations { get; set; }
+    public int LedgerOrchestrations { get; set; }
+    public int CorridorOrchestrations { get; set; }
+    public int ReconOrchestrations { get; set; }
+    public int RailOrchestrations { get; set; }
+    public int ConnectorOrchestrations { get; set; }
+    public int TreasuryOrchestrations { get; set; }
+    public int ProfileOrchestrations { get; set; }
+    public int EventBusOrchestrations { get; set; }
+    public bool Success { get; set; }
+}
+
+public class GlobalOrchestrationEvidence
+{
+    public string VerificationId { get; set; } = string.Empty;
+    public bool IsVerified { get; set; }
+    public string EvidenceSource { get; set; } = string.Empty;
+    public string FailureReason { get; set; } = string.Empty;
+    public int VerifiedTotalOrchestrations { get; set; }
+    public int VerifiedVaultOrchestrations { get; set; }
+    public int VerifiedAccountOrchestrations { get; set; }
+    public int VerifiedLedgerOrchestrations { get; set; }
+    public int VerifiedCorridorOrchestrations { get; set; }
+    public int VerifiedReconOrchestrations { get; set; }
+    public int VerifiedRailOrchestrations { get; set; }
+    public int VerifiedConnectorOrchestrations { get; set; }
+    public int VerifiedTreasuryOrchestrations { get; set; }
+    public int VerifiedProfileOrchestrations { get; set; }
+    public int VerifiedEventBusOrchestrations { get; set; }
+    public bool Success { get; set; }
+    public Dictionary<string, bool> DependencyHealth { get; set; } = new();
+    public DateTime VerifiedAt { get; set; }
+}

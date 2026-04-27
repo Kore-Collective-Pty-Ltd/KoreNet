@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/omniview
   pullPolicy: Always
-  tag: 7.7.7
+  tag: prod-webfix-20260427-1
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''

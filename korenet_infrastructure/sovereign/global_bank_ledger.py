@@ -456,7 +456,7 @@ REGIONS: Dict[str, Dict[str, Any]] = {
             (
                 "mercantile_bank",
                 "Mercantile Bank",
-                "MERCZAJJXXX",
+                "LISAZAJJXXX",
                 "Johannesburg",
                 "ZAR",
             ),

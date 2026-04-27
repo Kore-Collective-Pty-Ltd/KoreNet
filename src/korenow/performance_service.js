@@ -33,10 +33,14 @@ class KoreNowPerformance {
         this.app = express();
         this.port = process.env.PORT || 9000;
         this.productionMode = process.env.PRODUCTION_MODE === 'true';
+        this.strictFailGate = process.env.STRICT_FAIL_GATE !== 'false';
+        this.allowSyntheticProcessing = process.env.ALLOW_SYNTHETIC_PROCESSING === 'true';
         this.performanceMode = process.env.PERFORMANCE_MODE || 'ultra-high';
         this.cdnEnabled = process.env.CDN_ENABLED === 'true';
         this.cachingStrategy = process.env.CACHING_STRATEGY || 'aggressive';
         this.autoScaling = process.env.AUTO_SCALING === 'true';
+
+        this.validateProductionReadiness();
         
         // Initialize caching systems
         this.initializeCaching();
@@ -44,6 +48,32 @@ class KoreNowPerformance {
         this.setupRoutes();
         
         logger.info(`KoreNow Performance initialized - Mode: ${this.performanceMode}`);
+    }
+
+    validateProductionReadiness() {
+        if (!this.productionMode || !this.strictFailGate) {
+            return;
+        }
+
+        const redisConnectionString = process.env.REDIS_CONNECTION_STRING;
+        const issues = [];
+
+        if (!redisConnectionString) {
+            issues.push('REDIS_CONNECTION_STRING is required in production.');
+        } else {
+            const normalizedRedis = redisConnectionString.toLowerCase();
+            if (normalizedRedis.includes('localhost') || normalizedRedis.includes('127.0.0.1') || normalizedRedis.includes('placeholder')) {
+                issues.push('REDIS_CONNECTION_STRING points to a local or placeholder target.');
+            }
+        }
+
+        if (!this.allowSyntheticProcessing) {
+            issues.push('Synthetic optimization and data-processing handlers are not permitted in production. Set ALLOW_SYNTHETIC_PROCESSING=true only for an explicit temporary exception.');
+        }
+
+        if (issues.length > 0) {
+            throw new Error(`KoreNow fail gate blocked startup: ${issues.join(' ')}`);
+        }
     }
 
     initializeCaching() {

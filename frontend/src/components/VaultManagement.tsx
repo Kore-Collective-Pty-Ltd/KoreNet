@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './VaultManagement.css';
+import SovereignBinderButton from './SovereignBinderButton';
+import { API_BASE_URL } from '../services/api';
 
 interface Vault {
   vaultId: string;
@@ -8,16 +10,6 @@ interface Vault {
   balance: number;
   currency: string;
   isCallable: boolean;
-  insurancePolicy?: {
-    policyId: string;
-    coverageAmount: number;
-    policyType: string;
-  };
-  suretyBond?: {
-    bondId: string;
-    bondAmount: number;
-    bondType: string;
-  };
   createdAt: string;
 }
 
@@ -46,7 +38,7 @@ const VaultManagement: React.FC<VaultManagementProps> = ({ user }) => {
     try {
       setLoading(true);
       
-      const response = await fetch('/api/vault/get-vaults', {
+      const response = await fetch(`${API_BASE_URL}/vault/get-vaults`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -58,6 +50,7 @@ const VaultManagement: React.FC<VaultManagementProps> = ({ user }) => {
         const vaultData = await response.json();
         if (vaultData.vaults && vaultData.vaults.length > 0) {
           setVaults(vaultData.vaults);
+          setError('');
           return;
         }
       }
@@ -76,15 +69,21 @@ const VaultManagement: React.FC<VaultManagementProps> = ({ user }) => {
 
   const createCallableVault = async (vaultAmount: number, custodianId: string) => {
     try {
-      const response = await fetch('/api/onboarding/create-callable-vault', {
+      const response = await fetch(`${API_BASE_URL}/vault/create-institutional`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${user.token}`
         },
         body: JSON.stringify({
-          custodianId,
-          vaultAmount
+          ownerId: user.email,
+          initialBalance: vaultAmount,
+          vaultType: `callable_${custodianId}`,
+          jurisdiction: 'GLOBAL',
+          weeklyLimit: vaultAmount,
+          authorizedSigners: [user.email],
+          multiSigThreshold: 1,
+          regulatoryComplianceLevel: 'vip'
         })
       });
 
@@ -94,10 +93,11 @@ const VaultManagement: React.FC<VaultManagementProps> = ({ user }) => {
         setShowCreateVault(false);
         return result;
       } else {
-        throw new Error('Failed to create vault');
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.error || result.message || 'Failed to create vault');
       }
     } catch (error) {
-      setError('Failed to create callable vault');
+      setError(error instanceof Error ? error.message : 'Failed to create live vault');
       console.error('Error creating vault:', error);
     }
   };
@@ -178,21 +178,18 @@ const VaultManagement: React.FC<VaultManagementProps> = ({ user }) => {
               </div>
             </div>
 
-            {vault.insurancePolicy && (
-              <div className="insurance-info">
-                <h4>Insurance Coverage</h4>
-                <p>{formatCurrency(vault.insurancePolicy.coverageAmount, vault.currency)}</p>
-                <span className="policy-type">{vault.insurancePolicy.policyType}</span>
-              </div>
-            )}
+            <div onClick={(event) => event.stopPropagation()}>
+              <SovereignBinderButton
+                binderType="instrument"
+                title={`${vault.vaultType} vault binder`}
+                primaryId={vault.vaultId}
+                subtitle={`Vault binder for ${vault.ownerId}`}
+                badges={['LIVE', 'VAULT', vault.isCallable ? 'CALLABLE' : 'STANDARD']}
+                data={vault}
+                label="Generate Binder"
+              />
+            </div>
 
-            {vault.suretyBond && (
-              <div className="surety-bond-info">
-                <h4>Surety Bond</h4>
-                <p>{formatCurrency(vault.suretyBond.bondAmount, vault.currency)}</p>
-                <span className="bond-type">{vault.suretyBond.bondType}</span>
-              </div>
-            )}
           </div>
         ))}
       </div>
@@ -200,7 +197,7 @@ const VaultManagement: React.FC<VaultManagementProps> = ({ user }) => {
       {vaults.length === 0 && !loading && (
         <div className="no-vaults">
           <h3>No Vaults Found</h3>
-          <p>Create your first callable vault to get started with VIP vault management.</p>
+          <p>Create your first live vault to get started with VIP vault management.</p>
           <button 
             onClick={() => setShowCreateVault(true)}
             className="create-first-vault-btn"
@@ -258,11 +255,14 @@ const CreateVaultModal: React.FC<{
         
         <form onSubmit={handleSubmit} className="create-vault-form">
           <div className="form-group">
-            <label>Vault Amount (EUR)</label>
+            <label htmlFor="vault-amount">Vault Amount (EUR)</label>
             <input
+              id="vault-amount"
               type="number"
+              title="Vault Amount"
               value={vaultAmount}
               onChange={(e) => setVaultAmount(Number(e.target.value))}
+              placeholder="10000000"
               min="1000000"
               step="1000000"
               required
@@ -270,8 +270,10 @@ const CreateVaultModal: React.FC<{
           </div>
           
           <div className="form-group">
-            <label>Custodian</label>
+            <label htmlFor="custodian-id">Custodian</label>
             <select
+              id="custodian-id"
+              title="Custodian"
               value={custodianId}
               onChange={(e) => setCustodianId(e.target.value)}
               required
@@ -332,51 +334,10 @@ const VaultDetailModal: React.FC<{
             </div>
           </div>
 
-          {vault.insurancePolicy && (
-            <div className="detail-section">
-              <h4>Insurance Policy</h4>
-              <div className="detail-grid">
-                <div className="detail-item">
-                  <span>Policy ID:</span>
-                  <span>{vault.insurancePolicy.policyId}</span>
-                </div>
-                <div className="detail-item">
-                  <span>Coverage:</span>
-                  <span>{vault.insurancePolicy.coverageAmount.toLocaleString()} {vault.currency}</span>
-                </div>
-                <div className="detail-item">
-                  <span>Type:</span>
-                  <span>{vault.insurancePolicy.policyType}</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {vault.suretyBond && (
-            <div className="detail-section">
-              <h4>Surety Bond</h4>
-              <div className="detail-grid">
-                <div className="detail-item">
-                  <span>Bond ID:</span>
-                  <span>{vault.suretyBond.bondId}</span>
-                </div>
-                <div className="detail-item">
-                  <span>Amount:</span>
-                  <span>{vault.suretyBond.bondAmount.toLocaleString()} {vault.currency}</span>
-                </div>
-                <div className="detail-item">
-                  <span>Type:</span>
-                  <span>{vault.suretyBond.bondType}</span>
-                </div>
-              </div>
-            </div>
-          )}
-
           <div className="vault-actions">
-            <button className="action-btn deposit-btn">Deposit</button>
-            <button className="action-btn withdraw-btn">Withdraw</button>
-            <button className="action-btn transfer-btn">Transfer</button>
-            <button className="action-btn manage-btn">Manage Insurance</button>
+            <button className="action-btn deposit-btn" disabled>Deposit</button>
+            <button className="action-btn withdraw-btn" disabled>Withdraw</button>
+            <button className="action-btn transfer-btn" disabled>Transfer</button>
           </div>
         </div>
       </div>

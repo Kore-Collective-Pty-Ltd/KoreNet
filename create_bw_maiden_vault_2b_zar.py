@@ -66,7 +66,7 @@ def create_bw_maiden_vault():
                 "bankName": "Capitec Business",
                 "swiftCode": "CABLZAJJ",
                 "accountNumber": "1053597150",
-                "branchCode": "450105",
+                "branchCode": "470010",
                 "accountHolder": "KORE COLLECTIVE (PTY)LTD",
                 "accountType": "business",
             },

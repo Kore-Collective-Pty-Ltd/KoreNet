@@ -12,7 +12,7 @@ TRANSFER DETAILS:
 - Beneficiary: Capiteus Pty Ltd
 - Account: 1051305969
 - Bank: Capitec Business (CABLZAJJ)
-- Branch: 450105 (Horizon)
+- Branch: 470010 (Universal)
 - Account Type: Current Account
 - Settlement: T+0 via SAMOS RTGS
 - Message Format: ISO 20022 MX (pacs.008.001.08, NON-SEPA)
@@ -142,7 +142,7 @@ BENEFICIARY_ACCOUNT = {
     "accountNumber": "1051305969",
     "bankName": "Capitec Bank Limited",
     "swiftCode": "CABLZAJJ",
-    "branchCode": "450105",
+    "branchCode": "470010",
     "branchName": "Horizon",
     "bankAddress": "1 Quantum Street, Techno Park, Stellenbosch, 7600, South Africa",
     "accountType": "Current Account",
@@ -2179,7 +2179,7 @@ def main():
     print(f"Beneficiary: Capiteus Pty Ltd")
     print(f"Account: 1051305969")
     print(f"Bank: Capitec Bank Limited (CABLZAJJ)")
-    print(f"Branch: 450105 (Horizon)")
+    print(f"Branch: 470010 (Universal)")
     print(f"Amount: R4,000,000.00")
     print(f"Format: ISO 20022 MX (pacs.008, NON-SEPA)")
     print(f"Settlement: T+0 via SAMOS RTGS")

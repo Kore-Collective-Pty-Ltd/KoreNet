@@ -3,55 +3,50 @@
 Status: Validated
 
 ## Objective
-Add persistent storage for the safe combined treasury/SWIFT request intake flow by using the existing Azure PostgreSQL-backed approvals service, while keeping the UI as a single combined request screen and preserving the non-execution safety model.
+Add the main `frontend` React portal to the existing Azure Container Apps deployment so the live UI changes are deployable alongside `symbolic-core` and `production-dashboard`.
 
 ## Mode
 MODIFY
 
 ## Current Workspace Findings
-- Frontend combined request UI already exists in `frontend/src/components/InternationalSwiftTransfer.tsx` and currently stores submitted requests only in local component state.
-- Admin reviewer UI already exists in `AdminPortal/src/components/TransferApprovalDashboard.tsx` and currently uses seeded in-memory data.
-- The workspace already contains a dedicated approvals service at `src/modules/KoreNet.Approvals/KoreNet.Approvals.Host`.
-- That approvals host is already wired for PostgreSQL persistence through `KoreNet.Approvals.Infrastructure.Persistence.ApprovalsDbContext`.
-- The repo also contains shared operational approval entities in `Fabric.Data`, confirming that approval persistence is an established pattern in Azure PostgreSQL.
+- The current Azure app only deploys `./KoreNet.API` as `symbolic-core` and `./src/korenow` as `production-dashboard`.
+- The user-facing React portal with the recent live-data and sovereign-binder changes lives under `./frontend` and already has its own `Dockerfile` and `nginx.conf`.
+- The root `.dockerignore` currently excludes `frontend/`, so remote builds would omit that app unless the allowlist is expanded.
+- `infra/main.bicep` hardcodes Container App resources and currently provisions only `symbolic-core` and `production-dashboard` for the azd-managed KoreNet surfaces.
 
 ## Selected Architecture
-- Keep the single combined request screen in the frontend.
-- Persist submitted request packages by calling the existing approvals host API at `/api/v1/approvals`.
-- Extend the approvals API contract only where needed so the combined request payload and review queue data can be stored and retrieved safely.
-- Keep the back-office approval console read/write against persisted approval records instead of seeded in-memory state.
-- Preserve the safety boundary: request capture, review, and status transitions only. No funds movement, no SWIFT dispatch, no release execution.
+- Add the main `frontend` app as a third azd-managed Container App service.
+- Keep `symbolic-core` internal-only.
+- Keep the new frontend public via Container Apps ingress on port `80` behind nginx.
+- Preserve the frontend's current production API target unless a later cutover to an internal/public API gateway is planned separately.
 
 ## Azure Service Alignment
-- Database: existing Azure PostgreSQL-backed approvals persistence.
-- API: existing ASP.NET approvals host.
-- Frontend: existing React combined request screen.
-- Admin portal: existing React/Vite approvals console.
+- API: existing `symbolic-core` ASP.NET Container App.
+- Performance/dashboard service: existing `production-dashboard` Container App.
+- Frontend portal: new `frontend` Container App backed by the existing CRA/nginx image.
 
 ## Planned Changes
-1. Extend the approvals host request contract to accept safe treasury/SWIFT request metadata needed by the combined UI.
-2. Add query support in the approvals host for queue-style listing suitable for the admin approval console.
-3. Update the frontend combined request screen to POST approval requests to the approvals API instead of storing them only in local state.
-4. Update the admin portal approvals console to load persisted pending approvals from the API and submit approve/reject actions back to the approvals host.
-5. Keep the existing compliance gating and explicit non-execution messaging intact across both UIs.
+1. Add a new `frontend` service entry to `azure.yaml` using the existing `frontend/Dockerfile` with remote builds.
+2. Expand the root `.dockerignore` allowlist so Azure remote build context includes `frontend/`.
+3. Add a new public Container App resource and output in `infra/main.bicep` tagged with the new azd service name.
+4. Validate the touched deployment files and the frontend production build before redeploying.
+5. Redeploy the Azure app and verify the new frontend endpoint is published.
 
 ## Data Model Strategy
-- Reuse the existing approvals persistence model and store request-specific fields in policy key, subject metadata, and audit/step history where possible.
-- Avoid introducing a separate database or parallel storage path.
-- Avoid schema changes unless the existing approvals contract proves insufficient during implementation.
+- No data-model changes are required for this deployment amendment.
 
 ## Validation Plan
-- Run targeted diagnostics on touched frontend, admin, and approvals host files.
-- Run narrow build or typecheck commands for the touched projects when dependencies/tooling are available.
-- If local builds are blocked by missing dependencies, report that explicitly and leave code statically clean.
+- Run targeted diagnostics on the touched deployment files.
+- Run a focused `npm run build` in `frontend` to confirm the CRA/nginx app is production-buildable.
+- Run a focused infrastructure validation on `infra/main.bicep` and the updated azd config.
 
 ## Risks And Constraints
-- Local build execution is currently constrained by missing Node/.NET toolchain components in parts of the workspace.
-- The frontend and admin portal may need a small shared API shape alignment to consume persisted approval records consistently.
-- If the existing approvals host contract is too narrow, a minimal API extension is preferred over adding a new service.
+- The frontend currently defaults to `https://api.korenet.cloud` or `https://api.korenet.cloud/api`, so this deployment change does not by itself move API traffic to the internal Container App endpoint.
+- The new public frontend hostname will be Azure-generated unless a custom domain is mapped later.
+- Remote builds depend on the `.dockerignore` allowlist remaining accurate.
 
 ## Execution Summary
-Pending approval to implement the API and UI changes described above.
+User approved proceeding with the deployment amendment to publish the main `frontend` portal.
 
 ## Section 7: Validation Proof
 - Confirmed the azd service paths in `azure.yaml` resolve in this workspace: `./KoreNet.API` and `./src/korenow`.
@@ -67,3 +62,10 @@ Pending approval to implement the API and UI changes described above.
 	- Location: `East US 2`
 	- Resource group: `korenet-eastus2`
 	- Generated provisioning preview in 34 seconds with planned creates for Container Apps environment, container apps, Redis, ACR, Cosmos DB, Application Insights, Key Vault, Log Analytics, Service Bus, and Storage.
+- Deployment amendment validation on 2026-04-27:
+	- `get_errors` on `azure.yaml` returned no errors.
+	- `get_errors` on `infra/main.bicep` returned only a pre-existing unused-variable warning for `koreidServiceAppName`.
+	- Local `frontend` build validation now succeeds after `npm.cmd ci --no-audit --no-fund`; build artifacts were produced under `frontend/build` including `index.html`, `asset-manifest.json`, and `static/`.
+	- `azd provision --preview --no-prompt -e production` succeeded and showed `Create : Container App : frontend`, confirming the new service is modeled correctly for Azure.
+	- Created a separate sovereign azd environment file at `.azure/sovereign/.env` targeting `southafricanorth` and resource group `korenet-southafricanorth`.
+	- `azd provision --preview --no-prompt -e sovereign` succeeded against `Microsoft Azure Sponsorship (5ebb02ce-71f3-409b-91d3-e33bd7352b03)` in `South Africa North` and planned creates for the full app stack: `frontend`, `symbolic-core`, `production-dashboard`, `fabric-first-integration`, `vale-generic-bridge`, `webhook-handler`, a new Container Apps environment, Redis, ACR, Cosmos DB, Application Insights, Key Vault, Log Analytics, Service Bus, and Storage.

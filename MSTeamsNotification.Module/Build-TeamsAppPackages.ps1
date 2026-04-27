@@ -13,7 +13,8 @@
 
 param(
     [string]$AgentName = "",
-    [switch]$ValidateOnly
+    [switch]$ValidateOnly,
+    [switch]$CopilotOnly
 )
 
 $ErrorActionPreference = "Stop"
@@ -100,6 +101,89 @@ function Copy-MissingIcons([string]$targetDir) {
     }
 }
 
+function Get-NormalizedAppManifest([pscustomobject]$manifest, [string]$folderName, [bool]$hasDeclarative) {
+    $manifest.PSObject.Properties.Remove('packageName') | Out-Null
+
+    if ($CopilotOnly -and $hasDeclarative) {
+        foreach ($propertyName in @('bots', 'staticTabs', 'configurableTabs', 'composeExtensions', 'permissions', 'validDomains', 'webApplicationInfo', 'authorization')) {
+            $manifest.PSObject.Properties.Remove($propertyName) | Out-Null
+        }
+    }
+
+    if ($hasDeclarative) {
+        $manifest | Add-Member -NotePropertyName copilotAgents -NotePropertyValue ([ordered]@{
+            declarativeAgents = @(
+                [ordered]@{
+                    id = $folderName
+                    file = "declarative-agent-manifest.json"
+                }
+            )
+        }) -Force
+    } else {
+        $manifest.PSObject.Properties.Remove('copilotAgents') | Out-Null
+    }
+
+    return $manifest
+}
+
+function Get-NormalizedDeclarativeAgentManifest([pscustomobject]$manifest) {
+    $notes = New-Object System.Collections.Generic.List[string]
+
+    $rawCapabilities = $manifest.capabilities
+    $capabilities = New-Object System.Collections.Generic.List[object]
+    if ($rawCapabilities -is [System.Collections.IEnumerable] -and -not ($rawCapabilities -is [string]) -and -not ($rawCapabilities -is [System.Collections.IDictionary])) {
+        foreach ($capability in $rawCapabilities) {
+            if ($null -ne $capability) {
+                $capabilities.Add($capability)
+            }
+        }
+    } elseif ($rawCapabilities -is [System.Collections.IDictionary] -or $rawCapabilities -is [pscustomobject]) {
+        $webSearch = $rawCapabilities.web_search
+        $webSearchEnabled = $false
+        if ($webSearch -is [bool]) {
+            $webSearchEnabled = $webSearch
+        } elseif ($null -ne $webSearch -and $webSearch.enabled -eq $true) {
+            $webSearchEnabled = $true
+        }
+
+        if ($webSearchEnabled) {
+            $capabilities.Add([ordered]@{ name = "WebSearch" })
+        }
+
+        if ($null -ne $rawCapabilities.file_upload) {
+            $notes.Add("removed unsupported file_upload capability")
+        }
+    }
+
+    if ($capabilities.Count -gt 0) {
+        $manifest | Add-Member -NotePropertyName capabilities -NotePropertyValue @($capabilities.ToArray()) -Force
+    } else {
+        $manifest.PSObject.Properties.Remove('capabilities') | Out-Null
+    }
+
+    $rawActions = $manifest.actions
+    $validActions = New-Object System.Collections.Generic.List[object]
+    if ($rawActions -is [System.Collections.IEnumerable] -and -not ($rawActions -is [string])) {
+        foreach ($action in $rawActions) {
+            if ($null -ne $action -and $action.id -and $action.file) {
+                $validActions.Add($action)
+            }
+        }
+
+        if (@($rawActions).Count -ne $validActions.Count) {
+            $notes.Add("removed unsupported declarative actions without plugin manifest files")
+        }
+    }
+
+    if ($validActions.Count -gt 0) {
+        $manifest | Add-Member -NotePropertyName actions -NotePropertyValue @($validActions.ToArray()) -Force
+    } else {
+        $manifest.PSObject.Properties.Remove('actions') | Out-Null
+    }
+
+    return @($manifest, @($notes.ToArray()))
+}
+
 function Build-Package([string]$sourceDir, [string]$packageName) {
     # Validate JSON
     $manifestPath = Join-Path $sourceDir "manifest.json"
@@ -119,11 +203,40 @@ function Build-Package([string]$sourceDir, [string]$packageName) {
     # Ensure icons present (copy placeholder if missing)
     Copy-MissingIcons $sourceDir
 
+    $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json -ErrorAction Stop
+    $hasDeclarative = Test-Path $declarativePath
+    $normalizedManifest = Get-NormalizedAppManifest $manifest (Split-Path $sourceDir -Leaf) $hasDeclarative
+
+    $stagingDir = Join-Path ([System.IO.Path]::GetTempPath()) ([System.Guid]::NewGuid().ToString())
+    New-Item -ItemType Directory -Path $stagingDir | Out-Null
+
     # Create zip
-    $zipPath = Join-Path $OutputDir "$packageName.zip"
-    if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
-    Compress-Archive -Path "$sourceDir\*" -DestinationPath $zipPath -Force
-    return $true
+    try {
+        $normalizedManifest | ConvertTo-Json -Depth 32 | Set-Content -Path (Join-Path $stagingDir "manifest.json") -Encoding utf8
+
+        foreach ($asset in @("color.png", "outline.png")) {
+            Copy-Item (Join-Path $sourceDir $asset) (Join-Path $stagingDir $asset) -Force
+        }
+
+        if ($hasDeclarative) {
+            $declarativeManifest = Get-Content $declarativePath -Raw | ConvertFrom-Json -ErrorAction Stop
+            $normalizedDeclarative, $normalizeNotes = Get-NormalizedDeclarativeAgentManifest $declarativeManifest
+            foreach ($note in $normalizeNotes) {
+                Write-Host "    [COPILOT NORMALIZE] $note" -ForegroundColor DarkYellow
+            }
+            $normalizedDeclarative | ConvertTo-Json -Depth 32 | Set-Content -Path (Join-Path $stagingDir "declarative-agent-manifest.json") -Encoding utf8
+        }
+
+        $zipFileName = if ($CopilotOnly -and $hasDeclarative) { "$packageName-copilot.zip" } else { "$packageName.zip" }
+        $zipPath = Join-Path $OutputDir $zipFileName
+        if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+        Compress-Archive -Path "$stagingDir\*" -DestinationPath $zipPath -Force
+        return $true
+    } finally {
+        if (Test-Path $stagingDir) {
+            Remove-Item $stagingDir -Recurse -Force
+        }
+    }
 }
 
 # ---------------------------------------------------------------------------

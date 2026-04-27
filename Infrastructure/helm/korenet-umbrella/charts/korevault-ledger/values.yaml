@@ -3,6 +3,7 @@ image:
   repository: korenetsacr.azurecr.io/korevault-ledger
   pullPolicy: Always
   tag: 7.7.7
+  digest: sha256:a64a0285bfcbc66bcc44a30c270d376a6f6f4635bfab1ec54015990cf7a7699d
 imagePullSecrets:
 - name: acr-secret
 service:
@@ -16,7 +17,7 @@ ingress:
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/backend-protocol: GRPC
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/enable-http2: 'true'
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
   hosts:

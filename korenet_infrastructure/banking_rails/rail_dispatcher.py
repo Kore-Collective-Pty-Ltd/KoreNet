@@ -404,6 +404,10 @@ class RailDispatcher:
                     error_code="BENEFICIARY_INVALID",
                     error_message="; ".join(validation.get("errors", [])),
                 )
+            normalized_branch = validation.get("normalized_branch")
+            if normalized_branch and normalized_branch != request.beneficiary_branch:
+                request = copy.copy(request)
+                request.beneficiary_branch = normalized_branch
 
         # Apply rail override if specified (copy to avoid mutating caller's object)
         if rail_override:
