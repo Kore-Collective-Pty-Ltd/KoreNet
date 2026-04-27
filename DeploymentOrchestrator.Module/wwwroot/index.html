@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KoreNet Deployment Orchestrator</title>
+    <style>
+        :root {
+            --bg: #08131a;
+            --bg-elevated: #10222c;
+            --bg-panel: rgba(16, 34, 44, 0.88);
+            --ink: #edf6f2;
+            --muted: #8bb2a5;
+            --line: rgba(139, 178, 165, 0.22);
+            --accent: #2fd6a3;
+            --accent-2: #f7b955;
+            --danger: #ff7c6b;
+            --shadow: 0 24px 80px rgba(0, 0, 0, 0.32);
+            --radius: 20px;
+            --font-ui: "Aptos", "Segoe UI Variable Display", "Bahnschrift", "Trebuchet MS", sans-serif;
+            --font-mono: "Cascadia Code", "Consolas", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: var(--font-ui);
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(47, 214, 163, 0.18), transparent 32%),
+                radial-gradient(circle at right 15%, rgba(247, 185, 85, 0.14), transparent 28%),
+                linear-gradient(160deg, #071015 0%, #0a1922 48%, #071015 100%);
+        }
+
+        .shell {
+            width: min(1440px, calc(100% - 32px));
+            margin: 24px auto 40px;
+        }
+
+        .hero {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: 1.4fr 0.8fr;
+            padding: 28px;
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            background: linear-gradient(135deg, rgba(14, 31, 40, 0.96), rgba(7, 18, 24, 0.92));
+            box-shadow: var(--shadow);
+        }
+
+        .eyebrow {
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--accent);
+            font-size: 0.76rem;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2rem, 4vw, 4rem);
+            line-height: 0.95;
+        }
+
+        .hero p {
+            margin: 14px 0 0;
+            color: var(--muted);
+            max-width: 68ch;
+            line-height: 1.6;
+        }
+
+        .hero-card {
+            padding: 18px;
+            border-radius: var(--radius);
+            border: 1px solid var(--line);
+            background: rgba(9, 19, 25, 0.86);
+        }
+
+        .hero-card strong {
+            display: block;
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+        }
+
+        .hero-card small {
+            display: block;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .hero-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 16px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: 700;
+            color: var(--ink);
+            border: 1px solid var(--line);
+            background: rgba(9, 19, 25, 0.72);
+        }
+
+        .grid {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: 1.15fr 0.85fr;
+            margin-top: 20px;
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+        }
+
+        .spaced-status {
+            margin-top: 18px;
+        }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 22px 12px;
+        }
+
+        .panel-head h2 {
+            margin: 0;
+            font-size: 1.15rem;
+        }
+
+        .panel-head span {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .panel-body {
+            padding: 0 22px 22px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .field,
+        .field-wide {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field-wide {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        input,
+        textarea,
+        pre {
+            width: 100%;
+            border: 1px solid rgba(139, 178, 165, 0.18);
+            border-radius: 16px;
+            background: rgba(3, 10, 14, 0.86);
+            color: var(--ink);
+            font-family: var(--font-mono);
+            font-size: 0.92rem;
+        }
+
+        input,
+        textarea {
+            padding: 14px 16px;
+        }
+
+        textarea {
+            min-height: 420px;
+            resize: vertical;
+            line-height: 1.45;
+        }
+
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        button {
+            appearance: none;
+            border: 0;
+            border-radius: 999px;
+            padding: 12px 18px;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            color: #04201a;
+            background: linear-gradient(135deg, var(--accent), #7af0cc);
+            transition: transform 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
+            box-shadow: 0 12px 28px rgba(47, 214, 163, 0.18);
+        }
+
+        button.secondary {
+            color: var(--ink);
+            background: linear-gradient(135deg, #20404d, #17313d);
+            box-shadow: none;
+        }
+
+        button.warn {
+            color: #221201;
+            background: linear-gradient(135deg, var(--accent-2), #ffd890);
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: progress;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 6px 0 18px;
+        }
+
+        .chip {
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: rgba(13, 28, 35, 0.85);
+            border: 1px solid var(--line);
+            min-width: 116px;
+        }
+
+        .chip strong {
+            display: block;
+            font-size: 1.1rem;
+        }
+
+        .chip span {
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+
+        .status {
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: rgba(13, 28, 35, 0.85);
+            border: 1px solid var(--line);
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .status.good {
+            border-color: rgba(47, 214, 163, 0.4);
+            color: #b6f2df;
+        }
+
+        .status.bad {
+            border-color: rgba(255, 124, 107, 0.4);
+            color: #ffd6cf;
+        }
+
+        .detail-list {
+            display: grid;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .detail-list article {
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: rgba(7, 18, 24, 0.82);
+            border: 1px solid var(--line);
+        }
+
+        .detail-list h3 {
+            margin: 0 0 8px;
+            font-size: 0.95rem;
+        }
+
+        .detail-list p,
+        .detail-list li {
+            color: var(--muted);
+            line-height: 1.55;
+            margin: 0;
+        }
+
+        .detail-list ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        pre {
+            margin: 0;
+            padding: 16px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            min-height: 180px;
+            overflow: auto;
+        }
+
+        .log {
+            min-height: 280px;
+        }
+
+        .footer-note {
+            margin-top: 18px;
+            color: var(--muted);
+            font-size: 0.88rem;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 1080px) {
+            .hero,
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .shell {
+                width: min(100% - 20px, 1440px);
+                margin-top: 10px;
+            }
+
+            .hero,
+            .panel-head,
+            .panel-body {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <section class="hero">
+            <div>
+                <div class="eyebrow">KoreNet Production Console</div>
+                <h1>Deployment Orchestrator Interface</h1>
+                <p>Operate chain, smart-contract, bridge, token, coin, and M1 deployment flows from one browser surface. Fetch the live preset, fill operator values, inspect health, and submit orchestrated deployments without hand-building JSON.</p>
+                <div class="hero-actions">
+                    <a class="hero-link" href="/registry.html">Open Asset And SWIFT Registry</a>
+                    <a class="hero-link" href="/swagger/index.html">Open Swagger</a>
+                </div>
+            </div>
+            <div class="hero-card">
+                <strong>Swift included</strong>
+                <small>The right-hand panel produces a working Swift client example using the same request body and bearer token you enter here, so iOS or server-side Swift integrations can call the orchestrator directly.</small>
+            </div>
+        </section>
+
+        <section class="grid">
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>Operator Console</h2>
+                        <span>Live against the currently hosted origin</span>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="controls">
+                        <div class="field-wide">
+                            <label for="baseUrl">Base URL</label>
+                            <input id="baseUrl" type="text">
+                        </div>
+                        <div class="field-wide">
+                            <label for="token">JWT bearer token</label>
+                            <input id="token" type="password" placeholder="Paste a valid orchestrator JWT here">
+                        </div>
+                        <div class="field">
+                            <label for="lickSignature">Lick signature placeholder</label>
+                            <input id="lickSignature" type="text" placeholder="env:KORE_LICK_SIGNATURE">
+                        </div>
+                        <div class="field-wide">
+                            <label for="requestBody">Deployment request JSON</label>
+                            <textarea id="requestBody" spellcheck="false"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="button-row">
+                        <button id="healthButton" class="secondary" type="button">Check Health</button>
+                        <button id="presetButton" type="button">Load Preset Plan</button>
+                        <button id="applyLickButton" class="secondary" type="button">Apply LICK Value</button>
+                        <button id="deployButton" class="warn" type="button">Submit Deploy-All</button>
+                    </div>
+
+                    <div id="statusBox" class="status spaced-status">Idle. Load the preset plan first, replace remaining placeholders, then submit the request.</div>
+
+                    <div class="chips" id="summaryChips">
+                        <div class="chip"><strong>0</strong><span>Tokens</span></div>
+                        <div class="chip"><strong>0</strong><span>Coins</span></div>
+                        <div class="chip"><strong>0</strong><span>M1 Jobs</span></div>
+                        <div class="chip"><strong>0</strong><span>Notes</span></div>
+                    </div>
+
+                    <pre id="responseLog" class="log">No response yet.</pre>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>Guidance and Swift</h2>
+                        <span>Generated from the current editor state</span>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="detail-list">
+                        <article>
+                            <h3>Preset status</h3>
+                            <p id="presetMeta">No preset loaded yet.</p>
+                        </article>
+                        <article>
+                            <h3>Unresolved operator fields</h3>
+                            <ul id="unresolvedList">
+                                <li>Load a preset to see remaining operator inputs.</li>
+                            </ul>
+                        </article>
+                        <article>
+                            <h3>cURL</h3>
+                            <pre id="curlSnippet"></pre>
+                        </article>
+                        <article>
+                            <h3>Swift client</h3>
+                            <pre id="swiftSnippet"></pre>
+                        </article>
+                    </div>
+                    <p class="footer-note">For production, use the real public hostname for the browser console. Browsers cannot override the HTTP Host header, so this UI should be served from the actual orchestrator hostname rather than an ingress IP workaround.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const baseUrlInput = document.getElementById('baseUrl');
+        const tokenInput = document.getElementById('token');
+        const lickInput = document.getElementById('lickSignature');
+        const requestBodyInput = document.getElementById('requestBody');
+        const healthButton = document.getElementById('healthButton');
+        const presetButton = document.getElementById('presetButton');
+        const applyLickButton = document.getElementById('applyLickButton');
+        const deployButton = document.getElementById('deployButton');
+        const statusBox = document.getElementById('statusBox');
+        const responseLog = document.getElementById('responseLog');
+        const unresolvedList = document.getElementById('unresolvedList');
+        const presetMeta = document.getElementById('presetMeta');
+        const summaryChips = document.getElementById('summaryChips');
+        const curlSnippet = document.getElementById('curlSnippet');
+        const swiftSnippet = document.getElementById('swiftSnippet');
+
+        let latestPreset = null;
+
+        function setBusy(isBusy) {
+            for (const button of [healthButton, presetButton, applyLickButton, deployButton]) {
+                button.disabled = isBusy;
+            }
+        }
+
+        function getHeaders(includeAuth = true) {
+            const headers = { 'Content-Type': 'application/json' };
+            const token = tokenInput.value.trim();
+
+            if (includeAuth && token) {
+                headers.Authorization = `Bearer ${token}`;
+            }
+
+            return headers;
+        }
+
+        function setStatus(message, mode = 'neutral') {
+            statusBox.textContent = message;
+            statusBox.className = `status${mode === 'good' ? ' good' : mode === 'bad' ? ' bad' : ''}`;
+        }
+
+        function safeParseRequest() {
+            try {
+                return JSON.parse(requestBodyInput.value || '{}');
+            } catch {
+                return null;
+            }
+        }
+
+        function renderSummaryFromRequest(request) {
+            const tokens = Array.isArray(request?.tokens) ? request.tokens.length : 0;
+            const coins = Array.isArray(request?.coins) ? request.coins.length : 0;
+            const m1 = Array.isArray(request?.m1Deployments) ? request.m1Deployments.length : 0;
+            const notes = Array.isArray(latestPreset?.notes) ? latestPreset.notes.length : 0;
+            summaryChips.innerHTML = `
+                <div class="chip"><strong>${tokens}</strong><span>Tokens</span></div>
+                <div class="chip"><strong>${coins}</strong><span>Coins</span></div>
+                <div class="chip"><strong>${m1}</strong><span>M1 Jobs</span></div>
+                <div class="chip"><strong>${notes}</strong><span>Notes</span></div>`;
+        }
+
+        function renderUnresolvedFields(fields) {
+            if (!fields || fields.length === 0) {
+                unresolvedList.innerHTML = '<li>No unresolved fields reported by the preset.</li>';
+                return;
+            }
+
+            unresolvedList.innerHTML = fields.map(field => `<li>${field}</li>`).join('');
+        }
+
+        function updateCodeSnippets() {
+            const baseUrl = baseUrlInput.value.trim().replace(/\/$/, '');
+            const token = tokenInput.value.trim() || '<JWT_TOKEN>';
+            const requestText = requestBodyInput.value.trim() || '{\n  "lickSignature": "<FILL_ME>"\n}';
+            const escapedBody = requestText.replace(/'/g, `'"'"'`);
+            const escapedSwiftBody = JSON.stringify(requestText);
+
+            curlSnippet.textContent = [
+                `curl -X POST "${baseUrl}/api/v1/deployment-orchestrator/deploy-all" \\`,
+                `  -H "Authorization: Bearer ${token}" \\`,
+                '  -H "Content-Type: application/json" \\',
+                `  --data '${escapedBody}'`
+            ].join('\n');
+
+            swiftSnippet.textContent = [
+                'import Foundation',
+                '',
+                `let endpoint = URL(string: "${baseUrl}/api/v1/deployment-orchestrator/deploy-all")!`,
+                'var request = URLRequest(url: endpoint)',
+                'request.httpMethod = "POST"',
+                `request.setValue("Bearer ${token}", forHTTPHeaderField: "Authorization")`,
+                'request.setValue("application/json", forHTTPHeaderField: "Content-Type")',
+                `request.httpBody = ${escapedSwiftBody}.data(using: .utf8)`,
+                '',
+                'URLSession.shared.dataTask(with: request) { data, response, error in',
+                '    if let error {',
+                '        print("deployment failed:", error)',
+                '        return',
+                '    }',
+                '',
+                '    if let http = response as? HTTPURLResponse {',
+                '        print("status:", http.statusCode)',
+                '    }',
+                '',
+                '    if let data, let text = String(data: data, encoding: .utf8) {',
+                '        print(text)',
+                '    }',
+                '}.resume()'
+            ].join('\n');
+        }
+
+        function syncRequestSummary() {
+            const parsed = safeParseRequest();
+            renderSummaryFromRequest(parsed || {});
+            updateCodeSnippets();
+        }
+
+        async function callApi(path, options = {}) {
+            const baseUrl = baseUrlInput.value.trim().replace(/\/$/, '');
+            const response = await fetch(`${baseUrl}${path}`, options);
+            const text = await response.text();
+            let data = text;
+
+            try {
+                data = JSON.parse(text);
+            } catch {
+                // Keep text when response is not JSON.
+            }
+
+            if (!response.ok) {
+                throw new Error(typeof data === 'string' ? data : JSON.stringify(data, null, 2));
+            }
+
+            return data;
+        }
+
+        async function loadPreset() {
+            setBusy(true);
+            setStatus('Loading live preset plan...', 'neutral');
+
+            try {
+                const preset = await callApi('/api/v1/deployment-orchestrator/preset-plan', {
+                    method: 'GET',
+                    headers: getHeaders(true)
+                });
+
+                latestPreset = preset;
+                requestBodyInput.value = JSON.stringify(preset.requestTemplate, null, 2);
+                lickInput.value = preset.requestTemplate.lickSignature || '';
+                presetMeta.textContent = `Generated ${preset.generatedAt} using ${preset.filesUsed.length} evidence files.`;
+                renderUnresolvedFields(preset.unresolvedFields || []);
+                responseLog.textContent = JSON.stringify(preset, null, 2);
+                setStatus('Preset plan loaded. Replace env: placeholders before submitting.', 'good');
+                syncRequestSummary();
+            } catch (error) {
+                responseLog.textContent = String(error);
+                setStatus('Preset plan request failed. Check the JWT token and base URL.', 'bad');
+            } finally {
+                setBusy(false);
+            }
+        }
+
+        async function checkHealth() {
+            setBusy(true);
+            setStatus('Checking orchestrator health...', 'neutral');
+
+            try {
+                const health = await callApi('/api/v1/deployment-orchestrator/health', {
+                    method: 'GET',
+                    headers: getHeaders(false)
+                });
+                responseLog.textContent = JSON.stringify(health, null, 2);
+                setStatus('Health check succeeded.', 'good');
+            } catch (error) {
+                responseLog.textContent = String(error);
+                setStatus('Health check failed.', 'bad');
+            } finally {
+                setBusy(false);
+            }
+        }
+
+        function applyLickSignature() {
+            const parsed = safeParseRequest();
+            if (!parsed) {
+                setStatus('Request JSON is invalid. Fix the editor content before applying the LICK value.', 'bad');
+                return;
+            }
+
+            parsed.lickSignature = lickInput.value.trim();
+            requestBodyInput.value = JSON.stringify(parsed, null, 2);
+            setStatus('LICK value applied to the request body.', 'good');
+            syncRequestSummary();
+        }
+
+        async function submitDeployAll() {
+            const parsed = safeParseRequest();
+            if (!parsed) {
+                setStatus('Request JSON is invalid. Fix the editor content before submitting.', 'bad');
+                return;
+            }
+
+            setBusy(true);
+            setStatus('Submitting deployment orchestration request...', 'neutral');
+
+            try {
+                const result = await callApi('/api/v1/deployment-orchestrator/deploy-all', {
+                    method: 'POST',
+                    headers: getHeaders(true),
+                    body: JSON.stringify(parsed)
+                });
+                responseLog.textContent = JSON.stringify(result, null, 2);
+                setStatus('Deploy-all request completed. Inspect step-level results in the response log.', 'good');
+            } catch (error) {
+                responseLog.textContent = String(error);
+                setStatus('Deploy-all request failed. Inspect the response log for validation or downstream errors.', 'bad');
+            } finally {
+                setBusy(false);
+            }
+        }
+
+        baseUrlInput.value = window.location.origin;
+        requestBodyInput.value = JSON.stringify({
+            lickSignature: '',
+            continueOnFailure: false,
+            deployChains: true,
+            deploySmartContracts: true,
+            deployBridges: true,
+            tokens: [],
+            coins: [],
+            m1Deployments: []
+        }, null, 2);
+
+        for (const element of [baseUrlInput, tokenInput, requestBodyInput]) {
+            element.addEventListener('input', syncRequestSummary);
+        }
+
+        healthButton.addEventListener('click', checkHealth);
+        presetButton.addEventListener('click', loadPreset);
+        applyLickButton.addEventListener('click', applyLickSignature);
+        deployButton.addEventListener('click', submitDeployAll);
+
+        syncRequestSummary();
+    </script>
+</body>
+</html>

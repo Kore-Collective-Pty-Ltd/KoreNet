@@ -158,6 +158,7 @@ spec:
   tls:
     - hosts:
         - rpc.korenet.cloud
+        - korechain-rpc.kore.korenet.cloud
       secretName: wildcardcloudcert
   rules:
     - host: rpc.korenet.cloud
@@ -170,6 +171,16 @@ spec:
                 name: korechain-rpc
                 port:
                   number: 8545
+    - host: korechain-rpc.kore.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                  name: korechain-rpc
+                  port:
+                    number: 8545
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress

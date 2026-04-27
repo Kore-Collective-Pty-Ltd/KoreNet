@@ -49,6 +49,13 @@
     "version": "7.7.7"
   },
   {
+    "name": "credential-lifecycle",
+    "path": "CredentialLifecycle.Host",
+    "dockerfile": "CredentialLifecycle.Host/Dockerfile",
+    "image": "korenetsacr.azurecr.io/credential-lifecycle",
+    "version": "7.7.7"
+  },
+  {
     "name": "cardportal",
     "path": "CardManagementPortal.Module",
     "dockerfile": "CardManagementPortal.Module/Dockerfile",
