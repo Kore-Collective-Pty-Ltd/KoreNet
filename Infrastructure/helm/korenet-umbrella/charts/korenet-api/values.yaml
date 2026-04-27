@@ -485,14 +485,7 @@ env:
 configMapRefs: []
 secretRefs:
 - korenet-secrets
-livenessProbe:
-  httpGet:
-    path: /health/live
-    port: 8080
-  initialDelaySeconds: 15
-  periodSeconds: 10
-  timeoutSeconds: 5
-  failureThreshold: 3
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/ready

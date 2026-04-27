@@ -231,12 +231,7 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-livenessProbe:
-  httpGet:
-    path: /api/v1/eib/health
-    port: 8080
-  initialDelaySeconds: 30
-  periodSeconds: 10
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /api/v1/eib/health

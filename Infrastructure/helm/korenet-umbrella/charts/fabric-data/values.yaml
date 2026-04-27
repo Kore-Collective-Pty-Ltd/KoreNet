@@ -291,15 +291,7 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-livenessProbe:
-  exec:
-    command:
-    - /bin/grpc_health_probe
-    - -addr=:50051
-  initialDelaySeconds: 15
-  periodSeconds: 10
-  timeoutSeconds: 5
-  failureThreshold: 3
+livenessProbe: {}
 readinessProbe:
   exec:
     command:

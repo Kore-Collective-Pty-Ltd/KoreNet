@@ -38,12 +38,7 @@ resources:
   requests:
     cpu: 1000m
     memory: 1Gi
-livenessProbe:
-  httpGet:
-    path: /health/live
-    port: 8080
-  initialDelaySeconds: 30
-  periodSeconds: 10
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/live
