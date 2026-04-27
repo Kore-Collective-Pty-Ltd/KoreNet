@@ -32,7 +32,7 @@ spec:
               service:
                 name: {{ include "korevault-ledger.fullname" $ }}
                 port:
-                  number: {{ $.Values.service.grpcPort }}
+                  number: {{ $.Values.service.port }}
           {{- end }}
     {{- end }}
 {{- end }}

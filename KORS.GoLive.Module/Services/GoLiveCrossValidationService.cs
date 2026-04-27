@@ -79,14 +79,8 @@ public class GoLiveCrossValidationService : IGoLiveCrossValidationService
     {
         _logger.LogInformation("[CrossValidation] Pipeline starting — sending start notification via Graph API");
 
-        try
-        {
-            await _graphApiService.NotifyGoLiveStartAsync(ct);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "[CrossValidation] Graph API start notification failed — continuing pipeline");
-        }
+        var notification = await _graphApiService.NotifyGoLiveStartAsync(ct);
+        EnsureGraphNotification(notification, "Graph API start notification");
 
         await _auditTrail.LogAsync("GoLiveCrossValidationPipelineStart", new
         {
@@ -98,13 +92,13 @@ public class GoLiveCrossValidationService : IGoLiveCrossValidationService
     {
         _logger.LogInformation("[CrossValidation] Section {Section} ({Name}) starting", sectionNumber, sectionName);
 
-        // Emit UV start event and publish to Service Bus in parallel
-        var uvTask = SafeExecuteAsync(() => _uvService.EmitSectionStartEventAsync(sectionNumber, sectionName, ct),
-            "UV section start");
-        var sbTask = SafeExecuteAsync(() => _serviceBusService.PublishSectionStartAsync(sectionNumber, sectionName, ct),
-            "ServiceBus section start");
+        var uvTask = _uvService.EmitSectionStartEventAsync(sectionNumber, sectionName, ct);
+        var sbTask = _serviceBusService.PublishSectionStartAsync(sectionNumber, sectionName, ct);
 
         await Task.WhenAll(uvTask, sbTask);
+
+        EnsureUvSectionEvent(await uvTask, $"UV section start for Section {sectionNumber}");
+        EnsureServiceBusPublish(await sbTask, $"Service Bus section start for Section {sectionNumber}");
     }
 
     public async Task OnSectionCompleteAsync(
@@ -119,7 +113,7 @@ public class GoLiveCrossValidationService : IGoLiveCrossValidationService
 
         // Sign with LICK using the section's designated variant
         var variant = _lickService.DetermineVariantForSection(sectionNumber);
-        var lickTask = SafeExecuteAsync(async () =>
+        var lickTask = Task.Run(async () =>
         {
             var payload = System.Text.Json.JsonSerializer.Serialize(new
             {
@@ -129,33 +123,30 @@ public class GoLiveCrossValidationService : IGoLiveCrossValidationService
                 timestamp = DateTime.UtcNow
             });
             var sig = await _lickService.SignSectionAsync(sectionNumber, sectionName, payload, variant, ct);
+            EnsureLickSignature(sig, $"LICK section signing for Section {sectionNumber}");
 
-            // Publish LICK security event to Service Bus
-            await _serviceBusService.PublishLickSecurityEventAsync(
+            var securityEvent = await _serviceBusService.PublishLickSecurityEventAsync(
                 "LICK_SECTION_SIGNED", sectionNumber, variant, sig.Success, ct);
+            EnsureServiceBusPublish(securityEvent, $"Service Bus LICK security event for Section {sectionNumber}");
 
             return sig;
-        }, "LICK section signing");
+        }, ct);
 
-        // Emit UV complete event
-        var uvTask = SafeExecuteAsync(
-            () => _uvService.EmitSectionCompleteEventAsync(sectionNumber, sectionName, success, sectionData, ct),
-            "UV section complete");
+        var uvTask = _uvService.EmitSectionCompleteEventAsync(sectionNumber, sectionName, success, sectionData, ct);
 
-        // Publish to Service Bus
-        var sbTask = SafeExecuteAsync(
-            () => _serviceBusService.PublishSectionCompleteAsync(sectionNumber, sectionName, success, sectionData, ct),
-            "ServiceBus section complete");
+        var sbTask = _serviceBusService.PublishSectionCompleteAsync(sectionNumber, sectionName, success, sectionData, ct);
 
         await Task.WhenAll(lickTask, uvTask, sbTask);
 
-        // If section failed, send Graph API notification
+        EnsureLickSignature(await lickTask, $"LICK section signing for Section {sectionNumber}");
+        EnsureUvSectionEvent(await uvTask, $"UV section complete for Section {sectionNumber}");
+        EnsureServiceBusPublish(await sbTask, $"Service Bus section complete for Section {sectionNumber}");
+
         if (!success)
         {
-            await SafeExecuteAsync(
-                () => _graphApiService.NotifySectionFailureAsync(
-                    sectionNumber, sectionName, sectionData?.GetValueOrDefault("error")?.ToString() ?? "Section failed", ct),
-                "Graph API section failure notification");
+            var notification = await _graphApiService.NotifySectionFailureAsync(
+                sectionNumber, sectionName, sectionData?.GetValueOrDefault("error")?.ToString() ?? "Section failed", ct);
+            EnsureGraphNotification(notification, $"Graph API section failure notification for Section {sectionNumber}");
         }
     }
 
@@ -165,18 +156,15 @@ public class GoLiveCrossValidationService : IGoLiveCrossValidationService
     {
         _logger.LogInformation("[CrossValidation] Broadcasting {Count} corridor activations", activations.Count);
 
-        // Broadcast to UV, Service Bus, and Graph API in parallel
-        var uvTask = SafeExecuteAsync(
-            () => _uvService.BroadcastCorridorActivationsAsync(activations, ct),
-            "UV corridor broadcast");
-        var sbTask = SafeExecuteAsync(
-            () => _serviceBusService.PublishCorridorActivationsAsync(activations, ct),
-            "ServiceBus corridor publish");
-        var graphTask = SafeExecuteAsync(
-            () => _graphApiService.NotifyCorridorActivationsAsync(activations, ct),
-            "Graph API corridor notification");
+        var uvTask = _uvService.BroadcastCorridorActivationsAsync(activations, ct);
+        var sbTask = _serviceBusService.PublishCorridorActivationsAsync(activations, ct);
+        var graphTask = _graphApiService.NotifyCorridorActivationsAsync(activations, ct);
 
         await Task.WhenAll(uvTask, sbTask, graphTask);
+
+        EnsureUvBroadcast(await uvTask, "UV corridor broadcast");
+        EnsureServiceBusBatch(await sbTask, "Service Bus corridor publish");
+        EnsureGraphNotification(await graphTask, "Graph API corridor notification");
     }
 
     public async Task<GoLiveCrossValidationResult> OnReportGeneratedAsync(
@@ -186,58 +174,32 @@ public class GoLiveCrossValidationService : IGoLiveCrossValidationService
         _logger.LogInformation("[CrossValidation] Report {ReportId} generated — running full cross-validation",
             report.ReportId);
 
-        // 1. Generate LICK variant matrix (signs all 16 sections with full variant matrix)
-        LickVariantMatrix? lickMatrix = null;
-        try
-        {
-            lickMatrix = await _lickService.GenerateVariantMatrixAsync(report, ct);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "[CrossValidation] LICK variant matrix generation failed");
-            lickMatrix = new LickVariantMatrix
-            {
-                ReportId = report.ReportId,
-                GeneratedAt = DateTime.UtcNow
-            };
-        }
+        var lickMatrix = await _lickService.GenerateVariantMatrixAsync(report, ct);
+        EnsureLickMatrix(lickMatrix);
 
-        // 2. Broadcast report via UV and Service Bus in parallel
-        UvBroadcastSummary? uvBroadcast = null;
-        ServiceBusGoLiveSummary? sbSummary = null;
-        GraphApiGoLiveSummary? graphSummary = null;
-
-        var uvTask = SafeExecuteAsync(async () =>
-        {
-            uvBroadcast = await _uvService.BroadcastGoLiveReportAsync(report, ct);
-            return uvBroadcast;
-        }, "UV report broadcast");
-
-        var sbTask = SafeExecuteAsync(async () =>
-        {
-            await _serviceBusService.PublishGoLiveReportAsync(report, ct);
-            sbSummary = _serviceBusService.GetPublishSummary();
-            return sbSummary;
-        }, "ServiceBus report publish");
-
-        var graphTask = SafeExecuteAsync(async () =>
-        {
-            await _graphApiService.NotifyGoLiveReportAsync(report, ct);
-            graphSummary = _graphApiService.GetNotificationSummary();
-            return graphSummary;
-        }, "Graph API report notification");
+        var uvTask = _uvService.BroadcastGoLiveReportAsync(report, ct);
+        var sbTask = _serviceBusService.PublishGoLiveReportAsync(report, ct);
+        var graphTask = _graphApiService.NotifyGoLiveReportAsync(report, ct);
 
         await Task.WhenAll(uvTask, sbTask, graphTask);
 
-        // Fill defaults if tasks failed
-        uvBroadcast ??= new UvBroadcastSummary { BroadcastedAt = DateTime.UtcNow };
-        sbSummary ??= _serviceBusService.GetPublishSummary();
-        graphSummary ??= _graphApiService.GetNotificationSummary();
+        var uvBroadcast = await uvTask;
+        var sbPublish = await sbTask;
+        var graphNotification = await graphTask;
+
+        EnsureUvBroadcast(uvBroadcast, "UV report broadcast");
+        EnsureServiceBusPublish(sbPublish, "Service Bus report publish");
+        EnsureGraphNotification(graphNotification, "Graph API report notification");
+
+        var sbSummary = _serviceBusService.GetPublishSummary();
+        var graphSummary = _graphApiService.GetNotificationSummary();
+        EnsureServiceBusSummary(sbSummary);
+        EnsureGraphSummary(graphSummary);
 
         var result = new GoLiveCrossValidationResult
         {
             ReportId = report.ReportId,
-            AllValid = lickMatrix.MultiSigValidation.IsValid,
+            AllValid = lickMatrix.MultiSigValidation.IsValid && sbSummary.FailedPublishes == 0 && graphSummary.FailedNotifications == 0,
             LickMatrix = lickMatrix,
             UvBroadcast = uvBroadcast,
             ServiceBusSummary = sbSummary,
@@ -266,41 +228,106 @@ public class GoLiveCrossValidationService : IGoLiveCrossValidationService
         return result;
     }
 
-    /// <summary>
-    /// Safely executes an async operation, logging warnings on failure but not throwing.
-    /// Integration events are non-blocking — the pipeline must not fail because of
-    /// Service Bus, Graph API, or UV availability issues.
-    /// </summary>
-    private async Task SafeExecuteAsync(Func<Task> action, string operationName)
+    private void EnsureLickSignature(LickSectionSignature signature, string operationName)
     {
-        try
+        if (!signature.Success)
         {
-            await action();
+            throw new InvalidOperationException($"{operationName} failed: {signature.ErrorMessage}");
         }
-        catch (OperationCanceledException)
+
+        if (string.IsNullOrWhiteSpace(signature.LickSignature))
         {
-            throw; // Propagate cancellation — don't swallow shutdown signals
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "[CrossValidation] {Operation} failed — continuing pipeline", operationName);
+            throw new InvalidOperationException($"{operationName} returned an empty LICK signature.");
         }
     }
 
-    private async Task<T?> SafeExecuteAsync<T>(Func<Task<T>> action, string operationName) where T : class
+    private void EnsureLickMatrix(LickVariantMatrix matrix)
     {
-        try
+        if (matrix.TotalSignaturesGenerated <= 0)
         {
-            return await action();
+            throw new InvalidOperationException("LICK variant matrix generation produced no signatures.");
         }
-        catch (OperationCanceledException)
+
+        if (!matrix.MultiSigValidation.IsValid)
         {
-            throw; // Propagate cancellation — don't swallow shutdown signals
+            throw new InvalidOperationException(
+                $"LICK multi-signature validation failed: {matrix.MultiSigValidation.ErrorMessage}");
         }
-        catch (Exception ex)
+    }
+
+    private void EnsureUvSectionEvent(UvSectionEvent sectionEvent, string operationName)
+    {
+        if (!sectionEvent.Success)
         {
-            _logger.LogWarning(ex, "[CrossValidation] {Operation} failed — continuing pipeline", operationName);
-            return null;
+            throw new InvalidOperationException($"{operationName} failed.");
+        }
+
+        if (sectionEvent.BroadcastCount <= 0 || sectionEvent.TargetSystems.Count == 0)
+        {
+            throw new InvalidOperationException($"{operationName} did not broadcast to any UV targets.");
+        }
+    }
+
+    private void EnsureUvBroadcast(UvBroadcastSummary broadcast, string operationName)
+    {
+        if (broadcast.TotalEvents <= 0)
+        {
+            throw new InvalidOperationException($"{operationName} produced no events.");
+        }
+
+        if (broadcast.FailedBroadcasts > 0 || broadcast.SuccessfulBroadcasts != broadcast.TotalEvents)
+        {
+            throw new InvalidOperationException(
+                $"{operationName} was incomplete: {broadcast.SuccessfulBroadcasts}/{broadcast.TotalEvents} succeeded.");
+        }
+    }
+
+    private void EnsureServiceBusPublish(ServiceBusPublishResult result, string operationName)
+    {
+        if (!result.Success)
+        {
+            throw new InvalidOperationException($"{operationName} failed: {result.ErrorMessage}");
+        }
+    }
+
+    private void EnsureServiceBusBatch(List<ServiceBusPublishResult> results, string operationName)
+    {
+        if (results.Count == 0)
+        {
+            throw new InvalidOperationException($"{operationName} produced no Service Bus events.");
+        }
+
+        var failures = results.Where(r => !r.Success).ToList();
+        if (failures.Count > 0)
+        {
+            throw new InvalidOperationException(
+                $"{operationName} failed for {failures.Count} messages. First error: {failures[0].ErrorMessage}");
+        }
+    }
+
+    private void EnsureServiceBusSummary(ServiceBusGoLiveSummary summary)
+    {
+        if (summary.FailedPublishes > 0)
+        {
+            throw new InvalidOperationException(
+                $"Service Bus summary contains {summary.FailedPublishes} failed publishes.");
+        }
+    }
+
+    private void EnsureGraphNotification(GraphEmailNotificationResult notification, string operationName)
+    {
+        if (!notification.Success)
+        {
+            throw new InvalidOperationException($"{operationName} failed: {notification.ErrorMessage}");
+        }
+    }
+
+    private void EnsureGraphSummary(GraphApiGoLiveSummary summary)
+    {
+        if (summary.FailedNotifications > 0)
+        {
+            throw new InvalidOperationException(
+                $"Graph API summary contains {summary.FailedNotifications} failed notifications.");
         }
     }
 }

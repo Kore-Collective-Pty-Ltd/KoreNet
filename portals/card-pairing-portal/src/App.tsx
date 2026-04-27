@@ -16,6 +16,7 @@ type WorkflowStep = {
 function App() {
   const [step, setStep] = useState<Step>('form')
   const [cardholderName, setCardholderName] = useState('')
+  const [holderKoreId, setHolderKoreId] = useState('')
   const [cardLast4, setCardLast4] = useState('')
   const [cardNetwork, setCardNetwork] = useState('Visa')
   const [currency, setCurrency] = useState('ZAR')
@@ -34,7 +35,7 @@ function App() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!cardholderName || !cardLast4 || cardLast4.length !== 4) {
+    if (!cardholderName || !holderKoreId || !cardLast4 || cardLast4.length !== 4) {
       setError('Please fill in all required fields. Card last 4 must be exactly 4 digits.')
       return
     }
@@ -90,7 +91,7 @@ function App() {
             vaultId,
             cardLast4,
             cardNetwork,
-            holderKoreId: cardholderName,
+            holderKoreId,
             currency,
             loadAmount: loadAmount / 100,
             noLimitTopUp: true,
@@ -143,6 +144,7 @@ function App() {
         cardLast4,
         cardNetwork,
         cardholderName,
+        holderKoreId,
         loadAmount: `${(loadAmount / 100).toLocaleString()} ${currency}`,
         fundingSource: 'vault-primary, no-limit top-up',
         orchestrationId: prodData.orchestrationId || '',
@@ -186,6 +188,17 @@ function App() {
                   required
                 />
               </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-1">Holder Kore ID *</label>
+                <input
+                  type="text"
+                  value={holderKoreId}
+                  onChange={e => setHolderKoreId(e.target.value)}
+                  placeholder="e.g. KORE-USER-001"
+                  className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  required
+                />
+              </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-1">Card Last 4 Digits *</label>
@@ -203,6 +216,7 @@ function App() {
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-1">Card Network</label>
                   <select
+                    title="Card Network"
                     value={cardNetwork}
                     onChange={e => setCardNetwork(e.target.value)}
                     className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
@@ -232,6 +246,8 @@ function App() {
                   <label className="block text-sm font-medium text-gray-300 mb-1">Load Amount (cents)</label>
                   <input
                     type="number"
+                    title="Load Amount"
+                    placeholder="50000000"
                     value={loadAmount}
                     onChange={e => setLoadAmount(Number(e.target.value))}
                     className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
@@ -241,6 +257,7 @@ function App() {
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-1">Currency</label>
                   <select
+                    title="Currency"
                     value={currency}
                     onChange={e => setCurrency(e.target.value)}
                     className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"

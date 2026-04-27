@@ -27,3 +27,12 @@ services:
       context: .
       remoteBuild: true
 
+  frontend:
+    project: ./frontend
+    language: js
+    host: containerapp
+    docker:
+      path: ./Dockerfile
+      context: .
+      remoteBuild: true
+

@@ -212,6 +212,18 @@
 
 .entity-admin .pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
 
+.entity-admin .report-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.entity-admin .report-section-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .entity-admin .detail-modal-overlay {
   position: fixed;
   inset: 0;

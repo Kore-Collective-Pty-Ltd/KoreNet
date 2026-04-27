@@ -71,7 +71,7 @@ namespace OmniView.Module.Services
             // KoreID integration: Repair job ID generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var repairJobId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             _logger.LogInformation("Starting Universal Visibility Repair {RepairJobId}", repairJobId);
 
             var result = new UniversalVisibilityRepairResult
@@ -414,7 +414,7 @@ namespace OmniView.Module.Services
                             // KoreID integration: Transaction ID generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var repairJobId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
 
                             credits.Add(new InvisibleCreditRecord
                             {

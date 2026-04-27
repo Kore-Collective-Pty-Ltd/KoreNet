@@ -227,7 +227,7 @@ CAPITEC_BUSINESS_PAYMENTS = [
         "name": "Capitec Business Nkeza Trading 100M ZAR",
         "beneficiary_name": "Nkeza trading and projects pty ltd",
         "account_number": "1051447178",
-        "branch_code": "450105",
+        "branch_code": "470010",
         "bank_name": "Capitec Bank",
         "swift_code": "CABLZAJJ",
         "address": "Johannesburg, South Africa",

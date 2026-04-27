@@ -28,7 +28,7 @@ def generate_capitec_100m_pack():
         "beneficiary_name": "Nkeza trading and projects pty ltd",
         "account_number": "1051447178",
         "bank_name": "Capitec Bank",
-        "branch_code": "450105",
+        "branch_code": "470010",
         "swift_code": "CABLZAJJ",
         "settlement_type": "T+0 Immediate Settlement",
         "source_name": "Capitec Bank - KoreNet Vault",

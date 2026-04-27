@@ -54,6 +54,11 @@ ALL_MODULES = [
     "corridor_mesh_engine",
 ]
 
+EXTRA_FAIL_GATED_MODULES = [
+    "korenet_infrastructure.persistence.pg_database",
+    "korenet_infrastructure.swift.swift_connector",
+]
+
 # Single source of truth: each banned pattern mapped to its category.
 # Adding a pattern here automatically includes it in the regex and in
 # the per-category counters (stubs_found / placeholders_found / simulators_found).
@@ -67,6 +72,10 @@ BANNED_PATTERN_CATEGORIES: Dict[str, str] = {
     "todo": "placeholders",
     "fixme": "placeholders",
     "hack": "placeholders",
+    "fallback": "simulators",
+    "in-memory": "simulators",
+    "in_memory": "simulators",
+    "simulation": "simulators",
     "simulator": "simulators",
     "mock": "simulators",
     "fake": "simulators",
@@ -194,6 +203,8 @@ class FailGateEnforcer:
     @staticmethod
     def _resolve_module_package(module_name: str) -> str:
         """Resolve a short module name to its fully-qualified package path."""
+        if module_name.startswith("korenet_infrastructure."):
+            return module_name
         if module_name in FailGateEnforcer._SOVEREIGN_MODULES:
             return f"korenet_infrastructure.sovereign.{module_name}"
         return f"korenet_infrastructure.services.{module_name}"
@@ -272,7 +283,8 @@ class FailGateEnforcer:
     def validate_all_modules(self) -> Dict[str, Any]:
         """Validate all modules — fail-gated."""
         results = []
-        for module_name in ALL_MODULES:
+        module_names = [*ALL_MODULES, *EXTRA_FAIL_GATED_MODULES]
+        for module_name in module_names:
             result = self.validate_module(module_name)
             results.append(result.to_dict())
 

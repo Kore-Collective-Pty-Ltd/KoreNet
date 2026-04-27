@@ -6688,6 +6688,31 @@ namespace KoreNet.API.Controllers
                         beneficiaryBic = request.BeneficiaryBic,
                         beneficiaryAccount = request.BeneficiaryAccount,
                         beneficiaryName = request.BeneficiaryName,
+                        validation = new
+                        {
+                            bicOnly = string.IsNullOrWhiteSpace(request.BeneficiaryAccount),
+                            beneficiaryBicValidated = !string.IsNullOrWhiteSpace(request.BeneficiaryBic),
+                            settlementType = request.SettlementType ?? "T0"
+                        },
+                        badges = new[]
+                        {
+                            "LIVE",
+                            "SWIFT",
+                            "MT103",
+                            "ORCHESTRATED",
+                            "CROSS_INTEGRATED",
+                            "VALIDATED",
+                            "MONITORED",
+                            "AUTOMATED",
+                            "GLOBAL_AUDIT",
+                            "WORLD_EXPERT",
+                            "GRANDMASTER",
+                            "QUANTUM",
+                            "SOVEREIGN",
+                            "SYMBOLIC",
+                            "PASSPORT",
+                            "CELESTIAL"
+                        },
                         lickAuthentication = new
                         {
                             level = result.LickAuthentication?.LevelDisplayName,
@@ -7047,7 +7072,7 @@ namespace KoreNet.API.Controllers
         public string? OrderingAccount { get; set; }
         public string? OrderingName { get; set; }
         public string BeneficiaryBic { get; set; } = string.Empty;
-        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string? BeneficiaryAccount { get; set; }
         public string BeneficiaryName { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string? Currency { get; set; }

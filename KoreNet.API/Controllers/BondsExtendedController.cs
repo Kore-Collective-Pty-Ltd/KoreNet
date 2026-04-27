@@ -4,7 +4,12 @@ using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
+using Fabric.Data.Data;
+using Fabric.Data.Entities;
 using KoreNet.API.Services;
 namespace KoreNet.API.Controllers
 {
@@ -17,13 +22,16 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<BondsExtendedController> _logger;
         private readonly IUniversalLickService _lickService;
         private readonly IUniversalVisibilityService _visibilityService;
+        private readonly FabricDbContext _dbContext;
 
         public BondsExtendedController(IBondsExtendedService bondsExtendedService, ILogger<BondsExtendedController> logger,
             IUniversalLickService lickService,
-            IUniversalVisibilityService visibilityService)
+            IUniversalVisibilityService visibilityService,
+            FabricDbContext dbContext)
         {
         _lickService = lickService;
         _visibilityService = visibilityService;
+        _dbContext = dbContext;
 
             _bondsExtendedService = bondsExtendedService;
             _logger = logger;
@@ -41,20 +49,62 @@ namespace KoreNet.API.Controllers
         [HttpPost("issue")]
         public async Task<IActionResult> IssueBond([FromBody] BondIssueRequest request)
         {
+            if (string.IsNullOrWhiteSpace(request.Issuer))
+            {
+                return BadRequest(new { error = "Issuer is required" });
+            }
+
+            if (request.FaceValue <= 0)
+            {
+                return BadRequest(new { error = "Face value must be greater than zero" });
+            }
+
+            if (!DateTime.TryParse(request.MaturityDate, out var maturityDate))
+            {
+                return BadRequest(new { error = "Maturity date is invalid" });
+            }
+
+            var issuedAt = DateTime.UtcNow;
+            var bondId = $"BND-{issuedAt:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+            var metadata = SerializeBondMetadata(request);
+
+            var record = new BondRecord
+            {
+                BondId = bondId,
+                BondType = request.BondType ?? "corporate",
+                FaceValue = request.FaceValue,
+                Currency = request.Currency,
+                Beneficiary = request.Issuer,
+                Counterparty = request.SourceBank,
+                Guarantor = request.DepositoryBank,
+                VaultId = string.IsNullOrWhiteSpace(request.VaultId) ? null : request.VaultId,
+                Status = "ACTIVE",
+                MaturityDate = maturityDate,
+                Metadata = metadata,
+                CreatedAt = issuedAt,
+                UpdatedAt = issuedAt
+            };
+
+            _dbContext.BondRecords.Add(record);
+            await _dbContext.SaveChangesAsync();
+
             return Ok(new
             {
                 success = true,
-                bondId = $"BND-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                bondType = request.BondType ?? "surety",
+                bondId = record.BondId,
+                bondNumber = record.BondId,
+                bondType = record.BondType,
                 faceValue = request.FaceValue,
                 currency = request.Currency,
                 issuer = request.Issuer,
                 maturityDate = request.MaturityDate,
                 couponRate = request.CouponRate,
-                contractAddress = $"0x{Guid.NewGuid():N}"[..42],
-                certificateHash = $"0x{Guid.NewGuid():N}",
-                status = "ISSUED",
-                issuedAt = DateTime.UtcNow.ToString("O")
+                sourceBank = request.SourceBank,
+                custodialBank = request.CustodialBank,
+                depositoryBank = request.DepositoryBank,
+                registrationVenue = request.RegistrationVenue,
+                status = "ACTIVE",
+                issuedAt = issuedAt.ToString("O")
             });
         }
 
@@ -70,11 +120,21 @@ namespace KoreNet.API.Controllers
         [HttpPost("{bondId}/call")]
         public async Task<IActionResult> CallBond(string bondId)
         {
+            var bond = await _dbContext.BondRecords.FirstOrDefaultAsync(b => b.BondId == bondId);
+            if (bond == null)
+            {
+                return NotFound(new { error = "Bond not found" });
+            }
+
+            bond.Status = "CALLED";
+            bond.UpdatedAt = DateTime.UtcNow;
+            await _dbContext.SaveChangesAsync();
+
             return Ok(new
             {
                 success = true,
                 bondId,
-                callId = $"BCALL-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                callId = $"BCALL-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}",
                 status = "CALLED",
                 settlementDate = DateTime.UtcNow.AddDays(2).ToString("yyyy-MM-dd"),
                 calledAt = DateTime.UtcNow.ToString("O")
@@ -93,14 +153,30 @@ namespace KoreNet.API.Controllers
         [HttpPost("{bondId}/redeem")]
         public async Task<IActionResult> RedeemBond(string bondId)
         {
+            var bond = await _dbContext.BondRecords.FirstOrDefaultAsync(b => b.BondId == bondId);
+            if (bond == null)
+            {
+                return NotFound(new { error = "Bond not found" });
+            }
+
+            bond.Status = "CLAIMED";
+            bond.UpdatedAt = DateTime.UtcNow;
+            await _dbContext.SaveChangesAsync();
+
             return Ok(new
             {
                 success = true,
                 bondId,
-                redemptionId = $"BRDM-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                status = "REDEEMED",
+                redemptionId = $"BRDM-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}",
+                status = "CLAIMED",
                 redeemedAt = DateTime.UtcNow.ToString("O")
             });
+        }
+
+        [HttpPost("{bondId}/claim")]
+        public Task<IActionResult> ClaimBond(string bondId)
+        {
+            return RedeemBond(bondId);
         }
 
         /// <summary>
@@ -115,11 +191,19 @@ namespace KoreNet.API.Controllers
         [HttpGet("{bondId}")]
         public async Task<IActionResult> GetBond(string bondId)
         {
+            var record = await _dbContext.BondRecords.AsNoTracking().FirstOrDefaultAsync(b => b.BondId == bondId);
+            if (record == null)
+            {
+                return NotFound(new { error = "Bond not found" });
+            }
+
+            var metadata = ParseBondMetadata(record.Metadata);
+            var bond = MapBond(record, metadata);
+
             return Ok(new
             {
                 success = true,
-                bondId,
-                status = "ACTIVE",
+                bond,
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -135,11 +219,20 @@ namespace KoreNet.API.Controllers
         [HttpGet("portfolio")]
         public async Task<IActionResult> GetPortfolio()
         {
+            var records = await _dbContext.BondRecords
+                .AsNoTracking()
+                .OrderByDescending(b => b.CreatedAt)
+                .ToListAsync();
+
+            var bonds = records
+                .Select(record => MapBond(record, ParseBondMetadata(record.Metadata)))
+                .ToArray();
+
             return Ok(new
             {
                 success = true,
-                bonds = Array.Empty<object>(),
-                totalValue = 0m,
+                bonds,
+                totalValue = bonds.Sum(bond => bond.CurrentValue),
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -156,14 +249,130 @@ namespace KoreNet.API.Controllers
         [HttpPost("{bondId}/coupon-payment")]
         public async Task<IActionResult> CouponPayment(string bondId)
         {
+            var bond = await _dbContext.BondRecords.AsNoTracking().FirstOrDefaultAsync(b => b.BondId == bondId);
+            if (bond == null)
+            {
+                return NotFound(new { error = "Bond not found" });
+            }
+
             return Ok(new
             {
                 success = true,
                 bondId,
-                paymentId = $"CPMT-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                paymentId = $"CPMT-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}",
                 status = "PAID",
                 paidAt = DateTime.UtcNow.ToString("O")
             });
+        }
+
+        private static BondMetadata ParseBondMetadata(string? metadata)
+        {
+            if (string.IsNullOrWhiteSpace(metadata))
+            {
+                return new BondMetadata();
+            }
+
+            try
+            {
+                return JsonSerializer.Deserialize<BondMetadata>(metadata) ?? new BondMetadata();
+            }
+            catch
+            {
+                return new BondMetadata();
+            }
+        }
+
+        private static string SerializeBondMetadata(BondIssueRequest request)
+        {
+            return JsonSerializer.Serialize(new BondMetadata
+            {
+                Issuer = request.Issuer,
+                CouponRate = request.CouponRate,
+                CallableDate = request.CallableDate,
+                Collateral = request.Collateral,
+                SourceBank = request.SourceBank,
+                CustodialBank = request.CustodialBank,
+                DepositoryBank = request.DepositoryBank,
+                RegistrationVenue = request.RegistrationVenue
+            });
+        }
+
+        private static BondDto MapBond(BondRecord record, BondMetadata metadata)
+        {
+            var normalizedStatus = (record.Status ?? "ACTIVE").ToLowerInvariant() switch
+            {
+                "redeemed" => "claimed",
+                _ => (record.Status ?? "active").ToLowerInvariant()
+            };
+
+            return new BondDto
+            {
+                Id = record.BondId,
+                BondNumber = record.BondId,
+                Issuer = metadata.Issuer ?? record.Beneficiary ?? record.Counterparty ?? string.Empty,
+                FaceValue = record.FaceValue,
+                Currency = record.Currency,
+                IssueDate = record.CreatedAt.ToString("O"),
+                MaturityDate = record.MaturityDate.ToString("O"),
+                CouponRate = metadata.CouponRate,
+                Status = normalizedStatus,
+                CallableDate = metadata.CallableDate,
+                CurrentValue = record.FaceValue,
+                YieldToMaturity = metadata.CouponRate,
+                BondType = NormalizeBondType(record.BondType),
+                Collateral = metadata.Collateral,
+                VaultId = record.VaultId,
+                SourceBank = metadata.SourceBank,
+                CustodialBank = metadata.CustodialBank,
+                DepositoryBank = metadata.DepositoryBank,
+                RegistrationVenue = metadata.RegistrationVenue
+            };
+        }
+
+        private static string NormalizeBondType(string? bondType)
+        {
+            return (bondType ?? string.Empty).ToLowerInvariant() switch
+            {
+                "sovereign" => "sovereign",
+                "municipal" => "municipal",
+                "surety" => "surety",
+                _ => "corporate"
+            };
+        }
+
+        private sealed class BondMetadata
+        {
+            public string? Issuer { get; set; }
+            public decimal CouponRate { get; set; }
+            public string? CallableDate { get; set; }
+            public string? Collateral { get; set; }
+            public string? SourceBank { get; set; }
+            public string? CustodialBank { get; set; }
+            public string? DepositoryBank { get; set; }
+            public string? RegistrationVenue { get; set; }
+        }
+
+        private sealed class BondDto
+        {
+            public string Id { get; set; } = string.Empty;
+            public string BondNumber { get; set; } = string.Empty;
+            public string Issuer { get; set; } = string.Empty;
+            public decimal FaceValue { get; set; }
+            public string Currency { get; set; } = string.Empty;
+            public string IssueDate { get; set; } = string.Empty;
+            public string MaturityDate { get; set; } = string.Empty;
+            public decimal CouponRate { get; set; }
+            public string Status { get; set; } = string.Empty;
+            public string? CallableDate { get; set; }
+            public decimal CurrentValue { get; set; }
+            public decimal YieldToMaturity { get; set; }
+            public string BondType { get; set; } = string.Empty;
+            public string? Collateral { get; set; }
+            public string? VaultId { get; set; }
+            public string? SourceBank { get; set; }
+            public string? CustodialBank { get; set; }
+            public string? DepositoryBank { get; set; }
+            public string? RegistrationVenue { get; set; }
         }
 
         /// <summary>
@@ -335,6 +544,12 @@ namespace KoreNet.API.Controllers
         public string Issuer { get; set; } = string.Empty;
         public string MaturityDate { get; set; } = string.Empty;
         public decimal CouponRate { get; set; }
-    
+        public string? CallableDate { get; set; }
+        public string? Collateral { get; set; }
+        public string? VaultId { get; set; }
+        public string? SourceBank { get; set; }
+        public string? CustodialBank { get; set; }
+        public string? DepositoryBank { get; set; }
+        public string? RegistrationVenue { get; set; }
     }
 }
