@@ -51,7 +51,7 @@ Faculty entitlements are issued by the Academy Registrar and reviewed quarterly.
 | Lab | 5h | L-02 — `InclusionProof` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-02 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators) and §5.3–4 (`InclusionProof`, `ExclusionProof`). Lab exercise L-02. Case defence preparation with C-02. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** The central teaching goal this week is the distinction between `InclusionProof` and `ExclusionProof` — candidates frequently merge them. Begin the lecture by presenting the same committed `MerkleRoot` twice: once with a leaf present (inclusion) and once with a leaf absent (exclusion). Walk the Merkle path for each. Emphasise that both proofs are verified against the *same* root — the distinction is entirely in the claimed membership, not in the root. Teach `ForensicReplayKit` as the verification tool — specifically what `leaf_found=true` vs. `leaf_found=false` means in each case. Highlight that corridor whitelisting (`corridor_not_whitelisted` → `state_code=0` REJECTED) is the most common reason an `InclusionProof` is rejected at the gateway. In the case seminar, ask candidates why C-02 (MerkleRoot anchor gap) is a more severe failure than a `CASE_OPEN` — expected answer: because 12 records cannot be submitted as sovereign evidence until `anchor_tx_id` is populated on each.
 
 
 #### Week 3: PostgreSQL (Fabric.Data) — `ProofRetentionPolicy` and `ProofRevocation`
@@ -62,7 +62,7 @@ Faculty entitlements are issued by the Academy Registrar and reviewed quarterly.
 | Lab | 5h | L-03 — `ProofRetentionPolicy` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-03 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.3 (PostgreSQL (Fabric.Data)) and §5.5–6 (`ProofRetentionPolicy`, `ProofRevocation`). Lab exercise L-03. Case defence preparation with C-03. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** This week introduces the longest-horizon sovereign obligations: 7-year retention and proof revocation. Two common errors to pre-empt: (1) Candidates describe the 7-year retention period as a database retention rule rather than a sovereign evidence obligation — the distinction matters because sovereign evidence obligations survive system migrations, technology changes, and decommissioning. (2) Candidates confuse `ProofRevocation` with record deletion. `ProofRevocation` *adds* a sovereign record (`state_code=3 CANCELLED`) to the chain — it does not remove or alter the original proof. Both the original and the revocation record are retained for seven years. In the lab, exercise L-03 should require candidates to produce a `ProofRetentionPolicy` record, then submit a corrective `ProofRevocation` against it, and confirm both are anchored on KoreChain. In the case seminar, use C-03 (InclusionProof corridor onboarding gate) to teach the principle that staged/unratified configurations can never carry `anchor_tx_id` — anchor is the confirmation of sovereign intent, not a logging step.
 
 
 #### Week 4: KoreChain — `AnchorCompactor` and `ChainWitness`
@@ -73,7 +73,7 @@ Faculty entitlements are issued by the Academy Registrar and reviewed quarterly.
 | Lab | 5h | L-04 — `AnchorCompactor` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-04 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.1 (KoreChain) and §5.7–8 (`AnchorCompactor`, `ChainWitness`). Lab exercise L-04. Case defence preparation with C-04. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** This week covers the most time-critical operations in the track: `AnchorCompactor` (300-second batch SLO) and `ChainWitness` (3-of-5 witness quorum). Lead the lecture with the two SLO values side by side — 90 seconds for individual write operations and 300 seconds for batch compaction — and explain why they differ: individual writes are lightweight single-record anchors; batch compaction constructs a full Merkle tree over potentially hundreds of records. Both SLOs are sovereign obligations; neither is a guideline. Teach the compaction escalation ladder: first failure → auto-requeue; second failure → `CASE_OPEN`; third failure → `CASE_ELEVATED` → Sovereign Auditor review. For `ChainWitness`, emphasise the 3-of-5 quorum: no sovereign witness record is complete without at least three independent co-signatures. In the case seminar, use C-04 (ExclusionProof sequence anomaly) to teach event ordering — the sequence violation is itself a sovereign evidence defect, not just an operational inconvenience. Ask: what does `sequence_anomaly=true` permanently on the record tell a future auditor? Expected answer: it tells the auditor that the system produced an out-of-order event at that timestamp, and this flag is itself part of the sovereign audit trail.
 
 
 #### Week 5: KoreChain.Validators — `HashChainLedger` and `RootCommitSchedule`
@@ -84,7 +84,7 @@ Faculty entitlements are issued by the Academy Registrar and reviewed quarterly.
 | Lab | 5h | L-05 — `HashChainLedger` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-05 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators) and §5.9–10 (`HashChainLedger`, `RootCommitSchedule`). Lab exercise L-05. Case defence preparation with C-05. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** This week completes the core module set. The teaching focus is on `HashChainLedger` as the ground-truth leaf record store: every `InclusionProof` and `ExclusionProof` in the system is ultimately verified by replaying the hash from a `HashChainLedger` entry. Emphasise hash function discipline — NIST SP 800-107 mandates SHA-256 as the minimum; MD5 and SHA-1 are deprecated and must not appear in any production `HashChainLedger` entry. If a candidate asks whether old records with MD5 hashes are valid: the answer is that they are a compliance risk, must be disclosed to regulators, and should be re-hashed where possible. For `RootCommitSchedule`, teach batch window boundaries — why a record can appear in two consecutive windows if a manual re-submission crosses a compaction boundary (cross-reference with self-study case C-16). In the case seminar, use C-05 (ProofRetentionPolicy re-attestation gap) to teach the difference between re-attestation (a sovereign re-examination of operational competence) and form-filling. Ask: if a holder passes re-attestation but their competence has drifted, who is responsible? Expected answer: the Lead Faculty who signed off the re-attestation is responsible under Bond of Honour.
 
 
 #### Week 6: Assessment Preparation & Mock Examination
@@ -244,8 +244,68 @@ Faculty calibrate marking against the following examples:
 | Does not name `HashChainLedger` or names a placeholder | Fail (<55%) | Insufficient sovereign literacy |
 
 
+#### Calibration example 4: `AnchorCompactor` SLO breach scenario
 
-## 8. Escalation Paths
+This example calibrates operational scenario responses, not just concept recall. A candidate is asked: *"AnchorCompactor has been running for 305 seconds on a 47-record batch. State your immediate actions and explain why the 5-second overshoot matters."*
+
+| Response type | Mark band | Rationale |
+|---|---|---|
+| States: do not release 47 records as evidence; open `CASE_OPEN`; monitors requeue; explains that any SLO overshoot creates a sovereign evidence gap regardless of eventual success; cites at least one regulatory anchor | Distinction (≥80%) | Operationally correct; evidence-gap reasoning present; regulatory anchor cited |
+| States: open a case and requeue; knows records cannot be released; does not explain why the 5 seconds matter | Pass (≥60%) | Correct procedure; missing doctrinal explanation of why absolute SLO compliance matters |
+| States: wait for anchor to succeed then release; treats 5-second overshoot as trivial | Marginal (55–59%) | Misunderstands sovereign evidence SLO — treats it as a target not an obligation |
+| States: nothing wrong, anchor will succeed eventually | Fail (<55%) | No understanding of sovereign evidence SLO obligation |
+
+
+#### Calibration example 5: `ExclusionProof` corridor dispute resolution
+
+This example calibrates resolution-sequence reasoning under a contradiction scenario. A candidate is asked: *"An anchored `InclusionProof` and an anchored `ExclusionProof` exist for the same entity and the same Merkle root. Both show `state_code=1`. How do you resolve this?"*
+
+| Response type | Mark band | Rationale |
+|---|---|---|
+| States: run `ForensicReplayKit` against the retained leaf records; the proof that fails replay is false; issue `ProofRevocation` (state_code=3) for the false proof with SA countersign; anchor the revocation; notify the regulator; cites RFC 6962 | Distinction (≥80%) | Correct resolution sequence; identifies `ForensicReplayKit` as the arbiter; cites correct regulatory anchor |
+| States: run `ForensicReplayKit`; issue revocation for the false proof; does not name RFC 6962 or does not mention regulator notification | Pass (≥60%) | Correct technical sequence; missing regulatory anchor or disclosure obligation |
+| States: one of the proofs must be revoked but does not explain how to determine which one | Marginal (55–59%) | Understands revocation is required; does not know how to determine which proof is false |
+| States: both proofs are valid because both are anchored | Fail (<55%) | Fundamental misunderstanding — anchor confirms submission, not correctness |
+
+
+## 8. Resource Pack
+
+Each faculty member receives the following resource packs at the start of delivery. All packs are Faculty-Confidential unless marked otherwise.
+
+### 8.1 Lab Workbook
+
+**Format.** Printed A4, spiral-bound, one copy per registered candidate, Faculty-Confidential (not distributed until lab session opens).
+
+**Contents.** Step-by-step operational runbook for all six lab exercises (L-01 through L-06), with expected evidence artefact states at each step. Includes: the required `anchor_tx_id` state for each artefact at exercise completion, the Sentinel escalation trigger conditions, and the evidence bundle submission checklist.
+
+**Faculty ownership.** Lead Faculty issues one copy per candidate at the start of each lab session and collects all copies at session close. Candidates do not retain lab workbooks between sessions.
+
+### 8.2 Evidence Template Library
+
+**Format.** Digital (PDF + editable DOCX), distributed via Academy portal, Faculty-Confidential.
+
+**Contents.** Pre-formatted evidence templates for each artefact type covered in the track: `DoubleAnchorReceipt`, `MerkleRoot`, `InclusionProof`, `ExclusionProof`, `ProofRetentionPolicy`, `ProofRevocation`, `AnchorCompactor`, `ChainWitness`, `HashChainLedger`, `RootCommitSchedule`, `ForensicReplayKit`, `DisputeResolutionPack`, `AuditBundleEnvelope`, `WitnessLedger`, `ProofPortal`. Each template includes required fields, the mandatory `anchor_tx_id` field, and the regulatory anchor annotation row.
+
+**Faculty ownership.** Associate Faculty may distribute templates to candidates in open-book preparation sessions only. Templates are not permitted in the lab or in the closed-book examination.
+
+### 8.3 Regulatory Anchor Reference Card
+
+**Format.** Single laminated A5 card per faculty member, Candidate-Visible (candidates may reference this card during open-book preparation sessions; not permitted in the closed-book examination).
+
+**Contents.** Quick-reference listing all five regulatory anchors with their scope in this track:
+
+| Anchor | Scope in this track |
+|---|---|
+| ISO 20022 — asset tokenisation messaging | Asset record integrity, corridor messaging, cross-system event ordering |
+| Basel Committee — cryptoasset prudential treatment | Capital-affecting records, regulatory reporting, audit trail completeness |
+| NIST SP 800-107 — hash function security | Hash algorithm requirements (SHA-256 minimum), deprecated algorithm detection |
+| RFC 6962 — Certificate Transparency, Merkle tree patterns | Audit log consistency, Merkle tree construction, append-only witness log |
+| ISO/IEC 27037 — digital evidence handling | Chain-of-custody, evidence extraction, scope declaration, immediate access SLA |
+
+**Faculty ownership.** Lead Faculty distributes reference cards at the start of week 1 and collects at the end of week 6. Each card is numbered and tracked against the faculty register.
+
+
+## 9. Escalation Paths
 
 | Event | Faculty action | Escalation target |
 |---|---|---|
@@ -257,7 +317,7 @@ Faculty calibrate marking against the following examples:
 | External examiner rubric disagreement | Document disagreement, escalate | Board of Examiners |
 | Cohort pass-rate below 50% | Convene emergency faculty review | Lead Faculty → Board of Examiners |
 
-## 9. Closing Statement
+## 10. Closing Statement
 
 The Double Anchor & Proofs Associate credential is a sovereign institutional credential. Its integrity depends on every faculty member maintaining the sovereign standard established in this guide. Faculty who are uncertain about any aspect of delivery or examination must escalate to the Lead Faculty before the relevant session — not during it, and never after the fact.
 
