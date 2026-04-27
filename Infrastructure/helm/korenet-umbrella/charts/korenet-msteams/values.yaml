@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-msteams
   pullPolicy: Always
-  tag: 7.7.8
+  tag: 7.7.9
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
