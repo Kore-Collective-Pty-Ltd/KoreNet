@@ -132,6 +132,106 @@
 			"isBackground": false
 		},
 		{
+			"label": "verify-issued-records-bundle-strict",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				".\\ops\\generate_issued_records_bundle.ps1",
+				"-BundleDate",
+				"2026-04-27",
+				"-VerifyOnly",
+				"-Strict"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "verify-issued-records-bundle-drift-output",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				".\\ops\\generate_issued_records_bundle.ps1",
+				"-BundleDate",
+				"2026-04-27",
+				"-VerifyOnly",
+				"-ShowDrift",
+				"-DriftOutputPath",
+				".\\docs\\reports\\issued_records_drift_report_2026-04-27.json"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "whatif-issued-records-bundle",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				".\\ops\\generate_issued_records_bundle.ps1",
+				"-BundleDate",
+				"2026-04-27",
+				"-WhatIf"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "lint-issued-records-bundle",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				".\\ops\\generate_issued_records_bundle.ps1",
+				"-BundleDate",
+				"2026-04-27",
+				"-Lint"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "summary-issued-records-bundle",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				".\\ops\\generate_issued_records_bundle.ps1",
+				"-BundleDate",
+				"2026-04-27",
+				"-Summary"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "validate-sources-issued-records-bundle",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				".\\ops\\generate_issued_records_bundle.ps1",
+				"-BundleDate",
+				"2026-04-27",
+				"-ValidateSources"
+			],
+			"isBackground": false
+		},
+		{
 			"label": "run-db-secret-test",
 			"type": "shell",
 			"command": "powershell",
@@ -2099,6 +2199,108 @@
 				"korenetsacr",
 				"--run-id",
 				"df13n"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "acr-run-df13r-logs",
+			"type": "shell",
+			"command": "az",
+			"args": [
+				"acr",
+				"task",
+				"logs",
+				"--registry",
+				"korenetsacr",
+				"--run-id",
+				"df13r"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "ncd-portal-postrollout-deploy",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"get",
+				"deployment",
+				"ncd-portal",
+				"-o",
+				"wide"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "ncd-portal-postrollout-pods",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"get",
+				"pods",
+				"-l",
+				"app=ncd-portal",
+				"-o",
+				"wide"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "ncd-portal-postrollout-images",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"describe",
+				"deployment",
+				"ncd-portal"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "ncd-portal-current-pods",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"get",
+				"pods",
+				"-l",
+				"app=ncd-portal",
+				"-o",
+				"wide"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "ncd-portal-current-logs",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"logs",
+				"deployment/ncd-portal",
+				"--tail=80"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "portal-pod-list",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"get",
+				"pods",
+				"-o",
+				"wide"
 			],
 			"isBackground": false
 		}

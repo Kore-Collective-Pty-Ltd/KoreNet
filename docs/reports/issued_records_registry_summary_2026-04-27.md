@@ -13,9 +13,10 @@ This summary consolidates the safe outputs produced for the requested record gro
 
 | Item | Count |
 | --- | ---: |
-| Requested record groups covered | 3 |
+| Requested record groups covered | 4 |
 | Bank-linked record groups | 2 |
 | Australia grant/vault-only record groups | 1 |
+| Internal operational ledger record groups | 1 |
 | New safe report artifacts created | 8 |
 
 ## Source Anchors Used
@@ -29,6 +30,7 @@ This summary consolidates the safe outputs produced for the requested record gro
 | `run_grant_packs.py` | Existing sovereign grant runner anchor |
 | `src/KoreNet.TreasuryGrant/Models/TreasuryGrantModels.cs` | Grant domain model anchor |
 | `src/KoreNet.TreasuryGrant/Engines/DevelopmentGrantEngine.cs` | Grant workflow engine anchor |
+| `_seed_sync_tables.py` | Internal operational ledger seed-sync anchor for KoreNet Internal Ledger group |
 
 ## Output Files
 

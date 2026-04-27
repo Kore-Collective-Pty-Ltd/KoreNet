@@ -36,6 +36,13 @@ Purpose: verify presence, custody, and traceability of the requested record grou
 - [ ] Confirm the Australia line is limited to grant and vault-pack scope only.
 - [ ] Verify no NCD or settlement-document generation was performed for the Australia line during this review.
 
+## KoreNet Internal Ledger
+
+- [ ] Confirm the seed-sync anchor exists at `_seed_sync_tables.py`.
+- [ ] Confirm the verify-seed anchor exists at `_verify_seed.py`.
+- [ ] Confirm no new instrument or issuance document was generated for this group during this review.
+- [ ] Confirm this record group is classified as internal operational reporting only.
+
 ## Release Gate
 
 - [ ] Inventory reviewed by operations owner.
