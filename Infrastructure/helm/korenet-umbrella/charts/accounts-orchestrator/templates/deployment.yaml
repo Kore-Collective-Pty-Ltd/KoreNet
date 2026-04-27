@@ -155,18 +155,6 @@ spec:
           - name: sentinel-config
             mountPath: /config/sentinel
             readOnly: true
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: http
-          initialDelaySeconds: {{ .Values.livenessProbe.initialDelaySeconds }}
-          periodSeconds: {{ .Values.livenessProbe.periodSeconds }}
-        readinessProbe:
-          httpGet:
-            path: /health
-            port: http
-          initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds }}
-          periodSeconds: {{ .Values.readinessProbe.periodSeconds }}
       volumes:
       - name: tmp-volume
         emptyDir: {}

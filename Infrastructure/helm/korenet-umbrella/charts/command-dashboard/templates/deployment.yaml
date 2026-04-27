@@ -1,4 +1,4 @@
-﻿apiVersion: apps/v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "command-dashboard.fullname" . }}
@@ -122,18 +122,6 @@ spec:
             - name: sentinel-config
               mountPath: /config/sentinel
               readOnly: true
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: http
-            initialDelaySeconds: 10
-            periodSeconds: 30
-          readinessProbe:
-            httpGet:
-              path: /health/ready
-              port: http
-            initialDelaySeconds: 5
-            periodSeconds: 15
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration

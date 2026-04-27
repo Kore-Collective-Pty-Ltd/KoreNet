@@ -1,4 +1,4 @@
-﻿apiVersion: apps/v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: koreswiftnet
@@ -151,10 +151,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: servicebus-connection-string
-          livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 12 }}
-          readinessProbe:
-            {{- toYaml .Values.readinessProbe | nindent 12 }}
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration

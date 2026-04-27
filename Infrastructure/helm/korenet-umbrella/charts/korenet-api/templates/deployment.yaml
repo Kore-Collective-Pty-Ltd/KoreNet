@@ -171,10 +171,6 @@ spec:
                   key: azure-client-secret
             - name: FABRIC_DATA_API_ENDPOINT
               value: "http://localhost:8080/api/v1"
-          livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 12 }}
-          readinessProbe:
-            {{- toYaml .Values.readinessProbe | nindent 12 }}
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration

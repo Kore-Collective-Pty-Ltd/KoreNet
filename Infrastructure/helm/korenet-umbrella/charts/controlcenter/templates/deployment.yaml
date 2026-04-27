@@ -1,4 +1,4 @@
-﻿apiVersion: apps/v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "controlcenter.fullname" . }}-frontend
@@ -130,18 +130,6 @@ spec:
                   name: korenet-secrets
                   key: azure-client-secret
           {{- end }}
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: 80
-            initialDelaySeconds: 10
-            periodSeconds: 10
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: 80
-            initialDelaySeconds: 5
-            periodSeconds: 5
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration

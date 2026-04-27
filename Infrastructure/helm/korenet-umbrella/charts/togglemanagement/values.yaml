@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/togglemanagement
   pullPolicy: Always
-  tag: 7.7.7
+  tag: 77.7.7
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:

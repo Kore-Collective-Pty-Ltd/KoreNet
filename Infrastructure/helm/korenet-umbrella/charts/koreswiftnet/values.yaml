@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/koreswiftnet
   pullPolicy: Always
-  tag: 7.7.7
+  tag: 77.7.7
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -110,7 +110,7 @@ env:
   - name: OpenTelemetry__ServiceName
     value: KoreSwiftNet.Module
   - name: OpenTelemetry__ServiceVersion
-    value: 7.7.7
+    value: 77.7.7
   - name: OpenTelemetry__OtlpEndpoint
     value: http://otel-collector.default.svc.cluster.local:4317
   - name: Compliance__EnableBaselValidation

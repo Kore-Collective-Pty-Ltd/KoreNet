@@ -1,4 +1,4 @@
-﻿apiVersion: apps/v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "korecardorchestrator.fullname" . }}
@@ -148,18 +148,6 @@ spec:
           readOnly: true
         - name: tmp-volume
           mountPath: /tmp
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: http
-          initialDelaySeconds: {{ .Values.livenessProbe.initialDelaySeconds | default 30 }}
-          periodSeconds: {{ .Values.livenessProbe.periodSeconds | default 10 }}
-        readinessProbe:
-          httpGet:
-            path: /health
-            port: http
-          initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds | default 15 }}
-          periodSeconds: {{ .Values.readinessProbe.periodSeconds | default 5 }}
       volumes:
       - name: krpt-config
         configMap:

@@ -1,4 +1,4 @@
-﻿apiVersion: apps/v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: international-receptors
@@ -138,18 +138,6 @@ spec:
             - name: sentinel-config
               mountPath: /config/sentinel
               readOnly: true
-          livenessProbe:
-            httpGet:
-              path: /api/international-receptors/health
-              port: 8080
-            initialDelaySeconds: 30
-            periodSeconds: 10
-          readinessProbe:
-            httpGet:
-              path: /api/international-receptors/health
-              port: 8080
-            initialDelaySeconds: 5
-            periodSeconds: 5
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration

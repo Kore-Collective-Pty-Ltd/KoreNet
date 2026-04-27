@@ -6,7 +6,7 @@ global:
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/jpm-genesis
-  tag: 7.7.7
+  tag: 77.7.7
   pullPolicy: Always
 serviceAccount:
   create: true
@@ -144,7 +144,7 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: GENESIS_VERSION
-    value: 7.7.7
+    value: 77.7.7
   - name: GENESIS_MODE
     value: SOVEREIGN
   - name: GENESIS_VOLUMES

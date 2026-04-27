@@ -60,44 +60,6 @@ spec:
               mountPath: /home/bitcoin/.bitcoin
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          startupProbe:
-            exec:
-              command:
-                - bitcoin-cli
-                - -rpcuser=$(KOREBTC_RPC_USER)
-                - -rpcpassword=$(KOREBTC_RPC_PASSWORD)
-                - -rpcport={{ .Values.service.rpcPort }}
-                - -rpcconnect=127.0.0.1
-                - getblockchaininfo
-            periodSeconds: 30
-            timeoutSeconds: 30
-            failureThreshold: 1440
-          livenessProbe:
-            exec:
-              command:
-                - bitcoin-cli
-                - -rpcuser=$(KOREBTC_RPC_USER)
-                - -rpcpassword=$(KOREBTC_RPC_PASSWORD)
-                - -rpcport={{ .Values.service.rpcPort }}
-                - -rpcconnect=127.0.0.1
-                - getblockchaininfo
-            initialDelaySeconds: 300
-            periodSeconds: 60
-            timeoutSeconds: 30
-            failureThreshold: 5
-          readinessProbe:
-            exec:
-              command:
-                - bitcoin-cli
-                - -rpcuser=$(KOREBTC_RPC_USER)
-                - -rpcpassword=$(KOREBTC_RPC_PASSWORD)
-                - -rpcport={{ .Values.service.rpcPort }}
-                - -rpcconnect=127.0.0.1
-                - getblockchaininfo
-            initialDelaySeconds: 120
-            periodSeconds: 30
-            timeoutSeconds: 30
-            failureThreshold: 3
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
