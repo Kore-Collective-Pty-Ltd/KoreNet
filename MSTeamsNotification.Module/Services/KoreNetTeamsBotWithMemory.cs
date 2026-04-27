@@ -106,6 +106,7 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
         if (text == "reset" || text == "clear" || text == "clear conversation")
         {
             await _memoryService.ClearConversationAsync(conversationId);
+            await _aiService.ResetConversationAsync(conversationId, persona, cancellationToken);
             await turnContext.SendActivityAsync(
                 CreateAdaptiveCard(
                     $"{persona.Name} - Memory Cleared",
@@ -187,8 +188,7 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
 
     private async Task<IActivity> ClearMemoryAsync(string conversationId, AgentPersona persona)
     {
-        await _memoryService.ClearConversationAsync(conversationId);
-        return CreateAdaptiveCard(
+        await _memoryService.ClearConversationAsync(conversationId);        await _aiService.ResetConversationAsync(conversationId, persona);        return CreateAdaptiveCard(
             $"{persona.Name} - Memory Cleared",
             "✅ Conversation memory has been reset successfully.\n\n" +
             "I'll start fresh from here. What can I help you with?");

@@ -27,6 +27,11 @@ This index lists the safe reporting bundle produced for the requested record gro
 | JPMorgan | Yes | Yes | Yes | Yes |
 | Australia grant/vault-only | Yes | Yes | Yes | Yes |
 | KoreNet Internal Ledger | Yes | Yes | Yes | Yes |
+| All Central Banks Grants | Yes | Yes | Yes | Yes |
+| Africa - SARB & ACB | Yes | Yes | Yes | Yes |
+| Europe - ECB | Yes | Yes | Yes | Yes |
+| Americas - Federal Reserve | Yes | Yes | Yes | Yes |
+| Asia-Pacific - BOC Hong Kong | Yes | Yes | Yes | Yes |
 
 ## Handling Notes
 

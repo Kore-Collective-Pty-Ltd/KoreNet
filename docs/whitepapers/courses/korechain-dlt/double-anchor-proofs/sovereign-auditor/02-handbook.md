@@ -16,9 +16,8 @@ The handbook adopts sovereign institutional prose: third-person, formal present 
 2. Merkle root construction and witness retention.
 3. Inclusion/exclusion proof production and verification.
 4. Proof retention, rotation, and revocation.
-5. Cross-ledger reconciliation with cryptographic witness.
+5. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 6. Audit-chain integrity under institutional review.
-7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 
 ## 3. Doctrinal Context
 
@@ -75,12 +74,12 @@ Every production action on `KoreChain` is LICK-signed, timestamped, and anchored
 
 #### 4.1.2 Subsystems and named components
 
-- **MerkleRoot service surface.** Committed root over a block of sovereign events.
-- **InclusionProof service surface.** Merkle path proving membership of a leaf in a root.
+- **DoubleAnchorReceipt service surface.** Pair (DB write, chain anchor) emitted atomically.
 - **ExclusionProof service surface.** Proof that a claimed leaf is not in a committed root.
-- **ProofRetentionPolicy service surface.** Retention schedule for proof artefacts per asset class.
-- **ProofRevocation service surface.** Documented revocation of a previously published proof.
 - **AnchorCompactor service surface.** Periodic compaction of anchor artefacts into audit bundles.
+- **RootCommitSchedule service surface.** Cadence at which roots are committed and externally anchored.
+- **AuditBundleEnvelope service surface.** Signed audit bundle with proof metadata and scope.
+- **ForensicReplayKit service surface.** Tool reproducing a proof from raw ledger data.
 
 #### 4.1.3 Canonical data model
 
@@ -105,21 +104,21 @@ Every production action on `KoreChain` is LICK-signed, timestamped, and anchored
 
 All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-#### 4.1.5 `MerkleRoot` in context
+#### 4.1.5 `ExclusionProof` in context
 
-`MerkleRoot` represents: *Committed root over a block of sovereign events.*
+`ExclusionProof` represents: *Proof that a claimed leaf is not in a committed root.*
 
-Within `KoreChain`, `MerkleRoot` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Sovereign Auditor tier, candidates must be able to:
+Within `KoreChain`, `ExclusionProof` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Sovereign Auditor tier, candidates must be able to:
 
-1. Locate a `MerkleRoot` record in the sovereign audit trail within three minutes of a panel request.
+1. Locate a `ExclusionProof` record in the sovereign audit trail within three minutes of a panel request.
 2. Explain which doctrinal pillar the record satisfies.
 3. Defend the evidence provenance without reference to a colleague or external notes.
 
-#### 4.1.6 `InclusionProof` as governance surface
+#### 4.1.6 `AnchorCompactor` as governance surface
 
-`InclusionProof` represents: *Merkle path proving membership of a leaf in a root.*
+`AnchorCompactor` represents: *Periodic compaction of anchor artefacts into audit bundles.*
 
-At the Sovereign Auditor tier the candidate recognises `InclusionProof` when it appears in a viva scenario and can describe its relationship to the broader Double Anchor & Proofs governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+At the Sovereign Auditor tier the candidate recognises `AnchorCompactor` when it appears in a viva scenario and can describe its relationship to the broader Double Anchor & Proofs governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
 
 
 ### 4.2 KoreChain.Validators
@@ -134,12 +133,11 @@ Every production action on `KoreChain.Validators` is LICK-signed, timestamped, a
 
 #### 4.2.2 Subsystems and named components
 
-- **InclusionProof service surface.** Merkle path proving membership of a leaf in a root.
-- **ExclusionProof service surface.** Proof that a claimed leaf is not in a committed root.
+- **MerkleRoot service surface.** Committed root over a block of sovereign events.
 - **ProofRetentionPolicy service surface.** Retention schedule for proof artefacts per asset class.
-- **ProofRevocation service surface.** Documented revocation of a previously published proof.
-- **AnchorCompactor service surface.** Periodic compaction of anchor artefacts into audit bundles.
 - **ChainWitness service surface.** Independent observer co-signing external anchor confirmations.
+- **DisputeResolutionPack service surface.** Evidence bundle for cryptographic dispute resolution.
+- **WitnessLedger service surface.** Ledger of external anchor confirmations with independent signers.
 
 #### 4.2.3 Canonical data model
 
@@ -164,21 +162,21 @@ Every production action on `KoreChain.Validators` is LICK-signed, timestamped, a
 
 All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-#### 4.2.5 `InclusionProof` in context
+#### 4.2.5 `MerkleRoot` in context
 
-`InclusionProof` represents: *Merkle path proving membership of a leaf in a root.*
+`MerkleRoot` represents: *Committed root over a block of sovereign events.*
 
-Within `KoreChain.Validators`, `InclusionProof` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Sovereign Auditor tier, candidates must be able to:
+Within `KoreChain.Validators`, `MerkleRoot` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Sovereign Auditor tier, candidates must be able to:
 
-1. Locate a `InclusionProof` record in the sovereign audit trail within three minutes of a panel request.
+1. Locate a `MerkleRoot` record in the sovereign audit trail within three minutes of a panel request.
 2. Explain which doctrinal pillar the record satisfies.
 3. Defend the evidence provenance without reference to a colleague or external notes.
 
-#### 4.2.6 `ExclusionProof` as governance surface
+#### 4.2.6 `ProofRetentionPolicy` as governance surface
 
-`ExclusionProof` represents: *Proof that a claimed leaf is not in a committed root.*
+`ProofRetentionPolicy` represents: *Retention schedule for proof artefacts per asset class.*
 
-At the Sovereign Auditor tier the candidate recognises `ExclusionProof` when it appears in a viva scenario and can describe its relationship to the broader Double Anchor & Proofs governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+At the Sovereign Auditor tier the candidate recognises `ProofRetentionPolicy` when it appears in a viva scenario and can describe its relationship to the broader Double Anchor & Proofs governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
 
 
 ### 4.3 PostgreSQL (Fabric.Data)
@@ -193,12 +191,10 @@ Every production action on `PostgreSQL (Fabric.Data)` is LICK-signed, timestampe
 
 #### 4.3.2 Subsystems and named components
 
-- **ExclusionProof service surface.** Proof that a claimed leaf is not in a committed root.
-- **ProofRetentionPolicy service surface.** Retention schedule for proof artefacts per asset class.
+- **InclusionProof service surface.** Merkle path proving membership of a leaf in a root.
 - **ProofRevocation service surface.** Documented revocation of a previously published proof.
-- **AnchorCompactor service surface.** Periodic compaction of anchor artefacts into audit bundles.
-- **ChainWitness service surface.** Independent observer co-signing external anchor confirmations.
 - **HashChainLedger service surface.** SHA-256 forward-chained audit log.
+- **ProofPortal service surface.** Public-facing API emitting proofs with rate-limit and entitlement.
 
 #### 4.3.3 Canonical data model
 
@@ -223,21 +219,21 @@ Every production action on `PostgreSQL (Fabric.Data)` is LICK-signed, timestampe
 
 All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-#### 4.3.5 `ExclusionProof` in context
+#### 4.3.5 `InclusionProof` in context
 
-`ExclusionProof` represents: *Proof that a claimed leaf is not in a committed root.*
+`InclusionProof` represents: *Merkle path proving membership of a leaf in a root.*
 
-Within `PostgreSQL (Fabric.Data)`, `ExclusionProof` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Sovereign Auditor tier, candidates must be able to:
+Within `PostgreSQL (Fabric.Data)`, `InclusionProof` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Sovereign Auditor tier, candidates must be able to:
 
-1. Locate a `ExclusionProof` record in the sovereign audit trail within three minutes of a panel request.
+1. Locate a `InclusionProof` record in the sovereign audit trail within three minutes of a panel request.
 2. Explain which doctrinal pillar the record satisfies.
 3. Defend the evidence provenance without reference to a colleague or external notes.
 
-#### 4.3.6 `ProofRetentionPolicy` as governance surface
+#### 4.3.6 `ProofRevocation` as governance surface
 
-`ProofRetentionPolicy` represents: *Retention schedule for proof artefacts per asset class.*
+`ProofRevocation` represents: *Documented revocation of a previously published proof.*
 
-At the Sovereign Auditor tier the candidate recognises `ProofRetentionPolicy` when it appears in a viva scenario and can describe its relationship to the broader Double Anchor & Proofs governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+At the Sovereign Auditor tier the candidate recognises `ProofRevocation` when it appears in a viva scenario and can describe its relationship to the broader Double Anchor & Proofs governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
 
 
 
@@ -251,7 +247,7 @@ At the Sovereign Auditor tier the candidate recognises `ProofRetentionPolicy` wh
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `DoubleAnchorReceipt` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `DoubleAnchorReceipt` with `MerkleRoot` because both appear in `KoreChain`. They are distinct: `DoubleAnchorReceipt` is pair (DB write, chain anchor) emitted atomically while `MerkleRoot` is committed root over a block of sovereign events..
+**Common misreading.** Candidates sometimes equate `DoubleAnchorReceipt` with `ExclusionProof` because both appear in `KoreChain`. They are distinct: `DoubleAnchorReceipt` is pair (DB write, chain anchor) emitted atomically while `ExclusionProof` is proof that a claimed leaf is not in a committed root.
 
 
 ### 5.2 `MerkleRoot`
@@ -262,7 +258,7 @@ At the Sovereign Auditor tier the candidate recognises `ProofRetentionPolicy` wh
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `MerkleRoot` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `MerkleRoot` with `InclusionProof` because both appear in `KoreChain.Validators`. They are distinct: `MerkleRoot` is committed root over a block of sovereign events while `InclusionProof` is merkle path proving membership of a leaf in a root..
+**Common misreading.** Candidates sometimes equate `MerkleRoot` with `ProofRetentionPolicy` because both appear in `KoreChain.Validators`. They are distinct: `MerkleRoot` is committed root over a block of sovereign events while `ProofRetentionPolicy` is retention schedule for proof artefacts per asset class.
 
 
 ### 5.3 `InclusionProof`
@@ -273,29 +269,29 @@ At the Sovereign Auditor tier the candidate recognises `ProofRetentionPolicy` wh
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `InclusionProof` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `InclusionProof` with `ExclusionProof` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `InclusionProof` is merkle path proving membership of a leaf in a root while `ExclusionProof` is proof that a claimed leaf is not in a committed root..
+**Common misreading.** Candidates sometimes equate `InclusionProof` with `ProofRevocation` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `InclusionProof` is merkle path proving membership of a leaf in a root while `ProofRevocation` is documented revocation of a previously published proof.
 
 
 ### 5.4 `ExclusionProof`
 
 **Definition.** Proof that a claimed leaf is not in a committed root.
 
-**Doctrinal anchor.** `ExclusionProof` satisfies the pillar *'Proof retention, rotation, and revocation.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `ExclusionProof` satisfies the pillar *'Inclusion/exclusion proof production and verification.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `ExclusionProof` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `ExclusionProof` with `ProofRetentionPolicy` because both appear in `KoreChain`. They are distinct: `ExclusionProof` is proof that a claimed leaf is not in a committed root while `ProofRetentionPolicy` is retention schedule for proof artefacts per asset class..
+**Common misreading.** Candidates sometimes equate `ExclusionProof` with `AnchorCompactor` because both appear in `KoreChain`. They are distinct: `ExclusionProof` is proof that a claimed leaf is not in a committed root while `AnchorCompactor` is periodic compaction of anchor artefacts into audit bundles.
 
 
 ### 5.5 `ProofRetentionPolicy`
 
 **Definition.** Retention schedule for proof artefacts per asset class.
 
-**Doctrinal anchor.** `ProofRetentionPolicy` satisfies the pillar *'Cross-ledger reconciliation with cryptographic witness.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `ProofRetentionPolicy` satisfies the pillar *'Proof retention, rotation, and revocation.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `ProofRetentionPolicy` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `ProofRetentionPolicy` with `ProofRevocation` because both appear in `KoreChain.Validators`. They are distinct: `ProofRetentionPolicy` is retention schedule for proof artefacts per asset class while `ProofRevocation` is documented revocation of a previously published proof..
+**Common misreading.** Candidates sometimes equate `ProofRetentionPolicy` with `ChainWitness` because both appear in `KoreChain.Validators`. They are distinct: `ProofRetentionPolicy` is retention schedule for proof artefacts per asset class while `ChainWitness` is independent observer co-signing external anchor confirmations.
 
 
 ### 5.6 `ProofRevocation`
@@ -306,7 +302,7 @@ At the Sovereign Auditor tier the candidate recognises `ProofRetentionPolicy` wh
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `ProofRevocation` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `ProofRevocation` with `AnchorCompactor` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `ProofRevocation` is documented revocation of a previously published proof while `AnchorCompactor` is periodic compaction of anchor artefacts into audit bundles..
+**Common misreading.** Candidates sometimes equate `ProofRevocation` with `HashChainLedger` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `ProofRevocation` is documented revocation of a previously published proof while `HashChainLedger` is SHA-256 forward-chained audit log.
 
 
 ### 5.7 `AnchorCompactor`
@@ -317,62 +313,62 @@ At the Sovereign Auditor tier the candidate recognises `ProofRetentionPolicy` wh
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `AnchorCompactor` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `AnchorCompactor` with `ChainWitness` because both appear in `KoreChain`. They are distinct: `AnchorCompactor` is periodic compaction of anchor artefacts into audit bundles while `ChainWitness` is independent observer co-signing external anchor confirmations..
+**Common misreading.** Candidates sometimes equate `AnchorCompactor` with `RootCommitSchedule` because both appear in `KoreChain`. They are distinct: `AnchorCompactor` is periodic compaction of anchor artefacts into audit bundles while `RootCommitSchedule` is cadence at which roots are committed and externally anchored.
 
 
 ### 5.8 `ChainWitness`
 
 **Definition.** Independent observer co-signing external anchor confirmations.
 
-**Doctrinal anchor.** `ChainWitness` satisfies the pillar *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `ChainWitness` satisfies the pillar *'Merkle root construction and witness retention.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `ChainWitness` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `ChainWitness` with `HashChainLedger` because both appear in `KoreChain.Validators`. They are distinct: `ChainWitness` is independent observer co-signing external anchor confirmations while `HashChainLedger` is sHA-256 forward-chained audit log..
+**Common misreading.** Candidates sometimes equate `ChainWitness` with `DisputeResolutionPack` because both appear in `KoreChain.Validators`. They are distinct: `ChainWitness` is independent observer co-signing external anchor confirmations while `DisputeResolutionPack` is evidence bundle for cryptographic dispute resolution.
 
 
 ### 5.9 `HashChainLedger`
 
 **Definition.** SHA-256 forward-chained audit log.
 
-**Doctrinal anchor.** `HashChainLedger` satisfies the pillar *'Merkle root construction and witness retention.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `PostgreSQL (Fabric.Data)`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `HashChainLedger` satisfies the pillar *'Audit-chain integrity under institutional review.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `PostgreSQL (Fabric.Data)`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `HashChainLedger` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `HashChainLedger` with `RootCommitSchedule` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `HashChainLedger` is sHA-256 forward-chained audit log while `RootCommitSchedule` is cadence at which roots are committed and externally anchored..
+**Common misreading.** Candidates sometimes equate `HashChainLedger` with `ProofPortal` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `HashChainLedger` is SHA-256 forward-chained audit log while `ProofPortal` is public-facing API emitting proofs with rate-limit and entitlement.
 
 
 ### 5.10 `RootCommitSchedule`
 
 **Definition.** Cadence at which roots are committed and externally anchored.
 
-**Doctrinal anchor.** `RootCommitSchedule` satisfies the pillar *'Inclusion/exclusion proof production and verification.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `RootCommitSchedule` satisfies the pillar *'Merkle root construction and witness retention.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `RootCommitSchedule` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `RootCommitSchedule` with `DisputeResolutionPack` because both appear in `KoreChain`. They are distinct: `RootCommitSchedule` is cadence at which roots are committed and externally anchored while `DisputeResolutionPack` is evidence bundle for cryptographic dispute resolution..
+**Common misreading.** Candidates sometimes equate `RootCommitSchedule` with `AnchorCompactor` because both appear in `KoreChain`. They are distinct: `RootCommitSchedule` is cadence at which roots are committed and externally anchored while `AnchorCompactor` is periodic compaction of anchor artefacts into audit bundles.
 
 
 ### 5.11 `DisputeResolutionPack`
 
 **Definition.** Evidence bundle for cryptographic dispute resolution.
 
-**Doctrinal anchor.** `DisputeResolutionPack` satisfies the pillar *'Proof retention, rotation, and revocation.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `DisputeResolutionPack` satisfies the pillar *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `DisputeResolutionPack` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `DisputeResolutionPack` with `ProofPortal` because both appear in `KoreChain.Validators`. They are distinct: `DisputeResolutionPack` is evidence bundle for cryptographic dispute resolution while `ProofPortal` is public-facing API emitting proofs with rate-limit and entitlement..
+**Common misreading.** Candidates sometimes equate `DisputeResolutionPack` with `ChainWitness` because both appear in `KoreChain.Validators`. They are distinct: `DisputeResolutionPack` is evidence bundle for cryptographic dispute resolution while `ChainWitness` is independent observer co-signing external anchor confirmations.
 
 
 ### 5.12 `ProofPortal`
 
 **Definition.** Public-facing API emitting proofs with rate-limit and entitlement.
 
-**Doctrinal anchor.** `ProofPortal` satisfies the pillar *'Cross-ledger reconciliation with cryptographic witness.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `PostgreSQL (Fabric.Data)`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `ProofPortal` satisfies the pillar *'Audit-chain integrity under institutional review.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `PostgreSQL (Fabric.Data)`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `ProofPortal` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `ProofPortal` with `AuditBundleEnvelope` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `ProofPortal` is public-facing API emitting proofs with rate-limit and entitlement while `AuditBundleEnvelope` is signed audit bundle with proof metadata and scope..
+**Common misreading.** Candidates sometimes equate `ProofPortal` with `HashChainLedger` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `ProofPortal` is public-facing API emitting proofs with rate-limit and entitlement while `HashChainLedger` is SHA-256 forward-chained audit log.
 
 
 
@@ -434,7 +430,7 @@ The practical implication for `KoreChain.Validators` operators is that every sta
 
 ### 7.2 Failure-mode exemplar
 
-**Scenario.** A candidate submits a `MerkleRoot` envelope to `KoreChain` but the corridor is not whitelisted for the persona.
+**Scenario.** A candidate submits an `ExclusionProof` envelope to `KoreChain` but the corridor is not whitelisted for the persona.
 
 **Observed path.**
 
@@ -444,7 +440,7 @@ The practical implication for `KoreChain.Validators` operators is that every sta
 4. Sentinel opens `CASE_OPEN` on the persona.
 5. The attempt is logged with `state_code=0` (REJECTED); no record written.
 
-**Doctrinal note.** `MerkleRoot` (committed root over a block of sovereign events.) must never transit on an unapproved corridor. The fail-closed posture means the operation is refused, not deferred.
+**Doctrinal note.** `ExclusionProof` (proof that a claimed leaf is not in a committed root.) must never transit on an unapproved corridor. The fail-closed posture means the operation is refused, not deferred.
 
 ---
 
@@ -466,12 +462,12 @@ The practical implication for `KoreChain.Validators` operators is that every sta
 
 ### 7.4 Cross-module interaction exemplar
 
-**Scenario.** An operation requires `DoubleAnchorReceipt` in `KoreChain` and `MerkleRoot` in `PostgreSQL (Fabric.Data)` to complete atomically. `KoreChain` succeeds; `PostgreSQL (Fabric.Data)` fails.
+**Scenario.** An operation requires `DoubleAnchorReceipt` in `KoreChain` and `MerkleRoot` in `KoreChain.Validators` to complete atomically. `KoreChain` succeeds; `KoreChain.Validators` fails.
 
 **Observed path.**
 
 1. `KoreChain` writes the `DoubleAnchorReceipt` record with `state_code=1`.
-2. `PostgreSQL (Fabric.Data)` rejects the `MerkleRoot` operation with `reason=validation_gap`.
+2. `KoreChain.Validators` rejects the `MerkleRoot` operation with `reason=validation_gap`.
 3. The composite operation enters `state_code=5` (STUCK).
 4. A Sovereign Auditor is notified via `CASE_ELEVATED`.
 5. The Auditor reviews both records, confirms the `KoreChain` operation is valid, and manually invokes the `SovereignIntervention` recovery path to unwind the stuck state.

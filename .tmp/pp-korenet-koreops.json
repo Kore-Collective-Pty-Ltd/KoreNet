@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"koreops","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

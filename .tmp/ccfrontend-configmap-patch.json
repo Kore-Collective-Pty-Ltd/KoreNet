@@ -1,0 +1,5 @@
+{
+  "data": {
+    "default.conf": "server {\n    listen 8080;\n    server_name _;\n    root /usr/share/nginx/html/dist;\n    index index.html;\n    location / {\n        try_files $uri $uri/ /index.html;\n    }\n    location /health {\n        access_log off;\n        return 200 \"healthy\\n\";\n        add_header Content-Type text/plain;\n    }\n}\n"
+  }
+}

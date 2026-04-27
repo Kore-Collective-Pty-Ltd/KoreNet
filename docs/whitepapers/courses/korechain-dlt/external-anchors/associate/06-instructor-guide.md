@@ -43,48 +43,48 @@ Faculty entitlements are issued by the Academy Registrar and reviewed quarterly.
 **Faculty notes.** Introduce the External Anchors track and sovereign posture. Candidates read handbook §1–3. No lab in week 1. Faculty recites Bond of Honour at session opening.
 
 
-#### Week 2: Bitcoin adapter (Nethereum/NBitcoin variants) — `FeeMarketOracle` and `ReorgWindow`
+#### Week 2: Bitcoin adapter (Nethereum/NBitcoin variants) — `ConfirmationDepth` and `EthereumAnchorContract`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | Bitcoin adapter (Nethereum/NBitcoin variants) — `FeeMarketOracle` and `ReorgWindow` | Handbook §4.2 |
-| Lab | 5h | L-02 — `FeeMarketOracle` | Exercise evidence bundle |
+| Lecture | 5h | Bitcoin adapter (Nethereum/NBitcoin variants) — `ConfirmationDepth` and `EthereumAnchorContract` | Handbook §4.2 |
+| Lab | 5h | L-02 — `ConfirmationDepth` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-02 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.2 (Bitcoin adapter (Nethereum/NBitcoin variants)) and §5.3–4 (`FeeMarketOracle`, `ReorgWindow`). Lab exercise L-02. Case defence preparation with C-02. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.2 (Bitcoin adapter (Nethereum/NBitcoin variants)) and §5.3–4 (`ConfirmationDepth`, `EthereumAnchorContract`). Lab exercise L-02. Case defence preparation with C-02. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 3: Ethereum adapter (Nethereum) — `BitcoinOpReturn` and `EthereumAnchorContract`
+#### Week 3: Ethereum adapter (Nethereum) — `FeeMarketOracle` and `TronAnchorTx`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | Ethereum adapter (Nethereum) — `BitcoinOpReturn` and `EthereumAnchorContract` | Handbook §4.3 |
-| Lab | 5h | L-03 — `BitcoinOpReturn` | Exercise evidence bundle |
+| Lecture | 5h | Ethereum adapter (Nethereum) — `FeeMarketOracle` and `TronAnchorTx` | Handbook §4.3 |
+| Lab | 5h | L-03 — `FeeMarketOracle` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-03 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.3 (Ethereum adapter (Nethereum)) and §5.5–6 (`BitcoinOpReturn`, `EthereumAnchorContract`). Lab exercise L-03. Case defence preparation with C-03. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.3 (Ethereum adapter (Nethereum)) and §5.5–6 (`FeeMarketOracle`, `TronAnchorTx`). Lab exercise L-03. Case defence preparation with C-03. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 4: TRON adapter — `TronAnchorTx` and `AnchorWallet`
+#### Week 4: TRON adapter — `ReorgWindow` and `AnchorWallet`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | TRON adapter — `TronAnchorTx` and `AnchorWallet` | Handbook §4.4 |
-| Lab | 5h | L-04 — `TronAnchorTx` | Exercise evidence bundle |
+| Lecture | 5h | TRON adapter — `ReorgWindow` and `AnchorWallet` | Handbook §4.4 |
+| Lab | 5h | L-04 — `ReorgWindow` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-04 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.4 (TRON adapter) and §5.7–8 (`TronAnchorTx`, `AnchorWallet`). Lab exercise L-04. Case defence preparation with C-04. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.4 (TRON adapter) and §5.7–8 (`ReorgWindow`, `AnchorWallet`). Lab exercise L-04. Case defence preparation with C-04. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 5: KoreChain — `EvidenceRecoveryKit` and `AnchorRateLimit`
+#### Week 5: KoreChain — `BitcoinOpReturn` and `EvidenceRecoveryKit`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | KoreChain — `EvidenceRecoveryKit` and `AnchorRateLimit` | Handbook §4.1 |
-| Lab | 5h | L-05 — `EvidenceRecoveryKit` | Exercise evidence bundle |
+| Lecture | 5h | KoreChain — `BitcoinOpReturn` and `EvidenceRecoveryKit` | Handbook §4.1 |
+| Lab | 5h | L-05 — `BitcoinOpReturn` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-05 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.1 (KoreChain) and §5.9–10 (`EvidenceRecoveryKit`, `AnchorRateLimit`). Lab exercise L-05. Case defence preparation with C-05. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.1 (KoreChain) and §5.9–10 (`BitcoinOpReturn`, `EvidenceRecoveryKit`). Lab exercise L-05. Case defence preparation with C-05. Conclude with doctrinal pillar re-statement from §2.
 
 
 #### Week 6: Assessment Preparation & Mock Examination
@@ -118,7 +118,7 @@ The teaching emphasis for `KoreChain` is on `ExternalAnchorPayload` and `Confirm
 
 ### 5.2 Bitcoin adapter (Nethereum/NBitcoin variants)
 
-The teaching emphasis for `Bitcoin adapter (Nethereum/NBitcoin variants)` is on `ConfirmationDepth` and `FeeMarketOracle`. Candidates at the Associate tier must leave this module able to:
+The teaching emphasis for `Bitcoin adapter (Nethereum/NBitcoin variants)` is on `ConfirmationDepth` and `EthereumAnchorContract`. Candidates at the Associate tier must leave this module able to:
 
 1. Name both concepts without prompting.
 2. Explain their relationship to the pillar *'Anchor transaction lifecycle — submit, confirm, prove.'*.
@@ -126,14 +126,14 @@ The teaching emphasis for `Bitcoin adapter (Nethereum/NBitcoin variants)` is on 
 
 **Recommended discussion prompt.** *"What goes wrong if `ConfirmationDepth` is absent from this operation?"* A strong answer names the failure mode, names the Sentinel escalation path, cites the regulatory anchor, and describes the recovery procedure.
 
-**Common confusion.** Candidates often conflate `ConfirmationDepth` with `FeeMarketOracle` because both appear in `Bitcoin adapter (Nethereum/NBitcoin variants)`. A side-by-side comparison using the data model from handbook §4.2.3 resolves this. `ConfirmationDepth` is: *Sovereign confirmation depth per external chain.*  `FeeMarketOracle` is: *Oracle producing dynamic fee bids per chain.*
+**Common confusion.** Candidates often conflate `ConfirmationDepth` with `EthereumAnchorContract` because both appear in `Bitcoin adapter (Nethereum/NBitcoin variants)`. A side-by-side comparison using the data model from handbook §4.2.3 resolves this. `ConfirmationDepth` is: *Sovereign confirmation depth per external chain.*  `EthereumAnchorContract` is: *Smart contract holding committed roots with governance.*
 
 **Lab integration.** Exercise L-02 directly tests `ConfirmationDepth` in `Bitcoin adapter (Nethereum/NBitcoin variants)`. Faculty should reference the lab evidence during the lecture to pre-orient candidates.
 
 
 ### 5.3 Ethereum adapter (Nethereum)
 
-The teaching emphasis for `Ethereum adapter (Nethereum)` is on `FeeMarketOracle` and `ReorgWindow`. Candidates at the Associate tier must leave this module able to:
+The teaching emphasis for `Ethereum adapter (Nethereum)` is on `FeeMarketOracle` and `TronAnchorTx`. Candidates at the Associate tier must leave this module able to:
 
 1. Name both concepts without prompting.
 2. Explain their relationship to the pillar *'Fee market posture and sovereign budget envelope.'*.
@@ -141,14 +141,14 @@ The teaching emphasis for `Ethereum adapter (Nethereum)` is on `FeeMarketOracle`
 
 **Recommended discussion prompt.** *"What goes wrong if `FeeMarketOracle` is absent from this operation?"* A strong answer names the failure mode, names the Sentinel escalation path, cites the regulatory anchor, and describes the recovery procedure.
 
-**Common confusion.** Candidates often conflate `FeeMarketOracle` with `ReorgWindow` because both appear in `Ethereum adapter (Nethereum)`. A side-by-side comparison using the data model from handbook §4.3.3 resolves this. `FeeMarketOracle` is: *Oracle producing dynamic fee bids per chain.*  `ReorgWindow` is: *Maximum allowed depth for reorganisation tolerance.*
+**Common confusion.** Candidates often conflate `FeeMarketOracle` with `TronAnchorTx` because both appear in `Ethereum adapter (Nethereum)`. A side-by-side comparison using the data model from handbook §4.3.3 resolves this. `FeeMarketOracle` is: *Oracle producing dynamic fee bids per chain.*  `TronAnchorTx` is: *TRON transaction carrying anchor payload with governance.*
 
 **Lab integration.** Exercise L-03 directly tests `FeeMarketOracle` in `Ethereum adapter (Nethereum)`. Faculty should reference the lab evidence during the lecture to pre-orient candidates.
 
 
 ### 5.4 TRON adapter
 
-The teaching emphasis for `TRON adapter` is on `ReorgWindow` and `BitcoinOpReturn`. Candidates at the Associate tier must leave this module able to:
+The teaching emphasis for `TRON adapter` is on `ReorgWindow` and `AnchorWallet`. Candidates at the Associate tier must leave this module able to:
 
 1. Name both concepts without prompting.
 2. Explain their relationship to the pillar *'Re-org tolerance and confirmation depth discipline.'*.
@@ -156,7 +156,7 @@ The teaching emphasis for `TRON adapter` is on `ReorgWindow` and `BitcoinOpRetur
 
 **Recommended discussion prompt.** *"What goes wrong if `ReorgWindow` is absent from this operation?"* A strong answer names the failure mode, names the Sentinel escalation path, cites the regulatory anchor, and describes the recovery procedure.
 
-**Common confusion.** Candidates often conflate `ReorgWindow` with `BitcoinOpReturn` because both appear in `TRON adapter`. A side-by-side comparison using the data model from handbook §4.4.3 resolves this. `ReorgWindow` is: *Maximum allowed depth for reorganisation tolerance.*  `BitcoinOpReturn` is: *OP_RETURN commitment embedding the KoreChain root.*
+**Common confusion.** Candidates often conflate `ReorgWindow` with `AnchorWallet` because both appear in `TRON adapter`. A side-by-side comparison using the data model from handbook §4.4.3 resolves this. `ReorgWindow` is: *Maximum allowed depth for reorganisation tolerance.*  `AnchorWallet` is: *Threshold-custody wallet funding external anchors.*
 
 **Lab integration.** Exercise L-04 directly tests `ReorgWindow` in `TRON adapter`. Faculty should reference the lab evidence during the lecture to pre-orient candidates.
 
@@ -174,7 +174,7 @@ Candidates sometimes describe the anchors (FATF Rec 15 (New Technologies)) as 'b
 
 #### 3. Anti-pattern: Citing `KoreChain` without naming the specific concept
 
-A common viva failure is 'the answer is handled by `KoreChain`' without naming `FeeMarketOracle`. Faculty should train candidates to always name the concept and its sovereign role, not just the module.
+A common viva failure is 'the answer is handled by `KoreChain`' without naming `ExternalAnchorPayload`. Faculty should train candidates to always name the concept and its sovereign role, not just the module.
 
 #### 4. Anti-pattern: Treating `anchor_tx_id=null` as acceptable evidence
 
@@ -198,7 +198,7 @@ Candidates describe re-attestation as an administrative form-filling exercise. F
 
 #### 9. Anti-pattern: Treating all state codes as equivalent
 
-Candidates sometimes describe `state_code=0` (REJECTED) and `state_code=2` (ACCEPTED) as 'just numbers.' Faculty must insist on canonical enum names and their sovereign implications for evidence, escalation, and retention.
+Candidates sometimes describe `state_code=0` (REJECTED) and `state_code=1` (ACCEPTED) as 'just numbers.' Faculty must insist on canonical enum names and their sovereign implications for evidence, escalation, and retention.
 
 #### 10. Anti-pattern: Omitting the Bond of Honour from the closing statement
 

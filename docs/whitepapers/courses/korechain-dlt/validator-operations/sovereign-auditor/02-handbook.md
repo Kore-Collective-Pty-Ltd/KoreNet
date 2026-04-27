@@ -75,12 +75,11 @@ Every production action on `KoreChain.Validators` is LICK-signed, timestamped, a
 
 #### 4.1.2 Subsystems and named components
 
-- **ValidatorKeyHierarchy service surface.** Root/Epoch/Operational key tree with HSM custody.
-- **BFTQuorum service surface.** ⌈2N/3⌉+1 threshold signature rule enforced per epoch.
+- **GenesisPipeline service surface.** Validator activation pipeline with cryptographic stage gates.
 - **EpochRotation service surface.** Periodic epoch boundary with validator set commitment.
-- **SlashingLedger service surface.** Forfeiture record for validator misbehaviour.
-- **DoubleSignGuard service surface.** Detector preventing double-signing across forks.
 - **SafetyLivenessPair service surface.** Invariant pair observed on every block proposal.
+- **ConsensusReplay service surface.** Deterministic replay tool for post-incident forensics.
+- **FinalityCertificate service surface.** Quorum-signed finality artefact for external consumers.
 
 #### 4.1.3 Canonical data model
 
@@ -105,21 +104,21 @@ Every production action on `KoreChain.Validators` is LICK-signed, timestamped, a
 
 All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-#### 4.1.5 `ValidatorKeyHierarchy` in context
+#### 4.1.5 `GenesisPipeline` in context
 
-`ValidatorKeyHierarchy` represents: *Root/Epoch/Operational key tree with HSM custody.*
+`GenesisPipeline` represents: *Validator activation pipeline with cryptographic stage gates.*
 
-Within `KoreChain.Validators`, `ValidatorKeyHierarchy` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Sovereign Auditor tier, candidates must be able to:
+Within `KoreChain.Validators`, `GenesisPipeline` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Sovereign Auditor tier, candidates must be able to:
 
-1. Locate a `ValidatorKeyHierarchy` record in the sovereign audit trail within three minutes of a panel request.
+1. Locate a `GenesisPipeline` record in the sovereign audit trail within three minutes of a panel request.
 2. Explain which doctrinal pillar the record satisfies.
 3. Defend the evidence provenance without reference to a colleague or external notes.
 
-#### 4.1.6 `BFTQuorum` as governance surface
+#### 4.1.6 `EpochRotation` as governance surface
 
-`BFTQuorum` represents: *⌈2N/3⌉+1 threshold signature rule enforced per epoch.*
+`EpochRotation` represents: *Periodic epoch boundary with validator set commitment.*
 
-At the Sovereign Auditor tier the candidate recognises `BFTQuorum` when it appears in a viva scenario and can describe its relationship to the broader Validator Operations governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+At the Sovereign Auditor tier the candidate recognises `EpochRotation` when it appears in a viva scenario and can describe its relationship to the broader Validator Operations governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
 
 
 ### 4.2 KoreChain
@@ -134,12 +133,11 @@ Every production action on `KoreChain` is LICK-signed, timestamped, and anchored
 
 #### 4.2.2 Subsystems and named components
 
-- **BFTQuorum service surface.** ⌈2N/3⌉+1 threshold signature rule enforced per epoch.
-- **EpochRotation service surface.** Periodic epoch boundary with validator set commitment.
+- **ValidatorKeyHierarchy service surface.** Root/Epoch/Operational key tree with HSM custody.
 - **SlashingLedger service surface.** Forfeiture record for validator misbehaviour.
-- **DoubleSignGuard service surface.** Detector preventing double-signing across forks.
-- **SafetyLivenessPair service surface.** Invariant pair observed on every block proposal.
 - **ValidatorDossier service surface.** Canonical dossier covering legal entity, custody, insurance.
+- **CheckpointManifest service surface.** Committed checkpoint block enforced every N epochs.
+- **ValidatorUptimeSLO service surface.** 99.95 % block-signing availability SLO per epoch.
 
 #### 4.2.3 Canonical data model
 
@@ -164,21 +162,21 @@ Every production action on `KoreChain` is LICK-signed, timestamped, and anchored
 
 All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-#### 4.2.5 `BFTQuorum` in context
+#### 4.2.5 `ValidatorKeyHierarchy` in context
 
-`BFTQuorum` represents: *⌈2N/3⌉+1 threshold signature rule enforced per epoch.*
+`ValidatorKeyHierarchy` represents: *Root/Epoch/Operational key tree with HSM custody.*
 
-Within `KoreChain`, `BFTQuorum` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Sovereign Auditor tier, candidates must be able to:
+Within `KoreChain`, `ValidatorKeyHierarchy` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Sovereign Auditor tier, candidates must be able to:
 
-1. Locate a `BFTQuorum` record in the sovereign audit trail within three minutes of a panel request.
+1. Locate a `ValidatorKeyHierarchy` record in the sovereign audit trail within three minutes of a panel request.
 2. Explain which doctrinal pillar the record satisfies.
 3. Defend the evidence provenance without reference to a colleague or external notes.
 
-#### 4.2.6 `EpochRotation` as governance surface
+#### 4.2.6 `SlashingLedger` as governance surface
 
-`EpochRotation` represents: *Periodic epoch boundary with validator set commitment.*
+`SlashingLedger` represents: *Forfeiture record for validator misbehaviour.*
 
-At the Sovereign Auditor tier the candidate recognises `EpochRotation` when it appears in a viva scenario and can describe its relationship to the broader Validator Operations governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+At the Sovereign Auditor tier the candidate recognises `SlashingLedger` when it appears in a viva scenario and can describe its relationship to the broader Validator Operations governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
 
 
 ### 4.3 KoreMesh (validator transport)
@@ -193,12 +191,11 @@ Every production action on `KoreMesh (validator transport)` is LICK-signed, time
 
 #### 4.3.2 Subsystems and named components
 
-- **EpochRotation service surface.** Periodic epoch boundary with validator set commitment.
-- **SlashingLedger service surface.** Forfeiture record for validator misbehaviour.
+- **BFTQuorum service surface.** ⌈2N/3⌉+1 threshold signature rule enforced per epoch.
 - **DoubleSignGuard service surface.** Detector preventing double-signing across forks.
-- **SafetyLivenessPair service surface.** Invariant pair observed on every block proposal.
-- **ValidatorDossier service surface.** Canonical dossier covering legal entity, custody, insurance.
 - **AttestationGossip service surface.** Peer gossip channel carrying attestations across mesh.
+- **BondSlashSchedule service surface.** Economic penalty schedule tied to offence severity.
+- **EpochRetroAttestation service surface.** End-of-epoch retrospective attestation of duties performed.
 
 #### 4.3.3 Canonical data model
 
@@ -223,21 +220,21 @@ Every production action on `KoreMesh (validator transport)` is LICK-signed, time
 
 All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-#### 4.3.5 `EpochRotation` in context
+#### 4.3.5 `BFTQuorum` in context
 
-`EpochRotation` represents: *Periodic epoch boundary with validator set commitment.*
+`BFTQuorum` represents: *⌈2N/3⌉+1 threshold signature rule enforced per epoch.*
 
-Within `KoreMesh (validator transport)`, `EpochRotation` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Sovereign Auditor tier, candidates must be able to:
+Within `KoreMesh (validator transport)`, `BFTQuorum` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Sovereign Auditor tier, candidates must be able to:
 
-1. Locate a `EpochRotation` record in the sovereign audit trail within three minutes of a panel request.
+1. Locate a `BFTQuorum` record in the sovereign audit trail within three minutes of a panel request.
 2. Explain which doctrinal pillar the record satisfies.
 3. Defend the evidence provenance without reference to a colleague or external notes.
 
-#### 4.3.6 `SlashingLedger` as governance surface
+#### 4.3.6 `DoubleSignGuard` as governance surface
 
-`SlashingLedger` represents: *Forfeiture record for validator misbehaviour.*
+`DoubleSignGuard` represents: *Detector preventing double-signing across forks.*
 
-At the Sovereign Auditor tier the candidate recognises `SlashingLedger` when it appears in a viva scenario and can describe its relationship to the broader Validator Operations governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+At the Sovereign Auditor tier the candidate recognises `DoubleSignGuard` when it appears in a viva scenario and can describe its relationship to the broader Validator Operations governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
 
 
 
@@ -284,7 +281,7 @@ At the Sovereign Auditor tier the candidate recognises `SlashingLedger` when it 
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `EpochRotation` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `EpochRotation` with `SlashingLedger` because both appear in `KoreChain.Validators`. They are distinct: `EpochRotation` is periodic epoch boundary with validator set commitment while `SlashingLedger` is forfeiture record for validator misbehaviour..
+**Common misreading.** Candidates sometimes equate `EpochRotation` with `SafetyLivenessPair` because both appear in `KoreChain.Validators`. They are distinct: `EpochRotation` is periodic epoch boundary with validator set commitment while `SafetyLivenessPair` is invariant pair observed on every block proposal.
 
 
 ### 5.5 `SlashingLedger`
@@ -295,7 +292,7 @@ At the Sovereign Auditor tier the candidate recognises `SlashingLedger` when it 
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `SlashingLedger` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `SlashingLedger` with `DoubleSignGuard` because both appear in `KoreChain`. They are distinct: `SlashingLedger` is forfeiture record for validator misbehaviour while `DoubleSignGuard` is detector preventing double-signing across forks..
+**Common misreading.** Candidates sometimes equate `SlashingLedger` with `ValidatorDossier` because both appear in `KoreChain`. They are distinct: `SlashingLedger` is forfeiture record for validator misbehaviour while `ValidatorDossier` is canonical dossier covering legal entity, custody, insurance.
 
 
 ### 5.6 `DoubleSignGuard`
@@ -313,66 +310,66 @@ At the Sovereign Auditor tier the candidate recognises `SlashingLedger` when it 
 
 **Definition.** Invariant pair observed on every block proposal.
 
-**Doctrinal anchor.** `SafetyLivenessPair` satisfies the pillar *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `SafetyLivenessPair` satisfies the pillar *'Genesis pipeline — stage-gated validator activation.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `SafetyLivenessPair` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `SafetyLivenessPair` with `ValidatorDossier` because both appear in `KoreChain.Validators`. They are distinct: `SafetyLivenessPair` is invariant pair observed on every block proposal while `ValidatorDossier` is canonical dossier covering legal entity, custody, insurance..
+**Common misreading.** Candidates sometimes equate `SafetyLivenessPair` with `ConsensusReplay` because both appear in `KoreChain.Validators`. They are distinct: `SafetyLivenessPair` is invariant pair observed on every block proposal while `ConsensusReplay` is deterministic replay tool for post-incident forensics.
 
 
 ### 5.8 `ValidatorDossier`
 
 **Definition.** Canonical dossier covering legal entity, custody, insurance.
 
-**Doctrinal anchor.** `ValidatorDossier` satisfies the pillar *'Genesis pipeline — stage-gated validator activation.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `ValidatorDossier` satisfies the pillar *'BFT quorum maths and threshold-signature operation.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `ValidatorDossier` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `ValidatorDossier` with `AttestationGossip` because both appear in `KoreChain`. They are distinct: `ValidatorDossier` is canonical dossier covering legal entity, custody, insurance while `AttestationGossip` is peer gossip channel carrying attestations across mesh..
+**Common misreading.** Candidates sometimes equate `ValidatorDossier` with `CheckpointManifest` because both appear in `KoreChain`. They are distinct: `ValidatorDossier` is canonical dossier covering legal entity, custody, insurance while `CheckpointManifest` is committed checkpoint block enforced every N epochs.
 
 
 ### 5.9 `AttestationGossip`
 
 **Definition.** Peer gossip channel carrying attestations across mesh.
 
-**Doctrinal anchor.** `AttestationGossip` satisfies the pillar *'BFT quorum maths and threshold-signature operation.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreMesh (validator transport)`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `AttestationGossip` satisfies the pillar *'Epoch rotation and key hygiene.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreMesh (validator transport)`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `AttestationGossip` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `AttestationGossip` with `ConsensusReplay` because both appear in `KoreMesh (validator transport)`. They are distinct: `AttestationGossip` is peer gossip channel carrying attestations across mesh while `ConsensusReplay` is deterministic replay tool for post-incident forensics..
+**Common misreading.** Candidates sometimes equate `AttestationGossip` with `BondSlashSchedule` because both appear in `KoreMesh (validator transport)`. They are distinct: `AttestationGossip` is peer gossip channel carrying attestations across mesh while `BondSlashSchedule` is economic penalty schedule tied to offence severity.
 
 
 ### 5.10 `ConsensusReplay`
 
 **Definition.** Deterministic replay tool for post-incident forensics.
 
-**Doctrinal anchor.** `ConsensusReplay` satisfies the pillar *'Epoch rotation and key hygiene.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `ConsensusReplay` satisfies the pillar *'Slashing conditions and forfeiture ledger.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `ConsensusReplay` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `ConsensusReplay` with `CheckpointManifest` because both appear in `KoreChain.Validators`. They are distinct: `ConsensusReplay` is deterministic replay tool for post-incident forensics while `CheckpointManifest` is committed checkpoint block enforced every N epochs..
+**Common misreading.** Candidates sometimes equate `ConsensusReplay` with `FinalityCertificate` because both appear in `KoreChain.Validators`. They are distinct: `ConsensusReplay` is deterministic replay tool for post-incident forensics while `FinalityCertificate` is quorum-signed finality artefact for external consumers.
 
 
 ### 5.11 `CheckpointManifest`
 
 **Definition.** Committed checkpoint block enforced every N epochs.
 
-**Doctrinal anchor.** `CheckpointManifest` satisfies the pillar *'Slashing conditions and forfeiture ledger.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `CheckpointManifest` satisfies the pillar *'Validator observability — DriftScore, QuestLedger.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `CheckpointManifest` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `CheckpointManifest` with `BondSlashSchedule` because both appear in `KoreChain`. They are distinct: `CheckpointManifest` is committed checkpoint block enforced every N epochs while `BondSlashSchedule` is economic penalty schedule tied to offence severity..
+**Common misreading.** Candidates sometimes equate `CheckpointManifest` with `ValidatorUptimeSLO` because both appear in `KoreChain`. They are distinct: `CheckpointManifest` is committed checkpoint block enforced every N epochs while `ValidatorUptimeSLO` is 99.95 % block-signing availability SLO per epoch.
 
 
 ### 5.12 `BondSlashSchedule`
 
 **Definition.** Economic penalty schedule tied to offence severity.
 
-**Doctrinal anchor.** `BondSlashSchedule` satisfies the pillar *'Validator observability — DriftScore, QuestLedger.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreMesh (validator transport)`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `BondSlashSchedule` satisfies the pillar *'Disaster recovery with deterministic replay.'*.  At the Sovereign Auditor tier the candidate creates the sovereign meaning of this concept, locates it in `KoreMesh (validator transport)`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `BondSlashSchedule` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `BondSlashSchedule` with `FinalityCertificate` because both appear in `KoreMesh (validator transport)`. They are distinct: `BondSlashSchedule` is economic penalty schedule tied to offence severity while `FinalityCertificate` is quorum-signed finality artefact for external consumers..
+**Common misreading.** Candidates sometimes equate `BondSlashSchedule` with `EpochRetroAttestation` because both appear in `KoreMesh (validator transport)`. They are distinct: `BondSlashSchedule` is economic penalty schedule tied to offence severity while `EpochRetroAttestation` is end-of-epoch retrospective attestation of duties performed.
 
 
 
@@ -466,12 +463,12 @@ The practical implication for `KoreChain` operators is that every state transiti
 
 ### 7.4 Cross-module interaction exemplar
 
-**Scenario.** An operation requires `GenesisPipeline` in `KoreChain.Validators` and `ValidatorKeyHierarchy` in `KoreMesh (validator transport)` to complete atomically. `KoreChain.Validators` succeeds; `KoreMesh (validator transport)` fails.
+**Scenario.** An operation requires `GenesisPipeline` in `KoreChain.Validators` and `BFTQuorum` in `KoreMesh (validator transport)` to complete atomically. `KoreChain.Validators` succeeds; `KoreMesh (validator transport)` fails.
 
 **Observed path.**
 
 1. `KoreChain.Validators` writes the `GenesisPipeline` record with `state_code=1`.
-2. `KoreMesh (validator transport)` rejects the `ValidatorKeyHierarchy` operation with `reason=validation_gap`.
+2. `KoreMesh (validator transport)` rejects the `BFTQuorum` operation with `reason=validation_gap`.
 3. The composite operation enters `state_code=5` (STUCK).
 4. A Sovereign Auditor is notified via `CASE_ELEVATED`.
 5. The Auditor reviews both records, confirms the `KoreChain.Validators` operation is valid, and manually invokes the `SovereignIntervention` recovery path to unwind the stuck state.

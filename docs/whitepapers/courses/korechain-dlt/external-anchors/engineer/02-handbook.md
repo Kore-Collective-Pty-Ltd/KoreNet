@@ -105,21 +105,21 @@ Every production action on `KoreChain` is LICK-signed, timestamped, and anchored
 
 All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-#### 4.1.5 `ConfirmationDepth` in context
+#### 4.1.5 `BitcoinOpReturn` in context
 
-`ConfirmationDepth` represents: *Sovereign confirmation depth per external chain.*
+`BitcoinOpReturn` represents: *OP_RETURN commitment embedding the KoreChain root.*
 
-Within `KoreChain`, `ConfirmationDepth` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Engineer tier, candidates must be able to:
+Within `KoreChain`, `BitcoinOpReturn` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Engineer tier, candidates must be able to:
 
-1. Locate a `ConfirmationDepth` record in the sovereign audit trail within three minutes of a panel request.
+1. Locate a `BitcoinOpReturn` record in the sovereign audit trail within three minutes of a panel request.
 2. Explain which doctrinal pillar the record satisfies.
 3. Defend the evidence provenance without reference to a colleague or external notes.
 
-#### 4.1.6 `FeeMarketOracle` as governance surface
+#### 4.1.6 `EvidenceRecoveryKit` as governance surface
 
-`FeeMarketOracle` represents: *Oracle producing dynamic fee bids per chain.*
+`EvidenceRecoveryKit` represents: *Runbook for reconstructing anchor evidence from raw chain data.*
 
-At the Engineer tier the candidate recognises `FeeMarketOracle` when it appears in a viva scenario and can describe its relationship to the broader External Anchors governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+At the Engineer tier the candidate recognises `EvidenceRecoveryKit` when it appears in a viva scenario and can describe its relationship to the broader External Anchors governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
 
 
 ### 4.2 Bitcoin adapter (Nethereum/NBitcoin variants)
@@ -164,21 +164,21 @@ Every production action on `Bitcoin adapter (Nethereum/NBitcoin variants)` is LI
 
 All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-#### 4.2.5 `FeeMarketOracle` in context
+#### 4.2.5 `EthereumAnchorContract` in context
 
-`FeeMarketOracle` represents: *Oracle producing dynamic fee bids per chain.*
+`EthereumAnchorContract` represents: *Smart contract holding committed roots with governance.*
 
-Within `Bitcoin adapter (Nethereum/NBitcoin variants)`, `FeeMarketOracle` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Engineer tier, candidates must be able to:
+Within `Bitcoin adapter (Nethereum/NBitcoin variants)`, `EthereumAnchorContract` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Engineer tier, candidates must be able to:
 
-1. Locate a `FeeMarketOracle` record in the sovereign audit trail within three minutes of a panel request.
+1. Locate a `EthereumAnchorContract` record in the sovereign audit trail within three minutes of a panel request.
 2. Explain which doctrinal pillar the record satisfies.
 3. Defend the evidence provenance without reference to a colleague or external notes.
 
-#### 4.2.6 `ReorgWindow` as governance surface
+#### 4.2.6 `AnchorRateLimit` as governance surface
 
-`ReorgWindow` represents: *Maximum allowed depth for reorganisation tolerance.*
+`AnchorRateLimit` represents: *Sovereign-budget rate limit on anchor transactions.*
 
-At the Engineer tier the candidate recognises `ReorgWindow` when it appears in a viva scenario and can describe its relationship to the broader External Anchors governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+At the Engineer tier the candidate recognises `AnchorRateLimit` when it appears in a viva scenario and can describe its relationship to the broader External Anchors governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
 
 
 ### 4.3 Ethereum adapter (Nethereum)
@@ -223,21 +223,21 @@ Every production action on `Ethereum adapter (Nethereum)` is LICK-signed, timest
 
 All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-#### 4.3.5 `ReorgWindow` in context
+#### 4.3.5 `TronAnchorTx` in context
 
-`ReorgWindow` represents: *Maximum allowed depth for reorganisation tolerance.*
+`TronAnchorTx` represents: *TRON transaction carrying anchor payload with governance.*
 
-Within `Ethereum adapter (Nethereum)`, `ReorgWindow` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Engineer tier, candidates must be able to:
+Within `Ethereum adapter (Nethereum)`, `TronAnchorTx` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Engineer tier, candidates must be able to:
 
-1. Locate a `ReorgWindow` record in the sovereign audit trail within three minutes of a panel request.
+1. Locate a `TronAnchorTx` record in the sovereign audit trail within three minutes of a panel request.
 2. Explain which doctrinal pillar the record satisfies.
 3. Defend the evidence provenance without reference to a colleague or external notes.
 
-#### 4.3.6 `BitcoinOpReturn` as governance surface
+#### 4.3.6 `ExternalChainObserver` as governance surface
 
-`BitcoinOpReturn` represents: *OP_RETURN commitment embedding the KoreChain root.*
+`ExternalChainObserver` represents: *Independent external observer co-signing confirmations.*
 
-At the Engineer tier the candidate recognises `BitcoinOpReturn` when it appears in a viva scenario and can describe its relationship to the broader External Anchors governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+At the Engineer tier the candidate recognises `ExternalChainObserver` when it appears in a viva scenario and can describe its relationship to the broader External Anchors governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
 
 
 ### 4.4 TRON adapter
@@ -282,21 +282,21 @@ Every production action on `TRON adapter` is LICK-signed, timestamped, and ancho
 
 All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-#### 4.4.5 `BitcoinOpReturn` in context
+#### 4.4.5 `AnchorWallet` in context
 
-`BitcoinOpReturn` represents: *OP_RETURN commitment embedding the KoreChain root.*
+`AnchorWallet` represents: *Threshold-custody wallet funding external anchors.*
 
-Within `TRON adapter`, `BitcoinOpReturn` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Engineer tier, candidates must be able to:
+Within `TRON adapter`, `AnchorWallet` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Engineer tier, candidates must be able to:
 
-1. Locate a `BitcoinOpReturn` record in the sovereign audit trail within three minutes of a panel request.
+1. Locate a `AnchorWallet` record in the sovereign audit trail within three minutes of a panel request.
 2. Explain which doctrinal pillar the record satisfies.
 3. Defend the evidence provenance without reference to a colleague or external notes.
 
-#### 4.4.6 `EthereumAnchorContract` as governance surface
+#### 4.4.6 `ForensicLedger` as governance surface
 
-`EthereumAnchorContract` represents: *Smart contract holding committed roots with governance.*
+`ForensicLedger` represents: *Ledger indexing external anchor transactions per root.*
 
-At the Engineer tier the candidate recognises `EthereumAnchorContract` when it appears in a viva scenario and can describe its relationship to the broader External Anchors governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+At the Engineer tier the candidate recognises `ForensicLedger` when it appears in a viva scenario and can describe its relationship to the broader External Anchors governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
 
 
 
@@ -372,7 +372,7 @@ At the Engineer tier the candidate recognises `EthereumAnchorContract` when it a
 
 **Definition.** TRON transaction carrying anchor payload with governance.
 
-**Doctrinal anchor.** `TronAnchorTx` satisfies the pillar *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `Ethereum adapter (Nethereum)`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `TronAnchorTx` satisfies the pillar *'External chain adapter topology and custody.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `Ethereum adapter (Nethereum)`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `TronAnchorTx` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
@@ -383,7 +383,7 @@ At the Engineer tier the candidate recognises `EthereumAnchorContract` when it a
 
 **Definition.** Threshold-custody wallet funding external anchors.
 
-**Doctrinal anchor.** `AnchorWallet` satisfies the pillar *'External chain adapter topology and custody.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `TRON adapter`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `AnchorWallet` satisfies the pillar *'Anchor transaction lifecycle — submit, confirm, prove.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `TRON adapter`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `AnchorWallet` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
@@ -394,7 +394,7 @@ At the Engineer tier the candidate recognises `EthereumAnchorContract` when it a
 
 **Definition.** Runbook for reconstructing anchor evidence from raw chain data.
 
-**Doctrinal anchor.** `EvidenceRecoveryKit` satisfies the pillar *'Anchor transaction lifecycle — submit, confirm, prove.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `EvidenceRecoveryKit` satisfies the pillar *'Fee market posture and sovereign budget envelope.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `EvidenceRecoveryKit` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
@@ -405,7 +405,7 @@ At the Engineer tier the candidate recognises `EthereumAnchorContract` when it a
 
 **Definition.** Sovereign-budget rate limit on anchor transactions.
 
-**Doctrinal anchor.** `AnchorRateLimit` satisfies the pillar *'Fee market posture and sovereign budget envelope.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `Bitcoin adapter (Nethereum/NBitcoin variants)`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `AnchorRateLimit` satisfies the pillar *'Re-org tolerance and confirmation depth discipline.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `Bitcoin adapter (Nethereum/NBitcoin variants)`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `AnchorRateLimit` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
@@ -416,7 +416,7 @@ At the Engineer tier the candidate recognises `EthereumAnchorContract` when it a
 
 **Definition.** Independent external observer co-signing confirmations.
 
-**Doctrinal anchor.** `ExternalChainObserver` satisfies the pillar *'Re-org tolerance and confirmation depth discipline.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `Ethereum adapter (Nethereum)`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `ExternalChainObserver` satisfies the pillar *'Chain-specific forensics and evidence retrieval.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `Ethereum adapter (Nethereum)`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `ExternalChainObserver` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
@@ -427,7 +427,7 @@ At the Engineer tier the candidate recognises `EthereumAnchorContract` when it a
 
 **Definition.** Ledger indexing external anchor transactions per root.
 
-**Doctrinal anchor.** `ForensicLedger` satisfies the pillar *'Chain-specific forensics and evidence retrieval.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `TRON adapter`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `ForensicLedger` satisfies the pillar *'Recovery under external network stress.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `TRON adapter`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `ForensicLedger` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 

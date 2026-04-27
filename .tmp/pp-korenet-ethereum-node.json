@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"ethereum-node","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

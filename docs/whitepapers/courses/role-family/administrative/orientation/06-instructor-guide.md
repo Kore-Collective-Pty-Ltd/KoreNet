@@ -1,4 +1,4 @@
-# Role Family — Administrative Family — Orientation (KN-RF-ADM) — Instructor Facilitator Guide
+﻿# Role Family — Administrative Family — Orientation (KN-RF-ADM) — Instructor Facilitator Guide
 
 ## 1. Abstract
 
@@ -161,7 +161,7 @@ Candidates describe re-attestation as an administrative form-filling exercise. F
 
 #### 9. Anti-pattern: Treating all state codes as equivalent
 
-Candidates sometimes describe `state_code=0` (REJECTED) and `state_code=2` (ACCEPTED) as 'just numbers.' Faculty must insist on canonical enum names and their sovereign implications for evidence, escalation, and retention.
+Candidates sometimes describe `state_code=0` (REJECTED) and `state_code=1` (ACCEPTED) as 'just numbers.' Faculty must insist on canonical enum names and their sovereign implications for evidence, escalation, and retention.
 
 #### 10. Anti-pattern: Omitting the Bond of Honour from the closing statement
 
@@ -196,7 +196,7 @@ Faculty calibrate marking against the following examples:
 
 | Response type | Mark band | Rationale |
 |---|---|---|
-| Names `RoleClaim (ADM)`, states definition, cites regulatory anchor, names doctrinal pillar | Distinction (≥75%) | All sovereign elements present |
+| Names `RoleClaim (ADM)`, states definition, cites regulatory anchor, names doctrinal pillar | Distinction (≥80%) | All sovereign elements present |
 | Names `RoleClaim (ADM)`, states definition, cites one anchor or pillar | Pass (≥60%) | Core understanding present; one element missing |
 | Names `RoleClaim (ADM)` but conflates with another concept | Marginal (55–59%) | Partial understanding; fails on precision |
 | Does not name `RoleClaim (ADM)` or names a placeholder | Fail (<55%) | Insufficient sovereign literacy |
@@ -206,7 +206,7 @@ Faculty calibrate marking against the following examples:
 
 | Response type | Mark band | Rationale |
 |---|---|---|
-| Names `RecordsLedger`, states definition, cites regulatory anchor, names doctrinal pillar | Distinction (≥75%) | All sovereign elements present |
+| Names `RecordsLedger`, states definition, cites regulatory anchor, names doctrinal pillar | Distinction (≥80%) | All sovereign elements present |
 | Names `RecordsLedger`, states definition, cites one anchor or pillar | Pass (≥60%) | Core understanding present; one element missing |
 | Names `RecordsLedger` but conflates with another concept | Marginal (55–59%) | Partial understanding; fails on precision |
 | Does not name `RecordsLedger` or names a placeholder | Fail (<55%) | Insufficient sovereign literacy |
@@ -216,7 +216,7 @@ Faculty calibrate marking against the following examples:
 
 | Response type | Mark band | Rationale |
 |---|---|---|
-| Names `RetentionSchedule`, states definition, cites regulatory anchor, names doctrinal pillar | Distinction (≥75%) | All sovereign elements present |
+| Names `RetentionSchedule`, states definition, cites regulatory anchor, names doctrinal pillar | Distinction (≥80%) | All sovereign elements present |
 | Names `RetentionSchedule`, states definition, cites one anchor or pillar | Pass (≥60%) | Core understanding present; one element missing |
 | Names `RetentionSchedule` but conflates with another concept | Marginal (55–59%) | Partial understanding; fails on precision |
 | Does not name `RetentionSchedule` or names a placeholder | Fail (<55%) | Insufficient sovereign literacy |

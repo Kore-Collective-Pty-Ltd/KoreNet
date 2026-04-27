@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"mt910-force-api","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

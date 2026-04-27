@@ -67,6 +67,12 @@
 !CoreBanking.Connectors.Module/
 !MessagingRail.Adapters.Module/
 !KoreNet.Config/
+!KoreEcoSystem/
+!KoreEcoSystem/**
+!KoreNet.Sovereign.Core/
+!KoreNet.Sovereign.Core/**
+!Sentinel/
+!Sentinel/**
 !src/
 !frontend/
 !AdminPortal/

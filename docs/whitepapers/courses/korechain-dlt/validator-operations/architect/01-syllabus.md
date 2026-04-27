@@ -124,50 +124,50 @@ The candidate evaluates the sovereign meaning of `EpochRetroAttestation` in `Kor
 ### 6.1 Topic 1 - KoreChain.Validators
 
 1. `GenesisPipeline` is read in the context of KoreChain.Validators and the pillar 'Genesis pipeline — stage-gated validator activation.'.
-2. `ValidatorKeyHierarchy` is used to make the track's evidence and control surfaces reviewable.
-3. `BFTQuorum` gives the candidate a named workflow or governance surface to recognise during assessment.
+2. `EpochRotation` is used to make the track's evidence and control surfaces reviewable.
+3. `SafetyLivenessPair` gives the candidate a named workflow or governance surface to recognise during assessment.
 
 ### 6.2 Topic 2 - KoreChain
 
-1. `BFTQuorum` is read in the context of KoreChain and the pillar 'BFT quorum maths and threshold-signature operation.'.
-2. `EpochRotation` is used to make the track's evidence and control surfaces reviewable.
-3. `SlashingLedger` gives the candidate a named workflow or governance surface to recognise during assessment.
+1. `ValidatorKeyHierarchy` is read in the context of KoreChain and the pillar 'BFT quorum maths and threshold-signature operation.'.
+2. `SlashingLedger` is used to make the track's evidence and control surfaces reviewable.
+3. `ValidatorDossier` gives the candidate a named workflow or governance surface to recognise during assessment.
 
 ### 6.3 Topic 3 - KoreMesh (validator transport)
 
-1. `SlashingLedger` is read in the context of KoreMesh (validator transport) and the pillar 'Epoch rotation and key hygiene.'.
+1. `BFTQuorum` is read in the context of KoreMesh (validator transport) and the pillar 'Epoch rotation and key hygiene.'.
 2. `DoubleSignGuard` is used to make the track's evidence and control surfaces reviewable.
-3. `SafetyLivenessPair` gives the candidate a named workflow or governance surface to recognise during assessment.
+3. `AttestationGossip` gives the candidate a named workflow or governance surface to recognise during assessment.
 
 ### 6.4 Topic 4 - KoreChain.Validators
 
 1. `SafetyLivenessPair` is read in the context of KoreChain.Validators and the pillar 'Slashing conditions and forfeiture ledger.'.
-2. `ValidatorDossier` is used to make the track's evidence and control surfaces reviewable.
-3. `AttestationGossip` gives the candidate a named workflow or governance surface to recognise during assessment.
+2. `ConsensusReplay` is used to make the track's evidence and control surfaces reviewable.
+3. `FinalityCertificate` gives the candidate a named workflow or governance surface to recognise during assessment.
 
 ### 6.5 Topic 5 - KoreChain
 
-1. `AttestationGossip` is read in the context of KoreChain and the pillar 'Validator observability — DriftScore, QuestLedger.'.
-2. `ConsensusReplay` is used to make the track's evidence and control surfaces reviewable.
-3. `CheckpointManifest` gives the candidate a named workflow or governance surface to recognise during assessment.
+1. `ValidatorDossier` is read in the context of KoreChain and the pillar 'Validator observability — DriftScore, QuestLedger.'.
+2. `CheckpointManifest` is used to make the track's evidence and control surfaces reviewable.
+3. `ValidatorUptimeSLO` gives the candidate a named workflow or governance surface to recognise during assessment.
 
 ### 6.6 Topic 6 - KoreMesh (validator transport)
 
-1. `CheckpointManifest` is read in the context of KoreMesh (validator transport) and the pillar 'Disaster recovery with deterministic replay.'.
-2. `BondSlashSchedule` is used to make the track's evidence and control surfaces reviewable.
-3. `FinalityCertificate` gives the candidate a named workflow or governance surface to recognise during assessment.
+1. `BondSlashSchedule` is read in the context of KoreMesh (validator transport) and the pillar 'Disaster recovery with deterministic replay.'.
+2. `AttestationGossip` is used to make the track's evidence and control surfaces reviewable.
+3. `EpochRetroAttestation` gives the candidate a named workflow or governance surface to recognise during assessment.
 
 ### 6.7 Topic 7 - KoreChain.Validators
 
 1. `FinalityCertificate` is read in the context of KoreChain.Validators and the pillar 'Genesis pipeline — stage-gated validator activation.'.
-2. `ValidatorUptimeSLO` is used to make the track's evidence and control surfaces reviewable.
-3. `EpochRetroAttestation` gives the candidate a named workflow or governance surface to recognise during assessment.
+2. `GenesisPipeline` is used to make the track's evidence and control surfaces reviewable.
+3. `EpochRotation` gives the candidate a named workflow or governance surface to recognise during assessment.
 
 ### 6.8 Topic 8 - KoreChain
 
-1. `EpochRetroAttestation` is read in the context of KoreChain and the pillar 'BFT quorum maths and threshold-signature operation.'.
-2. `GenesisPipeline` is used to make the track's evidence and control surfaces reviewable.
-3. `ValidatorKeyHierarchy` gives the candidate a named workflow or governance surface to recognise during assessment.
+1. `ValidatorUptimeSLO` is read in the context of KoreChain and the pillar 'BFT quorum maths and threshold-signature operation.'.
+2. `SlashingLedger` is used to make the track's evidence and control surfaces reviewable.
+3. `ValidatorDossier` gives the candidate a named workflow or governance surface to recognise during assessment.
 
 
 ## 7. Assessment Architecture

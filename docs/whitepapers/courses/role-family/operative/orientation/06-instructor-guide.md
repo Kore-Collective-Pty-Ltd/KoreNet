@@ -1,4 +1,4 @@
-# Role Family — Operative Family — Orientation (KN-RF-OPS) — Instructor Facilitator Guide
+﻿# Role Family — Operative Family — Orientation (KN-RF-OPS) — Instructor Facilitator Guide
 
 ## 1. Abstract
 
@@ -176,7 +176,7 @@ Candidates describe re-attestation as an administrative form-filling exercise. F
 
 #### 9. Anti-pattern: Treating all state codes as equivalent
 
-Candidates sometimes describe `state_code=0` (REJECTED) and `state_code=2` (ACCEPTED) as 'just numbers.' Faculty must insist on canonical enum names and their sovereign implications for evidence, escalation, and retention.
+Candidates sometimes describe `state_code=0` (REJECTED) and `state_code=1` (ACCEPTED) as 'just numbers.' Faculty must insist on canonical enum names and their sovereign implications for evidence, escalation, and retention.
 
 #### 10. Anti-pattern: Omitting the Bond of Honour from the closing statement
 
@@ -211,7 +211,7 @@ Faculty calibrate marking against the following examples:
 
 | Response type | Mark band | Rationale |
 |---|---|---|
-| Names `RoleClaim (OPS)`, states definition, cites regulatory anchor, names doctrinal pillar | Distinction (≥75%) | All sovereign elements present |
+| Names `RoleClaim (OPS)`, states definition, cites regulatory anchor, names doctrinal pillar | Distinction (≥80%) | All sovereign elements present |
 | Names `RoleClaim (OPS)`, states definition, cites one anchor or pillar | Pass (≥60%) | Core understanding present; one element missing |
 | Names `RoleClaim (OPS)` but conflates with another concept | Marginal (55–59%) | Partial understanding; fails on precision |
 | Does not name `RoleClaim (OPS)` or names a placeholder | Fail (<55%) | Insufficient sovereign literacy |
@@ -221,7 +221,7 @@ Faculty calibrate marking against the following examples:
 
 | Response type | Mark band | Rationale |
 |---|---|---|
-| Names `TellerSession`, states definition, cites regulatory anchor, names doctrinal pillar | Distinction (≥75%) | All sovereign elements present |
+| Names `TellerSession`, states definition, cites regulatory anchor, names doctrinal pillar | Distinction (≥80%) | All sovereign elements present |
 | Names `TellerSession`, states definition, cites one anchor or pillar | Pass (≥60%) | Core understanding present; one element missing |
 | Names `TellerSession` but conflates with another concept | Marginal (55–59%) | Partial understanding; fails on precision |
 | Does not name `TellerSession` or names a placeholder | Fail (<55%) | Insufficient sovereign literacy |
@@ -231,7 +231,7 @@ Faculty calibrate marking against the following examples:
 
 | Response type | Mark band | Rationale |
 |---|---|---|
-| Names `BranchLedger`, states definition, cites regulatory anchor, names doctrinal pillar | Distinction (≥75%) | All sovereign elements present |
+| Names `BranchLedger`, states definition, cites regulatory anchor, names doctrinal pillar | Distinction (≥80%) | All sovereign elements present |
 | Names `BranchLedger`, states definition, cites one anchor or pillar | Pass (≥60%) | Core understanding present; one element missing |
 | Names `BranchLedger` but conflates with another concept | Marginal (55–59%) | Partial understanding; fails on precision |
 | Does not name `BranchLedger` or names a placeholder | Fail (<55%) | Insufficient sovereign literacy |

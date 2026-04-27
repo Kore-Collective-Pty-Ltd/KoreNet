@@ -12,7 +12,7 @@ Candidates arrive at the laboratory after completing the handbook readings for t
 2. Merkle root construction and witness retention.
 3. Inclusion/exclusion proof production and verification.
 4. Proof retention, rotation, and revocation.
-5. Cross-ledger reconciliation with cryptographic witness.
+5. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 6. Audit-chain integrity under institutional review.
 7. **Evidence over assertion.** No exercise passes on assertion alone; every pass criterion requires a machine-verifiable artefact.
 8. **Bond of Honour.** Candidates are on Bond throughout the laboratory session.
@@ -294,7 +294,7 @@ korecli double-anchor-proofs status \
 
 - Evidence artefact `result.json` is signed and machine-verifiable.
 - The candidate identifies the `ProofRetentionPolicy` record in the audit trail within 3 minutes.
-- The candidate explains the doctrinal pillar satisfied: *'Cross-ledger reconciliation with cryptographic witness.'*.
+- The candidate explains the doctrinal pillar satisfied: *'Proof retention, rotation, and revocation.'*.
 - Sentinel confirms zero new open cases after exercise completion.
 
 **Failure branches.**

@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.26/MicrosoftTeams.schema.json",
   "manifestVersion": "1.26",
-  "version": "7.7.7",
+  "version": "77.7.7",
   "id": "dcbe7b37-fc2f-43ed-84d0-a76f07442697",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -147,6 +147,5 @@
         "privateChatTab"
       ]
     }
-  ],
-  "packageName": "com.korecollective.korenet.frontliners"
+  ]
 }

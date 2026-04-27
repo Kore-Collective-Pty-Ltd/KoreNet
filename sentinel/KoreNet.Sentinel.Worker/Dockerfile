@@ -5,18 +5,18 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 # Copy project files
-COPY ["sentinel/KoreNet.Sentinel.Worker/KoreNet.Sentinel.Worker.csproj", "sentinel/KoreNet.Sentinel.Worker/"]
+COPY ["Sentinel/KoreNet.Sentinel.Worker/KoreNet.Sentinel.Worker.csproj", "Sentinel/KoreNet.Sentinel.Worker/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["Fabric.Data/Protos/", "Fabric.Data/Protos/"]
 
 # Restore dependencies
-RUN dotnet restore "sentinel/KoreNet.Sentinel.Worker/KoreNet.Sentinel.Worker.csproj"
+RUN dotnet restore "Sentinel/KoreNet.Sentinel.Worker/KoreNet.Sentinel.Worker.csproj"
 
 # Copy source code
-COPY ["sentinel/KoreNet.Sentinel.Worker/", "sentinel/KoreNet.Sentinel.Worker/"]
+COPY ["Sentinel/KoreNet.Sentinel.Worker/", "Sentinel/KoreNet.Sentinel.Worker/"]
 
 # Build
-WORKDIR "/src/sentinel/KoreNet.Sentinel.Worker"
+WORKDIR "/src/Sentinel/KoreNet.Sentinel.Worker"
 RUN dotnet build "KoreNet.Sentinel.Worker.csproj" -c Release -o /app/build
 
 FROM build AS publish

@@ -88,12 +88,12 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.08 — Which regulatory anchor governs `ValidatorDossier` operations?
 
-*Model answer (3 marks).* `ValidatorDossier` operations are governed by ISO/IEC 27035 (Incident management).  Candidates must know what evidence this anchor requires and its minimum retention period.
+*Model answer (3 marks).* `ValidatorDossier` operations are governed by MAS Notice PSN02 (PT & DPT operators).  Candidates must know what evidence this anchor requires and its minimum retention period.
 
 
 ### A.09 — What doctrinal pillar does `AttestationGossip` satisfy?
 
-*Model answer (3 marks).* `AttestationGossip` satisfies the pillar: *'BFT quorum maths and threshold-signature operation.'*.  It does this by peer gossip channel carrying attestations across mesh.  The pillar is tested in Section D.
+*Model answer (3 marks).* `AttestationGossip` satisfies the pillar: *'Epoch rotation and key hygiene.'*.  It does this by peer gossip channel carrying attestations across mesh.  The pillar is tested in Section D.
 
 
 ### A.10 — Describe the evidence artefact produced by a successful `ConsensusReplay` operation.
@@ -103,7 +103,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.11 — Define `CheckpointManifest` and explain its role in `KoreChain`.
 
-*Model answer (3 marks).* `CheckpointManifest`: Committed checkpoint block enforced every N epochs.  Within `KoreChain` it satisfies the pillar *'Slashing conditions and forfeiture ledger.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
+*Model answer (3 marks).* `CheckpointManifest`: Committed checkpoint block enforced every N epochs.  Within `KoreChain` it satisfies the pillar *'Validator observability — DriftScore, QuestLedger.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
 
 
 ### A.12 — What sovereign action results from a `BondSlashSchedule` failure in `KoreMesh (validator transport)`?
@@ -113,12 +113,12 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.13 — Which regulatory anchor governs `FinalityCertificate` operations?
 
-*Model answer (3 marks).* `FinalityCertificate` operations are governed by ISO/IEC 27035 (Incident management).  Candidates must know what evidence this anchor requires and its minimum retention period.
+*Model answer (3 marks).* `FinalityCertificate` operations are governed by BIS Principles for Financial Market Infrastructures.  Candidates must know what evidence this anchor requires and its minimum retention period.
 
 
 ### A.14 — What doctrinal pillar does `ValidatorUptimeSLO` satisfy?
 
-*Model answer (3 marks).* `ValidatorUptimeSLO` satisfies the pillar: *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny'*.  It does this by 99.95 % block-signing availability SLO per epoch.  The pillar is tested in Section D.
+*Model answer (3 marks).* `ValidatorUptimeSLO` satisfies the pillar: *'BFT quorum maths and threshold-signature operation.'*.  It does this by 99.95 % block-signing availability SLO per epoch.  The pillar is tested in Section D.
 
 
 ### A.15 — Describe the evidence artefact produced by a successful `EpochRetroAttestation` operation.
@@ -128,7 +128,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.16 — Define `GenesisPipeline` and explain its role in `KoreChain.Validators`.
 
-*Model answer (3 marks).* `GenesisPipeline`: Validator activation pipeline with cryptographic stage gates.  Within `KoreChain.Validators` it satisfies the pillar *'BFT quorum maths and threshold-signature operation.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
+*Model answer (3 marks).* `GenesisPipeline`: Validator activation pipeline with cryptographic stage gates.  Within `KoreChain.Validators` it satisfies the pillar *'Genesis pipeline — stage-gated validator activation.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
 
 
 ### A.17 — What sovereign action results from a `ValidatorKeyHierarchy` failure in `KoreChain`?
@@ -143,7 +143,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.19 — What doctrinal pillar does `EpochRotation` satisfy?
 
-*Model answer (3 marks).* `EpochRotation` satisfies the pillar: *'Validator observability — DriftScore, QuestLedger.'*.  It does this by periodic epoch boundary with validator set commitment.  The pillar is tested in Section D.
+*Model answer (3 marks).* `EpochRotation` satisfies the pillar: *'Slashing conditions and forfeiture ledger.'*.  It does this by periodic epoch boundary with validator set commitment.  The pillar is tested in Section D.
 
 
 ### A.20 — Describe the evidence artefact produced by a successful `SlashingLedger` operation.
@@ -162,7 +162,7 @@ Three scenarios with sub-questions. The candidate demonstrates sovereign analysi
 
 **Sub-question B.01.1 (8 marks).** Identify the doctrinal conflict. Which two sovereign pillars are in tension? How does the operator resolve the conflict under the sovereign runbook?
 
-*Model answer.* The conflict is between the pillar *'Genesis pipeline — stage-gated validator activation.'* and the pillar *'BFT quorum maths and threshold-signature operation.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
+*Model answer.* The conflict is between the pillar *'Slashing conditions and forfeiture ledger.'* and the pillar *'Validator observability — DriftScore, QuestLedger.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
 
 **Sub-question B.01.2 (8 marks).** What evidence artefacts must the operator produce for the Board of Examiners?
 
@@ -175,11 +175,11 @@ Three scenarios with sub-questions. The candidate demonstrates sovereign analysi
 
 ### B.02 — Scenario 2 (24 marks)
 
-**Scenario.** A production operator submits a signed `SafetyLivenessPair` envelope to `KoreChain`. The gateway accepts the LICK signature. `KoreChain` processes the request. Three seconds later, `KoreMesh (validator transport)` emits a `ValidatorDossier` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
+**Scenario.** A production operator submits a signed `SafetyLivenessPair` envelope to `KoreChain.Validators`. The gateway accepts the LICK signature. `KoreChain.Validators` processes the request. Three seconds later, `KoreMesh (validator transport)` emits a `ValidatorDossier` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
 
 **Sub-question B.02.1 (8 marks).** Identify the doctrinal conflict. Which two sovereign pillars are in tension? How does the operator resolve the conflict under the sovereign runbook?
 
-*Model answer.* The conflict is between the pillar *'BFT quorum maths and threshold-signature operation.'* and the pillar *'Epoch rotation and key hygiene.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
+*Model answer.* The conflict is between the pillar *'Genesis pipeline — stage-gated validator activation.'* and the pillar *'BFT quorum maths and threshold-signature operation.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
 
 **Sub-question B.02.2 (8 marks).** What evidence artefacts must the operator produce for the Board of Examiners?
 
@@ -192,11 +192,11 @@ Three scenarios with sub-questions. The candidate demonstrates sovereign analysi
 
 ### B.03 — Scenario 3 (24 marks)
 
-**Scenario.** A production operator submits a signed `ConsensusReplay` envelope to `KoreMesh (validator transport)`. The gateway accepts the LICK signature. `KoreMesh (validator transport)` processes the request. Three seconds later, `KoreChain.Validators` emits a `CheckpointManifest` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
+**Scenario.** A production operator submits a signed `ConsensusReplay` envelope to `KoreChain.Validators`. The gateway accepts the LICK signature. `KoreChain.Validators` processes the request. Three seconds later, `KoreChain` emits a `CheckpointManifest` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
 
 **Sub-question B.03.1 (8 marks).** Identify the doctrinal conflict. Which two sovereign pillars are in tension? How does the operator resolve the conflict under the sovereign runbook?
 
-*Model answer.* The conflict is between the pillar *'Epoch rotation and key hygiene.'* and the pillar *'Slashing conditions and forfeiture ledger.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
+*Model answer.* The conflict is between the pillar *'Slashing conditions and forfeiture ledger.'* and the pillar *'Validator observability — DriftScore, QuestLedger.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
 
 **Sub-question B.03.2 (8 marks).** What evidence artefacts must the operator produce for the Board of Examiners?
 
@@ -257,7 +257,7 @@ Three artefacts for inspection. Each requires identification of compliance conce
 
 **Question C.02.1 (4 marks).** Identify two compliance concerns with this artefact. Cite the doctrinal basis for each.
 
-*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'BFT quorum maths and threshold-signature operation.'*. (2) The `state_code` of 2 requires verification against the canonical enum for `SlashingLedger` in `KoreChain`. The candidate must state the SLO (90 seconds for write operations) and the anchor failure escalation procedure.
+*Model answer (3 marks).* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Validator observability — DriftScore, QuestLedger.'*. (2) The `state_code` of 2 requires verification against the canonical enum for `SlashingLedger` in `KoreChain`. The candidate must state the SLO (90 seconds for write operations) and the anchor failure escalation procedure.
 
 **Question C.02.2 (6 marks).** Draft the corrective action the Board of Examiners would require.
 
@@ -297,7 +297,7 @@ Three artefacts for inspection. Each requires identification of compliance conce
 
 **Essay question.** Describe the doctrinal posture of the Kore Nation with respect to the Validator Operations track. Your essay must:
 
-1. State and defend each of the eight sovereign pillars for the track.
+1. State and defend each of the seven sovereign pillars for the track.
 2. Explain how `GenesisPipeline` and `ValidatorKeyHierarchy` interact to produce sovereign evidence.
 3. Identify the regulatory anchors that apply and explain the Kore Nation's compliance posture.
 4. Describe a failure scenario in `KoreChain.Validators` and explain how the sovereign posture guards against it.

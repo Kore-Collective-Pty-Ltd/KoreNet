@@ -12,9 +12,8 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 2. Merkle root construction and witness retention.
 3. Inclusion/exclusion proof production and verification.
 4. Proof retention, rotation, and revocation.
-5. Cross-ledger reconciliation with cryptographic witness.
+5. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 6. Audit-chain integrity under institutional review.
-7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 
 ## 3. How to Use the Casebook
 
@@ -32,7 +31,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 **Scenario.** A production operator invokes ``DoubleAnchorReceipt`` in ``KoreChain`` during a live settlement window. Midway through the operation, ``KoreChain.Validators`` emits a contradicting state event. The operation is in a partially-settled state.
 
-**Candidate brief.** You are the first responder. ``DoubleAnchorReceipt`` has entered an inconsistent state. ``KoreChain`` shows `state_code=2` but ``KoreChain.Validators`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
+**Candidate brief.** You are the first responder. ``DoubleAnchorReceipt`` has entered an inconsistent state. ``KoreChain`` shows `state_code=1` (ACCEPTED) but ``KoreChain.Validators`` shows the corridor as `state_code=0` (REJECTED). Sentinel is escalating to `CASE_ELEVATED`.
 
 **Regulatory context.** ISO 20022 — asset tokenisation messaging. Doctrinal pillar: *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.
 
@@ -130,7 +129,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 **Candidate brief.** You are on watch when the out-of-sequence event arrives. ``KoreChain.Validators`` has accepted the ``ProofRetentionPolicy`` event. ``KoreChain`` has no corresponding ``ExclusionProof`` record.
 
-**Regulatory context.** RFC 6962 (Certificate Transparency, Merkle tree patterns). Doctrinal pillar: *'Proof retention, rotation, and revocation.'*.
+**Regulatory context.** RFC 6962 (Certificate Transparency, Merkle tree patterns). Doctrinal pillar: *'Inclusion/exclusion proof production and verification.'*.
 
 **Model defence path.** (1) Flag the ``ProofRetentionPolicy`` record as `sequence_anomaly=true`. (2) Open a Sentinel case with the anomaly evidence. (3) Investigate ``KoreChain`` logs for the missing ``ExclusionProof`` event. (4) If found, reconcile and close the case with a resolution record. (5) If not found, escalate to Sovereign Auditor; preserve both records.
 
@@ -162,7 +161,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 **Candidate brief.** You are the operator responsible for the overdue re-attestation. The Sovereign Auditor has flagged the gap and is requesting immediate corrective action.
 
-**Regulatory context.** ISO/IEC 27037 (digital evidence handling). Doctrinal pillar: *'Cross-ledger reconciliation with cryptographic witness.'*.
+**Regulatory context.** ISO/IEC 27037 (digital evidence handling). Doctrinal pillar: *'Proof retention, rotation, and revocation.'*.
 
 **Model defence path.** (1) Acknowledge the gap in writing to the Sovereign Auditor. (2) Initiate the full 24-month re-attestation process for ``ProofRetentionPolicy``. (3) Compile evidence of all operations on ``KoreChain.Validators`` during the gap period. (4) Submit a gap analysis report to the Board of Examiners. (5) Do not certify new ``ProofRetentionPolicy`` operations until re-attestation is signed off.
 
@@ -258,7 +257,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 **Candidate brief.** You are the operator. The stuck operation is blocking corridor settlement. A Sovereign Intervention request has been raised.
 
-**Regulatory context.** NIST SP 800-107 (hash function security recommendations). Doctrinal pillar: *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.
+**Regulatory context.** NIST SP 800-107 (hash function security recommendations). Doctrinal pillar: *'Merkle root construction and witness retention.'*.
 
 **Model defence path.** (1) Prepare the Sovereign Intervention dossier: stuck record, timeline, counterparty correspondence, and evidence of the original operation. (2) Submit the dossier to the Board of Reliability (3-of-5 quorum required). (3) Await quorum sign-off; do not act unilaterally. (4) Execute the intervention only after quorum and witness committee sign-off. (5) Anchor the intervention record on KoreChain; notify the regulator under NIST SP 800-107 (hash function security recommendations).
 
@@ -290,7 +289,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 **Candidate brief.** You are the operator. The composite operation is now in a split state: one leg accepted, one leg rejected.
 
-**Regulatory context.** RFC 6962 (Certificate Transparency, Merkle tree patterns). Doctrinal pillar: *'Merkle root construction and witness retention.'*.
+**Regulatory context.** RFC 6962 (Certificate Transparency, Merkle tree patterns). Doctrinal pillar: *'Audit-chain integrity under institutional review.'*.
 
 **Model defence path.** (1) Flag the ``HashChainLedger`` record as `cross_module_anomaly=true`. (2) Open an incident dossier citing both records. (3) Do not release any downstream evidence from the accepted leg. (4) Investigate ``KoreChain`` rejection reason and resolve the validation gap. (5) If the gap cannot be resolved within the SLO, invoke the rollback path and anchor both the attempt record and the rollback record on KoreChain.
 
@@ -322,7 +321,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 **Candidate brief.** You are the senior operator on duty. The ``RootCommitSchedule`` operation cannot complete without witness committee attestation. The corridor SLO is 60 minutes.
 
-**Regulatory context.** ISO/IEC 27037 (digital evidence handling). Doctrinal pillar: *'Inclusion/exclusion proof production and verification.'*.
+**Regulatory context.** ISO/IEC 27037 (digital evidence handling). Doctrinal pillar: *'Merkle root construction and witness retention.'*.
 
 **Model defence path.** (1) Notify the Sovereign Auditor of the quorum gap immediately. (2) Do not force the operation through without attestation. (3) Contact the offline witnesses through the emergency contact protocol. (4) If quorum cannot be reached within the SLO, invoke the corridor suspension protocol. (5) Document the quorum gap, the notifications, and the suspension in the incident dossier; anchor on KoreChain; notify the regulator under ISO/IEC 27037 (digital evidence handling).
 
@@ -351,7 +350,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 ### C-11 — Self-Study: `DisputeResolutionPack` in `KoreChain.Validators`
 
-**Scenario brief.** A `DisputeResolutionPack` operation in `KoreChain.Validators` enters an unexpected state.  The regulatory anchor is *ISO 20022 — asset tokenisation messaging*.  The applicable pillar is *'Proof retention, rotation, and revocation.'*.
+**Scenario brief.** A `DisputeResolutionPack` operation in `KoreChain.Validators` enters an unexpected state.  The regulatory anchor is *ISO 20022 — asset tokenisation messaging*.  The applicable pillar is *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.
 
 **Self-study tasks.**
 
@@ -365,7 +364,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 ### C-12 — Self-Study: `ProofPortal` in `PostgreSQL (Fabric.Data)`
 
-**Scenario brief.** A `ProofPortal` operation in `PostgreSQL (Fabric.Data)` enters an unexpected state.  The regulatory anchor is *Basel Committee — cryptoasset prudential treatment*.  The applicable pillar is *'Cross-ledger reconciliation with cryptographic witness.'*.
+**Scenario brief.** A `ProofPortal` operation in `PostgreSQL (Fabric.Data)` enters an unexpected state.  The regulatory anchor is *Basel Committee — cryptoasset prudential treatment*.  The applicable pillar is *'Audit-chain integrity under institutional review.'*.
 
 **Self-study tasks.**
 
@@ -379,7 +378,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 ### C-13 — Self-Study: `AuditBundleEnvelope` in `KoreChain`
 
-**Scenario brief.** A `AuditBundleEnvelope` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *NIST SP 800-107 (hash function security recommendations)*.  The applicable pillar is *'Audit-chain integrity under institutional review.'*.
+**Scenario brief.** A `AuditBundleEnvelope` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27037 (digital evidence handling)*.  The applicable pillar is *'Audit-chain integrity under institutional review.'*.
 
 **Self-study tasks.**
 
@@ -393,7 +392,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 ### C-14 — Self-Study: `ForensicReplayKit` in `KoreChain.Validators`
 
-**Scenario brief.** A `ForensicReplayKit` operation in `KoreChain.Validators` enters an unexpected state.  The regulatory anchor is *RFC 6962 (Certificate Transparency, Merkle tree patterns)*.  The applicable pillar is *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.
+**Scenario brief.** A `ForensicReplayKit` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *RFC 6962 (Certificate Transparency, Merkle tree patterns)*.  The applicable pillar is *'Audit-chain integrity under institutional review.'*.
 
 **Self-study tasks.**
 
@@ -407,7 +406,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 ### C-15 — Self-Study: `WitnessLedger` in `PostgreSQL (Fabric.Data)`
 
-**Scenario brief.** A `WitnessLedger` operation in `PostgreSQL (Fabric.Data)` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27037 (digital evidence handling)*.  The applicable pillar is *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.
+**Scenario brief.** A `WitnessLedger` operation in `KoreChain.Validators` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27037 (digital evidence handling)*.  The applicable pillar is *'Merkle root construction and witness retention.'*.
 
 **Self-study tasks.**
 
@@ -421,7 +420,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 ### C-16 — Self-Study: `DoubleAnchorReceipt` in `KoreChain`
 
-**Scenario brief.** A `DoubleAnchorReceipt` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *ISO 20022 — asset tokenisation messaging*.  The applicable pillar is *'Merkle root construction and witness retention.'*.
+**Scenario brief.** A `DoubleAnchorReceipt` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *ISO 20022 — asset tokenisation messaging*.  The applicable pillar is *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.
 
 **Self-study tasks.**
 
@@ -435,7 +434,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 ### C-17 — Self-Study: `MerkleRoot` in `KoreChain.Validators`
 
-**Scenario brief.** A `MerkleRoot` operation in `KoreChain.Validators` enters an unexpected state.  The regulatory anchor is *Basel Committee — cryptoasset prudential treatment*.  The applicable pillar is *'Inclusion/exclusion proof production and verification.'*.
+**Scenario brief.** A `MerkleRoot` operation in `KoreChain.Validators` enters an unexpected state.  The regulatory anchor is *Basel Committee — cryptoasset prudential treatment*.  The applicable pillar is *'Merkle root construction and witness retention.'*.
 
 **Self-study tasks.**
 
@@ -449,7 +448,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 ### C-18 — Self-Study: `InclusionProof` in `PostgreSQL (Fabric.Data)`
 
-**Scenario brief.** A `InclusionProof` operation in `PostgreSQL (Fabric.Data)` enters an unexpected state.  The regulatory anchor is *NIST SP 800-107 (hash function security recommendations)*.  The applicable pillar is *'Proof retention, rotation, and revocation.'*.
+**Scenario brief.** A `InclusionProof` operation in `PostgreSQL (Fabric.Data)` enters an unexpected state.  The regulatory anchor is *NIST SP 800-107 (hash function security recommendations)*.  The applicable pillar is *'Inclusion/exclusion proof production and verification.'*.
 
 **Self-study tasks.**
 
@@ -463,7 +462,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 ### C-19 — Self-Study: `ExclusionProof` in `KoreChain`
 
-**Scenario brief.** A `ExclusionProof` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *RFC 6962 (Certificate Transparency, Merkle tree patterns)*.  The applicable pillar is *'Cross-ledger reconciliation with cryptographic witness.'*.
+**Scenario brief.** A `ExclusionProof` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *RFC 6962 (Certificate Transparency, Merkle tree patterns)*.  The applicable pillar is *'Inclusion/exclusion proof production and verification.'*.
 
 **Self-study tasks.**
 
@@ -477,7 +476,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 ### C-20 — Self-Study: `ProofRetentionPolicy` in `KoreChain.Validators`
 
-**Scenario brief.** A `ProofRetentionPolicy` operation in `KoreChain.Validators` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27037 (digital evidence handling)*.  The applicable pillar is *'Audit-chain integrity under institutional review.'*.
+**Scenario brief.** A `ProofRetentionPolicy` operation in `KoreChain.Validators` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27037 (digital evidence handling)*.  The applicable pillar is *'Proof retention, rotation, and revocation.'*.
 
 **Self-study tasks.**
 

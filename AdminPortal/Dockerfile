@@ -24,12 +24,12 @@ COPY nginx-main.conf /etc/nginx/nginx.conf
 # Copy nginx configuration
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-# Copy built files
-COPY --from=build /app/dist /usr/share/nginx/html/dist
+# Copy built files into nginx's document root
+COPY --from=build /app/dist/ /usr/share/nginx/html/
 
 # Create config.json if not present
-RUN test -f /usr/share/nginx/html/dist/config.json || echo '{"apiUrl": "https://api.korenet.cloud"}' > /usr/share/nginx/html/dist/config.json
+RUN test -f /usr/share/nginx/html/config.json || echo '{"apiUrl": "https://api.korenet.cloud"}' > /usr/share/nginx/html/config.json
 
-EXPOSE 80
+EXPOSE 8080
 
 CMD ["nginx", "-g", "daemon off;"]
