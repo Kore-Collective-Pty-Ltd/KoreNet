@@ -90,6 +90,7 @@ const InvestecPaymentYellowscreen: React.FC = () => {
       if (resp.ok) {
         const json = await resp.json();
         setData(json);
+        setError('');
       } else {
         setError('Investec payment yellowscreen data unavailable — awaiting live rail connection.');
       }
@@ -111,6 +112,7 @@ const InvestecPaymentYellowscreen: React.FC = () => {
 
   const togglePayment = (paymentId: string) => {
     setExpandedPayment(expandedPayment === paymentId ? null : paymentId);
+    if (expandedPayment !== paymentId) setActiveTab('trace');
   };
 
   if (loading) {
