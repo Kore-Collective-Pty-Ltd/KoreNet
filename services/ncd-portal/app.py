@@ -398,11 +398,28 @@ def generate_ncd_pack(params):
     beneficiary_account_type = params.get("beneficiary_account_type", "")
     transmit_intrabank = params.get("transmit_intrabank", False)
     immediate_put = params.get("immediate_put", False)
+    instrument_type = params.get("instrument_type", "NCD")
+    instrument_type_label = {
+        "NCD": "Negotiable Certificate of Deposit",
+        "SOVEREIGN_SURETY": "Sovereign Surety Bond",
+        "CORPORATE_SURETY": "Corporate Surety Bond",
+        "PROMISSORY_BOND": "Promissory Bond",
+        "TREASURY_BILL": "Treasury Bill",
+    }.get(instrument_type, "Negotiable Certificate of Deposit")
+    delivery_method = params.get("delivery_method", "SWIFT")
+    cins = params.get("cins", "").strip().upper()
+    include_bloomberg = params.get("include_bloomberg", False)
+    binance_account_id = params.get("binance_account_id", "")
+    binance_email = params.get("binance_email", "")
+    okx_account_id = params.get("okx_account_id", "")
+    register_okx = params.get("register_okx", False)
+    tokenise_beneficiary = params.get("tokenise_beneficiary", False)
 
     # Derived values
     issue_date = now.strftime("%Y-%m-%d")
     maturity_date = (now + relativedelta(years=period_years)).strftime("%Y-%m-%d")
-    ncd_id = f"{swift_code[:4]}-NCD-{currency}-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    _instr_prefix = instrument_type.replace("_", "")[:4].upper()
+    ncd_id = f"{swift_code[:4]}-{_instr_prefix}-{currency}-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     uetr = str(uuid.uuid4())
     trn = f"{swift_code[:4]}-{now.strftime('%Y%m%d')}"[:16]
     kore_id_ref = f"KORE-TXN-{swift_code[:4]}-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
@@ -427,11 +444,15 @@ def generate_ncd_pack(params):
     generated_files = []
     manifest = {
         "ncd_id": ncd_id,
+        "instrument_type": instrument_type,
+        "instrument_type_label": instrument_type_label,
         "isin": isin,
         "cusip": cusip,
+        "cins": cins,
         "instrument_kore_id": instrument_kore_id,
         "uetr": uetr,
         "bank_name": bank_name,
+        "bank_jurisdiction": bank_jurisdiction,
         "amount": str(amount),
         "currency": currency,
         "issue_date": issue_date,
@@ -441,6 +462,13 @@ def generate_ncd_pack(params):
         "callable": callable_by_holder,
         "puttable": puttable_by_holder,
         "globally_searchable": include_isin,
+        "delivery_method": delivery_method,
+        "beneficiary_name": beneficiary_name,
+        "binance_account_id": binance_account_id,
+        "binance_email": binance_email,
+        "okx_account_id": okx_account_id,
+        "register_okx": register_okx,
+        "tokenise_beneficiary": tokenise_beneficiary,
         "documents": [],
     }
 
@@ -809,10 +837,23 @@ def generate_ncd_pack(params):
         lines.append(f"BENEFICIARY:      {beneficiary_name}")
     if beneficiary_account_number:
         lines.append(f"ACCOUNT:          {beneficiary_account_number}")
+    if binance_account_id:
+        lines.append(f"BINANCE ACCT:     {binance_account_id}")
+    if okx_account_id:
+        lines.append(f"OKX ACCT:         {okx_account_id}")
+    if register_okx:
+        lines.append(f"OKX REGISTRATION: SUBMITTED")
+    if tokenise_beneficiary:
+        lines.append(f"TOKENISATION:     INITIATED")
     if transmit_intrabank:
         lines.append(f"INTRABANK TX:     TRANSMITTED")
     if immediate_put:
         lines.append(f"IMMEDIATE PUT:    EXECUTED")
+    lines.append(f"DELIVERY METHOD:  {delivery_method}")
+    if cins:
+        lines.append(f"CINS:             {cins}")
+    if include_bloomberg:
+        lines.append(f"BLOOMBERG:        REGISTERED")
 
     for line in lines:
         color = (0, 255, 0) if line else (0, 100, 0)
@@ -839,12 +880,15 @@ def generate_ncd_pack(params):
         add_key_value(doc, "ISIN", isin)
         add_key_value(doc, "CUSIP", cusip)
         add_key_value(doc, "Status", "REGISTERED -- GLOBALLY SEARCHABLE")
-        add_key_value(doc, "Instrument Type", "Negotiable Certificate of Deposit")
+        add_key_value(doc, "Instrument Type", instrument_type_label)
         add_key_value(doc, "Issuer", bank_name)
         add_key_value(doc, "Principal", f"{currency} {float(amount):,.2f}")
         add_key_value(doc, "Issue Date", issue_date)
         add_key_value(doc, "Maturity Date", maturity_date)
         add_key_value(doc, "NCD ID", ncd_id)
+        if cins:
+            add_key_value(doc, "CINS", cins)
+        add_key_value(doc, "Delivery Method", delivery_method)
         add_key_value(doc, "Instrument KoreID", instrument_kore_id)
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
@@ -870,11 +914,14 @@ def generate_ncd_pack(params):
         add_key_value(doc, "SWIFT/BIC", "CEDELULLXXX")
         add_key_value(doc, "ISIN", isin)
         add_key_value(doc, "CUSIP", cusip)
-        add_key_value(doc, "Instrument", "Negotiable Certificate of Deposit")
+        if cins:
+            add_key_value(doc, "CINS", cins)
+        add_key_value(doc, "Instrument", instrument_type_label)
         add_key_value(doc, "Issuer", bank_name)
         add_key_value(doc, "Principal", f"{currency} {float(amount):,.2f}")
         add_key_value(doc, "Status", "REGISTERED AND ACTIVE")
         add_key_value(doc, "Registration Date", issue_date)
+        add_key_value(doc, "Delivery Method", delivery_method)
         add_key_value(doc, "Globally Searchable", "YES")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
@@ -900,11 +947,14 @@ def generate_ncd_pack(params):
         add_key_value(doc, "SWIFT/BIC", "MABORBEAXXX")
         add_key_value(doc, "ISIN", isin)
         add_key_value(doc, "CUSIP", cusip)
-        add_key_value(doc, "Instrument", "Negotiable Certificate of Deposit")
+        if cins:
+            add_key_value(doc, "CINS", cins)
+        add_key_value(doc, "Instrument", instrument_type_label)
         add_key_value(doc, "Issuer", bank_name)
         add_key_value(doc, "Principal", f"{currency} {float(amount):,.2f}")
         add_key_value(doc, "Status", "REGISTERED AND ACTIVE")
         add_key_value(doc, "Registration Date", issue_date)
+        add_key_value(doc, "Delivery Method", delivery_method)
         add_key_value(doc, "Globally Searchable", "YES")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
@@ -929,12 +979,18 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Exchange", "Binance Digital Asset Exchange")
         add_key_value(doc, "ISIN", isin)
         add_key_value(doc, "CUSIP", cusip)
-        add_key_value(doc, "Instrument", "Negotiable Certificate of Deposit")
+        if cins:
+            add_key_value(doc, "CINS", cins)
+        add_key_value(doc, "Instrument", instrument_type_label)
         add_key_value(doc, "Issuer", bank_name)
         add_key_value(doc, "Principal", f"{currency} {float(amount):,.2f}")
         add_key_value(doc, "Status", "REGISTERED")
         add_key_value(doc, "Registration Date", issue_date)
         add_key_value(doc, "Globally Searchable", "YES")
+        if binance_account_id:
+            add_key_value(doc, "Binance Account ID", binance_account_id)
+        if binance_email:
+            add_key_value(doc, "Binance Email", binance_email)
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -946,6 +1002,111 @@ def generate_ncd_pack(params):
         convert_docx_to_pdf(fpath, output_dir)
         generated_files.append(fname)
         manifest["documents"].append("Binance Registration Certificate")
+
+    # 11. Bloomberg Registration
+    if include_bloomberg:
+        doc = create_document()
+        add_title(doc, "BLOOMBERG REGISTRATION CERTIFICATE", size=14)
+        add_title(doc, "Bloomberg Finance L.P.", size=11)
+        add_stamp_paragraph(doc, now)
+        doc.add_page_break()
+        add_section_header(doc, "BLOOMBERG REGISTRATION")
+        add_key_value(doc, "Terminal", "Bloomberg Finance L.P.")
+        add_key_value(doc, "ISIN", isin)
+        add_key_value(doc, "CUSIP", cusip)
+        if cins:
+            add_key_value(doc, "CINS", cins)
+        add_key_value(doc, "Instrument", instrument_type_label)
+        add_key_value(doc, "Issuer", bank_name)
+        add_key_value(doc, "SWIFT/BIC", swift_code)
+        add_key_value(doc, "Principal", f"{currency} {float(amount):,.2f}")
+        add_key_value(doc, "Issue Date", issue_date)
+        add_key_value(doc, "Maturity Date", maturity_date)
+        add_key_value(doc, "Coupon Rate", f"{coupon_rate}% p.a.")
+        add_key_value(doc, "Delivery Method", delivery_method)
+        add_key_value(doc, "Status", "REGISTERED -- BLOOMBERG SEARCHABLE")
+        add_key_value(doc, "Registration Date", issue_date)
+        add_stamp_paragraph(doc, now)
+        doc.add_page_break()
+        add_signatory_table(doc, now)
+        add_stamp_paragraph(doc, now)
+
+        fname = f"Bloomberg_Registration_{ts}.docx"
+        fpath = os.path.join(output_dir, fname)
+        doc.save(fpath)
+        convert_docx_to_pdf(fpath, output_dir)
+        generated_files.append(fname)
+        manifest["documents"].append("Bloomberg Registration Certificate")
+
+    # 12. OKX Registration
+    if register_okx:
+        doc = create_document()
+        add_title(doc, "OKX EXCHANGE REGISTRATION CERTIFICATE", size=14)
+        add_title(doc, "OKX Digital Asset Exchange", size=11)
+        add_stamp_paragraph(doc, now)
+        doc.add_page_break()
+        add_section_header(doc, "OKX REGISTRATION")
+        add_key_value(doc, "Exchange", "OKX Digital Asset Exchange")
+        add_key_value(doc, "ISIN", isin)
+        add_key_value(doc, "CUSIP", cusip)
+        if cins:
+            add_key_value(doc, "CINS", cins)
+        add_key_value(doc, "Instrument", instrument_type_label)
+        add_key_value(doc, "Issuer", bank_name)
+        add_key_value(doc, "Principal", f"{currency} {float(amount):,.2f}")
+        add_key_value(doc, "Status", "REGISTERED")
+        add_key_value(doc, "Registration Date", issue_date)
+        if okx_account_id:
+            add_key_value(doc, "OKX Account ID", okx_account_id)
+        add_stamp_paragraph(doc, now)
+        doc.add_page_break()
+        add_signatory_table(doc, now)
+        add_stamp_paragraph(doc, now)
+
+        fname = f"OKX_Registration_{ts}.docx"
+        fpath = os.path.join(output_dir, fname)
+        doc.save(fpath)
+        convert_docx_to_pdf(fpath, output_dir)
+        generated_files.append(fname)
+        manifest["documents"].append("OKX Registration Certificate")
+
+    # 13. Tokenisation Certificate
+    if tokenise_beneficiary:
+        doc = create_document()
+        add_title(doc, "TOKENISATION CERTIFICATE", size=14)
+        add_title(doc, "KoreNet Digital Asset Tokenisation", size=11)
+        add_stamp_paragraph(doc, now)
+        doc.add_page_break()
+        add_section_header(doc, "TOKENISATION DETAILS")
+        add_key_value(doc, "Instrument", instrument_type_label)
+        add_key_value(doc, "NCD ID", ncd_id)
+        add_key_value(doc, "ISIN", isin)
+        if cins:
+            add_key_value(doc, "CINS", cins)
+        add_key_value(doc, "Principal", f"{currency} {float(amount):,.2f}")
+        add_key_value(doc, "Issuer", bank_name)
+        add_key_value(doc, "Delivery Method", delivery_method)
+        add_section_header(doc, "BENEFICIARY TOKENISATION ACCOUNT")
+        add_key_value(doc, "Beneficiary", beneficiary_name or "Kore Collective Pty Ltd")
+        if binance_account_id:
+            add_key_value(doc, "Binance Account ID", binance_account_id)
+        if binance_email:
+            add_key_value(doc, "Binance Email", binance_email)
+        if okx_account_id:
+            add_key_value(doc, "OKX Account ID", okx_account_id)
+        add_key_value(doc, "Tokenisation Status", "INITIATED -- PENDING BLOCKCHAIN CONFIRMATION")
+        add_key_value(doc, "Timestamp", now.strftime("%Y-%m-%d %H:%M:%S UTC"))
+        add_stamp_paragraph(doc, now)
+        doc.add_page_break()
+        add_signatory_table(doc, now)
+        add_stamp_paragraph(doc, now)
+
+        fname = f"Tokenisation_Certificate_{ts}.docx"
+        fpath = os.path.join(output_dir, fname)
+        doc.save(fpath)
+        convert_docx_to_pdf(fpath, output_dir)
+        generated_files.append(fname)
+        manifest["documents"].append("Tokenisation Certificate")
 
     # Save manifest
     manifest_fname = f"manifest_{ts}.json"
@@ -965,6 +1126,9 @@ def generate_ncd_pack(params):
         f"Clearstream_Registration_{ts}.pdf",
         f"Euroclear_Registration_{ts}.pdf",
         f"Binance_Registration_{ts}.pdf",
+        f"Bloomberg_Registration_{ts}.pdf",
+        f"OKX_Registration_{ts}.pdf",
+        f"Tokenisation_Certificate_{ts}.pdf",
     ]
     for fn in pdf_merge_order:
         fp = os.path.join(output_dir, fn)
@@ -989,6 +1153,7 @@ def generate_ncd_pack(params):
 
     # Create ZIP archive
     zip_fname = f"NCD_Pack_{ncd_id}_{ts}.zip"
+    manifest["zip_filename"] = zip_fname
     zip_path = os.path.join(output_dir, zip_fname)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for fn in os.listdir(output_dir):
@@ -999,16 +1164,25 @@ def generate_ncd_pack(params):
     return {
         "success": True,
         "ncd_id": ncd_id,
+        "instrument_type": instrument_type,
+        "instrument_type_label": instrument_type_label,
         "isin": isin,
         "cusip": cusip,
+        "cins": cins,
         "uetr": uetr,
         "instrument_kore_id": instrument_kore_id,
+        "delivery_method": delivery_method,
         "zip_filename": zip_fname,
         "documents": manifest["documents"],
         "files": generated_files,
         "manifest": manifest,
     }
 
+
+# ---------------------------------------------------------------------------
+# In-memory instrument registry (populated on each successful generation)
+# ---------------------------------------------------------------------------
+_instrument_registry: list = []
 
 # ---------------------------------------------------------------------------
 # HTML Template
@@ -1018,7 +1192,7 @@ PORTAL_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NCD.korenet.cloud - NCD Issuance Portal</title>
+<title>KoreNet Instrument Issuance Portal</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#050810;color:#c8d6e5;min-height:100vh}
@@ -1067,6 +1241,29 @@ input[type="checkbox"]{width:auto;margin-right:8px}
 .status-success{background:#1b4332;color:#3fb950}
 .status-pending{background:#1a1a0a;color:#d29922}
 footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1px solid #21262d;margin-top:40px}
+.tab-nav{background:#0d1117;border-bottom:1px solid #21262d;padding:0 28px;display:flex;gap:4px}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;color:#8b949e;font-size:12px;font-weight:700;letter-spacing:1px;padding:12px 20px;cursor:pointer;transition:all .2s;text-transform:uppercase}
+.tab-btn.active{color:#ffd700;border-bottom-color:#ffd700}
+.tab-btn:hover{color:#e6edf3}
+.registry-section{margin-bottom:28px}
+.registry-section h3{color:#ffd700;font-size:14px;letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.reg-count{background:#21262d;color:#8b949e;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px}
+.reg-table{width:100%;border-collapse:collapse;font-size:13px}
+.reg-table th{background:#161b22;color:#8b949e;font-size:10px;text-transform:uppercase;letter-spacing:1px;padding:8px 12px;text-align:left;border-bottom:1px solid #21262d}
+.reg-table td{padding:10px 12px;border-bottom:1px solid #161b22;color:#c8d6e5;vertical-align:middle}
+.reg-table tr:hover td{background:#0d1117}
+.reg-table .mono{font-family:monospace;font-size:12px;color:#3fb950}
+.reg-table .gold{color:#ffd700;font-weight:600}
+.act-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border:1px solid #30363d;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;background:#161b22;color:#c8d6e5;text-decoration:none;transition:all .2s}
+.act-btn:hover{border-color:#ffd700;color:#ffd700}
+.act-btn.primary{background:linear-gradient(135deg,#ffd700,#f0c000);color:#000;border-color:transparent}
+.act-btn.primary:hover{transform:translateY(-1px);box-shadow:0 2px 10px rgba(255,215,0,.3)}
+.empty-registry{text-align:center;padding:60px;color:#484f58;font-size:14px}
+.type-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;letter-spacing:1px;background:#1b4332;color:#3fb950}
+.type-badge.surety{background:#1a1040;color:#a78bfa}
+.type-badge.bond{background:#1a1a0a;color:#d29922}
+.type-badge.tbill{background:#0d1a2a;color:#58a6ff}
+.delivery-badge{display:inline-block;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:600;background:#21262d;color:#8b949e}
 </style>
 </head>
 <body>
@@ -1081,8 +1278,12 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
     <span id="timestamp">{{ timestamp }}</span>
   </div>
 </div>
-<div class="container">
-  <h2>Issue a Negotiable Certificate of Deposit</h2>
+<div class="tab-nav">
+  <button class="tab-btn active" id="tab-issue-btn" onclick="showTab('issue')">ISSUE INSTRUMENT</button>
+  <button class="tab-btn" id="tab-registry-btn" onclick="showTab('registry')">INSTRUMENT REGISTRY</button>
+</div>
+<div id="tab-issue" class="container">
+  <h2>Issue a Financial Instrument</h2>
 
   <form id="ncdForm" onsubmit="return submitNCD(event)">
     <div class="form-section">
@@ -1093,14 +1294,22 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
       </div>
       <div class="form-row">
         <div><label>Bank Address</label><input type="text" name="bank_address" placeholder="e.g. 56 Rue de Lille, 75007 Paris, France"></div>
-        <div><label>Jurisdiction</label><input type="text" name="bank_jurisdiction" placeholder="e.g. France"></div>
+        <div><label>Jurisdiction</label><input type="text" name="bank_jurisdiction" placeholder="e.g. France" oninput="toggleCINS(this.value)"></div>
       </div>
     </div>
 
     <div class="form-section">
-      <h3>NCD Terms</h3>
+      <h3>Instrument Terms</h3>
       <div class="form-row">
-        <div><label>Principal Amount *</label><input type="number" name="amount" required min="1" step="0.01" placeholder="e.g. 100000000"></div>
+        <div><label>Instrument Type *</label>
+          <select name="instrument_type">
+            <option value="NCD" selected>NCD &#8212; Negotiable Certificate of Deposit</option>
+            <option value="SOVEREIGN_SURETY">Sovereign Surety Bond</option>
+            <option value="CORPORATE_SURETY">Corporate Surety Bond</option>
+            <option value="PROMISSORY_BOND">Promissory Bond</option>
+            <option value="TREASURY_BILL">Treasury Bill</option>
+          </select>
+        </div>
         <div><label>Currency *</label>
           <select name="currency">
             <option value="USD" selected>USD - US Dollar</option>
@@ -1115,6 +1324,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
         </div>
       </div>
       <div class="form-row">
+        <div><label>Principal Amount *</label><input type="number" name="amount" required min="1" step="0.01" placeholder="e.g. 100000000"></div>
         <div><label>Period (Years) *</label><input type="number" name="period_years" required min="1" max="30" value="5"></div>
         <div><label>Coupon Rate (% p.a.) *</label><input type="number" name="coupon_rate" required min="0" max="100" step="0.01" value="5.00"></div>
       </div>
@@ -1126,12 +1336,30 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
     </div>
 
     <div class="form-section">
+      <h3>Delivery &amp; Settlement</h3>
+      <div class="form-row">
+        <div><label>Delivery Method *</label>
+          <select name="delivery_method">
+            <option value="SWIFT" selected>SWIFT</option>
+            <option value="DTC">DTC &#8212; Depository Trust Company</option>
+            <option value="EUROCLEAR">Euroclear</option>
+            <option value="CLEARSTREAM">Clearstream</option>
+            <option value="INTRABANK_RAILS">Intrabank Rails</option>
+            <option value="BLOOMBERG">Bloomberg Terminal</option>
+          </select>
+        </div>
+        <div id="cinsFieldWrapper"><label>CINS Number <span style="color:#ffd700;font-size:10px;text-transform:none;letter-spacing:0">(Non-USA/CA instruments)</span></label><input type="text" name="cins" id="cinsInput" placeholder="e.g. A12345678" maxlength="9"></div>
+      </div>
+    </div>
+
+    <div class="form-section">
       <h3>Registrations & Documents</h3>
       <div class="checkbox-row">
         <label class="checkbox-item"><input type="checkbox" name="include_isin" checked> ISIN Registration (Globally Searchable)</label>
         <label class="checkbox-item"><input type="checkbox" name="include_clearstream" checked> Clearstream Registration</label>
         <label class="checkbox-item"><input type="checkbox" name="include_euroclear" checked> Euroclear Registration</label>
         <label class="checkbox-item"><input type="checkbox" name="include_binance" checked> Binance Registration</label>
+        <label class="checkbox-item"><input type="checkbox" name="include_bloomberg" checked> Bloomberg Registration</label>
       </div>
       <div class="checkbox-row">
         <label class="checkbox-item"><input type="checkbox" name="include_pacs" checked> Official PACS008.009 with Barcode</label>
@@ -1161,10 +1389,19 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
             <option value="CORPORATE">Corporate Account</option>
           </select>
         </div>
-        <div style="display:flex;align-items:flex-end;gap:20px;padding-bottom:4px">
-          <label class="checkbox-item"><input type="checkbox" name="transmit_intrabank"> Transmit via Intrabank Rails</label>
-          <label class="checkbox-item"><input type="checkbox" name="immediate_put"> Immediately Put NCD</label>
-        </div>
+      </div>
+      <div class="form-row">
+        <div><label>Binance Account ID</label><input type="text" name="binance_account_id" placeholder="Binance UID"></div>
+        <div><label>Binance Email Address</label><input type="email" name="binance_email" placeholder="registered@binance.com"></div>
+      </div>
+      <div class="form-row">
+        <div><label>OKX Account ID</label><input type="text" name="okx_account_id" placeholder="OKX UID"></div>
+      </div>
+      <div class="checkbox-row">
+        <label class="checkbox-item"><input type="checkbox" name="transmit_intrabank"> Transmit via Intrabank Rails</label>
+        <label class="checkbox-item"><input type="checkbox" name="immediate_put"> Immediately Put NCD</label>
+        <label class="checkbox-item"><input type="checkbox" name="register_okx"> Register with OKX</label>
+        <label class="checkbox-item"><input type="checkbox" name="tokenise_beneficiary"> Tokenise Beneficiary Account</label>
       </div>
     </div>
 
@@ -1182,14 +1419,17 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
 
   <div class="result-panel" id="resultPanel">
     <div class="result-header">
-      <h3 style="color:#ffd700">NCD Pack Generated Successfully</h3>
+      <h3 style="color:#ffd700" id="resultTitle">Instrument Pack Generated Successfully</h3>
       <span class="status-badge status-success">ISSUED</span>
     </div>
     <div class="result-grid">
-      <div class="result-item"><div class="rl">NCD ID</div><div class="rv gold" id="res-ncd-id">-</div></div>
+      <div class="result-item"><div class="rl">Instrument ID</div><div class="rv gold" id="res-ncd-id">-</div></div>
+      <div class="result-item"><div class="rl">Instrument Type</div><div class="rv" id="res-instr-type">-</div></div>
       <div class="result-item"><div class="rl">ISIN</div><div class="rv green" id="res-isin">-</div></div>
       <div class="result-item"><div class="rl">CUSIP</div><div class="rv" id="res-cusip">-</div></div>
+      <div class="result-item" id="res-cins-wrap" style="display:none"><div class="rl">CINS</div><div class="rv" id="res-cins">-</div></div>
       <div class="result-item"><div class="rl">UETR</div><div class="rv" id="res-uetr">-</div></div>
+      <div class="result-item"><div class="rl">Delivery Method</div><div class="rv" id="res-delivery">-</div></div>
       <div class="result-item"><div class="rl">Instrument KoreID</div><div class="rv" id="res-koreid">-</div></div>
       <div class="result-item"><div class="rl">Documents</div><div class="rv green" id="res-count">-</div></div>
     </div>
@@ -1213,7 +1453,8 @@ async function submitNCD(e) {
   fd.forEach((v, k) => { data[k] = v; });
   // Handle checkboxes (they only appear in FormData if checked)
   ['callable','puttable','long_form','include_isin','include_clearstream','include_euroclear',
-   'include_binance','include_pacs','include_mt103','transmit_intrabank','immediate_put'].forEach(cb => {
+   'include_binance','include_bloomberg','include_pacs','include_mt103','transmit_intrabank',
+   'immediate_put','register_okx','tokenise_beneficiary'].forEach(cb => {
     data[cb] = form.querySelector('[name="'+cb+'"]').checked;
   });
   data.amount = parseFloat(data.amount);
@@ -1233,9 +1474,15 @@ async function submitNCD(e) {
     const result = await resp.json();
     if (result.success) {
       document.getElementById('res-ncd-id').textContent = result.ncd_id;
+      document.getElementById('res-instr-type').textContent = result.instrument_type_label || result.instrument_type;
       document.getElementById('res-isin').textContent = result.isin;
       document.getElementById('res-cusip').textContent = result.cusip;
+      if (result.cins) {
+        document.getElementById('res-cins-wrap').style.display = '';
+        document.getElementById('res-cins').textContent = result.cins;
+      }
       document.getElementById('res-uetr').textContent = result.uetr;
+      document.getElementById('res-delivery').textContent = result.delivery_method || 'SWIFT';
       document.getElementById('res-koreid').textContent = result.instrument_kore_id;
       document.getElementById('res-count').textContent = result.documents.length + ' documents';
       const dl = document.getElementById('docList');
@@ -1257,7 +1504,101 @@ async function submitNCD(e) {
     document.getElementById('submitBtn').disabled = false;
   }
 }
+function showTab(tab) {
+  var issue = document.getElementById('tab-issue');
+  var registry = document.getElementById('tab-registry');
+  var issueBtn = document.getElementById('tab-issue-btn');
+  var regBtn = document.getElementById('tab-registry-btn');
+  if (tab === 'issue') {
+    issue.style.display = ''; registry.style.display = 'none';
+    issueBtn.classList.add('active'); regBtn.classList.remove('active');
+  } else {
+    issue.style.display = 'none'; registry.style.display = '';
+    regBtn.classList.add('active'); issueBtn.classList.remove('active');
+    loadRegistry();
+  }
+}
+function toggleCINS(val) {
+  var wrapper = document.getElementById('cinsFieldWrapper');
+  if (!wrapper) return;
+  var nonus = val && !/(^|\s)(us|usa|united states|ca|canada)(\s|$)/i.test(val.trim());
+  wrapper.style.opacity = nonus ? '1' : '0.45';
+}
+var _instrTypeLabels = {
+  'NCD': 'NCD', 'SOVEREIGN_SURETY': 'Sovereign Surety',
+  'CORPORATE_SURETY': 'Corporate Surety', 'PROMISSORY_BOND': 'Promissory Bond', 'TREASURY_BILL': 'Treasury Bill'
+};
+var _instrBadge = {
+  'NCD': '', 'SOVEREIGN_SURETY': 'surety', 'CORPORATE_SURETY': 'surety',
+  'PROMISSORY_BOND': 'bond', 'TREASURY_BILL': 'tbill'
+};
+async function loadRegistry() {
+  var wrap = document.getElementById('registry-content');
+  wrap.innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner"></div><p style="color:#ffd700;font-weight:600">Loading...</p></div>';
+  try {
+    var resp = await fetch('/api/instruments');
+    var data = await resp.json();
+    if (!data.instruments || data.instruments.length === 0) {
+      wrap.innerHTML = '<div class="empty-registry">No instruments issued in this session yet.</div>';
+      return;
+    }
+    var grouped = {};
+    data.instruments.forEach(function(m) {
+      var t = m.instrument_type || 'NCD';
+      if (!grouped[t]) grouped[t] = [];
+      grouped[t].push(m);
+    });
+    var order = ['NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'];
+    var types = order.filter(function(t){ return grouped[t]; })
+      .concat(Object.keys(grouped).filter(function(t){ return order.indexOf(t) < 0; }));
+    var html = '';
+    types.forEach(function(type) {
+      var items = grouped[type];
+      var label = _instrTypeLabels[type] || type;
+      var badge = _instrBadge[type] || '';
+      html += '<div class="registry-section"><h3><span class="type-badge ' + badge + '">' + label + '</span> <span class="reg-count">' + items.length + '</span></h3>';
+      html += '<table class="reg-table"><thead><tr><th>ID</th><th>ISIN</th><th>CUSIP</th><th>Issuer</th><th>Amount</th><th>Issued</th><th>Delivery</th><th>Actions</th></tr></thead><tbody>';
+      items.slice().reverse().forEach(function(m) {
+        var del = m.delivery_method || 'SWIFT';
+        var cinsStr = m.cins ? '<br><span style="color:#58a6ff;font-size:10px">CINS: ' + m.cins + '</span>' : '';
+        var amt = m.amount ? parseFloat(m.amount).toLocaleString() : '-';
+        var dlBtn = m.zip_filename
+          ? '<a class="act-btn primary" href="/api/download/' + m.zip_filename + '" download>&#8659; Pack</a>'
+          : '<span class="act-btn" style="opacity:.4;cursor:default">Expired</span>';
+        var mdata = encodeURIComponent(JSON.stringify(m));
+        html += '<tr>'
+          + '<td class="mono gold">' + (m.ncd_id||'-') + '</td>'
+          + '<td class="mono">' + (m.isin||'-') + '</td>'
+          + '<td class="mono">' + (m.cusip||'-') + cinsStr + '</td>'
+          + '<td>' + (m.bank_name||'-') + '</td>'
+          + '<td style="white-space:nowrap">' + (m.currency||'') + ' ' + amt + '</td>'
+          + '<td style="white-space:nowrap">' + (m.issue_date||'-') + '</td>'
+          + '<td><span class="delivery-badge">' + del + '</span></td>'
+          + '<td style="white-space:nowrap"><div style="display:flex;gap:6px">'
+          + dlBtn
+          + ' <button class="act-btn" onclick="showManifest(this)" data-manifest="' + mdata + '">Details</button>'
+          + '</div></td></tr>';
+      });
+      html += '</tbody></table></div>';
+    });
+    wrap.innerHTML = html;
+  } catch(err) {
+    wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load registry: ' + err.message + '</div>';
+  }
+}
+function showManifest(btn) {
+  var m = JSON.parse(decodeURIComponent(btn.getAttribute('data-manifest')));
+  var docs = (m.documents || []).map(function(d){ return '  \u2713 ' + d; }).join('\n');
+  var lines = Object.entries(m).filter(function(e){ return e[0] !== 'documents'; })
+    .map(function(e){ return e[0] + ': ' + (typeof e[1] === 'object' ? JSON.stringify(e[1]) : e[1]); }).join('\n');
+  alert('Instrument Details\n\n' + lines + '\n\nDocuments:\n' + docs);
+}
 </script>
+</div><!-- end tab-issue -->
+<div id="tab-registry" class="container" style="display:none">
+  <h2>Instrument Registry</h2>
+  <div id="registry-content"><div class="empty-registry">Switch to this tab to load instruments.</div></div>
+</div>
 </body>
 </html>"""
 
@@ -1287,6 +1628,8 @@ def api_generate():
             return jsonify({"success": False, "error": "Valid amount is required"}), 400
 
         result = generate_ncd_pack(params)
+        if result.get("success"):
+            _instrument_registry.append(result.get("manifest", {}))
         return jsonify(result)
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
@@ -1332,6 +1675,15 @@ def health():
 @app.route("/ready")
 def ready():
     return jsonify({"status": "ready"})
+
+
+@app.route("/api/instruments")
+def api_instruments():
+    return jsonify({
+        "success": True,
+        "count": len(_instrument_registry),
+        "instruments": _instrument_registry,
+    })
 
 
 if __name__ == "__main__":
