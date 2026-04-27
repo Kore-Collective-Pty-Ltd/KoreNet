@@ -4,7 +4,7 @@ global:
     clusterIssuer:
       enabled: false
   registry: korenetsacr.azurecr.io
-  version: 7.7.7
+  version: 77.7.7
   namespace: korenet
   tlsSecret: korenetcloud
   tlsVipSecret: korenetvip
@@ -32,7 +32,7 @@ global:
   # Branding Configuration - Omega Ultra Sovereign Edition
   branding:
     tier: "Omega Ultra"
-    version: "7.7.7"
+    version: "77.7.7"
     modes:
       militarySovereign: true
       omniversal: true
@@ -43,7 +43,7 @@ deployment-orchestrator:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/deploymentorchestrator
-    tag: 7.7.7
+    tag: 77.7.7
   ingress:
     enabled: true
     hosts:
@@ -61,7 +61,7 @@ deployment-orchestrator:
   omegaUltraSovereign:
     enabled: true
     mode: "READ_WRITE"
-    version: "7.7.7"
+    version: "77.7.7"
     krpt:
       enabled: true
       retentionPeriod: "P7Y"
@@ -422,7 +422,7 @@ inspectorgadget:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/inspectorgadget
-    tag: 7.7.7
+    tag: 77.7.7
 koretunnel:
   enabled: true
 korevault-master:
@@ -544,7 +544,7 @@ sentinel:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/sentinel
-    tag: 7.7.7
+    tag: 77.7.7
   service:
     type: ClusterIP
     http:
@@ -608,7 +608,7 @@ sentinel-krpt-api:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/sentinel-krpt-api
-    tag: 7.7.7
+    tag: 77.7.7
   service:
     type: ClusterIP
     port: 80
@@ -659,7 +659,7 @@ elite-bank:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/elite-bank
-    tag: 7.7.7
+    tag: 77.7.7
   service:
     type: ClusterIP
     port: 80
@@ -690,7 +690,7 @@ customer-portal:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/customer-portal
-    tag: 7.7.7
+    tag: 77.7.7
   service:
     type: ClusterIP
     port: 80
@@ -719,7 +719,7 @@ superadmin-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/superadmin-dashboard
-    tag: 7.7.7
+    tag: 77.7.7
   service:
     type: ClusterIP
     http:
@@ -777,7 +777,7 @@ benjii-frontend:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/benjii-frontend
-    tag: 7.7.7
+    tag: 77.7.7
   service:
     type: ClusterIP
     port: 80
@@ -812,7 +812,7 @@ monitoring:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/monitoring
-    tag: 7.7.7
+    tag: 77.7.7
 benjii:
   enabled: true
 cardportal:
@@ -836,43 +836,43 @@ koreorchestrator:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/koreorchestrator
-    tag: 7.7.7
+    tag: 77.7.7
 extensions:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/extensions
-    tag: 7.7.7
+    tag: 77.7.7
 integrations:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/integrations
-    tag: 7.7.7
+    tag: 77.7.7
 validation:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/validation
-    tag: 7.7.7
+    tag: 77.7.7
 smartcontracts:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/smartcontracts
-    tag: 7.7.7
+    tag: 77.7.7
 azureaifoundry:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/azureaifoundry
-    tag: 7.7.7
+    tag: 77.7.7
 enterprise-orchestration:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/enterprise-orchestration
-    tag: 7.7.7
+    tag: 77.7.7
 korecardgateway:
   enabled: true
 korevirtualcardmanager:
@@ -895,7 +895,7 @@ globalmeshDashboard:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
-    tag: 7.7.7
+    tag: 77.7.7
   service:
     type: ClusterIP
     httpPort: 80
@@ -921,7 +921,7 @@ kores2siban:
   image:
     registry: korenetsacr.azurecr.io
     repository: kores2siban
-    tag: 7.7.7
+    tag: 77.7.7
   ingress:
     enabled: true
     host: s2siban.korenet.cloud
@@ -953,7 +953,7 @@ admin-portal:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/admin-portal
-    tag: 7.7.7
+    tag: 77.7.7
 omniview:
   enabled: true
   replicaCount: 1
@@ -987,7 +987,7 @@ omniview:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: OmniView__Version
-      value: "7.7.7"
+      value: "77.7.7"
     - name: OmniView__Edition
       value: "Omega Ultra Sovereign Edition"
     - name: OmniView__FabricDataEndpoint
@@ -1015,7 +1015,7 @@ sentinel-omniview:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/sentinel-omniview
-    tag: 7.7.7
+    tag: 77.7.7
   service:
     type: ClusterIP
     httpPort: 80
@@ -1051,7 +1051,7 @@ korequantum:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korequantum
-    tag: 7.7.7
+    tag: 77.7.7
   service:
     type: ClusterIP
     http:
@@ -1109,7 +1109,7 @@ koreglobal:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/koreglobal
-    tag: 7.7.7
+    tag: 77.7.7
   service:
     type: ClusterIP
     http:
@@ -1169,7 +1169,7 @@ koreaudit:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/koreaudit
-    tag: 7.7.7
+    tag: 77.7.7
   service:
     type: ClusterIP
     http:
@@ -1229,7 +1229,7 @@ kore-orch:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/kore-orch
-    tag: 7.7.7
+    tag: 77.7.7
   service:
     type: ClusterIP
     http:
@@ -1294,13 +1294,13 @@ kore-orch:
       value: "EUR,USD,ZAR,USDT,USDC,BTC,ETH,BNB,SOL"
 
 # Universal Abstraction Layer (UAL) - Unified facade to all KoreNet Universal services
-# Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
+# Version 77.7.7 - Military-Sovereign Omniversal Universal Integration
 ual:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/ual
-    tag: 7.7.7
+    tag: 77.7.7
   service:
     type: ClusterIP
     http:
@@ -1348,7 +1348,7 @@ ual:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: UAL__Version
-      value: "7.7.7"
+      value: "77.7.7"
     - name: UAL__Edition
       value: "Omega Ultra Sovereign Edition"
     - name: UAL__FabricDataEndpoint
@@ -1386,7 +1386,7 @@ uma:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/uma
-    tag: 7.7.7
+    tag: 77.7.7
   service:
     type: ClusterIP
     httpPort: 8080
@@ -1454,7 +1454,7 @@ sentinel-worker:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/sentinel-worker
-    tag: 7.7.7
+    tag: 77.7.7
   service:
     type: ClusterIP
     httpPort: 8080
@@ -1487,7 +1487,7 @@ sentinel-inbound-worker:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/sentinel-inbound-worker
-    tag: 7.7.7
+    tag: 77.7.7
   service:
     type: ClusterIP
     httpPort: 8080
@@ -1575,7 +1575,7 @@ kma:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/kma
-    tag: "7.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     port: 8080
@@ -1645,7 +1645,7 @@ ledger-truth:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/ledger-truth
-    tag: "7.7.7"
+    tag: "77.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -1696,7 +1696,7 @@ international-receptors:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/international-receptors
-    tag: "7.7.7"
+    tag: "77.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -1825,7 +1825,7 @@ sentinel-enforce:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/sentinel-enforce
-    tag: "7.7.7"
+    tag: "77.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -1920,7 +1920,7 @@ treasury-assert:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/treasury-assert
-    tag: "7.7.7"
+    tag: "77.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -2009,7 +2009,7 @@ forensic-pack:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/forensic-pack
-    tag: "7.7.7"
+    tag: "77.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -2120,7 +2120,7 @@ messaging:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/messaging
-    tag: "7.7.7"
+    tag: "77.7.7"
     pullPolicy: IfNotPresent
   serviceBus:
     enabled: true
@@ -2165,7 +2165,7 @@ observability:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/observability
-    tag: "7.7.7"
+    tag: "77.7.7"
     pullPolicy: IfNotPresent
   logging:
     enabled: true
@@ -2208,7 +2208,7 @@ omnifinal-mx:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 7.7.7
+    tag: 77.7.7
   service:
     type: ClusterIP
     http:
@@ -2255,7 +2255,7 @@ global-restriction-revocation:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 7.7.7
+    tag: 77.7.7
   service:
     type: ClusterIP
     http:
@@ -2435,7 +2435,7 @@ global-restriction-revocation:
     network: ethereum-mainnet
   # Master Prompt Authority
   masterPrompt:
-    revision: "7.7.7"
+    revision: "77.7.7"
     sovereignPrincipal: "Bryan Wayne Maiden"
     sovereignEmail: "bryan@korenet.cloud"
     treasuryCommander: "General Benjii"
@@ -2479,7 +2479,7 @@ global-restriction-revocation:
   - name: REVOCATION_MODE
     value: "PRODUCTION"
   - name: MASTER_PROMPT_REV
-    value: "7.7.7"
+    value: "77.7.7"
 
 # TLS Certificate Sync from Azure Key Vault
 # Permanently syncs wildcard certificates from korenet-kv to Kubernetes TLS secrets
@@ -2489,7 +2489,7 @@ bank-onboarding:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bank-onboarding
-    tag: 7.7.7
+    tag: 77.7.7
   service:
     type: ClusterIP
     port: 8080
@@ -2544,63 +2544,63 @@ security-enforcement:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/security-enforcement
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 credential-lifecycle:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/credential-lifecycle
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 risk-engine:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/risk-engine
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 threat-defense:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/threat-defense
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 compliance-policy:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/compliance-policy
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 central-orchestration:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/central-orchestration
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 governance-audit:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/governance-audit
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 reliability-service:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/reliability-service
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 optimization-engine:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/optimization-engine
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 validation-gate:
   enabled: true
@@ -2611,10 +2611,10 @@ bank-onboarding-enhanced:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bank-onboarding-enhanced
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 # ============================================================================
-# Playbook v7.7.7 - Enterprise Orchestration & AI Integration Modules
+# Playbook v77.7.7 - Enterprise Orchestration & AI Integration Modules
 # ============================================================================
 
 # AI Integration Strategy - Global Configuration
@@ -2693,21 +2693,21 @@ grafana-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/grafana-dashboard
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 prometheus:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/prometheus
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 autoheal-monitoring:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/autoheal-monitoring
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 # BlockChain Bridges
 bridge-eth-btc:
@@ -2715,35 +2715,35 @@ bridge-eth-btc:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bridge-eth-btc
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 bridge-tron-eth:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bridge-tron-eth
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 bridge-bsc-polygon:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bridge-bsc-polygon
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 ethereum-node:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/ethereum-node
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 balkc-ledger:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/balkc-ledger
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 # Vaults
 treasury-dashboard-build:
@@ -2751,21 +2751,21 @@ treasury-dashboard-build:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/treasury-dashboard-build
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 physical-storage-network:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/physical-storage-network
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 shadow-balancing:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/shadow-balancing
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 # Services
 korenet-api-client:
@@ -2773,14 +2773,14 @@ korenet-api-client:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api-client
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 morrison:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/morrison
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 # Jobs
 migration-runner:
@@ -2788,21 +2788,21 @@ migration-runner:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/migration-runner
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 workflow-job:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/workflow-job
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 deploy-job:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/deploy-job
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 # Dashboards
 africa-dashboard:
@@ -2810,28 +2810,28 @@ africa-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/africa-dashboard
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 spot-commodity-exchange:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/spot-commodity-exchange
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 gold-tourism:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/gold-tourism
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 sustainable-gold:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/sustainable-gold
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 # ClientFacing
 vale:
@@ -2839,42 +2839,42 @@ vale:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/vale
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 fux-token:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/fux-token
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 help-token:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/help-token
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 afri-token:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/afri-token
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 nomfc-community:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/nomfc-community
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 afri-commodity-nexus:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/afri-commodity-nexus
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 # Security
 satellite-verification:
@@ -2882,35 +2882,35 @@ satellite-verification:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/satellite-verification
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 diamond-certification:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/diamond-certification
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 form-43-101:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/form-43-101
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 skr-issuance:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/skr-issuance
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 iot-rfid-tracking:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/iot-rfid-tracking
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 # Environmental
 carbon-credits:
@@ -2918,35 +2918,35 @@ carbon-credits:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/carbon-credits
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 energy-credits:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/energy-credits
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 green-bonds:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/green-bonds
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 bullion-backed-carbon:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bullion-backed-carbon
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 community-projects-tax:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/community-projects-tax
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 # GSSC - Global Systemic Stability Controller
 gssc:
@@ -2954,7 +2954,7 @@ gssc:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/gssc
-    tag: "7.7.7"
+    tag: "77.7.7"
   ports:
     http: 8080
     grpc: 50051
@@ -2995,7 +2995,7 @@ network-token-service:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/network-token-service
-    tag: "7.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -3133,7 +3133,7 @@ gfv-tokens:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/gfv-tokens
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 tlsSync:
   enabled: true
