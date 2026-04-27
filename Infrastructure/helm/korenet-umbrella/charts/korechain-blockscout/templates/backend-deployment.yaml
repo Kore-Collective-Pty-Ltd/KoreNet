@@ -54,10 +54,6 @@ spec:
             {{- end }}
           resources:
             {{- toYaml .Values.backend.resources | nindent 12 }}
-          readinessProbe:
-            {{- toYaml .Values.backend.probes.readiness | nindent 12 }}
-          livenessProbe:
-            {{- toYaml .Values.backend.probes.liveness | nindent 12 }}
       {{- if .Values.keyVault.enabled }}
       volumes:
         - name: kv-mount

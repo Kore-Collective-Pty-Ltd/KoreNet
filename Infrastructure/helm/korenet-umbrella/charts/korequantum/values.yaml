@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korequantum
-  tag: 7.7.7
+  tag: 77.7.7
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret

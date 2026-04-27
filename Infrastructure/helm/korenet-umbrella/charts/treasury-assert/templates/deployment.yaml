@@ -1,4 +1,4 @@
-﻿apiVersion: apps/v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "treasury-assert.fullname" . }}
@@ -118,6 +118,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
+            - name: Azure__Storage__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: Azure__Storage__ConnectionString
           {{- end }}
           {{- end }}
           volumeMounts:
@@ -127,10 +132,6 @@ spec:
             - name: sentinel-config
               mountPath: /config/sentinel
               readOnly: true
-          livenessProbe:
-            {{- toYaml .Values.probes.liveness | nindent 12 }}
-          readinessProbe:
-            {{- toYaml .Values.probes.readiness | nindent 12 }}
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration

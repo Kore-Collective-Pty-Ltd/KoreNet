@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korevault-credit-reconciliation
   pullPolicy: Always
-  tag: 7.7.7
+  tag: 77.7.7
   digest: sha256:ddcd8853b30dbf57045d6d372dbca424b145a230dc689772277e39e36afc7297
 imagePullSecrets:
 - name: acr-secret
