@@ -155,10 +155,6 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: azure-servicebus-connection-string
-        livenessProbe:
-          {{- toYaml .Values.livenessProbe | nindent 10 }}
-        readinessProbe:
-          {{- toYaml .Values.readinessProbe | nindent 10 }}
         envFrom:
           - configMapRef:
               name: korenet-topology-hydration
