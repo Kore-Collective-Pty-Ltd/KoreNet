@@ -90,12 +90,7 @@ startupProbe:
   periodSeconds: 30
   timeoutSeconds: 30
 
-livenessProbe:
-  enabled: true
-  initialDelaySeconds: 300
-  periodSeconds: 60
-  timeoutSeconds: 30
-  failureThreshold: 5
+livenessProbe: {}
 
 readinessProbe:
   enabled: true

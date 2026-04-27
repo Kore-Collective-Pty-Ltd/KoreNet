@@ -93,14 +93,7 @@ affinity:
             values:
             - kore-jpm-regulator-hologram
         topologyKey: kubernetes.io/hostname
-livenessProbe:
-  httpGet:
-    path: /health/live
-    port: 8080
-  initialDelaySeconds: 30
-  periodSeconds: 10
-  timeoutSeconds: 5
-  failureThreshold: 3
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/ready
