@@ -23,6 +23,7 @@ Each pair is deployed through `PrivateKoreLiquidityFactory` and seeded through `
 ## Scripts
 
 ```bash
+npm run ready:private-pairs -- --network <network>
 npm run preflight:private-pairs -- --network <network> --mode both
 npm run status:private-pairs -- --network <network>
 npm run status:private-pairs -- --network <network> --summary
@@ -70,6 +71,7 @@ For non-hardhat networks, provide real token addresses and signer credentials.
 Run the preflight check before live deploy or smoke verification:
 
 ```powershell
+npm.cmd run ready:private-pairs -- --network sepolia
 npm.cmd run preflight:private-pairs -- --network sepolia --mode both
 npm.cmd run status:private-pairs -- --network sepolia
 npm.cmd run status:private-pairs -- --network sepolia --summary

@@ -29,7 +29,18 @@ Purpose: extend the issued-records reporting pattern to additional banks or reco
 3. Add group-specific checklist items for custody, review, and release gating.
 4. Update the bundle index and wrapper to reflect coverage.
 5. Refresh the hash registry.
-6. Validate markdown or JSON syntax before handoff.
+6. Run bundle verification and inspect drift output before handoff.
+7. Validate markdown or JSON syntax before handoff.
+
+## Automation Shortcuts
+
+- Use `refresh-issued-records-bundle` for the fixed-date April 27 bundle.
+- Use `refresh-issued-records-bundle-prompt` to enter a bundle date at runtime.
+- Use `refresh-and-verify-issued-records-bundle` to refresh the fixed-date bundle and immediately confirm it.
+- Use `refresh-and-verify-issued-records-bundle-prompt` to run the same sequence for a prompted date.
+- Use `verify-issued-records-bundle` for a quick pass/fail check.
+- Use `verify-issued-records-bundle-drift` to get mismatch counts plus a small surrounding context window for each generated file.
+- The combined refresh-and-verify tasks call the bundle script directly, so they avoid shell quoting issues from chained PowerShell commands.
 
 ## Example Source Anchor Types
 
