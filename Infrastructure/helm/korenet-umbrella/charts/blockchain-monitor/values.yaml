@@ -70,16 +70,6 @@ env:
     value: Production
   - name: ASPNETCORE_URLS
     value: http://+:8080
-  - name: DATABASE_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: DATABASE_CONNECTION_STRING
-  - name: AZURE_SERVICEBUS_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: ServiceBus-ConnectionString
   - name: REDIS_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
