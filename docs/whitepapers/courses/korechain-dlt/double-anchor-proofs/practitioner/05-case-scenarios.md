@@ -12,9 +12,8 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 2. Merkle root construction and witness retention.
 3. Inclusion/exclusion proof production and verification.
 4. Proof retention, rotation, and revocation.
-5. Cross-ledger reconciliation with cryptographic witness.
+5. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 6. Audit-chain integrity under institutional review.
-7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 
 ## 3. How to Use the Casebook
 
@@ -32,7 +31,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 **Scenario.** A production operator invokes ``DoubleAnchorReceipt`` in ``KoreChain`` during a live settlement window. Midway through the operation, ``KoreChain.Validators`` emits a contradicting state event. The operation is in a partially-settled state.
 
-**Candidate brief.** You are the first responder. ``DoubleAnchorReceipt`` has entered an inconsistent state. ``KoreChain`` shows `state_code=2` but ``KoreChain.Validators`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
+**Candidate brief.** You are the first responder. `DoubleAnchorReceipt` has entered an inconsistent state. `KoreChain` shows `state_code=1` (ACCEPTED) but `KoreChain.Validators` shows the corridor as `state_code=0` (REJECTED). Sentinel is escalating to `CASE_ELEVATED`.
 
 **Regulatory context.** ISO 20022 — asset tokenisation messaging. Doctrinal pillar: *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.
 
@@ -162,7 +161,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 **Candidate brief.** You are the operator responsible for the overdue re-attestation. The Sovereign Auditor has flagged the gap and is requesting immediate corrective action.
 
-**Regulatory context.** ISO/IEC 27037 (digital evidence handling). Doctrinal pillar: *'Cross-ledger reconciliation with cryptographic witness.'*.
+**Regulatory context.** ISO/IEC 27037 (digital evidence handling). Doctrinal pillar: *'Proof retention, rotation, and revocation.'*.
 
 **Model defence path.** (1) Acknowledge the gap in writing to the Sovereign Auditor. (2) Initiate the full 24-month re-attestation process for ``ProofRetentionPolicy``. (3) Compile evidence of all operations on ``KoreChain.Validators`` during the gap period. (4) Submit a gap analysis report to the Board of Examiners. (5) Do not certify new ``ProofRetentionPolicy`` operations until re-attestation is signed off.
 
@@ -258,7 +257,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 **Candidate brief.** You are the operator. The stuck operation is blocking corridor settlement. A Sovereign Intervention request has been raised.
 
-**Regulatory context.** NIST SP 800-107 (hash function security recommendations). Doctrinal pillar: *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.
+**Regulatory context.** NIST SP 800-107 (hash function security recommendations). Doctrinal pillar: *'Merkle root construction and witness retention.'*.
 
 **Model defence path.** (1) Prepare the Sovereign Intervention dossier: stuck record, timeline, counterparty correspondence, and evidence of the original operation. (2) Submit the dossier to the Board of Reliability (3-of-5 quorum required). (3) Await quorum sign-off; do not act unilaterally. (4) Execute the intervention only after quorum and witness committee sign-off. (5) Anchor the intervention record on KoreChain; notify the regulator under NIST SP 800-107 (hash function security recommendations).
 
@@ -322,7 +321,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 **Candidate brief.** You are the senior operator on duty. The ``RootCommitSchedule`` operation cannot complete without witness committee attestation. The corridor SLO is 60 minutes.
 
-**Regulatory context.** ISO/IEC 27037 (digital evidence handling). Doctrinal pillar: *'Inclusion/exclusion proof production and verification.'*.
+**Regulatory context.** ISO/IEC 27037 (digital evidence handling). Doctrinal pillar: *'Merkle root construction and witness retention.'*.
 
 **Model defence path.** (1) Notify the Sovereign Auditor of the quorum gap immediately. (2) Do not force the operation through without attestation. (3) Contact the offline witnesses through the emergency contact protocol. (4) If quorum cannot be reached within the SLO, invoke the corridor suspension protocol. (5) Document the quorum gap, the notifications, and the suspension in the incident dossier; anchor on KoreChain; notify the regulator under ISO/IEC 27037 (digital evidence handling).
 
@@ -365,7 +364,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 ### C-12 — Self-Study: `ProofPortal` in `PostgreSQL (Fabric.Data)`
 
-**Scenario brief.** A `ProofPortal` operation in `PostgreSQL (Fabric.Data)` enters an unexpected state.  The regulatory anchor is *Basel Committee — cryptoasset prudential treatment*.  The applicable pillar is *'Cross-ledger reconciliation with cryptographic witness.'*.
+**Scenario brief.** A `ProofPortal` operation in `PostgreSQL (Fabric.Data)` enters an unexpected state.  The regulatory anchor is *Basel Committee — cryptoasset prudential treatment*.  The applicable pillar is *'Proof retention, rotation, and revocation.'*.
 
 **Self-study tasks.**
 
@@ -463,7 +462,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 ### C-19 — Self-Study: `ExclusionProof` in `KoreChain`
 
-**Scenario brief.** A `ExclusionProof` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *RFC 6962 (Certificate Transparency, Merkle tree patterns)*.  The applicable pillar is *'Cross-ledger reconciliation with cryptographic witness.'*.
+**Scenario brief.** A `ExclusionProof` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *RFC 6962 (Certificate Transparency, Merkle tree patterns)*.  The applicable pillar is *'Proof retention, rotation, and revocation.'*.
 
 **Self-study tasks.**
 

@@ -10,9 +10,8 @@ This mock examination is the sovereign institutional rehearsal of the written as
 2. Merkle root construction and witness retention.
 3. Inclusion/exclusion proof production and verification.
 4. Proof retention, rotation, and revocation.
-5. Cross-ledger reconciliation with cryptographic witness.
+5. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 6. Audit-chain integrity under institutional review.
-7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 
 ## 3. Examination Instructions
 
@@ -68,7 +67,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.04 — What doctrinal pillar does `ExclusionProof` satisfy?
 
-*Model answer (3 marks).* `ExclusionProof` satisfies the pillar: *'Proof retention, rotation, and revocation.'*.  It does this by proof that a claimed leaf is not in a committed root.  The pillar is tested in Section D.
+*Model answer (3 marks).* `ExclusionProof` satisfies the pillar: *'Inclusion/exclusion proof production and verification.'*.  It does this by proof that a claimed leaf is not in a committed root.  The pillar is tested in Section D.
 
 
 ### A.05 — Describe the evidence artefact produced by a successful `ProofRetentionPolicy` operation.
@@ -93,7 +92,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.09 — What doctrinal pillar does `HashChainLedger` satisfy?
 
-*Model answer (3 marks).* `HashChainLedger` satisfies the pillar: *'Merkle root construction and witness retention.'*.  It does this by sHA-256 forward-chained audit log.  The pillar is tested in Section D.
+*Model answer (3 marks).* `HashChainLedger` satisfies the pillar: *'Audit-chain integrity under institutional review.'*.  It does this by SHA-256 forward-chained audit log.  The pillar is tested in Section D.
 
 
 ### A.10 — Describe the evidence artefact produced by a successful `RootCommitSchedule` operation.
@@ -103,7 +102,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.11 — Define `DisputeResolutionPack` and explain its role in `KoreChain.Validators`.
 
-*Model answer (3 marks).* `DisputeResolutionPack`: Evidence bundle for cryptographic dispute resolution.  Within `KoreChain.Validators` it satisfies the pillar *'Proof retention, rotation, and revocation.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
+*Model answer (3 marks).* `DisputeResolutionPack`: Evidence bundle for cryptographic dispute resolution.  Within `KoreChain.Validators` it satisfies the pillar *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
 
 
 ### A.12 — What sovereign action results from a `ProofPortal` failure in `PostgreSQL (Fabric.Data)`?
@@ -113,7 +112,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.13 — Which regulatory anchor governs `AuditBundleEnvelope` operations?
 
-*Model answer (3 marks).* `AuditBundleEnvelope` operations are governed by NIST SP 800-107 (hash function security recommendations).  Candidates must know what evidence this anchor requires and its minimum retention period.
+*Model answer (3 marks).* `AuditBundleEnvelope` operations are governed by ISO/IEC 27037 (digital evidence handling).  Candidates must know what evidence this anchor requires and its minimum retention period.
 
 
 ### A.14 — What doctrinal pillar does `ForensicReplayKit` satisfy?
@@ -128,7 +127,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.16 — Define `DoubleAnchorReceipt` and explain its role in `KoreChain`.
 
-*Model answer (3 marks).* `DoubleAnchorReceipt`: Pair (DB write, chain anchor) emitted atomically.  Within `KoreChain` it satisfies the pillar *'Merkle root construction and witness retention.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
+*Model answer (3 marks).* `DoubleAnchorReceipt`: Pair (DB write, chain anchor) emitted atomically.  Within `KoreChain` it satisfies the pillar *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
 
 
 ### A.17 — What sovereign action results from a `MerkleRoot` failure in `KoreChain.Validators`?
@@ -143,7 +142,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.19 — What doctrinal pillar does `ExclusionProof` satisfy?
 
-*Model answer (3 marks).* `ExclusionProof` satisfies the pillar: *'Cross-ledger reconciliation with cryptographic witness.'*.  It does this by proof that a claimed leaf is not in a committed root.  The pillar is tested in Section D.
+*Model answer (3 marks).* `ExclusionProof` satisfies the pillar: *'Inclusion/exclusion proof production and verification.'*.  It does this by proof that a claimed leaf is not in a committed root.  The pillar is tested in Section D.
 
 
 ### A.20 — Describe the evidence artefact produced by a successful `ProofRetentionPolicy` operation.

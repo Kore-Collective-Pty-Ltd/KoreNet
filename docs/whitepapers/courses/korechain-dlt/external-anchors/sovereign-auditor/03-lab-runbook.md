@@ -392,7 +392,7 @@ korecli external-anchors attest \
 
 - Evidence artefact `result.json` is signed and machine-verifiable.
 - The candidate identifies the `TronAnchorTx` record in the audit trail within 3 minutes.
-- The candidate explains the doctrinal pillar satisfied: *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.
+- The candidate explains the doctrinal pillar satisfied: *'External chain adapter topology and custody.'*.
 - Sentinel confirms zero new open cases after exercise completion.
 
 **Failure branches.**
@@ -441,7 +441,7 @@ korecli external-anchors anchor \
 
 - Evidence artefact `result.json` is signed and machine-verifiable.
 - The candidate identifies the `AnchorWallet` record in the audit trail within 3 minutes.
-- The candidate explains the doctrinal pillar satisfied: *'External chain adapter topology and custody.'*.
+- The candidate explains the doctrinal pillar satisfied: *'Anchor transaction lifecycle — submit, confirm, prove.'*.
 - Sentinel confirms zero new open cases after exercise completion.
 
 **Failure branches.**
@@ -490,7 +490,7 @@ korecli external-anchors evidence \
 
 - Evidence artefact `result.json` is signed and machine-verifiable.
 - The candidate identifies the `EvidenceRecoveryKit` record in the audit trail within 3 minutes.
-- The candidate explains the doctrinal pillar satisfied: *'Anchor transaction lifecycle — submit, confirm, prove.'*.
+- The candidate explains the doctrinal pillar satisfied: *'Fee market posture and sovereign budget envelope.'*.
 - Sentinel confirms zero new open cases after exercise completion.
 
 **Failure branches.**
@@ -539,7 +539,7 @@ korecli external-anchors status \
 
 - Evidence artefact `result.json` is signed and machine-verifiable.
 - The candidate identifies the `AnchorRateLimit` record in the audit trail within 3 minutes.
-- The candidate explains the doctrinal pillar satisfied: *'Fee market posture and sovereign budget envelope.'*.
+- The candidate explains the doctrinal pillar satisfied: *'Re-org tolerance and confirmation depth discipline.'*.
 - Sentinel confirms zero new open cases after exercise completion.
 
 **Failure branches.**

@@ -32,7 +32,7 @@ Each active case presents a production-faithful scenario in the Validator Operat
 
 **Scenario.** A production operator invokes ``GenesisPipeline`` in ``KoreChain.Validators`` during a live settlement window. Midway through the operation, ``KoreChain`` emits a contradicting state event. The operation is in a partially-settled state.
 
-**Candidate brief.** You are the first responder. ``GenesisPipeline`` has entered an inconsistent state. ``KoreChain.Validators`` shows `state_code=2` but ``KoreChain`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
+**Candidate brief.** You are the first responder. ``GenesisPipeline`` has entered an inconsistent state. ``KoreChain.Validators`` shows `state_code=1` (ACCEPTED) but ``KoreChain`` shows the corridor as `state_code=0` (REJECTED). Sentinel is escalating to `CASE_ELEVATED`.
 
 **Regulatory context.** BIS Principles for Financial Market Infrastructures. Doctrinal pillar: *'Genesis pipeline — stage-gated validator activation.'*.
 
@@ -194,14 +194,14 @@ Each active case presents a production-faithful scenario in the Validator Operat
 
 **Candidate brief.** You are the evidence custodian. The hash mismatch was detected during nightly reconciliation. The affected records are from three days ago.
 
-**Regulatory context.** BIS Principles for Financial Market Infrastructures. Doctrinal pillar: *'Disaster recovery with deterministic replay.'*.
+**Regulatory context.** ISO/IEC 27035 (Incident management). Doctrinal pillar: *'Disaster recovery with deterministic replay.'*.
 
 **Model defence path.** (1) Isolate the affected records immediately; flag as `evidence_suspect=true`. (2) Open a Sentinel `CASE_ELEVATED` with the hash mismatch evidence. (3) Retrieve the canonical record from the KoreChain anchor via the proof service. (4) Replace the corrupted local record with the chain-recovered version after Sovereign Auditor sign-off. (5) Document the chain of custody for the replacement and anchor the corrective record.
 
 **Panel brief — targeted questions.**
 
 - How does the KoreChain anchor establish the canonical version of a corrupted record?
-- What regulatory obligation (BIS Principles for Financial Market Infrastructures) applies to evidence chain integrity?
+- What regulatory obligation (ISO/IEC 27035 (Incident management)) applies to evidence chain integrity?
 - Can an evidence chain with a known corruption gap satisfy a Board inspection?
 
 **Rubric.**
@@ -226,14 +226,14 @@ Each active case presents a production-faithful scenario in the Validator Operat
 
 **Candidate brief.** You are the compliance officer responsible for responding to the regulator. The ``KoreChain.Validators`` audit trail has 14,200 records covering the period.
 
-**Regulatory context.** MAS Notice PSN02 (PT & DPT operators). Doctrinal pillar: *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.
+**Regulatory context.** BIS Principles for Financial Market Infrastructures. Doctrinal pillar: *'Genesis pipeline — stage-gated validator activation.'*.
 
 **Model defence path.** (1) Confirm scope with the regulator: which ``SafetyLivenessPair`` operation types and which personas. (2) Extract the canonical audit trail from ``KoreChain.Validators`` using the evidence retrieval API. (3) Verify each record has a valid `anchor_tx_id` before including it in the response. (4) Package the response as a signed bundle with a custodian attestation. (5) Deliver within 72 hours; retain a copy for seven years.
 
 **Panel brief — targeted questions.**
 
 - Which API endpoint produces the canonical audit trail extract?
-- What regulatory anchor (MAS Notice PSN02 (PT & DPT operators)) governs the regulator's request?
+- What regulatory anchor (BIS Principles for Financial Market Infrastructures) governs the regulator's request?
 - What happens if some records in the audit trail have `anchor_pending=true`?
 
 **Rubric.**
@@ -258,14 +258,14 @@ Each active case presents a production-faithful scenario in the Validator Operat
 
 **Candidate brief.** You are the operator. The stuck operation is blocking corridor settlement. A Sovereign Intervention request has been raised.
 
-**Regulatory context.** ISO/IEC 27035 (Incident management). Doctrinal pillar: *'Genesis pipeline — stage-gated validator activation.'*.
+**Regulatory context.** MAS Notice PSN02 (PT & DPT operators). Doctrinal pillar: *'BFT quorum maths and threshold-signature operation.'*.
 
-**Model defence path.** (1) Prepare the Sovereign Intervention dossier: stuck record, timeline, counterparty correspondence, and evidence of the original operation. (2) Submit the dossier to the Board of Reliability (3-of-5 quorum required). (3) Await quorum sign-off; do not act unilaterally. (4) Execute the intervention only after quorum and witness committee sign-off. (5) Anchor the intervention record on KoreChain; notify the regulator under ISO/IEC 27035 (Incident management).
+**Model defence path.** (1) Prepare the Sovereign Intervention dossier: stuck record, timeline, counterparty correspondence, and evidence of the original operation. (2) Submit the dossier to the Board of Reliability (3-of-5 quorum required). (3) Await quorum sign-off; do not act unilaterally. (4) Execute the intervention only after quorum and witness committee sign-off. (5) Anchor the intervention record on KoreChain; notify the regulator under MAS Notice PSN02 (PT & DPT operators).
 
 **Panel brief — targeted questions.**
 
 - What is the minimum quorum for a Sovereign Intervention on ``ValidatorDossier``?
-- What regulatory obligation (ISO/IEC 27035 (Incident management)) applies to a sovereign intervention?
+- What regulatory obligation (MAS Notice PSN02 (PT & DPT operators)) applies to a sovereign intervention?
 - What is the retention period for the intervention dossier?
 
 **Rubric.**
@@ -290,14 +290,14 @@ Each active case presents a production-faithful scenario in the Validator Operat
 
 **Candidate brief.** You are the operator. The composite operation is now in a split state: one leg accepted, one leg rejected.
 
-**Regulatory context.** SOC 2 Type II. Doctrinal pillar: *'BFT quorum maths and threshold-signature operation.'*.
+**Regulatory context.** ISO/IEC 27035 (Incident management). Doctrinal pillar: *'Epoch rotation and key hygiene.'*.
 
 **Model defence path.** (1) Flag the ``AttestationGossip`` record as `cross_module_anomaly=true`. (2) Open an incident dossier citing both records. (3) Do not release any downstream evidence from the accepted leg. (4) Investigate ``KoreChain.Validators`` rejection reason and resolve the validation gap. (5) If the gap cannot be resolved within the SLO, invoke the rollback path and anchor both the attempt record and the rollback record on KoreChain.
 
 **Panel brief — targeted questions.**
 
 - Why is the accepted leg of a split state not usable as sovereign evidence?
-- What regulatory anchor (SOC 2 Type II) requires cross-module atomicity?
+- What regulatory anchor (ISO/IEC 27035 (Incident management)) requires cross-module atomicity?
 - How does the rollback path differ from the Sovereign Intervention path?
 
 **Rubric.**
@@ -322,14 +322,14 @@ Each active case presents a production-faithful scenario in the Validator Operat
 
 **Candidate brief.** You are the senior operator on duty. The ``ConsensusReplay`` operation cannot complete without witness committee attestation. The corridor SLO is 60 minutes.
 
-**Regulatory context.** IOSCO Principles for the oversight of ETN/ETP markets. Doctrinal pillar: *'Epoch rotation and key hygiene.'*.
+**Regulatory context.** SOC 2 Type II. Doctrinal pillar: *'Slashing conditions and forfeiture ledger.'*.
 
-**Model defence path.** (1) Notify the Sovereign Auditor of the quorum gap immediately. (2) Do not force the operation through without attestation. (3) Contact the offline witnesses through the emergency contact protocol. (4) If quorum cannot be reached within the SLO, invoke the corridor suspension protocol. (5) Document the quorum gap, the notifications, and the suspension in the incident dossier; anchor on KoreChain; notify the regulator under IOSCO Principles for the oversight of ETN/ETP markets.
+**Model defence path.** (1) Notify the Sovereign Auditor of the quorum gap immediately. (2) Do not force the operation through without attestation. (3) Contact the offline witnesses through the emergency contact protocol. (4) If quorum cannot be reached within the SLO, invoke the corridor suspension protocol. (5) Document the quorum gap, the notifications, and the suspension in the incident dossier; anchor on KoreChain; notify the regulator under SOC 2 Type II.
 
 **Panel brief — targeted questions.**
 
 - What is the minimum quorum size for the Validator Operations witness committee?
-- What regulatory obligation (IOSCO Principles for the oversight of ETN/ETP markets) applies when a quorum gap suspends operations?
+- What regulatory obligation (SOC 2 Type II) applies when a quorum gap suspends operations?
 - What is the difference between a corridor suspension and a Sovereign Intervention?
 
 **Rubric.**
@@ -351,7 +351,7 @@ Each active case presents a production-faithful scenario in the Validator Operat
 
 ### C-11 — Self-Study: `CheckpointManifest` in `KoreChain`
 
-**Scenario brief.** A `CheckpointManifest` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *BIS Principles for Financial Market Infrastructures*.  The applicable pillar is *'Slashing conditions and forfeiture ledger.'*.
+**Scenario brief.** A `CheckpointManifest` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *IOSCO Principles for the oversight of ETN/ETP markets*.  The applicable pillar is *'Validator observability — DriftScore, QuestLedger.'*.
 
 **Self-study tasks.**
 
@@ -365,7 +365,7 @@ Each active case presents a production-faithful scenario in the Validator Operat
 
 ### C-12 — Self-Study: `BondSlashSchedule` in `KoreMesh (validator transport)`
 
-**Scenario brief.** A `BondSlashSchedule` operation in `KoreMesh (validator transport)` enters an unexpected state.  The regulatory anchor is *MAS Notice PSN02 (PT & DPT operators)*.  The applicable pillar is *'Validator observability — DriftScore, QuestLedger.'*.
+**Scenario brief.** A `BondSlashSchedule` operation in `KoreMesh (validator transport)` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27035 (Incident management)*.  The applicable pillar is *'Disaster recovery with deterministic replay.'*.
 
 **Self-study tasks.**
 
@@ -379,7 +379,7 @@ Each active case presents a production-faithful scenario in the Validator Operat
 
 ### C-13 — Self-Study: `FinalityCertificate` in `KoreChain.Validators`
 
-**Scenario brief.** A `FinalityCertificate` operation in `KoreChain.Validators` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27035 (Incident management)*.  The applicable pillar is *'Disaster recovery with deterministic replay.'*.
+**Scenario brief.** A `FinalityCertificate` operation in `KoreChain.Validators` enters an unexpected state.  The regulatory anchor is *BIS Principles for Financial Market Infrastructures*.  The applicable pillar is *'Genesis pipeline — stage-gated validator activation.'*.
 
 **Self-study tasks.**
 
@@ -393,7 +393,7 @@ Each active case presents a production-faithful scenario in the Validator Operat
 
 ### C-14 — Self-Study: `ValidatorUptimeSLO` in `KoreChain`
 
-**Scenario brief.** A `ValidatorUptimeSLO` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *SOC 2 Type II*.  The applicable pillar is *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.
+**Scenario brief.** A `ValidatorUptimeSLO` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *MAS Notice PSN02 (PT & DPT operators)*.  The applicable pillar is *'BFT quorum maths and threshold-signature operation.'*.
 
 **Self-study tasks.**
 
@@ -407,7 +407,7 @@ Each active case presents a production-faithful scenario in the Validator Operat
 
 ### C-15 — Self-Study: `EpochRetroAttestation` in `KoreMesh (validator transport)`
 
-**Scenario brief.** A `EpochRetroAttestation` operation in `KoreMesh (validator transport)` enters an unexpected state.  The regulatory anchor is *IOSCO Principles for the oversight of ETN/ETP markets*.  The applicable pillar is *'Genesis pipeline — stage-gated validator activation.'*.
+**Scenario brief.** A `EpochRetroAttestation` operation in `KoreMesh (validator transport)` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27035 (Incident management)*.  The applicable pillar is *'Epoch rotation and key hygiene.'*.
 
 **Self-study tasks.**
 
@@ -421,7 +421,7 @@ Each active case presents a production-faithful scenario in the Validator Operat
 
 ### C-16 — Self-Study: `GenesisPipeline` in `KoreChain.Validators`
 
-**Scenario brief.** A `GenesisPipeline` operation in `KoreChain.Validators` enters an unexpected state.  The regulatory anchor is *BIS Principles for Financial Market Infrastructures*.  The applicable pillar is *'BFT quorum maths and threshold-signature operation.'*.
+**Scenario brief.** A `GenesisPipeline` operation in `KoreChain.Validators` enters an unexpected state.  The regulatory anchor is *BIS Principles for Financial Market Infrastructures*.  The applicable pillar is *'Genesis pipeline — stage-gated validator activation.'*.
 
 **Self-study tasks.**
 
@@ -435,7 +435,7 @@ Each active case presents a production-faithful scenario in the Validator Operat
 
 ### C-17 — Self-Study: `ValidatorKeyHierarchy` in `KoreChain`
 
-**Scenario brief.** A `ValidatorKeyHierarchy` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *MAS Notice PSN02 (PT & DPT operators)*.  The applicable pillar is *'Epoch rotation and key hygiene.'*.
+**Scenario brief.** A `ValidatorKeyHierarchy` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *MAS Notice PSN02 (PT & DPT operators)*.  The applicable pillar is *'BFT quorum maths and threshold-signature operation.'*.
 
 **Self-study tasks.**
 
@@ -449,7 +449,7 @@ Each active case presents a production-faithful scenario in the Validator Operat
 
 ### C-18 — Self-Study: `BFTQuorum` in `KoreMesh (validator transport)`
 
-**Scenario brief.** A `BFTQuorum` operation in `KoreMesh (validator transport)` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27035 (Incident management)*.  The applicable pillar is *'Slashing conditions and forfeiture ledger.'*.
+**Scenario brief.** A `BFTQuorum` operation in `KoreMesh (validator transport)` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27035 (Incident management)*.  The applicable pillar is *'Epoch rotation and key hygiene.'*.
 
 **Self-study tasks.**
 
@@ -463,7 +463,7 @@ Each active case presents a production-faithful scenario in the Validator Operat
 
 ### C-19 — Self-Study: `EpochRotation` in `KoreChain.Validators`
 
-**Scenario brief.** A `EpochRotation` operation in `KoreChain.Validators` enters an unexpected state.  The regulatory anchor is *SOC 2 Type II*.  The applicable pillar is *'Validator observability — DriftScore, QuestLedger.'*.
+**Scenario brief.** A `EpochRotation` operation in `KoreChain.Validators` enters an unexpected state.  The regulatory anchor is *SOC 2 Type II*.  The applicable pillar is *'Slashing conditions and forfeiture ledger.'*.
 
 **Self-study tasks.**
 
@@ -477,7 +477,7 @@ Each active case presents a production-faithful scenario in the Validator Operat
 
 ### C-20 — Self-Study: `SlashingLedger` in `KoreChain`
 
-**Scenario brief.** A `SlashingLedger` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *IOSCO Principles for the oversight of ETN/ETP markets*.  The applicable pillar is *'Disaster recovery with deterministic replay.'*.
+**Scenario brief.** A `SlashingLedger` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *IOSCO Principles for the oversight of ETN/ETP markets*.  The applicable pillar is *'Validator observability — DriftScore, QuestLedger.'*.
 
 **Self-study tasks.**
 

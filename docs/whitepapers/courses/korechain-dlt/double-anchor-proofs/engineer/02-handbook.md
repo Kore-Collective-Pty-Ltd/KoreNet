@@ -16,9 +16,8 @@ The handbook adopts sovereign institutional prose: third-person, formal present 
 2. Merkle root construction and witness retention.
 3. Inclusion/exclusion proof production and verification.
 4. Proof retention, rotation, and revocation.
-5. Cross-ledger reconciliation with cryptographic witness.
+5. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 6. Audit-chain integrity under institutional review.
-7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 
 ## 3. Doctrinal Context
 
@@ -251,7 +250,7 @@ At the Engineer tier the candidate recognises `ProofRetentionPolicy` when it app
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `DoubleAnchorReceipt` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `DoubleAnchorReceipt` with `MerkleRoot` because both appear in `KoreChain`. They are distinct: `DoubleAnchorReceipt` is pair (DB write, chain anchor) emitted atomically while `MerkleRoot` is committed root over a block of sovereign events..
+**Common misreading.** Candidates sometimes equate `DoubleAnchorReceipt` with `MerkleRoot` because both appear in `KoreChain`. They are distinct: `DoubleAnchorReceipt` is pair (DB write, chain anchor) emitted atomically while `MerkleRoot` is committed root over a block of sovereign events.
 
 
 ### 5.2 `MerkleRoot`
@@ -262,7 +261,7 @@ At the Engineer tier the candidate recognises `ProofRetentionPolicy` when it app
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `MerkleRoot` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `MerkleRoot` with `InclusionProof` because both appear in `KoreChain.Validators`. They are distinct: `MerkleRoot` is committed root over a block of sovereign events while `InclusionProof` is merkle path proving membership of a leaf in a root..
+**Common misreading.** Candidates sometimes equate `MerkleRoot` with `InclusionProof` because both appear in `KoreChain.Validators`. They are distinct: `MerkleRoot` is committed root over a block of sovereign events while `InclusionProof` is merkle path proving membership of a leaf in a root.
 
 
 ### 5.3 `InclusionProof`
@@ -273,29 +272,29 @@ At the Engineer tier the candidate recognises `ProofRetentionPolicy` when it app
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `InclusionProof` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `InclusionProof` with `ExclusionProof` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `InclusionProof` is merkle path proving membership of a leaf in a root while `ExclusionProof` is proof that a claimed leaf is not in a committed root..
+**Common misreading.** Candidates sometimes equate `InclusionProof` with `ExclusionProof` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `InclusionProof` is merkle path proving membership of a leaf in a root while `ExclusionProof` is proof that a claimed leaf is not in a committed root.
 
 
 ### 5.4 `ExclusionProof`
 
 **Definition.** Proof that a claimed leaf is not in a committed root.
 
-**Doctrinal anchor.** `ExclusionProof` satisfies the pillar *'Proof retention, rotation, and revocation.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `ExclusionProof` satisfies the pillar *'Inclusion/exclusion proof production and verification.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `ExclusionProof` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `ExclusionProof` with `ProofRetentionPolicy` because both appear in `KoreChain`. They are distinct: `ExclusionProof` is proof that a claimed leaf is not in a committed root while `ProofRetentionPolicy` is retention schedule for proof artefacts per asset class..
+**Common misreading.** Candidates sometimes equate `ExclusionProof` with `ProofRetentionPolicy` because both appear in `KoreChain`. They are distinct: `ExclusionProof` is proof that a claimed leaf is not in a committed root while `ProofRetentionPolicy` is retention schedule for proof artefacts per asset class.
 
 
 ### 5.5 `ProofRetentionPolicy`
 
 **Definition.** Retention schedule for proof artefacts per asset class.
 
-**Doctrinal anchor.** `ProofRetentionPolicy` satisfies the pillar *'Cross-ledger reconciliation with cryptographic witness.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `ProofRetentionPolicy` satisfies the pillar *'Proof retention, rotation, and revocation.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `ProofRetentionPolicy` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `ProofRetentionPolicy` with `ProofRevocation` because both appear in `KoreChain.Validators`. They are distinct: `ProofRetentionPolicy` is retention schedule for proof artefacts per asset class while `ProofRevocation` is documented revocation of a previously published proof..
+**Common misreading.** Candidates sometimes equate `ProofRetentionPolicy` with `ProofRevocation` because both appear in `KoreChain.Validators`. They are distinct: `ProofRetentionPolicy` is retention schedule for proof artefacts per asset class while `ProofRevocation` is documented revocation of a previously published proof.
 
 
 ### 5.6 `ProofRevocation`
@@ -306,7 +305,7 @@ At the Engineer tier the candidate recognises `ProofRetentionPolicy` when it app
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `ProofRevocation` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `ProofRevocation` with `AnchorCompactor` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `ProofRevocation` is documented revocation of a previously published proof while `AnchorCompactor` is periodic compaction of anchor artefacts into audit bundles..
+**Common misreading.** Candidates sometimes equate `ProofRevocation` with `AnchorCompactor` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `ProofRevocation` is documented revocation of a previously published proof while `AnchorCompactor` is periodic compaction of anchor artefacts into audit bundles.
 
 
 ### 5.7 `AnchorCompactor`
@@ -324,29 +323,29 @@ At the Engineer tier the candidate recognises `ProofRetentionPolicy` when it app
 
 **Definition.** Independent observer co-signing external anchor confirmations.
 
-**Doctrinal anchor.** `ChainWitness` satisfies the pillar *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `ChainWitness` satisfies the pillar *'Merkle root construction and witness retention.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `ChainWitness` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `ChainWitness` with `HashChainLedger` because both appear in `KoreChain.Validators`. They are distinct: `ChainWitness` is independent observer co-signing external anchor confirmations while `HashChainLedger` is sHA-256 forward-chained audit log..
+**Common misreading.** Candidates sometimes equate `ChainWitness` with `HashChainLedger` because both appear in `KoreChain.Validators`. They are distinct: `ChainWitness` is independent observer co-signing external anchor confirmations while `HashChainLedger` is SHA-256 forward-chained audit log.
 
 
 ### 5.9 `HashChainLedger`
 
 **Definition.** SHA-256 forward-chained audit log.
 
-**Doctrinal anchor.** `HashChainLedger` satisfies the pillar *'Merkle root construction and witness retention.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `PostgreSQL (Fabric.Data)`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `HashChainLedger` satisfies the pillar *'Audit-chain integrity under institutional review.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `PostgreSQL (Fabric.Data)`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `HashChainLedger` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `HashChainLedger` with `RootCommitSchedule` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `HashChainLedger` is sHA-256 forward-chained audit log while `RootCommitSchedule` is cadence at which roots are committed and externally anchored..
+**Common misreading.** Candidates sometimes equate `HashChainLedger` with `RootCommitSchedule` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `HashChainLedger` is SHA-256 forward-chained audit log while `RootCommitSchedule` is cadence at which roots are committed and externally anchored.
 
 
 ### 5.10 `RootCommitSchedule`
 
 **Definition.** Cadence at which roots are committed and externally anchored.
 
-**Doctrinal anchor.** `RootCommitSchedule` satisfies the pillar *'Inclusion/exclusion proof production and verification.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `RootCommitSchedule` satisfies the pillar *'Merkle root construction and witness retention.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `RootCommitSchedule` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
@@ -357,7 +356,7 @@ At the Engineer tier the candidate recognises `ProofRetentionPolicy` when it app
 
 **Definition.** Evidence bundle for cryptographic dispute resolution.
 
-**Doctrinal anchor.** `DisputeResolutionPack` satisfies the pillar *'Proof retention, rotation, and revocation.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `DisputeResolutionPack` satisfies the pillar *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `KoreChain.Validators`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `DisputeResolutionPack` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
@@ -368,7 +367,7 @@ At the Engineer tier the candidate recognises `ProofRetentionPolicy` when it app
 
 **Definition.** Public-facing API emitting proofs with rate-limit and entitlement.
 
-**Doctrinal anchor.** `ProofPortal` satisfies the pillar *'Cross-ledger reconciliation with cryptographic witness.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `PostgreSQL (Fabric.Data)`, and can describe what goes wrong when it is absent or mis-applied.
+**Doctrinal anchor.** `ProofPortal` satisfies the pillar *'Audit-chain integrity under institutional review.'*.  At the Engineer tier the candidate analyses the sovereign meaning of this concept, locates it in `PostgreSQL (Fabric.Data)`, and can describe what goes wrong when it is absent or mis-applied.
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `ProofPortal` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 

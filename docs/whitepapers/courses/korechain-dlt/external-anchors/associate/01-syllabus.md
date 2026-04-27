@@ -128,43 +128,43 @@ The candidate applys the sovereign meaning of `CrossChainBridgePosture` in `Ethe
 
 ### 6.2 Topic 2 - Bitcoin adapter (Nethereum/NBitcoin variants)
 
-1. `FeeMarketOracle` is read in the context of Bitcoin adapter (Nethereum/NBitcoin variants) and the pillar 'Anchor transaction lifecycle — submit, confirm, prove.'.
+1. `ConfirmationDepth` is read in the context of Bitcoin adapter (Nethereum/NBitcoin variants) and the pillar 'Anchor transaction lifecycle — submit, confirm, prove.'.
 2. `ReorgWindow` is used to make the track's evidence and control surfaces reviewable.
 3. `BitcoinOpReturn` gives the candidate a named workflow or governance surface to recognise during assessment.
 
 ### 6.3 Topic 3 - Ethereum adapter (Nethereum)
 
-1. `BitcoinOpReturn` is read in the context of Ethereum adapter (Nethereum) and the pillar 'Fee market posture and sovereign budget envelope.'.
+1. `FeeMarketOracle` is read in the context of Ethereum adapter (Nethereum) and the pillar 'Fee market posture and sovereign budget envelope.'.
 2. `EthereumAnchorContract` is used to make the track's evidence and control surfaces reviewable.
 3. `TronAnchorTx` gives the candidate a named workflow or governance surface to recognise during assessment.
 
 ### 6.4 Topic 4 - TRON adapter
 
-1. `TronAnchorTx` is read in the context of TRON adapter and the pillar 'Re-org tolerance and confirmation depth discipline.'.
+1. `ReorgWindow` is read in the context of TRON adapter and the pillar 'Re-org tolerance and confirmation depth discipline.'.
 2. `AnchorWallet` is used to make the track's evidence and control surfaces reviewable.
 3. `EvidenceRecoveryKit` gives the candidate a named workflow or governance surface to recognise during assessment.
 
 ### 6.5 Topic 5 - KoreChain
 
-1. `EvidenceRecoveryKit` is read in the context of KoreChain and the pillar 'Chain-specific forensics and evidence retrieval.'.
+1. `BitcoinOpReturn` is read in the context of KoreChain and the pillar 'Chain-specific forensics and evidence retrieval.'.
 2. `AnchorRateLimit` is used to make the track's evidence and control surfaces reviewable.
 3. `ExternalChainObserver` gives the candidate a named workflow or governance surface to recognise during assessment.
 
 ### 6.6 Topic 6 - Bitcoin adapter (Nethereum/NBitcoin variants)
 
-1. `ExternalChainObserver` is read in the context of Bitcoin adapter (Nethereum/NBitcoin variants) and the pillar 'Recovery under external network stress.'.
+1. `EthereumAnchorContract` is read in the context of Bitcoin adapter (Nethereum/NBitcoin variants) and the pillar 'Recovery under external network stress.'.
 2. `ForensicLedger` is used to make the track's evidence and control surfaces reviewable.
 3. `ChainSelectionMatrix` gives the candidate a named workflow or governance surface to recognise during assessment.
 
 ### 6.7 Topic 7 - Ethereum adapter (Nethereum)
 
-1. `ChainSelectionMatrix` is read in the context of Ethereum adapter (Nethereum) and the pillar 'External chain adapter topology and custody.'.
+1. `TronAnchorTx` is read in the context of Ethereum adapter (Nethereum) and the pillar 'External chain adapter topology and custody.'.
 2. `SovereignBudgetBook` is used to make the track's evidence and control surfaces reviewable.
 3. `CrossChainBridgePosture` gives the candidate a named workflow or governance surface to recognise during assessment.
 
 ### 6.8 Topic 8 - TRON adapter
 
-1. `CrossChainBridgePosture` is read in the context of TRON adapter and the pillar 'Anchor transaction lifecycle — submit, confirm, prove.'.
+1. `AnchorWallet` is read in the context of TRON adapter and the pillar 'Anchor transaction lifecycle — submit, confirm, prove.'.
 2. `ExternalAnchorPayload` is used to make the track's evidence and control surfaces reviewable.
 3. `ConfirmationDepth` gives the candidate a named workflow or governance surface to recognise during assessment.
 

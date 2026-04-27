@@ -127,33 +127,33 @@ The candidate creates the sovereign meaning of `CorridorSdn` in `KoreBridge (mes
 2. `GossipProtocol` is used to make the track's evidence and control surfaces reviewable.
 3. `MTLSHandshake` gives the candidate a named workflow or governance surface to recognise during assessment.
 
-### 6.2 Topic 2 - KoreChain.Validators (transport)
+### 6.2 Topic 2 - KoreBridge (mesh transport)
 
-1. `MTLSHandshake` is read in the context of KoreChain.Validators (transport) and the pillar 'Gossip discipline — rate, TTL, anti-amplification.'.
+1. `MTLSHandshake` is read in the context of KoreBridge (mesh transport) and the pillar 'Peer scoring and eviction doctrine.'.
 2. `PeerScoreRubric` is used to make the track's evidence and control surfaces reviewable.
 3. `EvictionPolicy` gives the candidate a named workflow or governance surface to recognise during assessment.
 
-### 6.3 Topic 3 - KoreBridge (mesh transport)
+### 6.3 Topic 3 - KoreChain.Validators (transport)
 
-1. `EvictionPolicy` is read in the context of KoreBridge (mesh transport) and the pillar 'Peer scoring and eviction doctrine.'.
+1. `EvictionPolicy` is read in the context of KoreChain.Validators (transport) and the pillar 'Transport observability and sovereign routing metrics.'.
 2. `MeshTelemetry` is used to make the track's evidence and control surfaces reviewable.
 3. `RouteTable` gives the candidate a named workflow or governance surface to recognise during assessment.
 
 ### 6.4 Topic 4 - KoreMesh
 
-1. `RouteTable` is read in the context of KoreMesh and the pillar 'NAT traversal and sovereign edge ingress.'.
+1. `RouteTable` is read in the context of KoreMesh and the pillar 'Libp2p / gRPC hybrid transport with mTLS.'.
 2. `IngressThrottle` is used to make the track's evidence and control surfaces reviewable.
 3. `DDoSShield` gives the candidate a named workflow or governance surface to recognise during assessment.
 
-### 6.5 Topic 5 - KoreChain.Validators (transport)
+### 6.5 Topic 5 - KoreBridge (mesh transport)
 
-1. `DDoSShield` is read in the context of KoreChain.Validators (transport) and the pillar 'Transport observability and sovereign routing metrics.'.
+1. `DDoSShield` is read in the context of KoreBridge (mesh transport) and the pillar 'Peer scoring and eviction doctrine.'.
 2. `TransportAttestation` is used to make the track's evidence and control surfaces reviewable.
 3. `NATTraversalKit` gives the candidate a named workflow or governance surface to recognise during assessment.
 
-### 6.6 Topic 6 - KoreBridge (mesh transport)
+### 6.6 Topic 6 - KoreChain.Validators (transport)
 
-1. `NATTraversalKit` is read in the context of KoreBridge (mesh transport) and the pillar 'DDoS posture and throttled ingress via KorePulse signals.'.
+1. `NATTraversalKit` is read in the context of KoreChain.Validators (transport) and the pillar 'Transport observability and sovereign routing metrics.'.
 2. `QuicMultiplexer` is used to make the track's evidence and control surfaces reviewable.
 3. `SessionResumptionCache` gives the candidate a named workflow or governance surface to recognise during assessment.
 
@@ -163,9 +163,9 @@ The candidate creates the sovereign meaning of `CorridorSdn` in `KoreBridge (mes
 2. `MeshForensicsKit` is used to make the track's evidence and control surfaces reviewable.
 3. `CorridorSdn` gives the candidate a named workflow or governance surface to recognise during assessment.
 
-### 6.8 Topic 8 - KoreChain.Validators (transport)
+### 6.8 Topic 8 - KoreBridge (mesh transport)
 
-1. `CorridorSdn` is read in the context of KoreChain.Validators (transport) and the pillar 'Gossip discipline — rate, TTL, anti-amplification.'.
+1. `CorridorSdn` is read in the context of KoreBridge (mesh transport) and the pillar 'Peer scoring and eviction doctrine.'.
 2. `PeerGraph` is used to make the track's evidence and control surfaces reviewable.
 3. `GossipProtocol` gives the candidate a named workflow or governance surface to recognise during assessment.
 

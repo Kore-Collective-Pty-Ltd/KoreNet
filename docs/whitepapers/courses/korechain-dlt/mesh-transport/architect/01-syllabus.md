@@ -129,31 +129,31 @@ The candidate evaluates the sovereign meaning of `CorridorSdn` in `KoreBridge (m
 
 ### 6.2 Topic 2 - KoreChain.Validators (transport)
 
-1. `MTLSHandshake` is read in the context of KoreChain.Validators (transport) and the pillar 'Gossip discipline — rate, TTL, anti-amplification.'.
+1. `MTLSHandshake` is read in the context of KoreBridge (mesh transport) and the pillar 'Peer scoring and eviction doctrine.'.
 2. `PeerScoreRubric` is used to make the track's evidence and control surfaces reviewable.
 3. `EvictionPolicy` gives the candidate a named workflow or governance surface to recognise during assessment.
 
 ### 6.3 Topic 3 - KoreBridge (mesh transport)
 
-1. `EvictionPolicy` is read in the context of KoreBridge (mesh transport) and the pillar 'Peer scoring and eviction doctrine.'.
+1. `EvictionPolicy` is read in the context of KoreChain.Validators (transport) and the pillar 'Transport observability and sovereign routing metrics.'.
 2. `MeshTelemetry` is used to make the track's evidence and control surfaces reviewable.
 3. `RouteTable` gives the candidate a named workflow or governance surface to recognise during assessment.
 
 ### 6.4 Topic 4 - KoreMesh
 
-1. `RouteTable` is read in the context of KoreMesh and the pillar 'NAT traversal and sovereign edge ingress.'.
+1. `RouteTable` is read in the context of KoreMesh and the pillar 'Libp2p / gRPC hybrid transport with mTLS.'.
 2. `IngressThrottle` is used to make the track's evidence and control surfaces reviewable.
 3. `DDoSShield` gives the candidate a named workflow or governance surface to recognise during assessment.
 
 ### 6.5 Topic 5 - KoreChain.Validators (transport)
 
-1. `DDoSShield` is read in the context of KoreChain.Validators (transport) and the pillar 'Transport observability and sovereign routing metrics.'.
+1. `DDoSShield` is read in the context of KoreBridge (mesh transport) and the pillar 'Peer scoring and eviction doctrine.'.
 2. `TransportAttestation` is used to make the track's evidence and control surfaces reviewable.
 3. `NATTraversalKit` gives the candidate a named workflow or governance surface to recognise during assessment.
 
 ### 6.6 Topic 6 - KoreBridge (mesh transport)
 
-1. `NATTraversalKit` is read in the context of KoreBridge (mesh transport) and the pillar 'DDoS posture and throttled ingress via KorePulse signals.'.
+1. `NATTraversalKit` is read in the context of KoreChain.Validators (transport) and the pillar 'Transport observability and sovereign routing metrics.'.
 2. `QuicMultiplexer` is used to make the track's evidence and control surfaces reviewable.
 3. `SessionResumptionCache` gives the candidate a named workflow or governance surface to recognise during assessment.
 
@@ -165,7 +165,7 @@ The candidate evaluates the sovereign meaning of `CorridorSdn` in `KoreBridge (m
 
 ### 6.8 Topic 8 - KoreChain.Validators (transport)
 
-1. `CorridorSdn` is read in the context of KoreChain.Validators (transport) and the pillar 'Gossip discipline — rate, TTL, anti-amplification.'.
+1. `CorridorSdn` is read in the context of KoreBridge (mesh transport) and the pillar 'Peer scoring and eviction doctrine.'.
 2. `PeerGraph` is used to make the track's evidence and control surfaces reviewable.
 3. `GossipProtocol` gives the candidate a named workflow or governance surface to recognise during assessment.
 
@@ -185,9 +185,9 @@ The candidate evaluates the sovereign meaning of `CorridorSdn` in `KoreBridge (m
 
 ## 8. Evidence Envelope
 
-1. Signed extracts or identifiers demonstrating `PeerGraph` and `GossipProtocol` handling.
+1. Signed extracts or identifiers demonstrating `PeerGraph` and `RouteTable` handling.
 2. Operational, laboratory, or moderation notes tied to `KoreMesh` and `KoreBridge (mesh transport)`.
-3. A reviewed evidence bundle showing `MTLSHandshake` and `PeerScoreRubric` in context.
+3. A reviewed evidence bundle showing `MTLSHandshake` and `MeshTelemetry` in context.
 4. An attributable case note, incident note, or runbook reference that uses `EvictionPolicy` correctly.
 5. Any viva notes, rubric sheets, and countersignatures required by the Board of Examiners.
 

@@ -32,7 +32,7 @@ Each active case presents a production-faithful scenario in the Operative Family
 
 **Scenario.** A production operator invokes ``RoleClaim (OPS)`` in ``KoreNet.API (operations plane)`` during a live settlement window. Midway through the operation, ``OmniView`` emits a contradicting state event. The operation is in a partially-settled state.
 
-**Candidate brief.** You are the first responder. ``RoleClaim (OPS)`` has entered an inconsistent state. ``KoreNet.API (operations plane)`` shows `state_code=2` but ``OmniView`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
+**Candidate brief.** You are the first responder. ``RoleClaim (OPS)`` has entered an inconsistent state. ``KoreNet.API (operations plane)`` shows `state_code=1` but ``OmniView`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
 
 **Regulatory context.** ISO/IEC 27035 (Incident management). Doctrinal pillar: *'Line-operator entitlement and scope.'*.
 

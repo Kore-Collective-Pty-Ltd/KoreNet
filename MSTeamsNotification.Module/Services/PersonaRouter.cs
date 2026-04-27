@@ -29,7 +29,8 @@ public class PersonaRouter
                 new PersonaCommand("case", "View, create, or list cases"),
                 new PersonaCommand("notify", "Send a notification to a specific channel"),
                 new PersonaCommand("alert", "Create an alert with severity level")
-            });
+            },
+            "asst_gvK1HwmX3WJgHuV4wTdA3Vo4");
 
         RegisterAllPersonas();
     }
@@ -66,9 +67,36 @@ public class PersonaRouter
             : null;
     }
 
+    // Maps bot AppId → Azure AI Foundry Assistant ID (Assistants API persistent threads)
+    private static readonly Dictionary<string, string> AssistantIds = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["ec240c51-f030-4c33-8691-55d7a9dffb0b"] = "asst_gvK1HwmX3WJgHuV4wTdA3Vo4",  // KoreNetOps
+        ["7178fbe6-a8a9-4637-b28b-89f55ee03307"] = "asst_MvPHgbIvIEUH5IHAmwQbi2zM",  // Benjii
+        ["ff90c742-8d2b-42bf-930a-c07b18136ffd"] = "asst_5O1Rhhwp3JZNJ9whb6IG2ci9",  // AdmiralTogo
+        ["7fe6e5bd-446a-489b-ad75-c446ddbdba99"] = "asst_oBURhu8P2oi9A1sY7jqyiSdv",  // CaptainBenton
+        ["2d8aff90-9a6d-4392-96d9-64a1a1a90f5e"] = "asst_nPGIwEZpL6s8vqOACfRvDXEX",  // KingKong
+        ["d1a90a20-592f-4c7b-887c-48c8b7cc8ebc"] = "asst_liQrca2dpAnGN9yjavAJ3ZLW",  // Hachiko
+        ["84e75303-7f8d-4f02-8f2d-09617fb86ac5"] = "asst_0IXfjYtUoQNleGBYlVkQDwC6",  // Sentinel
+        ["bc9df930-089b-42ac-8eff-587c4005fcc9"] = "asst_amsLefB2SmWb8TDQdyIlYNmT",  // KoreMesh
+        ["90719879-0221-4dfa-a94e-77c815b60b17"] = "asst_K0XG8WQyY60zkxwj1343xQrT",  // MASS
+        ["d206ac20-ef6f-4245-b4ec-50c25aa1e7cd"] = "asst_wGiV17JMea5gF4LFfjHcmKwB",  // Ananzi
+        ["09f910fc-1190-45da-854f-573fd9894c8d"] = "asst_Ww2lmvT1YtFjxCjv01tPMuD1",  // TheDominatrix
+        ["7bbd0e8d-0e7f-41e1-9cfa-641900ff8309"] = "asst_oQ4BVr9JX1zqCWBLgdo6s0ry",  // TheOracle
+        ["cef5ab42-f3da-429e-b6d4-593c69a9946b"] = "asst_rEP6gfexaLztJfpp4bi508Aa",  // InspectorGadget
+        ["9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8"] = "asst_pUtZnPW3dULIYqtSKOkRoxyD",  // TheJurist
+        ["8c8a3bd1-bb93-45a6-a495-380783e62b49"] = "asst_SEiNfgb7f4k8wRtepVTVLhBh",  // BobTheBuilder
+        ["9f15c904-0b62-4a46-94c6-02f7bf7b84a0"] = "asst_TM5e99xNskrcufVGmV5GkWRD",  // Lex
+        ["4d21fe5a-6067-4915-b4f3-e51970bb85a5"] = "asst_q9TZDvCNG6lKZm48CyGJXfgh",  // BryanFury
+        ["d8abfd49-8e59-4786-9dc5-326e63a60a85"] = "asst_E677vVTJ093uRjblHfDUXVqg",  // TheTart
+        ["24168ede-0dcd-4775-8864-6aaecef9ddea"] = "asst_prKVPAqDow24b6SvKVXHFkg8",  // TheScribe
+        ["4e87a6ca-db47-4fbe-ad55-f8633d2c1823"] = "asst_zmmV6j4AVbGuo5TBHFTCNxoI",  // GeneralBenjii
+        ["2873d0d6-d8d5-4ef6-8ed7-5fadf627659d"] = "asst_WT9Y9DOZgiGVd0a3rycUuvYE",  // LordVader
+    };
+
     private void Register(string appId, string name, string title, string color, string greeting, PersonaCommand[] commands)
     {
-        var persona = new AgentPersona(name, title, color, greeting, commands);
+        AssistantIds.TryGetValue(appId, out var assistantId);
+        var persona = new AgentPersona(name, title, color, greeting, commands, assistantId);
         _registrations[appId] = new AgentPersonaRegistration(appId, ToSlug(name), persona);
     }
 
@@ -391,7 +419,7 @@ public class PersonaRouter
             });
 
         Register(
-            "a8f3c2e1-9d4b-4f2a-8e76-1c9d5a7b3f4e",
+            "d8abfd49-8e59-4786-9dc5-326e63a60a85",
             "The Tart",
             "Creative Intelligence & Content Generation",
             "#E91E8C",
@@ -405,7 +433,7 @@ public class PersonaRouter
             });
 
         Register(
-            "b9e4d3f2-0e5c-4a3b-9f87-2d0e6b8c4a5f",
+            "24168ede-0dcd-4775-8864-6aaecef9ddea",
             "The Scribe",
             "Documentation & Knowledge Management",
             "#5C6BC0",
@@ -471,6 +499,24 @@ public class PersonaRouter
             });
 
         Register(
+            "ec240c51-f030-4c33-8691-55d7a9dffb0b",
+            "KoreNet Ops",
+            "Operations Bot - Alerts, Approvals & Escalations",
+            "#1E3A5F",
+            "I'm **KoreNet Ops**, handling alerts, approvals, escalations, and system health monitoring.\n\nType **help** to see available commands.",
+            new[]
+            {
+                new PersonaCommand("help", "Show available commands"),
+                new PersonaCommand("status", "Get KoreNet system status overview"),
+                new PersonaCommand("health", "Check all service health endpoints"),
+                new PersonaCommand("trace", "Request payment trace by transaction ID"),
+                new PersonaCommand("escalate", "Escalate a case to bank with evidence pack"),
+                new PersonaCommand("case", "View, create, or list cases"),
+                new PersonaCommand("notify", "Send a notification to a specific channel"),
+                new PersonaCommand("alert", "Create an alert with severity level")
+            });
+
+        Register(
             "dbaca42b-7731-49d7-a7f9-9a7f594e5443",
             "General Benjii",
             "Sovereign Commander of the Q.U.E.S.T. Operator Quorum",
@@ -499,7 +545,8 @@ public record AgentPersona(
     string Title,
     string AccentColor,
     string Greeting,
-    PersonaCommand[] Commands);
+    PersonaCommand[] Commands,
+    string? AssistantId = null);
 
 public record AgentPersonaRegistration(
     string AppId,

@@ -1,0 +1,1 @@
+﻿[{"op": "replace", "path": "/spec/template/spec/containers/0/volumeMounts/3/mountPath", "value": "/app/config/krpt"}]

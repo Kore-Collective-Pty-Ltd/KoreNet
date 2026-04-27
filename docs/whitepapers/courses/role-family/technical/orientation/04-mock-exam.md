@@ -37,7 +37,7 @@ This mock examination is the sovereign institutional rehearsal of the written as
 ### 3.3 Thresholds
 
 - Pass: 120 of 200 (60%).
-- Distinction: 150 of 200 (75%).
+- Distinction: 160 of 200 (80%).
 - Section B gate: 35 of 70 (50%) minimum regardless of aggregate.
 
 ### 3.4 Time guidance
@@ -247,7 +247,7 @@ Three artefacts for inspection. Each requires identification of compliance conce
   "incidentscri_id": "550e8400-e29b-41d4-a716-446655440002",
   "corridor_ref": "corridor:production:technical-or",
   "persona_ref": "persona:kn:prod:technical:operator-007",
-  "state_code": 2,
+  "state_code": 0,
   "evidence_ref": "anchor:korechain:root:2024-01-15T14:22:00Z:0x000e",
   "anchor_tx_id": null,
   "anchor_pending": true,
@@ -257,7 +257,7 @@ Three artefacts for inspection. Each requires identification of compliance conce
 
 **Question C.02.1 (4 marks).** Identify two compliance concerns with this artefact. Cite the doctrinal basis for each.
 
-*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Deployment entitlements and separation from production approvals.'*. (2) The `state_code` of 2 requires verification against the canonical enum for `IncidentScribe` in `All core platform, DLT, and observability modules`. The candidate must state the SLO (90 seconds for write operations) and the anchor failure escalation procedure.
+*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Deployment entitlements and separation from production approvals.'*. (2) `state_code` is `0` (REJECTED) but `anchor_pending` is `true` — a REJECTED record must not be pending anchor; this is a contradictory state that violates doctrinal integrity of `IncidentScribe` in `KoreChain (DLT fabric)`.
 
 **Question C.02.2 (6 marks).** Draft the corrective action the Board of Examiners would require.
 
@@ -316,7 +316,7 @@ Three artefacts for inspection. Each requires identification of compliance conce
 | Bond of Honour requirements | 6 |
 | **Total** | **40** |
 
-*Distinction signal.* A distinction answer cites production-faithful evidence handling, names real enum values, and makes a self-consistent argument about why the sovereign posture is necessary — not merely describing it. Pass threshold: 120 of 200. Distinction threshold: 150 of 200.
+*Distinction signal.* A distinction answer cites production-faithful evidence handling, names real enum values, and makes a self-consistent argument about why the sovereign posture is necessary — not merely describing it. Pass threshold: 120 of 200. Distinction threshold: 160 of 200.
 
 
 ## 8. Feedback and Closing Statement
