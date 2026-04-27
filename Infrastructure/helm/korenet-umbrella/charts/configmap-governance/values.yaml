@@ -24,6 +24,10 @@ monitoring:
     enabled: true
     port: 9090
 env:
+  - name: BicDirectoryPopulation__Enabled
+    value: 'false'
+  - name: GlobalPaymentResync__Enabled
+    value: 'false'
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
