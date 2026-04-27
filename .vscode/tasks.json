@@ -2303,6 +2303,142 @@
 				"wide"
 			],
 			"isBackground": false
+		},
+		{
+			"label": "admin-deploy-json",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"get",
+				"deployment",
+				"korenet-admin-portal",
+				"-o",
+				"json"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "customer-deploy-json",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"get",
+				"deployment",
+				"korenet-customer-portal",
+				"-o",
+				"json"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "admin-pods",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"get",
+				"pods",
+				"-l",
+				"app.kubernetes.io/instance=korenet,app.kubernetes.io/name=admin-portal",
+				"-o",
+				"wide"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "customer-pods",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"get",
+				"pods",
+				"-l",
+				"app.kubernetes.io/instance=korenet,app.kubernetes.io/name=customer-portal",
+				"-o",
+				"wide"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "admin-pod-diagnose",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"kubectl -n default describe pod korenet-admin-portal-6496f8bb8f-5g7wl; kubectl -n default logs korenet-admin-portal-6496f8bb8f-5g7wl --tail=120; kubectl -n default logs korenet-admin-portal-6496f8bb8f-5g7wl --previous --tail=120"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "customer-pod-diagnose",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"kubectl -n default describe pod korenet-customer-portal-8486d65d87-g7nlx; kubectl -n default logs korenet-customer-portal-8486d65d87-g7nlx --tail=120; kubectl -n default logs korenet-customer-portal-8486d65d87-g7nlx --previous --tail=120"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "acr-build-customer-portal-livefix1",
+			"type": "shell",
+			"command": "az",
+			"args": [
+				"acr",
+				"build",
+				"--registry",
+				"korenetsacr",
+				"--image",
+				"korenet/customer-portal:20260427-customer-livefix1",
+				"--file",
+				"services/customer-portal/Dockerfile",
+				"services/customer-portal"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "rollout-customer-portal-livefix1",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"kubectl -n default set image deployment/korenet-customer-portal customer-portal=korenetsacr.azurecr.io/korenet/customer-portal:20260427-customer-livefix1; kubectl -n default rollout status deployment/korenet-customer-portal --timeout=240s; kubectl -n default get deployment korenet-customer-portal -o wide; kubectl -n default get pods -l app.kubernetes.io/instance=korenet,app.kubernetes.io/name=customer-portal -o wide"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "customer-portal-current-logs",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"logs",
+				"deployment/korenet-customer-portal",
+				"--tail=80"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "customer-portal-health-check",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"curl.exe -s -o - -w \"`nHTTP:%{http_code}`n\" http://127.0.0.1:18082/health; curl.exe -s -o - -w \"`nHTTP:%{http_code}`n\" http://127.0.0.1:18082/ready"
+			],
+			"isBackground": false
 		}
 	],
 	"inputs": [
