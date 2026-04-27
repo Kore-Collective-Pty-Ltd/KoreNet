@@ -19,7 +19,6 @@ PayPack includes:
 """
 
 import hashlib
-import io
 import json
 import logging
 import os
