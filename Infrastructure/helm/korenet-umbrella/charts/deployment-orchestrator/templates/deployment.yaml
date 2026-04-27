@@ -1,4 +1,4 @@
-apiVersion: apps/v1
+﻿apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "deployment-orchestrator.fullname" . }}
@@ -54,6 +54,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
           livenessProbe:
             httpGet:
               path: /health/live

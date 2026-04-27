@@ -1,4 +1,4 @@
-apiVersion: apps/v1
+﻿apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "bank-onboarding.fullname" . }}
@@ -127,6 +127,8 @@ spec:
             initialDelaySeconds: 10
             periodSeconds: 15
           envFrom:
+            - secretRef:
+                name: korenet-secrets
             - configMapRef:
                 name: korenet-topology-hydration
             - configMapRef:
