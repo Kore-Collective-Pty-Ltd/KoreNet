@@ -17,6 +17,7 @@ This index lists the safe reporting bundle produced for the requested record gro
 | `docs/reports/issued_records_bundle_wrapper_2026-04-27.rtf` | RTF handoff wrapper |
 | `docs/reports/issued_records_extension_playbook_2026-04-27.md` | Safe extension procedure |
 | `docs/reports/issued_record_group_scaffold_2026-04-27.md` | Reusable record-group scaffold |
+| `docs/reports/issued_records_bundle_changelog_2026-04-27.md` | Running audit log of bundle changes |
 
 ## Coverage Map
 
@@ -25,6 +26,7 @@ This index lists the safe reporting bundle produced for the requested record gro
 | Citibank | Yes | Yes | Yes | Yes |
 | JPMorgan | Yes | Yes | Yes | Yes |
 | Australia grant/vault-only | Yes | Yes | Yes | Yes |
+| KoreNet Internal Ledger | Yes | Yes | Yes | Yes |
 
 ## Handling Notes
 

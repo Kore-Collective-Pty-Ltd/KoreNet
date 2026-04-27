@@ -38,11 +38,11 @@ public class TransferController : ControllerBase
             var timestamp = DateTime.UtcNow;
 
             _logger.LogInformation("Transfer Details - TxID: {TxId}, Route: {Source} -> {Via} -> {Destination}",
-                generatedId, request.Source, request.Via, request.Destination);
+                transactionId, request.Source, request.Via, request.Destination);
 
             var result = new
             {
-                transactionId = generatedId,
+                transactionId = transactionId,
                 status = "INITIATED",
                 currency = request.Currency,
                 amount = request.Amount,
