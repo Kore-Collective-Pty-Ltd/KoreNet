@@ -143,7 +143,7 @@ namespace OmniView.Module.Services
                 Description = $"Repair missing posting {missingPosting.PostingId}",
                 Status = RepairJobStatus.Pending,
                 TargetEntity = missingPosting.PostingId,
-                TargetSystem = bankCode,
+                TargetSystem = missingPosting.ExpectedTarget,
                 CreatedAt = DateTime.UtcNow,
                 Parameters = new Dictionary<string, object>
                 {

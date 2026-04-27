@@ -33,6 +33,105 @@
 			"isBackground": false
 		},
 		{
+			"label": "refresh-issued-records-bundle-prompt",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				".\\ops\\generate_issued_records_bundle.ps1",
+				"-BundleDate",
+				"${input:issuedRecordsBundleDate}"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "refresh-and-verify-issued-records-bundle",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				".\\ops\\generate_issued_records_bundle.ps1",
+				"-BundleDate",
+				"2026-04-27",
+				"-RefreshThenVerify",
+				"-ShowDrift"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "refresh-and-verify-issued-records-bundle-prompt",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				".\\ops\\generate_issued_records_bundle.ps1",
+				"-BundleDate",
+				"${input:issuedRecordsBundleDate}",
+				"-RefreshThenVerify",
+				"-ShowDrift"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "verify-issued-records-bundle-prompt",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				".\\ops\\generate_issued_records_bundle.ps1",
+				"-BundleDate",
+				"${input:issuedRecordsBundleDate}",
+				"-VerifyOnly"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "verify-issued-records-bundle-drift",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				".\\ops\\generate_issued_records_bundle.ps1",
+				"-BundleDate",
+				"2026-04-27",
+				"-VerifyOnly",
+				"-ShowDrift"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "verify-issued-records-bundle-drift-prompt",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				".\\ops\\generate_issued_records_bundle.ps1",
+				"-BundleDate",
+				"${input:issuedRecordsBundleDate}",
+				"-VerifyOnly",
+				"-ShowDrift"
+			],
+			"isBackground": false
+		},
+		{
 			"label": "run-db-secret-test",
 			"type": "shell",
 			"command": "powershell",
@@ -1856,6 +1955,160 @@
 				"vip-portal-tls-1-1153249521-1801008714"
 			],
 			"isBackground": false
+		},
+		{
+			"label": "inspect-vip-portal-live",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"get",
+				"deployment,pods",
+				"-l",
+				"app.kubernetes.io/name=vip-portal",
+				"-o",
+				"wide"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "inspect-ncd-portal-live",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"get",
+				"deployment,pods",
+				"-l",
+				"app=ncd-portal",
+				"-o",
+				"wide"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "ncd-portal-logs",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"logs",
+				"deployment/ncd-portal",
+				"--tail=160"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "ncd-portal-describe",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"describe",
+				"deployment",
+				"ncd-portal"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "ncd-portal-describe-pod-1",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"describe",
+				"pod",
+				"ncd-portal-5b94c4c9f-tjcs2"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "ncd-portal-describe-pod-2",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"describe",
+				"pod",
+				"ncd-portal-d49f4d447-nvmkv"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "ncd-portal-prevlogs-1",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"logs",
+				"ncd-portal-5b94c4c9f-tjcs2",
+				"--previous",
+				"--tail=200"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "ncd-portal-prevlogs-2",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"logs",
+				"ncd-portal-d49f4d447-nvmkv",
+				"--previous",
+				"--tail=200"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "acr-list-runs-ncd",
+			"type": "shell",
+			"command": "az",
+			"args": [
+				"acr",
+				"task",
+				"list-runs",
+				"--registry",
+				"korenetsacr",
+				"--top",
+				"10",
+				"--query",
+				"[].{RunID:runId,Status:status,Image:imageNames[0],Start:startTime}",
+				"-o",
+				"table"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "acr-run-df13n-logs",
+			"type": "shell",
+			"command": "az",
+			"args": [
+				"acr",
+				"task",
+				"logs",
+				"--registry",
+				"korenetsacr",
+				"--run-id",
+				"df13n"
+			],
+			"isBackground": false
+		}
+	],
+	"inputs": [
+		{
+			"id": "issuedRecordsBundleDate",
+			"type": "promptString",
+			"description": "Issued records bundle date (YYYY-MM-DD)",
+			"default": "2026-04-27"
 		}
 	]
 }
