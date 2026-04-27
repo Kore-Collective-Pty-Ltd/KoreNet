@@ -316,7 +316,7 @@ obj/Debug/net10.0/
  newtonsoft.json/13.0.1/lib/netstandard2.0/Newtonsoft.Json.dll
  npgsql.entityframeworkcore.postgresql/10.0.0/lib/net10.0/Npgsql.EntityFrameworkCore.PostgreSQL.dll
  npgsql/10.0.0/lib/net10.0/Npgsql.dll
- opentelemetry.api/1.11.2/lib/net9.0/OpenTelemetry.Api.dll
+ opentelemetry.api/1.15.3/lib/net10.0/OpenTelemetry.Api.dll
  polly.core/8.4.2/lib/net8.0/Polly.Core.dll
  polly.extensions.http/3.0.0/lib/netstandard2.0/Polly.Extensions.Http.dll
  polly.extensions/8.4.2/lib/net8.0/Polly.Extensions.dll

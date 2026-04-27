@@ -86,6 +86,7 @@ Services/
  KmaSigningHandler.cs
  KorePaymentMirrorChainClient.cs
  KorePaymentMirrorService.cs
+ PostgresTrancheRepository.cs
 
 [metadataReferences]
 ../
