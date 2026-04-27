@@ -248,7 +248,7 @@ env:
         key: storage-connection-string
 livenessProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: 8000
   initialDelaySeconds: 30
   periodSeconds: 10
@@ -256,7 +256,7 @@ livenessProbe:
   failureThreshold: 3
 readinessProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: 8000
   initialDelaySeconds: 5
   periodSeconds: 5
