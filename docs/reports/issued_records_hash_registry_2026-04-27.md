@@ -25,7 +25,7 @@ Purpose: record SHA-256 hashes for the source anchors and generated safe-report 
 | `docs\reports\issued_records_registry_summary_2026-04-27.md` | `BB759F07C28A8C72767EEF1707674CF2E94645310F816306B8C6EC3AF422655F` |
 | `docs\reports\issued_records_bundle_index_2026-04-27.md` | `06294C6FEB252AB526CEC5E294544F0B2197B196B77996548A1DDA32FDB4EEC8` |
 | `docs\reports\issued_records_bundle_wrapper_2026-04-27.rtf` | `82E21F720AD20A2BF5333A8271EF738B414D2553B3479C6B65CC3E1EB950A83F` |
-| `docs\reports\issued_records_extension_playbook_2026-04-27.md` | `50C131DD66CCA6A47AF97311FDE999BA41308DEEDC69B52CCA12AB11E135F5A7` |
+| `docs\reports\issued_records_extension_playbook_2026-04-27.md` | `15E6C7D50238FCF39A7762854630D8745140979C9676A94DB8D95027345BDC30` |
 | `docs\reports\issued_record_group_scaffold_2026-04-27.md` | `7AC28464FAFE9AF2DA25E49891E17B32599E7C91AC5084D7E1883D6107E11DCD` |
 
 ## Notes

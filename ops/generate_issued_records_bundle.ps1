@@ -1,6 +1,8 @@
 param(
     [string]$BundleDate = '2026-04-27',
-    [switch]$VerifyOnly
+    [switch]$VerifyOnly,
+    [switch]$ShowDrift,
+    [switch]$RefreshThenVerify
 )
 
 $ErrorActionPreference = 'Stop'
@@ -71,7 +73,111 @@ function Get-NormalizedFileContent {
     )
 
     $content = Get-Content -LiteralPath $Path -Raw
-    return ($content -replace "`r`n", "`n").TrimEnd()
+    return Get-NormalizedText -Content $content
+}
+
+function Get-NormalizedText {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Content
+    )
+
+    return ($Content -replace "`r`n", "`n").TrimEnd()
+}
+
+function New-DriftReport {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Label,
+
+        [Parameter(Mandatory = $true)]
+        [string]$Actual,
+
+        [Parameter(Mandatory = $true)]
+        [string]$Expected
+    )
+
+    $actualLines = $Actual -split "`n"
+    $expectedLines = $Expected -split "`n"
+    $maxLines = [Math]::Max($actualLines.Count, $expectedLines.Count)
+    $mismatchIndexes = @()
+
+    for ($index = 0; $index -lt $maxLines; $index++) {
+        $actualLine = if ($index -lt $actualLines.Count) { $actualLines[$index] } else { '' }
+        $expectedLine = if ($index -lt $expectedLines.Count) { $expectedLines[$index] } else { '' }
+
+        if ($actualLine -ne $expectedLine) {
+            $mismatchIndexes += $index
+        }
+    }
+
+    if ($mismatchIndexes.Count -gt 0) {
+        $firstMismatchIndex = $mismatchIndexes[0]
+        $contextStart = [Math]::Max(0, $firstMismatchIndex - 1)
+        $contextEnd = [Math]::Min($maxLines - 1, $firstMismatchIndex + 1)
+        $actualContext = @()
+        $expectedContext = @()
+
+        for ($contextIndex = $contextStart; $contextIndex -le $contextEnd; $contextIndex++) {
+            $actualContext += [pscustomobject]@{
+                Line = $contextIndex + 1
+                Text = if ($contextIndex -lt $actualLines.Count) { $actualLines[$contextIndex] } else { '' }
+            }
+
+            $expectedContext += [pscustomobject]@{
+                Line = $contextIndex + 1
+                Text = if ($contextIndex -lt $expectedLines.Count) { $expectedLines[$contextIndex] } else { '' }
+            }
+        }
+
+        return [pscustomobject]@{
+            Label = $Label
+            FirstMismatchLine = $firstMismatchIndex + 1
+            MismatchCount = $mismatchIndexes.Count
+            ActualContext = $actualContext
+            ExpectedContext = $expectedContext
+        }
+    }
+
+    return [pscustomobject]@{
+        Label = $Label
+        FirstMismatchLine = 0
+        MismatchCount = 0
+        ActualContext = @()
+        ExpectedContext = @()
+    }
+}
+
+function New-VerifyResult {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$BundleDate,
+
+        [Parameter(Mandatory = $true)]
+        [bool]$BundleIndexMatches,
+
+        [Parameter(Mandatory = $true)]
+        [bool]$HashRegistryMatches,
+
+        [Parameter(Mandatory = $true)]
+        [int]$SourceCount,
+
+        [Parameter(Mandatory = $true)]
+        [int]$ReportCount,
+
+        [AllowEmptyCollection()]
+        [object[]]$Drift = @()
+    )
+
+    return [pscustomobject]@{
+        BundleDate = $BundleDate
+        Verified = ($BundleIndexMatches -and $HashRegistryMatches)
+        BundleIndexMatches = $BundleIndexMatches
+        HashRegistryMatches = $HashRegistryMatches
+        SourceCount = $SourceCount
+        ReportCount = $ReportCount
+        Drift = $Drift
+    }
 }
 
 $workspaceRoot = Get-WorkspaceRoot
@@ -152,7 +258,6 @@ $bundleIndexContent = @(
 ) -join [Environment]::NewLine
 
 $sourceRows = Get-HashRows -WorkspaceRoot $workspaceRoot -RelativePaths $sourceAnchors
-$bundleIndexExists = Test-Path -LiteralPath $bundleIndexPath
 
 if (-not $VerifyOnly) {
     Set-Content -LiteralPath $bundleIndexPath -Value $bundleIndexContent -Encoding UTF8
@@ -193,18 +298,64 @@ $hashRegistryContent = @(
     '- The registry excludes its own final file hash by design, because writing the hash would change the file content.'
 ) -join [Environment]::NewLine
 
-if ($VerifyOnly) {
-    $bundleIndexMatches = (Get-NormalizedFileContent -Path $bundleIndexPath) -eq $bundleIndexContent.TrimEnd()
-    $hashRegistryMatches = (Get-NormalizedFileContent -Path $hashRegistryPath) -eq $hashRegistryContent.TrimEnd()
+if ($RefreshThenVerify) {
+    Set-Content -LiteralPath $bundleIndexPath -Value $bundleIndexContent -Encoding UTF8
+    Set-Content -LiteralPath $hashRegistryPath -Value $hashRegistryContent -Encoding UTF8
+
+    $normalizedBundleIndexActual = Get-NormalizedFileContent -Path $bundleIndexPath
+    $normalizedBundleIndexExpected = Get-NormalizedText -Content $bundleIndexContent
+    $normalizedHashRegistryActual = Get-NormalizedFileContent -Path $hashRegistryPath
+    $normalizedHashRegistryExpected = Get-NormalizedText -Content $hashRegistryContent
+
+    $bundleIndexMatches = $normalizedBundleIndexActual -eq $normalizedBundleIndexExpected
+    $hashRegistryMatches = $normalizedHashRegistryActual -eq $normalizedHashRegistryExpected
+    $drift = @()
+
+    if ($ShowDrift -and -not $bundleIndexMatches) {
+        $drift += New-DriftReport -Label 'BundleIndex' -Actual $normalizedBundleIndexActual -Expected $normalizedBundleIndexExpected
+    }
+
+    if ($ShowDrift -and -not $hashRegistryMatches) {
+        $drift += New-DriftReport -Label 'HashRegistry' -Actual $normalizedHashRegistryActual -Expected $normalizedHashRegistryExpected
+    }
 
     [pscustomobject]@{
-        BundleDate = $BundleDate
-        Verified = ($bundleIndexMatches -and $hashRegistryMatches)
-        BundleIndexMatches = $bundleIndexMatches
-        HashRegistryMatches = $hashRegistryMatches
-        SourceCount = $sourceRows.Count
-        ReportCount = $reportRows.Count
-    } | ConvertTo-Json -Compress | Write-Output
+        Refresh = [pscustomobject]@{
+            BundleDate = $BundleDate
+            HashRegistry = $hashRegistryPath
+            BundleIndex = $bundleIndexPath
+            SourceCount = $sourceRows.Count
+            ReportCount = $reportRows.Count
+        }
+        Verify = (New-VerifyResult -BundleDate $BundleDate -BundleIndexMatches $bundleIndexMatches -HashRegistryMatches $hashRegistryMatches -SourceCount $sourceRows.Count -ReportCount $reportRows.Count -Drift $drift)
+    } | ConvertTo-Json -Depth 6 -Compress | Write-Output
+
+    if (-not ($bundleIndexMatches -and $hashRegistryMatches)) {
+        exit 1
+    }
+
+    exit 0
+}
+
+if ($VerifyOnly) {
+    $normalizedBundleIndexActual = Get-NormalizedFileContent -Path $bundleIndexPath
+    $normalizedBundleIndexExpected = Get-NormalizedText -Content $bundleIndexContent
+    $normalizedHashRegistryActual = Get-NormalizedFileContent -Path $hashRegistryPath
+    $normalizedHashRegistryExpected = Get-NormalizedText -Content $hashRegistryContent
+
+    $bundleIndexMatches = $normalizedBundleIndexActual -eq $normalizedBundleIndexExpected
+    $hashRegistryMatches = $normalizedHashRegistryActual -eq $normalizedHashRegistryExpected
+
+    $drift = @()
+    if ($ShowDrift -and -not $bundleIndexMatches) {
+        $drift += New-DriftReport -Label 'BundleIndex' -Actual $normalizedBundleIndexActual -Expected $normalizedBundleIndexExpected
+    }
+
+    if ($ShowDrift -and -not $hashRegistryMatches) {
+        $drift += New-DriftReport -Label 'HashRegistry' -Actual $normalizedHashRegistryActual -Expected $normalizedHashRegistryExpected
+    }
+
+    (New-VerifyResult -BundleDate $BundleDate -BundleIndexMatches $bundleIndexMatches -HashRegistryMatches $hashRegistryMatches -SourceCount $sourceRows.Count -ReportCount $reportRows.Count -Drift $drift) | ConvertTo-Json -Depth 6 -Compress | Write-Output
 
     if (-not ($bundleIndexMatches -and $hashRegistryMatches)) {
         exit 1
@@ -221,4 +372,4 @@ Set-Content -LiteralPath $hashRegistryPath -Value $hashRegistryContent -Encoding
     BundleIndex = $bundleIndexPath
     SourceCount = $sourceRows.Count
     ReportCount = $reportRows.Count
-} | ConvertTo-Json -Compress | Write-Output
+} | ConvertTo-Json -Depth 6 -Compress | Write-Output
