@@ -492,7 +492,15 @@ builder.Services.AddSingleton<KoreNet.TransactionGate.BypassDetectionService>();
 // ═══════════════════════════════════════════════════════════════════════════
 
 // Sentinel mode service — queried by GovernanceStatusProvider for armed/autonomous state
-builder.Services.AddSingleton<KoreNet.Sentinel.Services.IAnomalyRepository, KoreNet.Sentinel.Services.InMemoryAnomalyRepository>();
+// PRODUCTION ENFORCEMENT: IAnomalyRepository requires PostgreSQL — no in-memory fallback.
+var sentinelDbCs = builder.Configuration.GetConnectionString("FabricDb")
+    ?? builder.Configuration.GetConnectionString("SentinelDb")
+    ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb")
+    ?? throw new InvalidOperationException(
+        "[PRODUCTION ENFORCEMENT] FabricDb connection string is required for IAnomalyRepository. No in-memory fallback allowed.");
+builder.Services.AddSingleton<KoreNet.Sentinel.Services.IAnomalyRepository>(sp =>
+    new KoreNet.Sentinel.Services.PostgresAnomalyRepository(sentinelDbCs,
+        sp.GetRequiredService<ILogger<KoreNet.Sentinel.Services.PostgresAnomalyRepository>>()));
 builder.Services.AddSingleton<KoreNet.Sentinel.Services.ISentinelModeService, KoreNet.Sentinel.Services.SentinelModeService>();
 
 // GBCC authority + pipeline orchestrator — queried for bank profile verification and pipeline state
