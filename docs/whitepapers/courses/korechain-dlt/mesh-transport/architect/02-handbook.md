@@ -75,12 +75,11 @@ Every production action on `KoreMesh` is LICK-signed, timestamped, and anchored 
 
 #### 4.1.2 Subsystems and named components
 
-- **GossipProtocol service surface.** Rate-limited gossip over libp2p/pubsub pattern.
-- **MTLSHandshake service surface.** Mutual-TLS handshake with sovereign trust anchors.
+- **PeerGraph service surface.** Live graph of peers with scores and liveness signals.
 - **PeerScoreRubric service surface.** Normalised rubric composing latency, drop, and honesty.
-- **EvictionPolicy service surface.** Deterministic eviction of misbehaving peers.
-- **MeshTelemetry service surface.** Telemetry on fanout, latency, and delivery guarantees.
 - **RouteTable service surface.** Dynamic route table selecting sovereign corridor paths.
+- **TransportAttestation service surface.** Periodic attestation of transport health and peer set.
+- **SessionResumptionCache service surface.** Resumption cache reducing handshake cost.
 
 #### 4.1.3 Canonical data model
 
@@ -105,21 +104,21 @@ Every production action on `KoreMesh` is LICK-signed, timestamped, and anchored 
 
 All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-#### 4.1.5 `GossipProtocol` in context
+#### 4.1.5 `PeerScoreRubric` in context
 
-`GossipProtocol` represents: *Rate-limited gossip over libp2p/pubsub pattern.*
+`PeerScoreRubric` represents: *Normalised rubric composing latency, drop, and honesty.*
 
-Within `KoreMesh`, `GossipProtocol` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Architect tier, candidates must be able to:
+Within `KoreMesh`, `PeerScoreRubric` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Architect tier, candidates must be able to:
 
-1. Locate a `GossipProtocol` record in the sovereign audit trail within three minutes of a panel request.
+1. Locate a `PeerScoreRubric` record in the sovereign audit trail within three minutes of a panel request.
 2. Explain which doctrinal pillar the record satisfies.
 3. Defend the evidence provenance without reference to a colleague or external notes.
 
-#### 4.1.6 `MTLSHandshake` as governance surface
+#### 4.1.6 `RouteTable` as governance surface
 
-`MTLSHandshake` represents: *Mutual-TLS handshake with sovereign trust anchors.*
+`RouteTable` represents: *Dynamic route table selecting sovereign corridor paths.*
 
-At the Architect tier the candidate recognises `MTLSHandshake` when it appears in a viva scenario and can describe its relationship to the broader Mesh & Transport governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+At the Architect tier the candidate recognises `RouteTable` when it appears in a viva scenario and can describe its relationship to the broader Mesh & Transport governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
 
 
 ### 4.2 KoreChain.Validators (transport)
@@ -134,12 +133,11 @@ Every production action on `KoreChain.Validators (transport)` is LICK-signed, ti
 
 #### 4.2.2 Subsystems and named components
 
-- **MTLSHandshake service surface.** Mutual-TLS handshake with sovereign trust anchors.
-- **PeerScoreRubric service surface.** Normalised rubric composing latency, drop, and honesty.
+- **GossipProtocol service surface.** Rate-limited gossip over libp2p/pubsub pattern.
 - **EvictionPolicy service surface.** Deterministic eviction of misbehaving peers.
-- **MeshTelemetry service surface.** Telemetry on fanout, latency, and delivery guarantees.
-- **RouteTable service surface.** Dynamic route table selecting sovereign corridor paths.
 - **IngressThrottle service surface.** KorePulse-signal-driven throttle on sovereign ingress.
+- **NATTraversalKit service surface.** STUN/TURN-style kit for sovereign edge ingress.
+- **MeshForensicsKit service surface.** Forensic toolkit reconstructing mesh state from traces.
 
 #### 4.2.3 Canonical data model
 
@@ -164,21 +162,21 @@ Every production action on `KoreChain.Validators (transport)` is LICK-signed, ti
 
 All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-#### 4.2.5 `MTLSHandshake` in context
+#### 4.2.5 `GossipProtocol` in context
 
-`MTLSHandshake` represents: *Mutual-TLS handshake with sovereign trust anchors.*
+`GossipProtocol` represents: *Rate-limited gossip over libp2p/pubsub pattern.*
 
-Within `KoreChain.Validators (transport)`, `MTLSHandshake` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Architect tier, candidates must be able to:
+Within `KoreChain.Validators (transport)`, `GossipProtocol` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Architect tier, candidates must be able to:
 
-1. Locate a `MTLSHandshake` record in the sovereign audit trail within three minutes of a panel request.
+1. Locate a `GossipProtocol` record in the sovereign audit trail within three minutes of a panel request.
 2. Explain which doctrinal pillar the record satisfies.
 3. Defend the evidence provenance without reference to a colleague or external notes.
 
-#### 4.2.6 `PeerScoreRubric` as governance surface
+#### 4.2.6 `EvictionPolicy` as governance surface
 
-`PeerScoreRubric` represents: *Normalised rubric composing latency, drop, and honesty.*
+`EvictionPolicy` represents: *Deterministic eviction of misbehaving peers.*
 
-At the Architect tier the candidate recognises `PeerScoreRubric` when it appears in a viva scenario and can describe its relationship to the broader Mesh & Transport governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+At the Architect tier the candidate recognises `EvictionPolicy` when it appears in a viva scenario and can describe its relationship to the broader Mesh & Transport governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
 
 
 ### 4.3 KoreBridge (mesh transport)
@@ -193,12 +191,11 @@ Every production action on `KoreBridge (mesh transport)` is LICK-signed, timesta
 
 #### 4.3.2 Subsystems and named components
 
-- **PeerScoreRubric service surface.** Normalised rubric composing latency, drop, and honesty.
-- **EvictionPolicy service surface.** Deterministic eviction of misbehaving peers.
+- **MTLSHandshake service surface.** Mutual-TLS handshake with sovereign trust anchors.
 - **MeshTelemetry service surface.** Telemetry on fanout, latency, and delivery guarantees.
-- **RouteTable service surface.** Dynamic route table selecting sovereign corridor paths.
-- **IngressThrottle service surface.** KorePulse-signal-driven throttle on sovereign ingress.
 - **DDoSShield service surface.** Rate-limiting ingress protection with cryptographic hashing.
+- **QuicMultiplexer service surface.** QUIC-based multiplexer for validator duties.
+- **CorridorSdn service surface.** Software-defined networking overlay mapping corridors.
 
 #### 4.3.3 Canonical data model
 
@@ -223,21 +220,21 @@ Every production action on `KoreBridge (mesh transport)` is LICK-signed, timesta
 
 All endpoints require a valid LICK-signed `Authorization` header and an `X-Kore-Corridor` header matching the caller's entitlement scope. Requests lacking either header are refused with HTTP 401 and a Sentinel `CASE_OPEN`.
 
-#### 4.3.5 `PeerScoreRubric` in context
+#### 4.3.5 `MTLSHandshake` in context
 
-`PeerScoreRubric` represents: *Normalised rubric composing latency, drop, and honesty.*
+`MTLSHandshake` represents: *Mutual-TLS handshake with sovereign trust anchors.*
 
-Within `KoreBridge (mesh transport)`, `PeerScoreRubric` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Architect tier, candidates must be able to:
+Within `KoreBridge (mesh transport)`, `MTLSHandshake` makes the track's evidence and control surfaces reviewable during a Board or regulator inspection. At the Architect tier, candidates must be able to:
 
-1. Locate a `PeerScoreRubric` record in the sovereign audit trail within three minutes of a panel request.
+1. Locate a `MTLSHandshake` record in the sovereign audit trail within three minutes of a panel request.
 2. Explain which doctrinal pillar the record satisfies.
 3. Defend the evidence provenance without reference to a colleague or external notes.
 
-#### 4.3.6 `EvictionPolicy` as governance surface
+#### 4.3.6 `MeshTelemetry` as governance surface
 
-`EvictionPolicy` represents: *Deterministic eviction of misbehaving peers.*
+`MeshTelemetry` represents: *Telemetry on fanout, latency, and delivery guarantees.*
 
-At the Architect tier the candidate recognises `EvictionPolicy` when it appears in a viva scenario and can describe its relationship to the broader Mesh & Transport governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
+At the Architect tier the candidate recognises `MeshTelemetry` when it appears in a viva scenario and can describe its relationship to the broader Mesh & Transport governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
 
 
 
@@ -251,7 +248,7 @@ At the Architect tier the candidate recognises `EvictionPolicy` when it appears 
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `PeerGraph` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `PeerGraph` with `GossipProtocol` because both appear in `KoreMesh`. They are distinct: `PeerGraph` is live graph of peers with scores and liveness signals while `GossipProtocol` is rate-limited gossip over libp2p/pubsub pattern..
+**Common misreading.** Candidates sometimes equate `PeerGraph` with `PeerScoreRubric` because both appear in `KoreMesh`. They are distinct: `PeerGraph` is live graph of peers with scores and liveness signals while `PeerScoreRubric` is normalised rubric composing latency, drop, and honesty.
 
 
 ### 5.2 `GossipProtocol`
@@ -262,7 +259,7 @@ At the Architect tier the candidate recognises `EvictionPolicy` when it appears 
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `GossipProtocol` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `GossipProtocol` with `MTLSHandshake` because both appear in `KoreChain.Validators (transport)`. They are distinct: `GossipProtocol` is rate-limited gossip over libp2p/pubsub pattern while `MTLSHandshake` is mutual-TLS handshake with sovereign trust anchors..
+**Common misreading.** Candidates sometimes equate `GossipProtocol` with `EvictionPolicy` because both appear in `KoreChain.Validators (transport)`. They are distinct: `GossipProtocol` is rate-limited gossip over libp2p/pubsub pattern while `EvictionPolicy` is deterministic eviction of misbehaving peers.
 
 
 ### 5.3 `MTLSHandshake`
@@ -273,7 +270,7 @@ At the Architect tier the candidate recognises `EvictionPolicy` when it appears 
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `MTLSHandshake` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `MTLSHandshake` with `PeerScoreRubric` because both appear in `KoreBridge (mesh transport)`. They are distinct: `MTLSHandshake` is mutual-TLS handshake with sovereign trust anchors while `PeerScoreRubric` is normalised rubric composing latency, drop, and honesty..
+**Common misreading.** Candidates sometimes equate `MTLSHandshake` with `MeshTelemetry` because both appear in `KoreBridge (mesh transport)`. They are distinct: `MTLSHandshake` is mutual-TLS handshake with sovereign trust anchors while `MeshTelemetry` is telemetry on fanout, latency, and delivery guarantees.
 
 
 ### 5.4 `PeerScoreRubric`
@@ -284,7 +281,7 @@ At the Architect tier the candidate recognises `EvictionPolicy` when it appears 
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `PeerScoreRubric` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `PeerScoreRubric` with `EvictionPolicy` because both appear in `KoreMesh`. They are distinct: `PeerScoreRubric` is normalised rubric composing latency, drop, and honesty while `EvictionPolicy` is deterministic eviction of misbehaving peers..
+**Common misreading.** Candidates sometimes equate `PeerScoreRubric` with `RouteTable` because both appear in `KoreMesh`. They are distinct: `PeerScoreRubric` is normalised rubric composing latency, drop, and honesty while `RouteTable` is dynamic route table selecting sovereign corridor paths.
 
 
 ### 5.5 `EvictionPolicy`
@@ -295,7 +292,7 @@ At the Architect tier the candidate recognises `EvictionPolicy` when it appears 
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `EvictionPolicy` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `EvictionPolicy` with `MeshTelemetry` because both appear in `KoreChain.Validators (transport)`. They are distinct: `EvictionPolicy` is deterministic eviction of misbehaving peers while `MeshTelemetry` is telemetry on fanout, latency, and delivery guarantees..
+**Common misreading.** Candidates sometimes equate `EvictionPolicy` with `IngressThrottle` because both appear in `KoreChain.Validators (transport)`. They are distinct: `EvictionPolicy` is deterministic eviction of misbehaving peers while `IngressThrottle` is KorePulse-signal-driven throttle on sovereign ingress.
 
 
 ### 5.6 `MeshTelemetry`
@@ -306,7 +303,7 @@ At the Architect tier the candidate recognises `EvictionPolicy` when it appears 
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `MeshTelemetry` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `MeshTelemetry` with `RouteTable` because both appear in `KoreBridge (mesh transport)`. They are distinct: `MeshTelemetry` is telemetry on fanout, latency, and delivery guarantees while `RouteTable` is dynamic route table selecting sovereign corridor paths..
+**Common misreading.** Candidates sometimes equate `MeshTelemetry` with `DDoSShield` because both appear in `KoreBridge (mesh transport)`. They are distinct: `MeshTelemetry` is telemetry on fanout, latency, and delivery guarantees while `DDoSShield` is rate-limiting ingress protection with cryptographic hashing.
 
 
 ### 5.7 `RouteTable`
@@ -317,7 +314,7 @@ At the Architect tier the candidate recognises `EvictionPolicy` when it appears 
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `RouteTable` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `RouteTable` with `IngressThrottle` because both appear in `KoreMesh`. They are distinct: `RouteTable` is dynamic route table selecting sovereign corridor paths while `IngressThrottle` is korePulse-signal-driven throttle on sovereign ingress..
+**Common misreading.** Candidates sometimes equate `RouteTable` with `TransportAttestation` because both appear in `KoreMesh`. They are distinct: `RouteTable` is dynamic route table selecting sovereign corridor paths while `TransportAttestation` is periodic attestation of transport health and peer set.
 
 
 ### 5.8 `IngressThrottle`
@@ -328,7 +325,7 @@ At the Architect tier the candidate recognises `EvictionPolicy` when it appears 
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `IngressThrottle` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `IngressThrottle` with `DDoSShield` because both appear in `KoreChain.Validators (transport)`. They are distinct: `IngressThrottle` is korePulse-signal-driven throttle on sovereign ingress while `DDoSShield` is rate-limiting ingress protection with cryptographic hashing..
+**Common misreading.** Candidates sometimes equate `IngressThrottle` with `NATTraversalKit` because both appear in `KoreChain.Validators (transport)`. They are distinct: `IngressThrottle` is KorePulse-signal-driven throttle on sovereign ingress while `NATTraversalKit` is STUN/TURN-style kit for sovereign edge ingress.
 
 
 ### 5.9 `DDoSShield`
@@ -339,7 +336,7 @@ At the Architect tier the candidate recognises `EvictionPolicy` when it appears 
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `DDoSShield` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `DDoSShield` with `TransportAttestation` because both appear in `KoreBridge (mesh transport)`. They are distinct: `DDoSShield` is rate-limiting ingress protection with cryptographic hashing while `TransportAttestation` is periodic attestation of transport health and peer set..
+**Common misreading.** Candidates sometimes equate `DDoSShield` with `QuicMultiplexer` because both appear in `KoreBridge (mesh transport)`. They are distinct: `DDoSShield` is rate-limiting ingress protection with cryptographic hashing while `QuicMultiplexer` is QUIC-based multiplexer for validator duties.
 
 
 ### 5.10 `TransportAttestation`
@@ -350,7 +347,7 @@ At the Architect tier the candidate recognises `EvictionPolicy` when it appears 
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `TransportAttestation` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `TransportAttestation` with `NATTraversalKit` because both appear in `KoreMesh`. They are distinct: `TransportAttestation` is periodic attestation of transport health and peer set while `NATTraversalKit` is sTUN/TURN-style kit for sovereign edge ingress..
+**Common misreading.** Candidates sometimes equate `TransportAttestation` with `SessionResumptionCache` because both appear in `KoreMesh`. They are distinct: `TransportAttestation` is periodic attestation of transport health and peer set while `SessionResumptionCache` is resumption cache reducing handshake cost.
 
 
 ### 5.11 `NATTraversalKit`
@@ -361,7 +358,7 @@ At the Architect tier the candidate recognises `EvictionPolicy` when it appears 
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `NATTraversalKit` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `NATTraversalKit` with `QuicMultiplexer` because both appear in `KoreChain.Validators (transport)`. They are distinct: `NATTraversalKit` is sTUN/TURN-style kit for sovereign edge ingress while `QuicMultiplexer` is qUIC-based multiplexer for validator duties..
+**Common misreading.** Candidates sometimes equate `NATTraversalKit` with `MeshForensicsKit` because both appear in `KoreChain.Validators (transport)`. They are distinct: `NATTraversalKit` is STUN/TURN-style kit for sovereign edge ingress while `MeshForensicsKit` is forensic toolkit reconstructing mesh state from traces.
 
 
 ### 5.12 `QuicMultiplexer`
@@ -372,7 +369,7 @@ At the Architect tier the candidate recognises `EvictionPolicy` when it appears 
 
 **Assessment signal.** In a viva, a panel member may present a scenario where `QuicMultiplexer` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
-**Common misreading.** Candidates sometimes equate `QuicMultiplexer` with `SessionResumptionCache` because both appear in `KoreBridge (mesh transport)`. They are distinct: `QuicMultiplexer` is qUIC-based multiplexer for validator duties while `SessionResumptionCache` is resumption cache reducing handshake cost..
+**Common misreading.** Candidates sometimes equate `QuicMultiplexer` with `CorridorSdn` because both appear in `KoreBridge (mesh transport)`. They are distinct: `QuicMultiplexer` is QUIC-based multiplexer for validator duties while `CorridorSdn` is software-defined networking overlay mapping corridors.
 
 
 
@@ -466,12 +463,12 @@ The practical implication for `KoreChain.Validators (transport)` operators is th
 
 ### 7.4 Cross-module interaction exemplar
 
-**Scenario.** An operation requires `PeerGraph` in `KoreMesh` and `GossipProtocol` in `KoreBridge (mesh transport)` to complete atomically. `KoreMesh` succeeds; `KoreBridge (mesh transport)` fails.
+**Scenario.** An operation requires `PeerGraph` in `KoreMesh` and `GossipProtocol` in `KoreChain.Validators (transport)` to complete atomically. `KoreMesh` succeeds; `KoreChain.Validators (transport)` fails.
 
 **Observed path.**
 
 1. `KoreMesh` writes the `PeerGraph` record with `state_code=1`.
-2. `KoreBridge (mesh transport)` rejects the `GossipProtocol` operation with `reason=validation_gap`.
+2. `KoreChain.Validators (transport)` rejects the `GossipProtocol` operation with `reason=validation_gap`.
 3. The composite operation enters `state_code=5` (STUCK).
 4. A Sovereign Auditor is notified via `CASE_ELEVATED`.
 5. The Auditor reviews both records, confirms the `KoreMesh` operation is valid, and manually invokes the `SovereignIntervention` recovery path to unwind the stuck state.
@@ -497,9 +494,9 @@ The practical implication for `KoreChain.Validators (transport)` operators is th
 
 The following artefacts are mandatory before marking is finalised:
 
-1. Signed extracts demonstrating `PeerGraph` and `GossipProtocol` handling.
+1. Signed extracts demonstrating `PeerGraph` and `RouteTable` handling.
 2. Operational notes tied to `KoreMesh` and `KoreBridge (mesh transport)`.
-3. A reviewed evidence bundle showing `MTLSHandshake` and `PeerScoreRubric` in context.
+3. A reviewed evidence bundle showing `MTLSHandshake` and `MeshTelemetry` in context.
 4. An attributable case note or runbook reference using `EvictionPolicy` correctly.
 5. Viva notes, rubric sheets, and any countersignatures required by the Board.
 

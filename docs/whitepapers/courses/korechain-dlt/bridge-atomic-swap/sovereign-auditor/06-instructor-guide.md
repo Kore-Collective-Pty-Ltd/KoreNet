@@ -175,95 +175,7 @@ Faculty entitlements are issued by the Academy Registrar and reviewed quarterly.
 **Faculty notes.** Teach handbook §4.1 (KoreBridge) and §5.10–11 (`FeeRouter`, `BridgeAttestation`). Lab exercise L-13. Case defence preparation with C-13. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 14: KoreVault — `CorridorWhitelist` and `SwapRefundPath`
-
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 4h | KoreVault — `CorridorWhitelist` and `SwapRefundPath` | Handbook §4.2 |
-| Lab | 4h | L-14 — `CorridorWhitelist` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-14 case defence preparation | Casebook entry |
-
-**Faculty notes.** Teach handbook §4.2 (KoreVault) and §5.12–13 (`CorridorWhitelist`, `SwapRefundPath`). Lab exercise L-14. Case defence preparation with C-14. Conclude with doctrinal pillar re-statement from §2.
-
-
-#### Week 15: KoreChain — `WitnessCommittee` and `BridgeIncidentDossier`
-
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 4h | KoreChain — `WitnessCommittee` and `BridgeIncidentDossier` | Handbook §4.3 |
-| Lab | 4h | L-15 — `WitnessCommittee` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-15 case defence preparation | Casebook entry |
-
-**Faculty notes.** Teach handbook §4.3 (KoreChain) and §5.14–15 (`WitnessCommittee`, `BridgeIncidentDossier`). Lab exercise L-15. Case defence preparation with C-15. Conclude with doctrinal pillar re-statement from §2.
-
-
-#### Week 16: KoreNation (corridor plane) — `HTLC` and `SwapProposal`
-
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 4h | KoreNation (corridor plane) — `HTLC` and `SwapProposal` | Handbook §4.4 |
-| Lab | 4h | L-16 — `HTLC` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-16 case defence preparation | Casebook entry |
-
-**Faculty notes.** Teach handbook §4.4 (KoreNation (corridor plane)) and §5.1–2 (`HTLC`, `SwapProposal`). Lab exercise L-16. Case defence preparation with C-16. Conclude with doctrinal pillar re-statement from §2.
-
-
-#### Week 17: KoreBridge — `BridgeCustodyKey` and `ClaimProofWindow`
-
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 4h | KoreBridge — `BridgeCustodyKey` and `ClaimProofWindow` | Handbook §4.1 |
-| Lab | 4h | L-17 — `BridgeCustodyKey` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-17 case defence preparation | Casebook entry |
-
-**Faculty notes.** Teach handbook §4.1 (KoreBridge) and §5.3–4 (`BridgeCustodyKey`, `ClaimProofWindow`). Lab exercise L-17. Case defence preparation with C-17. Conclude with doctrinal pillar re-statement from §2.
-
-
-#### Week 18: KoreVault — `ReentrancyGuard` and `SovereignIntervention`
-
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 4h | KoreVault — `ReentrancyGuard` and `SovereignIntervention` | Handbook §4.2 |
-| Lab | 4h | L-18 — `ReentrancyGuard` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-18 case defence preparation | Casebook entry |
-
-**Faculty notes.** Teach handbook §4.2 (KoreVault) and §5.5–6 (`ReentrancyGuard`, `SovereignIntervention`). Lab exercise L-18. Case defence preparation with C-18. Conclude with doctrinal pillar re-statement from §2.
-
-
-#### Week 19: KoreChain — `BridgeInventory` and `SwapTelemetry`
-
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 4h | KoreChain — `BridgeInventory` and `SwapTelemetry` | Handbook §4.3 |
-| Lab | 4h | L-19 — `BridgeInventory` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-19 case defence preparation | Casebook entry |
-
-**Faculty notes.** Teach handbook §4.3 (KoreChain) and §5.7–8 (`BridgeInventory`, `SwapTelemetry`). Lab exercise L-19. Case defence preparation with C-19. Conclude with doctrinal pillar re-statement from §2.
-
-
-#### Week 20: KoreNation (corridor plane) — `PartialFillBuffer` and `FeeRouter`
-
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 4h | KoreNation (corridor plane) — `PartialFillBuffer` and `FeeRouter` | Handbook §4.4 |
-| Lab | 4h | L-20 — `PartialFillBuffer` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-20 case defence preparation | Casebook entry |
-
-**Faculty notes.** Teach handbook §4.4 (KoreNation (corridor plane)) and §5.9–10 (`PartialFillBuffer`, `FeeRouter`). Lab exercise L-20. Case defence preparation with C-20. Conclude with doctrinal pillar re-statement from §2.
-
-
-#### Week 21: KoreBridge — `BridgeAttestation` and `CorridorWhitelist`
-
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 4h | KoreBridge — `BridgeAttestation` and `CorridorWhitelist` | Handbook §4.1 |
-| Lab | 4h | L-21 — `BridgeAttestation` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-21 case defence preparation | Casebook entry |
-
-**Faculty notes.** Teach handbook §4.1 (KoreBridge) and §5.11–12 (`BridgeAttestation`, `CorridorWhitelist`). Lab exercise L-21. Case defence preparation with C-21. Conclude with doctrinal pillar re-statement from §2.
-
-
-#### Week 22: Assessment Preparation & Mock Examination
+#### Week 14: Assessment Preparation & Mock Examination
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
@@ -374,7 +286,7 @@ Candidates describe re-attestation as an administrative form-filling exercise. F
 
 #### 9. Anti-pattern: Treating all state codes as equivalent
 
-Candidates sometimes describe `state_code=0` (REJECTED) and `state_code=2` (ACCEPTED) as 'just numbers.' Faculty must insist on canonical enum names and their sovereign implications for evidence, escalation, and retention.
+Candidates sometimes describe `state_code=0` (REJECTED) and `state_code=1` (ACCEPTED) as 'just numbers.' Faculty must insist on canonical enum names and their sovereign implications for evidence, escalation, and retention.
 
 #### 10. Anti-pattern: Omitting the Bond of Honour from the closing statement
 
@@ -385,7 +297,7 @@ In examinations and viva, candidates omit Bond of Honour obligations from their 
 
 ### 7.1 Mock examination guidance
 
-The mock examination (sat in week 22) is the primary calibration tool before the live sitting.  Faculty must:
+The mock examination (sat in week 14) is the primary calibration tool before the live sitting.  Faculty must:
 
 1. Set the mock under identical conditions to the live sitting: closed-book, invigilated, Bond of Honour recited.
 2. Mark against the model answers in `04-mock-exam.md` without deviation.

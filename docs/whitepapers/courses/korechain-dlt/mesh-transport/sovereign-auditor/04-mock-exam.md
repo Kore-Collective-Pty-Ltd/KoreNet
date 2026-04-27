@@ -128,7 +128,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.16 — Define `PeerGraph` and explain its role in `KoreMesh`.
 
-*Model answer (3 marks).* `PeerGraph`: Live graph of peers with scores and liveness signals.  Within `KoreMesh` it satisfies the pillar *'Gossip discipline — rate, TTL, anti-amplification.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
+*Model answer (3 marks).* `PeerGraph`: Live graph of peers with scores and liveness signals.  Within `KoreMesh` it satisfies the pillar *'Libp2p / gRPC hybrid transport with mTLS.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
 
 
 ### A.17 — What sovereign action results from a `GossipProtocol` failure in `KoreChain.Validators (transport)`?
@@ -143,7 +143,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.19 — What doctrinal pillar does `PeerScoreRubric` satisfy?
 
-*Model answer (3 marks).* `PeerScoreRubric` satisfies the pillar: *'Transport observability and sovereign routing metrics.'*.  It does this by normalised rubric composing latency, drop, and honesty.  The pillar is tested in Section D.
+*Model answer (3 marks).* `PeerScoreRubric` satisfies the pillar: *'NAT traversal and sovereign edge ingress.'*.  It does this by normalised rubric composing latency, drop, and honesty.  The pillar is tested in Section D.
 
 
 ### A.20 — Describe the evidence artefact produced by a successful `EvictionPolicy` operation.
@@ -162,7 +162,7 @@ Three scenarios with sub-questions. The candidate demonstrates sovereign analysi
 
 **Sub-question B.01.1 (8 marks).** Identify the doctrinal conflict. Which two sovereign pillars are in tension? How does the operator resolve the conflict under the sovereign runbook?
 
-*Model answer.* The conflict is between the pillar *'Libp2p / gRPC hybrid transport with mTLS.'* and the pillar *'Gossip discipline — rate, TTL, anti-amplification.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
+*Model answer.* The conflict is between the pillar *'NAT traversal and sovereign edge ingress.'* and the pillar *'Transport observability and sovereign routing metrics.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
 
 **Sub-question B.01.2 (8 marks).** What evidence artefacts must the operator produce for the Board of Examiners?
 
@@ -175,11 +175,11 @@ Three scenarios with sub-questions. The candidate demonstrates sovereign analysi
 
 ### B.02 — Scenario 2 (24 marks)
 
-**Scenario.** A production operator submits a signed `RouteTable` envelope to `KoreChain.Validators (transport)`. The gateway accepts the LICK signature. `KoreChain.Validators (transport)` processes the request. Three seconds later, `KoreBridge (mesh transport)` emits a `IngressThrottle` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
+**Scenario.** A production operator submits a signed `RouteTable` envelope to `KoreMesh`. The gateway accepts the LICK signature. `KoreMesh` processes the request. Three seconds later, `KoreChain.Validators (transport)` emits a `IngressThrottle` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
 
 **Sub-question B.02.1 (8 marks).** Identify the doctrinal conflict. Which two sovereign pillars are in tension? How does the operator resolve the conflict under the sovereign runbook?
 
-*Model answer.* The conflict is between the pillar *'Gossip discipline — rate, TTL, anti-amplification.'* and the pillar *'Peer scoring and eviction doctrine.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
+*Model answer.* The conflict is between the pillar *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'* and the pillar *'Libp2p / gRPC hybrid transport with mTLS.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
 
 **Sub-question B.02.2 (8 marks).** What evidence artefacts must the operator produce for the Board of Examiners?
 
@@ -187,12 +187,12 @@ Three scenarios with sub-questions. The candidate demonstrates sovereign analysi
 
 **Sub-question B.02.3 (8 marks).** Which regulatory anchors apply? What is the retention period for each artefact?
 
-*Model answer.* The applicable anchors are: *NIST SP 800-77 Rev 1 (IPsec VPNs)* and *RFC 9000 (QUIC) — transport-layer multiplexing*. Under *NIST SP 800-77 Rev 1 (IPsec VPNs)*, all operational records are retained for the period specified by the standard (minimum seven years under Kore Nation sovereign doctrine). Under Bond of Honour, any matter that enters Bond Court adjudication is retained indefinitely until the matter is closed.
+*Model answer.* The applicable anchors are: *RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)* and *NIST SP 800-77 Rev 1 (IPsec VPNs)*. Under *RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)*, all operational records are retained for the period specified by the standard (minimum seven years under Kore Nation sovereign doctrine). Under Bond of Honour, any matter that enters Bond Court adjudication is retained indefinitely until the matter is closed.
 
 
 ### B.03 — Scenario 3 (24 marks)
 
-**Scenario.** A production operator submits a signed `TransportAttestation` envelope to `KoreBridge (mesh transport)`. The gateway accepts the LICK signature. `KoreBridge (mesh transport)` processes the request. Three seconds later, `KoreMesh` emits a `NATTraversalKit` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
+**Scenario.** A production operator submits a signed `TransportAttestation` envelope to `KoreMesh`. The gateway accepts the LICK signature. `KoreMesh` processes the request. Three seconds later, `KoreChain.Validators (transport)` emits a `NATTraversalKit` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
 
 **Sub-question B.03.1 (8 marks).** Identify the doctrinal conflict. Which two sovereign pillars are in tension? How does the operator resolve the conflict under the sovereign runbook?
 
@@ -204,7 +204,7 @@ Three scenarios with sub-questions. The candidate demonstrates sovereign analysi
 
 **Sub-question B.03.3 (8 marks).** Which regulatory anchors apply? What is the retention period for each artefact?
 
-*Model answer.* The applicable anchors are: *RFC 9000 (QUIC) — transport-layer multiplexing* and *ENISA guidelines on secure communications*. Under *RFC 9000 (QUIC) — transport-layer multiplexing*, all operational records are retained for the period specified by the standard (minimum seven years under Kore Nation sovereign doctrine). Under Bond of Honour, any matter that enters Bond Court adjudication is retained indefinitely until the matter is closed.
+*Model answer.* The applicable anchors are: *RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)* and *NIST SP 800-77 Rev 1 (IPsec VPNs)*. Under *RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)*, all operational records are retained for the period specified by the standard (minimum seven years under Kore Nation sovereign doctrine). Under Bond of Honour, any matter that enters Bond Court adjudication is retained indefinitely until the matter is closed.
 
 
 
@@ -257,7 +257,7 @@ Three artefacts for inspection. Each requires identification of compliance conce
 
 **Question C.02.1 (4 marks).** Identify two compliance concerns with this artefact. Cite the doctrinal basis for each.
 
-*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Gossip discipline — rate, TTL, anti-amplification.'*. (2) The `state_code` of 2 requires verification against the canonical enum for `EvictionPolicy` in `KoreChain.Validators (transport)`. The candidate must state the SLO (90 seconds for write operations) and the anchor failure escalation procedure.
+*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Transport observability and sovereign routing metrics.'*. (2) `state_code=2` is non-canonical — there is no `state_code=2` in the sovereign enum. The canonical states are `0` (REJECTED), `1` (ACCEPTED), `3` (CANCELLED), and `5` (STUCK). The candidate must identify this as a compliance violation and escalate immediately.
 
 **Question C.02.2 (6 marks).** Draft the corrective action the Board of Examiners would require.
 
@@ -283,7 +283,7 @@ Three artefacts for inspection. Each requires identification of compliance conce
 
 **Question C.03.1 (4 marks).** Identify two compliance concerns with this artefact. Cite the doctrinal basis for each.
 
-*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Peer scoring and eviction doctrine.'*. (2) The `state_code` of 3 requires verification against the canonical enum for `DDoSShield` in `KoreBridge (mesh transport)`. The candidate must state the SLO (90 seconds for write operations) and the anchor failure escalation procedure.
+*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Gossip discipline — rate, TTL, anti-amplification.'*. (2) The `state_code` of 3 (CANCELLED) requires verification against the canonical enum for `DDoSShield` in `KoreBridge (mesh transport)`. The candidate must state the SLO (90 seconds for write operations) and the anchor failure escalation procedure.
 
 **Question C.03.2 (6 marks).** Draft the corrective action the Board of Examiners would require.
 

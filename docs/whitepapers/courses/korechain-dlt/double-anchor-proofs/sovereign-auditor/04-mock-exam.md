@@ -10,9 +10,8 @@ This mock examination is the sovereign institutional rehearsal of the written as
 2. Merkle root construction and witness retention.
 3. Inclusion/exclusion proof production and verification.
 4. Proof retention, rotation, and revocation.
-5. Cross-ledger reconciliation with cryptographic witness.
+5. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 6. Audit-chain integrity under institutional review.
-7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 
 ## 3. Examination Instructions
 
@@ -68,7 +67,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.04 — What doctrinal pillar does `ExclusionProof` satisfy?
 
-*Model answer (3 marks).* `ExclusionProof` satisfies the pillar: *'Proof retention, rotation, and revocation.'*.  It does this by proof that a claimed leaf is not in a committed root.  The pillar is tested in Section D.
+*Model answer (3 marks).* `ExclusionProof` satisfies the pillar: *'Inclusion/exclusion proof production and verification.'*.  It does this by proof that a claimed leaf is not in a committed root.  The pillar is tested in Section D.
 
 
 ### A.05 — Describe the evidence artefact produced by a successful `ProofRetentionPolicy` operation.
@@ -93,7 +92,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.09 — What doctrinal pillar does `HashChainLedger` satisfy?
 
-*Model answer (3 marks).* `HashChainLedger` satisfies the pillar: *'Merkle root construction and witness retention.'*.  It does this by sHA-256 forward-chained audit log.  The pillar is tested in Section D.
+*Model answer (3 marks).* `HashChainLedger` satisfies the pillar: *'Audit-chain integrity under institutional review.'*.  It does this by SHA-256 forward-chained audit log.  The pillar is tested in Section D.
 
 
 ### A.10 — Describe the evidence artefact produced by a successful `RootCommitSchedule` operation.
@@ -103,7 +102,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.11 — Define `DisputeResolutionPack` and explain its role in `KoreChain.Validators`.
 
-*Model answer (3 marks).* `DisputeResolutionPack`: Evidence bundle for cryptographic dispute resolution.  Within `KoreChain.Validators` it satisfies the pillar *'Proof retention, rotation, and revocation.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
+*Model answer (3 marks).* `DisputeResolutionPack`: Evidence bundle for cryptographic dispute resolution.  Within `KoreChain.Validators` it satisfies the pillar *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
 
 
 ### A.12 — What sovereign action results from a `ProofPortal` failure in `PostgreSQL (Fabric.Data)`?
@@ -118,7 +117,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.14 — What doctrinal pillar does `ForensicReplayKit` satisfy?
 
-*Model answer (3 marks).* `ForensicReplayKit` satisfies the pillar: *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny'*.  It does this by tool reproducing a proof from raw ledger data.  The pillar is tested in Section D.
+*Model answer (3 marks).* `ForensicReplayKit` satisfies the pillar: *'Audit-chain integrity under institutional review.'*.  It does this by tool reproducing a proof from raw ledger data.  The pillar is tested in Section D.
 
 
 ### A.15 — Describe the evidence artefact produced by a successful `WitnessLedger` operation.
@@ -128,7 +127,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.16 — Define `DoubleAnchorReceipt` and explain its role in `KoreChain`.
 
-*Model answer (3 marks).* `DoubleAnchorReceipt`: Pair (DB write, chain anchor) emitted atomically.  Within `KoreChain` it satisfies the pillar *'Merkle root construction and witness retention.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
+*Model answer (3 marks).* `DoubleAnchorReceipt`: Pair (DB write, chain anchor) emitted atomically.  Within `KoreChain` it satisfies the pillar *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
 
 
 ### A.17 — What sovereign action results from a `MerkleRoot` failure in `KoreChain.Validators`?
@@ -143,7 +142,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.19 — What doctrinal pillar does `ExclusionProof` satisfy?
 
-*Model answer (3 marks).* `ExclusionProof` satisfies the pillar: *'Cross-ledger reconciliation with cryptographic witness.'*.  It does this by proof that a claimed leaf is not in a committed root.  The pillar is tested in Section D.
+*Model answer (3 marks).* `ExclusionProof` satisfies the pillar: *'Inclusion/exclusion proof production and verification.'*.  It does this by proof that a claimed leaf is not in a committed root.  The pillar is tested in Section D.
 
 
 ### A.20 — Describe the evidence artefact produced by a successful `ProofRetentionPolicy` operation.
@@ -162,7 +161,7 @@ Three scenarios with sub-questions. The candidate demonstrates sovereign analysi
 
 **Sub-question B.01.1 (8 marks).** Identify the doctrinal conflict. Which two sovereign pillars are in tension? How does the operator resolve the conflict under the sovereign runbook?
 
-*Model answer.* The conflict is between the pillar *'Atomic double-anchor — DB write and chain anchor as one receipt.'* and the pillar *'Merkle root construction and witness retention.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
+*Model answer.* The conflict is between the pillar *'Inclusion/exclusion proof production and verification.'* and the pillar *'Proof retention, rotation, and revocation.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
 
 **Sub-question B.01.2 (8 marks).** What evidence artefacts must the operator produce for the Board of Examiners?
 
@@ -175,11 +174,11 @@ Three scenarios with sub-questions. The candidate demonstrates sovereign analysi
 
 ### B.02 — Scenario 2 (24 marks)
 
-**Scenario.** A production operator submits a signed `AnchorCompactor` envelope to `KoreChain.Validators`. The gateway accepts the LICK signature. `KoreChain.Validators` processes the request. Three seconds later, `PostgreSQL (Fabric.Data)` emits a `ChainWitness` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
+**Scenario.** A production operator submits a signed `AnchorCompactor` envelope to `KoreChain`. The gateway accepts the LICK signature. `KoreChain` processes the request. Three seconds later, `KoreChain.Validators` emits a `ChainWitness` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
 
 **Sub-question B.02.1 (8 marks).** Identify the doctrinal conflict. Which two sovereign pillars are in tension? How does the operator resolve the conflict under the sovereign runbook?
 
-*Model answer.* The conflict is between the pillar *'Merkle root construction and witness retention.'* and the pillar *'Inclusion/exclusion proof production and verification.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
+*Model answer.* The conflict is between the pillar *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'* and the pillar *'Merkle root construction and witness retention.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
 
 **Sub-question B.02.2 (8 marks).** What evidence artefacts must the operator produce for the Board of Examiners?
 
@@ -192,11 +191,11 @@ Three scenarios with sub-questions. The candidate demonstrates sovereign analysi
 
 ### B.03 — Scenario 3 (24 marks)
 
-**Scenario.** A production operator submits a signed `RootCommitSchedule` envelope to `PostgreSQL (Fabric.Data)`. The gateway accepts the LICK signature. `PostgreSQL (Fabric.Data)` processes the request. Three seconds later, `KoreChain` emits a `DisputeResolutionPack` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
+**Scenario.** A production operator submits a signed `RootCommitSchedule` envelope to `KoreChain`. The gateway accepts the LICK signature. `KoreChain` processes the request. Three seconds later, `KoreChain.Validators` emits a `DisputeResolutionPack` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
 
 **Sub-question B.03.1 (8 marks).** Identify the doctrinal conflict. Which two sovereign pillars are in tension? How does the operator resolve the conflict under the sovereign runbook?
 
-*Model answer.* The conflict is between the pillar *'Inclusion/exclusion proof production and verification.'* and the pillar *'Proof retention, rotation, and revocation.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
+*Model answer.* The conflict is between the pillar *'Merkle root construction and witness retention.'* and the pillar *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
 
 **Sub-question B.03.2 (8 marks).** What evidence artefacts must the operator produce for the Board of Examiners?
 
@@ -247,7 +246,7 @@ Three artefacts for inspection. Each requires identification of compliance conce
   "proofretenti_id": "550e8400-e29b-41d4-a716-446655440002",
   "corridor_ref": "corridor:production:double-anchor-proofs-sa",
   "persona_ref": "persona:kn:prod:double-anchor-proofs:operator-007",
-  "state_code": 2,
+  "state_code": 0,
   "evidence_ref": "anchor:korechain:root:2024-01-15T14:22:00Z:0x000e",
   "anchor_tx_id": null,
   "anchor_pending": true,
@@ -257,7 +256,7 @@ Three artefacts for inspection. Each requires identification of compliance conce
 
 **Question C.02.1 (4 marks).** Identify two compliance concerns with this artefact. Cite the doctrinal basis for each.
 
-*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Merkle root construction and witness retention.'*. (2) The `state_code` of 2 requires verification against the canonical enum for `ProofRetentionPolicy` in `KoreChain.Validators`. The candidate must state the SLO (90 seconds for write operations) and the anchor failure escalation procedure.
+*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Proof retention, rotation, and revocation.'*. (2) The `state_code` of 0 (REJECTED) is contradicted by `anchor_pending=true` — a rejected record should not proceed to anchoring. The candidate must identify this contradiction, state the SLO (90 seconds for write operations), and describe the anchor failure escalation procedure.
 
 **Question C.02.2 (6 marks).** Draft the corrective action the Board of Examiners would require.
 
@@ -283,7 +282,7 @@ Three artefacts for inspection. Each requires identification of compliance conce
 
 **Question C.03.1 (4 marks).** Identify two compliance concerns with this artefact. Cite the doctrinal basis for each.
 
-*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Inclusion/exclusion proof production and verification.'*. (2) The `state_code` of 3 requires verification against the canonical enum for `HashChainLedger` in `PostgreSQL (Fabric.Data)`. The candidate must state the SLO (90 seconds for write operations) and the anchor failure escalation procedure.
+*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Audit-chain integrity under institutional review.'*. (2) The `state_code` of 3 requires verification against the canonical enum for `HashChainLedger` in `PostgreSQL (Fabric.Data)`. The candidate must state the SLO (90 seconds for write operations) and the anchor failure escalation procedure.
 
 **Question C.03.2 (6 marks).** Draft the corrective action the Board of Examiners would require.
 
@@ -297,7 +296,7 @@ Three artefacts for inspection. Each requires identification of compliance conce
 
 **Essay question.** Describe the doctrinal posture of the Kore Nation with respect to the Double Anchor & Proofs track. Your essay must:
 
-1. State and defend each of the eight sovereign pillars for the track.
+1. State and defend each of the six sovereign pillars for the track.
 2. Explain how `DoubleAnchorReceipt` and `MerkleRoot` interact to produce sovereign evidence.
 3. Identify the regulatory anchors that apply and explain the Kore Nation's compliance posture.
 4. Describe a failure scenario in `KoreChain` and explain how the sovereign posture guards against it.

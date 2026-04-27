@@ -43,114 +43,114 @@ Faculty entitlements are issued by the Academy Registrar and reviewed quarterly.
 **Faculty notes.** Introduce the External Anchors track and sovereign posture. Candidates read handbook §1–3. No lab in week 1. Faculty recites Bond of Honour at session opening.
 
 
-#### Week 2: Bitcoin adapter (Nethereum/NBitcoin variants) — `FeeMarketOracle` and `ReorgWindow`
+#### Week 2: Bitcoin adapter (Nethereum/NBitcoin variants) — `ConfirmationDepth` and `FeeMarketOracle`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | Bitcoin adapter (Nethereum/NBitcoin variants) — `FeeMarketOracle` and `ReorgWindow` | Handbook §4.2 |
-| Lab | 5h | L-02 — `FeeMarketOracle` | Exercise evidence bundle |
+| Lecture | 5h | Bitcoin adapter (Nethereum/NBitcoin variants) — `ConfirmationDepth` and `FeeMarketOracle` | Handbook §4.2 |
+| Lab | 5h | L-02 — `ConfirmationDepth` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-02 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.2 (Bitcoin adapter (Nethereum/NBitcoin variants)) and §5.3–4 (`FeeMarketOracle`, `ReorgWindow`). Lab exercise L-02. Case defence preparation with C-02. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.2 (Bitcoin adapter (Nethereum/NBitcoin variants)) and §5.3–4 (`ConfirmationDepth`, `FeeMarketOracle`). Lab exercise L-02. Case defence preparation with C-02. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 3: Ethereum adapter (Nethereum) — `BitcoinOpReturn` and `EthereumAnchorContract`
+#### Week 3: Ethereum adapter (Nethereum) — `FeeMarketOracle` and `ReorgWindow`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | Ethereum adapter (Nethereum) — `BitcoinOpReturn` and `EthereumAnchorContract` | Handbook §4.3 |
-| Lab | 5h | L-03 — `BitcoinOpReturn` | Exercise evidence bundle |
+| Lecture | 5h | Ethereum adapter (Nethereum) — `FeeMarketOracle` and `ReorgWindow` | Handbook §4.3 |
+| Lab | 5h | L-03 — `FeeMarketOracle` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-03 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.3 (Ethereum adapter (Nethereum)) and §5.5–6 (`BitcoinOpReturn`, `EthereumAnchorContract`). Lab exercise L-03. Case defence preparation with C-03. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.3 (Ethereum adapter (Nethereum)) and §5.5–6 (`FeeMarketOracle`, `ReorgWindow`). Lab exercise L-03. Case defence preparation with C-03. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 4: TRON adapter — `TronAnchorTx` and `AnchorWallet`
+#### Week 4: TRON adapter — `ReorgWindow` and `BitcoinOpReturn`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | TRON adapter — `TronAnchorTx` and `AnchorWallet` | Handbook §4.4 |
-| Lab | 5h | L-04 — `TronAnchorTx` | Exercise evidence bundle |
+| Lecture | 5h | TRON adapter — `ReorgWindow` and `BitcoinOpReturn` | Handbook §4.4 |
+| Lab | 5h | L-04 — `ReorgWindow` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-04 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.4 (TRON adapter) and §5.7–8 (`TronAnchorTx`, `AnchorWallet`). Lab exercise L-04. Case defence preparation with C-04. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.4 (TRON adapter) and §5.7–8 (`ReorgWindow`, `BitcoinOpReturn`). Lab exercise L-04. Case defence preparation with C-04. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 5: KoreChain — `EvidenceRecoveryKit` and `AnchorRateLimit`
+#### Week 5: KoreChain — `BitcoinOpReturn` and `EthereumAnchorContract`
+
+| Session | Duration | Content | Artefact |
+|---|---|---|---|
+| Lecture | 5h | KoreChain — `BitcoinOpReturn` and `EthereumAnchorContract` | Handbook §4.1 |
+| Lab | 5h | L-05 — `BitcoinOpReturn` | Exercise evidence bundle |
+| Case/Seminar | 5h | C-05 case defence preparation | Casebook entry |
+
+**Faculty notes.** Teach handbook §4.1 (KoreChain) and §5.9–10 (`BitcoinOpReturn`, `EthereumAnchorContract`). Lab exercise L-05. Case defence preparation with C-05. Conclude with doctrinal pillar re-statement from §2.
+
+
+#### Week 6: Bitcoin adapter (Nethereum/NBitcoin variants) — `EthereumAnchorContract` and `TronAnchorTx`
+
+| Session | Duration | Content | Artefact |
+|---|---|---|---|
+| Lecture | 5h | Bitcoin adapter (Nethereum/NBitcoin variants) — `EthereumAnchorContract` and `TronAnchorTx` | Handbook §4.2 |
+| Lab | 5h | L-06 — `EthereumAnchorContract` | Exercise evidence bundle |
+| Case/Seminar | 5h | C-06 case defence preparation | Casebook entry |
+
+**Faculty notes.** Teach handbook §4.2 (Bitcoin adapter (Nethereum/NBitcoin variants)) and §5.11–12 (`EthereumAnchorContract`, `TronAnchorTx`). Lab exercise L-06. Case defence preparation with C-06. Conclude with doctrinal pillar re-statement from §2.
+
+
+#### Week 7: Ethereum adapter (Nethereum) — `TronAnchorTx` and `AnchorWallet`
+
+| Session | Duration | Content | Artefact |
+|---|---|---|---|
+| Lecture | 5h | Ethereum adapter (Nethereum) — `TronAnchorTx` and `AnchorWallet` | Handbook §4.3 |
+| Lab | 5h | L-07 — `TronAnchorTx` | Exercise evidence bundle |
+| Case/Seminar | 5h | C-07 case defence preparation | Casebook entry |
+
+**Faculty notes.** Teach handbook §4.3 (Ethereum adapter (Nethereum)) and §5.13–14 (`TronAnchorTx`, `AnchorWallet`). Lab exercise L-07. Case defence preparation with C-07. Conclude with doctrinal pillar re-statement from §2.
+
+
+#### Week 8: TRON adapter — `AnchorWallet` and `EvidenceRecoveryKit`
+
+| Session | Duration | Content | Artefact |
+|---|---|---|---|
+| Lecture | 5h | TRON adapter — `AnchorWallet` and `EvidenceRecoveryKit` | Handbook §4.4 |
+| Lab | 5h | L-08 — `AnchorWallet` | Exercise evidence bundle |
+| Case/Seminar | 5h | C-08 case defence preparation | Casebook entry |
+
+**Faculty notes.** Teach handbook §4.4 (TRON adapter) and §5.15–1 (`AnchorWallet`, `EvidenceRecoveryKit`). Lab exercise L-08. Case defence preparation with C-08. Conclude with doctrinal pillar re-statement from §2.
+
+
+#### Week 9: KoreChain — `EvidenceRecoveryKit` and `AnchorRateLimit`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
 | Lecture | 5h | KoreChain — `EvidenceRecoveryKit` and `AnchorRateLimit` | Handbook §4.1 |
-| Lab | 5h | L-05 — `EvidenceRecoveryKit` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-05 case defence preparation | Casebook entry |
-
-**Faculty notes.** Teach handbook §4.1 (KoreChain) and §5.9–10 (`EvidenceRecoveryKit`, `AnchorRateLimit`). Lab exercise L-05. Case defence preparation with C-05. Conclude with doctrinal pillar re-statement from §2.
-
-
-#### Week 6: Bitcoin adapter (Nethereum/NBitcoin variants) — `ExternalChainObserver` and `ForensicLedger`
-
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | Bitcoin adapter (Nethereum/NBitcoin variants) — `ExternalChainObserver` and `ForensicLedger` | Handbook §4.2 |
-| Lab | 5h | L-06 — `ExternalChainObserver` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-06 case defence preparation | Casebook entry |
-
-**Faculty notes.** Teach handbook §4.2 (Bitcoin adapter (Nethereum/NBitcoin variants)) and §5.11–12 (`ExternalChainObserver`, `ForensicLedger`). Lab exercise L-06. Case defence preparation with C-06. Conclude with doctrinal pillar re-statement from §2.
-
-
-#### Week 7: Ethereum adapter (Nethereum) — `ChainSelectionMatrix` and `SovereignBudgetBook`
-
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | Ethereum adapter (Nethereum) — `ChainSelectionMatrix` and `SovereignBudgetBook` | Handbook §4.3 |
-| Lab | 5h | L-07 — `ChainSelectionMatrix` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-07 case defence preparation | Casebook entry |
-
-**Faculty notes.** Teach handbook §4.3 (Ethereum adapter (Nethereum)) and §5.13–14 (`ChainSelectionMatrix`, `SovereignBudgetBook`). Lab exercise L-07. Case defence preparation with C-07. Conclude with doctrinal pillar re-statement from §2.
-
-
-#### Week 8: TRON adapter — `CrossChainBridgePosture` and `ExternalAnchorPayload`
-
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | TRON adapter — `CrossChainBridgePosture` and `ExternalAnchorPayload` | Handbook §4.4 |
-| Lab | 5h | L-08 — `CrossChainBridgePosture` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-08 case defence preparation | Casebook entry |
-
-**Faculty notes.** Teach handbook §4.4 (TRON adapter) and §5.15–1 (`CrossChainBridgePosture`, `ExternalAnchorPayload`). Lab exercise L-08. Case defence preparation with C-08. Conclude with doctrinal pillar re-statement from §2.
-
-
-#### Week 9: KoreChain — `ConfirmationDepth` and `FeeMarketOracle`
-
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | KoreChain — `ConfirmationDepth` and `FeeMarketOracle` | Handbook §4.1 |
-| Lab | 5h | L-09 — `ConfirmationDepth` | Exercise evidence bundle |
+| Lab | 5h | L-09 — `EvidenceRecoveryKit` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-09 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.1 (KoreChain) and §5.2–3 (`ConfirmationDepth`, `FeeMarketOracle`). Lab exercise L-09. Case defence preparation with C-09. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.1 (KoreChain) and §5.2–3 (`EvidenceRecoveryKit`, `AnchorRateLimit`). Lab exercise L-09. Case defence preparation with C-09. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 10: Bitcoin adapter (Nethereum/NBitcoin variants) — `ReorgWindow` and `BitcoinOpReturn`
+#### Week 10: Bitcoin adapter (Nethereum/NBitcoin variants) — `AnchorRateLimit` and `ExternalChainObserver`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | Bitcoin adapter (Nethereum/NBitcoin variants) — `ReorgWindow` and `BitcoinOpReturn` | Handbook §4.2 |
-| Lab | 5h | L-10 — `ReorgWindow` | Exercise evidence bundle |
+| Lecture | 5h | Bitcoin adapter (Nethereum/NBitcoin variants) — `AnchorRateLimit` and `ExternalChainObserver` | Handbook §4.2 |
+| Lab | 5h | L-10 — `AnchorRateLimit` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-10 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.2 (Bitcoin adapter (Nethereum/NBitcoin variants)) and §5.4–5 (`ReorgWindow`, `BitcoinOpReturn`). Lab exercise L-10. Case defence preparation with C-10. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.2 (Bitcoin adapter (Nethereum/NBitcoin variants)) and §5.4–5 (`AnchorRateLimit`, `ExternalChainObserver`). Lab exercise L-10. Case defence preparation with C-10. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 11: Ethereum adapter (Nethereum) — `EthereumAnchorContract` and `TronAnchorTx`
+#### Week 11: Ethereum adapter (Nethereum) — `ExternalChainObserver` and `ForensicLedger`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | Ethereum adapter (Nethereum) — `EthereumAnchorContract` and `TronAnchorTx` | Handbook §4.3 |
-| Lab | 5h | L-11 — `EthereumAnchorContract` | Exercise evidence bundle |
+| Lecture | 5h | Ethereum adapter (Nethereum) — `ExternalChainObserver` and `ForensicLedger` | Handbook §4.3 |
+| Lab | 5h | L-11 — `ExternalChainObserver` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-11 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.3 (Ethereum adapter (Nethereum)) and §5.6–7 (`EthereumAnchorContract`, `TronAnchorTx`). Lab exercise L-11. Case defence preparation with C-11. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.3 (Ethereum adapter (Nethereum)) and §5.6–7 (`ExternalChainObserver`, `ForensicLedger`). Lab exercise L-11. Case defence preparation with C-11. Conclude with doctrinal pillar re-statement from §2.
 
 
 #### Week 12: TRON adapter — `AnchorWallet` and `EvidenceRecoveryKit`
@@ -306,7 +306,7 @@ Candidates sometimes describe the anchors (FATF Rec 15 (New Technologies)) as 'b
 
 #### 3. Anti-pattern: Citing `KoreChain` without naming the specific concept
 
-A common viva failure is 'the answer is handled by `KoreChain`' without naming `FeeMarketOracle`. Faculty should train candidates to always name the concept and its sovereign role, not just the module.
+A common viva failure is 'the answer is handled by `KoreChain`' without naming `ExternalAnchorPayload`. Faculty should train candidates to always name the concept and its sovereign role, not just the module.
 
 #### 4. Anti-pattern: Treating `anchor_tx_id=null` as acceptable evidence
 
@@ -330,7 +330,7 @@ Candidates describe re-attestation as an administrative form-filling exercise. F
 
 #### 9. Anti-pattern: Treating all state codes as equivalent
 
-Candidates sometimes describe `state_code=0` (REJECTED) and `state_code=2` (ACCEPTED) as 'just numbers.' Faculty must insist on canonical enum names and their sovereign implications for evidence, escalation, and retention.
+Candidates sometimes describe `state_code=0` (REJECTED) and `state_code=1` (ACCEPTED) as 'just numbers.' Faculty must insist on canonical enum names and their sovereign implications for evidence, escalation, and retention.
 
 #### 10. Anti-pattern: Omitting the Bond of Honour from the closing statement
 

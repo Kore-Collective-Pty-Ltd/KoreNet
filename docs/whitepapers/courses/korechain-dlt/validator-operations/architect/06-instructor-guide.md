@@ -43,59 +43,59 @@ Faculty entitlements are issued by the Academy Registrar and reviewed quarterly.
 **Faculty notes.** Introduce the Validator Operations track and sovereign posture. Candidates read handbook §1–3. No lab in week 1. Faculty recites Bond of Honour at session opening.
 
 
-#### Week 2: KoreChain — `BFTQuorum` and `EpochRotation`
+#### Week 2: KoreMesh (validator transport) — `BFTQuorum` and KoreChain.Validators — `EpochRotation`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | KoreChain — `BFTQuorum` and `EpochRotation` | Handbook §4.2 |
+| Lecture | 5h | KoreMesh (validator transport) — `BFTQuorum` and KoreChain.Validators — `EpochRotation` | Handbook §4.3 & §4.1 |
 | Lab | 5h | L-02 — `BFTQuorum` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-02 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.2 (KoreChain) and §5.3–4 (`BFTQuorum`, `EpochRotation`). Lab exercise L-02. Case defence preparation with C-02. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.3 (KoreMesh (validator transport)) and §4.1 (KoreChain.Validators), covering §5.3–4 (`BFTQuorum`, `EpochRotation`). Lab exercise L-02. Case defence preparation with C-02. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 3: KoreMesh (validator transport) — `SlashingLedger` and `DoubleSignGuard`
+#### Week 3: KoreChain — `SlashingLedger` and KoreMesh (validator transport) — `DoubleSignGuard`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | KoreMesh (validator transport) — `SlashingLedger` and `DoubleSignGuard` | Handbook §4.3 |
+| Lecture | 5h | KoreChain — `SlashingLedger` and KoreMesh (validator transport) — `DoubleSignGuard` | Handbook §4.2 & §4.3 |
 | Lab | 5h | L-03 — `SlashingLedger` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-03 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.3 (KoreMesh (validator transport)) and §5.5–6 (`SlashingLedger`, `DoubleSignGuard`). Lab exercise L-03. Case defence preparation with C-03. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.2 (KoreChain) and §4.3 (KoreMesh (validator transport)), covering §5.5–6 (`SlashingLedger`, `DoubleSignGuard`). Lab exercise L-03. Case defence preparation with C-03. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 4: KoreChain.Validators — `SafetyLivenessPair` and `ValidatorDossier`
+#### Week 4: KoreChain.Validators — `SafetyLivenessPair` and KoreChain — `ValidatorDossier`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | KoreChain.Validators — `SafetyLivenessPair` and `ValidatorDossier` | Handbook §4.1 |
+| Lecture | 5h | KoreChain.Validators — `SafetyLivenessPair` and KoreChain — `ValidatorDossier` | Handbook §4.1 & §4.2 |
 | Lab | 5h | L-04 — `SafetyLivenessPair` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-04 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.1 (KoreChain.Validators) and §5.7–8 (`SafetyLivenessPair`, `ValidatorDossier`). Lab exercise L-04. Case defence preparation with C-04. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.1 (KoreChain.Validators) and §4.2 (KoreChain), covering §5.7–8 (`SafetyLivenessPair`, `ValidatorDossier`). Lab exercise L-04. Case defence preparation with C-04. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 5: KoreChain — `AttestationGossip` and `ConsensusReplay`
+#### Week 5: KoreMesh (validator transport) — `AttestationGossip` and KoreChain.Validators — `ConsensusReplay`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | KoreChain — `AttestationGossip` and `ConsensusReplay` | Handbook §4.2 |
+| Lecture | 5h | KoreMesh (validator transport) — `AttestationGossip` and KoreChain.Validators — `ConsensusReplay` | Handbook §4.3 & §4.1 |
 | Lab | 5h | L-05 — `AttestationGossip` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-05 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.2 (KoreChain) and §5.9–10 (`AttestationGossip`, `ConsensusReplay`). Lab exercise L-05. Case defence preparation with C-05. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.3 (KoreMesh (validator transport)) and §4.1 (KoreChain.Validators), covering §5.9–10 (`AttestationGossip`, `ConsensusReplay`). Lab exercise L-05. Case defence preparation with C-05. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 6: KoreMesh (validator transport) — `CheckpointManifest` and `BondSlashSchedule`
+#### Week 6: KoreChain — `CheckpointManifest` and KoreMesh (validator transport) — `BondSlashSchedule`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | KoreMesh (validator transport) — `CheckpointManifest` and `BondSlashSchedule` | Handbook §4.3 |
+| Lecture | 5h | KoreChain — `CheckpointManifest` and KoreMesh (validator transport) — `BondSlashSchedule` | Handbook §4.2 & §4.3 |
 | Lab | 5h | L-06 — `CheckpointManifest` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-06 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.3 (KoreMesh (validator transport)) and §5.11–12 (`CheckpointManifest`, `BondSlashSchedule`). Lab exercise L-06. Case defence preparation with C-06. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.2 (KoreChain) and §4.3 (KoreMesh (validator transport)), covering §5.11–12 (`CheckpointManifest`, `BondSlashSchedule`). Lab exercise L-06. Case defence preparation with C-06. Conclude with doctrinal pillar re-statement from §2.
 
 
 #### Week 7: KoreChain.Validators — `FinalityCertificate` and `ValidatorUptimeSLO`
@@ -109,26 +109,26 @@ Faculty entitlements are issued by the Academy Registrar and reviewed quarterly.
 **Faculty notes.** Teach handbook §4.1 (KoreChain.Validators) and §5.13–14 (`FinalityCertificate`, `ValidatorUptimeSLO`). Lab exercise L-07. Case defence preparation with C-07. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 8: KoreChain — `EpochRetroAttestation` and `GenesisPipeline`
+#### Week 8: KoreMesh (validator transport) — `EpochRetroAttestation` and KoreChain.Validators — `GenesisPipeline`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | KoreChain — `EpochRetroAttestation` and `GenesisPipeline` | Handbook §4.2 |
+| Lecture | 5h | KoreMesh (validator transport) — `EpochRetroAttestation` and KoreChain.Validators — `GenesisPipeline` | Handbook §4.3 & §4.1 |
 | Lab | 5h | L-08 — `EpochRetroAttestation` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-08 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.2 (KoreChain) and §5.15–1 (`EpochRetroAttestation`, `GenesisPipeline`). Lab exercise L-08. Case defence preparation with C-08. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.3 (KoreMesh (validator transport)) and §4.1 (KoreChain.Validators), covering §5.15–1 (`EpochRetroAttestation`, `GenesisPipeline`). Lab exercise L-08. Case defence preparation with C-08. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 9: KoreMesh (validator transport) — `ValidatorKeyHierarchy` and `BFTQuorum`
+#### Week 9: KoreChain — `ValidatorKeyHierarchy` and KoreMesh (validator transport) — `BFTQuorum`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | KoreMesh (validator transport) — `ValidatorKeyHierarchy` and `BFTQuorum` | Handbook §4.3 |
+| Lecture | 5h | KoreChain — `ValidatorKeyHierarchy` and KoreMesh (validator transport) — `BFTQuorum` | Handbook §4.2 & §4.3 |
 | Lab | 5h | L-09 — `ValidatorKeyHierarchy` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-09 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.3 (KoreMesh (validator transport)) and §5.2–3 (`ValidatorKeyHierarchy`, `BFTQuorum`). Lab exercise L-09. Case defence preparation with C-09. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.2 (KoreChain) and §4.3 (KoreMesh (validator transport)), covering §5.2–3 (`ValidatorKeyHierarchy`, `BFTQuorum`). Lab exercise L-09. Case defence preparation with C-09. Conclude with doctrinal pillar re-statement from §2.
 
 
 #### Week 10: KoreChain.Validators — `EpochRotation` and `SlashingLedger`
@@ -142,26 +142,26 @@ Faculty entitlements are issued by the Academy Registrar and reviewed quarterly.
 **Faculty notes.** Teach handbook §4.1 (KoreChain.Validators) and §5.4–5 (`EpochRotation`, `SlashingLedger`). Lab exercise L-10. Case defence preparation with C-10. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 11: KoreChain — `DoubleSignGuard` and `SafetyLivenessPair`
+#### Week 11: KoreMesh (validator transport) — `DoubleSignGuard` and KoreChain.Validators — `SafetyLivenessPair`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | KoreChain — `DoubleSignGuard` and `SafetyLivenessPair` | Handbook §4.2 |
+| Lecture | 5h | KoreMesh (validator transport) — `DoubleSignGuard` and KoreChain.Validators — `SafetyLivenessPair` | Handbook §4.3 & §4.1 |
 | Lab | 5h | L-11 — `DoubleSignGuard` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-11 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.2 (KoreChain) and §5.6–7 (`DoubleSignGuard`, `SafetyLivenessPair`). Lab exercise L-11. Case defence preparation with C-11. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.3 (KoreMesh (validator transport)) and §4.1 (KoreChain.Validators), covering §5.6–7 (`DoubleSignGuard`, `SafetyLivenessPair`). Lab exercise L-11. Case defence preparation with C-11. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 12: KoreMesh (validator transport) — `ValidatorDossier` and `AttestationGossip`
+#### Week 12: KoreChain — `ValidatorDossier` and KoreMesh (validator transport) — `AttestationGossip`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | KoreMesh (validator transport) — `ValidatorDossier` and `AttestationGossip` | Handbook §4.3 |
+| Lecture | 5h | KoreChain — `ValidatorDossier` and KoreMesh (validator transport) — `AttestationGossip` | Handbook §4.2 & §4.3 |
 | Lab | 5h | L-12 — `ValidatorDossier` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-12 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.3 (KoreMesh (validator transport)) and §5.8–9 (`ValidatorDossier`, `AttestationGossip`). Lab exercise L-12. Case defence preparation with C-12. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.2 (KoreChain) and §4.3 (KoreMesh (validator transport)), covering §5.8–9 (`ValidatorDossier`, `AttestationGossip`). Lab exercise L-12. Case defence preparation with C-12. Conclude with doctrinal pillar re-statement from §2.
 
 
 #### Week 13: KoreChain.Validators — `ConsensusReplay` and `CheckpointManifest`
@@ -175,26 +175,26 @@ Faculty entitlements are issued by the Academy Registrar and reviewed quarterly.
 **Faculty notes.** Teach handbook §4.1 (KoreChain.Validators) and §5.10–11 (`ConsensusReplay`, `CheckpointManifest`). Lab exercise L-13. Case defence preparation with C-13. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 14: KoreChain — `BondSlashSchedule` and `FinalityCertificate`
+#### Week 14: KoreMesh (validator transport) — `BondSlashSchedule` and KoreChain.Validators — `FinalityCertificate`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | KoreChain — `BondSlashSchedule` and `FinalityCertificate` | Handbook §4.2 |
+| Lecture | 5h | KoreMesh (validator transport) — `BondSlashSchedule` and KoreChain.Validators — `FinalityCertificate` | Handbook §4.3 & §4.1 |
 | Lab | 5h | L-14 — `BondSlashSchedule` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-14 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.2 (KoreChain) and §5.12–13 (`BondSlashSchedule`, `FinalityCertificate`). Lab exercise L-14. Case defence preparation with C-14. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.3 (KoreMesh (validator transport)) and §4.1 (KoreChain.Validators), covering §5.12–13 (`BondSlashSchedule`, `FinalityCertificate`). Lab exercise L-14. Case defence preparation with C-14. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 15: KoreMesh (validator transport) — `ValidatorUptimeSLO` and `EpochRetroAttestation`
+#### Week 15: KoreChain — `ValidatorUptimeSLO` and KoreMesh (validator transport) — `EpochRetroAttestation`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | KoreMesh (validator transport) — `ValidatorUptimeSLO` and `EpochRetroAttestation` | Handbook §4.3 |
+| Lecture | 5h | KoreChain — `ValidatorUptimeSLO` and KoreMesh (validator transport) — `EpochRetroAttestation` | Handbook §4.2 & §4.3 |
 | Lab | 5h | L-15 — `ValidatorUptimeSLO` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-15 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.3 (KoreMesh (validator transport)) and §5.14–15 (`ValidatorUptimeSLO`, `EpochRetroAttestation`). Lab exercise L-15. Case defence preparation with C-15. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.2 (KoreChain) and §4.3 (KoreMesh (validator transport)), covering §5.14–15 (`ValidatorUptimeSLO`, `EpochRetroAttestation`). Lab exercise L-15. Case defence preparation with C-15. Conclude with doctrinal pillar re-statement from §2.
 
 
 #### Week 16: KoreChain.Validators — `GenesisPipeline` and `ValidatorKeyHierarchy`
@@ -208,15 +208,15 @@ Faculty entitlements are issued by the Academy Registrar and reviewed quarterly.
 **Faculty notes.** Teach handbook §4.1 (KoreChain.Validators) and §5.1–2 (`GenesisPipeline`, `ValidatorKeyHierarchy`). Lab exercise L-16. Case defence preparation with C-16. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 17: KoreChain — `BFTQuorum` and `EpochRotation`
+#### Week 17: KoreMesh (validator transport) — `BFTQuorum` and KoreChain.Validators — `EpochRotation`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 5h | KoreChain — `BFTQuorum` and `EpochRotation` | Handbook §4.2 |
+| Lecture | 5h | KoreMesh (validator transport) — `BFTQuorum` and KoreChain.Validators — `EpochRotation` | Handbook §4.3 & §4.1 |
 | Lab | 5h | L-17 — `BFTQuorum` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-17 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.2 (KoreChain) and §5.3–4 (`BFTQuorum`, `EpochRotation`). Lab exercise L-17. Case defence preparation with C-17. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.3 (KoreMesh (validator transport)) and §4.1 (KoreChain.Validators), covering §5.3–4 (`BFTQuorum`, `EpochRotation`). Lab exercise L-17. Case defence preparation with C-17. Conclude with doctrinal pillar re-statement from §2.
 
 
 #### Week 18: Assessment Preparation & Mock Examination
@@ -250,7 +250,7 @@ The teaching emphasis for `KoreChain.Validators` is on `GenesisPipeline` and `Va
 
 ### 5.2 KoreChain
 
-The teaching emphasis for `KoreChain` is on `ValidatorKeyHierarchy` and `BFTQuorum`. Candidates at the Architect tier must leave this module able to:
+The teaching emphasis for `KoreChain` is on `ValidatorKeyHierarchy` and `SlashingLedger`. Candidates at the Architect tier must leave this module able to:
 
 1. Name both concepts without prompting.
 2. Explain their relationship to the pillar *'BFT quorum maths and threshold-signature operation.'*.
@@ -258,14 +258,14 @@ The teaching emphasis for `KoreChain` is on `ValidatorKeyHierarchy` and `BFTQuor
 
 **Recommended discussion prompt.** *"What goes wrong if `ValidatorKeyHierarchy` is absent from this operation?"* A strong answer names the failure mode, names the Sentinel escalation path, cites the regulatory anchor, and describes the recovery procedure.
 
-**Common confusion.** Candidates often conflate `ValidatorKeyHierarchy` with `BFTQuorum` because both appear in `KoreChain`. A side-by-side comparison using the data model from handbook §4.2.3 resolves this. `ValidatorKeyHierarchy` is: *Root/Epoch/Operational key tree with HSM custody.*  `BFTQuorum` is: *⌈2N/3⌉+1 threshold signature rule enforced per epoch.*
+**Common confusion.** Candidates often conflate `ValidatorKeyHierarchy` with `SlashingLedger` because both appear in `KoreChain`. A side-by-side comparison using the data model from handbook §4.2.3 resolves this. `ValidatorKeyHierarchy` is: *Root/Epoch/Operational key tree with HSM custody.*  `SlashingLedger` is: *Forfeiture ledger recording slash events and bond reductions.*
 
 **Lab integration.** Exercise L-02 directly tests `ValidatorKeyHierarchy` in `KoreChain`. Faculty should reference the lab evidence during the lecture to pre-orient candidates.
 
 
 ### 5.3 KoreMesh (validator transport)
 
-The teaching emphasis for `KoreMesh (validator transport)` is on `BFTQuorum` and `EpochRotation`. Candidates at the Architect tier must leave this module able to:
+The teaching emphasis for `KoreMesh (validator transport)` is on `BFTQuorum` and `DoubleSignGuard`. Candidates at the Architect tier must leave this module able to:
 
 1. Name both concepts without prompting.
 2. Explain their relationship to the pillar *'Epoch rotation and key hygiene.'*.
@@ -273,7 +273,7 @@ The teaching emphasis for `KoreMesh (validator transport)` is on `BFTQuorum` and
 
 **Recommended discussion prompt.** *"What goes wrong if `BFTQuorum` is absent from this operation?"* A strong answer names the failure mode, names the Sentinel escalation path, cites the regulatory anchor, and describes the recovery procedure.
 
-**Common confusion.** Candidates often conflate `BFTQuorum` with `EpochRotation` because both appear in `KoreMesh (validator transport)`. A side-by-side comparison using the data model from handbook §4.3.3 resolves this. `BFTQuorum` is: *⌈2N/3⌉+1 threshold signature rule enforced per epoch.*  `EpochRotation` is: *Periodic epoch boundary with validator set commitment.*
+**Common confusion.** Candidates often conflate `BFTQuorum` with `DoubleSignGuard` because both appear in `KoreMesh (validator transport)`. A side-by-side comparison using the data model from handbook §4.3.3 resolves this. `BFTQuorum` is: *⌈2N/3⌉+1 threshold signature rule enforced per epoch.*  `DoubleSignGuard` is: *Duplicate-signature detection and slash guard.*
 
 **Lab integration.** Exercise L-03 directly tests `BFTQuorum` in `KoreMesh (validator transport)`. Faculty should reference the lab evidence during the lecture to pre-orient candidates.
 
@@ -289,9 +289,9 @@ These two concepts both appear in `KoreChain.Validators` and candidates conflate
 
 Candidates sometimes describe the anchors (BIS Principles for Financial Market Infrastructures) as 'best practice' rather than sovereign obligations. Faculty must correct this: every anchor cited in the curriculum is a binding obligation on the Kore Nation and on the holder of this credential.
 
-#### 3. Anti-pattern: Citing `KoreChain.Validators` without naming the specific concept
+#### 3. Anti-pattern: Citing `KoreMesh (validator transport)` without naming the specific concept
 
-A common viva failure is 'the answer is handled by `KoreChain.Validators`' without naming `BFTQuorum`. Faculty should train candidates to always name the concept and its sovereign role, not just the module.
+A common viva failure is 'the answer is handled by `KoreMesh (validator transport)`' without naming `BFTQuorum`. Faculty should train candidates to always name the concept and its sovereign role, not just the module.
 
 #### 4. Anti-pattern: Treating `anchor_tx_id=null` as acceptable evidence
 
@@ -315,7 +315,7 @@ Candidates describe re-attestation as an administrative form-filling exercise. F
 
 #### 9. Anti-pattern: Treating all state codes as equivalent
 
-Candidates sometimes describe `state_code=0` (REJECTED) and `state_code=2` (ACCEPTED) as 'just numbers.' Faculty must insist on canonical enum names and their sovereign implications for evidence, escalation, and retention.
+Candidates sometimes describe `state_code=0` (REJECTED) and `state_code=1` (ACCEPTED) as 'just numbers.' Faculty must insist on canonical enum names and their sovereign implications for evidence, escalation, and retention.
 
 #### 10. Anti-pattern: Omitting the Bond of Honour from the closing statement
 

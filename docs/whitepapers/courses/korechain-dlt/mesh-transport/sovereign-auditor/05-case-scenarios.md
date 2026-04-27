@@ -421,7 +421,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 ### C-16 — Self-Study: `PeerGraph` in `KoreMesh`
 
-**Scenario brief.** A `PeerGraph` operation in `KoreMesh` enters an unexpected state.  The regulatory anchor is *RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)*.  The applicable pillar is *'Gossip discipline — rate, TTL, anti-amplification.'*.
+**Scenario brief.** A `PeerGraph` operation in `KoreMesh` enters an unexpected state.  The regulatory anchor is *RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)*.  The applicable pillar is *'Libp2p / gRPC hybrid transport with mTLS.'*.
 
 **Self-study tasks.**
 
@@ -435,7 +435,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 ### C-17 — Self-Study: `GossipProtocol` in `KoreChain.Validators (transport)`
 
-**Scenario brief.** A `GossipProtocol` operation in `KoreChain.Validators (transport)` enters an unexpected state.  The regulatory anchor is *NIST SP 800-77 Rev 1 (IPsec VPNs)*.  The applicable pillar is *'Peer scoring and eviction doctrine.'*.
+**Scenario brief.** A `GossipProtocol` operation in `KoreChain.Validators (transport)` enters an unexpected state.  The regulatory anchor is *NIST SP 800-77 Rev 1 (IPsec VPNs)*.  The applicable pillar is *'Gossip discipline — rate, TTL, anti-amplification.'*.
 
 **Self-study tasks.**
 
@@ -449,7 +449,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 ### C-18 — Self-Study: `MTLSHandshake` in `KoreBridge (mesh transport)`
 
-**Scenario brief.** A `MTLSHandshake` operation in `KoreBridge (mesh transport)` enters an unexpected state.  The regulatory anchor is *RFC 9000 (QUIC) — transport-layer multiplexing*.  The applicable pillar is *'NAT traversal and sovereign edge ingress.'*.
+**Scenario brief.** A `MTLSHandshake` operation in `KoreBridge (mesh transport)` enters an unexpected state.  The regulatory anchor is *RFC 9000 (QUIC) — transport-layer multiplexing*.  The applicable pillar is *'Peer scoring and eviction doctrine.'*.
 
 **Self-study tasks.**
 
@@ -463,7 +463,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 ### C-19 — Self-Study: `PeerScoreRubric` in `KoreMesh`
 
-**Scenario brief.** A `PeerScoreRubric` operation in `KoreMesh` enters an unexpected state.  The regulatory anchor is *ENISA guidelines on secure communications*.  The applicable pillar is *'Transport observability and sovereign routing metrics.'*.
+**Scenario brief.** A `PeerScoreRubric` operation in `KoreMesh` enters an unexpected state.  The regulatory anchor is *ENISA guidelines on secure communications*.  The applicable pillar is *'NAT traversal and sovereign edge ingress.'*.
 
 **Self-study tasks.**
 
@@ -477,7 +477,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 ### C-20 — Self-Study: `EvictionPolicy` in `KoreChain.Validators (transport)`
 
-**Scenario brief.** A `EvictionPolicy` operation in `KoreChain.Validators (transport)` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27033 (Network security)*.  The applicable pillar is *'DDoS posture and throttled ingress via KorePulse signals.'*.
+**Scenario brief.** A `EvictionPolicy` operation in `KoreChain.Validators (transport)` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27033 (Network security)*.  The applicable pillar is *'Transport observability and sovereign routing metrics.'*.
 
 **Self-study tasks.**
 

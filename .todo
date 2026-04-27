@@ -27,6 +27,20 @@
       "category": "Blocked",
       "dueDate": null,
       "completed": false
+    },
+    {
+      "id": "17773013469639cz9f",
+      "title": "Review blocked/reverted work in docs/whitepapers/courses/korechain-dlt/validator-operations/architect/03-lab-runbook.md",
+      "category": "Blocked",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1777305815547vr75ad",
+      "title": "Review blocked/reverted work in docs/whitepapers/courses/korechain-dlt/bridge-atomic-swap/engineer/06-instructor-guide.md",
+      "category": "Blocked",
+      "dueDate": null,
+      "completed": false
     }
   ]
 }

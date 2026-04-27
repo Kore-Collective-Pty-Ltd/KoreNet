@@ -32,7 +32,7 @@ Each active case presents a production-faithful scenario in the Bridge & Atomic 
 
 **Scenario.** A production operator invokes ``HTLC`` in ``KoreBridge`` during a live settlement window. Midway through the operation, ``KoreVault`` emits a contradicting state event. The operation is in a partially-settled state.
 
-**Candidate brief.** You are the first responder. ``HTLC`` has entered an inconsistent state. ``KoreBridge`` shows `state_code=2` but ``KoreVault`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
+**Candidate brief.** You are the first responder. ``HTLC`` has entered an inconsistent state. ``KoreBridge`` shows `state_code=1` but ``KoreVault`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
 
 **Regulatory context.** ISO 20022 asset-tokenisation messaging. Doctrinal pillar: *'HTLC construction and sovereign time-bounds.'*.
 

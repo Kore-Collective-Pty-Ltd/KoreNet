@@ -41,7 +41,8 @@ namespace MLG.AnomalyHunt.Module
             catch (Exception ex)
             {
                 var logger = services.GetRequiredService<ILogger<Program>>();
-                logger.LogWarning(ex, "Database migration failed, continuing with in-memory fallback if configured");
+                logger.LogCritical(ex, "FATAL: Database migration failed. Refusing to start.");
+                throw;
             }
 
             var cli = services.GetRequiredService<MLGAnomalyHuntCLI>();

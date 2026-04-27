@@ -59,7 +59,8 @@ else
     builder.Services.AddDistributedMemoryCache();
 
 builder.Services.AddSingleton<IConversationMemoryService, ConversationMemoryService>();
-builder.Services.AddSingleton<IConversationalAIService, ConversationalAIServiceWithMemory>();
+builder.Services.AddHttpClient("foundry");
+builder.Services.AddSingleton<IConversationalAIService, FoundryAssistantsConversationalService>();
 builder.Services.AddTransient<IBot, KoreNetTeamsBotWithMemory>();
 
 

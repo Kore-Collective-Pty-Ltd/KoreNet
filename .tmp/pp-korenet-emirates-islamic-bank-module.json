@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"emirates-islamic-bank-module","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

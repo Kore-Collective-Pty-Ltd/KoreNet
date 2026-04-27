@@ -32,7 +32,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 **Scenario.** A production operator invokes ``PeerGraph`` in ``KoreMesh`` during a live settlement window. Midway through the operation, ``KoreChain.Validators (transport)`` emits a contradicting state event. The operation is in a partially-settled state.
 
-**Candidate brief.** You are the first responder. ``PeerGraph`` has entered an inconsistent state. ``KoreMesh`` shows `state_code=2` but ``KoreChain.Validators (transport)`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
+**Candidate brief.** You are the first responder. ``PeerGraph`` has entered an inconsistent state. ``KoreMesh`` shows `state_code=1` (ACCEPTED) but ``KoreChain.Validators (transport)`` shows the corridor as `state_code=0` (REJECTED). Sentinel is escalating to `CASE_ELEVATED`.
 
 **Regulatory context.** RFC 5246 / RFC 8446 (TLS 1.2 / 1.3). Doctrinal pillar: *'Libp2p / gRPC hybrid transport with mTLS.'*.
 
@@ -226,7 +226,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 **Candidate brief.** You are the compliance officer responsible for responding to the regulator. The ``KoreMesh`` audit trail has 14,200 records covering the period.
 
-**Regulatory context.** NIST SP 800-77 Rev 1 (IPsec VPNs). Doctrinal pillar: *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.
+**Regulatory context.** NIST SP 800-77 Rev 1 (IPsec VPNs). Doctrinal pillar: *'Libp2p / gRPC hybrid transport with mTLS.'*.
 
 **Model defence path.** (1) Confirm scope with the regulator: which ``RouteTable`` operation types and which personas. (2) Extract the canonical audit trail from ``KoreMesh`` using the evidence retrieval API. (3) Verify each record has a valid `anchor_tx_id` before including it in the response. (4) Package the response as a signed bundle with a custodian attestation. (5) Deliver within 72 hours; retain a copy for seven years.
 
@@ -258,7 +258,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 **Candidate brief.** You are the operator. The stuck operation is blocking corridor settlement. A Sovereign Intervention request has been raised.
 
-**Regulatory context.** RFC 9000 (QUIC) — transport-layer multiplexing. Doctrinal pillar: *'Libp2p / gRPC hybrid transport with mTLS.'*.
+**Regulatory context.** RFC 9000 (QUIC) — transport-layer multiplexing. Doctrinal pillar: *'Gossip discipline — rate, TTL, anti-amplification.'*.
 
 **Model defence path.** (1) Prepare the Sovereign Intervention dossier: stuck record, timeline, counterparty correspondence, and evidence of the original operation. (2) Submit the dossier to the Board of Reliability (3-of-5 quorum required). (3) Await quorum sign-off; do not act unilaterally. (4) Execute the intervention only after quorum and witness committee sign-off. (5) Anchor the intervention record on KoreChain; notify the regulator under RFC 9000 (QUIC) — transport-layer multiplexing.
 
@@ -290,7 +290,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 **Candidate brief.** You are the operator. The composite operation is now in a split state: one leg accepted, one leg rejected.
 
-**Regulatory context.** ENISA guidelines on secure communications. Doctrinal pillar: *'Gossip discipline — rate, TTL, anti-amplification.'*.
+**Regulatory context.** ENISA guidelines on secure communications. Doctrinal pillar: *'Peer scoring and eviction doctrine.'*.
 
 **Model defence path.** (1) Flag the ``DDoSShield`` record as `cross_module_anomaly=true`. (2) Open an incident dossier citing both records. (3) Do not release any downstream evidence from the accepted leg. (4) Investigate ``KoreMesh`` rejection reason and resolve the validation gap. (5) If the gap cannot be resolved within the SLO, invoke the rollback path and anchor both the attempt record and the rollback record on KoreChain.
 
@@ -322,7 +322,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 **Candidate brief.** You are the senior operator on duty. The ``TransportAttestation`` operation cannot complete without witness committee attestation. The corridor SLO is 60 minutes.
 
-**Regulatory context.** ISO/IEC 27033 (Network security). Doctrinal pillar: *'Peer scoring and eviction doctrine.'*.
+**Regulatory context.** ISO/IEC 27033 (Network security). Doctrinal pillar: *'NAT traversal and sovereign edge ingress.'*.
 
 **Model defence path.** (1) Notify the Sovereign Auditor of the quorum gap immediately. (2) Do not force the operation through without attestation. (3) Contact the offline witnesses through the emergency contact protocol. (4) If quorum cannot be reached within the SLO, invoke the corridor suspension protocol. (5) Document the quorum gap, the notifications, and the suspension in the incident dossier; anchor on KoreChain; notify the regulator under ISO/IEC 27033 (Network security).
 
@@ -351,7 +351,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 ### C-11 — Self-Study: `NATTraversalKit` in `KoreChain.Validators (transport)`
 
-**Scenario brief.** A `NATTraversalKit` operation in `KoreChain.Validators (transport)` enters an unexpected state.  The regulatory anchor is *RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)*.  The applicable pillar is *'NAT traversal and sovereign edge ingress.'*.
+**Scenario brief.** A `NATTraversalKit` operation in `KoreChain.Validators (transport)` enters an unexpected state.  The regulatory anchor is *RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)*.  The applicable pillar is *'Transport observability and sovereign routing metrics.'*.
 
 **Self-study tasks.**
 
@@ -365,7 +365,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 ### C-12 — Self-Study: `QuicMultiplexer` in `KoreBridge (mesh transport)`
 
-**Scenario brief.** A `QuicMultiplexer` operation in `KoreBridge (mesh transport)` enters an unexpected state.  The regulatory anchor is *NIST SP 800-77 Rev 1 (IPsec VPNs)*.  The applicable pillar is *'Transport observability and sovereign routing metrics.'*.
+**Scenario brief.** A `QuicMultiplexer` operation in `KoreBridge (mesh transport)` enters an unexpected state.  The regulatory anchor is *NIST SP 800-77 Rev 1 (IPsec VPNs)*.  The applicable pillar is *'DDoS posture and throttled ingress via KorePulse signals.'*.
 
 **Self-study tasks.**
 
@@ -379,7 +379,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 ### C-13 — Self-Study: `SessionResumptionCache` in `KoreMesh`
 
-**Scenario brief.** A `SessionResumptionCache` operation in `KoreMesh` enters an unexpected state.  The regulatory anchor is *RFC 9000 (QUIC) — transport-layer multiplexing*.  The applicable pillar is *'DDoS posture and throttled ingress via KorePulse signals.'*.
+**Scenario brief.** A `SessionResumptionCache` operation in `KoreMesh` enters an unexpected state.  The regulatory anchor is *RFC 9000 (QUIC) — transport-layer multiplexing*.  The applicable pillar is *'Libp2p / gRPC hybrid transport with mTLS.'*.
 
 **Self-study tasks.**
 
@@ -393,7 +393,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 ### C-14 — Self-Study: `MeshForensicsKit` in `KoreChain.Validators (transport)`
 
-**Scenario brief.** A `MeshForensicsKit` operation in `KoreChain.Validators (transport)` enters an unexpected state.  The regulatory anchor is *ENISA guidelines on secure communications*.  The applicable pillar is *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.
+**Scenario brief.** A `MeshForensicsKit` operation in `KoreChain.Validators (transport)` enters an unexpected state.  The regulatory anchor is *ENISA guidelines on secure communications*.  The applicable pillar is *'Gossip discipline — rate, TTL, anti-amplification.'*.
 
 **Self-study tasks.**
 
@@ -407,7 +407,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 ### C-15 — Self-Study: `CorridorSdn` in `KoreBridge (mesh transport)`
 
-**Scenario brief.** A `CorridorSdn` operation in `KoreBridge (mesh transport)` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27033 (Network security)*.  The applicable pillar is *'Libp2p / gRPC hybrid transport with mTLS.'*.
+**Scenario brief.** A `CorridorSdn` operation in `KoreBridge (mesh transport)` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27033 (Network security)*.  The applicable pillar is *'Peer scoring and eviction doctrine.'*.
 
 **Self-study tasks.**
 
@@ -421,7 +421,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 ### C-16 — Self-Study: `PeerGraph` in `KoreMesh`
 
-**Scenario brief.** A `PeerGraph` operation in `KoreMesh` enters an unexpected state.  The regulatory anchor is *RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)*.  The applicable pillar is *'Gossip discipline — rate, TTL, anti-amplification.'*.
+**Scenario brief.** A `PeerGraph` operation in `KoreMesh` enters an unexpected state.  The regulatory anchor is *RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)*.  The applicable pillar is *'Libp2p / gRPC hybrid transport with mTLS.'*.
 
 **Self-study tasks.**
 
@@ -435,7 +435,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 ### C-17 — Self-Study: `GossipProtocol` in `KoreChain.Validators (transport)`
 
-**Scenario brief.** A `GossipProtocol` operation in `KoreChain.Validators (transport)` enters an unexpected state.  The regulatory anchor is *NIST SP 800-77 Rev 1 (IPsec VPNs)*.  The applicable pillar is *'Peer scoring and eviction doctrine.'*.
+**Scenario brief.** A `GossipProtocol` operation in `KoreChain.Validators (transport)` enters an unexpected state.  The regulatory anchor is *NIST SP 800-77 Rev 1 (IPsec VPNs)*.  The applicable pillar is *'Gossip discipline — rate, TTL, anti-amplification.'*.
 
 **Self-study tasks.**
 
@@ -449,7 +449,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 ### C-18 — Self-Study: `MTLSHandshake` in `KoreBridge (mesh transport)`
 
-**Scenario brief.** A `MTLSHandshake` operation in `KoreBridge (mesh transport)` enters an unexpected state.  The regulatory anchor is *RFC 9000 (QUIC) — transport-layer multiplexing*.  The applicable pillar is *'NAT traversal and sovereign edge ingress.'*.
+**Scenario brief.** A `MTLSHandshake` operation in `KoreBridge (mesh transport)` enters an unexpected state.  The regulatory anchor is *RFC 9000 (QUIC) — transport-layer multiplexing*.  The applicable pillar is *'Peer scoring and eviction doctrine.'*.
 
 **Self-study tasks.**
 
@@ -463,7 +463,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 ### C-19 — Self-Study: `PeerScoreRubric` in `KoreMesh`
 
-**Scenario brief.** A `PeerScoreRubric` operation in `KoreMesh` enters an unexpected state.  The regulatory anchor is *ENISA guidelines on secure communications*.  The applicable pillar is *'Transport observability and sovereign routing metrics.'*.
+**Scenario brief.** A `PeerScoreRubric` operation in `KoreMesh` enters an unexpected state.  The regulatory anchor is *ENISA guidelines on secure communications*.  The applicable pillar is *'NAT traversal and sovereign edge ingress.'*.
 
 **Self-study tasks.**
 
@@ -477,7 +477,7 @@ Each active case presents a production-faithful scenario in the Mesh & Transport
 
 ### C-20 — Self-Study: `EvictionPolicy` in `KoreChain.Validators (transport)`
 
-**Scenario brief.** A `EvictionPolicy` operation in `KoreChain.Validators (transport)` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27033 (Network security)*.  The applicable pillar is *'DDoS posture and throttled ingress via KorePulse signals.'*.
+**Scenario brief.** A `EvictionPolicy` operation in `KoreChain.Validators (transport)` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27033 (Network security)*.  The applicable pillar is *'Transport observability and sovereign routing metrics.'*.
 
 **Self-study tasks.**
 

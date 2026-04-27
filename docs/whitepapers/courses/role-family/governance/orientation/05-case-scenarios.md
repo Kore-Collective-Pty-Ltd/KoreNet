@@ -32,7 +32,7 @@ Each active case presents a production-faithful scenario in the Governance Famil
 
 **Scenario.** A production operator invokes ``RoleClaim (GOV)`` in ``KoreNation (governance fabric)`` during a live settlement window. Midway through the operation, ``KoreID (governance plane)`` emits a contradicting state event. The operation is in a partially-settled state.
 
-**Candidate brief.** You are the first responder. ``RoleClaim (GOV)`` has entered an inconsistent state. ``KoreNation (governance fabric)`` shows `state_code=2` but ``KoreID (governance plane)`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
+**Candidate brief.** You are the first responder. ``RoleClaim (GOV)`` has entered an inconsistent state. ``KoreNation (governance fabric)`` shows `state_code=1` but ``KoreID (governance plane)`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
 
 **Regulatory context.** OECD Principles of Corporate Governance. Doctrinal pillar: *'Sovereign doctrine authoring and ratification.'*.
 

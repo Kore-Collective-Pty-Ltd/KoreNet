@@ -12,7 +12,7 @@ Candidates arrive at the laboratory after completing the handbook readings for t
 2. Merkle root construction and witness retention.
 3. Inclusion/exclusion proof production and verification.
 4. Proof retention, rotation, and revocation.
-5. Cross-ledger reconciliation with cryptographic witness.
+5. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 6. Audit-chain integrity under institutional review.
 7. **Evidence over assertion.** No exercise passes on assertion alone; every pass criterion requires a machine-verifiable artefact.
 8. **Bond of Honour.** Candidates are on Bond throughout the laboratory session.
@@ -245,21 +245,7 @@ korecli double-anchor-proofs evidence \
 
 - Evidence artefact `result.json` is signed and machine-verifiable.
 - The candidate identifies the `ExclusionProof` record in the audit trail within 3 minutes.
-- The candidate explains the doctrinal pillar satisfied: *'Proof retention, rotation, and revocation.'*.
-- Sentinel confirms zero new open cases after exercise completion.
-
-**Failure branches.**
-
-- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
-- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
-- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
-
-**Evidentiary artefacts.**
-
-- `result.json` — full API response with `anchor_tx_id`.
-- Span identifier from the observability dashboard.
-- Screenshot of the `ExclusionProof` record in the audit trail.
-- Evidence bundle at `/home/candidate/evidence/L-04/`.
+- The candidate explains the doctrinal pillar satisfied: *'Inclusion/exclusion proof production and verification.'*.
 
 **Time budget.** 40 minutes.
 
@@ -294,7 +280,7 @@ korecli double-anchor-proofs status \
 
 - Evidence artefact `result.json` is signed and machine-verifiable.
 - The candidate identifies the `ProofRetentionPolicy` record in the audit trail within 3 minutes.
-- The candidate explains the doctrinal pillar satisfied: *'Cross-ledger reconciliation with cryptographic witness.'*.
+- The candidate explains the doctrinal pillar satisfied: *'Proof retention, rotation, and revocation.'*.
 - Sentinel confirms zero new open cases after exercise completion.
 
 **Failure branches.**
@@ -441,21 +427,7 @@ korecli double-anchor-proofs anchor \
 
 - Evidence artefact `result.json` is signed and machine-verifiable.
 - The candidate identifies the `ChainWitness` record in the audit trail within 3 minutes.
-- The candidate explains the doctrinal pillar satisfied: *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.
-- Sentinel confirms zero new open cases after exercise completion.
-
-**Failure branches.**
-
-- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
-- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
-- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
-
-**Evidentiary artefacts.**
-
-- `result.json` — full API response with `anchor_tx_id`.
-- Span identifier from the observability dashboard.
-- Screenshot of the `ChainWitness` record in the audit trail.
-- Evidence bundle at `/home/candidate/evidence/L-08/`.
+- The candidate explains the doctrinal pillar satisfied: *'Merkle root construction and witness retention.'*.
 
 **Time budget.** 50 minutes.
 
@@ -490,21 +462,7 @@ korecli double-anchor-proofs evidence \
 
 - Evidence artefact `result.json` is signed and machine-verifiable.
 - The candidate identifies the `HashChainLedger` record in the audit trail within 3 minutes.
-- The candidate explains the doctrinal pillar satisfied: *'Merkle root construction and witness retention.'*.
-- Sentinel confirms zero new open cases after exercise completion.
-
-**Failure branches.**
-
-- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
-- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
-- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
-
-**Evidentiary artefacts.**
-
-- `result.json` — full API response with `anchor_tx_id`.
-- Span identifier from the observability dashboard.
-- Screenshot of the `HashChainLedger` record in the audit trail.
-- Evidence bundle at `/home/candidate/evidence/L-09/`.
+- The candidate explains the doctrinal pillar satisfied: *'Audit-chain integrity under institutional review.'*.
 
 **Time budget.** 30 minutes.
 
@@ -539,21 +497,7 @@ korecli double-anchor-proofs status \
 
 - Evidence artefact `result.json` is signed and machine-verifiable.
 - The candidate identifies the `RootCommitSchedule` record in the audit trail within 3 minutes.
-- The candidate explains the doctrinal pillar satisfied: *'Inclusion/exclusion proof production and verification.'*.
-- Sentinel confirms zero new open cases after exercise completion.
-
-**Failure branches.**
-
-- Unsigned body → admission denied; `reason=lick_signature_missing`. Re-sign and re-submit.
-- Expired entitlement → denied; `reason=entitlement_expired`. Contact invigilator.
-- Anchor timeout → `anchor_pending=true`; compaction resolves within 5 minutes; document delay.
-
-**Evidentiary artefacts.**
-
-- `result.json` — full API response with `anchor_tx_id`.
-- Span identifier from the observability dashboard.
-- Screenshot of the `RootCommitSchedule` record in the audit trail.
-- Evidence bundle at `/home/candidate/evidence/L-10/`.
+- The candidate explains the doctrinal pillar satisfied: *'Merkle root construction and witness retention.'*.
 
 **Time budget.** 40 minutes.
 

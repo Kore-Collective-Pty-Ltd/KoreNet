@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"kore-jpm-callback-unifier","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

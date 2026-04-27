@@ -392,7 +392,7 @@ korecli mesh-transport attest \
 
 - Evidence artefact `result.json` is signed and machine-verifiable.
 - The candidate identifies the `RouteTable` record in the audit trail within 3 minutes.
-- The candidate explains the doctrinal pillar satisfied: *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.
+- The candidate explains the doctrinal pillar satisfied: *'Libp2p / gRPC hybrid transport with mTLS.'*.
 - Sentinel confirms zero new open cases after exercise completion.
 
 **Failure branches.**
@@ -441,7 +441,7 @@ korecli mesh-transport anchor \
 
 - Evidence artefact `result.json` is signed and machine-verifiable.
 - The candidate identifies the `IngressThrottle` record in the audit trail within 3 minutes.
-- The candidate explains the doctrinal pillar satisfied: *'Libp2p / gRPC hybrid transport with mTLS.'*.
+- The candidate explains the doctrinal pillar satisfied: *'Gossip discipline — rate, TTL, anti-amplification.'*.
 - Sentinel confirms zero new open cases after exercise completion.
 
 **Failure branches.**
@@ -490,7 +490,7 @@ korecli mesh-transport evidence \
 
 - Evidence artefact `result.json` is signed and machine-verifiable.
 - The candidate identifies the `DDoSShield` record in the audit trail within 3 minutes.
-- The candidate explains the doctrinal pillar satisfied: *'Gossip discipline — rate, TTL, anti-amplification.'*.
+- The candidate explains the doctrinal pillar satisfied: *'Peer scoring and eviction doctrine.'*.
 - Sentinel confirms zero new open cases after exercise completion.
 
 **Failure branches.**
@@ -539,7 +539,7 @@ korecli mesh-transport status \
 
 - Evidence artefact `result.json` is signed and machine-verifiable.
 - The candidate identifies the `TransportAttestation` record in the audit trail within 3 minutes.
-- The candidate explains the doctrinal pillar satisfied: *'Peer scoring and eviction doctrine.'*.
+- The candidate explains the doctrinal pillar satisfied: *'NAT traversal and sovereign edge ingress.'*.
 - Sentinel confirms zero new open cases after exercise completion.
 
 **Failure branches.**

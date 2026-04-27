@@ -14,9 +14,8 @@ This syllabus is the contract between candidate, faculty, and Board of Examiners
 2. Merkle root construction and witness retention.
 3. Inclusion/exclusion proof production and verification.
 4. Proof retention, rotation, and revocation.
-5. Cross-ledger reconciliation with cryptographic witness.
+5. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 6. Audit-chain integrity under institutional review.
-7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 
 ## 3. Credential Identification
 
@@ -72,11 +71,11 @@ The candidate analyses the sovereign meaning of `InclusionProof` in `PostgreSQL 
 
 ### LO-DAP-E-04 - ExclusionProof. *(Evaluate)*
 
-The candidate evaluates the sovereign meaning of `ExclusionProof` in `KoreChain`, explains how it supports the doctrinal pillar 'Proof retention, rotation, and revocation.', and can defend the evidence or operational consequence implied by the concept description: Proof that a claimed leaf is not in a committed root..
+The candidate evaluates the sovereign meaning of `ExclusionProof` in `KoreChain`, explains how it supports the doctrinal pillar 'Inclusion/exclusion proof production and verification.', and can defend the evidence or operational consequence implied by the concept description: Proof that a claimed leaf is not in a committed root.
 
 ### LO-DAP-E-05 - ProofRetentionPolicy. *(Create)*
 
-The candidate creates the sovereign meaning of `ProofRetentionPolicy` in `KoreChain.Validators`, explains how it supports the doctrinal pillar 'Cross-ledger reconciliation with cryptographic witness.', and can defend the evidence or operational consequence implied by the concept description: Retention schedule for proof artefacts per asset class..
+The candidate creates the sovereign meaning of `ProofRetentionPolicy` in `KoreChain.Validators`, explains how it supports the doctrinal pillar 'Proof retention, rotation, and revocation.', and can defend the evidence or operational consequence implied by the concept description: Retention schedule for proof artefacts per asset class.
 
 ### LO-DAP-E-06 - ProofRevocation. *(Analyse)*
 
@@ -84,7 +83,7 @@ The candidate analyses the sovereign meaning of `ProofRevocation` in `PostgreSQL
 
 ### LO-DAP-E-07 - AnchorCompactor. *(Evaluate)*
 
-The candidate evaluates the sovereign meaning of `AnchorCompactor` in `KoreChain`, explains how it supports the doctrinal pillar 'Atomic double-anchor — DB write and chain anchor as one receipt.', and can defend the evidence or operational consequence implied by the concept description: Periodic compaction of anchor artefacts into audit bundles..
+The candidate evaluates the sovereign meaning of `AnchorCompactor` in `KoreChain`, explains how it supports the doctrinal pillar 'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.', and can defend the evidence or operational consequence implied by the concept description: Periodic compaction of anchor artefacts into audit bundles.
 
 ### LO-DAP-E-08 - ChainWitness. *(Analyse)*
 
@@ -92,15 +91,15 @@ The candidate analyses the sovereign meaning of `ChainWitness` in `KoreChain.Val
 
 ### LO-DAP-E-09 - HashChainLedger. *(Evaluate)*
 
-The candidate evaluates the sovereign meaning of `HashChainLedger` in `PostgreSQL (Fabric.Data)`, explains how it supports the doctrinal pillar 'Inclusion/exclusion proof production and verification.', and can defend the evidence or operational consequence implied by the concept description: SHA-256 forward-chained audit log..
+The candidate evaluates the sovereign meaning of `HashChainLedger` in `PostgreSQL (Fabric.Data)`, explains how it supports the doctrinal pillar 'Audit-chain integrity under institutional review.', and can defend the evidence or operational consequence implied by the concept description: SHA-256 forward-chained audit log.
 
 ### LO-DAP-E-10 - RootCommitSchedule. *(Create)*
 
-The candidate creates the sovereign meaning of `RootCommitSchedule` in `KoreChain`, explains how it supports the doctrinal pillar 'Proof retention, rotation, and revocation.', and can defend the evidence or operational consequence implied by the concept description: Cadence at which roots are committed and externally anchored..
+The candidate creates the sovereign meaning of `RootCommitSchedule` in `KoreChain`, explains how it supports the doctrinal pillar 'Merkle root construction and witness retention.', and can defend the evidence or operational consequence implied by the concept description: Cadence at which roots are committed and externally anchored.
 
 ### LO-DAP-E-11 - DisputeResolutionPack. *(Analyse)*
 
-The candidate analyses the sovereign meaning of `DisputeResolutionPack` in `KoreChain.Validators`, explains how it supports the doctrinal pillar 'Cross-ledger reconciliation with cryptographic witness.', and can defend the evidence or operational consequence implied by the concept description: Evidence bundle for cryptographic dispute resolution..
+The candidate analyses the sovereign meaning of `DisputeResolutionPack` in `KoreChain.Validators`, explains how it supports the doctrinal pillar 'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.', and can defend the evidence or operational consequence implied by the concept description: Evidence bundle for cryptographic dispute resolution.
 
 ### LO-DAP-E-12 - ProofPortal. *(Evaluate)*
 
@@ -108,11 +107,11 @@ The candidate evaluates the sovereign meaning of `ProofPortal` in `PostgreSQL (F
 
 ### LO-DAP-E-13 - AuditBundleEnvelope. *(Analyse)*
 
-The candidate analyses the sovereign meaning of `AuditBundleEnvelope` in `KoreChain`, explains how it supports the doctrinal pillar 'Atomic double-anchor — DB write and chain anchor as one receipt.', and can defend the evidence or operational consequence implied by the concept description: Signed audit bundle with proof metadata and scope..
+The candidate analyses the sovereign meaning of `AuditBundleEnvelope` in `KoreChain`, explains how it supports the doctrinal pillar 'Audit-chain integrity under institutional review.', and can defend the evidence or operational consequence implied by the concept description: Signed audit bundle with proof metadata and scope.
 
 ### LO-DAP-E-14 - ForensicReplayKit. *(Evaluate)*
 
-The candidate evaluates the sovereign meaning of `ForensicReplayKit` in `KoreChain.Validators`, explains how it supports the doctrinal pillar 'Merkle root construction and witness retention.', and can defend the evidence or operational consequence implied by the concept description: Tool reproducing a proof from raw ledger data..
+The candidate evaluates the sovereign meaning of `ForensicReplayKit` in `KoreChain.Validators`, explains how it supports the doctrinal pillar 'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.', and can defend the evidence or operational consequence implied by the concept description: Tool reproducing a proof from raw ledger data.
 
 ### LO-DAP-E-15 - WitnessLedger. *(Create)*
 
@@ -147,7 +146,7 @@ The candidate creates the sovereign meaning of `WitnessLedger` in `PostgreSQL (F
 
 ### 6.5 Topic 5 - KoreChain.Validators
 
-1. `HashChainLedger` is read in the context of KoreChain.Validators and the pillar 'Cross-ledger reconciliation with cryptographic witness.'.
+1. `HashChainLedger` is read in the context of KoreChain.Validators and the pillar 'Proof retention, rotation, and revocation.'.
 2. `RootCommitSchedule` is used to make the track's evidence and control surfaces reviewable.
 3. `DisputeResolutionPack` gives the candidate a named workflow or governance surface to recognise during assessment.
 

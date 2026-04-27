@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"external-integrations","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}
