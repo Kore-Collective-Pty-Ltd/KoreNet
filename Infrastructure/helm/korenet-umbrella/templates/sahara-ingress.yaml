@@ -19,7 +19,7 @@ spec:
   - hosts:
     - {{ $saharadomains.sahara | default "sahara.korenet.cloud" }}
     - {{ $saharadomains.rrr | default "rrr.korenet.cloud" }}
-    secretName: korenetcloud
+    secretName: wildcardcloudcert
   rules:
   - host: {{ $saharadomains.sahara | default "sahara.korenet.cloud" }}
     http:

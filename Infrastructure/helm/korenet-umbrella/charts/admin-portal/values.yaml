@@ -46,7 +46,7 @@ ingress:
           port:
             number: 80
   tls:
-  - secretName: korenet-wildcard-cloud-tls
+  - secretName: wildcardcloudcert
     hosts:
     - adminportal.korenet.cloud
 resources:
