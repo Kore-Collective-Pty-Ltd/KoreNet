@@ -40,6 +40,13 @@ Purpose: extend the issued-records reporting pattern to additional banks or reco
 - Use `refresh-and-verify-issued-records-bundle-prompt` to run the same sequence for a prompted date.
 - Use `verify-issued-records-bundle` for a quick pass/fail check.
 - Use `verify-issued-records-bundle-drift` to get mismatch counts plus a small surrounding context window for each generated file.
+- Use `verify-issued-records-bundle-strict` to pre-flight all required bundle files before any operation; exits with a structured missing-file list if any are absent.
+- Use `verify-issued-records-bundle-drift-output` to verify and automatically archive a JSON drift report to `docs/reports/issued_records_drift_report_{date}.json` when verification fails.
+- Pass `-DriftOutputPath {path}` directly to the script to write the drift archive to a custom location.
+- Use `whatif-issued-records-bundle` to dry-run the script: lists what files *would* be written and which source anchors exist/are missing, without writing anything. Exits 0 always.
+- Use `lint-issued-records-bundle` to scan all non-scaffold bundle files for leftover scaffold placeholder strings and validate JSON files parse cleanly. Exits 0 when clean, 1 when issues found.
+- Use `summary-issued-records-bundle` to emit a structured JSON status of all 10 bundle files (present/missing, size, last-modified) and all 7 source anchors (present/missing), with bundle date and coverage group count. No file writes. Exits 0.
+- Use `validate-sources-issued-records-bundle` to check every source anchor file: JSON files are parsed for syntax errors, `.py` and `.cs` files are confirmed non-empty. Outputs per-file validity with error detail. Exits 0 when all valid, 1 when any fail.
 - The combined refresh-and-verify tasks call the bundle script directly, so they avoid shell quoting issues from chained PowerShell commands.
 
 ## Example Source Anchor Types

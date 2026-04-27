@@ -354,7 +354,7 @@ public class FXService : IFXService
             var rateData = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(content);
             return rateData.GetProperty("rate").GetDecimal();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return 0m;
         }
