@@ -114,12 +114,7 @@ walletProvisioning:
     enabled: false
   samsungPay:
     enabled: false
-livenessProbe:
-  httpGet:
-    path: /health/live
-    port: http
-  initialDelaySeconds: 120
-  periodSeconds: 10
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/ready

@@ -111,14 +111,7 @@ affinity:
             values:
             - jpm-genesis
         topologyKey: kubernetes.io/hostname
-livenessProbe:
-  httpGet:
-    path: /health/live
-    port: 8080
-  initialDelaySeconds: 60
-  periodSeconds: 30
-  timeoutSeconds: 10
-  failureThreshold: 3
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/ready
