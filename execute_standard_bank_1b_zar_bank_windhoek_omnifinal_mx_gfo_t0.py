@@ -238,7 +238,7 @@ ULL_BROADCAST_TARGETS = [
 ]
 
 # =============================================================================
-# ALL 85 LICK VARIANTS
+# ALL 84 LICK VARIANTS
 # =============================================================================
 
 LICK_VARIANTS = [
@@ -467,7 +467,8 @@ def generate_lick_signature(
     timestamp = str(int(datetime.now(timezone.utc).timestamp() * 1000))
     body_bytes = payload_json_str.encode("utf-8")
     ts_bytes = timestamp.encode("utf-8")
-    msg = ts_bytes + b"." + body_bytes
+    variant_bytes = variant.encode("utf-8")
+    msg = variant_bytes + b"." + ts_bytes + b"." + body_bytes
     signature = hmac.new(LICK_HMAC_KEY.encode("utf-8"), msg, hashlib.sha256).hexdigest()
     return signature, timestamp
 
@@ -1750,16 +1751,17 @@ def generate_pacs008_official_customer_copy(
         Paragraph(
             "This document is an official pacs.008 customer copy issued by "
             "Standard Bank of South Africa. It is digitally stamped, sealed, "
-            "and LICK-signed with all 85 variants. "
+            f"and LICK-signed with all {len(LICK_VARIANTS)} variants. "
             "Verification via QR code above.",
             stamp_style,
         )
     )
 
     # Add crest/stamp images if available
-    crest_path = "/home/ubuntu/repos/KoreNet/assets/korenation_crest.png"
-    stamp_path = (
-        "/home/ubuntu/repos/KoreNet/assets/" "kore_collective_stamp_signed_dated.png"
+    _repo_root = os.path.dirname(os.path.abspath(__file__))
+    crest_path = os.path.join(_repo_root, "assets", "korenation_crest.png")
+    stamp_path = os.path.join(
+        _repo_root, "assets", "kore_collective_stamp_signed_dated.png"
     )
     if os.path.exists(crest_path):
         elements.append(Spacer(1, 4 * mm))
@@ -2265,6 +2267,12 @@ def build_zip_archive(
         if paypack_pdf_path and os.path.exists(paypack_pdf_path):
             zf.write(paypack_pdf_path, os.path.basename(paypack_pdf_path))
 
+        file_count = len(doc_paths)
+        if pacs008_pdf_path and os.path.exists(pacs008_pdf_path):
+            file_count += 1
+        if paypack_pdf_path and os.path.exists(paypack_pdf_path):
+            file_count += 1
+
         manifest_lines = [
             f"MANIFEST — SBSA 1B ZAR -> Bank Windhoek",
             f"Generated: {TIMESTAMP_NOW.isoformat()}",
@@ -2273,22 +2281,25 @@ def build_zip_archive(
             f"Reference: {REFERENCE}",
             f"Purpose: {PURPOSE_CODE}",
             f"GFO Stages: {len(GFO_STAGES)}/{GFO_TOTAL_STAGES}",
-            f"Files: {len(doc_paths) + 2}",
+            f"Files: {file_count}",
             "",
         ]
         for fp in doc_paths:
             manifest_lines.append(f"  {os.path.basename(fp)}")
-        if pacs008_pdf_path:
+        if pacs008_pdf_path and os.path.exists(pacs008_pdf_path):
             manifest_lines.append(f"  {os.path.basename(pacs008_pdf_path)}")
-        if paypack_pdf_path:
+        if paypack_pdf_path and os.path.exists(paypack_pdf_path):
             manifest_lines.append(f"  {os.path.basename(paypack_pdf_path)}")
 
         manifest_content = "\n".join(manifest_lines)
-        archive_hash = hashlib.sha256(
-            open(zip_path, "rb").read() if os.path.exists(zip_path) else b""
-        ).hexdigest()
-        manifest_content += f"\n\nArchive Hash: {archive_hash}\n"
         zf.writestr("MANIFEST.txt", manifest_content)
+
+    # Compute archive hash after zip is finalized
+    with open(zip_path, "rb") as fh:
+        archive_hash = hashlib.sha256(fh.read()).hexdigest()
+    hash_path = zip_path.replace(".zip", "_HASH.txt")
+    with open(hash_path, "w") as fh:
+        fh.write(f"Archive Hash (SHA-256): {archive_hash}\n")
 
     logger.info(f"  ZIP archive: {zip_path}")
     return zip_path
