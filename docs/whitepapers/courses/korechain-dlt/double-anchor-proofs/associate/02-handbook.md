@@ -240,6 +240,30 @@ Within `PostgreSQL (Fabric.Data)`, `ExclusionProof` makes the track's evidence a
 At the Associate tier the candidate recognises `ProofRetentionPolicy` when it appears in a viva scenario and can describe its relationship to the broader Double Anchor & Proofs governance surface, including the naming of the relevant module, the state code, and the doctrinal pillar.
 
 
+### 4.4 Sovereign Evidence SLO Reference
+
+All production operations within the Double Anchor & Proofs track are bound by the following sovereign evidence service-level obligations (SLOs). An SLO is not a target — it is an absolute sovereign obligation. Breach triggers automatic Sentinel escalation regardless of whether the anchor eventually succeeds.
+
+| Operation type | SLO | First breach trigger | Escalation after 3 failures |
+|---|---|---|---|
+| Single-record write | 90 seconds | `anchor_pending=true` beyond 90 s → auto-requeue | `CASE_ELEVATED` → Sovereign Auditor |
+| Batch compaction (`AnchorCompactor`) | 300 seconds | `CASE_OPEN` on corridor coordinator | `CASE_ELEVATED` → Sovereign Auditor |
+| `ChainWitness` quorum (3-of-5) | 60 minutes | Sovereign Auditor notification | Corridor suspension protocol |
+| `ProofRetentionPolicy` re-attestation | 24 months | Registrar written warning | Delivery halt until renewed |
+
+**Post-failure escalation ladder.** After three consecutive failed anchor re-submissions on any single record: (1) the record enters `anchor_failed` state; (2) Sentinel opens `CASE_ELEVATED` on the responsible persona; (3) a Sovereign Auditor determines whether `SovereignIntervention` is required; (4) no downstream evidence may reference the `anchor_failed` record until the Sovereign Auditor signs off on either resolution or cancellation under a documented sovereign waiver.
+
+**State code reference.** Canonical state ordinals used across all modules:
+
+| state_code | Name | Meaning |
+|---|---|---|
+| 0 | REJECTED | Operation refused; no record written; CASE_OPEN on persona |
+| 1 | ACCEPTED | Record written; anchor SLO running |
+| 3 | CANCELLED | Revoked or rolled back; `ProofRevocation` record anchored |
+| 5 | STUCK | Cross-module atomicity failure; `CASE_ELEVATED`; awaits SA |
+
+Note: there is no `LEGAL_HOLD` state code. Matters requiring legal preservation use `CASE_ELEVATED` with an indefinite retention annotation in the dossier — the record itself retains its original `state_code`.
+
 
 ## 5. Concept Dictionary
 
@@ -253,6 +277,10 @@ At the Associate tier the candidate recognises `ProofRetentionPolicy` when it ap
 
 **Common misreading.** Candidates sometimes equate `DoubleAnchorReceipt` with `MerkleRoot` because both appear in `KoreChain`. They are distinct: `DoubleAnchorReceipt` is pair (DB write, chain anchor) emitted atomically while `MerkleRoot` is committed root over a block of sovereign events..
 
+**Operational procedure.** The operator submits a LICK-signed envelope to `POST /v1/double-anchor-proofs/korechain/attest`. The gateway validates the signature and corridor entitlement, writes the DB record (`state_code=1`, `anchor_pending=true`), and submits the anchor payload asynchronously. The operator polls `GET /v1/double-anchor-proofs/korechain/evidence/{id}` until `anchor_pending=false`. If `anchor_pending=true` persists beyond 90 seconds the operator must not release the record and must open a Sentinel case immediately.
+
+**Failure consequence.** If `anchor_tx_id=null` persists beyond the SLO, the record is a sovereign evidence gap and all downstream operations referencing it are suspended. After three failed re-submissions Sentinel opens `CASE_ELEVATED`, the record enters `anchor_failed`, and no evidence package referencing it is admissible until the Sovereign Auditor signs off on resolution or cancellation.
+
 
 ### 5.2 `MerkleRoot`
 
@@ -263,6 +291,10 @@ At the Associate tier the candidate recognises `ProofRetentionPolicy` when it ap
 **Assessment signal.** In a viva, a panel member may present a scenario where `MerkleRoot` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
 **Common misreading.** Candidates sometimes equate `MerkleRoot` with `InclusionProof` because both appear in `KoreChain.Validators`. They are distinct: `MerkleRoot` is committed root over a block of sovereign events while `InclusionProof` is merkle path proving membership of a leaf in a root..
+
+**Operational procedure.** The operator does not write `MerkleRoot` records directly — `AnchorCompactor` constructs them during a batch compaction window. The compaction service aggregates a block of events, computes the SHA-256 Merkle tree, writes the root record, and submits the anchor payload. The operator monitors SLO compliance (300-second batch window) via the Sentinel dashboard. An SLO breach triggers `CASE_OPEN` on the coordinator persona; a re-queue is attempted automatically.
+
+**Failure consequence.** A `MerkleRoot` with `anchor_tx_id=null` cannot serve as the basis for `InclusionProof` or `ExclusionProof` generation. All proofs generated against an unanchored root are unverifiable. If discovered during a regulatory audit, every proof referencing the unanchored root must be re-evaluated and potentially re-issued under `ProofRevocation`.
 
 
 ### 5.3 `InclusionProof`
@@ -275,6 +307,10 @@ At the Associate tier the candidate recognises `ProofRetentionPolicy` when it ap
 
 **Common misreading.** Candidates sometimes equate `InclusionProof` with `ExclusionProof` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `InclusionProof` is merkle path proving membership of a leaf in a root while `ExclusionProof` is proof that a claimed leaf is not in a committed root..
 
+**Operational procedure.** The operator submits a proof request specifying the target leaf identifier and the committed `MerkleRoot` identifier. The service verifies the leaf against `HashChainLedger` records for that root, constructs the Merkle path, and writes the proof record. The proof record must achieve `anchor_tx_id` within the SLO before it may be used in any downstream sovereign operation. Verification is performed by running `ForensicReplayKit` — a `REPLAY_VERIFIED` result confirms the proof is cryptographically sound.
+
+**Failure consequence.** A cryptographically false `InclusionProof` (`ForensicReplayKit` returns `REPLAY_FAILED: raw_leaf_hash_mismatch`) is not an evidence gap — it is a false sovereign record. All downstream operations that relied on it are retrospectively contaminated. Resolution requires: (1) `ProofRevocation` (`state_code=3`) countersigned by the Sovereign Auditor; (2) a corrective `ExclusionProof` against the same root; (3) both artefacts anchored on KoreChain; (4) written regulator notification.
+
 
 ### 5.4 `ExclusionProof`
 
@@ -285,6 +321,10 @@ At the Associate tier the candidate recognises `ProofRetentionPolicy` when it ap
 **Assessment signal.** In a viva, a panel member may present a scenario where `ExclusionProof` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
 **Common misreading.** Candidates sometimes equate `ExclusionProof` with `ProofRetentionPolicy` because both appear in `KoreChain`. They are distinct: `ExclusionProof` is proof that a claimed leaf is not in a committed root while `ProofRetentionPolicy` is retention schedule for proof artefacts per asset class..
+
+**Operational procedure.** The operator submits a proof request naming the entity and the committed `MerkleRoot`. The service confirms the leaf is absent from the retained `HashChainLedger` records, constructs the exclusion path, and writes the proof record. An `ExclusionProof` and an `InclusionProof` must never both be accepted for the same entity against the same root — if both are submitted, the later submission should trigger a `CASE_ELEVATED` and both must be reviewed by the Sovereign Auditor.
+
+**Failure consequence.** If an `ExclusionProof` is accepted but the entity is later found to be present in the root (confirmed by `ForensicReplayKit`), the exclusion proof is false. This constitutes a sovereign evidence contradiction. Both the false `ExclusionProof` and the correct `InclusionProof` must be submitted to the Sovereign Auditor; the false proof is revoked via `ProofRevocation`; the regulator is notified under ISO/IEC 27037.
 
 
 ### 5.5 `ProofRetentionPolicy`
@@ -297,6 +337,10 @@ At the Associate tier the candidate recognises `ProofRetentionPolicy` when it ap
 
 **Common misreading.** Candidates sometimes equate `ProofRetentionPolicy` with `ProofRevocation` because both appear in `KoreChain.Validators`. They are distinct: `ProofRetentionPolicy` is retention schedule for proof artefacts per asset class while `ProofRevocation` is documented revocation of a previously published proof..
 
+**Operational procedure.** `ProofRetentionPolicy` records are written at corridor setup and renewed every 24 months. The operator produces a policy record specifying: the corridor identifier, the proof types covered, the retention period (minimum 7 years under sovereign doctrine; indefinite for Bond Court matters), and the SA countersignature. The record must be anchored on KoreChain before any proofs on that corridor can be certified.
+
+**Failure consequence.** An expired `ProofRetentionPolicy` (renewal window missed by more than the grace period) means all proofs on the affected corridor are technically operating without a sovereign retention mandate. The operator must cease certifying new proofs, acknowledge the gap in writing to the Sovereign Auditor, compile the gap analysis, and complete the re-attestation process before operations resume.
+
 
 ### 5.6 `ProofRevocation`
 
@@ -307,6 +351,10 @@ At the Associate tier the candidate recognises `ProofRetentionPolicy` when it ap
 **Assessment signal.** In a viva, a panel member may present a scenario where `ProofRevocation` is missing or corrupted. The candidate names the subsystem, identifies the failure, states the recovery procedure, and cites the applicable regulatory anchor.
 
 **Common misreading.** Candidates sometimes equate `ProofRevocation` with `AnchorCompactor` because both appear in `PostgreSQL (Fabric.Data)`. They are distinct: `ProofRevocation` is documented revocation of a previously published proof while `AnchorCompactor` is periodic compaction of anchor artefacts into audit bundles..
+
+**Operational procedure.** `ProofRevocation` is triggered when a previously published proof is found to be false, superseded, or issued in error. The operator submits a revocation record referencing the original proof's identifier. The revocation record is written with `state_code=3` (CANCELLED) and must carry a Sovereign Auditor countersignature before anchoring. Critically, `ProofRevocation` does not delete the original proof record — both the original and the revocation record are retained for seven years. The revocation record is the sovereign assertion that the original is no longer valid.
+
+**Failure consequence.** A proof that should be revoked but has no `ProofRevocation` record remains live in the audit trail as if it were valid. Any downstream operation, adjudication, or regulatory filing that relies on the unrevoked proof is contaminated. If the un-revoked proof is discovered during a Board inspection, the operator who knew of the falsification and did not initiate revocation faces Bond of Honour proceedings.
 
 
 ### 5.7 `AnchorCompactor`
