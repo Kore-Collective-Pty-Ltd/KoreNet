@@ -183,7 +183,7 @@ const InvestecCov202Screen: React.FC<InvestecCov202ScreenProps> = ({ theme }) =>
 
       <section className="cov202-summary">
         <div className="cov202-summary-card">
-          <div className="cov202-summary-label">TOTAL COV 202 COVER PAYMENTS — 29B EUR</div>
+          <div className="cov202-summary-label">TOTAL COV 202 COVER PAYMENTS</div>
           <div className="cov202-summary-count">{data.totalPayments} Cover Payments</div>
           <div className="cov202-summary-amount">{formatCurrency(data.totalAmount, data.totalCurrency)}</div>
           <div className="cov202-summary-meta">
