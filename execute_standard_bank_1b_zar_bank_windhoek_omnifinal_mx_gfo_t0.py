@@ -13,7 +13,7 @@ Post-Settlement:
   - Generate official pacs.008 customer copy with QR code — Standard Bank branded,
     stamped and sealed
   - Generate Pay Pack PDF v7.7.7 with:
-      All LICK (85 variants), All UV (31 variants), All Variants
+      All LICK (84 variants), All UV (31 variants), All Variants
       mTLS Universal, Quantum Handshake
 
 Rail: PACS.008/009 MX (ISO 20022) — NOT SEPA (Standard Bank is not a SEPA participant)
@@ -1216,7 +1216,7 @@ def execute_gfo_35_36_protocol(
     try:
         logger.info(f"Executing GFO 35/36 for {tag}...")
         response = requests.post(url, data=body, headers=headers, timeout=120)
-        if response.status_code in [200, 201]:
+        if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info(
                 f"  GFO 35/36 completed: " f"{result.get('completedOperations', 0)} ops"
