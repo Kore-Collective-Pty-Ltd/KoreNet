@@ -45,10 +45,20 @@ ingress:
           name: admin-portal
           port:
             number: 80
+  - host: admin.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+      backend:
+        service:
+          name: admin-portal
+          port:
+            number: 80
   tls:
   - secretName: wildcardcloudcert
     hosts:
     - adminportal.korenet.cloud
+    - admin.korenet.cloud
 resources:
   limits:
     cpu: 500m
