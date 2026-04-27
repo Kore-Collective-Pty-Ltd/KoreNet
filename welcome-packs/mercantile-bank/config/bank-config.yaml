@@ -1,7 +1,7 @@
 bank:
   name: "Mercantile Bank Limited"
-  swiftCode: "MERCZAJJ"
-  branchCode: "450105"
+  swiftCode: "LISAZAJJ"
+  branchCode: "450905"
   country: "ZA"
   currency: "ZAR"
   jurisdiction: "SARB"

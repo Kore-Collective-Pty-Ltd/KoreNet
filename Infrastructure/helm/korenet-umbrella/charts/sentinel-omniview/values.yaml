@@ -85,7 +85,7 @@ env:
   - name: ASPNETCORE_URLS
     value: http://+:8080
   - name: OmniView__BaseUrl
-    value: https://omniview.korenet.cloud
+    value: http://omniview.korenet.svc.cluster.local
   - name: SENTINEL_KRPT_INGEST_KEY
     value: ''
   - name: BLOCKCHAIN_MODE

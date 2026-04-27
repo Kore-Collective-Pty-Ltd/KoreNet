@@ -48,6 +48,7 @@ namespace KoreNet.API.Models
         public decimal ObligeeAmount { get; set; }
         public decimal LenderAmount { get; set; }
         public string Currency { get; set; } = "USD";
+        public string? LickSignature { get; set; }
         public string? SourceChain { get; set; }
         public string? DestinationChain { get; set; }
         public string? SourceAddress { get; set; }

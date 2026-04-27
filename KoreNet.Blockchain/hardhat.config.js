@@ -1,6 +1,6 @@
 require("@nomicfoundation/hardhat-toolbox");
 require("@openzeppelin/hardhat-upgrades");
-require("dotenv").config();
+require("./scripts/lib/load-private-pairs-env").loadPrivatePairsEnv();
 
 // Resolve deployer private key for a given chain. We allow a chain-specific
 // env var (e.g. ETHEREUM_DEPLOYER_KEY) or fall back to the shared

@@ -104,7 +104,7 @@ SOURCE_ACCOUNT = {
     "accountNumber": "1051305969",
     "bankName": "Capitec Bank Limited",
     "swiftCode": "CABLZAJJ",
-    "branchCode": "450105",
+    "branchCode": "470010",
     "branchName": "Capitec Bank Head Office",
     "bankAddress": "1 Quantum Street, Techno Park, Stellenbosch, 7600, South Africa",
     "accountType": "Current Account",

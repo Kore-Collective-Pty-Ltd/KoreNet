@@ -38,6 +38,23 @@ global:
       omniversal: true
       universal: true
       passport: true
+
+deployment-orchestrator:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/deploymentorchestrator
+    tag: 7.7.7
+  ingress:
+    enabled: true
+    hosts:
+    - host: deployment-orchestrator.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    tls:
+    - secretName: wildcardcloudcert
+      hosts:
+      - deployment-orchestrator.korenet.cloud
       symbolic: true
       koreOrchestrator: true
   # Omega Ultra Sovereign Edition Configuration
@@ -942,7 +959,7 @@ omniview:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/omniview
-    tag: 7.7.7
+    tag: prod-webfix-20260427-1
   service:
     type: ClusterIP
     httpPort: 80
@@ -1026,7 +1043,7 @@ sentinel-omniview:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: OmniView__BaseUrl
-      value: "https://omniview.korenet.cloud"
+      value: "http://omniview.korenet.svc.cluster.local"
 
 # KoreQuantum - Valuation to Liquidity Engine
 korequantum:

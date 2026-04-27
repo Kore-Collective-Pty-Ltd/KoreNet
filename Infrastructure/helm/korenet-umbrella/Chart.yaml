@@ -1381,6 +1381,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/smart-contract-deployment
   condition: smart-contract-deployment.enabled
+- name: deployment-orchestrator
+  version: 7.7.7
+  repository: file://./charts/deployment-orchestrator
+  condition: deployment-orchestrator.enabled
 - name: banks
   version: 7.7.7
   repository: file://./charts/banks

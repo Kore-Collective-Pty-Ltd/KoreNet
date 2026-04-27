@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './TransactionHistory.css';
+import SovereignBinderButton from './SovereignBinderButton';
+import { transactionService, type TransactionSearchResponse } from '../services/api';
 
 interface User {
   email: string;
@@ -30,6 +32,8 @@ interface Transaction {
   uetr?: string;
 }
 
+type TransactionStatus = Transaction['status'];
+
 interface TransactionHistoryProps {
   user: User;
 }
@@ -59,151 +63,76 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ user }) => {
 
   const fetchTransactions = async () => {
     setLoading(true);
+    setError('');
     try {
-      const response = await fetch('https://api.korenet.cloud/api/transactions/history', {
-        headers: {
-          'Authorization': `Bearer ${user.token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setTransactions(data.transactions || []);
-      } else {
-        setError('Failed to fetch transactions');
-      }
+      const data = await transactionService.getTransactions(user.token, { limit: 200 });
+      setTransactions(mapTransactions(data));
     } catch (err) {
       console.error('Error fetching transactions:', err);
-      setTransactions(getMockTransactions());
+      setTransactions([]);
+      setError('Live transaction history is unavailable right now. No fallback data is shown.');
     } finally {
       setLoading(false);
     }
   };
 
-  const getMockTransactions = (): Transaction[] => {
-    return [
-      {
-        id: 'TXN-001',
-        type: 'bond',
-        subType: 'call',
-        amount: 1000000000,
-        currency: 'ZAR',
-        from: 'BOND-ZA-SOV-2025-001',
-        to: 'VAULT-EDDY-001',
-        status: 'completed',
-        timestamp: new Date(Date.now() - 86400000).toISOString(),
-        description: 'Bond call redemption',
-        fee: 5000,
-        pdfUrl: '/documents/bond-call-txn-001.pdf',
-        mt103: 'MT103-ZA-001-20251107',
-        uetr: 'EDB3641D585E4E1A873E6B3233388E25ABCD'
-      },
-      {
-        id: 'TXN-002',
-        type: 'crypto',
-        subType: 'transfer',
-        amount: 50000,
-        currency: 'USDT',
-        from: 'TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf',
-        to: 'TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE',
-        status: 'completed',
-        timestamp: new Date(Date.now() - 172800000).toISOString(),
-        transactionHash: '0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef',
-        description: 'USDT transfer on Tron network',
-        fee: 1.5,
-        confirmations: 27,
-        blockNumber: 58234567,
-        network: 'Tron'
-      },
-      {
-        id: 'TXN-003',
-        type: 'vault',
-        subType: 'vault-to-vault',
-        amount: 500000,
-        currency: 'EUR',
-        from: 'VAULT-EDDY-001',
-        to: 'VAULT-RECIPIENT-042',
-        status: 'completed',
-        timestamp: new Date(Date.now() - 259200000).toISOString(),
-        description: 'Inter-vault transfer',
-        fee: 250,
-        pdfUrl: '/documents/vault-transfer-txn-003.pdf'
-      },
-      {
-        id: 'TXN-004',
-        type: 'card',
-        subType: 'purchase',
-        amount: 15000,
-        currency: 'USD',
-        from: 'CARD-**** 5456',
-        to: 'Merchant ABC Corp',
-        status: 'completed',
-        timestamp: new Date(Date.now() - 345600000).toISOString(),
-        description: 'Card purchase',
-        fee: 0
-      },
-      {
-        id: 'TXN-005',
-        type: 'payment',
-        subType: 'swift',
-        amount: 250000,
-        currency: 'USD',
-        from: 'VAULT-EDDY-002',
-        to: 'Wells Fargo Bank N.A.',
-        status: 'processing',
-        timestamp: new Date(Date.now() - 3600000).toISOString(),
-        description: 'SWIFT international payment',
-        fee: 45,
-        mt103: 'MT103-US-042-20251107',
-        pdfUrl: '/documents/swift-payment-txn-005.pdf',
-        uetr: 'A1B2C3D4E5F67890ABCDEF1234567890WXYZ'
-      },
-      {
-        id: 'TXN-006',
-        type: 'bond',
-        subType: 'issue',
-        amount: 500000000,
-        currency: 'USD',
-        from: 'Kore Collective (Pty) Ltd',
-        to: 'BOND-US-CORP-2024-042',
-        status: 'completed',
-        timestamp: new Date(Date.now() - 15552000000).toISOString(),
-        description: 'Corporate bond issuance',
-        fee: 250000,
-        pdfUrl: '/documents/bond-issuance-txn-006.pdf'
-      },
-      {
-        id: 'TXN-007',
-        type: 'crypto',
-        subType: 'transfer',
-        amount: 0.5,
-        currency: 'BTC',
-        from: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
-        to: 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq',
-        status: 'completed',
-        timestamp: new Date(Date.now() - 432000000).toISOString(),
-        transactionHash: '9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b',
-        description: 'Bitcoin transfer',
-        fee: 0.0001,
-        confirmations: 6,
-        blockNumber: 812345,
-        network: 'Bitcoin'
-      },
-      {
-        id: 'TXN-008',
-        type: 'transfer',
-        subType: 'nostro',
-        amount: 1000000,
-        currency: 'ZAR',
-        from: 'Standard Bank ZA',
-        to: 'VAULT-EDDY-001',
-        status: 'failed',
-        timestamp: new Date(Date.now() - 518400000).toISOString(),
-        description: 'Nostro account transfer - failed compliance check',
-        fee: 500
-      }
-    ];
+  const mapTransactions = (response: TransactionSearchResponse): Transaction[] => {
+    return response.transactions.map((transaction) => {
+      const status = normalizeStatus(transaction.status);
+      const type = inferType(transaction);
+      const timestamp = transaction.settledAt || transaction.postedAt || transaction.createdAt || new Date(0).toISOString();
+      const from = transaction.customerName || transaction.vaultId || transaction.accountNumber || 'Unavailable';
+      const to = transaction.bankName || transaction.bankSwift || transaction.settlementReference || 'Unavailable';
+
+      return {
+        id: transaction.paymentId || transaction.settlementReference || transaction.id,
+        type,
+        subType: transaction.bankSwift ? 'swift' : undefined,
+        amount: Number(transaction.amount) || 0,
+        currency: transaction.currency || 'USD',
+        from,
+        to,
+        status,
+        timestamp,
+        description: transaction.settlementReference || transaction.bankSwift || undefined,
+        uetr: transaction.uetr,
+        mt103: transaction.paymentId,
+      };
+    });
+  };
+
+  const normalizeStatus = (status?: string): TransactionStatus => {
+    switch ((status || '').toLowerCase()) {
+      case 'completed':
+      case 'settled':
+      case 'success':
+      case 'successful':
+        return 'completed';
+      case 'pending':
+        return 'pending';
+      case 'processing':
+      case 'in_progress':
+      case 'in-progress':
+        return 'processing';
+      case 'failed':
+      case 'error':
+      case 'rejected':
+        return 'failed';
+      default:
+        return 'processing';
+    }
+  };
+
+  const inferType = (transaction: TransactionSearchResponse['transactions'][number]): Transaction['type'] => {
+    if (transaction.vaultId) {
+      return 'vault';
+    }
+
+    if (transaction.uetr || transaction.bankSwift) {
+      return 'payment';
+    }
+
+    return 'transfer';
   };
 
   const applyFilters = () => {
@@ -493,6 +422,8 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ user }) => {
             <select
               value={filters.type}
               onChange={(e) => setFilters({ ...filters, type: e.target.value })}
+              title="Transaction type filter"
+              aria-label="Transaction type filter"
             >
               <option value="all">All Types</option>
               <option value="bond">Bonds</option>
@@ -509,6 +440,8 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ user }) => {
             <select
               value={filters.status}
               onChange={(e) => setFilters({ ...filters, status: e.target.value })}
+              title="Transaction status filter"
+              aria-label="Transaction status filter"
             >
               <option value="all">All Status</option>
               <option value="completed">Completed</option>
@@ -524,6 +457,8 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ user }) => {
               type="date"
               value={filters.dateFrom}
               onChange={(e) => setFilters({ ...filters, dateFrom: e.target.value })}
+              title="Transaction start date"
+              aria-label="Transaction start date"
             />
           </div>
 
@@ -533,6 +468,8 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ user }) => {
               type="date"
               value={filters.dateTo}
               onChange={(e) => setFilters({ ...filters, dateTo: e.target.value })}
+              title="Transaction end date"
+              aria-label="Transaction end date"
             />
           </div>
         </div>
@@ -636,6 +573,16 @@ const TransactionHistory: React.FC<TransactionHistoryProps> = ({ user }) => {
                           📄
                         </button>
                       )}
+                      <SovereignBinderButton
+                        binderType="transaction"
+                        title={`${transaction.type} transaction binder`}
+                        primaryId={transaction.id}
+                        subtitle={`Historical transaction binder for ${transaction.type}`}
+                        badges={['TRANSACTION_HISTORY', transaction.status.toUpperCase(), transaction.type.toUpperCase()]}
+                        data={transaction}
+                        className="btn-download"
+                        label="Binder"
+                      />
                     </td>
                   </tr>
                 ))}

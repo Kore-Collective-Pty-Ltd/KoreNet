@@ -496,8 +496,15 @@ builder.Services.AddSingleton<KoreNet.Sentinel.Services.IAnomalyRepository, Kore
 builder.Services.AddSingleton<KoreNet.Sentinel.Services.ISentinelModeService, KoreNet.Sentinel.Services.SentinelModeService>();
 
 // GBCC authority + pipeline orchestrator — queried for bank profile verification and pipeline state
+builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IL1IngestionService, GBCC.TransactionFlow.Services.L1IngestionService>();
+builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IL2OrchestrationService, GBCC.TransactionFlow.Services.L2OrchestrationService>();
+builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IL3IntelligenceService, GBCC.TransactionFlow.Services.L3IntelligenceService>();
+builder.Services.AddScoped<GBCC.TransactionFlow.Services.IL4ReconciliationService, GBCC.TransactionFlow.Services.L4ReconciliationService>();
+builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IL5LedgerAuthorityService, GBCC.TransactionFlow.Services.L5LedgerAuthorityService>();
+builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IL6AuditService, GBCC.TransactionFlow.Services.L6AuditService>();
+builder.Services.AddScoped<GBCC.TransactionFlow.Services.IL7SovereignService, GBCC.TransactionFlow.Services.L7SovereignService>();
 builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IGbccAuthorityService, GBCC.TransactionFlow.Services.GbccAuthorityService>();
-builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IGbccPipelineOrchestrator, GBCC.TransactionFlow.Services.GbccPipelineOrchestrator>();
+builder.Services.AddScoped<GBCC.TransactionFlow.Services.IGbccPipelineOrchestrator, GBCC.TransactionFlow.Services.GbccPipelineOrchestrator>();
 
 // Genesis anchor repository — queried for SEALED epoch state
 builder.Services.AddSingleton<KoreNet.Genesis.IGenesisAnchorRepository>(sp =>
@@ -1675,8 +1682,7 @@ builder.Services.AddHostedService<KoreNet.API.Services.GlobalPaymentResyncServic
 // 5. Provides public API for credential retrieval, BIC lookups, BIN lookups
 // Production credentials from: master_credentials_*, infrastructure_credentials_*, card_credentials_*
 // ═══════════════════════════════════════════════════════════════════════════════
-// Run EF Core migrations before CredentialRegistryService queries the credential_registry table
-builder.Services.AddHostedService<KoreNet.Persistence.Postgres.DbMigratorHostedService<Fabric.Data.Data.FabricDbContext>>();
+// FabricDb migrations are owned by the dedicated migration-runner workload.
 builder.Services.AddHostedService<KoreNet.API.Services.CorePlatform.CredentialRegistryService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ICredentialRegistryService>(provider =>
     provider.GetRequiredService<KoreNet.API.Services.CorePlatform.CredentialRegistryService>());
@@ -2013,12 +2019,12 @@ try
     var validationTask = Task.Run(() => app.ValidateProductionMode(), cts.Token);
     if (!validationTask.Wait(TimeSpan.FromSeconds(10)))
     {
-        Console.WriteLine("SimulationGuard: Startup validation timed out after 10s - continuing startup");
+        throw new TimeoutException("SimulationGuard: Startup validation timed out after 10s");
     }
 }
 catch (Exception ex)
 {
-    Console.WriteLine($"SimulationGuard: Startup validation error: {ex.Message} - continuing startup");
+    throw new InvalidOperationException($"SimulationGuard: Startup validation failed. Refusing to continue startup. {ex.Message}", ex);
 }
 
 app.UseRateLimiter();

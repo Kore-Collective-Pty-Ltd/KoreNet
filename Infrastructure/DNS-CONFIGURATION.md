@@ -3,49 +3,65 @@
 ## Overview
 KoreNet DNS is managed through Azure Public DNS zones. All korenet.cloud subdomains point to the production Kubernetes ingress controller IP.
 
-## Current Production IP
-**Ingress Controller IP: 4.157.37.241** (LOCKED - DO NOT CHANGE)
+## Current Production IPs
+**Verified public app front door: 52.226.139.55**
 
-> **IMPORTANT**: This static IP is permanently locked for all korenet.cloud and korenet.vip domains.
-> Any changes to this IP require explicit authorization from infrastructure administrators.
+This is the currently verified public endpoint for:
+- api.korenet.cloud
+- korenation.korenet.cloud
+- rrr.korenet.cloud
+- sahara.korenet.cloud
+
+**Stale DNS target observed in live resolution: 20.36.34.132**
+
+That address currently returns `503` for `api.korenet.cloud` and `404` for the named app hosts above, so it should not remain the authoritative A-record target for those services.
+
+> **IMPORTANT**: Do not treat a single historic IP as authoritative for every public host.
+> The verified working public front door for the app hosts above is `52.226.139.55`.
 
 ## DNS A Records (Azure DNS)
 The following A records are configured in Azure DNS (resource group: korenetprod, zone: korenet.cloud):
 
-### Core Services
-- @ (root) → 4.157.37.241
-- api.korenet.cloud → 4.157.37.241
-- vault.korenet.cloud → 4.157.37.241
-- admin.korenet.cloud → 4.157.37.241
-- monitor.korenet.cloud → 4.157.37.241
-- settlement.korenet.cloud → 4.157.37.241
-- openbanking.korenet.cloud → 4.157.37.241
+### Verified Public App Hosts
+- api.korenet.cloud → 52.226.139.55
+- korenation.korenet.cloud → 52.226.139.55
+- rrr.korenet.cloud → 52.226.139.55
+- sahara.korenet.cloud → 52.226.139.55
+
+### Pending Verification / Redeploy
+- credential-lifecycle.korenet.cloud → ingress host should be maintained in Azure DNS, but current public probes return `404` across all known candidate front doors. Apply the Helm chart fix and redeploy before treating this host as live.
+
+### Historical / Other Records
+- @ (root) → managed separately
+- vault.korenet.cloud → managed separately
+- admin.korenet.cloud → managed separately
+- monitor.korenet.cloud → managed separately
+- settlement.korenet.cloud → managed separately
+- openbanking.korenet.cloud → managed separately
 
 ### Additional Services
-- hooks.korenet.cloud → 4.157.37.241
-- control.korenet.cloud → 4.157.37.241
-- command.korenet.cloud → 4.157.37.241
-- payments.korenet.cloud → 4.157.37.241
-- quest.korenet.cloud → 4.157.37.241
-- koretreasury.korenet.cloud → 4.157.37.241
-- sentinel.korenet.cloud → 4.157.37.241
-- governance.korenet.cloud → 4.157.37.241
-- compliance.korenet.cloud → 4.157.37.241
-- bitcoin.korenet.cloud → 4.157.37.241
-- btc.korenet.cloud → 4.157.37.241
-- globalmesh.korenet.cloud → 4.157.37.241
-- sahara.korenet.cloud → 4.157.37.241
-- rrr.korenet.cloud → 4.157.37.241
-- korehq.korenet.cloud → 4.157.37.241
-- one.korenet.cloud → 4.157.37.241
-- bastion.korenet.cloud → 4.157.37.241
-- benjii.korenet.cloud → 4.157.37.241
-- crypto.korenet.cloud → 4.157.37.241
-- cryptohost.korenet.cloud → 4.157.37.241
-- explorer.korenet.cloud → 4.157.37.241
-- korechain.korenet.cloud → 4.157.37.241
-- mail.korenet.cloud → 4.157.37.241
-- www.korenet.cloud → 4.157.37.241
+- hooks.korenet.cloud → verify before update
+- control.korenet.cloud → verify before update
+- command.korenet.cloud → verify before update
+- payments.korenet.cloud → verify before update
+- quest.korenet.cloud → verify before update
+- koretreasury.korenet.cloud → verify before update
+- sentinel.korenet.cloud → verify before update
+- governance.korenet.cloud → verify before update
+- compliance.korenet.cloud → verify before update
+- bitcoin.korenet.cloud → verify before update
+- btc.korenet.cloud → verify before update
+- globalmesh.korenet.cloud → verify before update
+- korehq.korenet.cloud → verify before update
+- one.korenet.cloud → verify before update
+- bastion.korenet.cloud → verify before update
+- benjii.korenet.cloud → verify before update
+- crypto.korenet.cloud → verify before update
+- cryptohost.korenet.cloud → verify before update
+- explorer.korenet.cloud → verify before update
+- korechain.korenet.cloud → verify before update
+- mail.korenet.cloud → verify before update
+- www.korenet.cloud → verify before update
 
 ## Verification Commands
 Verify DNS resolution using Azure or Google DNS:
@@ -66,7 +82,7 @@ az network dns record-set a list \
   --output table
 ```
 
-All should return: 4.157.37.241
+Verified app hosts should return: 52.226.139.55
 
 ## Comprehensive DNS Testing Script
 Use the monitoring script: `/home/ubuntu/repos/KoreNet/scripts/monitor-dns-resolution.py`

@@ -58,18 +58,29 @@ contract KoreCoin is ERC20, ERC20Burnable, ERC20Permit, ERC20Votes, Pausable, Ac
         emit BlacklistUpdated(account, banned);
     }
 
-    function _update(address from, address to, uint256 value)
+    function _beforeTokenTransfer(address from, address to, uint256 amount)
         internal
-        override(ERC20, ERC20Votes)
+        override(ERC20)
         whenNotPaused
     {
         if (from != address(0) && blacklisted[from]) revert Blacklisted(from);
         if (to   != address(0) && blacklisted[to])   revert Blacklisted(to);
-        super._update(from, to, value);
+        super._beforeTokenTransfer(from, to, amount);
     }
 
-    function nonces(address owner_) public view override(ERC20Permit, Nonces) returns (uint256) {
-        return super.nonces(owner_);
+    function _afterTokenTransfer(address from, address to, uint256 amount)
+        internal
+        override(ERC20, ERC20Votes)
+    {
+        super._afterTokenTransfer(from, to, amount);
+    }
+
+    function _mint(address to, uint256 amount) internal override(ERC20, ERC20Votes) {
+        super._mint(to, amount);
+    }
+
+    function _burn(address account, uint256 amount) internal override(ERC20, ERC20Votes) {
+        super._burn(account, amount);
     }
 
     function clock() public view override returns (uint48) { return uint48(block.timestamp); }

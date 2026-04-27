@@ -38,4 +38,41 @@ spec:
                 name: {{ include "korechain-blockscout.fullname" . }}-frontend
                 port:
                   number: {{ .Values.frontend.service.port }}
+{{- if .Values.ingress.aliasHosts }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "korechain-blockscout.fullname" . }}-aliases
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "korechain-blockscout.labels" . | nindent 4 }}
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/permanent-redirect: https://{{ .Values.ingress.host }}$request_uri
+spec:
+  {{- if .Values.ingress.className }}
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- end }}
+  tls:
+    - hosts:
+        {{- range .Values.ingress.aliasHosts }}
+        - {{ . | quote }}
+        {{- end }}
+      secretName: {{ .Values.ingress.tls.secretName }}
+  rules:
+    {{- range .Values.ingress.aliasHosts }}
+    - host: {{ . | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "korechain-blockscout.fullname" $ }}-frontend
+                port:
+                  number: {{ $.Values.frontend.service.port }}
+    {{- end }}
+{{- end }}
 {{- end }}

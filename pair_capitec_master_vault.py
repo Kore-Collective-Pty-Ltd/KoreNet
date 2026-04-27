@@ -48,7 +48,7 @@ def pair_capitec_with_master_vault():
         "bankName": "Capitec Business",
         "swiftCode": "CABLZAJJ",
         "accountNumber": "1053597150",
-        "branchCode": "450105",
+        "branchCode": "470010",
         "accountHolder": "KORE COLLECTIVE (PTY)LTD",
         "accountType": "business",
     }

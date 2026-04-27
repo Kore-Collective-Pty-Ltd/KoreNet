@@ -351,7 +351,8 @@ async function deployPrivateKorestablePairs() {
       seedCode: "M0",
       symbol: "M0/KUSDv2",
       defaultSeedBaseUnits: "1000000",
-      defaultSeedKoreStableUnits: "1000000",
+      defaultPegBaseUnits: "1",
+      defaultPegKoreStableUnits: "1",
       token: await ensurePairTokenAddress({
         networkName,
         envAddress: process.env.PRIVATE_M0_ADDRESS,
@@ -367,7 +368,8 @@ async function deployPrivateKorestablePairs() {
       seedCode: "M1",
       symbol: "M1/KUSDv2",
       defaultSeedBaseUnits: "1000000",
-      defaultSeedKoreStableUnits: "1000000",
+      defaultPegBaseUnits: "1",
+      defaultPegKoreStableUnits: "1",
       token: await ensurePairTokenAddress({
         networkName,
         envAddress: process.env.PRIVATE_M1_ADDRESS,
@@ -383,7 +385,8 @@ async function deployPrivateKorestablePairs() {
       seedCode: "M2",
       symbol: "M2/KUSDv2",
       defaultSeedBaseUnits: "1000000",
-      defaultSeedKoreStableUnits: "1000000",
+      defaultPegBaseUnits: "1",
+      defaultPegKoreStableUnits: "1",
       token: await ensurePairTokenAddress({
         networkName,
         envAddress: process.env.PRIVATE_M2_ADDRESS,
@@ -399,7 +402,8 @@ async function deployPrivateKorestablePairs() {
       seedCode: "M3",
       symbol: "M3/KUSDv2",
       defaultSeedBaseUnits: "1000000",
-      defaultSeedKoreStableUnits: "1000000",
+      defaultPegBaseUnits: "1",
+      defaultPegKoreStableUnits: "1",
       token: await ensurePairTokenAddress({
         networkName,
         envAddress: process.env.PRIVATE_M3_ADDRESS,
@@ -415,7 +419,8 @@ async function deployPrivateKorestablePairs() {
       seedCode: "M4",
       symbol: "M4/KUSDv2",
       defaultSeedBaseUnits: "1000000",
-      defaultSeedKoreStableUnits: "1000000",
+      defaultPegBaseUnits: "1",
+      defaultPegKoreStableUnits: "1",
       token: await ensurePairTokenAddress({
         networkName,
         envAddress: process.env.PRIVATE_M4_ADDRESS,
@@ -431,7 +436,8 @@ async function deployPrivateKorestablePairs() {
       seedCode: "USDC",
       symbol: "USDC/KUSDv2",
       defaultSeedBaseUnits: "1000000",
-      defaultSeedKoreStableUnits: "1000000",
+      defaultPegBaseUnits: "1",
+      defaultPegKoreStableUnits: "1",
       token: await ensurePairTokenAddress({
         networkName,
         envAddress: process.env.PRIVATE_USDC_ADDRESS,
@@ -447,7 +453,8 @@ async function deployPrivateKorestablePairs() {
       seedCode: "USDT",
       symbol: "USDT/KUSDv2",
       defaultSeedBaseUnits: "1000000",
-      defaultSeedKoreStableUnits: "1000000",
+      defaultPegBaseUnits: "1",
+      defaultPegKoreStableUnits: "1",
       token: await ensurePairTokenAddress({
         networkName,
         envAddress: process.env.PRIVATE_USDT_ADDRESS,
@@ -463,7 +470,8 @@ async function deployPrivateKorestablePairs() {
       seedCode: "TRC20",
       symbol: "TRC20/KUSDv2",
       defaultSeedBaseUnits: "1000000",
-      defaultSeedKoreStableUnits: "1000000",
+      defaultPegBaseUnits: "1",
+      defaultPegKoreStableUnits: "1",
       token: await ensurePairTokenAddress({
         networkName,
         envAddress: process.env.PRIVATE_TRC20_ADDRESS,
@@ -479,7 +487,8 @@ async function deployPrivateKorestablePairs() {
       seedCode: "BTC",
       symbol: "BTC/KUSDv2",
       defaultSeedBaseUnits: "100",
-      defaultSeedKoreStableUnits: "1000000",
+      defaultPegBaseUnits: "1",
+      defaultPegKoreStableUnits: "10000",
       token: await ensurePairTokenAddress({
         networkName,
         envAddress: process.env.PRIVATE_BTC_ADDRESS,
@@ -495,7 +504,8 @@ async function deployPrivateKorestablePairs() {
       seedCode: "KOREBTC",
       symbol: "KoreBTC/KUSDv2",
       defaultSeedBaseUnits: "100",
-      defaultSeedKoreStableUnits: "1000000",
+      defaultPegBaseUnits: "1",
+      defaultPegKoreStableUnits: "10000",
       token: await ensurePairTokenAddress({
         networkName,
         envAddress: process.env.PRIVATE_KOREBTC_ADDRESS,
@@ -511,7 +521,8 @@ async function deployPrivateKorestablePairs() {
       seedCode: "XRP",
       symbol: "XRP/KUSDv2",
       defaultSeedBaseUnits: "1000000",
-      defaultSeedKoreStableUnits: "1000000",
+      defaultPegBaseUnits: "1",
+      defaultPegKoreStableUnits: "1",
       token: await ensurePairTokenAddress({
         networkName,
         envAddress: process.env.PRIVATE_XRP_ADDRESS,
@@ -592,6 +603,7 @@ async function deployPrivateKorestablePairs() {
         getErc20Metadata(pairDefinition.token),
         getErc20Metadata(koreStableAddress),
       ]);
+      const pegPlan = getPegPlan(pairDefinition);
       const seedPlan = getSeedPlan(pairDefinition);
       const baseAmount = ethers.parseUnits(seedPlan.baseUnits, baseMeta.decimals);
       const quoteAmount = ethers.parseUnits(seedPlan.quoteUnits, quoteMeta.decimals);
@@ -634,8 +646,20 @@ async function deployPrivateKorestablePairs() {
         baseToken: pairDefinition.token,
         baseSymbol: baseMeta.symbol,
         pricingModel: "constant-product",
-        pegPolicy: "no-hard-peg; initial price comes from seeded reserves",
+        pegPolicy: "soft-pegged-around-korestable via configured reserve ratio",
+        pegBaseUnits: pegPlan.baseUnits,
+        pegKoreStableUnits: pegPlan.koreStableUnits,
+        pegSource: pegPlan.source,
+        expectedPegKoreStablePerBaseUnit: toRatioString(
+          BigInt(pegPlan.koreStableUnits),
+          BigInt(pegPlan.baseUnits)
+        ),
+        expectedPegBaseUnitsPerKoreStable: toRatioString(
+          BigInt(pegPlan.baseUnits),
+          BigInt(pegPlan.koreStableUnits)
+        ),
         reserveRatioBaseToKoreStable: `${seedPlan.baseUnits}:${seedPlan.quoteUnits}`,
+        liquidityRatioSource: seedPlan.source,
         impliedKoreStablePerBaseUnit: toWholeUnitRatioString({
           numeratorAmount: quoteAmount,
           numeratorDecimals: quoteMeta.decimals,

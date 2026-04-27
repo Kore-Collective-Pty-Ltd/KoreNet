@@ -2,6 +2,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using KORS.GoLive.Module.Models;
 using Microsoft.Extensions.Logging;
+using System.Text.Json;
 
 namespace KORS.GoLive.Module.Services;
 
@@ -25,15 +26,21 @@ public class GlobalEntityMergeService : IGlobalEntityMergeService
     private readonly ILickSigner _lickSigner;
     private readonly IAuditTrail _auditTrail;
     private readonly ILogger<GlobalEntityMergeService> _logger;
+    private readonly HttpClient _httpClient;
+    private readonly Microsoft.Extensions.Configuration.IConfiguration _config;
 
     public GlobalEntityMergeService(
         ILickSigner lickSigner,
         IAuditTrail auditTrail,
-        ILogger<GlobalEntityMergeService> logger)
+        ILogger<GlobalEntityMergeService> logger,
+        HttpClient httpClient,
+        Microsoft.Extensions.Configuration.IConfiguration config)
     {
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
         _logger = logger;
+        _httpClient = httpClient;
+        _config = config;
     }
 
     public async Task<GlobalEntityMergeResult> MergeAllEntitiesAsync(
@@ -114,10 +121,13 @@ public class GlobalEntityMergeService : IGlobalEntityMergeService
             LickSignature = _lickSigner.Sign($"GLOBAL_MERGE:{deployment.TotalBanks}:{allSynced}:{now:O}", ts)
         };
 
+        result.VerificationEvidence = await VerifyEntityMergeEvidenceAsync(result, ct);
+
         await _auditTrail.LogAsync("GlobalEntityMergeComplete", new
         {
             result.MergeId,
             result.AllEntitiesSynced,
+            Verified = result.VerificationEvidence.IsVerified,
             TotalEntitiesMerged = details.Sum(d => d.SyncedEntities),
             result.AccountsMerged,
             result.VaultsMerged,
@@ -141,5 +151,66 @@ public class GlobalEntityMergeService : IGlobalEntityMergeService
             SyncedEntities: totalEntities,
             FailedEntities: 0,
             SyncStatus: "SYNCED");
+    }
+
+    private async Task<GlobalEntityMergeEvidence> VerifyEntityMergeEvidenceAsync(
+        GlobalEntityMergeResult result,
+        CancellationToken ct)
+    {
+        var orchestratorUrl = _config["GoLiveEndpoints:KoreOrchestrator"]
+            ?? _config["SystemEndpoints:KoreOrchestrator"]
+            ?? _config["GoLive:OrchestratorBaseUrl"]
+            ?? Environment.GetEnvironmentVariable("KORE_ORCHESTRATOR_URL")
+            ?? "http://kore-orchestrator:5010";
+
+        var request = new GlobalEntityMergeVerificationRequest
+        {
+            AccountsMerged = result.AccountsMerged,
+            VaultsMerged = result.VaultsMerged,
+            CorridorsMerged = result.CorridorsMerged,
+            ConnectorsMerged = result.ConnectorsMerged,
+            UetrRailsMerged = result.UetrRailsMerged,
+            UvRailsMerged = result.UvRailsMerged,
+            LedgerRailsMerged = result.LedgerRailsMerged,
+            AllEntitiesSynced = result.AllEntitiesSynced,
+            Omega777Synced = result.Omega777Synced
+        };
+
+        var response = await _httpClient.PostAsync(
+            $"{orchestratorUrl}/api/v1/golive/global-entity-merge/evidence",
+            new StringContent(JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json"),
+            ct);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(
+                $"Global entity merge evidence returned HTTP {response.StatusCode}.");
+        }
+
+        var content = await response.Content.ReadAsStringAsync(ct);
+        var evidence = JsonSerializer.Deserialize<GlobalEntityMergeEvidence>(content,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+            ?? throw new InvalidOperationException("Global entity merge evidence response could not be parsed.");
+
+        if (!evidence.IsVerified)
+        {
+            throw new InvalidOperationException(
+                $"Global entity merge evidence rejected the merge: {evidence.FailureReason}");
+        }
+
+        if (evidence.VerifiedAccountsMerged != result.AccountsMerged
+            || evidence.VerifiedVaultsMerged != result.VaultsMerged
+            || evidence.VerifiedCorridorsMerged != result.CorridorsMerged
+            || evidence.VerifiedConnectorsMerged != result.ConnectorsMerged
+            || evidence.VerifiedUetrRailsMerged != result.UetrRailsMerged
+            || evidence.VerifiedUvRailsMerged != result.UvRailsMerged
+            || evidence.VerifiedLedgerRailsMerged != result.LedgerRailsMerged
+            || evidence.AllEntitiesSynced != result.AllEntitiesSynced
+            || evidence.Omega777Synced != result.Omega777Synced)
+        {
+            throw new InvalidOperationException("Global entity merge evidence does not reconcile with computed merge totals.");
+        }
+
+        return evidence;
     }
 }
