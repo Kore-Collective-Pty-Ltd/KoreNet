@@ -2,7 +2,13 @@ param(
     [string]$BundleDate = '2026-04-27',
     [switch]$VerifyOnly,
     [switch]$ShowDrift,
-    [switch]$RefreshThenVerify
+    [switch]$RefreshThenVerify,
+    [switch]$Strict,
+    [string]$DriftOutputPath = '',
+    [switch]$WhatIf,
+    [switch]$Lint,
+    [switch]$Summary,
+    [switch]$ValidateSources
 )
 
 $ErrorActionPreference = 'Stop'
@@ -189,7 +195,8 @@ $sourceAnchors = @(
     '5b_dtc_comprehensive_release_results.json',
     'run_grant_packs.py',
     'src\KoreNet.TreasuryGrant\Models\TreasuryGrantModels.cs',
-    'src\KoreNet.TreasuryGrant\Engines\DevelopmentGrantEngine.cs'
+    'src\KoreNet.TreasuryGrant\Engines\DevelopmentGrantEngine.cs',
+    '_seed_sync_tables.py'
 )
 
 $requiredReports = @(
@@ -198,8 +205,62 @@ $requiredReports = @(
     "docs\reports\mock_pack_templates_$BundleDate.json",
     "docs\reports\issued_records_registry_summary_$BundleDate.md",
     "docs\reports\issued_records_bundle_wrapper_$BundleDate.rtf",
-    "docs\reports\issued_records_extension_playbook_$BundleDate.md"
+    "docs\reports\issued_records_extension_playbook_$BundleDate.md",
+    "docs\reports\issued_records_bundle_changelog_$BundleDate.md"
 )
+
+if ($Strict) {
+    $strictPaths = @(
+        ($sourceAnchors | ForEach-Object { $_ })
+        ($requiredReports | ForEach-Object { $_ })
+        "docs\reports\issued_records_hash_registry_$BundleDate.md"
+        "docs\reports\issued_records_bundle_index_$BundleDate.md"
+        "docs\reports\issued_record_group_scaffold_$BundleDate.md"
+        "docs\reports\issued_records_bundle_changelog_$BundleDate.md"
+    )
+    $missingFiles = @()
+    foreach ($p in $strictPaths) {
+        $fullP = Join-Path $workspaceRoot $p
+        if (-not (Test-Path -LiteralPath $fullP)) {
+            $missingFiles += $p
+        }
+    }
+    if ($missingFiles.Count -gt 0) {
+        [pscustomobject]@{
+            Strict = $true
+            AllPresent = $false
+            MissingCount = $missingFiles.Count
+            MissingFiles = $missingFiles
+        } | ConvertTo-Json -Depth 3 -Compress | Write-Output
+        exit 1
+    }
+    [pscustomobject]@{
+        Strict = $true
+        AllPresent = $true
+        MissingCount = 0
+        MissingFiles = @()
+    } | ConvertTo-Json -Depth 3 -Compress | Write-Output
+}
+
+if ($WhatIf) {
+    $wouldWrite = @(
+        "docs\reports\issued_records_hash_registry_$BundleDate.md",
+        "docs\reports\issued_records_bundle_index_$BundleDate.md"
+    )
+    $sourcesFound = @()
+    $sourcesMissing = @()
+    foreach ($sa in $sourceAnchors) {
+        $fullSa = Join-Path $workspaceRoot $sa
+        if (Test-Path -LiteralPath $fullSa) { $sourcesFound += $sa } else { $sourcesMissing += $sa }
+    }
+    [pscustomobject]@{
+        WhatIf        = $true
+        WouldWrite    = $wouldWrite
+        SourcesFound  = $sourcesFound
+        SourcesMissing = $sourcesMissing
+    } | ConvertTo-Json -Depth 4 -Compress | Write-Output
+    exit 0
+}
 
 foreach ($path in $sourceAnchors + $requiredReports) {
     $null = Get-RequiredFile -WorkspaceRoot $workspaceRoot -RelativePath $path
@@ -207,6 +268,133 @@ foreach ($path in $sourceAnchors + $requiredReports) {
 
 $hashRegistryPath = Join-Path $reportsRoot "issued_records_hash_registry_$BundleDate.md"
 $bundleIndexPath = Join-Path $reportsRoot "issued_records_bundle_index_$BundleDate.md"
+
+if ($Lint) {
+    $lintFiles = @(
+        "docs\reports\issued_records_redacted_inventory_$BundleDate.md",
+        "docs\reports\issued_records_compliance_checklist_$BundleDate.md",
+        "docs\reports\issued_records_registry_summary_$BundleDate.md",
+        "docs\reports\issued_records_bundle_index_$BundleDate.md",
+        "docs\reports\issued_records_extension_playbook_$BundleDate.md",
+        "docs\reports\issued_records_bundle_changelog_$BundleDate.md"
+    )
+    $jsonFiles = @(
+        "docs\reports\mock_pack_templates_$BundleDate.json"
+    )
+    $placeholderPattern = '<[A-Za-z0-9][A-Za-z0-9 _-]*>'
+    $placeholderHits = @()
+    foreach ($lf in $lintFiles) {
+        $fullLf = Join-Path $workspaceRoot $lf
+        if (Test-Path -LiteralPath $fullLf) {
+            $lineNumber = 0
+            foreach ($line in (Get-Content -LiteralPath $fullLf)) {
+                $lineNumber++
+                if ($line -match $placeholderPattern) {
+                    $placeholderHits += [pscustomobject]@{ File = $lf; Line = $lineNumber; Text = $line.Trim() }
+                }
+            }
+        }
+    }
+    $jsonErrors = @()
+    foreach ($jf in $jsonFiles) {
+        $fullJf = Join-Path $workspaceRoot $jf
+        if (Test-Path -LiteralPath $fullJf) {
+            try {
+                $null = Get-Content -LiteralPath $fullJf -Raw | ConvertFrom-Json
+            } catch {
+                $jsonErrors += [pscustomobject]@{ File = $jf; Error = $_.Exception.Message }
+            }
+        }
+    }
+    $clean = ($placeholderHits.Count -eq 0 -and $jsonErrors.Count -eq 0)
+    [pscustomobject]@{
+        Lint           = $true
+        PlaceholderHits = $placeholderHits
+        JsonErrors     = $jsonErrors
+        Clean          = $clean
+    } | ConvertTo-Json -Depth 4 -Compress | Write-Output
+    if (-not $clean) { exit 1 }
+    exit 0
+}
+
+if ($Summary) {
+    $allBundleRelPaths = @(
+        "docs\reports\issued_records_redacted_inventory_$BundleDate.md",
+        "docs\reports\issued_records_compliance_checklist_$BundleDate.md",
+        "docs\reports\mock_pack_templates_$BundleDate.json",
+        "docs\reports\issued_records_registry_summary_$BundleDate.md",
+        "docs\reports\issued_records_hash_registry_$BundleDate.md",
+        "docs\reports\issued_records_bundle_index_$BundleDate.md",
+        "docs\reports\issued_records_bundle_wrapper_$BundleDate.rtf",
+        "docs\reports\issued_records_extension_playbook_$BundleDate.md",
+        "docs\reports\issued_record_group_scaffold_$BundleDate.md",
+        "docs\reports\issued_records_bundle_changelog_$BundleDate.md"
+    )
+    $fileStatuses = @()
+    foreach ($rel in $allBundleRelPaths) {
+        $full = Join-Path $workspaceRoot $rel
+        $exists = Test-Path -LiteralPath $full
+        $sizeBytes = if ($exists) { (Get-Item -LiteralPath $full).Length } else { $null }
+        $lastModified = if ($exists) { (Get-Item -LiteralPath $full).LastWriteTime.ToString('yyyy-MM-ddTHH:mm:ss') } else { $null }
+        $fileStatuses += [pscustomobject]@{
+            File         = $rel
+            Present      = $exists
+            SizeBytes    = $sizeBytes
+            LastModified = $lastModified
+        }
+    }
+    $sourceStatuses = @()
+    foreach ($sa in $sourceAnchors) {
+        $full = Join-Path $workspaceRoot $sa
+        $exists = Test-Path -LiteralPath $full
+        $sourceStatuses += [pscustomobject]@{ File = $sa; Present = $exists }
+    }
+    [pscustomobject]@{
+        Summary         = $true
+        BundleDate      = $BundleDate
+        BundleFileCount = $allBundleRelPaths.Count
+        SourceCount     = $sourceAnchors.Count
+        CoverageGroups  = 4
+        Files           = $fileStatuses
+        Sources         = $sourceStatuses
+    } | ConvertTo-Json -Depth 5 -Compress | Write-Output
+    exit 0
+}
+
+if ($ValidateSources) {
+    $checks = @()
+    foreach ($sa in $sourceAnchors) {
+        $full = Join-Path $workspaceRoot $sa
+        $exists = Test-Path -LiteralPath $full
+        if (-not $exists) {
+            $checks += [pscustomobject]@{ File = $sa; Type = 'missing'; Valid = $false; Error = 'File not found' }
+            continue
+        }
+        $ext = [System.IO.Path]::GetExtension($sa).ToLower()
+        if ($ext -eq '.json') {
+            try {
+                $null = Get-Content -LiteralPath $full -Raw | ConvertFrom-Json
+                $checks += [pscustomobject]@{ File = $sa; Type = 'json'; Valid = $true; Error = $null }
+            } catch {
+                $checks += [pscustomobject]@{ File = $sa; Type = 'json'; Valid = $false; Error = $_.Exception.Message }
+            }
+        } elseif ($ext -in @('.py', '.cs')) {
+            $content = Get-Content -LiteralPath $full -Raw
+            $nonEmpty = ($null -ne $content -and $content.Trim().Length -gt 0)
+            $checks += [pscustomobject]@{ File = $sa; Type = $ext.TrimStart('.'); Valid = $nonEmpty; Error = if ($nonEmpty) { $null } else { 'File is empty' } }
+        } else {
+            $checks += [pscustomobject]@{ File = $sa; Type = $ext.TrimStart('.'); Valid = $true; Error = $null }
+        }
+    }
+    $allValid = ($checks | Where-Object { -not $_.Valid }).Count -eq 0
+    [pscustomobject]@{
+        ValidateSources = $true
+        Checks          = $checks
+        AllValid        = $allValid
+    } | ConvertTo-Json -Depth 4 -Compress | Write-Output
+    if (-not $allValid) { exit 1 }
+    exit 0
+}
 
 $bundleFiles = @(
     "docs/reports/issued_records_redacted_inventory_$BundleDate.md",
@@ -217,7 +405,8 @@ $bundleFiles = @(
     "docs/reports/issued_records_bundle_index_$BundleDate.md",
     "docs/reports/issued_records_bundle_wrapper_$BundleDate.rtf",
     "docs/reports/issued_records_extension_playbook_$BundleDate.md",
-    "docs/reports/issued_record_group_scaffold_$BundleDate.md"
+    "docs/reports/issued_record_group_scaffold_$BundleDate.md",
+    "docs/reports/issued_records_bundle_changelog_$BundleDate.md"
 )
 
 $bundleIndexContent = @(
@@ -240,6 +429,7 @@ $bundleIndexContent = @(
     "| ``$($bundleFiles[6])`` | RTF handoff wrapper |",
     "| ``$($bundleFiles[7])`` | Safe extension procedure |",
     "| ``$($bundleFiles[8])`` | Reusable record-group scaffold |",
+    "| ``$($bundleFiles[9])`` | Running audit log of bundle changes |",
     '',
     '## Coverage Map',
     '',
@@ -248,6 +438,7 @@ $bundleIndexContent = @(
     '| Citibank | Yes | Yes | Yes | Yes |',
     '| JPMorgan | Yes | Yes | Yes | Yes |',
     '| Australia grant/vault-only | Yes | Yes | Yes | Yes |',
+    '| KoreNet Internal Ledger | Yes | Yes | Yes | Yes |',
     '',
     '## Handling Notes',
     '',
@@ -271,7 +462,8 @@ $hashedReports = @(
     "docs\reports\issued_records_bundle_index_$BundleDate.md",
     "docs\reports\issued_records_bundle_wrapper_$BundleDate.rtf",
     "docs\reports\issued_records_extension_playbook_$BundleDate.md",
-    "docs\reports\issued_record_group_scaffold_$BundleDate.md"
+    "docs\reports\issued_record_group_scaffold_$BundleDate.md",
+    "docs\reports\issued_records_bundle_changelog_$BundleDate.md"
 )
 $reportRows = Get-HashRows -WorkspaceRoot $workspaceRoot -RelativePaths $hashedReports
 
@@ -311,12 +503,17 @@ if ($RefreshThenVerify) {
     $hashRegistryMatches = $normalizedHashRegistryActual -eq $normalizedHashRegistryExpected
     $drift = @()
 
-    if ($ShowDrift -and -not $bundleIndexMatches) {
+    if (($ShowDrift -or $DriftOutputPath) -and -not $bundleIndexMatches) {
         $drift += New-DriftReport -Label 'BundleIndex' -Actual $normalizedBundleIndexActual -Expected $normalizedBundleIndexExpected
     }
 
-    if ($ShowDrift -and -not $hashRegistryMatches) {
+    if (($ShowDrift -or $DriftOutputPath) -and -not $hashRegistryMatches) {
         $drift += New-DriftReport -Label 'HashRegistry' -Actual $normalizedHashRegistryActual -Expected $normalizedHashRegistryExpected
+    }
+
+    if ($drift.Count -gt 0) {
+        $driftTarget = if ($DriftOutputPath) { $DriftOutputPath } else { Join-Path $reportsRoot "issued_records_drift_report_$BundleDate.json" }
+        $drift | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $driftTarget -Encoding UTF8
     }
 
     [pscustomobject]@{
@@ -347,12 +544,17 @@ if ($VerifyOnly) {
     $hashRegistryMatches = $normalizedHashRegistryActual -eq $normalizedHashRegistryExpected
 
     $drift = @()
-    if ($ShowDrift -and -not $bundleIndexMatches) {
+    if (($ShowDrift -or $DriftOutputPath) -and -not $bundleIndexMatches) {
         $drift += New-DriftReport -Label 'BundleIndex' -Actual $normalizedBundleIndexActual -Expected $normalizedBundleIndexExpected
     }
 
-    if ($ShowDrift -and -not $hashRegistryMatches) {
+    if (($ShowDrift -or $DriftOutputPath) -and -not $hashRegistryMatches) {
         $drift += New-DriftReport -Label 'HashRegistry' -Actual $normalizedHashRegistryActual -Expected $normalizedHashRegistryExpected
+    }
+
+    if ($drift.Count -gt 0) {
+        $driftTarget = if ($DriftOutputPath) { $DriftOutputPath } else { Join-Path $reportsRoot "issued_records_drift_report_$BundleDate.json" }
+        $drift | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $driftTarget -Encoding UTF8
     }
 
     (New-VerifyResult -BundleDate $BundleDate -BundleIndexMatches $bundleIndexMatches -HashRegistryMatches $hashRegistryMatches -SourceCount $sourceRows.Count -ReportCount $reportRows.Count -Drift $drift) | ConvertTo-Json -Depth 6 -Compress | Write-Output
