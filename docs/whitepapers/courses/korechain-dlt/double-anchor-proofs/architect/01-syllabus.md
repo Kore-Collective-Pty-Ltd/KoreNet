@@ -14,9 +14,8 @@ This syllabus is the contract between candidate, faculty, and Board of Examiners
 2. Merkle root construction and witness retention.
 3. Inclusion/exclusion proof production and verification.
 4. Proof retention, rotation, and revocation.
-5. Cross-ledger reconciliation with cryptographic witness.
+5. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 6. Audit-chain integrity under institutional review.
-7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 
 ## 3. Credential Identification
 
@@ -76,7 +75,7 @@ The candidate creates the sovereign meaning of `ExclusionProof` in `KoreChain`, 
 
 ### LO-DAP-X-05 - ProofRetentionPolicy. *(Evaluate)*
 
-The candidate evaluates the sovereign meaning of `ProofRetentionPolicy` in `KoreChain.Validators`, explains how it supports the doctrinal pillar 'Cross-ledger reconciliation with cryptographic witness.', and can defend the evidence or operational consequence implied by the concept description: Retention schedule for proof artefacts per asset class..
+The candidate evaluates the sovereign meaning of `ProofRetentionPolicy` in `KoreChain.Validators`, explains how it supports the doctrinal pillar 'Proof retention, rotation, and revocation.', and can defend the evidence or operational consequence implied by the concept description: Retention schedule for proof artefacts per asset class..
 
 ### LO-DAP-X-06 - ProofRevocation. *(Evaluate)*
 
@@ -100,7 +99,7 @@ The candidate evaluates the sovereign meaning of `RootCommitSchedule` in `KoreCh
 
 ### LO-DAP-X-11 - DisputeResolutionPack. *(Evaluate)*
 
-The candidate evaluates the sovereign meaning of `DisputeResolutionPack` in `KoreChain.Validators`, explains how it supports the doctrinal pillar 'Cross-ledger reconciliation with cryptographic witness.', and can defend the evidence or operational consequence implied by the concept description: Evidence bundle for cryptographic dispute resolution..
+The candidate evaluates the sovereign meaning of `DisputeResolutionPack` in `KoreChain.Validators`, explains how it supports the doctrinal pillar 'Proof retention, rotation, and revocation.', and can defend the evidence or operational consequence implied by the concept description: Evidence bundle for cryptographic dispute resolution..
 
 ### LO-DAP-X-12 - ProofPortal. *(Create)*
 
@@ -147,7 +146,7 @@ The candidate evaluates the sovereign meaning of `WitnessLedger` in `PostgreSQL 
 
 ### 6.5 Topic 5 - KoreChain.Validators
 
-1. `HashChainLedger` is read in the context of KoreChain.Validators and the pillar 'Cross-ledger reconciliation with cryptographic witness.'.
+1. `HashChainLedger` is read in the context of KoreChain.Validators and the pillar 'Proof retention, rotation, and revocation.'.
 2. `RootCommitSchedule` is used to make the track's evidence and control surfaces reviewable.
 3. `DisputeResolutionPack` gives the candidate a named workflow or governance surface to recognise during assessment.
 

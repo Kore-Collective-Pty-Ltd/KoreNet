@@ -93,7 +93,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.09 — What doctrinal pillar does `DDoSShield` satisfy?
 
-*Model answer (3 marks).* `DDoSShield` satisfies the pillar: *'Gossip discipline — rate, TTL, anti-amplification.'*.  It does this by rate-limiting ingress protection with cryptographic hashing.  The pillar is tested in Section D.
+*Model answer (3 marks).* `DDoSShield` satisfies the pillar: *'Peer scoring and eviction doctrine.'*.  It does this by rate-limiting ingress protection with cryptographic hashing.  The pillar is tested in Section D.
 
 
 ### A.10 — Describe the evidence artefact produced by a successful `TransportAttestation` operation.
@@ -103,7 +103,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.11 — Define `NATTraversalKit` and explain its role in `KoreChain.Validators (transport)`.
 
-*Model answer (3 marks).* `NATTraversalKit`: STUN/TURN-style kit for sovereign edge ingress.  Within `KoreChain.Validators (transport)` it satisfies the pillar *'NAT traversal and sovereign edge ingress.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
+*Model answer (3 marks).* `NATTraversalKit`: STUN/TURN-style kit for sovereign edge ingress.  Within `KoreChain.Validators (transport)` it satisfies the pillar *'Transport observability and sovereign routing metrics.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
 
 
 ### A.12 — What sovereign action results from a `QuicMultiplexer` failure in `KoreBridge (mesh transport)`?
@@ -118,7 +118,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.14 — What doctrinal pillar does `MeshForensicsKit` satisfy?
 
-*Model answer (3 marks).* `MeshForensicsKit` satisfies the pillar: *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny'*.  It does this by forensic toolkit reconstructing mesh state from traces.  The pillar is tested in Section D.
+*Model answer (3 marks).* `MeshForensicsKit` satisfies the pillar: *'Gossip discipline — rate, TTL, anti-amplification.'*.  It does this by forensic toolkit reconstructing mesh state from traces.  The pillar is tested in Section D.
 
 
 ### A.15 — Describe the evidence artefact produced by a successful `CorridorSdn` operation.
@@ -128,7 +128,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.16 — Define `PeerGraph` and explain its role in `KoreMesh`.
 
-*Model answer (3 marks).* `PeerGraph`: Live graph of peers with scores and liveness signals.  Within `KoreMesh` it satisfies the pillar *'Gossip discipline — rate, TTL, anti-amplification.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
+*Model answer (3 marks).* `PeerGraph`: Live graph of peers with scores and liveness signals.  Within `KoreMesh` it satisfies the pillar *'Libp2p / gRPC hybrid transport with mTLS.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
 
 
 ### A.17 — What sovereign action results from a `GossipProtocol` failure in `KoreChain.Validators (transport)`?
@@ -143,7 +143,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.19 — What doctrinal pillar does `PeerScoreRubric` satisfy?
 
-*Model answer (3 marks).* `PeerScoreRubric` satisfies the pillar: *'Transport observability and sovereign routing metrics.'*.  It does this by normalised rubric composing latency, drop, and honesty.  The pillar is tested in Section D.
+*Model answer (3 marks).* `PeerScoreRubric` satisfies the pillar: *'NAT traversal and sovereign edge ingress.'*.  It does this by normalised rubric composing latency, drop, and honesty.  The pillar is tested in Section D.
 
 
 ### A.20 — Describe the evidence artefact produced by a successful `EvictionPolicy` operation.
@@ -162,7 +162,7 @@ Three scenarios with sub-questions. The candidate demonstrates sovereign analysi
 
 **Sub-question B.01.1 (8 marks).** Identify the doctrinal conflict. Which two sovereign pillars are in tension? How does the operator resolve the conflict under the sovereign runbook?
 
-*Model answer.* The conflict is between the pillar *'Libp2p / gRPC hybrid transport with mTLS.'* and the pillar *'Gossip discipline — rate, TTL, anti-amplification.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
+*Model answer.* The conflict is between the pillar *'NAT traversal and sovereign edge ingress.'* and the pillar *'Transport observability and sovereign routing metrics.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
 
 **Sub-question B.01.2 (8 marks).** What evidence artefacts must the operator produce for the Board of Examiners?
 
@@ -179,7 +179,7 @@ Three scenarios with sub-questions. The candidate demonstrates sovereign analysi
 
 **Sub-question B.02.1 (8 marks).** Identify the doctrinal conflict. Which two sovereign pillars are in tension? How does the operator resolve the conflict under the sovereign runbook?
 
-*Model answer.* The conflict is between the pillar *'Gossip discipline — rate, TTL, anti-amplification.'* and the pillar *'Peer scoring and eviction doctrine.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
+*Model answer.* The conflict is between the pillar *'Libp2p / gRPC hybrid transport with mTLS.'* and the pillar *'Gossip discipline — rate, TTL, anti-amplification.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
 
 **Sub-question B.02.2 (8 marks).** What evidence artefacts must the operator produce for the Board of Examiners?
 
@@ -196,7 +196,7 @@ Three scenarios with sub-questions. The candidate demonstrates sovereign analysi
 
 **Sub-question B.03.1 (8 marks).** Identify the doctrinal conflict. Which two sovereign pillars are in tension? How does the operator resolve the conflict under the sovereign runbook?
 
-*Model answer.* The conflict is between the pillar *'Peer scoring and eviction doctrine.'* and the pillar *'NAT traversal and sovereign edge ingress.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
+*Model answer.* The conflict is between the pillar *'NAT traversal and sovereign edge ingress.'* and the pillar *'Transport observability and sovereign routing metrics.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
 
 **Sub-question B.03.2 (8 marks).** What evidence artefacts must the operator produce for the Board of Examiners?
 
@@ -247,7 +247,7 @@ Three artefacts for inspection. Each requires identification of compliance conce
   "evictionpoli_id": "550e8400-e29b-41d4-a716-446655440002",
   "corridor_ref": "corridor:production:mesh-transport-p",
   "persona_ref": "persona:kn:prod:mesh-transport:operator-007",
-  "state_code": 2,
+  "state_code": 1,
   "evidence_ref": "anchor:korechain:root:2024-01-15T14:22:00Z:0x000e",
   "anchor_tx_id": null,
   "anchor_pending": true,
@@ -257,7 +257,7 @@ Three artefacts for inspection. Each requires identification of compliance conce
 
 **Question C.02.1 (4 marks).** Identify two compliance concerns with this artefact. Cite the doctrinal basis for each.
 
-*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Gossip discipline — rate, TTL, anti-amplification.'*. (2) The `state_code` of 2 requires verification against the canonical enum for `EvictionPolicy` in `KoreChain.Validators (transport)`. The candidate must state the SLO (90 seconds for write operations) and the anchor failure escalation procedure.
+*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Gossip discipline — rate, TTL, anti-amplification.'*. (2) The `state_code` of 1 requires verification against the canonical enum for `EvictionPolicy` in `KoreChain.Validators (transport)`. The candidate must state the SLO (90 seconds for write operations) and the anchor failure escalation procedure.
 
 **Question C.02.2 (6 marks).** Draft the corrective action the Board of Examiners would require.
 
@@ -297,7 +297,7 @@ Three artefacts for inspection. Each requires identification of compliance conce
 
 **Essay question.** Describe the doctrinal posture of the Kore Nation with respect to the Mesh & Transport track. Your essay must:
 
-1. State and defend each of the eight sovereign pillars for the track.
+1. State and defend each of the seven sovereign pillars for the track.
 2. Explain how `PeerGraph` and `GossipProtocol` interact to produce sovereign evidence.
 3. Identify the regulatory anchors that apply and explain the Kore Nation's compliance posture.
 4. Describe a failure scenario in `KoreMesh` and explain how the sovereign posture guards against it.

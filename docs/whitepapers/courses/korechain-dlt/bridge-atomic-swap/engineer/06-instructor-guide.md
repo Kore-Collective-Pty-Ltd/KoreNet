@@ -131,51 +131,7 @@ Faculty entitlements are issued by the Academy Registrar and reviewed quarterly.
 **Faculty notes.** Teach handbook §4.1 (KoreBridge) and §5.2–3 (`SwapProposal`, `BridgeCustodyKey`). Lab exercise L-09. Case defence preparation with C-09. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 10: KoreVault — `ClaimProofWindow` and `ReentrancyGuard`
-
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | KoreVault — `ClaimProofWindow` and `ReentrancyGuard` | Handbook §4.2 |
-| Lab | 5h | L-10 — `ClaimProofWindow` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-10 case defence preparation | Casebook entry |
-
-**Faculty notes.** Teach handbook §4.2 (KoreVault) and §5.4–5 (`ClaimProofWindow`, `ReentrancyGuard`). Lab exercise L-10. Case defence preparation with C-10. Conclude with doctrinal pillar re-statement from §2.
-
-
-#### Week 11: KoreChain — `SovereignIntervention` and `BridgeInventory`
-
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | KoreChain — `SovereignIntervention` and `BridgeInventory` | Handbook §4.3 |
-| Lab | 5h | L-11 — `SovereignIntervention` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-11 case defence preparation | Casebook entry |
-
-**Faculty notes.** Teach handbook §4.3 (KoreChain) and §5.6–7 (`SovereignIntervention`, `BridgeInventory`). Lab exercise L-11. Case defence preparation with C-11. Conclude with doctrinal pillar re-statement from §2.
-
-
-#### Week 12: KoreNation (corridor plane) — `SwapTelemetry` and `PartialFillBuffer`
-
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | KoreNation (corridor plane) — `SwapTelemetry` and `PartialFillBuffer` | Handbook §4.4 |
-| Lab | 5h | L-12 — `SwapTelemetry` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-12 case defence preparation | Casebook entry |
-
-**Faculty notes.** Teach handbook §4.4 (KoreNation (corridor plane)) and §5.8–9 (`SwapTelemetry`, `PartialFillBuffer`). Lab exercise L-12. Case defence preparation with C-12. Conclude with doctrinal pillar re-statement from §2.
-
-
-#### Week 13: KoreBridge — `FeeRouter` and `BridgeAttestation`
-
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | KoreBridge — `FeeRouter` and `BridgeAttestation` | Handbook §4.1 |
-| Lab | 5h | L-13 — `FeeRouter` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-13 case defence preparation | Casebook entry |
-
-**Faculty notes.** Teach handbook §4.1 (KoreBridge) and §5.10–11 (`FeeRouter`, `BridgeAttestation`). Lab exercise L-13. Case defence preparation with C-13. Conclude with doctrinal pillar re-statement from §2.
-
-
-#### Week 14: Assessment Preparation & Mock Examination
+#### Week 10: Assessment Preparation & Mock Examination
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
@@ -286,7 +242,7 @@ Candidates describe re-attestation as an administrative form-filling exercise. F
 
 #### 9. Anti-pattern: Treating all state codes as equivalent
 
-Candidates sometimes describe `state_code=0` (REJECTED) and `state_code=2` (ACCEPTED) as 'just numbers.' Faculty must insist on canonical enum names and their sovereign implications for evidence, escalation, and retention.
+Candidates sometimes describe `state_code=0` (REJECTED) and `state_code=1` (ACCEPTED) as 'just numbers.' Faculty must insist on canonical enum names and their sovereign implications for evidence, escalation, and retention.
 
 #### 10. Anti-pattern: Omitting the Bond of Honour from the closing statement
 
@@ -297,7 +253,7 @@ In examinations and viva, candidates omit Bond of Honour obligations from their 
 
 ### 7.1 Mock examination guidance
 
-The mock examination (sat in week 14) is the primary calibration tool before the live sitting.  Faculty must:
+The mock examination (sat in week 10) is the primary calibration tool before the live sitting.  Faculty must:
 
 1. Set the mock under identical conditions to the live sitting: closed-book, invigilated, Bond of Honour recited.
 2. Mark against the model answers in `04-mock-exam.md` without deviation.

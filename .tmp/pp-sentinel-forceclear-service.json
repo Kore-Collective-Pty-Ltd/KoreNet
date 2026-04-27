@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"sentinel-forceclear-service","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

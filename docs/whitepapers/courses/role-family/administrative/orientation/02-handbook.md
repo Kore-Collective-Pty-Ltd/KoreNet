@@ -489,7 +489,7 @@ The practical implication for `KoreNation (administrative fabric)` operators is 
 | Viva / case defence | 20% | Oral defence anchored to evidence and doctrine |
 
 - Pass threshold: **60%** aggregate.
-- Distinction threshold: **75%** aggregate.
+- Distinction threshold: **80%** aggregate.
 - All mandatory evidence artefacts must be submitted before marking is finalised.
 - Appeals: Academy Registrar within 10 working days of result issue.
 

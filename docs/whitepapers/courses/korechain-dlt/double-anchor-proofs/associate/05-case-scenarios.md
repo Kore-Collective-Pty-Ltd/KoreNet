@@ -12,9 +12,8 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 2. Merkle root construction and witness retention.
 3. Inclusion/exclusion proof production and verification.
 4. Proof retention, rotation, and revocation.
-5. Cross-ledger reconciliation with cryptographic witness.
+5. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 6. Audit-chain integrity under institutional review.
-7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
 
 ## 3. How to Use the Casebook
 
@@ -32,13 +31,13 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 **Scenario.** A production operator invokes ``DoubleAnchorReceipt`` in ``KoreChain`` during a live settlement window. Midway through the operation, ``KoreChain.Validators`` emits a contradicting state event. The operation is in a partially-settled state.
 
-**Candidate brief.** You are the first responder. ``DoubleAnchorReceipt`` has entered an inconsistent state. ``KoreChain`` shows `state_code=2` but ``KoreChain.Validators`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
+**Candidate brief.** You are the first responder. ``DoubleAnchorReceipt`` has entered an inconsistent state. ``KoreChain`` shows `state_code=1` (ACCEPTED) but ``KoreChain.Validators`` shows the corridor as `state_code=0` (REJECTED). Sentinel is escalating to `CASE_ELEVATED`.
 
 **Regulatory context.** ISO 20022 — asset tokenisation messaging. Doctrinal pillar: *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.
 
 **Model defence path.** (1) Halt the operation and preserve current state. (2) Open an incident dossier citing both ``DoubleAnchorReceipt`` and ``MerkleRoot``. (3) Escalate to Sovereign Auditor with a timeline. (4) Do not release any downstream evidence until contradicting states are reconciled by quorum. (5) Produce a KoreChain-anchored resolution record.
 
-**Evidentiary Recording.** Records required: (1) the `DoubleAnchorReceipt` record capturing both the `state_code=2` DB state and the contradicting validator state; (2) the Sentinel `CASE_ELEVATED` dossier with full timeline; (3) the incident resolution narrative countersigned by the Sovereign Auditor; (4) the KoreChain-anchored resolution record. *Required anchor state:* the resolution record must have `anchor_tx_id` populated before the case is closed — a resolution with `anchor_tx_id=null` is not sovereign evidence. *Retention:* all four artefacts retained for seven years; if the matter enters Bond Court, retention extends indefinitely until the matter closes.
+**Evidentiary Recording.** Records required: (1) the `DoubleAnchorReceipt` record capturing both the `state_code=1` (ACCEPTED) DB state and the contradicting validator state; (2) the Sentinel `CASE_ELEVATED` dossier with full timeline; (3) the incident resolution narrative countersigned by the Sovereign Auditor; (4) the KoreChain-anchored resolution record. *Required anchor state:* the resolution record must have `anchor_tx_id` populated before the case is closed — a resolution with `anchor_tx_id=null` is not sovereign evidence. *Retention:* all four artefacts retained for seven years; if the matter enters Bond Court, retention extends indefinitely until the matter closes.
 
 **Panel brief — targeted questions.**
 
@@ -170,7 +169,7 @@ Each active case presents a production-faithful scenario in the Double Anchor & 
 
 **Candidate brief.** You are the operator responsible for the overdue re-attestation. The Sovereign Auditor has flagged the gap and is requesting immediate corrective action.
 
-**Regulatory context.** ISO/IEC 27037 (digital evidence handling). Doctrinal pillar: *'Cross-ledger reconciliation with cryptographic witness.'*.
+**Regulatory context.** ISO/IEC 27037 (digital evidence handling). Doctrinal pillar: *'Proof retention, rotation, and revocation.'*.
 
 **Model defence path.** (1) Acknowledge the gap in writing to the Sovereign Auditor. (2) Initiate the full 24-month re-attestation process for ``ProofRetentionPolicy``. (3) Compile evidence of all operations on ``KoreChain.Validators`` during the gap period. (4) Submit a gap analysis report to the Board of Examiners. (5) Do not certify new ``ProofRetentionPolicy`` operations until re-attestation is signed off.
 
@@ -398,7 +397,7 @@ Self-study cases are not graded but prepare candidates for the breadth of situat
 
 **Scenario.** A `ProofPortal` submission for a new financial instrument listing shows `state_code=1` (ACCEPTED) in `PostgreSQL (Fabric.Data)` but the corresponding `KoreChain` anchor event shows `state_code=0` (REJECTED) with `reason=proof_type_mismatch`. The instrument listing is live on the counterparty portal. The discrepancy is discovered during a routine Basel Committee compliance audit.
 
-**Regulatory context.** Basel Committee — cryptoasset prudential treatment. Doctrinal pillar: *'Cross-ledger reconciliation with cryptographic witness.'*
+**Regulatory context.** Basel Committee — cryptoasset prudential treatment. Doctrinal pillar: *'Proof retention, rotation, and revocation.'*
 
 **Failure mode.** The `ProofPortal` wrote ACCEPTED to the database but the anchor step (which should confirm the proof is valid and anchored) was rejected by KoreChain due to a proof type mismatch. The two halves of the double-anchor are in contradictory states — this is a direct violation of the atomic double-anchor pillar.
 
@@ -531,7 +530,7 @@ Self-study cases are not graded but prepare candidates for the breadth of situat
 
 **Scenario.** An `ExclusionProof` for entity `KN-ENT-2024-2203` is submitted to `KoreChain` and anchored with `state_code=1`, proving the entity is NOT in the Merkle root committed at `2024-03-10T08:00:00Z`. Six weeks later, a counterparty produces an `InclusionProof` for the same entity against the same root, also showing `state_code=1` and anchored. Both proofs reference the same root hash. Both are anchored on KoreChain. Both show ACCEPTED. The regulator demands resolution under RFC 6962.
 
-**Regulatory context.** RFC 6962 (Certificate Transparency, Merkle tree patterns). Doctrinal pillar: *'Cross-ledger reconciliation with cryptographic witness.'*
+**Regulatory context.** RFC 6962 (Certificate Transparency, Merkle tree patterns). Doctrinal pillar: *'Proof retention, rotation, and revocation.'*
 
 **Failure mode.** A committed Merkle root cannot simultaneously have a leaf both present and absent — this is a mathematical impossibility. One of the two proofs is false. The root, or the proof construction, is corrupted. This scenario is a Level 1 sovereign integrity failure — it calls into question the integrity of the KoreChain anchor itself.
 

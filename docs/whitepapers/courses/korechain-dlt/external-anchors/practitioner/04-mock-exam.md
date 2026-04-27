@@ -93,7 +93,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.09 — What doctrinal pillar does `EvidenceRecoveryKit` satisfy?
 
-*Model answer (3 marks).* `EvidenceRecoveryKit` satisfies the pillar: *'Anchor transaction lifecycle — submit, confirm, prove.'*.  It does this by runbook for reconstructing anchor evidence from raw chain data.  The pillar is tested in Section D.
+*Model answer (3 marks).* `EvidenceRecoveryKit` satisfies the pillar: *'Fee market posture and sovereign budget envelope.'*.  It does this by runbook for reconstructing anchor evidence from raw chain data.  The pillar is tested in Section D.
 
 
 ### A.10 — Describe the evidence artefact produced by a successful `AnchorRateLimit` operation.
@@ -103,7 +103,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.11 — Define `ExternalChainObserver` and explain its role in `Ethereum adapter (Nethereum)`.
 
-*Model answer (3 marks).* `ExternalChainObserver`: Independent external observer co-signing confirmations.  Within `Ethereum adapter (Nethereum)` it satisfies the pillar *'Re-org tolerance and confirmation depth discipline.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
+*Model answer (3 marks).* `ExternalChainObserver`: Independent external observer co-signing confirmations.  Within `Ethereum adapter (Nethereum)` it satisfies the pillar *'Chain-specific forensics and evidence retrieval.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
 
 
 ### A.12 — What sovereign action results from a `ForensicLedger` failure in `TRON adapter`?
@@ -118,7 +118,7 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 
 ### A.14 — What doctrinal pillar does `SovereignBudgetBook` satisfy?
 
-*Model answer (3 marks).* `SovereignBudgetBook` satisfies the pillar: *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny'*.  It does this by sovereign treasury book tracking anchor costs.  The pillar is tested in Section D.
+*Model answer (3 marks).* `SovereignBudgetBook` satisfies the pillar: *'Anchor transaction lifecycle — submit, confirm, prove.'*.  It does this by sovereign treasury book tracking anchor costs.  The pillar is tested in Section D.
 
 
 ### A.15 — Describe the evidence artefact produced by a successful `CrossChainBridgePosture` operation.
@@ -126,9 +126,9 @@ Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answe
 *Model answer (3 marks).* A successful `CrossChainBridgePosture` operation produces a signed record with: (1) `crosschainbridgeposture_id` (UUIDv4), (2) `corridor_ref`, (3) `state_code=1` (ACCEPTED), (4) `anchor_tx_id` populated within the SLO, (5) `recorded_at` timestamp.  Retained seven years under sovereign doctrine.
 
 
-### A.16 — Define `ExternalAnchorPayload` and explain its role in `TRON adapter`.
+### A.16 — Define `ExternalAnchorPayload` and explain its role in `KoreChain`.
 
-*Model answer (3 marks).* `ExternalAnchorPayload`: Chain-specific payload embedding a KoreChain root.  Within `TRON adapter` it satisfies the pillar *'Anchor transaction lifecycle — submit, confirm, prove.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
+*Model answer (3 marks).* `ExternalAnchorPayload`: Chain-specific payload embedding a KoreChain root.  Within `KoreChain` it satisfies the pillar *'External chain adapter topology and custody.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
 
 
 ### A.17 — What sovereign action results from a `ConfirmationDepth` failure in `KoreChain`?
@@ -158,11 +158,11 @@ Three scenarios with sub-questions. The candidate demonstrates sovereign analysi
 
 ### B.01 — Scenario 1 (24 marks)
 
-**Scenario.** A production operator submits a signed `ReorgWindow` envelope to `KoreChain`. The gateway accepts the LICK signature. `KoreChain` processes the request. Three seconds later, `Bitcoin adapter (Nethereum/NBitcoin variants)` emits a `BitcoinOpReturn` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
+**Scenario.** A production operator submits a signed `ReorgWindow` envelope to `TRON adapter`. The gateway accepts the LICK signature. `TRON adapter` processes the request. Three seconds later, `KoreChain` emits a `BitcoinOpReturn` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
 
 **Sub-question B.01.1 (8 marks).** Identify the doctrinal conflict. Which two sovereign pillars are in tension? How does the operator resolve the conflict under the sovereign runbook?
 
-*Model answer.* The conflict is between the pillar *'External chain adapter topology and custody.'* and the pillar *'Anchor transaction lifecycle — submit, confirm, prove.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
+*Model answer.* The conflict is between the pillar *'Re-org tolerance and confirmation depth discipline.'* and the pillar *'Chain-specific forensics and evidence retrieval.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
 
 **Sub-question B.01.2 (8 marks).** What evidence artefacts must the operator produce for the Board of Examiners?
 
@@ -175,11 +175,11 @@ Three scenarios with sub-questions. The candidate demonstrates sovereign analysi
 
 ### B.02 — Scenario 2 (24 marks)
 
-**Scenario.** A production operator submits a signed `TronAnchorTx` envelope to `Bitcoin adapter (Nethereum/NBitcoin variants)`. The gateway accepts the LICK signature. `Bitcoin adapter (Nethereum/NBitcoin variants)` processes the request. Three seconds later, `Ethereum adapter (Nethereum)` emits a `AnchorWallet` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
+**Scenario.** A production operator submits a signed `TronAnchorTx` envelope to `Ethereum adapter (Nethereum)`. The gateway accepts the LICK signature. `Ethereum adapter (Nethereum)` processes the request. Three seconds later, `TRON adapter` emits a `AnchorWallet` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
 
 **Sub-question B.02.1 (8 marks).** Identify the doctrinal conflict. Which two sovereign pillars are in tension? How does the operator resolve the conflict under the sovereign runbook?
 
-*Model answer.* The conflict is between the pillar *'Anchor transaction lifecycle — submit, confirm, prove.'* and the pillar *'Fee market posture and sovereign budget envelope.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
+*Model answer.* The conflict is between the pillar *'External chain adapter topology and custody.'* and the pillar *'Anchor transaction lifecycle — submit, confirm, prove.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
 
 **Sub-question B.02.2 (8 marks).** What evidence artefacts must the operator produce for the Board of Examiners?
 
@@ -192,11 +192,11 @@ Three scenarios with sub-questions. The candidate demonstrates sovereign analysi
 
 ### B.03 — Scenario 3 (24 marks)
 
-**Scenario.** A production operator submits a signed `AnchorRateLimit` envelope to `Ethereum adapter (Nethereum)`. The gateway accepts the LICK signature. `Ethereum adapter (Nethereum)` processes the request. Three seconds later, `TRON adapter` emits a `ExternalChainObserver` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
+**Scenario.** A production operator submits a signed `AnchorRateLimit` envelope to `Bitcoin adapter (Nethereum/NBitcoin variants)`. The gateway accepts the LICK signature. `Bitcoin adapter (Nethereum/NBitcoin variants)` processes the request. Three seconds later, `Ethereum adapter (Nethereum)` emits a `ExternalChainObserver` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
 
 **Sub-question B.03.1 (8 marks).** Identify the doctrinal conflict. Which two sovereign pillars are in tension? How does the operator resolve the conflict under the sovereign runbook?
 
-*Model answer.* The conflict is between the pillar *'Fee market posture and sovereign budget envelope.'* and the pillar *'Re-org tolerance and confirmation depth discipline.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
+*Model answer.* The conflict is between the pillar *'Re-org tolerance and confirmation depth discipline.'* and the pillar *'Chain-specific forensics and evidence retrieval.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
 
 **Sub-question B.03.2 (8 marks).** What evidence artefacts must the operator produce for the Board of Examiners?
 
@@ -283,7 +283,7 @@ Three artefacts for inspection. Each requires identification of compliance conce
 
 **Question C.03.1 (4 marks).** Identify two compliance concerns with this artefact. Cite the doctrinal basis for each.
 
-*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Fee market posture and sovereign budget envelope.'*. (2) The `state_code` of 3 requires verification against the canonical enum for `EvidenceRecoveryKit` in `Ethereum adapter (Nethereum)`. The candidate must state the SLO (90 seconds for write operations) and the anchor failure escalation procedure.
+*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Fee market posture and sovereign budget envelope.'*. (2) The `state_code` of 3 requires verification against the canonical enum for `EvidenceRecoveryKit` in `KoreChain`. The candidate must state the SLO (90 seconds for write operations) and the anchor failure escalation procedure.
 
 **Question C.03.2 (6 marks).** Draft the corrective action the Board of Examiners would require.
 

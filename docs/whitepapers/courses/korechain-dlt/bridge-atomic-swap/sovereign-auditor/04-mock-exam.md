@@ -247,7 +247,7 @@ Three artefacts for inspection. Each requires identification of compliance conce
   "reentrancygu_id": "550e8400-e29b-41d4-a716-446655440002",
   "corridor_ref": "corridor:production:bridge-atomic-swap-sa",
   "persona_ref": "persona:kn:prod:bridge-atomic-swap:operator-007",
-  "state_code": 2,
+  "state_code": 0,
   "evidence_ref": "anchor:korechain:root:2024-01-15T14:22:00Z:0x000e",
   "anchor_tx_id": null,
   "anchor_pending": true,
@@ -257,7 +257,7 @@ Three artefacts for inspection. Each requires identification of compliance conce
 
 **Question C.02.1 (4 marks).** Identify two compliance concerns with this artefact. Cite the doctrinal basis for each.
 
-*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Bridge custody keys under threshold cryptography.'*. (2) The `state_code` of 2 requires verification against the canonical enum for `ReentrancyGuard` in `KoreVault`. The candidate must state the SLO (90 seconds for write operations) and the anchor failure escalation procedure.
+*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Bridge custody keys under threshold cryptography.'*. (2) The `state_code` of 0 (REJECTED) is a doctrinal flag: this record has been rejected by Sentinel and must not be treated as accepted evidence. The candidate must state the canonical TransactionState enum (REJECTED=0, ACCEPTED=1, CANCELLED=3, STUCK=5) and the evidence retention obligation for rejected records. The candidate must state the SLO (90 seconds for write operations) and the anchor failure escalation procedure.
 
 **Question C.02.2 (6 marks).** Draft the corrective action the Board of Examiners would require.
 

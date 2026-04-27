@@ -392,7 +392,7 @@ korecli validator-operations attest \
 
 - Evidence artefact `result.json` is signed and machine-verifiable.
 - The candidate identifies the `SafetyLivenessPair` record in the audit trail within 3 minutes.
-- The candidate explains the doctrinal pillar satisfied: *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.
+- The candidate explains the doctrinal pillar satisfied: *'Genesis pipeline — stage-gated validator activation.'*.
 - Sentinel confirms zero new open cases after exercise completion.
 
 **Failure branches.**
@@ -441,7 +441,7 @@ korecli validator-operations anchor \
 
 - Evidence artefact `result.json` is signed and machine-verifiable.
 - The candidate identifies the `ValidatorDossier` record in the audit trail within 3 minutes.
-- The candidate explains the doctrinal pillar satisfied: *'Genesis pipeline — stage-gated validator activation.'*.
+- The candidate explains the doctrinal pillar satisfied: *'BFT quorum maths and threshold-signature operation.'*.
 - Sentinel confirms zero new open cases after exercise completion.
 
 **Failure branches.**
@@ -490,7 +490,7 @@ korecli validator-operations evidence \
 
 - Evidence artefact `result.json` is signed and machine-verifiable.
 - The candidate identifies the `AttestationGossip` record in the audit trail within 3 minutes.
-- The candidate explains the doctrinal pillar satisfied: *'BFT quorum maths and threshold-signature operation.'*.
+- The candidate explains the doctrinal pillar satisfied: *'Epoch rotation and key hygiene.'*.
 - Sentinel confirms zero new open cases after exercise completion.
 
 **Failure branches.**
@@ -539,7 +539,7 @@ korecli validator-operations status \
 
 - Evidence artefact `result.json` is signed and machine-verifiable.
 - The candidate identifies the `ConsensusReplay` record in the audit trail within 3 minutes.
-- The candidate explains the doctrinal pillar satisfied: *'Epoch rotation and key hygiene.'*.
+- The candidate explains the doctrinal pillar satisfied: *'Slashing conditions and forfeiture ledger.'*.
 - Sentinel confirms zero new open cases after exercise completion.
 
 **Failure branches.**

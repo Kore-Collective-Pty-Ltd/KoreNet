@@ -1,5 +1,5 @@
 param(
-    [string]$BundleDate = '2026-04-27',
+    [string]$BundleDate = '2026-04-28',
     [switch]$VerifyOnly,
     [switch]$ShowDrift,
     [switch]$RefreshThenVerify,
@@ -8,7 +8,8 @@ param(
     [switch]$WhatIf,
     [switch]$Lint,
     [switch]$Summary,
-    [switch]$ValidateSources
+    [switch]$ValidateSources,
+    [switch]$PreFlight
 )
 
 $ErrorActionPreference = 'Stop'
@@ -396,6 +397,103 @@ if ($ValidateSources) {
     exit 0
 }
 
+if ($PreFlight) {
+    # --- Stage 1: Strict presence check ---
+    $pfStrictPaths = @(
+        ($sourceAnchors | ForEach-Object { $_ })
+        ($requiredReports | ForEach-Object { $_ })
+        "docs\reports\issued_records_hash_registry_$BundleDate.md"
+        "docs\reports\issued_records_bundle_index_$BundleDate.md"
+        "docs\reports\issued_record_group_scaffold_$BundleDate.md"
+        "docs\reports\issued_records_bundle_changelog_$BundleDate.md"
+    )
+    $pfMissing = @()
+    foreach ($p in $pfStrictPaths) {
+        if (-not (Test-Path -LiteralPath (Join-Path $workspaceRoot $p))) { $pfMissing += $p }
+    }
+    $strictResult = [pscustomobject]@{
+        AllPresent  = ($pfMissing.Count -eq 0)
+        MissingCount = $pfMissing.Count
+        MissingFiles = $pfMissing
+    }
+
+    # --- Stage 2: Source anchor validity ---
+    $pfChecks = @()
+    foreach ($sa in $sourceAnchors) {
+        $full = Join-Path $workspaceRoot $sa
+        $exists = Test-Path -LiteralPath $full
+        if (-not $exists) {
+            $pfChecks += [pscustomobject]@{ File = $sa; Type = 'missing'; Valid = $false; Error = 'File not found' }
+            continue
+        }
+        $ext = [System.IO.Path]::GetExtension($sa).ToLower()
+        if ($ext -eq '.json') {
+            try {
+                $null = Get-Content -LiteralPath $full -Raw | ConvertFrom-Json
+                $pfChecks += [pscustomobject]@{ File = $sa; Type = 'json'; Valid = $true; Error = $null }
+            } catch {
+                $pfChecks += [pscustomobject]@{ File = $sa; Type = 'json'; Valid = $false; Error = $_.Exception.Message }
+            }
+        } elseif ($ext -in @('.py', '.cs')) {
+            $content = Get-Content -LiteralPath $full -Raw
+            $nonEmpty = ($null -ne $content -and $content.Trim().Length -gt 0)
+            $pfChecks += [pscustomobject]@{ File = $sa; Type = $ext.TrimStart('.'); Valid = $nonEmpty; Error = if ($nonEmpty) { $null } else { 'File is empty' } }
+        } else {
+            $pfChecks += [pscustomobject]@{ File = $sa; Type = $ext.TrimStart('.'); Valid = $true; Error = $null }
+        }
+    }
+    $sourcesResult = [pscustomobject]@{
+        AllValid = (($pfChecks | Where-Object { -not $_.Valid }).Count -eq 0)
+        Checks   = $pfChecks
+    }
+
+    # --- Stage 3: Lint ---
+    $pfLintFiles = @(
+        "docs\reports\issued_records_redacted_inventory_$BundleDate.md",
+        "docs\reports\issued_records_compliance_checklist_$BundleDate.md",
+        "docs\reports\issued_records_registry_summary_$BundleDate.md",
+        "docs\reports\issued_records_bundle_index_$BundleDate.md",
+        "docs\reports\issued_records_extension_playbook_$BundleDate.md",
+        "docs\reports\issued_records_bundle_changelog_$BundleDate.md"
+    )
+    $pfPlaceholderPattern = '<[A-Za-z0-9][A-Za-z0-9 _-]*>'
+    $pfHits = @()
+    foreach ($lf in $pfLintFiles) {
+        $fullLf = Join-Path $workspaceRoot $lf
+        if (Test-Path -LiteralPath $fullLf) {
+            $lineNumber = 0
+            foreach ($line in (Get-Content -LiteralPath $fullLf)) {
+                $lineNumber++
+                if ($line -match $pfPlaceholderPattern) {
+                    $pfHits += [pscustomobject]@{ File = $lf; Line = $lineNumber; Text = $line.Trim() }
+                }
+            }
+        }
+    }
+    $pfJsonErrors = @()
+    $fullJf = Join-Path $workspaceRoot "docs\reports\mock_pack_templates_$BundleDate.json"
+    if (Test-Path -LiteralPath $fullJf) {
+        try { $null = Get-Content -LiteralPath $fullJf -Raw | ConvertFrom-Json }
+        catch { $pfJsonErrors += [pscustomobject]@{ File = "docs\reports\mock_pack_templates_$BundleDate.json"; Error = $_.Exception.Message } }
+    }
+    $lintResult = [pscustomobject]@{
+        Clean           = ($pfHits.Count -eq 0 -and $pfJsonErrors.Count -eq 0)
+        PlaceholderHits = $pfHits
+        JsonErrors      = $pfJsonErrors
+    }
+
+    $allPassed = ($strictResult.AllPresent -and $sourcesResult.AllValid -and $lintResult.Clean)
+    [pscustomobject]@{
+        PreFlight       = $true
+        AllPassed       = $allPassed
+        Strict          = $strictResult
+        ValidateSources = $sourcesResult
+        Lint            = $lintResult
+    } | ConvertTo-Json -Depth 6 -Compress | Write-Output
+    if (-not $allPassed) { exit 1 }
+    exit 0
+}
+
 $bundleFiles = @(
     "docs/reports/issued_records_redacted_inventory_$BundleDate.md",
     "docs/reports/issued_records_compliance_checklist_$BundleDate.md",
@@ -439,6 +537,11 @@ $bundleIndexContent = @(
     '| JPMorgan | Yes | Yes | Yes | Yes |',
     '| Australia grant/vault-only | Yes | Yes | Yes | Yes |',
     '| KoreNet Internal Ledger | Yes | Yes | Yes | Yes |',
+    '| All Central Banks Grants | Yes | Yes | Yes | Yes |',
+    '| Africa - SARB & ACB | Yes | Yes | Yes | Yes |',
+    '| Europe - ECB | Yes | Yes | Yes | Yes |',
+    '| Americas - Federal Reserve | Yes | Yes | Yes | Yes |',
+    '| Asia-Pacific - BOC Hong Kong | Yes | Yes | Yes | Yes |',
     '',
     '## Handling Notes',
     '',

@@ -43,224 +43,224 @@ Faculty entitlements are issued by the Academy Registrar and reviewed quarterly.
 **Faculty notes.** Introduce the Mesh & Transport track and sovereign posture. Candidates read handbook §1–3. No lab in week 1. Faculty recites Bond of Honour at session opening.
 
 
-#### Week 2: KoreChain.Validators (transport) — `MTLSHandshake` and `PeerScoreRubric`
+#### Week 2: KoreChain.Validators (transport) — `GossipProtocol` and `EvictionPolicy`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreChain.Validators (transport) — `MTLSHandshake` and `PeerScoreRubric` | Handbook §4.2 |
-| Lab | 4h | L-02 — `MTLSHandshake` | Exercise evidence bundle |
+| Lecture | 4h | KoreChain.Validators (transport) — `GossipProtocol` and `EvictionPolicy` | Handbook §4.2 |
+| Lab | 4h | L-02 — `GossipProtocol` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-02 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators (transport)) and §5.3–4 (`MTLSHandshake`, `PeerScoreRubric`). Lab exercise L-02. Case defence preparation with C-02. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators (transport)) and §5.2–5 (`GossipProtocol`, `EvictionPolicy`). Lab exercise L-02. Case defence preparation with C-02. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 3: KoreBridge (mesh transport) — `EvictionPolicy` and `MeshTelemetry`
+#### Week 3: KoreBridge (mesh transport) — `MTLSHandshake` and `MeshTelemetry`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreBridge (mesh transport) — `EvictionPolicy` and `MeshTelemetry` | Handbook §4.3 |
-| Lab | 4h | L-03 — `EvictionPolicy` | Exercise evidence bundle |
+| Lecture | 4h | KoreBridge (mesh transport) — `MTLSHandshake` and `MeshTelemetry` | Handbook §4.3 |
+| Lab | 4h | L-03 — `MTLSHandshake` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-03 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.3 (KoreBridge (mesh transport)) and §5.5–6 (`EvictionPolicy`, `MeshTelemetry`). Lab exercise L-03. Case defence preparation with C-03. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.3 (KoreBridge (mesh transport)) and §5.3–6 (`MTLSHandshake`, `MeshTelemetry`). Lab exercise L-03. Case defence preparation with C-03. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 4: KoreMesh — `RouteTable` and `IngressThrottle`
+#### Week 4: KoreMesh — `PeerScoreRubric` and `RouteTable`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreMesh — `RouteTable` and `IngressThrottle` | Handbook §4.1 |
-| Lab | 4h | L-04 — `RouteTable` | Exercise evidence bundle |
+| Lecture | 4h | KoreMesh — `PeerScoreRubric` and `RouteTable` | Handbook §4.1 |
+| Lab | 4h | L-04 — `PeerScoreRubric` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-04 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.1 (KoreMesh) and §5.7–8 (`RouteTable`, `IngressThrottle`). Lab exercise L-04. Case defence preparation with C-04. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.1 (KoreMesh) and §5.4–7 (`PeerScoreRubric`, `RouteTable`). Lab exercise L-04. Case defence preparation with C-04. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 5: KoreChain.Validators (transport) — `DDoSShield` and `TransportAttestation`
+#### Week 5: KoreChain.Validators (transport) — `EvictionPolicy` and `IngressThrottle`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreChain.Validators (transport) — `DDoSShield` and `TransportAttestation` | Handbook §4.2 |
-| Lab | 4h | L-05 — `DDoSShield` | Exercise evidence bundle |
+| Lecture | 4h | KoreChain.Validators (transport) — `EvictionPolicy` and `IngressThrottle` | Handbook §4.2 |
+| Lab | 4h | L-05 — `EvictionPolicy` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-05 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators (transport)) and §5.9–10 (`DDoSShield`, `TransportAttestation`). Lab exercise L-05. Case defence preparation with C-05. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators (transport)) and §5.5–8 (`EvictionPolicy`, `IngressThrottle`). Lab exercise L-05. Case defence preparation with C-05. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 6: KoreBridge (mesh transport) — `NATTraversalKit` and `QuicMultiplexer`
+#### Week 6: KoreBridge (mesh transport) — `MeshTelemetry` and `DDoSShield`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreBridge (mesh transport) — `NATTraversalKit` and `QuicMultiplexer` | Handbook §4.3 |
-| Lab | 4h | L-06 — `NATTraversalKit` | Exercise evidence bundle |
+| Lecture | 4h | KoreBridge (mesh transport) — `MeshTelemetry` and `DDoSShield` | Handbook §4.3 |
+| Lab | 4h | L-06 — `MeshTelemetry` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-06 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.3 (KoreBridge (mesh transport)) and §5.11–12 (`NATTraversalKit`, `QuicMultiplexer`). Lab exercise L-06. Case defence preparation with C-06. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.3 (KoreBridge (mesh transport)) and §5.6–9 (`MeshTelemetry`, `DDoSShield`). Lab exercise L-06. Case defence preparation with C-06. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 7: KoreMesh — `SessionResumptionCache` and `MeshForensicsKit`
+#### Week 7: KoreMesh — `RouteTable` and `TransportAttestation`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreMesh — `SessionResumptionCache` and `MeshForensicsKit` | Handbook §4.1 |
-| Lab | 4h | L-07 — `SessionResumptionCache` | Exercise evidence bundle |
+| Lecture | 4h | KoreMesh — `RouteTable` and `TransportAttestation` | Handbook §4.1 |
+| Lab | 4h | L-07 — `RouteTable` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-07 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.1 (KoreMesh) and §5.13–14 (`SessionResumptionCache`, `MeshForensicsKit`). Lab exercise L-07. Case defence preparation with C-07. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.1 (KoreMesh) and §5.7–10 (`RouteTable`, `TransportAttestation`). Lab exercise L-07. Case defence preparation with C-07. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 8: KoreChain.Validators (transport) — `CorridorSdn` and `PeerGraph`
+#### Week 8: KoreChain.Validators (transport) — `IngressThrottle` and `NATTraversalKit`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreChain.Validators (transport) — `CorridorSdn` and `PeerGraph` | Handbook §4.2 |
-| Lab | 4h | L-08 — `CorridorSdn` | Exercise evidence bundle |
+| Lecture | 4h | KoreChain.Validators (transport) — `IngressThrottle` and `NATTraversalKit` | Handbook §4.2 |
+| Lab | 4h | L-08 — `IngressThrottle` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-08 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators (transport)) and §5.15–1 (`CorridorSdn`, `PeerGraph`). Lab exercise L-08. Case defence preparation with C-08. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators (transport)) and §5.8–11 (`IngressThrottle`, `NATTraversalKit`). Lab exercise L-08. Case defence preparation with C-08. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 9: KoreBridge (mesh transport) — `GossipProtocol` and `MTLSHandshake`
+#### Week 9: KoreBridge (mesh transport) — `DDoSShield` and `QuicMultiplexer`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreBridge (mesh transport) — `GossipProtocol` and `MTLSHandshake` | Handbook §4.3 |
-| Lab | 4h | L-09 — `GossipProtocol` | Exercise evidence bundle |
+| Lecture | 4h | KoreBridge (mesh transport) — `DDoSShield` and `QuicMultiplexer` | Handbook §4.3 |
+| Lab | 4h | L-09 — `DDoSShield` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-09 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.3 (KoreBridge (mesh transport)) and §5.2–3 (`GossipProtocol`, `MTLSHandshake`). Lab exercise L-09. Case defence preparation with C-09. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.3 (KoreBridge (mesh transport)) and §5.9–12 (`DDoSShield`, `QuicMultiplexer`). Lab exercise L-09. Case defence preparation with C-09. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 10: KoreMesh — `PeerScoreRubric` and `EvictionPolicy`
+#### Week 10: KoreMesh — `TransportAttestation` and `SessionResumptionCache`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreMesh — `PeerScoreRubric` and `EvictionPolicy` | Handbook §4.1 |
-| Lab | 4h | L-10 — `PeerScoreRubric` | Exercise evidence bundle |
+| Lecture | 4h | KoreMesh — `TransportAttestation` and `SessionResumptionCache` | Handbook §4.1 |
+| Lab | 4h | L-10 — `TransportAttestation` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-10 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.1 (KoreMesh) and §5.4–5 (`PeerScoreRubric`, `EvictionPolicy`). Lab exercise L-10. Case defence preparation with C-10. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.1 (KoreMesh) and §5.10–13 (`TransportAttestation`, `SessionResumptionCache`). Lab exercise L-10. Case defence preparation with C-10. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 11: KoreChain.Validators (transport) — `MeshTelemetry` and `RouteTable`
+#### Week 11: KoreChain.Validators (transport) — `NATTraversalKit` and `MeshForensicsKit`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreChain.Validators (transport) — `MeshTelemetry` and `RouteTable` | Handbook §4.2 |
-| Lab | 4h | L-11 — `MeshTelemetry` | Exercise evidence bundle |
+| Lecture | 4h | KoreChain.Validators (transport) — `NATTraversalKit` and `MeshForensicsKit` | Handbook §4.2 |
+| Lab | 4h | L-11 — `NATTraversalKit` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-11 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators (transport)) and §5.6–7 (`MeshTelemetry`, `RouteTable`). Lab exercise L-11. Case defence preparation with C-11. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators (transport)) and §5.11–14 (`NATTraversalKit`, `MeshForensicsKit`). Lab exercise L-11. Case defence preparation with C-11. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 12: KoreBridge (mesh transport) — `IngressThrottle` and `DDoSShield`
+#### Week 12: KoreBridge (mesh transport) — `QuicMultiplexer` and `CorridorSdn`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreBridge (mesh transport) — `IngressThrottle` and `DDoSShield` | Handbook §4.3 |
-| Lab | 4h | L-12 — `IngressThrottle` | Exercise evidence bundle |
+| Lecture | 4h | KoreBridge (mesh transport) — `QuicMultiplexer` and `CorridorSdn` | Handbook §4.3 |
+| Lab | 4h | L-12 — `QuicMultiplexer` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-12 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.3 (KoreBridge (mesh transport)) and §5.8–9 (`IngressThrottle`, `DDoSShield`). Lab exercise L-12. Case defence preparation with C-12. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.3 (KoreBridge (mesh transport)) and §5.12–15 (`QuicMultiplexer`, `CorridorSdn`). Lab exercise L-12. Case defence preparation with C-12. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 13: KoreMesh — `TransportAttestation` and `NATTraversalKit`
+#### Week 13: KoreMesh — `SessionResumptionCache` and `PeerGraph`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreMesh — `TransportAttestation` and `NATTraversalKit` | Handbook §4.1 |
-| Lab | 4h | L-13 — `TransportAttestation` | Exercise evidence bundle |
+| Lecture | 4h | KoreMesh — `SessionResumptionCache` and `PeerGraph` | Handbook §4.1 |
+| Lab | 4h | L-13 — `SessionResumptionCache` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-13 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.1 (KoreMesh) and §5.10–11 (`TransportAttestation`, `NATTraversalKit`). Lab exercise L-13. Case defence preparation with C-13. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.1 (KoreMesh) and §5.13–1 (`SessionResumptionCache`, `PeerGraph`). Lab exercise L-13. Case defence preparation with C-13. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 14: KoreChain.Validators (transport) — `QuicMultiplexer` and `SessionResumptionCache`
+#### Week 14: KoreChain.Validators (transport) — `MeshForensicsKit` and `GossipProtocol`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreChain.Validators (transport) — `QuicMultiplexer` and `SessionResumptionCache` | Handbook §4.2 |
-| Lab | 4h | L-14 — `QuicMultiplexer` | Exercise evidence bundle |
+| Lecture | 4h | KoreChain.Validators (transport) — `MeshForensicsKit` and `GossipProtocol` | Handbook §4.2 |
+| Lab | 4h | L-14 — `MeshForensicsKit` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-14 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators (transport)) and §5.12–13 (`QuicMultiplexer`, `SessionResumptionCache`). Lab exercise L-14. Case defence preparation with C-14. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators (transport)) and §5.14–2 (`MeshForensicsKit`, `GossipProtocol`). Lab exercise L-14. Case defence preparation with C-14. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 15: KoreBridge (mesh transport) — `MeshForensicsKit` and `CorridorSdn`
+#### Week 15: KoreBridge (mesh transport) — `CorridorSdn` and `MTLSHandshake`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreBridge (mesh transport) — `MeshForensicsKit` and `CorridorSdn` | Handbook §4.3 |
-| Lab | 4h | L-15 — `MeshForensicsKit` | Exercise evidence bundle |
+| Lecture | 4h | KoreBridge (mesh transport) — `CorridorSdn` and `MTLSHandshake` | Handbook §4.3 |
+| Lab | 4h | L-15 — `CorridorSdn` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-15 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.3 (KoreBridge (mesh transport)) and §5.14–15 (`MeshForensicsKit`, `CorridorSdn`). Lab exercise L-15. Case defence preparation with C-15. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.3 (KoreBridge (mesh transport)) and §5.15–3 (`CorridorSdn`, `MTLSHandshake`). Lab exercise L-15. Case defence preparation with C-15. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 16: KoreMesh — `PeerGraph` and `GossipProtocol`
+#### Week 16: KoreMesh — `PeerGraph` and `PeerScoreRubric`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreMesh — `PeerGraph` and `GossipProtocol` | Handbook §4.1 |
+| Lecture | 4h | KoreMesh — `PeerGraph` and `PeerScoreRubric` | Handbook §4.1 |
 | Lab | 4h | L-16 — `PeerGraph` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-16 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.1 (KoreMesh) and §5.1–2 (`PeerGraph`, `GossipProtocol`). Lab exercise L-16. Case defence preparation with C-16. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.1 (KoreMesh) and §5.1–4 (`PeerGraph`, `PeerScoreRubric`). Lab exercise L-16. Case defence preparation with C-16. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 17: KoreChain.Validators (transport) — `MTLSHandshake` and `PeerScoreRubric`
+#### Week 17: KoreChain.Validators (transport) — `GossipProtocol` and `EvictionPolicy`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreChain.Validators (transport) — `MTLSHandshake` and `PeerScoreRubric` | Handbook §4.2 |
-| Lab | 4h | L-17 — `MTLSHandshake` | Exercise evidence bundle |
+| Lecture | 4h | KoreChain.Validators (transport) — `GossipProtocol` and `EvictionPolicy` | Handbook §4.2 |
+| Lab | 4h | L-17 — `GossipProtocol` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-17 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators (transport)) and §5.3–4 (`MTLSHandshake`, `PeerScoreRubric`). Lab exercise L-17. Case defence preparation with C-17. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators (transport)) and §5.2–5 (`GossipProtocol`, `EvictionPolicy`). Lab exercise L-17. Case defence preparation with C-17. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 18: KoreBridge (mesh transport) — `EvictionPolicy` and `MeshTelemetry`
+#### Week 18: KoreBridge (mesh transport) — `MTLSHandshake` and `MeshTelemetry`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreBridge (mesh transport) — `EvictionPolicy` and `MeshTelemetry` | Handbook §4.3 |
-| Lab | 4h | L-18 — `EvictionPolicy` | Exercise evidence bundle |
+| Lecture | 4h | KoreBridge (mesh transport) — `MTLSHandshake` and `MeshTelemetry` | Handbook §4.3 |
+| Lab | 4h | L-18 — `MTLSHandshake` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-18 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.3 (KoreBridge (mesh transport)) and §5.5–6 (`EvictionPolicy`, `MeshTelemetry`). Lab exercise L-18. Case defence preparation with C-18. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.3 (KoreBridge (mesh transport)) and §5.3–6 (`MTLSHandshake`, `MeshTelemetry`). Lab exercise L-18. Case defence preparation with C-18. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 19: KoreMesh — `RouteTable` and `IngressThrottle`
+#### Week 19: KoreMesh — `PeerScoreRubric` and `RouteTable`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreMesh — `RouteTable` and `IngressThrottle` | Handbook §4.1 |
-| Lab | 4h | L-19 — `RouteTable` | Exercise evidence bundle |
+| Lecture | 4h | KoreMesh — `PeerScoreRubric` and `RouteTable` | Handbook §4.1 |
+| Lab | 4h | L-19 — `PeerScoreRubric` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-19 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.1 (KoreMesh) and §5.7–8 (`RouteTable`, `IngressThrottle`). Lab exercise L-19. Case defence preparation with C-19. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.1 (KoreMesh) and §5.4–7 (`PeerScoreRubric`, `RouteTable`). Lab exercise L-19. Case defence preparation with C-19. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 20: KoreChain.Validators (transport) — `DDoSShield` and `TransportAttestation`
+#### Week 20: KoreChain.Validators (transport) — `EvictionPolicy` and `IngressThrottle`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreChain.Validators (transport) — `DDoSShield` and `TransportAttestation` | Handbook §4.2 |
-| Lab | 4h | L-20 — `DDoSShield` | Exercise evidence bundle |
+| Lecture | 4h | KoreChain.Validators (transport) — `EvictionPolicy` and `IngressThrottle` | Handbook §4.2 |
+| Lab | 4h | L-20 — `EvictionPolicy` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-20 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators (transport)) and §5.9–10 (`DDoSShield`, `TransportAttestation`). Lab exercise L-20. Case defence preparation with C-20. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators (transport)) and §5.5–8 (`EvictionPolicy`, `IngressThrottle`). Lab exercise L-20. Case defence preparation with C-20. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 21: KoreBridge (mesh transport) — `NATTraversalKit` and `QuicMultiplexer`
+#### Week 21: KoreBridge (mesh transport) — `MeshTelemetry` and `DDoSShield`
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | KoreBridge (mesh transport) — `NATTraversalKit` and `QuicMultiplexer` | Handbook §4.3 |
-| Lab | 4h | L-21 — `NATTraversalKit` | Exercise evidence bundle |
+| Lecture | 4h | KoreBridge (mesh transport) — `MeshTelemetry` and `DDoSShield` | Handbook §4.3 |
+| Lab | 4h | L-21 — `MeshTelemetry` | Exercise evidence bundle |
 | Case/Seminar | 5h | C-21 case defence preparation | Casebook entry |
 
-**Faculty notes.** Teach handbook §4.3 (KoreBridge (mesh transport)) and §5.11–12 (`NATTraversalKit`, `QuicMultiplexer`). Lab exercise L-21. Case defence preparation with C-21. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Teach handbook §4.3 (KoreBridge (mesh transport)) and §5.6–9 (`MeshTelemetry`, `DDoSShield`). Lab exercise L-21. Case defence preparation with C-21. Conclude with doctrinal pillar re-statement from §2.
 
 
 #### Week 22: Assessment Preparation & Mock Examination
@@ -279,7 +279,7 @@ Faculty entitlements are issued by the Academy Registrar and reviewed quarterly.
 
 ### 5.1 KoreMesh
 
-The teaching emphasis for `KoreMesh` is on `PeerGraph` and `GossipProtocol`. Candidates at the Sovereign Auditor tier must leave this module able to:
+The teaching emphasis for `KoreMesh` is on `PeerGraph` and `RouteTable`. Candidates at the Sovereign Auditor tier must leave this module able to:
 
 1. Name both concepts without prompting.
 2. Explain their relationship to the pillar *'Libp2p / gRPC hybrid transport with mTLS.'*.
@@ -287,14 +287,14 @@ The teaching emphasis for `KoreMesh` is on `PeerGraph` and `GossipProtocol`. Can
 
 **Recommended discussion prompt.** *"What goes wrong if `PeerGraph` is absent from this operation?"* A strong answer names the failure mode, names the Sentinel escalation path, cites the regulatory anchor, and describes the recovery procedure.
 
-**Common confusion.** Candidates often conflate `PeerGraph` with `GossipProtocol` because both appear in `KoreMesh`. A side-by-side comparison using the data model from handbook §4.1.3 resolves this. `PeerGraph` is: *Live graph of peers with scores and liveness signals.*  `GossipProtocol` is: *Rate-limited gossip over libp2p/pubsub pattern.*
+**Common confusion.** Candidates often conflate `PeerGraph` with `RouteTable` because both appear in `KoreMesh`. A side-by-side comparison using the data model from handbook §4.1.3 resolves this. `PeerGraph` is: *Live graph of peers with scores and liveness signals.*  `RouteTable` is: *Dynamic route table selecting sovereign corridor paths.*
 
 **Lab integration.** Exercise L-01 directly tests `PeerGraph` in `KoreMesh`. Faculty should reference the lab evidence during the lecture to pre-orient candidates.
 
 
 ### 5.2 KoreChain.Validators (transport)
 
-The teaching emphasis for `KoreChain.Validators (transport)` is on `GossipProtocol` and `MTLSHandshake`. Candidates at the Sovereign Auditor tier must leave this module able to:
+The teaching emphasis for `KoreChain.Validators (transport)` is on `GossipProtocol` and `EvictionPolicy`. Candidates at the Sovereign Auditor tier must leave this module able to:
 
 1. Name both concepts without prompting.
 2. Explain their relationship to the pillar *'Gossip discipline — rate, TTL, anti-amplification.'*.
@@ -302,14 +302,14 @@ The teaching emphasis for `KoreChain.Validators (transport)` is on `GossipProtoc
 
 **Recommended discussion prompt.** *"What goes wrong if `GossipProtocol` is absent from this operation?"* A strong answer names the failure mode, names the Sentinel escalation path, cites the regulatory anchor, and describes the recovery procedure.
 
-**Common confusion.** Candidates often conflate `GossipProtocol` with `MTLSHandshake` because both appear in `KoreChain.Validators (transport)`. A side-by-side comparison using the data model from handbook §4.2.3 resolves this. `GossipProtocol` is: *Rate-limited gossip over libp2p/pubsub pattern.*  `MTLSHandshake` is: *Mutual-TLS handshake with sovereign trust anchors.*
+**Common confusion.** Candidates often conflate `GossipProtocol` with `EvictionPolicy` because both appear in `KoreChain.Validators (transport)`. A side-by-side comparison using the data model from handbook §4.2.3 resolves this. `GossipProtocol` is: *Rate-limited gossip over libp2p/pubsub pattern.*  `EvictionPolicy` is: *Policy that evicts underperforming peers from the routing fabric.*
 
 **Lab integration.** Exercise L-02 directly tests `GossipProtocol` in `KoreChain.Validators (transport)`. Faculty should reference the lab evidence during the lecture to pre-orient candidates.
 
 
 ### 5.3 KoreBridge (mesh transport)
 
-The teaching emphasis for `KoreBridge (mesh transport)` is on `MTLSHandshake` and `PeerScoreRubric`. Candidates at the Sovereign Auditor tier must leave this module able to:
+The teaching emphasis for `KoreBridge (mesh transport)` is on `MTLSHandshake` and `MeshTelemetry`. Candidates at the Sovereign Auditor tier must leave this module able to:
 
 1. Name both concepts without prompting.
 2. Explain their relationship to the pillar *'Peer scoring and eviction doctrine.'*.
@@ -317,7 +317,7 @@ The teaching emphasis for `KoreBridge (mesh transport)` is on `MTLSHandshake` an
 
 **Recommended discussion prompt.** *"What goes wrong if `MTLSHandshake` is absent from this operation?"* A strong answer names the failure mode, names the Sentinel escalation path, cites the regulatory anchor, and describes the recovery procedure.
 
-**Common confusion.** Candidates often conflate `MTLSHandshake` with `PeerScoreRubric` because both appear in `KoreBridge (mesh transport)`. A side-by-side comparison using the data model from handbook §4.3.3 resolves this. `MTLSHandshake` is: *Mutual-TLS handshake with sovereign trust anchors.*  `PeerScoreRubric` is: *Normalised rubric composing latency, drop, and honesty.*
+**Common confusion.** Candidates often conflate `MTLSHandshake` with `MeshTelemetry` because both appear in `KoreBridge (mesh transport)`. A side-by-side comparison using the data model from handbook §4.3.3 resolves this. `MTLSHandshake` is: *Mutual-TLS handshake with sovereign trust anchors.*  `MeshTelemetry` is: *Telemetry on fanout, latency, and delivery guarantees.*
 
 **Lab integration.** Exercise L-03 directly tests `MTLSHandshake` in `KoreBridge (mesh transport)`. Faculty should reference the lab evidence during the lecture to pre-orient candidates.
 
@@ -325,9 +325,9 @@ The teaching emphasis for `KoreBridge (mesh transport)` is on `MTLSHandshake` an
 
 ## 6. Common Anti-Patterns and Remediation
 
-#### 1. Anti-pattern: Confusing `PeerGraph` with `GossipProtocol`
+#### 1. Anti-pattern: Confusing `PeerGraph` with `RouteTable`
 
-These two concepts both appear in `KoreMesh` and candidates conflate them. `PeerGraph` is: live graph of peers with scores and liveness signals..  `GossipProtocol` is: rate-limited gossip over libp2p/pubsub pattern..  Present a side-by-side comparison using handbook §7 exemplars.
+These two concepts both appear in `KoreMesh` and candidates conflate them. `PeerGraph` is: live graph of peers with scores and liveness signals.  `RouteTable` is: dynamic route table selecting sovereign corridor paths.  Present a side-by-side comparison using handbook §7 exemplars.
 
 #### 2. Anti-pattern: Treating a regulatory anchor as a best-practice suggestion
 
@@ -335,7 +335,7 @@ Candidates sometimes describe the anchors (RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)) 
 
 #### 3. Anti-pattern: Citing `KoreMesh` without naming the specific concept
 
-A common viva failure is 'the answer is handled by `KoreMesh`' without naming `MTLSHandshake`. Faculty should train candidates to always name the concept and its sovereign role, not just the module.
+A common viva failure is 'the answer is handled by `KoreMesh`' without naming `PeerGraph`. Faculty should train candidates to always name the concept and its sovereign role, not just the module.
 
 #### 4. Anti-pattern: Treating `anchor_tx_id=null` as acceptable evidence
 
@@ -355,11 +355,11 @@ Candidates describe re-attestation as an administrative form-filling exercise. F
 
 #### 8. Anti-pattern: Describing `PeerScoreRubric` without its operational consequence
 
-`PeerScoreRubric` is sometimes defined correctly but without its consequence: normalised rubric composing latency, drop, and honesty.. The candidate must explain what happens when `PeerScoreRubric` is absent or mis-applied, not just what it is. Use handbook §7.
+`PeerScoreRubric` is sometimes defined correctly but without its consequence: normalised rubric composing latency, drop, and honesty. The candidate must explain what happens when `PeerScoreRubric` is absent or mis-applied, not just what it is. Use handbook §7.
 
 #### 9. Anti-pattern: Treating all state codes as equivalent
 
-Candidates sometimes describe `state_code=0` (REJECTED) and `state_code=2` (ACCEPTED) as 'just numbers.' Faculty must insist on canonical enum names and their sovereign implications for evidence, escalation, and retention.
+Candidates sometimes describe `state_code=0` (REJECTED) and `state_code=1` (ACCEPTED) as 'just numbers.' Faculty must insist on canonical enum names and their sovereign implications for evidence, escalation, and retention.
 
 #### 10. Anti-pattern: Omitting the Bond of Honour from the closing statement
 
