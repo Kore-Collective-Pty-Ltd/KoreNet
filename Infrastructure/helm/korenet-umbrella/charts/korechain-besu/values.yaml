@@ -123,6 +123,7 @@ ingress:
   enabled: true
   className: nginx
   annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/proxy-body-size: "10m"
@@ -145,7 +146,7 @@ ingress:
           pathType: Prefix
           port: 8546
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: korechain-besu-tls
       hosts:
         - rpc.korenet.cloud
         - korechain-rpc.kore.korenet.cloud
