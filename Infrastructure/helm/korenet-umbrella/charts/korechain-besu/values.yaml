@@ -134,6 +134,11 @@ ingress:
         - path: /
           pathType: Prefix
           port: 8545
+    - host: korechain-rpc.kore.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+          port: 8545
     - host: ws.rpc.korenet.cloud
       paths:
         - path: /
@@ -143,6 +148,7 @@ ingress:
     - secretName: wildcardcloudcert
       hosts:
         - rpc.korenet.cloud
+        - korechain-rpc.kore.korenet.cloud
         - ws.rpc.korenet.cloud
 
 # Persistence --------------------------------------------------------------------------
