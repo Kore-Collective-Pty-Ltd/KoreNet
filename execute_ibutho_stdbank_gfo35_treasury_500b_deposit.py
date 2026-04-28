@@ -742,14 +742,15 @@ def verify_source_gfo35_account(
         "quantum_session": quantum_session["session_id"],
         "timestamp":       datetime.now(timezone.utc).isoformat(),
     }
+    _lick_auth = build_lick_body_auth(payload, GFO35_VAULT["vault_id"], "korenet-gfo35-source-verify", cert_meta)
+    body = {**payload, **_lick_auth}
     hdrs = build_lick_headers(
-        payload, GFO35_VAULT["vault_id"],
+        body, GFO35_VAULT["vault_id"],
         "korenet-gfo35-source-verify", cert_meta,
     )
     hdrs["X-Banking-Operation"]  = "SOURCE_ACCOUNT_VERIFY"
     hdrs["X-GFO-Stage"]          = "35"
     hdrs["X-Quantum-Session-Id"] = quantum_session["session_id"]
-    body = {**payload, **build_lick_body_auth(payload, GFO35_VAULT["vault_id"], "korenet-gfo35-source-verify", cert_meta)}
 
     result: Dict[str, Any] = {"request_id": request_id, "payload_sent": payload, "status": "pending"}
     try:
@@ -800,14 +801,15 @@ def verify_destination_ibutho_account(
         "timestamp":           datetime.now(timezone.utc).isoformat(),
         "confirmation_letter": IBUTHO_ACCOUNT["confirmation_letter"],
     }
+    _lick_auth = build_lick_body_auth(payload, GFO35_VAULT["vault_id"], "korenet-ibutho-dest-verify", cert_meta)
+    body = {**payload, **_lick_auth}
     hdrs = build_lick_headers(
-        payload, GFO35_VAULT["vault_id"],
+        body, GFO35_VAULT["vault_id"],
         "korenet-ibutho-dest-verify", cert_meta,
     )
     hdrs["X-Banking-Operation"]      = "DESTINATION_ACCOUNT_VERIFY"
     hdrs["X-Destination-Branch-Code"]= IBUTHO_ACCOUNT["branch_code"]
     hdrs["X-Quantum-Session-Id"]     = quantum_session["session_id"]
-    body = {**payload, **build_lick_body_auth(payload, GFO35_VAULT["vault_id"], "korenet-ibutho-dest-verify", cert_meta)}
 
     result: Dict[str, Any] = {"request_id": request_id, "payload_sent": payload, "status": "pending"}
     try:
@@ -869,13 +871,14 @@ def retrieve_balance_all_uv_modes(
     }
     for mode in UV_MODES:
         payload = {**base_payload, "uv_mode": mode, "operation": "BALANCE_INQUIRY"}
+        _lick_auth = build_lick_body_auth(payload, GFO35_VAULT["vault_id"], "korenet-gfo35-balance-uv", cert_meta)
+        uv_body = {**payload, **_lick_auth}
         hdrs = build_lick_headers(
-            payload, GFO35_VAULT["vault_id"],
+            uv_body, GFO35_VAULT["vault_id"],
             "korenet-gfo35-balance-uv", cert_meta,
         )
         hdrs["X-UV-Mode"]           = mode
         hdrs["X-Balance-Operation"] = "RETRIEVE"
-        uv_body = {**payload, **build_lick_body_auth(payload, GFO35_VAULT["vault_id"], "korenet-gfo35-balance-uv", cert_meta)}
         try:
             r = requests.post(f"{BALANCE_API_URL}/retrieve", json=uv_body, headers=hdrs, timeout=15)
             data = r.json() if r.status_code in [200, 201, 202] else {}
@@ -890,13 +893,14 @@ def retrieve_balance_all_uv_modes(
 
     for omv in OMNIVIEW_MODES:
         payload = {**base_payload, "omniview_mode": omv, "operation": "BALANCE_OMNIVIEW"}
+        _lick_auth = build_lick_body_auth(payload, GFO35_VAULT["vault_id"], "korenet-gfo35-balance-omniview", cert_meta)
+        omv_body = {**payload, **_lick_auth}
         hdrs = build_lick_headers(
-            payload, GFO35_VAULT["vault_id"],
+            omv_body, GFO35_VAULT["vault_id"],
             "korenet-gfo35-balance-omniview", cert_meta,
         )
         hdrs["X-OmniView-Mode"]     = omv
         hdrs["X-Balance-Operation"] = "OMNIVIEW_RETRIEVE"
-        omv_body = {**payload, **build_lick_body_auth(payload, GFO35_VAULT["vault_id"], "korenet-gfo35-balance-omniview", cert_meta)}
         try:
             r = requests.post(f"{OMNIVIEW_API_URL}/balance", json=omv_body, headers=hdrs, timeout=15)
             data = r.json() if r.status_code in [200, 201, 202] else {}
@@ -944,15 +948,16 @@ def pull_mt950_statement(
         "quantum_session":     quantum_session["session_id"],
         "timestamp":           datetime.now(timezone.utc).isoformat(),
     }
+    _lick_auth = build_lick_body_auth(payload, GFO35_VAULT["vault_id"], "korenet-gfo35-mt950", cert_meta)
+    mt950_body = {**payload, **_lick_auth}
     hdrs = build_lick_headers(
-        payload, GFO35_VAULT["vault_id"],
+        mt950_body, GFO35_VAULT["vault_id"],
         "korenet-gfo35-mt950", cert_meta,
     )
     hdrs["X-Banking-Operation"]   = "MT950_PULL"
     hdrs["X-MT950-Statement-Ref"] = statement_ref
     hdrs["X-SWIFT-Message-Type"]  = "MT950"
     hdrs["X-GFO-Stage"]           = "35"
-    mt950_body = {**payload, **build_lick_body_auth(payload, GFO35_VAULT["vault_id"], "korenet-gfo35-mt950", cert_meta)}
 
     api_response: Dict[str, Any] = {}
     try:
@@ -1156,12 +1161,13 @@ def execute_gfo35_treasury_transfer(
         "BlackScreensHIRESModes":    BLACK_SCREENS_HIRES_MODES,
         "ConfirmationLetterRef":     IBUTHO_ACCOUNT["confirmation_letter"],
     }
-    hdrs = build_lick_headers(transfer_payload, vault_id, signer_id, cert_meta)
+    _lick_auth = build_lick_body_auth(transfer_payload, vault_id, signer_id, cert_meta)
+    transfer_body = {**transfer_payload, **_lick_auth}
+    hdrs = build_lick_headers(transfer_body, vault_id, signer_id, cert_meta)
     hdrs["X-Idempotency-Key"]      = uetr
     hdrs["X-Quantum-Session-Id"]   = quantum_session["session_id"]
     hdrs["X-Treasury-Transfer"]    = "true"
     hdrs["X-GFO-Stage"]            = "35"
-    transfer_body = {**transfer_payload, **build_lick_body_auth(transfer_payload, vault_id, signer_id, cert_meta)}
 
     transfer_result: Dict[str, Any] = {}
     try:
@@ -1195,9 +1201,10 @@ def execute_gfo35_treasury_transfer(
         "DestinationAccount":     IBUTHO_ACCOUNT["account_number"],
         "DestinationBranchCode":  IBUTHO_ACCOUNT["branch_code"],
     }
-    hdrs2 = build_lick_headers(reg_payload, vault_id, signer_id, cert_meta)
+    _lick_auth2 = build_lick_body_auth(reg_payload, vault_id, signer_id, cert_meta)
+    reg_body = {**reg_payload, **_lick_auth2}
+    hdrs2 = build_lick_headers(reg_body, vault_id, signer_id, cert_meta)
     hdrs2["X-Idempotency-Key"] = str(uuid.uuid4())
-    reg_body = {**reg_payload, **build_lick_body_auth(reg_payload, vault_id, signer_id, cert_meta)}
     reg_result: Dict[str, Any] = {}
     try:
         r2 = requests.post(
@@ -1228,9 +1235,10 @@ def execute_gfo35_treasury_transfer(
         "emitted_at":            datetime.now(timezone.utc).isoformat(),
         "stage":                 TRANSFER_STAGE,
     }
-    hdrs3 = build_lick_headers(uv_payload, vault_id, signer_id, cert_meta)
+    _lick_auth3 = build_lick_body_auth(uv_payload, vault_id, signer_id, cert_meta)
+    uv_body_full = {**uv_payload, **_lick_auth3}
+    hdrs3 = build_lick_headers(uv_body_full, vault_id, signer_id, cert_meta)
     hdrs3["X-Idempotency-Key"] = str(uuid.uuid4())
-    uv_body_full = {**uv_payload, **build_lick_body_auth(uv_payload, vault_id, signer_id, cert_meta)}
     uv_result: Dict[str, Any] = {}
     try:
         r3 = requests.post(f"{UV_API_URL}/emit", json=uv_body_full, headers=hdrs3, timeout=15)
@@ -1241,9 +1249,10 @@ def execute_gfo35_treasury_transfer(
     # ── ULL broadcast ─────────────────────────────────────────────────────────
     ull_results: List[Dict[str, Any]] = []
     for target in ULL_BROADCAST_TARGETS:
-        h4 = build_lick_headers(uv_payload, vault_id, signer_id, cert_meta)
+        _lick_auth4 = build_lick_body_auth(uv_payload, vault_id, signer_id, cert_meta)
+        ull_body = {**uv_payload, **_lick_auth4}
+        h4 = build_lick_headers(ull_body, vault_id, signer_id, cert_meta)
         h4["X-Idempotency-Key"] = str(uuid.uuid4())
-        ull_body = {**uv_payload, **build_lick_body_auth(uv_payload, vault_id, signer_id, cert_meta)}
         try:
             r4 = requests.post(
                 f"{API_BASE_URL}/api/ull/broadcast/{target.lower()}",
