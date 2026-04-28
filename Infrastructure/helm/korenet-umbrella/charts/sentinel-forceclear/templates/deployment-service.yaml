@@ -41,6 +41,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: Cosmos__ConnectionString
+            - name: BlobStorage__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: storage-connection-string
+            - name: ServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: servicebus-connection-string
           envFrom:
             {{- if .Values.keyVault.enabled }}
             - secretRef:
