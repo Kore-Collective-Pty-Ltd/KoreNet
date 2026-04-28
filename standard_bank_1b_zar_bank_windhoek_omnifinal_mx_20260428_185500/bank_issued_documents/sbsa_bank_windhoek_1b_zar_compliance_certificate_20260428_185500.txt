@@ -1,0 +1,18 @@
+COMPLIANCE CERTIFICATE
+============================================================
+Certificate ID: CC-20260428-e4de4de9909a
+KoreID: KORE-SBSA-BWLNA-04282600/6E8A-A572
+UETR: 2327272f-e08b-4d43-8485-36cc0771b1a8
+AML Screening: PASSED
+Sanctions Check: PASSED
+KYC Verification: PASSED
+Source of Funds: VERIFIED
+FATF Travel Rule: COMPLIANT
+Risk Classification: INSTITUTIONAL / SOVEREIGN
+Purpose Code: SOVEREIGN_GRANT
+Issuer: Kore Collective Pty Ltd (2020/118214/07)
+Authorized Signatories:
+  - BW Maiden, Governor
+  - Kore Society Sovereign DAO Cooperative
+  - General Benjii, COO
+  - Notary Public (Independent)
