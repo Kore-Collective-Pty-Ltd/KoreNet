@@ -131,11 +131,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
-            - name: AzureServiceBus__ConnectionString
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-servicebus-connection-string
             - name: Azure__Storage__ConnectionString
               valueFrom:
                 secretKeyRef:
