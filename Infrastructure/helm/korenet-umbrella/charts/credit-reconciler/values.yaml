@@ -1,4 +1,5 @@
 enabled: true
+fullnameOverride: credit-reconciler
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/credit-reconciler
