@@ -15,7 +15,7 @@ resources:
     memory: 256Mi
   limits:
     cpu: 500m
-    memory: 512Mi
+    memory: 4Gi
 autoscaling:
   enabled: true
   minReplicas: 2
