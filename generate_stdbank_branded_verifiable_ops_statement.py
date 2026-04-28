@@ -777,9 +777,9 @@ def fetch_account_data_from_api(
     account["liquidity_pool"] = cl_data.get("liquidity_pool") or api_account_data.get(
         "liquidity_pool"
     )
-    account["liquidity_pool_capacity"] = _safe_decimal(
-        cl_data.get("liquidity_pool_capacity")
-        or api_account_data.get("liquidity_pool_capacity")
+    account["liquidity_pool_capacity"] = _first_not_none(
+        _safe_decimal(cl_data.get("liquidity_pool_capacity")),
+        _safe_decimal(api_account_data.get("liquidity_pool_capacity")),
     )
 
     # Account status
