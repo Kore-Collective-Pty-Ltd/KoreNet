@@ -152,7 +152,7 @@ frontend:
       memory: 256Mi
     limits:
       cpu: 500m
-      memory: 1Gi
+      memory: 4Gi
   probes:
     readiness:
       httpGet:

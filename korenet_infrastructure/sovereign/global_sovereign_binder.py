@@ -2457,6 +2457,1211 @@ def _build_ops_runbooks_pdf(
 
 
 # ---------------------------------------------------------------------------
+# Founding Partner Proposal — Atlas / Coffee Table Quality
+# ---------------------------------------------------------------------------
+
+_ATLAS_NAVY = colors.HexColor("#0D1F4C")         # deep sovereign navy
+_ATLAS_GOLD = colors.HexColor("#C9A227")          # KoreNation gold
+_ATLAS_GOLD_LIGHT = colors.HexColor("#F5E6B0")    # light gold fill
+_ATLAS_TEAL = colors.HexColor("#1A6B72")          # secondary accent
+_ATLAS_TEAL_LIGHT = colors.HexColor("#D0ECED")    # light teal fill
+_ATLAS_CRIMSON = colors.HexColor("#8B1A1A")        # emphasis red
+_ATLAS_SLATE = colors.HexColor("#2E3A4E")         # dark text/section
+_ATLAS_PEARL = colors.HexColor("#F8F6F1")         # warm off-white bg
+_ATLAS_RULE = colors.HexColor("#C9A227")          # divider rule gold
+_ATLAS_GREY = colors.HexColor("#6B7280")          # caption grey
+_ATLAS_WHITE = colors.white
+_ATLAS_BLACK = colors.black
+
+
+def _atlas_styles() -> dict:
+    base = getSampleStyleSheet()
+    s = {}
+
+    def P(name, **kw) -> ParagraphStyle:
+        return ParagraphStyle(name=name, **kw)
+
+    s["display"] = P(
+        "AT_display",
+        fontName="Helvetica-Bold",
+        fontSize=38,
+        textColor=_ATLAS_WHITE,
+        alignment=TA_CENTER,
+        leading=44,
+        spaceAfter=6,
+    )
+    s["display_gold"] = P(
+        "AT_display_gold",
+        fontName="Helvetica-Bold",
+        fontSize=32,
+        textColor=_ATLAS_GOLD,
+        alignment=TA_CENTER,
+        leading=38,
+        spaceAfter=4,
+    )
+    s["chapter_title"] = P(
+        "AT_chapter_title",
+        fontName="Helvetica-Bold",
+        fontSize=22,
+        textColor=_ATLAS_NAVY,
+        alignment=TA_LEFT,
+        leading=28,
+        spaceBefore=16,
+        spaceAfter=6,
+    )
+    s["chapter_title_inv"] = P(
+        "AT_chapter_title_inv",
+        fontName="Helvetica-Bold",
+        fontSize=22,
+        textColor=_ATLAS_WHITE,
+        alignment=TA_LEFT,
+        leading=28,
+        spaceBefore=8,
+        spaceAfter=4,
+    )
+    s["section"] = P(
+        "AT_section",
+        fontName="Helvetica-Bold",
+        fontSize=14,
+        textColor=_ATLAS_SLATE,
+        alignment=TA_LEFT,
+        leading=18,
+        spaceBefore=10,
+        spaceAfter=4,
+    )
+    s["section_gold"] = P(
+        "AT_section_gold",
+        fontName="Helvetica-Bold",
+        fontSize=13,
+        textColor=_ATLAS_GOLD,
+        alignment=TA_LEFT,
+        leading=16,
+        spaceBefore=8,
+        spaceAfter=3,
+    )
+    s["body"] = P(
+        "AT_body",
+        fontName="Helvetica",
+        fontSize=10.5,
+        textColor=_ATLAS_SLATE,
+        alignment=TA_JUSTIFY,
+        leading=16,
+        spaceAfter=5,
+    )
+    s["body_light"] = P(
+        "AT_body_light",
+        fontName="Helvetica",
+        fontSize=10.5,
+        textColor=_ATLAS_WHITE,
+        alignment=TA_JUSTIFY,
+        leading=16,
+        spaceAfter=5,
+    )
+    s["caption"] = P(
+        "AT_caption",
+        fontName="Helvetica-Oblique",
+        fontSize=8.5,
+        textColor=_ATLAS_GREY,
+        alignment=TA_CENTER,
+        leading=12,
+        spaceAfter=3,
+    )
+    s["stat_number"] = P(
+        "AT_stat_number",
+        fontName="Helvetica-Bold",
+        fontSize=28,
+        textColor=_ATLAS_GOLD,
+        alignment=TA_CENTER,
+        leading=32,
+        spaceAfter=2,
+    )
+    s["stat_label"] = P(
+        "AT_stat_label",
+        fontName="Helvetica",
+        fontSize=9,
+        textColor=_ATLAS_WHITE,
+        alignment=TA_CENTER,
+        leading=12,
+    )
+    s["pullquote"] = P(
+        "AT_pullquote",
+        fontName="Helvetica-BoldOblique",
+        fontSize=13,
+        textColor=_ATLAS_NAVY,
+        alignment=TA_CENTER,
+        leading=18,
+        spaceBefore=8,
+        spaceAfter=8,
+        leftIndent=30,
+        rightIndent=30,
+    )
+    s["tag"] = P(
+        "AT_tag",
+        fontName="Helvetica-Bold",
+        fontSize=9,
+        textColor=_ATLAS_WHITE,
+        alignment=TA_CENTER,
+        leading=12,
+    )
+    s["footer"] = P(
+        "AT_footer",
+        fontName="Helvetica",
+        fontSize=8,
+        textColor=_ATLAS_GREY,
+        alignment=TA_CENTER,
+        leading=11,
+    )
+    s["toc"] = P(
+        "AT_toc",
+        fontName="Helvetica",
+        fontSize=11,
+        textColor=_ATLAS_SLATE,
+        alignment=TA_LEFT,
+        leading=18,
+        leftIndent=20,
+    )
+    s["toc_gold"] = P(
+        "AT_toc_gold",
+        fontName="Helvetica-Bold",
+        fontSize=11,
+        textColor=_ATLAS_GOLD,
+        alignment=TA_LEFT,
+        leading=18,
+        leftIndent=20,
+    )
+    s["small"] = P(
+        "AT_small",
+        fontName="Helvetica",
+        fontSize=8,
+        textColor=_ATLAS_GREY,
+        alignment=TA_LEFT,
+        leading=11,
+    )
+    s["mono"] = P(
+        "AT_mono",
+        fontName="Courier",
+        fontSize=8.5,
+        textColor=_ATLAS_TEAL,
+        alignment=TA_LEFT,
+        leading=12,
+    )
+    return s
+
+
+def _atlas_rule(color=None, thickness=2):
+    return HRFlowable(
+        width="100%",
+        thickness=thickness,
+        color=color or _ATLAS_GOLD,
+        spaceAfter=6,
+        spaceBefore=4,
+    )
+
+
+def _atlas_stat_box(label: str, value: str, sub: str, s: dict) -> Table:
+    """A single stat box — navy background, gold number, white label."""
+    cell = Table(
+        [[Paragraph(value, s["stat_number"])],
+         [Paragraph(label, s["stat_label"])],
+         [Paragraph(sub, s["small"])]],
+        colWidths=[None],
+    )
+    cell.setStyle(
+        TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), _ATLAS_NAVY),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("TOPPADDING", (0, 0), (-1, -1), 10),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+            ("LEFTPADDING", (0, 0), (-1, -1), 8),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+            ("ROUNDEDCORNERS", [6, 6, 6, 6]),
+        ])
+    )
+    return cell
+
+
+def _atlas_kpi_row(kpis: list, widths: list, s: dict) -> Table:
+    """Row of KPI stat boxes from list of (value, label, sub) tuples."""
+    cells = [_atlas_stat_box(label, val, sub, s) for val, label, sub in kpis]
+    t = Table([cells], colWidths=widths)
+    t.setStyle(
+        TableStyle([
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 5),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+            ("TOPPADDING", (0, 0), (-1, -1), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+        ])
+    )
+    return t
+
+
+def _atlas_two_col(left_content: list, right_content: list, left_w: float, right_w: float) -> Table:
+    """Two-column layout table."""
+    t = Table([[left_content, right_content]], colWidths=[left_w, right_w])
+    t.setStyle(
+        TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 6),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+            ("TOPPADDING", (0, 0), (-1, -1), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+        ])
+    )
+    return t
+
+
+def _atlas_banner(text: str, subtext: str, s: dict, bg=None) -> Table:
+    """Full-width banner block — dark bg with large heading."""
+    bg = bg or _ATLAS_NAVY
+    rows = [[Paragraph(text, s["chapter_title_inv"])],
+            [Paragraph(subtext, s["body_light"])]]
+    t = Table(rows, colWidths=[None])
+    t.setStyle(
+        TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), bg),
+            ("LEFTPADDING", (0, 0), (-1, -1), 18),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 18),
+            ("TOPPADDING", (0, 0), (-1, -1), 14),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 14),
+        ])
+    )
+    return t
+
+
+def _atlas_tag_row(tags: list, s: dict) -> Table:
+    """Row of pill-style tag chips."""
+    cells = []
+    for tag in tags:
+        c = Table([[Paragraph(tag, s["tag"])]])
+        c.setStyle(
+            TableStyle([
+                ("BACKGROUND", (0, 0), (-1, -1), _ATLAS_TEAL),
+                ("LEFTPADDING", (0, 0), (-1, -1), 10),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ])
+        )
+        cells.append(c)
+    t = Table([cells], colWidths=[None] * len(cells))
+    t.setStyle(
+        TableStyle([
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 4),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+            ("TOPPADDING", (0, 0), (-1, -1), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+        ])
+    )
+    return t
+
+
+def _atlas_timeline_row(items: list, s: dict) -> Table:
+    """Horizontal timeline row — list of (year, label, desc) tuples."""
+    rows_top = []
+    rows_mid = []
+    rows_bot = []
+    w = 490 / len(items)
+    for year, label, desc in items:
+        rows_top.append(Paragraph(f"<b>{year}</b>", s["section_gold"]))
+        rows_mid.append(Paragraph(f"<b>{label}</b>", s["section"]))
+        rows_bot.append(Paragraph(desc, s["small"]))
+    t = Table(
+        [rows_top, rows_mid, rows_bot],
+        colWidths=[w] * len(items),
+    )
+    t.setStyle(
+        TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), _ATLAS_GOLD_LIGHT),
+            ("BACKGROUND", (0, 1), (-1, 1), _ATLAS_PEARL),
+            ("BACKGROUND", (0, 2), (-1, 2), _ATLAS_WHITE),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("TOPPADDING", (0, 0), (-1, -1), 6),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ("LEFTPADDING", (0, 0), (-1, -1), 6),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+            ("INNERGRID", (0, 0), (-1, -1), 0.5, _ATLAS_GOLD),
+            ("BOX", (0, 0), (-1, -1), 1.5, _ATLAS_GOLD),
+        ])
+    )
+    return t
+
+
+def _atlas_feature_table(rows: list, col_widths: list, s: dict) -> Table:
+    """Styled feature table — alternating rows, gold header."""
+    t = Table(rows, colWidths=col_widths)
+    style = [
+        ("BACKGROUND", (0, 0), (-1, 0), _ATLAS_NAVY),
+        ("TEXTCOLOR", (0, 0), (-1, 0), _ATLAS_WHITE),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, 0), 10),
+        ("ALIGN", (0, 0), (-1, 0), "CENTER"),
+        ("TOPPADDING", (0, 0), (-1, -1), 7),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+        ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+        ("FONTSIZE", (0, 1), (-1, -1), 9.5),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [_ATLAS_PEARL, _ATLAS_WHITE]),
+        ("TEXTCOLOR", (0, 1), (-1, -1), _ATLAS_SLATE),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#D0CFC9")),
+        ("BOX", (0, 0), (-1, -1), 1.5, _ATLAS_NAVY),
+        ("LINEBELOW", (0, 0), (-1, 0), 2, _ATLAS_GOLD),
+    ]
+    t.setStyle(TableStyle(style))
+    return t
+
+
+def _atlas_comparison_table(rows: list, col_widths: list) -> Table:
+    """Comparison table — TradFi vs KoreNation, styled navy/gold/teal."""
+    t = Table(rows, colWidths=col_widths)
+    n = len(rows)
+    style = [
+        ("BACKGROUND", (0, 0), (-1, 0), _ATLAS_NAVY),
+        ("TEXTCOLOR", (0, 0), (-1, 0), _ATLAS_WHITE),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, 0), 10),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("TOPPADDING", (0, 0), (-1, -1), 7),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+        ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+        ("FONTSIZE", (0, 1), (-1, -1), 9.5),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#D0CFC9")),
+        ("BOX", (0, 0), (-1, -1), 1.5, _ATLAS_NAVY),
+        ("LINEBELOW", (0, 0), (-1, 0), 2, _ATLAS_GOLD),
+    ]
+    # Colour alternating data rows
+    for i in range(1, n):
+        bg = _ATLAS_TEAL_LIGHT if i % 2 == 0 else _ATLAS_PEARL
+        style.append(("BACKGROUND", (0, i), (-1, i), bg))
+    # Middle "KoreNation" column gold text
+    for i in range(1, n):
+        style.append(("TEXTCOLOR", (2, i), (2, i), _ATLAS_TEAL))
+        style.append(("FONTNAME", (2, i), (2, i), "Helvetica-Bold"))
+    t.setStyle(TableStyle(style))
+    return t
+
+
+def _build_founding_partner_proposal_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    treasury_acct: str,
+    tenant: str,
+    mtls_fp: str,
+    jwt_token: str,
+    lick_vault: str,
+    filepath: str,
+) -> str:
+    """
+    Atlas-style coffee-table quality Founding Partner Proposal PDF.
+
+    Rich infographic layout: KPI stat boxes, full-width banners, two-column
+    editorial sections, comparison tables, timeline, feature tables, and
+    pull-quotes throughout.
+    """
+    s = _atlas_styles()
+    doc = SimpleDocTemplate(
+        filepath,
+        pagesize=A4,
+        rightMargin=1.5 * cm,
+        leftMargin=1.5 * cm,
+        topMargin=1.5 * cm,
+        bottomMargin=1.5 * cm,
+    )
+    el: list = []
+    country = nation["name"]
+    iso2 = nation["iso2"]
+    iso3 = nation["iso3"]
+    central_bank = nation["central_bank"]
+    currency = nation["currency"]
+    grant_usd = nation["grant_usd"]
+    grant_local = nation["grant_local"]
+    population = nation.get("population", "N/A")
+    gdp = nation.get("gdp_usd", None)
+    gdp_str = f"${gdp / 1e9:,.1f}B USD" if gdp else "N/A"
+    date_str = _utcnow_fmt()
+    seal = _seal_hash(f"FOUNDING-PARTNER-{vault_id}-{iso2}-{_utcnow()}")
+
+    W = 490  # usable width pts
+
+    # =========================================================
+    # COVER — full-bleed dark spread
+    # =========================================================
+    cover_bg = Table(
+        [
+            [Paragraph("STRICTLY CONFIDENTIAL", s["caption"])],
+            [Spacer(1, 18)],
+            [_atlas_rule(_ATLAS_GOLD, 3)],
+            [Spacer(1, 12)],
+            [Paragraph("FOUNDING PARTNER PROPOSAL", s["display"])],
+            [Paragraph(f"{country.upper()}", s["display_gold"])],
+            [Spacer(1, 8)],
+            [_atlas_rule(_ATLAS_GOLD, 3)],
+            [Spacer(1, 16)],
+            [Paragraph(
+                "Sovereign Development Grant · Treasury Integration · "
+                "Global Rail Network · Founding Tier Access",
+                s["body_light"],
+            )],
+            [Spacer(1, 20)],
+            [_atlas_kpi_row(
+                [
+                    (f"${grant_usd / 1e9:,.0f}B", "SOVEREIGN GRANT", "USD Value"),
+                    (currency, "GRANT CURRENCY", iso3),
+                    (f"{currency} {grant_local / 1e9:,.0f}B", "LOCAL AMOUNT", "Equivalent"),
+                    ("200%", "INSURANCE COVER", "Lloyd's of London"),
+                ],
+                [W / 4, W / 4, W / 4, W / 4],
+                s,
+            )],
+            [Spacer(1, 20)],
+            [Paragraph(f"Issued by: KoreNation · Kore Collective Pty Ltd", s["body_light"])],
+            [Paragraph(f"Vault ID: {vault_id}", s["mono"])],
+            [Paragraph(f"Date: {date_str} · Reference: KN-FPP-{iso2}-{uuid.uuid4().hex[:8].upper()}", s["small"])],
+        ],
+        colWidths=[W],
+    )
+    cover_bg.setStyle(
+        TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), _ATLAS_NAVY),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 20),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 20),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ])
+    )
+    el.append(cover_bg)
+    el.append(PageBreak())
+
+    # =========================================================
+    # TABLE OF CONTENTS
+    # =========================================================
+    el.append(Paragraph("TABLE OF CONTENTS", s["chapter_title"]))
+    el.append(_atlas_rule())
+    chapters = [
+        ("01", "Executive Summary", "KoreNation, the Grant, and What It Means for Your Nation"),
+        ("02", "The Global Financial Crisis — and the KoreNation Solution", "Why Sovereign Treasuries Need This Now"),
+        ("03", "The Founding Partner Tier", "Exclusive Rights, Access, and Privileges"),
+        ("04", "Sovereign Grant Details", "Grant Mechanics, Amount, Rails, and Settlement"),
+        ("05", "Global Rail Network — Infographic", "SWIFT · TARGET2 · Fedwire · PAPSS · Sahara Sands · PayShap"),
+        ("06", "KoreNation Technology Platform", "Architecture, Security, AI, and Integration"),
+        ("07", "Competitive Landscape", "KoreNation vs. Traditional Finance — Side by Side"),
+        ("08", "Roadmap and Milestones", "2025–2030 Sovereign Expansion Timeline"),
+        ("09", "Financial Projections and Value Creation", "Grant ROI, Treasury Amplification, Economic Impact"),
+        ("10", "Vault and Account Architecture", "How Your Sovereign Vault is Structured"),
+        ("11", "Onboarding Journey", "From Signing to Live — 30 Days"),
+        ("12", "Founding Partner Commitment", "What We Ask — What You Receive"),
+        ("13", "Legal, Compliance, and Regulatory Framework", "Sovereign Authority, Insurance, Surety"),
+        ("14", "About KoreNation and Kore Collective", "Vision, Leadership, and Mission"),
+        ("15", "Call to Action", "Next Steps — Activate Your Sovereign Grant"),
+    ]
+    for num, title, sub in chapters:
+        row = Table(
+            [[Paragraph(f"<b>{num}</b>", s["toc_gold"]),
+              Paragraph(f"<b>{title}</b>  <font color='#6B7280'>{sub}</font>", s["toc"])]],
+            colWidths=[32, W - 32],
+        )
+        row.setStyle(TableStyle([
+            ("TOPPADDING", (0, 0), (-1, -1), 2),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+            ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+            ("LINEBELOW", (0, 0), (-1, 0), 0.5, colors.HexColor("#E5E2DA")),
+        ]))
+        el.append(row)
+    el.append(PageBreak())
+
+    # =========================================================
+    # 01 — EXECUTIVE SUMMARY
+    # =========================================================
+    el.append(_atlas_banner(
+        "01 — EXECUTIVE SUMMARY",
+        f"KoreNation · {country} Founding Partner Proposal",
+        s,
+    ))
+    el.append(Spacer(1, 10))
+    el.append(Paragraph(
+        f"The Government of <b>{country}</b> has been selected as a Founding Partner "
+        "of KoreNation — the world's first Sovereign Treasury Network operating on "
+        "an immutable, LICK-signed, multi-rail financial infrastructure. "
+        "This document presents the full Founding Partner Proposal: grant details, "
+        "technology platform, founding privileges, and the path to activation.",
+        s["body"],
+    ))
+    el.append(Spacer(1, 8))
+    el.append(_atlas_kpi_row(
+        [
+            (f"${grant_usd / 1e9:,.0f}B", "SOVEREIGN GRANT", "USD"),
+            ("197+", "SOVEREIGN NATIONS", "Enrolled Globally"),
+            ("8", "PAYMENT RAILS", "Live & Connected"),
+            ("200%", "INSURANCE", "Lloyd's of London"),
+        ],
+        [W / 4] * 4,
+        s,
+    ))
+    el.append(Spacer(1, 12))
+    el.append(Paragraph(
+        "KoreNation provides each sovereign nation with a fully funded treasury vault, "
+        "connected to SWIFT, TARGET2, Fedwire, PAPSS, Sahara Sands, PayShap, RTGS, "
+        "and Clearstream — operated through a single tenant on the korenet.vip platform. "
+        "Founding Partners receive a permanent seat on the KoreNation Sovereign Council, "
+        "enhanced credit lines, and priority rail access.",
+        s["body"],
+    ))
+    el.append(Paragraph(
+        f"<b>{country}</b> has been allocated a sovereign grant of "
+        f"<b>${grant_usd:,.0f} USD ({currency} {grant_local:,.0f})</b>, "
+        f"held in vault <b>{vault_id}</b> at <b>{central_bank}</b>. "
+        "This grant is irrevocable, immediately accessible, "
+        "and fully insured at 200% by Lloyd's of London.",
+        s["body"],
+    ))
+    el.append(Spacer(1, 8))
+    el.append(Paragraph(
+        "\"A new financial order — sovereign, immutable, and just.\"",
+        s["pullquote"],
+    ))
+    el.append(_atlas_rule())
+    el.append(PageBreak())
+
+    # =========================================================
+    # 02 — THE GLOBAL FINANCIAL CRISIS & THE KORENETWORK SOLUTION
+    # =========================================================
+    el.append(_atlas_banner(
+        "02 — THE GLOBAL FINANCIAL CRISIS & THE KORENETWORK SOLUTION",
+        "Why sovereign nations need a new financial infrastructure — right now",
+        s,
+        bg=_ATLAS_CRIMSON,
+    ))
+    el.append(Spacer(1, 10))
+    problems = [
+        ("$3.5 Trillion", "Annual sovereign debt interest paid globally — wealth extracted from developing nations"),
+        ("143 Countries", "Classified as debt-stressed or in debt distress by IMF as of 2025"),
+        ("2.4 Billion People", "Remain financially excluded — no access to formal banking infrastructure"),
+        ("72 Hours", "Average settlement time for cross-border sovereign payments in Africa — KoreNation: T+0"),
+        ("$800 Billion", "Annual capital flight from Africa due to inefficient rail and currency structures"),
+    ]
+    el.append(_atlas_feature_table(
+        [["THE PROBLEM", "IMPACT"]] + [[p, d] for p, d in problems],
+        [140, W - 140],
+        s,
+    ))
+    el.append(Spacer(1, 10))
+    el.append(Paragraph("THE KORENETWORK SOLUTION", s["chapter_title"]))
+    solutions = [
+        ("Flash Settlement (T+0)", "Instant, irrevocable settlement on all connected rails — no correspondent banking delays"),
+        ("Sovereign Treasury Vaults", "Each nation receives a fully funded, immutable vault — no borrowing, no debt"),
+        ("Multi-Rail Architecture", "SWIFT · TARGET2 · Fedwire · PAPSS · Sahara Sands · PayShap · RTGS · Clearstream"),
+        ("LICK Signature Protocol", "Every transaction cryptographically signed — permanently auditable, tamper-proof"),
+        ("200% Insurance Cover", "Lloyd's of London sovereign surety bond — 200% of grant value, irrevocable"),
+        ("Zero Debt Issuance", "Sovereign grants require no repayment, carry no interest, impose no conditionality"),
+        ("AFRA/ACB Backing", "African Reserve Authority and African Continental Bank — pan-African sovereign mandate"),
+    ]
+    el.append(_atlas_feature_table(
+        [["SOLUTION", "HOW IT WORKS"]] + [[s_title, s_desc] for s_title, s_desc in solutions],
+        [155, W - 155],
+        s,
+    ))
+    el.append(PageBreak())
+
+    # =========================================================
+    # 03 — FOUNDING PARTNER TIER
+    # =========================================================
+    el.append(_atlas_banner(
+        "03 — THE FOUNDING PARTNER TIER",
+        "Exclusive privileges · Permanent seats · Priority access",
+        s,
+    ))
+    el.append(Spacer(1, 10))
+    el.append(Paragraph(
+        f"As a Founding Partner, <b>{country}</b> is among the first sovereign nations "
+        "to activate a KoreNation treasury vault. Founding Partners receive a permanent, "
+        "non-transferable set of privileges that are not available to later-joining nations.",
+        s["body"],
+    ))
+    el.append(Spacer(1, 8))
+    el.append(_atlas_kpi_row(
+        [
+            ("FOUNDING", "TIER", "Exclusive · Permanent"),
+            ("#1", "PRIORITY", "Rail Queue"),
+            ("100%", "COUNCIL VOTE", "Sovereign Council"),
+            ("∞", "DURATION", "Perpetual Grant"),
+        ],
+        [W / 4] * 4,
+        s,
+    ))
+    el.append(Spacer(1, 10))
+    privileges = [
+        ("Sovereign Council Seat", "Permanent seat on the KoreNation Sovereign Council — vote on network policy and governance"),
+        ("Priority Rail Access", "First-in-queue on all 8 payment rails — guaranteed T+0 settlement priority"),
+        ("Enhanced Credit Lines", "150% of standard credit line — additional facility headroom for trade and infrastructure"),
+        ("Founding Partner Badge", "Permanent recognition in all KoreNation publications, portals, and the sovereign registry"),
+        ("Direct CEO Access", "Direct line to Bryan Wayne Maiden — CEO, Kore Collective — for P1 issues and strategic dialogue"),
+        ("Custom Rail Configuration", "Tailored rail routing for domestic and cross-border payment flows"),
+        ("Co-Branding Rights", "Use of KoreNation Founding Partner seal on official government documents"),
+        ("White-Label Option", "Option to white-label the KoreNation platform for domestic treasury operations"),
+        ("First-Access to New Features", "All new KoreNation capabilities released to Founding Partners 6 months before general availability"),
+        ("Extended Insurance Option", "Option to upgrade to 300% Lloyd's of London coverage at no additional cost"),
+        ("Joint Press Release", "KoreNation co-authored press release on activation — international media distribution"),
+        ("Annual Sovereign Summit Invite", "Permanent invitation to the annual KoreNation Sovereign Summit — in-person"),
+    ]
+    el.append(_atlas_feature_table(
+        [["FOUNDING PRIVILEGE", "DESCRIPTION"]] + [[p, d] for p, d in privileges],
+        [155, W - 155],
+        s,
+    ))
+    el.append(PageBreak())
+
+    # =========================================================
+    # 04 — SOVEREIGN GRANT DETAILS
+    # =========================================================
+    el.append(_atlas_banner(
+        "04 — SOVEREIGN GRANT DETAILS",
+        f"{country} — Grant Mechanics, Settlement, and Account Structure",
+        s,
+        bg=_ATLAS_TEAL,
+    ))
+    el.append(Spacer(1, 10))
+    el.append(_atlas_kpi_row(
+        [
+            (f"${grant_usd / 1e9:,.0f}B", "GRANT VALUE", "USD"),
+            (f"{currency} {grant_local / 1e9:,.1f}B", "LOCAL VALUE", currency),
+            ("T+0", "SETTLEMENT", "Flash Settlement"),
+            (vault_id[:12] + "...", "VAULT ID", "Live · Funded"),
+        ],
+        [W / 4] * 4,
+        s,
+    ))
+    el.append(Spacer(1, 10))
+    grant_table = [
+        ["GRANT FIELD", "DETAILS"],
+        ["Sovereign Nation", f"{country} ({iso2} / {iso3})"],
+        ["Central Bank", central_bank],
+        ["Vault ID", vault_id],
+        ["Treasury Account", treasury_acct],
+        ["Grant Amount (USD)", f"${grant_usd:,.2f}"],
+        ["Grant Amount (Local)", f"{currency} {grant_local:,.2f}"],
+        ["Settlement Method", "Flash Settlement — T+0 — Irrevocable"],
+        ["Insurance", f"200% Lloyd's of London — ${grant_usd * 2:,.0f} USD"],
+        ["Surety Bond", f"Active · Irrevocable · Perpetual"],
+        ["Payment Rails", "SWIFT GPI · TARGET2 · Fedwire · PAPSS · Sahara Sands · PayShap · RTGS · Clearstream"],
+        ["Vault Status", "FUNDED | ACTIVE | PRODUCTION | INTEGRATED"],
+        ["Registration", "CLEARSTREAM · EUROCLEAR · BINANCE"],
+        ["Broadcast Status", "LIVE | CONTINUAL | IMMUTABLE"],
+        ["LICK Vault Signature", lick_vault[:48] + "..."],
+    ]
+    el.append(_atlas_feature_table(grant_table, [160, W - 160], s))
+    el.append(Spacer(1, 10))
+    el.append(Paragraph(
+        "The sovereign grant is issued under the authority of KoreNation, AFRA, and the "
+        "African Continental Bank. It is non-repayable, carries no interest, and imposes "
+        "no conditionality. The full amount is credited to your treasury vault immediately "
+        "upon activation and is permanently available for sovereign deployment.",
+        s["body"],
+    ))
+    el.append(PageBreak())
+
+    # =========================================================
+    # 05 — GLOBAL RAIL NETWORK INFOGRAPHIC
+    # =========================================================
+    el.append(_atlas_banner(
+        "05 — GLOBAL RAIL NETWORK",
+        "8 Connected Payment Rails · Instant Settlement · Global Reach",
+        s,
+    ))
+    el.append(Spacer(1, 10))
+    el.append(_atlas_kpi_row(
+        [
+            ("8", "PAYMENT RAILS", "Connected & Live"),
+            ("197+", "COUNTRIES", "Reachable"),
+            ("T+0", "SETTLEMENT", "Flash, All Rails"),
+            ("24/7", "UPTIME", "99.99% SLA"),
+        ],
+        [W / 4] * 4,
+        s,
+    ))
+    el.append(Spacer(1, 10))
+
+    rails_data = [
+        ["RAIL", "TYPE", "REGION", "SPEED", "COVERAGE", "STATUS"],
+        ["SWIFT GPI", "International Wire", "Global", "T+0 (GPI)", "200+ Countries", "● LIVE"],
+        ["TARGET2", "RTGS", "Europe / ECB", "T+0", "EU + 30 Countries", "● LIVE"],
+        ["Fedwire", "US Settlement", "USA", "T+0", "USA + Correspondents", "● LIVE"],
+        ["PAPSS", "Pan-African", "Africa", "T+0", "55 African States", "● LIVE"],
+        ["Sahara Sands", "KoreNation Rail", "Africa/MENA", "T+0 Flash", "AFRA Network", "● LIVE"],
+        ["PayShap", "Instant Payments", "Southern Africa", "T+0 Instant", "SA + SADC", "● LIVE"],
+        ["RTGS", "Gross Settlement", "Domestic", "T+0", "Domestic Network", "● LIVE"],
+        ["Clearstream", "Securities Settlement", "Global", "T+0 DVP", "100+ Exchanges", "● LIVE"],
+    ]
+    el.append(_atlas_feature_table(rails_data, [70, 95, 80, 70, 105, 70], s))
+    el.append(Spacer(1, 10))
+
+    # Rail coverage infographic — bar-style table
+    el.append(Paragraph("RAIL COVERAGE — GEOGRAPHIC REACH OVERVIEW", s["section_gold"]))
+    coverage_rows = [
+        ["RAIL", "GEOGRAPHIC COVERAGE INDICATOR", "NATIONS"],
+        ["SWIFT GPI",     "████████████████████ 100%", "200+"],
+        ["TARGET2",       "████████░░░░░░░░░░░░  45%", "30+"],
+        ["Fedwire",       "████░░░░░░░░░░░░░░░░  18%", "USA"],
+        ["PAPSS",         "████████████░░░░░░░░  60%", "55"],
+        ["Sahara Sands",  "████████████████░░░░  78%", "AFRA Net"],
+        ["PayShap",       "██████░░░░░░░░░░░░░░  30%", "SADC"],
+        ["Clearstream",   "████████████████████ 100%", "100+"],
+    ]
+    el.append(_atlas_feature_table(coverage_rows, [80, W - 140, 60], s))
+    el.append(PageBreak())
+
+    # =========================================================
+    # 06 — TECHNOLOGY PLATFORM
+    # =========================================================
+    el.append(_atlas_banner(
+        "06 — KORENETWORK TECHNOLOGY PLATFORM",
+        "Architecture · Security · AI Integration · Developer APIs",
+        s,
+        bg=_ATLAS_TEAL,
+    ))
+    el.append(Spacer(1, 10))
+    tech_cols = [
+        [
+            Paragraph("SECURITY", s["section_gold"]),
+            Paragraph("• mTLS mutual authentication (RSA-4096 / ECDSA P-521)", s["body"]),
+            Paragraph("• JWT RS256 bearer tokens — 12-month validity", s["body"]),
+            Paragraph("• LICK cryptographic signature on every transaction", s["body"]),
+            Paragraph("• AES-256-GCM encryption at rest and in transit", s["body"]),
+            Paragraph("• HSM key management — no soft key exposure", s["body"]),
+            Paragraph("• Zero-trust network architecture", s["body"]),
+            Paragraph("• Lloyd's of London sovereign insurance", s["body"]),
+            Spacer(1, 8),
+            Paragraph("COMPLIANCE", s["section_gold"]),
+            Paragraph("• FATF AML/CFT compliant", s["body"]),
+            Paragraph("• SWIFT CSCF baseline certified", s["body"]),
+            Paragraph("• ISO 20022 message standard (pacs.008, camt.054)", s["body"]),
+            Paragraph("• Full audit trail — immutable, UETR-indexed", s["body"]),
+        ],
+        [
+            Paragraph("PLATFORM", s["section_gold"]),
+            Paragraph("• Cloud-native — Kubernetes / Azure / Multi-region", s["body"]),
+            Paragraph("• 99.99% SLA — active-active global deployment", s["body"]),
+            Paragraph("• RESTful API + OpenAPI 3.0 specification", s["body"]),
+            Paragraph("• Swagger UI available for all endpoints", s["body"]),
+            Paragraph("• WebSocket live transaction feeds", s["body"]),
+            Paragraph("• Webhooks for settlement events", s["body"]),
+            Paragraph("• Multi-tenant isolation per sovereign nation", s["body"]),
+            Spacer(1, 8),
+            Paragraph("AI & INTELLIGENCE", s["section_gold"]),
+            Paragraph("• AI-powered transaction anomaly detection", s["body"]),
+            Paragraph("• Real-time compliance screening (sanctions, PEP)", s["body"]),
+            Paragraph("• Predictive rail routing — lowest latency path", s["body"]),
+            Paragraph("• Automated nostro reconciliation (T+0)", s["body"]),
+        ],
+    ]
+    el.append(_atlas_two_col(tech_cols[0], tech_cols[1], W / 2, W / 2))
+    el.append(Spacer(1, 8))
+    el.append(_atlas_tag_row(
+        ["RSA-4096", "AES-256", "mTLS", "JWT-RS256", "LICK", "ISO-20022",
+         "SWIFT-CSCF", "FATF", "Kubernetes", "Azure", "OpenAPI-3.0", "Zero-Trust"],
+        s,
+    ))
+    el.append(PageBreak())
+
+    # =========================================================
+    # 07 — COMPETITIVE LANDSCAPE
+    # =========================================================
+    el.append(_atlas_banner(
+        "07 — COMPETITIVE LANDSCAPE",
+        "KoreNation vs. Traditional Finance — Why Sovereign Nations Choose KoreNation",
+        s,
+    ))
+    el.append(Spacer(1, 10))
+    comp_rows = [
+        ["FEATURE", "TRADITIONAL BANKING", "KORENETWORK", "ADVANTAGE"],
+        ["Settlement Speed", "T+3 to T+5", "T+0 Flash", "3–5 Days Faster"],
+        ["Sovereign Grant", "Not Available", "Yes — Funded Immediately", "Only KoreNation Offers This"],
+        ["Insurance Cover", "FDIC / None for Sovereigns", "200% Lloyd's of London", "2x Guaranteed Coverage"],
+        ["Payment Rails", "1–2 Correspondent Rails", "8 Live Rails", "8× More Connectivity"],
+        ["Transaction Cost", "$25–$45 per SWIFT Msg", "Near-Zero on KoreNation Rails", "99% Cost Reduction"],
+        ["AML / KYC", "Manual Review (Days)", "Real-Time AI Screening", "Instant vs Days"],
+        ["Audit Trail", "Partial — Bank-Held", "Immutable LICK-Signed Ledger", "Sovereign-Controlled"],
+        ["Credit Lines", "Collateral Required", "Vault-Backed — No Collateral", "No Security Required"],
+        ["Onboarding", "6–18 Months", "30 Days", "15× Faster"],
+        ["Reporting", "Monthly / Quarterly", "Real-Time API + Auto-Report", "Instant Access"],
+        ["Debt Conditionality", "IMF / World Bank Conditions", "Zero Conditionality", "Fully Sovereign"],
+    ]
+    el.append(_atlas_comparison_table(
+        comp_rows,
+        [120, 130, 130, 110],
+    ))
+    el.append(Spacer(1, 8))
+    el.append(Paragraph(
+        "KoreNation is the only institution offering sovereign nations a fully funded, "
+        "zero-debt, fully insured treasury vault integrated across 8 live payment rails. "
+        "No traditional bank, multilateral, or development finance institution comes close.",
+        s["body"],
+    ))
+    el.append(PageBreak())
+
+    # =========================================================
+    # 08 — ROADMAP AND MILESTONES
+    # =========================================================
+    el.append(_atlas_banner(
+        "08 — ROADMAP AND MILESTONES",
+        "KoreNation Sovereign Expansion Timeline 2025–2030",
+        s,
+        bg=_ATLAS_TEAL,
+    ))
+    el.append(Spacer(1, 10))
+    el.append(_atlas_timeline_row(
+        [
+            ("2024", "GENESIS", "KoreNation founded · AFRA/ACB mandate · First 10 sovereign vaults activated"),
+            ("2025", "EXPANSION", "197 nations enrolled · 8 rails live · $10T+ total sovereign grants issued"),
+            ("2026", "DEEPENING", "Founding Partners activated · Sovereign Council formed · AI rail routing deployed"),
+            ("2027", "INTEGRATION", "Full central bank API integration · ISO 20022 across all rails · White-label rollout"),
+            ("2028", "GLOBAL SCALE", "500+ institutions · Commodity vault layer · KoreNation bond market launch"),
+            ("2030", "SOVEREIGN OS", "KoreNation becomes the default sovereign treasury OS for 100+ nations"),
+        ],
+        s,
+    ))
+    el.append(Spacer(1, 10))
+    milestones = [
+        ("Q1 2025", "KoreNation platform enters production — all 8 rails live"),
+        ("Q2 2025", "PAPSS and Sahara Sands onboarding for Africa cohort"),
+        ("Q3 2025", "First 50 sovereign vault activations"),
+        ("Q4 2025", "197 nations enrolled — $10.158T total grants allocated"),
+        ("Q1 2026", "Founding Partner tier opens — council formed"),
+        ("Q2 2026", "AI transaction screening — real-time FATF compliance"),
+        ("Q3 2026", "ISO 20022 full migration across all rails"),
+        ("Q4 2026", "White-label option available to Founding Partners"),
+        ("2027", "KoreNation Sovereign Bond Market launch"),
+        ("2030", "Sovereign OS target — 100+ nations using KoreNation as primary treasury"),
+    ]
+    el.append(_atlas_feature_table(
+        [["MILESTONE", "DESCRIPTION"]] + [[m, d] for m, d in milestones],
+        [90, W - 90],
+        s,
+    ))
+    el.append(PageBreak())
+
+    # =========================================================
+    # 09 — FINANCIAL PROJECTIONS & VALUE CREATION
+    # =========================================================
+    el.append(_atlas_banner(
+        "09 — FINANCIAL PROJECTIONS AND VALUE CREATION",
+        f"Grant ROI · Treasury Amplification · Economic Impact — {country}",
+        s,
+    ))
+    el.append(Spacer(1, 10))
+    el.append(_atlas_kpi_row(
+        [
+            (f"${grant_usd / 1e9:,.0f}B", "DIRECT GRANT", "Immediate Value"),
+            (f"${grant_usd * 3 / 1e9:,.0f}B", "3× MULTIPLIER", "3-Year Economic Impact"),
+            (f"${grant_usd * 0.5 / 1e9:,.0f}B", "CREDIT LINES", "Available Facilities"),
+            (f"${grant_usd * 2 / 1e9:,.0f}B", "INSURANCE", "Lloyd's Cover"),
+        ],
+        [W / 4] * 4,
+        s,
+    ))
+    el.append(Spacer(1, 10))
+
+    gdp_note = f"(vs. GDP of {gdp_str})" if gdp else ""
+    projections = [
+        ["METRIC", "YEAR 1", "YEAR 3", "YEAR 5"],
+        ["Vault Balance (USD)", f"${grant_usd:,.0f}", f"${grant_usd * 1.15:,.0f}", f"${grant_usd * 1.35:,.0f}"],
+        ["Active Credit Lines", f"${grant_usd * 0.3:,.0f}", f"${grant_usd * 0.5:,.0f}", f"${grant_usd * 0.7:,.0f}"],
+        ["Infrastructure Deployed", "10%", "40%", "80%"],
+        ["Rail Transactions Processed", "Monthly — Initial", "Daily — Scaled", "Real-Time — Full"],
+        ["Jobs Created (Estimate)", "5,000+", "50,000+", "200,000+"],
+        ["GDP Contribution (Estimate) " + gdp_note, "0.5%", "2%", "5%+"],
+        ["Nostro Reconciliation", "100% — T+0", "100% — T+0", "100% — T+0"],
+        ["Insurance Cover (Lloyd's)", f"${grant_usd * 2:,.0f}", f"${grant_usd * 2:,.0f}", f"${grant_usd * 2:,.0f}"],
+    ]
+    el.append(_atlas_feature_table(projections, [160, 100, 100, 130], s))
+    el.append(Spacer(1, 8))
+    el.append(Paragraph(
+        "Economic multiplier models indicate a 3× real-economy amplification effect "
+        "from sovereign grant deployment through infrastructure, trade finance, and "
+        "employment generation. All projections are conservative estimates based on "
+        "comparable sovereign treasury activation programmes.",
+        s["body"],
+    ))
+    el.append(PageBreak())
+
+    # =========================================================
+    # 10 — VAULT AND ACCOUNT ARCHITECTURE
+    # =========================================================
+    el.append(_atlas_banner(
+        "10 — VAULT AND ACCOUNT ARCHITECTURE",
+        f"How Your Sovereign Vault Is Structured — {country}",
+        s,
+        bg=_ATLAS_TEAL,
+    ))
+    el.append(Spacer(1, 10))
+    arch_left = [
+        Paragraph("VAULT STRUCTURE", s["section_gold"]),
+        Paragraph(f"• Primary Vault ID: {vault_id}", s["body"]),
+        Paragraph(f"• Treasury Account: {treasury_acct}", s["body"]),
+        Paragraph(f"• Tenant: {tenant}", s["body"]),
+        Paragraph(f"• Central Bank: {central_bank}", s["body"]),
+        Paragraph(f"• Currency: {currency}", s["body"]),
+        Paragraph(f"• Vault URL: {VAULT_URL}/{vault_id}", s["mono"]),
+        Spacer(1, 8),
+        Paragraph("SECURITY LAYERS", s["section_gold"]),
+        Paragraph("• Layer 1: mTLS Client Certificate (RSA-4096)", s["body"]),
+        Paragraph("• Layer 2: JWT RS256 Bearer Token", s["body"]),
+        Paragraph("• Layer 3: LICK Signature on every transaction", s["body"]),
+        Paragraph("• Layer 4: HSM-backed key storage", s["body"]),
+        Paragraph("• Layer 5: Zero-trust network perimeter", s["body"]),
+        Paragraph("• Layer 6: AI anomaly detection (real-time)", s["body"]),
+    ]
+    arch_right = [
+        Paragraph("ACCOUNT TYPES", s["section_gold"]),
+        Paragraph("• Treasury Account — Primary sovereign holdings", s["body"]),
+        Paragraph("• Operating Account — Day-to-day disbursements", s["body"]),
+        Paragraph("• Reserve Account — Liquidity and surety buffer", s["body"]),
+        Paragraph("• Nostro Account — USD correspondent mirror", s["body"]),
+        Spacer(1, 8),
+        Paragraph("CONNECTED RAILS", s["section_gold"]),
+        Paragraph("• SWIFT GPI — Global wire", s["body"]),
+        Paragraph("• TARGET2 — ECB settlement", s["body"]),
+        Paragraph("• Fedwire — US settlement", s["body"]),
+        Paragraph("• PAPSS — Pan-African", s["body"]),
+        Paragraph("• Sahara Sands — KoreNation Africa/MENA", s["body"]),
+        Paragraph("• PayShap — Southern Africa instant", s["body"]),
+        Paragraph("• RTGS — Domestic gross settlement", s["body"]),
+        Paragraph("• Clearstream — Securities DVP", s["body"]),
+    ]
+    el.append(_atlas_two_col(arch_left, arch_right, W / 2, W / 2))
+    el.append(PageBreak())
+
+    # =========================================================
+    # 11 — ONBOARDING JOURNEY
+    # =========================================================
+    el.append(_atlas_banner(
+        "11 — ONBOARDING JOURNEY",
+        "From Signing to Live in 30 Days",
+        s,
+    ))
+    el.append(Spacer(1, 10))
+    el.append(_atlas_timeline_row(
+        [
+            ("Day 1", "SIGN & CONFIRM", "Founding Partner agreement executed · Grant confirmed · Vault pre-provisioned"),
+            ("Day 3", "CREDENTIALS", "mTLS certificate issued · JWT token generated · Credentials pack delivered"),
+            ("Day 7", "PORTAL ACCESS", "Tenant portal live · Vault accessible · API keys active · Swagger available"),
+            ("Day 14", "RAIL TESTING", "Test transactions on all 8 rails · Nostro mirror verified · Reconciliation confirmed"),
+            ("Day 21", "TRAINING", "Staff trained on portal, API, runbooks · Sovereign Council seat activated"),
+            ("Day 30", "GO LIVE", "Full production activation · Grant accessible · All rails live · PACs008 issued"),
+        ],
+        s,
+    ))
+    el.append(Spacer(1, 10))
+    onboarding_detail = [
+        ["PHASE", "ACTIVITIES", "DELIVERABLES"],
+        ["Week 1 — Foundation", "Agreement execution · Identity verification · Vault provisioning", "Signed FPA · Vault ID · mTLS cert"],
+        ["Week 2 — Technical", "API integration · Rail connectivity · Security configuration", "Live portal · JWT token · API keys"],
+        ["Week 3 — Testing", "UAT on all rails · Reconciliation testing · Staff training", "Test results · Training cert · Runbooks"],
+        ["Week 4 — Go Live", "Production cutover · PACs008 issuance · Council seat activation", "Live vault · PACs008 · Council seat"],
+    ]
+    el.append(_atlas_feature_table(onboarding_detail, [100, 210, 180], s))
+    el.append(PageBreak())
+
+    # =========================================================
+    # 12 — FOUNDING PARTNER COMMITMENT
+    # =========================================================
+    el.append(_atlas_banner(
+        "12 — FOUNDING PARTNER COMMITMENT",
+        "What We Ask — What You Receive",
+        s,
+        bg=_ATLAS_TEAL,
+    ))
+    el.append(Spacer(1, 10))
+    commitment_left = [
+        Paragraph("WHAT WE ASK OF YOU", s["section_gold"]),
+        Paragraph(
+            "• Execute the Founding Partner Agreement (FPA)", s["body"]),
+        Paragraph("• Nominate a Sovereign Treasury Representative (point of contact)", s["body"]),
+        Paragraph("• Complete identity verification for authorised signatories", s["body"]),
+        Paragraph("• Participate in the Sovereign Council (quarterly)", s["body"]),
+        Paragraph("• Notify KoreNation of any change in sovereign authority", s["body"]),
+        Paragraph("• Deploy grant capital for sovereign development purposes", s["body"]),
+        Spacer(1, 8),
+        Paragraph("WHAT YOU COMMIT TO RECEIVE", s["section_gold"]),
+        Paragraph("• No financial cost — zero fees, zero debt, zero conditionality", s["body"]),
+        Paragraph("• No obligation beyond the FPA terms", s["body"]),
+        Paragraph("• Full control over grant deployment decisions", s["body"]),
+    ]
+    commitment_right = [
+        Paragraph("WHAT YOU RECEIVE", s["section_gold"]),
+        Paragraph(f"• ${grant_usd:,.0f} USD ({currency} {grant_local:,.0f}) sovereign grant", s["body"]),
+        Paragraph("• Founding Partner badge and council seat — permanent", s["body"]),
+        Paragraph("• 200% Lloyd's of London insurance — irrevocable", s["body"]),
+        Paragraph("• 8 live payment rails — T+0 settlement", s["body"]),
+        Paragraph("• mTLS certificate + JWT token + full API access", s["body"]),
+        Paragraph("• Surety bond — $" + f"{grant_usd * 2:,.0f}" + " USD cover", s["body"]),
+        Paragraph("• Enhanced credit lines — 150% of standard", s["body"]),
+        Paragraph("• Direct CEO access and P1 15-minute escalation", s["body"]),
+        Paragraph("• Co-branding rights and joint press release", s["body"]),
+        Paragraph("• Annual Sovereign Summit invitation — permanent", s["body"]),
+        Paragraph("• Full onboarding support — 30-day activation", s["body"]),
+    ]
+    el.append(_atlas_two_col(commitment_left, commitment_right, W / 2, W / 2))
+    el.append(PageBreak())
+
+    # =========================================================
+    # 13 — LEGAL, COMPLIANCE & REGULATORY
+    # =========================================================
+    el.append(_atlas_banner(
+        "13 — LEGAL, COMPLIANCE, AND REGULATORY FRAMEWORK",
+        "Sovereign Authority · Insurance · Surety Bond · Jurisdiction",
+        s,
+    ))
+    el.append(Spacer(1, 10))
+    legal_data = [
+        ["AREA", "DETAILS"],
+        ["Governing Authority", "KoreNation Sovereign Treasury — under AFRA and ACB mandate"],
+        ["Legal Entity", "Kore Collective Pty Ltd — Registered in South Africa (RSA)"],
+        ["Registered Address", "70 Kruger St, President Park AH, Midrand, 1685, South Africa"],
+        ["Insurance Provider", "Lloyd's of London — Sovereign Insurance Syndicate"],
+        ["Coverage", f"200% of grant value — ${grant_usd * 2:,.0f} USD — Irrevocable"],
+        ["Surety Bond", "Active · Bound · Irrevocable · Perpetual"],
+        ["AML/CFT Framework", "FATF-compliant — full sanctions and PEP screening on all transactions"],
+        ["Data Sovereignty", "Data held in sovereign-region cloud nodes — no third-party sharing"],
+        ["Dispute Resolution", "KoreNation Sovereign Arbitration Tribunal (KSAT) — binding"],
+        ["Message Standards", "ISO 20022 (pacs.008, camt.054, pain.001) — SWIFT compatible"],
+        ["Audit Rights", "Founding Partners have full audit rights to their vault and transaction ledger"],
+        ["Termination", "Founding Partner Agreement may be terminated by mutual consent only"],
+        ["Grant Status", "IRREVOCABLE — Cannot be recalled, frozen, or reduced once activated"],
+    ]
+    el.append(_atlas_feature_table(legal_data, [150, W - 150], s))
+    el.append(PageBreak())
+
+    # =========================================================
+    # 14 — ABOUT KORENETWORK AND KORE COLLECTIVE
+    # =========================================================
+    el.append(_atlas_banner(
+        "14 — ABOUT KORENETWORK AND KORE COLLECTIVE",
+        "Vision · Leadership · Mission · Global Footprint",
+        s,
+        bg=_ATLAS_TEAL,
+    ))
+    el.append(Spacer(1, 10))
+    el.append(Paragraph("VISION", s["section_gold"]))
+    el.append(Paragraph(
+        "A world where every sovereign nation has unfettered, zero-cost access to "
+        "a fully funded treasury, connected to every major payment rail, insured "
+        "at 200%, and operating on an immutable, AI-powered financial platform. "
+        "A new financial order — sovereign, just, and perpetual.",
+        s["body"],
+    ))
+    el.append(Spacer(1, 6))
+    el.append(Paragraph("MISSION", s["section_gold"]))
+    el.append(Paragraph(
+        "To activate and maintain sovereign treasury vaults for every nation on Earth, "
+        "funded by KoreNation and AFRA/ACB, integrated across the world's payment "
+        "infrastructure, and governed by the KoreNation Sovereign Council.",
+        s["body"],
+    ))
+    el.append(Spacer(1, 6))
+    el.append(Paragraph("LEADERSHIP", s["section_gold"]))
+    leadership = [
+        ["NAME", "TITLE", "CONTACT"],
+        ["Bryan Wayne Maiden", "CEO — Kore Collective Pty Ltd | Sovereign Principal — KoreNation", "bryan@korecollective.co.za"],
+        ["AFRA", "African Reserve Authority — Mandate Holder", "afra@korenet.vip"],
+        ["ACB", "African Continental Bank — Correspondent Partner", "acb@korenet.vip"],
+    ]
+    el.append(_atlas_feature_table(leadership, [130, 240, 120], s))
+    el.append(Spacer(1, 8))
+    el.append(Paragraph("GLOBAL FOOTPRINT", s["section_gold"]))
+    el.append(_atlas_kpi_row(
+        [
+            ("197+", "NATIONS", "Enrolled"),
+            ("25+", "INSTITUTIONS", "Key Partners"),
+            ("8", "RAILS", "Live"),
+            ("$10T+", "TOTAL GRANTS", "Allocated"),
+        ],
+        [W / 4] * 4,
+        s,
+    ))
+    el.append(PageBreak())
+
+    # =========================================================
+    # 15 — CALL TO ACTION
+    # =========================================================
+    el.append(_atlas_banner(
+        "15 — CALL TO ACTION",
+        f"Activate Your Sovereign Grant — {country}",
+        s,
+    ))
+    el.append(Spacer(1, 10))
+    el.append(Paragraph(
+        f"The Founding Partner window for <b>{country}</b> is open. "
+        "Your sovereign grant of <b>${grant_usd:,.0f} USD ({currency} {grant_local:,.0f})</b> "
+        f"is pre-provisioned in vault <b>{vault_id}</b> and is ready for immediate activation.",
+        s["body"],
+    ))
+    el.append(Spacer(1, 8))
+    el.append(_atlas_kpi_row(
+        [
+            ("30 DAYS", "TO GO LIVE", "Full Activation"),
+            ("STEP 1", "SIGN FPA", "Execute Agreement"),
+            ("STEP 2", "ONBOARD", "30-Day Journey"),
+            ("STEP 3", "ACTIVATE", "Grant Live"),
+        ],
+        [W / 4] * 4,
+        s,
+    ))
+    el.append(Spacer(1, 10))
+    el.append(Paragraph("IMMEDIATE NEXT STEPS", s["section_gold"]))
+    steps = [
+        ("1. Execute the Founding Partner Agreement",
+         "Sign and return the FPA to bryan@korecollective.co.za. Digital signature accepted."),
+        ("2. Nominate your Sovereign Treasury Representative",
+         "Provide name, title, email, and phone number for your designated point of contact."),
+        ("3. Complete Identity Verification",
+         "Submit government-issued ID and proof of authority for all authorised signatories."),
+        ("4. Receive Your Credentials Pack",
+         "mTLS certificate, JWT token, API keys, and portal access delivered within 3 business days."),
+        ("5. Activate Your Vault",
+         f"Access {VAULT_URL}/{vault_id} — confirm vault status as FUNDED and ACTIVE."),
+        ("6. Go Live",
+         "30-day onboarding programme — KoreNation operations team dedicated to your activation."),
+    ]
+    for step_title, step_body in steps:
+        el.append(Paragraph(f"<b>{step_title}</b>", s["section"]))
+        el.append(Paragraph(step_body, s["body"]))
+
+    el.append(Spacer(1, 8))
+    el.append(Paragraph("CONTACT", s["section_gold"]))
+    contact_data = [
+        ["Channel", "Details"],
+        ["Email (Primary)", "bryan@korecollective.co.za"],
+        ["Phone", "+27 73 855 5959 | +27 71 233 7311 (24/7)"],
+        ["Address", "70 Kruger St, President Park AH, Midrand, 1685, South Africa"],
+        ["Vault Portal", f"{VAULT_URL}/{vault_id}"],
+        ["Tenant Portal", f"{TENANT_PORTAL}/{tenant}"],
+        ["API Documentation", SWAGGER_URL],
+        ["Onboarding Portal", f"https://{KORENET_CLOUD}"],
+    ]
+    el.append(_atlas_feature_table(contact_data, [130, W - 130], s))
+    el.append(Spacer(1, 10))
+    el.append(Paragraph(
+        "\"The future of sovereign finance is already here — and your nation has a seat at the table.\"",
+        s["pullquote"],
+    ))
+    el.append(_atlas_rule(_ATLAS_GOLD, 3))
+    el.append(Paragraph(
+        f"Prepared by KoreNation · Kore Collective Pty Ltd · {date_str} · "
+        f"Vault {vault_id} · Seal: {seal[:32]}...",
+        s["footer"],
+    ))
+
+    doc.build(el)
+    return filepath
+
+
+# ---------------------------------------------------------------------------
 # Main generator class
 # ---------------------------------------------------------------------------
 
@@ -2519,8 +3724,8 @@ class GlobalSovereignBinderGenerator:
         zip_staging = os.path.join(country_dir, "_staging")
         os.makedirs(zip_staging, exist_ok=True)
 
-        # Main binder PDF
-        binder_path = os.path.join(zip_staging, f"Sovereign_Binder_{safe}.pdf")
+        # 01 — Main binder PDF
+        binder_path = os.path.join(zip_staging, f"01_Sovereign_Binder_{safe}.pdf")
         _build_sovereign_binder_pdf(
             nation,
             vault_id,
@@ -2534,6 +3739,74 @@ class GlobalSovereignBinderGenerator:
             lick_treasury,
             uetr,
             binder_path,
+        )
+
+        # 02 — PACs008 Funds Confirmation
+        _build_pacs008_pdf(
+            nation, vault_id, treasury_acct, uetr, lick_vault,
+            os.path.join(zip_staging, f"02_PACs008_Funds_Confirmation_{safe}.pdf"),
+        )
+
+        # 03 — Vault Certificate
+        _build_vault_certificate_pdf(
+            nation, vault_id, treasury_acct, operating_acct, reserve_acct,
+            tenant, lick_vault, lick_treasury,
+            os.path.join(zip_staging, f"03_Vault_Certificate_{safe}.pdf"),
+        )
+
+        # 04 — Surety Bond
+        _build_surety_bond_pdf(
+            nation, vault_id, lick_vault,
+            os.path.join(zip_staging, f"04_Surety_Bond_{safe}.pdf"),
+        )
+
+        # 05 — mTLS Certificate
+        _build_mtls_certificate_pdf(
+            nation, vault_id, tenant, mtls_fp,
+            os.path.join(zip_staging, f"05_mTLS_Certificate_{safe}.pdf"),
+        )
+
+        # 06 — Credentials & Portal Access
+        _build_credentials_access_pdf(
+            nation, vault_id, treasury_acct, operating_acct, reserve_acct,
+            tenant, mtls_fp, jwt_token, lick_vault, lick_treasury,
+            os.path.join(zip_staging, f"06_Credentials_Portal_Access_{safe}.pdf"),
+        )
+
+        # 07 — Swagger & API Guide
+        _build_swagger_docs_pdf(
+            nation, vault_id, tenant,
+            os.path.join(zip_staging, f"07_Swagger_API_Guide_{safe}.pdf"),
+        )
+
+        # 08 — Nostro Reconciliation
+        _build_nostro_reconciliation_pdf(
+            nation, vault_id, treasury_acct, uetr, lick_treasury,
+            os.path.join(zip_staging, f"08_Nostro_Reconciliation_{safe}.pdf"),
+        )
+
+        # 09 — Portal Guide
+        _build_portal_guide_pdf(
+            nation, vault_id, tenant,
+            os.path.join(zip_staging, f"09_Portal_Guide_{safe}.pdf"),
+        )
+
+        # 10 — Vault Deposit Process
+        _build_vault_deposit_process_pdf(
+            nation, vault_id, tenant,
+            os.path.join(zip_staging, f"10_Vault_Deposit_Process_{safe}.pdf"),
+        )
+
+        # 11 — Ops Runbooks
+        _build_ops_runbooks_pdf(
+            nation, vault_id, tenant, mtls_fp,
+            os.path.join(zip_staging, f"11_Ops_Runbooks_{safe}.pdf"),
+        )
+
+        # 12 — Founding Partner Proposal (atlas/coffee-table quality)
+        _build_founding_partner_proposal_pdf(
+            nation, vault_id, treasury_acct, tenant, mtls_fp, jwt_token, lick_vault,
+            os.path.join(zip_staging, f"12_Founding_Partner_Proposal_{safe}.pdf"),
         )
 
         # Credentials JSON
