@@ -48,6 +48,7 @@ Date: 2026-04-28
 """
 
 import base64
+import functools
 import hashlib
 import hmac
 import json
@@ -374,6 +375,7 @@ def format_amount(amount: Decimal, currency: str = "ZAR") -> str:
     return f"{currency} {amount:,.2f}"
 
 
+@functools.lru_cache(maxsize=1)
 def get_lick_hmac_key() -> bytes:
     if LICK_HMAC_SECRET:
         try:
@@ -791,6 +793,7 @@ class StandardBankBrandedStatementPDF:
 
     def _statement_period(self, story, account):
         ccy = account["currency"]
+        self._hash_section("STATEMENT_PERIOD", f"{account['account_number']}|{ccy}")
         story.append(
             Paragraph("<b>3. STATEMENT PERIOD SUMMARY</b>", self.section_header)
         )
@@ -853,6 +856,7 @@ class StandardBankBrandedStatementPDF:
     # ── QUANTUM HANDSHAKE ──────────────────────────────────────────────────────
 
     def _quantum_handshake_section(self, story, account):
+        self._hash_section("QUANTUM_HANDSHAKE", account["account_number"])
         handshake = generate_quantum_handshake(
             account["account_number"], account["vault_id"]
         )
@@ -888,6 +892,7 @@ class StandardBankBrandedStatementPDF:
     # ── nMTLS SUPERADMIN ───────────────────────────────────────────────────────
 
     def _nmtls_section(self, story, account):
+        self._hash_section("NMTLS_CERT", account["account_number"])
         cert = generate_nmtls_superadmin_cert(account["account_number"])
         story.append(
             Paragraph(
@@ -911,6 +916,7 @@ class StandardBankBrandedStatementPDF:
     # ── JWT SUPERADMIN ─────────────────────────────────────────────────────────
 
     def _jwt_section(self, story):
+        self._hash_section("JWT_SUPERADMIN", "superadmin")
         jwt_meta = generate_jwt_superadmin_metadata()
         story.append(
             Paragraph("<b>7. SUPERADMIN OVERRIDE &amp; JWT</b>", self.section_header)
@@ -931,6 +937,7 @@ class StandardBankBrandedStatementPDF:
     # ── SOVEREIGN AUTHORITY ────────────────────────────────────────────────────
 
     def _sovereign_authority_section(self, story, account):
+        self._hash_section("SOVEREIGN_AUTHORITY", account["account_number"])
         seal = generate_sovereign_authority_seal(account["account_number"])
         story.append(
             Paragraph("<b>8. SOVEREIGN AUTHORITY SEAL</b>", self.section_header)
@@ -942,7 +949,7 @@ class StandardBankBrandedStatementPDF:
             ["Authorized By:", seal["authorized_by"]],
             ["Multi-Signature:", f"{seal['multi_signature']} ({seal['threshold']})"],
             ["Signers:", ", ".join(seal["signers"])],
-            ["Seal Hash:", seal["seal_hash"][:64] + "..."],
+            ["Seal Hash:", seal["seal_hash"][:48] + "..."],
             ["Status:", seal["status"]],
         ]
         story.append(self._kv_table(data, font_size=7))
@@ -951,6 +958,7 @@ class StandardBankBrandedStatementPDF:
     # ── LICK SIGNATURES ───────────────────────────────────────────────────────
 
     def _lick_signatures_section(self, story, account):
+        self._hash_section("LICK_SIGNATURES", account["account_number"])
         all_sigs = generate_all_lick_signatures(account["account_number"])
         story.append(
             Paragraph(
@@ -983,6 +991,7 @@ class StandardBankBrandedStatementPDF:
     # ── UV VARIANTS ────────────────────────────────────────────────────────────
 
     def _uv_section(self, story, account):
+        self._hash_section("UV_VARIANTS", account["account_number"])
         story.append(
             Paragraph(
                 f"<b>10. UV VARIANTS ({len(UV_VARIANTS)} modes)</b>",
@@ -1022,6 +1031,7 @@ class StandardBankBrandedStatementPDF:
     # ── OMNIVISION SCOPES ──────────────────────────────────────────────────────
 
     def _omnivision_section(self, story, account):
+        self._hash_section("OMNIVISION", account["account_number"])
         story.append(
             Paragraph(
                 f"<b>11. OMNIVISION SCOPES ({len(OMNIVISION_SCOPES)} scopes)</b>",
@@ -1154,6 +1164,7 @@ class StandardBankBrandedStatementPDF:
     # ── DIGITAL SIGNATORIES (4 required) ───────────────────────────────────────
 
     def _signatories_section(self, story, account):
+        self._hash_section("SIGNATORIES", account["account_number"])
         story.append(
             Paragraph(
                 "<b>12. DIGITAL NOTARIZATION &amp; AUTHORIZED SIGNATURES</b>",
