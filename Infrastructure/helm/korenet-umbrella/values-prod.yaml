@@ -199,6 +199,17 @@ bitcoin-node:
     rpcpassword: "korenet-btc-rpc-prod"
     maxconnections: 125
     dbcache: 8192
+  podSecurityContext:
+    runAsUser: 0
+    runAsGroup: 0
+    fsGroup: 1000
+  securityContext:
+    runAsNonRoot: false
+    runAsUser: 0
+    runAsGroup: 0
+    readOnlyRootFilesystem: false
+    capabilities:
+      drop: []
 
 globalmeshDashboard:
   enabled: true
@@ -313,6 +324,15 @@ sentinel-ledger-finality:
 sentinel-worker:
   metrics:
     enabled: false
+
+# Portal image tag overrides — chart AppVersion is 7.7.7 but ACR images use 77.7.7
+card-pairing-portal:
+  image:
+    tag: "77.7.7"
+
+cards-portal:
+  image:
+    tag: "77.7.7"
 sovereign-core:
   metrics:
     enabled: false
