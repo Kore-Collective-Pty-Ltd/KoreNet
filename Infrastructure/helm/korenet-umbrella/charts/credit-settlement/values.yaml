@@ -31,7 +31,7 @@ ingress:
     hosts:
     - credit-settlement.korenet.cloud
 cronJob:
-  enabled: true
+  enabled: false
   schedule: '*/15 * * * *'
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 5
