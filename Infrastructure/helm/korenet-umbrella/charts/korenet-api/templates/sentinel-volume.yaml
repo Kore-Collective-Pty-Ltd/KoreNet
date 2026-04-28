@@ -16,6 +16,11 @@ kind: Job
 metadata:
   name: {{ include "korenet-api.fullname" . }}-apk-setup
   labels: {{ include "korenet-api.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": pre-install
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+    "argocd.argoproj.io/hook": PreSync
+    "argocd.argoproj.io/hook-delete-policy": BeforeHookCreation
 spec:
   template:
     spec:
