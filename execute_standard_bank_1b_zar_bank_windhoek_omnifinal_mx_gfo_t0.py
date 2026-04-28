@@ -1858,21 +1858,32 @@ def retrieve_bank_issued_documents(
     lift_ok = er.get("lift_blanket", {}).get("success", False)
 
     # All escrow conditions required for a clean release: compliance/multi-sig
-    # are local checks (always true here), QH + mTLS + OmniFinal + GFO must
-    # have actually succeeded for the on-chain conditions to be considered met.
-    all_conditions_met = (
-        qh_ok and mtls_ok and omnifinal_ok and gfo_ok and settlement_ok
-    )
+    # are local checks (always true here), QH + mTLS + OmniFinal + GFO + settlement
+    # must all have actually succeeded for the on-chain conditions to be met.
+    all_conditions_met = qh_ok and mtls_ok and omnifinal_ok and gfo_ok and settlement_ok
 
-    settlement_status = "SETTLED / FINALIZED" if settlement_ok else "DISPATCHED"
-    qh_status = "COMPLETED" if qh_ok else "FAILED (401)"
-    mtls_status = "AUTHENTICATED" if mtls_ok else "FAILED (401)"
-    omnifinal_status = "COMPLETED" if omnifinal_ok else "FAILED (401)"
-    lift_status = "LIFTED" if lift_ok else "FAILED (401)"
+    # Use actual API status string when available, not just the boolean.
+    settlement_api_status = er.get("settlement", {}).get("status", "UNKNOWN")
+    settlement_status = settlement_api_status if settlement_ok else "FAILED"
+
+    def _fail_reason(subsystem: str) -> str:
+        """Extract actual error string from results for a failed subsystem."""
+        err = er.get(subsystem, {}).get("error", "")
+        status_code = er.get(subsystem, {}).get("status", "")
+        if err:
+            return f"FAILED ({err.strip() or status_code})"
+        if status_code:
+            return f"FAILED ({status_code})"
+        return "FAILED"
+
+    qh_status = "COMPLETED" if qh_ok else _fail_reason("quantum_handshake")
+    mtls_status = "AUTHENTICATED" if mtls_ok else _fail_reason("mtls_universal")
+    omnifinal_status = "COMPLETED" if omnifinal_ok else _fail_reason("omnifinal")
+    lift_status = "LIFTED" if lift_ok else _fail_reason("lift_blanket")
     gfo_completed = (
         f"{GFO_TOTAL_STAGES}/{GFO_TOTAL_STAGES}"
         if gfo_ok
-        else f"0/{GFO_TOTAL_STAGES} (FAILED 401)"
+        else f"0/{GFO_TOTAL_STAGES} ({_fail_reason('gfo_35_36')})"
     )
     if all_conditions_met:
         escrow_release_status = "RELEASED"
@@ -2047,6 +2058,7 @@ def retrieve_bank_issued_documents(
         f"  - MTLS_UNIVERSAL: {mtls_status}\n"
         f"  - OMNIFINAL_STATE: {omnifinal_status}\n"
         f"  - GFO_35_36: {gfo_completed}\n"
+        f"  - SETTLEMENT: {settlement_status}\n"
         f"  - LICK_ALL_VARIANTS_SIGNED ({len(LICK_VARIANTS)})\n"
         f"  - UV_ALL_VARIANTS_BROADCAST ({len(UV_VARIANTS)})\n"
         f"Release Status: {escrow_release_status}\n"
@@ -2072,7 +2084,7 @@ def retrieve_bank_issued_documents(
         f"Clearing System: ZAR_SAMOS_RTGS\n"
         f"Charge Bearer: OUR\n"
         f"Initiation Time: {TIMESTAMP_NOW.isoformat()}\n"
-        f"Completion Time: {settlement_time_str}\n"
+        f"Completion Time: {settlement_time_str if settlement_ok else 'N/A'}\n"
         f"Settlement Cycle: T+0\n"
         f"GPI Status: {'COMPLETED' if settlement_ok else 'IN_PROGRESS'}\n"
     )
