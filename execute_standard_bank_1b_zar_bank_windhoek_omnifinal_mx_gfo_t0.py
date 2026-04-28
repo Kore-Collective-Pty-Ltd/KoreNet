@@ -1868,10 +1868,13 @@ def retrieve_bank_issued_documents(
 
     def _fail_reason(subsystem: str) -> str:
         """Extract actual error string from results for a failed subsystem."""
-        err = er.get(subsystem, {}).get("error", "")
-        status_code = er.get(subsystem, {}).get("status", "")
+        sub = er.get(subsystem, {})
+        err = (sub.get("error") or "").strip()
+        # Some subsystems (e.g. omnifinal) report failure via "state" rather
+        # than "status" — fall back to "state" so the reason isn't lost.
+        status_code = (sub.get("status") or sub.get("state") or "").strip()
         if err:
-            return f"FAILED ({err.strip() or status_code})"
+            return f"FAILED ({err})"
         if status_code and status_code.upper() != "FAILED":
             return f"FAILED ({status_code})"
         return "FAILED"
