@@ -201,6 +201,11 @@ bitcoin-node:
     rpcpassword: "korenet-btc-rpc-prod"
     maxconnections: 125
     dbcache: 8192
+  # TEMPORARY: reindex corrupted chainstate at height 875752 — remove after reindex completes
+  command:
+    - "bitcoind"
+    - "-datadir=/home/bitcoin/.bitcoin"
+    - "-reindex-chainstate"
 
 globalmeshDashboard:
   enabled: true
@@ -320,10 +325,32 @@ sentinel-worker:
 card-pairing-portal:
   image:
     tag: "3.0.0"
+  podSecurityContext:
+    runAsNonRoot: false
+    runAsUser: 0
+    fsGroup: 0
+  securityContext:
+    capabilities:
+      drop: []
+    readOnlyRootFilesystem: false
+    allowPrivilegeEscalation: true
+    runAsNonRoot: false
+    runAsUser: 0
 
 cards-portal:
   image:
     tag: "3.0.0"
+  podSecurityContext:
+    runAsNonRoot: false
+    runAsUser: 0
+    fsGroup: 0
+  securityContext:
+    capabilities:
+      drop: []
+    readOnlyRootFilesystem: false
+    allowPrivilegeEscalation: true
+    runAsNonRoot: false
+    runAsUser: 0
 sovereign-core:
   metrics:
     enabled: false
