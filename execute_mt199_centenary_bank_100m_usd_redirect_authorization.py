@@ -280,45 +280,32 @@ Document Integrity Hash (SHA-256): {{hash_placeholder}}
         """Send the MT199 via KoreNet API /swift/mt199 endpoint."""
         self._dispatched_mt199_block = self.generate_mt199_swift_block()
         payload = {
-            "messageType": "MT199",
-            "senderBic": SENDER["swift_bic"],
-            "receiverBic": RECEIVER["swift_bic"],
-            "uetr": self.uetr,
-            "koreId": self.kore_id,
-            "trn": self.trn,
-            "amount": self.amount,
-            "currency": self.currency,
-            "narrative": [
+            "MessageId": self.message_id,
+            "RelatedReference": self.kore_id,
+            "Narrative": [
                 "AUTHORIZATION FOR FUND REDIRECTION.",
-                "REDIRECT USD 100,000,000.00 PREVIOUSLY SENT TO",
-                "LENS ADVOCATES (EQBLUGKX / 1036203201906) TO",
-                "ACCOUNT NOMINATED BY PHILIP SMITH.",
+                f"UETR: {self.uetr}",
+                f"TRN: {self.trn}",
+                f"KOREID: {self.kore_id}",
+                "WE STANDARD BANK OF SOUTH AFRICA LIMITED",
+                "(SBZAZAJJXXX) ACTING ON BEHALF OF KORE",
+                "COLLECTIVE PTY LTD HEREBY AUTHORIZE AND",
+                "REQUEST CENTENARY BANK UGANDA (CERUUGKAXXX)",
+                "TO REDIRECT USD 100,000,000.00 PREVIOUSLY",
+                "SENT TO LENS ADVOCATES (EQBLUGKX / 1036203201906)",
+                "TO ACCOUNT NOMINATED BY PHILIP SMITH.",
                 "AUTHORIZED BY PHILIP SMITH AND BRYAN WAYNE MAIDEN.",
+                "/ACK/REQUEST ACKNOWLEDGMENT",
             ],
-            "rawMessage": self._dispatched_mt199_block,
-            "priority": "URGENT",
-            "chargeBearer": "OUR",
-            "settlementMode": "T+0",
-            "complianceCleared": True,
-            "authorizedSigners": REDIRECT["authorized_signers"],
-            "redirectAuthorization": {
-                "originalBeneficiary": ORIGINAL_TRANSFER["beneficiary_name"],
-                "originalAccount": ORIGINAL_TRANSFER["account_number"],
-                "originalBank": ORIGINAL_TRANSFER["bank_name"],
-                "originalSwift": ORIGINAL_TRANSFER["swift_code"],
-                "nominatedBy": REDIRECT["nominated_by"],
+            "SenderBic": SENDER["swift_bic"],
+            "ReceiverBic": RECEIVER["swift_bic"],
+            "AuthorizedOfficers": {
+                "Philip Smith": "Authorized Signer",
+                "Bryan Wayne Maiden": "Authorized Signer",
             },
-            "lickVariants": "ALL",
-            "uvModes": [
-                "STANDARD",
-                "ENHANCED",
-                "SOVEREIGN",
-                "OMEGA",
-                "OMNI_VIEW",
-                "UNIVERSAL",
-                "OMNIVISION",
-            ],
-            "authentication": "LICK+UV+OMNIVISION+UNIVERSAL+SOVEREIGN",
+            "DigitalStamp": hashlib.sha256(
+                self._dispatched_mt199_block.encode()
+            ).hexdigest(),
         }
 
         logging.info(
