@@ -46,10 +46,19 @@ namespace MLG.AnomalyHunt.Module
                 throw;
             }
 
-            var cli = services.GetRequiredService<MLGAnomalyHuntCLI>();
-            var rootCommand = cli.BuildRootCommand();
+            // If CLI args provided → run batch command and exit (e.g. kubectl exec or Job)
+            if (args.Length > 0)
+            {
+                var cli = services.GetRequiredService<MLGAnomalyHuntCLI>();
+                var rootCommand = cli.BuildRootCommand();
+                return await rootCommand.InvokeAsync(args);
+            }
 
-            return await rootCommand.InvokeAsync(args);
+            // No args → serve mode: long-lived background worker for Kubernetes Deployment
+            var serveLogger = services.GetRequiredService<ILogger<Program>>();
+            serveLogger.LogInformation("MLG Anomaly Hunt starting in serve mode. DB migration complete. Ready.");
+            await host.RunAsync();
+            return 0;
         }
 
         public static IHostBuilder CreateHostBuilder(string[] args) =>
