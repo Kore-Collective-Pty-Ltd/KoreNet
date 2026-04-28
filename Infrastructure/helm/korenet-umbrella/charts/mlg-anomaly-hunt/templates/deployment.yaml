@@ -7,6 +7,8 @@ spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
+  strategy:
+    type: Recreate
   selector:
     matchLabels: {{ include "mlg-anomaly-hunt.selectorLabels" . | nindent 6 }}
   template:
