@@ -1,6 +1,6 @@
 {
   "unified_account_view": {
-    "generated_at": "2026-04-28T17:53:55.497608Z",
+    "generated_at": "2026-04-28T18:10:42.405506Z",
     "koreId": "KORE-COLLECTIVE-PTY-LTD",
     "settlement_reference": {
       "trn": "STDBANK-GFO35-IBUTHO-500B-20260428-CD4A",
@@ -18,7 +18,7 @@
       "account_type": "SOVEREIGN_TREASURY",
       "bank": "Standard Bank of South Africa Limited",
       "swift_bic": "SBZAZAJJXXX",
-      "branch": "051001",
+      "branch_code": "051001",
       "branch_name": "Standard Bank Corporate Centre",
       "role": "Treasury",
       "stage": "GFO_35",
@@ -71,7 +71,10 @@
       "beneficiary_credited": 500000000000.0,
       "net_difference": 0.0,
       "reconciled": true,
-      "reconciliation_state": "RECONCILED"
+      "reconciliation_state": "RECONCILED",
+      "db_persisted": true,
+      "db_treasury_balance": 1000000000000.0,
+      "db_beneficiary_balance": 500000000000.0
     },
     "validation": {
       "treasury_validated": true,
