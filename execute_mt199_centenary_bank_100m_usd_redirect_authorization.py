@@ -17,10 +17,9 @@ import hashlib
 import json
 import logging
 import os
-import sys
 import uuid
 from datetime import timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict
 
 import jwt
 import requests
