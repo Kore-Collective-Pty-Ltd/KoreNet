@@ -120,7 +120,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
-          {{- if .Values.livenessProbe }}
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt
@@ -128,7 +127,6 @@ spec:
             - name: sentinel-config
               mountPath: /config/sentinel
               readOnly: true
-          {{- end }}
           {{- if .Values.readinessProbe }}
           {{- end }}
           envFrom:

@@ -139,7 +139,6 @@ spec:
           {{- if .Values.envFrom }}
             {{- toYaml .Values.envFrom | nindent 12 }}
           {{- end }}
-          {{- if .Values.livenessProbe }}
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt
@@ -147,7 +146,6 @@ spec:
             - name: sentinel-config
               mountPath: /config/sentinel
               readOnly: true
-          {{- end }}
           {{- if .Values.readinessProbe }}
           {{- end }}
           {{- if .Values.startupProbe }}
