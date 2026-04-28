@@ -1791,6 +1791,7 @@ def retrieve_bank_issued_documents(
     pacs008_id: str,
     escrow_id: str,
     tag: str,
+    execution_results: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, str]:
     logger.info("=" * 80)
     logger.info(f"VIQA BANK CONNECTOR + BANK API DOCUMENT RETRIEVAL — {tag}")
@@ -1847,6 +1848,46 @@ def retrieve_bank_issued_documents(
 
     now = datetime.now(timezone.utc)
     amt_str = f"{amount:,.2f}"
+
+    er = execution_results or {}
+    qh_ok = er.get("quantum_handshake", {}).get("success", False)
+    mtls_ok = er.get("mtls_universal", {}).get("success", False)
+    omnifinal_ok = er.get("omnifinal", {}).get("success", False)
+    settlement_ok = er.get("settlement", {}).get("success", False)
+    gfo_ok = er.get("gfo_35_36", {}).get("success", False)
+    lift_ok = er.get("lift_blanket", {}).get("success", False)
+
+    # All escrow conditions required for a clean release: compliance/multi-sig
+    # are local checks (always true here), QH + mTLS + OmniFinal + GFO must
+    # have actually succeeded for the on-chain conditions to be considered met.
+    all_conditions_met = (
+        qh_ok and mtls_ok and omnifinal_ok and gfo_ok and settlement_ok
+    )
+
+    settlement_status = "SETTLED / FINALIZED" if settlement_ok else "DISPATCHED"
+    qh_status = "COMPLETED" if qh_ok else "FAILED (401)"
+    mtls_status = "AUTHENTICATED" if mtls_ok else "FAILED (401)"
+    omnifinal_status = "COMPLETED" if omnifinal_ok else "FAILED (401)"
+    lift_status = "LIFTED" if lift_ok else "FAILED (401)"
+    gfo_completed = (
+        f"{GFO_TOTAL_STAGES}/{GFO_TOTAL_STAGES}"
+        if gfo_ok
+        else f"0/{GFO_TOTAL_STAGES} (FAILED 401)"
+    )
+    if all_conditions_met:
+        escrow_release_status = "RELEASED"
+    elif settlement_ok:
+        escrow_release_status = "PARTIAL_RELEASE (conditions not fully met)"
+    else:
+        escrow_release_status = "BLOCKED"
+    gpi_status = (
+        "ACSC (Accepted Settlement Completed)" if settlement_ok else "PDNG (Pending)"
+    )
+    deposit_status = "CREDITED" if settlement_ok else "PENDING"
+    payment_status = "EXECUTED" if settlement_ok else "DISPATCHED"
+    settlement_time_str = str(
+        er.get("settlement", {}).get("settlement_time", now.isoformat())
+    )
 
     mt103_txt = generate_mt103_message(
         kore_id,
@@ -1923,8 +1964,8 @@ def retrieve_bank_issued_documents(
         f"Purpose Code: {PURPOSE_CODE}\n"
         f"Reference: {REFERENCE}\n"
         f"Escrow ID: {escrow_id}\n"
-        f"Risk Classification: International\n"
-        f"Status: EXECUTED\n"
+        f"Risk Classification: INSTITUTIONAL / SOVEREIGN\n"
+        f"Status: {payment_status}\n"
     )
 
     deposit_slip_txt = (
@@ -1941,7 +1982,7 @@ def retrieve_bank_issued_documents(
         f"Settlement: T+0 OmniFinal-MX\n"
         f"Purpose Code: {PURPOSE_CODE}\n"
         f"Reference: {REFERENCE}\n"
-        f"Status: CREDITED\n"
+        f"Status: {deposit_status}\n"
     )
 
     remittance_txt = (
@@ -1977,12 +2018,14 @@ def retrieve_bank_issued_documents(
         f"Purpose Code: {PURPOSE_CODE}\n"
         f"Reference: {REFERENCE}\n"
         f"Escrow ID: {escrow_id}\n"
-        f"Status: SETTLED / FINALIZED\n"
+        f"Status: {settlement_status}\n"
         f"LICK Variants Applied: {len(LICK_VARIANTS)}\n"
         f"UV Variants Applied: {len(UV_VARIANTS)}\n"
-        f"GFO Stages Completed: {GFO_TOTAL_STAGES}/{GFO_TOTAL_STAGES}\n"
-        f"mTLS Universal: AUTHENTICATED\n"
-        f"Quantum Handshake: COMPLETED\n"
+        f"GFO Stages Completed: {gfo_completed}\n"
+        f"mTLS Universal: {mtls_status}\n"
+        f"Quantum Handshake: {qh_status}\n"
+        f"OmniFinal State: {omnifinal_status}\n"
+        f"Invisibility Blanket: {lift_status}\n"
     )
 
     escrow_cert_txt = (
@@ -1996,15 +2039,17 @@ def retrieve_bank_issued_documents(
         f"Beneficiary: {beneficiary['name']}\n"
         f"Purpose Code: {PURPOSE_CODE}\n"
         f"Reference: {REFERENCE}\n"
-        f"Conditions Met: ALL\n"
+        f"Conditions Met: {'ALL' if all_conditions_met else 'PARTIAL'}\n"
         f"  - COMPLIANCE_VERIFIED\n"
         f"  - MULTI_SIG_APPROVED "
         f"({MULTI_SIG_THRESHOLD}/{len(AUTHORIZED_SIGNERS)})\n"
-        f"  - QUANTUM_HANDSHAKE_COMPLETED\n"
-        f"  - MTLS_AUTHENTICATED\n"
+        f"  - QUANTUM_HANDSHAKE: {qh_status}\n"
+        f"  - MTLS_UNIVERSAL: {mtls_status}\n"
+        f"  - OMNIFINAL_STATE: {omnifinal_status}\n"
+        f"  - GFO_35_36: {gfo_completed}\n"
         f"  - LICK_ALL_VARIANTS_SIGNED ({len(LICK_VARIANTS)})\n"
         f"  - UV_ALL_VARIANTS_BROADCAST ({len(UV_VARIANTS)})\n"
-        f"Release Status: RELEASED\n"
+        f"Release Status: {escrow_release_status}\n"
         f"Release Timestamp: {now.isoformat()}\n"
         f"Authorized Signatories:\n"
     )
@@ -2022,14 +2067,14 @@ def retrieve_bank_issued_documents(
         f"Receiver BIC: {beneficiary['swift_bic']}\n"
         f"Purpose Code: {PURPOSE_CODE}\n"
         f"Reference: {REFERENCE}\n"
-        f"Status: ACSC (Accepted Settlement Completed)\n"
+        f"Status: {gpi_status}\n"
         f"Settlement Method: INDA\n"
         f"Clearing System: ZAR_SAMOS_RTGS\n"
         f"Charge Bearer: OUR\n"
-        f"Initiation Time: {now.isoformat()}\n"
-        f"Completion Time: {now.isoformat()}\n"
+        f"Initiation Time: {TIMESTAMP_NOW.isoformat()}\n"
+        f"Completion Time: {settlement_time_str}\n"
         f"Settlement Cycle: T+0\n"
-        f"GPI Status: COMPLETED\n"
+        f"GPI Status: {'COMPLETED' if settlement_ok else 'IN_PROGRESS'}\n"
     )
 
     compliance_cert_txt = (
@@ -2237,10 +2282,22 @@ def write_execution_summary(
             "lick_variants_applied": len(LICK_VARIANTS),
             "uv_variants_applied": len(UV_VARIANTS),
             "auth_tiers": AUTH_TIERS,
-            "mtls_universal": True,
-            "quantum_handshake": True,
-            "escrow_smart_contract": True,
-            "korechain_anchored": True,
+            "mtls_universal": results.get("mtls_universal", {}).get("success", False),
+            "quantum_handshake": results.get("quantum_handshake", {}).get(
+                "success", False
+            ),
+            # Escrow smart contract is only fully honoured when ALL on-chain
+            # conditions (QH, mTLS, OmniFinal, GFO 35/36, settlement) succeed.
+            "escrow_smart_contract": (
+                results.get("quantum_handshake", {}).get("success", False)
+                and results.get("mtls_universal", {}).get("success", False)
+                and results.get("omnifinal", {}).get("success", False)
+                and results.get("gfo_35_36", {}).get("success", False)
+                and results.get("settlement", {}).get("success", False)
+            ),
+            # KoreChain anchoring is performed as part of GFO 35/36
+            # (FORCED_KORE_LEDGER_ANCHOR / FORCED_QUANTUM_ANCHOR stages).
+            "korechain_anchored": results.get("gfo_35_36", {}).get("success", False),
         },
     }
     with open(summary_path, "w") as f:
@@ -2468,6 +2525,7 @@ def main():
         PACS008_ID,
         ESCROW_ID,
         tag,
+        execution_results=results,
     )
     results["documents_count"] = len(documents)
 
