@@ -1,0 +1,80 @@
+====================================================================================================
+SWIFT MT199 — Free-Format Authorization: Fund Redirection (MT199-260428193833-490143)
+====================================================================================================
+
+UETR: 3d4eb73e-3fcd-4c0f-b9eb-98f9eb8627e7
+KoreID: KORE-SBZA-CERU-04282619/844AD300
+TRN: SBZA-CERU-MT199-20260428-3DA3DE89
+Message ID: MT199-260428193833-490143
+
+Sender Institution: Standard Bank of South Africa Limited
+Sender BIC: SBZAZAJJXXX
+Sender Account: 05100727463
+Sender Account Holder: Kore Collective Pty Ltd
+Sender Branch: 051001 (Standard Bank Corporate Centre)
+Treasury Vault: STDBANK-GFO35-TREASURY-ZAR-001 (GFO Stage 35)
+
+Receiver Institution: Centenary Bank Uganda
+Receiver BIC: CERUUGKAXXX
+Receiver Country: UG (Regulator: Bank of Uganda)
+
+Amount: USD 100,000,000.00
+Value Date: 2026-04-28
+Settlement Mode: T+0 IMMEDIATE
+Priority: URGENT
+Charge Bearer: OUR
+
+----------------------------------------------------------------------------------------------------
+NARRATIVE (Field 79)
+----------------------------------------------------------------------------------------------------
+
+We, Standard Bank of South Africa Limited (SBZAZAJJXXX), acting on behalf of
+Kore Collective Pty Ltd, hereby authorize and request Centenary Bank Uganda
+(CERUUGKAXXX) to redirect USD 100,000,000.00 (One Hundred Million United States
+Dollars) previously transmitted by Kore Collective Pty Ltd to Lens Advocates
+Firm Account at Equity Bank Uganda (EQBLUGKX), account number 1036203201906.
+
+The above-referenced funds are to be redirected to the account nominated by
+Philip Smith, as per standing settlement instructions on file.
+
+----------------------------------------------------------------------------------------------------
+ORIGINAL TRANSFER DETAILS
+----------------------------------------------------------------------------------------------------
+
+Original Sender: KORE COLLECTIVE PTY LTD
+Original Beneficiary: LENS ADVOCATES - FIRM ACCOUNT
+Original Account Number: 1036203201906
+Original Bank: EQUITY BANK UGANDA
+Original SWIFT: EQBLUGKX
+Currency: USD
+
+----------------------------------------------------------------------------------------------------
+REDIRECTION AUTHORIZATION
+----------------------------------------------------------------------------------------------------
+
+Redirect Nominated By: Philip Smith
+Authorized Signers: Philip Smith, Bryan Wayne Maiden
+Authorization Type: Individual (any authorized signer)
+Compliance Status: AML Cleared / KYC Verified / Sanctions Screened
+Settlement Rail: SWIFT
+Settlement Method: CLRG
+
+----------------------------------------------------------------------------------------------------
+KORENET METADATA
+----------------------------------------------------------------------------------------------------
+
+CoreLedger ID: KC-CORELEDGER-STDBANK-GFO35-TREASURY
+Source Vault: STDBANK-GFO35-TREASURY-ZAR-001
+GFO Stage: 35 (Government Finance Operations)
+LICK Variants: ALL (30 validated)
+UV Modes: STANDARD, ENHANCED, SOVEREIGN, OMEGA, OMNI_VIEW, UNIVERSAL, OMNIVISION
+Authentication: LICK + UV + OmniVision + Universal + Sovereign
+
+Executed At: 2026-04-28T19:38:33.874171+00:00Z
+
+Authorized Signers: Philip Smith, Bryan Wayne Maiden
+Settlement Identity: bryan@korenet.cloud
+
+Document Integrity Hash (SHA-256): c76d31fc1ac57766587decad4a7b37576ede838a9372b6992ede67a6d87ac671
+
+====================================================================================================
