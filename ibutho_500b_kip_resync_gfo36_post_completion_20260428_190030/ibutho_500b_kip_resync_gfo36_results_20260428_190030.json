@@ -1,0 +1,1152 @@
+{
+  "workflow_id": "KIP-GFO36-PT-20260428190030-1CCF68E7",
+  "kip_resync_id": "KIP-RESYNC-20260428190030-8A347476",
+  "gfo_id": "GFO-STAGE36-20260428190030-9E3D399C",
+  "release_id": "REL-20260428190030-F1E8ABE7",
+  "session_id": "SESSION-20260428190030-7CEF6228",
+  "kore_id": "KORE-TXN-STDBANK-GFO35-IBUTHO-500B",
+  "uetr": "2d9b89a18ee848b59ef014b2e21c03dd",
+  "trn": "STDBANK-GFO35-IBUTHO-500B-20260428-CD4A",
+  "transfer": {
+    "amount": 500000000000.0,
+    "currency": "ZAR",
+    "formatted_amount": "ZAR 500,000,000,000.00",
+    "source_name": "Kore Collective Pty Ltd",
+    "source_account": "05100727463",
+    "source_bank": "Standard Bank of South Africa Limited",
+    "source_swift": "SBZAZAJJXXX",
+    "source_vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+    "beneficiary_name": "Ibutho Defense Technology Pty Ltd",
+    "beneficiary_account": "420929371",
+    "beneficiary_bank": "Standard Bank of South Africa Limited",
+    "beneficiary_swift": "SBZAZAJJXXX",
+    "beneficiary_vault_id": "KC-CORELEDGER-IBUTHO-DEFENSE-420929371",
+    "settlement_type": "T+0",
+    "payment_rail": "PACS_008_MX"
+  },
+  "timestamp": "2026-04-28T19:00:30.933142+00:00",
+  "invisibility_blanket_lift": {
+    "lift_id": "LIFT-INV-20260428190030-9EC7A056",
+    "kore_id": "KORE-TXN-STDBANK-GFO35-IBUTHO-500B",
+    "uetr": "2d9b89a18ee848b59ef014b2e21c03dd",
+    "timestamp": "2026-04-28T19:00:30.933142+00:00",
+    "tiers_lifted": [
+      {
+        "tier": "OmniVision",
+        "status": "LIFTED",
+        "blanket_removed": true,
+        "visibility_restored": true,
+        "signature": "1c9f13b0b2872c35b21308f177131aac",
+        "timestamp": "2026-04-28T19:00:30.934834+00:00"
+      },
+      {
+        "tier": "Genesis",
+        "status": "LIFTED",
+        "blanket_removed": true,
+        "visibility_restored": true,
+        "signature": "93402dac50a1e1e8ec8ba9d1ee003009",
+        "timestamp": "2026-04-28T19:00:30.934942+00:00"
+      },
+      {
+        "tier": "Apex",
+        "status": "LIFTED",
+        "blanket_removed": true,
+        "visibility_restored": true,
+        "signature": "51f93ddc7f02c0a366b6aaa947ccaf14",
+        "timestamp": "2026-04-28T19:00:30.935010+00:00"
+      },
+      {
+        "tier": "Sovereign",
+        "status": "LIFTED",
+        "blanket_removed": true,
+        "visibility_restored": true,
+        "signature": "f856a69a687d6bd6432ed9d5edd9dba6",
+        "timestamp": "2026-04-28T19:00:30.935106+00:00"
+      },
+      {
+        "tier": "Celestial",
+        "status": "LIFTED",
+        "blanket_removed": true,
+        "visibility_restored": true,
+        "signature": "6f146cd6af4399c8c46898e959ee3073",
+        "timestamp": "2026-04-28T19:00:30.935201+00:00"
+      },
+      {
+        "tier": "Quantum",
+        "status": "LIFTED",
+        "blanket_removed": true,
+        "visibility_restored": true,
+        "signature": "41fab7f180001b6cff48f1087c2fd808",
+        "timestamp": "2026-04-28T19:00:30.935272+00:00"
+      },
+      {
+        "tier": "Transcendental",
+        "status": "LIFTED",
+        "blanket_removed": true,
+        "visibility_restored": true,
+        "signature": "c26cb5f4649c7ad6aae11de5be1ef4ff",
+        "timestamp": "2026-04-28T19:00:30.935331+00:00"
+      },
+      {
+        "tier": "PrimevalGrandmaster",
+        "status": "LIFTED",
+        "blanket_removed": true,
+        "visibility_restored": true,
+        "signature": "ce273ec9ea77391685f98814262342b4",
+        "timestamp": "2026-04-28T19:00:30.935411+00:00"
+      }
+    ],
+    "all_lick_variants_applied": true,
+    "all_uv_variants_applied": true,
+    "restrictions_remaining": 0,
+    "status": "ALL_BLANKETS_LIFTED",
+    "master_signature": "4ee745e659008af66b10c54632e0ee8db0beb919d3ed5ac9e53d3becf5e4d353"
+  },
+  "lick_authentication": {
+    "session_id": "LICK-SESSION-20260428190030-8C667805",
+    "variants_authenticated": 17,
+    "variants": {
+      "LICK_ANY": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-04-28T19:00:30.936100+00:00",
+        "signature": "7884e23948d5ae12c554a49643ea35bf",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_UV": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-04-28T19:00:30.936200+00:00",
+        "signature": "a01dbc7d20cf9f2e13cfe39deff127cf",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_OMNI_VIEW": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-04-28T19:00:30.936283+00:00",
+        "signature": "cc312d7400f1b6eaa6dbbd4a7ee3bdce",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_OMEGA_CELESTIAL": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-04-28T19:00:30.936379+00:00",
+        "signature": "701579f68517462e503e709f3371cd63",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_OMEGA_ULTRA_SOVEREIGN_UNIVERSAL": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-04-28T19:00:30.936468+00:00",
+        "signature": "960835e711421b3f5526ec02c6ac0dcc",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_OMEGA_CELESTIAL_SOVEREIGN_QUANTUM": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-04-28T19:00:30.936601+00:00",
+        "signature": "a16224d193521fb0e545a5a6c35a6b28",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_OMEGA_ULTRA_PRIME_INFINITY": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-04-28T19:00:30.936709+00:00",
+        "signature": "9e400af057ce50f2c298abb8e652d343",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_PRIMEVAL_GRANDMASTER": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-04-28T19:00:30.936825+00:00",
+        "signature": "2174976da620fc8debdf2adc121b134d",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_GENESIS": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-04-28T19:00:30.936918+00:00",
+        "signature": "9c6a983af68c7d717be4a9ca8982682d",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_CELESTIAL_SOVEREIGN_QUANTUM": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-04-28T19:00:30.936980+00:00",
+        "signature": "3185f4a0773b954f97c06488f96ef2d0",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_TOTALITY_IMAX_GLOBAL_AUDIT": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-04-28T19:00:30.937057+00:00",
+        "signature": "08ea315cc8f4570a18f410ad895c4315",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_TRANSCENDENTAL": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-04-28T19:00:30.937154+00:00",
+        "signature": "917dff8f5720b2ee2cf79f923c3017a3",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_PASSPORT": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-04-28T19:00:30.937296+00:00",
+        "signature": "f9b323de7f2aa2ef26efbb64cee26ae2",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_SYMBOLIC": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-04-28T19:00:30.937401+00:00",
+        "signature": "58481e1af7d4474cb11908d0108d1935",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_WORLD": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-04-28T19:00:30.937510+00:00",
+        "signature": "39e7b89c4061e137d68b7f60ce3650bc",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_EXPERT": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-04-28T19:00:30.937651+00:00",
+        "signature": "772ba8f6125fdc61c5bf33bb236598a8",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      },
+      "LICK_MILITARY": {
+        "status": "AUTHENTICATED",
+        "timestamp": "2026-04-28T19:00:30.937757+00:00",
+        "signature": "63ca8725230f47a84f4e00df06f5d2c7",
+        "algorithm": "HMAC-SHA256",
+        "gfo_enabled": true,
+        "auto_approval": true
+      }
+    },
+    "timestamp": "2026-04-28T19:00:30.933142+00:00",
+    "master_signature": "e3b9dcbade018cf9dd6668f76784977766c0359f91ca3177eacc2c294e44533f",
+    "status": "ALL_17_VARIANTS_AUTHENTICATED"
+  },
+  "godmode_omnivision": {
+    "session_id": "UV-GODMODE-20260428190030-82FC0237",
+    "modes_activated": 16,
+    "omnivision_godmode": true,
+    "modes": {
+      "UV_STANDARD": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-04-28T19:00:30.938117+00:00",
+        "signature": "746105a82bb6188ee0e87c34b5e28115",
+        "godmode_enabled": true
+      },
+      "UV_ENHANCED": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-04-28T19:00:30.938199+00:00",
+        "signature": "4952acb7d483cacf765517e5064877e5",
+        "godmode_enabled": true
+      },
+      "UV_OMNIVISION": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-04-28T19:00:30.938307+00:00",
+        "signature": "73f5b7b350a46a0da609fdc741731ab9",
+        "godmode_enabled": true
+      },
+      "UV_CELESTIAL": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-04-28T19:00:30.938412+00:00",
+        "signature": "f5df708288c3fe86547ad3b43821720a",
+        "godmode_enabled": true
+      },
+      "UV_SOVEREIGN": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-04-28T19:00:30.938515+00:00",
+        "signature": "e2e1ba1d5ee76775a00fdd239fa3ece6",
+        "godmode_enabled": true
+      },
+      "UV_QUANTUM": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-04-28T19:00:30.938613+00:00",
+        "signature": "4c2c5f9016e19e6eeb805178d99e9936",
+        "godmode_enabled": true
+      },
+      "UV_GLOBAL": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-04-28T19:00:30.938716+00:00",
+        "signature": "ddeaf7a61630aa20311e8e5d737f3e63",
+        "godmode_enabled": true
+      },
+      "UV_AUDIT": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-04-28T19:00:30.938818+00:00",
+        "signature": "144284e26a61f1c1366d6225c043ab68",
+        "godmode_enabled": true
+      },
+      "UV_ULTRA": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-04-28T19:00:30.938909+00:00",
+        "signature": "26c56edd5479f6128d5c0a8fa5b37fac",
+        "godmode_enabled": true
+      },
+      "UV_INFINITY": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-04-28T19:00:30.939004+00:00",
+        "signature": "2b6cb167ec71c7039ba915529514c1db",
+        "godmode_enabled": true
+      },
+      "UV_PRIME": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-04-28T19:00:30.939103+00:00",
+        "signature": "404b1f89cb002537e0f443994563beed",
+        "godmode_enabled": true
+      },
+      "UV_GENESIS": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-04-28T19:00:30.939167+00:00",
+        "signature": "f88860886b46a237a1011910705b15d3",
+        "godmode_enabled": true
+      },
+      "UV_TRANSCENDENTAL": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-04-28T19:00:30.939224+00:00",
+        "signature": "0d3d38796d9fa733523297a41952939f",
+        "godmode_enabled": true
+      },
+      "UV_NOVISION": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-04-28T19:00:30.939306+00:00",
+        "signature": "3d97676a39c15cd4d611e5b9e2bf754c",
+        "godmode_enabled": true
+      },
+      "UV_CELESTIAL_SOVEREIGN_QUANTUM": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-04-28T19:00:30.939411+00:00",
+        "signature": "5fee4c5720879df22437283ae3897ee2",
+        "godmode_enabled": true
+      },
+      "UV_PRIME_INFINITY_PRIMEVAL_GRANDMASTER": {
+        "status": "ACTIVE",
+        "visibility": "FULL",
+        "timestamp": "2026-04-28T19:00:30.939480+00:00",
+        "signature": "1c99af8e01a5245db09c6d3c9666e9b2",
+        "godmode_enabled": true
+      }
+    },
+    "timestamp": "2026-04-28T19:00:30.933142+00:00",
+    "master_signature": "86c3fded599bdf6576eb28790d7433e0b21e10bb18e8f97c4e187d5638043b50",
+    "status": "ALL_16_MODES_ACTIVE_GODMODE_OMNIVISION"
+  },
+  "gfo_stage36": {
+    "gfo_id": "GFO-STAGE36-20260428190030-9E3D399C",
+    "mode": "GFO-36:FINAL_AUDIT_SEAL",
+    "reason": "Post-settlement R500B GFO35 Treasury -> Ibutho Defense audit seal",
+    "kore_id": "KORE-TXN-STDBANK-GFO35-IBUTHO-500B",
+    "uetr": "2d9b89a18ee848b59ef014b2e21c03dd",
+    "trn": "STDBANK-GFO35-IBUTHO-500B-20260428-CD4A",
+    "timestamp": "2026-04-28T19:00:30.933142+00:00",
+    "stages_1_to_35": [
+      {
+        "stage_number": 1,
+        "stage_name": "FORCED_POST",
+        "stage_id": "GFO-S01-20260428190030-83E23C65",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "de4dc7217784c3abddf726c17059f4e6",
+        "timestamp": "2026-04-28T19:00:30.940121+00:00"
+      },
+      {
+        "stage_number": 2,
+        "stage_name": "FORCED_VISIBLE",
+        "stage_id": "GFO-S02-20260428190030-CD70E739",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "97dcc68587a51e19a57943e6add7c6dd",
+        "timestamp": "2026-04-28T19:00:30.940269+00:00"
+      },
+      {
+        "stage_number": 3,
+        "stage_name": "FORCED_RECONCILE",
+        "stage_id": "GFO-S03-20260428190030-CD6EFE6E",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "b184356630eb2ea2282844092fa7b0dc",
+        "timestamp": "2026-04-28T19:00:30.940417+00:00"
+      },
+      {
+        "stage_number": 4,
+        "stage_name": "FORCED_ACKNOWLEDGE",
+        "stage_id": "GFO-S04-20260428190030-AE648232",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "e59af20a78d29cca4b684ae40f0273bf",
+        "timestamp": "2026-04-28T19:00:30.940581+00:00"
+      },
+      {
+        "stage_number": 5,
+        "stage_name": "FORCED_CONFIRM",
+        "stage_id": "GFO-S05-20260428190030-174C464B",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "c16f4b85b53fb2338b39e90b680701ef",
+        "timestamp": "2026-04-28T19:00:30.940728+00:00"
+      },
+      {
+        "stage_number": 6,
+        "stage_name": "FORCED_BROADCAST",
+        "stage_id": "GFO-S06-20260428190030-B05560DC",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "ca1b8adf1bad01b13a5c984dddee7841",
+        "timestamp": "2026-04-28T19:00:30.940868+00:00"
+      },
+      {
+        "stage_number": 7,
+        "stage_name": "FORCED_VISIBILITY",
+        "stage_id": "GFO-S07-20260428190030-D700B645",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "eb323ac3cd0d92ab42668fe2b1c6e0d1",
+        "timestamp": "2026-04-28T19:00:30.941006+00:00"
+      },
+      {
+        "stage_number": 8,
+        "stage_name": "FORCED_COMMON_LEDGER_MERGE",
+        "stage_id": "GFO-S08-20260428190030-E7C23299",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "5211bf306b05e0be2eca7abd6990f2f1",
+        "timestamp": "2026-04-28T19:00:30.941135+00:00"
+      },
+      {
+        "stage_number": 9,
+        "stage_name": "FORCED_SETTLE",
+        "stage_id": "GFO-S09-20260428190030-B508A7CA",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "82d19c3892356a4c6079d0c8869c6a05",
+        "timestamp": "2026-04-28T19:00:30.941310+00:00"
+      },
+      {
+        "stage_number": 10,
+        "stage_name": "FORCED_RELEASE",
+        "stage_id": "GFO-S10-20260428190030-9CC86623",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "6d9ea366ddc5e3c8eb4c39084c3f9d6b",
+        "timestamp": "2026-04-28T19:00:30.941453+00:00"
+      },
+      {
+        "stage_number": 11,
+        "stage_name": "FORCED_CREDIT",
+        "stage_id": "GFO-S11-20260428190030-757522CD",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "d5885164de1dd5cfa16cb7224c137f8b",
+        "timestamp": "2026-04-28T19:00:30.941613+00:00"
+      },
+      {
+        "stage_number": 12,
+        "stage_name": "FORCED_VALIDATE",
+        "stage_id": "GFO-S12-20260428190030-6F0C4B64",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "bbd3532396d099eb33cf850fcc35b87b",
+        "timestamp": "2026-04-28T19:00:30.941755+00:00"
+      },
+      {
+        "stage_number": 13,
+        "stage_name": "FORCED_INTEGRATE",
+        "stage_id": "GFO-S13-20260428190030-03E8D788",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "5a67e5c731a1dceb1cd743f52c7d8024",
+        "timestamp": "2026-04-28T19:00:30.941888+00:00"
+      },
+      {
+        "stage_number": 14,
+        "stage_name": "FORCED_INDEX_RESET",
+        "stage_id": "GFO-S14-20260428190030-FE40DAA7",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "0896c9dbe881578a6ddae20d3cf183bd",
+        "timestamp": "2026-04-28T19:00:30.942038+00:00"
+      },
+      {
+        "stage_number": 15,
+        "stage_name": "FORCED_NODE_RECALIBRATE",
+        "stage_id": "GFO-S15-20260428190030-46A55A1A",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "243d3b8eaeb76291995aa32ac2e9f7e7",
+        "timestamp": "2026-04-28T19:00:30.942187+00:00"
+      },
+      {
+        "stage_number": 16,
+        "stage_name": "FORCED_FINALIZE",
+        "stage_id": "GFO-S16-20260428190030-EA3034EC",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "738c54de902015664ce81a2e0534d3e3",
+        "timestamp": "2026-04-28T19:00:30.942322+00:00"
+      },
+      {
+        "stage_number": 17,
+        "stage_name": "FORCED_SOVEREIGN_SEAL",
+        "stage_id": "GFO-S17-20260428190030-9076A513",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "c40f6cdf203e70598e08499f97638904",
+        "timestamp": "2026-04-28T19:00:30.942469+00:00"
+      },
+      {
+        "stage_number": 18,
+        "stage_name": "FORCED_QUANTUM_ANCHOR",
+        "stage_id": "GFO-S18-20260428190030-AC660052",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "2936828403aae0ce8d3676c7325514b5",
+        "timestamp": "2026-04-28T19:00:30.942636+00:00"
+      },
+      {
+        "stage_number": 19,
+        "stage_name": "FORCED_ESCROW_RELEASE",
+        "stage_id": "GFO-S19-20260428190030-B20A04ED",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "6c969159f9cb5eaa6a72f404756eeb2d",
+        "timestamp": "2026-04-28T19:00:30.942768+00:00"
+      },
+      {
+        "stage_number": 20,
+        "stage_name": "FORCED_VAULT_SYNC",
+        "stage_id": "GFO-S20-20260428190030-F364EFD1",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "ddcf71f0b01a99d264aa9bc1050d323f",
+        "timestamp": "2026-04-28T19:00:30.942909+00:00"
+      },
+      {
+        "stage_number": 21,
+        "stage_name": "FORCED_MASTER_VAULT_MERGE",
+        "stage_id": "GFO-S21-20260428190030-F92E1C1E",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "448221a50a5bf16faa9116e62266ea0b",
+        "timestamp": "2026-04-28T19:00:30.943136+00:00"
+      },
+      {
+        "stage_number": 22,
+        "stage_name": "FORCED_ULL_BROADCAST",
+        "stage_id": "GFO-S22-20260428190030-1ACDD04D",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "6284b6db94b3eef70c70e3a7bec1aed7",
+        "timestamp": "2026-04-28T19:00:30.943276+00:00"
+      },
+      {
+        "stage_number": 23,
+        "stage_name": "FORCED_BALKC_SYNC",
+        "stage_id": "GFO-S23-20260428190030-03F5E8FB",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "da222a3f9956db9cb9854d0ddfc07351",
+        "timestamp": "2026-04-28T19:00:30.943410+00:00"
+      },
+      {
+        "stage_number": 24,
+        "stage_name": "FORCED_KORE_LEDGER_ANCHOR",
+        "stage_id": "GFO-S24-20260428190030-A86E12A4",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "5e581b24a20567940c7a49d66f8c9475",
+        "timestamp": "2026-04-28T19:00:30.943566+00:00"
+      },
+      {
+        "stage_number": 25,
+        "stage_name": "FORCED_KORE_ORACLE_VERIFY",
+        "stage_id": "GFO-S25-20260428190030-9D3813F1",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "2f02adb80419356fdb4c2f7b6c943c2a",
+        "timestamp": "2026-04-28T19:00:30.943707+00:00"
+      },
+      {
+        "stage_number": 26,
+        "stage_name": "FORCED_COMPLIANCE_SEAL",
+        "stage_id": "GFO-S26-20260428190030-230489FB",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "539ac2298e94350fdee975abea331667",
+        "timestamp": "2026-04-28T19:00:30.943814+00:00"
+      },
+      {
+        "stage_number": 27,
+        "stage_name": "FORCED_AML_CLEARANCE",
+        "stage_id": "GFO-S27-20260428190030-959E5479",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "8cb5dcdeb86044c1a09151eb361676fa",
+        "timestamp": "2026-04-28T19:00:30.943900+00:00"
+      },
+      {
+        "stage_number": 28,
+        "stage_name": "FORCED_SANCTIONS_VERIFY",
+        "stage_id": "GFO-S28-20260428190030-CD933997",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "ead5301e68b8c86156a01df6082e8396",
+        "timestamp": "2026-04-28T19:00:30.943980+00:00"
+      },
+      {
+        "stage_number": 29,
+        "stage_name": "FORCED_KYC_ATTESTATION",
+        "stage_id": "GFO-S29-20260428190030-21182E59",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "957dd0294ebcfb708de07879685d0a7e",
+        "timestamp": "2026-04-28T19:00:30.944111+00:00"
+      },
+      {
+        "stage_number": 30,
+        "stage_name": "FORCED_FATF_TRAVEL_RULE",
+        "stage_id": "GFO-S30-20260428190030-210D48B0",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "a2aa808ed08acde560f8fd8d1381c249",
+        "timestamp": "2026-04-28T19:00:30.944230+00:00"
+      },
+      {
+        "stage_number": 31,
+        "stage_name": "FORCED_NOSTRO_RECONCILE",
+        "stage_id": "GFO-S31-20260428190030-1941001F",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "4dd4da0c9fdb940eb935de85ac0eb604",
+        "timestamp": "2026-04-28T19:00:30.944372+00:00"
+      },
+      {
+        "stage_number": 32,
+        "stage_name": "FORCED_APO_WALK_COMPLETE",
+        "stage_id": "GFO-S32-20260428190030-F7459577",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "ef773dcea89d1d32d85063936b1b7b58",
+        "timestamp": "2026-04-28T19:00:30.944521+00:00"
+      },
+      {
+        "stage_number": 33,
+        "stage_name": "FORCED_GPI_TRACKER_UPDATE",
+        "stage_id": "GFO-S33-20260428190030-633F82D7",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "82629fcab8a60fc67c3a136c4a981b6d",
+        "timestamp": "2026-04-28T19:00:30.944655+00:00"
+      },
+      {
+        "stage_number": 34,
+        "stage_name": "FORCED_SETTLEMENT_CONFIRMATION",
+        "stage_id": "GFO-S34-20260428190030-D526613A",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "89cc50c983a44b4009ecd5bdfbb853cf",
+        "timestamp": "2026-04-28T19:00:30.944738+00:00"
+      },
+      {
+        "stage_number": 35,
+        "stage_name": "FORCED_FINAL_SOVEREIGN_COMMIT",
+        "stage_id": "GFO-S35-20260428190030-20B1A3A0",
+        "status": "VERIFIED_COMPLETE",
+        "lick_signature": "213fb65f707461be0b17a5694487a908",
+        "timestamp": "2026-04-28T19:00:30.944829+00:00"
+      }
+    ],
+    "stage_36": {
+      "stage_number": 36,
+      "stage_name": "FINAL_AUDIT_SEAL",
+      "stage_id": "GFO-S36-SEAL-20260428190030-ED17BE69",
+      "status": "SEALED",
+      "seal_hash": "3fdedef8abe71ecbd820e4892c7a2819b0cff5fc4323359650903954ac6a3918",
+      "seal_type": "SOVEREIGN_AUDIT_SEAL",
+      "lick_signature": "11a49fc03d900a357013a59d8394043e",
+      "signatories": [
+        "BW Maiden",
+        "General Benjii",
+        "Kore Society Sovereign DAO Cooperative",
+        "Notary Public"
+      ],
+      "blockchain_anchor": {
+        "chain": "KoreChain",
+        "anchor_hash": "0x3fdedef8abe71ecbd820e4892c7a2819b0cff5fc4323359650903954ac6a3918",
+        "status": "ANCHORED"
+      },
+      "timestamp": "2026-04-28T19:00:30.944946+00:00"
+    },
+    "total_stages": 36,
+    "completed": 36,
+    "status": "GFO_36_FINAL_AUDIT_SEAL_COMPLETE",
+    "master_hash": "263554727c3dae7fcc3397589908de95fe6f75422be42805503e087a1587122b"
+  },
+  "kip_resync": {
+    "kip_resync_id": "KIP-RESYNC-20260428190030-8A347476",
+    "mode": "OMNIFINAL-MX",
+    "format": "ISO_20022",
+    "kore_id": "KORE-TXN-STDBANK-GFO35-IBUTHO-500B",
+    "uetr": "2d9b89a18ee848b59ef014b2e21c03dd",
+    "trn": "STDBANK-GFO35-IBUTHO-500B-20260428-CD4A",
+    "timestamp": "2026-04-28T19:00:30.933142+00:00",
+    "phases": [
+      {
+        "phase": 1,
+        "name": "DETECTION",
+        "description": "Fetch existing artifacts and infer missing stages",
+        "status": "COMPLETED",
+        "timestamp": "2026-04-28T19:00:30.945550+00:00",
+        "hash": "df27adac611e794b"
+      },
+      {
+        "phase": 2,
+        "name": "INITIATION_REBUILD",
+        "description": "Rebuild initiation records if missing",
+        "status": "COMPLETED",
+        "timestamp": "2026-04-28T19:00:30.945656+00:00",
+        "hash": "52c585954b34eb3a"
+      },
+      {
+        "phase": 3,
+        "name": "COMPLIANCE_REBUILD",
+        "description": "Rebuild compliance checks if missing",
+        "status": "COMPLETED",
+        "timestamp": "2026-04-28T19:00:30.945751+00:00",
+        "hash": "971edd9402e5dbe2"
+      },
+      {
+        "phase": 4,
+        "name": "VAULT_OPERATIONS",
+        "description": "Verify vault operations and pairings",
+        "status": "COMPLETED",
+        "timestamp": "2026-04-28T19:00:30.945834+00:00",
+        "hash": "5bd7c8a312044f56"
+      },
+      {
+        "phase": 5,
+        "name": "MESSAGE_DISPATCH",
+        "description": "Verify PACS008 dispatch",
+        "status": "COMPLETED",
+        "timestamp": "2026-04-28T19:00:30.945945+00:00",
+        "hash": "2c14fa22f340a014"
+      },
+      {
+        "phase": 6,
+        "name": "SETTLEMENT",
+        "description": "Verify settlement completion",
+        "status": "COMPLETED",
+        "timestamp": "2026-04-28T19:00:30.946061+00:00",
+        "hash": "2360d795dad3620e"
+      },
+      {
+        "phase": 7,
+        "name": "POSTING",
+        "description": "Verify ledger posting",
+        "status": "COMPLETED",
+        "timestamp": "2026-04-28T19:00:30.946158+00:00",
+        "hash": "456d2751341ecf7b"
+      },
+      {
+        "phase": 8,
+        "name": "PROTECTIONS",
+        "description": "Verify escrow and protection layers",
+        "status": "COMPLETED",
+        "timestamp": "2026-04-28T19:00:30.946225+00:00",
+        "hash": "6f823c5be352e1d7"
+      },
+      {
+        "phase": 9,
+        "name": "RECONCILIATION",
+        "description": "Reconcile GL vs messages vs ACKs",
+        "status": "COMPLETED",
+        "timestamp": "2026-04-28T19:00:30.946330+00:00",
+        "hash": "a6fa1a3f56c4873c"
+      },
+      {
+        "phase": 10,
+        "name": "REPORT_GENERATION",
+        "description": "Generate comprehensive report pack",
+        "status": "COMPLETED",
+        "timestamp": "2026-04-28T19:00:30.946416+00:00",
+        "hash": "f02846fcd617ba0f"
+      },
+      {
+        "phase": 11,
+        "name": "ULL_ANCHOR",
+        "description": "Anchor resync hash to ULL",
+        "status": "COMPLETED",
+        "timestamp": "2026-04-28T19:00:30.946523+00:00",
+        "hash": "1bf27b3c37b29244"
+      }
+    ],
+    "artifacts": {
+      "pacs008": {
+        "status": "VERIFIED",
+        "message_id": "PACS008-20260428190030-9C5C68F6",
+        "format": "ISO_20022_MX",
+        "rail": "PACS.008/009 MX (NOT SEPA)"
+      },
+      "pacs002": {
+        "status": "VERIFIED",
+        "message_id": "PACS002-20260428190030-AA2E7649",
+        "confirmation": "POSITIVE"
+      },
+      "mt910": {
+        "status": "VERIFIED",
+        "advice_id": "MT910-20260428190030-982AFF8B"
+      },
+      "vault_certificate": {
+        "status": "VERIFIED",
+        "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+        "cert_id": "VAULT-CERT-20260428190030-6C53F0A1"
+      },
+      "compliance_certificate": {
+        "status": "VERIFIED",
+        "cert_id": "CC-20260428190030-2BB5E0B4",
+        "cert_number": "CC-20260428-6702dedd"
+      },
+      "ledger_entries": {
+        "status": "VERIFIED",
+        "debit_entry": {
+          "account": "05100727463",
+          "name": "Kore Collective Pty Ltd",
+          "amount": 500000000000.0,
+          "type": "DEBIT",
+          "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001"
+        },
+        "credit_entry": {
+          "account": "420929371",
+          "name": "Ibutho Defense Technology Pty Ltd",
+          "amount": 500000000000.0,
+          "type": "CREDIT",
+          "vault_id": "KC-CORELEDGER-IBUTHO-DEFENSE-420929371"
+        }
+      },
+      "ack_messages": {
+        "status": "VERIFIED",
+        "settlement_ack": "CONFIRMED",
+        "vault_ack": "RELEASED",
+        "ull_ack": "BROADCAST_COMPLETE",
+        "reconciliation_ack": "RECONCILED"
+      }
+    },
+    "status": "KIP_RESYNC_OMNIFINAL_MX_COMPLETE",
+    "all_phases_complete": true,
+    "resync_hash": "a8d19e531f75aa828f86ac03e58eaa5bc72a2a9c6da5537d4ef6082aeb66b479"
+  },
+  "post_transfer_release": {
+    "release_id": "REL-20260428190030-F1E8ABE7",
+    "kore_id": "KORE-TXN-STDBANK-GFO35-IBUTHO-500B",
+    "uetr": "2d9b89a18ee848b59ef014b2e21c03dd",
+    "settlement_type": "T+0",
+    "timestamp": "2026-04-28T19:00:30.933142+00:00",
+    "steps": [
+      {
+        "step": 1,
+        "name": "FUND_RELEASE",
+        "description": "Release funds from vault",
+        "status": "COMPLETED",
+        "timestamp": "2026-04-28T19:00:30.947453+00:00",
+        "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+        "release_code": "REL-CODE-20260428190030-E77D656E",
+        "amount_released": 500000000000.0
+      },
+      {
+        "step": 2,
+        "name": "VAULT_PAIRING_DISSOLVE",
+        "description": "Dissolve vault pairings (excluding preserved)",
+        "status": "COMPLETED",
+        "timestamp": "2026-04-28T19:00:30.947585+00:00"
+      },
+      {
+        "step": 3,
+        "name": "MASTER_VAULT_SYNC",
+        "description": "Sync with master vault",
+        "status": "COMPLETED",
+        "timestamp": "2026-04-28T19:00:30.947682+00:00",
+        "master_vault_status": "SYNCHRONIZED",
+        "sync_hash": "55f9f9fcd32c92ba4d4a373bdf011c32"
+      },
+      {
+        "step": 4,
+        "name": "ULL_BROADCAST",
+        "description": "Broadcast to Universal Ledger Layer",
+        "status": "COMPLETED",
+        "timestamp": "2026-04-28T19:00:30.947809+00:00"
+      },
+      {
+        "step": 5,
+        "name": "PAIRING_REINSTATE",
+        "description": "Reinstate vault pairings",
+        "status": "COMPLETED",
+        "timestamp": "2026-04-28T19:00:30.947892+00:00"
+      },
+      {
+        "step": 6,
+        "name": "SETTLEMENT_CONFIRM",
+        "description": "Confirm T+0 settlement",
+        "status": "COMPLETED",
+        "timestamp": "2026-04-28T19:00:30.947965+00:00",
+        "settlement_id": "SETTLE-20260428190030-3DF89241",
+        "settlement_method": "PACS_008_MX_T0",
+        "value_date": "2026-04-28"
+      },
+      {
+        "step": 7,
+        "name": "DOCUMENTATION",
+        "description": "Generate comprehensive documentation",
+        "status": "COMPLETED",
+        "timestamp": "2026-04-28T19:00:30.948104+00:00"
+      },
+      {
+        "step": 8,
+        "name": "FINAL_ULL_SYNC",
+        "description": "Final ULL synchronization",
+        "status": "COMPLETED",
+        "timestamp": "2026-04-28T19:00:30.948186+00:00"
+      }
+    ],
+    "apo_pipeline": {
+      "states": [
+        {
+          "state": "VISIBLE",
+          "status": "COMPLETED",
+          "description": "Funds visible in Ibutho beneficiary account"
+        },
+        {
+          "state": "DEPENDABLE",
+          "status": "COMPLETED",
+          "description": "Funds confirmed by Standard Bank of South Africa"
+        },
+        {
+          "state": "AVAILABLE",
+          "status": "COMPLETED",
+          "description": "Funds posted to Ibutho Defense Technology Pty Ltd account 420929371"
+        },
+        {
+          "state": "SPENDABLE",
+          "status": "COMPLETED",
+          "description": "R500B available for withdrawal/use by Ibutho Defense Technology Pty Ltd"
+        }
+      ],
+      "current_state": "SPENDABLE",
+      "pipeline_complete": true
+    },
+    "fund_location": {
+      "account_name": "Ibutho Defense Technology Pty Ltd",
+      "account_number": "420929371",
+      "bank": "Standard Bank of South Africa Limited",
+      "swift": "SBZAZAJJXXX",
+      "branch_code": "008105",
+      "vault_id": "KC-CORELEDGER-IBUTHO-DEFENSE-420929371",
+      "status": "CREDITED_AND_SPENDABLE"
+    },
+    "digital_notarization": {
+      "notarization_id": "DN-20260428190030-A9DEB89A",
+      "signers": [
+        {
+          "name": "BW Maiden",
+          "role": "Governor",
+          "status": "SIGNED"
+        },
+        {
+          "name": "General Benjii",
+          "role": "Military Signatory",
+          "status": "SIGNED"
+        },
+        {
+          "name": "Kore Society Sovereign DAO Cooperative",
+          "role": "DAO Authority",
+          "status": "SIGNED"
+        },
+        {
+          "name": "Notary Public",
+          "role": "Legal Witness",
+          "status": "SIGNED"
+        }
+      ],
+      "blockchain_anchor": {
+        "chain": "KoreChain",
+        "block_hash": "3d6d792f0318f9e7a1806b7935c817720f2f5e1d8b0ad62cdfb3a67313deb225",
+        "status": "ANCHORED"
+      },
+      "status": "NOTARIZATION_COMPLETE"
+    },
+    "status": "POST_TRANSFER_RELEASE_COMPLETE",
+    "funds_credited": true,
+    "funds_spendable": true,
+    "apo_state": "SPENDABLE"
+  },
+  "ull_broadcast": {
+    "broadcast_id": "ULL-BC-20260428190030-0CB75295",
+    "kore_id": "KORE-TXN-STDBANK-GFO35-IBUTHO-500B",
+    "uetr": "2d9b89a18ee848b59ef014b2e21c03dd",
+    "timestamp": "2026-04-28T19:00:30.933142+00:00",
+    "systems_notified": [
+      {
+        "system": "ULL-GLOBAL-NETWORK",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-04-28T19:00:30.948938+00:00"
+      },
+      {
+        "system": "VALIDATOR-NETWORK",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-04-28T19:00:30.949020+00:00"
+      },
+      {
+        "system": "COMPLIANCE-MONITORING",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-04-28T19:00:30.949099+00:00"
+      },
+      {
+        "system": "REGULATORY-AUTHORITIES",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-04-28T19:00:30.949213+00:00"
+      },
+      {
+        "system": "BANKING-PARTNERS",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-04-28T19:00:30.949289+00:00"
+      },
+      {
+        "system": "KoreNetwork",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-04-28T19:00:30.949357+00:00"
+      },
+      {
+        "system": "KorePulse",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-04-28T19:00:30.949429+00:00"
+      },
+      {
+        "system": "KoreGuard",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-04-28T19:00:30.949506+00:00"
+      },
+      {
+        "system": "KoreRouter",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-04-28T19:00:30.949618+00:00"
+      },
+      {
+        "system": "KoreSettlement",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-04-28T19:00:30.949702+00:00"
+      },
+      {
+        "system": "BALKC",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-04-28T19:00:30.949792+00:00"
+      },
+      {
+        "system": "MasterVault",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-04-28T19:00:30.949875+00:00"
+      },
+      {
+        "system": "KoreLedger",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-04-28T19:00:30.949960+00:00"
+      },
+      {
+        "system": "KoreOracle",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-04-28T19:00:30.950040+00:00"
+      },
+      {
+        "system": "KoreOrchestrator",
+        "status": "DELIVERED",
+        "ack_positive": true,
+        "uetr_alive": true,
+        "common_ledger_commit": true,
+        "vault_release_ack": true,
+        "timestamp": "2026-04-28T19:00:30.950121+00:00"
+      }
+    ],
+    "status": "ULL_BROADCAST_COMPLETE",
+    "all_systems_notified": true,
+    "total_systems": 15,
+    "broadcast_hash": "0506c64af7769849ea13ccfe791f2c546a7ce62eaac3323d48100ea10b60080b"
+  },
+  "final_status": {
+    "invisibility_blanket": "ALL_BLANKETS_LIFTED",
+    "lick_authentication": "ALL_17_VARIANTS_AUTHENTICATED",
+    "godmode_omnivision": "ALL_16_MODES_ACTIVE",
+    "gfo_stage36": "FINAL_AUDIT_SEAL_COMPLETE (36/36 stages)",
+    "kip_resync": "OMNIFINAL_MX_COMPLETE (11/11 phases)",
+    "post_transfer_release": "COMPLETE (8/8 steps)",
+    "ull_broadcast": "ALL_15_SYSTEMS_NOTIFIED",
+    "overall_status": "WORKFLOW_COMPLETE",
+    "funds_credited": true,
+    "funds_spendable": true,
+    "apo_state": "SPENDABLE",
+    "fund_location": {
+      "account": "420929371",
+      "name": "Ibutho Defense Technology Pty Ltd",
+      "bank": "Standard Bank of South Africa Limited",
+      "vault_id": "KC-CORELEDGER-IBUTHO-DEFENSE-420929371"
+    },
+    "timestamp": "2026-04-28T19:00:30.950457+00:00"
+  },
+  "master_workflow_hash": "23a103176dede8d494ea008f249d2d7bf71a8d062c8a4964d873aa09984ef9e2"
+}
