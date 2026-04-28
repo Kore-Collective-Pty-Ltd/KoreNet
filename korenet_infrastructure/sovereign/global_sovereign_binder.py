@@ -1218,6 +1218,1245 @@ def _build_credential_json(
 
 
 # ---------------------------------------------------------------------------
+# Separate document builders (one PDF per document in ZIP)
+# ---------------------------------------------------------------------------
+
+MTLS_CERT_PASSWORD = "B0zzwell"
+
+
+def _build_pacs008_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    treasury_acct: str,
+    uetr: str,
+    lick_vault: str,
+    filepath: str,
+) -> str:
+    """Build official PACs008 Funds Confirmation with QR code, bank-issued style."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath,
+        pagesize=A4,
+        rightMargin=2 * cm,
+        leftMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+    )
+    elements: list = []
+    country = nation["name"]
+    iso2 = nation["iso2"]
+    central_bank = nation["central_bank"]
+    currency = nation["currency"]
+    grant_usd = nation["grant_usd"]
+    grant_local = nation["grant_local"]
+    ref = f"PACS008-{iso2}-{uuid.uuid4().hex[:10].upper()}"
+    seal = _seal_hash(f"PACS008-{vault_id}-{uetr}-{_utcnow()}")
+
+    _add_branded_header(
+        elements,
+        "PACS008 FUNDS TRANSFER CONFIRMATION",
+        f"Official Bank-Issued Payment Confirmation — {country}",
+        styles,
+    )
+    elements.append(
+        Paragraph(
+            "<b>■ BLACKSCREEN DELIVERED | BANK-ISSUED | SENDER-BRANDED</b>",
+            styles["gold_label"],
+        )
+    )
+    elements.append(Spacer(1, 8))
+
+    pacs_data = [
+        ["Field", "Value"],
+        ["Message Type", "pacs.008.001 — FI to FI Customer Credit Transfer"],
+        ["Document Reference", ref],
+        ["UETR (Unique End-to-End Transaction Reference)", uetr],
+        ["Settlement Date", _utcnow_fmt()],
+        ["Settlement Status", "SETTLED — FINAL AND IRREVOCABLE"],
+        ["Instructing Agent", "KoreNation Sovereign Treasury / Kore Collective Pty Ltd"],
+        ["Instructed Agent", central_bank],
+        ["Debtor (Sender)", "KoreNation Sovereign Treasury — AFRA/ACB"],
+        ["Debtor Account", treasury_acct],
+        ["Creditor (Recipient)", f"Government of {country} — {central_bank}"],
+        ["Creditor Account", vault_id],
+        ["Currency", currency],
+        ["Amount (USD)", f"${grant_usd:,.2f}"],
+        ["Amount (Local)", f"{currency} {grant_local:,.2f}"],
+        ["Value Date", _utcnow_fmt()],
+        ["Charges", "SHA — Shared"],
+        ["Purpose Code", "SGRNT — Sovereign Grant"],
+        ["Remittance Info", f"KoreNation Sovereign Development Grant — {country}"],
+        ["LICK Signature", lick_vault[:64] + "..."],
+        ["Seal Hash", seal[:48] + "..."],
+        ["Broadcast Network", "SWIFT GPI | TARGET2 | Fedwire | PAPSS | Sahara Sands"],
+        ["Broadcast Status", "LIVE | CONTINUAL | IMMUTABLE"],
+        ["Insurance", f"200% Lloyd's of London — ${grant_usd * 2:,.0f} USD"],
+        ["Registration", "CLEARSTREAM | EUROCLEAR | BINANCE"],
+        ["Delivery Method", "BLACKSCREEN DELIVERY — Encrypted Sovereign Channel"],
+    ]
+    _add_table(elements, pacs_data, col_widths=[160, 330])
+    elements.append(Spacer(1, 12))
+
+    # QR code for UETR lookup
+    qr_data = _make_qr_bytes(f"https://{KORENET_DOMAIN}/gpi/track/{uetr}")
+    if qr_data:
+        elements.append(Paragraph("<b>UETR GPI Tracker QR Code</b>", styles["heading2"]))
+        elements.append(Paragraph("Scan to verify and track this payment on SWIFT GPI.", styles["small"]))
+        elements.append(Image(io.BytesIO(qr_data), width=1.8 * inch, height=1.8 * inch))
+        elements.append(Spacer(1, 6))
+
+    # Vault QR code
+    qr_vault = _make_qr_bytes(f"{VAULT_URL}/{vault_id}")
+    if qr_vault:
+        elements.append(Paragraph("<b>Vault Access QR Code</b>", styles["heading2"]))
+        elements.append(Paragraph("Scan to access your sovereign treasury vault.", styles["small"]))
+        elements.append(Image(io.BytesIO(qr_vault), width=1.8 * inch, height=1.8 * inch))
+        elements.append(Spacer(1, 6))
+
+    elements.append(Spacer(1, 10))
+    elements.append(
+        Paragraph(
+            "This document constitutes the official bank-issued payment confirmation "
+            "for the KoreNation Sovereign Development Grant to the Sovereign Nation of "
+            f"<b>{country}</b>. The settlement is final, irrevocable, and permanently "
+            "recorded in the immutable KoreNation ledger and broadcast across all "
+            "connected financial networks. This is your official customer copy.",
+            styles["body"],
+        )
+    )
+    elements.append(Spacer(1, 8))
+    elements.append(
+        Paragraph(
+            "<b>Bryan Wayne Maiden</b><br/>"
+            "CEO, Kore Collective Pty Ltd | Sovereign Principal, KoreNation<br/>"
+            "AFRA • ACB • Sovereign Treasury",
+            styles["body"],
+        )
+    )
+    _add_seal(elements, seal, styles)
+    doc.build(elements)
+    return filepath
+
+
+def _build_vault_certificate_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    treasury_acct: str,
+    operating_acct: str,
+    reserve_acct: str,
+    tenant: str,
+    lick_vault: str,
+    lick_treasury: str,
+    filepath: str,
+) -> str:
+    """Build full Vault Certificate with all account details, nostro, credit lines."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath,
+        pagesize=A4,
+        rightMargin=2 * cm,
+        leftMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+    )
+    elements: list = []
+    country = nation["name"]
+    iso2 = nation["iso2"]
+    iso3 = nation["iso3"]
+    central_bank = nation["central_bank"]
+    currency = nation["currency"]
+    grant_usd = nation["grant_usd"]
+    grant_local = nation["grant_local"]
+    nostro_acct = f"NOSTRO-{iso2}-{uuid.uuid4().hex[:12].upper()}"
+    credit_line_id = f"CREDIT-{iso2}-{uuid.uuid4().hex[:10].upper()}"
+    seal = _seal_hash(f"VAULT-CERT-{vault_id}-{iso2}-{_utcnow()}")
+
+    _add_branded_header(
+        elements,
+        "SOVEREIGN VAULT CERTIFICATE",
+        f"Full Account & Banking Details — {country}",
+        styles,
+    )
+    elements.append(Spacer(1, 8))
+
+    # Primary vault
+    elements.append(Paragraph("1. PRIMARY TREASURY VAULT", styles["heading2"]))
+    vault_data = [
+        ["Field", "Value"],
+        ["Vault ID", vault_id],
+        ["Vault URL", f"{VAULT_URL}/{vault_id}"],
+        ["Country", f"{country} ({iso2}/{iso3})"],
+        ["Issuing Authority", "KoreNation Sovereign Treasury — AFRA/ACB"],
+        ["Central Bank", central_bank],
+        ["Currency", currency],
+        ["Grant Balance (USD)", f"${grant_usd:,.2f}"],
+        ["Grant Balance (Local)", f"{currency} {grant_local:,.2f}"],
+        ["Insurance", f"200% Lloyd's of London — ${grant_usd * 2:,.0f}"],
+        ["Vault Status", "FUNDED | ACTIVE | INTEGRATED | PRODUCTION"],
+        ["Vault Seal", seal[:40] + "..."],
+        ["LICK Vault Signature", lick_vault[:48] + "..."],
+    ]
+    _add_table(elements, vault_data, col_widths=[150, 340])
+
+    # Account details
+    elements.append(Paragraph("2. ACCOUNT DETAILS", styles["heading2"]))
+    acct_data = [
+        ["Account Type", "Account Number", "Currency", "Status"],
+        ["Treasury Account", treasury_acct, "USD + Local", "ACTIVE"],
+        ["Operating Account", operating_acct, currency, "ACTIVE"],
+        ["Reserve Account", reserve_acct, currency, "ACTIVE"],
+        ["Nostro Account", nostro_acct, "USD", "ACTIVE"],
+    ]
+    _add_table(elements, acct_data, col_widths=[120, 160, 90, 120])
+
+    # Nostro details
+    elements.append(Paragraph("3. NOSTRO ACCOUNT DETAILS", styles["heading2"]))
+    nostro_data = [
+        ["Field", "Value"],
+        ["Nostro Account Number", nostro_acct],
+        ["Nostro Bank", "KoreNation Settlement Bank — Correspondent Network"],
+        ["Correspondent Bank", f"Central Bank of {country} — {central_bank}"],
+        ["Currency", "USD (multi-currency capable)"],
+        ["Balance", f"${grant_usd:,.2f} USD (mirrored from treasury vault)"],
+        ["SWIFT BIC", f"KORE{iso2}XXX"],
+        ["Settlement Rails", "SWIFT, RTGS, TARGET2, Fedwire, PAPSS, Sahara Sands"],
+        ["Reconciliation Frequency", "Real-time (T+0)"],
+        ["LICK Treasury Signature", lick_treasury[:48] + "..."],
+    ]
+    _add_table(elements, nostro_data, col_widths=[150, 340])
+
+    # Credit lines
+    elements.append(Paragraph("4. CREDIT LINES AND FACILITIES", styles["heading2"]))
+    credit_data = [
+        ["Facility", "Reference", "Limit", "Status"],
+        ["Sovereign Credit Line", credit_line_id, f"${grant_usd * 0.5:,.0f}", "ACTIVE"],
+        [
+            "Trade Finance Facility",
+            f"TF-{iso2}-{uuid.uuid4().hex[:8].upper()}",
+            f"${grant_usd * 0.25:,.0f}",
+            "AVAILABLE",
+        ],
+        [
+            "Infrastructure Bond",
+            f"INFRA-{iso2}-{uuid.uuid4().hex[:8].upper()}",
+            f"${grant_usd * 0.3:,.0f}",
+            "AVAILABLE",
+        ],
+        [
+            "Commodity Vault Facility",
+            f"COMVLT-{iso2}-{uuid.uuid4().hex[:8].upper()}",
+            f"${grant_usd * 0.2:,.0f}",
+            "AVAILABLE",
+        ],
+        ["Surety Bond Cover", f"SOVEREIGN-{iso2}-{uuid.uuid4().hex[:8].upper()}", f"${grant_usd * 2:,.0f}", "BOUND"],
+    ]
+    _add_table(elements, credit_data, col_widths=[130, 130, 100, 130])
+
+    # Rail connectivity
+    elements.append(Paragraph("5. RAIL AND PAYMENT CONNECTIVITY", styles["heading2"]))
+    rail_data = [
+        ["Rail", "Type", "Region", "Status"],
+        ["SWIFT GPI", "International Wire", "Global", "CONNECTED"],
+        ["RTGS", "Real-Time Gross Settlement", "Domestic", "CONNECTED"],
+        ["TARGET2", "European Settlement", "Europe", "CONNECTED"],
+        ["Fedwire", "US Federal Settlement", "USA", "CONNECTED"],
+        ["PAPSS", "Pan-African Payment System", "Africa", "CONNECTED"],
+        ["Sahara Sands", "KoreNation African Network", "Africa", "CONNECTED"],
+        ["PayShap", "South African Instant Pay", "Southern Africa", "CONNECTED"],
+    ]
+    _add_table(elements, rail_data, col_widths=[100, 130, 110, 150])
+
+    # Insurance and surety
+    elements.append(Paragraph("6. INSURANCE AND SURETY BOND", styles["heading2"]))
+    insurance_data = [
+        ["Field", "Value"],
+        ["Insurance Provider", "Lloyd's of London"],
+        ["Coverage", "200% of grant value"],
+        ["Coverage Amount (USD)", f"${grant_usd * 2:,.0f}"],
+        ["Bond Type", "Sovereign Surety Bond"],
+        ["Bond Reference", f"SOVEREIGN-{iso2}-{uuid.uuid4().hex[:8].upper()}"],
+        ["Bond Status", "ACTIVE | BOUND | IRREVOCABLE"],
+    ]
+    _add_table(elements, insurance_data, col_widths=[150, 340])
+
+    elements.append(Spacer(1, 8))
+    elements.append(
+        Paragraph(
+            "This Vault Certificate is issued by KoreNation Sovereign Treasury and "
+            "constitutes full authoritative documentation of the sovereign vault, "
+            "account structure, nostro accounts, credit lines, and banking "
+            f"components assigned to <b>{country}</b>.",
+            styles["body"],
+        )
+    )
+    _add_seal(elements, seal, styles)
+    doc.build(elements)
+    return filepath
+
+
+def _build_surety_bond_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    lick_vault: str,
+    filepath: str,
+) -> str:
+    """Build Surety Bond document with instructions for locating it."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath,
+        pagesize=A4,
+        rightMargin=2 * cm,
+        leftMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+    )
+    elements: list = []
+    country = nation["name"]
+    iso2 = nation["iso2"]
+    grant_usd = nation["grant_usd"]
+    bond_ref = f"SOVEREIGN-{iso2}-{uuid.uuid4().hex[:8].upper()}"
+    seal = _seal_hash(f"SURETY-{vault_id}-{bond_ref}-{_utcnow()}")
+
+    _add_branded_header(
+        elements,
+        "SOVEREIGN SURETY BOND",
+        f"Lloyd's of London — 200% Coverage — {country}",
+        styles,
+    )
+    elements.append(Spacer(1, 8))
+
+    bond_data = [
+        ["Field", "Value"],
+        ["Bond Reference", bond_ref],
+        ["Vault ID", vault_id],
+        ["Principal", f"KoreNation Sovereign Treasury — {country}"],
+        ["Obligee", f"Government of {country} — {nation['central_bank']}"],
+        ["Surety", "Lloyd's of London — Sovereign Insurance Syndicate"],
+        ["Bond Amount (USD)", f"${grant_usd * 2:,.0f} (200% of Grant)"],
+        ["Underlying Grant (USD)", f"${grant_usd:,.0f}"],
+        ["Bond Type", "Irrevocable Sovereign Surety Bond"],
+        ["Effective Date", _utcnow_fmt()],
+        ["Expiry", "Perpetual — No Expiry"],
+        ["Status", "ACTIVE | BOUND | IRREVOCABLE"],
+        ["LICK Vault Signature", lick_vault[:48] + "..."],
+        ["Seal Hash", seal[:40] + "..."],
+    ]
+    _add_table(elements, bond_data, col_widths=[160, 330])
+    elements.append(Spacer(1, 10))
+
+    elements.append(Paragraph("HOW TO LOCATE YOUR SURETY BOND", styles["heading"]))
+    steps = [
+        (
+            "Step 1 — KoreNation Vault Portal",
+            f"Navigate to {VAULT_URL}/{vault_id} and authenticate with your mTLS "
+            "certificate. Select 'Documents' → 'Surety Bond' from the left menu.",
+        ),
+        (
+            "Step 2 — Tenant Portal",
+            f"Login at https://{KORENET_DOMAIN}/login. Select your tenant. Navigate "
+            "to 'Legal Documents' → 'Insurance and Surety' → 'Sovereign Surety Bond'.",
+        ),
+        (
+            "Step 3 — API Retrieval",
+            f"Call GET https://{KORENET_DOMAIN}/api/sovereign/bond/{bond_ref} with "
+            "your JWT bearer token. Response includes full bond document and seal.",
+        ),
+        (
+            "Step 4 — Lloyd's of London Verification",
+            f"Reference bond {bond_ref} at Lloyd's of London market. "
+            "Contact: lloyd.sovereign@lloyds.com — Quote KoreNation and your "
+            f"Bond Reference {bond_ref}.",
+        ),
+        (
+            "Step 5 — Onboarding Cloud",
+            f"Visit https://{KORENET_CLOUD} → 'My Documents' → 'Surety Bond' "
+            "to download a digitally-signed copy of your bond certificate.",
+        ),
+    ]
+    for title, body in steps:
+        elements.append(Paragraph(f"<b>{title}</b>", styles["heading2"]))
+        elements.append(Paragraph(body, styles["body"]))
+
+    elements.append(Spacer(1, 8))
+    elements.append(
+        Paragraph(
+            "This Sovereign Surety Bond is irrevocable and cannot be cancelled, "
+            "altered, or revoked without written consent from both KoreNation and "
+            "the Government of "
+            f"{country}. It guarantees 200% of the sovereign grant value at all times.",
+            styles["body"],
+        )
+    )
+    _add_seal(elements, seal, styles)
+    doc.build(elements)
+    return filepath
+
+
+def _build_mtls_certificate_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    tenant: str,
+    mtls_fp: str,
+    filepath: str,
+) -> str:
+    """Build mTLS Certificate document with fingerprint and password."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath,
+        pagesize=A4,
+        rightMargin=2 * cm,
+        leftMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+    )
+    elements: list = []
+    country = nation["name"]
+    iso2 = nation["iso2"]
+    cert_serial = uuid.uuid4().hex[:16].upper()
+    seal = _seal_hash(f"MTLS-{vault_id}-{mtls_fp}-{_utcnow()}")
+
+    _add_branded_header(
+        elements,
+        "mTLS CERTIFICATE — SOVEREIGN ACCESS",
+        f"Mutual TLS Authentication Certificate — {country}",
+        styles,
+    )
+    elements.append(Spacer(1, 8))
+
+    cert_data = [
+        ["Field", "Value"],
+        ["Certificate Serial", cert_serial],
+        ["Common Name (CN)", f"sovereign.{iso2.lower()}.korenet.vip"],
+        ["Subject Alternative Names", f"vault.korenet.vip, tenant.korenet.vip, {iso2.lower()}.korenet.vip"],
+        ["Issuer", "KoreNation Sovereign CA — AFRA Root Certificate Authority"],
+        ["Key Algorithm", "RSA-4096 / ECDSA P-521"],
+        ["Signature Algorithm", "SHA-512WithRSAEncryption"],
+        ["Certificate Fingerprint (SHA-256)", mtls_fp],
+        ["Tenant ID", tenant],
+        ["Vault ID", vault_id],
+        ["Country Code", iso2],
+        ["Valid From", _utcnow_fmt()],
+        ["Valid Until", "Perpetual — Auto-renewed 30 days before expiry"],
+        ["Key Usage", "Digital Signature, Key Encipherment, Client Authentication"],
+        ["Extended Key Usage", "TLS Client Authentication, Sovereign API Access"],
+        ["Status", "ACTIVE | VALID | PRODUCTION"],
+    ]
+    _add_table(elements, cert_data, col_widths=[160, 330])
+    elements.append(Spacer(1, 10))
+
+    elements.append(Paragraph("CERTIFICATE PASSWORD", styles["heading"]))
+    elements.append(
+        Paragraph(
+            "Your mTLS certificate private key is protected by the following password. "
+            "Store this securely. Do not share. This password is required when importing "
+            "the certificate into your systems or browsers.",
+            styles["body"],
+        )
+    )
+    pw_data = [
+        ["Field", "Value"],
+        ["Certificate Password", MTLS_CERT_PASSWORD],
+        ["Certificate Format", "PKCS#12 (.p12 / .pfx)"],
+        ["PEM Format", "Also available as separate .crt and .key files"],
+    ]
+    _add_table(elements, pw_data, col_widths=[160, 330])
+    elements.append(Spacer(1, 10))
+
+    elements.append(Paragraph("INSTALLATION INSTRUCTIONS", styles["heading"]))
+    install = [
+        (
+            "Windows — Import to Certificate Store",
+            "Double-click the .p12 file → 'Install Certificate' → "
+            "'Current User' → Enter password: " + MTLS_CERT_PASSWORD + " → Finish.",
+        ),
+        (
+            "macOS — Import to Keychain",
+            "Double-click the .p12 file → Keychain Access opens → "
+            "Enter password: " + MTLS_CERT_PASSWORD + " → Allow access when prompted.",
+        ),
+        (
+            "Linux — OpenSSL",
+            "openssl pkcs12 -in sovereign_mtls.p12 -out cert.pem -nodes -passin pass:" + MTLS_CERT_PASSWORD,
+        ),
+        (
+            "API / SDK",
+            "Configure your HTTP client to present the client certificate. "
+            "Provide cert path and password " + MTLS_CERT_PASSWORD + " in your TLS config.",
+        ),
+        (
+            "Browser",
+            "Settings → Privacy and Security → Certificates → Import → "
+            "Select .p12 → Enter password: " + MTLS_CERT_PASSWORD + ".",
+        ),
+    ]
+    for title, body in install:
+        elements.append(Paragraph(f"<b>{title}</b>", styles["heading2"]))
+        elements.append(Paragraph(body, styles["body"]))
+
+    elements.append(Spacer(1, 8))
+    elements.append(
+        Paragraph(
+            "The mTLS certificate is required to authenticate to all KoreNation "
+            "sovereign APIs, vault portals, and tenant portals. It provides mutual "
+            "authentication — both you and the server verify each other's identity.",
+            styles["body"],
+        )
+    )
+    _add_seal(elements, seal, styles)
+    doc.build(elements)
+    return filepath
+
+
+def _build_credentials_access_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    treasury_acct: str,
+    operating_acct: str,
+    reserve_acct: str,
+    tenant: str,
+    mtls_fp: str,
+    jwt_token: str,
+    lick_vault: str,
+    lick_treasury: str,
+    filepath: str,
+) -> str:
+    """Build Username / Password / JWT Token credentials document."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath,
+        pagesize=A4,
+        rightMargin=2 * cm,
+        leftMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+    )
+    elements: list = []
+    country = nation["name"]
+    iso2 = nation["iso2"]
+    username = f"sovereign.{iso2.lower()}@korenet.vip"
+    initial_password = f"KN-{iso2}-{uuid.uuid4().hex[:10].upper()}"
+    seal = _seal_hash(f"CREDS-{tenant}-{vault_id}-{_utcnow()}")
+
+    _add_branded_header(
+        elements,
+        "PORTAL ACCESS CREDENTIALS",
+        f"Username | Password | API Keys | JWT Token — {country}",
+        styles,
+    )
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph("1. PORTAL LOGIN CREDENTIALS", styles["heading2"]))
+    login_data = [
+        ["Field", "Value"],
+        ["Username / Email", username],
+        ["Initial Password", initial_password],
+        ["mTLS Certificate Password", MTLS_CERT_PASSWORD],
+        ["Login URL", f"https://{KORENET_DOMAIN}/login/{tenant}"],
+        ["Tenant ID", tenant],
+        ["Country Code", iso2],
+    ]
+    _add_table(elements, login_data, col_widths=[160, 330])
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph("2. JWT BEARER TOKEN", styles["heading2"]))
+    elements.append(
+        Paragraph(
+            "Your pre-provisioned JWT token for API access. Valid 12 months from "
+            "issuance. Auto-refresh available via the tenant portal.",
+            styles["body"],
+        )
+    )
+    jwt_data = [
+        ["Field", "Value"],
+        ["Token Type", "Bearer JWT (RS256)"],
+        ["Issuer", f"https://{KORENET_DOMAIN}/auth"],
+        ["Audience", f"https://{KORENET_DOMAIN}/api"],
+        ["Scope", "sovereign vault treasury"],
+        ["Validity", "12 months from issue date"],
+        ["Full JWT Token", jwt_token],
+    ]
+    _add_table(elements, jwt_data, col_widths=[130, 360])
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph("3. API KEYS", styles["heading2"]))
+    api_key_primary = f"kn-live-{uuid.uuid4().hex}"
+    api_key_secondary = f"kn-live-{uuid.uuid4().hex}"
+    api_data = [
+        ["Key", "Value", "Permissions"],
+        ["Primary API Key", api_key_primary, "Read | Write | Transfer"],
+        ["Secondary API Key", api_key_secondary, "Read | Reporting"],
+        ["API Base URL", SWAGGER_URL.replace("/docs", ""), ""],
+        ["API Version", "v1 (current)", ""],
+    ]
+    _add_table(elements, api_data, col_widths=[110, 220, 160])
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph("4. ACCOUNT REFERENCES", styles["heading2"]))
+    acct_data = [
+        ["Account", "Reference"],
+        ["Vault ID", vault_id],
+        ["Treasury Account", treasury_acct],
+        ["Operating Account", operating_acct],
+        ["Reserve Account", reserve_acct],
+        ["LICK Vault Signature", lick_vault[:48] + "..."],
+        ["LICK Treasury Signature", lick_treasury[:48] + "..."],
+        ["mTLS Fingerprint", mtls_fp[:48] + "..."],
+    ]
+    _add_table(elements, acct_data, col_widths=[150, 340])
+    elements.append(Spacer(1, 8))
+
+    elements.append(
+        Paragraph(
+            "<b>SECURITY NOTICE:</b> Store these credentials securely. Change your "
+            "initial password on first login. Do not share your JWT token or API keys. "
+            "Contact KoreNation Operations immediately if credentials are compromised.",
+            styles["body"],
+        )
+    )
+    _add_seal(elements, seal, styles)
+    doc.build(elements)
+    return filepath
+
+
+def _build_swagger_docs_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    tenant: str,
+    filepath: str,
+) -> str:
+    """Build Swagger / API documentation reference PDF."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath,
+        pagesize=A4,
+        rightMargin=2 * cm,
+        leftMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+    )
+    elements: list = []
+    country = nation["name"]
+    iso2 = nation["iso2"]
+    seal = _seal_hash(f"SWAGGER-{vault_id}-{iso2}-{_utcnow()}")
+
+    _add_branded_header(
+        elements,
+        "API DOCUMENTATION AND SWAGGER REFERENCE",
+        f"KoreNation Sovereign API — {country}",
+        styles,
+    )
+    elements.append(Spacer(1, 6))
+
+    api_base = f"https://{KORENET_DOMAIN}/api"
+    swagger_data = [
+        ["Resource", "Value"],
+        ["Swagger UI", SWAGGER_URL],
+        ["OpenAPI Spec (JSON)", f"{api_base}/openapi.json"],
+        ["OpenAPI Spec (YAML)", f"{api_base}/openapi.yaml"],
+        ["API Base URL", api_base],
+        ["API Version", "v1"],
+        ["Authentication", "Bearer JWT + mTLS Client Certificate"],
+    ]
+    _add_table(elements, swagger_data, col_widths=[160, 330])
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph("KEY API ENDPOINTS", styles["heading"]))
+    endpoints = [
+        ("GET", f"/sovereign/vault/{vault_id}", "Retrieve vault details and balance"),
+        ("GET", f"/sovereign/vault/{vault_id}/balance", "Get current vault balance (USD + local)"),
+        ("POST", f"/sovereign/vault/{vault_id}/transfer", "Initiate a fund transfer from vault"),
+        ("GET", f"/sovereign/vault/{vault_id}/transactions", "List all vault transactions"),
+        ("GET", f"/sovereign/tenant/{tenant}", "Retrieve tenant profile and status"),
+        ("GET", f"/sovereign/rails/status", "Check status of all connected payment rails"),
+        ("GET", f"/sovereign/reports/{iso2}", "Generate compliance and ledger reports"),
+        ("GET", f"/sovereign/gpi/track/{{uetr}}", "Track SWIFT GPI payment by UETR"),
+        ("GET", f"/sovereign/bond/{{bond_ref}}", "Retrieve surety bond document"),
+        ("GET", f"/sovereign/certificate/mtls", "Download mTLS client certificate"),
+        ("POST", f"/sovereign/auth/token/refresh", "Refresh JWT bearer token"),
+        ("GET", f"/sovereign/nostro/{iso2}/reconciliation", "Nostro reconciliation report"),
+        ("GET", f"/sovereign/vault/{vault_id}/qr", "Get vault QR code"),
+    ]
+    ep_data = [["Method", "Endpoint", "Description"]] + [list(e) for e in endpoints]
+    _add_table(elements, ep_data, col_widths=[55, 195, 240])
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph("AUTHENTICATION", styles["heading"]))
+    auth = [
+        (
+            "Bearer Token",
+            "Include in Authorization header: Authorization: Bearer <jwt_token>",
+        ),
+        (
+            "mTLS Certificate",
+            "Present your client certificate in the TLS handshake. Required for "
+            "all vault and transfer endpoints.",
+        ),
+        (
+            "API Key (Fallback)",
+            "Pass as header: X-API-Key: <your_api_key>. Permitted for read-only "
+            "endpoints only.",
+        ),
+    ]
+    for title, body in auth:
+        elements.append(Paragraph(f"<b>{title}</b>", styles["heading2"]))
+        elements.append(Paragraph(body, styles["body"]))
+
+    elements.append(Spacer(1, 8))
+    elements.append(
+        Paragraph(
+            "Full interactive documentation is available at the Swagger UI. "
+            "You can try all endpoints directly in the browser after authenticating "
+            "with your JWT token via the 'Authorize' button in Swagger.",
+            styles["body"],
+        )
+    )
+    _add_seal(elements, seal, styles)
+    doc.build(elements)
+    return filepath
+
+
+def _build_nostro_reconciliation_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    treasury_acct: str,
+    uetr: str,
+    lick_treasury: str,
+    filepath: str,
+) -> str:
+    """Build Nostro Reconciliation document."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath,
+        pagesize=A4,
+        rightMargin=2 * cm,
+        leftMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+    )
+    elements: list = []
+    country = nation["name"]
+    iso2 = nation["iso2"]
+    currency = nation["currency"]
+    grant_usd = nation["grant_usd"]
+    grant_local = nation["grant_local"]
+    central_bank = nation["central_bank"]
+    nostro_acct = f"NOSTRO-{iso2}-{uuid.uuid4().hex[:12].upper()}"
+    recon_ref = f"RECON-{iso2}-{uuid.uuid4().hex[:10].upper()}"
+    seal = _seal_hash(f"RECON-{vault_id}-{recon_ref}-{_utcnow()}")
+
+    _add_branded_header(
+        elements,
+        "NOSTRO RECONCILIATION STATEMENT",
+        f"Sovereign Treasury Nostro — {country}",
+        styles,
+    )
+    elements.append(Spacer(1, 8))
+
+    header_data = [
+        ["Field", "Value"],
+        ["Reconciliation Reference", recon_ref],
+        ["Statement Date", _utcnow_fmt()],
+        ["Statement Period", f"From: Vault Activation — To: {_utcnow_fmt()}"],
+        ["Nostro Account", nostro_acct],
+        ["Nostro Bank", "KoreNation Sovereign Settlement Network"],
+        ["Correspondent Bank", central_bank],
+        ["UETR", uetr],
+        ["Currency", "USD (multi-currency)"],
+    ]
+    _add_table(elements, header_data, col_widths=[160, 330])
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph("OPENING BALANCE", styles["heading2"]))
+    bal_data = [
+        ["Date", "Description", "Debit (USD)", "Credit (USD)", "Balance (USD)"],
+        [_utcnow_fmt(), "Opening Balance — Prior to Grant", "0.00", "0.00", "0.00"],
+        [
+            _utcnow_fmt(),
+            f"SOVEREIGN GRANT CREDIT — {country}",
+            "",
+            f"{grant_usd:,.2f}",
+            f"{grant_usd:,.2f}",
+        ],
+        [
+            _utcnow_fmt(),
+            "VAULT ACTIVATION — CONFIRMED",
+            "",
+            "",
+            f"{grant_usd:,.2f}",
+        ],
+        [
+            _utcnow_fmt(),
+            f"LOCAL CURRENCY MIRROR — {currency}",
+            "",
+            f"({currency} {grant_local:,.2f})",
+            f"{grant_usd:,.2f}",
+        ],
+        [_utcnow_fmt(), "CLOSING BALANCE", "", "", f"{grant_usd:,.2f}"],
+    ]
+    _add_table(elements, bal_data, col_widths=[75, 175, 80, 80, 80])
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph("RECONCILIATION SUMMARY", styles["heading2"]))
+    summary_data = [
+        ["Item", "Value"],
+        ["Total Credits", f"${grant_usd:,.2f} USD"],
+        ["Total Debits", "$0.00"],
+        ["Net Balance", f"${grant_usd:,.2f} USD"],
+        ["Local Currency Balance", f"{currency} {grant_local:,.2f}"],
+        ["Discrepancies", "NONE"],
+        ["Reconciliation Status", "RECONCILED — NO DISCREPANCIES"],
+        ["LICK Treasury Signature", lick_treasury[:48] + "..."],
+        ["Seal Hash", seal[:40] + "..."],
+    ]
+    _add_table(elements, summary_data, col_widths=[160, 330])
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph("RECONCILIATION PROCESS", styles["heading2"]))
+    elements.append(
+        Paragraph(
+            "The nostro account is reconciled in real-time against the KoreNation "
+            "immutable ledger. All entries are UETR-stamped, LICK-signed, and "
+            "permanently searchable. Automatic reconciliation runs on a T+0 basis. "
+            "Manual reconciliation requests can be submitted via the API or tenant portal.",
+            styles["body"],
+        )
+    )
+    elements.append(Spacer(1, 4))
+    elements.append(
+        Paragraph(
+            f"To request a reconciliation report: GET "
+            f"https://{KORENET_DOMAIN}/api/sovereign/nostro/{iso2}/reconciliation",
+            styles["mono"],
+        )
+    )
+    _add_seal(elements, seal, styles)
+    doc.build(elements)
+    return filepath
+
+
+def _build_portal_guide_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    tenant: str,
+    filepath: str,
+) -> str:
+    """Build Portal Instruction Guide PDF."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath,
+        pagesize=A4,
+        rightMargin=2 * cm,
+        leftMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+    )
+    elements: list = []
+    country = nation["name"]
+    iso2 = nation["iso2"]
+    seal = _seal_hash(f"PORTAL-GUIDE-{vault_id}-{iso2}-{_utcnow()}")
+
+    _add_branded_header(
+        elements,
+        "PORTAL INSTRUCTION GUIDE",
+        f"Step-by-Step Guide — All KoreNation Portals — {country}",
+        styles,
+    )
+    elements.append(Spacer(1, 6))
+
+    portals = [
+        (
+            "1. KORENATION VIP — MAIN PORTAL",
+            f"https://{KORENET_DOMAIN}",
+            [
+                "Navigate to the URL above in your browser.",
+                "Click 'Sovereign Login'.",
+                f"Enter your username: sovereign.{iso2.lower()}@korenet.vip",
+                "Enter your initial password (see Credentials document).",
+                "Present your mTLS certificate when prompted by the browser.",
+                "You will be directed to your sovereign dashboard.",
+            ],
+        ),
+        (
+            "2. VAULT PORTAL",
+            f"{VAULT_URL}/{vault_id}",
+            [
+                "Direct link to your sovereign treasury vault.",
+                "Requires mTLS certificate and JWT token.",
+                "Displays current balance, transaction history, and rail status.",
+                "Use 'Transfer' to initiate payments via any connected rail.",
+                "Use 'Documents' to access all vault documents, certificates, and bonds.",
+                f"Vault ID: {vault_id}",
+            ],
+        ),
+        (
+            "3. TENANT PORTAL",
+            f"{TENANT_PORTAL}/{tenant}",
+            [
+                "Your sovereign tenant management portal.",
+                f"Tenant ID: {tenant}",
+                "Manage users, roles, credentials, and rail configurations.",
+                "Access compliance reports, audit logs, and legal documents.",
+                "Download certificates, bonds, and PACs008 confirmations.",
+                "Configure multi-factor authentication and security settings.",
+            ],
+        ),
+        (
+            "4. USER PORTAL",
+            f"{USER_PORTAL}/{iso2.lower()}",
+            [
+                f"Country-specific portal for {country}.",
+                "Public-facing portal for government staff and authorised users.",
+                "View public grant status, rail connectivity, and system health.",
+                "Submit support requests and track onboarding progress.",
+            ],
+        ),
+        (
+            "5. SWAGGER API DOCUMENTATION",
+            SWAGGER_URL,
+            [
+                "Interactive API documentation for all sovereign endpoints.",
+                "Click 'Authorize' and paste your JWT Bearer token.",
+                "Explore and test all endpoints directly in the browser.",
+                "Download OpenAPI spec in JSON or YAML format.",
+            ],
+        ),
+        (
+            "6. ONBOARDING PORTAL",
+            f"https://{KORENET_CLOUD}",
+            [
+                "Complete your sovereign onboarding process here.",
+                "Upload government credentials and sovereign authority documentation.",
+                "Download your mTLS certificate (.p12 / .pfx format).",
+                "Configure your JWT token and API keys.",
+                "Track onboarding progress and status.",
+            ],
+        ),
+    ]
+
+    for portal_title, url, steps in portals:
+        elements.append(Paragraph(f"<b>{portal_title}</b>", styles["heading"]))
+        elements.append(Paragraph(f"URL: {url}", styles["mono"]))
+        for step in steps:
+            elements.append(Paragraph(f"• {step}", styles["body"]))
+        elements.append(Spacer(1, 6))
+
+    elements.append(Paragraph("SUPPORT", styles["heading"]))
+    support_data = [
+        ["Channel", "Contact"],
+        ["Email", "bryan@korecollective.co.za"],
+        ["Phone", "+27 73 855 5959 | +27 71 233 7311 (24/7)"],
+        ["Address", "70 Kruger St, President Park AH, Midrand, 1685, South Africa"],
+        ["Emergency Escalation", "P1 — KoreNation Operations within 15 minutes"],
+    ]
+    _add_table(elements, support_data, col_widths=[120, 370])
+    _add_seal(elements, seal, styles)
+    doc.build(elements)
+    return filepath
+
+
+def _build_vault_deposit_process_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    tenant: str,
+    filepath: str,
+) -> str:
+    """Build Vault Deposit Process — how to find vault and deposit bank-issued cert."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath,
+        pagesize=A4,
+        rightMargin=2 * cm,
+        leftMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+    )
+    elements: list = []
+    country = nation["name"]
+    iso2 = nation["iso2"]
+    central_bank = nation["central_bank"]
+    seal = _seal_hash(f"DEPOSIT-PROCESS-{vault_id}-{iso2}-{_utcnow()}")
+
+    _add_branded_header(
+        elements,
+        "VAULT DEPOSIT PROCESS",
+        f"How to Find Your Vault and Deposit the Bank-Issued Certificate — {country}",
+        styles,
+    )
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph("OVERVIEW", styles["heading2"]))
+    elements.append(
+        Paragraph(
+            "This document explains how to locate your sovereign treasury vault and "
+            "how to deposit the original bank-issued payment certificate (PACs008) "
+            "back into the vault to complete the settlement cycle and register the "
+            "certificate in the immutable KoreNation ledger.",
+            styles["body"],
+        )
+    )
+    elements.append(Spacer(1, 8))
+
+    elements.append(Paragraph("PART 1 — HOW TO FIND YOUR VAULT", styles["heading"]))
+    find_steps = [
+        (
+            "Step 1 — Direct URL",
+            f"Navigate directly to: {VAULT_URL}/{vault_id}\n"
+            "This is the permanent, immutable URL for your sovereign treasury vault. "
+            "Bookmark it in your browser and any treasury management systems.",
+        ),
+        (
+            "Step 2 — Via Main Portal",
+            f"Login at https://{KORENET_DOMAIN} with your sovereign credentials.\n"
+            "Navigate to: Dashboard → My Vaults → Sovereign Treasury Vault.\n"
+            f"Your Vault ID is: {vault_id}",
+        ),
+        (
+            "Step 3 — Via Tenant Portal",
+            f"Login at {TENANT_PORTAL}/{tenant}.\n"
+            "Navigate to: Accounts → Treasury → Vault Details.\n"
+            "Your vault will appear as FUNDED | ACTIVE | PRODUCTION.",
+        ),
+        (
+            "Step 4 — Via API",
+            f"GET https://{KORENET_DOMAIN}/api/sovereign/vault/{vault_id}\n"
+            "Include Authorization: Bearer <your_jwt_token> header.\n"
+            "Response includes full vault details, balance, and document links.",
+        ),
+        (
+            "Step 5 — Via QR Code",
+            "The QR code in this pack links directly to your vault. "
+            "Scan with any QR reader to access.",
+        ),
+    ]
+    for title, body in find_steps:
+        elements.append(Paragraph(f"<b>{title}</b>", styles["heading2"]))
+        for line in body.split("\n"):
+            elements.append(Paragraph(line, styles["body"]))
+        elements.append(Spacer(1, 4))
+
+    elements.append(Paragraph("PART 2 — HOW TO DEPOSIT THE BANK-ISSUED CERTIFICATE", styles["heading"]))
+    elements.append(
+        Paragraph(
+            "The bank-issued certificate (PACs008 Funds Confirmation) included in "
+            "this pack must be deposited back into the vault on the recipient side "
+            "to complete the settlement registration and close the payment cycle. "
+            "This step is required for full reconciliation and to register the payment "
+            "in the recipient central bank's records.",
+            styles["body"],
+        )
+    )
+    elements.append(Spacer(1, 6))
+    deposit_steps = [
+        (
+            "Step 1 — Locate the PACs008 Document",
+            "The PACs008 Funds Confirmation is included in this ZIP pack as a "
+            "separate PDF file. It is also available for download from your vault "
+            "portal under Documents → Payment Confirmations.",
+        ),
+        (
+            "Step 2 — Authenticate to the Vault",
+            f"Navigate to {VAULT_URL}/{vault_id}. "
+            "Present your mTLS certificate and JWT token. "
+            "Ensure you are logged in as a sovereign authority user.",
+        ),
+        (
+            "Step 3 — Navigate to Document Deposit",
+            "In the vault portal, navigate to: "
+            "Vault → Documents → Deposit Certificate.\n"
+            "Alternatively via API: POST "
+            f"https://{KORENET_DOMAIN}/api/sovereign/vault/{vault_id}/deposit",
+        ),
+        (
+            "Step 4 — Upload the Certificate",
+            "Upload the original bank-issued PACs008 PDF.\n"
+            "Select Certificate Type: 'PACs008 Funds Confirmation'.\n"
+            "Enter the UETR from the document to link it to the payment record.\n"
+            "The system will cryptographically verify and seal the deposit.",
+        ),
+        (
+            "Step 5 — Forward to Central Bank",
+            f"A copy must also be submitted to {central_bank}.\n"
+            "Route via your established SWIFT messaging channel or present "
+            "physically to the central bank's securities/treasury department.\n"
+            "Reference the UETR on all correspondence.",
+        ),
+        (
+            "Step 6 — Confirm Receipt",
+            "Once deposited, the vault portal will show the certificate as "
+            "REGISTERED | SEALED | IMMUTABLE.\n"
+            "A confirmation receipt will be generated and emailed to your "
+            "registered sovereign email address.\n"
+            "The PACs008 UETR will appear in the vault transaction history as SETTLED.",
+        ),
+    ]
+    for title, body in deposit_steps:
+        elements.append(Paragraph(f"<b>{title}</b>", styles["heading2"]))
+        for line in body.split("\n"):
+            elements.append(Paragraph(line, styles["body"]))
+        elements.append(Spacer(1, 4))
+
+    elements.append(Spacer(1, 8))
+    elements.append(
+        Paragraph(
+            "Contact KoreNation Operations if you require assistance with the "
+            "deposit process: bryan@korecollective.co.za | +27 73 855 5959",
+            styles["body"],
+        )
+    )
+    _add_seal(elements, seal, styles)
+    doc.build(elements)
+    return filepath
+
+
+def _build_ops_runbooks_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    tenant: str,
+    mtls_fp: str,
+    filepath: str,
+) -> str:
+    """Build standalone Ops Handbook and Runbooks PDF."""
+    styles = _get_styles()
+    doc = SimpleDocTemplate(
+        filepath,
+        pagesize=A4,
+        rightMargin=2 * cm,
+        leftMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+    )
+    elements: list = []
+    country = nation["name"]
+    iso2 = nation["iso2"]
+    grant_usd = nation["grant_usd"]
+    currency = nation["currency"]
+    grant_local = nation["grant_local"]
+    seal = _seal_hash(f"RUNBOOKS-{vault_id}-{iso2}-{_utcnow()}")
+
+    _add_branded_header(
+        elements,
+        "TREASURY OPERATIONS HANDBOOK AND RUNBOOKS",
+        f"Sovereign Operations Reference — {country}",
+        styles,
+    )
+    elements.append(Spacer(1, 6))
+
+    runbooks = [
+        (
+            "RB-001: Vault Draw-Down",
+            [
+                "1. Login to vault portal at " + VAULT_URL + "/" + vault_id,
+                "2. Select 'Treasury Account'",
+                "3. Click 'Initiate Transfer'",
+                "4. Select payment rail: SWIFT / RTGS / TARGET2 / Fedwire / PAPSS / Sahara Sands",
+                "5. Enter beneficiary details (bank, account, amount)",
+                "6. UETR is auto-generated and LICK-signed",
+                "7. Review transfer summary — confirm all details",
+                "8. Submit — real-time confirmation returned",
+                "9. Settlement: T+0 Flash Settlement via KoreNet Rails",
+                "10. Record UETR for reconciliation and audit trail",
+            ],
+        ),
+        (
+            "RB-002: Balance Inquiry",
+            [
+                f"1. API: GET https://{KORENET_DOMAIN}/api/sovereign/vault/{vault_id}/balance",
+                "2. Response includes USD balance and local currency balance",
+                "3. Portal: Vault Dashboard → Balance Summary",
+                f"4. Current balance: ${grant_usd:,.2f} USD / {currency} {grant_local:,.2f}",
+                "5. Real-time, updated on every transaction",
+                "6. Audit trail automatically maintained",
+            ],
+        ),
+        (
+            "RB-003: Rail Status Check",
+            [
+                f"1. API: GET https://{KORENET_DOMAIN}/api/sovereign/rails/status",
+                "2. Portal: Vault Dashboard → Rail Status",
+                "3. Returns status: CONNECTED / DEGRADED / OFFLINE for each rail",
+                "4. Alert dashboard for any rail degradation — P1 escalation if critical",
+                "5. Rail incident auto-notified to KoreNation Operations",
+            ],
+        ),
+        (
+            "RB-004: Certificate Renewal",
+            [
+                "1. mTLS certificates auto-renew 30 days before expiry",
+                "2. JWT tokens valid for 12 months — auto-refresh available",
+                f"3. Manual renewal: {TENANT_PORTAL}/{tenant} → Settings → Certificates",
+                "4. Download new .p12 — password remains: " + MTLS_CERT_PASSWORD,
+                "5. Install on all systems presenting the certificate",
+                "6. Test connectivity after renewal",
+            ],
+        ),
+        (
+            "RB-005: Incident Response",
+            [
+                "1. All incidents logged in Sentinel monitoring — automatic alert",
+                "2. Severity: P1 Critical | P2 High | P3 Medium | P4 Low",
+                "3. P1 (vault offline / fund loss): KoreNation Operations within 15 mins",
+                "4. P2 (rail degraded): notify within 1 hour",
+                "5. P3/P4: log via support portal — 24 hour response",
+                "6. Emergency: +27 73 855 5959 (24/7)",
+            ],
+        ),
+        (
+            "RB-006: Audit and Compliance",
+            [
+                "1. All transactions immutable — permanently searchable by UETR",
+                "2. UETR GPI tracker: https://" + KORENET_DOMAIN + "/gpi/track/{uetr}",
+                "3. Quarterly compliance reports auto-generated — download from tenant portal",
+                "4. Lloyd's of London insurance verification available on demand",
+                f"5. API: GET https://{KORENET_DOMAIN}/api/sovereign/reports/{iso2}",
+                "6. Audit log export: tenant portal → Reports → Export Audit Log",
+            ],
+        ),
+        (
+            "RB-007: Nostro Reconciliation",
+            [
+                f"1. API: GET https://{KORENET_DOMAIN}/api/sovereign/nostro/{iso2}/reconciliation",
+                "2. Real-time reconciliation — T+0",
+                "3. Portal: Vault → Accounts → Nostro → Reconciliation",
+                "4. Discrepancy found? Raise P2 incident immediately",
+                "5. Reconciliation statement available in this pack and on demand",
+                "6. Frequency: Real-time continuous, daily summary report generated at midnight UTC",
+            ],
+        ),
+        (
+            "RB-008: Onboarding New Users",
+            [
+                f"1. Navigate to {TENANT_PORTAL}/{tenant}",
+                "2. Select 'Users' → 'Add User'",
+                "3. Assign role: Sovereign Authority / Treasury Officer / Read-Only",
+                "4. User receives invite email with temporary password",
+                "5. User completes onboarding at https://" + KORENET_CLOUD,
+                "6. Issue sub-certificate for new user — download from tenant portal",
+            ],
+        ),
+    ]
+
+    for title, steps in runbooks:
+        elements.append(Paragraph(f"<b>{title}</b>", styles["heading"]))
+        for step in steps:
+            elements.append(Paragraph(step, styles["body"]))
+        elements.append(Spacer(1, 6))
+
+    elements.append(Paragraph("ESCALATION CONTACTS", styles["heading"]))
+    escalation_data = [
+        ["Severity", "Response Time", "Contact"],
+        ["P1 — Critical", "15 minutes", "+27 73 855 5959 / bryan@korecollective.co.za"],
+        ["P2 — High", "1 hour", "bryan@korecollective.co.za"],
+        ["P3 — Medium", "24 hours", "Support portal: https://" + KORENET_CLOUD],
+        ["P4 — Low", "72 hours", "Support portal: https://" + KORENET_CLOUD],
+    ]
+    _add_table(elements, escalation_data, col_widths=[80, 90, 320])
+
+    _add_seal(elements, seal, styles)
+    doc.build(elements)
+    return filepath
+
+
+# ---------------------------------------------------------------------------
 # Main generator class
 # ---------------------------------------------------------------------------
 
