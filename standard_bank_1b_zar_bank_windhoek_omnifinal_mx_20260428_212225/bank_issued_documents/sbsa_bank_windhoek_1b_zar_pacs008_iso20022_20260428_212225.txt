@@ -2,8 +2,8 @@
   "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08",
   "FIToFICstmrCdtTrf": {
     "GrpHdr": {
-      "MsgId": "MX202604282116431080DFAF",
-      "CreDtTm": "2026-04-28T21:16:46.925882+00:00",
+      "MsgId": "MX20260428212225F5EECBFF",
+      "CreDtTm": "2026-04-28T21:22:28.749396+00:00",
       "NbOfTxs": "1",
       "SttlmInf": {
         "SttlmMtd": "INDA",
@@ -14,10 +14,10 @@
     },
     "CdtTrfTxInf": {
       "PmtId": {
-        "InstrId": "PACS008202604280F4D0289EC28",
-        "EndToEndId": "KORE-SBSA-BWLNA-04282643/A5E6-7565",
-        "UETR": "1e7b2963-aa5e-4e7a-8110-98ba65bf77fb",
-        "TxId": "PACS008202604280F4D0289EC28"
+        "InstrId": "PACS0082026042875DED52CFD22",
+        "EndToEndId": "KORE-SBSA-BWLNA-04282625/6618-EC31",
+        "UETR": "0c7d75eb-db20-48bb-bc7b-7ea5a290b90a",
+        "TxId": "PACS0082026042875DED52CFD22"
       },
       "PmtTpInf": {
         "InstrPrty": "HIGH",
@@ -92,7 +92,7 @@
         "Cd": "SOVEREIGN_GRANT"
       },
       "RmtInf": {
-        "Ustrd": "/KORE/KORE-SBSA-BWLNA-04282643/A5E6-7565/UETR/1e7b2963-aa5e-4e7a-8110-98ba65bf77fb/MX/MX202604282116431080DFAF/ZAR1000000000/SOVEREIGN-GRANT"
+        "Ustrd": "/KORE/KORE-SBSA-BWLNA-04282625/6618-EC31/UETR/0c7d75eb-db20-48bb-bc7b-7ea5a290b90a/MX/MX20260428212225F5EECBFF/ZAR1000000000/SOVEREIGN-GRANT"
       }
     }
   }
