@@ -137,8 +137,6 @@ spec:
           {{- if .Values.envFrom }}
             {{- toYaml .Values.envFrom | nindent 12 }}
           {{- end }}
-          {{- if .Values.livenessProbe }}
-          {{- end }}
           {{- if .Values.readinessProbe }}
           {{- end }}
           {{- if .Values.startupProbe }}
