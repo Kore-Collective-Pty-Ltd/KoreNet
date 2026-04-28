@@ -6,7 +6,7 @@ global:
 
   region: "eastus"
 
-  imageTag: "77.7.7"
+  imageTag: "20260429-live1"
 
 
 
