@@ -79,6 +79,11 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: ConnectionStrings__SentinelDb
+        - name: ConnectionStrings__ServiceBus
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: ConnectionStrings__ServiceBus
         resources:
           requests:
             memory: "512Mi"
