@@ -293,7 +293,7 @@ cronJobs:
     command:
     - /bin/sh
     - -c
-    - "curl -sf -X POST http://pay-recon:5000/api/reconcile \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"action\"\
+    - "curl -sf -X POST http://pay-recon:5000/admin/reconcile \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"action\"\
       : \"reconcile\", \"mode\": \"scheduled\"}'\n"
 omegaUltraSovereign:
   enabled: true
