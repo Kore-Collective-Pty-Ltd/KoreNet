@@ -17,7 +17,11 @@ data:
     
     storage "raft" {
       path = "/vault/data"
-      node_id = "vault-0"
+      node_id = "HOSTNAME"
+      
+      retry_join {
+        leader_api_addr = "https://vault-0.vault-internal:8200"
+      }
       
       retry_join {
         leader_api_addr = "https://vault-1.vault-internal:8200"
@@ -134,14 +138,14 @@ spec:
         livenessProbe:
           exec:
             command:
-            - "/bin/sh" 
-            - "-ec"
-            - "vault status -tls-skip-verify"
-          failureThreshold: 2
+            - "/bin/sh"
+            - "-c"
+            - "vault status -tls-skip-verify; s=$?; [ $s -eq 0 ] || [ $s -eq 2 ]"
+          failureThreshold: 3
           initialDelaySeconds: 60
-          periodSeconds: 5
+          periodSeconds: 10
           successThreshold: 1
-          timeoutSeconds: 3
+          timeoutSeconds: 5
         resources:
           requests:
             memory: "256Mi"
@@ -203,6 +207,7 @@ metadata:
 spec:
   type: ClusterIP
   clusterIP: None
+  publishNotReadyAddresses: true
   ports:
   - name: vault-port
     port: 8200
