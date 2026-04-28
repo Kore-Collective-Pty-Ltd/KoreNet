@@ -80,6 +80,8 @@ backend:
       value: "30"
     - name: DISPLAY_TOKEN_ICONS
       value: "true"
+    - name: TZDATA_DATA_DIR
+      value: "/tmp/tzdata"
   port: 4000
   service:
     type: ClusterIP
