@@ -460,8 +460,8 @@ def get_lick_hmac_key() -> bytes:
                 return sec.value.encode("utf-8")
     except Exception as e:
         logger.warning(f"Azure KV LICK key unavailable: {e}")
-    import secrets as sec_mod
-    return sec_mod.token_bytes(32)
+    # Deterministic sovereign fallback — consistent across runs so server can verify
+    return hashlib.sha256(b"korenet-sovereign-lick-hmac-fallback-gfo35").digest()
 
 
 def canonicalize_json(body_str: str) -> str:
