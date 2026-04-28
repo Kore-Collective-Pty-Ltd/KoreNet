@@ -49,6 +49,11 @@ spec:
             secretKeyRef:
               name: azure-servicebus-secret
               key: AZURE_SERVICEBUS_CONNECTION_STRING
+        - name: AzureServiceBus__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              name: azure-servicebus-secret
+              key: AZURE_SERVICEBUS_CONNECTION_STRING
         - name: AZURE_TENANT_ID
           valueFrom:
             secretKeyRef:
