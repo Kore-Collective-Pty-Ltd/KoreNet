@@ -79,6 +79,8 @@ spec:
               # ── Write bitcoin.conf ──
               conf = "\n".join([
                   "signet=1",
+                  "listenonion=0",
+                  "rpcbind=0.0.0.0",
                   "[signet]",
                   f"signetchallenge={spk.hex()}",
                   f"rpcport={os.environ.get('RPC_PORT', '38332')}",
