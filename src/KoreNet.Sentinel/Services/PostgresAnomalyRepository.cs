@@ -36,7 +36,7 @@ public sealed class PostgresAnomalyRepository : IAnomalyRepository
         cmd.Parameters.AddWithValue("severity", anomaly.Severity.ToString());
         cmd.Parameters.AddWithValue("status", anomaly.Status.ToString());
         cmd.Parameters.AddWithValue("description", (object?)anomaly.Description ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("detectedAt", anomaly.DetectedAt);
+        cmd.Parameters.AddWithValue("detectedAt", anomaly.DetectedAtUtc);
         cmd.Parameters.AddWithValue("evidence", JsonSerializer.Serialize(anomaly));
         var id = await cmd.ExecuteScalarAsync(ct);
         anomaly.Id = Convert.ToInt32(id);

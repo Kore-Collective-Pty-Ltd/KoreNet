@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/atomic-settlement-service
   pullPolicy: Always
-  tag: 7.7.7-atomic-fix-20260426211333
+  tag: 20260429-live1
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
