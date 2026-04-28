@@ -1858,21 +1858,35 @@ def retrieve_bank_issued_documents(
     lift_ok = er.get("lift_blanket", {}).get("success", False)
 
     # All escrow conditions required for a clean release: compliance/multi-sig
-    # are local checks (always true here), QH + mTLS + OmniFinal + GFO must
-    # have actually succeeded for the on-chain conditions to be considered met.
-    all_conditions_met = (
-        qh_ok and mtls_ok and omnifinal_ok and gfo_ok and settlement_ok
-    )
+    # are local checks (always true here), QH + mTLS + OmniFinal + GFO + settlement
+    # must all have actually succeeded for the on-chain conditions to be met.
+    all_conditions_met = qh_ok and mtls_ok and omnifinal_ok and gfo_ok and settlement_ok
 
-    settlement_status = "SETTLED / FINALIZED" if settlement_ok else "DISPATCHED"
-    qh_status = "COMPLETED" if qh_ok else "FAILED (401)"
-    mtls_status = "AUTHENTICATED" if mtls_ok else "FAILED (401)"
-    omnifinal_status = "COMPLETED" if omnifinal_ok else "FAILED (401)"
-    lift_status = "LIFTED" if lift_ok else "FAILED (401)"
+    # Use actual API status string when available, not just the boolean.
+    settlement_api_status = er.get("settlement", {}).get("status") or "UNKNOWN"
+    settlement_status = settlement_api_status if settlement_ok else "FAILED"
+
+    def _fail_reason(subsystem: str) -> str:
+        """Extract actual error string from results for a failed subsystem."""
+        sub = er.get(subsystem, {})
+        err = (sub.get("error") or "").strip()
+        # Some subsystems (e.g. omnifinal) report failure via "state" rather
+        # than "status" — fall back to "state" so the reason isn't lost.
+        status_code = (sub.get("status") or sub.get("state") or "").strip()
+        if err:
+            return f"FAILED ({err})"
+        if status_code and status_code.upper() != "FAILED":
+            return f"FAILED ({status_code})"
+        return "FAILED"
+
+    qh_status = "COMPLETED" if qh_ok else _fail_reason("quantum_handshake")
+    mtls_status = "AUTHENTICATED" if mtls_ok else _fail_reason("mtls_universal")
+    omnifinal_status = "COMPLETED" if omnifinal_ok else _fail_reason("omnifinal")
+    lift_status = "LIFTED" if lift_ok else _fail_reason("lift_blanket")
     gfo_completed = (
         f"{GFO_TOTAL_STAGES}/{GFO_TOTAL_STAGES}"
         if gfo_ok
-        else f"0/{GFO_TOTAL_STAGES} (FAILED 401)"
+        else f"0/{GFO_TOTAL_STAGES} — {_fail_reason('gfo_35_36')}"
     )
     if all_conditions_met:
         escrow_release_status = "RELEASED"
@@ -1880,11 +1894,27 @@ def retrieve_bank_issued_documents(
         escrow_release_status = "PARTIAL_RELEASE (conditions not fully met)"
     else:
         escrow_release_status = "BLOCKED"
-    gpi_status = (
-        "ACSC (Accepted Settlement Completed)" if settlement_ok else "PDNG (Pending)"
+    # Derive GPI/deposit/payment statuses consistently from the actual API status.
+    _settled = settlement_api_status.upper() in (
+        "SETTLED",
+        "FINALIZED",
+        "SETTLED / FINALIZED",
     )
-    deposit_status = "CREDITED" if settlement_ok else "PENDING"
-    payment_status = "EXECUTED" if settlement_ok else "DISPATCHED"
+    gpi_status = (
+        "ACSC (Accepted Settlement Completed)"
+        if _settled
+        else (
+            "ACTC (Accepted Technical Validation)"
+            if settlement_ok
+            else "PDNG (Pending)"
+        )
+    )
+    deposit_status = (
+        "CREDITED" if _settled else "DISPATCHED" if settlement_ok else "PENDING"
+    )
+    payment_status = (
+        "EXECUTED" if _settled else "DISPATCHED" if settlement_ok else "PENDING"
+    )
     settlement_time_str = str(
         er.get("settlement", {}).get("settlement_time", now.isoformat())
     )
@@ -2047,6 +2077,7 @@ def retrieve_bank_issued_documents(
         f"  - MTLS_UNIVERSAL: {mtls_status}\n"
         f"  - OMNIFINAL_STATE: {omnifinal_status}\n"
         f"  - GFO_35_36: {gfo_completed}\n"
+        f"  - SETTLEMENT: {settlement_status}\n"
         f"  - LICK_ALL_VARIANTS_SIGNED ({len(LICK_VARIANTS)})\n"
         f"  - UV_ALL_VARIANTS_BROADCAST ({len(UV_VARIANTS)})\n"
         f"Release Status: {escrow_release_status}\n"
@@ -2072,9 +2103,9 @@ def retrieve_bank_issued_documents(
         f"Clearing System: ZAR_SAMOS_RTGS\n"
         f"Charge Bearer: OUR\n"
         f"Initiation Time: {TIMESTAMP_NOW.isoformat()}\n"
-        f"Completion Time: {settlement_time_str}\n"
+        f"Completion Time: {settlement_time_str if _settled else 'N/A'}\n"
         f"Settlement Cycle: T+0\n"
-        f"GPI Status: {'COMPLETED' if settlement_ok else 'IN_PROGRESS'}\n"
+        f"GPI Status: {'COMPLETED' if _settled else 'IN_TRANSIT' if settlement_ok else 'IN_PROGRESS'}\n"
     )
 
     compliance_cert_txt = (

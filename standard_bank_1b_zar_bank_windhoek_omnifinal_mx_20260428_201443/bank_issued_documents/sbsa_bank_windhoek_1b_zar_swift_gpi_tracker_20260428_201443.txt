@@ -1,18 +1,18 @@
 SWIFT GPI TRACKER
 ============================================================
-UETR: 2327272f-e08b-4d43-8485-36cc0771b1a8
+UETR: 41607885-6d9c-4102-9b53-d7883c024443
 Transaction Reference: MX-20260428-SBZAZAJJ-BWLINANX-1BZAR
-KoreID: KORE-SBSA-BWLNA-04282600/6E8A-A572
+KoreID: KORE-SBSA-BWLNA-04282643/D1C2-41B5
 Amount: ZAR 1,000,000,000.00
 Sender BIC: SBZAZAJJ
 Receiver BIC: BWLINANX
 Purpose Code: SOVEREIGN_GRANT
 Reference: Kore Collective
-Status: ACSC (Accepted Settlement Completed)
+Status: ACTC (Accepted Technical Validation)
 Settlement Method: INDA
 Clearing System: ZAR_SAMOS_RTGS
 Charge Bearer: OUR
-Initiation Time: 2026-04-28T18:55:00.269372+00:00
-Completion Time: 2026-04-28T18:55:01.533540+00:00
+Initiation Time: 2026-04-28T20:14:43.533192+00:00
+Completion Time: N/A
 Settlement Cycle: T+0
-GPI Status: COMPLETED
+GPI Status: IN_TRANSIT
