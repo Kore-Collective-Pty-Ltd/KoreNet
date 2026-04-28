@@ -89,6 +89,11 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: ConnectionStrings__ServiceBus
+        - name: SERVICEBUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: azure-servicebus-secret
+              key: AZURE_SERVICEBUS_CONNECTION_STRING
         resources:
           requests:
             memory: "512Mi"
