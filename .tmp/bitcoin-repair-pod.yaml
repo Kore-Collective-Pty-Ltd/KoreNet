@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bitcoin-repair
+  namespace: korenet
+spec:
+  restartPolicy: Never
+  containers:
+    - name: repair
+      image: busybox
+      command:
+        - sh
+        - -c
+        - |
+          echo "Listing blocks directory (last 10 files by name)..."
+          ls /data/blocks/ | tail -20
+          echo ""
+          echo "Checking size of blk04673.dat..."
+          ls -lh /data/blocks/blk04673.dat 2>/dev/null || echo "blk04673.dat not found"
+          echo "Removing corrupted block files 4673-4677..."
+          rm -f /data/blocks/blk04673.dat /data/blocks/rev04673.dat
+          rm -f /data/blocks/blk04674.dat /data/blocks/rev04674.dat
+          rm -f /data/blocks/blk04675.dat /data/blocks/rev04675.dat
+          rm -f /data/blocks/blk04676.dat /data/blocks/rev04676.dat
+          rm -f /data/blocks/blk04677.dat /data/blocks/rev04677.dat
+          echo "Removing block index and chainstate (to force full reindex)..."
+          rm -rf /data/blocks/index/
+          rm -rf /data/chainstate/
+          echo "Done. Bitcoin will rebuild from peers on next start."
+          ls /data/blocks/ | tail -5
+      volumeMounts:
+        - name: bitcoin-data
+          mountPath: /data
+      securityContext:
+        runAsUser: 0
+  volumes:
+    - name: bitcoin-data
+      persistentVolumeClaim:
+        claimName: bitcoin-data-korenet-akskoreneet-bitcoin-node-0

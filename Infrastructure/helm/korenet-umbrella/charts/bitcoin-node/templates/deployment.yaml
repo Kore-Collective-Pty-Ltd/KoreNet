@@ -27,6 +27,38 @@ spec:
       serviceAccountName: {{ include "bitcoin-node.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- if .Values.clearCorruptBlocks }}
+      initContainers:
+        - name: clear-corrupt-blocks
+          image: busybox:1.36
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsUser: 0
+            runAsNonRoot: false
+            allowPrivilegeEscalation: true
+          command:
+            - sh
+            - -c
+            - |
+              BLOCKS_DIR="/home/bitcoin/.bitcoin/blocks"
+              FILE="$BLOCKS_DIR/blk00000.dat"
+              if [ -f "$FILE" ]; then
+                SIZE=$(wc -c < "$FILE" 2>/dev/null || echo 0)
+                if [ "$SIZE" -lt 1048576 ]; then
+                  echo "Corrupt block file detected (size=${SIZE} bytes). Clearing blocks and chainstate..."
+                  rm -rf /home/bitcoin/.bitcoin/blocks
+                  rm -rf /home/bitcoin/.bitcoin/chainstate
+                  echo "Cleared. Bitcoin will re-sync from genesis."
+                else
+                  echo "Block file size=${SIZE} bytes — looks healthy, skipping clear."
+                fi
+              else
+                echo "No block file found — fresh data dir, nothing to clear."
+              fi
+          volumeMounts:
+            - name: bitcoin-data
+              mountPath: /home/bitcoin/.bitcoin
+      {{- end }}
       containers:
         - name: {{ .Chart.Name }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
