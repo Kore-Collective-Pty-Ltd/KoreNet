@@ -234,19 +234,8 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: Azure__Storage__ConnectionString
-livenessProbe:
-  httpGet:
-    path: /health
-    port: 8080
-  initialDelaySeconds: 15
-  periodSeconds: 20
-  failureThreshold: 3
-readinessProbe:
-  httpGet:
-    path: /health/ready
-    port: 8080
-  initialDelaySeconds: 10
-  periodSeconds: 5
+livenessProbe: {}
+readinessProbe: {}
 crossIntegration:
   enabled: true
   koreRouter:
