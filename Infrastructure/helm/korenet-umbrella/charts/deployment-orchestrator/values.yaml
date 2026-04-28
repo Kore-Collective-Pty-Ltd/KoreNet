@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/deploymentorchestrator
   pullPolicy: Always
-  tag: 77.7.7
+  tag: registry-20260427-live-3
 nameOverride: ''
 fullnameOverride: ''
 podAnnotations: {}
