@@ -380,7 +380,14 @@ Document Integrity Hash (SHA-256): {{hash_placeholder}}
                 headers=self.headers,
                 timeout=30,
             )
-            return {"status": "REGISTERED", "httpStatus": resp.status_code}
+            return {
+                "status": (
+                    "REGISTERED"
+                    if resp.status_code in (200, 201, 202)
+                    else "TRACE_ERROR"
+                ),
+                "httpStatus": resp.status_code,
+            }
         except requests.exceptions.RequestException as exc:
             logging.warning("Sentinel trace registration failed: %s", exc)
             return {"status": "TRACE_FALLBACK", "error": str(exc)}
@@ -414,7 +421,14 @@ Document Integrity Hash (SHA-256): {{hash_placeholder}}
                 headers=self.headers,
                 timeout=30,
             )
-            return {"status": "BROADCAST", "httpStatus": resp.status_code}
+            return {
+                "status": (
+                    "BROADCAST"
+                    if resp.status_code in (200, 201, 202)
+                    else "BROADCAST_ERROR"
+                ),
+                "httpStatus": resp.status_code,
+            }
         except requests.exceptions.RequestException as exc:
             logging.warning("ULL broadcast failed: %s", exc)
             return {"status": "BROADCAST_FALLBACK", "error": str(exc)}
