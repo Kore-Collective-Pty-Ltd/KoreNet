@@ -576,6 +576,13 @@ def _build_lick_auth_headers(payload_str: str, account_number: str) -> Dict[str,
 # ─────────────────────────────────────────────────────────────────────────────
 
 
+def _first_not_none(*values: Any) -> Any:
+    for v in values:
+        if v is not None:
+            return v
+    return None
+
+
 def _safe_decimal(value: Any, default: Optional[Decimal] = None) -> Optional[Decimal]:
     if value is None:
         return default
@@ -722,23 +729,24 @@ def fetch_account_data_from_api(
 
     # ── Merge real data from API responses into account dict ──────────────
     # Balance — prefer Open Banking, then Standard Bank API, then connector
-    balance = (
-        _safe_decimal(ob_data.get("balance"))
-        or _safe_decimal(ob_data.get("available_balance"))
-        or _safe_decimal(sb_balance_data.get("available_balance"))
-        or _safe_decimal(sb_balance_data.get("booked_balance"))
-        or _safe_decimal(connector_balance.get("available_balance"))
-        or _safe_decimal(connector_balance.get("booked_balance"))
-        or _safe_decimal(api_account_data.get("balance"))
+    # Use _first_not_none to avoid discarding Decimal("0") which is falsy
+    balance = _first_not_none(
+        _safe_decimal(ob_data.get("balance")),
+        _safe_decimal(ob_data.get("available_balance")),
+        _safe_decimal(sb_balance_data.get("available_balance")),
+        _safe_decimal(sb_balance_data.get("booked_balance")),
+        _safe_decimal(connector_balance.get("available_balance")),
+        _safe_decimal(connector_balance.get("booked_balance")),
+        _safe_decimal(api_account_data.get("balance")),
     )
     account["balance"] = balance
 
     # Credit line — from CoreLedger or Open Banking
-    credit_line = (
-        _safe_decimal(cl_data.get("credit_line"))
-        or _safe_decimal(cl_data.get("overdraft_limit"))
-        or _safe_decimal(ob_data.get("credit_line"))
-        or _safe_decimal(api_account_data.get("credit_line"))
+    credit_line = _first_not_none(
+        _safe_decimal(cl_data.get("credit_line")),
+        _safe_decimal(cl_data.get("overdraft_limit")),
+        _safe_decimal(ob_data.get("credit_line")),
+        _safe_decimal(api_account_data.get("credit_line")),
     )
     account["credit_line"] = credit_line
 
@@ -1098,24 +1106,22 @@ class StandardBankBrandedStatementPDF:
             elif amt is not None and amt < 0:
                 total_debits += abs(amt)
 
-        bal_str = (
+        # API returns current/closing balance; derive opening from transactions
+        closing_str = (
             format_amount(balance, ccy) if balance is not None else "Retrieved from API"
         )
-        closing_bal = balance
-        if closing_bal is not None and transactions:
-            closing_bal = balance + total_credits - total_debits
-        closing_str = (
-            format_amount(closing_bal, ccy)
-            if closing_bal is not None
-            else "Retrieved from API"
-        )
+        if balance is not None and transactions:
+            opening_bal = balance - total_credits + total_debits
+            opening_str = format_amount(opening_bal, ccy)
+        else:
+            opening_str = closing_str
 
         data = [
             [
                 "Period:",
                 f"{THREE_MONTHS_AGO.strftime('%d %B %Y')} to {TIMESTAMP.strftime('%d %B %Y')} (90 days)",
             ],
-            ["Opening Balance:", bal_str],
+            ["Opening Balance:", opening_str],
             ["Total Credits:", format_amount(total_credits, ccy)],
             ["Total Debits:", format_amount(total_debits, ccy)],
             ["Closing Balance:", closing_str],
