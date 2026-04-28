@@ -95,6 +95,96 @@ env:
       secretKeyRef:
         name: azure-foundry-credentials
         key: api-key
+  - name: BOT_SECRET_GENERALBENJII
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-general-benjii
+  - name: BOT_SECRET_ADMIRALTOGO
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-admiral-togo
+  - name: BOT_SECRET_CAPTAINBENTON
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-captain-benton
+  - name: BOT_SECRET_KINGKONG
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-king-kong
+  - name: BOT_SECRET_HACHIKO
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-hachiko
+  - name: BOT_SECRET_SENTINEL
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-sentinel
+  - name: BOT_SECRET_KOREMESH
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-koremesh
+  - name: BOT_SECRET_MASS
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-mass
+  - name: BOT_SECRET_ANANZI
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-ananzi
+  - name: BOT_SECRET_THEDOMINATRIX
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-the-dominatrix
+  - name: BOT_SECRET_THEORACLE
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-the-oracle
+  - name: BOT_SECRET_INSPECTORGADGET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-inspector-gadget
+  - name: BOT_SECRET_THEJURIST
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-the-jurist
+  - name: BOT_SECRET_BOBTHEBUILDER
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-bob-the-builder
+  - name: BOT_SECRET_LEX
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-lex
+  - name: BOT_SECRET_BRYANFURY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-bryan-fury
+  - name: BOT_SECRET_BENJII
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-benjii
+  - name: BOT_SECRET_LORDVADER
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-lord-vader
 resources:
   limits:
     cpu: 1000m
