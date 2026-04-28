@@ -68,11 +68,11 @@ grpcIngress:
     - jpm-callback-grpc.korenet.cloud
 resources:
   limits:
-    cpu: 2000m
+    cpu: 1000m
     memory: 2Gi
   requests:
-    cpu: 500m
-    memory: 512Mi
+    cpu: 200m
+    memory: 256Mi
 autoscaling:
   enabled: true
   minReplicas: 3

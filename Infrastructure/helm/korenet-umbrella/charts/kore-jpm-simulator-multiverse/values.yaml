@@ -68,11 +68,11 @@ grpcIngress:
     - jpm-simulator-grpc.korenet.cloud
 resources:
   limits:
-    cpu: 4000m
+    cpu: 2000m
     memory: 8Gi
   requests:
-    cpu: 1000m
-    memory: 2Gi
+    cpu: 250m
+    memory: 1Gi
 autoscaling:
   enabled: true
   minReplicas: 2
