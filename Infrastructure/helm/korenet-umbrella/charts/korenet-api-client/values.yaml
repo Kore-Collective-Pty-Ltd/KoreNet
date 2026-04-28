@@ -30,6 +30,11 @@ ingress:
     hosts:
     - korenet-api-client.korenet.cloud
 env:
+  - name: ConnectionStrings__GenesisDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

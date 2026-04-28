@@ -263,7 +263,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: storage-connection-string
+        key: Azure__Storage__ConnectionString
 lick:
   enabled: true
   variants:
