@@ -233,8 +233,14 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: storage-connection-string
-livenessProbe: {}
+        key: Azure__Storage__ConnectionString
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 20
+  failureThreshold: 3
 readinessProbe:
   httpGet:
     path: /health/ready
