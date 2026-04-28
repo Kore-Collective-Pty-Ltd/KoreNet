@@ -1863,7 +1863,7 @@ def retrieve_bank_issued_documents(
     all_conditions_met = qh_ok and mtls_ok and omnifinal_ok and gfo_ok and settlement_ok
 
     # Use actual API status string when available, not just the boolean.
-    settlement_api_status = er.get("settlement", {}).get("status", "UNKNOWN")
+    settlement_api_status = er.get("settlement", {}).get("status") or "UNKNOWN"
     settlement_status = settlement_api_status if settlement_ok else "FAILED"
 
     def _fail_reason(subsystem: str) -> str:
