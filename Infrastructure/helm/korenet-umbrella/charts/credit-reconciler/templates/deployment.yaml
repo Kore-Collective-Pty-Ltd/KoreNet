@@ -67,10 +67,5 @@ spec:
               - ALL
             readOnlyRootFilesystem: false
           resources:
-            limits:
-              cpu: 1000m
-              memory: 1Gi
-            requests:
-              cpu: 100m
-              memory: 256Mi
+            {{- toYaml .Values.resources | nindent 12 }}
 {{- end }}

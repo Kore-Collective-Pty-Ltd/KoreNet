@@ -80,9 +80,9 @@ spec:
               conf = "\n".join([
                   "signet=1",
                   "listenonion=0",
-                  "rpcbind=0.0.0.0",
                   "[signet]",
                   f"signetchallenge={spk.hex()}",
+                  "rpcbind=0.0.0.0",
                   f"rpcport={os.environ.get('RPC_PORT', '38332')}",
                   f"port={os.environ.get('P2P_PORT', '38333')}",
                   "server=1",
