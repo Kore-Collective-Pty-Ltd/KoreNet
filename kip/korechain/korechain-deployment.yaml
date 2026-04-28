@@ -122,6 +122,9 @@ spec:
         - name: sentinel-config
           mountPath: /config/sentinel
           readOnly: true
+        - name: krpt-config
+          mountPath: /config/krpt
+          readOnly: true
       volumes:
       - name: korechain-data
         persistentVolumeClaim:
@@ -136,6 +139,9 @@ spec:
       - name: sentinel-config
         configMap:
           name: sentinel-config
+      - name: krpt-config
+        configMap:
+          name: krpt-config
 
 ---
 apiVersion: v1
