@@ -1872,7 +1872,7 @@ def retrieve_bank_issued_documents(
         status_code = er.get(subsystem, {}).get("status", "")
         if err:
             return f"FAILED ({err.strip() or status_code})"
-        if status_code:
+        if status_code and status_code.upper() != "FAILED":
             return f"FAILED ({status_code})"
         return "FAILED"
 
@@ -1883,7 +1883,7 @@ def retrieve_bank_issued_documents(
     gfo_completed = (
         f"{GFO_TOTAL_STAGES}/{GFO_TOTAL_STAGES}"
         if gfo_ok
-        else f"0/{GFO_TOTAL_STAGES} ({_fail_reason('gfo_35_36')})"
+        else f"0/{GFO_TOTAL_STAGES} — {_fail_reason('gfo_35_36')}"
     )
     if all_conditions_met:
         escrow_release_status = "RELEASED"
