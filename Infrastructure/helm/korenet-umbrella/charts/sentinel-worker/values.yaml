@@ -46,7 +46,7 @@ sentinel:
     topicName: korenet-events
     subscriptionName: sentinel-worker
   fabricGrpc:
-    endpoint: fabric-grpc.korenet-prod.svc.cluster.local:50051
+    endpoint: "http://korenet-akskoreneet-fabric-data.korenet.svc.cluster.local:50051"
   slaTimer:
     intervalSeconds: 60
     batchSize: 100
@@ -71,7 +71,7 @@ env:
   - name: ServiceBus__SubscriptionName
     value: sentinel-worker
   - name: FabricGrpc__Endpoint
-    value: fabric-grpc.korenet-prod.svc.cluster.local:50051
+    value: "http://korenet-akskoreneet-fabric-data.korenet.svc.cluster.local:50051"
   - name: Sentinel__SlaTimerIntervalSeconds
     value: '60'
   - name: Sentinel__SlaBatchSize

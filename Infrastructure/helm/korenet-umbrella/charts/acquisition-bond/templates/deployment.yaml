@@ -10,7 +10,6 @@ spec:
   {{- end }}
   strategy:
     type: Recreate
-    rollingUpdate: null
   selector:
     matchLabels: {{ include "acquisition-bond.selectorLabels" . | nindent 6 }}
   template:

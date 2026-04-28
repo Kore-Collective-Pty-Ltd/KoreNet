@@ -34,7 +34,7 @@ data:
         "LockDurationSeconds": {{ .Values.serviceBus.lockDurationSeconds | default 300 }}
       },
       "FabricGrpc": {
-        "Endpoint": "{{ .Values.fabricGrpc.endpoint | default "http://fabric-grpc.korenet-prod.svc.cluster.local:50051" }}",
+        "Endpoint": "{{ .Values.fabricGrpc.endpoint | default "http://korenet-akskoreneet-fabric-data.korenet.svc.cluster.local:50051" }}",
         "TimeoutSeconds": {{ .Values.fabricGrpc.timeoutSeconds | default 30 }},
         "UseTls": {{ .Values.fabricGrpc.useTls | default false }}
       }
