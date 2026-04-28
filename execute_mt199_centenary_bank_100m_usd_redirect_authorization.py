@@ -261,7 +261,7 @@ LICK Variants: ALL (30 validated)
 UV Modes: STANDARD, ENHANCED, SOVEREIGN, OMEGA, OMNI_VIEW, UNIVERSAL, OMNIVISION
 Authentication: LICK + UV + OmniVision + Universal + Sovereign
 
-Executed At: {now.isoformat()}Z
+Executed At: {now.isoformat()}
 
 Authorized Signers: {', '.join(REDIRECT['authorized_signers'])}
 Settlement Identity: bryan@korenet.cloud
@@ -278,7 +278,7 @@ Document Integrity Hash (SHA-256): {{hash_placeholder}}
     # ── API Dispatch ──────────────────────────────────────────────────
     def dispatch_mt199_via_api(self) -> Dict[str, Any]:
         """Send the MT199 via KoreNet API /swift/mt199 endpoint."""
-        mt199_block = self.generate_mt199_swift_block()
+        self._dispatched_mt199_block = self.generate_mt199_swift_block()
         payload = {
             "messageType": "MT199",
             "senderBic": SENDER["swift_bic"],
@@ -295,7 +295,7 @@ Document Integrity Hash (SHA-256): {{hash_placeholder}}
                 "ACCOUNT NOMINATED BY PHILIP SMITH.",
                 "AUTHORIZED BY PHILIP SMITH AND BRYAN WAYNE MAIDEN.",
             ],
-            "rawMessage": mt199_block,
+            "rawMessage": self._dispatched_mt199_block,
             "priority": "URGENT",
             "chargeBearer": "OUR",
             "settlementMode": "T+0",
@@ -440,8 +440,11 @@ Document Integrity Hash (SHA-256): {{hash_placeholder}}
         os.makedirs(OUTPUT_DIR, exist_ok=True)
         os.makedirs(f"{OUTPUT_DIR}/bank_issued_documents", exist_ok=True)
 
-        # 1. Raw SWIFT block
-        mt199_block = self.generate_mt199_swift_block()
+        # 1. Raw SWIFT block (reuse the exact block that was dispatched)
+        mt199_block = (
+            getattr(self, "_dispatched_mt199_block", None)
+            or self.generate_mt199_swift_block()
+        )
         block_path = f"{OUTPUT_DIR}/bank_issued_documents/mt199_sbza_ceru_100m_usd_redirect_{TIMESTAMP}.txt"
         with open(block_path, "w") as f:
             f.write(mt199_block)
@@ -459,7 +462,7 @@ Document Integrity Hash (SHA-256): {{hash_placeholder}}
         summary = {
             "execution": {
                 "type": "MT199_REDIRECT_AUTHORIZATION",
-                "timestamp": now.isoformat() + "Z",
+                "timestamp": now.isoformat(),
                 "executor": "devin-ai-mt199-centenary-redirect/v1.0",
             },
             "message": {
