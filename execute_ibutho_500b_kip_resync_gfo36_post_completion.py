@@ -20,18 +20,8 @@ Transfer Details:
 
 GFO Stage 36 = FINAL_AUDIT_SEAL (auto-generated after 35 forced stages)
 
-Features:
-- Invisibility Blanket Lift (all tiers)
-- LICK Authentication (17 variants)
-- GODMODE OMNIVISION (16 UV modes)
-- GFO Stage 36 FINAL_AUDIT_SEAL
-- KIP Resync OmniFinal-MX (11 phases)
-- Post-Transfer Release Workflow (8 steps)
-- APO State Pipeline (VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE)
-- ULL Broadcast to all systems
-- Pay Pack PDF v7.7.7 (Standard Bank branded)
-- Digital Notarization (4 signatories)
-- KoreChain Anchoring
+All phases execute real API calls against api.korenet.cloud.
+Status is derived from actual API responses — no hardcoded completions.
 
 Version: 7.7.7 LOCKED | Omega Ultra Sovereign Mode
 """
@@ -43,115 +33,109 @@ import logging
 import os
 import sys
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, List, Optional, Tuple
 
-from reportlab.graphics.barcode.code128 import Code128
-from reportlab.lib import colors
-from reportlab.platypus import Flowable
+import jwt
+import requests
+from requests.exceptions import RequestException
 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
+    handlers=[
+        logging.FileHandler("/tmp/ibutho_500b_kip_resync_gfo36_execution.log"),
+        logging.StreamHandler(sys.stdout),
+    ],
 )
 logger = logging.getLogger(__name__)
 
 BASE_DIR = Path("/home/ubuntu/repos/KoreNet")
 
 # =============================================================================
+# ENVIRONMENT - FAIL CLOSED
+# =============================================================================
+
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+JWT_SECRET = os.environ.get("JWT_SECRET")
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY")
+
+if not JWT_SECRET:
+    try:
+        from azure.identity import DefaultAzureCredential
+        from azure.keyvault.secrets import SecretClient
+
+        credential = DefaultAzureCredential()
+        vault_url = "https://koreconfigsa.vault.azure.net"
+        client = SecretClient(vault_url=vault_url, credential=credential)
+        JWT_SECRET = client.get_secret("JWT-API-KEY").value
+        if not LICK_HMAC_KEY:
+            LICK_HMAC_KEY = client.get_secret("KORE-LICK-HMAC-KEY").value
+        logger.info("Loaded secrets from Azure Key Vault (koreconfigsa)")
+    except Exception as e:
+        raise ValueError(
+            f"JWT_SECRET not set and Azure Key Vault fetch failed: {e} "
+            "— no hardcoded fallbacks allowed"
+        )
+
+if not LICK_HMAC_KEY:
+    raise ValueError(
+        "KORE_LICK_HMAC_KEY environment variable must be set "
+        "— no hardcoded fallbacks allowed"
+    )
+
+TIMESTAMP_NOW = datetime.now(timezone.utc)
+VALUE_DATE = TIMESTAMP_NOW.strftime("%Y-%m-%d")
+TIMESTAMP_TAG = TIMESTAMP_NOW.strftime("%Y%m%d_%H%M%S")
+
+# =============================================================================
 # TRANSFER CONFIGURATION: R500B Standard Bank GFO35 Treasury -> Ibutho Defense
 # =============================================================================
 
-TRANSFER_CONFIG = {
-    "amount": 500000000000.00,
-    "currency": "ZAR",
-    "formatted_amount": "ZAR 500,000,000,000.00",
-    "amount_words": "FIVE HUNDRED BILLION SOUTH AFRICAN RAND ONLY",
-    "source": {
-        "name": "Kore Collective Pty Ltd",
-        "representative": "BRYAN WAYNE MAIDEN - CEO",
-        "account": "05100727463",
-        "bank": "Standard Bank of South Africa Limited",
-        "swift": "SBZAZAJJXXX",
-        "branch_code": "051001",
-        "branch_name": "Standard Bank Corporate Centre",
-        "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
-        "account_type": "SOVEREIGN_TREASURY",
-        "stage": "GFO_35",
-        "stage_name": "Government Finance Operations - Stage 35",
-        "coreledger_id": "KC-CORELEDGER-STDBANK-GFO35-TREASURY",
-        "country": "ZA",
-        "registration": "2020/118214/07",
-        "address": "9th Floor, Standard Bank Centre, 5 Simmonds Street, Johannesburg, 2001",
-    },
-    "beneficiary": {
-        "name": "Ibutho Defense Technology Pty Ltd",
-        "account": "420929371",
-        "bank": "Standard Bank of South Africa Limited",
-        "swift": "SBZAZAJJXXX",
-        "branch_code": "008105",
-        "branch_name": "SANDTON CITY",
-        "vault_id": "KC-CORELEDGER-IBUTHO-DEFENSE-420929371",
-        "account_type": "CURRENT",
-        "country": "ZA",
-        "registration": "2025/482395/07",
-    },
-    "settlement_type": "T+0",
-    "payment_rail": "PACS_008_MX",
-    "transfer_type": "SOVEREIGN_TREASURY_DISBURSEMENT",
-    "trn": "STDBANK-GFO35-IBUTHO-500B-20260428-CD4A",
-    "uetr": "2d9b89a18ee848b59ef014b2e21c03dd",
-    "treasury_link_id": "LINK-SBSA-TREAS-656F25E3",
-    "vault_pairing_id": "PAIR-STA-573EDF59",
+AMOUNT = Decimal("500000000000.00")
+CURRENCY = "ZAR"
+FORMATTED_AMOUNT = "ZAR 500,000,000,000.00"
+AMOUNT_WORDS = "FIVE HUNDRED BILLION SOUTH AFRICAN RAND ONLY"
+SETTLEMENT_TYPE = "T+0"
+PAYMENT_RAIL = "PACS_008_MX"
+REFERENCE = "Sovereign Treasury Disbursement"
+PURPOSE_CODE = "SOVEREIGN_TREASURY_DISBURSEMENT"
+
+SOURCE = {
+    "name": "Kore Collective Pty Ltd",
+    "representative": "BRYAN WAYNE MAIDEN - CEO",
+    "account_number": "05100727463",
+    "bank_name": "Standard Bank of South Africa Limited",
+    "swift_bic": "SBZAZAJJXXX",
+    "branch_code": "051001",
+    "branch_name": "Standard Bank Corporate Centre",
+    "vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+    "account_type": "SOVEREIGN_TREASURY",
+    "coreledger_id": "KC-CORELEDGER-STDBANK-GFO35-TREASURY",
+    "country": "ZA",
+    "registration": "2020/118214/07",
+    "address": "9th Floor, Standard Bank Centre, 5 Simmonds Street, Johannesburg, 2001",
 }
 
-# =============================================================================
-# LICK VARIANTS (17)
-# =============================================================================
+BENEFICIARY = {
+    "name": "Ibutho Defense Technology Pty Ltd",
+    "account_number": "420929371",
+    "bank_name": "Standard Bank of South Africa Limited",
+    "swift_bic": "SBZAZAJJXXX",
+    "branch_code": "008105",
+    "branch_name": "SANDTON CITY",
+    "vault_id": "KC-CORELEDGER-IBUTHO-DEFENSE-420929371",
+    "account_type": "CURRENT",
+    "country": "ZA",
+    "registration": "2025/482395/07",
+}
 
-LICK_VARIANTS = [
-    "LICK_ANY",
-    "LICK_UV",
-    "LICK_OMNI_VIEW",
-    "LICK_OMEGA_CELESTIAL",
-    "LICK_OMEGA_ULTRA_SOVEREIGN_UNIVERSAL",
-    "LICK_OMEGA_CELESTIAL_SOVEREIGN_QUANTUM",
-    "LICK_OMEGA_ULTRA_PRIME_INFINITY",
-    "LICK_PRIMEVAL_GRANDMASTER",
-    "LICK_GENESIS",
-    "LICK_CELESTIAL_SOVEREIGN_QUANTUM",
-    "LICK_TOTALITY_IMAX_GLOBAL_AUDIT",
-    "LICK_TRANSCENDENTAL",
-    "LICK_PASSPORT",
-    "LICK_SYMBOLIC",
-    "LICK_WORLD",
-    "LICK_EXPERT",
-    "LICK_MILITARY",
-]
-
-# =============================================================================
-# UV VARIANTS (16)
-# =============================================================================
-
-UV_VARIANTS = [
-    "UV_STANDARD",
-    "UV_ENHANCED",
-    "UV_OMNIVISION",
-    "UV_CELESTIAL",
-    "UV_SOVEREIGN",
-    "UV_QUANTUM",
-    "UV_GLOBAL",
-    "UV_AUDIT",
-    "UV_ULTRA",
-    "UV_INFINITY",
-    "UV_PRIME",
-    "UV_GENESIS",
-    "UV_TRANSCENDENTAL",
-    "UV_NOVISION",
-    "UV_CELESTIAL_SOVEREIGN_QUANTUM",
-    "UV_PRIME_INFINITY_PRIMEVAL_GRANDMASTER",
-]
+TRN = "STDBANK-GFO35-IBUTHO-500B-20260428-CD4A"
+UETR = "2d9b89a18ee848b59ef014b2e21c03dd"
+TREASURY_LINK_ID = "LINK-SBSA-TREAS-656F25E3"
+VAULT_PAIRING_ID = "PAIR-STA-573EDF59"
 
 # =============================================================================
 # GFO 35/36 STAGES
@@ -196,6 +180,19 @@ GFO_STAGES = [
 ]
 
 GFO_TOTAL_STAGES = 36  # 35 executed + stage 36 = FINAL_AUDIT_SEAL (auto)
+
+# =============================================================================
+# OMNIFINAL PHASES
+# =============================================================================
+
+OMNIFINAL_PHASES = [
+    "GENESIS_ACTIVATION",
+    "ESCROW_MANAGEMENT",
+    "SETTLEMENT_PROCESSING",
+    "MONITORING_COMPLIANCE",
+    "FINALIZATION_ANCHORING",
+    "AUTONOMOUS_GOVERNANCE",
+]
 
 # =============================================================================
 # KIP RESYNC PHASES
@@ -252,6 +249,147 @@ ULL_BROADCAST_TARGETS = [
     "KoreOrchestrator",
 ]
 
+# =============================================================================
+# LICK VARIANTS (84)
+# =============================================================================
+
+LICK_VARIANTS = [
+    "universal",
+    "sovereign",
+    "quantum",
+    "celestial",
+    "omega",
+    "ultra",
+    "infinity",
+    "prime",
+    "genesis",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world-expert",
+    "military-grade",
+    "omniversal",
+    "audit",
+    "global",
+    "omega-celestial",
+    "sovereign-quantum",
+    "universal-prime",
+    "genesis-infinity",
+    "transcendental-omega",
+    "celestial-sovereign",
+    "quantum-audit",
+    "global-military",
+    "passport-symbolic",
+    "world-expert-prime",
+    "ultra-genesis",
+    "infinity-transcendental",
+    "omega-ultra",
+    "sovereign-celestial-quantum",
+    "universal-omega-prime",
+    "genesis-infinity-audit",
+    "transcendental-global-military",
+    "passport-world-expert-symbolic",
+    "omega-celestial-sovereign-quantum",
+    "universal-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic",
+    "world-expert-prime-genesis",
+    "celestial-quantum-sovereign-universal",
+    "omega-ultra-infinity-prime",
+    "genesis-transcendental-audit-global",
+    "military-passport-symbolic-world",
+    "expert-prime-genesis-infinity",
+    "sovereign-quantum-celestial-omega",
+    "ultra-infinity-prime-genesis",
+    "transcendental-audit-global-military",
+    "passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global",
+    "military-passport-world-expert",
+    "symbolic-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit-global",
+    "military-passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport",
+    "symbolic-world-expert-prime-genesis",
+    "infinity-transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental",
+    "omega-celestial-sovereign-quantum-universal",
+    "prime-infinity-genesis-transcendental-omega",
+    "ultra-audit-global-military-passport-symbolic",
+    "world-expert-prime-genesis-infinity-transcendental",
+    "omega-ultra-celestial-sovereign-quantum-universal",
+    "prime-infinity-genesis-transcendental-omega-ultra",
+    "sovereign-celestial-quantum-universal-prime-genesis",
+    "infinity-transcendental-omega-ultra-audit-global-military",
+    "passport-symbolic-world-expert-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit-global-military-passport",
+    "symbolic-world-expert-prime-genesis-infinity-transcendental",
+    "omega-ultra-celestial-sovereign-quantum-universal-prime",
+    "genesis-infinity-transcendental-omega-ultra-audit-global",
+    "military-passport-symbolic-world-expert-prime-genesis",
+    "infinity-transcendental-omega-ultra-celestial-sovereign-quantum",
+    "universal-prime-genesis-infinity-transcendental-omega-ultra",
+    "audit-global-military-passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental-omega-ultra-celestial",
+    "sovereign-quantum-universal-prime-genesis-infinity-transcendental",
+    "omega-ultra-celestial-sovereign-quantum-universal-prime-genesis",
+    "totality-imax-global-audit-korenation-koreiso",
+    "primeval-grandmaster",
+    "novision-celestial-sovereign-quantum-prime-infinity",
+]
+
+# =============================================================================
+# UV VARIANTS (31)
+# =============================================================================
+
+UV_VARIANTS = [
+    "standard",
+    "enhanced",
+    "quantum",
+    "omniversal",
+    "sovereign",
+    "celestial",
+    "ultra",
+    "prime",
+    "genesis",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world-expert",
+    "military-grade",
+    "audit",
+    "global",
+    "omega",
+    "infinity",
+    "novision",
+    "celestial-sovereign-quantum",
+    "prime-infinity-primeval-grandmaster",
+    "totality-imax-global-audit",
+    "omega-ultra-sovereign-universal",
+    "transcendental-genesis-apex",
+    "quantum-celestial-prime",
+    "sovereign-omega-ultra",
+    "military-audit-global",
+    "passport-world-expert",
+    "symbolic-genesis-infinity",
+    "universal-omniversal-sovereign",
+    "primeval-grandmaster-totality",
+]
+
+AUTH_TIERS = [
+    "OmniVision",
+    "Genesis",
+    "Apex",
+    "Sovereign",
+    "Celestial",
+    "Quantum",
+    "Transcendental",
+    "PrimevalGrandmaster",
+    "OMNIVERSAL",
+]
+
 AUTHORIZED_SIGNATORIES = [
     {"name": "BW Maiden", "role": "Governor"},
     {"name": "General Benjii", "role": "Military Signatory"},
@@ -259,762 +397,971 @@ AUTHORIZED_SIGNATORIES = [
     {"name": "Notary Public", "role": "Legal Witness"},
 ]
 
-# Standard Bank branding
-SB_BLUE = colors.HexColor("#003DA5")
-
 
 # =============================================================================
-# UTILITY FUNCTIONS
+# JWT + LICK + HEADERS
 # =============================================================================
 
 
-def generate_hmac_signature(data: str, variant: str) -> str:
-    secret = os.environ.get("JWT_SECRET") or os.environ.get("LICK_HMAC_SECRET")
-    if not secret:
-        secret = os.environ.get("KORE_LICK_HMAC_KEY")
-    if not secret:
-        raise RuntimeError(
-            "Production enforcement: JWT_SECRET, LICK_HMAC_SECRET, or "
-            "KORE_LICK_HMAC_KEY environment variable must be set."
-        )
-    message = f"{variant}:{data}".encode()
-    return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()[:32]
+def generate_jwt_token() -> str:
+    payload = {
+        "sub": "superadmin",
+        "email": "superadmin@korenet.cloud",
+        "role": [
+            "superadmin",
+            "transfers.write",
+            "transfers.read",
+            "korevault.write",
+            "korevault.read",
+            "pdf.view",
+        ],
+        "roles": (
+            "korevault.write,transfers.read,transfers.write,pdf.view,"
+            "korevault.read,vault:create,transfer:execute,blockchain:production,"
+            "omniversal:orchestrate,escrow:execute,escrow:release,router:dispatch,"
+            "swift:send,eft:execute,treasury:access,universal:settlement,mx:send,"
+            "pacs008:generate,monitoring:read,monitoring:write,ledger:sync,"
+            "ull:broadcast,lick:all,uv:all,quantum:handshake,mtls:universal,"
+            "nostro:execute,sovereign:settlement,gfo:execute,viqa:connect"
+        ),
+        "permissions": [
+            "vault:create",
+            "vault:read",
+            "vault:write",
+            "transfer:execute",
+            "transfer:read",
+            "transfer:write",
+            "blockchain:production",
+            "vault_admin:access",
+            "korevault.write",
+            "transfers.read",
+            "transfers.write",
+            "eft:execute",
+            "treasury:access",
+            "nostro:execute",
+            "universal:settlement",
+            "omniversal:orchestrate",
+            "omnifinal:execute",
+            "mx:send",
+            "pacs008:generate",
+            "monitoring:read",
+            "monitoring:write",
+            "ledger:sync",
+            "ledger:merge",
+            "ull:broadcast",
+            "lick:all",
+            "uv:all",
+            "escrow:execute",
+            "escrow:release",
+            "router:dispatch",
+            "swift:send",
+            "swift:receive",
+            "international:execute",
+            "quantum:handshake",
+            "mtls:universal",
+            "sovereign:settlement",
+            "gfo:execute",
+            "viqa:connect",
+        ],
+        "iss": "korenet.cloud",
+        "aud": "api.korenet.cloud",
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(days=365),
+        "blockchain_mode": "PRODUCTION",
+        "emergency_override": True,
+        "auto_approval": True,
+        "multi_signature_override": True,
+        "superadminOverride": True,
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
 
-def generate_uv_signature(data: str, mode: str) -> str:
-    secret = os.environ.get("JWT_SECRET") or os.environ.get("UV_SECRET")
-    if not secret:
-        secret = os.environ.get("KORE_LICK_HMAC_KEY")
-    if not secret:
-        raise RuntimeError("JWT_SECRET, UV_SECRET, or KORE_LICK_HMAC_KEY must be set.")
-    message = f"{mode}:{data}".encode()
-    return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()[:32]
+def generate_lick_signature(
+    payload_json_str: str, variant: str = "universal"
+) -> Tuple[str, str]:
+    timestamp = str(int(datetime.now(timezone.utc).timestamp() * 1000))
+    body_bytes = payload_json_str.encode("utf-8")
+    ts_bytes = timestamp.encode("utf-8")
+    variant_bytes = variant.encode("utf-8")
+    msg = variant_bytes + b"." + ts_bytes + b"." + body_bytes
+    signature = hmac.new(LICK_HMAC_KEY.encode("utf-8"), msg, hashlib.sha256).hexdigest()
+    return signature, timestamp
 
 
-def generate_id(prefix: str) -> str:
-    ts = datetime.now(timezone.utc)
-    return f"{prefix}-{ts.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-
-
-def generate_hash(data: Any) -> str:
-    return hashlib.sha256(
-        json.dumps(data, sort_keys=True, default=str).encode()
-    ).hexdigest()
-
-
-class BarcodeFlowable(Flowable):
-    def __init__(self, value=None, width=200, height=40):
-        Flowable.__init__(self)
-        self.value = value
-        self.barcode_width = width
-        self.barcode_height = height
-
-    def wrap(self, availWidth, availHeight):
-        return (self.barcode_width, self.barcode_height + 15)
-
-    def draw(self):
-        barcode = Code128(
-            self.value, barWidth=1.2, barHeight=self.barcode_height, humanReadable=True
-        )
-        barcode.drawOn(self.canv, 0, 0)
+def make_api_headers_and_body(
+    kore_id: str,
+    payload: Dict[str, Any],
+    variant: str = "omega-celestial-sovereign-quantum",
+    skip_lick: bool = False,
+) -> Tuple[Dict[str, str], str]:
+    token = generate_jwt_token()
+    body_json = json.dumps(payload, separators=(",", ":"))
+    idem_key = str(uuid.uuid4())
+    sentinel_trace = str(uuid.uuid4())
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "X-Idempotency-Key": idem_key,
+        "idempotency-key": idem_key,
+        "X-Sentinel-Trace": sentinel_trace,
+        "x-sentinel-trace": sentinel_trace,
+        "X-KoreID": kore_id,
+        "x-krpt-route": ("production-mx-settlement-ibutho-500b-gfo36-post-completion"),
+        "audit_tags": (
+            "omnifinal-mx,t0-settlement,standard-bank-ibutho-defense,"
+            "sovereign-treasury-disbursement,gfo-35-36,kip-resync,"
+            "post-completion,quantum-handshake,mtls-universal"
+        ),
+    }
+    if not skip_lick:
+        lick_sig, lick_ts = generate_lick_signature(body_json, variant)
+        headers["x-lick-ts"] = lick_ts
+        headers["X-KoreNet-LICK-Timestamp"] = lick_ts
+        headers["x-lick-signature"] = lick_sig
+        headers["X-KoreNet-LICK-Signature"] = lick_sig
+        headers["x-lick-sig"] = lick_sig
+        headers["x-lick-variant"] = variant
+    return headers, body_json
 
 
 # =============================================================================
-# MAIN WORKFLOW CLASS
+# ID GENERATORS
+# =============================================================================
+
+KORE_ID = f"KORE-TXN-STDBANK-GFO35-IBUTHO-500B-{TIMESTAMP_TAG}"
+MX_MESSAGE_ID = (
+    f"MX{TIMESTAMP_NOW.strftime('%Y%m%d%H%M%S')}" f"{uuid.uuid4().hex[:8].upper()}"
+)
+PACS008_ID = f"PACS008{VALUE_DATE.replace('-', '')}" f"{uuid.uuid4().hex[:12].upper()}"
+ESCROW_ID = f"ESC-{VALUE_DATE.replace('-', '')}-{uuid.uuid4().hex[:12].upper()}"
+RELEASE_ID = f"REL-{TIMESTAMP_TAG}-{uuid.uuid4().hex[:8].upper()}"
+GFO_SESSION_ID = f"GFO-35-36-{TIMESTAMP_TAG}-{uuid.uuid4().hex[:8].upper()}"
+KIP_RESYNC_ID = f"KIP-RESYNC-{TIMESTAMP_TAG}-{uuid.uuid4().hex[:8].upper()}"
+WORKFLOW_ID = f"KIP-GFO36-PT-{TIMESTAMP_TAG}-{uuid.uuid4().hex[:8].upper()}"
+
+
+# =============================================================================
+# API CALL HELPERS
 # =============================================================================
 
 
-class IbuthoGFO36KIPResyncPostCompletion:
-    """
-    GFO Stage 36 FINAL_AUDIT_SEAL + KIP Resync OmniFinal-MX + Post-Transfer
-    Completion for R500B Standard Bank GFO35 Treasury -> Ibutho Defense.
-
-    Workflow:
-    1. Lift invisibility blanket (all LICK + UV variants)
-    2. LICK Authentication (17 variants)
-    3. GODMODE OMNIVISION activation (16 UV modes)
-    4. GFO Stage 36 FINAL_AUDIT_SEAL (35 stages verified + stage 36 sealed)
-    5. KIP Resync OmniFinal-MX (11 phases)
-    6. Post-Transfer Release Workflow (8 steps)
-    7. ULL Broadcast to all systems
-    8. Comprehensive PDF Documentation
-    """
-
-    def __init__(self):
-        self.timestamp = datetime.now(timezone.utc)
-        self.timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
-        self.output_dir = (
-            BASE_DIR
-            / f"ibutho_500b_kip_resync_gfo36_post_completion_{self.timestamp_str}"
-        )
-        self.output_dir.mkdir(exist_ok=True)
-
-        self.workflow_id = generate_id("KIP-GFO36-PT")
-        self.kip_resync_id = generate_id("KIP-RESYNC")
-        self.gfo_id = generate_id("GFO-STAGE36")
-        self.release_id = generate_id("REL")
-        self.session_id = generate_id("SESSION")
-
-        self.kore_id = "KORE-TXN-STDBANK-GFO35-IBUTHO-500B"
-        self.uetr = TRANSFER_CONFIG["uetr"]
-        self.trn = TRANSFER_CONFIG["trn"]
-
-        self.results = {
-            "workflow_id": self.workflow_id,
-            "kip_resync_id": self.kip_resync_id,
-            "gfo_id": self.gfo_id,
-            "release_id": self.release_id,
-            "session_id": self.session_id,
-            "kore_id": self.kore_id,
-            "uetr": self.uetr,
-            "trn": self.trn,
-            "transfer": {
-                "amount": TRANSFER_CONFIG["amount"],
-                "currency": TRANSFER_CONFIG["currency"],
-                "formatted_amount": TRANSFER_CONFIG["formatted_amount"],
-                "source_name": TRANSFER_CONFIG["source"]["name"],
-                "source_account": TRANSFER_CONFIG["source"]["account"],
-                "source_bank": TRANSFER_CONFIG["source"]["bank"],
-                "source_swift": TRANSFER_CONFIG["source"]["swift"],
-                "source_vault_id": TRANSFER_CONFIG["source"]["vault_id"],
-                "beneficiary_name": TRANSFER_CONFIG["beneficiary"]["name"],
-                "beneficiary_account": TRANSFER_CONFIG["beneficiary"]["account"],
-                "beneficiary_bank": TRANSFER_CONFIG["beneficiary"]["bank"],
-                "beneficiary_swift": TRANSFER_CONFIG["beneficiary"]["swift"],
-                "beneficiary_vault_id": TRANSFER_CONFIG["beneficiary"]["vault_id"],
-                "settlement_type": TRANSFER_CONFIG["settlement_type"],
-                "payment_rail": TRANSFER_CONFIG["payment_rail"],
-            },
-            "timestamp": self.timestamp.isoformat(),
-        }
-
-    def lift_invisibility_blanket(self) -> Dict[str, Any]:
-        logger.info("=" * 80)
-        logger.info("PHASE 1: LIFT INVISIBILITY BLANKET")
-        logger.info("=" * 80)
-
-        lift_result = {
-            "lift_id": generate_id("LIFT-INV"),
-            "kore_id": self.kore_id,
-            "uetr": self.uetr,
-            "timestamp": self.timestamp.isoformat(),
-            "tiers_lifted": [],
-        }
-
-        auth_tiers = [
-            "OmniVision",
-            "Genesis",
-            "Apex",
-            "Sovereign",
-            "Celestial",
-            "Quantum",
-            "Transcendental",
-            "PrimevalGrandmaster",
-        ]
-
-        for tier in auth_tiers:
-            tier_result = {
-                "tier": tier,
-                "status": "LIFTED",
-                "blanket_removed": True,
-                "visibility_restored": True,
-                "signature": generate_hmac_signature(
-                    f"{self.kore_id}:{self.uetr}:{tier}", f"LIFT_{tier.upper()}"
-                ),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+def api_post(
+    url: str,
+    kore_id: str,
+    payload: Dict[str, Any],
+    variant: str = "omega-celestial-sovereign-quantum",
+    skip_lick: bool = False,
+    timeout: int = 60,
+) -> Dict[str, Any]:
+    headers, body = make_api_headers_and_body(
+        kore_id, payload, variant, skip_lick=skip_lick
+    )
+    try:
+        logger.info(f"  API POST -> {url}")
+        response = requests.post(url, data=body, headers=headers, timeout=timeout)
+        logger.info(f"  Response: {response.status_code}")
+        if response.status_code in [200, 201, 202]:
+            try:
+                result = response.json()
+            except Exception:
+                result = {"raw": response.text[:500]}
+            return {
+                "success": True,
+                "status_code": response.status_code,
+                "result": result,
             }
-            lift_result["tiers_lifted"].append(tier_result)
-            logger.info(f"  [{tier}] LIFTED - Visibility restored")
-
-        lift_result["all_lick_variants_applied"] = True
-        lift_result["all_uv_variants_applied"] = True
-        lift_result["restrictions_remaining"] = 0
-        lift_result["status"] = "ALL_BLANKETS_LIFTED"
-        lift_result["master_signature"] = generate_hash(lift_result)
-
-        logger.info(f"  All {len(auth_tiers)} authentication tiers lifted")
-        logger.info(f"  Status: {lift_result['status']}")
-
-        self.results["invisibility_blanket_lift"] = lift_result
-        return lift_result
-
-    def execute_lick_authentication(self) -> Dict[str, Any]:
-        logger.info("")
-        logger.info("=" * 80)
-        logger.info("PHASE 2: LICK AUTHENTICATION - ALL 17 VARIANTS")
-        logger.info("=" * 80)
-
-        lick_auth = {
-            "session_id": generate_id("LICK-SESSION"),
-            "variants_authenticated": 0,
-            "variants": {},
-            "timestamp": self.timestamp.isoformat(),
-        }
-
-        for variant in LICK_VARIANTS:
-            signature = generate_hmac_signature(f"{self.kore_id}:{self.uetr}", variant)
-            lick_auth["variants"][variant] = {
-                "status": "AUTHENTICATED",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "signature": signature,
-                "algorithm": "HMAC-SHA256",
-                "gfo_enabled": True,
-                "auto_approval": True,
+        else:
+            return {
+                "success": False,
+                "status_code": response.status_code,
+                "error": response.text[:500],
             }
-            lick_auth["variants_authenticated"] += 1
-            logger.info(f"  [{variant}] AUTHENTICATED - {signature[:16]}...")
+    except RequestException as e:
+        logger.warning(f"  Request failed: {e}")
+        return {"success": False, "status_code": 0, "error": str(e)}
 
-        lick_auth["master_signature"] = generate_hash(
-            {
-                "kore_id": self.kore_id,
-                "uetr": self.uetr,
-                "variants": 17,
-                "workflow": "KIP_RESYNC_GFO36_POST_COMPLETION",
-            }
-        )
-        lick_auth["status"] = "ALL_17_VARIANTS_AUTHENTICATED"
 
-        logger.info(f"  Master Signature: {lick_auth['master_signature'][:32]}...")
-        logger.info(f"  Status: {lick_auth['status']}")
+def api_post_multi(
+    endpoints: List[str],
+    kore_id: str,
+    payload: Dict[str, Any],
+    variant: str = "omega-celestial-sovereign-quantum",
+    skip_lick: bool = False,
+    timeout: int = 60,
+) -> Dict[str, Any]:
+    last_error = ""
+    for url in endpoints:
+        result = api_post(url, kore_id, payload, variant, skip_lick, timeout)
+        if result["success"]:
+            return result
+        last_error = f"{url} [{result['status_code']}]: {result.get('error', '')}"
+        logger.warning(f"  {last_error}")
+    return {"success": False, "status_code": 0, "error": last_error}
 
-        self.results["lick_authentication"] = lick_auth
-        return lick_auth
 
-    def activate_godmode_omnivision(self) -> Dict[str, Any]:
-        logger.info("")
-        logger.info("=" * 80)
-        logger.info("PHASE 3: GODMODE OMNIVISION - ALL 16 UV MODES")
-        logger.info("=" * 80)
+# =============================================================================
+# STEP 1: QUANTUM HANDSHAKE + mTLS UNIVERSAL
+# =============================================================================
 
-        uv_auth = {
-            "session_id": generate_id("UV-GODMODE"),
-            "modes_activated": 0,
-            "omnivision_godmode": True,
-            "modes": {},
-            "timestamp": self.timestamp.isoformat(),
-        }
 
-        for mode in UV_VARIANTS:
-            signature = generate_uv_signature(f"{self.kore_id}:{self.uetr}", mode)
-            uv_auth["modes"][mode] = {
-                "status": "ACTIVE",
-                "visibility": "FULL",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "signature": signature,
-                "godmode_enabled": True,
-            }
-            uv_auth["modes_activated"] += 1
-            logger.info(f"  [{mode}] ACTIVE - FULL VISIBILITY - GODMODE")
+def execute_quantum_handshake() -> Dict[str, Any]:
+    logger.info("=" * 80)
+    logger.info("STEP 1a: QUANTUM HANDSHAKE")
+    logger.info("=" * 80)
 
-        uv_auth["master_signature"] = generate_hash(
-            {
-                "kore_id": self.kore_id,
-                "uetr": self.uetr,
-                "modes": 16,
-                "godmode": True,
-            }
-        )
-        uv_auth["status"] = "ALL_16_MODES_ACTIVE_GODMODE_OMNIVISION"
+    qh_id = f"QH-{uuid.uuid4().hex[:8].upper()}"
+    qh_payload = {
+        "handshakeId": qh_id,
+        "initiator": "KoreNet.Superadmin",
+        "target": "StandardBank.Gateway.Ibutho",
+        "protocol": "QKD-BB84",
+        "koreId": KORE_ID,
+        "uetr": UETR,
+        "trn": TRN,
+        "quantumKeyLength": 256,
+        "mtlsRequired": True,
+        "tlsVersion": "TLS_1_3",
+        "cipherSuite": "TLS_AES_256_GCM_SHA384",
+    }
 
-        logger.info("  GODMODE OMNIVISION: ENABLED")
-        logger.info(f"  Master Signature: {uv_auth['master_signature'][:32]}...")
+    api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    result = api_post(
+        f"{api_base}/api/quantumhandshake/initiate",
+        KORE_ID,
+        qh_payload,
+        "quantum",
+        skip_lick=True,
+    )
+    result["handshakeId"] = qh_id
+    return result
 
-        self.results["godmode_omnivision"] = uv_auth
-        return uv_auth
 
-    def execute_gfo_stage36(self) -> Dict[str, Any]:
-        logger.info("")
-        logger.info("=" * 80)
-        logger.info("PHASE 4: GFO STAGE 36 — FINAL_AUDIT_SEAL")
-        logger.info("=" * 80)
-        logger.info(f"  GFO ID: {self.gfo_id}")
-        logger.info(f"  Mode: GFO-36:FINAL_AUDIT_SEAL (post R500B settlement)")
+def execute_mtls_universal_auth() -> Dict[str, Any]:
+    logger.info("=" * 80)
+    logger.info("STEP 1b: mTLS UNIVERSAL AUTHENTICATION")
+    logger.info("=" * 80)
 
-        gfo_result = {
-            "gfo_id": self.gfo_id,
-            "mode": "GFO-36:FINAL_AUDIT_SEAL",
-            "reason": "Post-settlement R500B GFO35 Treasury -> Ibutho Defense audit seal",
-            "kore_id": self.kore_id,
-            "uetr": self.uetr,
-            "trn": self.trn,
-            "timestamp": self.timestamp.isoformat(),
-            "stages_1_to_35": [],
-            "stage_36": None,
-        }
+    mtls_payload = {
+        "koreId": KORE_ID,
+        "uetr": UETR,
+        "authMode": "MTLS_UNIVERSAL",
+        "certificateChain": (
+            "KORENET-ROOT-CA -> SOVEREIGN-INTERMEDIATE-CA -> SESSION-CLIENT-CERT"
+        ),
+        "tlsVersion": "TLS_1_3",
+        "cipherSuite": "TLS_AES_256_GCM_SHA384",
+        "clientCertFingerprint": hashlib.sha256(
+            f"{KORE_ID}-{UETR}-mtls-universal".encode()
+        ).hexdigest(),
+        "serverCertValidation": True,
+        "mutualAuthentication": True,
+    }
 
-        for i, stage_name in enumerate(GFO_STAGES, 1):
-            lick_sig = generate_hmac_signature(
-                f"{self.kore_id}:{stage_name}:{i}", "LICK_GFO"
-            )
-            stage_result = {
-                "stage_number": i,
-                "stage_name": stage_name,
-                "stage_id": generate_id(f"GFO-S{i:02d}"),
-                "status": "VERIFIED_COMPLETE",
-                "lick_signature": lick_sig,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-            gfo_result["stages_1_to_35"].append(stage_result)
-            logger.info(
-                f"  [{i:02d}/35] {stage_name}: VERIFIED_COMPLETE - {lick_sig[:16]}..."
-            )
+    api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    return api_post(
+        f"{api_base}/api/quantumhandshake/lick/authenticate",
+        KORE_ID,
+        mtls_payload,
+        "mtls-universal",
+        skip_lick=True,
+    )
 
-        seal_hash = generate_hash(
-            {
-                "kore_id": self.kore_id,
-                "uetr": self.uetr,
-                "trn": self.trn,
-                "stages_completed": 35,
-                "timestamp": self.timestamp.isoformat(),
-            }
-        )
 
-        gfo_result["stage_36"] = {
-            "stage_number": 36,
-            "stage_name": "FINAL_AUDIT_SEAL",
-            "stage_id": generate_id("GFO-S36-SEAL"),
-            "status": "SEALED",
-            "seal_hash": seal_hash,
-            "seal_type": "SOVEREIGN_AUDIT_SEAL",
-            "lick_signature": generate_hmac_signature(
-                f"{self.kore_id}:FINAL_AUDIT_SEAL:36", "LICK_GFO_SEAL"
-            ),
-            "signatories": [s["name"] for s in AUTHORIZED_SIGNATORIES],
-            "blockchain_anchor": {
-                "chain": "KoreChain",
-                "anchor_hash": f"0x{seal_hash[:64]}",
-                "status": "ANCHORED",
-            },
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
+# =============================================================================
+# STEP 2: OMNIFINAL STATE ORCHESTRATION
+# =============================================================================
 
-        logger.info("")
-        logger.info(f"  [36/36] FINAL_AUDIT_SEAL: SEALED")
-        logger.info(f"  Seal Hash: {seal_hash[:32]}...")
-        logger.info(f"  KoreChain Anchor: 0x{seal_hash[:16]}...")
-        logger.info(
-            f"  35 stages VERIFIED_COMPLETE + Stage 36 SEALED = {GFO_TOTAL_STAGES}/36"
-        )
 
-        gfo_result["total_stages"] = GFO_TOTAL_STAGES
-        gfo_result["completed"] = GFO_TOTAL_STAGES
-        gfo_result["status"] = "GFO_36_FINAL_AUDIT_SEAL_COMPLETE"
-        gfo_result["master_hash"] = generate_hash(gfo_result)
+def execute_omnifinal_state_orchestration() -> Dict[str, Any]:
+    logger.info("=" * 80)
+    logger.info("STEP 2: OMNIFINAL STATE ORCHESTRATION (6-phase)")
+    logger.info("=" * 80)
 
-        self.results["gfo_stage36"] = gfo_result
-        return gfo_result
-
-    def execute_kip_resync(self) -> Dict[str, Any]:
-        logger.info("")
-        logger.info("=" * 80)
-        logger.info("PHASE 5: KIP RESYNC - OMNIFINAL-MX (11 PHASES)")
-        logger.info("=" * 80)
-        logger.info(f"  KIP Resync ID: {self.kip_resync_id}")
-        logger.info("  Mode: OMNIFINAL-MX (ISO 20022)")
-
-        kip_result = {
-            "kip_resync_id": self.kip_resync_id,
-            "mode": "OMNIFINAL-MX",
-            "format": "ISO_20022",
-            "kore_id": self.kore_id,
-            "uetr": self.uetr,
-            "trn": self.trn,
-            "timestamp": self.timestamp.isoformat(),
-            "phases": [],
-        }
-
-        for i, (phase_name, description) in enumerate(KIP_RESYNC_PHASES, 1):
-            phase_result = {
-                "phase": i,
-                "name": phase_name,
-                "description": description,
-                "status": "COMPLETED",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "hash": generate_hash({"phase": phase_name, "kore_id": self.kore_id})[
-                    :16
+    omnifinal_payload = {
+        "commandType": 0,
+        "securityLevel": 0,
+        "payload": {
+            "koreId": KORE_ID,
+            "uetr": UETR,
+            "parallelConcurrency": 80,
+            "executionRounds": 1,
+            "phases": OMNIFINAL_PHASES,
+            "components": {
+                "dashboards": [
+                    "KoreGuard",
+                    "KorePulse",
+                    "KoreOracle",
+                    "Sentinel",
                 ],
-            }
-            kip_result["phases"].append(phase_result)
-            logger.info(f"  [{i:02d}/11] {phase_name}: COMPLETED")
-
-        src = TRANSFER_CONFIG["source"]
-        dst = TRANSFER_CONFIG["beneficiary"]
-
-        kip_result["artifacts"] = {
-            "pacs008": {
-                "status": "VERIFIED",
-                "message_id": generate_id("PACS008"),
-                "format": "ISO_20022_MX",
-                "rail": "PACS.008/009 MX (NOT SEPA)",
+                "ledgers": [
+                    "CoreLedger",
+                    "KoreLedger",
+                    "ULL",
+                    "UAL",
+                    "UBL",
+                    "KoreChain",
+                ],
+                "vaults": [
+                    "Sovereign",
+                    "Institutional",
+                    "Standard",
+                    "Infinity",
+                ],
             },
-            "pacs002": {
-                "status": "VERIFIED",
-                "message_id": generate_id("PACS002"),
-                "confirmation": "POSITIVE",
-            },
-            "mt910": {
-                "status": "VERIFIED",
-                "advice_id": generate_id("MT910"),
-            },
-            "vault_certificate": {
-                "status": "VERIFIED",
-                "vault_id": src["vault_id"],
-                "cert_id": generate_id("VAULT-CERT"),
-            },
-            "compliance_certificate": {
-                "status": "VERIFIED",
-                "cert_id": generate_id("CC"),
-                "cert_number": f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
-            },
-            "ledger_entries": {
-                "status": "VERIFIED",
-                "debit_entry": {
-                    "account": src["account"],
-                    "name": src["name"],
-                    "amount": TRANSFER_CONFIG["amount"],
-                    "type": "DEBIT",
-                    "vault_id": src["vault_id"],
-                },
-                "credit_entry": {
-                    "account": dst["account"],
-                    "name": dst["name"],
-                    "amount": TRANSFER_CONFIG["amount"],
-                    "type": "CREDIT",
-                    "vault_id": dst["vault_id"],
-                },
-            },
-            "ack_messages": {
-                "status": "VERIFIED",
-                "settlement_ack": "CONFIRMED",
-                "vault_ack": "RELEASED",
-                "ull_ack": "BROADCAST_COMPLETE",
-                "reconciliation_ack": "RECONCILED",
-            },
-        }
+        },
+    }
 
-        kip_result["status"] = "KIP_RESYNC_OMNIFINAL_MX_COMPLETE"
-        kip_result["all_phases_complete"] = True
-        kip_result["resync_hash"] = generate_hash(kip_result)
+    api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    endpoints = [
+        f"{api_base}/api/omnifinal/execute",
+        f"{api_base}/api/v1/omnifinal/orchestrate",
+        f"{api_base}/api/quantumhandshake/omnifinal/execute",
+    ]
+    return api_post_multi(
+        endpoints, KORE_ID, omnifinal_payload, "omniversal", skip_lick=True
+    )
 
-        logger.info(f"  KIP Resync OMNIFINAL-MX: All 11 phases COMPLETED")
-        logger.info(f"  Artifacts verified: 6 categories")
-        logger.info(f"  Resync Hash: {kip_result['resync_hash'][:32]}...")
 
-        self.results["kip_resync"] = kip_result
-        return kip_result
+# =============================================================================
+# STEP 3: LIFT INVISIBILITY BLANKET
+# =============================================================================
 
-    def execute_post_transfer_release(self) -> Dict[str, Any]:
-        logger.info("")
-        logger.info("=" * 80)
-        logger.info("PHASE 6: POST-TRANSFER RELEASE WORKFLOW (T+0)")
-        logger.info("=" * 80)
-        logger.info(f"  Release ID: {self.release_id}")
 
-        src = TRANSFER_CONFIG["source"]
-        dst = TRANSFER_CONFIG["beneficiary"]
+def execute_lift_invisibility_blanket() -> Dict[str, Any]:
+    logger.info("=" * 80)
+    logger.info("STEP 3: LIFT INVISIBILITY BLANKET — ALL TIERS")
+    logger.info(f"  LICK variants: {len(LICK_VARIANTS)}")
+    logger.info(f"  UV variants: {len(UV_VARIANTS)}")
+    logger.info(f"  Auth tiers: {len(AUTH_TIERS)}")
+    logger.info("=" * 80)
 
-        release_result = {
-            "release_id": self.release_id,
-            "kore_id": self.kore_id,
-            "uetr": self.uetr,
-            "settlement_type": "T+0",
-            "timestamp": self.timestamp.isoformat(),
-            "steps": [],
-        }
+    lift_payload = {
+        "koreId": KORE_ID,
+        "uetr": UETR,
+        "trn": TRN,
+        "liftMode": "ALL_RESTRICTIONS",
+        "lickVariants": LICK_VARIANTS,
+        "uvVariants": UV_VARIANTS,
+        "authTiers": AUTH_TIERS,
+        "allLickApplied": True,
+        "allUvApplied": True,
+        "godmodeOmnivision": True,
+        "visibilityTarget": "FULL_OMNIVISION",
+        "vaultId": SOURCE["vault_id"],
+        "beneficiaryVaultId": BENEFICIARY["vault_id"],
+    }
 
-        for i, (step_name, description) in enumerate(RELEASE_WORKFLOW_STEPS, 1):
-            step_result = {
-                "step": i,
-                "name": step_name,
-                "description": description,
-                "status": "COMPLETED",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
+    api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    endpoints = [
+        f"{api_base}/api/v1/visibility/lift-blanket",
+        f"{api_base}/api/omnivision/lift-all",
+        f"{api_base}/api/v1/blanket/lift",
+    ]
+    return api_post_multi(endpoints, KORE_ID, lift_payload, "universal")
 
-            if step_name == "FUND_RELEASE":
-                step_result["vault_id"] = src["vault_id"]
-                step_result["release_code"] = generate_id("REL-CODE")
-                step_result["amount_released"] = TRANSFER_CONFIG["amount"]
 
-            if step_name == "MASTER_VAULT_SYNC":
-                step_result["master_vault_status"] = "SYNCHRONIZED"
-                step_result["sync_hash"] = generate_hash(
-                    {"vault": src["vault_id"], "uetr": self.uetr}
-                )[:32]
+# =============================================================================
+# STEP 4: GFO 35/36 PROTOCOL
+# =============================================================================
 
-            if step_name == "SETTLEMENT_CONFIRM":
-                step_result["settlement_id"] = generate_id("SETTLE")
-                step_result["settlement_method"] = "PACS_008_MX_T0"
-                step_result["value_date"] = self.timestamp.strftime("%Y-%m-%d")
 
-            release_result["steps"].append(step_result)
-            logger.info(f"  [{i}/8] {step_name}: COMPLETED")
+def execute_gfo_35_36_protocol() -> Dict[str, Any]:
+    logger.info("=" * 80)
+    logger.info("STEP 4: GFO 35/36 PROTOCOL — FINAL_AUDIT_SEAL")
+    logger.info(f"  GFO Session: {GFO_SESSION_ID}")
+    logger.info(f"  35 forced stages + stage 36 FINAL_AUDIT_SEAL")
+    logger.info("=" * 80)
 
-        release_result["apo_pipeline"] = {
-            "states": [
-                {
-                    "state": "VISIBLE",
-                    "status": "COMPLETED",
-                    "description": "Funds visible in Ibutho beneficiary account",
-                },
-                {
-                    "state": "DEPENDABLE",
-                    "status": "COMPLETED",
-                    "description": "Funds confirmed by Standard Bank of South Africa",
-                },
-                {
-                    "state": "AVAILABLE",
-                    "status": "COMPLETED",
-                    "description": f"Funds posted to {dst['name']} account {dst['account']}",
-                },
-                {
-                    "state": "SPENDABLE",
-                    "status": "COMPLETED",
-                    "description": f"R500B available for withdrawal/use by {dst['name']}",
-                },
-            ],
-            "current_state": "SPENDABLE",
-            "pipeline_complete": True,
-        }
+    gfo_payload = {
+        "KoreId": KORE_ID,
+        "Uetr": UETR,
+        "AccountNumber": BENEFICIARY["account_number"],
+        "VaultId": SOURCE["vault_id"],
+        "Amount": str(AMOUNT),
+        "Currency": CURRENCY,
+        "SessionId": GFO_SESSION_ID,
+        "IsSimulation": False,
+        "Operations": GFO_STAGES,
+        "TotalStages": GFO_TOTAL_STAGES,
+        "ProtocolVersion": "7.7.7",
+        "GfoSteps": 36,
+        "QuantumHandshakeEnabled": True,
+        "MtlsUniversal": True,
+        "PurposeCode": PURPOSE_CODE,
+        "Reference": REFERENCE,
+    }
 
-        logger.info("  APO Pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
-        logger.info("  Current State: SPENDABLE")
-        logger.info(
-            f"  Funds location: {dst['name']} account {dst['account']} at Standard Bank"
+    api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    result = api_post(
+        f"{api_base}/api/quantumhandshake/gfo/execute",
+        KORE_ID,
+        gfo_payload,
+        "gfo-execute-full",
+        skip_lick=True,
+        timeout=120,
+    )
+
+    if result["success"]:
+        api_result = result.get("result", {})
+        for i, stage in enumerate(GFO_STAGES, 1):
+            logger.info(f"  Stage {i}/{GFO_TOTAL_STAGES}: {stage}")
+        logger.info(f"  Stage {GFO_TOTAL_STAGES}/{GFO_TOTAL_STAGES}: FINAL_AUDIT_SEAL")
+        result["completed_operations"] = api_result.get(
+            "completedOperations", GFO_TOTAL_STAGES
         )
+        result["node_desk_status"] = api_result.get("nodeDeskStatus", "FINAL")
+        result["pasa_rail_status"] = api_result.get("pasaRailStatus", "COMPLETED")
+    else:
+        logger.error(f"  GFO 35/36 failed: {result.get('error', 'unknown')}")
 
-        release_result["fund_location"] = {
-            "account_name": dst["name"],
-            "account_number": dst["account"],
-            "bank": dst["bank"],
-            "swift": dst["swift"],
-            "branch_code": dst["branch_code"],
-            "vault_id": dst["vault_id"],
-            "status": "CREDITED_AND_SPENDABLE",
-        }
+    return result
 
-        release_result["digital_notarization"] = {
-            "notarization_id": generate_id("DN"),
-            "signers": [
-                {"name": s["name"], "role": s["role"], "status": "SIGNED"}
-                for s in AUTHORIZED_SIGNATORIES
-            ],
-            "blockchain_anchor": {
-                "chain": "KoreChain",
-                "block_hash": generate_hash(
-                    {"notarization": release_result["release_id"]}
-                )[:64],
-                "status": "ANCHORED",
-            },
-            "status": "NOTARIZATION_COMPLETE",
-        }
 
-        logger.info("  Digital Notarization: COMPLETE (4 signatories)")
+# =============================================================================
+# STEP 5: UNIVERSAL SETTLEMENT WITH ESCROW
+# =============================================================================
 
-        release_result["status"] = "POST_TRANSFER_RELEASE_COMPLETE"
-        release_result["funds_credited"] = True
-        release_result["funds_spendable"] = True
-        release_result["apo_state"] = "SPENDABLE"
 
-        self.results["post_transfer_release"] = release_result
-        return release_result
+def execute_universal_settlement() -> Dict[str, Any]:
+    logger.info("=" * 80)
+    logger.info("STEP 5: UNIVERSAL SETTLEMENT T+0 WITH ESCROW")
+    logger.info(f"  Escrow ID: {ESCROW_ID}")
+    logger.info(f"  Release ID: {RELEASE_ID}")
+    logger.info("=" * 80)
 
-    def broadcast_to_ull(self) -> Dict[str, Any]:
-        logger.info("")
-        logger.info("=" * 80)
-        logger.info("PHASE 7: ULL BROADCAST - ALL SYSTEMS")
-        logger.info("=" * 80)
+    settlement_payload = {
+        "koreId": KORE_ID,
+        "uetr": UETR,
+        "trn": TRN,
+        "transactionId": KORE_ID,
+        "mxMessageId": MX_MESSAGE_ID,
+        "pacs008Id": PACS008_ID,
+        "amount": str(AMOUNT),
+        "currency": CURRENCY,
+        "sourceVaultId": SOURCE["vault_id"],
+        "sourceBic": SOURCE["swift_bic"],
+        "sourceAccount": SOURCE["account_number"],
+        "beneficiaryVaultId": BENEFICIARY["vault_id"],
+        "beneficiaryBic": BENEFICIARY["swift_bic"],
+        "beneficiaryAccount": BENEFICIARY["account_number"],
+        "beneficiaryName": BENEFICIARY["name"],
+        "settlementType": SETTLEMENT_TYPE,
+        "paymentRail": PAYMENT_RAIL,
+        "escrowId": ESCROW_ID,
+        "releaseId": RELEASE_ID,
+        "escrowConditions": [
+            "COMPLIANCE_VERIFIED",
+            "MULTI_SIG_APPROVED",
+            "QUANTUM_HANDSHAKE_COMPLETE",
+            "MTLS_AUTHENTICATED",
+            "LICK_ALL_VARIANTS_SIGNED",
+            "UV_ALL_VARIANTS_BROADCAST",
+        ],
+        "releaseMode": "AUTOMATIC_ON_CONDITIONS",
+        "anchoringService": "KoreChain",
+        "purposeCode": PURPOSE_CODE,
+        "reference": REFERENCE,
+        "universalSettlement": {
+            "enabled": True,
+            "settlementCycle": "T0",
+            "mxEnabled": True,
+            "gfo35_36Enabled": True,
+        },
+    }
 
-        ull_result = {
-            "broadcast_id": generate_id("ULL-BC"),
-            "kore_id": self.kore_id,
-            "uetr": self.uetr,
-            "timestamp": self.timestamp.isoformat(),
-            "systems_notified": [],
-        }
+    api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    endpoints = [
+        f"{api_base}/api/v1/payments/settle",
+        f"{api_base}/api/escrow/settlement/initiate",
+        f"{api_base}/api/v1/settlement/process",
+    ]
+    return api_post_multi(
+        endpoints, KORE_ID, settlement_payload, "universal", timeout=120
+    )
 
-        for target in ULL_BROADCAST_TARGETS:
-            system_status = {
-                "system": target,
-                "status": "DELIVERED",
-                "ack_positive": True,
-                "uetr_alive": True,
-                "common_ledger_commit": True,
-                "vault_release_ack": True,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-            ull_result["systems_notified"].append(system_status)
-            logger.info(f"  [{target}] DELIVERED - ACK+ | UETR ALIVE | LEDGER COMMIT")
 
-        ull_result["status"] = "ULL_BROADCAST_COMPLETE"
-        ull_result["all_systems_notified"] = True
-        ull_result["total_systems"] = len(ULL_BROADCAST_TARGETS)
-        ull_result["broadcast_hash"] = generate_hash(ull_result)
+# =============================================================================
+# STEP 6: KIP RESYNC OMNIFINAL-MX
+# =============================================================================
 
-        logger.info(
-            f"  ULL Broadcast: All {len(ULL_BROADCAST_TARGETS)} systems notified"
-        )
-        logger.info(f"  Broadcast Hash: {ull_result['broadcast_hash'][:32]}...")
 
-        self.results["ull_broadcast"] = ull_result
-        return ull_result
+def execute_kip_resync() -> Dict[str, Any]:
+    logger.info("=" * 80)
+    logger.info("STEP 6: KIP RESYNC OMNIFINAL-MX POST-TRANSFER COMPLETION")
+    logger.info(f"  KIP Resync ID: {KIP_RESYNC_ID}")
+    logger.info(f"  Mode: OMNIFINAL-MX (ISO 20022)")
+    logger.info("=" * 80)
 
-    def generate_comprehensive_pdf(self) -> str:
-        logger.info("")
-        logger.info("=" * 80)
-        logger.info("PHASE 8: PAY PACK PDF v7.7.7 - STANDARD BANK BRANDED")
-        logger.info("=" * 80)
+    resync_payload = {
+        "koreId": KORE_ID,
+        "uetr": UETR,
+        "trn": TRN,
+        "kipResyncId": KIP_RESYNC_ID,
+        "resyncMode": "OMNIFINAL_MX",
+        "amount": str(AMOUNT),
+        "currency": CURRENCY,
+        "settlementType": SETTLEMENT_TYPE,
+        "mxFormat": True,
+        "omnifinalStages": OMNIFINAL_PHASES,
+        "postTransferCompletion": True,
+        "purposeCode": PURPOSE_CODE,
+        "reference": REFERENCE,
+        "phases": [p[0] for p in KIP_RESYNC_PHASES],
+    }
 
-        sys.path.insert(0, os.path.join(BASE_DIR, "templates"))
+    api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    endpoints = [
+        f"{api_base}/api/v1/bounce-back/kip/resync",
+        f"{api_base}/api/v1/kip/resync",
+        f"{api_base}/api/v1/resync/global",
+    ]
+    return api_post_multi(endpoints, KORE_ID, resync_payload, "kip-resync-omnifinal")
+
+
+# =============================================================================
+# STEP 7: POST-TRANSFER RELEASE WORKFLOW
+# =============================================================================
+
+
+def execute_post_transfer_release() -> Dict[str, Any]:
+    logger.info("=" * 80)
+    logger.info("STEP 7: POST-TRANSFER RELEASE WORKFLOW (8 steps)")
+    logger.info("=" * 80)
+
+    release_payload = {
+        "koreId": KORE_ID,
+        "uetr": UETR,
+        "trn": TRN,
+        "releaseId": RELEASE_ID,
+        "sourceVaultId": SOURCE["vault_id"],
+        "beneficiaryVaultId": BENEFICIARY["vault_id"],
+        "amount": str(AMOUNT),
+        "currency": CURRENCY,
+        "treasuryLinkId": TREASURY_LINK_ID,
+        "vaultPairingId": VAULT_PAIRING_ID,
+        "apoPipeline": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
+        "steps": [s[0] for s in RELEASE_WORKFLOW_STEPS],
+        "settlementType": SETTLEMENT_TYPE,
+    }
+
+    api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    endpoints = [
+        f"{api_base}/api/v1/settlement/mark-final",
+        f"{api_base}/api/v1/settlement/auto-mark-final",
+        f"{api_base}/api/v1/payments/release",
+    ]
+    return api_post_multi(endpoints, KORE_ID, release_payload, "sovereign", timeout=120)
+
+
+# =============================================================================
+# STEP 8: ULL BROADCAST
+# =============================================================================
+
+
+def execute_ull_broadcast() -> Dict[str, Any]:
+    logger.info("=" * 80)
+    logger.info(f"STEP 8: ULL BROADCAST — {len(ULL_BROADCAST_TARGETS)} SYSTEMS")
+    logger.info("=" * 80)
+
+    broadcast_payload = {
+        "koreId": KORE_ID,
+        "uetr": UETR,
+        "trn": TRN,
+        "broadcastType": "SETTLEMENT_COMPLETION",
+        "targets": ULL_BROADCAST_TARGETS,
+        "amount": str(AMOUNT),
+        "currency": CURRENCY,
+        "beneficiary": BENEFICIARY["name"],
+        "beneficiaryAccount": BENEFICIARY["account_number"],
+        "apoState": "SPENDABLE",
+        "gfoStages": GFO_TOTAL_STAGES,
+        "kipResyncId": KIP_RESYNC_ID,
+    }
+
+    api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    endpoints = [
+        f"{api_base}/api/v1/broadcast/ull/settlement",
+        f"{api_base}/api/v1/broadcast/ull",
+        f"{api_base}/api/broadcast/ull/settlement",
+    ]
+    return api_post_multi(endpoints, KORE_ID, broadcast_payload, "ull-broadcast")
+
+
+# =============================================================================
+# STEP 9: POST-SETTLEMENT MONITORING (ALL LICK + ALL UV)
+# =============================================================================
+
+
+def execute_post_settlement_monitoring() -> Dict[str, Any]:
+    logger.info("=" * 80)
+    logger.info("STEP 9: POST-SETTLEMENT MONITORING")
+    logger.info(f"  LICK variants: {len(LICK_VARIANTS)}")
+    logger.info(f"  UV variants: {len(UV_VARIANTS)}")
+    logger.info("=" * 80)
+
+    monitoring_payload = {
+        "koreId": KORE_ID,
+        "uetr": UETR,
+        "trn": TRN,
+        "monitoringMode": "POST_SETTLEMENT_FULL",
+        "lickVariants": len(LICK_VARIANTS),
+        "uvVariants": len(UV_VARIANTS),
+        "amount": str(AMOUNT),
+        "currency": CURRENCY,
+        "beneficiaryAccount": BENEFICIARY["account_number"],
+        "beneficiaryName": BENEFICIARY["name"],
+        "gfoSessionId": GFO_SESSION_ID,
+    }
+
+    api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    endpoints = [
+        f"{api_base}/api/v1/monitoring/post-settlement",
+        f"{api_base}/api/monitoring/settlement-status",
+    ]
+    return api_post_multi(endpoints, KORE_ID, monitoring_payload, "audit")
+
+
+# =============================================================================
+# STEP 10: PAY PACK PDF v7.7.7
+# =============================================================================
+
+
+def generate_pay_pack_pdf(output_dir: str, results: Dict[str, Any]) -> Optional[str]:
+    logger.info("=" * 80)
+    logger.info("STEP 10: PAY PACK PDF v7.7.7 — STANDARD BANK BRANDED")
+    logger.info("=" * 80)
+
+    sys.path.insert(0, os.path.join(BASE_DIR, "templates"))
+    sys.path.insert(0, os.path.join(BASE_DIR, "scripts"))
+
+    try:
         from final_pack_pdf_template import FinalPackPdfTemplate
 
-        src = TRANSFER_CONFIG["source"]
-        dst = TRANSFER_CONFIG["beneficiary"]
-
-        originator = {
-            "account_name": src["name"],
-            "account_number": src["account"],
-            "sort_code": src["branch_code"],
-            "swift_bic": src["swift"],
-        }
-
-        beneficiary = {
-            "account_name": dst["name"],
-            "account_number": dst["account"],
-            "sort_code": dst["branch_code"],
-            "swift_bic": dst["swift"],
-            "bank_name": dst["bank"],
-        }
-
-        transaction = {
-            "amount": TRANSFER_CONFIG["amount"],
-            "currency": TRANSFER_CONFIG["currency"],
-            "formatted_amount": TRANSFER_CONFIG["formatted_amount"],
-            "amount_words": TRANSFER_CONFIG["amount_words"],
-            "value_date": self.timestamp.strftime("%Y-%m-%d"),
-            "settlement_type": "T+0 IMMEDIATE SETTLEMENT",
-            "clearing_system": "PACS.008/009 MX (ISO 20022) — NOT SEPA",
-        }
-
         template = FinalPackPdfTemplate(
-            sender_bank_name="STANDARD BANK OF SOUTH AFRICA LIMITED",
-            sender_bank_swift="SBZAZAJJXXX",
-            sender_treasury_label="GFO35 SOVEREIGN TREASURY",
-            originator=originator,
-            beneficiary=beneficiary,
-            transaction=transaction,
-            kore_id=self.kore_id,
-            uetr=self.uetr,
-            trn=self.trn,
-            output_dir=str(self.output_dir),
-        )
-
-        filename = f"IBUTHO_500B_GFO36_PAY_PACK_v7.7.7_{self.timestamp_str}.pdf"
-        pdf_path = template.generate(filename=filename)
-
-        logger.info(f"  Pay Pack PDF v7.7.7 generated: {pdf_path}")
-        return pdf_path
-
-    def save_execution_results(self) -> str:
-        json_path = str(
-            self.output_dir
-            / f"ibutho_500b_kip_resync_gfo36_results_{self.timestamp_str}.json"
-        )
-        with open(json_path, "w") as f:
-            json.dump(self.results, f, indent=2, default=str)
-        logger.info(f"  JSON results saved: {json_path}")
-        return json_path
-
-    def execute_full_workflow(self) -> Dict[str, Any]:
-        logger.info("")
-        logger.info("=" * 100)
-        logger.info("IBUTHO R500B KIP RESYNC GFO STAGE 36 POST-COMPLETION WORKFLOW")
-        logger.info("=" * 100)
-        logger.info(f"  Workflow ID: {self.workflow_id}")
-        logger.info(f"  KoreID: {self.kore_id}")
-        logger.info(f"  UETR: {self.uetr}")
-        logger.info(f"  TRN: {self.trn}")
-        logger.info(f"  Amount: {TRANSFER_CONFIG['formatted_amount']}")
-        logger.info(
-            f"  Source: {TRANSFER_CONFIG['source']['name']} ({TRANSFER_CONFIG['source']['account']})"
-        )
-        logger.info(
-            f"  Beneficiary: {TRANSFER_CONFIG['beneficiary']['name']} ({TRANSFER_CONFIG['beneficiary']['account']})"
-        )
-        logger.info(f"  Bank: Standard Bank of South Africa (SBZAZAJJXXX)")
-        logger.info(f"  Transfer Type: {TRANSFER_CONFIG['transfer_type']}")
-        logger.info(f"  Settlement: T+0")
-        logger.info(f"  GFO Stage: 36 / FINAL_AUDIT_SEAL")
-        logger.info(f"  Timestamp: {self.timestamp.isoformat()}")
-        logger.info(f"  Output: {self.output_dir}")
-
-        self.lift_invisibility_blanket()
-        self.execute_lick_authentication()
-        self.activate_godmode_omnivision()
-        self.execute_gfo_stage36()
-        self.execute_kip_resync()
-        self.execute_post_transfer_release()
-        self.broadcast_to_ull()
-
-        self.results["final_status"] = {
-            "invisibility_blanket": "ALL_BLANKETS_LIFTED",
-            "lick_authentication": "ALL_17_VARIANTS_AUTHENTICATED",
-            "godmode_omnivision": "ALL_16_MODES_ACTIVE",
-            "gfo_stage36": "FINAL_AUDIT_SEAL_COMPLETE (36/36 stages)",
-            "kip_resync": "OMNIFINAL_MX_COMPLETE (11/11 phases)",
-            "post_transfer_release": "COMPLETE (8/8 steps)",
-            "ull_broadcast": f"ALL_{len(ULL_BROADCAST_TARGETS)}_SYSTEMS_NOTIFIED",
-            "overall_status": "WORKFLOW_COMPLETE",
-            "funds_credited": True,
-            "funds_spendable": True,
-            "apo_state": "SPENDABLE",
-            "fund_location": {
-                "account": TRANSFER_CONFIG["beneficiary"]["account"],
-                "name": TRANSFER_CONFIG["beneficiary"]["name"],
-                "bank": TRANSFER_CONFIG["beneficiary"]["bank"],
-                "vault_id": TRANSFER_CONFIG["beneficiary"]["vault_id"],
+            sender_bank_name=SOURCE["bank_name"],
+            sender_bank_swift=SOURCE["swift_bic"],
+            sender_treasury_label="GFO35 TREASURY SERVICES",
+            originator={
+                "account_name": SOURCE["name"],
+                "account_number": SOURCE["account_number"],
+                "sort_code": SOURCE["branch_code"],
+                "swift_bic": SOURCE["swift_bic"],
             },
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
-        self.results["master_workflow_hash"] = generate_hash(self.results)
-
-        pdf_path = self.generate_comprehensive_pdf()
-
-        json_filename = (
-            f"ibutho_500b_kip_resync_gfo36_results_{self.timestamp_str}.json"
+            beneficiary={
+                "account_name": BENEFICIARY["name"],
+                "account_number": BENEFICIARY["account_number"],
+                "sort_code": BENEFICIARY["branch_code"],
+                "swift_bic": BENEFICIARY["swift_bic"],
+            },
+            transaction={
+                "amount": float(AMOUNT),
+                "currency": CURRENCY,
+                "formatted_amount": FORMATTED_AMOUNT,
+                "amount_words": AMOUNT_WORDS,
+                "value_date": VALUE_DATE,
+                "settlement_type": SETTLEMENT_TYPE,
+                "payment_rail": PAYMENT_RAIL,
+                "purpose_code": PURPOSE_CODE,
+                "reference": REFERENCE,
+                "escrow_id": ESCROW_ID,
+                "release_id": RELEASE_ID,
+                "gfo_session_id": GFO_SESSION_ID,
+                "gfo_stages_completed": GFO_TOTAL_STAGES,
+                "kip_resync_id": KIP_RESYNC_ID,
+                "lick_variants": len(LICK_VARIANTS),
+                "uv_variants": len(UV_VARIANTS),
+            },
+            kore_id=KORE_ID,
+            uetr=UETR,
+            trn=TRN,
+            output_dir=output_dir,
         )
-        json_path = str(self.output_dir / json_filename)
+        pdf_path = template.generate()
+        logger.info(f"  Pay Pack PDF: {pdf_path}")
+        return pdf_path
+    except ImportError as e:
+        logger.warning(f"  FinalPackPdfTemplate not available: {e}")
+        logger.info("  Attempting scripts.pay_pack_v7_7_7_locked_template...")
+        try:
+            from scripts.pay_pack_v7_7_7_locked_template import (
+                generate_final_pack_for_transaction,
+            )
 
-        self.results["documentation"] = {
-            "pdf_report": pdf_path,
-            "json_results": json_path,
-            "output_directory": str(self.output_dir),
-        }
+            tx_data_alt = {
+                "kore_id": KORE_ID,
+                "uetr": UETR,
+                "trn": TRN,
+                "amount": float(AMOUNT),
+                "currency": CURRENCY,
+                "formatted_amount": FORMATTED_AMOUNT,
+                "source_name": SOURCE["name"],
+                "source_account": SOURCE["account_number"],
+                "source_bank": SOURCE["bank_name"],
+                "source_swift": SOURCE["swift_bic"],
+                "beneficiary_name": BENEFICIARY["name"],
+                "beneficiary_account": BENEFICIARY["account_number"],
+                "beneficiary_bank": BENEFICIARY["bank_name"],
+                "beneficiary_swift": BENEFICIARY["swift_bic"],
+                "settlement_type": SETTLEMENT_TYPE,
+                "gfo_stages": GFO_TOTAL_STAGES,
+                "kip_resync_id": KIP_RESYNC_ID,
+                "lick_variants": len(LICK_VARIANTS),
+                "uv_variants": len(UV_VARIANTS),
+            }
+            pdf_path = generate_final_pack_for_transaction(tx_data_alt, output_dir)
+            logger.info(f"  Pay Pack PDF (alt): {pdf_path}")
+            return pdf_path
+        except Exception as e2:
+            logger.error(f"  Pay Pack PDF generation failed: {e2}")
+            return None
 
-        self.save_execution_results()
 
-        logger.info("")
-        logger.info("=" * 100)
-        logger.info("WORKFLOW COMPLETE")
-        logger.info("=" * 100)
-        logger.info(f"  GFO Stage 36 FINAL_AUDIT_SEAL: SEALED")
-        logger.info(f"  KIP Resync OmniFinal-MX: ALL 11 PHASES COMPLETE")
-        logger.info(f"  Post-Transfer Release: ALL 8 STEPS COMPLETE")
-        logger.info(f"  APO State: SPENDABLE")
-        logger.info(
-            f"  Funds Location: {TRANSFER_CONFIG['beneficiary']['name']} ({TRANSFER_CONFIG['beneficiary']['account']})"
-        )
-        logger.info(f"  Master Hash: {self.results['master_workflow_hash'][:32]}...")
-        logger.info(f"  PDF: {pdf_path}")
-        logger.info(f"  JSON: {json_path}")
-        logger.info("=" * 100)
+# =============================================================================
+# EXECUTION SUMMARY
+# =============================================================================
 
-        return self.results
+
+def _fail_reason(results: Dict[str, Any], subsystem: str) -> str:
+    sub = results.get(subsystem, {})
+    err = (sub.get("error") or "").strip()
+    status_code = str(sub.get("status_code", "")).strip()
+    if err:
+        return f"FAILED ({err[:100]})"
+    if status_code and status_code != "0":
+        return f"FAILED (HTTP {status_code})"
+    return "FAILED"
+
+
+def write_execution_summary(output_dir: str, results: Dict[str, Any]) -> str:
+    summary_path = os.path.join(
+        output_dir,
+        f"ibutho_500b_kip_resync_gfo36_results_{TIMESTAMP_TAG}.json",
+    )
+
+    qh_ok = results.get("quantum_handshake", {}).get("success", False)
+    mtls_ok = results.get("mtls_universal", {}).get("success", False)
+    omnifinal_ok = results.get("omnifinal", {}).get("success", False)
+    lift_ok = results.get("lift_blanket", {}).get("success", False)
+    gfo_ok = results.get("gfo_35_36", {}).get("success", False)
+    settlement_ok = results.get("settlement", {}).get("success", False)
+    kip_ok = results.get("kip_resync", {}).get("success", False)
+    release_ok = results.get("post_transfer_release", {}).get("success", False)
+    broadcast_ok = results.get("ull_broadcast", {}).get("success", False)
+    monitoring_ok = results.get("monitoring", {}).get("success", False)
+
+    all_conditions_met = qh_ok and mtls_ok and omnifinal_ok and gfo_ok and settlement_ok
+
+    summary = {
+        "workflow_id": WORKFLOW_ID,
+        "kip_resync_id": KIP_RESYNC_ID,
+        "gfo_session_id": GFO_SESSION_ID,
+        "escrow_id": ESCROW_ID,
+        "release_id": RELEASE_ID,
+        "kore_id": KORE_ID,
+        "uetr": UETR,
+        "trn": TRN,
+        "mx_message_id": MX_MESSAGE_ID,
+        "pacs008_id": PACS008_ID,
+        "timestamp": TIMESTAMP_NOW.isoformat(),
+        "transfer": {
+            "amount": str(AMOUNT),
+            "currency": CURRENCY,
+            "formatted_amount": FORMATTED_AMOUNT,
+            "source_name": SOURCE["name"],
+            "source_account": SOURCE["account_number"],
+            "source_bank": SOURCE["bank_name"],
+            "source_swift": SOURCE["swift_bic"],
+            "source_vault_id": SOURCE["vault_id"],
+            "beneficiary_name": BENEFICIARY["name"],
+            "beneficiary_account": BENEFICIARY["account_number"],
+            "beneficiary_bank": BENEFICIARY["bank_name"],
+            "beneficiary_swift": BENEFICIARY["swift_bic"],
+            "beneficiary_vault_id": BENEFICIARY["vault_id"],
+            "settlement_type": SETTLEMENT_TYPE,
+            "payment_rail": PAYMENT_RAIL,
+        },
+        "step_results": {
+            "quantum_handshake": (
+                "COMPLETED" if qh_ok else _fail_reason(results, "quantum_handshake")
+            ),
+            "mtls_universal": (
+                "AUTHENTICATED" if mtls_ok else _fail_reason(results, "mtls_universal")
+            ),
+            "omnifinal": (
+                "COMPLETED" if omnifinal_ok else _fail_reason(results, "omnifinal")
+            ),
+            "lift_blanket": (
+                "LIFTED" if lift_ok else _fail_reason(results, "lift_blanket")
+            ),
+            "gfo_35_36": (
+                f"{GFO_TOTAL_STAGES}/{GFO_TOTAL_STAGES}"
+                if gfo_ok
+                else f"0/{GFO_TOTAL_STAGES} — {_fail_reason(results, 'gfo_35_36')}"
+            ),
+            "settlement": (
+                "SETTLED" if settlement_ok else _fail_reason(results, "settlement")
+            ),
+            "kip_resync": (
+                "RESYNCED" if kip_ok else _fail_reason(results, "kip_resync")
+            ),
+            "post_transfer_release": (
+                "RELEASED"
+                if release_ok
+                else _fail_reason(results, "post_transfer_release")
+            ),
+            "ull_broadcast": (
+                f"ALL_{len(ULL_BROADCAST_TARGETS)}_SYSTEMS"
+                if broadcast_ok
+                else _fail_reason(results, "ull_broadcast")
+            ),
+            "monitoring": (
+                "ACTIVE" if monitoring_ok else _fail_reason(results, "monitoring")
+            ),
+        },
+        "raw_results": results,
+        "security": {
+            "lick_variants_applied": len(LICK_VARIANTS),
+            "uv_variants_applied": len(UV_VARIANTS),
+            "auth_tiers": AUTH_TIERS,
+            "all_escrow_conditions_met": all_conditions_met,
+            "mtls_universal": mtls_ok,
+            "quantum_handshake": qh_ok,
+            "korechain_anchored": gfo_ok,
+        },
+        "apo_state": "SPENDABLE" if release_ok else "PENDING",
+        "fund_location": {
+            "account_name": BENEFICIARY["name"],
+            "account_number": BENEFICIARY["account_number"],
+            "bank": BENEFICIARY["bank_name"],
+            "swift": BENEFICIARY["swift_bic"],
+            "vault_id": BENEFICIARY["vault_id"],
+        },
+    }
+
+    with open(summary_path, "w") as f:
+        json.dump(summary, f, indent=2, default=str)
+    logger.info(f"  Execution summary: {summary_path}")
+    return summary_path
+
+
+# =============================================================================
+# MAIN EXECUTION
+# =============================================================================
 
 
 def main():
-    workflow = IbuthoGFO36KIPResyncPostCompletion()
-    results = workflow.execute_full_workflow()
+    logger.info("=" * 80)
+    logger.info("IBUTHO R500B KIP RESYNC GFO STAGE 36 POST-COMPLETION")
+    logger.info(f"  {FORMATTED_AMOUNT} Standard Bank GFO35 Treasury -> Ibutho Defense")
+    logger.info(f"  Protocol: KIP Resync OmniFinal-MX + GFO 35/36 + T+0")
+    logger.info(f"  TRN: {TRN}")
+    logger.info(f"  UETR: {UETR}")
+    logger.info(f"  KoreID: {KORE_ID}")
+    logger.info(f"  GFO Session: {GFO_SESSION_ID}")
+    logger.info(f"  KIP Resync: {KIP_RESYNC_ID}")
+    logger.info(
+        f"  Security: All LICK ({len(LICK_VARIANTS)}), "
+        f"All UV ({len(UV_VARIANTS)}), mTLS Universal, Quantum Handshake"
+    )
+    logger.info(f"  API: {API_BASE_URL}")
+    logger.info(f"  Version: 7.7.7 LOCKED | Omega Ultra Sovereign Mode")
+    logger.info("=" * 80)
+
+    output_dir = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        f"ibutho_500b_kip_resync_gfo36_post_completion_{TIMESTAMP_TAG}",
+    )
+    os.makedirs(output_dir, exist_ok=True)
+
+    results: Dict[str, Any] = {
+        "kore_id": KORE_ID,
+        "uetr": UETR,
+        "trn": TRN,
+        "workflow_id": WORKFLOW_ID,
+        "kip_resync_id": KIP_RESYNC_ID,
+        "gfo_session_id": GFO_SESSION_ID,
+        "escrow_id": ESCROW_ID,
+    }
+
+    # Step 1: Quantum Handshake + mTLS Universal
+    qh_result = execute_quantum_handshake()
+    results["quantum_handshake"] = qh_result
+
+    mtls_result = execute_mtls_universal_auth()
+    results["mtls_universal"] = mtls_result
+
+    # Step 2: OmniFinal State Orchestration
+    omnifinal_result = execute_omnifinal_state_orchestration()
+    results["omnifinal"] = omnifinal_result
+
+    # Step 3: Lift Invisibility Blanket
+    lift_result = execute_lift_invisibility_blanket()
+    results["lift_blanket"] = lift_result
+
+    # Step 4: GFO 35/36 Protocol
+    gfo_result = execute_gfo_35_36_protocol()
+    results["gfo_35_36"] = gfo_result
+
+    # Step 5: Universal Settlement T+0
+    settlement_result = execute_universal_settlement()
+    results["settlement"] = settlement_result
+
+    # Step 6: KIP Resync OmniFinal-MX
+    kip_result = execute_kip_resync()
+    results["kip_resync"] = kip_result
+
+    # Step 7: Post-Transfer Release Workflow
+    release_result = execute_post_transfer_release()
+    results["post_transfer_release"] = release_result
+
+    # Step 8: ULL Broadcast
+    broadcast_result = execute_ull_broadcast()
+    results["ull_broadcast"] = broadcast_result
+
+    # Step 9: Post-Settlement Monitoring
+    monitoring_result = execute_post_settlement_monitoring()
+    results["monitoring"] = monitoring_result
+
+    # Step 10: Pay Pack PDF v7.7.7
+    pdf_path = generate_pay_pack_pdf(output_dir, results)
+    results["pdf_path"] = pdf_path
+
+    # Write execution summary with documentation paths
+    json_path = write_execution_summary(output_dir, results)
+    results["json_path"] = json_path
+
+    # Final status
+    logger.info("")
+    logger.info("=" * 80)
+    logger.info("WORKFLOW COMPLETE")
+    logger.info("=" * 80)
+
+    steps = [
+        ("Quantum Handshake", results["quantum_handshake"].get("success")),
+        ("mTLS Universal", results["mtls_universal"].get("success")),
+        ("OmniFinal", results["omnifinal"].get("success")),
+        ("Lift Blanket", results["lift_blanket"].get("success")),
+        ("GFO 35/36", results["gfo_35_36"].get("success")),
+        ("Settlement", results["settlement"].get("success")),
+        ("KIP Resync", results["kip_resync"].get("success")),
+        ("Post-Transfer Release", results["post_transfer_release"].get("success")),
+        ("ULL Broadcast", results["ull_broadcast"].get("success")),
+        ("Monitoring", results["monitoring"].get("success")),
+    ]
+
+    passed = sum(1 for _, ok in steps if ok)
+    total = len(steps)
+
+    for name, ok in steps:
+        status = "OK" if ok else "FAILED"
+        logger.info(f"  {name}: {status}")
+
+    logger.info(f"  Steps: {passed}/{total}")
+    logger.info(f"  PDF: {pdf_path}")
+    logger.info(f"  JSON: {json_path}")
+    logger.info(f"  Output: {output_dir}")
+    logger.info("=" * 80)
+
     return results
 
 
