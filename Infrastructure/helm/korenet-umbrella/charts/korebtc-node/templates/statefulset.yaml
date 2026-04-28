@@ -80,6 +80,9 @@ spec:
               conf = "\n".join([
                   "signet=1",
                   "listenonion=0",
+                  "[signet]",
+                  f"signetchallenge={spk.hex()}",
+                  f"port={os.environ.get('P2P_PORT', '38333')}",
                   "txindex=1",
                   "listen=1",
                   "printtoconsole=1",
@@ -94,9 +97,6 @@ spec:
                   "rpcallowip=192.168.0.0/16",
                   f"rpcuser={os.environ['RPC_USER']}",
                   f"rpcpassword={os.environ['RPC_PASSWORD']}",
-                  "[signet]",
-                  f"signetchallenge={spk.hex()}",
-                  f"port={os.environ.get('P2P_PORT', '38333')}",
               ]) + "\n"
               path = "/data/bitcoin/bitcoin.conf"
               os.makedirs(os.path.dirname(path), exist_ok=True)
