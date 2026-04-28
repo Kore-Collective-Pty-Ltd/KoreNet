@@ -1891,11 +1891,27 @@ def retrieve_bank_issued_documents(
         escrow_release_status = "PARTIAL_RELEASE (conditions not fully met)"
     else:
         escrow_release_status = "BLOCKED"
-    gpi_status = (
-        "ACSC (Accepted Settlement Completed)" if settlement_ok else "PDNG (Pending)"
+    # Derive GPI/deposit/payment statuses consistently from the actual API status.
+    _settled = settlement_api_status.upper() in (
+        "SETTLED",
+        "FINALIZED",
+        "SETTLED / FINALIZED",
     )
-    deposit_status = "CREDITED" if settlement_ok else "PENDING"
-    payment_status = "EXECUTED" if settlement_ok else "DISPATCHED"
+    gpi_status = (
+        "ACSC (Accepted Settlement Completed)"
+        if _settled
+        else (
+            "ACTC (Accepted Technical Validation)"
+            if settlement_ok
+            else "PDNG (Pending)"
+        )
+    )
+    deposit_status = (
+        "CREDITED" if _settled else "DISPATCHED" if settlement_ok else "PENDING"
+    )
+    payment_status = (
+        "EXECUTED" if _settled else "DISPATCHED" if settlement_ok else "PENDING"
+    )
     settlement_time_str = str(
         er.get("settlement", {}).get("settlement_time", now.isoformat())
     )
@@ -2086,7 +2102,7 @@ def retrieve_bank_issued_documents(
         f"Initiation Time: {TIMESTAMP_NOW.isoformat()}\n"
         f"Completion Time: {settlement_time_str if settlement_ok else 'N/A'}\n"
         f"Settlement Cycle: T+0\n"
-        f"GPI Status: {'COMPLETED' if settlement_ok else 'IN_PROGRESS'}\n"
+        f"GPI Status: {'COMPLETED' if _settled else 'IN_TRANSIT' if settlement_ok else 'IN_PROGRESS'}\n"
     )
 
     compliance_cert_txt = (
