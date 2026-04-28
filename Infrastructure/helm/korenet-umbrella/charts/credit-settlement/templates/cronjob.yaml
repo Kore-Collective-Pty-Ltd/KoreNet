@@ -34,7 +34,10 @@ spec:
             command:
             - /bin/sh
             - -c
-            - "curl -sf -X POST http://{{ include \"credit-settlement.fullname\" . }}:80/api/settle -H \"Content-Type: application/json\" -d '{\"action\": \"settle\", \"mode\": \"scheduled\"}'"
+            - >-
+              curl -sf -X POST http://{{ include "credit-settlement.fullname" . }}:80/api/settle
+              -H "Content-Type: application/json"
+              -d '{"action": "settle", "mode": "scheduled"}'
             env:
             {{- toYaml .Values.env | nindent 12 }}
             resources:
