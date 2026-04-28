@@ -1,7 +1,7 @@
 {
   "execution": {
     "type": "MT199_REDIRECT_AUTHORIZATION",
-    "timestamp": "2026-04-28T19:38:33.874522+00:00Z",
+    "timestamp": "2026-04-28T19:38:33.874522+00:00",
     "executor": "devin-ai-mt199-centenary-redirect/v1.0"
   },
   "message": {
@@ -64,11 +64,11 @@
     "response": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"request\":[\"The request field is required.\"],\"$.narrative\":[\"The JSON value could not be converted to System.Collections.Generic.List`1[System.String]. Path: $.narrative | LineNumber: 0 | BytePositionInLine: 491.\"]},\"traceId\":\"00-86643f133abdb48d8d1b711705164c78-1e78fe39b123b2c2-01\"}"
   },
   "sentinelTrace": {
-    "status": "REGISTERED",
+    "status": "TRACE_ERROR",
     "httpStatus": 404
   },
   "ullBroadcast": {
-    "status": "BROADCAST",
+    "status": "BROADCAST_ERROR",
     "httpStatus": 401
   },
   "authentication": {
