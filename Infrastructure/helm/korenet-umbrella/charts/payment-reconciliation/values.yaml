@@ -285,7 +285,7 @@ tolerations: []
 affinity: {}
 cronJobs:
   reconciliation:
-    enabled: true
+    enabled: false
     schedule: '*/15 * * * *'
     image:
       repository: curlimages/curl
