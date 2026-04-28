@@ -159,7 +159,7 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: premium-ssd
+  storageClassName: managed-csi-premium
   resources:
     requests:
       storage: 10Gi
