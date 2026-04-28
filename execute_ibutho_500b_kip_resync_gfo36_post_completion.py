@@ -979,13 +979,19 @@ class IbuthoGFO36KIPResyncPostCompletion:
         self.results["master_workflow_hash"] = generate_hash(self.results)
 
         pdf_path = self.generate_comprehensive_pdf()
-        json_path = self.save_execution_results()
+
+        json_filename = (
+            f"ibutho_500b_kip_resync_gfo36_results_{self.timestamp_str}.json"
+        )
+        json_path = str(self.output_dir / json_filename)
 
         self.results["documentation"] = {
             "pdf_report": pdf_path,
             "json_results": json_path,
             "output_directory": str(self.output_dir),
         }
+
+        self.save_execution_results()
 
         logger.info("")
         logger.info("=" * 100)
