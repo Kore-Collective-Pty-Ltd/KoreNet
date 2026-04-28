@@ -4,7 +4,7 @@ using Common.Fabric;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.Certificate;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using System.Text;
 using OpenTelemetry.Trace;
 using OpenTelemetry.Resources;
@@ -244,12 +244,6 @@ app.MapGet("/", () => Results.Ok(new
 
 
 // Omega-Celestial-Sovereign Quantum Health Endpoints with DLT/Payment Provider Integration
-app.MapGet("/health", () => Results.Ok(new {
-    status = "healthy",
-    module = "LICKSovereign",
-    version = "7.7.7",
-    state = "omega-celestial-sovereign"
-}));
 app.MapGet("/health/ready", () => Results.Ok(new {
     status = "ready",
     module = "LICKSovereign",
