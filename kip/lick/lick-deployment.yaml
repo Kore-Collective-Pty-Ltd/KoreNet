@@ -51,7 +51,7 @@ metadata:
     app: lick-controller
     component: certificate-manager
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: lick-controller
@@ -91,6 +91,16 @@ spec:
           value: "true"
         - name: ACME_DIRECTORY_URL
           value: "https://acme-v02.api.letsencrypt.org/directory"
+        - name: ConnectionStrings__FabricDb
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: ConnectionStrings__FabricDb
+        - name: Azure__Storage__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: Azure__Storage__ConnectionString
         resources:
           requests:
             memory: "256Mi"
@@ -102,11 +112,11 @@ spec:
           httpGet:
             path: /health
             port: 8080
-          initialDelaySeconds: 30
+          initialDelaySeconds: 120
           periodSeconds: 10
         readinessProbe:
           httpGet:
-            path: /ready
+            path: /health/ready
             port: 8080
           initialDelaySeconds: 5
           periodSeconds: 5
