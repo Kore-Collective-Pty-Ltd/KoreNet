@@ -1,8 +1,8 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korebtc-node
+  repository: korenetsacr.azurecr.io/bitcoin-node
   pullPolicy: IfNotPresent
-  tag: "27.0-1.0.0"
+  tag: "77.7.7"
 imagePullSecrets:
   - name: korenetsacr-secret
 nameOverride: ''
