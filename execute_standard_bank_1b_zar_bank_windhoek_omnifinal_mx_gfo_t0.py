@@ -1857,15 +1857,29 @@ def retrieve_bank_issued_documents(
     gfo_ok = er.get("gfo_35_36", {}).get("success", False)
     lift_ok = er.get("lift_blanket", {}).get("success", False)
 
+    # All escrow conditions required for a clean release: compliance/multi-sig
+    # are local checks (always true here), QH + mTLS + OmniFinal + GFO must
+    # have actually succeeded for the on-chain conditions to be considered met.
+    all_conditions_met = (
+        qh_ok and mtls_ok and omnifinal_ok and gfo_ok and settlement_ok
+    )
+
     settlement_status = "SETTLED / FINALIZED" if settlement_ok else "DISPATCHED"
     qh_status = "COMPLETED" if qh_ok else "FAILED (401)"
     mtls_status = "AUTHENTICATED" if mtls_ok else "FAILED (401)"
+    omnifinal_status = "COMPLETED" if omnifinal_ok else "FAILED (401)"
+    lift_status = "LIFTED" if lift_ok else "FAILED (401)"
     gfo_completed = (
         f"{GFO_TOTAL_STAGES}/{GFO_TOTAL_STAGES}"
         if gfo_ok
         else f"0/{GFO_TOTAL_STAGES} (FAILED 401)"
     )
-    escrow_release_status = "RELEASED" if settlement_ok else "PENDING"
+    if all_conditions_met:
+        escrow_release_status = "RELEASED"
+    elif settlement_ok:
+        escrow_release_status = "PARTIAL_RELEASE (conditions not fully met)"
+    else:
+        escrow_release_status = "BLOCKED"
     gpi_status = (
         "ACSC (Accepted Settlement Completed)" if settlement_ok else "PDNG (Pending)"
     )
@@ -2010,6 +2024,8 @@ def retrieve_bank_issued_documents(
         f"GFO Stages Completed: {gfo_completed}\n"
         f"mTLS Universal: {mtls_status}\n"
         f"Quantum Handshake: {qh_status}\n"
+        f"OmniFinal State: {omnifinal_status}\n"
+        f"Invisibility Blanket: {lift_status}\n"
     )
 
     escrow_cert_txt = (
@@ -2023,12 +2039,14 @@ def retrieve_bank_issued_documents(
         f"Beneficiary: {beneficiary['name']}\n"
         f"Purpose Code: {PURPOSE_CODE}\n"
         f"Reference: {REFERENCE}\n"
-        f"Conditions Met: {'ALL' if (qh_ok and mtls_ok and settlement_ok) else 'PARTIAL'}\n"
+        f"Conditions Met: {'ALL' if all_conditions_met else 'PARTIAL'}\n"
         f"  - COMPLIANCE_VERIFIED\n"
         f"  - MULTI_SIG_APPROVED "
         f"({MULTI_SIG_THRESHOLD}/{len(AUTHORIZED_SIGNERS)})\n"
         f"  - QUANTUM_HANDSHAKE: {qh_status}\n"
         f"  - MTLS_UNIVERSAL: {mtls_status}\n"
+        f"  - OMNIFINAL_STATE: {omnifinal_status}\n"
+        f"  - GFO_35_36: {gfo_completed}\n"
         f"  - LICK_ALL_VARIANTS_SIGNED ({len(LICK_VARIANTS)})\n"
         f"  - UV_ALL_VARIANTS_BROADCAST ({len(UV_VARIANTS)})\n"
         f"Release Status: {escrow_release_status}\n"
@@ -2268,10 +2286,18 @@ def write_execution_summary(
             "quantum_handshake": results.get("quantum_handshake", {}).get(
                 "success", False
             ),
-            "escrow_smart_contract": results.get("settlement", {}).get(
-                "success", False
+            # Escrow smart contract is only fully honoured when ALL on-chain
+            # conditions (QH, mTLS, OmniFinal, GFO 35/36, settlement) succeed.
+            "escrow_smart_contract": (
+                results.get("quantum_handshake", {}).get("success", False)
+                and results.get("mtls_universal", {}).get("success", False)
+                and results.get("omnifinal", {}).get("success", False)
+                and results.get("gfo_35_36", {}).get("success", False)
+                and results.get("settlement", {}).get("success", False)
             ),
-            "korechain_anchored": results.get("settlement", {}).get("success", False),
+            # KoreChain anchoring is performed as part of GFO 35/36
+            # (FORCED_KORE_LEDGER_ANCHOR / FORCED_QUANTUM_ANCHOR stages).
+            "korechain_anchored": results.get("gfo_35_36", {}).get("success", False),
         },
     }
     with open(summary_path, "w") as f:
