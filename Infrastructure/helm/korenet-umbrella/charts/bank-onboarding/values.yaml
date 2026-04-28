@@ -96,10 +96,10 @@ rateLimiting:
 resources:
   limits:
     cpu: '1'
-    memory: 1Gi
+    memory: 4Gi
   requests:
     cpu: 250m
-    memory: 256Mi
+    memory: 4Gi
 autoscaling:
   enabled: true
   minReplicas: 2

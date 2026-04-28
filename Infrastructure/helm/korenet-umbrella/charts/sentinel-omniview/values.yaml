@@ -278,7 +278,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: storage-connection-string
+        key: Azure__Storage__ConnectionString
 envFrom: []
 volumeMounts: []
 volumes: []
