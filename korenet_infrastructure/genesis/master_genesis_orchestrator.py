@@ -1570,6 +1570,25 @@ class MasterGenesisOrchestrator:
                 f"{pre.__dict__}. Fail-closed."
             )
 
+        # NOTE: Phase names are an OPERATOR-FACING STABILITY CONTRACT. The env
+        # var name for a per-phase mode override is derived directly from the
+        # first element of each tuple here:
+        #     ``GENESIS_MODE_OVERRIDE_{phase_name.upper()}``
+        # Renaming any phase is therefore a breaking change for operators who
+        # set these env vars (e.g. in Helm values, CI pipelines, runbooks). If
+        # a phase ever needs to be renamed, the old env-var name must be kept
+        # as a backward-compatible alias for at least one release cycle with a
+        # deprecation warning.
+        #
+        # TODO(concurrency): the override mechanism below temporarily mutates
+        # ``self.mode`` and restores it in a ``finally`` block. This is safe
+        # ONLY because phases run strictly sequentially in this for-loop. If
+        # the orchestrator is ever refactored to dispatch independent phases
+        # concurrently (e.g. Tier B/C fan-out), this shared-mutable-state
+        # pattern must be replaced with a per-phase ``effective_mode`` arg
+        # threaded through each ``run_phase_*`` method — do NOT simply add a
+        # lock here, the race is on the semantics of ``self.mode`` as observed
+        # by downstream ``_gate()``/``check_preconditions()`` calls.
         phases: List[Tuple[str, Callable[[], PhaseResult]]] = [
             ("swift_banking", self.run_phase_swift_banking),
             ("sovereign_treasury", self.run_phase_sovereign_treasury),
@@ -1585,16 +1604,38 @@ class MasterGenesisOrchestrator:
             ("global_ledger_sync", self.run_phase_global_ledger_sync),
             ("post_verification", self.run_phase_post_verification),
         ]
-        # Per-phase overrides are DE-ESCALATION ONLY: the master mode has already
-        # passed (or been exempted from) the precondition check above, so we
-        # refuse to silently escalate an individual phase to a stricter mode
-        # that would bypass those same preconditions or the Tier-A human gate.
-        # Specifically: RECONCILE → FULL and EXECUTE_WITH_HUMAN_GATE → FULL are
-        # both rejected. Allowed transitions are FULL → RECONCILE and
-        # EXECUTE_WITH_HUMAN_GATE → RECONCILE (phase-level skip of live
-        # infrastructure that is not yet provisioned). An unparseable or
-        # non-de-escalating override is logged and ignored; the master mode
-        # is used unchanged.
+        # Per-phase overrides are SAFETY-MONOTONIC: the master mode has already
+        # passed (or been exempted from) the precondition check above, so an
+        # override is allowed only if it is strictly safer-or-equal than the
+        # master mode, AND does not silently re-enable live execution that the
+        # master was exempted from checking preconditions for.
+        #
+        # Safety ordering (lowest to highest):
+        #     FULL  <  EXECUTE_WITH_HUMAN_GATE  <  RECONCILE
+        # ("FULL" = unattended live execution; "EXECUTE_WITH_HUMAN_GATE" = live
+        # execution gated by a mandatory Tier-A human ACK; "RECONCILE" =
+        # dry-run, no live execution at all.)
+        #
+        # Rules:
+        #   1. candidate_safety < master_safety  →  REFUSED
+        #      (would reduce safety — e.g. drop the human gate, or go from
+        #       RECONCILE's dry-run to live exec).
+        #   2. master == RECONCILE AND candidate != RECONCILE  →  REFUSED
+        #      (RECONCILE master skips check_preconditions(); any live-exec
+        #       candidate would therefore run without verified preconditions,
+        #       even if gated by a human).
+        #   3. candidate_safety >= master_safety (and rule 2 not triggered)
+        #      → ALLOWED (safer-or-equal; human gate and preconditions are
+        #       preserved). Specifically this permits:
+        #         * FULL                      → EXECUTE_WITH_HUMAN_GATE
+        #         * FULL                      → RECONCILE
+        #         * EXECUTE_WITH_HUMAN_GATE   → RECONCILE
+        #   4. An unparseable value is logged and ignored (master mode used).
+        _SAFETY_RANK = {
+            GenesisMode.FULL: 0,
+            GenesisMode.EXECUTE_WITH_HUMAN_GATE: 1,
+            GenesisMode.RECONCILE: 2,
+        }
         for phase_name, fn in phases:
             override_env = f"GENESIS_MODE_OVERRIDE_{phase_name.upper()}"
             override_val = os.environ.get(override_env, "").strip().upper()
@@ -1611,19 +1652,13 @@ class MasterGenesisOrchestrator:
                         saved_mode.value,
                     )
                 else:
-                    if candidate == GenesisMode.RECONCILE:
-                        effective_mode = candidate
-                        logger.info(
-                            "Phase %s de-escalated to RECONCILE via %s " "(master=%s)",
-                            phase_name,
-                            override_env,
-                            saved_mode.value,
-                        )
-                    else:
+                    cand_safety = _SAFETY_RANK[candidate]
+                    master_safety = _SAFETY_RANK[saved_mode]
+                    if cand_safety < master_safety:
                         logger.warning(
                             "Refusing per-phase override %s=%s for phase %s: "
-                            "overrides may only de-escalate to RECONCILE; "
-                            "cannot escalate from %s to %s (would bypass "
+                            "overrides must be safety-monotonic, cannot "
+                            "reduce safety from %s to %s (would bypass "
                             "preconditions and/or human gate). Keeping %s.",
                             override_env,
                             override_val,
@@ -1631,6 +1666,30 @@ class MasterGenesisOrchestrator:
                             saved_mode.value,
                             candidate.value,
                             saved_mode.value,
+                        )
+                    elif (
+                        saved_mode == GenesisMode.RECONCILE
+                        and candidate != GenesisMode.RECONCILE
+                    ):
+                        logger.warning(
+                            "Refusing per-phase override %s=%s for phase %s: "
+                            "master mode RECONCILE skipped precondition "
+                            "checks, so cannot enable live execution (%s) "
+                            "per-phase even under human gate. Keeping %s.",
+                            override_env,
+                            override_val,
+                            phase_name,
+                            candidate.value,
+                            saved_mode.value,
+                        )
+                    else:
+                        effective_mode = candidate
+                        logger.info(
+                            "Phase %s safety-override %s: master=%s → " "effective=%s",
+                            phase_name,
+                            override_env,
+                            saved_mode.value,
+                            candidate.value,
                         )
             if effective_mode != saved_mode:
                 self.mode = effective_mode
