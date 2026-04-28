@@ -4,6 +4,8 @@
 #   "requests>=2.31",
 #   "reportlab>=4.0",
 #   "PyJWT>=2.8",
+#   "azure-identity>=1.15",
+#   "azure-keyvault-secrets>=4.7",
 # ]
 # ///
 """
