@@ -44,6 +44,7 @@ Date: 2026-04-28
 """
 
 import base64
+import functools
 import hashlib
 import hmac
 import json
@@ -402,6 +403,7 @@ def get_server_timestamp() -> int:
 # ─────────────────────────────────────────────────────────────────────────────
 
 
+@functools.lru_cache(maxsize=1)
 def get_lick_hmac_key() -> bytes:
     if LICK_HMAC_SECRET:
         try:
