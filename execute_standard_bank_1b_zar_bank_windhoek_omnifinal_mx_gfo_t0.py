@@ -2574,12 +2574,13 @@ def write_execution_summary(
                 "success", False
             ),
             # Escrow smart contract is only fully honoured when ALL on-chain
-            # conditions (QH, mTLS, OmniFinal, GFO 35/36, settlement) succeed.
+            # conditions (QH, mTLS, OmniFinal, GFO 35/36, GFO 36, settlement) succeed.
             "escrow_smart_contract": (
                 results.get("quantum_handshake", {}).get("success", False)
                 and results.get("mtls_universal", {}).get("success", False)
                 and results.get("omnifinal", {}).get("success", False)
                 and results.get("gfo_35_36", {}).get("success", False)
+                and results.get("gfo_stage_36", {}).get("success", False)
                 and results.get("settlement", {}).get("success", False)
             ),
             # KoreChain anchoring is performed as part of GFO 35/36
