@@ -453,10 +453,10 @@ _VARIANT_SUFFIXES = {
     "omnivision": "|OMNIVISION",
     "sovereign": "|SOVEREIGN",
     "omega": "|OMEGA",
-    "omega-ultra": "|OMEGA-ULTRA-PRIME-INFINITY",
+    "omega-ultra": "|OMEGA-ULTRA",
     "omega-celestial": "|OMEGA-CELESTIAL",
     "omega-celestial-sovereign": "|OMEGA-CELESTIAL-SOVEREIGN",
-    "omega-ultra-prime-infinity": "|OMEGA-ULTRA-PRIME-INFINITY+++",
+    "omega-ultra-prime-infinity": "|OMEGA-ULTRA-PRIME-INFINITY",
     "omega-ultra-prime-infinity+++": "|OMEGA-ULTRA-PRIME-INFINITY+++",
     "primeval-grandmaster": "|PRIMEVAL-GRANDMASTER",
     "totallity": "|TOTALLITY",
@@ -985,7 +985,11 @@ def retrieve_account_numbers(
             "bank": BANK_CONFIG["bank_name"],
             "swift": BANK_CONFIG["swift_code"],
             "branch": BANK_CONFIG["branch_code"],
-            "connector_verified": True,
+            "connector_verified": bool(
+                api_response
+                and "error" not in api_response
+                and api_response.get("api_status", 200) in (200, 201, 202)
+            ),
             "retrieved_via": "STANDARD_BANK_BANKING_CONNECTOR",
             "api_response": api_response,
             "balance_check": balance_data,
