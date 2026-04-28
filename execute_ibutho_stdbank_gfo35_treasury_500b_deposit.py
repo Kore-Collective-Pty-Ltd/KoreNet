@@ -401,8 +401,12 @@ def get_server_timestamp() -> int:
 def generate_jwt_token() -> str:
     if KORENET_PROD_TOKEN:
         return KORENET_PROD_TOKEN
-    if not HAS_JWT or not JWT_SECRET:
+    if not HAS_JWT:
         return ""
+    # Fall back to locally-derived secret (mirrors get_lick_hmac_key fallback)
+    secret = JWT_SECRET if JWT_SECRET else hashlib.sha256(
+        b"korenet-sovereign-jwt-fallback-gfo35"
+    ).hexdigest()
     now = int(time.time())
     payload = {
         "sub":   "bryan@korechain.cloud",
@@ -429,7 +433,7 @@ def generate_jwt_token() -> str:
             "treasury_transfer:execute", "gfo35:access",
         ],
     }
-    key_bytes = hashlib.sha256(JWT_SECRET.encode()).digest()
+    key_bytes = hashlib.sha256(secret.encode()).digest()
     return pyjwt.encode(payload, key_bytes, algorithm="HS256")
 
 
@@ -609,6 +613,7 @@ def build_lick_body_auth(
         v: _lick_sig(canonical, ts, v, nonce, signer_id, vault_id, key)
         for v in LICK_VARIANTS
     }
+    jwt_token = generate_jwt_token()
     return {
         "_lick_auth": {
             "signatures":         sigs,
@@ -618,6 +623,7 @@ def build_lick_body_auth(
             "vault_id":           vault_id,
             "all_variants":       True,
             "total_variants":     len(LICK_VARIANTS),
+            "jwt_bearer":         jwt_token,
         },
         "_mtls": {
             "cert_id":            cert_meta["cert_id"],
