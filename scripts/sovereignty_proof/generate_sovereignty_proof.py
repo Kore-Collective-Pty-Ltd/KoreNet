@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KoreNet Sovereignty Proof Document Generator
+KoreNation Sovereignty Proof Document Generator
 Version: 7.7.7
 
 Generates three verifiable sovereignty proof documents:
@@ -27,6 +27,7 @@ import logging
 import os
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 from io import BytesIO
 from typing import Any, Dict, List, Optional
 
@@ -38,6 +39,7 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
 from reportlab.platypus import (
     HRFlowable,
+    Image,
     KeepTogether,
     PageBreak,
     Paragraph,
@@ -47,15 +49,28 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-logger = logging.getLogger("KoreNet.SovereigntyProof")
+logger = logging.getLogger("KoreNation.SovereigntyProof")
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s — %(message)s"
 )
 
 DOCUMENT_VERSION = "7.7.7"
 KORENET_ENTITY = "Kore Collective (Pty) Ltd"
-KORENET_SYSTEM = "KoreNet Omega Ultra v7.7.7"
+KORENET_SYSTEM = "KoreNation Omega Ultra v7.7.7"
 KORENET_REG = "Registration No. 2020/118214/07 — Republic of South Africa"
+KORENET_TAGLINE = "Shaping the Character of Africa"
+
+# --- Brand assets ---------------------------------------------------------
+_SCRIPT_DIR = Path(__file__).resolve().parent
+_ASSETS_ROOT = _SCRIPT_DIR.parent.parent / "assets"
+KORELATION_LOGO = str(_ASSETS_ROOT / "branding" / "korelation_logo.png")
+KORENATION_CREST = str(_ASSETS_ROOT / "branding" / "korenation_crest.png")
+KORENATION_SEAL = str(_ASSETS_ROOT / "branding" / "korenation_seal.png")
+
+# Brand colours
+_NAVY = "#003366"
+_GOLD = "#C9A227"
+_NAVY_LIGHT = "#1a3a6b"
 
 SIGNERS = [
     {
@@ -76,12 +91,12 @@ SIGNERS = [
     {
         "name": "General Benjii",
         "title": "Chief Security & Integrity Officer",
-        "entity": "KoreNet Military Sovereign Division",
+        "entity": "KoreNation Military Sovereign Division",
     },
     {
         "name": "Notary Public",
         "title": "Digital Notary",
-        "entity": "KoreNet Compliance Bureau",
+        "entity": "KoreNation Compliance Bureau",
     },
 ]
 
@@ -255,7 +270,7 @@ INTERNATIONAL_LAW_PRINCIPLES = [
         "application": (
             "Continental framework for data sovereignty applicable "
             "to African-domiciled financial infrastructure including "
-            "KoreNet's South African operations."
+            "KoreNation's South African operations."
         ),
     },
     {
@@ -373,7 +388,7 @@ class SovereigntyStyles:
             "DocTitle",
             parent=self.base["Heading1"],
             fontSize=20,
-            textColor=colors.HexColor("#0B1F3F"),
+            textColor=colors.HexColor(_NAVY),
             alignment=TA_CENTER,
             spaceAfter=6,
             leading=24,
@@ -382,7 +397,7 @@ class SovereigntyStyles:
             "DocSubtitle",
             parent=self.base["Heading2"],
             fontSize=13,
-            textColor=colors.HexColor("#1a365d"),
+            textColor=colors.HexColor(_GOLD),
             alignment=TA_CENTER,
             spaceAfter=16,
         )
@@ -390,7 +405,7 @@ class SovereigntyStyles:
             "SectionHeader",
             parent=self.base["Heading2"],
             fontSize=13,
-            textColor=colors.HexColor("#0B1F3F"),
+            textColor=colors.HexColor(_NAVY),
             spaceBefore=14,
             spaceAfter=8,
             borderWidth=0,
@@ -400,7 +415,7 @@ class SovereigntyStyles:
             "Subsection",
             parent=self.base["Heading3"],
             fontSize=11,
-            textColor=colors.HexColor("#2c5282"),
+            textColor=colors.HexColor(_NAVY_LIGHT),
             spaceBefore=10,
             spaceAfter=4,
         )
@@ -458,7 +473,7 @@ class SovereigntyStyles:
             parent=self.body,
             fontSize=9,
             fontName="Helvetica-Oblique",
-            textColor=colors.HexColor("#1a365d"),
+            textColor=colors.HexColor(_NAVY_LIGHT),
             alignment=TA_CENTER,
             spaceBefore=8,
             spaceAfter=8,
@@ -473,7 +488,7 @@ STYLES = SovereigntyStyles()
 # ---------------------------------------------------------------------------
 def _hr():
     return HRFlowable(
-        width="100%", thickness=0.5, color=colors.HexColor("#CBD5E0"), spaceAfter=8
+        width="100%", thickness=0.8, color=colors.HexColor(_GOLD), spaceAfter=8
     )
 
 
@@ -519,7 +534,7 @@ def _full_width_table(headers: List[str], rows: List[List[str]], col_widths=None
         col_widths = [avail / n] * n
     t = Table(data, colWidths=col_widths, repeatRows=1)
     style_cmds = [
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0B1F3F")),
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(_NAVY)),
         ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#CBD5E0")),
@@ -544,40 +559,167 @@ def _doc_id(prefix: str) -> str:
 
 
 def _header_footer_factory(doc_type: str, doc_id: str):
-    """Return an onPage callback that draws header/footer on every page."""
+    """Return an onPage callback that draws a branded header/footer on every page."""
 
     def _draw(canvas_obj, doc_obj):
         canvas_obj.saveState()
-        # Header line
-        canvas_obj.setStrokeColor(colors.HexColor("#0B1F3F"))
-        canvas_obj.setLineWidth(0.6)
-        canvas_obj.line(
-            20 * mm, PAGE_HEIGHT - 18 * mm, PAGE_WIDTH - 20 * mm, PAGE_HEIGHT - 18 * mm
-        )
-        canvas_obj.setFont("Helvetica-Bold", 7)
-        canvas_obj.setFillColor(colors.HexColor("#0B1F3F"))
-        canvas_obj.drawString(
-            20 * mm, PAGE_HEIGHT - 16 * mm, f"{KORENET_SYSTEM} — {doc_type}"
-        )
-        canvas_obj.drawRightString(PAGE_WIDTH - 20 * mm, PAGE_HEIGHT - 16 * mm, doc_id)
-        # Footer
-        canvas_obj.setStrokeColor(colors.HexColor("#CBD5E0"))
-        canvas_obj.line(20 * mm, 14 * mm, PAGE_WIDTH - 20 * mm, 14 * mm)
+
+        # ── Header band ────────────────────────────────────────────────────
+        band_h = 20 * mm
+        # Navy background rectangle
+        canvas_obj.setFillColor(colors.HexColor(_NAVY))
+        canvas_obj.rect(0, PAGE_HEIGHT - band_h, PAGE_WIDTH, band_h, stroke=0, fill=1)
+
+        # KoreLation logo — left side
+        if os.path.exists(KORELATION_LOGO):
+            logo_w, logo_h = 26 * mm, 13 * mm
+            canvas_obj.drawImage(
+                KORELATION_LOGO,
+                4 * mm, PAGE_HEIGHT - band_h + 3.5 * mm,
+                width=logo_w, height=logo_h,
+                preserveAspectRatio=True, mask="auto",
+            )
+            text_x = 4 * mm + logo_w + 3 * mm
+        else:
+            text_x = 6 * mm
+
+        # KoreNation Seal — right side
+        if os.path.exists(KORENATION_SEAL):
+            seal_s = 14 * mm
+            canvas_obj.drawImage(
+                KORENATION_SEAL,
+                PAGE_WIDTH - seal_s - 4 * mm, PAGE_HEIGHT - band_h + 3 * mm,
+                width=seal_s, height=seal_s,
+                preserveAspectRatio=True, mask="auto",
+            )
+            text_right_limit = PAGE_WIDTH - seal_s - 6 * mm
+        else:
+            text_right_limit = PAGE_WIDTH - 6 * mm
+
+        # Entity name + doc type in white
+        canvas_obj.setFillColor(colors.white)
+        canvas_obj.setFont("Helvetica-Bold", 7.5)
+        canvas_obj.drawString(text_x, PAGE_HEIGHT - 8 * mm, KORENET_ENTITY)
         canvas_obj.setFont("Helvetica", 6.5)
-        canvas_obj.setFillColor(colors.HexColor("#a0aec0"))
+        canvas_obj.drawString(text_x, PAGE_HEIGHT - 13 * mm, doc_type)
+        canvas_obj.setFont("Helvetica", 6)
+        canvas_obj.drawString(text_x, PAGE_HEIGHT - 17.5 * mm, KORENET_SYSTEM)
+
+        # Doc ID right-aligned (above seal)
+        canvas_obj.setFont("Helvetica", 5.5)
+        canvas_obj.setFillColor(colors.HexColor("#D4BF6A"))
+        canvas_obj.drawRightString(text_right_limit, PAGE_HEIGHT - 8 * mm, doc_id)
+
+        # Gold accent line below header band
+        canvas_obj.setStrokeColor(colors.HexColor(_GOLD))
+        canvas_obj.setLineWidth(1.5)
+        canvas_obj.line(0, PAGE_HEIGHT - band_h, PAGE_WIDTH, PAGE_HEIGHT - band_h)
+
+        # ── Footer band ────────────────────────────────────────────────────
+        footer_h = 13 * mm
+        canvas_obj.setFillColor(colors.HexColor(_NAVY))
+        canvas_obj.rect(0, 0, PAGE_WIDTH, footer_h, stroke=0, fill=1)
+
+        # Gold accent line above footer band
+        canvas_obj.setStrokeColor(colors.HexColor(_GOLD))
+        canvas_obj.setLineWidth(1.0)
+        canvas_obj.line(0, footer_h, PAGE_WIDTH, footer_h)
+
+        # Footer text in white
+        canvas_obj.setFillColor(colors.white)
+        canvas_obj.setFont("Helvetica", 6)
         canvas_obj.drawString(
-            20 * mm,
-            10 * mm,
-            f"{KORENET_ENTITY} — {KORENET_REG} — CLASSIFICATION: SOVEREIGN RESTRICTED",
+            5 * mm,
+            7 * mm,
+            f"{KORENET_ENTITY}  ·  {KORENET_REG}",
         )
+        canvas_obj.drawString(5 * mm, 3.5 * mm, "CLASSIFICATION: SOVEREIGN RESTRICTED")
+        canvas_obj.setFont("Helvetica-Bold", 6.5)
         canvas_obj.drawRightString(
-            PAGE_WIDTH - 20 * mm,
-            10 * mm,
+            PAGE_WIDTH - 5 * mm,
+            5 * mm,
             f"Page {doc_obj.page}",
         )
+
         canvas_obj.restoreState()
 
     return _draw
+
+
+def _build_letterhead(doc_type_label: str) -> list:
+    """Return branded cover letterhead flowables (crest + seal + logo + entity info)."""
+    elements: list = []
+
+    # Row: Crest left | spacer | Seal right
+    crest_cell = (
+        Image(KORENATION_CREST, width=0.95 * inch, height=1.15 * inch)
+        if os.path.exists(KORENATION_CREST)
+        else Spacer(0.95 * inch, 1.15 * inch)
+    )
+    seal_cell = (
+        Image(KORENATION_SEAL, width=1.0 * inch, height=1.0 * inch)
+        if os.path.exists(KORENATION_SEAL)
+        else Spacer(1.0 * inch, 1.0 * inch)
+    )
+    icon_table = Table(
+        [[crest_cell, "", seal_cell]],
+        colWidths=[1.3 * inch, PAGE_WIDTH - 40 * mm - 2.6 * inch, 1.3 * inch],
+    )
+    icon_table.setStyle(
+        TableStyle(
+            [
+                ("ALIGN", (0, 0), (0, 0), "LEFT"),
+                ("ALIGN", (2, 0), (2, 0), "RIGHT"),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ]
+        )
+    )
+    elements.append(icon_table)
+    elements.append(Spacer(1, 4))
+
+    # KoreLation wordmark logo centred
+    if os.path.exists(KORELATION_LOGO):
+        logo_row = Table(
+            [[Image(KORELATION_LOGO, width=2.0 * inch, height=1.0 * inch)]],
+            colWidths=[PAGE_WIDTH - 40 * mm],
+        )
+        logo_row.setStyle(TableStyle([("ALIGN", (0, 0), (0, 0), "CENTER")]))
+        elements.append(logo_row)
+        elements.append(Spacer(1, 4))
+
+    # Entity name + tagline
+    elements.append(
+        Paragraph(
+            f"<b>{KORENET_ENTITY}</b>",
+            ParagraphStyle(
+                "LHEntityName",
+                parent=STYLES.doc_title,
+                fontSize=14,
+                textColor=colors.HexColor(_NAVY),
+            ),
+        )
+    )
+    elements.append(
+        Paragraph(
+            f"{KORENET_REG}  ·  {KORENET_TAGLINE}",
+            ParagraphStyle(
+                "LHRegLine",
+                parent=STYLES.footer,
+                fontSize=7.5,
+                textColor=colors.HexColor("#4a5568"),
+                alignment=TA_CENTER,
+            ),
+        )
+    )
+    elements.append(Spacer(1, 6))
+    # Gold rule
+    elements.append(
+        HRFlowable(width="100%", thickness=2.0, color=colors.HexColor(_GOLD), spaceAfter=4)
+    )
+    elements.append(
+        HRFlowable(width="100%", thickness=0.5, color=colors.HexColor(_NAVY), spaceAfter=6)
+    )
+    return elements
 
 
 def _build_signature_block() -> list:
@@ -590,9 +732,9 @@ def _build_signature_block() -> list:
     elements.append(
         Paragraph(
             "This document has been digitally signed and notarised under the "
-            "KoreNet LICK v7 cryptographic attestation framework. The signatures "
+            "KoreNation LICK v7 cryptographic attestation framework. The signatures "
             "below are bound to the document's SHA-256 digest and are independently "
-            "verifiable against the KoreNet Sovereign Ledger.",
+            "verifiable against the KoreNation Sovereign Ledger.",
             STYLES.body,
         )
     )
@@ -624,11 +766,11 @@ def _build_verification_block(lick_result: Dict[str, str]) -> list:
             "Verification:",
             "To verify this document, compute SHA-256 of the canonical JSON "
             "payload and validate the HMAC-SHA256 signature against the "
-            "KoreNet LICK public verification endpoint.",
+            "KoreNation LICK public verification endpoint.",
         ],
         [
             "Ledger Anchor:",
-            "This document's digest is anchored to the KoreNet Sovereign "
+            "This document's digest is anchored to the KoreNation Sovereign "
             "Ledger and can be independently verified via the "
             "SovereignAssetRegistry gRPC service.",
         ],
@@ -643,7 +785,7 @@ def _build_verification_block(lick_result: Dict[str, str]) -> list:
 def generate_compliance_attestation(output_dir: str) -> str:
     doc_id = _doc_id("KCSA")
     ts = _timestamp()
-    filename = f"KoreNet_Compliance_Attestation_{doc_id}.pdf"
+    filename = f"KoreNation_Compliance_Attestation_{doc_id}.pdf"
     filepath = os.path.join(output_dir, filename)
 
     logger.info("Generating Compliance Attestation: %s", doc_id)
@@ -653,14 +795,15 @@ def generate_compliance_attestation(output_dir: str) -> str:
         pagesize=A4,
         rightMargin=20 * mm,
         leftMargin=20 * mm,
-        topMargin=25 * mm,
+        topMargin=28 * mm,
         bottomMargin=20 * mm,
     )
 
     story: list = []
 
     # --- Cover ---
-    story.append(Spacer(1, 30))
+    story.extend(_build_letterhead("COMPLIANCE ATTESTATION"))
+    story.append(Spacer(1, 8))
     story.append(Paragraph("COMPLIANCE ATTESTATION", STYLES.doc_title))
     story.append(
         Paragraph(
@@ -719,7 +862,7 @@ def generate_compliance_attestation(output_dir: str) -> str:
     story.append(
         Paragraph(
             "The following table enumerates each UN framework, resolution, or "
-            "convention to which KoreNet asserts compliance, together with the "
+            "convention to which KoreNation asserts compliance, together with the "
             "specific relevance to the system's operations and a verifiable "
             "reference URL.",
             STYLES.body,
@@ -760,7 +903,7 @@ def generate_compliance_attestation(output_dir: str) -> str:
                 ),
                 Spacer(1, 4),
                 Paragraph(
-                    "<b>(a)</b> The KoreNet settlement system has been designed, "
+                    "<b>(a)</b> The KoreNation settlement system has been designed, "
                     "implemented, and is operated in a manner consistent with the "
                     "UNCITRAL Model Law on Electronic Transferable Records (2017), "
                     "ensuring functional equivalence between electronic and "
@@ -815,7 +958,7 @@ def generate_compliance_attestation(output_dir: str) -> str:
                 ),
                 Paragraph(
                     "<b>(i)</b> Internal architectural review against each framework's "
-                    "requirements, conducted by the KoreNet Compliance Bureau;",
+                    "requirements, conducted by the KoreNation Compliance Bureau;",
                     STYLES.body,
                 ),
                 Paragraph(
@@ -872,7 +1015,7 @@ def generate_compliance_attestation(output_dir: str) -> str:
 def generate_self_sovereign_declaration(output_dir: str) -> str:
     doc_id = _doc_id("KSSD")
     ts = _timestamp()
-    filename = f"KoreNet_Self_Sovereign_Declaration_{doc_id}.pdf"
+    filename = f"KoreNation_Self_Sovereign_Declaration_{doc_id}.pdf"
     filepath = os.path.join(output_dir, filename)
 
     logger.info("Generating Self-Sovereign Declaration: %s", doc_id)
@@ -882,14 +1025,15 @@ def generate_self_sovereign_declaration(output_dir: str) -> str:
         pagesize=A4,
         rightMargin=20 * mm,
         leftMargin=20 * mm,
-        topMargin=25 * mm,
+        topMargin=28 * mm,
         bottomMargin=20 * mm,
     )
 
     story: list = []
 
     # --- Cover ---
-    story.append(Spacer(1, 30))
+    story.extend(_build_letterhead("SELF-SOVEREIGN DECLARATION"))
+    story.append(Spacer(1, 8))
     story.append(Paragraph("SELF-SOVEREIGN DECLARATION", STYLES.doc_title))
     story.append(
         Paragraph(
@@ -985,7 +1129,7 @@ def generate_self_sovereign_declaration(output_dir: str) -> str:
         (
             "Article II — Data Sovereignty",
             "All financial data processed, stored, and transmitted by the "
-            "KoreNet system is subject to the data sovereignty of its "
+            "KoreNation system is subject to the data sovereignty of its "
             "domicile jurisdiction (Republic of South Africa) and the "
             "applicable regional frameworks (AU Malabo Convention, SADC "
             "Model Law, POPIA). No external entity may assert jurisdiction "
@@ -996,7 +1140,7 @@ def generate_self_sovereign_declaration(output_dir: str) -> str:
             "Article III — Cryptographic Self-Sovereignty",
             "The LICK v7 cryptographic attestation framework provides "
             "self-sovereign identity and authentication capabilities. "
-            "All instruments issued by KoreNet are self-authenticated "
+            "All instruments issued by KoreNation are self-authenticated "
             "through HMAC-SHA256 signing and anchored to the Sovereign "
             "Ledger, without dependency on any external certificate "
             "authority for operational validity.",
@@ -1006,14 +1150,14 @@ def generate_self_sovereign_declaration(output_dir: str) -> str:
             "In accordance with the Principle of Non-Intervention as "
             "affirmed by the International Court of Justice (Nicaragua v. "
             "USA, 1986), the architectural and operational decisions of "
-            "the KoreNet system are matters of internal governance. No "
+            "the KoreNation system are matters of internal governance. No "
             "external actor may coerce the adoption, modification, or "
             "abandonment of settlement frameworks, protocols, or "
             "operational modes.",
         ),
         (
             "Article V — Multi-Jurisdictional Recognition",
-            "KoreNet's Sovereign Asset Registry (protobuf: "
+            "KoreNation's Sovereign Asset Registry (protobuf: "
             "sovereignregistry.proto) supports registration and recognition "
             "of assets across all 155 sovereign registries. Multi-"
             "jurisdictional recognition is facilitated through treaty "
@@ -1025,8 +1169,8 @@ def generate_self_sovereign_declaration(output_dir: str) -> str:
             "The Sovereign Layer Service provides authoritative dispute "
             "resolution using system state as the arbiter. No external "
             "narrative may override the canonical state recorded in the "
-            "KoreNet ledger. This is consistent with the principle that "
-            "the domain aligns to KoreNet because no other reference "
+            "KoreNation ledger. This is consistent with the principle that "
+            "the domain aligns to KoreNation because no other reference "
             "frame remains coherent.",
         ),
         (
@@ -1057,7 +1201,7 @@ def generate_self_sovereign_declaration(output_dir: str) -> str:
         Paragraph(
             "This Declaration is grounded in the following principles and "
             "instruments of international law, each of which is directly "
-            "applicable to the operations of the KoreNet system:",
+            "applicable to the operations of the KoreNation system:",
             STYLES.body,
         )
     )
@@ -1095,7 +1239,7 @@ def generate_self_sovereign_declaration(output_dir: str) -> str:
                     STYLES.body,
                 ),
                 Paragraph(
-                    "<b>4.2</b> This Declaration shall be registered in the KoreNet "
+                    "<b>4.2</b> This Declaration shall be registered in the KoreNation "
                     "Sovereign Asset Registry and its digest anchored to the "
                     "Sovereign Ledger for immutable record-keeping.",
                     STYLES.body,
@@ -1110,7 +1254,7 @@ def generate_self_sovereign_declaration(output_dir: str) -> str:
                 Paragraph(
                     "<b>4.4</b> Any dispute regarding the interpretation or "
                     "application of this Declaration shall be resolved through the "
-                    "KoreNet Sovereign Layer dispute resolution mechanism, with "
+                    "KoreNation Sovereign Layer dispute resolution mechanism, with "
                     "the system state as the authoritative arbiter.",
                     STYLES.body,
                 ),
@@ -1150,7 +1294,7 @@ def generate_self_sovereign_declaration(output_dir: str) -> str:
 def generate_technical_sovereignty_audit(output_dir: str) -> str:
     doc_id = _doc_id("KTSA")
     ts = _timestamp()
-    filename = f"KoreNet_Technical_Sovereignty_Audit_{doc_id}.pdf"
+    filename = f"KoreNation_Technical_Sovereignty_Audit_{doc_id}.pdf"
     filepath = os.path.join(output_dir, filename)
 
     logger.info("Generating Technical Sovereignty Audit Report: %s", doc_id)
@@ -1160,14 +1304,15 @@ def generate_technical_sovereignty_audit(output_dir: str) -> str:
         pagesize=A4,
         rightMargin=20 * mm,
         leftMargin=20 * mm,
-        topMargin=25 * mm,
+        topMargin=28 * mm,
         bottomMargin=20 * mm,
     )
 
     story: list = []
 
     # --- Cover ---
-    story.append(Spacer(1, 30))
+    story.extend(_build_letterhead("TECHNICAL SOVEREIGNTY AUDIT REPORT"))
+    story.append(Spacer(1, 8))
     story.append(Paragraph("TECHNICAL SOVEREIGNTY AUDIT REPORT", STYLES.doc_title))
     story.append(
         Paragraph(
@@ -1208,7 +1353,7 @@ def generate_technical_sovereignty_audit(output_dir: str) -> str:
                 ),
                 Spacer(1, 4),
                 Paragraph(
-                    "The audit confirms that KoreNet maintains <b>FULL COMPLIANCE</b> "
+                    "The audit confirms that KoreNation maintains <b>FULL COMPLIANCE</b> "
                     "with 8 of 12 assessed standards and <b>ALIGNMENT</b> with the "
                     "remaining 4, with a clear roadmap to full certification where "
                     "applicable.",
@@ -1378,7 +1523,7 @@ def generate_technical_sovereignty_audit(output_dir: str) -> str:
         ],
         [
             "Ledger Binding:",
-            "Document digests anchored to KoreNet Sovereign Ledger via gRPC",
+            "Document digests anchored to KoreNation Sovereign Ledger via gRPC",
         ],
         [
             "Key Rotation:",
@@ -1511,7 +1656,7 @@ def _get_detailed_assessment(standard_name: str) -> str:
     """Return detailed assessment text for each standard."""
     assessments = {
         "ISO 20022": (
-            "KoreNet implements full ISO 20022 message support for pacs.008 "
+            "KoreNation implements full ISO 20022 message support for pacs.008 "
             "(FI-to-FI Customer Credit Transfer), pacs.009 (FI-to-FI "
             "Institution Credit Transfer), and camt.053 (Bank-to-Customer "
             "Statement). All settlement messages are generated in the "
@@ -1572,13 +1717,13 @@ def _get_detailed_assessment(standard_name: str) -> str:
         ),
         "IMF Financial Soundness Indicators": (
             "FSI reporting indicators for deposit-taking institutions are "
-            "mapped to KoreNet's internal telemetry. Capital adequacy, "
+            "mapped to KoreNation's internal telemetry. Capital adequacy, "
             "asset quality, earnings, liquidity, and sensitivity to market "
             "risk metrics are available via the OmniView reporting layer."
         ),
         "NIST Cybersecurity Framework": (
             "All five CSF functions (Identify, Protect, Detect, Respond, "
-            "Recover) are mapped to KoreNet components: Identify via "
+            "Recover) are mapped to KoreNation components: Identify via "
             "SovereignAssetRegistry; Protect via LICK + PayLockX; Detect "
             "via Sentinel + Hummingbird; Respond via automated incident "
             "playbooks; Recover via multi-region backup and ledger "
@@ -1616,7 +1761,7 @@ def generate_all(output_dir: str = "sovereignty_proof_output") -> Dict[str, str]
     """
     os.makedirs(output_dir, exist_ok=True)
     logger.info("=" * 72)
-    logger.info("KoreNet Sovereignty Proof Generator v%s", DOCUMENT_VERSION)
+    logger.info("KoreNation Sovereignty Proof Generator v%s", DOCUMENT_VERSION)
     logger.info("Output: %s", os.path.abspath(output_dir))
     logger.info("=" * 72)
 
@@ -1632,7 +1777,7 @@ def generate_all(output_dir: str = "sovereignty_proof_output") -> Dict[str, str]
 
     # Build master manifest
     manifest = {
-        "generator": f"KoreNet Sovereignty Proof Generator v{DOCUMENT_VERSION}",
+        "generator": f"KoreNation Sovereignty Proof Generator v{DOCUMENT_VERSION}",
         "generated_at": _timestamp(),
         "documents": {},
     }
