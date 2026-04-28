@@ -209,11 +209,16 @@ spec:
           value: "http://korechain-api.kip-system.svc.cluster.local:8080"
         - name: VAULT_ADDR
           value: "https://vault.kip-system.svc.cluster.local:8200"
-        - name: REDIS_CONNECTION
+        - name: REDIS_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: redis-connection
               key: connection-string
+        - name: Azure__Storage__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: Azure__Storage__ConnectionString
         resources:
           requests:
             memory: "512Mi"
@@ -225,11 +230,11 @@ spec:
           httpGet:
             path: /health
             port: 8080
-          initialDelaySeconds: 30
+          initialDelaySeconds: 120
           periodSeconds: 10
         readinessProbe:
           httpGet:
-            path: /ready
+            path: /health/ready
             port: 8080
           initialDelaySeconds: 5
           periodSeconds: 5

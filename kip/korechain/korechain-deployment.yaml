@@ -42,6 +42,41 @@ spec:
           value: "https://vault.kip-system.svc.cluster.local:8200"
         - name: VAULT_ROLE
           value: "korechain"
+        - name: AZURE_SERVICEBUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: azure-servicebus-secret
+              key: AZURE_SERVICEBUS_CONNECTION_STRING
+        - name: AZURE_TENANT_ID
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-tenant-id
+        - name: AZURE_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-client-id
+        - name: AZURE_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-client-secret
+        - name: Azure__Storage__ConnectionString
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: Azure__Storage__ConnectionString
+        - name: ConnectionStrings__FabricDb
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: ConnectionStrings__FabricDb
+        - name: ConnectionStrings__SentinelDb
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: ConnectionStrings__SentinelDb
         resources:
           requests:
             memory: "512Mi"
@@ -53,7 +88,7 @@ spec:
           httpGet:
             path: /api/v1/audit/health
             port: 8080
-          initialDelaySeconds: 30
+          initialDelaySeconds: 120
           periodSeconds: 10
           timeoutSeconds: 5
           failureThreshold: 3
