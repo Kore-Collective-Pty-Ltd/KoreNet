@@ -64,6 +64,42 @@
   margin-bottom: 1.5rem;
 }
 
+.panel-full-width {
+  grid-column: 1 / -1;
+}
+
+.ncd-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid #dce3f1;
+  padding-bottom: 0;
+}
+
+.ncd-tab {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 0.65rem 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #6b7a99;
+  cursor: pointer;
+  margin-bottom: -2px;
+  border-radius: 6px 6px 0 0;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.ncd-tab:hover {
+  color: #1321;
+}
+
+.ncd-tab.active {
+  color: #1321;
+  border-bottom-color: #3b5bdb;
+  background: #f0f4ff;
+}
+
 .panel-header {
   display: flex;
   justify-content: space-between;
