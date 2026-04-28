@@ -2093,7 +2093,10 @@ def retrieve_bank_issued_documents(
     # All escrow conditions required for a clean release: compliance/multi-sig
     # are local checks (always true here), QH + mTLS + OmniFinal + GFO + settlement
     # must all have actually succeeded for the on-chain conditions to be met.
-    all_conditions_met = qh_ok and mtls_ok and omnifinal_ok and gfo_ok and settlement_ok
+    gfo36_cond = gfo36.get("success", False)
+    all_conditions_met = (
+        qh_ok and mtls_ok and omnifinal_ok and gfo_ok and gfo36_cond and settlement_ok
+    )
 
     # Use actual API status string when available, not just the boolean.
     settlement_api_status = er.get("settlement", {}).get("status") or "UNKNOWN"
@@ -2333,7 +2336,7 @@ def retrieve_bank_issued_documents(
         f"Release Status: {escrow_release_status}\n"
         f"Release Timestamp: {now.isoformat()}\n"
         f"GFO Stage 36 Audit Seal: "
-        f"{'SEALED — ' + (gfo36.get('seal_id') or 'N/A') if gfo36.get('success') else 'PENDING'}\n"
+        f"{'SEALED — ' + (gfo36.get('seal_id') or 'N/A') if gfo36.get('success') else 'FAILED'}\n"
         f"KoreChain Anchor: {(gfo36.get('korechain_anchor') or 'N/A')[:32]}\n"
         f"Authorized Signatories:\n"
     )
