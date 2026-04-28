@@ -1,0 +1,153 @@
+{
+  "session": {
+    "gfo_session_id": "GFO-35-36-20260428_195649-24BDFBEE",
+    "timestamp_utc": "2026-04-28T19:56:49.253503+00:00",
+    "protocol_version": "7.7.7",
+    "mode": "OMEGA_ULTRA_SOVEREIGN",
+    "gfo_stages": "35/36"
+  },
+  "payment": {
+    "kore_id": "KORE-SBSA-BWLNA-04282649/66CE-2096",
+    "uetr": "6addc74c-2568-4f47-96fa-8974f2d781f6",
+    "trn": "MX-20260428-SBZAZAJJ-BWLINANX-1BZAR",
+    "mx_message_id": "MX2026042819564963103320",
+    "pacs008_id": "PACS008202604285E6A5A97DF03",
+    "amount": "1000000000.00",
+    "currency": "ZAR",
+    "reference": "Kore Collective",
+    "purpose_code": "SOVEREIGN_GRANT",
+    "source_bic": "SBZAZAJJ",
+    "beneficiary_bic": "BWLINANX",
+    "settlement": "T+0",
+    "rail": "PACS_008_MX"
+  },
+  "results": {
+    "kore_id": "KORE-SBSA-BWLNA-04282649/66CE-2096",
+    "uetr": "6addc74c-2568-4f47-96fa-8974f2d781f6",
+    "transaction_id": "TXN-OMNIFINAL-MX-SBSA-BWLNA-20260428_195649",
+    "mx_message_id": "MX2026042819564963103320",
+    "pacs008_id": "PACS008202604285E6A5A97DF03",
+    "trn": "MX-20260428-SBZAZAJJ-BWLINANX-1BZAR",
+    "amount": "1000000000.00",
+    "currency": "ZAR",
+    "reference": "Kore Collective",
+    "purpose_code": "SOVEREIGN_GRANT",
+    "source_bic": "SBZAZAJJ",
+    "beneficiary_bic": "BWLINANX",
+    "escrow_id": "ESC-20260428-8D526474049C",
+    "gfo_session_id": "GFO-35-36-20260428_195649-24BDFBEE",
+    "ssi_requested": true,
+    "quantum_handshake": {
+      "success": false,
+      "handshakeId": "QH-65C84BC0",
+      "status": "FAILED",
+      "error": ""
+    },
+    "mtls_universal": {
+      "success": false,
+      "status": "FAILED",
+      "error": ""
+    },
+    "omnifinal": {
+      "success": false,
+      "state": "FAILED",
+      "phases_completed": [],
+      "error": "OmniFinal API 401: "
+    },
+    "mx_dispatch": {
+      "success": true,
+      "status": "DISPATCHED",
+      "ack_id": null
+    },
+    "settlement": {
+      "success": true,
+      "status": "DISPATCHED",
+      "settlement_time": "2026-04-28T19:56:50.479587+00:00"
+    },
+    "gfo_35_36": {
+      "success": false,
+      "node_desk_status": "UNKNOWN",
+      "error": "GFO 35/36 401: "
+    },
+    "monitoring": {
+      "lick_signatures_applied": 84,
+      "uv_broadcasts_applied": 31,
+      "ull_anchor_hash": "7580e8879402b023a283fd7dc71454f3783d3ebbf4bbd40581f7ea77e487d3d7",
+      "ull_targets": [
+        "ULL-GLOBAL-NETWORK",
+        "VALIDATOR-NETWORK",
+        "COMPLIANCE-MONITORING",
+        "REGULATORY-AUTHORITIES",
+        "BANKING-PARTNERS",
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "BALKC",
+        "MasterVault",
+        "KoreLedger",
+        "KoreOracle",
+        "KoreOrchestrator"
+      ]
+    },
+    "lift_blanket": {
+      "success": false,
+      "status": "FAILED",
+      "error": ""
+    },
+    "kip_resync": {
+      "success": true,
+      "status": "DISPATCHED",
+      "result": {
+        "status": "DISPATCHED",
+        "handOff": "kip_resync",
+        "path": "/api/v1/bounce-back/kip/resync",
+        "requestId": "8f5b1e7f-f814-4704-bb5b-659d307ac3bb",
+        "receivedAt": "2026-04-28T19:56:51.4443316+00:00",
+        "uetr": "6addc74c-2568-4f47-96fa-8974f2d781f6",
+        "koreId": "KORE-SBSA-BWLNA-04282649/66CE-2096",
+        "reference": "Kore Collective",
+        "http_ok": true,
+        "action": "RESYNC_REVERSAL"
+      }
+    },
+    "documents_count": 11,
+    "document_paths": [
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260428_195649/bank_issued_documents/sbsa_bank_windhoek_1b_zar_mt103_customer_copy_20260428_195649.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260428_195649/bank_issued_documents/sbsa_bank_windhoek_1b_zar_mt199_free_format_20260428_195649.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260428_195649/bank_issued_documents/sbsa_bank_windhoek_1b_zar_pacs008_iso20022_20260428_195649.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260428_195649/bank_issued_documents/sbsa_bank_windhoek_1b_zar_mt910_confirmation_of_credit_20260428_195649.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260428_195649/bank_issued_documents/sbsa_bank_windhoek_1b_zar_payment_slip_20260428_195649.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260428_195649/bank_issued_documents/sbsa_bank_windhoek_1b_zar_deposit_slip_20260428_195649.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260428_195649/bank_issued_documents/sbsa_bank_windhoek_1b_zar_remittance_advice_20260428_195649.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260428_195649/bank_issued_documents/sbsa_bank_windhoek_1b_zar_settlement_confirmation_20260428_195649.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260428_195649/bank_issued_documents/sbsa_bank_windhoek_1b_zar_escrow_release_certificate_20260428_195649.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260428_195649/bank_issued_documents/sbsa_bank_windhoek_1b_zar_swift_gpi_tracker_20260428_195649.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260428_195649/bank_issued_documents/sbsa_bank_windhoek_1b_zar_compliance_certificate_20260428_195649.txt"
+    ],
+    "pacs008_customer_copy_pdf": "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260428_195649/pacs008_official_customer_copy_standard_bank_20260428_195649.pdf",
+    "pay_pack_pdf_path": "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260428_195649/paypack_20260428_195649/FINAL_PACK_1000000000_00_ZAR_Bank_Windhoek_Limite_20260428_195652.pdf",
+    "zip_path": "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260428_195649/SBSA_1B_ZAR_BANK_WINDHOEK_20260428_195649.zip"
+  },
+  "security": {
+    "lick_variants_applied": 84,
+    "uv_variants_applied": 31,
+    "auth_tiers": [
+      "STANDARD",
+      "ENHANCED",
+      "SOVEREIGN",
+      "OMEGA",
+      "CELESTIAL",
+      "QUANTUM",
+      "OMNIVERSAL",
+      "APEX",
+      "GENESIS",
+      "TRANSCENDENTAL"
+    ],
+    "mtls_universal": false,
+    "quantum_handshake": false,
+    "escrow_smart_contract": false,
+    "korechain_anchored": false
+  }
+}
