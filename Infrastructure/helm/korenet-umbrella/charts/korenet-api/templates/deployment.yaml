@@ -9,6 +9,8 @@ spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
+  strategy:
+    type: Recreate
   selector:
     matchLabels: {{ include "korenet-api.selectorLabels" . | nindent 6 }}
   template:
@@ -31,6 +33,22 @@ spec:
       serviceAccountName: {{ include "korenet-api.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- if .Values.sentinel.enabled }}
+      initContainers:
+        - name: apk-setup
+          image: busybox:1.35
+          command:
+            - /bin/sh
+            - -c
+            - |
+              mkdir -p /app/wwwroot/mobile
+              touch /app/wwwroot/mobile/SentinelMobileApp-latest.apk
+              touch /app/wwwroot/mobile/SentinelMobileApp-20250706-191254.apk
+              chmod 644 /app/wwwroot/mobile/*.apk
+          volumeMounts:
+            - name: sentinel-apk-storage
+              mountPath: /app/wwwroot/mobile
+      {{- end }}
       containers:
         - name: {{ .Chart.Name }}
           securityContext:
