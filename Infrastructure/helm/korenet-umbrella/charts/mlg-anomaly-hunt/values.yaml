@@ -256,7 +256,7 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-  - name: ConnectionStrings__MLGAnomalyHunt
+  - name: MLG_ConnectionStrings__MLGAnomalyHunt
     valueFrom:
       secretKeyRef:
         name: mlg-anomaly-hunt-db-secret
