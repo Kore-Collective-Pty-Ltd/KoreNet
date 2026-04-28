@@ -41,19 +41,52 @@ spec:
             - -c
             - |
               BLOCKS_DIR="/home/bitcoin/.bitcoin/blocks"
-              FILE="$BLOCKS_DIR/blk00000.dat"
-              if [ -f "$FILE" ]; then
-                SIZE=$(wc -c < "$FILE" 2>/dev/null || echo 0)
-                if [ "$SIZE" -lt 1048576 ]; then
-                  echo "Corrupt block file detected (size=${SIZE} bytes). Clearing blocks and chainstate..."
-                  rm -rf /home/bitcoin/.bitcoin/blocks
-                  rm -rf /home/bitcoin/.bitcoin/chainstate
-                  echo "Cleared. Bitcoin will re-sync from genesis."
+              BLK_FILE="$BLOCKS_DIR/blk00000.dat"
+              if [ -f "$BLK_FILE" ]; then
+                echo "Patching genesis block in blk00000.dat (overwriting first 293 bytes with correct genesis block)..."
+                {
+                  printf '\xf9\xbe\xb4\xd9\x1d\x01\x00\x00'
+                  printf '\x01\x00\x00\x00'
+                  printf '\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+                  printf '\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+                  printf '\x3b\xa3\xed\xfd\x7a\x7b\x12\xb2\x7a\xc7\x2c\x3e\x67\x76\x8f\x61'
+                  printf '\x7f\xc8\x1b\xc3\x88\x8a\x51\x32\x3a\x9f\xb8\xaa\x4b\x1e\x5e\x4a'
+                  printf '\x29\xab\x5f\x49'
+                  printf '\xff\xff\x00\x1d'
+                  printf '\x1d\xac\x2b\x7c'
+                  printf '\x01'
+                  printf '\x01\x00\x00\x00'
+                  printf '\x01'
+                  printf '\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+                  printf '\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+                  printf '\xff\xff\xff\xff'
+                  printf '\x4d'
+                  printf '\x04\xff\xff\x00\x1d\x01\x04\x45\x54\x68\x65\x20\x54\x69\x6d\x65'
+                  printf '\x73\x20\x30\x33\x2f\x4a\x61\x6e\x2f\x32\x30\x30\x39\x20\x43\x68'
+                  printf '\x61\x6e\x63\x65\x6c\x6c\x6f\x72\x20\x6f\x6e\x20\x62\x72\x69\x6e'
+                  printf '\x6b\x20\x6f\x66\x20\x73\x65\x63\x6f\x6e\x64\x20\x62\x61\x69\x6c'
+                  printf '\x6f\x75\x74\x20\x66\x6f\x72\x20\x62\x61\x6e\x6b\x73'
+                  printf '\xff\xff\xff\xff'
+                  printf '\x01'
+                  printf '\x00\xf2\x05\x2a\x01\x00\x00\x00'
+                  printf '\x43'
+                  printf '\x41\x04\x67\x8a\xfd\xb0\xfe\x55\x48\x27\x19\x67\xf1\xa6\x71\x30'
+                  printf '\xb7\x10\x5c\xd6\xa8\x28\xe0\x39\x09\xa6\x79\x62\xe0\xea\x1f\x61'
+                  printf '\xde\xb6\x49\xf6\xbc\x3f\x4c\xef\x38\xc4\xf3\x55\x04\xe5\x1e\xc1'
+                  printf '\x12\xde\x5c\x38\x4d\xf7\xba\x0b\x8d\x57\x8a\x4c\x70\x2b\x6b\xf1'
+                  printf '\x1d\x5f\xac'
+                  printf '\x00\x00\x00\x00'
+                } > /tmp/genesis_blk.bin
+                WRITTEN=$(wc -c < /tmp/genesis_blk.bin)
+                if [ "$WRITTEN" -eq 293 ]; then
+                  dd if=/tmp/genesis_blk.bin of="$BLK_FILE" bs=293 count=1 conv=notrunc 2>&1
+                  echo "Genesis block patch applied (293 bytes written)."
                 else
-                  echo "Block file size=${SIZE} bytes — looks healthy, skipping clear."
+                  echo "ERROR: genesis binary is $WRITTEN bytes (expected 293). Aborting patch."
+                  exit 1
                 fi
               else
-                echo "No block file found — fresh data dir, nothing to clear."
+                echo "No blk00000.dat found — fresh data dir, nothing to patch."
               fi
           volumeMounts:
             - name: bitcoin-data
