@@ -169,8 +169,8 @@ ingress:
 bitcoin-node:
   enabled: true
   image:
-    repository: bitcoin/bitcoin
-    tag: "25.0"
+    repository: korenetsacr.azurecr.io/korebtc-node
+    tag: "27.0-1.0.0"
   persistence:
     enabled: true
     size: "16384Gi"
