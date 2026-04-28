@@ -1,22 +1,25 @@
 ESCROW RELEASE CERTIFICATE
 ============================================================
-Escrow ID: ESC-20260428-575D32A9C20B
-Release ID: REL-20260428_174157-A01BD0F9
+Escrow ID: ESC-20260428-F14FCE36B5C6
+Release ID: REL-20260428_201443-495FFDBA
 Anchoring Service: KoreChain
 Amount: ZAR 1,000,000,000.00
 Depositor: KORE COLLECTIVE PTY LTD
 Beneficiary: Bank Windhoek Limited
 Purpose Code: SOVEREIGN_GRANT
 Reference: Kore Collective
-Conditions Met: ALL
+Conditions Met: PARTIAL
   - COMPLIANCE_VERIFIED
   - MULTI_SIG_APPROVED (2/2)
-  - QUANTUM_HANDSHAKE_COMPLETED
-  - MTLS_AUTHENTICATED
+  - QUANTUM_HANDSHAKE: FAILED
+  - MTLS_UNIVERSAL: FAILED
+  - OMNIFINAL_STATE: FAILED (OmniFinal API 401:)
+  - GFO_35_36: 0/36 — FAILED (GFO 35/36 401:)
+  - SETTLEMENT: DISPATCHED
   - LICK_ALL_VARIANTS_SIGNED (84)
   - UV_ALL_VARIANTS_BROADCAST (31)
-Release Status: RELEASED
-Release Timestamp: 2026-04-28T17:42:00.549194+00:00
+Release Status: PARTIAL_RELEASE (conditions not fully met)
+Release Timestamp: 2026-04-28T20:14:46.084953+00:00
 Authorized Signatories:
   - BW Maiden, Governor
   - Kore Society Sovereign DAO Cooperative
