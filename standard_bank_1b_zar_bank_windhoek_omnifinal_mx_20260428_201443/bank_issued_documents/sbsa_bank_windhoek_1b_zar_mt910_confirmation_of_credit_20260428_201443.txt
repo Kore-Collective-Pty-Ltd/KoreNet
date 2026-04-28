@@ -1,8 +1,8 @@
 MT910 CONFIRMATION OF CREDIT
 ============================================================
-Date: 2026-04-28 20:09:48 UTC
+Date: 2026-04-28 20:14:46 UTC
 Reference: MX-20260428-SBZAZAJJ-BWLINANX-1BZAR
-Related Reference: d463960b-51eb-4265-95d1-990e26c911a8
+Related Reference: 41607885-6d9c-4102-9b53-d7883c024443
 Account: BWL-NOSTRO-ZAR-8003400567
 Account Name: Bank Windhoek Limited
 Amount: ZAR 1,000,000,000.00
@@ -11,4 +11,4 @@ Beneficiary: Bank Windhoek Limited
 Value Date: 2026-04-28
 Purpose Code: SOVEREIGN_GRANT
 Reference: Kore Collective
-Narrative: /KORE/KORE-SBSA-BWLNA-04282645/E28B-84CB/UETR/d463960b-51eb-4265-95d1-990e26c911a8
+Narrative: /KORE/KORE-SBSA-BWLNA-04282643/D1C2-41B5/UETR/41607885-6d9c-4102-9b53-d7883c024443

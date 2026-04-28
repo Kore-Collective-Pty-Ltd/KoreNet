@@ -2100,7 +2100,7 @@ def retrieve_bank_issued_documents(
         f"Clearing System: ZAR_SAMOS_RTGS\n"
         f"Charge Bearer: OUR\n"
         f"Initiation Time: {TIMESTAMP_NOW.isoformat()}\n"
-        f"Completion Time: {settlement_time_str if settlement_ok else 'N/A'}\n"
+        f"Completion Time: {settlement_time_str if _settled else 'N/A'}\n"
         f"Settlement Cycle: T+0\n"
         f"GPI Status: {'COMPLETED' if _settled else 'IN_TRANSIT' if settlement_ok else 'IN_PROGRESS'}\n"
     )
