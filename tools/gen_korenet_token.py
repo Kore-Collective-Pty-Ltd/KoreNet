@@ -7,13 +7,6 @@ import sys
 import time
 
 
-def try_b64(s: str) -> bytes | None:
-    try:
-        return base64.b64decode(s, validate=True)
-    except Exception:
-        return None
-
-
 def derive_key_from_config(raw_secret: str) -> bytes:
     """Match server-side Common.Fabric.Auth.JwtValidationOptions.GetKeyBytes():
     - If the secret starts with "base64:", decode the remainder.
