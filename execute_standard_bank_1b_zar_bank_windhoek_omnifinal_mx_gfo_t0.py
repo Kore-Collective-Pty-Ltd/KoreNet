@@ -2116,11 +2116,13 @@ def retrieve_bank_issued_documents(
     mtls_status = "AUTHENTICATED" if mtls_ok else _fail_reason("mtls_universal")
     omnifinal_status = "COMPLETED" if omnifinal_ok else _fail_reason("omnifinal")
     lift_status = "LIFTED" if lift_ok else _fail_reason("lift_blanket")
-    gfo_completed = (
-        f"{GFO_TOTAL_STAGES}/{GFO_TOTAL_STAGES}"
-        if gfo_ok
-        else f"0/{GFO_TOTAL_STAGES} — {_fail_reason('gfo_35_36')}"
-    )
+    gfo36_ok = gfo36.get("success", False)
+    if gfo_ok and gfo36_ok:
+        gfo_completed = f"{GFO_TOTAL_STAGES}/{GFO_TOTAL_STAGES}"
+    elif gfo_ok:
+        gfo_completed = f"35/{GFO_TOTAL_STAGES} (stage 36 FAILED)"
+    else:
+        gfo_completed = f"0/{GFO_TOTAL_STAGES} — {_fail_reason('gfo_35_36')}"
     if all_conditions_met:
         escrow_release_status = "RELEASED"
     elif settlement_ok:
