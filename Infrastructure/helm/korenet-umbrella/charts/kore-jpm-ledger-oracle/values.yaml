@@ -68,11 +68,11 @@ grpcIngress:
     - jpm-ledger-oracle-grpc.korenet.cloud
 resources:
   limits:
-    cpu: 4000m
+    cpu: 2000m
     memory: 4Gi
   requests:
-    cpu: 1000m
-    memory: 1Gi
+    cpu: 250m
+    memory: 512Mi
 autoscaling:
   enabled: true
   minReplicas: 3
