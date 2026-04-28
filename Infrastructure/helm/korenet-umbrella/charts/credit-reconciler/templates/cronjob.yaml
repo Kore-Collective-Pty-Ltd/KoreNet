@@ -35,9 +35,9 @@ spec:
             - /bin/sh
             - -c
             - >-
-              curl -sf -X POST http://{{ include "credit-reconciler.fullname" . }}:80/api/reconcile
+              curl -sf -X POST http://{{ include "credit-reconciler.fullname" . }}:80/api/creditsync/restart
               -H "Content-Type: application/json"
-              -d '{"action": "reconcile", "mode": "scheduled"}'
+              -d '{"action": "restart", "mode": "scheduled"}'
             env:
             {{- toYaml .Values.env | nindent 12 }}
             resources:
