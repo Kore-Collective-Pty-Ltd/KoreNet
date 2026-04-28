@@ -1,6 +1,6 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/sentinel-sa
+  repository: korenetsacr.azurecr.io/korenet/sentinel-sa
   tag: 7.7.7
   pullPolicy: Always
 serviceAccount:

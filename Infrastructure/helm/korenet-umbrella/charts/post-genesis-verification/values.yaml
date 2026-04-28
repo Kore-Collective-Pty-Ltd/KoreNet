@@ -1,6 +1,6 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/post-genesis-verification
+  repository: korenetsacr.azurecr.io/korenet/post-genesis-verification
   tag: 7.7.7
   pullPolicy: Always
 serviceAccount:
