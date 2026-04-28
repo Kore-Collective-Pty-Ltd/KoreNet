@@ -185,6 +185,16 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: bot-secret-lord-vader
+  - name: BOT_SECRET_THETART
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-the-tart
+  - name: BOT_SECRET_THESCRIBE
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-the-scribe
 resources:
   limits:
     cpu: 1000m
