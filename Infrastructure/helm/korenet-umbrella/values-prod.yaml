@@ -127,7 +127,7 @@ istio:
 global:
   environment: "production"
   region: "eastus"
-  imageTag: "77.7.7"
+  imageTag: "20260429-live1"
   namespace: "korenet-umbrella"
   # Key Vault CSI binding uses the node-attached UAMI
   # `azurekeyvaultsecretsprovider-akskoreneet` (clientId 71ab2b92-...).
