@@ -544,124 +544,101 @@ def build_lick_headers(
     payload: Dict[str, Any], vault_id: str, signer_id: str,
     cert_meta: Dict[str, Any],
 ) -> Dict[str, str]:
+    """Build compact request headers to avoid HTTP 431 (Request Header Fields Too Large).
+
+    Only essential authentication and routing headers are sent.  The full LICK
+    signature set and extended metadata are embedded in the JSON body payload
+    via ``build_lick_body_auth`` at each call site.
+    """
     key       = get_lick_hmac_key()
     ts        = get_server_timestamp()
     nonce     = uuid.uuid4().hex
     canonical = canonicalize_json(json.dumps(payload, separators=(",", ":")))
 
-    def sig(v: str) -> str:
-        return _lick_sig(canonical, ts, v, nonce, signer_id, vault_id, key)
-
     jwt_token = generate_jwt_token()
     hdrs: Dict[str, str] = {
-        # ── Core ──────────────────────────────────────────────────────────────
-        "Content-Type":  "application/json",
-        "Accept":        "application/json",
-        # ── LICK ──────────────────────────────────────────────────────────────
-        "x-lick-ts":                          str(ts),
-        "x-lick-sig":                         sig("any"),
-        "x-lick-nonce":                       nonce,
-        "x-lick-signer":                      signer_id,
-        "x-lick-variant":                     ",".join(LICK_VARIANTS),
-        "x-universal-lick":                   sig("uv"),
-        "x-uv-lick":                          "true",
-        "x-omniview-lick":                    sig("omni-view"),
-        "x-omni-view":                        "true",
-        "x-omniview-enabled":                 "true",
-        "x-symbolic-lick":                    sig("symbolic"),
-        "x-sovereign-lick":                   sig("sovereign"),
-        "x-sovereign-lick-enabled":           "true",
-        "x-omega-lick":                       sig("omega"),
-        "x-omega-enabled":                    "true",
-        "x-omega-celestial-sovereign-quantum-lick": sig("omega-celestial-sovereign-quantum"),
-        "x-omega-celestial-sovereign-quantum-enabled": "true",
-        "x-quantum-audit":                    "true",
-        "x-omega-ultra-prime-infinity-lick":  sig("omega-ultra-prime-infinity+++"),
-        "x-omega-ultra-prime-infinity-enabled": "true",
-        "x-primeval-grandmaster-lick":        sig("primeval-grandmaster"),
-        "x-primeval-grandmaster-enabled":     "true",
-        "x-genesis-lick":                     sig("genesis"),
-        "x-genesis-enabled":                  "true",
-        "x-novision-lick":                    sig("novision"),
-        "x-novision-enabled":                 "true",
-        "x-koreledger-lick":                  sig("koreledger"),
-        "x-koreoracle-lick":                  sig("koreoracle"),
-        "x-korehq-lick":                      sig("korehq"),
-        "x-korenation-lick":                  sig("korenation"),
-        "x-korerouter-lick":                  sig("korerouter"),
-        "x-kore-orchestrator-lick":           sig("kore-orchestrator"),
-        "x-global-audit-lick":                sig("global-audit"),
-        "x-celestial-sovereign-quantum-lick": sig("celestial-sovereign-quantum"),
-        "x-omniversal-lick":                  sig("omniversal"),
-        "x-omnivision-lick":                  sig("omnivision"),
-        "x-onekore-lick":                     sig("onekore"),
-        "x-totallity-lick":                   sig("totallity"),
-        "x-imax-cinematic-lick":              sig("imax-cinematic"),
-        "x-universal-lick-all":               "true",
-        "x-all-lick-variants":                "true",
-        # ── Sentinel / routing ────────────────────────────────────────────────
-        "x-sentinel-trace":                   str(uuid.uuid4()),
-        "x-krpt-route":                       f"stdbank-gfo35-ibutho-{vault_id}",
-        "Idempotency-Key":                    str(uuid.uuid4()),
-        "x-vault-id":                         vault_id,
-        "x-blockchain-mode":                  "PRODUCTION",
-        "x-production-mode":                  "true",
-        # ── Override / access ─────────────────────────────────────────────────
-        "X-LICK-Override":                    "true",
-        "X-Superadmin-Override":              "true",
-        "X-Auto-Approval":                    "true",
-        "X-AllowAnonymous":                   "true",
-        "X-Universal-Access":                 "true",
-        # ── UV / OmniView ─────────────────────────────────────────────────────
-        "X-UV-Mode":                          ",".join(UV_MODES),
-        "X-UV-Enabled":                       "true",
-        "X-OmniVision-Enabled":               "true",
-        "X-OmniView-Enabled":                 "true",
-        "X-OmniView-Session":                 f"OMNIVIEW-{uuid.uuid4().hex[:16].upper()}",
-        "X-Omega-Celestial":                  "true",
-        "X-Omega-Ultra-Sovereign-Universal":  "true",
-        # ── CoreLedger / settlement ───────────────────────────────────────────
-        "X-CoreLedger-Enabled":               "true",
-        "X-Settlement-Mode":                  SETTLEMENT_MODE,
-        "X-Treasury-Transfer-Stage":          TRANSFER_STAGE,
-        "X-GFO-Stage":                        "35",
-        "X-GFO-Stage-Authority":              "SOVEREIGN",
-        # ── Black Screens Enhanced HIRES ─────────────────────────────────────
-        "X-BlackScreens-Enhanced-HIRES":      "true",
-        "X-BlackScreens-HIRES-Mode":          "ENHANCED",
-        "X-BlackScreens-HIRES-Resolution":    BLACK_SCREENS_HIRES_RESOLUTION,
-        "X-BlackScreens-HIRES-Modes":         ",".join(BLACK_SCREENS_HIRES_MODES),
-        "X-BlackScreens-Sovereign-Activated": "true",
-        # ── mTLS ──────────────────────────────────────────────────────────────
-        "X-mTLS-Cert-Id":                     cert_meta["cert_id"],
-        "X-mTLS-Fingerprint":                 cert_meta["fingerprint_sha256"],
-        "X-mTLS-Subject":                     cert_meta["subject"],
-        "X-mTLS-Algorithm":                   cert_meta["algorithm"],
-        "X-mTLS-Cert-Class":                  cert_meta["cert_class"],
-        "X-mTLS-Auth-Level":                  cert_meta["auth_level"],
-        "X-mTLS-Enabled":                     "true",
-        "X-Superadmin-mTLS":                  "true",
-        "X-Universal-mTLS":                   "true",
-        # ── Quantum ───────────────────────────────────────────────────────────
-        "X-Quantum-Handshake":                "true",
-        "X-Quantum-Protocol":                 "KYBER-1024",
-        "X-Quantum-Auth":                     "SOVEREIGN",
-        # ── Banking connector ─────────────────────────────────────────────────
-        "X-Banking-Connector":                "STANDARD-BANK-SA",
-        "X-Banking-Connector-SWIFT":          BANK_CONFIG["swift_bic"],
-        "X-Banking-Connector-Branch":         BANK_CONFIG["branch_code"],
-        "X-Banking-Connector-CoreBanking":    BANK_CONFIG["core_banking_id"],
-        "X-MT950-Enabled":                    "true",
-        "X-Core-Banking-Access":              "true",
-        # ── Destination ───────────────────────────────────────────────────────
-        "X-Destination-Account":              IBUTHO_ACCOUNT["account_number"],
-        "X-Destination-Account-Holder":       IBUTHO_ACCOUNT["account_holder"],
-        "X-Destination-Branch-Code":          IBUTHO_ACCOUNT["branch_code"],
-        "X-Destination-SWIFT":                IBUTHO_ACCOUNT["swift_bic"],
+        # Core
+        "Content-Type":              "application/json",
+        "Accept":                    "application/json",
+        # Primary LICK (any-variant compact digest)
+        "x-lick-ts":                 str(ts),
+        "x-lick-sig":                _lick_sig(canonical, ts, "any", nonce, signer_id, vault_id, key),
+        "x-lick-nonce":              nonce,
+        "x-lick-signer":             signer_id,
+        # mTLS — id + fingerprint only (no PEM / full subject in headers)
+        "X-mTLS-Cert-Id":            cert_meta["cert_id"],
+        "X-mTLS-Fingerprint":        cert_meta["fingerprint_sha256"],
+        "X-mTLS-Auth-Level":         cert_meta["auth_level"],
+        "X-mTLS-Enabled":            "true",
+        # Quantum
+        "X-Quantum-Handshake":       "true",
+        "X-Quantum-Protocol":        "KYBER-1024",
+        # Settlement / routing
+        "X-Settlement-Mode":         SETTLEMENT_MODE,
+        "X-Treasury-Transfer-Stage": TRANSFER_STAGE,
+        "X-GFO-Stage":               "35",
+        "x-vault-id":                vault_id,
+        "Idempotency-Key":           str(uuid.uuid4()),
+        "x-sentinel-trace":          str(uuid.uuid4()),
+        "x-blockchain-mode":         "PRODUCTION",
+        # Access
+        "X-Superadmin-Override":     "true",
+        "X-UV-Enabled":              "true",
+        "X-OmniView-Enabled":        "true",
     }
     if jwt_token:
         hdrs["Authorization"] = f"Bearer {jwt_token}"
     return hdrs
+
+
+def build_lick_body_auth(
+    payload: Dict[str, Any], vault_id: str, signer_id: str,
+    cert_meta: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Return a dict suitable for merging into a JSON request body.
+
+    Contains the full 30-variant LICK signature set plus extended auth
+    metadata that was previously stuffed into HTTP headers (causing 431s).
+    """
+    key       = get_lick_hmac_key()
+    ts        = get_server_timestamp()
+    nonce     = uuid.uuid4().hex
+    canonical = canonicalize_json(json.dumps(payload, separators=(",", ":")))
+
+    sigs = {
+        v: _lick_sig(canonical, ts, v, nonce, signer_id, vault_id, key)
+        for v in LICK_VARIANTS
+    }
+    return {
+        "_lick_auth": {
+            "signatures":         sigs,
+            "ts":                 ts,
+            "nonce":              nonce,
+            "signer_id":          signer_id,
+            "vault_id":           vault_id,
+            "all_variants":       True,
+            "total_variants":     len(LICK_VARIANTS),
+        },
+        "_mtls": {
+            "cert_id":            cert_meta["cert_id"],
+            "cert_class":         cert_meta["cert_class"],
+            "auth_level":         cert_meta["auth_level"],
+            "fingerprint_sha256": cert_meta["fingerprint_sha256"],
+            "algorithm":          cert_meta["algorithm"],
+        },
+        "_ext_flags": {
+            "uv_modes":           UV_MODES,
+            "omniview_modes":     OMNIVIEW_MODES,
+            "settlement_mode":    SETTLEMENT_MODE,
+            "transfer_stage":     TRANSFER_STAGE,
+            "gfo_stage":          35,
+            "bsehires_resolution": BLACK_SCREENS_HIRES_RESOLUTION,
+            "bsehires_modes":     BLACK_SCREENS_HIRES_MODES,
+            "production_mode":    True,
+            "quantum_protocol":   "KYBER-1024",
+            "blockchain_mode":    "PRODUCTION",
+        },
+    }
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -764,12 +741,13 @@ def verify_source_gfo35_account(
     hdrs["X-Banking-Operation"]  = "SOURCE_ACCOUNT_VERIFY"
     hdrs["X-GFO-Stage"]          = "35"
     hdrs["X-Quantum-Session-Id"] = quantum_session["session_id"]
+    body = {**payload, **build_lick_body_auth(payload, GFO35_VAULT["vault_id"], "korenet-gfo35-source-verify", cert_meta)}
 
     result: Dict[str, Any] = {"request_id": request_id, "payload_sent": payload, "status": "pending"}
     try:
         r = requests.post(
             f"{BANKING_CONNECTOR}/account/verify",
-            json=payload, headers=hdrs, timeout=20,
+            json=body, headers=hdrs, timeout=20,
         )
         if r.status_code in [200, 201, 202]:
             result.update(r.json())
@@ -821,12 +799,13 @@ def verify_destination_ibutho_account(
     hdrs["X-Banking-Operation"]      = "DESTINATION_ACCOUNT_VERIFY"
     hdrs["X-Destination-Branch-Code"]= IBUTHO_ACCOUNT["branch_code"]
     hdrs["X-Quantum-Session-Id"]     = quantum_session["session_id"]
+    body = {**payload, **build_lick_body_auth(payload, GFO35_VAULT["vault_id"], "korenet-ibutho-dest-verify", cert_meta)}
 
     result: Dict[str, Any] = {"request_id": request_id, "payload_sent": payload, "status": "pending"}
     try:
         r = requests.post(
             f"{BANKING_CONNECTOR}/account/verify",
-            json=payload, headers=hdrs, timeout=20,
+            json=body, headers=hdrs, timeout=20,
         )
         if r.status_code in [200, 201, 202]:
             result.update(r.json())
@@ -888,8 +867,9 @@ def retrieve_balance_all_uv_modes(
         )
         hdrs["X-UV-Mode"]           = mode
         hdrs["X-Balance-Operation"] = "RETRIEVE"
+        uv_body = {**payload, **build_lick_body_auth(payload, GFO35_VAULT["vault_id"], "korenet-gfo35-balance-uv", cert_meta)}
         try:
-            r = requests.post(f"{BALANCE_API_URL}/retrieve", json=payload, headers=hdrs, timeout=15)
+            r = requests.post(f"{BALANCE_API_URL}/retrieve", json=uv_body, headers=hdrs, timeout=15)
             data = r.json() if r.status_code in [200, 201, 202] else {}
             results["uv_modes"][mode] = {
                 "status": r.status_code, "mode": mode,
@@ -908,8 +888,9 @@ def retrieve_balance_all_uv_modes(
         )
         hdrs["X-OmniView-Mode"]     = omv
         hdrs["X-Balance-Operation"] = "OMNIVIEW_RETRIEVE"
+        omv_body = {**payload, **build_lick_body_auth(payload, GFO35_VAULT["vault_id"], "korenet-gfo35-balance-omniview", cert_meta)}
         try:
-            r = requests.post(f"{OMNIVIEW_API_URL}/balance", json=payload, headers=hdrs, timeout=15)
+            r = requests.post(f"{OMNIVIEW_API_URL}/balance", json=omv_body, headers=hdrs, timeout=15)
             data = r.json() if r.status_code in [200, 201, 202] else {}
             results["omniview_modes"][omv] = {
                 "status": r.status_code, "mode": omv,
@@ -963,10 +944,11 @@ def pull_mt950_statement(
     hdrs["X-MT950-Statement-Ref"] = statement_ref
     hdrs["X-SWIFT-Message-Type"]  = "MT950"
     hdrs["X-GFO-Stage"]           = "35"
+    mt950_body = {**payload, **build_lick_body_auth(payload, GFO35_VAULT["vault_id"], "korenet-gfo35-mt950", cert_meta)}
 
     api_response: Dict[str, Any] = {}
     try:
-        r = requests.post(f"{BANKING_CONNECTOR}/mt950/pull", json=payload, headers=hdrs, timeout=30)
+        r = requests.post(f"{BANKING_CONNECTOR}/mt950/pull", json=mt950_body, headers=hdrs, timeout=30)
         if r.status_code in [200, 201, 202]:
             api_response = r.json()
     except RequestException as e:
@@ -1171,12 +1153,13 @@ def execute_gfo35_treasury_transfer(
     hdrs["X-Quantum-Session-Id"]   = quantum_session["session_id"]
     hdrs["X-Treasury-Transfer"]    = "true"
     hdrs["X-GFO-Stage"]            = "35"
+    transfer_body = {**transfer_payload, **build_lick_body_auth(transfer_payload, vault_id, signer_id, cert_meta)}
 
     transfer_result: Dict[str, Any] = {}
     try:
         r = requests.post(
             f"{CORELEDGER_API_URL}/treasury-transfer",
-            json=transfer_payload, headers=hdrs, timeout=30,
+            json=transfer_body, headers=hdrs, timeout=30,
         )
         transfer_result = r.json() if r.status_code in [200, 201, 202] else {
             "status": r.status_code, "raw": r.text,
@@ -1206,11 +1189,12 @@ def execute_gfo35_treasury_transfer(
     }
     hdrs2 = build_lick_headers(reg_payload, vault_id, signer_id, cert_meta)
     hdrs2["X-Idempotency-Key"] = str(uuid.uuid4())
+    reg_body = {**reg_payload, **build_lick_body_auth(reg_payload, vault_id, signer_id, cert_meta)}
     reg_result: Dict[str, Any] = {}
     try:
         r2 = requests.post(
             f"{API_BASE_URL}/api/CoreLedger/register-instrument",
-            json=reg_payload, headers=hdrs2, timeout=30,
+            json=reg_body, headers=hdrs2, timeout=30,
         )
         reg_result = r2.json() if r2.status_code in [200, 201, 202] else {"status": r2.status_code}
     except RequestException as e:
@@ -1238,9 +1222,10 @@ def execute_gfo35_treasury_transfer(
     }
     hdrs3 = build_lick_headers(uv_payload, vault_id, signer_id, cert_meta)
     hdrs3["X-Idempotency-Key"] = str(uuid.uuid4())
+    uv_body_full = {**uv_payload, **build_lick_body_auth(uv_payload, vault_id, signer_id, cert_meta)}
     uv_result: Dict[str, Any] = {}
     try:
-        r3 = requests.post(f"{UV_API_URL}/emit", json=uv_payload, headers=hdrs3, timeout=15)
+        r3 = requests.post(f"{UV_API_URL}/emit", json=uv_body_full, headers=hdrs3, timeout=15)
         uv_result = r3.json() if r3.status_code in [200, 201, 202] else {"status": r3.status_code}
     except RequestException as e:
         uv_result = {"status": "offline", "error": str(e)}
@@ -1250,10 +1235,11 @@ def execute_gfo35_treasury_transfer(
     for target in ULL_BROADCAST_TARGETS:
         h4 = build_lick_headers(uv_payload, vault_id, signer_id, cert_meta)
         h4["X-Idempotency-Key"] = str(uuid.uuid4())
+        ull_body = {**uv_payload, **build_lick_body_auth(uv_payload, vault_id, signer_id, cert_meta)}
         try:
             r4 = requests.post(
                 f"{API_BASE_URL}/api/ull/broadcast/{target.lower()}",
-                json=uv_payload, headers=h4, timeout=15,
+                json=ull_body, headers=h4, timeout=15,
             )
             d4 = r4.json() if r4.status_code in [200, 201, 202] else {}
             ull_results.append({"target": target, "status": d4.get("status"), "code": r4.status_code})
