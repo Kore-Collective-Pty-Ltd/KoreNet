@@ -34,7 +34,10 @@ spec:
             command:
             - /bin/sh
             - -c
-            - "curl -sf -X POST http://{{ include \"credit-reconciler.fullname\" . }}:80/api/reconcile -H \"Content-Type: application/json\" -d '{\"action\": \"reconcile\", \"mode\": \"scheduled\"}'"
+            - >-
+              curl -sf -X POST http://{{ include "credit-reconciler.fullname" . }}:80/api/reconcile
+              -H "Content-Type: application/json"
+              -d '{"action": "reconcile", "mode": "scheduled"}'
             env:
             {{- toYaml .Values.env | nindent 12 }}
             resources:
