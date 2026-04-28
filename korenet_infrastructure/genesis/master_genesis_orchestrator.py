@@ -1654,20 +1654,14 @@ class MasterGenesisOrchestrator:
                 else:
                     cand_safety = _SAFETY_RANK[candidate]
                     master_safety = _SAFETY_RANK[saved_mode]
-                    if cand_safety < master_safety:
-                        logger.warning(
-                            "Refusing per-phase override %s=%s for phase %s: "
-                            "overrides must be safety-monotonic, cannot "
-                            "reduce safety from %s to %s (would bypass "
-                            "preconditions and/or human gate). Keeping %s.",
-                            override_env,
-                            override_val,
-                            phase_name,
-                            saved_mode.value,
-                            candidate.value,
-                            saved_mode.value,
-                        )
-                    elif (
+                    # Check the RECONCILE-master case FIRST: it is the most
+                    # specific refusal reason and gives operators a clearer
+                    # diagnostic ("RECONCILE skipped check_preconditions(),
+                    # so live execution is impossible per-phase"). The
+                    # generic safety-rank check below would also catch this
+                    # case (RECONCILE has rank 2, the highest), but with a
+                    # less informative message.
+                    if (
                         saved_mode == GenesisMode.RECONCILE
                         and candidate != GenesisMode.RECONCILE
                     ):
@@ -1679,6 +1673,19 @@ class MasterGenesisOrchestrator:
                             override_env,
                             override_val,
                             phase_name,
+                            candidate.value,
+                            saved_mode.value,
+                        )
+                    elif cand_safety < master_safety:
+                        logger.warning(
+                            "Refusing per-phase override %s=%s for phase %s: "
+                            "overrides must be safety-monotonic, cannot "
+                            "reduce safety from %s to %s (would bypass "
+                            "preconditions and/or human gate). Keeping %s.",
+                            override_env,
+                            override_val,
+                            phase_name,
+                            saved_mode.value,
                             candidate.value,
                             saved_mode.value,
                         )
