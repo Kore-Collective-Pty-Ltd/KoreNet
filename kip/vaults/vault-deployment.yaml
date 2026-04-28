@@ -30,11 +30,10 @@ data:
     cluster_addr = "https://HOSTNAME:8201"
     api_addr = "https://HOSTNAME:8200"
     
-    # Seal configuration with Azure Key Vault
+    # Seal configuration with Azure Key Vault (MSI auth - no client_secret needed for managed identities)
     seal "azurekeyvault" {
       tenant_id      = "${AZURE_TENANT_ID}"
       client_id      = "${AZURE_CLIENT_ID}"
-      client_secret  = "${AZURE_CLIENT_SECRET}"
       vault_name     = "kip-vault-seal"
       key_name       = "vault-unseal-key"
     }
