@@ -2,7 +2,11 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "mlg-anomaly-hunt.fullname" . }}
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
   labels: {{ include "mlg-anomaly-hunt.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
