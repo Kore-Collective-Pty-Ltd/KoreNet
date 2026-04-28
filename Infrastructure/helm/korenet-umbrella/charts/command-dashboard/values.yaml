@@ -25,11 +25,11 @@ ingress:
     - command-dashboard.korenet.cloud
 resources:
   limits:
-    cpu: '1'
-    memory: 512Mi
+    cpu: '2'
+    memory: 3Gi
   requests:
-    cpu: 100m
-    memory: 128Mi
+    cpu: 200m
+    memory: 512Mi
 autoscaling:
   enabled: true
   minReplicas: 2
