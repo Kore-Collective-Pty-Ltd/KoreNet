@@ -1,0 +1,20 @@
+SETTLEMENT CONFIRMATION
+============================================================
+Date: 2026-04-28 17:42:00 UTC
+Transaction ID: KORE-SBSA-BWLNA-04282657/32B9-3F42
+UETR: 336d4f42-8388-4d6b-91fe-d8d338c02a19
+MX Message ID: MX20260428174157A79B88FA
+PACS.008 ID: PACS008202604283E63340DD1FD
+Amount: ZAR 1,000,000,000.00
+Sender: KORE COLLECTIVE PTY LTD @ Standard Bank of South Africa
+Receiver: Bank Windhoek Limited @ Bank Windhoek Limited
+Settlement Type: T+0 OmniFinal-MX GFO 35/36
+Purpose Code: SOVEREIGN_GRANT
+Reference: Kore Collective
+Escrow ID: ESC-20260428-575D32A9C20B
+Status: SETTLED / FINALIZED
+LICK Variants Applied: 84
+UV Variants Applied: 31
+GFO Stages Completed: 36/36
+mTLS Universal: AUTHENTICATED
+Quantum Handshake: COMPLETED
