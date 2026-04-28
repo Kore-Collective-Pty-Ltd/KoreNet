@@ -1044,6 +1044,11 @@ sentinel-omniview:
       value: "Production"
     - name: OmniView__BaseUrl
       value: "http://omniview.korenet.svc.cluster.local"
+    - name: Azure__Storage__ConnectionString
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: storage-connection-string
 
 # KoreQuantum - Valuation to Liquidity Engine
 korequantum:
@@ -1464,7 +1469,7 @@ sentinel-worker:
       topicName: "korenet-events"
       subscriptionName: "sentinel-worker"
     fabricGrpc:
-      endpoint: "fabric-grpc.korenet-prod.svc.cluster.local:50051"
+      endpoint: "http://korenet-akskoreneet-fabric-data.korenet.svc.cluster.local:50051"
     slaTimer:
       intervalSeconds: 60
       batchSize: 100
