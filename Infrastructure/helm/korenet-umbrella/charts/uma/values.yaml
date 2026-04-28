@@ -51,16 +51,6 @@ ingress:
 grpcIngress:
   enabled: false
 env:
-  - name: AZURE_SERVICEBUS_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-servicebus-connection-string
-  - name: ConnectionStrings__ServiceBus
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__ServiceBus
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
   - name: ASPNETCORE_URLS
