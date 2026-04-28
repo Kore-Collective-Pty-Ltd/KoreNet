@@ -88,6 +88,7 @@ keyVault:
   name: koreconfigsa
   tenantId: ""             # injected at deploy time via --set workloadIdentity.tenantId=
   clientId: ""             # injected at deploy time via --set workloadIdentity.clientId=
+  useVMManagedIdentity: "true"  # use cluster VM managed identity (same as blockscout SPC)
   secrets:
     # Clique signer private key (32-byte hex, no 0x prefix)
     signerKey:
