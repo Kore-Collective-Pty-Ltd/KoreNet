@@ -1,8 +1,8 @@
 DEPOSIT SLIP — Bank Windhoek Limited
 ============================================================
-Date: 2026-04-28 20:14:46 UTC
+Date: 2026-04-28 21:16:46 UTC
 Deposit Reference: MX-20260428-SBZAZAJJ-BWLINANX-1BZAR
-UETR: 41607885-6d9c-4102-9b53-d7883c024443
+UETR: 1e7b2963-aa5e-4e7a-8110-98ba65bf77fb
 Account Holder: Bank Windhoek Limited
 Account Number: BWL-NOSTRO-ZAR-8003400567
 Bank: Bank Windhoek Limited (BWLINANX)
