@@ -171,6 +171,16 @@ bitcoin-node:
   image:
     repository: korenetsacr.azurecr.io/korebtc-node
     tag: "27.0-1.0.0"
+  podSecurityContext:
+    runAsUser: 0
+    runAsGroup: 0
+    fsGroup: 0
+  securityContext:
+    readOnlyRootFilesystem: false
+    allowPrivilegeEscalation: true
+    runAsNonRoot: false
+    runAsUser: 0
+    runAsGroup: 0
   persistence:
     enabled: true
     size: "16384Gi"
