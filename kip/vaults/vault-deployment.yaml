@@ -112,11 +112,6 @@ spec:
             secretKeyRef:
               name: vault-azure-creds
               key: client-id
-        - name: AZURE_CLIENT_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: vault-azure-creds
-              key: client-secret
         ports:
         - containerPort: 8200
           name: vault-port
