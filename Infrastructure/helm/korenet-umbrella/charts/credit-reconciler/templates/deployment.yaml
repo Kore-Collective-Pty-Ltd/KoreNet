@@ -46,18 +46,25 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: JWT__SecretKey
-          livenessProbe:
+          startupProbe:
             httpGet:
-              path: /health/live
+              path: /health
               port: 8080
             initialDelaySeconds: 30
+            periodSeconds: 15
+            failureThreshold: 20
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 0
             periodSeconds: 20
             failureThreshold: 3
           readinessProbe:
             httpGet:
               path: /health/ready
               port: 8080
-            initialDelaySeconds: 15
+            initialDelaySeconds: 0
             periodSeconds: 10
             failureThreshold: 3
           securityContext:
