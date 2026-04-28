@@ -1,8 +1,8 @@
 SWIFT GPI TRACKER
 ============================================================
-UETR: 1e7b2963-aa5e-4e7a-8110-98ba65bf77fb
+UETR: 0c7d75eb-db20-48bb-bc7b-7ea5a290b90a
 Transaction Reference: MX-20260428-SBZAZAJJ-BWLINANX-1BZAR
-KoreID: KORE-SBSA-BWLNA-04282643/A5E6-7565
+KoreID: KORE-SBSA-BWLNA-04282625/6618-EC31
 Amount: ZAR 1,000,000,000.00
 Sender BIC: SBZAZAJJ
 Receiver BIC: BWLINANX
@@ -12,7 +12,7 @@ Status: ACTC (Accepted Technical Validation)
 Settlement Method: INDA
 Clearing System: ZAR_SAMOS_RTGS
 Charge Bearer: OUR
-Initiation Time: 2026-04-28T21:16:43.688296+00:00
+Initiation Time: 2026-04-28T21:22:25.511208+00:00
 Completion Time: N/A
 Settlement Cycle: T+0
 GPI Status: IN_TRANSIT

@@ -1,17 +1,17 @@
 SETTLEMENT CONFIRMATION
 ============================================================
-Date: 2026-04-28 21:16:46 UTC
-Transaction ID: KORE-SBSA-BWLNA-04282643/A5E6-7565
-UETR: 1e7b2963-aa5e-4e7a-8110-98ba65bf77fb
-MX Message ID: MX202604282116431080DFAF
-PACS.008 ID: PACS008202604280F4D0289EC28
+Date: 2026-04-28 21:22:28 UTC
+Transaction ID: KORE-SBSA-BWLNA-04282625/6618-EC31
+UETR: 0c7d75eb-db20-48bb-bc7b-7ea5a290b90a
+MX Message ID: MX20260428212225F5EECBFF
+PACS.008 ID: PACS0082026042875DED52CFD22
 Amount: ZAR 1,000,000,000.00
 Sender: KORE COLLECTIVE PTY LTD @ Standard Bank of South Africa
 Receiver: Bank Windhoek Limited @ Bank Windhoek Limited
 Settlement Type: T+0 OmniFinal-MX GFO 35/36
 Purpose Code: SOVEREIGN_GRANT
 Reference: Kore Collective
-Escrow ID: ESC-20260428-34CBFA74EFB6
+Escrow ID: ESC-20260428-54A4C2BCC51F
 Status: DISPATCHED
 LICK Variants Applied: 84
 UV Variants Applied: 31
@@ -24,12 +24,12 @@ Invisibility Blanket: FAILED
 POST-SETTLEMENT COMPLETION
 ----------------------------------------
 KIP Resync Post-Settlement: COMPLETED
-  Resync ID: KIPRESYNC-PS-20260428-F295F06B
+  Resync ID: KIPRESYNC-PS-20260428-D8164AEA
   APO Final State: SPENDABLE
   Fund Location: BENEFICIARY_LEDGER
   Ledger Sync: DISPATCHED
   ULL Targets Broadcast: 15
 GFO Stage 36 FINAL_AUDIT_SEAL: FAILED
-  Seal ID: GFO36-SEAL-20260428-C3A4D28F
-  Seal Hash: d21b699a1e59d16aa3e1621fe0ba144a
-  KoreChain Anchor: 484a8f4a153f6b33bca97440e9958739
+  Seal ID: GFO36-SEAL-20260428-09DBC203
+  Seal Hash: 74fe618ded4b6499b5612ffaf20cb1be
+  KoreChain Anchor: d97dedabdc7dabdcb9159232ec139ba8
