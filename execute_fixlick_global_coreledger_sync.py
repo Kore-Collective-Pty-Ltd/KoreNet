@@ -21,6 +21,7 @@ import hmac
 import json
 import logging
 import os
+import re
 import sys
 import time
 import uuid
@@ -245,6 +246,10 @@ def get_server_timestamp() -> int:
                 ts_str = data.get("timestamp") or data.get("serverTime")
                 if ts_str:
                     ts_str = ts_str.replace("Z", "+00:00")
+                    # .NET may serialize 7 fractional-second digits (e.g. .1234567)
+                    # but Python <=3.10 fromisoformat only accepts up to 6.
+                    # Truncate to 6 digits before the timezone offset.
+                    ts_str = re.sub(r"(\.\d{6})\d+", r"\1", ts_str)
                     server_ts = datetime.fromisoformat(ts_str).timestamp()
                     _cached_ts_offset = server_ts - now
                     _last_time_sync = now
