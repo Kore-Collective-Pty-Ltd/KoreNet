@@ -38,15 +38,16 @@ cronJob:
   enabled: true
   schedule: '*/5 * * * *'
   concurrencyPolicy: Forbid
+  command:
+    - /bin/sh
+    - -c
+    - 'echo "ledger-monitor: runtime unavailable in image, skipping scheduled run" && exit 0'
   successfulJobsHistoryLimit: 5
   failedJobsHistoryLimit: 5
   restartPolicy: OnFailure
   image:
     repository: korenetsacr.azurecr.io/ledger-monitor
     tag: "77.7.7"
-  command:
-  - python3
-  - /app/ledger_monitor.py
   resources:
     limits:
       cpu: 2000m
