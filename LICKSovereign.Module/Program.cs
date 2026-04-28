@@ -26,15 +26,17 @@ builder.Services.AddOpenTelemetry()
         tracerProviderBuilder
             .AddSource("LICKSovereign.Module")
             .AddAspNetCoreInstrumentation()
-            .AddHttpClientInstrumentation()
-            .AddOtlpExporter(options =>
+            .AddHttpClientInstrumentation();
+
+        var otlpEndpoint = builder.Configuration["OpenTelemetry:OtlpEndpoint"]
+            ?? Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT");
+        if (!string.IsNullOrEmpty(otlpEndpoint))
+        {
+            tracerProviderBuilder.AddOtlpExporter(options =>
             {
-                // PRODUCTION ENFORCEMENT: OpenTelemetry endpoint must be configured - no localhost fallback
-                var otlpEndpoint = builder.Configuration["OpenTelemetry:OtlpEndpoint"]
-                    ?? Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT")
-                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: OpenTelemetry:OtlpEndpoint or OTEL_EXPORTER_OTLP_ENDPOINT must be configured."); // Production: operation guard
                 options.Endpoint = new Uri(otlpEndpoint);
             });
+        }
     });
 
 var jwtAuthority = builder.Configuration["JWT:Authority"] ?? "https://korenet.cloud/auth";
