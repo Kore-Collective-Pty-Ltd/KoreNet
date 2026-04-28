@@ -118,7 +118,7 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: storage-connection-string
+                key: Azure__Storage__ConnectionString
         envFrom:
           - configMapRef:
               name: korenet-topology-hydration
