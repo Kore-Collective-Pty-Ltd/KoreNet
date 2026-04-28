@@ -1,7 +1,7 @@
 ESCROW RELEASE CERTIFICATE
 ============================================================
-Escrow ID: ESC-20260428-54A4C2BCC51F
-Release ID: REL-20260428_212225-A46AB5A5
+Escrow ID: ESC-20260428-10201F048C2E
+Release ID: REL-20260428_212704-D73662B7
 Anchoring Service: KoreChain
 Amount: ZAR 1,000,000,000.00
 Depositor: KORE COLLECTIVE PTY LTD
@@ -19,9 +19,9 @@ Conditions Met: PARTIAL
   - LICK_ALL_VARIANTS_SIGNED (84)
   - UV_ALL_VARIANTS_BROADCAST (31)
 Release Status: PARTIAL_RELEASE (conditions not fully met)
-Release Timestamp: 2026-04-28T21:22:28.749277+00:00
-GFO Stage 36 Audit Seal: PENDING
-KoreChain Anchor: d97dedabdc7dabdcb9159232ec139ba8
+Release Timestamp: 2026-04-28T21:27:07.467057+00:00
+GFO Stage 36 Audit Seal: FAILED
+KoreChain Anchor: a5d31aa65b7d56b3c1b1543fb396fb36
 Authorized Signatories:
   - BW Maiden, Governor
   - Kore Society Sovereign DAO Cooperative
