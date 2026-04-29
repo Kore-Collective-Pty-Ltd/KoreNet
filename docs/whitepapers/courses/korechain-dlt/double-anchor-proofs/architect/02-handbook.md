@@ -142,36 +142,40 @@ The ADR Registry is the sovereign repository for all ADRs. ADRs progress through
 
 At the Architect tier, the candidate must understand not merely what `KoreChain` does but why it is designed as it is. The design choices covered in this section — the transaction signature algorithm, the SLO window sizing, the compaction interval, the anchor reference schema — each have a sovereign or regulatory rationale that the Architect must articulate and defend.
 
-#### 4.1.2 Subsystems and named components
+#### 4.1.2 Subsystems table
 
-- **`DoubleAnchorReceipt`.** The primary output artefact of the double-anchor operation. A signed record binding the database write identifier and the chain anchor transaction reference, emitted atomically upon successful completion of both writes.
-- **`MerkleRoot`.** The committed root over a block of sovereign events. Roots are committed on the `RootCommitSchedule` cadence (every 15 minutes under the sovereign operating norm) and anchored to `KoreChain`.
-- **`ExclusionProof`.** The proof that a claimed leaf is not present in a committed root. Uses the RFC 6962 non-inclusion proof construction over a sorted Merkle tree.
-- **`AnchorCompactor`.** The periodic compaction service that resolves `anchor_pending=true` records, assembles compacted bundles, and submits them to the chain in a single anchored batch transaction.
-- **`RootCommitSchedule`.** The cadence configuration that governs when roots are committed and externally anchored. The sovereign norm is a 15-minute interval; deviation requires a documented waiver and Board ADR ratification.
-- **`AuditBundleEnvelope`.** The signed audit bundle structure containing proof metadata, scope declarations, and the cryptographic binding that satisfies Basel Committee chain-of-custody requirements.
-- **`ForensicReplayKit`.** The tooling that reproduces any historical proof from raw ledger data, without relying on cached or pre-computed proof structures. Invocable independently of the live corridor; mandated throughput approximately 200 events per second.
+| Subsystem / Component     | Role in the corridor                                                               | Owning module        |
+|---------------------------|------------------------------------------------------------------------------------|----------------------|
+| `DoubleAnchorReceipt`     | Atomic composite record binding DB write and chain anchor                          | KoreChain            |
+| `MerkleRoot`              | Committed tree root over a 15-minute window of event leaves                        | KoreChain            |
+| `ExclusionProof`          | RFC 6962 non-inclusion proof over sorted leaf set                                  | KoreChain            |
+| `AnchorCompactor`         | Batch service aggregating pending receipts into `AuditBundleEnvelope` records      | KoreChain            |
+| `RootCommitSchedule`      | Cadence governance for root commits and external anchoring                         | KoreChain            |
+| `AuditBundleEnvelope`     | Sealed, quorum-attested compaction bundle for Basel Committee submission            | KoreChain            |
+| `ForensicReplayKit`       | First-principles replay tool for proof re-derivation from raw ledger data           | KoreChain.Validators |
 
 #### 4.1.3 Canonical data model
 
 All fields are retained for a minimum of seven years under sovereign doctrine. No field marked as immutable may be altered after the initial write; attempts to do so are rejected at the API layer with HTTP 403 and a Sentinel `CASE_OPEN`.
 
-| Field                | Type          | Meaning                                              | Sovereign constraint        |
+| Field                | Type          | Meaning                                              | Retention                   |
 |----------------------|---------------|------------------------------------------------------|-----------------------------|
-| `korechain_id`       | UUIDv4 PK     | Primary identifier for the anchor record             | Immutable after write       |
-| `corridor_ref`       | varchar(64)   | Corridor or routing reference                        | Must match entitlement      |
-| `persona_ref`        | varchar(128)  | Responsible persona handle                           | LICK-verified at admission  |
-| `state_code`         | smallint      | Canonical state ordinal (0=REJECTED, 1=ACCEPTED)     | Monotonically advancing     |
-| `evidence_ref`       | varchar(256)  | Signed artefact or witness record pointer            | Verifiable against chain    |
-| `anchor_tx_id`       | varchar(128)  | KoreChain anchor transaction reference               | Null only while pending     |
-| `anchor_pending`     | boolean       | True if anchor SLO not yet met                       | Cleared by compactor        |
-| `merkle_root_ref`    | varchar(128)  | Reference to the MerkleRoot that covers this record  | Set at root commit time     |
-| `proof_bundle_ref`   | varchar(256)  | Reference to the enclosing AuditBundleEnvelope       | Set at compaction time      |
-| `lick_signature`     | text          | HMAC-SHA256 envelope signature                       | Verified at admission       |
-| `rsa_signature`      | text          | RSA-4096 transaction signature                       | Verified at chain write     |
-| `recorded_at`        | timestamptz   | Timestamp of capture or state change                 | UTC; NTP-synchronised       |
-| `anchor_resolved_at` | timestamptz   | Timestamp of anchor SLO resolution                   | Null while pending          |
-| `retention_class`    | varchar(32)   | Asset class governing retention schedule             | Drives ProofRetentionPolicy |
+| `korechain_id`       | UUIDv4 PK     | Primary identifier for the anchor record             | 7 years; immutable after write |
+| `corridor_ref`       | varchar(64)   | Corridor or routing reference                        | 7 years; must match entitlement |
+| `persona_ref`        | varchar(128)  | Responsible persona handle                           | 7 years; LICK-verified at admission |
+| `state_code`         | smallint      | Canonical state ordinal (0=REJECTED, 1=ACCEPTED)     | 7 years; monotonically advancing |
+| `evidence_ref`       | varchar(256)  | Signed artefact or witness record pointer            | 7 years; verifiable against chain |
+| `anchor_tx_id`       | varchar(128)  | KoreChain anchor transaction reference               | 7 years; null only while pending |
+| `anchor_pending`     | boolean       | True if anchor SLO not yet met                       | 7 years; cleared by compactor |
+| `merkle_root_ref`    | varchar(128)  | Reference to the MerkleRoot covering this record     | 7 years; set at root commit time |
+| `proof_bundle_ref`   | varchar(256)  | Reference to the enclosing AuditBundleEnvelope       | 7 years; set at compaction time |
+| `lick_signature`     | text          | HMAC-SHA256 envelope signature                       | 7 years; verified at admission |
+| `rsa_signature`      | text          | RSA-4096 transaction signature                       | 7 years; verified at chain write |
+| `recorded_at`        | timestamptz   | Timestamp of capture or state change                 | 7 years; UTC; NTP-synchronised |
+| `anchor_resolved_at` | timestamptz   | Timestamp of anchor SLO resolution                   | 7 years; null while pending |
+| `retention_class`    | varchar(32)   | Asset class governing retention schedule             | 7 years; drives ProofRetentionPolicy |
+| `root_commit_window` | timestamptz   | Start timestamp of the 15-minute commit window       | 7 years; set by RootCommitSchedule |
+| `bundle_hash`        | varchar(64)   | SHA-256 hash of the enclosing AuditBundleEnvelope    | 7 years; set at compaction time |
 
 #### 4.1.4 Sovereign API surfaces
 
@@ -190,643 +194,338 @@ POST /v1/double-anchor-proofs/korechain/compact
 GET  /v1/double-anchor-proofs/korechain/audit-bundle/{bundle_ref}
 POST /v1/double-anchor-proofs/korechain/revoke/{proof_id}
 GET  /v1/double-anchor-proofs/korechain/replay/{leaf_id}
+GET  /v1/double-anchor-proofs/korechain/chain-integrity/check
+POST /v1/double-anchor-proofs/korechain/root/commit
 ```
 
-#### 4.1.5 Architectural design decisions
+#### 4.1.5 Architect-perspective design analysis
 
-**Decision: SHA-256 with domain separation for Merkle tree hashing.** SHA-256 is selected as the hash function for all Merkle tree operations in compliance with NIST SP 800-107. Domain separation prefixes (`0x00` for leaf nodes, `0x01` for internal nodes) prevent second-preimage attacks. This construction is consistent with RFC 6962. The decision is documented in ADR-001 (Section 6.1).
+**Decision: SHA-256 with domain separation for Merkle tree hashing.** SHA-256 is selected as the hash function for all Merkle tree operations in compliance with NIST SP 800-107. Domain separation prefixes (`0x00` for leaf nodes, `0x01` for internal nodes) prevent second-preimage attacks in which an adversary might substitute a leaf hash for an internal node hash. This construction is consistent with RFC 6962, Section 2.1. The decision is documented in ADR-001.
 
-**Decision: Binary Merkle tree over balanced-arity alternatives.** The binary topology was chosen over ternary and higher-arity alternatives because: (a) it minimises the proof length in terms of hash count; (b) it is the topology specified by RFC 6962; (c) it simplifies the `ForensicReplayKit` replay logic. The ADR for this decision is ADR-001 (Section 6.1).
+**Decision: Binary Merkle tree over balanced-arity alternatives.** The binary topology was chosen over ternary and higher-arity alternatives because: (a) it minimises the proof path length in terms of hash operations per proof; (b) it is the canonical topology specified by RFC 6962; (c) it simplifies the `ForensicReplayKit` replay logic by avoiding variable-arity branching. An ternary tree would reduce tree depth by log(3)/log(2) ≈ 1.58 but would require the verifier to process up to twice as many sibling hashes per level, increasing proof verification time without meaningful security benefit.
 
-**Decision: 15-minute RootCommitSchedule interval.** The root commit interval of 15 minutes was selected as the shortest interval compatible with the compaction throughput of the `AnchorCompactor` under peak load conditions at the highest-volume corridor currently in production. The ADR is ADR-002 (Section 6.2).
+**Decision: 15-minute RootCommitSchedule interval.** The 15-minute interval balances three competing constraints: (a) the write-path SLO (90 seconds) — events committed near the end of a window must resolve before the window closes; (b) the dispute resolution window — a dispute resolution must be initiable within one hour of event submission for standard corridors, which requires root commits at intervals shorter than one hour; (c) KoreChain resource cost — more frequent root commits increase the on-chain anchoring cost linearly. At 15 minutes, the anchor cost is four times per hour per corridor; at 5 minutes it would be twelve. The 15-minute choice is the sovereign-ratified optimum.
 
-**Decision: RSA-4096 for transaction signatures.** RSA-4096 is selected for the chain transaction signature to provide a minimum 128-bit classical security margin, consistent with NIST SP 800-57 recommendations for long-term key usage. The sovereign seven-year retention window requires that transaction signatures remain computationally infeasible to forge for the full retention period.
+**Decision: HMAC-SHA256 at envelope level, RSA-4096 at transaction level.** Two-layer signing is mandated because: (a) HMAC-SHA256 provides fast, symmetric envelope integrity — suitable for high-throughput write paths; (b) RSA-4096 provides asymmetric non-repudiation at the transaction level — necessary because the signing party must be verifiable by a third party who does not share a symmetric secret. The combination satisfies both the LICK specification and ISO/IEC 27037 non-repudiation requirements without imposing RSA-4096 latency on every envelope.
 
-**Decision: Fail-closed on anchor SLO breach.** When an individual anchor write exceeds the 90-second SLO, the write is not silently retried. Instead, `anchor_pending` is set to `true`, a Sentinel advisory is raised, and the compactor queue picks up the record. This fail-closed posture ensures that SLO breaches are visible and auditable.
+**Topology options for double-anchor architecture.** The Architect must select from four recognised topologies for any corridor:
 
-**Decision: AuditBundleEnvelope submission SLO of 30 minutes post-compaction.** The Basel Committee prudential inspection requirement specifies that audit bundles must be available to an inspector within 30 minutes of a request. The submission SLO of 30 minutes post-compaction ensures that a recently compacted bundle is in the ADR Registry before the inspection window opens.
+- **Topology A (in-process synchronous).** The database write and the chain anchor are issued within a single synchronous transaction. Atomicity is native; throughput is limited by the chain write latency. Suitable for low-throughput corridors where the chain write SLO is reliably met.
 
-#### 4.1.6 DoubleAnchorReceipt — architect perspective
+- **Topology B (out-of-process synchronous).** The database write is committed synchronously; the chain anchor is issued via a synchronous inter-process call before the receipt is returned. This separates infrastructure concerns while preserving synchronous semantics. Suitable for corridors where the chain node is on separate hardware but throughput is moderate.
 
-`DoubleAnchorReceipt` is the binding artefact of the double-anchor protocol. At the architectural level, it is not a data record in isolation: it is the atomic boundary that guarantees the consistency invariant of the corridor. The consistency invariant is: for every sovereign event E, either both the database write record W(E) and the chain anchor record A(E) exist in their respective ledgers, or neither exists.
+- **Topology C (async queue with at-least-once delivery).** The database write is committed synchronously; the chain anchor request is placed on a durable queue. A provisional `DoubleAnchorReceipt` is returned immediately; the receipt is confirmed on anchor commitment. Suitable for high-throughput corridors where the write-path SLO cannot absorb chain write latency. The provisional state must be tracked and the confirmation must arrive within the SLO window.
 
-Architecturally, the double-anchor protocol operates as follows. The corridor write path acquires a distributed lock on the event identifier. Within the lock scope: (1) the DB write is committed to PostgreSQL within the Fabric.Data schema; (2) the chain anchor submission is sent to KoreChain; (3) upon confirmation of both writes, the `DoubleAnchorReceipt` is emitted and signed. If either write fails within the lock scope, the completed write is rolled back via the PostgreSQL transaction rollback and the KoreChain void protocol respectively, and a failure receipt is emitted and anchored as a negative evidence record.
+- **Topology D (saga with compensating transaction).** Both the database write and the chain anchor are managed as saga steps with explicit compensating transactions. On failure of either step, the saga rolls back via the compensating transaction. Suitable for corridors requiring maximum resilience at the cost of implementation complexity. Topology D is mandated for all Basel Committee-classified bilateral confirmation corridors.
 
-The Architect must understand the distributed transaction semantics of this protocol. PostgreSQL provides ACID guarantees within its own transaction scope, but KoreChain is not a PostgreSQL participant. The atomicity of the double anchor is therefore not enforced by a single ACID transaction: it is enforced by the corridor lock-and-compensate protocol. This design trade-off is covered in ADR-002 and must be defensible in viva.
+**Capacity planning for AnchorCompactor.** The `AnchorCompactor` must process all pending receipts within the 300-second compaction SLO. The capacity constraint is:
 
-The Architect must also understand the failure path when the confirmation of the chain anchor is delayed beyond the 90-second SLO. In this scenario, the `DoubleAnchorReceipt` is emitted with `anchor_pending=true` and `anchor_tx_id=null`. The record is valid evidence of the DB write but is not yet valid evidence of the chain anchor. The `AnchorCompactor` resolves the pending state and updates the receipt when the chain confirmation arrives.
+```
+max_batch_size = floor( 300 * compactor_throughput_rps )
+```
 
-The three states of a `DoubleAnchorReceipt` that an Architect must be able to explain precisely are: (1) COMPLETE — both writes confirmed, `anchor_tx_id` populated, `anchor_pending=false`; (2) PROVISIONAL — DB write confirmed, chain anchor pending, `anchor_pending=true`; (3) FAILED — one or both writes failed, compensating transactions executed, failure receipt anchored with `state_code=0`. The Architect must specify in the topology ADR the maximum dwell time in the PROVISIONAL state before a Sentinel escalation is triggered.
+where `compactor_throughput_rps` is the compactor's processing rate in receipts per second. The sovereign reference compactor achieves approximately 500 receipts per second, yielding a maximum batch size of 150,000 receipts per 300-second window. At 8,000 events per 15-minute window (approximately 533 events per minute, approximately 8.9 events per second), the compactor processes one window's accumulation in approximately 16 seconds — well within the SLO. The capacity risk threshold is when event throughput exceeds 50,000 events per 15-minute window, at which point a second compactor instance should be provisioned.
 
-#### 4.1.7 AnchorCompactor — architect perspective
-
-The `AnchorCompactor` serves two distinct functions. The first function is remediation: it processes the compaction queue, submits outstanding anchor transactions to KoreChain, updates `anchor_tx_id` on resolved records, and clears `anchor_pending`. The remediation function is time-critical: records that remain pending past the `RootCommitSchedule` window will be excluded from the current root and included in the next, introducing a one-cycle evidence lag.
-
-The second function is compaction: it assembles resolved records into `AuditBundleEnvelope` structures, signs the bundles, and submits them to the chain as a single anchored batch. Compaction reduces the per-record chain transaction overhead and is the primary mechanism by which the corridor sustains high event throughput without overloading the chain transaction capacity.
-
-Per ADR-003, the default compactor configuration is: run interval 5 minutes; batch size 1,000 receipts. Scale triggers are defined at two times and four times the batch size. The compactor must be deployed on infrastructure that can sustain the batch compaction SLO of 300 seconds at the maximum configured batch size. Capacity planning for the `AnchorCompactor` is covered in Section 5.4.
-
-The Architect must specify the compactor's failure mode. If the compactor process terminates mid-cycle, the partial batch must not be partially submitted: the entire cycle must be re-started from the beginning of the batch window. The compactor maintains a checkpoint after each successfully submitted bundle, so re-start completes from the last checkpoint rather than from the start of the entire run.
-
-#### 4.1.8 ExclusionProof — architect perspective
-
-`ExclusionProof` is the proof that a claimed leaf is not present in a committed `MerkleRoot`. It is architecturally distinct from a simple absence assertion: it is a cryptographic proof constructed from the sorted Merkle tree structure that demonstrates, for a specific claimed leaf value, that the leaf does not appear in the tree without revealing any other leaf values.
-
-The RFC 6962 non-inclusion proof construction proceeds as follows. The Merkle tree is sorted by leaf hash. To prove that a claimed leaf L is not in the tree, the prover identifies the two leaves L-minus and L-plus that are the immediate predecessor and successor of L in the sorted order. The prover then produces inclusion proofs for both L-minus and L-plus. The verifier checks that both inclusion proofs are valid, that L-minus is less than L in the sort order, that L is less than L-plus in the sort order, and that no leaf between L-minus and L-plus can exist in the tree.
-
-The Architect must understand the implications of this construction for the tree design: the sorted-leaf requirement means that leaves must be sortable by their hash representation, and the tree must support a sorted auxiliary index to enable efficient non-inclusion proof production. The sorted auxiliary index is a non-trivial addition to the `HashChainLedger` schema and must be explicitly covered in the capacity planning model for high-volume corridors.
-
-#### 4.1.9 RootCommitSchedule — architect perspective
-
-The `RootCommitSchedule` is the configuration artefact that governs when `MerkleRoot` records are committed and submitted to the chain. The schedule commits a root every 15 minutes under the sovereign operating norm. Each root covers all leaf events received in the preceding 15-minute window. The root commit is an atomic operation: it assembles the leaf set, constructs the Merkle tree, computes the root hash, and submits the root anchor transaction to KoreChain.
-
-The Architect must understand the evidence gap implications of the schedule. If a corridor failure occurs at minute 14 of a 15-minute window, up to 14 minutes of events are in the accumulator and not yet anchored. These events are not lost (they are in the PostgreSQL store) but they are not independently verifiable until the next root commit. The sovereign operating doctrine requires that this evidence gap be documented in the `ProofRetentionPolicy` as a known and accepted risk, with a maximum gap duration of one full schedule interval.
-
-The Architect must also specify the root commit's interaction with the `AnchorCompactor`. The root commit triggers a compaction eligible event: once the root is committed to KoreChain and confirmed, the leaves in that window become eligible for compaction into the next `AuditBundleEnvelope`. The compactor must not include leaves from a window whose root is in `anchor_pending` state.
-
-#### 4.1.10 AuditBundleEnvelope — architect perspective
-
-The `AuditBundleEnvelope` is the signed audit bundle structure that satisfies the Basel Committee chain-of-custody requirements for cryptoasset evidence. The envelope contains: (a) a unique bundle identifier; (b) the scope declaration specifying the corridor, asset class, and time window covered; (c) the set of anchor records included in the bundle; (d) the `MerkleRoot` references that cover those records; (e) a SHA-256 content hash over the bundle body; and (f) the RSA-4096 signature of the custodian persona.
-
-The `AuditBundleEnvelope` is not a backup: it is a regulatory artefact. It must be produced and anchored whether or not the underlying records are at risk, and it must be producible on demand to a Basel Committee inspector within the inspection response window. An `AuditBundleEnvelope` submitted more than 30 minutes after the compaction cycle that produced it is in breach of the submission SLO and must be escalated to Sentinel.
-
-The Architect must design the bundle assembly process to be idempotent. If the `AnchorCompactor` re-runs a compaction cycle after a failure, the re-run must produce an identical `AuditBundleEnvelope` for the same input set. Idempotency is verified by comparing the SHA-256 content hash of the re-produced bundle against the hash of the original; a mismatch indicates a non-deterministic element in the bundle assembly process that must be resolved before production admission.
-
-#### 4.1.11 ForensicReplayKit — architect perspective
-
-The `ForensicReplayKit` reproduces any historical proof from raw ledger data. It is invoked when a pre-computed proof is unavailable or when a regulator or sovereign auditor requests an independently reconstructed proof. Given a leaf identifier, the kit: (1) retrieves the raw leaf data from the `HashChainLedger`; (2) identifies the `MerkleRoot` window that covered the leaf; (3) retrieves all leaves in that window; (4) reconstructs the Merkle tree using the same hash function and domain-separation parameters as the original; (5) produces the inclusion proof from the reconstructed tree. The reconstructed proof is deterministic: it must match the original pre-computed proof exactly.
-
-The Architect must design the `HashChainLedger` retention strategy to ensure that the `ForensicReplayKit` can reconstruct any proof within the seven-year retention window. This requires that raw leaf data and window boundaries are retained, not merely pre-computed proofs. The `ForensicReplayKit` mandated throughput of approximately 200 events per second must be achievable from cold archive storage, not merely from the hot tier.
-
-Invocation of the `ForensicReplayKit` is mandated in three scenarios: (1) a disputed proof where the pre-computed proof is challenged; (2) a hash-chain break detected during a periodic integrity check; (3) a regional disaster recovery event requiring reconstruction of the affected window from the unaffected region's archive. The Architect must deploy the `ForensicReplayKit` outside the primary failure domain so that it remains available for scenario (3).
-
+---
 
 ### 4.2 KoreChain.Validators
 
 #### 4.2.1 Purpose and charter
 
-`KoreChain.Validators` is the validation and attestation module within the Double Anchor & Proofs track. Its charter is to independently verify the correctness of `MerkleRoot` constructions, attest to the validity of `ChainWitness` co-signatures, enforce `ProofRetentionPolicy` schedules, and maintain the `WitnessLedger`. It operates as an independent control layer over `KoreChain`: it does not initiate anchor operations, but it validates and co-signs them.
+`KoreChain.Validators` is the independent validation layer whose charter is to attest to the correctness of the `KoreChain` anchor operations. It does not write to the chain; it reads from the chain and from the `HashChainLedger`, verifies that the two records are consistent, and co-signs the `AuditBundleEnvelope` records produced by the `AnchorCompactor`. The validation layer is the instrument by which the Kore Nation achieves the separation of concerns required under both the Basel Committee separation-of-duties doctrine and the ISO/IEC 27037 chain-of-custody requirement.
 
-The independence of `KoreChain.Validators` from `KoreChain` is an architectural invariant. The two modules must run on separate infrastructure, operate under separate entitlement scopes, and be administered by personnel who are themselves subject to separation-of-duties controls. An architecture that places `KoreChain` and `KoreChain.Validators` on the same host, under the same administration, or within the same trust boundary has violated this invariant and must be rejected at design review.
+The validator layer must be deployed on infrastructure that is physically and network-separate from `KoreChain`. This is not a recommendation; it is an architectural invariant. A validation layer co-located with the anchor it validates provides no independent assurance.
 
-#### 4.2.2 Subsystems and named components
+#### 4.2.2 Subsystems table
 
-- **MerkleRoot validation surface.** Receives root commit notifications from KoreChain, re-derives the root from the leaf set independently, and confirms or disputes the root commitment.
-- **ChainWitness attestation surface.** Manages registered witness personas, collects co-signatures, validates quorum thresholds, and emits the `WitnessLedger` entry upon quorum completion.
-- **ProofRetentionPolicy enforcement surface.** Enforces the retention schedule for proof artefacts, triggers compaction at schedule boundaries, and flags retention violations to Sentinel.
-- **DisputeResolutionPack assembly surface.** Assembles the evidence bundle required for cryptographic dispute resolution, including all chain-of-custody artefacts and the `ForensicReplayKit` output.
-- **WitnessLedger persistence surface.** Maintains the append-only ledger of external anchor confirmations with independent signer co-signatures.
-- **InclusionProof validation surface.** Independently verifies inclusion proofs submitted to the corridor and flags non-conforming proofs to Sentinel.
+| Subsystem / Component      | Role in the corridor                                                               | Constraint                         |
+|----------------------------|------------------------------------------------------------------------------------|------------------------------------|
+| `MerkleRoot`               | Validates re-derived root matches committed root                                    | Cross-verified against HashChainLedger |
+| `InclusionProof`           | Constructs and verifies Merkle path for a given leaf                               | Path must satisfy RFC 6962         |
+| `ProofRetentionPolicy`     | Holds and enforces the retention schedule per asset class                          | Minimum 7 years; Basel floor       |
+| `ChainWitness`             | Co-signs anchor confirmations; participates in quorum                              | Separate LICK family from KoreChain |
+| `DisputeResolutionPack`    | Assembles evidentiary bundle for formal dispute resolution                         | Must assemble within SLO           |
+| `ProofPortal`              | Read-only proof API emitting proofs under entitlement and rate-limit               | Rate-limited at entitlement level  |
+| `AuditBundleEnvelope`      | Receives and validates bundles from KoreChain AnchorCompactor                     | Must validate before co-signing    |
+| `ForensicReplayKit`        | Replays proof derivation from raw ledger data; deployed outside primary domain      | Throughput ≥ 200 events/second     |
+| `WitnessLedger`            | Append-only record of witness attestations and revocation events                   | Hash-chained; retained 7 years     |
 
 #### 4.2.3 Canonical data model
 
-| Field               | Type          | Meaning                                              | Sovereign constraint           |
-|---------------------|---------------|------------------------------------------------------|--------------------------------|
-| `korechain_vali_id` | UUIDv4 PK     | Primary identifier for the validation record         | Immutable after write          |
-| `corridor_ref`      | varchar(64)   | Corridor or routing reference                        | Must match KoreChain record    |
-| `persona_ref`       | varchar(128)  | Responsible persona handle                           | LICK-verified at admission     |
-| `state_code`        | smallint      | Canonical state ordinal (0=DISPUTED, 1=ATTESTED)     | Monotonically advancing        |
-| `root_ref`          | varchar(128)  | Reference to the MerkleRoot being validated          | FK to KoreChain record         |
-| `witness_quorum`    | smallint      | Number of witnesses who co-signed                    | Must meet configured threshold |
-| `witness_threshold` | smallint      | Configured quorum threshold                          | Minimum 2 for sovereign ops    |
-| `evidence_ref`      | varchar(256)  | Signed artefact or witness record pointer            | Verifiable against chain       |
-| `anchor_tx_id`      | varchar(128)  | KoreChain anchor transaction reference               | Set upon attestation anchor    |
-| `anchor_pending`    | boolean       | True if attestation anchor SLO not yet met           | Cleared by compactor           |
-| `dispute_ref`       | varchar(256)  | Reference to DisputeResolutionPack if applicable     | Null unless disputed           |
-| `recorded_at`       | timestamptz   | Timestamp of capture or state change                 | UTC; NTP-synchronised          |
-| `retention_class`   | varchar(32)   | Asset class governing retention schedule             | Drives ProofRetentionPolicy    |
-| `lick_signature`    | text          | HMAC-SHA256 envelope signature                       | Verified at admission          |
+| Field                    | Type          | Meaning                                                  | Retention                     |
+|--------------------------|---------------|----------------------------------------------------------|-------------------------------|
+| `validator_id`           | UUIDv4 PK     | Primary identifier for the validation record             | 7 years; immutable            |
+| `anchor_ref`             | varchar(128)  | Reference to the KoreChain anchor being validated        | 7 years                       |
+| `merkle_root_expected`   | varchar(64)   | Expected MerkleRoot as re-derived by the validator       | 7 years                       |
+| `merkle_root_committed`  | varchar(64)   | MerkleRoot as committed to KoreChain                     | 7 years                       |
+| `root_match`             | boolean       | True if both roots match                                 | 7 years                       |
+| `validation_status`      | varchar(32)   | PENDING / PASS / FAIL / DISPUTED                         | 7 years                       |
+| `quorum_threshold`       | smallint      | Minimum witnesses required for this corridor             | 7 years                       |
+| `quorum_concurred`       | smallint      | Number of witnesses who concurred                        | 7 years                       |
+| `quorum_met`             | boolean       | True if concurred >= threshold                           | 7 years                       |
+| `retention_class`        | varchar(32)   | Asset class governing retention schedule                 | 7 years                       |
+| `retention_expires_at`   | timestamptz   | Calculated expiry of the retention window                | 7 years; must be >= 7 years   |
+| `witness_set_ref`        | varchar(256)  | Reference to the WitnessLedger entry for this cycle      | 7 years                       |
+| `lick_signature`         | text          | HMAC-SHA256 validator envelope signature                 | 7 years                       |
+| `validated_at`           | timestamptz   | Timestamp of validation completion                       | 7 years; UTC                  |
+| `proof_policy_version`   | varchar(32)   | Version of the ProofRetentionPolicy applied              | 7 years                       |
 
 #### 4.2.4 Sovereign API surfaces
 
 ```
-GET  /v1/double-anchor-proofs/korechain_validators/status
-GET  /v1/double-anchor-proofs/korechain_validators/evidence/{id}
-GET  /v1/double-anchor-proofs/korechain_validators/root/{root_ref}/attestation
-POST /v1/double-anchor-proofs/korechain_validators/review
-POST /v1/double-anchor-proofs/korechain_validators/attest
-POST /v1/double-anchor-proofs/korechain_validators/witness/register
-POST /v1/double-anchor-proofs/korechain_validators/witness/cosign
-GET  /v1/double-anchor-proofs/korechain_validators/witness/quorum/{root_ref}
-POST /v1/double-anchor-proofs/korechain_validators/dispute/{record_id}
-GET  /v1/double-anchor-proofs/korechain_validators/dispute/{dispute_ref}/pack
-GET  /v1/double-anchor-proofs/korechain_validators/retention/policy/{class}
-POST /v1/double-anchor-proofs/korechain_validators/retention/rotate
+GET  /v1/double-anchor-proofs/validators/status
+GET  /v1/double-anchor-proofs/validators/proof/inclusion/{leaf_id}
+GET  /v1/double-anchor-proofs/validators/proof/exclusion/{claimed_leaf_id}
+POST /v1/double-anchor-proofs/validators/validate/{anchor_ref}
+GET  /v1/double-anchor-proofs/validators/retention-policy/{corridor_ref}
+POST /v1/double-anchor-proofs/validators/retention-policy/update
+GET  /v1/double-anchor-proofs/validators/witness/quorum/{cycle_ref}
+POST /v1/double-anchor-proofs/validators/witness/attest/{bundle_ref}
+GET  /v1/double-anchor-proofs/validators/dispute/{dispute_ref}
+POST /v1/double-anchor-proofs/validators/dispute/assemble
+GET  /v1/double-anchor-proofs/validators/replay/{leaf_id}
+POST /v1/double-anchor-proofs/validators/revoke/{proof_id}
+GET  /v1/double-anchor-proofs/validators/witness-ledger/{corridor_ref}
+POST /v1/double-anchor-proofs/validators/integrity-check
 ```
 
-#### 4.2.5 Architectural design decisions
+#### 4.2.5 Architect-perspective design analysis
 
-**Decision: Validators operate on separate infrastructure from KoreChain.** The network boundary between the two modules is inspected and firewalled; the only permitted communication is via the defined API surfaces. This ensures that a compromise of `KoreChain` internal state cannot propagate undetected past the validation layer.
+**ChainWitness quorum configuration.** The quorum configuration is the most consequential design decision in the `KoreChain.Validators` module. The four recognised quorum classifications are:
 
-**Decision: ChainWitness quorum uses N-of-M threshold.** The quorum protocol uses a configurable N-of-M threshold where N is the number of available registered witnesses and M is the minimum co-signatures required. The sovereign operating norm requires M greater than or equal to 2. The ADR for the default configuration is ADR-002.
+| Classification | Minimum Concurring Witnesses | Regulatory Association                   |
+|----------------|------------------------------|------------------------------------------|
+| Minimum        | 1 of N                       | Internal audit; non-regulated corridors  |
+| Standard       | 2 of N (N ≥ 3)               | ISO 20022 reporting; standard corridors  |
+| Elevated       | 3 of N (N ≥ 5)               | Basel Committee prudential; regulated    |
+| Maximum        | 4 of N (N ≥ 6)               | Sovereign tribunal; cross-border         |
 
-**Decision: ProofRetentionPolicy enforced by Validators, not by KoreChain.** Retention enforcement is placed in `KoreChain.Validators` rather than `KoreChain` to maintain separation of duties. The module that writes records should not be the sole module that decides when those records may be compacted. Any compaction request from `KoreChain` that refers to a record within its retention window is rejected with HTTP 403.
+The trade-offs between these classifications are availability versus assurance. A higher threshold provides stronger non-repudiation assurance but increases the probability that a quorum cannot be achieved during a network partition or node failure. The Architect must calculate the availability probability of the quorum for the expected witness availability profile.
 
-**Decision: Asynchronous notification path for root commit events.** Root commit notifications from `KoreChain` to `KoreChain.Validators` travel over a durable queue with at-least-once delivery semantics. This decouples the two modules' write paths and prevents a validator unavailability event from blocking `KoreChain` root commits. The notification queue is drained in order; out-of-order delivery causes a Sentinel advisory.
+For a 3-of-5 Elevated quorum with witnesses distributed across two availability zones (three in Zone A, two in Zone B), the quorum remains intact on the failure of any two witnesses, including both witnesses in Zone B. However, the failure of all three Zone A witnesses reduces available witnesses to two, below the threshold of three. This scenario must be documented as a degraded quorum contingency in the relevant ADR, and the corridor's operating manual must define the degraded attestation format and the notification obligations.
 
-#### 4.2.6 MerkleRoot — validators perspective
+**ProofRetentionPolicy enforcement separation.** The `KoreChain.Validators` module holds the `ProofRetentionPolicy` and is the only module permitted to issue clearance for the `AnchorCompactor` to compact records. This separation ensures that no single module controls both the compaction action and the retention constraint. An `AnchorCompactor` that could read and modify the `ProofRetentionPolicy` would be able to compact records before their retention period expires.
 
-At the close of each `RootCommitSchedule` window, `KoreChain` computes the Merkle root over the accumulated leaf set and submits a root commit notification to `KoreChain.Validators`. Upon receiving the notification, `KoreChain.Validators` independently fetches the leaf set from the `HashChainLedger` and re-derives the root hash. If the re-derived root matches the submitted root, the validator emits a `MerkleRoot` attestation record and triggers the `ChainWitness` co-signing flow. If the roots do not match, the validator emits a `CASE_DISPUTED` record, opens a Sentinel case, and places the root in quarantine pending the `DisputeResolutionPack` process.
+**ForensicReplayKit deployment doctrine.** The `ForensicReplayKit` must be deployed outside the primary failure domain of both `KoreChain` and `KoreChain.Validators`. This is not merely for availability; it is for evidentiary independence. A `ForensicReplayKit` that shares its infrastructure with the chain being replayed cannot be used to attest to the integrity of that chain in a dispute — the replay output would not constitute independent evidence. The correct deployment is a geographically distinct replica environment with read-only access to both KoreChain and the `HashChainLedger`.
 
-The Architect must understand the performance implications of this design. The independent root re-derivation requires fetching and hashing the full leaf set for each window. Under the 15-minute schedule, this is a periodic batch operation; the throughput of `KoreChain.Validators` root derivation must complete before the next window closes. The re-derivation SLO is therefore 15 minutes; if re-derivation regularly approaches this limit, additional validator compute must be provisioned.
+**Deferred co-signature protocol.** When one or more `ChainWitness` nodes are temporarily unreachable but the remaining nodes meet the quorum threshold, the compaction proceeds at the available quorum. The absent nodes must, on reconnection, verify the `AuditBundleEnvelope` hash for the missed cycle and co-sign it within 30 minutes. The deferred co-signatures are appended to the `WitnessLedger` with reconnection timestamps. This protocol is documented in ADR-002.
 
-#### 4.2.7 ChainWitness — validators perspective
-
-The `ChainWitness` subsystem manages the set of registered external observers who co-sign anchor confirmations. Upon attestation of a `MerkleRoot` by `KoreChain.Validators`, a co-sign notification is dispatched to all registered active witnesses. Each witness independently verifies the root and submits a co-signature. When M co-signatures have been collected (the quorum threshold), the `WitnessLedger` entry is written and the confirmation is anchored.
-
-The Architect must design the witness set for availability resilience: witnesses must be distributed across at least two availability zones, with threshold M set such that the failure of any single zone does not prevent quorum. The four recognised quorum classifications are:
-
-| Classification | Minimum Concurring | Minimum Registered | Regulatory Association                          |
-|----------------|--------------------|--------------------|--------------------------------------------------|
-| Minimum        | 1                  | 1                  | Internal audit; non-regulated corridors          |
-| Standard       | 2                  | 3                  | ISO 20022 reporting; standard corridors          |
-| Elevated       | 3                  | 5                  | Basel Committee prudential; regulated corridors  |
-| Maximum        | 4                  | 6                  | Sovereign tribunal; cross-border settlement      |
-
-#### 4.2.8 ProofRetentionPolicy — validators perspective
-
-The `ProofRetentionPolicy` is the governance configuration specifying, per asset class, the retention schedule for proof artefacts. The minimum retention period under sovereign doctrine is seven years. The policy is enforced as a gate on compaction requests: before the `AnchorCompactor` may compact a record, `KoreChain.Validators` checks that the record retention class has not exceeded its schedule boundary. Records within the retention window are compaction-ineligible; records that have cleared the retention window are compaction-eligible but are not automatically purged.
-
-The Architect must design the retention storage tier for cost and performance. Records within their retention window must be rapidly accessible for forensic replay; records that have exceeded their retention window may be archived to cold storage at the Architect's discretion. The PostgreSQL partition strategy for tiering is covered in Section 6.5.
-
-#### 4.2.9 DisputeResolutionPack — validators perspective
-
-The `DisputeResolutionPack` is the evidence bundle assembled by `KoreChain.Validators` when a cryptographic dispute arises. For a Basel Committee-regulated corridor, the prescribed composition is: the disputed record(s) in canonical signed form; the `MerkleRoot` attestation(s) relevant to the dispute; the `WitnessLedger` entries covering the relevant roots; the `InclusionProof` or `ExclusionProof` for the disputed leaf; the chain-of-custody record for each item; and the `ForensicReplayKit` replay output confirming the proof derivation.
-
-The `DisputeResolutionPack` must be assembleable within the dispute resolution SLO, which is defined per corridor in the corridor's governance ADR. The typical SLO for a standard corridor is four hours from the time the dispute is opened; for a Basel Committee-regulated corridor, the SLO is two hours. The Architect must design the pack assembly process to meet these SLOs without requiring manual data assembly.
-
-#### 4.2.10 WitnessLedger — validators perspective
-
-The `WitnessLedger` is the append-only ledger of external anchor confirmations. Each entry records: the `MerkleRoot` reference, the list of co-signing witnesses by persona handle, the co-signature timestamps, the quorum threshold met, and the chain anchor transaction reference. The `WitnessLedger` must be immutable and independently verifiable. It is backed by the `HashChainLedger` in PostgreSQL (Fabric.Data), which provides the SHA-256 forward-chaining integrity guarantee.
-
-The Architect must specify the `WitnessLedger` query interface. An ISO/IEC 27037-compliant chain-of-custody record requires that the provenance of each `WitnessLedger` entry can be established without relying solely on the `WitnessLedger` itself. The design achieves this by anchoring each `WitnessLedger` entry to KoreChain: the entry is not considered final until the chain anchor transaction for the entry is confirmed.
+---
 
 ### 4.3 PostgreSQL (Fabric.Data)
 
 #### 4.3.1 Purpose and charter
 
-`PostgreSQL (Fabric.Data)` is the relational persistence module within the Double Anchor & Proofs track. Its charter is threefold: to provide the canonical data store for the `HashChainLedger`, to host the `ProofPortal` API that serves proofs to external requestors, and to maintain the `ProofRevocation` record set. It is the database side of the double anchor.
+PostgreSQL (Fabric.Data) is the database-side anchor in the double-anchor pair. Its charter is to maintain the `HashChainLedger` (the append-only, SHA-256-chained record of all anchored events) and the `WitnessLedger` (the append-only record of all witness attestations and revocation events), and to provide the read path for the `ProofPortal`. The database layer is the forensic foundation: in any dispute or regulatory inspection, the `HashChainLedger` is the primary local record, and its integrity against the KoreChain anchor is the primary verification step.
 
-In the context of this track, PostgreSQL Fabric.Data provides the cryptographic integrity layer through the `HashChainLedger`, which maintains a SHA-256 forward-chained audit log. Every row written carries the SHA-256 hash of the previous row plus the row content, creating a tamper-evident chain. If any row is altered after writing, the chain hash of the subsequent row will not verify during the periodic integrity check.
+The Architect must design the Fabric.Data deployment for three operational realities: (a) high-throughput write ingestion during peak settlement windows; (b) high-throughput read queries during regulatory audit cycles; and (c) long-term retention management across hot, warm, and cold storage tiers. These three realities impose conflicting storage and indexing requirements that the Architect must resolve explicitly in the storage tier ADR.
 
-The `ProofPortal` serves three query types to authorised external requestors: (1) point-of-time inclusion proof for a specified leaf; (2) batch exclusion sweep for a claimed leaf set; (3) audit bundle retrieval for a specified time window. Each query type is rate-limited by entitlement tier.
+#### 4.3.2 Subsystems table
 
-#### 4.3.2 Subsystems and named components
+| Subsystem / Component   | Role in the corridor                                                              | Constraint                          |
+|-------------------------|-----------------------------------------------------------------------------------|-------------------------------------|
+| `HashChainLedger`       | SHA-256 forward-chained audit log of all anchored events                          | No row deletions; 7-year retention  |
+| `WitnessLedger`         | Append-only record of ChainWitness attestations and revocation events             | No row deletions; 7-year retention  |
+| `InclusionProof`        | Read path: queries the HashChainLedger to return the Merkle path for a leaf       | Must respond within proof-query SLO |
+| `ExclusionProof`        | Read path: queries sorted leaf set to produce RFC 6962 non-inclusion proof        | Must respond within proof-query SLO |
+| `ProofRevocation`       | Append-only revocation record; does not alter the original proof row              | No DELETE on HashChainLedger        |
+| `ProofPortal`           | Public-facing read API with entitlement and rate-limit enforcement                | Read-only; replica pool             |
+| `AuditBundleEnvelope`   | References to compacted bundles stored in KoreChain; local metadata for query     | Metadata only; full bundle on chain |
 
-- **HashChainLedger persistence surface.** The SHA-256 forward-chained audit log. Every leaf event in the corridor is written here. Provides the raw data for `ForensicReplayKit` replay.
-- **InclusionProof production surface.** Pre-computes and caches inclusion proofs for the most recently committed `MerkleRoot` windows. Serves proof requests via the `ProofPortal`.
-- **ExclusionProof production surface.** Pre-computes and caches exclusion proofs. Maintains the sorted leaf index required for RFC 6962 non-inclusion proof construction.
-- **ProofRevocation record set.** The append-only table of signed revocation records. No record may be deleted; revocation is modelled as a new row referencing the original.
-- **ProofPortal API surface.** The rate-limited, entitlement-gated public API that serves proofs to authorised requestors. Makes no KoreChain API calls in the read path.
+#### 4.3.3 Canonical data model (HashChainLedger)
 
-#### 4.3.3 Canonical data models
-
-**HashChainLedger table**
-
-| Field             | Type         | Meaning                                            | Sovereign constraint        |
-|-------------------|--------------|----------------------------------------------------|-----------------------------|
-| `hcl_id`          | bigserial PK | Monotonically increasing row identifier            | Never reassigned            |
-| `leaf_id`         | UUIDv4       | Canonical leaf identifier                          | References the event record |
-| `leaf_hash`       | bytea(32)    | SHA-256 hash of the leaf content                   | Domain-prefixed (0x00)      |
-| `prev_row_hash`   | bytea(32)    | SHA-256 hash of the preceding row                  | Null only for genesis row   |
-| `row_hash`        | bytea(32)    | SHA-256 hash of this row (prev_row_hash + content) | Computed on write; verified |
-| `merkle_root_ref` | varchar(128) | MerkleRoot that covers this leaf                   | Set at root commit time     |
-| `leaf_position`   | integer      | Position of this leaf in its root's leaf set       | Used for proof path         |
-| `corridor_ref`    | varchar(64)  | Corridor reference                                 | Partitioning key            |
-| `retention_class` | varchar(32)  | Asset class governing retention                    | Drives partition tiering    |
-| `recorded_at`     | timestamptz  | Write timestamp                                    | UTC; NTP-synchronised       |
-| `partition_key`   | integer      | Partition identifier (year-month encoded)          | Computed from recorded_at   |
-
-**ProofRevocation table**
-
-| Field               | Type         | Meaning                                           | Sovereign constraint              |
-|---------------------|--------------|---------------------------------------------------|-----------------------------------|
-| `revocation_id`     | UUIDv4 PK    | Identifier for the revocation record              | Immutable after write             |
-| `proof_id`          | UUIDv4       | Reference to the revoked proof record             | Must exist; FK enforced           |
-| `revocation_reason` | text         | Documented reason for revocation                  | Mandatory; minimum 50 characters  |
-| `revocation_basis`  | varchar(64)  | Revocation trigger: FRAUDULENT_ANCHOR or KEY_COMPROMISE | Only two permissible values |
-| `revoked_by`        | varchar(128) | Persona handle of the revoking authority          | Must hold revocation entitlement  |
-| `revocation_sig`    | text         | RSA-4096 signature of the revoking authority      | Verified at admission             |
-| `sovereign_ref`     | varchar(256) | Reference to sovereign authority or order         | Mandatory for court-ordered cases |
-| `anchor_tx_id`      | varchar(128) | KoreChain anchor for the revocation record        | Set upon anchor confirmation      |
-| `recorded_at`       | timestamptz  | Revocation timestamp                              | UTC; NTP-synchronised             |
+| Field               | Type          | Meaning                                                  | Retention                     |
+|---------------------|---------------|----------------------------------------------------------|-------------------------------|
+| `hcl_row_id`        | bigserial PK  | Monotonically increasing row sequence number             | 7 years; immutable            |
+| `corridor_ref`      | varchar(64)   | Corridor identifier                                      | 7 years                       |
+| `event_id`          | UUIDv4        | Business event identifier                                | 7 years                       |
+| `event_payload_hash`| varchar(64)   | SHA-256 hash of the event payload                        | 7 years                       |
+| `prev_row_hash`     | varchar(64)   | SHA-256 hash of the preceding row (chain link)           | 7 years; genesis row is zero-hash |
+| `this_row_hash`     | varchar(64)   | SHA-256 hash of this row (hash of payload_hash + prev_row_hash) | 7 years             |
+| `merkle_leaf_pos`   | integer       | Position of this event in the current MerkleRoot window  | 7 years                       |
+| `merkle_root_ref`   | varchar(128)  | Reference to the MerkleRoot that covers this event       | 7 years; set at root commit   |
+| `anchor_tx_id`      | varchar(128)  | KoreChain transaction reference for this event           | 7 years; from DoubleAnchorReceipt |
+| `retention_class`   | varchar(32)   | Asset class governing retention schedule                 | 7 years                       |
+| `hot_until`         | timestamptz   | End of hot storage tier for this row                     | 7 years                       |
+| `warm_until`        | timestamptz   | End of warm storage tier for this row                    | 7 years                       |
+| `cold_archive_ref`  | varchar(256)  | Storage reference after warm tier expiry                 | 7 years                       |
+| `recorded_at`       | timestamptz   | Timestamp of row insertion                               | 7 years; UTC                  |
+| `revocation_ref`    | varchar(128)  | Reference to revocation record if proof is revoked       | 7 years; null if not revoked  |
 
 #### 4.3.4 Sovereign API surfaces
 
 ```
 GET  /v1/double-anchor-proofs/fabric-data/status
-GET  /v1/double-anchor-proofs/fabric-data/ledger/{leaf_id}
-GET  /v1/double-anchor-proofs/fabric-data/ledger/range/{from}/{to}
-GET  /v1/double-anchor-proofs/fabric-data/proof/inclusion/{leaf_id}
-GET  /v1/double-anchor-proofs/fabric-data/proof/exclusion/{claimed_leaf_id}
+GET  /v1/double-anchor-proofs/fabric-data/ledger/row/{hcl_row_id}
+GET  /v1/double-anchor-proofs/fabric-data/ledger/event/{event_id}
+GET  /v1/double-anchor-proofs/fabric-data/proof/inclusion/{event_id}
+GET  /v1/double-anchor-proofs/fabric-data/proof/exclusion/{claimed_event_id}
+GET  /v1/double-anchor-proofs/fabric-data/witness-ledger/{corridor_ref}
 POST /v1/double-anchor-proofs/fabric-data/revoke/{proof_id}
-GET  /v1/double-anchor-proofs/fabric-data/revocation/{proof_id}
-GET  /v1/double-anchor-proofs/fabric-data/portal/proof/{leaf_id}
-GET  /v1/double-anchor-proofs/fabric-data/portal/audit-bundle/{window_ref}
-POST /v1/double-anchor-proofs/fabric-data/portal/exclusion-sweep
+GET  /v1/double-anchor-proofs/fabric-data/integrity/check/{window_start}/{window_end}
+GET  /v1/double-anchor-proofs/fabric-data/retention-status/{corridor_ref}
+POST /v1/double-anchor-proofs/fabric-data/archive/tier-transition
+GET  /v1/double-anchor-proofs/fabric-data/portal/query
+GET  /v1/double-anchor-proofs/fabric-data/portal/audit-bundle/{cycle_ref}
 ```
 
-#### 4.3.5 Architectural design decisions
+#### 4.3.5 Architect-perspective design analysis
 
-**Decision: Range partitioning by year-month on the HashChainLedger.** Enables efficient time-range queries for forensic replay, lifecycle management of partitions at retention boundaries, and cold-archive promotion of partitions older than the active-access window. The ADR for this decision is ADR-005.
+**Storage tier architecture.** The sovereign minimum retention of seven years combined with the high write throughput of a busy settlement corridor makes storage tier planning a first-class architectural concern. The reference design specifies three tiers:
 
-**Decision: Pre-computed proof cache with invalidation on root conflict.** Inclusion and exclusion proofs are pre-computed and cached after each root commit. Cache entries are invalidated if the corresponding `MerkleRoot` enters a disputed state. The cache serves the `ProofPortal` at low latency; the `ForensicReplayKit` serves revocation-proof replay from the raw ledger.
+- **Hot tier (0 to 90 days).** All rows remain in the primary PostgreSQL instance. All proof queries are served from hot tier. Hot tier must be sized to absorb peak write throughput plus the peak read throughput of both operational queries and audit queries. Indexing must cover both patterns.
 
-**Decision: ProofRevocation uses append-only semantics.** The relational schema does not permit UPDATE or DELETE on proof records. Revocation is modelled as a new row in the `ProofRevocation` table linked to the original proof by `proof_id`. The original proof row remains immutable, satisfying ISO/IEC 27037 digital evidence preservation requirements. Only two revocation bases are permissible: `FRAUDULENT_ANCHOR` (the anchor transaction was fraudulently produced) and `KEY_COMPROMISE` (the signing key was compromised before the anchor was produced).
+- **Warm tier (90 days to 3 years).** Rows are migrated to a compressed, lower-cost PostgreSQL tablespace or a read-replica pool optimised for range queries. Proof queries against warm-tier rows are served with a defined latency tolerance (typically 2 seconds versus the hot-tier sub-second response).
 
-**Decision: ProofPortal read path makes no KoreChain API calls.** All proof data is served from the `HashChainLedger` and the pre-computed proof cache. KoreChain API calls in the read path would introduce write-path dependencies that degrade `ProofPortal` availability. The separation of read path from chain write path is an integration invariant documented in Section 5.6.
+- **Cold archive tier (3 years to 7 years and beyond).** Rows are exported to immutable object storage (encrypted, access-logged) with a defined retrieval SLO for forensic retrieval (typically 24 hours). Cold archive retrieval is exclusively via `ForensicReplayKit`; direct SQL queries against cold archive are not supported.
 
+**Index design for dual query patterns.** The `HashChainLedger` must support two distinct query patterns: operational queries (look up a specific event by `event_id` or `anchor_tx_id`) and audit queries (range scan by `corridor_ref`, `retention_class`, and `recorded_at`). A single B-tree index on `event_id` is insufficient for the audit query pattern. The Architect must specify a compound index on `(corridor_ref, retention_class, recorded_at)` in addition to the primary key index, and a partial index on `(anchor_tx_id)` for the anchor lookup path. This index strategy is governed by the storage tier ADR.
+
+**HashChainLedger row integrity design.** Every row carries `prev_row_hash` and `this_row_hash`. The integrity of the chain is verified by re-hashing all rows from genesis and confirming that each `this_row_hash` equals SHA-256(`prev_row_hash` || `event_payload_hash`). The Architect must design the integrity check cadence: sovereign doctrine requires a full incremental integrity check at least once per 24 hours. The check is executed by `KoreChain.Validators` against the Fabric.Data read replica; it does not touch the primary instance.
+
+**ProofRevocation implementation.** The `ProofRevocation` surface appends a revocation record to the `WitnessLedger` and sets the `revocation_ref` field on the relevant `HashChainLedger` row. The original row data is not modified. The `ProofPortal` API checks the `revocation_ref` field on every `InclusionProof` response and includes a revocation notice in the response body if the field is non-null. The revocation record must include: the revocation timestamp, the revoking authority identifier (the LICK-signed identity of the Architect of Record who approved the revocation), the stated reason, and the Board approval reference if the revocation was outside the two permitted conditions.
+
+**Cross-module integration architecture.** The three modules interact across four integration points: (a) `KoreChain` writes `DoubleAnchorReceipt` records that reference `HashChainLedger` row IDs — the row IDs must be allocated atomically with the database write to avoid gaps; (b) `KoreChain.Validators` reads both the `MerkleRoot` from `KoreChain` and the corresponding rows from `HashChainLedger` to perform the cross-layer validation — these two reads must be temporally consistent; (c) `KoreChain.AnchorCompactor` submits `AuditBundleEnvelope` metadata to `Fabric.Data` for local query storage; (d) `KoreChain.Validators.ProofPortal` reads from `Fabric.Data` exclusively and never writes. The Architect must design the consistency model for point (b): a clock skew between the KoreChain anchor timestamp and the `HashChainLedger` recorded_at timestamp must be bounded to less than 500 milliseconds, enforced by NTP synchronisation with an alert on drift exceeding 100 milliseconds.
 
 ---
 
 ## 5. Architecture Patterns
 
-### 5.1 Double-Anchor Topology Options
+### 5.1 Double-anchor topology variants
 
-The corridor supports four recognised double-anchor topology options. The Architect selects one topology per corridor based on the corridor throughput requirements, bilateral confirmation obligations, availability zone count, and operational tolerance for provisional receipt state. Topology selection is documented in a ratifiable ADR.
+The Architect must select the topology that matches the corridor's throughput profile, availability requirements, and regulatory classification. The four topology options (A, B, C, D) are described in Section 4.1.5. This section addresses the comparative analysis that governs the selection.
 
-| Topology | Name                             | DB Write        | Chain Anchor      | Receipt on Chain Delay | Suitable for                         |
-|----------|----------------------------------|-----------------|-------------------|------------------------|--------------------------------------|
-| A        | In-process sync                  | Sync, blocking  | Sync, same thread | Not possible (atomic)  | Low throughput; strict atomicity     |
-| B        | Out-of-process sync              | Sync            | Sync, IPC call    | Not possible           | Medium throughput; sync guarantee    |
-| C        | Async queue, at-least-once       | Sync            | Async queue       | anchor_pending=true    | High throughput; tolerates pending   |
-| D        | Saga, compensating transaction   | Saga step 1     | Saga step 2       | anchor_pending=true    | Highest throughput; bilateral conf   |
+**Single-AnchorCompactor topology.** For corridors with peak throughput below 10,000 events per 15-minute window, a single `AnchorCompactor` instance is sufficient. The compactor is deployed adjacent to `KoreChain` but on separate infrastructure. The compactor reads from the `KoreChain` pending anchor queue and writes to the `AuditBundleEnvelope` registry. A single instance is simpler to monitor and simpler to scale manually if throughput increases. Its failure is visible immediately because no compaction cycles complete; the sentinel alert fires within one missed compaction interval.
 
-**Topology A** achieves atomic consistency at the cost of throughput: the thread that processes the event cannot return until both writes are confirmed. This topology is unsuitable for corridors with peak throughput above approximately 500 events per minute because the synchronous chain anchor call dominates the write-path latency. It is appropriate for low-volume, high-value corridors (for example, sovereign settlement events that require zero-provisional-state evidence).
+**Distributed AnchorCompactor topology.** For corridors with peak throughput above 10,000 events per 15-minute window, or for corridors with availability requirements that preclude a single-instance compactor, two or more compactor instances are deployed. Each instance processes a partitioned subset of the anchor queue, determined by a consistent hashing scheme over the `corridor_ref`. The distributed topology increases throughput linearly with instance count but requires a coordinator to prevent double-compaction of the same receipt. The coordinator introduces a dependency; the Architect must design the coordinator's DR posture. The distributed topology is governed by ADR-003.
 
-**Topology B** separates the chain anchor call into an inter-process communication invocation but keeps both calls synchronous in the overall write path. Throughput is improved over Topology A because the chain call can be pipelined, but the write path is still blocked until the chain confirms. This topology is suitable for corridors with peak throughput up to approximately 2,000 events per minute. The IPC overhead must be measured and included in the 90-second SLO budget.
+### 5.2 Proof-chain design patterns
 
-**Topology C** decouples the chain anchor entirely: the DB write is committed synchronously and a chain anchor request is placed on a durable queue. The receipt is emitted with `anchor_pending=true` immediately after the DB write. The `AnchorCompactor` resolves the pending state asynchronously. This topology supports arbitrarily high throughput (up to the queue and compactor capacity) but produces provisional receipts. It is the default topology for standard corridors. Bilateral confirmation events require a downstream confirmation step before the receipt is considered final.
+**Linear proof chain.** In the linear pattern, each `HashChainLedger` row carries the hash of the immediately preceding row, forming a single, unbroken chain from genesis to the current state. This is the reference design. It is simple to verify (O(n) scan from any starting point), simple to replay, and simple to audit. Its weakness is that the integrity check must scan the entire chain from genesis to verify the current state, or must maintain checkpoint hashes at periodic intervals.
 
-**Topology D** implements the saga pattern with a compensating transaction: the DB write is committed as saga step 1; the chain anchor is submitted as saga step 2. If saga step 2 fails, the compensating transaction rolls back saga step 1. This topology provides the highest resilience for bilateral confirmation events because the compensating transaction is explicitly defined and tested, but it requires the most implementation complexity and carries the highest operational overhead. It is the mandated topology for cross-border settlement corridors.
+**Tree-of-chains pattern.** In the tree pattern, the `HashChainLedger` is partitioned into per-corridor sub-chains, each with its own genesis row. The roots of the sub-chains are then chained together into a corridor-level summary chain. This reduces the per-corridor integrity check to O(n/k) where k is the number of corridors, but introduces an additional structural layer that the `ForensicReplayKit` must understand. This pattern is considered for multi-corridor deployments with ten or more active corridors but is not the reference design for single-corridor or small-deployment scenarios.
 
-**Topology selection matrix for common scenarios.**
+### 5.3 ChainWitness quorum configuration trade-offs
 
-| Scenario                                   | Recommended Topology | Rationale                                      |
-|--------------------------------------------|----------------------|------------------------------------------------|
-| Internal audit corridor, low volume        | A                    | Atomic; zero provisional state; simple design  |
-| ISO 20022 reporting corridor, medium volume| B                    | Sync guarantee; throughput adequate for load   |
-| Asset tokenisation, high volume            | C                    | High throughput required; provisional tolerated|
-| Cross-border settlement, bilateral confirm | D                    | Compensating transaction; bilateral SLA met    |
+The quorum configuration is a trade-off between assurance strength and availability. The following analysis covers the three most common configurations:
 
-### 5.2 Merkle-Tree Design
+**3-of-5 Elevated quorum.** This is the sovereign reference configuration for Basel Committee-classified corridors. With five witnesses distributed across two availability zones, the quorum tolerates the complete failure of either zone (as long as the surviving zone has at least three witnesses) or the failure of any two individual witnesses regardless of zone. The availability probability for a 3-of-5 quorum with individual witness availability of 0.99 is approximately 0.9999, computed as the cumulative binomial probability of three or more successes from five trials. This is the minimum configuration for the Elevated classification.
 
-The canonical Merkle tree design for this track is a binary balanced tree with SHA-256 hashing and domain separation. The Architect must understand three design axes and the sovereign constraints on each.
+**2-of-3 Standard quorum.** For corridors classified at the Standard level, the 2-of-3 configuration provides simple, two-zone redundancy: one witness per zone plus a third as a tiebreaker. The availability probability for 2-of-3 at 0.99 individual availability is approximately 0.9999. While numerically similar to 3-of-5, the assurance level is lower because the minimum threshold is two-thirds of the witness set (versus three-fifths for 3-of-5), meaning a single witness compromise is more consequential.
 
-**Hash function selection.** NIST SP 800-107 mandates SHA-256 as the minimum acceptable hash function for new system designs at the 128-bit security level required for seven-year retention. SHA-384 and SHA-512 are acceptable alternatives for corridors requiring higher security margins. MD5 and SHA-1 are not acceptable and must be rejected at design review without exception.
+**4-of-7 Maximum quorum.** For sovereign tribunal or cross-border corridors, a 4-of-7 quorum provides the highest resilience: the quorum can lose any three witnesses and still attest. The availability probability at 0.99 individual witness availability is approximately 0.9999999. The trade-off is operational complexity: seven witnesses require governance overhead (key management, availability monitoring, and deferred co-signature tracking for up to three absent witnesses per cycle). This configuration is reserved for the Maximum classification.
 
-**Arity selection.** Binary (each internal node has exactly two children) is the canonical selection, as specified in RFC 6962 and confirmed in ADR-001. The Architect must be able to explain why binary was chosen over ternary (lower absolute hash count per proof path for large trees) and sparse Merkle (more efficient updates in near-empty trees): binary is chosen because RFC 6962 compliance requires it for cross-verifier interoperability.
+### 5.4 Disaster recovery design
 
-**Leaf sort order.** The canonical sort is by leaf hash value ascending. The sorted order is required for `ExclusionProof` construction: the proof requires identifying the immediate predecessor and successor of the claimed leaf in the sort order. An unsorted Merkle tree cannot produce RFC 6962-compliant non-inclusion proofs.
+**Scenario: proof loss (HashChainLedger rows deleted).** The DR procedure follows the replay-before-restore principle: invoke `ForensicReplayKit` against KoreChain anchors to re-derive the deleted rows; insert the re-derived rows at the correct chain position; run a full incremental integrity check to verify continuity; post-recovery verify a sample of affected events. The RTO is governed by the `ForensicReplayKit` throughput: at 200 events per second, 92,160 events (48 hours at 8,000 events per hour) take approximately 460 seconds to re-derive. The declared RTO must account for this plus the overhead of the integrity check and verification steps.
 
-**Domain separation scheme.** The prefix `0x00` is prepended to the leaf content before hashing; the prefix `0x01` is prepended before hashing an internal node. This prevents an adversary from constructing a leaf whose hash value equals the hash of an internal node, which would allow a false inclusion proof. The Architect must verify that the implementation applies domain separation consistently; an implementation that applies domain separation to leaves but not to internal nodes still has the vulnerability.
+**Scenario: anchor failure (KoreChain anchor node unavailable).** The DR procedure is: (a) escalate to Sentinel; (b) all pending `DoubleAnchorReceipt` records remain in `anchor_pending=true` state; (c) the `HashChainLedger` continues to accept writes, preserving the database-side anchor; (d) on restoration of the KoreChain node, the `AnchorCompactor` processes all `anchor_pending=true` records in a single compaction cycle under the SLO extension protocol (an emergency compaction SLO of 600 seconds is permitted under Board approval). No events are lost; evidence is temporarily unanchored but the database chain remains intact.
 
-**Tree balance.** The tree is balanced by padding the leaf set with null leaves to a power-of-two boundary if the leaf count is not already a power of two. Null leaves hash to the null hash (64 zero bytes for SHA-256). The Architect must document the padding scheme in the leaf set specification; a verifier that pads differently will produce a different root hash.
-
-### 5.3 ChainWitness Quorum Configuration
-
-The quorum configuration is the architectural governance decision that determines the minimum level of independent attestation required before an `AuditBundleEnvelope` is sealed. The decision has regulatory, operational, and availability zone implications.
-
-**Quorum governance design principles.** (1) The quorum threshold M must be greater than or equal to 2 for all sovereign corridors. (2) The threshold M must be greater than or equal to 3 for all Basel Committee-classified corridors. (3) The registered witness set N must be at least M plus 1, ensuring that the loss of any single witness does not prevent quorum. (4) Witnesses must be distributed such that the failure of any single availability zone does not drop the available witnesses below M.
-
-**Deferred co-signature protocol.** When a witness is temporarily unavailable at the time of a compaction cycle, the compaction may proceed at exactly the quorum threshold, provided: (a) the shortfall is exactly one; (b) a Sentinel advisory is raised; (c) the unavailable witness is required to co-sign the produced `AuditBundleEnvelope` within 30 minutes of reconnection.
-
-**AZ distribution examples.**
-
-For Standard quorum (N=3, M=2) in a two-zone deployment: two witnesses in Zone A, one in Zone B. Zone B failure leaves two witnesses available (at threshold). Zone A failure leaves one witness available (below threshold). This distribution does not survive Zone A failure without degradation; the Architect must document this limitation.
-
-For Elevated quorum (N=5, M=3) in a three-zone deployment: two witnesses per zone. Any single zone failure leaves four witnesses available (above threshold). This is the recommended distribution for Elevated quorum; it survives single-zone failure and leaves headroom for a second simultaneous outage.
-
-**Quorum state monitoring.** The Architect must deploy a quorum status monitor that evaluates the currently available witness count against the configured threshold every minute and raises a Sentinel advisory when the available count drops within one of the threshold. An advisory is preferable to an alert: the corridor continues operating; the Architect is informed before operational impact.
-
-### 5.4 AnchorCompactor Capacity Planning Framework
-
-The capacity planning framework for the `AnchorCompactor` ensures that the batch compaction SLO of 300 seconds is met at peak throughput for all configured corridors.
-
-**Throughput input model.** Let T be the peak event throughput in events per 15-minute window. The events per compactor interval count is: I = T divided by (15 divided by R), where R is the compactor run interval in minutes. The batch size B must satisfy B greater than or equal to I at peak.
-
-**Recommended batch size formula.** The minimum batch size for a given throughput and interval is B_min = T multiplied by R divided by 15. The recommended baseline batch size is 1.5 times B_min, rounded up to the nearest 500. This provides headroom for throughput variance without triggering scale triggers unnecessarily.
-
-**Scale trigger table.**
-
-| Trigger Condition                                   | Scaling Action                                              |
-|-----------------------------------------------------|-------------------------------------------------------------|
-| Queue depth exceeds 1x batch size before interval   | Trigger early compaction run immediately                    |
-| Queue depth exceeds 2x batch size before interval   | Increase batch size by 50% for the current run              |
-| Compaction duration exceeds SLO by more than 20%    | Reduce batch size by 25% for the next run                   |
-| Compaction duration exceeds SLO by more than 50%    | Escalate to Sentinel; alert Architect on-call               |
-| Queue depth uncleared after three consecutive runs  | Provision second compactor instance; alert Lead Faculty     |
-
-**Worked example.** For a corridor with peak throughput T=3,000 events per 15-minute window and a compactor run interval R=5 minutes: I = 3,000 / (15/5) = 1,000 events per run. B_min = 1,000. Recommended batch size = 1,500 (1.5 x 1,000, rounded to nearest 500). The 2x trigger fires at queue depth 2,000; the early run trigger fires at 1,500. This configuration meets the SLO at peak and provides two scale steps before Sentinel escalation.
-
-**SLO compliance checklist.** Before signing off a compactor configuration as production-ready, the Architect must confirm: (1) the batch size at baseline throughput meets the SLO in load testing with a 20% margin; (2) all scale triggers are configured and each has been exercised in a load test; (3) the compactor has dedicated CPU allocation sufficient to process the maximum batch size within the SLO; (4) the run interval is no greater than the `RootCommitSchedule` interval, ensuring that compacted records are included in the current root window.
-
-### 5.5 Disaster Recovery Design Principles
-
-Five sovereign DR design principles govern all proof-infrastructure recovery scenarios. An Architect must reference these principles explicitly in any DR plan submitted for ratification.
-
-1. **Anchor primacy.** The KoreChain anchor is the primary source of truth for recovery. All recovery procedures begin by querying the chain for the affected time window before accessing any database backup or secondary replica.
-
-2. **Replay before restore.** The `ForensicReplayKit` is invoked to re-derive records from the chain before any database restore from backup is attempted. If the chain anchors are sufficient to reconstruct the missing `HashChainLedger` rows, a backup restore must not be performed, as it risks introducing stale state.
-
-3. **RPO declaration.** The declared RPO is the replica lag of the secondary Fabric.Data instance at the moment of failure, not a nominal zero. The declared RPO is the evidentiary basis for any regulatory notification obligation.
-
-4. **Post-recovery verification.** The recovery is not declared complete until `ForensicReplayKit` confirms that all affected receipts are verifiable. A sample of at least 100 events uniformly distributed across the affected window must be verified before the corridor is marked as recovered.
-
-5. **Regulatory notification timing.** The regulatory notification obligation is triggered by the RPO gap, not by the detection of the failure. An Architect who delays notification beyond the applicable obligation window has violated sovereign doctrine.
-
-**RPO/RTO matrix for standard recovery scenarios.**
-
-| Scenario                                    | Declared RPO          | Target RTO    | Primary Recovery Tool        |
-|---------------------------------------------|-----------------------|---------------|------------------------------|
-| Primary Fabric.Data storage failure         | Replica lag at failure| 90 minutes    | ForensicReplayKit            |
-| HashChainLedger hash-chain break            | Zero (chain intact)   | 90 minutes    | ForensicReplayKit            |
-| KoreChain anchor node failure               | Zero (DB intact)      | 60 minutes    | Secondary chain node         |
-| Full primary-region failure                 | Replica lag at failure| 30 minutes    | ForensicReplayKit + Region B |
-| ProofRevocation record loss                 | Zero (chain intact)   | 30 minutes    | WitnessLedger re-derivation  |
-
-### 5.6 Cross-Module Integration Architecture
-
-The three anchor modules integrate via defined API surfaces only; no shared database, shared internal message broker, or shared administration context is permissible. The Architect must document and enforce six integration invariants.
-
-**Invariant 1.** The `KoreChain` to `KoreChain.Validators` notification path for root commit events is asynchronous with a durable queue. The queue must have at-least-once delivery semantics and a dead-letter channel for failed deliveries. Dead-letter entries trigger a Sentinel advisory within 5 minutes.
-
-**Invariant 2.** The `KoreChain.Validators` to `PostgreSQL (Fabric.Data)` re-derivation path for leaf set retrieval is synchronous with a defined SLO of 5 minutes for a full 15-minute window leaf set at peak throughput.
-
-**Invariant 3.** The `PostgreSQL (Fabric.Data)` to `KoreChain` anchor request path falls back to the compactor queue if the synchronous chain call fails. No anchor request is discarded without a compactor queue entry.
-
-**Invariant 4.** The `ProofPortal` read path makes no chain API calls. All proof data is served from the `HashChainLedger` and the pre-computed proof cache.
-
-**Invariant 5.** Failure handling is documented for all three inter-module communication channels: root commit notification failure, leaf set re-derivation failure, and anchor request failure. Each documented failure path has a defined escalation action and a Sentinel case type.
-
-**Invariant 6.** The separation-of-duties invariant is machine-verifiable in the corridor topology specification: `KoreChain` and `KoreChain.Validators` endpoints must resolve to distinct IP address ranges with no overlapping network paths.
-
-**Integration sequence for a nominal anchor cycle.**
-
-```
-1. Corridor event arrives at intake API
-2. Intake validates ISO 20022 schema conformance
-3. DB write committed to PostgreSQL Fabric.Data HashChainLedger
-4. Chain anchor request submitted to KoreChain (sync or queue, per topology)
-5. DoubleAnchorReceipt emitted (COMPLETE or PROVISIONAL per topology)
-6. At RootCommitSchedule boundary: KoreChain commits MerkleRoot
-7. KoreChain notifies KoreChain.Validators via durable queue
-8. KoreChain.Validators re-derives root from HashChainLedger; attests or disputes
-9. ChainWitness co-sign flow: quorum collected; WitnessLedger entry written
-10. AnchorCompactor assembles AuditBundleEnvelope; signs; submits to ADR Registry
-11. ProofPortal pre-computed cache updated with new root's inclusion/exclusion proofs
-```
-
-### 5.7 Scalability Architecture
-
-The sovereign continuity doctrine requires that proof infrastructure scales horizontally without disrupting the `HashChainLedger` integrity guarantee.
-
-**Horizontal scaling of ProofPortal instances.** `ProofPortal` instances may be scaled horizontally behind a load balancer. All instances read from the same `HashChainLedger` replica tier; no instance writes to the proof cache. The proof cache is a shared pre-populated store written exclusively by the `AnchorCompactor` at compaction time.
-
-**Partition strategy for high-volume corridors.** For corridors exceeding 50,000 events per 15-minute window, the `HashChainLedger` is partitioned by a composite key of corridor identifier and year-month. Each partition is a separate physical table managed by PostgreSQL native range partitioning. The `ForensicReplayKit` must be aware of partition boundaries and execute cross-partition queries when a replay window spans a boundary.
-
-**KoreChain.Validators scaling.** The root re-derivation load scales linearly with leaf count per window. At peak throughput, re-derivation of a full 15-minute window must complete within 15 minutes. If re-derivation duration exceeds 10 minutes (67% of the window), the Architect must provision a dedicated re-derivation worker with reserved CPU and memory.
+**Scenario: ForensicReplayKit unavailable.** If the `ForensicReplayKit` is unavailable during a DR event, the replay capability is suspended. This does not immediately compromise the evidence integrity of intact records, but it means that any dispute involving the affected time window cannot be resolved until the replay toolkit is restored. The Architect must document the maximum acceptable `ForensicReplayKit` downtime window (sovereign doctrine: four hours) and the escalation path if the downtime exceeds that window. A second `ForensicReplayKit` instance must be deployed outside the primary failure domain to prevent the single-point DR dependency.
 
 ---
 
 ## 6. Architecture Decision Records
 
-Architecture Decision Records in this section are presented in the canonical four-field format: context, options considered, decision, consequences. These five ADRs are the foundational design decisions of the Double Anchor & Proofs infrastructure. Candidates are expected to cite ADR numbers when justifying design decisions in all examination sections.
+### 6.1 ADR-001: ChainWitness Quorum Selection
 
-### 6.1 ADR-001 — Binary Merkle Tree Topology Selection
+**Context.** The corridor `CORRIDOR-REGEN-09` carries regulated securities under Basel Committee treatment. The sovereign architecture requires `ChainWitness` attestation for all `AuditBundleEnvelope` records. A quorum threshold must be selected that satisfies the Basel Committee Elevated requirement while remaining operationally achievable under the corridor's infrastructure constraints (two availability zones, maximum five witness nodes).
 
-**Context.** The corridor requires a Merkle tree construction for `MerkleRoot` commitment and proof production. The hash function and arity must satisfy NIST SP 800-107, RFC 6962 interoperability requirements, and second-preimage resistance for a seven-year retention window.
+**Options Considered.**
+1. 2-of-3 Standard quorum (three witnesses, two zones). Does not satisfy the Elevated requirement for Basel Committee corridors.
+2. 3-of-5 Elevated quorum (five witnesses, two zones: three in Zone A, two in Zone B). Satisfies Elevated requirement; tolerates the failure of any two witnesses.
+3. 4-of-7 Maximum quorum (seven witnesses, three zones). Exceeds the Elevated requirement; operationally feasible but introduces governance overhead for two additional witness nodes.
 
-**Options considered.**
+**Decision.** Option 2 (3-of-5 Elevated quorum) is adopted. The 3-of-5 configuration exactly satisfies the Elevated classification minimum, is achievable within the two-zone constraint, and introduces no unnecessary governance overhead.
 
-Option A: Binary tree, SHA-256 with 0x00/0x01 domain separation. Proof path length O(log2 N). RFC 6962 compliant. Supports third-party verifier interoperability.
-
-Option B: Ternary tree, SHA-256. Proof path length O(log3 N), shorter in hash count for large N. Not RFC 6962 compliant. Requires custom verifier; ISO/IEC 27037 chain-of-custody risk if verifier is unavailable.
-
-Option C: Sparse Merkle tree, SHA-256. Efficient non-inclusion proofs without sorted-leaf construction. Significantly more complex. Not specified in RFC 6962.
-
-**Decision.** Option A. RFC 6962 compliance provides third-party verifier interoperability, satisfying the ISO/IEC 27037 chain-of-custody obligation for evidence produced to external inspection bodies.
-
-**Consequences.** Proof paths are O(log2 N). Non-inclusion proofs require a sorted leaf auxiliary index. `ForensicReplayKit` replay logic is simplified. Third-party verifiers can validate proofs without proprietary tooling. SHA-256 hash function review is scheduled at the four-year mark within the seven-year retention window.
-
-### 6.2 ADR-002 — RootCommitSchedule 15-Minute Interval and Topology Defaults
-
-**Context.** The `RootCommitSchedule` interval governs how frequently `MerkleRoot` records are committed. A shorter interval provides fresher evidence anchoring; a longer interval reduces chain transaction frequency. The interval must be consistent with `AnchorCompactor` throughput capacity and the dispute resolution SLO.
-
-**Options considered.**
-
-Option A: 5-minute interval. Minimises evidence gap. Requires 3x the chain transaction volume of Option B. Compactor re-derivation burden is high at peak throughput.
-
-Option B: 15-minute interval. Evidence gap maximum 15 minutes. Consistent with `AnchorCompactor` throughput at peak load. Chain transaction volume manageable.
-
-Option C: 60-minute interval. Lowest chain transaction frequency. Evidence gap maximum 60 minutes. Breaches the standard corridor dispute resolution SLO.
-
-**Decision.** Option B. The 15-minute interval is the sovereign canonical. Deviation to a longer interval requires a Board-ratified waiver ADR with explicit evidence gap risk acceptance; deviation to a shorter interval requires a demonstrated compactor capacity plan.
-
-**Consequences.** Maximum evidence gap in a failure scenario is one full schedule interval. Root commit operations generate one chain transaction per 15 minutes per corridor. The dispute resolution window is bounded to 15 minutes from the event time to the root commit.
-
-### 6.3 ADR-003 — AnchorCompactor Default Configuration
-
-**Context.** The `AnchorCompactor` must be configured with a run interval, batch size, and scale triggers that guarantee the compaction SLO of 300 seconds at peak throughput. The default configuration must apply to a corridor at the median throughput tier.
-
-**Options considered.**
-
-Option A: Run interval 2 minutes, batch size 500. Frequent compaction; high overhead from frequent chain submissions.
-
-Option B: Run interval 5 minutes, batch size 1,000. Moderate frequency; SLO met at median throughput. Scale triggers required for high-throughput events.
-
-Option C: Run interval 15 minutes, batch size 3,000. Low frequency; SLO risk at peak throughput.
-
-**Decision.** Option B. Run interval 5 minutes, batch size 1,000, with the four scale triggers defined in Section 5.4.
-
-**Consequences.** One compaction cycle every 5 minutes. Scale triggers activate automatically at defined queue depth thresholds. High-throughput corridors must produce a corridor-specific capacity plan ADR. Sentinel escalation at greater than 50% SLO breach ensures capacity events are visible before they become regulatory incidents.
-
-### 6.4 ADR-004 — Seven-Year Retention Minimum and Three-Tier Storage Design
-
-**Context.** The `ProofRetentionPolicy` must specify a minimum retention period satisfying all regulatory anchors. The Basel Committee prudential framework requires retention sufficient for regulatory inspection and dispute resolution.
-
-**Options considered.**
-
-Option A: Five-year retention, annual audit. Does not satisfy Basel Committee minimum for regulated corridors. Rejected.
-
-Option B: Seven-year retention, three storage tiers (hot 0–90 days, warm 90 days–3 years, cold archive 3–7 years). Satisfies Basel Committee minimum. Cost-effective through tiered storage.
-
-Option C: Ten-year retention, all records in hot tier. Over-retained; cost-prohibitive for high-volume corridors.
-
-**Decision.** Option B. Seven-year retention with three-tier storage. The seven-year floor is the sovereign minimum; individual asset classes may specify longer retention via supplementary configuration. Cold archive accessibility must be verified annually via a `ForensicReplayKit` test replay.
-
-**Consequences.** All corridors carrying Basel Committee-classified assets must specify at least seven years of retention. The three-tier model requires lifecycle management automation. The annual cold archive test is a faculty-level compliance obligation.
-
-### 6.5 ADR-005 — HashChainLedger Partition Strategy
-
-**Context.** The `HashChainLedger` grows at a rate proportional to event throughput. For high-volume corridors, the table may exceed performance thresholds within 6–12 months. A partition strategy is required to maintain write performance and support lifecycle management.
-
-**Options considered.**
-
-Option A: Single unpartitioned table. Simple; degrades linearly with row count. Unacceptable for high-volume corridors.
-
-Option B: Range partitioning by year-month on `recorded_at`. Efficient time-range queries. Supports lifecycle management by partition at retention boundaries.
-
-Option C: Hash partitioning by `corridor_ref`. Even write distribution; does not support time-range queries. Unsuitable for forensic replay patterns.
-
-**Decision.** Option B. Range partitioning by year-month on `recorded_at`, with a composite partition key of `(corridor_ref, partition_key)` for multi-tenant infrastructure.
-
-**Consequences.** Partition boundaries must be pre-created; an automated job runs on the 25th of each month to create the next month's partition. The `ForensicReplayKit` must be partition-aware. Cross-partition replay queries incur a planning overhead that must be included in the replay throughput estimate.
+**Consequences.**
+- The corridor is compliant with the Basel Committee Elevated quorum requirement.
+- A Zone A total failure reduces available witnesses to two (both in Zone B), which is below the threshold of three. This degraded quorum scenario is documented as a contingency: on Zone A failure, an automatic Board notification is issued and a 24-hour window is opened to restore Zone A or register a sixth witness. During this window, a degraded attestation format (2-of-5, Standard classification) is used with Board awareness.
+- The Zone B failure scenario (both Zone B witnesses unreachable) leaves three Zone A witnesses available, exactly meeting the threshold. This is operationally valid but at the threshold margin; the Architect of Record must be alerted automatically.
 
 ---
 
-## 7. Compliance Architecture Obligations per Regulatory Anchor
+### 6.2 ADR-002: AnchorCompactor Deployment Topology
 
-An Architect must be able to cite each obligation below by identifier during a design review or examination. The column headers are: obligation identifier, architectural element governed, design requirement, and evidence artefact demonstrating compliance.
+**Context.** The `AnchorCompactor` for `CORRIDOR-REGEN-09` must process up to 12,000 events per 15-minute window within the 300-second compaction SLO. A deployment topology must be selected. Two options are available: single-instance deployment adjacent to `KoreChain`, or dual-instance deployment with a consistent hashing coordinator.
 
-### 7.1 ISO 20022
+**Options Considered.**
+1. Single-instance compactor. Simpler to deploy and monitor; failure is immediately visible. Maximum tested throughput is 500 receipts per second (150,000 per 300-second window), which is sufficient for 12,000 events per 15-minute window. Does not provide high availability.
+2. Dual-instance compactor with consistent hashing coordinator. Higher availability; horizontal throughput scaling. Introduces coordinator as a dependency; coordinator failure stops both instances.
+3. Dual-instance compactor with leader election. Higher availability without a coordinator dependency. Leader election latency adds up to 30 seconds of downtime on primary failure; this is within the compaction SLO extension protocol.
 
-| Obligation ID    | Element                  | Design Requirement                                                             | Evidence Artefact                     |
-|------------------|--------------------------|--------------------------------------------------------------------------------|---------------------------------------|
-| ISO-20022-7.1.1  | DoubleAnchorReceipt      | Receipt must carry the ISO 20022 message identifier from the originating message | Receipt schema specification in ADR |
-| ISO-20022-7.1.2  | Corridor API surface      | Incoming messages validated against ISO 20022 schemas before anchoring          | Schema validation test report        |
-| ISO-20022-7.1.3  | ProofPortal              | Proof query responses include the ISO 20022 transaction reference                | ProofPortal integration test report  |
-| ISO-20022-7.2.1  | AuditBundleEnvelope      | Envelope scope declaration identifies the ISO 20022 message class of covered events | AuditBundleEnvelope specification |
+**Decision.** Option 3 (dual-instance with leader election) is adopted for `CORRIDOR-REGEN-09`. The peak throughput of 12,000 events per 15-minute window is within the single-instance capacity ceiling, but the dual-instance design provides availability resilience for a Basel Committee-classified corridor. Leader election latency is acceptable under the SLO extension protocol.
 
-### 7.2 Basel Committee
-
-| Obligation ID    | Element                  | Design Requirement                                                             | Evidence Artefact                     |
-|------------------|--------------------------|--------------------------------------------------------------------------------|---------------------------------------|
-| BC-CA-8.1.1      | ChainWitness quorum      | Elevated quorum (minimum 3-of-5) for all Basel Committee-classified corridors   | Quorum configuration ADR             |
-| BC-CA-8.1.2      | ProofRetentionPolicy     | Minimum seven-year retention for all Basel Committee-classified event classes    | Retention policy ADR; ADR-004        |
-| BC-CA-8.2.1      | AuditBundleEnvelope      | Envelope submitted to ADR Registry within 30 minutes of compaction               | ADR Registry submission timestamp    |
-| BC-CA-8.2.2      | ForensicReplayKit        | Replay toolkit deployed outside the primary failure domain                       | ForensicReplayKit deployment ADR     |
-| BC-CA-8.3.1      | DisputeResolutionPack    | Pack assembleable within the dispute resolution SLO                              | DisputeResolutionPack test report    |
-
-### 7.3 NIST SP 800-107
-
-| Obligation ID    | Element                  | Design Requirement                                                             | Evidence Artefact                     |
-|------------------|--------------------------|--------------------------------------------------------------------------------|---------------------------------------|
-| NIST-107-3.1.1   | MerkleRoot construction  | SHA-256 with 0x00/0x01 domain separation as sole Merkle hash function           | ADR-001; hash conformance test       |
-| NIST-107-3.1.2   | HashChainLedger          | SHA-256 for all row hash computations in the forward-chained audit log           | Chain integrity check report         |
-| NIST-107-3.2.1   | LICK specification       | HMAC-SHA256 for envelope signing; RSA-4096 for transaction signing               | LICK key family specification        |
-| NIST-107-4.1.1   | All hash operations      | Hash function review clause at the four-year mark within the seven-year window   | Hash function review schedule        |
-
-### 7.4 RFC 6962
-
-| Obligation ID    | Element                  | Design Requirement                                                             | Evidence Artefact                     |
-|------------------|--------------------------|--------------------------------------------------------------------------------|---------------------------------------|
-| RFC6962-2.1.1    | MerkleRoot construction  | Binary tree topology for cross-verifier interoperability                         | ADR-001; RFC 6962 conformance        |
-| RFC6962-2.1.2    | InclusionProof           | Proof path follows RFC 6962 sibling hash chain construction                      | InclusionProof schema specification  |
-| RFC6962-2.2.1    | ExclusionProof           | Non-inclusion proof follows RFC 6962 sorted-leaf non-membership construction     | ExclusionProof schema specification  |
-| RFC6962-2.2.2    | Sorted leaf index        | Leaves sortable by hash value; sorted auxiliary index maintained                 | HashChainLedger index specification  |
-
-### 7.5 ISO/IEC 27037
-
-| Obligation ID    | Element                  | Design Requirement                                                             | Evidence Artefact                     |
-|------------------|--------------------------|--------------------------------------------------------------------------------|---------------------------------------|
-| ISO27037-5.1.1   | HashChainLedger          | Forward-chained integrity prevents alteration without detection                  | Chain integrity check report         |
-| ISO27037-5.1.2   | AuditBundleEnvelope      | Chain-of-custody documentation required for each artefact in the bundle          | AuditBundleEnvelope schema           |
-| ISO27037-5.2.1   | ProofRevocation          | Original proof record not modified; revocation is append-only                    | ProofRevocation schema specification |
-| ISO27037-5.2.2   | WitnessLedger            | Append-only ledger with independent signers as chain-of-custody evidence         | WitnessLedger specification          |
-| ISO27037-6.1.1   | ForensicReplayKit        | Third-party verifiable proof reconstruction without proprietary tooling           | ForensicReplayKit interop statement  |
+**Consequences.**
+- The corridor achieves compaction high availability with no coordinator dependency.
+- Leader election adds up to 30 seconds of compaction pause on primary failure; the corridor's operating manual documents this as expected behaviour.
+- On throughput growth beyond 50,000 events per 15-minute window, the design transitions to a sharded multi-instance topology governed by a successor ADR.
 
 ---
 
-## 8. Architect Role Obligations
+### 6.3 ADR-003: ProofRetentionPolicy Storage Tiering
 
-### 8.1 Obligations by programme phase
+**Context.** The `HashChainLedger` for `CORRIDOR-REGEN-09` will accumulate approximately 504 million rows over seven years at a sustained throughput of 8,000 events per hour. Three storage tiers are available: hot (primary PostgreSQL instance), warm (compressed replica), and cold archive (immutable object storage). The tier boundaries and transition triggers must be specified.
 
-| Programme Phase            | Obligation                                                                          | Evidence Required                         |
-|----------------------------|-------------------------------------------------------------------------------------|-------------------------------------------|
-| Design initiation          | Produce corridor topology ADR before infrastructure is provisioned                  | ADR in PENDING_RATIFICATION status        |
-| Quorum specification       | Produce quorum configuration ADR with AZ distribution plan                          | ADR in PENDING_RATIFICATION status        |
-| Capacity planning          | Produce AnchorCompactor capacity plan before corridor goes live                     | Capacity plan in ADR Registry             |
-| Retention design           | Produce ProofRetentionPolicy configuration with storage tier plan                   | Retention policy ADR in RATIFIED status   |
-| Compliance review          | Conduct five-anchor compliance review before corridor admission                     | Gap analysis report in ADR Registry       |
-| DR planning                | Produce DR plan with RPO, RTO, and replay procedure                                 | DR plan ADR in RATIFIED status            |
-| Design review              | Review colleague ADRs within five working days of submission                        | ADR review annotation; ratification record|
-| Post-incident              | Produce post-incident report within 24 hours of incident closure                    | Post-incident report in ADR Registry      |
-| Credential renewal         | Produce updated compliance review aligned to any new regulatory anchor amendments   | Updated gap analysis in ADR Registry      |
+**Options Considered.**
+1. Hot-only (all rows on primary for 7 years). Highest query performance; highest storage cost. At an estimated 2 KB per row, seven years of accumulation requires approximately 1 TB of primary PostgreSQL storage. Operationally simple but prohibitively expensive for large corridors.
+2. Hot/warm (2-tier: hot 90 days, warm 7 years). Reduces hot storage to approximately 35 GB at peak; warm tier uses compressed columnar storage at approximately 200 GB. Cold retrieval not supported; all rows remain SQL-queryable. Suitable for corridors with active forensic query requirements throughout the retention window.
+3. Hot/warm/cold (3-tier: hot 90 days, warm 3 years, cold archive 4 years to deletion). Reduces warm tier to approximately 100 GB; cold archive compresses further to approximately 20 GB. Cold retrieval via `ForensicReplayKit` only; SQL queries against cold tier not supported. Annual cold archive retrieval test is required.
 
-### 8.2 Design review obligations
+**Decision.** Option 3 (3-tier: hot/warm/cold) is adopted. The cold archive tier is operationally justified by the 7-year retention minimum: beyond the 3-year warm tier, the probability of a forensic query against historical records is low and the retrieval time tolerance is measured in hours, not seconds. The cold archive tier must be tested annually per ISO/IEC 27037 digital evidence preservation obligations.
 
-An Architect reviewing a colleague ADR must assess the document against the following criteria before issuing a ratification decision:
-
-1. All four canonical fields (context, options, decision, consequences) are present and substantive.
-2. The decision references at least one sovereign pillar and at least one regulatory anchor.
-3. The options field compares at least two alternatives with analytical reasoning.
-4. The consequences field identifies both positive and negative consequences.
-5. The ADR does not conflict with any existing RATIFIED ADR without explicitly documenting the conflict resolution.
-6. The ADR carries the submitter LICK-signed identity and the corridor scope declaration.
-
-A review that issues RATIFIED status to an ADR failing criteria 1, 2, or 6 constitutes a Bond infraction by the reviewing Architect.
-
-### 8.3 Evidence envelope obligations
-
-The following artefacts must be present, signed, and in RATIFIED or PENDING_RATIFICATION status in the ADR Registry for any corridor under the Architect responsibility:
-
-1. Topology selection ADR (one per corridor).
-2. Quorum configuration ADR with AZ distribution plan (one per corridor).
-3. AnchorCompactor capacity plan (one per corridor per throughput tier).
-4. ProofRetentionPolicy configuration with storage tier plan (one per corridor).
-5. Five-anchor compliance review report (one per corridor per regulatory renewal cycle).
-6. DR plan (one per corridor; updated annually).
-7. Cross-module integration architecture review (one per corridor per major release).
-8. ForensicReplayKit deployment ADR (one per corridor).
+**Consequences.**
+- Storage cost is substantially reduced versus hot-only and hot/warm designs.
+- Forensic queries against cold-tier data require `ForensicReplayKit` invocation and a 24-hour retrieval SLO.
+- Annual cold archive retrieval test must be scheduled and documented. Failure to conduct the annual test is a compliance gap under ISO/IEC 27037.
+- The tier transition logic is automated by a daily scheduled job in the `Fabric.Data` deployment; manual intervention is only required on retrieval failure.
 
 ---
 
-## 9. Failure-Mode-to-Design-Remedy Matrix
+## 7. Compliance Architecture Obligations
 
-The following matrix enumerates the failure modes the sovereign architecture guards against, the design remedy, the governing ADR, and the evidence artefact demonstrating the remedy is in place. This matrix is the primary reference for compliance architecture reviews and design gap analyses.
+### 7.1 Obligations table
 
-| Failure Mode                                     | Design Remedy                                                                      | ADR      | Evidence Artefact                         |
-|--------------------------------------------------|------------------------------------------------------------------------------------|----------|-------------------------------------------|
-| DoubleAnchorReceipt non-atomicity                | Lock-and-compensate protocol; rollback of completed write on partial failure        | ADR-002  | Integration test: partial failure replay  |
-| MerkleRoot gap in witness chain                  | RootCommitSchedule 15-minute cadence; anchor_pending escalation                    | ADR-002  | RootCommitSchedule configuration          |
-| InclusionProof non-reproducibility               | HashChainLedger seven-year raw leaf retention                                       | ADR-004  | ForensicReplayKit replay test report      |
-| ExclusionProof false positive                    | SHA-256 domain separation (0x00/0x01 prefixes) per NIST SP 800-107                 | ADR-001  | Hash function conformance statement       |
-| ChainWitness quorum failure                      | N-of-M quorum with AZ distribution; deferred co-signature protocol                  | ADR-002  | Quorum status report; AZ distribution map |
-| ProofRevocation without chain continuity         | Append-only ProofRevocation surface; no DELETE on proof records                     | ADR-004  | ProofRevocation schema test               |
-| AnchorCompactor over-accumulation                | Scale triggers at 2x and 4x batch size; Sentinel escalation at SLO breach           | ADR-003  | Scale trigger test report                 |
-| HashChainLedger tamper without detection         | SHA-256 forward-chaining; periodic integrity check                                  | ADR-001  | Chain integrity check report              |
-| ProofRetentionPolicy enforcement failure         | Separation of duties: KoreChain.Validators holds and enforces policy                | ADR-004  | Retention gate test; policy config ADR    |
-| Cold archive inaccessibility at recall           | Annual cold archive accessibility test via ForensicReplayKit                        | ADR-004  | Annual accessibility test report          |
-| KoreChain/Validators co-location                 | Infrastructure separation invariant; firewalled network boundary                   | ADR-002  | Network topology diagram; firewall rules  |
-| ADR corpus gap at regulatory inspection          | Architect evidence envelope obligations (Section 8.3)                               | Handbook | ADR Registry completeness check report    |
-| ProofPortal read-path chain dependency           | Integration invariant 4: no chain calls in read path                                | ADR-003  | ProofPortal integration architecture ADR  |
-| ForensicReplayKit in primary failure domain      | ForensicReplayKit deployment ADR: secondary region deployment required              | ADR-003  | ForensicReplayKit deployment ADR          |
-| Witness infrastructure shared dependency         | Witness AZ distribution plan: witnesses on independent infrastructure per zone      | ADR-002  | Witness registration records; AZ map      |
-| AuditBundleEnvelope submission SLO breach        | Compactor output submitted to ADR Registry within 30 minutes; monitoring enabled    | ADR-003  | Submission timestamp audit; Sentinel log  |
+| Regulatory Anchor  | Pillar         | Concept(s)                                    | Architect Obligation                                                                                                   |
+|--------------------|----------------|-----------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
+| ISO 20022          | Pillar 1, 5    | DoubleAnchorReceipt, AuditBundleEnvelope      | Design the intake API to validate ISO 20022 message schema at the boundary; `DoubleAnchorReceipt` must carry the ISO 20022 message identifier in the `evidence_ref` field. |
+| ISO 20022          | Pillar 6       | HashChainLedger                               | The `corridor_ref` in `HashChainLedger` must map to the ISO 20022 channel identifier for audit traceability.           |
+| Basel Committee    | Pillar 4, 5    | ProofRetentionPolicy, AuditBundleEnvelope     | Retention must be a minimum of 7 years for all Basel-classified asset classes; `AuditBundleEnvelope` must carry the Basel corridor classification. |
+| Basel Committee    | Pillar 2, 6    | ChainWitness, MerkleRoot                      | `ChainWitness` quorum must be Elevated (3-of-5 minimum) for all Basel-classified corridors; quorum configuration must be ratified in an ADR. |
+| NIST SP 800-107    | Pillar 2, 3    | MerkleRoot, InclusionProof, ExclusionProof    | SHA-256 with 0x00/0x01 domain separation is the sole permitted Merkle hash function; hash function must be reviewed at each NIST 5-year SHA-2 assessment cycle. |
+| NIST SP 800-107    | Pillar 6       | HashChainLedger                               | `this_row_hash` and `prev_row_hash` must be computed with SHA-256; no deprecated hash function (SHA-1, MD5) may appear in any chain field. |
+| RFC 6962           | Pillar 3       | InclusionProof, ExclusionProof                | Proof path construction must follow RFC 6962, Section 2.1 for inclusion proofs and Section 2.2 for non-inclusion proofs; binary tree topology mandated. |
+| RFC 6962           | Pillar 2       | MerkleRoot, RootCommitSchedule                | Root commit timing must be documented in a `RootCommitSchedule` ADR; consistency proofs between successive roots must be producible on demand. |
+| ISO/IEC 27037      | Pillar 5, 6    | WitnessLedger, AuditBundleEnvelope            | `AuditBundleEnvelope` production and submission must satisfy ISO/IEC 27037 chain-of-custody requirements; `WitnessLedger` is the primary governance evidence artefact. |
+| ISO/IEC 27037      | Pillar 4       | ProofRevocation, ForensicReplayKit            | `ProofRevocation` must not destroy original proof records; `ForensicReplayKit` must be deployed outside the primary failure domain; annual cold archive retrieval test is mandatory. |
+
+### 7.2 Architect role obligations
+
+| Obligation                                                                              | Governing Standard       | Frequency                  |
+|-----------------------------------------------------------------------------------------|--------------------------|----------------------------|
+| Ratify all ADRs governing corridor proof infrastructure before first settlement event    | Sovereign doctrine       | Per corridor opening       |
+| Verify ChainWitness quorum configuration against regulatory classification               | Basel Committee          | Per corridor opening; after any quorum change |
+| Review ProofRetentionPolicy for compliance with 7-year minimum                          | Basel Committee          | Annual; on asset class change |
+| Confirm cold archive retrieval test has been conducted                                  | ISO/IEC 27037            | Annual                     |
+| Sign off hash function review at each NIST SP 800-107 5-year assessment cycle           | NIST SP 800-107          | Every 5 years              |
+| Participate in Sovereign Proof Review Panel sessions                                    | Sovereign doctrine       | Quarterly                  |
+| Produce compliance architecture report for each corridor triennial renewal              | Sovereign doctrine       | Triennial per corridor     |
+| Declare RTO and RPO for every DR scenario in the corridor operating manual              | ISO/IEC 27037            | Per corridor; updated on any DR plan change |
 
 ---
 
-## 10. Sovereign Glossary
+## 8. Failure-Mode-to-Design-Remedy Matrix
 
-The following definitions are canonical for examination purposes. A candidate who uses a term in an examination response with a definition that differs materially from the canonical definition will not receive full marks for that term, regardless of the accuracy of the surrounding argument.
-
-**AnchorCompactor.** Periodic compaction service that resolves `anchor_pending=true` records, assembles `AuditBundleEnvelope` structures, and submits them to KoreChain in a single anchored batch transaction. Default configuration: run interval 5 minutes, batch size 1,000.
-
-**AuditBundleEnvelope.** Signed audit bundle satisfying Basel Committee chain-of-custody requirements. Contains scope declaration, anchor records, MerkleRoot references, SHA-256 content hash, and RSA-4096 custodian signature. Submission SLO: 30 minutes post-compaction.
-
-**ChainWitness.** Independent observer who co-signs external anchor confirmations. Co-signatures collected until quorum threshold M is reached; result written to WitnessLedger and anchored to KoreChain.
-
-**DisputeResolutionPack.** Evidence bundle assembled by KoreChain.Validators for cryptographic dispute resolution. Contains disputed records, MerkleRoot attestations, WitnessLedger entries, inclusion or exclusion proofs, chain-of-custody records, and ForensicReplayKit replay output.
-
-**DoubleAnchorReceipt.** Pair of (DB write, chain anchor) emitted atomically. States: COMPLETE, PROVISIONAL (anchor_pending=true), FAILED. Consistency invariant: either both writes exist or neither exists.
-
-**ExclusionProof.** RFC 6962 non-inclusion proof over a sorted Merkle tree. Proves that a claimed leaf is not present in a committed MerkleRoot without revealing other leaf values.
-
-**ForensicReplayKit.** Tool reproducing a proof from raw HashChainLedger data. Mandated in three scenarios: disputed proof, hash-chain break, regional DR. Mandated throughput: approximately 200 events per second. Must be deployed outside the primary failure domain.
-
-**HashChainLedger.** SHA-256 forward-chained audit log in PostgreSQL Fabric.Data. Each row hashes the previous row hash plus the row content. Domain prefixes: 0x00 for leaves, 0x01 for internal nodes.
-
-**InclusionProof.** Merkle path proving membership of a leaf in a committed MerkleRoot. Follows RFC 6962 sibling hash chain construction.
-
-**LICK.** Layered Institutional Cryptographic Keychain. The sovereign key management framework specifying HMAC-SHA256 for envelope signing and RSA-4096 for transaction signing.
-
-**MerkleRoot.** Committed root over a block of sovereign events. Committed on the RootCommitSchedule cadence (15-minute sovereign norm). Binary tree, SHA-256, domain-separated.
-
-**ProofRetentionPolicy.** Retention schedule for proof artefacts per asset class. Sovereign minimum: seven years. Enforced by KoreChain.Validators, not by KoreChain.
-
-**ProofRevocation.** Documented revocation of a previously published proof. Append-only: the original proof is not modified. Two permissible bases: FRAUDULENT_ANCHOR; KEY_COMPROMISE predating the anchor. Result anchored to KoreChain.
-
-**RootCommitSchedule.** Cadence configuration governing when MerkleRoot records are committed and externally anchored. Sovereign canonical: every 15 minutes. Deviation requires Board-ratified ADR.
-
-**WitnessLedger.** Append-only ledger of external anchor confirmations. Each entry records MerkleRoot reference, co-signing witnesses, co-signature timestamps, quorum threshold met, and chain anchor transaction reference.
+| Failure Mode                               | Root Cause                                    | Design Remedy                                                                          | Governing ADR  |
+|--------------------------------------------|-----------------------------------------------|----------------------------------------------------------------------------------------|----------------|
+| DoubleAnchorReceipt non-atomicity          | Missing transactional framing                 | Wrap both writes in sovereign transaction context; rollback on either failure           | ADR-001        |
+| MerkleRoot without anchor_tx_id            | RootCommitSchedule misconfiguration           | Enforce SLO alerting on anchor_pending=true past the 15-minute window boundary         | ADR-002        |
+| InclusionProof non-reproducible            | Raw leaf data not retained                    | HashChainLedger retention enforced for 7 years minimum; cold archive test annual       | ADR-003        |
+| ExclusionProof false positive              | Missing domain separation in tree hash        | 0x00 leaf prefix and 0x01 interior node prefix mandated; verified at SHA-256 impl layer | ADR-001       |
+| ChainWitness quorum failure                | Insufficient witness N count or zone spread   | Elevated quorum (3-of-5) with explicit zone distribution documented in ADR             | ADR-001        |
+| ProofRevocation breaks chain               | Proof row deleted rather than revoked         | ProofRevocation surface: no DELETE verb; revocation appends to WitnessLedger           | Sovereign doctrine |
+| AnchorCompactor over-accumulation          | No scale triggers; fixed batch size           | Scale triggers at 2x batch size; leader election dual-instance; SLO extension protocol | ADR-002        |
+| HashChainLedger tamper undetected          | No periodic integrity check                   | Daily incremental integrity check by KoreChain.Validators; Sentinel alert on failure    | Sovereign doctrine |
+| ProofRetentionPolicy enforcement failure   | Compactor and retention policy in same module | Separation: KoreChain.Validators holds ProofRetentionPolicy; KoreChain cannot self-clear | Sovereign doctrine |
+| KoreChain / Validators co-location         | Cost pressure circumventing invariant         | Architectural invariant verified at provision time; co-location fails deployment gate   | ADR-001        |
+| ForensicReplayKit unavailable at DR        | Single instance in primary failure domain     | Second ForensicReplayKit deployed outside primary domain; 4-hour downtime SLA           | ADR-003        |
