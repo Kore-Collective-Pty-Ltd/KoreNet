@@ -1,9 +1,9 @@
 PAYMENT SLIP — Standard Bank of South Africa
 ============================================================
-Date: 2026-04-28 17:42:00 UTC
+Date: 2026-04-28 21:31:13 UTC
 Payment Reference: MX-20260428-SBZAZAJJ-BWLINANX-1BZAR
-UETR: 336d4f42-8388-4d6b-91fe-d8d338c02a19
-KoreID: KORE-SBSA-BWLNA-04282657/32B9-3F42
+UETR: 9003bcb1-c68e-44b0-9b44-437dc969227c
+KoreID: KORE-SBSA-BWLNA-04282609/5595-AEC2
 Amount: ZAR 1,000,000,000.00
 Amount In Words: ONE BILLION SOUTH AFRICAN RAND ONLY
 Payer: KORE COLLECTIVE PTY LTD
@@ -15,6 +15,6 @@ Beneficiary Bank: Bank Windhoek Limited (BWLINANX)
 Settlement Type: T+0 OmniFinal-MX GFO 35/36
 Purpose Code: SOVEREIGN_GRANT
 Reference: Kore Collective
-Escrow ID: ESC-20260428-575D32A9C20B
-Risk Classification: International
-Status: EXECUTED
+Escrow ID: ESC-20260428-E82693090BC3
+Risk Classification: INSTITUTIONAL / SOVEREIGN
+Status: DISPATCHED
