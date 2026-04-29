@@ -113,9 +113,18 @@
     }
   },
   "lick_attestation": {
-    "signature": "VOS7Vgw539wTtdP7VbjM3GHrAK5RQmScIqxvW2+da9k=",
-    "signed_at": "2026-04-28T03:48:49.444890Z",
-    "digest": "56942f86fcc0fc39186d9af717be4b4d7033cec5772a2a592e18c9db45db0a75",
+    "signature": "YAQiwfS+OfPntZA2RsTrmygIp59clIWZaKt+osQpJoE=",
+    "signed_at": "2026-04-29T02:22:31.633198Z",
+    "digest": "8b925ce3e7d0bd289253242fe11b988a1cae2cb587185633fb617de25b780e1d",
     "sign_method": "hmac-sha256-lick-v7"
+  },
+  "bundle_cover": {
+    "filename": "KoreNation_Sovereign_Bundle_Cover_KNSB-20260429022231-ADB35DE7.pdf",
+    "path": "C:\\Code\\KoreNet\\KoreNet\\Scripts\\sovereignty_proof\\sovereignty_proof_output\\KoreNation_Sovereign_Bundle_Cover_KNSB-20260429022231-ADB35DE7.pdf",
+    "bundle_id": "KNSB-20260429022231-ADB35DE7",
+    "sha256": "5c623e68c1d8ee4e3188c9e0bfc44377f04d4570ba559cc64a6b3a19384b2354",
+    "lick_hash": "54f0154fbbecf7c66597f06999323b8abc8bffc15ad21d1c0579dc790c880335",
+    "issued_at": "2026-04-29T02:22:31.633108Z",
+    "total_documents": 10
   }
 }

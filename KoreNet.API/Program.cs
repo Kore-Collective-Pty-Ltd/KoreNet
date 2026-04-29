@@ -2237,6 +2237,13 @@ app.Use(async (context, next) =>
                 return;
             }
 
+            if (context.Request.Path.StartsWithSegments("/api/v1/coreledger"))
+            {
+                logger2.LogWarning($"LICK auth bypassed for coreledger endpoint - controller handles own LICK validation via LickSigner");
+                await next();
+                return;
+            }
+
             // Allow GBCC authority endpoints through for FPA manual credit and TOEB escalation
             if (context.Request.Path.StartsWithSegments("/api/gbcc/authority/fpa") ||
                 context.Request.Path.StartsWithSegments("/api/gbcc/authority/toeb") ||

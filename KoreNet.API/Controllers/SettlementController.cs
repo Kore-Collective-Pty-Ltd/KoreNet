@@ -6,6 +6,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
+using ComprehensiveSettlementRequestModel = KoreNet.API.Models.ComprehensiveSettlementRequest;
+using ComprehensiveSettlementResultModel = KoreNet.API.Models.ComprehensiveSettlementResult;
 using Microsoft.AspNetCore.Mvc;
 using Fabric.Data.Repositories;
 using Fabric.Data.Entities;
@@ -25,6 +27,7 @@ namespace KoreNet.API.Controllers
         private readonly IVaultHandler _vaultHandler;
         private readonly ITreasuryBookingPostQueryService _treasuryBookingPostQueryService;
         private readonly IAtomicSettlementService _atomicSettlementService;
+        private readonly ISettlementOrchestrator _settlementOrchestrator;
         private readonly ILogger<SettlementController> _logger;
 
         public SettlementController(
@@ -34,6 +37,7 @@ namespace KoreNet.API.Controllers
             IVaultHandler vaultHandler,
             ITreasuryBookingPostQueryService treasuryBookingPostQueryService,
             IAtomicSettlementService atomicSettlementService,
+            ISettlementOrchestrator settlementOrchestrator,
             ILogger<SettlementController> logger)
         {
             _svc = svc;
@@ -42,6 +46,7 @@ namespace KoreNet.API.Controllers
             _vaultHandler = vaultHandler;
             _treasuryBookingPostQueryService = treasuryBookingPostQueryService;
             _atomicSettlementService = atomicSettlementService;
+            _settlementOrchestrator = settlementOrchestrator;
             _logger = logger;
         }
 
@@ -324,26 +329,29 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                var atomicSettlement = await _atomicSettlementService.ExecuteAtomicSettlementAsync(
-                    new AtomicSettlementExecutionRequest
+                var orchestratorResult = await _settlementOrchestrator.ExecuteAsync(
+                    new ComprehensiveSettlementRequestModel
                     {
                         SettlementId = request.SettlementId ?? request.KoreId,
-                        ObligeeAmount = request.Amount,
-                        LenderAmount = 0m,
+                        TotalAmount = request.Amount,
                         Currency = request.Currency,
-                        SourceAddress = request.SourceAccount,
-                        ObligeeAddress = request.DestinationAccount,
-                        DestinationChain = "KoreSettlement"
+                        SettlementType = "ATOMIC",
+                        RequireAtomicSettlement = true,
+                        TransactionReferences = new List<string> { request.KoreId },
+                        RunReconciliation = true,
+                        GenerateReports = true,
+                        IncludeProofOfReserves = true,
+                        IncludeCertificates = true
                     });
 
-                if (!atomicSettlement.Success)
+                if (!orchestratorResult.Success)
                 {
-                    _logger.LogWarning("Atomic settlement preflight failed for {SettlementId}: {Status}", request.SettlementId ?? request.KoreId, atomicSettlement.Status);
+                    _logger.LogWarning("Settlement orchestration failed for {SettlementId}: {Errors}", request.SettlementId ?? request.KoreId, string.Join("; ", orchestratorResult.Errors));
                     return StatusCode(502, new
                     {
-                        error = "Atomic settlement initiation failed",
-                        status = atomicSettlement.Status,
-                        details = atomicSettlement.ErrorMessage
+                        error = "Settlement orchestration failed",
+                        status = orchestratorResult.Status,
+                        details = string.Join("; ", orchestratorResult.Errors)
                     });
                 }
 
@@ -361,9 +369,10 @@ namespace KoreNet.API.Controllers
                     Metadata = JsonSerializer.Serialize(new
                     {
                         koreId = request.KoreId,
-                        atomicSettlementId = atomicSettlement.TransactionId,
+                        orchestratorSettlementId = orchestratorResult.SettlementId,
                         sourceAccount = request.SourceAccount,
                         destinationAccount = request.DestinationAccount,
+                        ledgersSettled = orchestratorResult.LedgerResults.Count,
                         initiatedAt = DateTime.UtcNow
                     })
                 };
@@ -377,7 +386,7 @@ namespace KoreNet.API.Controllers
                 {
                     settlementId = created.Id,
                     koreId = request.KoreId,
-                    atomicSettlementId = atomicSettlement.TransactionId,
+                    orchestratorSettlementId = orchestratorResult.SettlementId,
                     status = "PENDING_SETTLEMENT",
                     message = "Settlement initiated successfully",
                     createdAt = created.CreatedAt
