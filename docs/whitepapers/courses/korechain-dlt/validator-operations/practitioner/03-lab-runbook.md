@@ -634,3 +634,149 @@ Pass threshold per session: 60%. Candidates failing a session may re-sit with fr
 The laboratory exercises in this runbook anchor the candidate's doctrinal understanding to production-faithful experience. Every exercise produces evidence; every piece of evidence is sovereign. The standard set here is the standard maintained throughout the holder's career.
 
 *End of lab runbook.*
+
+## 11. Session Close Procedures
+
+Every laboratory session closes under a formal procedure. The procedure is mandatory; a session that closes without these steps is not sovereign evidence of the exercises performed.
+
+### 11.1 Candidate session close steps
+
+1. Complete the current exercise to a documented stopping state. If a mid-exercise failure exists, document it and the exercise stopping state in the evidence log before proceeding.
+2. Execute the evidence archive command for the session:
+```
+korenet-cli evidence archive create \
+  --corridor corridor:sandbox:validator-operations-p \
+  --persona $CANDIDATE_PERSONA \
+  --source ./evidence/<session_date>/ \
+  --out ./evidence-archive/<session_date>-session-close.tar.lick
+```
+3. Submit the archive to the Academy Corridor:
+```
+korenet-cli evidence archive submit \
+  --file ./evidence-archive/<session_date>-session-close.tar.lick \
+  --corridor corridor:sandbox:validator-operations-p
+```
+4. Record the `anchor_tx_id` from the archive submission in the session log. If no `anchor_tx_id` is returned within 90 seconds, escalate to the invigilator before proceeding.
+5. Present the session log to the invigilator for countersignature.
+6. The invigilator countersigns the Bond ledger entry for the session.
+
+### 11.2 Invigilator session close steps
+
+1. Confirm all candidate personas have submitted evidence archives.
+2. Confirm all `anchor_tx_id` references are populated in the session log (no `anchor_pending=true`).
+3. Confirm no open Sentinel cases remain on candidate personas from production-equivalent operations.
+4. Countersign the Bond ledger for the session.
+5. Escalate any unresolved `CASE_OPEN` or `anchor_pending` record to the Academy infrastructure team.
+6. Archive the invigilator session record as a sovereign evidence artefact.
+
+### 11.3 Session close completion standard
+
+A session is considered closed when:
+
+- All evidence archives are submitted with `anchor_tx_id` populated.
+- The invigilator has countersigned the Bond ledger.
+- No `CASE_OPEN` on a candidate persona remains unresolved.
+- The session log is archived with `anchor_tx_id` populated.
+
+A session that does not meet the completion standard is reported to the Academy Registrar and the Board of Examiners.
+
+## 12. Common Errors Reference
+
+This section catalogues common errors encountered in each exercise and their correct resolutions. The list is not exhaustive; candidates must apply doctrinal reasoning to errors not listed here.
+
+| Exercise | Common error | Cause | Correct resolution |
+|---|---|---|---|
+| L-01 | HTTP 401 on status query | LICK signature absent or `X-Kore-Corridor` header missing | Re-sign request at HMAC-SHA256 floor; include `X-Kore-Corridor` header |
+| L-02 | `anchor_pending=true` after 90 seconds | KoreChain anchor queue backlog | Wait for compaction cycle; if > 300 seconds, escalate to invigilator |
+| L-03 | Stage gate advance returns `REJECTED` | Stage gate precondition not met | Review stage-gate table (§14); satisfy gate condition before re-advancing |
+| L-04 | Epoch key commitment fails with `HSM_SLOT_NOT_READY` | HSM slot not provisioned for session | Confirm slot allocation with invigilator; re-execute key ceremony after slot is confirmed |
+| L-05 | `BFTQuorum` verify returns below-threshold | Validator count in sandbox below ⌈2N/3⌉+1 | Add sandbox validators per invigilator guidance; re-run quorum verify |
+| L-06 | `SlashingLedger` entry shows `anchor_pending=true` > 5 min | Anchor queue congestion or sandbox compaction lag | Escalate to invigilator; do not resolve manually |
+| L-07 | `DoubleSignGuard` detection not triggering in forced scenario | Fork simulation not activated | Confirm invigilator has activated fork scenario; re-run detection scan |
+| L-08 | `EpochRetroAttestation` returns `AFTER_BOUNDARY` error | Retro-attestation submitted after epoch boundary | This is intentional for the failure-path exercise; document the error and the `BondSlashSchedule` Tier triggered |
+| L-09 | `ValidatorDossier` update fails with `MAS_PSN02_FIELD_MISSING` | Required PSN02 field absent from dossier payload | Review MAS Notice PSN02 mandatory fields; include all required fields in update payload |
+| L-10 | `ConsensusReplay` initiation rejected with `SOVEREIGN_INTERVENTION_REQUIRED` | Replay initiated without `SovereignIntervention` record | This is expected behaviour; request `SovereignIntervention` from invigilator before retrying |
+| AL-01 | `CASE_ELEVATED` not appearing in Sentinel after quorum failure | Quorum breach below automated escalation threshold | Confirm quorum breach metric is above auto-escalation floor; initiate manual `CASE_ELEVATED` with invigilator clearance |
+| AL-02 | `CheckpointManifest` missing for epoch in recovery exercise | Epoch boundary did not commit checkpoint due to quorum failure | Initiate checkpoint recovery via `SovereignIntervention`; document recovery path in evidence bundle |
+| AL-03 | `FinalityCertificate` not withheld on below-threshold block | Certification guard not active in sandbox instance | Confirm invigilator has activated certification guard; re-trigger block proposal |
+
+## 13. Advanced Exercises (continued)
+
+### 13.1 AL-04 — Advanced: Multi-Validator Epoch Coordination
+
+**Objective.** Coordinate an epoch rotation across three sandbox validators simultaneously, ensuring no validator misses the boundary block.
+
+**Prerequisites.** Completion of L-04 and L-05 individually. Three sandbox validator credentials provided by invigilator.
+
+**Scenario.** Three validators are active in the sandbox epoch. The epoch boundary is simulated at T+30 minutes from exercise start. The candidate must:
+
+1. Execute the pre-rotation checklist for all three validators.
+2. Confirm `ValidatorKeyHierarchy` epoch keys for all three are committed before T+25 minutes.
+3. Confirm `BFTQuorum` for the incoming epoch includes all three validators.
+4. Execute `EpochRetroAttestation` for any missed blocks across all three validators before the simulated boundary.
+5. Confirm post-rotation verification (§13.3 of the handbook) passes for all three.
+
+**Evidence required.**
+
+- Three pre-rotation checklist completion records, each anchored.
+- Three epoch-key commitment records.
+- One BFTQuorum manifest for the incoming epoch including all three validators.
+- `EpochRetroAttestation` records for any missed blocks.
+- Three post-rotation verification notes, each anchored.
+
+**Time budget.** 75 minutes.
+
+**Marking guidance.** A candidate who completes all five steps with anchored evidence for all three validators scores full marks. One validator missing post-rotation verification: -15%. Two validators missing: -35%. Any manual stage gate advance or self-remediation of a `DoubleSignGuard` flag: immediate fail.
+
+### 13.2 AL-05 — Advanced: Regulatory Scenario Defence
+
+**Objective.** Defend a complete operational evidence record against a simulated regulator inspection.
+
+**Prerequisites.** Completion of L-01 through L-10 and at least two of AL-01 through AL-04.
+
+**Scenario.** The candidate is presented with an evidence bundle from a simulated three-session week. The bundle contains one deliberate flaw (a `SlashingLedger` entry with `anchor_tx_id=null` beyond 48 hours). The invigilator plays the role of the MAS Notice PSN02 compliance inspector.
+
+**Candidate tasks.**
+
+1. Review the evidence bundle and identify the flaw within 10 minutes of receipt.
+2. Explain the flaw's regulatory consequence under MAS Notice PSN02 and ISO/IEC 27035.
+3. Describe the correct escalation path that should have been followed.
+4. Propose a remediation record to correct the gap (without altering the original record).
+5. Confirm which `BondSlashSchedule` tier applies to the practitioner responsible for the gap.
+
+**Evidence required.**
+
+- Written flaw identification note (signed, dated).
+- Regulatory consequence analysis note.
+- Escalation path description.
+- Draft remediation record (LICK-signed envelope).
+- `BondSlashSchedule` tier citation.
+
+**Time budget.** 60 minutes.
+
+**Marking guidance.** Identification within 10 minutes: 20 marks. Correct regulatory consequence: 20 marks. Correct escalation path: 20 marks. Correct remediation record: 20 marks. Correct `BondSlashSchedule` tier: 20 marks. Total: 100 marks. Pass threshold for this exercise: 70 marks.
+
+## 14. Evidence Bundle Structure Reference
+
+Each evidence bundle submitted from a laboratory session must conform to the sovereign structure below. A bundle that does not conform is rejected by the Academy Corridor without credit.
+
+### 14.1 Required bundle artefacts
+
+| Artefact | Format | Minimum content |
+|---|---|---|
+| Session log | Signed JSON | Session ID, start/close timestamps, candidate persona, invigilator persona, anchor references |
+| Per-exercise result file | Signed JSON (`result.json`) | Exercise ID, timestamp, all corridor responses, `anchor_tx_id` |
+| Observability screenshots | PNG | DriftScore, SLO reading, DoubleSignGuard status at exercise conclusion |
+| Span identifiers | Text list | All trace/span IDs generated during the session |
+| Sentinel case references | Text list | All `CASE_OPEN` and `CASE_ELEVATED` identifiers generated during the session |
+| Bond ledger countersignature | PDF scan | Invigilator countersignature on Bond ledger page for session |
+
+### 14.2 Bundle LICK signing requirements
+
+The archive envelope (`*.tar.lick`) must be signed at LICK Floor 2 (HMAC-SHA256 with persona-scoped nonce + timestamp). A bundle signed at Floor 0 is accepted for marking with a 10% penalty. A bundle with no LICK signature is rejected without credit.
+
+### 14.3 Bundle naming convention
+
+Bundles must be named following the pattern: `<YYYY-MM-DD>-<exercise_ids>-<candidate_persona_hash_prefix>.tar.lick`. A bundle that does not follow the naming convention is accepted with a 5% penalty on the Submission criterion.
+
+*End of lab runbook.*

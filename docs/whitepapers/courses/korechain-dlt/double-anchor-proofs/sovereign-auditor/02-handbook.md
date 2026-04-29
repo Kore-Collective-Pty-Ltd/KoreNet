@@ -1078,4 +1078,325 @@ The re-affirmation is recited in the presence of the Registrar or a delegated Le
 
 The re-affirmation is LICK-signed and recorded on the Bond ledger.
 
-## TEST SECTION
+
+## 21. Regulatory Certification Reference Table
+
+### 21.1 Purpose of the table
+
+The table maps each of the eleven sovereign proof concepts to the regulatory anchor that governs it, the certification requirement that applies, and the audit test procedure the Sovereign Auditor employs to verify compliance. Candidates must be able to recall this mapping in full; the examiner may present a concept and require the candidate to supply the regulatory anchor, the certification requirement, and the audit test procedure without prompting.
+
+### 21.2 Concept-to-regulation matrix
+
+| Concept | Module | Regulatory Anchor | Certification Requirement | Audit Test Procedure |
+|---|---|---|---|---|
+| DoubleAnchorReceipt | KoreChain | ISO 20022; ISO/IEC 27037 | Every sovereign event recorded as atomic pair: DB write + chain anchor; both fields populated; LICK-signed | Retrieve 500-record stratified sample; verify `db_write_id` and `chain_anchor_tx_id` both non-null; confirm LICK signature resolves to issuing sovereign persona |
+| MerkleRoot | KoreChain | RFC 6962; NIST SP 800-107 | Root committed every ≤15 min; `anchor_tx_id` non-null; SHA-256 leaf construction | Retrieve all MerkleRoot records for the audit period; count gaps > 15 min; verify SHA-256 construction on 3 sampled blocks via ForensicReplayKit |
+| InclusionProof | KoreChain.Validators | RFC 6962; ISO/IEC 27037 | Merkle path mathematically verified for every sampled leaf; proof metadata complete | Traverse proof path for 50 sampled DoubleAnchorReceipt records via ForensicReplayKit; confirm every path resolves to the committed MerkleRoot |
+| ExclusionProof | KoreChain.Validators | RFC 6962; ISO/IEC 27037 | Proof issued only against a committed (anchored) root; metadata complete | Retrieve all ExclusionProof records; verify each references a root with non-null `anchor_tx_id`; confirm `issued_at` > root `anchored_at` |
+| ProofRetentionPolicy | KoreChain; PostgreSQL (Fabric.Data) | ISO/IEC 27037; Basel Committee | Policy present for every active asset class; minimum retention ≥ 2,555 days; no expired artefact without a renewal record | Retrieve all ProofRetentionPolicy records; confirm `minimum_retention_days ≥ 2555` for each; identify artefacts with `expiry_date < audit_date` lacking a renewal record |
+| ProofRevocation | KoreChain | ISO 20022; ISO/IEC 27037 | Revocation authorised by a persona holding sovereign-revocation authority; reason code documented; downstream notification within 300 s SLO | Retrieve all ProofRevocation records; verify `authorised_by` persona authority; verify `downstream_notified_at` ≤ `revoked_at` + 300 s |
+| AnchorCompactor | KoreChain | RFC 6962; NIST SP 800-107 | Epoch state machine terminates in `COMMITTED` or `SKIPPED`; no epoch in `PENDING` or `PARTIAL` beyond 90 s SLO | Retrieve AnchorCompactor epoch log; count epochs not in terminal state; verify any `PARTIAL` or `PENDING` epoch aged > 90 s is recorded as a deficiency |
+| ChainWitness | KoreChain.Validators | ISO/IEC 27037; RFC 6962 | Witness count ≥ required quorum for every committed block; witness signatures resolve to active roster; rotation recorded | Retrieve ChainWitness records for all sampled blocks; verify `witness_count ≥ required_quorum`; verify each witness signature resolves to a persona in the active roster at commitment time |
+| HashChainLedger | KoreChain; PostgreSQL (Fabric.Data) | NIST SP 800-107; ISO/IEC 27037 | Chain continuity unbroken; each entry's `prev_hash` matches the preceding entry's `record_hash` | Retrieve full HashChainLedger for the audit period; execute ForensicReplayKit hash chain integrity pass; confirm zero broken links |
+| RootCommitSchedule | KoreChain | RFC 6962 | Schedule cadence ≤ 15 min; no scheduled slot missed without a recorded `SKIPPED` reason code | Retrieve RootCommitSchedule execution log; confirm every scheduled slot has a MerkleRoot record or a `SKIPPED` record with reason code |
+| ForensicReplayKit | KoreChain.Validators | ISO/IEC 27037; NIST SP 800-107 | Kit produces deterministic output for same inputs; all sampled paths verified; replay log retained with audit bundle | Execute `ForensicReplayKit.replay` on 50 sampled DoubleAnchorReceipt records; confirm output matches on-chain committed roots; retain replay log as audit evidence |
+
+### 21.3 Notes on regulatory provisions cited
+
+**ISO 20022 (asset tokenisation messaging).** ISO 20022 governs the structure and semantic content of anchor receipts. A DoubleAnchorReceipt that omits a required ISO 20022 field is non-compliant and constitutes a sovereign finding. ProofRevocation records must likewise conform to the ISO 20022 cancellation message structure where they relate to tokenised asset records.
+
+**Basel Committee (cryptoasset prudential treatment).** The Basel Committee framework governs the capital treatment implications of proof infrastructure failures. A corridor with persistent MerkleRoot anchoring gaps may attract heightened regulatory capital requirements for relying institutions. ProofRetentionPolicy deficiencies are particularly relevant: loss of proof artefacts beyond the retention horizon may preclude a loss-given-default calculation in a dispute.
+
+**NIST SP 800-107 (hash function security recommendations).** NIST SP 800-107 governs the selection and use of hash algorithms. The Kore Nation uses SHA-256 throughout the double-anchor corridor. The auditor verifies that no legacy algorithm (MD5, SHA-1) appears in any proof artefact. A hash algorithm downgrade constitutes a Critical finding regardless of its impact on mathematical correctness.
+
+**RFC 6962 (Certificate Transparency, Merkle tree patterns).** RFC 6962 provides the normative specification for Merkle tree structure. The auditor uses this specification as the reference against which ForensicReplayKit output is interpreted. Any deviation from RFC 6962 leaf-hash or path-hash construction constitutes a structural defect. The auditor must be able to explain the RFC 6962 Merkle tree construction rules from first principles.
+
+**ISO/IEC 27037 (digital evidence handling).** ISO/IEC 27037 governs the chain-of-custody requirements for all proof artefacts from production event through audit bundle submission. The LICK signature on every proof artefact is the sovereign instrument by which ISO/IEC 27037 custody requirements are discharged. Any artefact with a broken or absent LICK signature is a chain-of-custody defect regardless of its mathematical validity.
+
+## 22. Additional Worked Audit Examples
+
+### 22.1 Example — AnchorCompactor epoch state-machine audit
+
+#### 22.1.1 Scenario
+
+During a mid-cycle spot check, the Sovereign Auditor audits the AnchorCompactor module for a 48-hour window. The corridor processes events at approximately 1,200 per minute; the AnchorCompactor groups them into epochs of 500 events. Expected epochs: approximately 3,456. The engineer reports three epochs were left in `PARTIAL` state during a maintenance window on 2025-04-01T03:00:00Z–03:45:00Z.
+
+#### 22.1.2 Evidence collection
+
+```bash
+korecli double-anchor-proofs anchor-compactor epoch-log \
+  --corridor corridor:production:double-anchor-proofs \
+  --from 2025-04-01T00:00:00Z \
+  --to 2025-04-02T23:59:59Z \
+  --states PENDING,PARTIAL,COMMITTED,SKIPPED,FAILED \
+  --out ./audit/spot-2025-04-01/epoch-log.json
+```
+
+The result contains 3,454 epoch records. Of these: 3,449 are `COMMITTED`; 3 are `PARTIAL` (sequence numbers 1,024–1,026, aged 47–53 minutes); 2 are `SKIPPED`. Sequence numbers 1,438 and 1,439 are absent.
+
+#### 22.1.3 Findings
+
+1. **PARTIAL epoch state — epochs 1,024–1,026 (High, aggregated).** Three consecutive epochs are in `PARTIAL` state well beyond the 90-second intra-operation SLO. Aggregated as a single High finding because all three share the same maintenance-window root cause. Regulatory anchors: RFC 6962 §2.1; NIST SP 800-107 §4.
+
+2. **Missing sequence numbers 1,438 and 1,439 (High, pending escalation).** Two epoch records are absent from the log. An absent record is treated as a Critical candidate; classified High pending operator investigation, which must be completed within 24 hours. Regulatory anchor: ISO/IEC 27037 §8.3 (evidence completeness).
+
+#### 22.1.4 Opinion issued
+
+Qualified Opinion for the 48-hour window. Block range [1,024–1,026] and epochs at sequence [1,438–1,439] excluded from downstream relying-party certificates pending remediation and supplemental opinion.
+
+#### 22.1.5 Lessons
+
+Aggregation of consecutive `PARTIAL` epochs is appropriate when a common root cause is documented. The auditor must record the aggregation rationale explicitly. Missing sequence numbers are qualitatively distinct from failed epochs: an absent record leaves chain integrity unverifiable and is escalated irrespective of classification.
+
+---
+
+### 22.2 Example — ChainWitness roster audit
+
+#### 22.2.1 Scenario
+
+The Sovereign Auditor reviews ChainWitness records for a 30-day production period (2025-03-01 to 2025-03-31). The corridor requires a minimum quorum of three witnesses per committed MerkleRoot block. A roster rotation on 2025-03-15 replaced two of five witnesses. The auditor must verify: (a) `witness_count ≥ 3` for every block; (b) the rotation is properly recorded; (c) no witness signature references a persona outside the active roster at commitment time.
+
+#### 22.2.2 Evidence collection
+
+```bash
+korecli double-anchor-proofs chain-witness list \
+  --corridor corridor:production:double-anchor-proofs \
+  --from 2025-03-01T00:00:00Z \
+  --to 2025-03-31T23:59:59Z \
+  --out ./audit/q1-2025/chainwitness-log.json
+
+korecli double-anchor-proofs chain-witness roster-history \
+  --corridor corridor:production:double-anchor-proofs \
+  --out ./audit/q1-2025/chainwitness-roster-history.json
+```
+
+The log contains 2,880 records. The roster history shows: five witnesses from 2025-03-01 to 2025-03-14 23:59:59; three witnesses from 2025-03-15 00:00:00 (quorum exactly met).
+
+#### 22.2.3 Findings
+
+1. **Witness count = 2 for blocks at 2025-03-15T00:00:00Z–00:45:00Z (Critical).** Four blocks were committed immediately after the rotation before the new witnesses completed LICK key registration. Below-quorum is a Critical finding regardless of operational intent. Regulatory anchor: ISO/IEC 27037 §8 (witness integrity).
+
+2. **Departed-persona signature on post-rotation blocks (High).** Three blocks at 2025-03-15T01:00:00Z–01:30:00Z carry a witness signature from `persona:kn:chainwitness:001`, which left the roster at 2025-03-14 23:59:59. A departed-persona signature on a post-rotation block is an evidence integrity defect. Regulatory anchor: ISO/IEC 27037 §7.2.
+
+3. All remaining 2,873 blocks have `witness_count ≥ 3` and all signatures resolve to active roster members. No further findings.
+
+#### 22.2.4 Opinion issued
+
+Qualified Opinion with Critical exception for the four-block sub-quorum window. The four blocks are treated as unattested for downstream relying-party purposes until supplemental attestation is obtained.
+
+#### 22.2.5 Lessons
+
+Roster rotations must be timed to avoid sub-quorum windows. The Sovereign Auditor records the evidence of any gap without prescribing operational procedures. Zero tolerance applies to sub-quorum blocks: even one is a Critical finding irrespective of intent.
+
+---
+
+### 22.3 Example — ExclusionProof audit against a late-anchored root
+
+#### 22.3.1 Scenario
+
+A dispute arises in which a counterparty claims that sovereign event leaf hash `a3f7...b9e2` was excluded from the committed MerkleRoot for block sequence 4,712. The Sovereign Auditor must: (a) verify block 4,712 has a committed root; (b) verify the ExclusionProof mathematically; and (c) determine whether the proof was issued before or after the root was anchored on-chain.
+
+#### 22.3.2 Evidence collection
+
+```bash
+korecli double-anchor-proofs merkle-root get \
+  --corridor corridor:production:double-anchor-proofs \
+  --block-seq 4712 \
+  --out ./audit/dispute-4712/merkle-root.json
+
+korecli double-anchor-proofs exclusion-proof get \
+  --corridor corridor:production:double-anchor-proofs \
+  --leaf-hash a3f7...b9e2 \
+  --block-seq 4712 \
+  --out ./audit/dispute-4712/exclusion-proof.json
+
+korecli double-anchor-proofs forensic-replay verify-exclusion \
+  --corridor corridor:production:double-anchor-proofs \
+  --block-seq 4712 \
+  --leaf-hash a3f7...b9e2 \
+  --root-file ./audit/dispute-4712/merkle-root.json \
+  --out ./audit/dispute-4712/exclusion-replay.json
+```
+
+Inspection reveals: `anchor_tx_id = NULL` at the time the ExclusionProof was issued. The root was anchored 37 minutes later. The ForensicReplayKit confirms the exclusion proof path is mathematically correct but flags the temporal ordering defect.
+
+#### 22.3.3 Findings
+
+1. **ExclusionProof issued against an unanchored root (High).** The proof was issued before the root attained sovereign finality. Doctrine requires exclusion proofs to reference only committed (on-chain anchored) roots. The mathematical correctness of the proof is noted as a mitigating factor but does not resolve the finding. Regulatory anchors: RFC 6962 §3; ISO/IEC 27037 §9.1.
+
+#### 22.3.4 Expert statement issued
+
+The auditor issues an expert statement (dispute engagement, not full audit opinion) noting: (a) the ExclusionProof is mathematically valid as of issuance; (b) it was issued against an unanchored root and therefore lacked sovereign finality at that time; (c) the subsequent root anchoring means the proof is recoverable as valid, but the temporal ordering defect is a matter of record. The expert statement is LICK-RSA-4096 signed and filed with the dispute record.
+
+#### 22.3.5 Lessons
+
+Mathematical correctness and sovereign validity are distinct properties. A proof may satisfy RFC 6962 path construction but fail the temporal ordering requirement. The auditor must always compare `issued_at` on an ExclusionProof with the `anchored_at` timestamp on the referenced root. An exclusion proof issued before anchoring is a High finding regardless of subsequent anchoring events.
+
+## 23. Glossary Addendum
+
+The following terms supplement the main glossary in §16. They are introduced in §§21–22 and are examinable.
+
+**Aggregation (of findings).** The practice of recording multiple related deficiencies as a single finding in the findings register, where all deficiencies share a demonstrably common root cause, are contiguous in time or sequence, and are collectively material to the same sovereign pillar. The aggregate finding carries the highest severity of its constituent deficiencies. Aggregation must be explicitly justified; individual sub-findings must appear as entries under the aggregate.
+
+**Asset-class retention schedule.** A ProofRetentionPolicy specification for a particular asset class defining the minimum retention period for all associated proof artefacts. The sovereign minimum is 2,555 days (7 years) for all classes; individual asset classes may carry longer requirements where the underlying regulatory regime demands it.
+
+**Block sequence number.** A monotonically increasing integer assigned to each block of sovereign events grouped by the AnchorCompactor. Block sequence numbers are the primary key for MerkleRoot records and the shared reference key in ChainWitness, InclusionProof, and ExclusionProof records.
+
+**Committed state (AnchorCompactor).** The terminal success state of an AnchorCompactor epoch, indicating that the block has been grouped, the MerkleRoot constructed, and the root anchored on-chain with a non-null `anchor_tx_id`. An epoch that does not reach `COMMITTED` or `SKIPPED` within the intra-operation SLO of 90 seconds is a deficiency.
+
+**Compaction epoch.** The unit of AnchorCompactor processing: a discrete grouping of sovereign events into a block, followed by MerkleRoot construction and on-chain anchoring. Each epoch progresses through the state machine: `PENDING` → `PARTIAL` → `COMMITTED` (or `SKIPPED` / `FAILED`).
+
+**Departed persona.** A sovereign persona removed from an active roster whose key material or signatures may still appear in historical records. Signatures by a departed persona on records committed after the departure time are evidence integrity defects classified as High findings.
+
+**Dispute engagement.** An audit engagement conducted in response to a specific dispute rather than on a scheduled periodic basis. The product of a dispute engagement is an expert statement, not a full audit opinion. The Sovereign Auditor's Bond of Honour obligations apply equally to dispute engagements.
+
+**Exclusion proof temporal ordering.** The requirement that an ExclusionProof is issued only after the MerkleRoot it references has been anchored on-chain (`anchor_tx_id` non-null). A proof issued against an unanchored root lacks sovereign finality and constitutes a High finding, even if the proof path is mathematically correct.
+
+**Expert statement.** A formal written opinion issued by the Sovereign Auditor in a dispute engagement, addressing specific questions posed by the dispute resolution authority. It is LICK-RSA-4096 signed and is admissible as sovereign evidence. It is scoped to a specific question rather than covering a full audit period.
+
+**Forensic replay determinism.** The property of the ForensicReplayKit by which the same inputs always produce the same output. Determinism is required for Kit output to be admissible as sovereign evidence; any non-deterministic behaviour is a Critical finding against the corridor infrastructure.
+
+**Gap (RootCommitSchedule).** A scheduled slot in the RootCommitSchedule for which no MerkleRoot record or `SKIPPED` record exists. Gaps are High findings unless they fall within a pre-recorded maintenance window.
+
+**Hash chain integrity pass.** The result of a ForensicReplayKit traversal of the full HashChainLedger for an audit period, confirming every `prev_hash` field matches the preceding entry's `record_hash` with zero broken links. A hash chain integrity pass is a required deliverable in every standard audit engagement.
+
+**Maintenance window.** A pre-recorded period during which the corridor is permitted to operate in a degraded state (including `PARTIAL` or `SKIPPED` AnchorCompactor epochs) without those states constituting deficiencies, provided the window was recorded on the RootCommitSchedule in advance. A maintenance window does not retrospectively excuse sub-quorum ChainWitness blocks or ExclusionProofs issued against unanchored roots.
+
+**Missing sequence number.** A gap in the AnchorCompactor epoch sequence number series, indicating an epoch record that should exist but has no entry. Missing sequence numbers are escalated for operator investigation within 24 hours and are treated as potential Critical findings regardless of interim classification.
+
+**Prudential consequence.** A regulatory capital or supervisory action triggered by a persistent or severe proof infrastructure deficiency, relevant under the Basel Committee cryptoasset prudential framework. Critical findings in the double-anchor corridor must be assessed for prudential consequences and noted explicitly in the audit opinion.
+
+**Quorum (ChainWitness).** The minimum number of witnesses required to attest a committed MerkleRoot block, specified in the corridor configuration. A block with fewer witnesses than the required quorum carries a Critical finding regardless of the mathematical correctness of the proof.
+
+**Replay log.** The output file generated by a ForensicReplayKit execution, recording input parameters, intermediate hash computations, and the final verification result. The replay log must be retained as part of the audit bundle for the same retention period as the block it covers.
+
+**Roster history.** The record of all ChainWitness roster changes (additions, removals, rotations) with the effective timestamp of each change. The auditor uses the roster history to verify that every witness signature on a committed block was made by a persona in the active roster at commitment time.
+
+**Skipped state (AnchorCompactor).** The terminal state of an AnchorCompactor epoch that was not processed because the corridor was in a pre-recorded maintenance window or because the block contained zero events. A `SKIPPED` epoch must carry a reason code; absence of a reason code is a Medium finding.
+
+**Stratified sample.** A sampling method in which the audit population is divided into strata (by asset class, time period, or event type) and a proportional selection is drawn from each stratum. The standard sample size for DoubleAnchorReceipt verification is 500 records for a population exceeding 100,000.
+
+**Sub-quorum block.** A committed MerkleRoot block for which the ChainWitness count is below the corridor-defined quorum. Sub-quorum blocks are Critical findings and must be reported to the Board within 4 hours of discovery.
+
+**Temporal ordering defect.** Any deficiency in which an artefact was issued, recorded, or anchored in a sequence that violates sovereign doctrine. Common examples: ExclusionProof issued before root anchoring; ProofRevocation downstream notification sent after the 300-second SLO; MerkleRoot anchoring delayed beyond the 15-minute cadence.
+
+**Unattested block.** A committed MerkleRoot block excluded from downstream relying-party certificates because of one or more Critical witness findings, pending supplemental attestation or a remediated re-anchor.
+
+---
+
+*End of Handbook — KoreChain-DLT Double Anchor & Proofs Sovereign Auditor (KN-SA-DLT-DAP)*
+
+## 24. Examination Preparation and Self-Assessment
+
+### 24.1 Examination format summary
+
+The closed-book final examination (`KN-SA-DLT-DAP-EXAM`) carries 200 marks distributed across four sections. The pass mark is 75% (150/200); the distinction mark is 90% (180/200). The examination is three hours in duration and is LICK-RSA-4096 signed by the candidate at submission.
+
+| Section | Format | Marks | Weight |
+|---|---|---|---|
+| A — Short answer | 20 questions × 3 marks each | 60 | 30% |
+| B — Scenario analysis | 3 scenarios × variable marks | 70 | 35% |
+| C — Artefact inspection | 3 artefacts × 10 marks each | 30 | 15% |
+| D — Essay | 1 question × 40 marks | 40 | 20% |
+| **Total** | | **200** | **100%** |
+
+### 24.2 Concept coverage map
+
+Every concept in the double-anchor corridor is examinable in all four sections. The table below shows the minimum examination coverage expected per concept.
+
+| Concept | Section A | Section B | Section C | Section D |
+|---|---|---|---|---|
+| DoubleAnchorReceipt | 1–2 questions | 1 scenario appearance | Possible artefact | Possible essay angle |
+| MerkleRoot | 1–2 questions | 1 scenario appearance | Possible artefact | Likely essay angle |
+| InclusionProof | 1 question | 1 scenario appearance | Possible artefact | Possible essay angle |
+| ExclusionProof | 1 question | 1 scenario appearance | — | Possible essay angle |
+| ProofRetentionPolicy | 1 question | 1 scenario appearance | Possible artefact | Likely essay angle |
+| ProofRevocation | 1 question | 1 scenario appearance | — | Possible essay angle |
+| AnchorCompactor | 1 question | 1 scenario appearance | Possible artefact | — |
+| ChainWitness | 1 question | 1 scenario appearance | — | Possible essay angle |
+| HashChainLedger | 1 question | 1 scenario appearance | — | — |
+| RootCommitSchedule | 1 question | 1 scenario appearance | — | — |
+| ForensicReplayKit | 1 question | Appears in most scenarios | Possible artefact | Likely essay angle |
+
+### 24.3 Regulatory anchor recall requirements
+
+The Sovereign Auditor tier requires regulatory anchors to be recalled without prompting. Candidates must memorise the five anchors and their scope:
+
+1. **ISO 20022** — governs anchor receipt structure and tokenised asset message format.
+2. **Basel Committee** — governs prudential capital implications of proof failures and retention gaps.
+3. **NIST SP 800-107** — governs hash algorithm selection; mandates SHA-256; prohibits MD5 and SHA-1.
+4. **RFC 6962** — governs Merkle tree structure; mandates leaf-hash prefix; specifies path-hash concatenation order.
+5. **ISO/IEC 27037** — governs chain of custody; mandates LICK signature on every artefact; governs witness integrity.
+
+In examination, the candidate must be able to identify which regulatory anchor applies to a given finding and cite the relevant provision.
+
+### 24.4 Sovereign constants to recall
+
+The following numerical constants appear throughout the examination and must be recalled without reference:
+
+| Constant | Value |
+|---|---|
+| Intra-operation SLO | 90 seconds |
+| Inter-module SLO | 300 seconds |
+| RootCommitSchedule cadence | 15 minutes |
+| Minimum proof retention | 7 years (2,555 days) |
+| Board escalation window (Critical) | 4 hours |
+| Operator investigation window (missing sequence) | 24 hours |
+| Standard DoubleAnchorReceipt sample size | 500 records |
+| Standard InclusionProof sample size | 50 paths |
+| LICK HMAC algorithm | HMAC-SHA256 |
+| LICK signature algorithm | RSA-4096 |
+| Pass mark | 75% (150/200) |
+| Distinction mark | 90% (180/200) |
+
+### 24.5 Pre-examination self-assessment checklist
+
+Candidates should verify mastery of each item before sitting the examination.
+
+**Doctrinal foundations**
+
+- [ ] The candidate can define all eleven sovereign proof concepts from memory, including the module that owns each.
+- [ ] The candidate can explain the five sovereign pillars and map each concept to the pillar it supports.
+- [ ] The candidate can articulate the five regulatory anchors, cite the relevant provision for a given deficiency, and explain why deviation constitutes a sovereign finding.
+- [ ] The candidate can state all sovereign constants in §24.4 from memory.
+
+**Deficiency classification**
+
+- [ ] The candidate can correctly classify a deficiency as Critical, High, Medium, or Low given a described scenario.
+- [ ] The candidate can identify when aggregation of findings is appropriate and can articulate the aggregation rationale.
+- [ ] The candidate can explain the difference between a broken HashChainLedger and a missing AnchorCompactor sequence number, and why the latter may be more severe.
+
+**Opinion issuance**
+
+- [ ] The candidate can determine the correct opinion type (Unqualified, Qualified, Adverse, Scope Limitation) given a findings register.
+- [ ] The candidate understands that any Critical finding prevents an Unqualified Opinion and that a Qualified Opinion is issued when Critical or High findings are present but isolated and immaterial to corridor integrity.
+- [ ] The candidate can draft an expert statement for a dispute engagement, distinguishing it from a full audit opinion.
+
+**Regulatory reasoning**
+
+- [ ] The candidate can explain the Basel Committee prudential consequence of a persistent MerkleRoot anchoring gap.
+- [ ] The candidate can explain why ISO/IEC 27037 requires a LICK signature on every proof artefact and what a missing signature implies for chain of custody.
+- [ ] The candidate can recite the RFC 6962 Merkle tree leaf-hash and path-hash construction rules from first principles.
+- [ ] The candidate can explain what NIST SP 800-107 requires regarding hash algorithm downgrade and why a downgrade is always a Critical finding.
+
+**Practical skills**
+
+- [ ] The candidate can construct and interpret the commands in §§18, 22 to collect evidence for each of the three worked audit scenarios.
+- [ ] The candidate can interpret ForensicReplayKit output and identify a temporal ordering defect.
+- [ ] The candidate can verify a ChainWitness roster against a roster history and identify a departed-persona signature defect.
+- [ ] The candidate can verify an AnchorCompactor epoch log for PARTIAL/PENDING epochs and missing sequence numbers.
+
+### 24.6 Recommended examination strategy
+
+Candidates are advised to allocate examination time as follows:
+
+1. **Section A (60 marks, 30%).** Attempt all twenty questions. If uncertain, write the best available answer and mark for review. Do not leave blanks: a partial answer may receive partial credit; a blank cannot. Allocate 30 minutes.
+
+2. **Section B (70 marks, 35%).** Read all three scenarios before answering any. Identify which concepts are implicated in each scenario. Structure the response around: (a) findings identified; (b) severity classification; (c) regulatory anchor; (d) escalation action; (e) opinion or expert statement. Allocate 60 minutes.
+
+3. **Section C (30 marks, 15%).** For each artefact, read the JSON or log extract carefully before writing. Identify all fields present and absent. Classify any deficiency before writing the narrative. Allocate 30 minutes.
+
+4. **Section D (40 marks, 20%).** Read the essay question twice. Plan the response before writing. A well-structured plan with clear headings is valued above dense prose. The essay requires synthesis across multiple concepts and regulatory anchors; a response that addresses only one concept will not achieve a distinction. Allocate 30 minutes for planning and writing; reserve 10 minutes for review.
+
+5. **Review (10 minutes).** Review all sections for completeness. Verify that the LICK submission signature is applied before final submission.
+

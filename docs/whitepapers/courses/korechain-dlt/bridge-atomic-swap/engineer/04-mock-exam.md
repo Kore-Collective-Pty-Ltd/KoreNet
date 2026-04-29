@@ -669,6 +669,36 @@ The Board of Examiners provides each candidate with a written feedback report wi
 3. Recommended handbook sections and lab exercises for re-study.
 4. The minimum score in each section required to achieve an overall pass, given the candidate's profile.
 
+### 17.2 Re-sit candidacy record
+
+The Academy Registrar maintains a candidacy record for every examination sitting and re-sit.  The record includes: the candidate's anonymised identifier, the sitting date, the section scores, the overall score, and the formal outcome.  The candidacy record is retained for seven years under sovereign doctrine and may be referenced in Bond Court proceedings where the examination record is material to the matter.
+
+Candidates who believe their examination was marked in error may submit a formal marking review request within ten working days of receiving their feedback report.  The request must identify the specific section, the question number, and the candidate's contention with specific reference to the model answer in `04-mock-exam.md`.  The Lead Faculty and External Examiner review the request jointly.  Their determination is final within the first-instance Academy process; candidates who wish to pursue the matter further must do so through the Bond Court.
+
+A candidate's candidacy record — including all re-sit outcomes and any marking review determinations — forms part of their sovereign credential portfolio.  The portfolio is made available to the Board of Examiners, the Academy Registrar, and the Sovereign Auditor on request.  It is not shared with third parties without the candidate's written consent, except in Bond Court proceedings where the record is a sovereign instrument and disclosure is required by the Bond of Honour.
+
+### 17.3 Candidacy record format
+
+Each candidacy record entry contains the following fields, all required:
+
+| Field | Description |
+|---|---|
+| `candidate_id` | Anonymised UUIDv4 identifier for the candidate |
+| `sitting_date` | ISO 8601 date of the examination sitting |
+| `section_a_score` | Raw marks awarded for Section A (0–60) |
+| `section_b_score` | Raw marks awarded for Section B (0–72) |
+| `section_c_score` | Raw marks awarded for Section C (0–30) |
+| `section_d_score` | Raw marks awarded for Section D (0–40) |
+| `total_score` | Aggregate raw score (0–200) |
+| `percentage_score` | `total_score / 200 × 100`, rounded to one decimal place |
+| `outcome` | `PASS`, `DISTINCTION`, or `FAIL` |
+| `feedback_issued_date` | Date on which written feedback was issued to the candidate |
+| `sitting_type` | `FIRST`, `RESIT_1`, or `RESIT_2` |
+
+The candidacy record is sealed by the Lead Faculty within two working days of marking completion.  Sealed records may not be altered; corrections require a formal amendment process countersigned by the External Examiner.
+
+*End of examination document — full version including re-sit policy.  Credential: KN-E-DLT-BAS.  Pack reference: KN-CM-DLT-BAS-E-001.*
+
 Candidates who use the feedback report systematically and complete the recommended lab exercises before the re-sit consistently improve their scores.
 
 ### 17.2 Distinction on re-sit

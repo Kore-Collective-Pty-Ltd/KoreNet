@@ -719,3 +719,683 @@ The candidate completes this self-assessment without reference to notes. Any ite
 | 18 | Distinguish WITNESS-BREACH-CRITICAL from WITNESS-BREACH-PARTIAL | CRITICAL: quorum is zero (no signatures); PARTIAL: at least one signature but below threshold |
 
 The candidate who answers all eighteen items correctly and without hesitation is ready for the live examination.
+
+## 19. Failure-Mode-to-Audit-Finding Matrix
+
+The following matrix maps the failure modes guarded against by this track to their finding categories, default severities, override conditions, and escalation paths. The Sovereign Auditor applies this matrix to every anomaly identified during evidence review. No anomaly may receive a severity below the default unless a positive reclassification justification is documented in the working papers.
+
+| Failure mode | Default severity | Finding category | Override condition | Override severity | Escalation path |
+|---|---|---|---|---|---|
+| HTLC anchor missing (gap ≤ 60 min) | SEV-2 | ANCHOR-GAP | Gap > 60 minutes | SEV-1 | Board notification within 48 hours |
+| HTLC preimage absent from completed swap | SEV-1 | EVIDENCE-GAP-CRITICAL | None | SEV-1 | Board within 48 hours; KoreVault inspection required |
+| SwapState sequence gap: PENDING → COMPLETED, TIMELOCKED absent | SEV-2 | PROCESS-BREACH | TIMELOCKED anchor unretrievable | SEV-1 | Board investigation |
+| Claim accepted after ClaimProofWindow close | SEV-2 | PROCESS-BREACH | Accepted by corridor operator | SEV-2 + GOVERNANCE-BREACH | Compliance officer notification |
+| ClaimProofWindow shortened without Board ratification | SEV-2 | GOVERNANCE-BREACH | None | SEV-2 | Board review |
+| ReentrancyGuard invocation without HTLC reference | SEV-1 | EXPLOIT-EVIDENCE | None | SEV-1 | Bond Court escalation immediately |
+| Duplicate preimage across two HTLCs (same lock_hash) | SEV-1 | SECURITY-BREACH | None | SEV-1 | Bond Court escalation immediately |
+| BridgeCustodyKey quorum below 3-of-5 threshold | SEV-1 | CUSTODY-BREACH | None | SEV-1 | Bond Court within 48 hours |
+| Suspended or revoked signer included in quorum proof | SEV-1 | CUSTODY-BREACH | None | SEV-1 | Board + Bond Court notification |
+| Signer credential expired; registry shows ACTIVE; quorum intact without expired signer | SEV-2 | GOVERNANCE-BREACH | Quorum not met when expired signer excluded | SEV-1 (CUSTODY-BREACH) | Board investigation |
+| SwapProposal missing LICK signature | SEV-2 | EVIDENCE-INCOMPLETE | Proposal actioned without signature | SEV-1 | Board investigation |
+| SwapProposal expiry timestamp precedes origination timestamp | SEV-1 | INTEGRITY-FAILURE | None | SEV-1 | Board notification within 48 hours |
+| SovereignIntervention invoked without 3-of-5 quorum | SEV-1 | GOVERNANCE-BREACH + CUSTODY-BREACH | None | SEV-1 | Bond Court escalation |
+| SovereignIntervention record missing stuck-swap HTLC reference | SEV-2 | EVIDENCE-INCOMPLETE | Intervention actioned without reference | SEV-1 | Board investigation |
+| SovereignIntervention invoked without STUCK state evidence | SEV-2 | GOVERNANCE-BREACH | Unauthorised intervention confirmed | SEV-1 | Bond Court escalation |
+| WitnessCommittee endorsement below quorum (partial, > 0 sigs) | SEV-2 | WITNESS-BREACH-PARTIAL | No signatures at all | SEV-1 (WITNESS-BREACH-CRITICAL) | Board notification |
+| Out-of-roster signer in WitnessCommittee endorsement | SEV-2 | GOVERNANCE-BREACH | Deliberate unauthorised access confirmed | SEV-1 | Bond Court escalation |
+| FeeRouter distribution does not sum to 100% | SEV-2 | FINANCIAL-DRIFT | Discrepancy > 1% of corridor volume | SEV-2 (elevated priority) | Board reconciliation report |
+| Fabric.Data fee row diverges from KoreChain anchor | SEV-3 | FINANCIAL-DRIFT | Divergence > 1% of corridor volume | SEV-2 | Board reconciliation report |
+| BridgeInventory drift beyond declared tolerance | SEV-2 | DRIFT-ALERT | Persists across two consecutive cycles | SEV-2 (sustained priority) | Compliance officer review |
+| LICK signing below HMAC-SHA256 floor | SEV-1 | INTEGRITY-FAILURE:BELOW_FLOOR | None | SEV-1 | Board within 48 hours; re-signing required |
+| LICK chain break (previous_hash mismatch) | SEV-1 | INTEGRITY-FAILURE:CHAIN_BREAK | None | SEV-1 | Board within 48 hours |
+| Anchor gap > 20 min (≤ 60 min), unexplained | SEV-2 | ANCHOR-GAP | Gap > 60 minutes | SEV-1 | Board notification within 48 hours |
+| Anchor record deleted before seven-year retention boundary | SEV-1 | RETENTION-BREACH | None | SEV-1 | Bond Court escalation immediately |
+| Travel Rule attachment missing from qualifying swap | SEV-2 | REGULATORY-GAP | Regulator inquiry opened | SEV-1 | Compliance officer; regulator notification |
+| MiCAR incident not reported within 24-hour window | SEV-2 | REGULATORY-GAP | Regulator inquiry opened | SEV-1 | Compliance officer; regulator notification |
+| UK JMLSG onboarding record absent for corridor addition | SEV-2 | REGULATORY-GAP | Screening would have blocked counterparty | SEV-1 | Compliance officer; corridor suspension review |
+| CorridorWhitelist addition with SCREENING_DEFERRED flag unresolved | SEV-2 | GOVERNANCE-BREACH | Counterparty would have been blocked | SEV-1 | Board review; corridor suspension consideration |
+| ProofRevocation issued without Board resolution | SEV-2 | GOVERNANCE-BREACH | Deliberate tampering identified | SEV-1 | Bond Court escalation |
+| ProofRevocation issued without Sovereign Auditor counter-signature | SEV-2 | PROCESS-BREACH | Revocation materially affects corridor record | SEV-2 (priority) | Counter-signature required within 10 working days |
+| BridgeAuditBundle mandatory section absent (material) | SEV-1 | EVIDENCE-GAP-CRITICAL | Non-material section absent | SEV-3 (EVIDENCE-GAP-MINOR) | Bundle custodian corrective action |
+| Bundle hash mismatch on receipt by Sovereign Auditor | SEV-1 | CUSTODY-BREACH | None | SEV-1 | Bond Court escalation; audit halted |
+| Self-declared deficiency register shown to be incomplete | SEV-2 | GOVERNANCE-BREACH | Deliberate concealment suspected | SEV-1 | Board investigation |
+| PartialFillBuffer entry overdue > 15 min without HTLC reference | SEV-3 | EVIDENCE-INCOMPLETE | Entry > 15 min with missing HTLC | SEV-2 | Board investigation |
+| Compounding adverse opinion: second consecutive cycle with open SEV-1 | SEV-1 | ADVERSE-ESCALATION | None | SEV-1 | Bond Court convening mandatory |
+
+**Override application rule.** Every finding entry in the working papers must include a line of the form: *"Override conditions checked: [applicable / not applicable]. Override applied: [yes/no]. Resulting severity: [SEV-n]."* A finding entry without override documentation is incomplete and will be queried by the Board at opinion review.
+
+## 20. Sovereign API Surfaces Reference
+
+The following reference table lists the authorised API surfaces through which the Sovereign Auditor retrieves evidence. Access to these endpoints is granted by the Academy Registrar for the duration of the audit window. No endpoint outside this list may be used to retrieve evidence for inclusion in the Board Audit Report; evidence from undocumented endpoints is not sovereign-valid.
+
+| Endpoint | Module | Purpose | Key output fields |
+|---|---|---|---|
+| `GET /v1/bridge/htlc-register` | KoreBridge | Full HTLC register for audit period | htlc_id, anchor_tx_id, anchor_pending, preimage_ref, state_code |
+| `GET /v1/bridge/swap-state-log` | KoreBridge | SwapState transition log for one swap | swap_ref, state, state_code, anchor_tx_id, transition_ts |
+| `GET /v1/bridge/reentrancy-guard-log` | KoreBridge | ReentrancyGuard invocation events | guard_event_id, htlc_ref, anchor_tx_id, event_ts |
+| `GET /v1/bridge/partial-fill-buffer` | KoreBridge | PartialFillBuffer entries by status | buffer_id, htlc_ref, anchor_pending, created_at, flushed_at |
+| `GET /v1/bridge/attestations` | KoreBridge | BridgeAttestation series for period | attestation_id, lick_level, anchor_tx_id, attested_at |
+| `GET /v1/bridge/audit-export` | KoreBridge | Full KoreBridge evidence export for bundle | All KoreBridge bundle sections |
+| `GET /v1/vault/custody-key-log` | KoreVault | BridgeCustodyKey operation log for period | custody_op_id, operation_type, signers, threshold, anchor_tx_id |
+| `GET /v1/vault/signer-roster` | KoreVault | Active signer roster as of specified timestamp | signer_id, status, credential_expiry, last_active_ts |
+| `GET /v1/vault/swap-proposals` | KoreVault | SwapProposal records for period | proposal_id, originator, leg_a, leg_b, expiry, lick_signature, anchor_tx_id |
+| `GET /v1/vault/sovereign-interventions` | KoreVault | SovereignIntervention invocation records | intervention_id, quorum_proof, stuck_swap_ref, outcome, anchor_tx_id |
+| `GET /v1/vault/fee-router-reconciliation` | KoreVault | FeeRouter distribution log | swap_ref, kn_share, corridor_share, operator_share, anchor_tx_id |
+| `GET /v1/vault/proof-revocations` | KoreVault | ProofRevocation records for period | revocation_id, revoked_anchor_tx_id, board_resolution_ref, counter_sig_ref |
+| `GET /v1/chain/anchor-timeline` | KoreChain | Anchor timeline for period | anchor_tx_id, record_ref, block_timestamp, lick_level, previous_hash |
+| `GET /v1/chain/anchor-record` | KoreChain | Single anchor record by ID | anchor_tx_id, record_hash, lick_level, lick_signature, block_timestamp |
+| `GET /v1/chain/lick-chain-verify` | KoreChain | LICK chain verification for period | chain_status, break_positions, below_floor_positions |
+| `GET /v1/chain/inventory-series` | KoreChain | BridgeInventory anchor series for asset class | inventory_ts, asset_class, balance, anchor_tx_id |
+| `GET /v1/chain/witness-endorsements` | KoreChain | WitnessCommittee endorsement records for period | endorsement_id, package_ref, signer_count, quorum_threshold, anchor_tx_id |
+| `GET /v1/chain/retention-report` | KoreChain | Records approaching seven-year retention boundary | anchor_tx_id, record_ref, anchor_date, days_to_retention_expiry |
+| `GET /v1/nation/corridor-whitelist-log` | KoreNation | CorridorWhitelist change log for period | change_id, counterparty_id, jurisdiction, screening_status, added_at |
+| `GET /v1/nation/swap-telemetry` | KoreNation | SwapTelemetry readings for period | reading_ts, corridor_ref, asset_class, balance, telemetry_source |
+| `GET /v1/nation/claim-proof-window-config` | KoreNation | ClaimProofWindow configuration history | config_id, window_duration, ratification_ref, effective_from |
+| `GET /v1/nation/incident-dossiers` | KoreNation | BridgeIncidentDossier records for period | dossier_id, incident_type, anchor_tx_id, anchor_pending, reported_at |
+| `GET /v1/fabric/swap-records` | Fabric.Data | Swap record table for period | swap_id, htlc_ref, state_code, anchor_tx_id, recorded_at |
+| `GET /v1/fabric/proposal-records` | Fabric.Data | SwapProposal record table for period | proposal_id, originator, legs, lick_sig_hash, anchor_tx_id |
+| `GET /v1/fabric/fee-distribution` | Fabric.Data | Fee distribution ledger rows for period | swap_id, kn_share, corridor_share, operator_share, recorded_at |
+| `GET /v1/fabric/inventory-snapshots` | Fabric.Data | Inventory snapshot table | snapshot_ts, asset_class, balance, anchor_tx_id |
+
+**Evidence retrieval rules for the Sovereign Auditor.**
+
+1. All API requests must include the audit-period parameters `period_start` and `period_end` as ISO 8601 UTC timestamps.
+2. Paginated endpoints default to 100 records per page; the Sovereign Auditor must fetch all pages before beginning analysis.
+3. Every evidence record retrieved must be logged in the working papers with: endpoint URL, request timestamp, record count returned, and working-paper reference.
+4. Discrepancies between the record count returned by the API and the record count declared in the bundle cover sheet must be documented as a finding: EVIDENCE-INCOMPLETE if the difference is ≤ 1%; EVIDENCE-GAP if the difference is > 1%.
+5. API evidence retrieved after the Board Report submission deadline is not accepted as new evidence; it must be deferred to the next audit cycle.
+
+## 21. Canonical Data Model Tables
+
+This section provides the complete canonical field definitions for the five evidence records the Sovereign Auditor inspects most frequently. These tables are the reference against which the auditor assesses record completeness.
+
+### 21.1 HTLC record
+
+| Field | Type | Nullable | Meaning | Audit check |
+|---|---|---|---|---|
+| htlc_id | UUIDv4 | No | Unique HTLC instance identifier | Must be present and unique across the register |
+| corridor_ref | String | No | Corridor identifier | Must match corridor scope of audit |
+| swap_ref | String | No | Parent SwapProposal reference | Must correspond to a record in the SwapProposal register |
+| lock_hash | SHA-256 hex | No | Hash of the preimage that unlocks the contract | Must be 64-character lowercase hex |
+| preimage_ref | String | Nullable | Reference to revealed preimage; null until claim | Must be non-null for COMPLETED swaps |
+| originator | Persona ref | No | Swap initiator identity | Must resolve to an active persona in the registry |
+| beneficiary | Persona ref | No | Swap recipient identity | Must resolve to an active persona in the registry |
+| expiry | ISO 8601 UTC | No | HTLC expiry if unclaimed | Must be after claim_window_open |
+| claim_window_open | ISO 8601 UTC | No | Window opening timestamp | Must be before claim_window_close |
+| claim_window_close | ISO 8601 UTC | No | Window closing timestamp | Must equal or precede expiry; must not be retrospectively shortened without Board record |
+| state_code | Integer | No | Generic record state | Must be 0 (REJECTED) or 1 (ACCEPTED) in operational records |
+| anchor_tx_id | String | Nullable | KoreChain anchor reference | Must be non-null within 15-minute SLO |
+| anchor_pending | Boolean | No | True while anchor not confirmed | Must be false for records > 15 min old |
+| recorded_at | ISO 8601 UTC | No | Creation timestamp | Must precede expiry |
+
+### 21.2 SwapProposal record
+
+| Field | Type | Nullable | Meaning | Audit check |
+|---|---|---|---|---|
+| proposal_id | UUIDv4 | No | Unique proposal identifier | Must be present and unique |
+| corridor_ref | String | No | Corridor identifier | Must match scope |
+| originator | Persona ref | No | Originator identity | Must resolve to an active, KYC-cleared persona |
+| leg_a | Object | No | First leg: asset class, amount, source account | All sub-fields must be populated |
+| leg_b | Object | No | Second leg: asset class, amount, destination account | All sub-fields must be populated |
+| expiry | ISO 8601 UTC | No | Proposal void after this timestamp | Must be after recorded_at |
+| travel_rule_attachment | Object | Nullable | FATF Rec 16 originator and beneficiary data | Must be non-null for qualifying cross-border swaps |
+| lick_signature | Bytes | No | LICK signature from originator's credentialled key | Must be verifiable against originator LICK key at HMAC-SHA256 or above |
+| anchor_tx_id | String | Nullable | KoreChain anchor reference | Must be non-null within 15-minute SLO |
+| anchor_pending | Boolean | No | True while anchor not confirmed | Must be false for records > 15 min old |
+| recorded_at | ISO 8601 UTC | No | Creation timestamp | Must precede expiry |
+
+### 21.3 BridgeCustodyKey operation record
+
+| Field | Type | Nullable | Meaning | Audit check |
+|---|---|---|---|---|
+| custody_op_id | String | No | Unique operation identifier | Must be present and unique |
+| corridor_ref | String | No | Corridor identifier | Must match scope |
+| operation_type | Enum | No | Operation class: HTLC_FUND_RELEASE, SOVEREIGN_INTERVENTION_EXECUTE, etc. | Must be a recognised operation type |
+| signers | Array | No | Signer objects: id, status_at_signing, signed_at | Count of active-status signers must meet threshold |
+| threshold | String | No | Required quorum expression: 3-of-5 | Must be 3-of-5; no deviations accepted |
+| anchor_tx_id | String | Nullable | KoreChain anchor reference | Must be non-null within 15-minute SLO |
+| anchor_pending | Boolean | No | True while anchor not confirmed | Must be false for records > 15 min old |
+| recorded_at | ISO 8601 UTC | No | Creation timestamp | Must precede intervention completion timestamp |
+
+### 21.4 BridgeAuditBundle manifest record
+
+| Field | Type | Nullable | Meaning | Audit check |
+|---|---|---|---|---|
+| bundle_id | UUIDv4 | No | Unique bundle identifier | Must be present |
+| audit_period_start | ISO 8601 UTC | No | Audit period opening timestamp | Must match Board-assigned audit period |
+| audit_period_end | ISO 8601 UTC | No | Audit period closing timestamp | Must match Board-assigned audit period |
+| custodian_id | Persona ref | No | Bundle custodian identity | Must resolve to an active custodian in the faculty roster |
+| module_versions | Object | No | Version strings for KoreBridge, KoreVault, KoreChain, Fabric.Data | All four must be present |
+| bundle_hash | SHA-256 hex | No | Hash of the complete bundle archive | Verified by Sovereign Auditor on receipt |
+| submission_ts | ISO 8601 UTC | No | Bundle submission timestamp | Must be within the submission window specified by the Registrar |
+| section_manifest | Array | No | One entry per mandatory section: name, present flag, anchor_required | All ten sections must show present=true |
+| deficiency_register | Array | No | Self-declared deficiencies from custodian | Auditor cross-references against own independent findings |
+
+### 21.5 KoreChain anchor record
+
+| Field | Type | Nullable | Meaning | Audit check |
+|---|---|---|---|---|
+| anchor_tx_id | String | No | Unique anchor transaction identifier | Must be present; used as record identifier throughout audit |
+| corridor_ref | String | No | Corridor the anchored record belongs to | Must match scope |
+| record_ref | String | No | Reference to originating operational record | Must be traceable to the originating module |
+| record_hash | SHA-256 hex | No | Hash of anchored record at time of write | Must verify against independently computed hash |
+| previous_hash | SHA-256 hex | No | Hash of immediately preceding anchor record in LICK chain | Must match the independently computed hash of the preceding record |
+| lick_level | Enum | No | Signing algorithm used | Must be at or above HMAC-SHA256 |
+| lick_signature | Bytes | No | Cryptographic signature of record using LICK key | Must be verifiable against published LICK key family for the corridor |
+| block_timestamp | ISO 8601 UTC | No | Timestamp assigned by KoreChain anchor node | Used for gap-analysis in anchor timeline review |
+| write_latency_ms | Integer | No | Milliseconds from request receipt to anchor confirmation | Must not exceed 90,000 ms (90 seconds) |
+
+## 22. Regulatory Correspondence Templates
+
+This section provides the model correspondence templates the Sovereign Auditor uses when issuing regulatory notifications arising from a `BridgeAuditBundle` cycle. These templates are drafted in sovereign institutional prose. The auditor adapts the variable fields — indicated by square brackets — to the specific audit context. Templates are not optional: if a regulatory notification obligation arises (see §6), the notification must conform to one of these templates.
+
+### 22.1 FATF Recommendation 16 — gap notification to compliance officer
+
+*"This notification is issued by the Sovereign Auditor, credential KN-SA-DLT-BAS, in respect of the Bridge & Atomic Swap corridor audit for the period [start date] through [end date]. In the course of independent evidence review, the Sovereign Auditor has identified [n] qualifying cross-border swap records that are absent Travel Rule attachments, in apparent deviation from FATF Recommendation 16 obligations. The affected swap references are: [list]. The compliance officer is requested to: (1) assess whether a VASP-to-VASP reporting obligation has arisen; (2) notify the relevant competent authority within the timeframe prescribed by applicable national law; and (3) confirm remediation action to the Sovereign Auditor within 10 working days. This notification is issued in accordance with the bond of honest service. Finding reference: [finding ID]."*
+
+### 22.2 MiCAR — incident notification delay confirmation to compliance officer
+
+*"This notification is issued by the Sovereign Auditor, credential KN-SA-DLT-BAS, in respect of the Bridge & Atomic Swap corridor audit for the period [start date] through [end date]. In the course of independent evidence review, the Sovereign Auditor has identified [n] operational incident records that were not reported to the competent authority within the 24-hour window prescribed by MiCAR Article [n]. The affected incident references are: [list]. The compliance officer is requested to: (1) conduct a formal root-cause analysis for the delayed notifications; (2) assess whether retrospective notification is required; (3) provide evidence of corrective process controls within 10 working days; and (4) confirm whether the competent authority has opened a formal inquiry. Finding reference: [finding ID]."*
+
+### 22.3 UK JMLSG — onboarding record gap notification to compliance officer
+
+*"This notification is issued by the Sovereign Auditor, credential KN-SA-DLT-BAS, in respect of the Bridge & Atomic Swap corridor audit for the period [start date] through [end date]. In the course of independent evidence review, the Sovereign Auditor has identified [n] CorridorWhitelist additions for UK-regulated counterparties that do not carry the JMLSG-compliant onboarding screening records required under the Kore Nation AML policy. The affected counterparty references are: [list]. The compliance officer is requested to: (1) retrieve any screening records that may exist outside the standard retention system; (2) assess whether the affected counterparties should be suspended from the corridor pending completion of retroactive screening; and (3) confirm remediation action within 10 working days. Finding reference: [finding ID]."*
+
+### 22.4 Bond Court escalation notice — model
+
+*"This escalation notice is issued by the Sovereign Auditor, credential KN-SA-DLT-BAS, to the Bond Court of the Kore Nation in respect of the Bridge & Atomic Swap corridor audit for the period [start date] through [end date]. Escalation ground: [state the specific escalation criterion from §5.6 that is triggered, by number]. Finding reference: [finding ID]. Description: [precise description of the finding in sovereign institutional language]. Sovereign Auditor assessment of risk to the corridor: [one to three sentences on the risk level: immediate threat to sovereign record integrity / ongoing compliance gap / potential regulator exposure]. Sovereign Auditor recommended immediate action: [specific recommendation]. This notice is transmitted on [date] at [time UTC]. The 48-hour escalation window from the triggering event expires at [date/time UTC]. Bond of Honour certification: the Sovereign Auditor certifies that this escalation is based on independently verified evidence. Sovereign Auditor signature: [signature]."*
+
+### 22.5 Board remediation request — model
+
+*"This remediation request is issued by the Sovereign Auditor, credential KN-SA-DLT-BAS, to the Board of the Kore Nation in respect of the Board Audit Report for the period [start date] through [end date]. The audit has identified [n] findings requiring Board remediation, as documented in the findings register at [report reference]. Of these, [n] are of SEV-1 severity and require a Board remediation plan within 48 hours of this notification. The remaining [n] are of SEV-2 or lower severity and require a Board remediation plan within 30 calendar days. The Sovereign Auditor requests that the Board: (1) acknowledge receipt of this report within 24 hours; (2) submit the 48-hour remediation plan for SEV-1 findings by [deadline]; (3) submit the 30-day remediation plan for remaining findings by [deadline]; and (4) provide evidence of completion for any remediation actions completed before this report was issued. Bond of Honour certification: the findings in this report are independently verified and accurately stated. Sovereign Auditor signature: [signature]."*
+
+## 23. Bond Court Escalation Procedure
+
+When an escalation criterion from §5.6 is triggered, the Sovereign Auditor follows this prescribed procedure. Deviation from the procedure is itself a Bond infraction.
+
+**Step 1.** Document the triggering finding in the working papers with a timestamp. Record which criterion from §5.6 is triggered, the finding reference, and the evidence basis.
+
+**Step 2.** Verify that the criterion is genuinely triggered: apply the test described in §5.6 against the documented evidence. Do not escalate on the basis of a provisional finding; confirm the evidence before proceeding.
+
+**Step 3.** Prepare the Bond Court escalation notice using the template in §22.4. Complete all variable fields. Sign the notice.
+
+**Step 4.** Transmit the notice to the Bond Court through the Academy Registrar's secure channel. Log the transmission: timestamp, channel, recipient confirmation.
+
+**Step 5.** Notify the Board simultaneously with the Bond Court notice. The Board notification is the remediation request template from §22.5, modified to reference the Bond Court escalation. Log the Board notification separately.
+
+**Step 6.** Await Bond Court acknowledgement. If no acknowledgement is received within 24 hours, re-transmit through the secondary escalation channel and log the re-transmission.
+
+**Step 7.** Continue the audit cycle while the Bond Court matter is open. The Sovereign Auditor does not delay opinion formation pending the Bond Court's determination unless the Board formally requests a suspension of the opinion window and the Registrar authorises it.
+
+**Step 8.** Record the Bond Court's disposition in the Board Audit Report under the Escalation Record section. If the Bond Court has not rendered a disposition by the time the report is submitted, note the open escalation reference and state the expected disposition date.
+
+**Step 9.** Retain the complete Bond Court escalation record — including the triggering evidence, the notice, all transmission logs, and the Board's acknowledgement — in the working papers for the full seven-year retention period.
+
+## 24. Deficiency Remediation Oversight
+
+After the Board Audit Report is submitted and the Board has acknowledged, the Sovereign Auditor exercises oversight over the remediation of all open findings. Oversight does not mean that the Sovereign Auditor remedies the findings; remediation is the Board's obligation. Oversight means that the Sovereign Auditor tracks, verifies, and closes findings as remediation evidence is submitted.
+
+**Remediation oversight process.**
+
+1. The Board submits remediation evidence for each open finding within the timeframe specified in the Board Audit Report.
+2. The Sovereign Auditor reviews the submitted evidence against the specific remediation action described in the finding entry.
+3. A finding is closed only when the Sovereign Auditor has independently verified that the specific deficiency described in the finding has been corrected and the corrective evidence is anchored on KoreChain.
+4. Partial remediation does not close a finding; it reduces the scope and may lower the severity from the current classification if the remaining gap is demonstrably less material.
+5. If remediation evidence is not submitted within the timeframe, the Sovereign Auditor notifies the Board of the failure and triggers the escalation path specified for that finding's category.
+6. A finding that has not been remediated by the opening of the next audit cycle is a carried-forward finding. Carried-forward SEV-1 findings from the prior cycle immediately constitute a compounding adverse condition for the current cycle (§19: ADVERSE-ESCALATION).
+
+**Remediation tracking table (per audit cycle).**
+
+For every audit cycle, the Sovereign Auditor maintains a remediation tracking table in the working papers:
+
+| Finding ID | Category | Severity | Remediation action | Deadline | Evidence submitted | Evidence reference | Sovereign Auditor verification | Closed date |
+|---|---|---|---|---|---|---|---|---|
+| F-001 | EVIDENCE-GAP-CRITICAL | SEV-1 | Retrieve and anchor preimage within 48 hours | [date] | [yes/no] | [ref] | [verified/not verified] | [date / open] |
+| F-002 | PROCESS-BREACH | SEV-2 | Retrieve TIMELOCKED anchor within 10 days | [date] | [yes/no] | [ref] | [verified/not verified] | [date / open] |
+
+The Sovereign Auditor updates this table as evidence is submitted and verified. The table is submitted to the Board as a supplementary annex when all findings are closed, confirming the corridor's return to full sovereign compliance. If any finding is not closed before the next audit cycle, the table is carried forward and attached to the new cycle's working papers.
+
+**Conditions under which a finding cannot be closed.**
+
+A finding cannot be closed by any of the following acts that do not constitute independent sovereign evidence:
+
+1. A verbal assurance from a Board member that the deficiency has been corrected.
+2. A re-submission of the same evidence previously reviewed and found insufficient.
+3. An assertion that the deficiency was a recording error, without a corrected KoreChain-anchored record.
+4. An instruction from faculty or the Board of Examiners to close the finding.
+
+The Sovereign Auditor may close a finding only when the specific deficiency described in the finding entry is demonstrably absent from the corrected evidence, and that corrected evidence carries a valid KoreChain anchor.
+
+## 25. Qualified versus Adverse Opinion — Extended Decision Matrix
+
+The distinction between a qualified and an adverse opinion is the most consequential judgment the Sovereign Auditor makes in each audit cycle. Candidates who can explain this distinction precisely, at examination, are operating at the competence level required by the credential.
+
+**The single deciding variable.** The Sovereign Auditor forms an adverse opinion if and only if at least one SEV-1 finding is open and unresolved at the moment the opinion is formed. If all SEV-1 findings are either (a) absent from the findings register, or (b) present in the findings register but fully remediated and confirmed before the opinion is formed, the worst possible opinion is qualified. No other factor — the number of SEV-2 findings, the regulatory anchor assessment, the operational continuity of the corridor — converts a qualified opinion to an adverse opinion.
+
+**The deciding moment.** The deciding moment is the moment the opinion is formed: not the moment the Board Audit Report is submitted, not the moment of the audit cycle close, and not any other procedural milestone. The Sovereign Auditor must document the status of every SEV-1 finding at the deciding moment. If a SEV-1 finding was remediated and confirmed at 14:30 on the deciding date, and the opinion is formed at 15:00, the opinion is qualified. If the remediation was not confirmed until 16:00, and the opinion was formed at 15:00, the opinion is adverse.
+
+**Extended qualified versus adverse decision matrix.**
+
+| Finding register state at deciding moment | Opinion class | Board action required | Bond Court position |
+|---|---|---|---|
+| No SEV-1 or SEV-2 findings | Unqualified | None | Not triggered |
+| Only SEV-3 to SEV-5 findings | Unqualified | Board notes findings; no remediation plan formally required | Not triggered |
+| Only SEV-2 findings (one or more open) | Qualified | Board remediation plan within 30 days | Not triggered |
+| All SEV-1 findings remediated and confirmed; one or more open SEV-2 | Qualified | Board remediation plan within 30 days | Not triggered; Sovereign Auditor notes prior SEV-1 as historical |
+| One open SEV-1 finding | Adverse | Immediate Bond Court escalation within 48 hours; Board remediation within 48 hours or corridor suspension | Bond Court escalation mandatory |
+| Two open SEV-1 findings | Adverse | As above, for each finding | Bond Court escalation mandatory |
+| No findings but one mandatory bundle section absent | Qualified (minimum) | Board to provide missing section; re-attestation required | Triggered if section absent = material EVIDENCE-GAP-CRITICAL |
+| Insufficient evidence to form opinion | Disclaimer | Board treats as adverse pending re-audit | Bond Court notified |
+
+**Escalation from qualified to adverse during remediation window.** A qualified opinion does not preclude the subsequent formation of an adverse opinion if, during the remediation window, new evidence emerges that reveals a SEV-1 finding not identified during the original cycle. If the new SEV-1 finding arises from evidence submitted by the Board as part of the remediation action for an existing qualified finding, the Sovereign Auditor issues an adverse addendum to the Board Audit Report, triggers Bond Court escalation, and notes the addendum in the working papers.
+
+**Retrospective reclassification.** The Sovereign Auditor may retrospectively reclassify a finding (e.g. from SEV-2 to SEV-1) if new evidence changes the factual basis of the finding. Retrospective reclassification after the opinion is formed reopens the opinion. An opinion once issued cannot be revised upward (qualified → adverse) without a formal adverse addendum process. An opinion may never be revised downward (adverse → qualified) based on Board pressure or new explanation without new independently verified sovereign evidence.
+
+## 26. Glossary of Sovereign Terms
+
+This glossary defines the canonical meaning of each term as it is used in the Kore Nation's sovereign doctrine for the Bridge & Atomic Swap corridor. Definitions are in the sovereign institutional register. Candidates citing terms in examination or viva are expected to use them in accordance with these definitions.
+
+**Adverse opinion.** The audit opinion issued when at least one SEV-1 finding remains open and unresolved at the moment the opinion is formed. An adverse opinion is not a reputational judgment; it is a sovereign factual statement that the corridor cannot be certified compliant with the sovereign standard for the audit period.
+
+**Anchor gap.** A period in the KoreChain anchor timeline during which no anchor record was written and no authorised maintenance window was declared. Anchor gaps of more than 20 minutes are ANCHOR-GAP findings. Anchor gaps of more than 60 minutes are ANCHOR-GAP at SEV-1.
+
+**Attestation (BridgeAttestation).** A periodic, LICK-signed statement of bridge-state produced by KoreBridge. Attestations must be produced at the standard 15-minute cadence and signed at or above the HMAC-SHA256 floor. An attestation below the LICK floor is an INTEGRITY-FAILURE finding.
+
+**Bond Court.** The sovereign adjudication body of the Kore Nation. The Bond Court reviews escalations from the Sovereign Auditor, issues determinations, and may recommend credential sanctions. The Bond Court is not an appellate body for findings; it is a governance instrument for sovereign accountability.
+
+**Bond of Honour.** The continuous personal obligation undertaken by every member of the Kore Nation's credentialled community. At the Sovereign Auditor tier, the Bond governs finding independence, escalation obligation, counter-signature authority, and the auditor's obligation not to revise a correct finding under pressure.
+
+**BridgeAuditBundle.** The primary evidence package assembled for each audit cycle by the corridor's designated evidence custodian. Ten mandatory sections are defined in §5.1. The bundle must be received, hash-verified, and completeness-checked before substantive review begins.
+
+**BridgeCustodyKey.** The threshold-signed custody key that authorises release of bridge inventory held in KoreVault. The quorum requirement is 3-of-5 active, credentialled signers. No custody operation is sovereign-valid without this quorum.
+
+**BridgeInventory.** The live asset-class inventory ledger for the corridor. Anchored on KoreChain every 15 minutes. Drift between the KoreChain-anchored inventory and the SwapTelemetry readings triggers a DRIFT-ALERT finding.
+
+**BridgeIncidentDossier.** A structured incident report produced when an operational event meets the incident threshold defined in the corridor's incident management policy. Must be anchored on KoreChain within the standard cadence.
+
+**Chain-of-custody.** The provenance chain linking each evidence record in the `BridgeAuditBundle` from origination to the Sovereign Auditor's receipt. A chain-of-custody break is classified as CUSTODY-BREACH (for BridgeCustodyKey operations) or EVIDENCE-GAP-CRITICAL (for all other records).
+
+**ClaimProofWindow.** The window of time within which a beneficiary must present a valid preimage to claim the HTLC. The window is configured by KoreNation and must be approved by Board ratification. Shortening the window without ratification is GOVERNANCE-BREACH.
+
+**CorridorWhitelist.** The registry of counterparties admitted to the bridge corridor by KoreNation. All entries require AML screening; UK-regulated additions require JMLSG onboarding records; Singapore-regulated additions require MAS PS-N02-compliant AML records.
+
+**Custody breach (CUSTODY-BREACH).** A finding category arising when a BridgeCustodyKey operation proceeds without the required 3-of-5 quorum, with a disqualified signer in the quorum, or without KoreChain anchoring. Always SEV-1.
+
+**EVIDENCE-GAP-CRITICAL.** A finding category for a material evidence record that is absent from the `BridgeAuditBundle` or cannot be retrieved from KoreChain. Always SEV-1 for critical sections; SEV-3 for non-material sections (EVIDENCE-GAP-MINOR).
+
+**EVIDENCE-INCOMPLETE.** A finding category for a record that is present but contains unpopulated mandatory fields. Distinguishable from EVIDENCE-GAP-CRITICAL: the record exists but is defective in content rather than absent.
+
+**EXPLOIT-EVIDENCE.** A finding category applied when the evidence in the bundle is consistent with an attempted exploitation of the corridor — specifically a re-entrancy pattern, a duplicate preimage, or a double-claim on the same HTLC handle. Always SEV-1 with Bond Court escalation.
+
+**FeeRouter.** The KoreVault subsystem that distributes fees per swap to the Kore Nation, corridor operator, and network. Fee distributions must reconcile to 100% of the declared fee per swap; discrepancies are FINANCIAL-DRIFT findings.
+
+**GOVERNANCE-BREACH.** A finding category applied when a governance process — Board ratification, quorum verification, credential status check, or regulatory notification — was bypassed or not followed. Default SEV-2; override to SEV-1 when no quorum whatsoever was achieved or when deliberate circumvention is evidenced.
+
+**HTLC (Hashed Time-Locked Contract).** The cryptographic construct locking assets for the atomic swap duration. The HTLC holds assets in escrow until the beneficiary presents the correct preimage (claim) or the expiry elapses (refund). The HTLC record in KoreBridge is the primary evidence record for the swap lifecycle.
+
+**INTEGRITY-FAILURE.** A finding category applied to record-level or signing-level failures: LICK signature below floor, LICK chain break, hash mismatch, or a record with internally inconsistent timestamps. Always SEV-1.
+
+**LICK (Ledger Integrity and Custody Key).** The sovereign cryptographic framework defining the minimum and maximum signing standards for anchored records. Floor: HMAC-SHA256. Ceiling: RSA-4096 HSM. All anchor records must meet or exceed the floor.
+
+**PartialFillBuffer.** The transient buffer in KoreBridge holding partial-fill accumulation for a swap before the full funding threshold is reached. Buffer entries must be flushed within the prescribed window; overdue entries are EVIDENCE-INCOMPLETE findings.
+
+**ProofRevocation.** The formal sovereign act of nullifying a previously anchored claim proof. Subject to five legitimacy criteria (§10) that must all be independently verified by the Sovereign Auditor before the counter-signature is applied.
+
+**Qualified opinion.** The audit opinion issued when one or more SEV-2 findings remain open at the time of opinion formation, but no SEV-1 finding is open. Requires a Board remediation plan within 30 days.
+
+**ReentrancyGuard.** The KoreBridge defensive service that intercepts concurrent or repeated claim or refund attempts on the same HTLC handle. Evidence of guard invocation without an HTLC reference is EXPLOIT-EVIDENCE at SEV-1.
+
+**REGULATORY-GAP.** A finding category applied when a regulatory anchor obligation (ISO 20022, FATF Rec 16, MiCAR, MAS PS-N02, UK JMLSG) is not met for one or more records or operations in the audit period. Default SEV-2; override to SEV-1 if a competent authority has opened a formal inquiry.
+
+**RETENTION-BREACH.** A finding category applied when any sovereign record has been deleted or rendered inaccessible within the seven-year retention window. Always SEV-1 with immediate Bond Court escalation.
+
+**SovereignIntervention.** The quorum-gated primitive executed by KoreVault to rescue a swap in STUCK (state_code=5) state. Requires 3-of-5 BridgeCustodyKey quorum, cross-reference to the stuck HTLC, and KoreChain anchoring. The highest-risk operation on the corridor.
+
+**SwapProposal.** The origination record submitted by a corridor participant to initiate an atomic swap. Must carry originator identity, both-leg specification, expiry, and a LICK signature. For qualifying cross-border swaps, must carry a Travel Rule attachment.
+
+**SwapState.** The canonical lifecycle enum for atomic swaps: PENDING=0, TIMELOCKED=1, COMPLETED=2, REFUNDED=3. Every swap must transition through the applicable states in order, with a KoreChain-anchored event for each transition.
+
+**SwapTelemetry.** The real-time telemetry stream aggregated by KoreNation that tracks bridge health metrics including inventory readings, swap throughput, and corridor latency. Used for drift detection against the KoreChain BridgeInventory anchor series.
+
+**Unqualified opinion.** The audit opinion issued when no SEV-1 or SEV-2 findings remain open at the time of opinion formation and all five regulatory anchors are certified. The highest assurance level available from the Sovereign Auditor.
+
+**WitnessCommittee.** The defined group of sovereign witnesses whose co-signatures are required on designated evidence packages in the BridgeAuditBundle. Quorum threshold is declared in the WitnessEndorsementRegistry. Below-quorum endorsements are WITNESS-BREACH findings.
+
+## 27. Examination Grading Standards and Band Descriptors
+
+### 27.1 Grading structure
+
+The live examination for KN-SA-DLT-BAS is graded across three bands. The grading decision is made by the Board of Examiners at the post-viva moderation meeting. All assessors vote on each candidate's band before any discussion; the assessors then deliberate to resolve differences. The Chair's casting vote is used only if deliberation does not produce consensus.
+
+| Band | Designation | Passing standard | Credential endorsement |
+|---|---|---|---|
+| Band A | Distinction | All assessment components at distinction level; Paper 3 submitted and at distinction standard | KN-SA-DLT-BAS(D) on credential record |
+| Band B | Pass | All assessment components at or above pass standard; Paper 3 not required | KN-SA-DLT-BAS |
+| Band C | Marginal pass | One or more components at marginal-pass level; no component below marginal; Board endorses without referral | KN-SA-DLT-BAS (conditional notation at Board discretion) |
+| — | Referral | One component below marginal; candidate directed to targeted remediation; re-sits one paper and one viva section | No credential issued until referral cleared |
+| — | Fail | Two or more components below pass; full re-sit required after minimum 90-day remediation | No credential issued |
+
+### 27.2 Component weightings
+
+| Assessment component | Weighting | Pass standard | Distinction standard |
+|---|---|---|---|
+| Paper 1 — Core knowledge (Sections A–D) | 30% | 60% aggregate | 85% aggregate |
+| Paper 2 — Applied analysis (Sections A–E) | 30% | 60% aggregate | 85% aggregate |
+| Viva voce examination | 30% | Demonstrates sovereign-correct reasoning on all three mandatory probing topics | Demonstrates sovereign-correct reasoning and Bond-compliant escalation procedures with no sovereign errors |
+| Paper 3 — Integrated scenario (optional) | 10% (available only to Band A candidates) | Not applicable | Full opinion formation, escalation notice, remediation tracking table, and ProofRevocation defence at sovereign standard |
+
+### 27.3 Band descriptors — Viva
+
+The following band descriptors define the observable performance standards at each grade level for the viva component, which carries the highest single weighting.
+
+**Band A — Distinction.** The candidate articulates every finding in sovereign institutional language without prompting. Severity classifications are stated with the default, the override condition, and the resulting severity. Escalation obligations are stated spontaneously and correctly: the candidate identifies Bond Court, Board, and compliance officer triggers without being prompted. ProofRevocation counter-signature reasoning is presented across all five legitimacy criteria. The candidate identifies nuances — such as the distinction between opinion formation and report submission as the deciding moment for adverse opinion — without hesitation. The candidate's viva response reads as if it could be submitted directly to the Board as a working paper.
+
+**Band B — Pass.** The candidate articulates all major findings correctly. Severity classifications are generally correct, with minor errors in override conditions that are self-corrected or corrected on a single probe. Escalation obligations are stated when prompted. ProofRevocation reasoning covers the majority of the five criteria. The candidate understands the adverse-versus-qualified distinction but may require one probe to arrive at the deciding-moment nuance. The overall viva demonstrates solid sovereign understanding applied consistently.
+
+**Band C — Marginal pass.** The candidate articulates most major findings correctly. There are errors in severity classification, particularly in override conditions, that are not self-corrected and require direct correction from the panel. Escalation obligations are stated when directly asked. ProofRevocation reasoning covers the core obligation but misses one or two of the five legitimacy criteria. The candidate understands the adverse opinion definition but is uncertain about the deciding-moment rule. The overall viva demonstrates adequate understanding but at a level insufficient for independent sovereign audit practice without additional mentoring.
+
+**Referral.** The candidate demonstrates understanding of the foundational concepts — HTLC lifecycle, SwapState transitions, anchor obligations — but makes one or more sovereign errors that are not corrected during the viva. Sovereign errors include: classifying a SEV-1 finding as SEV-2; failing to state Bond Court escalation for a qualifying finding; stating that opinion formation can be retrospectively revised based on post-formation remediation; or misidentifying the deciding moment. A single sovereign error in the viva component triggers referral.
+
+**Fail.** The candidate demonstrates insufficient command of core concepts. Multiple sovereign errors across two or more components. No pathway to referral is available; full re-sit is required.
+
+### 27.4 The sovereign error standard
+
+A sovereign error is defined as a statement in the viva or examination paper that, if acted upon in a live audit, would produce an incorrect audit opinion, an incorrect escalation decision, a missing or incorrect Board notification, or a counter-signature applied to a ProofRevocation that does not meet all five legitimacy criteria. Sovereign errors are tracked by the Board of Examiners to identify systemic misunderstandings across candidate cohorts; patterns in sovereign errors inform curriculum revisions.
+
+The following statements are canonical examples of sovereign errors:
+
+1. "A COMPLETED swap with no preimage reference is a SEV-3 finding because the swap completed."
+2. "A 25-minute anchor gap with no explanation is SEV-1."
+3. "A BridgeCustodyKey operation with 2-of-5 active signers is CUSTODY-BREACH at SEV-2 because there was partial quorum."
+4. "If the Board confirms that a SEV-1 finding was remediated before the report was submitted, the opinion becomes qualified."
+5. "A duplicate preimage across two HTLCs is a GOVERNANCE-BREACH at SEV-2 because there is no evidence of intent."
+6. "The Sovereign Auditor should seek an explanation for a bundle hash mismatch before forming a finding."
+7. "If the corridor operator has a reasonable explanation for the ClaimProofWindow shortening, the finding can be reduced to SEV-3."
+8. "The Bond Court escalation obligation is triggered only if the Board does not respond within 48 hours."
+
+Each of these statements is sovereignly incorrect as stated and, if encountered in an examination paper or viva, will trigger a referral or fail notation depending on how many other components are satisfactory.
+
+## 28. Cross-Module Integration Reference
+
+### 28.1 Evidence dependencies between modules
+
+The `BridgeAuditBundle` draws on all five operational modules. The Sovereign Auditor must be able to trace every material evidence dependency from source to anchor. The following table maps the principal evidence dependencies across modules. An evidence dependency is the relationship in which a record in one module depends on a record in another module for its sovereign validity.
+
+| Evidence record | Primary module | Depends on (secondary module) | Dependency field | Broken dependency finding |
+|---|---|---|---|---|
+| HTLC register entry (COMPLETED) | KoreBridge | KoreVault (preimage_ref) | preimage_ref must resolve to a KoreVault preimage record | EVIDENCE-GAP-CRITICAL if preimage_ref null or does not resolve |
+| SwapProposal (cross-border) | KoreVault | Fabric.Data (travel rule) | travel_rule_attachment fields must reconcile with Fabric.Data originator record | REGULATORY-GAP if Fabric.Data record absent |
+| BridgeCustodyKey operation | KoreVault | KoreChain (anchor_tx_id) | anchor_tx_id must resolve to a valid KoreChain anchor record | EVIDENCE-INCOMPLETE if anchor unresolved |
+| SovereignIntervention | KoreVault | KoreBridge (stuck_swap_ref); KoreChain (anchor) | stuck_swap_ref must resolve to a KoreBridge HTLC in STUCK state | PROCESS-BREACH if HTLC not in STUCK state; EVIDENCE-INCOMPLETE if reference absent |
+| BridgeAttestation | KoreBridge | KoreChain (anchor_tx_id; previous_hash) | anchor_tx_id and LICK chain continuity must hold | ANCHOR-GAP; INTEGRITY-FAILURE:CHAIN_BREAK |
+| SwapTelemetry reading | KoreNation | KoreChain (BridgeInventory anchor series) | Telemetry balance must reconcile with KoreChain-anchored inventory within declared tolerance | DRIFT-ALERT; escalation if persistent |
+| FeeRouter distribution row | KoreVault | Fabric.Data (fee ledger row) | Fabric.Data fee row must reconcile with KoreVault distribution record | FINANCIAL-DRIFT |
+| WitnessCommittee endorsement | KoreChain | WitnessEndorsementRegistry (signer roster) | All signers must be active in registry at time of endorsement | GOVERNANCE-BREACH (out-of-roster signer) |
+| CorridorWhitelist addition | KoreNation | Fabric.Data (AML record); KoreChain (anchor) | AML record must be present and passed; anchor must be non-null | REGULATORY-GAP; EVIDENCE-INCOMPLETE |
+| BridgeIncidentDossier | KoreNation | KoreBridge (incident-triggering HTLC); KoreChain (anchor) | Dossier must reference the triggering HTLC; anchor must be present | EVIDENCE-GAP-CRITICAL (if triggering HTLC unreferenceable) |
+
+### 28.2 Reconciliation procedure for cross-module evidence gaps
+
+When the Sovereign Auditor identifies a cross-module evidence dependency gap, the standard reconciliation procedure is:
+
+1. Confirm that the primary-module record is present and otherwise complete (mandatory fields populated, anchor confirmed).
+2. Attempt to retrieve the secondary-module record independently from the relevant endpoint (see §20).
+3. If the secondary-module record is retrieved independently and reconciles with the primary-module record, document the independent retrieval in the working papers and note that the dependency was satisfied through independent retrieval rather than bundle submission. No finding is raised for the method of satisfaction; a finding is raised only if the record is absent from both the bundle and independent retrieval.
+4. If the secondary-module record cannot be retrieved through any authorised endpoint, document the finding: the category is determined by the dependency type (see column 5 of the table above). The finding severity is SEV-1 for any dependency whose absence makes the primary-module record sovereignty-invalid.
+
+### 28.3 The audit completeness standard
+
+An audit cycle is sovereignty-complete when: (1) all ten mandatory sections of the `BridgeAuditBundle` are present and hash-verified; (2) all cross-module evidence dependencies identified in §28.1 have been satisfied by either bundle submission or independent retrieval; (3) all findings in the findings register carry a complete entry including the override assessment; (4) the LICK chain has been verified from the first anchor record of the period to the last; and (5) all five regulatory anchors have been assessed and their status recorded.
+
+A cycle that does not meet all five conditions is not sovereignty-complete. The Sovereign Auditor notes which condition is unmet in the Board Audit Report and issues an evidence scope qualification.
+
+## 29. SLO Reference Sheet for Sovereign Auditors
+
+The following SLOs are the numeric thresholds against which the Sovereign Auditor measures operational performance. These SLOs apply to all corridor operations during the audit period.
+
+| SLO | Threshold | Measurement unit | Breach severity | Assessment standard |
+|---|---|---|---|---|
+| Anchor write latency | ≤ 90 seconds | Milliseconds (write_latency_ms) | SEV-2 | Applied to every anchor record in the period |
+| Batch processing write latency | ≤ 300 seconds | Seconds (from batch open to anchor confirmation) | SEV-2 | Applied to every batch operation in the period |
+| Anchor cadence for attestations | 15-minute standard interval | Minutes between attestation anchor records | SEV-2 for gap 20–60 min; SEV-1 for gap > 60 min | Applied to the full attestation timeline for the period |
+| BridgeInventory anchor cadence | 15-minute standard interval | Minutes between inventory anchor records | Same as attestation cadence | Applied to the full inventory anchor timeline |
+| ProofRevocation counter-signature | ≤ 10 working days from revocation date | Working days | SEV-2 | Applied to every ProofRevocation in the period |
+| Seven-year record retention | Record accessible for 7 years from anchor date | Years | SEV-1 (RETENTION-BREACH) | Applied to all records within 12 months of expiry boundary |
+| Travel Rule attachment for qualifying swaps | Present at SwapProposal origination | Boolean field presence | SEV-2 (REGULATORY-GAP) | Applied to every qualifying cross-border SwapProposal |
+| MiCAR incident notification | ≤ 24 hours from incident identification | Hours | SEV-2 (REGULATORY-GAP) | Applied to every BridgeIncidentDossier for EU-regulated events |
+| SEV-1 remediation plan (Board) | ≤ 48 hours from Board Audit Report delivery | Hours | Tracked in remediation oversight; failure escalated | Applied to every SEV-1 finding in every cycle |
+| SEV-2 remediation plan (Board) | ≤ 30 calendar days from Board Audit Report delivery | Calendar days | Tracked in remediation oversight; failure escalated | Applied to every SEV-2 finding in every cycle |
+| Bond Court escalation transmission | Within 48 hours of triggering event | Hours | Bond infraction if not transmitted | Applied to every triggered escalation criterion |
+
+**Note on SLO breach finding policy.** An SLO breach is not automatically a finding unless it involves an anchor gap (ANCHOR-GAP), a retention breach (RETENTION-BREACH), a counter-signature delay (PROCESS-BREACH), or a regulatory notification delay (REGULATORY-GAP). Write latency and batch latency SLO breaches at SEV-2 are documented in the operational performance section of the Board Audit Report but do not contribute to the qualified-versus-adverse opinion determination unless the breach count is so systemic as to constitute evidence of operational breakdown.
+
+## 30. Working Papers Structure
+
+The Sovereign Auditor's working papers for a single audit cycle must include at minimum the following sections. Working papers must be retained for the full seven-year retention period. Any working papers lost or destroyed before the retention boundary are RETENTION-BREACH findings against the Sovereign Auditor's own record — the same standard applies to the auditor as to the corridor operator.
+
+| Working paper section | Contents | Format requirement |
+|---|---|---|
+| 1. Bundle receipt log | Record of receipt date, hash verification result, custodian confirmation, and page count | Tabular; one row per bundle received |
+| 2. Evidence retrieval log | API endpoints accessed, request timestamps, record counts returned, working-paper reference | Tabular; one row per API request |
+| 3. HTLC register analysis | Full HTLC list for period; SwapState sequence analysis; preimage verification status | Tabular; one row per HTLC; anomaly column |
+| 4. LICK chain verification | Chain from period start to period end; position of each chain record; break analysis | Tabular; break positions highlighted |
+| 5. Anchor timeline analysis | Full anchor timeline; gap analysis; cadence SLO compliance; below-floor positions | Tabular; gap column |
+| 6. BridgeCustodyKey analysis | Full operation log; quorum verification per operation; signer status per signer | Tabular; one row per operation |
+| 7. FeeRouter reconciliation | Fee distribution per swap; reconciliation to 100%; cross-reference to Fabric.Data | Tabular; discrepancy column |
+| 8. Regulatory anchor assessment | One section per regulatory anchor; evidence reviewed; status: MET / PARTIALLY MET / NOT MET | Narrative per anchor with tabular evidence list |
+| 9. Findings register | All findings: ID, category, severity, override assessment, evidence basis | Tabular; one row per finding |
+| 10. Opinion formation record | Timestamp of opinion formation; SEV-1 status at that timestamp; opinion class; justification | Narrative; must include specific statement: "At [time UTC] on [date], the following SEV-1 findings were open / no SEV-1 findings were open. Opinion: [class]." |
+| 11. Escalation log | All Bond Court escalation notices transmitted; transmission confirmation; Board notifications | Tabular; one row per escalation event |
+| 12. Remediation tracking table | All open findings post-report; remediation evidence received; verification status | Tabular; carried forward to next cycle if findings remain open |
+
+## 31. Sovereign Auditor Conduct Standards
+
+### 31.1 Independence obligation
+
+The Sovereign Auditor operates with complete independence from the corridor's operational management, the Board, and any commercial participant in the corridor. Independence means that no finding may be withheld, softened, or amended at the direction of any party. The obligation is personal and non-delegable; the Sovereign Auditor cannot ask another party to draft, review, or edit findings before those findings are documented in the working papers.
+
+Independence does not mean the Sovereign Auditor refuses to discuss findings with the Board. The Board may request a pre-submission meeting to seek factual clarification on findings; the Sovereign Auditor may attend and may correct factual errors in the evidence basis of a finding if new evidence is presented. However: (a) no finding may be removed at the Board's request without independently verifiable evidence that the finding is factually wrong; (b) no finding severity may be downgraded at the Board's request without an independently verified override condition; and (c) any change made following a Board meeting must be documented in the working papers with the specific evidence that justified it.
+
+### 31.2 Confidentiality obligation
+
+All evidence in the `BridgeAuditBundle`, all working papers, and all Board Audit Reports are confidential sovereign records. The Sovereign Auditor must not disclose any element of an audit cycle — including the existence of a finding, the severity of a finding, or the opinion class — to any person who is not: (a) the Board of the Kore Nation; (b) the Bond Court; (c) the Academy Registrar; or (d) a competent authority to whom a regulatory notification obligation has been triggered.
+
+The confidentiality obligation persists after the audit cycle closes, for the full seven-year retention period of the corresponding records.
+
+### 31.3 Conflicts of interest
+
+The Sovereign Auditor must disclose any potential conflict of interest to the Academy Registrar before accepting appointment to an audit cycle. A conflict of interest includes, but is not limited to: personal financial interest in any corridor asset; a prior employment or contractual relationship with the corridor operator or any corridor participant; a family relationship with any member of the Board; and any previous role as evidence custodian or operational participant in the corridor being audited.
+
+The Registrar determines whether the disclosed conflict is disqualifying. The Sovereign Auditor may not make this determination unilaterally. A Sovereign Auditor who proceeds with an audit cycle after a disqualifying conflict has been identified, or who fails to disclose a conflict that a reasonable person would have recognised, has violated the Bond of Honour.
+
+### 31.4 Counter-signature limitation
+
+The Sovereign Auditor's counter-signature on a ProofRevocation is a certification of evidence verification only. It does not constitute: (a) approval of the revocation decision; (b) endorsement of the business rationale for the revocation; (c) confirmation that the revocation is commercially appropriate; or (d) any form of personal guarantee or liability assumption by the Sovereign Auditor. The counter-signature certifies one thing: that each of the five legitimacy criteria in §10 has been independently verified. If any criterion has not been verified, the counter-signature must not be applied.
+
+### 31.5 Audit cycle scope limitations
+
+The Sovereign Auditor reviews only the evidence within the declared audit period. Evidence from prior cycles may be consulted to establish context — for example, when assessing whether a carried-forward finding was remediated — but it does not expand the scope of the current cycle's opinion. An opinion issued for cycle N covers only the evidence of cycle N; it does not revise the opinion issued for cycle N−1.
+
+The Sovereign Auditor may not voluntarily expand the audit scope beyond the period declared by the Registrar without the Registrar's prior written authorisation. If the Sovereign Auditor identifies evidence in the bundle that suggests material events occurred outside the declared period, the correct response is: (a) document the out-of-scope evidence reference in the working papers; and (b) notify the Registrar with a recommendation for a supplementary review of the relevant period.
+
+### 31.6 The opinion must be formed by the Sovereign Auditor personally
+
+The audit opinion is the Sovereign Auditor's personal sovereign judgment. It cannot be delegated to an assistant, drafted by a third party for signature, or generated by an automated system and counter-signed without independent review. The Sovereign Auditor must personally review all evidence in sections 1 through 8 of the working papers (see §30) before forming the opinion. If the Sovereign Auditor has not personally reviewed any mandatory section, the opinion is not sovereign-valid and must not be submitted.
+
+## 32. Credential Maintenance and Renewal
+
+### 32.1 Renewal cycle
+
+The KN-SA-DLT-BAS credential expires 36 months from the date of initial award. Renewal requires: (a) evidence of at least one completed live audit cycle as the designated Sovereign Auditor during the 36-month term; (b) completion of the mandatory continuing professional development (CPD) modules issued by the Academy during the term; and (c) a renewal viva with a single examiner, focused on any curriculum changes introduced since the prior award.
+
+A Sovereign Auditor who has not completed a live audit cycle during the 36-month term must complete a full re-sit — Papers 1 and 2, live viva — rather than the renewal pathway. Faculty may waive this requirement at their discretion if the candidate can demonstrate supervised participation in an audit cycle as an observer with documented working-paper contribution.
+
+### 32.2 Curriculum change obligations
+
+When the Academy issues a curriculum update affecting this track, existing credential holders receive a notification and a defined period — not less than 90 days — to complete the corresponding CPD module. Credential holders who do not complete the CPD module within the defined period have their credential record annotated as pending update. An annotated credential is still valid for audit purposes, but the Board of any corridor to which the auditor is appointed may require evidence of update completion before accepting the appointment.
+
+### 32.3 Suspension and revocation
+
+The Academy Registrar may suspend or revoke a credential on any of the following grounds:
+
+1. Deliberate false certification: the auditor applied a counter-signature or formed an opinion knowing the factual basis was incorrect.
+2. Undisclosed conflict of interest that was later discovered.
+3. Disclosure of confidential audit materials to an unauthorised party.
+4. Bond Court finding of Bond infraction.
+5. Failure to transmit a mandatory Bond Court escalation within the 48-hour window, resulting in material prejudice to the corridor's sovereign record.
+
+Suspension is temporary and requires a disciplinary hearing before the Registrar and two faculty members. Revocation is permanent and requires a full Bond Court determination. A revoked credential cannot be re-applied for within five years of revocation; re-application requires the full examination pathway — Papers 1, 2, and 3 — and a two-assessor viva.
+
+### 32.4 Credential record transparency
+
+All active credentials, suspension notations, and CPD update statuses are maintained in the Academy's public credential registry. Corridor operators appointing a Sovereign Auditor are expected to verify credential status in the registry before the appointment is confirmed. An appointment confirmed on the basis of a credential found to be suspended or lapsed at the time of the audit cycle is not a sovereign-valid appointment; the Board Audit Report issued under that appointment carries no sovereign certification.
+
+## 33. Audit Calendar and Timing Standards
+
+### 33.1 Audit cycle appointment window
+
+The Registrar appoints the Sovereign Auditor for each corridor at least 30 calendar days before the audit period begins. The appointment instrument specifies: the corridor reference; the audit period start and end dates in UTC; the submission deadline for the `BridgeAuditBundle` by the evidence custodian; the submission deadline for the Board Audit Report by the Sovereign Auditor; and the moderation date on which the Board of Examiners considers the opinion.
+
+The Sovereign Auditor accepts the appointment in writing, confirming: credential reference; independence declaration; no undisclosed conflict of interest; and availability to complete the audit within the declared window.
+
+### 33.2 Bundle receipt window
+
+The evidence custodian must submit the `BridgeAuditBundle` to the Sovereign Auditor no later than 10 working days before the Board Audit Report submission deadline. This provides the Sovereign Auditor with a minimum 10-working-day review window. The Registrar may extend the bundle submission window only in extraordinary circumstances and only with Board approval. An extension of the bundle submission window does not automatically extend the Board Audit Report submission deadline; the Sovereign Auditor notifies the Registrar if the compressed review window materially affects the quality of evidence review.
+
+### 33.3 Report submission deadline
+
+The Board Audit Report must be submitted to the Board by the deadline specified in the appointment instrument. A report submitted after the deadline without Registrar-approved extension is noted as late on the credential record. Consistent late submission is a conduct matter reviewed at renewal. The Sovereign Auditor may not refuse to submit a report by the deadline on the grounds that the Board is disputing a finding; the report is submitted with all findings as documented, and the Board's dispute is recorded in the report under the Disputed Findings section.
+
+### 33.4 Disputed findings procedure
+
+If the Board disputes a finding before the submission deadline:
+
+1. The Board must submit a written dispute notice specifying the finding reference, the factual basis of the dispute, and the specific evidence the Board contends contradicts the finding.
+2. The Sovereign Auditor reviews the dispute notice and the supporting evidence within three working days.
+3. If the dispute evidence demonstrates that the finding is factually wrong, the Sovereign Auditor amends the finding in the findings register and documents the amendment and evidence basis in the working papers.
+4. If the dispute evidence does not demonstrate that the finding is factually wrong — or constitutes only a request to lower severity without new independently verifiable evidence — the finding stands.
+5. The Board Audit Report includes a Disputed Findings section in which all disputes and their outcomes are recorded.
+
+The disputed findings procedure does not delay the report submission. If the Sovereign Auditor cannot complete the review within three working days and the submission deadline falls within that window, the report is submitted with a notation that a dispute review is in progress.
+
+### 33.5 Moderation and opinion finalisation
+
+The Board of Examiners moderation meeting reviews the Board Audit Report in the presence of the Sovereign Auditor. The Sovereign Auditor presents the findings and opinion, responds to questions from the examiners, and confirms the opinion. The opinion is finalised and recorded in the Academy's credential and corridor registry at the conclusion of the moderation meeting. Any amendment to the opinion after moderation requires a formal adverse addendum process and a Bond Court notification.
+
+### 33.6 Post-submission actions
+
+After the Board Audit Report is submitted and the moderation opinion is recorded:
+
+1. The Sovereign Auditor delivers the complete working papers to the Academy's secure retention facility within five working days.
+2. The remediation tracking table (§30, section 12) becomes active from the date of report delivery to the Board.
+3. The Sovereign Auditor remains responsible for remediation oversight (§24) until all findings are closed or carried forward to the next cycle.
+4. The Sovereign Auditor may begin accepting appointment for the next audit cycle no sooner than 10 working days after the current cycle's working papers have been delivered to the retention facility.
+
+*End of KN-SA-DLT-BAS Sovereign Auditor Handbook.*
+
+## 34. Candidate Self-Assessment: Working Papers Readiness
+
+Before the live examination sitting, candidates should be able to complete each of the following working paper extracts without reference to notes. The ability to produce a correct working paper extract under examination conditions is the distinguishing mark of a candidate who has internalised the sovereign doctrine rather than memorised isolated facts.
+
+### 34.1 Working paper extract: opinion formation record
+
+The candidate drafts the opinion formation record for the following fact pattern:
+
+*The audit period is 1 June 20XX to 31 August 20XX. At 11:42 UTC on 12 September 20XX, the Sovereign Auditor completes the review of the findings register. Three findings are open: F-001 (ANCHOR-GAP, SEV-2), F-002 (REGULATORY-GAP, SEV-2), and F-003 (EVIDENCE-GAP-CRITICAL, SEV-1 — preimage absent for a COMPLETED swap). F-003 was not remediated before 11:42 UTC.*
+
+A correct working paper extract for this scenario reads:
+
+*"At 11:42 UTC on 12 September 20XX, the findings register contains three open findings: F-001 (ANCHOR-GAP, SEV-2), F-002 (REGULATORY-GAP, SEV-2), and F-003 (EVIDENCE-GAP-CRITICAL, SEV-1). Override conditions for F-003 have been assessed: no override condition is applicable. F-003 remains SEV-1 and is open and unresolved. Opinion: ADVERSE. Bond Court escalation notice transmitted at [time]. Board notified at [time]. Working paper reference: [ref]."*
+
+**Common error in this extract.** Candidates who write "Opinion: QUALIFIED — the two SEV-2 findings do not require an adverse opinion" have correctly analysed the SEV-2 findings but have failed to apply the adverse opinion rule to F-003. The adverse opinion rule is triggered by any single open SEV-1 finding, regardless of the other findings in the register. A correct opinion formation record must address every open finding by severity before stating the opinion class.
+
+### 34.2 Working paper extract: LICK chain verification record
+
+The candidate drafts the LICK chain verification record for the following fact pattern:
+
+*During anchor timeline review, the Sovereign Auditor finds that anchor record A-0117 carries a previous_hash field that does not match the independently computed hash of A-0116. Records A-0118 through A-0199 are internally consistent and chain correctly from A-0117. The lick_level for all records is RSA-4096-HSM (above the HMAC-SHA256 floor).*
+
+A correct working paper extract for this scenario reads:
+
+*"LICK chain verification for period [start]–[end]. Total anchor records reviewed: [n]. Chain continuity: BREAK identified at position A-0117. A-0117.previous_hash does not match independently computed hash of A-0116 (computed: [hash]; declared: [hash]). Records A-0001–A-0116: chain INTACT. Records A-0117–A-0199: chain INTACT from A-0117 onward but predicated on the broken link at A-0117. lick_level: all records at RSA-4096-HSM, above HMAC-SHA256 floor; no below-floor positions. Finding raised: INTEGRITY-FAILURE:CHAIN_BREAK, SEV-1, finding reference F-[n]. Override conditions assessed: none applicable. No anchor records below LICK floor. Working paper reference: [ref]."*
+
+**Common error in this extract.** Candidates who note that records from A-0118 onward are intact and use this as a basis to reduce the finding to SEV-2 are applying proportionality reasoning. The integrity of records after the break does not repair the break. INTEGRITY-FAILURE:CHAIN_BREAK is SEV-1, binary: a break is present or it is not.
+
+### 34.3 Working paper extract: BridgeCustodyKey quorum analysis
+
+The candidate drafts the quorum analysis for a BridgeCustodyKey operation with the following fact pattern:
+
+*The operation record shows signers: S-01 (status: ACTIVE at time of signing), S-02 (status: ACTIVE at time of signing), S-03 (status: SUSPENDED at time of signing — suspension effective 3 days before the operation). Threshold declared: 3-of-5.*
+
+A correct working paper extract for this scenario reads:
+
+*"BridgeCustodyKey operation [ID] — quorum analysis. Declared threshold: 3-of-5. Signers declared: 3. Active-status signers at time of signing: 2 (S-01: ACTIVE; S-02: ACTIVE). Disqualified signers: 1 (S-03: status SUSPENDED at time of signing; suspension effective [date], 3 days prior to operation at [date]). Effective quorum: 2 active signers. Threshold met: NO (2 of 3 required). Finding: CUSTODY-BREACH, SEV-1. Override conditions assessed: none applicable. Bond Court escalation triggered. Finding reference: F-[n]. Working paper reference: [ref]."*
+
+**Common error in this extract.** Candidates who note that two active signers participated and classify this as GOVERNANCE-BREACH at SEV-2 — reasoning that "most of the quorum was present" — have applied a proportionality standard that does not exist in sovereign doctrine. The 3-of-5 threshold is binary. S-03's suspension disqualifies that signer entirely; the effective active quorum is 2, which does not meet the threshold. CUSTODY-BREACH is the correct finding category, and it is always SEV-1.
+
+### 34.4 Self-assessment completion standard
+
+A candidate who can produce all three working paper extracts above — correctly and without reference to notes, in under 10 minutes per extract — is demonstrating the sovereign fluency required to pass the live examination at Band B or above. A candidate who can additionally explain, without prompting, why the common error in each case is a sovereign error (rather than merely a suboptimal classification) is demonstrating the critical-reasoning depth required for Band A.
+
+*End of KN-SA-DLT-BAS Sovereign Auditor Handbook. Kore Nation Academy, Bridge and Atomic Swap Track. Credential: KN-SA-DLT-BAS.*
+
+---
+
+## 35. Revision Checklist — Final 72 Hours
+
+The following checklist is designed for use in the 72 hours immediately before the live examination sitting. It does not replace the full curriculum; it is a rapid-confirmation tool to surface any remaining gaps in sovereign understanding.
+
+| Checklist item | Confirm (yes / review) |
+|---|---|
+| I can state all four SwapState values with their integer codes from memory | |
+| I can state the APO states in order, including the FROZEN code | |
+| I can state the LICK floor and ceiling algorithms without hesitation | |
+| I can recite the three SLO thresholds (90s write; 300s batch; 15-min cadence) | |
+| I can name all five regulatory anchors and a one-line description of each | |
+| I can state the BridgeCustodyKey threshold and explain why no override exists | |
+| I can state the deciding moment for adverse vs. qualified opinion and explain the implication | |
+| I can list the ten mandatory sections of the BridgeAuditBundle in order | |
+| I can list all five ProofRevocation legitimacy criteria | |
+| I can explain the difference between EVIDENCE-GAP-CRITICAL and EVIDENCE-INCOMPLETE | |
+| I can state the Bond Court escalation trigger criteria from §5.6 | |
+| I can state the three override conditions that convert a SEV-2 to SEV-1 in the failure-mode matrix | |
+| I can draft the opinion formation record for an adverse opinion scenario in under 10 minutes | |
+| I can draft the Bond Court escalation notice structure from memory | |
+| I can explain why the counter-signature is not approval of the revocation decision | |
+| I can explain the condition under which a finding cannot be closed | |
+| I can state the seven-year retention obligation and its finding consequence | |
+| I can explain what a sovereign error is and give three examples | |
+| I can state which API endpoint retrieves the LICK chain verification result | |
+| I can state the five fields that must be present for a HTLC record to be sovereignty-valid for a COMPLETED swap | |
+
+Candidates who find gaps in this checklist have identified exactly the topics to review in the time remaining. Every item in the checklist maps to at least one question in Papers 1 or 2, and every item maps to a predictable viva probe. The Sovereign Auditor who can answer all twenty items correctly and without hesitation — at the level of detail implied by the handbook — is prepared for the live sitting.
+
+*Kore Nation Academy, Bridge and Atomic Swap Sovereign Auditor Track. Credential: KN-SA-DLT-BAS.*
+
+---
+
+## Handbook Notice
+
+This handbook is a living document maintained by the Kore Nation Academy under the authority of the Bridge and Atomic Swap track faculty. It is revised on a 12-month rolling cycle or whenever a material change to the sovereign doctrine, the operational module specifications, or the regulatory anchor requirements necessitates an interim update.
+
+Registered candidates are advised to confirm that they hold the current edition before the live sitting. Edition currency is verified by checking the edition reference against the Academy's registered-candidate portal. Any section added or materially amended in the current edition is marked with the amendment date in the portal index; candidates who have been studying an earlier edition are notified of the amended sections.
+
+Faculty retain the right to set examination questions, viva probes, and scenario conditions that draw on any section of this handbook, including sections added in the most recent edition. The statement "this was not in the edition I studied" is not accepted as grounds for a re-sit. Candidates are responsible for confirming edition currency within 30 calendar days of the sitting date.
+
+All questions regarding this handbook should be directed to the Academy Registrar through the official candidate communication channel. The Registrar does not respond to questions about the content of specific examination questions or viva probes; all requests for clarification on handbook content are assessed and, if accepted, published as a general candidate notice so that all registered candidates benefit from the clarification equally.
+
+*Document maintained by the Kore Nation Academy. Credential: KN-SA-DLT-BAS. Bridge and Atomic Swap Sovereign Auditor Track.*
+
+---
+
+**Summary of sections.** The handbook comprises 35 sections: Abstract (§1); Sovereign Pillars (§2); Doctrinal Context (§3); Module Deep-Dives (§4); Audit Methodology (§5); Regulatory Certification Obligations (§6); Sovereign Auditor Role Obligations (§7); Audit-Finding Severity Matrix (§8); LICK Cryptographic Standards (§9); ProofRevocation Legitimacy Assessment (§10); SovereignIntervention Trigger Criteria (§11); Bond of Honour (§12); Examination Readiness (§13); Worked Exemplar (§14); Distinction-Level Competency (§15); Preparation Schedule (§16); Cross-Module Evidence Dependencies (§17); Pre-Examination Self-Assessment (§18); Failure-Mode-to-Audit-Finding Matrix (§19); Sovereign API Surfaces Reference (§20); Canonical Data Model Tables (§21); Regulatory Correspondence Templates (§22); Bond Court Escalation Procedure (§23); Deficiency Remediation Oversight (§24); Qualified versus Adverse Opinion Extended Decision Matrix (§25); Glossary of Sovereign Terms (§26); Examination Grading Standards and Band Descriptors (§27); Cross-Module Integration Reference (§28); SLO Reference Sheet (§29); Working Papers Structure (§30); Sovereign Auditor Conduct Standards (§31); Credential Maintenance and Renewal (§32); Audit Calendar and Timing Standards (§33); Candidate Self-Assessment: Working Papers Readiness (§34); Revision Checklist Final 72 Hours (§35).
+
+**Core numeric anchors for rapid recall.** SwapState: PENDING=0, TIMELOCKED=1, COMPLETED=2, REFUNDED=3. APO: VISIBLE, DEPENDABLE, AVAILABLE, SPENDABLE, FROZEN=12. state_code: REJECTED=0, ACCEPTED=1, CANCELLED=3, STUCK=5. LICK floor: HMAC-SHA256. LICK ceiling: RSA-4096 HSM. BridgeCustodyKey threshold: 3-of-5. SLOs: 90s anchor write; 300s batch write; 15-min attestation cadence. Retention: 7 years. Adverse opinion trigger: any single open SEV-1 finding at deciding moment. Bond Court escalation window: 48 hours from triggering event. SEV-1 remediation plan: 48 hours. SEV-2 remediation plan: 30 calendar days. ProofRevocation counter-signature deadline: 10 working days. Regulatory anchors: five (ISO 20022, FATF Rec 16, MiCAR, MAS PS-N02, UK JMLSG). Mandatory bundle sections: ten.
+
+**Candidate obligation statement.** Every candidate who holds or pursues the KN-SA-DLT-BAS credential accepts the Bond of Honour as a continuous personal obligation. Study of this handbook constitutes familiarisation with the sovereign standards the credential imposes; it does not constitute the credential itself. The credential is awarded through independent assessment. The Sovereign Auditor who holds the credential carries it in every audit cycle, every working paper entry, every finding, every opinion, and every escalation. The standards documented in this handbook are not examination standards alone — they are the living practice standards of the Bridge and Atomic Swap Sovereign Auditor role.
+
+---
+
+*Kore Nation Academy. Bridge and Atomic Swap Sovereign Auditor Track. Credential reference: KN-SA-DLT-BAS. This handbook is issued to registered candidates under the authority of the Kore Nation Board of the Academy and is subject to revision. The current edition supersedes all prior editions. Candidates are responsible for verifying edition currency before the live sitting. All enquiries to the Academy Registrar.*
+
+*— End —*
