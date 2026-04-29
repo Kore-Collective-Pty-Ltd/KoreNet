@@ -27,8 +27,8 @@ import logging
 import os
 import uuid
 from datetime import datetime, timezone
-from pathlib import Path
 from io import BytesIO
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from lick_signer import lick_document_hash, lick_sign
@@ -575,9 +575,12 @@ def _header_footer_factory(doc_type: str, doc_id: str):
             logo_w, logo_h = 26 * mm, 13 * mm
             canvas_obj.drawImage(
                 KORELATION_LOGO,
-                4 * mm, PAGE_HEIGHT - band_h + 3.5 * mm,
-                width=logo_w, height=logo_h,
-                preserveAspectRatio=True, mask="auto",
+                4 * mm,
+                PAGE_HEIGHT - band_h + 3.5 * mm,
+                width=logo_w,
+                height=logo_h,
+                preserveAspectRatio=True,
+                mask="auto",
             )
             text_x = 4 * mm + logo_w + 3 * mm
         else:
@@ -588,9 +591,12 @@ def _header_footer_factory(doc_type: str, doc_id: str):
             seal_s = 14 * mm
             canvas_obj.drawImage(
                 KORENATION_SEAL,
-                PAGE_WIDTH - seal_s - 4 * mm, PAGE_HEIGHT - band_h + 3 * mm,
-                width=seal_s, height=seal_s,
-                preserveAspectRatio=True, mask="auto",
+                PAGE_WIDTH - seal_s - 4 * mm,
+                PAGE_HEIGHT - band_h + 3 * mm,
+                width=seal_s,
+                height=seal_s,
+                preserveAspectRatio=True,
+                mask="auto",
             )
             text_right_limit = PAGE_WIDTH - seal_s - 6 * mm
         else:
@@ -714,10 +720,14 @@ def _build_letterhead(doc_type_label: str) -> list:
     elements.append(Spacer(1, 6))
     # Gold rule
     elements.append(
-        HRFlowable(width="100%", thickness=2.0, color=colors.HexColor(_GOLD), spaceAfter=4)
+        HRFlowable(
+            width="100%", thickness=2.0, color=colors.HexColor(_GOLD), spaceAfter=4
+        )
     )
     elements.append(
-        HRFlowable(width="100%", thickness=0.5, color=colors.HexColor(_NAVY), spaceAfter=6)
+        HRFlowable(
+            width="100%", thickness=0.5, color=colors.HexColor(_NAVY), spaceAfter=6
+        )
     )
     return elements
 
@@ -1508,7 +1518,10 @@ def generate_technical_sovereignty_audit(output_dir: str) -> str:
     )
     lick_metrics = [
         ["Algorithm:", "HMAC-SHA256 (primary) / PKCS#1 v1.5 RSA-SHA256 (PFX mode)"],
-        ["Key Derivation:", "PBKDF2-HMAC-SHA256 with 1000 iterations (HMAC mode)"],
+        [
+            "Key Derivation:",
+            "Direct HMAC-SHA256 keying (env-sourced secret, UTF-8 encoded)",
+        ],
         [
             "Signing Coverage:",
             "All settlement messages, audit records, and official documents",
