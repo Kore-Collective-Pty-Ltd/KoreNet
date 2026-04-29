@@ -93,7 +93,7 @@ from korenet_infrastructure.banking_rails.standard_bank_connector import (
 # LOGGING
 # ─────────────────────────────────────────────────────────────────────────────
 
-_ts_log = datetime.now().strftime("%Y%m%d_%H%M%S")
+_ts_log = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s  %(levelname)-8s  %(message)s",
@@ -1120,7 +1120,8 @@ def retrieve_account_numbers(
         connector_verified = bool(
             banking_connector_resp
             and "error" not in banking_connector_resp
-            and banking_connector_resp.get("api_status", 200) in (200, 201, 202)
+            and "api_status" in banking_connector_resp
+            and banking_connector_resp["api_status"] in (200, 201, 202)
         )
 
         account_result = {
@@ -1195,10 +1196,10 @@ def retrieve_mt950_for_account(
     )
 
     statement_ref = (
-        f"MT950-STDBANK-OPS-{datetime.now().strftime('%Y%m%d')}"
+        f"MT950-STDBANK-OPS-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
         f"-{uuid.uuid4().hex[:8].upper()}"
     )
-    value_date = datetime.now().strftime("%y%m%d")
+    value_date = datetime.now(timezone.utc).strftime("%y%m%d")
     signer_id = f"korenet-stdbank-ops-mt950-{account['account_id']}"
 
     mt950_payload = {
@@ -1213,8 +1214,8 @@ def retrieve_mt950_for_account(
         "account_type": account["account_type"],
         "currency": account["currency"],
         "statement_reference": statement_ref,
-        "date_from": datetime.now().strftime("%Y-%m-01"),
-        "date_to": datetime.now().strftime("%Y-%m-%d"),
+        "date_from": datetime.now(timezone.utc).strftime("%Y-%m-01"),
+        "date_to": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "request_format": "MT950",
         "include_intraday": True,
         "cert_id": cert_meta["cert_id"],
@@ -1270,7 +1271,7 @@ def retrieve_mt950_for_account(
         "account_holder": account["account_holder"],
         "account_type": account["account_type"],
         "currency": account["currency"],
-        "statement_date": datetime.now().strftime("%d/%m/%Y"),
+        "statement_date": datetime.now(timezone.utc).strftime("%d/%m/%Y"),
         "value_date": value_date,
         "mt950_text": mt950_text,
         "mt950_file": str(mt950_path),
@@ -1294,8 +1295,8 @@ def _build_ops_mt950_text(
     currency = account["currency"]
     balance = account.get("balance")
     credit_line = account.get("credit_line")
-    now_str = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
-    date_str = datetime.now().strftime("%y%m%d")
+    now_str = datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M:%S")
+    date_str = datetime.now(timezone.utc).strftime("%y%m%d")
 
     def fmt_amt(amt: Optional[Decimal]) -> str:
         if amt is None:
@@ -1330,7 +1331,7 @@ def _build_ops_mt950_text(
         f":28C:00001/001\n"
         f":60F:C{date_str}{currency}{bal_swift}\n"
         f"\n"
-        f"  Statement Period : {datetime.now().strftime('%Y-%m-01')} to {datetime.now().strftime('%Y-%m-%d')}\n"
+        f"  Statement Period : {datetime.now(timezone.utc).strftime('%Y-%m-01')} to {datetime.now(timezone.utc).strftime('%Y-%m-%d')}\n"
         f"  Generated        : {now_str} UTC\n"
         f"  Account Holder   : {account['account_holder']}\n"
         f"  Account Number   : {account_no}\n"
