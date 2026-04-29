@@ -842,3 +842,464 @@ The candidate can write a sustained doctrinal essay under Bond, citing evidence 
 | `anchor_pending` | Boolean field: `true` if the anchor SLO has not yet been met for the record. |
 | Evidence SLO | Write: 90 seconds. Batch compaction: 300 seconds. Both measured from KoreChain block event timestamp. |
 | Retention period | 7 years under sovereign doctrine for all anchor records and their associated evidence artefacts. |
+
+---
+
+## 11. ExternalChainObserver: Architecture and Engineering Obligations
+
+### 11.1 Sovereign purpose and warrant
+
+`ExternalChainObserver` represents: *Independent external observer co-signing confirmations.*
+
+The `ExternalChainObserver` is an independent microservice that provides a second, architecturally separated attestation pathway for external chain confirmation events. Its sovereign warrant derives from pillar 5 (chain-specific forensics) and pillar 7 (evidence must survive Board, regulator, and sovereign-auditor scrutiny): a single connector cannot provide sufficient attestation for sovereign evidence purposes because a compromised or misconfigured connector might falsely attest confirmations.
+
+The observer must be deployed so that it cannot be co-compromised with the anchor connector. It uses its own LICK certificate, its own external chain node connection, and its own database schema. Its output — a co-signature record in the `ForensicLedger` — is the second witness required before `state_code` may advance from 2 (ANCHORED) to 3 (CONFIRMED).
+
+### 11.2 Observer interface and deployment pattern
+
+The canonical observer interface is as follows.
+
+```csharp
+public interface IExternalChainObserver
+{
+    string ChainId { get; }
+    string ObserverPersonaRef { get; }
+
+    Task<ObserverCoSignResult> ObserveAndCoSignAsync(
+        string externalTxRef,
+        int requiredConfirmations,
+        CancellationToken ct);
+
+    Task<ObserverHealthStatus> GetHealthAsync(CancellationToken ct);
+}
+```
+
+The `ObserveAndCoSignAsync` method queries the external chain independently to verify that the transaction identified by `externalTxRef` has reached `requiredConfirmations`. On verification, it writes a co-signature record to the `ForensicLedger` and returns an `ObserverCoSignResult` carrying the co-signed confirmation, the observer's LICK signature, and the block height at which the confirmation was verified.
+
+The observer must be deployed with:
+
+- A LICK certificate distinct from the connector's certificate and enrolled separately in the LICK certificate registry.
+- An independent node connection to the external chain, not sharing the connector's node connection pool.
+- A dedicated database schema isolated from the connector's schema, with the same 7-year retention policy applied to all co-signature records.
+- A health endpoint (`/v1/observer/health`) returning HTTP 200 within 5 seconds under normal load.
+
+Deployment commands for the observer microservice are as follows.
+
+```bash
+kubectl apply -f infra/external-anchors/observer-deployment.yaml
+kubectl apply -f infra/external-anchors/observer-service.yaml
+kubectl rollout status deployment/ea-observer --timeout=120s
+kubectl get pods -l app=ea-observer -o wide
+```
+
+After deployment, the engineer must verify observer enrolment by calling the health endpoint and confirming that the `lick_certificate_expiry` field is beyond the current date and that `node_connectivity` reports `"HEALTHY"`.
+
+### 11.3 Co-signature flow and ForensicLedger integration
+
+The co-signature flow operates as follows.
+
+1. The anchor connector advances a record to `state_code=2` (ANCHORED) after submitting the external transaction and receiving mempool acceptance.
+2. The observer's event subscription receives the `ANCHORED` event from the connector's event stream.
+3. The observer queries the external chain node independently to verify confirmation depth.
+4. When `confirmation_count >= required_confirmation_depth`, the observer writes a co-signature event to the `ForensicLedger`.
+5. The connector's `ConfirmationDepth` enforcer checks for the observer co-signature before advancing the record to `state_code=3` (CONFIRMED).
+6. If the observer co-signature is not present within the SLO window (90 seconds for write operations), the connector opens a `CASE_ELEVATED`.
+
+The `ForensicLedger` co-signature record carries the following fields.
+
+| Field | Type | Meaning | Retention |
+|---|---|---|---|
+| `forensic_event_id` | UUIDv4 | Primary key | 7 years |
+| `event_type` | varchar(32) | `OBSERVER_COSIGNED` | 7 years |
+| `chain_id` | varchar(32) | External chain identifier | 7 years |
+| `external_tx_ref` | varchar(128) | Transaction reference on the external chain | 7 years |
+| `confirmation_count` | smallint | Confirmation count at time of co-signature | 7 years |
+| `observer_persona_ref` | varchar(128) | Observer's KoreID persona | 7 years |
+| `observer_lick_sig` | varchar(512) | Observer's LICK signature over the co-sign record | 7 years |
+| `cosigned_at` | timestamptz | Timestamp of co-signature | 7 years |
+
+### 11.4 Observer failure modes and engineering mitigations
+
+| Failure mode | Observable symptom | Engineering mitigation |
+|---|---|---|
+| Observer LICK certificate expired | Co-signatures rejected by `ForensicLedger` | Rotate observer certificate before expiry; alert at 60-day threshold |
+| Observer node connection severed | Observer cannot verify confirmations | Deploy observer with primary and fallback node endpoints; circuit-breaker on both |
+| Observer co-signature delayed beyond SLO | Records held at `state_code=2` beyond 90 seconds | Observer deployment must include an SLO-monitoring probe; `CASE_ELEVATED` after 90 seconds |
+| Observer forking from connector's view | Different `confirmation_count` values reported | Cross-check using a third-party block explorer; open `CASE_ELEVATED` on any discrepancy |
+| Observer database schema migration failure | Co-signature events not persisted | Gate schema migrations on observer health checks; do not deploy schema changes without verified migration script |
+| Duplicate co-signature attempt | Observer writes second co-sign for same `external_tx_ref` | Observer deduplication store keyed on `(chain_id, external_tx_ref, COSIGNED)` prevents duplicates |
+
+---
+
+## 12. ForensicLedger: Operational Reference for Engineers
+
+### 12.1 Ledger structure and event taxonomy
+
+`ForensicLedger` represents: *Ledger indexing external anchor transactions per root.*
+
+The `ForensicLedger` is an append-only ledger — no record may be modified or deleted once written. Its sovereign warrant derives from pillar 5 (chain-specific forensics and evidence retrieval) and the seven-year retention obligation under US FinCEN 31 CFR 1010. Engineers must not deploy any schema change that would permit modification or deletion of existing `ForensicLedger` entries. Any proposal to add a soft-delete or update mechanism to the ledger is a sovereign evidence integrity violation and must be escalated as `CASE_ELEVATED`.
+
+The canonical event types recorded in the `ForensicLedger` are as follows.
+
+| Event type code | Event name | Trigger condition |
+|---|---|---|
+| `ANCHOR_SUBMITTED` | Anchor transaction submitted | Connector dispatches transaction to external chain |
+| `ANCHOR_CONFIRMED` | Anchor confirmed on-chain | Confirmation depth reached by connector poll |
+| `OBSERVER_COSIGNED` | Observer co-signature recorded | Observer independently verifies confirmation depth |
+| `REORG_DETECTED` | Chain reorganisation detected | Block hash mismatch at previously confirmed height |
+| `REORG_EXCEEDED` | Reorg depth exceeds `ReorgWindow` | Reorg depth greater than `reorg_window_depth` |
+| `STATE_DISPUTED` | Record set to `state_code=9` | Reorg exceeds window; evidence retroactively invalidated |
+| `SLO_BREACH` | SLO exceeded | Elapsed time from KoreChain block event exceeds 90s or 300s |
+| `CIRCUIT_OPEN` | Circuit breaker opened | Failure threshold reached in rolling window |
+| `CIRCUIT_HALF_OPEN` | Circuit breaker probing | Cooldown interval elapsed; probe request sent |
+| `CIRCUIT_CLOSED` | Circuit breaker recovered | Probe request succeeded |
+| `RATE_LIMIT_EXHAUSTED` | `AnchorRateLimit` depleted | Rolling window counter reaches maximum |
+| `KEY_ROTATION` | `AnchorWallet` key rotation | Key rotation procedure initiated or completed |
+| `FORENSIC_DRILL` | `EvidenceRecoveryKit` drill | Quarterly forensic drill executed; result recorded |
+
+### 12.2 Querying the ForensicLedger for sovereign audits
+
+The `ForensicLedger` exposes a query API at `/v1/external-anchors/forensic-ledger`. The following query patterns cover the most frequent sovereign audit scenarios.
+
+Query all events for a given KoreChain identifier:
+
+```bash
+curl -s \
+  -H "Authorization: LICK $LICK_TOKEN" \
+  -H "X-Kore-Corridor: corridor:prod:external-anchors" \
+  "https://external-anchors.kore.net/v1/external-anchors/forensic-ledger\
+?korechain_id=$KORECHAIN_ID" \
+  | jq '.events[] | {event_type, chain_id, external_tx_ref, event_timestamp}'
+```
+
+Query all `REORG_EXCEEDED` events within a time window:
+
+```bash
+curl -s \
+  -H "Authorization: LICK $LICK_TOKEN" \
+  "https://external-anchors.kore.net/v1/external-anchors/forensic-ledger\
+?event_type=REORG_EXCEEDED&from=2025-01-01T00:00:00Z&to=2025-03-31T23:59:59Z" \
+  | jq '[.events[] | {forensic_event_id, chain_id, external_tx_ref, event_timestamp}]'
+```
+
+Query the complete audit trail for an artefact under review:
+
+```bash
+curl -s \
+  -H "Authorization: LICK $LICK_TOKEN" \
+  "https://external-anchors.kore.net/v1/external-anchors/forensic-ledger/trail/$KORECHAIN_ID" \
+  | jq '{korechain_id, event_count: (.events | length), \
+          events: [.events[] | {event_type, chain_id, state_at_event, event_timestamp}]}'
+```
+
+Engineers must know the response codes returned by the `ForensicLedger` API. An HTTP 403 indicates that the caller's LICK certificate does not have read access to the specified corridor's ledger entries. An HTTP 404 indicates that no events have been recorded for the queried `korechain_id`. An HTTP 429 indicates that the caller has exceeded the ledger query rate limit, which is enforced to prevent audit-query storms from degrading the connector's write performance.
+
+### 12.3 ForensicLedger archival and retention enforcement
+
+The `ForensicLedger` must be stored in a storage tier that enforces immutability and retention at the infrastructure level. Application-layer retention flags are supplementary: they must not be the primary enforcement mechanism. Engineers deploying the `ForensicLedger` service must satisfy the following requirements.
+
+1. Configure the backing store with object-lock or WORM (Write Once Read Many) semantics for a minimum retention period of 2,557 days (seven years plus one day for leap-year safety).
+2. Verify that no service account holds delete or modify permissions on the `ForensicLedger` storage resource.
+3. Maintain a geographically separated backup of the `ForensicLedger` in a separate availability zone or storage account.
+4. Include `ForensicLedger` backup verification in the quarterly forensic drill procedure.
+5. Record the immutability policy configuration in the evidence store with a 7-year retention tag, so that the policy itself is auditable.
+
+Example archival configuration using Azure Blob Storage with an immutability policy:
+
+```bash
+az storage container immutability-policy create \
+  --account-name $STORAGE_ACCOUNT \
+  --container-name forensic-ledger \
+  --period 2557 \
+  --resource-group $RESOURCE_GROUP
+
+az storage container immutability-policy lock \
+  --account-name $STORAGE_ACCOUNT \
+  --container-name forensic-ledger \
+  --resource-group $RESOURCE_GROUP
+```
+
+After locking, the policy cannot be reduced in duration. This is the intended behaviour: once locked, the retention policy is sovereign-enforced at the storage layer.
+
+---
+
+## 13. ChainSelectionMatrix and SovereignBudgetBook
+
+### 13.1 ChainSelectionMatrix: structure and governance
+
+`ChainSelectionMatrix` represents: *Matrix governing which chain anchors which asset class.*
+
+The `ChainSelectionMatrix` is the governance artefact that determines which external chain — Bitcoin, Ethereum, TRON, or a combination — receives the anchor for a given corridor and asset class. It is not a runtime configuration value editable by an engineer; it is a ratified governance document, changes to which require Corridor Chamber approval before deployment.
+
+The canonical `ChainSelectionMatrix` schema is as follows.
+
+| Column | Type | Description | Retention |
+|---|---|---|---|
+| `matrix_entry_id` | UUIDv4 | Primary key | 7 years |
+| `corridor_ref` | varchar(64) | Corridor identifier | 7 years |
+| `asset_class` | varchar(32) | Asset class governed by this row | 7 years |
+| `primary_chain` | varchar(16) | Primary external chain (`BTC`, `ETH`, `TRX`) | 7 years |
+| `secondary_chain` | varchar(16) | Secondary chain for dual-anchor corridors | 7 years |
+| `confirmation_depth` | smallint | Required confirmation depth | 7 years |
+| `reorg_window_depth` | smallint | Maximum tolerated reorg depth | 7 years |
+| `anchor_rate_limit` | smallint | Maximum anchor submissions per 15-minute window | 7 years |
+| `ratified_at` | timestamptz | Timestamp of Corridor Chamber ratification | 7 years |
+| `ratified_by` | varchar(128) | KoreID of ratifying Corridor Chamber member | 7 years |
+| `effective_from` | date | Date from which the entry is effective in production | 7 years |
+
+### 13.2 ChainSelectionMatrix ratification and deployment procedure
+
+A proposed change to the `ChainSelectionMatrix` must follow the Corridor Chamber ratification process. No engineer may apply a change to the matrix without completed ratification.
+
+1. The engineer drafts the proposed change with a sovereign justification referencing the applicable pillar, the regulatory anchor, and the technical evidence supporting the change (for example, observed re-org statistics for a `ReorgWindow` increase).
+2. The proposed change document is signed at LICK ceiling (RSA-4096) and submitted to the Corridor Chamber via the sovereign change-management system.
+3. The Corridor Chamber reviews the proposal at its next scheduled sitting. Changes to `ConfirmationDepth` or `ReorgWindow` require a minimum of 3 members' approval; changes to `primary_chain` require unanimous approval.
+4. The ratified entry is written to the sovereign parameter store by the Lead Engineer only after the ratification record is confirmed.
+5. The `ChainSelectionMatrix` service reloads its configuration from the parameter store on the next cycle.
+6. The deployment is verified by querying the `ChainSelectionMatrix` API and confirming the new entry is active.
+
+```bash
+curl -s \
+  -H "Authorization: LICK $LICK_TOKEN" \
+  "https://external-anchors.kore.net/v1/chain-selection-matrix\
+?corridor_ref=$CORRIDOR" \
+  | jq '{primary_chain, secondary_chain, confirmation_depth, \
+          reorg_window_depth, ratified_at, effective_from}'
+```
+
+### 13.3 SovereignBudgetBook: structure and quarterly reconciliation
+
+`SovereignBudgetBook` represents: *Sovereign treasury book tracking anchor costs.*
+
+The `SovereignBudgetBook` is the treasury record for all anchor transaction costs. It tracks fee expenditure per chain, per corridor, and per calendar quarter. Engineers are responsible for the technical accuracy of the data that feeds the `SovereignBudgetBook` and for the quarterly reconciliation procedure.
+
+The canonical `SovereignBudgetBook` schema is as follows.
+
+| Column | Type | Description | Retention |
+|---|---|---|---|
+| `budget_entry_id` | UUIDv4 | Primary key | 7 years |
+| `corridor_ref` | varchar(64) | Corridor incurring the cost | 7 years |
+| `chain_id` | varchar(16) | External chain (`BTC`, `ETH`, `TRX`) | 7 years |
+| `quarter` | varchar(7) | Calendar quarter (e.g., `2025-Q2`) | 7 years |
+| `approved_budget_usd` | decimal(18,8) | Approved fee budget for the quarter in USD | 7 years |
+| `spent_to_date_usd` | decimal(18,8) | Cumulative fee spend to date in USD | 7 years |
+| `alert_threshold_pct` | smallint | Alert threshold as a percentage of approved budget | 7 years |
+| `overspend_approved` | boolean | True if a ratified overspend approval exists | 7 years |
+| `last_reconciled_at` | timestamptz | Timestamp of last reconciliation | 7 years |
+| `reconciled_by` | varchar(128) | KoreID of the reconciling engineer | 7 years |
+
+The quarterly reconciliation procedure requires the following steps.
+
+1. At the start of each quarter, the engineer queries the `SovereignBudgetBook` API to confirm the approved budget for that quarter and each chain.
+2. The engineer configures the monitoring layer to alert at the `alert_threshold_pct` (default: 75%) of the approved budget.
+3. During the quarter, any overspend projection is reported to the Corridor Chamber within 5 business days of detection.
+4. At quarter-end, the engineer reconciles `spent_to_date_usd` against `approved_budget_usd` and files a reconciliation record with a LICK-signed attestation.
+5. Any overspend must be reported to the Corridor Chamber and formally approved before the next quarter's operations begin.
+
+### 13.4 SovereignBudgetBook alert configuration
+
+The monitoring alert for `AnchorRateLimit` headroom must be integrated with the `SovereignBudgetBook` reporting layer. The following alert rules must be configured and verified in the monitoring platform before each production deployment.
+
+| Alert name | Trigger condition | Severity | Required action |
+|---|---|---|---|
+| `budget_threshold_warning` | `spent_to_date / approved_budget >= 0.75` | WARNING | Notify Lead Engineer; review fee-oracle multiplier |
+| `budget_threshold_critical` | `spent_to_date / approved_budget >= 0.90` | CRITICAL | Notify Lead Engineer and Corridor Chamber; suspend non-essential anchor cycles |
+| `rate_limit_75pct` | `current_window_count / max_per_window >= 0.75` | WARNING | Notify on-call engineer; review for retry storms |
+| `rate_limit_exhausted` | `current_window_count >= max_per_window` | CRITICAL | Pause new submissions; open `CASE_OPEN`; queue remaining records |
+| `budget_book_overdue` | `last_reconciled_at < (now() - interval '1 quarter')` | CRITICAL | Notify Lead Engineer; initiate reconciliation within 2 business days |
+
+---
+
+## 14. CrossChainBridgePosture and Regulatory Integration Reference
+
+### 14.1 CrossChainBridgePosture: purpose and document structure
+
+`CrossChainBridgePosture` represents: *Posture doc describing bridge relationships with each chain.*
+
+The `CrossChainBridgePosture` document is a sovereign governance artefact that describes the operational relationship between the Kore Nation's External Anchors corridor and each supported external chain. It is not a runtime configuration; it is a ratified position document reviewed annually by the Corridor Chamber and after any material change to a supported chain's protocol or the corridor's operational parameters.
+
+The posture document must cover the following topics for each supported external chain (Bitcoin, Ethereum, TRON).
+
+1. The chain's governance model and its relevance to the sovereign evidence posture.
+2. The sovereign `ConfirmationDepth` rationale: why the configured depth is appropriate for the chain's block time and historical fork record.
+3. The fee market model and how the `FeeMarketOracle` is configured to produce competitive, current fee bids.
+4. The `ReorgWindow` rationale and the chain's historically observed maximum reorganisation depth.
+5. Any regulatory requirements specific to the chain's jurisdiction or asset classification (for example, Ethereum's classification under EU MiCAR and the implications for evidence reconstructability).
+6. The `AnchorWallet` custody model for the chain and the rationale for the threshold signature scheme in use.
+7. The `EvidenceRecoveryKit` approach for the chain and the chain-specific tooling required for evidence reconstruction.
+
+### 14.2 Review cadence and Corridor Chamber obligations
+
+The `CrossChainBridgePosture` must be reviewed annually and after any of the following trigger events occur.
+
+- A change to the `ChainSelectionMatrix` for the affected chain.
+- A chain governance change (hard fork, protocol upgrade, or consensus mechanism change).
+- A change to the `ConfirmationDepth` or `ReorgWindow` parameters for the affected chain.
+- A regulatory change in a jurisdiction relevant to the chain's governance.
+- A `REORG_EXCEEDED` event on the affected chain that indicates the `ReorgWindow` may need updating.
+- A failure of the `EvidenceRecoveryKit` forensic drill for the affected chain.
+
+The review must be signed by the Lead Engineer and countersigned by the Corridor Chamber liaison. The signed posture document must be filed in the Evidence Store with a 7-year retention tag and a version number that increments with each update.
+
+### 14.3 Regulatory integration requirements by chain
+
+Each `CrossChainBridgePosture` entry must include a mapping of the chain's technical characteristics to the applicable regulatory anchors, as shown in the following table.
+
+| Regulatory anchor | Obligation imposed | Bitcoin consideration | Ethereum consideration | TRON consideration |
+|---|---|---|---|---|
+| FATF Rec 15 | All anchor actions attributable to KoreID persona | Bitcoin's pseudonymous model requires that `AnchorWallet` transactions be traceable via `ForensicLedger` | ERC-20 wallet attribution via `EthereumAnchorContract` governance | TRC-20 account must be registered as a KoreID-attributed wallet |
+| EU MiCAR | Evidence reconstructable from raw chain data without KoreChain access | Bitcoin block explorer plus `BitcoinOpReturn` decoding | `EthereumAnchorContract` ABI must be published in the `EvidenceRecoveryKit` | TRON block explorer plus TRON HTTP API client |
+| UK FCA | Fee bids from approved oracle sources only | Bitcoin fee estimation from approved mempool oracle | EIP-1559 fee oracle on approved endpoint | TRON Energy/Bandwidth oracle on approved endpoint |
+| MAS PS-N02 | `ReorgWindow` reviewed against current conditions | Less frequent review (Bitcoin stable) | Less frequent review (Ethereum stable) | More frequent review required; TRON's fast block time increases fork risk |
+| US FinCEN 31 CFR 1010 | 7-year retention at storage layer | WORM policy on Bitcoin `ForensicLedger` entries | WORM policy on Ethereum `ForensicLedger` entries | WORM policy on TRON `ForensicLedger` entries |
+
+---
+
+## 15. Advanced Integration Test Reference
+
+### 15.1 Mock chain scenario catalogue
+
+Engineers are required to maintain and execute the following integration test scenarios as part of the anchor connector test suite. Each scenario must be executable in isolation and must produce deterministic results when run against a fully configured mock chain harness.
+
+| Scenario ID | Name | Chain | Injected condition | Expected outcome |
+|---|---|---|---|---|
+| `MIT-BTC-01` | Happy-path Bitcoin anchor | Bitcoin | None | `state_code=3`; `confirmation_count=6`; `ForensicLedger` CONFIRMED |
+| `MIT-BTC-02` | Bitcoin write SLO breach | Bitcoin | Block time extended to 15 minutes | `SLO_BREACH` in `ForensicLedger`; `CASE_OPEN` opened |
+| `MIT-BTC-03` | Bitcoin re-org within window | Bitcoin | Re-org at depth 4 (within `ReorgWindow`) | Records re-confirmed; no `CASE_ELEVATED`; `REORG_DETECTED` in ledger |
+| `MIT-BTC-04` | Bitcoin re-org exceeds window | Bitcoin | Re-org at depth 8 (exceeds `ReorgWindow`) | `state_code=9`; `REORG_EXCEEDED` in ledger; `CASE_ELEVATED` |
+| `MIT-BTC-05` | `AnchorRateLimit` exhaustion | Bitcoin | 101 submissions in one 15-minute window | 101st rejected with 429; `RATE_LIMIT_EXHAUSTED` in ledger |
+| `MIT-ETH-01` | Happy-path Ethereum anchor | Ethereum | None | `state_code=3`; `confirmation_count=12`; observer co-signed |
+| `MIT-ETH-02` | `FeeMarketOracle` staleness | Ethereum | Oracle source offline for 90 seconds | SLO breach; stale bid used; `SLO_BREACH` in ledger |
+| `MIT-ETH-03` | `EthereumAnchorContract` rejection | Ethereum | Contract rejects duplicate `root_hash` | Connector receives revert; `CASE_OPEN`; no duplicate committed |
+| `MIT-ETH-04` | Circuit-breaker open on node failure | Ethereum | 5 consecutive HTTP 503 from node | `CIRCUIT_OPEN`; submissions rejected; `CIRCUIT_OPEN` in ledger |
+| `MIT-ETH-05` | Circuit-breaker recovery | Ethereum | Node recovers after 60-second cooldown | `CIRCUIT_HALF_OPEN` then `CIRCUIT_CLOSED`; submissions resume |
+| `MIT-TRX-01` | Happy-path TRON anchor | TRON | None | `state_code=3`; `confirmation_count=18`; `energy_consumed` populated |
+| `MIT-TRX-02` | TRON re-org exceeds `ReorgWindow` | TRON | Re-org at depth 22 (exceeds `reorg_window_depth=18`) | 7 records `state_code=9`; `REORG_EXCEEDED`; `CASE_ELEVATED` |
+| `MIT-TRX-03` | `AnchorWallet` quorum failure | All chains | Key-holder 1 HSM returns 503 | Submissions halt; `CASE_ELEVATED`; quorum health `DEGRADED` |
+| `MIT-XC-01` | Observer co-signature delay | All chains | Observer response delayed 130 seconds | Record held at `state_code=2`; SLO breach on co-sign path |
+| `MIT-XC-02` | Cross-chain dual-anchor | BTC and ETH | Both chains anchored for same root | `ForensicLedger` shows two CONFIRMED entries; both `state_code=3` |
+| `MIT-DEDUP-01` | Event re-delivery idempotency | All chains | Same block event delivered twice | Only one anchor transaction submitted; deduplication store consulted |
+
+### 15.2 Integration test command reference
+
+All integration tests must be executed against the sandbox corridor using the designated test persona.
+
+```bash
+# Run the full integration test suite
+dotnet test src/ExternalAnchors.IntegrationTests/ \
+  --environment=sandbox \
+  --filter="Category=IntegrationTest" \
+  --logger "trx;LogFileName=test-results-$(date +%Y%m%d).trx" \
+  -- \
+  TestSettings:CorridorRef="corridor:sandbox:external-anchors-e" \
+  TestSettings:PersonaRef="persona:kn:sandbox:external-anchors:e:test-runner"
+
+# Run a specific mock chain scenario by ID
+dotnet test src/ExternalAnchors.IntegrationTests/ \
+  --filter="DisplayName~MIT-ETH-02"
+
+# Collect coverage and verify sovereign floor
+dotnet test src/ExternalAnchors.IntegrationTests/ \
+  --collect "XPlat Code Coverage" \
+  --results-directory ./coverage
+
+# Generate coverage report
+reportgenerator -reports:./coverage/**/*.xml \
+  -targetdir:./coverage/report \
+  -reporttypes:HtmlSummary
+```
+
+### 15.3 Coverage requirements for production certification
+
+Before any anchor connector component may be certified for production deployment, the following coverage thresholds must be satisfied. Coverage below the minimum for any component blocks deployment and must be remediated with a LICK-signed attestation filed in the change-management ledger.
+
+| Component | Minimum line coverage | Measured by |
+|---|---|---|
+| `IExternalAnchorConnector` implementations | 90% | Unit tests |
+| `FeeMarketOracle` client | 85% | Unit and integration tests |
+| `ConfirmationDepth` enforcer | 90% | Unit tests |
+| `ReorgWindow` monitor | 90% | Integration tests with mock chain |
+| `AnchorWallet` client | 85% | Unit tests with mock HSM |
+| `IExternalChainObserver` implementations | 85% | Integration tests |
+| `ForensicLedger` writer | 95% | Unit tests (append-only semantics are critical) |
+| Circuit-breaker implementation | 90% | Unit tests |
+| Event deduplication store | 95% | Unit tests (idempotency is a sovereign requirement) |
+
+---
+
+## 16. Quick-Reference Assessment Tables
+
+### 16.1 Named concept rapid-reference
+
+| Concept | Home module | Primary sovereign pillar | Key data field | Engineering failure mode |
+|---|---|---|---|---|
+| `ExternalAnchorPayload` | KoreChain | 1 | `root_hash`, `persona_ref` | Incorrectly structured payload creates non-verifiable evidence |
+| `ConfirmationDepth` | Bitcoin adapter | 2 | `confirmation_depth_req` | Premature release creates re-org-invalidatable evidence |
+| `FeeMarketOracle` | Ethereum adapter | 3 | `base_fee_gwei`, `stale` | Staleness causes transactions to remain unconfirmed |
+| `ReorgWindow` | TRON adapter | 4 | `reorg_window_depth` | Exceeded window retroactively invalidates confirmed records |
+| `BitcoinOpReturn` | KoreChain + Bitcoin | 5 | (OP_RETURN payload bytes) | Exceeding 80-byte limit is a protocol violation |
+| `EthereumAnchorContract` | Ethereum adapter | 6 | `eth_tx_hash` | ABI mismatch after upgrade breaks commitment function calls |
+| `TronAnchorTx` | TRON adapter | 1 | `tron_txid`, `energy_consumed` | Duplicate `TronAnchorTx` records break forensic uniqueness |
+| `AnchorWallet` | All adapters | 2 | (quorum state) | Below-quorum state halts all anchor submissions on affected chain |
+| `EvidenceRecoveryKit` | KoreChain | 5, 7 | (runbook version) | Stale runbook fails sovereign forensic drill |
+| `AnchorRateLimit` | Bitcoin adapter | 3, 4 | `current_window_count` | Exhaustion before anchor cycle causes SLO breach |
+| `ExternalChainObserver` | All adapters | 5, 7 | `observer_lick_sig` | Missing co-signature blocks state advancement to CONFIRMED |
+| `ForensicLedger` | All adapters | 5 | `event_type` | Missing entries create sovereign audit gaps |
+| `ChainSelectionMatrix` | KoreChain | 1 | `primary_chain` | Unratified change deployed is a governance violation |
+| `SovereignBudgetBook` | Bitcoin adapter | 3 | `spent_to_date_usd` | Unreconciled overspend is a pillar-3 obligation breach |
+| `CrossChainBridgePosture` | Ethereum adapter | 3 | (posture version) | Stale posture misrepresents sovereign obligations to auditors |
+
+### 16.2 Regulatory anchor obligations by component
+
+| Regulatory anchor | Component most directly governed | Specific engineering obligation |
+|---|---|---|
+| FATF Rec 15 | `ExternalAnchorPayload`.`persona_ref` | Every record must reference a current KoreID persona; gateway must reject submissions with null or invalid `persona_ref` |
+| EU MiCAR | `EvidenceRecoveryKit` | Evidence package must be reconstructable without KoreChain service access; `EvidenceRecoveryKit` runbook must be current |
+| UK FCA | `FeeMarketOracle` | Fee bids must be sourced only from oracle endpoints approved in the corridor's onboarding dossier |
+| MAS PS-N02 | `ReorgWindow` | `reorg_window_depth` parameters for TRON must be reviewed against current network conditions before any change |
+| US FinCEN 31 CFR 1010 | `ForensicLedger` retention | 7-year retention enforced at the storage layer using WORM or object-lock; application-layer flag is supplementary only |
+
+### 16.3 SLO breach diagnosis decision tree
+
+When an SLO breach alert fires, the engineer follows the sequence below to diagnose and resolve the breach within the escalation window.
+
+1. Query the monitoring dashboard. Identify which records carry `anchor_pending=true` beyond the SLO window. Determine which chain and which connector instance is affected.
+2. Check the circuit-breaker state for the affected chain. If `CIRCUIT_OPEN`, diagnose the connectivity failure and reset only after the underlying issue is confirmed resolved.
+3. Check the `FeeMarketOracle` cache status. If `stale: true`, initiate the oracle failover procedure and submit fee-bump replacement transactions for any stuck submissions.
+4. Check the `AnchorWallet` quorum state. If `quorum_state != "HEALTHY"`, activate the quorum recovery procedure and notify the Lead Engineer.
+5. Check the `AnchorRateLimit` counter. If the window is exhausted, queue the remaining records and wait for the next 15-minute window reset.
+6. Confirm that a `SLO_BREACH` event has been written to the `ForensicLedger` for each affected record. If any events are missing, this is itself a secondary evidence gap requiring a `CASE_OPEN`.
+7. Open the appropriate Sentinel case. Open `CASE_OPEN` for a single isolated breach; open `CASE_ELEVATED` if more than five records are affected or if the breach cascade extends beyond two consecutive anchor cycles.
+8. File the post-incident report within 24 hours of resolution, including: root cause, regulatory anchors implicated, corrective actions applied, and the Bond attestation.
+
+---
+
+## 17. Engineer Bond of Honour — Production Obligation Summary
+
+### 17.1 Continuous obligations under Bond
+
+The Bond of Honour is continuous and absolute. The holder of `KN-E-DLT-EA` carries the following sovereign obligations at all times, not only during examination or deployment windows.
+
+Every design decision made by the engineer on the External Anchors corridor — whether in a design document, a code review, a configuration change, or an informal recommendation — is made under Bond. If a design decision later contributes to a sovereign evidence gap, the engineer who made it is accountable under Bond regardless of whether the decision was reviewed or approved by others.
+
+Every deployment executed by the engineer is executed under Bond. The pre-deployment checklist (section 6.1) is not bureaucratic overhead; it is the engineer's sovereign-evidence guarantee that the deployment satisfies its doctrinal obligations. A deployment made without completing the checklist is a Bond violation, whether or not it causes a subsequent failure.
+
+Every incident response is conducted under Bond. An engineer who receives a Sentinel alert and does not follow the sovereign escalation procedure — including timely Sentinel case creation, evidence preservation, and Lead Engineer notification — has incurred a Bond obligation regardless of whether the incident resolves without further harm.
+
+### 17.2 Bond and the Evidence Chain
+
+The engineer's Bond obligation is not merely an administrative requirement; it is the mechanism by which the sovereign evidence chain maintains its integrity. Every anchor record in the `ForensicLedger`, every `ExternalAnchorPayload` filed with an external chain, and every `EvidenceRecoveryKit` runbook entry represents the engineer's sovereign-attested claim that the evidence is accurate, complete, and reconstructable.
+
+A gap in that chain — whether caused by a deduplication failure, a stale runbook, a misconfigured circuit breaker, or an unreconciled `SovereignBudgetBook` — is not merely a technical defect. It is a breach of the engineer's attested claim. Bond Court proceedings can arise from any party (including the sovereign auditor, a counterparty to a settlement, or the Corridor Chamber) who suffers loss or prejudice from relying on evidence that the engineer's Bond-attested components failed to produce or maintain correctly.
+
+### 17.3 Bond remediation obligations
+
+When an engineer discovers a potential Bond violation — whether their own or another party's — the following obligations apply immediately.
+
+1. The engineer must not conceal the discovery. Concealment of a known evidence gap is a separate and additional Bond violation.
+2. The engineer must open a Sentinel case of appropriate severity within the time limits defined in the sovereign escalation matrix.
+3. The engineer must preserve all available diagnostic evidence before any remediation action alters the state of the affected components.
+4. The engineer must notify the Lead Engineer and cooperate fully with any Bond Court or Sovereign Audit proceeding that results from the incident.
+5. The engineer must complete and file the post-incident report within 24 hours of the incident's resolution, signed under Bond.
+
+The sovereign record of an engineer's Bond obligation history — including cases opened, cases resolved, and cases referred to Bond Court — is maintained in the Faculty Bond Ledger and forms part of the engineer's credential renewal dossier at the 24-month renewal point.
