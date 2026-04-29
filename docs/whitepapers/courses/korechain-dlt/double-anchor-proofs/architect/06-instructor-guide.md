@@ -1,351 +1,321 @@
-# KoreChain-DLT — Double Anchor & Proofs — Architect (KN-X-DLT-DAP) — Instructor Facilitator Guide
+﻿# KoreChain-DLT — Double Anchor & Proofs — Architect (KN-X-DLT-DAP) — Instructor Guide
 
 ## 1. Abstract
 
-This guide is the sovereign facilitator reference for the KoreChain-DLT Double Anchor & Proofs Architect credential (`KN-X-DLT-DAP`). It is for faculty only and is not distributed to candidates. The guide covers faculty entitlements, the weekly delivery calendar, pedagogical notes per module, common anti-patterns, examination preparation guidance, rubric calibration, and escalation paths.
+This guide is the sovereign operational manual for faculty delivering the KoreChain-DLT Double Anchor & Proofs Architect credential (`KN-X-DLT-DAP`). It is restricted to faculty holding the `entitlement:faculty:double-anchor-proofs:x` entitlement. Candidates do not receive this document.
 
-Faculty are expected to read the handbook (`02-handbook.md`) cover-to-cover before the first delivery session. This guide supplements the handbook with teaching mechanics; it does not replace it. Any perceived gap between this guide and the handbook is escalated to the Lead Faculty before delivery.
+The guide covers: faculty entitlements and obligations, the 18-week delivery calendar with detailed faculty notes, weekly preparation requirements, assessment preparation, rubric calibration, cohort management, escalation paths, and the Bond of Honour obligations that govern faculty conduct.
 
-## 2. Sovereign Pillars for Faculty
+Faculty are addressed as Lead Faculty, Associate Faculty, or Invigilator depending on their assigned role. All faculty are on Bond throughout all cohort activities. The guide adopts sovereign institutional prose: third-person, formal present tense, British English.
 
-1. Atomic double-anchor — DB write and chain anchor as one receipt.
-2. Merkle root construction and witness retention.
-3. Inclusion/exclusion proof production and verification.
-4. Proof retention, rotation, and revocation.
-5. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
-6. Audit-chain integrity under institutional review.
+## 2. Faculty Roles and Entitlements
 
-Faculty are themselves under Bond of Honour when delivering this course. Any observed academic misconduct — including candidate impersonation, evidence fabrication, or rubric manipulation — must be escalated to the Board of Examiners immediately and unconditionally.
+### 2.1 Lead Faculty
 
-## 3. Faculty Entitlements
+The Lead Faculty holds the highest institutional authority within the cohort. Responsibilities:
 
-| Role | Entitlement handle | Scope |
-|---|---|---|
-| Lead Faculty | `entitlement:double-anchor-proofs:faculty:lead` | Full course delivery, assessment ratification, viva panel chair |
-| Associate Faculty | `entitlement:double-anchor-proofs:faculty:associate` | Module delivery, exercise supervision, mock marking |
-| Lab Invigilator | `entitlement:double-anchor-proofs:faculty:invigilator` | Lab session management, evidence archiving, pre-flight |
-| Guest Practitioner | `entitlement:double-anchor-proofs:faculty:guest` | Single-module delivery; countersigned by Lead Faculty |
-| External Examiner | `entitlement:double-anchor-proofs:faculty:examiner` | Mock moderation, live examination co-setting, rubric review |
+- Ratification of all candidate-submitted ADRs (within 5 working days of submission).
+- Final grade determination for all assessments.
+- Escalation authority for Bond infractions (referring to the Board of Examiners where required).
+- Approval of cohort-level exceptions (extension requests, medical deferrals).
+- Delivery of all Week 1, Week 9, and Week 18 sessions personally.
+- Signature on all credential issuance records.
 
-Faculty entitlements are issued by the Academy Registrar and reviewed quarterly. A Lead Faculty member with an expired entitlement must not deliver until renewal is confirmed in writing by the Registrar.
+Entitlement required: `entitlement:faculty:double-anchor-proofs:x:lead`.
 
-## 4. Delivery Calendar
+### 2.2 Associate Faculty
 
-#### Week 1: Orientation & Track Foundation
+Associate Faculty deliver sessions under the direction of the Lead Faculty. Responsibilities:
 
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | Orientation & Track Foundation | Handbook §4.1 |
-| Lab | 5h | L-01 — `DoubleAnchorReceipt` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-01 case defence preparation | Casebook entry |
+- Delivery of assigned weekly sessions (Weeks 2–8 and 10–17).
+- Marking of Section A (structured knowledge) and Section C (artefact inspection) in the live examination.
+- ADR first-review (handing off to Lead Faculty for ratification).
+- Laboratory session supervision (in the invigilator role if no separate invigilator is assigned).
 
-**Faculty notes.** Introduce the Double Anchor & Proofs track and sovereign posture. Candidates read handbook §1–3. Lab exercise L-01 (`DoubleAnchorReceipt`). Faculty recites Bond of Honour at session opening.
+Entitlement required: `entitlement:faculty:double-anchor-proofs:x:associate`.
 
+### 2.3 Invigilator
 
-#### Week 2: KoreChain.Validators — `MerkleRoot`
+The Invigilator supervises laboratory sessions and examination sittings. Responsibilities:
 
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | KoreChain.Validators — `MerkleRoot` | Handbook §4.2 |
-| Lab | 5h | L-02 — `MerkleRoot` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-02 case defence preparation | Casebook entry |
+- Pre-flight checklist confirmation (signing the candidate's session log).
+- Bond compliance monitoring throughout laboratory and examination sessions.
+- Evidence archive management: ensuring all submitted artefacts are stored in the ADR Registry.
+- Escalation of suspected Bond infractions to Lead Faculty within 15 minutes.
 
-**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators) and §5.2 (`MerkleRoot`). Lab exercise L-02. Case defence preparation with C-02. Conclude with doctrinal pillar re-statement from §2.
+Entitlement required: `entitlement:faculty:double-anchor-proofs:x:invigilator`.
 
+### 2.4 Faculty Bond obligations
 
-#### Week 3: PostgreSQL (Fabric.Data) — `InclusionProof`
+All faculty are on Bond throughout all cohort activities. Faculty Bond obligations include:
 
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | PostgreSQL (Fabric.Data) — `InclusionProof` | Handbook §4.3 |
-| Lab | 5h | L-03 — `InclusionProof` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-03 case defence preparation | Casebook entry |
+- No disclosure of live examination content to candidates.
+- No modification of candidate-submitted artefacts after submission.
+- No coaching of candidates on specific answer content during assessments.
+- Immediate escalation of any suspected Bond infraction by a candidate or by a fellow faculty member.
+- Sovereign doctrine governs faculty conduct in all institutional proceedings.
 
-**Faculty notes.** Teach handbook §4.3 (PostgreSQL (Fabric.Data)) and §5.3 (`InclusionProof`). Lab exercise L-03. Case defence preparation with C-03. Conclude with doctrinal pillar re-statement from §2.
+## 3. Delivery Calendar — Faculty Notes
 
+The programme runs for 18 weeks. Weeks 1–14 are contact weeks; Weeks 15–17 are self-directed revision and preparation; Week 18 is the examination week. The following section provides faculty notes for each week.
 
-#### Week 4: KoreChain — `ExclusionProof`
+---
 
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | KoreChain — `ExclusionProof` | Handbook §4.1 |
-| Lab | 5h | L-04 — `ExclusionProof` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-04 case defence preparation | Casebook entry |
+### Week 1 — Sovereign Foundations
 
-**Faculty notes.** Teach handbook §4.1 (KoreChain) and §5.4 (`ExclusionProof`). Lab exercise L-04. Case defence preparation with C-04. Conclude with doctrinal pillar re-statement from §2.
+**Delivered by.** Lead Faculty (mandatory).
 
+**Session objectives.** Establish the sovereign doctrinal context; introduce the credential structure; confirm all pre-flight obligations are met; issue candidate handles and LICK key families.
 
-#### Week 5: KoreChain.Validators — `ProofRetentionPolicy`
+**Preparation requirements.** Lead Faculty must confirm the following before the session:
+- All candidate handles provisioned in the sandbox corridor.
+- All LICK key families issued and confirmed via the `korecli` entitlement check.
+- Cohort manifest version recorded.
 
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | KoreChain.Validators — `ProofRetentionPolicy` | Handbook §4.2 |
-| Lab | 5h | L-05 — `ProofRetentionPolicy` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-05 case defence preparation | Casebook entry |
+**Faculty notes.** Week 1 is the only session in which the Bond of Honour is introduced formally. The Lead Faculty reads the Bond aloud and each candidate acknowledges in writing. This acknowledgement is the foundation of all subsequent assessment activity; a candidate who does not acknowledge the Bond in Week 1 is not permitted to continue in the cohort.
 
-**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators) and §5.5 (`ProofRetentionPolicy`). Lab exercise L-05. Case defence preparation with C-05. Conclude with doctrinal pillar re-statement from §2.
+The pre-flight checklist (Section 4 of the Laboratory Runbook) must be completed in this session. The invigilator witnesses and counter-signs each item. Do not proceed to Week 2 if any candidate has not completed the pre-flight.
 
+The session introduces the five sovereign pillars and the five regulatory anchors. Faculty should not attempt to cover all Handbook material in Week 1; the objective is orientation, not comprehension. Deep reading is self-study.
 
-#### Week 6: PostgreSQL (Fabric.Data) — `ProofRevocation`
+---
 
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | PostgreSQL (Fabric.Data) — `ProofRevocation` | Handbook §4.3 |
-| Lab | 5h | L-06 — `ProofRevocation` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-06 case defence preparation | Casebook entry |
+### Week 2 — Double Anchor Architecture
 
-**Faculty notes.** Teach handbook §4.3 (PostgreSQL (Fabric.Data)) and §5.6 (`ProofRevocation`). Lab exercise L-06. Case defence preparation with C-06. Conclude with doctrinal pillar re-statement from §2.
+**Delivered by.** Lead Faculty or Senior Associate Faculty.
 
+**Session objectives.** Establish deep comprehension of `DoubleAnchorReceipt`, the four topology options, and the SLO architecture.
 
-#### Week 7: KoreChain — `AnchorCompactor`
+**Preparation requirements.** Faculty must be able to derive, from first principles, the write-path SLO arithmetic (the interaction between leaf accumulation rate, root commit interval, and the 90-second SLO window). Candidates may challenge any SLO calculation in real time; faculty must respond without consulting notes.
 
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | KoreChain — `AnchorCompactor` | Handbook §4.1 |
-| Lab | 5h | L-07 — `AnchorCompactor` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-07 case defence preparation | Casebook entry |
+**Faculty notes.** The topology options (A, B, C, D) are the most frequently examined topic in Section A of the live examination. Faculty must cover all four options with distinct failure mode analysis. A common candidate error is to describe Topology D (saga) as identical to Topology C (async queue); faculty must explicitly distinguish the two by their compensating transaction semantics.
 
-**Faculty notes.** Teach handbook §4.1 (KoreChain) and §5.7 (`AnchorCompactor`). Lab exercise L-07. Case defence preparation with C-07. Conclude with doctrinal pillar re-statement from §2.
+A discussion of which topology is "best" should be steered firmly towards: it depends on the corridor requirements. There is no universally correct topology; the correct answer is always justified by the specific constraints.
 
+---
 
-#### Week 8: KoreChain.Validators — `ChainWitness`
+### Week 3 — Merkle Tree Design and Root Commit Architecture
 
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | KoreChain.Validators — `ChainWitness` | Handbook §4.2 |
-| Lab | 5h | L-08 — `ChainWitness` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-08 case defence preparation | Casebook entry |
+**Delivered by.** Associate Faculty.
 
-**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators) and §5.8 (`ChainWitness`). Lab exercise L-08. Case defence preparation with C-08. Conclude with doctrinal pillar re-statement from §2.
+**Session objectives.** Establish mastery of SHA-256 domain separation, binary Merkle tree construction, and `RootCommitSchedule` ADR production.
 
+**Preparation requirements.** Faculty should prepare a worked example: given a leaf set of N events, construct the Merkle tree by hand (up to N=8) and produce an `InclusionProof` path for a specified leaf. This worked example is the anchor for the session.
 
-#### Week 9: PostgreSQL (Fabric.Data) — `HashChainLedger`
+**Faculty notes.** Candidates frequently confuse domain separation with message separation. Domain separation is the byte prefix (0x00 for leaves, 0x01 for interior nodes); message separation is the use of distinct key contexts. These are distinct mechanisms; both are required.
 
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | PostgreSQL (Fabric.Data) — `HashChainLedger` | Handbook §4.3 |
-| Lab | 5h | L-09 — `HashChainLedger` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-09 case defence preparation | Casebook entry |
+RFC 6962 is introduced in this week. Faculty should reference the specific sections of RFC 6962 that govern `InclusionProof` construction and make clear that the proof path format follows the RFC 6962 specification exactly.
 
-**Faculty notes.** Teach handbook §4.3 (PostgreSQL (Fabric.Data)) and §5.9 (`HashChainLedger`). Lab exercise L-09. Case defence preparation with C-09. Conclude with doctrinal pillar re-statement from §2.
+---
 
+### Week 4 — ChainWitness Quorum Design
 
-#### Week 10: KoreChain — `RootCommitSchedule`
+**Delivered by.** Associate Faculty.
 
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | KoreChain — `RootCommitSchedule` | Handbook §4.1 |
-| Lab | 5h | L-10 — `RootCommitSchedule` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-10 case defence preparation | Casebook entry |
+**Session objectives.** Establish mastery of quorum classification, availability zone distribution, and the deferred co-signature protocol.
 
-**Faculty notes.** Teach handbook §4.1 (KoreChain) and §5.10 (`RootCommitSchedule`). Lab exercise L-10. Case defence preparation with C-10. Conclude with doctrinal pillar re-statement from §2.
+**Preparation requirements.** Faculty should prepare a failure scenario for each quorum classification (Minimum, Standard, Elevated, Maximum) and be ready to walk through the quorum degradation behaviour on the fly.
 
+**Faculty notes.** The separation-of-duties invariant (validators and chain nodes on separate infrastructure) is frequently under-emphasised by candidates. Faculty must make clear that "separate process on the same host" does not satisfy the invariant; "separate infrastructure" means separate physical or virtual hosts with separate network paths.
 
-#### Week 11: KoreChain.Validators — `DisputeResolutionPack`
+The quorum-at-threshold scenario (exactly meeting the minimum threshold) should be explored carefully: is it valid? Yes, it is. But it requires immediate escalation because the failure of one more node drops below quorum. Faculty should use this as a teaching moment about threshold versus buffer.
 
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | KoreChain.Validators — `DisputeResolutionPack` | Handbook §4.2 |
-| Lab | 5h | AL-01 — `DisputeResolutionPack` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-11 case defence preparation | Casebook entry |
+---
 
-**Faculty notes.** Teach handbook §4.2 (KoreChain.Validators) and §5.11 (`DisputeResolutionPack`). Lab exercise AL-01. Case defence preparation with C-11. Conclude with doctrinal pillar re-statement from §2.
+### Week 5 — AnchorCompactor Capacity Planning
 
+**Delivered by.** Associate Faculty.
 
-#### Week 12: PostgreSQL (Fabric.Data) — `ProofPortal`
+**Session objectives.** Establish mastery of compactor configuration, scale trigger design, and the capacity planning arithmetic.
 
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | PostgreSQL (Fabric.Data) — `ProofPortal` | Handbook §4.3 |
-| Lab | 5h | AL-02 — `ProofPortal` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-12 case defence preparation | Casebook entry |
+**Preparation requirements.** Faculty must be able to calculate the minimum batch size for a given throughput and interval from first principles. Prepare at least three worked examples at different throughput levels.
 
-**Faculty notes.** Teach handbook §4.3 (PostgreSQL (Fabric.Data)) and §5.12 (`ProofPortal`). Lab exercise AL-02. Case defence preparation with C-12. Conclude with doctrinal pillar re-statement from §2.
+**Faculty notes.** Candidates frequently confuse the compaction SLO (300 seconds) with the write-path SLO (90 seconds). Faculty must keep these distinct. The compaction SLO is the time from the start of a compaction cycle to the issuance of all `AuditBundleEnvelope` records; the write-path SLO is the time from event submission to `DoubleAnchorReceipt` issuance. They are measured independently.
 
+The `AuditBundleEnvelope` ADR Registry submission deadline (30 minutes after compaction) is a separate deadline from the SLO and should be introduced in this week.
 
-#### Week 13: KoreChain — `AuditBundleEnvelope` and `ForensicReplayKit`
+---
 
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | KoreChain — `AuditBundleEnvelope` and `ForensicReplayKit` | Handbook §4.1 |
-| Lab | 5h | AL-03 — `AuditBundleEnvelope` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-13 case defence preparation | Casebook entry |
+### Week 6 — ProofRetentionPolicy and Storage Tier Architecture
 
-**Faculty notes.** Teach handbook §4.1 (KoreChain) and §5.13 (`AuditBundleEnvelope`, `ForensicReplayKit`). Lab exercise AL-03. Case defence preparation with C-13. Conclude with doctrinal pillar re-statement from §2.
+**Delivered by.** Associate Faculty.
 
+**Session objectives.** Establish mastery of retention schedule design, storage tier transition, and the `HashChainLedger` partition plan.
 
-#### Week 14: Assessment Preparation & Mock Examination
+**Preparation requirements.** Faculty should review ADR-004 and ADR-005 and be ready to justify both decisions against the sovereign pillars.
 
-| Session | Duration | Content | Artefact |
-|---|---|---|---|
-| Lecture | 5h | `WitnessLedger` — theoretical coverage | Handbook §4.2 |
-| Lab | 5h | Mock examination (3 hours, closed-book) | Examination record |
-| Case/Seminar | 5h | Viva practice with C-08 through C-10 | Practice record |
+**Faculty notes.** The seven-year retention minimum is a hard floor for Basel Committee corridors; it is not advisory. Candidates sometimes conflate the seven-year minimum with a maximum; faculty must clarify: the minimum is seven years, and the corridor configuration may specify longer. The seven-year minimum is the compliance floor; anything shorter is a compliance gap.
 
-**Faculty notes.** Theoretical coverage of `WitnessLedger` (KoreChain.Validators). Full mock examination sitting (3 hours, closed-book). Debrief and feedback. No new assessed lab. Viva practice with C-08 through C-10.
+The cold archive tier is frequently an afterthought in candidate designs. Faculty should emphasise that cold archive accessibility must be annually tested (not assumed): a cold archive that cannot be retrieved within a defined window is not a functioning archive. This is an ISO/IEC 27037 digital evidence preservation obligation.
 
+---
 
+### Week 7 — HashChainLedger Integrity Architecture
 
-## 5. Pedagogical Notes — Module by Module
+**Delivered by.** Associate Faculty.
 
-### 5.1 KoreChain
+**Session objectives.** Establish mastery of chain integrity verification, the integrity check cadence, and the DR procedure for a hash-chain break.
 
-The teaching emphasis for `KoreChain` is on `DoubleAnchorReceipt` and `ExclusionProof`. Candidates at the Architect tier must leave this module able to:
+**Preparation requirements.** Faculty should prepare a worked hash-chain break scenario with a specific row sequence and a specific re-derivation procedure, so candidates can follow the `ForensicReplayKit` invocation step by step.
 
-1. Name both concepts without prompting.
-2. Explain their relationship to the pillar *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.
-3. Produce a machine-verifiable evidence artefact in the lab.
+**Faculty notes.** NIST SP 800-107 is the governing standard for SHA-256 use in this context. Faculty must introduce the NIST SP 800-107 section that governs hash function security parameters and make clear that SHA-256 is the mandated function specifically because it satisfies the NIST second pre-image resistance requirement at the prescribed security level.
 
-**Recommended discussion prompt.** *"What goes wrong if `DoubleAnchorReceipt` is absent from this operation?"* A strong answer names the failure mode, names the Sentinel escalation path, cites the regulatory anchor, and describes the recovery procedure.
+The `ForensicReplayKit` is introduced formally in this week. Its three mandatory invocation scenarios (disputed proof, hash-chain break, regional DR) must be memorised by candidates; they appear in Section A of the live examination.
 
-**Common confusion.** Candidates often conflate `DoubleAnchorReceipt` with `ExclusionProof` because both appear in `KoreChain`. A side-by-side comparison using the data model from handbook §4.1.3 resolves this. `DoubleAnchorReceipt` is: *Pair (DB write, chain anchor) emitted atomically.*  `ExclusionProof` is: *Proof that a claimed leaf is not in a committed root.*
+---
 
-**Lab integration.** Exercise L-01 directly tests `DoubleAnchorReceipt` in `KoreChain`. Faculty should reference the lab evidence during the lecture to pre-orient candidates.
+### Week 8 — Compliance Architecture Framework
 
+**Delivered by.** Lead Faculty or Senior Associate Faculty.
 
-### 5.2 KoreChain.Validators
+**Session objectives.** Establish mastery of the five-anchor compliance framework, obligation enumeration, and gap analysis methodology.
 
-The teaching emphasis for `KoreChain.Validators` is on `MerkleRoot` and `ProofRetentionPolicy`. Candidates at the Architect tier must leave this module able to:
+**Preparation requirements.** Faculty must be able to cite the specific obligation number for each regulatory anchor's primary architecture obligation. See Handbook Section 7 for the full obligation table.
 
-1. Name both concepts without prompting.
-2. Explain their relationship to the pillar *'Merkle root construction and witness retention.'*.
-3. Produce a machine-verifiable evidence artefact in the lab.
+**Faculty notes.** Week 8 is the compliance deep-dive. Faculty should dedicate the entire session to the five regulatory anchors, reviewing each obligation in Handbook Section 7 in detail. Candidates who cannot cite obligations by standard name and section number in the live examination will lose marks on every Section B and Section C question.
 
-**Recommended discussion prompt.** *"What goes wrong if `MerkleRoot` is absent from this operation?"* A strong answer names the failure mode, names the Sentinel escalation path, cites the regulatory anchor, and describes the recovery procedure.
+The gap analysis methodology (introduced for L-07) should be previewed in this session: five-field format (anchor ID, gap, remedy, evidence artefact, severity). Candidates should practice producing gap entries for hypothetical scenarios.
 
-**Common confusion.** Candidates often conflate `MerkleRoot` with `ProofRetentionPolicy` because both appear in `KoreChain.Validators`. A side-by-side comparison using the data model from handbook §4.2.3 resolves this. `MerkleRoot` is: *Committed root over a block of sovereign events.*  `ProofRetentionPolicy` is: *Retention schedule for proof artefacts per asset class.*
+---
 
-**Lab integration.** Exercise L-02 directly tests `MerkleRoot` in `KoreChain.Validators`. Faculty should reference the lab evidence during the lecture to pre-orient candidates.
+### Week 9 — Mid-Programme Architecture Review
 
+**Delivered by.** Lead Faculty (mandatory).
 
-### 5.3 PostgreSQL (Fabric.Data)
+**Session objectives.** Review the architecture principles from Weeks 1–8 at a synthesis level; candidates present a short (10-minute) architecture overview of their L-01 design and receive panel feedback.
 
-The teaching emphasis for `PostgreSQL (Fabric.Data)` is on `InclusionProof` and `ProofRevocation`. Candidates at the Architect tier must leave this module able to:
+**Preparation requirements.** Lead Faculty schedules 10-minute slots for each candidate; all faculty attend and participate in the feedback panel.
 
-1. Name both concepts without prompting.
-2. Explain their relationship to the pillar *'Inclusion/exclusion proof production and verification.'*.
-3. Produce a machine-verifiable evidence artefact in the lab.
+**Faculty notes.** Week 9 is the formative assessment point. No marks are awarded, but the panel feedback is the most important signal the candidate receives before the examination. Faculty must be specific in their feedback: generic comments ("good design, needs more detail") are not useful. Point to specific Handbook sections, specific missing ADR fields, or specific compliance gaps.
 
-**Recommended discussion prompt.** *"What goes wrong if `InclusionProof` is absent from this operation?"* A strong answer names the failure mode, names the Sentinel escalation path, cites the regulatory anchor, and describes the recovery procedure.
+---
 
-**Common confusion.** Candidates often conflate `InclusionProof` with `ProofRevocation` because both appear in `PostgreSQL (Fabric.Data)`. A side-by-side comparison using the data model from handbook §4.3.3 resolves this. `InclusionProof` is: *Merkle path proving membership of a leaf in a root.*  `ProofRevocation` is: *Documented revocation of a previously published proof.*
+### Week 10 — Disaster Recovery Architecture
 
-**Lab integration.** Exercise L-03 directly tests `InclusionProof` in `PostgreSQL (Fabric.Data)`. Faculty should reference the lab evidence during the lecture to pre-orient candidates.
+**Delivered by.** Associate Faculty.
 
+**Session objectives.** Establish mastery of the five DR principles, RPO/RTO declaration, and the DR execution procedure.
 
+**Faculty notes.** The distinction between RPO and RTO is critical and frequently confused in examinations. RPO is the data loss tolerance (expressed as a time window of unrecoverable data); RTO is the recovery time tolerance (expressed as the time from failure detection to service restoration). Faculty must reinforce this distinction with concrete examples.
 
-## 6. Common Anti-Patterns and Remediation
+---
 
-#### 1. Anti-pattern: Confusing `DoubleAnchorReceipt` with `ExclusionProof`
+### Week 11 — Cross-Module Integration Patterns
 
-These two concepts both appear in `KoreChain` and candidates conflate them. `DoubleAnchorReceipt` is: pair (DB write, chain anchor) emitted atomically.  `ExclusionProof` is: proof that a claimed leaf is not in a committed root.  Present a side-by-side comparison using handbook §7 exemplars.
+**Delivered by.** Associate Faculty.
 
-#### 2. Anti-pattern: Treating a regulatory anchor as a best-practice suggestion
+**Session objectives.** Establish mastery of the three-module integration architecture and the six integration checks from the Laboratory Runbook (L-09).
 
-Candidates sometimes describe the anchors (ISO 20022 — asset tokenisation messaging) as 'best practice' rather than sovereign obligations. Faculty must correct this: every anchor cited in the curriculum is a binding obligation on the Kore Nation and on the holder of this credential.
+**Faculty notes.** The separation-of-duties invariant recurs in this week in the context of the integration architecture. Faculty should use the L-09 integration checks as a checklist structure for this session.
 
-#### 3. Anti-pattern: Citing `KoreChain` without naming the specific concept
+---
 
-A common viva failure is 'the answer is handled by `KoreChain`' without naming `DoubleAnchorReceipt`. Faculty should train candidates to always name the concept and its sovereign role, not just the module.
+### Week 12 — ProofPortal and AuditBundleEnvelope Architecture
 
-#### 4. Anti-pattern: Treating `anchor_tx_id=null` as acceptable evidence
+**Delivered by.** Associate Faculty.
 
-Un-anchored records are a sovereign evidence gap. Candidates argue that 'the record was written so the evidence is there.' Faculty must correct this: the evidence is sovereign only when it is anchored on KoreChain and `anchor_tx_id` is populated.
+**Session objectives.** Establish mastery of the `ProofPortal` three query types, the pre-materialised proof cache, and the `AuditBundleEnvelope` publication process.
 
-#### 5. Anti-pattern: Conflating the escalation path with the recovery path
+**Faculty notes.** The audit-tier `ProofPortal` design (from Section B, Q3 of the mock exam) should be introduced as a design pattern in this week. Candidates should understand why read-path decoupling is critical for availability SLO maintenance during high-contention audit windows.
 
-In case defence, candidates describe escalation (informing the Sovereign Auditor) and recovery (fixing the problem) as the same step. They are distinct: escalation is immediate; recovery may take hours or days. Use C-01 to illustrate.
+---
 
-#### 6. Anti-pattern: Using placeholder evidence in the laboratory
+### Week 13 — ProofRevocation and WitnessLedger Architecture
 
-Some candidates fabricate or copy evidence artefacts instead of generating them through genuine sovereign operations. The invigilator verifies all artefacts are machine-verifiable from the sandbox KoreChain. Placeholder evidence is a Bond of Honour infraction.
+**Delivered by.** Associate Faculty.
 
-#### 7. Anti-pattern: Treating re-attestation as form-filling
+**Session objectives.** Establish mastery of `ProofRevocation` semantics, the `WitnessLedger` append-only invariant, and the two revocation conditions.
 
-Candidates describe re-attestation as an administrative form-filling exercise. Faculty must emphasise it is a sovereign re-examination of operational competence. A holder whose competence has drifted must not pass re-attestation.
+**Faculty notes.** The append-only invariant is one of the most important architectural properties of the `WitnessLedger`. Faculty must make absolutely clear that revocation appends a record; it does not modify or delete the original. Any design that modifies the original receipt or envelope on revocation is architecturally incorrect.
 
-#### 8. Anti-pattern: Describing `ExclusionProof` without its operational consequence
+---
 
-`ExclusionProof` is sometimes defined correctly but without its consequence: proof that a claimed leaf is not in a committed root. The candidate must explain what happens when `ExclusionProof` is absent or mis-applied, not just what it is. Use handbook §7.
+### Week 14 — Architecture Decision Record Mastery
 
-#### 9. Anti-pattern: Treating all state codes as equivalent
+**Delivered by.** Lead Faculty or Senior Associate Faculty.
 
-Candidates sometimes describe `state_code=0` (REJECTED) and `state_code=1` (ACCEPTED) as 'just numbers.' Faculty must insist on canonical enum names and their sovereign implications for evidence, escalation, and retention.
+**Session objectives.** Establish mastery of ADR production at ratification quality; candidates produce and peer-review one complete ADR.
 
-#### 10. Anti-pattern: Omitting the Bond of Honour from the closing statement
+**Faculty notes.** Week 14 is the final contact week before self-study. The ADR mastery session should be run as a workshop: candidates produce an ADR in real time, exchange with a peer, and receive written feedback from the peer. Faculty circulate and provide formative feedback. This week directly prepares for L-10 and for Section B of the live examination.
 
-In examinations and viva, candidates omit Bond of Honour obligations from their closing answers. Every sovereign act is under Bond; every examination answer is under Bond. Faculty should insist candidates close every substantial answer with a Bond-aware statement citing the honour obligation.
+---
 
+### Weeks 15–17 — Self-Directed Study
 
-## 7. Examination Preparation
+**Faculty obligations.** No scheduled sessions. Faculty hold office hours (minimum 2 hours per week) for candidate questions. Office hours must be on Bond; no assessment content is disclosed.
 
-### 7.1 Mock examination guidance
+---
 
-The mock examination (sat in week 14) is the primary calibration tool before the live sitting.  Faculty must:
+### Week 18 — Examination Week
 
-1. Set the mock under identical conditions to the live sitting: closed-book, invigilated, Bond of Honour recited.
-2. Mark against the model answers in `04-mock-exam.md` without deviation.
-3. Return written feedback within five working days.
-4. Candidates scoring below 72% on the mock receive a mandatory remediation meeting with the Lead Faculty before the live sitting.
+**Delivered by.** Lead Faculty and Invigilator.
 
-### 7.2 Viva preparation
+**Day 1 (Laboratory Advanced Exercises).** Candidates complete the best two of three advanced exercises (AL-01, AL-02, AL-03). The invigilator confirms the pre-flight checklist and supervises the session. Lead Faculty is available for Bond escalation but does not provide academic support.
 
-Candidates prepare for the viva using cases C-01 to C-10 from the casebook.  Faculty should:
+**Day 2 (Live Examination).** Candidates sit the 4-hour 30-minute live examination. The invigilator supervises. Lead Faculty confirms the examination content is sealed before distribution. Post-examination: Lead Faculty and Associate Faculty mark the examination within 5 working days.
 
-1. Run at least two unannounced practice viva sessions per candidate.
-2. Use the panel questions from the casebook without warning.
-3. Record practice sessions for candidate review (not for assessment).
-4. Flag any candidate who cannot defend C-01 through C-05 fluently for additional coaching.
+**Day 3 (Viva for Borderline Cases).** Candidates within 5 marks of the pass threshold or the distinction threshold are called for a 20-minute viva before the Board of Examiners. The Lead Faculty chairs the viva.
 
-### 7.3 Rubric calibration
+---
 
-Faculty calibrate marking against the following examples:
+## 4. Assessment Preparation
 
-#### Calibration example 1: `DoubleAnchorReceipt`
+### 4.1 Marking preparation
 
-| Response type | Mark band | Rationale |
-|---|---|---|
-| Names `DoubleAnchorReceipt`, states definition, cites regulatory anchor, names doctrinal pillar | Distinction (≥88%) | All sovereign elements present |
-| Names `DoubleAnchorReceipt`, states definition, cites one anchor or pillar | Pass (≥72%) | Core understanding present; one element missing |
-| Names `DoubleAnchorReceipt` but conflates with another concept | Marginal (55–71%) | Partial understanding; fails on precision |
-| Does not name `DoubleAnchorReceipt` or names a placeholder | Fail (<55%) | Insufficient sovereign literacy |
+Before the live examination, all faculty must complete a calibration exercise: each faculty member marks the same set of three mock Section B responses (provided by the Lead Faculty from the previous cohort's anonymised submissions) and compares marks. If two faculty members' marks for the same response differ by more than 10%, the Lead Faculty arbitrates and records the correct interpretation in the marking notes.
 
+### 4.2 Common marking errors
 
-#### Calibration example 2: `ProofRetentionPolicy`
+- **Section A**: awarding full marks for correct values without the required standard citation. Only award full marks if the regulatory anchor or Handbook section is correctly cited.
+- **Section B**: awarding full marks for a technically correct design that uses assertion rather than architecture. A correct design must be justified; an unjustified design receives 60% of the available marks at most.
+- **Section C**: accepting a generic remedy ("improve the retention policy") as a pass criterion. The remedy must name the specific architectural change (e.g., "update `retention_years` to 7 in the `ProofRetentionPolicy` configuration for all Basel-classified event types").
+- **Section D**: penalising correct formal prose that is also technically correct, on stylistic grounds. Section D marks are awarded for technical depth, regulatory reference accuracy, and architectural coherence, not for stylistic preferences.
 
-| Response type | Mark band | Rationale |
-|---|---|---|
-| Names `ProofRetentionPolicy`, states definition, cites regulatory anchor, names doctrinal pillar | Distinction (≥88%) | All sovereign elements present |
-| Names `ProofRetentionPolicy`, states definition, cites one anchor or pillar | Pass (≥72%) | Core understanding present; one element missing |
-| Names `ProofRetentionPolicy` but conflates with another concept | Marginal (55–71%) | Partial understanding; fails on precision |
-| Does not name `ProofRetentionPolicy` or names a placeholder | Fail (<55%) | Insufficient sovereign literacy |
+## 5. Rubric Calibration
 
+The following calibration standards apply to all marked assessments.
 
-#### Calibration example 3: `HashChainLedger`
+**Distinction (86.2% and above):** The candidate demonstrates synthesis, not just recall. Answers reference sovereign pillars and regulatory anchors in combination with the specific scenario constraints. Design decisions are justified with explicit trade-off reasoning. All ADRs are ratifiable without revision. The candidate anticipates Board objections and addresses them proactively.
 
-| Response type | Mark band | Rationale |
-|---|---|---|
-| Names `HashChainLedger`, states definition, cites regulatory anchor, names doctrinal pillar | Distinction (≥88%) | All sovereign elements present |
-| Names `HashChainLedger`, states definition, cites one anchor or pillar | Pass (≥72%) | Core understanding present; one element missing |
-| Names `HashChainLedger` but conflates with another concept | Marginal (55–71%) | Partial understanding; fails on precision |
-| Does not name `HashChainLedger` or names a placeholder | Fail (<55%) | Insufficient sovereign literacy |
+**Pass (69.2% to 86.1%):** The candidate demonstrates accurate knowledge and correct application of the sovereign architecture. Design decisions are justified. Regulatory anchors are cited by name. ADRs follow the canonical format. Some trade-off reasoning may be absent or superficial.
 
+**Borderline Pass (64% to 69.1%):** The candidate demonstrates accurate knowledge but applies it inconsistently. Some design decisions are justified, others are not. Regulatory anchor citations may be incomplete. Viva required.
 
+**Fail (below 64%):** The candidate demonstrates significant knowledge gaps or makes systematic architectural errors. Any response that proposes a design that violates a sovereign invariant (e.g., unsigned receipts, co-located validator and chain, quorum below regulatory minimum) is awarded zero for that question.
 
-## 8. Escalation Paths
+## 6. Escalation Paths
 
-| Event | Faculty action | Escalation target |
-|---|---|---|
-| Candidate Bond of Honour breach | Halt session, document, escalate immediately | Academy Registrar → Board of Examiners |
-| Evidence fabrication in lab | Preserve state, document, escalate | Academy Registrar → Sovereign Auditor |
-| Faculty entitlement gap | Halt delivery until renewed | Academy Registrar |
-| Systemic lab failure | Open session incident, credit lost time | Academy Infrastructure Team |
-| Candidate medical/personal emergency | Pause session, escalate | Academy Welfare Officer → Registrar |
-| External examiner rubric disagreement | Document disagreement, escalate | Board of Examiners |
-| Cohort pass-rate below 50% | Convene emergency faculty review | Lead Faculty → Board of Examiners |
+### 6.1 Bond infraction by a candidate
 
-## 9. Closing Statement
+1. Invigilator observes and records the infraction in the session log with timestamp.
+2. Invigilator escalates to Lead Faculty within 15 minutes.
+3. Lead Faculty assesses the infraction against the Bond of Honour.
+4. If substantiated: the candidate is removed from the session; the Board of Examiners is notified within 24 hours; the cohort record is updated.
+5. If unsubstantiated: the record of the escalation is retained; no action is taken against the candidate.
 
-The Double Anchor & Proofs Architect credential is a sovereign institutional credential. Its integrity depends on every faculty member maintaining the sovereign standard established in this guide. Faculty who are uncertain about any aspect of delivery or examination must escalate to the Lead Faculty before the relevant session — not during it, and never after the fact.
+### 6.2 Bond infraction by a faculty member
 
-*End of instructor facilitator guide.*
+1. The observing faculty member records the infraction in writing and submits to the Lead Faculty or, if the Lead Faculty is the subject, directly to the Board of Examiners.
+2. The Board of Examiners investigates within 5 working days.
+3. Faculty entitlements may be suspended pending investigation.
+
+### 6.3 Cohort-wide technical failure
+
+A cohort-wide technical failure (sandbox corridor unavailable, ADR Registry unavailable) during a laboratory session or examination:
+
+1. Invigilator records the failure time and opens a Sentinel case.
+2. Lead Faculty declares a session pause and records the pause time.
+3. The session resumes when the failure is resolved, with the paused time added to the session budget.
+4. If the failure cannot be resolved within 90 minutes, the session is rescheduled. Rescheduled sessions are held within 5 working days.
+
+### 6.4 Grade dispute
+
+A candidate who wishes to dispute their grade must submit a written dispute to the Lead Faculty within 10 working days of grade publication. The dispute must identify the specific question(s) disputed, the marking criterion at issue, and the candidate's proposed alternative mark with justification. The Lead Faculty reviews and responds within 10 working days. If unresolved, the dispute escalates to the Board of Examiners.
+
+## 7. Credential Issuance
+
+The credential `KN-X-DLT-DAP` is issued to candidates who achieve the pass mark (225/325) across all assessment components. The Lead Faculty signs the issuance record. The credential is valid for 24 months from the date of issuance. Renewal requires either a reassessment or a continuing education attestation approved by the Lead Faculty.
+
+The credential identifier is `KN-CM-DLT-DAP-X-001`. The credential is recorded in the KoreNet sovereign credential registry with the candidate's LICK-signed identity hash, the cohort identifier, the issuance date, and the expiry date.
+
+Distinction credentials carry the notation `KN-X-DLT-DAP-DIST` and are issued to candidates achieving 280/325 or above.
