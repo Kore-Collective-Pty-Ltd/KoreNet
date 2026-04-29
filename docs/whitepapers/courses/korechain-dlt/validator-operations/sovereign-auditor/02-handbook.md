@@ -1216,3 +1216,155 @@ Before the viva, candidates must be able to:
 9. State the retention period for all audit evidence (7 years).
 10. State the Bond of Honour obligations specific to the Sovereign Auditor role.
 
+
+
+## 15. Sovereign Competence Certification
+
+### 15.1 What the credential certifies
+
+The credential `KN-SA-DLT-VO` certifies that the holder has demonstrated, under examination conditions and Bond of Honour, the sovereign competence to:
+
+1. Audit every evidence surface of the Validator Operations track across all three modules — `KoreChain.Validators`, `KoreChain`, and `KoreMesh (validator transport)`.
+2. Classify every finding using the severity matrix in §8.
+3. Issue a Board opinion in one of the four opinion forms prescribed in §5.6.
+4. Trigger SovereignIntervention and Bond Court escalation when the evidence warrants it.
+5. Oversee deficiency remediation and issue follow-up opinions.
+6. Maintain the evidence chain of custody through the 7-year retention period.
+7. Operate under the Bond of Honour with full awareness of the personal obligations and the consequences of their breach.
+
+The credential is not a general financial audit qualification. It is a sovereign institutional credential issued by the Kore Nation Academy, limited in scope to the Validator Operations track of the KoreChain-DLT system. Holders must not represent their credential as a general information-technology audit, information-security audit, or financial audit qualification unless they hold separate credentials in those domains.
+
+### 15.2 Credential validity and renewal
+
+The credential is valid for 24 calendar months from the date of issuance. Renewal requires the holder to:
+
+1. Complete and pass the annual re-attestation module (online, proctored, 90 minutes) within the 24-month window.
+2. Submit evidence of at least one completed audit engagement in the Validator Operations track during the validity window.
+3. Obtain endorsement from a Board-registered Lead Faculty member confirming continued competence.
+4. Recite the Bond of Honour before the Academy Registrar at the time of renewal.
+
+Failure to renew within the 24-month window results in automatic suspension of the credential. A suspended credential may not be exercised. Reinstatement requires re-sitting the full credential examination, not merely the re-attestation module.
+
+The credential registration number (`KN-CM-DLT-VO-SA-001` for the first cohort) is issued by the Academy Registrar at the time of first issuance and is retained throughout all renewals. A lapsed credential that is subsequently reinstated is assigned a new registration number in the cohort sequence.
+
+### 15.3 Credential suspension and revocation
+
+The Board of Examiners may suspend or revoke the credential in the following circumstances:
+
+1. **Failure to maintain independence.** A holder who conducts or continues an audit engagement while subject to a disqualifying independence circumstance (see §10.4) and fails to disclose this to the Board.
+2. **Evidence fabrication or suppression.** A holder who fabricates audit evidence, suppresses findings, or alters an AuditBundle without documenting the alteration.
+3. **Bond of Honour violation.** A holder who acts in breach of the Bond of Honour in any context — not merely in the context of a formal audit engagement.
+4. **Adverse Bond Court finding.** A Bond Court finding against the holder on any matter that the Court finds to be inconsistent with the standard required of a Sovereign Auditor.
+5. **Non-renewal.** As described in §15.2.
+
+Suspension is immediate upon the Board's determination. The holder is notified within 24 hours. A suspension that is not contested within 30 days becomes permanent revocation. A contested suspension is resolved by the Board of Examiners acting as the appellate body; the holder may present written representations.
+
+A revoked credential is published in the Kore Nation credential revocation register, which is publicly accessible. Any audit opinion issued by a holder after revocation is void and must be retracted.
+
+## 16. Interaction with Other Track Roles
+
+### 16.1 Sovereign Auditor and Validator Operator
+
+The Sovereign Auditor and the Validator Operator are distinct roles with complementary responsibilities. The Validator Operator is responsible for performing validator operations — activating validators, signing blocks, maintaining uptime, and reporting incidents. The Sovereign Auditor is responsible for reviewing the evidence of those operations and forming an opinion on compliance.
+
+The Sovereign Auditor does not direct the Validator Operator's operational decisions. Any instruction that the Sovereign Auditor gives to the Operator in the context of a remediation plan is advisory; the enforcement mechanism is the audit opinion and, where necessary, SovereignIntervention or Bond Court escalation. A Sovereign Auditor who gives operational directives during an engagement compromises independence and must disclose this to the Board of Examiners.
+
+Conversely, a Validator Operator who attempts to influence the audit opinion — by restricting evidence access, providing misleading information, or engaging in any other form of audit interference — is in breach of the Bond of Honour and is a candidate for Bond Court escalation regardless of the substantive audit findings.
+
+### 16.2 Sovereign Auditor and Compliance Officer
+
+Where the Corridor has a designated Compliance Officer, the Sovereign Auditor and the Compliance Officer must coordinate their roles without conflating them. The Compliance Officer maintains the day-to-day regulatory monitoring programme; the Sovereign Auditor conducts periodic and out-of-cycle audit engagements.
+
+The Sovereign Auditor may rely on the Compliance Officer's monitoring output as a contextual input to the audit but must independently verify all evidence through the `korecli` extraction procedures in §4. Reliance on the Compliance Officer's assertions without independent verification is not an acceptable audit approach.
+
+Where the Compliance Officer's monitoring programme has identified findings that overlap with the audit scope, the Sovereign Auditor cross-references these findings and ensures they are reflected in the AuditBundle. A compliance-monitoring finding that is absent from the audit opinion without explanation is a quality-assurance concern.
+
+### 16.3 Sovereign Auditor and the Board of Examiners
+
+The Board of Examiners is the Sovereign Auditor's principal. The Sovereign Auditor accepts audit instructions from the Board, reports findings to the Board, and is accountable to the Board for the quality and timeliness of audit opinions. The Board of Examiners may direct out-of-cycle engagements, require supplementary scope, and review draft opinions before issuance.
+
+The Sovereign Auditor is not subordinate to the operator, the Compliance Officer, or any other role in the Corridor hierarchy. Independence from the auditee is a defining characteristic of the role. However, the Sovereign Auditor is not independent from the Board of Examiners; the Board is the oversight body that reviews and may challenge the Sovereign Auditor's work.
+
+The Board of Examiners' review of an audit opinion does not constitute endorsement of its conclusions. The opinion remains the Sovereign Auditor's professional output under Bond. The Board may note disagreements with an opinion in its minutes but may not compel the Sovereign Auditor to alter a concluded opinion.
+
+## 17. Special Audit Situations
+
+### 17.1 Cross-corridor investigations
+
+Where a finding in one corridor implicates evidence in a second corridor — for example, where a `BFTQuorum` record in corridor A references validators also registered in corridor B — the Sovereign Auditor may need to extend the scope to the second corridor. Cross-corridor scope extension requires Board of Examiners approval and a supplementary scope document signed under Bond.
+
+The evidence collected from the second corridor is stored in a separate folder within the AuditBundle (`auditbundle/cross-corridor/<corridor-id>/`) and clearly labelled as supplementary. The audit opinion notes the cross-corridor extension and its outcome.
+
+### 17.2 Multi-epoch investigations
+
+Where a finding spans multiple epochs — for example, a pattern of `CheckpointManifest` gaps that recurs across three epoch cycles — the Sovereign Auditor treats the pattern as a single compound finding with a severity classification that reflects the aggregate impact. The first epoch of the pattern establishes the finding type; subsequent occurrences of the same gap type within the same engagement are documented as repeat instances in the findings register.
+
+A repeat Critical finding within the same engagement is an immediate Bond Court referral trigger. Repetition implies that the operator is aware of the deficiency and has not corrected it within the engagement window.
+
+### 17.3 Auditee under Bond Court proceedings
+
+Where the auditee entity or any of its officers is subject to ongoing Bond Court proceedings at the time the Sovereign Auditor accepts an engagement, the Sovereign Auditor must disclose this to the Board of Examiners before accepting. The Board determines whether the audit should proceed, be deferred, or be assigned to a different Sovereign Auditor to avoid any appearance of audit influence on the proceedings.
+
+Evidence collected during an audit engagement while Bond Court proceedings are ongoing is subject to potential production orders. The Sovereign Auditor must ensure that the AuditBundle is preserved in a form that meets the Bond Court's evidence standards and that no evidence is disposed of while proceedings are active.
+
+
+### 17.4 Successor Sovereign Auditor handover
+
+When a Sovereign Auditor transfers responsibility for an ongoing engagement or an open remediation cycle, a formal handover document is required. The handover document must contain: the audit reference, the scope, the findings register, the current opinion status, the remediation tracker, and the incoming auditor's acknowledgement under Bond that they accept responsibility from the point of handover.
+
+The outgoing auditor retains personal responsibility for all opinions issued before the handover date. The incoming auditor is responsible for all opinions issued from the handover date forward. The AuditBundle, including all evidence collected by the outgoing auditor, transfers to the incoming auditor's custody with chain-of-custody documentation.
+
+A handover that is not documented under Bond is not a valid handover. The outgoing auditor retains full responsibility until a documented handover is completed.
+
+### 17.5 Emergency engagements
+
+An emergency audit engagement may be triggered by the Board of Examiners when a Critical monitoring alert or SovereignIntervention suggests that the integrity of the validator operations is at material risk. Emergency engagements have a compressed timeline: scoping and planning are completed within 24 hours, fieldwork within 48 hours, and a preliminary opinion within 72 hours of instruction.
+
+The preliminary opinion issued at the end of an emergency engagement is not a substitute for a full audit opinion. It is a risk assessment that identifies the immediate threat and recommends protective action. The full opinion follows the standard timeline beginning from the close of the emergency phase.
+
+During an emergency engagement, the Board of Examiners may instruct the Sovereign Auditor to impose temporary operational restrictions on the auditee pending the preliminary opinion. The Sovereign Auditor does not impose such restrictions on their own authority; they are implemented by the Board acting on the Sovereign Auditor's recommendation.
+
+## 18. Closing Statement
+
+The Sovereign Auditor of the Validator Operations track occupies a position of sovereign trust. Every opinion issued is a statement under Bond to the Board, to the regulator, and to the Kore Nation itself. The standard required is not merely technical competence — it is the full integration of doctrinal understanding, regulatory awareness, evidence discipline, and personal honour.
+
+The holder of the credential `KN-SA-DLT-VO` is not simply a qualified examiner. The holder is a guarantor of the integrity of the sovereign consensus mechanism that underpins the Kore Nation's financial infrastructure. This handbook establishes the knowledge base and the procedures. The Bond of Honour binds the holder to apply them fully, consistently, and without compromise.
+
+*End of handbook.*
+
+
+## 19. Quick Reference — Sovereign Auditor Field Guide
+
+The following condensed reference is intended for use during active audit engagements.
+
+| Concept | Module | Threshold / SLO | Default finding on absence |
+|---|---|---|---|
+| `GenesisPipeline` | KoreChain.Validators | Stage-gate evidence complete | Critical (GP) |
+| `ValidatorKeyHierarchy` | KoreChain | HSM custody attestation at all 3 levels | Critical (KP) |
+| `BFTQuorum` | KoreMesh | ⌈2N/3⌉+1 per epoch | Critical (QS) |
+| `EpochRotation` | KoreChain.Validators | CheckpointManifest within 15 min | Major (ER) |
+| `SlashingLedger` | KoreChain | 2 witnesses; BondSlashSchedule ref; anchor | Critical (SL) |
+| `DoubleSignGuard` | KoreMesh | Continuous coverage; waiver if gap | Critical (DSG) |
+| `SafetyLivenessPair` | KoreChain.Validators | Zero safety violations | Critical (SLP) |
+| `ValidatorDossier` | KoreChain | Current; all fields populated | Major (DR) |
+| `AttestationGossip` | KoreMesh | Every validator per epoch | Major (AG) |
+| `ConsensusReplay` | KoreChain.Validators | For every incident in scope | Critical if absent for incident |
+| `CheckpointManifest` | KoreChain | At committed interval; gapless | Major (CM) |
+| `BondSlashSchedule` | KoreMesh | Cross-ref with SlashingLedger | Critical if orphaned |
+| `FinalityCertificate` | KoreChain.Validators | ⌈2N/3⌉+1 signatories | Critical (FC) |
+| `ValidatorUptimeSLO` | KoreChain | 99.95% per epoch; dossier if below | Major (USG) |
+| `EpochRetroAttestation` | KoreMesh | Every validator per epoch | Major (ERA) |
+
+**SLOs at a glance.**
+- Write operation anchor: 90 seconds
+- Batch compaction anchor: 300 seconds
+- KoreChain anchor cadence: 15 minutes
+- Retention: 7 years from audit opinion date
+
+**Opinion trigger thresholds.**
+- Unqualified: 0 Critical; 0 Major (or Major with agreed remediation plan)
+- Qualified: 1 Critical with agreed plan, or 1+ Major without plan
+- Adverse: 2+ Critical without plans, or quorum shortfall material, or unjustified slashing
+- Disclaimer: Material evidence gaps prevent opinion formation
+
+*End of quick-reference field guide.*

@@ -744,3 +744,59 @@ Viva sessions are 20–30 minutes per candidate.  Two panel members minimum.  Wr
 The case scenarios in this casebook are not thought experiments — they are production-faithful representations of the situations Bridge & Atomic Swap operators encounter. The candidate who defends them well is the candidate who has internalised the sovereign doctrine of the track, not merely studied for an examination.
 
 *End of case defence scenarios.*
+
+## 8. Common Viva Errors and How to Avoid Them
+
+The following table documents the most frequently observed errors in viva performance for this credential. Candidates reviewing this table before their live sitting should not read it as a list of traps to avoid; they should read it as a map of where sovereign understanding most often fails under pressure. Each error is paired with the root cause and the corrective understanding required.
+
+| Viva error | Root cause | Corrective understanding |
+|---|---|---|
+| Stating that a COMPLETED swap without a preimage reference is a SEV-3 finding | Candidate confused "record completeness" with severity; assumed minor because swap completed | A COMPLETED swap without a preimage reference is EVIDENCE-GAP-CRITICAL at SEV-1: the absence of the preimage is the absence of the primary claim evidence; no downgrade is possible |
+| Stating that a 25-minute anchor gap is automatically SEV-1 | Candidate memorised the 60-minute trigger incorrectly | A 25-minute gap is ANCHOR-GAP at SEV-2; the SEV-1 threshold is a gap exceeding 60 minutes; always state the correct threshold |
+| Stating that below-quorum BridgeCustodyKey with two active signers is SEV-2 because two signers are better than one | Candidate applied proportionality reasoning to a binary custody threshold | The 3-of-5 threshold is absolute; any shortfall is CUSTODY-BREACH at SEV-1 regardless of how many signers participated |
+| Stating that a qualified opinion may be issued when a SEV-1 finding was remediated after the opinion was formed but before the report was submitted | Candidate confused opinion formation with report submission | The deciding moment is opinion formation; remediation after that moment does not retroactively convert an adverse opinion to a qualified opinion |
+| Refusing to counter-sign a ProofRevocation because the revocation was "not their decision to make" | Candidate misunderstood the counter-signature role as approval | The counter-signature is not approval; it certifies only that the Sovereign Auditor has independently verified all five legitimacy criteria; if all five criteria are met, the counter-signature obligation arises |
+| Stating that ReentrancyGuard invocation without an HTLC reference is "suspicious but not a finding" | Candidate applied a more-evidence-needed standard to a binary rule | ReentrancyGuard invocation without an HTLC reference is EXPLOIT-EVIDENCE at SEV-1 per the canonical matrix; no further evidence of intent is required |
+| Stating that a travel rule gap is SEV-1 because it involves regulatory exposure | Candidate conflated risk level with severity classification | Travel rule gaps are REGULATORY-GAP at SEV-2 by default; override to SEV-1 only if a competent authority inquiry has been opened; default severity applies until the override condition is met |
+| Failing to mention Bond Court escalation when narrating a SEV-1 CUSTODY-BREACH scenario | Candidate described the finding correctly but stopped at Board notification | Every SEV-1 custody breach triggers Bond Court escalation; the escalation obligation is not optional and must be stated in any viva answer about a CUSTODY-BREACH finding |
+| Stating that the Sovereign Auditor closes a finding when the Board says it has been remediated | Candidate applied a trust-based closure model | Findings are closed only when the Sovereign Auditor has independently verified corrected evidence against the KoreChain anchor; Board assertion is not sufficient |
+| Stating that a LICK chain break in the middle of the audit period is SEV-2 because records before and after the break are intact | Candidate applied a minimisation argument to a binary integrity rule | A LICK chain break is INTEGRITY-FAILURE:CHAIN_BREAK at SEV-1 regardless of the proportion of intact records; the chain is either unbroken or it is not |
+| Stating that the Bundle hash mismatch should be referred back to the custodian for explanation before forming a finding | Candidate applied a charitable-explanation standard | A bundle hash mismatch on receipt is CUSTODY-BREACH at SEV-1; the audit does not proceed until a re-transmission of the authentic bundle is received and the new hash verified; an explanation from the custodian does not close the finding |
+| Stating that SwapState sequence PENDING → COMPLETED is only an issue if the TIMELOCKED anchor cannot be retrieved from any source | Candidate confused retrieval with anchoring obligation | The anchoring obligation for TIMELOCKED is on-chain; if no KoreChain anchor record exists for the TIMELOCKED state, the gap is PROCESS-BREACH at SEV-2 regardless of whether the custodian claims the event occurred; if the gap means there is no verifiable chain, the Sovereign Auditor escalates the finding |
+
+Candidates who find themselves reasoning towards a lower severity in any of the scenarios above are applying proportionality thinking to a rules-based sovereign framework. The sovereign standard does not grade severity by how bad the outcome was; it grades severity by the category of obligation that was violated. Internalising that distinction is the single most important preparation step for the viva.
+
+## 9. Evidence Quality Benchmark Table
+
+Candidates preparing for the evidence review component of the viva may use the following benchmark table to self-assess whether a given evidence record meets the sovereign standard. This table is not an exhaustive checklist; it is a cognitive anchor for the minimum quality judgement the Sovereign Auditor must make on each record category.
+
+| Record category | Minimum quality standard | Common shortfall | Finding if shortfall present |
+|---|---|---|---|
+| HTLC register entry | All mandatory fields populated; anchor_pending=false for records > 15 min old; preimage_ref non-null for COMPLETED state | anchor_pending=true beyond 15 min; preimage_ref null for COMPLETED | ANCHOR-GAP (missing anchor); EVIDENCE-GAP-CRITICAL (missing preimage) |
+| SwapProposal | lick_signature present and verifiable; travel_rule_attachment non-null for qualifying cross-border; expiry after recorded_at | lick_signature absent; travel_rule_attachment null for qualifying swap | EVIDENCE-INCOMPLETE or EVIDENCE-GAP-CRITICAL; REGULATORY-GAP |
+| BridgeCustodyKey operation | threshold=3-of-5; all listed signers active-status at time of signing; anchor_tx_id non-null | Fewer than 3 active signers; expired or suspended signer included | CUSTODY-BREACH (SEV-1) |
+| KoreChain anchor record | previous_hash matches independently computed hash of prior record; lick_level ≥ HMAC-SHA256; write_latency_ms ≤ 90,000 | Chain break; below-floor signing; latency exceeds SLO | INTEGRITY-FAILURE (SEV-1); SLO-BREACH (SEV-2) |
+| WitnessCommittee endorsement | Signer count ≥ declared quorum threshold; all signers from active roster | Below quorum; out-of-roster signer | WITNESS-BREACH (SEV-2 partial; SEV-1 if no valid signers) |
+| BridgeIncidentDossier | Present for all events meeting the incident threshold; anchor_tx_id non-null; anchor_pending=false | Incident not dossierised; anchor absent | EVIDENCE-GAP-CRITICAL if incident SEV-1 class; EVIDENCE-INCOMPLETE otherwise |
+| ProofRevocation | All five legitimacy criteria evidenced; Board resolution reference present; Sovereign Auditor counter-signature present | Any criterion unevidenced; no Board resolution; no counter-signature | PROCESS-BREACH (missing counter-signature); GOVERNANCE-BREACH (no Board resolution) |
+| PartialFillBuffer entry | flushed_at within the prescribed flush window; htlc_ref non-null | Overdue without flush; htlc_ref null | EVIDENCE-INCOMPLETE (SEV-3 or SEV-2 depending on overdue duration) |
+
+## 10. Closing Statement
+
+The scenarios, viva error analysis, and evidence quality benchmarks in this casebook constitute the practical layer of the KN-SA-DLT-BAS curriculum. Each scenario has been constructed from patterns observed in sovereign record reviews and represents a plausible operational situation that a credentialled Sovereign Auditor may encounter. The candidate who approaches these scenarios as live audit assignments — rather than examination problems — will find that the sovereign doctrine applies cleanly and consistently. The doctrine does not require judgment about intent, commercial consequence, or mitigating circumstance; it requires the identification of which obligation was engaged and whether the evidence confirms that obligation was met. Every scenario in this casebook resolves to that question. Candidates who internalise that discipline carry it permanently into their practice.
+
+*End of case defence scenarios and study materials.*
+
+---
+
+*Prepared under the authority of the Kore Nation Academy. This casebook is a confidential study resource for registered KN-SA-DLT-BAS candidates. Distribution is restricted to registered candidates and credentialled faculty. Candidates are reminded that all cases contain production-faithful structures and must not be used as a reference source for live corridor operations; the canonical operational reference is the sovereign doctrine documentation maintained by the Kore Nation Board.*
+
+---
+
+**Casebook version note.** This casebook is aligned to the Bridge & Atomic Swap module specification current at the time of this credential cycle. The Kore Nation Academy reviews case scenarios on a 12-month rolling basis. Scenarios may be added, retired, or modified between examination sittings. Registered candidates are notified of material changes through the Academy's registered-candidate communication channel. The cases as published represent the minimum case set for the current sitting; faculty may introduce additional unreleased cases in the live viva.
+
+*Kore Nation Academy, Bridge and Atomic Swap Sovereign Auditor Track. Credential: KN-SA-DLT-BAS. All rights reserved.*
+
+---
+
+*This document is issued under the authority of the Kore Nation Board of the Academy. Registered candidates who identify factual errors or ambiguities in the case scenarios are invited to submit a correction notice to the Academy Registrar. Accepted corrections are acknowledged in the following edition and, where they affect a scenario's sovereign-correct answer, notified directly to all candidates registered for the current sitting.*
