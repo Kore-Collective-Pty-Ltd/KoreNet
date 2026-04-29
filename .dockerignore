@@ -6,6 +6,7 @@
 *
 !.dockerignore
 !Dockerfile.korenet-api
+!Scripts/stripe_webhook_injector_production.py
 !global.json
 !Directory.Build.props
 !Directory.Build.targets
