@@ -556,8 +556,9 @@ def generate_jwt_token() -> str:
 def canonicalize_json(body_json: str) -> str:
     """Match server-side LickHmac.Canonicalize + JavaScriptEncoder.Default.
 
-    C# JsonSerializer escapes <, >, &, ', + inside string values.
-    Python json.dumps does not. We must match C#'s escaping for HMAC parity.
+    C#'s JavaScriptEncoder.Default escapes <, >, &, ' inside string values
+    (NOT +). Python json.dumps does not escape any of these. We must match
+    C#'s escaping for HMAC parity.
     """
     try:
         parsed = json.loads(body_json)
@@ -599,9 +600,13 @@ def canonicalize_json(body_json: str) -> str:
 
 
 def _get_lick_key_bytes() -> bytes:
-    """Match server-side key decoding: try base64 first, fall back to UTF-8."""
+    """Match server-side key decoding: try base64 first, fall back to UTF-8.
+
+    Use validate=True so non-base64 keys (e.g. "KoreNetProd2026Secure") fall
+    through to UTF-8 instead of being silently decoded as garbage bytes.
+    """
     try:
-        return base64.b64decode(LICK_HMAC_KEY)
+        return base64.b64decode(LICK_HMAC_KEY, validate=True)
     except Exception:
         return LICK_HMAC_KEY.encode("utf-8")
 
@@ -625,7 +630,9 @@ def make_api_headers_and_body(
     skip_lick: bool = False,
 ) -> Tuple[Dict[str, str], str]:
     token = generate_jwt_token()
-    body_json = json.dumps(payload, separators=(",", ":"))
+    # ensure_ascii=False to match canonicalize_json's reserialization;
+    # otherwise non-ASCII chars cause wire body / signed canonical mismatch.
+    body_json = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
     idem_key = str(uuid.uuid4())
     sentinel_trace = str(uuid.uuid4())
     headers = {
