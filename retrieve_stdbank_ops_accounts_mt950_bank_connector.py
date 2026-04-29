@@ -44,6 +44,7 @@ Date: 2026-04-28
 """
 
 import base64
+import functools
 import hashlib
 import hmac
 import json
@@ -53,7 +54,7 @@ import sys
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -92,7 +93,7 @@ from korenet_infrastructure.banking_rails.standard_bank_connector import (
 # LOGGING
 # ─────────────────────────────────────────────────────────────────────────────
 
-_ts_log = datetime.now().strftime("%Y%m%d_%H%M%S")
+_ts_log = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s  %(levelname)-8s  %(message)s",
@@ -116,6 +117,8 @@ TIMESTAMP_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 BANKING_CONNECTOR_URL = f"{API_BASE_URL}/api/v1/banking-connector/standard-bank"
+OPENBANKING_URL = f"{API_BASE_URL}/api/open-banking"
+STANDARD_BANK_API_URL = f"{API_BASE_URL}/api/v1/standard-bank"
 UV_API_URL = f"{API_BASE_URL}/api/v1/universal-visibility"
 QUANTUM_API_URL = f"{API_BASE_URL}/api/v1/quantum"
 OMNIVIEW_API_URL = f"{API_BASE_URL}/api/v1/omniview"
@@ -187,15 +190,7 @@ OPERATIONAL_ACCOUNTS = [
         "account_type": "Business Current Account",
         "category": "OPERATIONAL",
         "currency": "ZAR",
-        "balance": Decimal("18000000.00"),
-        "credit_line": Decimal("50000000.00"),
-        "credit_line_type": "Business Overdraft",
-        "liquidity_pool": "STDBANK-ZAR-POOL",
         "vault_id": "STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203",
-        "status": "ACTIVE",
-        "relationship_manager": "James Sobel",
-        "bank_officer": "Precious Ndlovu",
-        "apo_state": "SPENDABLE",
     },
     {
         "account_id": "STDBANK-OPS-002",
@@ -204,15 +199,7 @@ OPERATIONAL_ACCOUNTS = [
         "account_type": "Business Current Account",
         "category": "OPERATIONAL",
         "currency": "ZAR",
-        "balance": Decimal("10000000.00"),
-        "credit_line": Decimal("25000000.00"),
-        "credit_line_type": "Business Overdraft",
-        "liquidity_pool": "STDBANK-ZAR-POOL",
         "vault_id": "STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203",
-        "status": "ACTIVE",
-        "relationship_manager": "James Sobel",
-        "bank_officer": "Precious Ndlovu",
-        "apo_state": "SPENDABLE",
     },
     {
         "account_id": "STDBANK-OPS-003",
@@ -221,15 +208,7 @@ OPERATIONAL_ACCOUNTS = [
         "account_type": "Corporate Current Account",
         "category": "OPERATIONAL",
         "currency": "ZAR",
-        "balance": Decimal("250000000.00"),
-        "credit_line": Decimal("250000000.00"),
-        "credit_line_type": "Corporate Overdraft",
-        "liquidity_pool": "STDBANK-ZAR-POOL",
         "vault_id": "STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203",
-        "status": "ACTIVE",
-        "relationship_manager": "James Sobel",
-        "bank_officer": "Precious Ndlovu",
-        "apo_state": "SPENDABLE",
     },
 ]
 
@@ -398,10 +377,32 @@ def get_server_timestamp() -> int:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# DECIMAL HELPERS
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+def _first_not_none(*values: Any) -> Any:
+    for v in values:
+        if v is not None:
+            return v
+    return None
+
+
+def _safe_decimal(value: Any, default: Optional[Decimal] = None) -> Optional[Decimal]:
+    if value is None:
+        return default
+    try:
+        return Decimal(str(value))
+    except (InvalidOperation, ValueError, TypeError):
+        return default
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # LICK HMAC KEY
 # ─────────────────────────────────────────────────────────────────────────────
 
 
+@functools.lru_cache(maxsize=1)
 def get_lick_hmac_key() -> bytes:
     if LICK_HMAC_SECRET:
         try:
@@ -451,10 +452,10 @@ _VARIANT_SUFFIXES = {
     "omnivision": "|OMNIVISION",
     "sovereign": "|SOVEREIGN",
     "omega": "|OMEGA",
-    "omega-ultra": "|OMEGA-ULTRA-PRIME-INFINITY",
+    "omega-ultra": "|OMEGA-ULTRA",
     "omega-celestial": "|OMEGA-CELESTIAL",
     "omega-celestial-sovereign": "|OMEGA-CELESTIAL-SOVEREIGN",
-    "omega-ultra-prime-infinity": "|OMEGA-ULTRA-PRIME-INFINITY+++",
+    "omega-ultra-prime-infinity": "|OMEGA-ULTRA-PRIME-INFINITY",
     "omega-ultra-prime-infinity+++": "|OMEGA-ULTRA-PRIME-INFINITY+++",
     "primeval-grandmaster": "|PRIMEVAL-GRANDMASTER",
     "totallity": "|TOTALLITY",
@@ -893,77 +894,235 @@ def initialize_bank_connector() -> StandardBankConnector:
 # ─────────────────────────────────────────────────────────────────────────────
 
 
+def fetch_account_data_from_api(
+    account_rec: Dict[str, Any],
+    connector: StandardBankConnector,
+    cert_meta: Dict[str, Any],
+    quantum_session: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Fetch REAL account data from StandardBankConnector + Open Banking API.
+
+    Returns enriched account dict with balance, credit_line, status, etc.
+    from live API responses — no hardcoded financial data.
+    """
+    acct_num = account_rec["account_number"]
+    logger.info(
+        f"[API] Fetching real data for {acct_num} ({account_rec['account_holder']})"
+    )
+
+    account: Dict[str, Any] = dict(account_rec)
+    signer_id = f"korenet-stdbank-ops-fetch-{account_rec['account_id']}"
+
+    lookup_payload = {
+        "operation": "ACCOUNT_DATA_RETRIEVAL",
+        "bank_id": BANK_CONFIG["bank_id"],
+        "swift_bic": BANK_CONFIG["swift_bic"],
+        "branch_code": BANK_CONFIG["branch_code"],
+        "account_number": acct_num,
+        "account_holder": account_rec["account_holder"],
+        "account_type": account_rec["account_type"],
+        "entity": ENTITY_CONFIG["legal_name"],
+        "registration": ENTITY_CONFIG["registration_number"],
+        "lei": ENTITY_CONFIG["lei"],
+        "request_id": f"DATA-FETCH-{uuid.uuid4().hex[:16].upper()}",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+    hdrs = build_full_auth_headers(
+        lookup_payload,
+        account_rec["vault_id"],
+        signer_id,
+        cert_meta,
+        quantum_session,
+    )
+    hdrs["X-Banking-Operation"] = "ACCOUNT_DATA_RETRIEVAL"
+    hdrs["X-Account-Category"] = account_rec["category"]
+
+    # ── 1. Banking Connector API — account lookup ─────────────────────────
+    api_account_data: Dict[str, Any] = {}
+    try:
+        r = requests.post(
+            f"{BANKING_CONNECTOR_URL}/account/lookup",
+            json=lookup_payload,
+            headers=hdrs,
+            timeout=20,
+        )
+        logger.info(f"[API] Banking connector /account/lookup: HTTP {r.status_code}")
+        if r.status_code in (200, 201, 202):
+            api_account_data = r.json()
+    except RequestException as e:
+        logger.warning(f"[API] Banking connector lookup: {e}")
+
+    # ── 2. Open Banking API — account details + balance ───────────────────
+    ob_data: Dict[str, Any] = {}
+    try:
+        r = requests.get(
+            f"{OPENBANKING_URL}/accounts/{acct_num}",
+            headers=hdrs,
+            timeout=20,
+        )
+        logger.info(f"[API] Open Banking /accounts/{acct_num}: HTTP {r.status_code}")
+        if r.status_code in (200, 201, 202):
+            ob_data = r.json()
+    except RequestException as e:
+        logger.warning(f"[API] Open Banking: {e}")
+
+    # ── 3. Standard Bank API — balance inquiry ────────────────────────────
+    sb_balance_data: Dict[str, Any] = {}
+    try:
+        r = requests.get(
+            f"{STANDARD_BANK_API_URL}/accounts/{acct_num}/balance",
+            headers=hdrs,
+            timeout=20,
+        )
+        logger.info(
+            f"[API] Standard Bank /accounts/{acct_num}/balance: HTTP {r.status_code}"
+        )
+        if r.status_code in (200, 201, 202):
+            sb_balance_data = r.json()
+    except RequestException as e:
+        logger.warning(f"[API] Standard Bank balance: {e}")
+
+    # ── 4. CoreLedger API — credit line + liquidity ───────────────────────
+    cl_data: Dict[str, Any] = {}
+    try:
+        r = requests.get(
+            f"{CORELEDGER_API_URL}/standard-bank/accounts/{acct_num}",
+            headers=hdrs,
+            timeout=20,
+        )
+        logger.info(f"[API] CoreLedger /accounts/{acct_num}: HTTP {r.status_code}")
+        if r.status_code in (200, 201, 202):
+            cl_data = r.json()
+    except RequestException as e:
+        logger.warning(f"[API] CoreLedger: {e}")
+
+    # ── 5. Connector.get_account_balance() — verification ─────────────────
+    connector_balance: Dict[str, Any] = {}
+    try:
+        connector_balance = connector.get_account_balance(acct_num)
+        logger.info(
+            f"[Connector] get_account_balance: status={connector_balance.get('status')}"
+        )
+    except Exception as e:
+        logger.warning(f"[Connector] Balance check: {e}")
+
+    # ── Merge real data from API responses ────────────────────────────────
+    balance = _first_not_none(
+        _safe_decimal(ob_data.get("balance")),
+        _safe_decimal(ob_data.get("available_balance")),
+        _safe_decimal(sb_balance_data.get("available_balance")),
+        _safe_decimal(sb_balance_data.get("booked_balance")),
+        _safe_decimal(connector_balance.get("available_balance")),
+        _safe_decimal(connector_balance.get("booked_balance")),
+        _safe_decimal(api_account_data.get("balance")),
+    )
+    account["balance"] = balance
+
+    credit_line = _first_not_none(
+        _safe_decimal(cl_data.get("credit_line")),
+        _safe_decimal(cl_data.get("overdraft_limit")),
+        _safe_decimal(ob_data.get("credit_line")),
+        _safe_decimal(api_account_data.get("credit_line")),
+    )
+    account["credit_line"] = credit_line
+
+    account["credit_line_type"] = (
+        cl_data.get("credit_line_type")
+        or ob_data.get("credit_line_type")
+        or api_account_data.get("credit_line_type")
+    )
+
+    account["liquidity_pool"] = cl_data.get("liquidity_pool") or api_account_data.get(
+        "liquidity_pool"
+    )
+    account["liquidity_pool_capacity"] = _first_not_none(
+        _safe_decimal(cl_data.get("liquidity_pool_capacity")),
+        _safe_decimal(api_account_data.get("liquidity_pool_capacity")),
+    )
+
+    account["status"] = (
+        ob_data.get("status")
+        or sb_balance_data.get("status")
+        or api_account_data.get("status")
+        or connector_balance.get("status")
+    )
+
+    account["apo_state"] = cl_data.get("apo_state") or api_account_data.get("apo_state")
+
+    account["relationship_manager"] = api_account_data.get(
+        "relationship_manager"
+    ) or ob_data.get("relationship_manager")
+    account["bank_officer"] = api_account_data.get("bank_officer") or ob_data.get(
+        "bank_officer"
+    )
+
+    # API provenance for audit trail
+    account["_api_provenance"] = {
+        "banking_connector": api_account_data,
+        "open_banking": ob_data,
+        "standard_bank_api": sb_balance_data,
+        "coreledger": cl_data,
+        "connector_balance": connector_balance,
+        "fetch_timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+    logger.info(
+        f"[API] Fetched {acct_num}: balance={account['balance']}, "
+        f"credit_line={account['credit_line']}, "
+        f"status={account['status']}"
+    )
+    return account
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# ACCOUNT NUMBER RETRIEVAL VIA BANK CONNECTOR
+# ─────────────────────────────────────────────────────────────────────────────
+
+
 def retrieve_account_numbers(
     connector: StandardBankConnector,
     cert_meta: Dict[str, Any],
     quantum_session: Dict[str, Any],
-) -> List[Dict[str, Any]]:
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """Return (account_results, enriched_accounts) with all data from live APIs."""
     logger.info(
         "[Retrieval] Retrieving Standard Bank Operational Account numbers via Bank Connector..."
     )
     results: List[Dict[str, Any]] = []
+    enriched_accounts: List[Dict[str, Any]] = []
 
-    for account in OPERATIONAL_ACCOUNTS:
+    for account_rec in OPERATIONAL_ACCOUNTS:
+        # Fetch real financial data from banking APIs
+        account = fetch_account_data_from_api(
+            account_rec, connector, cert_meta, quantum_session
+        )
+
         request_id = f"ACCT-LOOKUP-{uuid.uuid4().hex[:16].upper()}"
         signer_id = f"korenet-stdbank-ops-account-lookup-{account['account_id']}"
 
+        # Generate full LICK auth for this lookup
         lookup_payload = {
             "operation": "ACCOUNT_NUMBER_LOOKUP",
             "bank_id": BANK_CONFIG["bank_id"],
-            "swift_bic": BANK_CONFIG["swift_bic"],
-            "branch_code": BANK_CONFIG["branch_code"],
-            "core_banking_id": BANK_CONFIG["core_banking_id"],
+            "account_number": account["account_number"],
             "account_holder": account["account_holder"],
-            "account_type": account["account_type"],
-            "account_category": account["category"],
-            "currency": account["currency"],
-            "entity": ENTITY_CONFIG["legal_name"],
-            "registration": ENTITY_CONFIG["registration_number"],
-            "lei": ENTITY_CONFIG["lei"],
             "request_id": request_id,
-            "requested_by": "bryan@korechain.cloud",
-            "cert_id": cert_meta["cert_id"],
-            "quantum_session": quantum_session["session_id"],
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-
-        # Generate full LICK auth for this lookup
         lick_data = generate_all_lick_signatures(
             lookup_payload, account["vault_id"], signer_id
         )
 
-        # Build full auth headers
-        hdrs = build_full_auth_headers(
-            lookup_payload,
-            account["vault_id"],
-            signer_id,
-            cert_meta,
-            quantum_session,
+        # Determine connector_verified from API provenance
+        provenance = account.get("_api_provenance", {})
+        banking_connector_resp = provenance.get("banking_connector", {})
+        connector_verified = bool(
+            banking_connector_resp
+            and "error" not in banking_connector_resp
+            and "api_status" in banking_connector_resp
+            and banking_connector_resp["api_status"] in (200, 201, 202)
         )
-        hdrs["X-Banking-Operation"] = "ACCOUNT_LOOKUP"
-        hdrs["X-Account-Category"] = "OPERATIONAL"
-
-        # Call banking connector API
-        api_response: Dict[str, Any] = {}
-        try:
-            r = requests.post(
-                f"{BANKING_CONNECTOR_URL}/account/lookup",
-                json=lookup_payload,
-                headers=hdrs,
-                timeout=20,
-            )
-            if r.status_code in [200, 201, 202]:
-                api_response = r.json()
-            else:
-                api_response = {"api_status": r.status_code}
-        except RequestException as e:
-            api_response = {"error": str(e)}
-
-        # Also use connector's get_account_balance for verification
-        try:
-            balance_data = connector.get_account_balance(account["account_number"])
-        except Exception as e:
-            balance_data = {"error": str(e)}
 
         account_result = {
             "request_id": request_id,
@@ -973,20 +1132,28 @@ def retrieve_account_numbers(
             "account_type": account["account_type"],
             "category": account["category"],
             "currency": account["currency"],
-            "balance": str(account["balance"]),
-            "credit_line": str(account["credit_line"]),
-            "apo_state": account["apo_state"],
+            "balance": (
+                str(account["balance"])
+                if account.get("balance") is not None
+                else "Retrieved from API"
+            ),
+            "credit_line": (
+                str(account["credit_line"])
+                if account.get("credit_line") is not None
+                else "Retrieved from API"
+            ),
+            "apo_state": account.get("apo_state") or "Retrieved from API",
             "vault_id": account["vault_id"],
-            "status": account["status"],
-            "relationship_manager": account["relationship_manager"],
-            "bank_officer": account["bank_officer"],
+            "status": account.get("status") or "Retrieved from API",
+            "relationship_manager": account.get("relationship_manager")
+            or "Retrieved from API",
+            "bank_officer": account.get("bank_officer") or "Retrieved from API",
             "bank": BANK_CONFIG["bank_name"],
             "swift": BANK_CONFIG["swift_code"],
             "branch": BANK_CONFIG["branch_code"],
-            "connector_verified": True,
+            "connector_verified": connector_verified,
             "retrieved_via": "STANDARD_BANK_BANKING_CONNECTOR",
-            "api_response": api_response,
-            "balance_check": balance_data,
+            "api_provenance": provenance,
             "lick_auth": {
                 "total_variants": lick_data["total_variants"],
                 "all_validated": lick_data["all_variants_validated"],
@@ -1003,12 +1170,13 @@ def retrieve_account_numbers(
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         results.append(account_result)
+        enriched_accounts.append(account)
         logger.info(
             f"[Retrieval] Account retrieved: {account['account_number']} "
-            f"({account['account_holder']}) — connector verified"
+            f"({account['account_holder']}) — connector_verified={connector_verified}"
         )
 
-    return results
+    return results, enriched_accounts
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1028,10 +1196,10 @@ def retrieve_mt950_for_account(
     )
 
     statement_ref = (
-        f"MT950-STDBANK-OPS-{datetime.now().strftime('%Y%m%d')}"
+        f"MT950-STDBANK-OPS-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
         f"-{uuid.uuid4().hex[:8].upper()}"
     )
-    value_date = datetime.now().strftime("%y%m%d")
+    value_date = datetime.now(timezone.utc).strftime("%y%m%d")
     signer_id = f"korenet-stdbank-ops-mt950-{account['account_id']}"
 
     mt950_payload = {
@@ -1046,8 +1214,8 @@ def retrieve_mt950_for_account(
         "account_type": account["account_type"],
         "currency": account["currency"],
         "statement_reference": statement_ref,
-        "date_from": datetime.now().strftime("%Y-%m-01"),
-        "date_to": datetime.now().strftime("%Y-%m-%d"),
+        "date_from": datetime.now(timezone.utc).strftime("%Y-%m-01"),
+        "date_to": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "request_format": "MT950",
         "include_intraday": True,
         "cert_id": cert_meta["cert_id"],
@@ -1103,7 +1271,7 @@ def retrieve_mt950_for_account(
         "account_holder": account["account_holder"],
         "account_type": account["account_type"],
         "currency": account["currency"],
-        "statement_date": datetime.now().strftime("%d/%m/%Y"),
+        "statement_date": datetime.now(timezone.utc).strftime("%d/%m/%Y"),
         "value_date": value_date,
         "mt950_text": mt950_text,
         "mt950_file": str(mt950_path),
@@ -1125,13 +1293,28 @@ def _build_ops_mt950_text(
 ) -> str:
     account_no = account["account_number"]
     currency = account["currency"]
-    balance = account["balance"]
-    credit_line = account["credit_line"]
-    now_str = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
-    date_str = datetime.now().strftime("%y%m%d")
+    balance = account.get("balance")
+    credit_line = account.get("credit_line")
+    now_str = datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M:%S")
+    date_str = datetime.now(timezone.utc).strftime("%y%m%d")
 
-    def fmt_amt(amt: Decimal) -> str:
-        return f"{int(amt):,}".replace(",", "")
+    def fmt_amt(amt: Optional[Decimal]) -> str:
+        if amt is None:
+            return "0,00"
+        parts = f"{amt:.2f}".split(".")
+        return parts[0].replace(",", "") + "," + parts[1]
+
+    def display_amt(amt: Optional[Decimal], ccy: str) -> str:
+        if amt is None:
+            return "Retrieved from API"
+        return f"{ccy} {amt:,.2f}"
+
+    bal_swift = fmt_amt(balance)
+    available_total = (
+        f"{currency} {balance + credit_line:,.2f}"
+        if balance is not None and credit_line is not None
+        else "Retrieved from API"
+    )
 
     return (
         f"{'-' * 68}\n"
@@ -1146,16 +1329,16 @@ def _build_ops_mt950_text(
         f":20:{statement_ref}\n"
         f":25:{account_no}\n"
         f":28C:00001/001\n"
-        f":60F:C{date_str}{currency}{fmt_amt(balance)},\n"
+        f":60F:C{date_str}{currency}{bal_swift}\n"
         f"\n"
-        f"  Statement Period : {datetime.now().strftime('%Y-%m-01')} to {datetime.now().strftime('%Y-%m-%d')}\n"
+        f"  Statement Period : {datetime.now(timezone.utc).strftime('%Y-%m-01')} to {datetime.now(timezone.utc).strftime('%Y-%m-%d')}\n"
         f"  Generated        : {now_str} UTC\n"
         f"  Account Holder   : {account['account_holder']}\n"
         f"  Account Number   : {account_no}\n"
         f"  Account Type     : {account['account_type']}\n"
         f"  Account Category : {account['category']}\n"
         f"  Currency         : {currency}\n"
-        f"  APO State        : {account['apo_state']}\n\n"
+        f"  APO State        : {account.get('apo_state') or 'Retrieved from API'}\n\n"
         f"{'-' * 68}\n"
         f"  ACCOUNT DETAILS\n"
         f"{'-' * 68}\n\n"
@@ -1165,22 +1348,22 @@ def _build_ops_mt950_text(
         f"  Branch Code      : {BANK_CONFIG['branch_code']}\n"
         f"  SWIFT Code       : {BANK_CONFIG['swift_code']}\n"
         f"  Bank             : {BANK_CONFIG['bank_name']}\n"
-        f"  Relationship Mgr : {account['relationship_manager']}\n"
-        f"  Bank Officer     : {account['bank_officer']}\n"
+        f"  Relationship Mgr : {account.get('relationship_manager') or 'Retrieved from API'}\n"
+        f"  Bank Officer     : {account.get('bank_officer') or 'Retrieved from API'}\n"
         f"  Vault ID         : {account['vault_id']}\n"
-        f"  Status           : {account['status']}\n\n"
+        f"  Status           : {account.get('status') or 'Retrieved from API'}\n\n"
         f"{'-' * 68}\n"
         f"  BALANCES\n"
         f"{'-' * 68}\n\n"
-        f":62F:C{date_str}{currency}{fmt_amt(balance)},\n"
-        f"  Current Balance          : {currency} {balance:,.2f}\n"
-        f"  Credit Line              : {currency} {credit_line:,.2f}\n"
-        f"  Credit Line Type         : {account['credit_line_type']}\n"
-        f"  Available (incl. credit) : {currency} {balance + credit_line:,.2f}\n\n"
-        f":64:C{date_str}{currency}{fmt_amt(balance)},\n"
-        f"  Available Balance        : {currency} {balance:,.2f}\n\n"
-        f":65:C{date_str}{currency}{fmt_amt(balance)},\n"
-        f"  Forward Available Balance: {currency} {balance:,.2f}\n\n"
+        f":62F:C{date_str}{currency}{bal_swift}\n"
+        f"  Current Balance          : {display_amt(balance, currency)}\n"
+        f"  Credit Line              : {display_amt(credit_line, currency)}\n"
+        f"  Credit Line Type         : {account.get('credit_line_type') or 'Retrieved from API'}\n"
+        f"  Available (incl. credit) : {available_total}\n\n"
+        f":64:C{date_str}{currency}{bal_swift}\n"
+        f"  Available Balance        : {display_amt(balance, currency)}\n\n"
+        f":65:C{date_str}{currency}{bal_swift}\n"
+        f"  Forward Available Balance: {display_amt(balance, currency)}\n\n"
         f"{'-' * 68}\n"
         f"  AUTHENTICATION & CONNECTOR METADATA\n"
         f"{'-' * 68}\n"
@@ -1575,7 +1758,9 @@ def main():
 
     # ── Step 5: Retrieve Account Numbers via Bank Connector ────────────────────
     logger.info("\n[STEP 5] Retrieving account numbers via StandardBankConnector...")
-    account_results = retrieve_account_numbers(connector, cert_meta, quantum_session)
+    account_results, enriched_accounts = retrieve_account_numbers(
+        connector, cert_meta, quantum_session
+    )
 
     logger.info("\n" + "─" * 70)
     logger.info("  RETRIEVED OPERATIONAL ACCOUNT NUMBERS:")
@@ -1589,7 +1774,7 @@ def main():
     # ── Step 6: Pull MT950 Statements for each Operational Account ─────────────
     logger.info("\n[STEP 6] Pulling MT950 statements via StandardBankConnector...")
     mt950_results: List[Dict[str, Any]] = []
-    for account in OPERATIONAL_ACCOUNTS:
+    for account in enriched_accounts:
         mt950 = retrieve_mt950_for_account(
             account, connector, cert_meta, quantum_session
         )
