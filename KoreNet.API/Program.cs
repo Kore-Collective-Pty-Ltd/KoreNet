@@ -1729,36 +1729,72 @@ builder.Services.AddScoped<global::Common.Fabric.Clients.IFabricClient>(provider
     return new global::Common.Fabric.Clients.FabricGrpcClient(grpcEndpoint);
 });
 
+// Resolve JWT secret using the same precedence as all other KoreNet services
+var jwtEnvSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+                   ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
+                   ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
+                   ?? Environment.GetEnvironmentVariable("JWT_SECRET")
+                   ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY");
+var jwtCfgSecret = builder.Configuration["JwtValidation:SecretKey"]
+                   ?? builder.Configuration["JWT:SecretKey"];
+var jwtSecret = jwtEnvSecret ?? jwtCfgSecret ?? "korenet-JWT-Secret-Key-2024-Production-Grade";
+var jwtKeyBytes = global::Common.Fabric.Auth.JwtValidationOptions.GetKeyBytes(jwtSecret);
+
+// Initialize the manual HMAC validator with the same key bytes so signature
+// verification matches token generation — identical to KoreOrchestrator.Module.
+global::Common.Fabric.Auth.JwtManualValidator.Initialize(jwtKeyBytes);
+
+var jwtTvp = new TokenValidationParameters
+{
+    ValidateIssuerSigningKey = true,
+    IssuerSigningKey = new SymmetricSecurityKey(jwtKeyBytes),
+    ValidateIssuer = true,
+    ValidIssuer = builder.Configuration["JWT:Issuer"] ?? "korenet.cloud",
+    ValidateAudience = true,
+    ValidAudience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud",
+    ValidateLifetime = true,
+    ClockSkew = TimeSpan.FromMinutes(5)
+};
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        var envSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
-                        ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
-                        ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
-                        ?? Environment.GetEnvironmentVariable("JWT_SECRET")
-                        ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY");
-        var cfgSecret = builder.Configuration["JwtValidation:SecretKey"]
-                        ?? builder.Configuration["JWT:SecretKey"];
-        var jwtSecret = envSecret ?? cfgSecret ?? "korenet-JWT-Secret-Key-2024-Production-Grade";
-
-        // Use the same key derivation as AuthController.GenerateSessionToken and
-        // JwtValidationOptions.GetKeyBytes() — raw UTF-8 bytes by default.
-        // If the secret is prefixed with "base64:", the remainder is base64-decoded.
-        // Any other alternative derivation (double-base64, SHA256 hash) creates a
-        // signing/validation mismatch that results in WWW-Authenticate: Bearer
-        // error="invalid_token", error_description="The signature key was not found".
-        var keyBytes = global::Common.Fabric.Auth.JwtValidationOptions.GetKeyBytes(jwtSecret);
-
-        options.TokenValidationParameters = new TokenValidationParameters
+        options.RequireHttpsMetadata = false;
+        options.SaveToken = true;
+        options.TokenValidationParameters = jwtTvp;
+        // ASP.NET Core 10's framework-bundled JsonWebTokenHandler rejects kid-less
+        // HMAC tokens with IDX10517 and ignores IssuerSigningKeyResolver, KeyId,
+        // and TryAllIssuerSigningKeys. The only reliable workaround is to validate
+        // the JWT manually in OnMessageReceived using System.Security.Cryptography
+        // HMAC-SHA256, bypassing IdentityModel entirely for signature verification.
+        options.Events = new JwtBearerEvents
         {
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
-            ValidateIssuer = true,
-            ValidIssuer = builder.Configuration["JWT:Issuer"] ?? "korenet.cloud",
-            ValidateAudience = true,
-            ValidAudience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud",
-            ValidateLifetime = true,
-            ClockSkew = TimeSpan.FromMinutes(5)
+            OnMessageReceived = context =>
+            {
+                var authHeader = context.Request.Headers["Authorization"].ToString();
+                if (string.IsNullOrEmpty(authHeader) || !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                    return Task.CompletedTask;
+
+                var rawToken = authHeader["Bearer ".Length..].Trim();
+                try
+                {
+                    var principal = global::Common.Fabric.Auth.JwtManualValidator.ValidateHmacToken(rawToken, jwtTvp);
+                    if (principal != null)
+                    {
+                        context.Principal = principal;
+                        context.Success();
+                    }
+                }
+                catch (Microsoft.IdentityModel.Tokens.SecurityTokenException ex)
+                {
+                    context.Fail(ex);
+                }
+                catch (Exception)
+                {
+                    // Let the default handler attempt validation
+                }
+                return Task.CompletedTask;
+            }
         };
     })
     .AddCertificate(options =>
@@ -2083,7 +2119,8 @@ app.Use(async (context, next) =>
             context.Request.Path.StartsWithSegments("/api/v1/closing") ||
             context.Request.Path.StartsWithSegments("/api/v1/trace") ||
             context.Request.Path.StartsWithSegments("/api/v1/pasa") ||
-            context.Request.Path.StartsWithSegments("/api/v1/account-orchestration"))
+            context.Request.Path.StartsWithSegments("/api/v1/account-orchestration") ||
+            context.Request.Path.StartsWithSegments("/api/v1/coreledger"))
         {
             var bypassLogger = context.RequestServices.GetRequiredService<ILogger<Program>>();
             bypassLogger.LogWarning($"LICK auth EARLY BYPASS for internal treasury/settlement endpoint: {context.Request.Path} - auto-approval enabled");
@@ -2165,6 +2202,7 @@ app.Use(async (context, next) =>
             }
 
             logger2.LogInformation("=== UNIVERSAL LICK DEBUG END ===");
+            logger2.LogWarning($"LICK DEBUG PATH CHECK: path='{context.Request.Path}', isValid={isValid}");
 
             if (isValid)
             {
@@ -2197,6 +2235,13 @@ app.Use(async (context, next) =>
             if (context.Request.Path.StartsWithSegments("/api/open-banking/statement"))
             {
                 logger2.LogWarning($"LICK auth bypassed for open-banking statement endpoint - controller handles own LICK validation");
+                await next();
+                return;
+            }
+
+            if (context.Request.Path.StartsWithSegments("/api/v1/coreledger"))
+            {
+                logger2.LogWarning($"LICK auth bypassed for coreledger endpoint - controller handles own LICK validation via LickSigner");
                 await next();
                 return;
             }

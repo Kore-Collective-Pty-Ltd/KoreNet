@@ -1,509 +1,501 @@
-# KoreChain-DLT — External Anchors — Engineer (KN-E-DLT-EA) — Case Defence Scenarios
+﻿# KoreChain-DLT — External Anchors — Engineer (KN-E-DLT-EA) — Case Scenarios
 
-## 1. Abstract
+## Governance
 
-This casebook contains the sovereign case defence scenarios for the KoreChain-DLT External Anchors Engineer credential (`KN-E-DLT-EA`). The casebook is structured as ten active cases (C-01 through C-10) used in assessed viva sessions and ten self-study cases (C-11 through C-20) for independent preparation.
+**Credential:** KN-E-DLT-EA  
+**Reference:** KN-CM-DLT-EA-E-001  
+**Corridor:** `corridor:sandbox:external-anchors-e`  
+**Persona pattern:** `persona:kn:sandbox:external-anchors:e:candidate-<NNN>`
 
-Each active case presents a production-faithful scenario in the External Anchors track, a candidate brief, a model defence path, targeted panel questions, and a rubric. Candidates defend their answers under oral examination conditions; the panel assesses doctrinal clarity, sovereign evidence discipline, and regulatory anchoring.
+This document presents twenty case scenarios for the External Anchors Engineer credential. Cases C-01 through C-10 are **active cases** used in the practical assessment. Cases C-11 through C-20 are **self-study cases** for independent preparation.
 
-## 2. Sovereign Pillars
+Each active case carries a maximum of 15 marks distributed as follows:
 
-1. External chain adapter topology and custody.
-2. Anchor transaction lifecycle — submit, confirm, prove.
-3. Fee market posture and sovereign budget envelope.
-4. Re-org tolerance and confirmation depth discipline.
-5. Chain-specific forensics and evidence retrieval.
-6. Recovery under external network stress.
-7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
-
-## 3. How to Use the Casebook
-
-**For candidates.** Read each active case and prepare a defence path independently before reading the model. After self-preparation, compare your path with the model and identify gaps. Bring unresolved questions to faculty.
-
-**For faculty.** Use the panel questions to probe beyond the model path. Distinction candidates cite production-faithful evidence handling, name real enum values, and make self-consistent sovereign arguments.
-
-**For examiners.** The rubric for each active case is the marking baseline. Variation from the model defence path is acceptable if the candidate's path is doctrinally sound and cites the correct regulatory anchors.
-
-## 4. Active Cases (C-01 — C-10)
-
-### C-01 — `ExternalAnchorPayload`: Incident Response
-
-**Track.** External Anchors | **Level.** Engineer | **Module.** `KoreChain` | **Concept.** `ExternalAnchorPayload`
-
-**Scenario.** A production operator invokes ``ExternalAnchorPayload`` in ``KoreChain`` during a live settlement window. Midway through the operation, ``Bitcoin adapter (Nethereum/NBitcoin variants)`` emits a contradicting state event. The operation is in a partially-settled state.
-
-**Candidate brief.** You are the first responder. ``ExternalAnchorPayload`` has entered an inconsistent state. ``KoreChain`` shows `state_code=1` but ``Bitcoin adapter (Nethereum/NBitcoin variants)`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
-
-**Regulatory context.** FATF Rec 15 (New Technologies). Doctrinal pillar: *'External chain adapter topology and custody.'*.
-
-**Model defence path.** (1) Halt the operation and preserve current state. (2) Open an incident dossier citing both ``ExternalAnchorPayload`` and ``ConfirmationDepth``. (3) Escalate to Sovereign Auditor with a timeline. (4) Do not release any downstream evidence until contradicting states are reconciled by quorum. (5) Produce a KoreChain-anchored resolution record.
-
-**Panel brief — targeted questions.**
-
-- Why does the contradiction between ``KoreChain`` and ``Bitcoin adapter (Nethereum/NBitcoin variants)`` require a Sovereign Auditor?
-- What regulatory anchor (FATF Rec 15 (New Technologies)) requires you to preserve state during reconciliation?
-- What happens to the operation if reconciliation fails within the time-bound?
-
-**Rubric.**
-
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
+| Component | Marks |
+|---|---|
+| Sovereign conflict identification | 4 |
+| Escalation path | 3 |
+| Regulatory anchor citation | 3 |
+| Evidence artefacts | 3 |
+| Bond of Honour statement | 2 |
 | **Total** | **15** |
+
+Candidates are expected to work through each active case within 12 minutes. All responses are submitted under Bond of Honour.
 
 ---
 
-
-### C-02 — `ConfirmationDepth`: Anchor Gap Remediation
-
-**Track.** External Anchors | **Level.** Engineer | **Module.** `Bitcoin adapter (Nethereum/NBitcoin variants)` | **Concept.** `ConfirmationDepth`
-
-**Scenario.** An audit inspection reveals that 12 ``ConfirmationDepth`` records in ``Bitcoin adapter (Nethereum/NBitcoin variants)`` have `anchor_tx_id=null`. They were written but never anchored to KoreChain.
-
-**Candidate brief.** You are the operator responsible. The audit team requests an explanation and a corrective action plan within 24 hours.
-
-**Regulatory context.** EU MiCAR (Markets in Crypto-Assets Regulation). Doctrinal pillar: *'Anchor transaction lifecycle — submit, confirm, prove.'*.
-
-**Model defence path.** (1) Identify the anchor failure window from the compaction logs. (2) Re-queue all 12 records for anchoring via the compaction service. (3) Escalate records older than 48 hours to Sovereign Auditor. (4) Write a corrective action plan: root cause, timeline, and controls. (5) Submit the plan to the Board of Examiners via the Academy Registrar.
-
-**Panel brief — targeted questions.**
-
-- What is the sovereign evidence SLO for ``ConfirmationDepth`` anchoring?
-- Which doctrinal pillar is violated by un-anchored records?
-- What is the difference between a `CASE_OPEN` and a `CASE_ELEVATED` in this context?
-
-**Rubric.**
-
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
-| **Total** | **15** |
+## Active Cases (C-01 through C-10)
 
 ---
 
+### C-01 — Duplicate Anchor Transaction on Bitcoin Adapter
 
-### C-03 — `FeeMarketOracle`: Corridor Onboarding Gate
+**Case reference:** `CASE-EA-E-C01`  
+**Corridor:** `corridor:sandbox:external-anchors-e`  
+**Persona:** `persona:kn:sandbox:external-anchors:e:candidate-101`  
+**Module:** Bitcoin adapter
 
-**Track.** External Anchors | **Level.** Engineer | **Module.** `Ethereum adapter (Nethereum)` | **Concept.** `FeeMarketOracle`
+**Timeline.**  
+At 09:14:00 the connector submits an anchor transaction for `korechain_id=aa11bb22` to the Bitcoin network. The `ExternalAnchorPayload` is serialised and submitted via `SerialiseOpReturnData`. At 09:14:45 the connector's retry logic fires because the first submission returned a network timeout. A second identical transaction is submitted. At 09:15:10 both transactions appear in the Bitcoin mempool. At 09:18:00 both transactions are confirmed in the same block. The `ForensicLedger` records two entries for the same `korechain_id`.
 
-**Scenario.** A new corridor is being onboarded for the External Anchors track. The ``FeeMarketOracle`` configuration in ``Ethereum adapter (Nethereum)`` has not yet been ratified by the Corridor Chamber.
+**Doctrinal conflict.**  
+The deduplication store was not checked before the retry submission. The `ExternalAnchorPayload` deduplication check is keyed on `(korechain_id, "BTC_ANCHOR")`. The connector bypassed this check because the first submission returned a timeout rather than an explicit failure. Two confirmed Bitcoin transactions now contain an `OP_RETURN` commitment to the same `korechain_id`. While the KoreChain record itself is not duplicated, the on-chain evidence is ambiguous: any party querying the Bitcoin chain for the anchor evidence for `aa11bb22` will find two competing transactions. The sovereign evidence for this record is weakened.
 
-**Candidate brief.** You are the operator preparing the corridor onboarding. The ``FeeMarketOracle`` configuration is staged but not ratified. A counterparty is requesting a test operation.
+**Questions.**
 
-**Regulatory context.** UK FCA Cryptoasset Financial Promotions Regime. Doctrinal pillar: *'Fee market posture and sovereign budget envelope.'*.
+1. **(4 marks)** Identify the sovereign conflict. Which pillar is violated, and what is the specific operational failure?
 
-**Model defence path.** (1) Refuse the test operation until the ``FeeMarketOracle`` configuration is ratified. (2) Escalate the ratification request to the Corridor Chamber with a complete dossier. (3) The dossier must include: ``ReorgWindow`` configuration review, regulatory anchor mapping (UK FCA Cryptoasset Financial Promotions Regime), and a dry-run report from the sandbox environment. (4) Do not allow production-equivalent operations on an un-ratified corridor.
+   **Model answer.** Pillar 5 (chain-specific forensics and evidence retrieval) is violated because the on-chain evidence is now ambiguous. The specific failure is that the idempotency mechanism was not correctly implemented: the deduplication check must cover network-timeout scenarios as well as explicit failures. The deduplication key `(korechain_id, "BTC_ANCHOR")` must be written to the deduplication store at the moment the first submission is dispatched, not only when a confirmation is received.
 
-**Panel brief — targeted questions.**
+2. **(3 marks)** Describe the escalation path.
 
-- What is the difference between a staged and a ratified ``FeeMarketOracle`` configuration?
-- Which sovereign body ratifies corridor configurations?
-- What evidence must the ratification dossier contain?
+   **Model answer.** The engineer opens a `CASE_ELEVATED` Sentinel case citing dual anchor transaction on Bitcoin. The Lead Engineer is notified immediately. The `ForensicLedger` entries are preserved. A post-incident report is filed within 24 hours, documenting both `btc_txid` values, the deduplication failure root cause, and the corrective action.
 
-**Rubric.**
+3. **(3 marks)** Cite the regulatory anchor and state the specific obligation.
 
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
-| **Total** | **15** |
+   **Model answer.** EU MiCAR: the evidence package must be unambiguous and reconstructable from raw chain data. Two competing `OP_RETURN` transactions for the same `korechain_id` fail the unambiguous requirement. The engineer must document which transaction is the canonical anchor and why (e.g., the earlier one by block position) and include this documentation in the `EvidenceRecoveryKit`.
 
----
+4. **(3 marks)** List the evidence artefacts the engineer must produce.
 
+   **Model answer.** (a) The `ForensicLedger` extract showing both entries. (b) The `bitcoin_adapter_id` record for `korechain_id=aa11bb22` with both `btc_txid` values. (c) The deduplication store state at the time of the retry. (d) The post-incident report including the code-level fix applied to the retry logic.
 
-### C-04 — `ReorgWindow`: Sequence Anomaly
+5. **(2 marks)** Write the Bond statement.
 
-**Track.** External Anchors | **Level.** Engineer | **Module.** `TRON adapter` | **Concept.** `ReorgWindow`
-
-**Scenario.** A ``BitcoinOpReturn`` event is received from ``KoreChain`` that was not preceded by the expected ``ReorgWindow`` event from ``TRON adapter``. The sequence is out of order.
-
-**Candidate brief.** You are on watch when the out-of-sequence event arrives. ``KoreChain`` has accepted the ``BitcoinOpReturn`` event. ``TRON adapter`` has no corresponding ``ReorgWindow`` record.
-
-**Regulatory context.** MAS PS-N02 (Singapore) DPT guidelines. Doctrinal pillar: *'Re-org tolerance and confirmation depth discipline.'*.
-
-**Model defence path.** (1) Flag the ``BitcoinOpReturn`` record as `sequence_anomaly=true`. (2) Open a Sentinel case with the anomaly evidence. (3) Investigate ``TRON adapter`` logs for the missing ``ReorgWindow`` event. (4) If found, reconcile and close the case with a resolution record. (5) If not found, escalate to Sovereign Auditor; preserve both records.
-
-**Panel brief — targeted questions.**
-
-- Why must ``ReorgWindow`` precede ``BitcoinOpReturn`` in the sovereign state machine?
-- What regulatory obligation (MAS PS-N02 (Singapore) DPT guidelines) requires you to flag the anomaly?
-- What is the retention period for the anomaly evidence?
-
-**Rubric.**
-
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
-| **Total** | **15** |
+   **Model answer.** "This case is submitted under Bond of Honour. I certify that all information herein is accurate and complete, and that the corrective action has been applied to prevent recurrence."
 
 ---
 
+### C-02 — AnchorRateLimit Exhaustion Before End of Window
 
-### C-05 — `BitcoinOpReturn`: Re-attestation Gap
+**Case reference:** `CASE-EA-E-C02`  
+**Corridor:** `corridor:sandbox:external-anchors-e`  
+**Persona:** `persona:kn:sandbox:external-anchors:e:candidate-102`  
+**Module:** Bitcoin adapter
 
-**Track.** External Anchors | **Level.** Engineer | **Module.** `KoreChain` | **Concept.** `BitcoinOpReturn`
+**Timeline.**  
+The Bitcoin adapter is configured with an `AnchorRateLimit` of 100 anchor submissions per 15-minute window. At 11:00:00 the window opens. By 11:08:30 the limit has been exhausted. Ninety-four further anchor requests are queued but cannot be submitted. The 15-minute KoreChain anchor cycle fires at 11:14:55, but the batch of 94 records cannot be committed because the rate limit is not reset until 11:15:00. The SLO for 12 of the queued records is breached by the time the window resets.
 
-**Scenario.** A Sovereign Auditor inspection reveals that the ``BitcoinOpReturn`` rubric in ``KoreChain`` has not been re-attested for 26 months — two months past the 24-month renewal window.
+**Doctrinal conflict.**  
+The `AnchorRateLimit` is a sovereign budget constraint, not merely a technical throttle. Exhausting the limit before the anchor cycle fires means that records are not anchored within the SLO. The sovereign evidence chain is degraded for the 12 records whose SLO was breached. The corridor's `SovereignBudgetBook` should have flagged the approaching limit at 75% consumption (75 submissions).
 
-**Candidate brief.** You are the operator responsible for the overdue re-attestation. The Sovereign Auditor has flagged the gap and is requesting immediate corrective action.
+**Questions.**
 
-**Regulatory context.** US FinCEN 31 CFR 1010 (MSB obligations). Doctrinal pillar: *'Chain-specific forensics and evidence retrieval.'*.
+1. **(4 marks)** Identify the sovereign conflict and the pillar violated.
 
-**Model defence path.** (1) Acknowledge the gap in writing to the Sovereign Auditor. (2) Initiate the full 24-month re-attestation process for ``BitcoinOpReturn``. (3) Compile evidence of all operations on ``KoreChain`` during the gap period. (4) Submit a gap analysis report to the Board of Examiners. (5) Do not certify new ``BitcoinOpReturn`` operations until re-attestation is signed off.
+   **Model answer.** Pillar 3 (fee market posture and sovereign budget envelope) is violated. The `SovereignBudgetBook` alert threshold was not configured or was ignored. The rate limit is a sovereign constraint analogous to a fee budget: exhausting it before the anchor cycle constitutes a failure to manage the sovereign budget. The 12 SLO-breached records represent a measurable evidence degradation.
 
-**Panel brief — targeted questions.**
+2. **(3 marks)** Describe the escalation path.
 
-- What are the Bond of Honour consequences of operating on an expired ``BitcoinOpReturn`` re-attestation?
-- Which regulatory anchor (US FinCEN 31 CFR 1010 (MSB obligations)) requires regular re-attestation?
-- What is the minimum evidence required for a gap analysis report?
+   **Model answer.** The engineer opens a `CASE_OPEN` Sentinel case for SLO breach on 12 records. The Sentinel case is elevated to `CASE_ELEVATED` if the records are not anchored within the next cycle. The `SovereignBudgetBook` alert threshold is reviewed and corrected. The Lead Engineer is notified.
 
-**Rubric.**
+3. **(3 marks)** Cite the regulatory anchor.
 
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
-| **Total** | **15** |
+   **Model answer.** US FinCEN 31 CFR 1010: all anchor records must be retained for 7 years with complete and accurate evidence. SLO-breached records that are subsequently anchored in the next cycle must carry an annotation that the original SLO was breached. The annotation preserves the complete and accurate record required by FinCEN.
 
----
+4. **(3 marks)** List the evidence artefacts.
 
+   **Model answer.** (a) The `AnchorRateLimit` consumption log for the affected window. (b) The list of 12 `korechain_id` values whose SLO was breached. (c) The `SovereignBudgetBook` configuration showing the 75% alert threshold (or its absence). (d) The Sentinel case record.
 
-### C-06 — `EthereumAnchorContract`: Evidence Chain Corruption
+5. **(2 marks)** Write the Bond statement.
 
-**Track.** External Anchors | **Level.** Engineer | **Module.** `Bitcoin adapter (Nethereum/NBitcoin variants)` | **Concept.** `EthereumAnchorContract`
-
-**Scenario.** A ``EthereumAnchorContract`` evidence chain in ``Bitcoin adapter (Nethereum/NBitcoin variants)`` is found to have a hash mismatch at position 7 of an 18-record chain. The KoreChain anchor is valid but the local record is corrupted.
-
-**Candidate brief.** You are the evidence custodian. The hash mismatch was detected during nightly reconciliation. The affected records are from three days ago.
-
-**Regulatory context.** FATF Rec 15 (New Technologies). Doctrinal pillar: *'Recovery under external network stress.'*.
-
-**Model defence path.** (1) Isolate the affected records immediately; flag as `evidence_suspect=true`. (2) Open a Sentinel `CASE_ELEVATED` with the hash mismatch evidence. (3) Retrieve the canonical record from the KoreChain anchor via the proof service. (4) Replace the corrupted local record with the chain-recovered version after Sovereign Auditor sign-off. (5) Document the chain of custody for the replacement and anchor the corrective record.
-
-**Panel brief — targeted questions.**
-
-- How does the KoreChain anchor establish the canonical version of a corrupted record?
-- What regulatory obligation (FATF Rec 15 (New Technologies)) applies to evidence chain integrity?
-- Can an evidence chain with a known corruption gap satisfy a Board inspection?
-
-**Rubric.**
-
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
-| **Total** | **15** |
+   **Model answer.** "This case is submitted under Bond of Honour. I certify that all twelve affected records have been subsequently anchored and that the SLO breach annotation has been applied to each."
 
 ---
 
+### C-03 — FeeMarketOracle Returning Zero for Base Fee
 
-### C-07 — `TronAnchorTx`: Regulatory Escalation
+**Case reference:** `CASE-EA-E-C03`  
+**Corridor:** `corridor:sandbox:external-anchors-e`  
+**Persona:** `persona:kn:sandbox:external-anchors:e:candidate-103`  
+**Module:** Ethereum adapter
 
-**Track.** External Anchors | **Level.** Engineer | **Module.** `Ethereum adapter (Nethereum)` | **Concept.** `TronAnchorTx`
+**Timeline.**  
+At 14:00:00 the Ethereum adapter queries the `FeeMarketOracle`. The oracle returns `base_fee_gwei: 0` and `stale: false`. The connector treats this as a valid oracle response and submits three anchor transactions with `max_fee_gwei: 0.5`. The transactions enter the Ethereum mempool. By 14:05:00 none has been included in a block; the actual network base fee at that moment is 22 gwei.
 
-**Scenario.** A regulator requests a full audit trail of all ``TronAnchorTx`` operations on corridor `external-anchors` for the past 18 months. The request window is 72 hours.
+**Doctrinal conflict.**  
+A `base_fee_gwei` of zero is not a valid EIP-1559 value when the network is active. The connector lacked a guard that rejects oracle responses with physically impossible fee values. The oracle source was likely mis-configured or was returning a test-environment value. The connector should have detected the anomaly and refused to submit until a valid oracle response was obtained.
 
-**Candidate brief.** You are the compliance officer responsible for responding to the regulator. The ``Ethereum adapter (Nethereum)`` audit trail has 14,200 records covering the period.
+**Questions.**
 
-**Regulatory context.** EU MiCAR (Markets in Crypto-Assets Regulation). Doctrinal pillar: *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.
+1. **(4 marks)** Identify the sovereign conflict.
 
-**Model defence path.** (1) Confirm scope with the regulator: which ``TronAnchorTx`` operation types and which personas. (2) Extract the canonical audit trail from ``Ethereum adapter (Nethereum)`` using the evidence retrieval API. (3) Verify each record has a valid `anchor_tx_id` before including it in the response. (4) Package the response as a signed bundle with a custodian attestation. (5) Deliver within 72 hours; retain a copy for seven years.
+   **Model answer.** Pillar 3 (fee market posture) is violated. The `FeeMarketOracle` validation guard is missing: a zero `base_fee_gwei` from a live-network oracle is physically impossible and must be rejected. Submitting anchor transactions at `max_fee_gwei: 0.5` on a live Ethereum network where the base fee is 22 gwei guarantees non-inclusion, producing an SLO breach. The connector's validation logic is a design defect.
 
-**Panel brief — targeted questions.**
+2. **(3 marks)** Describe the escalation path.
 
-- Which API endpoint produces the canonical audit trail extract?
-- What regulatory anchor (EU MiCAR (Markets in Crypto-Assets Regulation)) governs the regulator's request?
-- What happens if some records in the audit trail have `anchor_pending=true`?
+   **Model answer.** The engineer opens a `CASE_ELEVATED` Sentinel case citing zero-fee oracle anomaly and SLO breach. The three stuck transactions are fee-bumped using RBF (Replace-By-Fee on Ethereum: resubmit with the same nonce and a higher gas price). The oracle source configuration is investigated and corrected. A code fix is deployed to add a `base_fee_gwei > 0` validation guard in the connector.
 
-**Rubric.**
+3. **(3 marks)** Cite the regulatory anchor.
 
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
-| **Total** | **15** |
+   **Model answer.** UK FCA Cryptoasset Financial Promotions Regime: fee bids must be sourced from a valid and approved oracle. An oracle returning physically impossible values is not a valid source. The connector's submission using an invalid oracle source is a compliance exposure.
 
----
+4. **(3 marks)** List the evidence artefacts.
 
+   **Model answer.** (a) The oracle response log showing `base_fee_gwei: 0`. (b) The three Ethereum transaction receipts (or mempool status) for the stuck transactions. (c) The fee-bump transaction receipts. (d) The code change implementing the validation guard.
 
-### C-08 — `AnchorWallet`: Sovereign Intervention Request
+5. **(2 marks)** Write the Bond statement.
 
-**Track.** External Anchors | **Level.** Engineer | **Module.** `TRON adapter` | **Concept.** `AnchorWallet`
-
-**Scenario.** A ``AnchorWallet`` operation in ``TRON adapter`` has entered `state_code=5` (STUCK) due to a counterparty timeout. The operation cannot be automatically resolved.
-
-**Candidate brief.** You are the operator. The stuck operation is blocking corridor settlement. A Sovereign Intervention request has been raised.
-
-**Regulatory context.** UK FCA Cryptoasset Financial Promotions Regime. Doctrinal pillar: *'External chain adapter topology and custody.'*.
-
-**Model defence path.** (1) Prepare the Sovereign Intervention dossier: stuck record, timeline, counterparty correspondence, and evidence of the original operation. (2) Submit the dossier to the Board of Reliability (3-of-5 quorum required). (3) Await quorum sign-off; do not act unilaterally. (4) Execute the intervention only after quorum and witness committee sign-off. (5) Anchor the intervention record on KoreChain; notify the regulator under UK FCA Cryptoasset Financial Promotions Regime.
-
-**Panel brief — targeted questions.**
-
-- What is the minimum quorum for a Sovereign Intervention on ``AnchorWallet``?
-- What regulatory obligation (UK FCA Cryptoasset Financial Promotions Regime) applies to a sovereign intervention?
-- What is the retention period for the intervention dossier?
-
-**Rubric.**
-
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
-| **Total** | **15** |
+   **Model answer.** "This case is submitted under Bond of Honour. I certify that the oracle validation guard has been deployed and that all three affected transactions have been fee-bumped and confirmed."
 
 ---
 
+### C-04 — ReorgWindow Breach on TRON During Planned Maintenance
 
-### C-09 — `EvidenceRecoveryKit`: Cross-Module Atomicity Failure
+**Case reference:** `CASE-EA-E-C04`  
+**Corridor:** `corridor:sandbox:external-anchors-e`  
+**Persona:** `persona:kn:sandbox:external-anchors:e:candidate-104`  
+**Module:** TRON adapter
 
-**Track.** External Anchors | **Level.** Engineer | **Module.** `KoreChain` | **Concept.** `EvidenceRecoveryKit`
+**Timeline.**  
+The TRON network undergoes an unannounced soft fork at block 18,500,000. The fork produces a transient fork condition lasting 22 blocks. The `ReorgWindow` monitor detects a re-org at depth 22, which exceeds the configured `reorg_window_depth` of 18. Four anchor transactions confirmed between blocks 18,499,996 and 18,499,999 are flagged as `state_code=9` (DISPUTED). The TRON network stabilises at 18,500,011.
 
-**Scenario.** A cross-module operation requires ``EvidenceRecoveryKit`` in ``KoreChain`` and ``AnchorRateLimit`` in ``Bitcoin adapter (Nethereum/NBitcoin variants)`` to complete atomically. ``KoreChain`` succeeds; ``Bitcoin adapter (Nethereum/NBitcoin variants)`` rejects with `reason=validation_gap`.
+**Doctrinal conflict.**  
+The soft fork produced a re-org depth that exceeded the sovereign `ReorgWindow`. Four anchor records that were released as confirmed are retroactively invalidated. The corridor's `ChainSelectionMatrix` should include a mechanism for detecting planned and unplanned TRON soft fork events and temporarily raising `reorg_window_depth` before the event. This mechanism does not exist.
 
-**Candidate brief.** You are the operator. The composite operation is now in a split state: one leg accepted, one leg rejected.
+**Questions.**
 
-**Regulatory context.** MAS PS-N02 (Singapore) DPT guidelines. Doctrinal pillar: *'Anchor transaction lifecycle — submit, confirm, prove.'*.
+1. **(4 marks)** Identify the sovereign conflict.
 
-**Model defence path.** (1) Flag the ``EvidenceRecoveryKit`` record as `cross_module_anomaly=true`. (2) Open an incident dossier citing both records. (3) Do not release any downstream evidence from the accepted leg. (4) Investigate ``Bitcoin adapter (Nethereum/NBitcoin variants)`` rejection reason and resolve the validation gap. (5) If the gap cannot be resolved within the SLO, invoke the rollback path and anchor both the attempt record and the rollback record on KoreChain.
+   **Model answer.** Pillar 4 (re-org tolerance and confirmation depth discipline) is violated. The `reorg_window_depth` was configured at 18, which was insufficient for a TRON soft fork event. The absence of a fork-event monitor that could trigger a temporary `reorg_window_depth` elevation is a design gap. The four disputed records represent a sovereign evidence gap that must be addressed via `EvidenceRecoveryKit`.
 
-**Panel brief — targeted questions.**
+2. **(3 marks)** Describe the escalation path.
 
-- Why is the accepted leg of a split state not usable as sovereign evidence?
-- What regulatory anchor (MAS PS-N02 (Singapore) DPT guidelines) requires cross-module atomicity?
-- How does the rollback path differ from the Sovereign Intervention path?
+   **Model answer.** The engineer opens a `CASE_ELEVATED` Sentinel case for four disputed records. The `EvidenceRecoveryKit` procedure for TRON is initiated for each affected record. A post-incident review is scheduled to update the `ChainSelectionMatrix` with TRON soft fork risk. A change proposal to increase `reorg_window_depth` for TRON is submitted to the Corridor Chamber.
 
-**Rubric.**
+3. **(3 marks)** Cite the regulatory anchor.
 
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
-| **Total** | **15** |
+   **Model answer.** MAS PS-N02 (Singapore): `ReorgWindow` parameters for TRON must be reviewed against current network conditions. The soft fork event is evidence that the current parameter is insufficient. The review and parameter change must be recorded in the change-management ledger.
 
----
+4. **(3 marks)** List the evidence artefacts.
 
+   **Model answer.** (a) The `ReorgWindow` monitor log showing the re-org detection at depth 22. (b) The four `tron_adapter_id` records with `state_code=9`. (c) The TRON network fork event data (block numbers, fork resolution). (d) The `EvidenceRecoveryKit` execution results for the four records.
 
-### C-10 — `AnchorRateLimit`: Quorum Dispute
+5. **(2 marks)** Write the Bond statement.
 
-**Track.** External Anchors | **Level.** Engineer | **Module.** `Bitcoin adapter (Nethereum/NBitcoin variants)` | **Concept.** `AnchorRateLimit`
-
-**Scenario.** The External Anchors track's witness committee cannot reach quorum: two of five witnesses are offline. A ``AnchorRateLimit`` operation awaiting witness attestation has been pending for 45 minutes.
-
-**Candidate brief.** You are the senior operator on duty. The ``AnchorRateLimit`` operation cannot complete without witness committee attestation. The corridor SLO is 60 minutes.
-
-**Regulatory context.** US FinCEN 31 CFR 1010 (MSB obligations). Doctrinal pillar: *'Fee market posture and sovereign budget envelope.'*.
-
-**Model defence path.** (1) Notify the Sovereign Auditor of the quorum gap immediately. (2) Do not force the operation through without attestation. (3) Contact the offline witnesses through the emergency contact protocol. (4) If quorum cannot be reached within the SLO, invoke the corridor suspension protocol. (5) Document the quorum gap, the notifications, and the suspension in the incident dossier; anchor on KoreChain; notify the regulator under US FinCEN 31 CFR 1010 (MSB obligations).
-
-**Panel brief — targeted questions.**
-
-- What is the minimum quorum size for the External Anchors witness committee?
-- What regulatory obligation (US FinCEN 31 CFR 1010 (MSB obligations)) applies when a quorum gap suspends operations?
-- What is the difference between a corridor suspension and a Sovereign Intervention?
-
-**Rubric.**
-
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
-| **Total** | **15** |
+   **Model answer.** "This case is submitted under Bond of Honour. I certify that all four disputed records have been re-anchored and that the change proposal for `reorg_window_depth` has been submitted."
 
 ---
 
+### C-05 — Implementing a New External Chain Adapter
 
+**Case reference:** `CASE-EA-E-C05`  
+**Corridor:** `corridor:sandbox:external-anchors-e`  
+**Persona:** `persona:kn:sandbox:external-anchors:e:candidate-105`  
+**Module:** KoreChain (new adapter onboarding)
 
-## 5. Self-Study Cases (C-11 — C-20)
+**Timeline.**  
+The engineering team is tasked with implementing a new external chain adapter for the Polkadot network. The engineer has been assigned lead responsibility. The adapter must implement `IExternalAnchorConnector`, submit `ExternalAnchorPayload`-compliant records, integrate with the `FeeMarketOracle`, and pass sandbox integration tests. The corridor sandbox is `corridor:sandbox:external-anchors-e`.
 
-### C-11 — Self-Study: `ExternalChainObserver` in `Ethereum adapter (Nethereum)`
+**Doctrinal conflict.**  
+There is no doctrinal conflict in this case as the scenario describes a development task. The case assesses the engineer's ability to apply the correct architecture, data model, and compliance posture from inception.
 
-**Scenario brief.** A `ExternalChainObserver` operation in `Ethereum adapter (Nethereum)` enters an unexpected state.  The regulatory anchor is *FATF Rec 15 (New Technologies)*.  The applicable pillar is *'Re-org tolerance and confirmation depth discipline.'*.
+**Questions.**
 
-**Self-study tasks.**
+1. **(4 marks)** Describe the mandatory interface methods the new adapter must implement and explain why each is non-negotiable.
 
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
+   **Model answer.** The adapter must implement `IExternalAnchorConnector`: (a) `SubmitAnchorAsync(ExternalAnchorPayload payload, CancellationToken ct)` — non-negotiable because this is the canonical entry point for all anchor submissions; deviating from the interface would prevent the adapter from participating in the connector registry. (b) `QueryConfirmationAsync(string externalTxId, CancellationToken ct)` — non-negotiable because `ConfirmationDepth` enforcement depends on this method; without it the adapter cannot confirm anchor depth. (c) `RecoverEvidenceAsync(string koreChainId, CancellationToken ct)` — non-negotiable because `EvidenceRecoveryKit` relies on this method; the absence of chain-specific evidence recovery would make the Polkadot adapter incompatible with forensic audit procedures.
 
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+2. **(3 marks)** Describe the escalation path for a failed integration test in the sandbox.
 
+   **Model answer.** The engineer opens a development Sentinel case (sandbox severity) citing the failed test. The test failure log is preserved as an artefact. The adapter code is corrected and the test re-run. No production deployment may proceed until all integration tests pass in the sandbox corridor. The Lead Engineer signs off the test results before the adapter is promoted to staging.
 
-### C-12 — Self-Study: `ForensicLedger` in `TRON adapter`
+3. **(3 marks)** Cite the regulatory anchor relevant to the new adapter's chain selection.
 
-**Scenario brief.** A `ForensicLedger` operation in `TRON adapter` enters an unexpected state.  The regulatory anchor is *EU MiCAR (Markets in Crypto-Assets Regulation)*.  The applicable pillar is *'Chain-specific forensics and evidence retrieval.'*.
+   **Model answer.** FATF Rec 15 (New Technologies): a new external chain must be assessed for its ability to support `persona_ref` attributability. The Polkadot adapter must ensure that every `ExternalAnchorPayload` carries a valid `persona_ref` and that the chain's account model supports the `AnchorWallet` threshold-custody scheme.
 
-**Self-study tasks.**
+4. **(3 marks)** List the artefacts the engineer must produce before the adapter goes live.
 
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
+   **Model answer.** (a) The `IExternalAnchorConnector` implementation with full unit test coverage. (b) The `EvidenceRecoveryKit` runbook for Polkadot. (c) The `ChainSelectionMatrix` entry for Polkadot, including the proposed `ConfirmationDepth` and `ReorgWindow` parameters. (d) The sandbox integration test results signed by the Lead Engineer.
 
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+5. **(2 marks)** Write the Bond statement.
 
+   **Model answer.** "This case is submitted under Bond of Honour. I certify that all artefacts listed are accurate and that no production deployment of the Polkadot adapter will occur before sandbox validation is complete."
 
-### C-13 — Self-Study: `ChainSelectionMatrix` in `KoreChain`
+---
 
-**Scenario brief.** A `ChainSelectionMatrix` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *UK FCA Cryptoasset Financial Promotions Regime*.  The applicable pillar is *'Recovery under external network stress.'*.
+### C-06 — SLO Breach Traced to FeeMarketOracle Staleness
 
-**Self-study tasks.**
+**Case reference:** `CASE-EA-E-C06`  
+**Corridor:** `corridor:sandbox:external-anchors-e`  
+**Persona:** `persona:kn:sandbox:external-anchors:e:candidate-106`  
+**Module:** Ethereum adapter
 
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
+**Timeline.**  
+At 16:00:00 the `FeeMarketOracle` source for Ethereum goes offline without triggering the configured alert. The connector continues to use the cached fee bid from 15:55:00. Between 16:00:00 and 16:08:00, five anchor transactions are submitted using the stale bid. By 16:08:00 the Ethereum base fee has risen from 18 gwei to 45 gwei. All five transactions remain unconfirmed. The SLO breach counter increments for all five. At 16:08:30 the Sentinel alert fires and the on-call engineer is paged.
 
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+**Doctrinal conflict.**  
+The `FeeMarketOracle` alert failed to fire when the source went offline. This is a monitoring defect independent of the fee-staleness issue. The connector has no guard against submitting with a bid that is more than one standard deviation below the current network floor. Both defects compounded to produce a 5-record SLO breach.
 
+**Questions.**
 
-### C-14 — Self-Study: `SovereignBudgetBook` in `Bitcoin adapter (Nethereum/NBitcoin variants)`
+1. **(4 marks)** Identify the two independent defects and the pillar each violates.
 
-**Scenario brief.** A `SovereignBudgetBook` operation in `Bitcoin adapter (Nethereum/NBitcoin variants)` enters an unexpected state.  The regulatory anchor is *MAS PS-N02 (Singapore) DPT guidelines*.  The applicable pillar is *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.
+   **Model answer.** Defect 1: Oracle source monitoring failed to alert on loss of connectivity (pillar 3 — fee market posture; the sovereign budget is exposed to runaway un-confirmable submissions). Defect 2: The connector has no floor-check guard against submitting a bid more than one standard deviation below the current network estimate (pillar 3 again — the connector's fee discipline is insufficient for a volatile fee environment). Together these produce the 5-record SLO breach, also implicating pillar 2.
 
-**Self-study tasks.**
+2. **(3 marks)** Describe the escalation path and the immediate corrective actions.
 
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
+   **Model answer.** The engineer opens `CASE_ELEVATED` for five SLO-breached records. Immediate actions: (a) fee-bump all five transactions using the current network fee obtained from a backup oracle; (b) activate the backup oracle as the primary until the failed source is restored; (c) file the monitoring defect as a code change request with P0 priority; (d) notify the Lead Engineer.
 
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+3. **(3 marks)** Cite the regulatory anchor.
 
+   **Model answer.** UK FCA Cryptoasset Financial Promotions Regime: fee bids must be sourced from a valid and current oracle. The backup oracle must be approved in the corridor onboarding dossier; using an unapproved emergency source would itself be a compliance exposure.
 
-### C-15 — Self-Study: `CrossChainBridgePosture` in `Ethereum adapter (Nethereum)`
+4. **(3 marks)** List the evidence artefacts.
 
-**Scenario brief.** A `CrossChainBridgePosture` operation in `Ethereum adapter (Nethereum)` enters an unexpected state.  The regulatory anchor is *US FinCEN 31 CFR 1010 (MSB obligations)*.  The applicable pillar is *'External chain adapter topology and custody.'*.
+   **Model answer.** (a) The oracle source availability log showing the 16:00:00 outage. (b) The five `ethereum_adapter_id` records with their `anchor_pending=true` status and `base_fee_gwei` values. (c) The fee-bump transaction receipts for all five. (d) The Sentinel case record. (e) The code change request for the monitoring defect.
 
-**Self-study tasks.**
+5. **(2 marks)** Write the Bond statement.
 
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
+   **Model answer.** "This case is submitted under Bond of Honour. I certify that all five affected records have been confirmed and that both identified defects have been logged for remediation."
 
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+---
 
+### C-07 — AnchorWallet Quorum Failure During Anchor Cycle
 
-### C-16 — Self-Study: `ExternalAnchorPayload` in `TRON adapter`
+**Case reference:** `CASE-EA-E-C07`  
+**Corridor:** `corridor:sandbox:external-anchors-e`  
+**Persona:** `persona:kn:sandbox:external-anchors:e:candidate-107`  
+**Module:** All adapters
 
-**Scenario brief.** A `ExternalAnchorPayload` operation in `TRON adapter` enters an unexpected state.  The regulatory anchor is *FATF Rec 15 (New Technologies)*.  The applicable pillar is *'Anchor transaction lifecycle — submit, confirm, prove.'*.
+**Timeline.**  
+At 08:45:00 the 15-minute KoreChain anchor cycle fires. The `AnchorWallet` quorum health check returns `quorum_state: "DEGRADED"` because key-holder 1's HSM is unreachable. The connector cannot sign anchor transactions because the 2-of-3 quorum cannot be assembled. The batch of 23 records from the cycle cannot be submitted. By 08:50:00 the SLO is breached for all 23 records.
 
-**Self-study tasks.**
+**Doctrinal conflict.**  
+The `AnchorWallet` is operating below quorum. The corridor's contingency plan for HSM unavailability was not exercised in the preceding 6-month review cycle. The `EvidenceRecoveryKit` runbook does not include a section for quorum-failure contingency.
 
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
+**Questions.**
 
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+1. **(4 marks)** Identify the sovereign conflict and the pillar violated.
 
+   **Model answer.** Pillar 1 (external chain adapter topology and custody) is violated. The threshold-custody scheme requires 2-of-3 quorum; with key-holder 1's HSM unreachable, the corridor cannot submit anchor transactions. The 23-record SLO breach is a direct consequence of the custody architecture operating below its minimum quorum. The absence of a tested contingency plan compounds the violation.
 
-### C-17 — Self-Study: `ConfirmationDepth` in `KoreChain`
+2. **(3 marks)** Describe the escalation path.
 
-**Scenario brief.** A `ConfirmationDepth` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *EU MiCAR (Markets in Crypto-Assets Regulation)*.  The applicable pillar is *'Fee market posture and sovereign budget envelope.'*.
+   **Model answer.** The engineer immediately opens `CASE_ELEVATED` for AnchorWallet quorum failure. The Lead Engineer activates the HSM recovery procedure for key-holder 1. If the HSM cannot be recovered within 30 minutes, the alternative quorum (key-holders 2 and 3) is activated under emergency authorisation. The 23 records are queued for submission as soon as quorum is restored. The contingency plan gap is filed as a post-incident action item.
 
-**Self-study tasks.**
+3. **(3 marks)** Cite the regulatory anchor.
 
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
+   **Model answer.** EU MiCAR: custody arrangements for signing keys must ensure continuity of operations. An HSM failure that renders the signing quorum inoperative is a MiCAR-relevant operational risk that must be documented and remediated.
 
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+4. **(3 marks)** List the evidence artefacts.
 
+   **Model answer.** (a) The `AnchorWallet` quorum health log showing `quorum_state: "DEGRADED"`. (b) The list of 23 `korechain_id` values with their SLO breach timestamps. (c) The HSM recovery log. (d) The post-incident action item for the contingency plan update.
 
-### C-18 — Self-Study: `FeeMarketOracle` in `Bitcoin adapter (Nethereum/NBitcoin variants)`
+5. **(2 marks)** Write the Bond statement.
 
-**Scenario brief.** A `FeeMarketOracle` operation in `Bitcoin adapter (Nethereum/NBitcoin variants)` enters an unexpected state.  The regulatory anchor is *UK FCA Cryptoasset Financial Promotions Regime*.  The applicable pillar is *'Re-org tolerance and confirmation depth discipline.'*.
+   **Model answer.** "This case is submitted under Bond of Honour. I certify that all 23 records were subsequently anchored after quorum was restored and that the contingency plan update has been commissioned."
 
-**Self-study tasks.**
+---
 
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
+### C-08 — EvidenceRecoveryKit Verification Failure
 
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+**Case reference:** `CASE-EA-E-C08`  
+**Corridor:** `corridor:sandbox:external-anchors-e`  
+**Persona:** `persona:kn:sandbox:external-anchors:e:candidate-108`  
+**Module:** KoreChain
 
+**Timeline.**  
+During a scheduled quarterly forensic drill, the engineer executes the `EvidenceRecoveryKit` procedure for a Bitcoin anchor. The drill requires reconstruction of the complete evidence package from raw Bitcoin chain data only. Step 3 of the runbook (LICK signature verification) fails: the signature in the `ExternalAnchorPayload` cannot be verified because the LICK public certificate stored in the runbook is 14 months old and has been rotated since. The drill is marked as failed.
 
-### C-19 — Self-Study: `ReorgWindow` in `Ethereum adapter (Nethereum)`
+**Doctrinal conflict.**  
+The `EvidenceRecoveryKit` runbook was not updated after the last `AnchorWallet` key rotation 11 months ago. The sovereign doctrine requires that the runbook be updated within 5 business days of a key rotation. The 11-month gap is a Bond of Honour violation by the engineer responsible for the runbook at the time of the rotation.
 
-**Scenario brief.** A `ReorgWindow` operation in `Ethereum adapter (Nethereum)` enters an unexpected state.  The regulatory anchor is *MAS PS-N02 (Singapore) DPT guidelines*.  The applicable pillar is *'Chain-specific forensics and evidence retrieval.'*.
+**Questions.**
 
-**Self-study tasks.**
+1. **(4 marks)** Identify the sovereign conflict.
 
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
+   **Model answer.** Pillar 5 (chain-specific forensics and evidence retrieval) and pillar 7 (evidence must survive Board, regulator, and sovereign-auditor scrutiny) are both violated. The `EvidenceRecoveryKit` is the canonical forensic tool; if it cannot verify LICK signatures, it cannot produce a complete sovereign evidence package. The drill failure demonstrates that for any anchor signed before the current key rotation, the `EvidenceRecoveryKit` would fail under adversarial conditions. This is a dormant sovereign evidence gap.
 
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+2. **(3 marks)** Describe the escalation path.
 
+   **Model answer.** The engineer opens a `CASE_ELEVATED` Sentinel case for a failed forensic drill and a Bond obligation gap. The runbook is immediately updated with the current LICK certificate and the historical certificate retained as a reference. The Lead Engineer is notified of the Bond gap. The engineer who was responsible for the runbook at the time of the rotation is identified for Bond record.
 
-### C-20 — Self-Study: `BitcoinOpReturn` in `TRON adapter`
+3. **(3 marks)** Cite the regulatory anchor.
 
-**Scenario brief.** A `BitcoinOpReturn` operation in `TRON adapter` enters an unexpected state.  The regulatory anchor is *US FinCEN 31 CFR 1010 (MSB obligations)*.  The applicable pillar is *'Recovery under external network stress.'*.
+   **Model answer.** EU MiCAR: evidence must be reconstructable from raw chain data without access to the KoreChain service. If the `EvidenceRecoveryKit` fails during a live forensic audit, MiCAR compliance is compromised.
 
-**Self-study tasks.**
+4. **(3 marks)** List the evidence artefacts.
 
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
+   **Model answer.** (a) The forensic drill report showing the failure at Step 3. (b) The outdated LICK certificate from the runbook. (c) The current LICK certificate. (d) The updated `EvidenceRecoveryKit` runbook. (e) The Sentinel case record.
 
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+5. **(2 marks)** Write the Bond statement.
 
+   **Model answer.** "This case is submitted under Bond of Honour. I certify that the `EvidenceRecoveryKit` has been corrected and re-tested, and that the forensic drill has been re-executed successfully."
 
+---
 
-## 6. Assessment Rubric
+### C-09 — Circuit Breaker Stuck in OPEN State
 
-| Criterion | Weight |
-|---|---:|
-| Doctrinal accuracy | 25% |
-| Evidence discipline | 25% |
-| Regulatory anchoring | 20% |
-| Escalation procedure | 15% |
-| Bond of Honour posture | 15% |
+**Case reference:** `CASE-EA-E-C09`  
+**Corridor:** `corridor:sandbox:external-anchors-e`  
+**Persona:** `persona:kn:sandbox:external-anchors:e:candidate-109`  
+**Module:** Bitcoin adapter
 
-Viva sessions are 20–30 minutes per candidate.  Two panel members minimum.  Written notes are prohibited during the viva; the candidate speaks from sovereign understanding.
+**Timeline.**  
+At 10:00:00 the Bitcoin adapter's circuit breaker opens due to five consecutive `HTTP 503` responses from the Bitcoin node. The breaker transitions to OPEN with a configured cooldown of 5 minutes. At 10:05:00 the breaker should transition to HALF_OPEN and send a probe request. However, the probe request itself returns `HTTP 503`. The breaker returns to OPEN. This cycle repeats four times. By 10:25:00 the Bitcoin node has recovered, but the breaker remains in OPEN because no probe request has succeeded. The on-call engineer discovers the breaker is OPEN at 10:30:00 during a routine check.
 
-## 7. Closing Statement
+**Doctrinal conflict.**  
+The circuit breaker's HALF_OPEN probe is targeting the same unhealthy endpoint that caused the original failure. The breaker configuration does not include a fallback endpoint list. As a result, the breaker will remain OPEN indefinitely even after the underlying node recovers, unless the probe reaches a healthy endpoint. This is a design defect: the circuit breaker must be able to discover node recovery.
 
-The case scenarios in this casebook are not thought experiments — they are production-faithful representations of the situations External Anchors operators encounter. The candidate who defends them well is the candidate who has internalised the sovereign doctrine of the track, not merely studied for an examination.
+**Questions.**
 
-*End of case defence scenarios.*
+1. **(4 marks)** Identify the sovereign conflict and the engineering defect.
+
+   **Model answer.** Pillar 6 (recovery under external network stress) is violated. The circuit breaker is the primary mechanism for recovery under network stress, but its design prevents self-recovery after the node returns. The engineering defect is that the probe request targets only the same failed endpoint rather than cycling through the available Bitcoin node pool. The SLO for all anchor submissions during the 10:00–10:30 window is breached.
+
+2. **(3 marks)** Describe the immediate action and the corrective action.
+
+   **Model answer.** Immediate: the engineer manually resets the circuit breaker to CLOSED by executing `POST /v1/external-anchors/bitcoin-adapter/circuit-breaker/reset`. Corrective: the circuit breaker configuration is updated to cycle through the node pool on probe; the design defect is logged as a code change request. The probe must cycle through all available nodes before concluding that the network is unavailable.
+
+3. **(3 marks)** Cite the regulatory anchor.
+
+   **Model answer.** US FinCEN 31 CFR 1010: all anchor records must be filed with complete and accurate evidence within the retention window. An extended circuit-breaker OPEN state delays anchor submission beyond the SLO, creating potential evidence gaps that must be documented in the compliance register.
+
+4. **(3 marks)** List the evidence artefacts.
+
+   **Model answer.** (a) The circuit breaker state log from 10:00:00 to 10:30:00. (b) The list of anchor submissions that were rejected during the OPEN window. (c) The manual reset log. (d) The code change request for the probe endpoint cycling fix.
+
+5. **(2 marks)** Write the Bond statement.
+
+   **Model answer.** "This case is submitted under Bond of Honour. I certify that the circuit breaker has been reset, all queued submissions have been processed, and the design defect has been logged."
+
+---
+
+### C-10 — Cross-Chain Evidence Correlation Failure
+
+**Case reference:** `CASE-EA-E-C10`  
+**Corridor:** `corridor:sandbox:external-anchors-e`  
+**Persona:** `persona:kn:sandbox:external-anchors:e:candidate-110`  
+**Module:** KoreChain (cross-chain correlation)
+
+**Timeline.**  
+The sovereign auditor requests a complete evidence package for settlement record `korechain_id=ff00ee11`. The record was anchored on both Bitcoin and Ethereum on the same day. The `ForensicLedger` shows two entries: one `bitcoin_adapter_id=btc-001` and one `ethereum_adapter_id=eth-001`. The engineer queries both adapters. The Bitcoin record shows `state_code=3` (CONFIRMED). The Ethereum record shows `state_code=2` (ANCHORED) with `anchor_pending=true`, indicating the Ethereum confirmation has not yet reached `ConfirmationDepth`. The auditor is waiting for the complete package.
+
+**Doctrinal conflict.**  
+The cross-chain evidence package is incomplete: the Ethereum anchor is not yet confirmed to `ConfirmationDepth`. The corridor's `ChainSelectionMatrix` does not specify a maximum wait time for the auditor response when one chain's anchor is pending. The auditor may interpret the pending state as an evidence gap.
+
+**Questions.**
+
+1. **(4 marks)** Identify the sovereign conflict.
+
+   **Model answer.** Pillar 7 (evidence must survive Board, regulator, and sovereign-auditor scrutiny) is the primary concern. The incomplete cross-chain evidence package cannot be submitted to the auditor. The secondary conflict is pillar 5 (forensics): the `ForensicLedger` correctly records both anchors, but the `ExternalChainObserver` for Ethereum has not yet co-signed the confirmation event.
+
+2. **(3 marks)** Describe the escalation path.
+
+   **Model answer.** The engineer informs the auditor of the Ethereum `ConfirmationDepth` status and provides the estimated time to confirmation (calculated from the current block height and the configured depth). The engineer queries the Ethereum adapter at regular intervals (every 30 seconds) until confirmation is achieved. The complete package is submitted to the auditor as soon as `state_code=3` is confirmed.
+
+3. **(3 marks)** Cite the regulatory anchor.
+
+   **Model answer.** EU MiCAR: the evidence package must be complete. A partial package must not be presented as complete. The engineer must communicate the pending status to the auditor with a precise timeline rather than submitting an incomplete package.
+
+4. **(3 marks)** List the evidence artefacts.
+
+   **Model answer.** (a) The `ForensicLedger` extract for `korechain_id=ff00ee11`. (b) The Bitcoin record with `state_code=3`. (c) The Ethereum record with current `confirmation_count` and `confirmation_depth_req`. (d) The Ethereum confirmation receipt once `state_code=3` is achieved.
+
+5. **(2 marks)** Write the Bond statement.
+
+   **Model answer.** "This case is submitted under Bond of Honour. I certify that the Ethereum anchor has subsequently been confirmed and that the complete cross-chain evidence package has been delivered to the auditor."
+
+---
+
+## Self-Study Cases (C-11 through C-20)
+
+*These cases are provided for independent preparation. Model answers are not supplied. Candidates are expected to apply the active case rubric to produce their own answers. The rubric for each case is identical to the active case rubric (15 marks).*
+
+---
+
+### C-11 — Ethereum Gas Price Spike During Anchor Cycle
+
+The Ethereum network experiences a sudden gas price spike during the 15:00:00 anchor cycle, raising the base fee from 20 gwei to 120 gwei in under 3 minutes. The `FeeMarketOracle` is polled every 30 seconds but its multiplier is configured at 1.2×. The anchor transactions submitted at the start of the cycle at 1.2× the 20 gwei base fee (24 gwei max) are now well below the network floor. Identify the sovereign conflict, the corrective action, and the regulatory anchors relevant to emergency fee-bumping procedures under UK FCA and EU MiCAR.
+
+---
+
+### C-12 — ConfirmationDepth Set Below Network Minimum
+
+A junior engineer submits a configuration change reducing the Bitcoin `ConfirmationDepth` from 6 to 1 to accelerate evidence delivery during a business urgency. The change is approved without Lead Engineer sign-off. Apply the change-governance doctrine, identify the Bond of Honour obligation of the Lead Engineer, and describe the chain of events if the change is caught during the next anchor cycle versus if it is caught 6 months later by the sovereign auditor.
+
+---
+
+### C-13 — TronAnchorTx Submitted with Wrong Corridor Reference
+
+A TRON anchor transaction is submitted with `corridor_ref: "corridor:sandbox:external-anchors-e"` but the `persona_ref` belongs to `corridor:prod:external-anchors`. The gateway accepts the submission because the schema validation passes. The `ForensicLedger` records the mismatch. Identify the FATF Rec 15 exposure, the evidence integrity issue, and the procedure for correcting the `corridor_ref` mismatch retroactively.
+
+---
+
+### C-14 — AnchorWallet Key Compromise (Suspected)
+
+During an internal security review, a key-holder reports that their LICK private key material may have been exposed due to an unencrypted backup. The exposure has not been confirmed. Describe the immediate actions under the Bond of Honour obligation (irrespective of whether the compromise is confirmed), the quorum protocol during investigation, and the MiCAR obligation for key compromise disclosure.
+
+---
+
+### C-15 — ExternalChainObserver Missing Co-Signature
+
+The `ExternalChainObserver` for Bitcoin has been offline for 18 hours due to an infrastructure failure. During this period, 12 anchor transactions have been confirmed on the Bitcoin chain, but none has received an observer co-signature. The confirmation records carry `state_code=3` because the connector's own polling confirmed the depth. Apply pillar-2 doctrine to assess whether the records are sovereign-compliant without the observer co-signature, and describe the remediation procedure.
+
+---
+
+### C-16 — Batch Compaction Produces Duplicate LeafHash
+
+During an `AnchorCompactor` run, two records in the compaction batch share the same `leaf_hash`. The `MerkleRoot` is computed from the batch including the duplicate. The duplicate arose because the deduplication store was not consulted during the compaction batch assembly. Identify the data integrity failure, the pillar violated, and the recompaction procedure that must be executed under sovereign oversight.
+
+---
+
+### C-17 — ForensicLedger Entry Missing for Confirmed Anchor
+
+A sovereign auditor queries the `ForensicLedger` for all events related to `korechain_id=ab12cd34`. The anchor is confirmed (`state_code=3`) on Bitcoin, but no `ForensicLedger` entry exists for the confirmation event. The `ForensicLedger` should have recorded the confirmation when `state_code` transitioned from 2 to 3. Identify the monitoring gap, the regulatory consequence, and the procedure for back-filling the missing entry.
+
+---
+
+### C-18 — ChainSelectionMatrix Not Updated After New Regulatory Guidance
+
+MAS PS-N02 issues updated guidance requiring a minimum `ReorgWindow` of 25 for TRON-based DLT anchors. The corridor's `ChainSelectionMatrix` was last reviewed 18 months ago and still specifies `reorg_window_depth: 18`. The Lead Engineer is unaware of the updated guidance. Describe the sovereign obligation for monitoring regulatory anchor updates, the escalation path, and the timeline for updating the `ChainSelectionMatrix`.
+
+---
+
+### C-19 — SovereignBudgetBook Not Reconciled After Quarter-End
+
+The `SovereignBudgetBook` for the Ethereum adapter has not been reconciled at quarter-end as required by the corridor's operating procedures. The reconciliation reveals that the anchor fee spend for Q3 exceeded the approved sovereign budget by 22%. The excess was caused by a misconfigured `FeeMarketOracle` multiplier during a gas spike event in August. Identify the pillar-3 violation, the Bond obligation of the engineer responsible for the quarterly reconciliation, and the governance process for approving an emergency budget adjustment retroactively.
+
+---
+
+### C-20 — Persona Reference Not Found in Entitlement Registry
+
+An anchor batch submission includes seven records where `persona_ref` points to a persona that has been revoked from the entitlement registry (credential expired 3 days ago). The gateway's FATF Rec 15 check should have blocked these submissions. Identify why the submissions were not blocked, the data integrity consequence, and the procedure for revoking or quarantining the seven records pending re-submission under a valid persona.
+
+---
+
+## Appendix A — Case Rubric Summary
+
+| Mark component | Definition | Maximum marks |
+|---|---|---|
+| Sovereign conflict identification | Correctly names the pillar violated and the specific operational failure | 4 |
+| Escalation path | Describes the correct Sentinel case type and immediate corrective actions | 3 |
+| Regulatory anchor | Names at least one applicable regulatory regime and states the specific obligation | 3 |
+| Evidence artefacts | Lists the minimum required artefacts in the correct format | 3 |
+| Bond of Honour statement | Provides a sincere and correctly structured Bond statement | 2 |
+| **Total** | | **15** |
+
+---
+
+## Appendix B — Doctrine Reference Summary
+
+All cases are assessed against the following doctrine constants:
+
+| Doctrine element | Value |
+|---|---|
+| Anchor cadence | Every 15 minutes |
+| Write SLO | 90 seconds |
+| Batch compaction SLO | 300 seconds |
+| Data retention | 7 years |
+| LICK floor | HMAC-SHA256 |
+| LICK ceiling | RSA-4096 (HSM-backed) |
+| AnchorWallet quorum | 2-of-3 (Bitcoin); multi-sig (Ethereum/TRON) |
+| ConfirmationDepth (Bitcoin) | 6 |
+| ConfirmationDepth (Ethereum) | 12 |
+| ReorgWindow (TRON) | 18 (sovereign-configured) |
+| State codes | 0 REJECTED, 1 ACCEPTED, 2 ANCHORED, 3 CONFIRMED, 4 COMPACTED, 9 DISPUTED |
+| Sentinel case types | CASE_OPEN (violation detected); CASE_ELEVATED (unresolved beyond threshold) |
+
+---
+
+*All case responses are submitted under the Bond of Honour. Fabrication, omission of known material facts, or misrepresentation constitutes a Bond violation and will be referred to Bond Court.*
