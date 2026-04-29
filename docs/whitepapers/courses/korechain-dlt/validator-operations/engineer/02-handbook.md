@@ -511,4 +511,269 @@ The Validator Operations Engineer credential establishes the sovereign floor for
 
 The candidate who holds this credential has demonstrated, under sovereign examination conditions, understanding of `GenesisPipeline`, `ValidatorKeyHierarchy`, `BFTQuorum`, and the full track doctrine as described in this handbook. That understanding is the credential.
 
+---
+
+## 10. Concept-to-Pillar Knowledge Matrix
+
+At the Engineer tier, every named concept must be mapped to its module, sovereign pillar, regulatory anchor, and the evidence record it produces. The engineer is accountable for the integrity of that evidence under SOC 2 Type II and ISO/IEC 27035 in production.
+
+| Concept | Module | Sovereign Pillar | Primary Regulatory Anchor | Evidence record produced |
+|---|---|---|---|---|
+| `GenesisPipeline` | KoreChain.Validators | Genesis pipeline — stage-gated validator activation | BIS PFMI | Activation record; `anchor_tx_id` |
+| `ValidatorKeyHierarchy` | KoreChain.Validators | Epoch rotation and key hygiene | MAS Notice PSN02 | Key-commitment record per tier |
+| `BFTQuorum` | KoreChain.Validators | BFT quorum maths and threshold-signature operation | BIS PFMI | Threshold-signature record per block |
+| `EpochRotation` | KoreChain.Validators | Epoch rotation and key hygiene | MAS Notice PSN02 | Epoch-boundary record; validator set hash |
+| `SlashingLedger` | KoreChain.Validators | Slashing conditions and forfeiture ledger | ISO/IEC 27035 | Forfeiture record; `CASE_ELEVATED` |
+| `DoubleSignGuard` | KoreChain.Validators | Slashing conditions and forfeiture ledger | BIS PFMI | Detection event; `CASE_OPEN` |
+| `SafetyLivenessPair` | KoreChain | BFT quorum maths and threshold-signature operation | BIS PFMI | Invariant-check log per block |
+| `ValidatorDossier` | KoreChain | Evidence must survive Board, regulator, and sovereign-auditor scrutiny | MAS Notice PSN02 | Legal-entity record; operational notes |
+| `AttestationGossip` | KoreMesh (validator transport) | BFT quorum maths and threshold-signature operation | SOC 2 Type II | Gossip propagation log |
+| `ConsensusReplay` | KoreChain | Disaster recovery with deterministic replay | ISO/IEC 27035 | Replay activation log; replay result |
+| `CheckpointManifest` | KoreChain | Disaster recovery with deterministic replay | SOC 2 Type II | Checkpoint record per epoch |
+| `BondSlashSchedule` | KoreChain.Validators | Slashing conditions and forfeiture ledger | BIS PFMI | Slash schedule manifest |
+| `FinalityCertificate` | KoreChain | Evidence must survive Board, regulator, and sovereign-auditor scrutiny | IOSCO Principles | Finality certificate per block |
+| `ValidatorUptimeSLO` | KoreChain.Validators | Validator observability — DriftScore, QuestLedger | SOC 2 Type II | SLO compliance record per epoch |
+| `EpochRetroAttestation` | KoreChain.Validators | Epoch rotation and key hygiene | ISO/IEC 27035 | Retroactive attestation record |
+
+Engineers who cannot reproduce the "Evidence record produced" column have not reached the Engineer tier.
+
+
+## 11. Evidence Retention and Integrity Reference
+
+At the Engineer tier, evidence retention is an active engineering obligation — the engineer designs, implements, and verifies the retention pipeline. The following table is the engineer's reference.
+
+| Evidence class | Minimum retention | Governing anchor | Integrity requirement | Extension trigger |
+|---|---|---|---|---|
+| `GenesisPipeline` activation record | 2555 days (7 years) | MAS Notice PSN02 | LICK-signed at or above HMAC-SHA256 floor | Slashing investigation: +1825 days |
+| `ValidatorKeyHierarchy` key-rotation event | 2555 days (7 years) | MAS Notice PSN02 | HSM attestation record co-located | HSM audit: +1825 days |
+| `BFTQuorum` threshold-signature record | 2555 days (7 years) | BIS PFMI | Aggregate signature verifiable against validator set | Finality dispute: +1825 days |
+| `EpochRotation` epoch-boundary record | 2555 days (7 years) | MAS Notice PSN02 | Validator set hash matches KoreChain state | Regulatory inquiry: +1825 days |
+| `SlashingLedger` forfeiture record | 3650 days (10 years) | ISO/IEC 27035 | Signed by Sovereign Auditor on close | Criminal referral: no expiry |
+| `DoubleSignGuard` detection event | 3650 days (10 years) | ISO/IEC 27035 | Detection evidence co-located | Criminal referral: no expiry |
+| `FinalityCertificate` issue record | 2555 days (7 years) | IOSCO Principles | Certificate hash matches KoreChain anchor | Market dispute: +1825 days |
+| `ValidatorDossier` legal-entity record | 2555 days (7 years) | MAS Notice PSN02 | Legal-entity reference verifiable | Regulatory inquiry: +1825 days |
+| `ConsensusReplay` DR activation log | 2555 days (7 years) | ISO/IEC 27035 | Pre-authorisation record co-located | Incident inquiry: +1825 days |
+| Sentinel `CASE_ELEVATED` record | 2555 days (7 years) | ISO/IEC 27035 | Signed by Sovereign Auditor on resolution | Board escalation: no expiry |
+
+An engineer who builds a retention pipeline that fails any of the integrity requirements in the third column has produced a non-compliant pipeline. The pipeline is verified annually by the Sovereign Auditor.
+
+
+## 12. Epoch Rotation Engineering Reference
+
+At the Engineer tier, epoch rotation is not merely an operational drill — it is an engineering specification. The engineer owns the rotation pipeline, the HSM integration, and the `EpochRetroAttestation` fallback path.
+
+### 12.1 Rotation pipeline architecture
+
+The epoch rotation pipeline has four engineering components:
+
+1. **Key ceremony automation.** HSM key generation for epoch N+1 must be fully automated with a cryptographic gate: the new epoch key is not released to the validator node until the key-commitment record achieves `state_code=1` on KoreChain.Validators.
+2. **Boundary detection.** The validator node must detect the epoch boundary block height deterministically from the KoreChain block feed — not from a timer. Off-by-one errors in boundary detection produce missed attestations and `EpochRetroAttestation` obligations.
+3. **Attestation injection.** The first attestation in epoch N+1 must be injected within one block slot of the boundary using the epoch N+1 key. An attestation using the expired epoch N key is rejected and triggers a `DoubleSignGuard` false positive if the validator continues to use the old key.
+4. **Retroattestation fallback.** If the boundary attestation is missed, the `EpochRetroAttestation` record must be generated within 12 hours and anchored on KoreChain within 90 seconds.
+
+### 12.2 Pre-rotation checklist (engineer edition)
+
+Forty-eight hours before epoch boundary:
+
+1. Confirm HSM firmware version is within the approved version range in the `ValidatorKeyHierarchy` policy.
+2. Confirm the epoch N+1 key slot is unoccupied in the HSM.
+3. Run the key ceremony dry-run in the sandbox corridor and verify the commitment record.
+4. Confirm `DoubleSignGuard` is reporting clean for the last 5000 blocks.
+5. Confirm `ValidatorUptimeSLO` for all validators is above 99.5% for the last seven days.
+6. Alert the on-call Sovereign Auditor and confirm the rotation is scheduled.
+
+### 12.3 Post-rotation engineering verification
+
+Within 30 minutes of the epoch boundary:
+
+```
+# Verify epoch rotation record
+korenet-cli validator epoch verify --epoch <N> --check-state ACCEPTED
+
+# Verify new epoch key commitment
+korenet-cli validator key verify --epoch <N+1> --check-anchor populated
+
+# Verify first attestation in new epoch
+korenet-cli validator attestation verify --epoch <N+1> --block <boundary+1>
+
+# Verify BFTQuorum for first block of new epoch
+korenet-cli validator quorum verify --epoch <N+1> --block <boundary+1>
+
+# Verify no EpochRetroAttestation is outstanding
+korenet-cli validator retro-attest status --epoch <N+1>
+```
+
+Each command output must be preserved in the `ValidatorDossier` operational note for the epoch rotation.
+
+
+## 13. Genesis Pipeline Engineering Reference
+
+At the Engineer tier, the genesis pipeline is an engineering surface — the engineer implements and maintains the stage-gate automation, the HSM integration, and the recovery path for stuck activations.
+
+### 13.1 Stage-gate automation
+
+Each stage gate in the genesis pipeline is a state-machine transition. The engineer implements the transition logic in the KoreChain.Validators service surface.
+
+| Stage | Trigger event | Automation component | Failure recovery |
+|---|---|---|---|
+| 0 → 1 | `ValidatorDossier` submitted | Gateway LICK-signature validator | Re-submission with corrected LICK level |
+| 1 → 2 | Identity record verified | Academy Registrar API callback | Manual Registrar re-verification |
+| 2 → 3 | HSM attestation produced | HSM attestation API integration | HSM re-commissioning |
+| 3 → 4 | Key commitment confirmed | KoreChain.Validators key-commitment handler | Key ceremony re-run in sandbox |
+| 4 → 5 | Quorum inclusion confirmed | BFTQuorum manifest updater | Quorum re-verification; `SovereignIntervention` |
+| 5 | Activation anchor confirmed | KoreChain anchor pipeline | `SovereignIntervention` if anchor times out |
+
+A stage that fails three times must be escalated to `CASE_ELEVATED` in Sentinel. The engineer must not attempt a fourth automation retry without `SovereignIntervention` clearance.
+
+### 13.2 State machine reference
+
+| State | `state_code` | Meaning | Next valid state(s) |
+|---|---|---|---|
+| SUBMITTED | 1 | Application accepted; awaiting identity verification | IDENTITY_VERIFIED or REJECTED (0) |
+| IDENTITY_VERIFIED | 1 | Identity confirmed; awaiting HSM commissioning | HSM_READY or STUCK (5) |
+| HSM_READY | 1 | HSM slot allocated; awaiting epoch key generation | KEY_COMMITTED or STUCK (5) |
+| KEY_COMMITTED | 1 | Epoch key committed; awaiting quorum inclusion | QUORUM_INCLUDED or REJECTED (0) |
+| QUORUM_INCLUDED | 1 | Validator in BFTQuorum; awaiting activation anchor | ACTIVE or STUCK (5) |
+| ACTIVE | 1 | Fully activated; bound by all seven pillars | SUSPENDED (via SlashingLedger) |
+| REJECTED | 0 | Application or stage-gate rejection; terminal | None |
+| STUCK | 5 | Automation failure; `SovereignIntervention` required | Any valid next state (post-intervention) |
+
+
+## 14. Worked Engineering Exemplar — SlashingLedger Investigation
+
+This exemplar walks through a full engineering response to a `DoubleSignGuard` detection event.
+
+### 14.1 Alert receipt
+
+At block height 88500, `DoubleSignGuard` detects that validator node `V-007` signed two conflicting blocks at the same height. Sentinel opens `CASE_OPEN` for `V-007` within 60 seconds.
+
+### 14.2 Immediate response
+
+The engineer on call:
+1. Receives the Sentinel alert and acknowledges within 5 minutes.
+2. Executes the HSM emergency revocation for `V-007`'s operational key:
+```
+korenet-cli validator key revoke --validator V-007 --emergency
+```
+3. Confirms the revocation with a key-revocation record on KoreChain.Validators (`state_code=1`, `anchor_tx_id` populated within 90 seconds).
+4. Opens a sovereign incident record and notifies the on-call Sovereign Auditor within 30 minutes.
+
+### 14.3 SlashingLedger entry
+
+The `SlashingLedger` entry for `V-007` is written automatically by `KoreChain.Validators` upon `DoubleSignGuard` confirmation:
+
+```json
+{
+  "record_type": "SlashingLedger",
+  "validator_id": "V-007",
+  "epoch": 220,
+  "block_height": 88500,
+  "slash_reason": "DOUBLE_SIGN",
+  "bond_slash_pct": 5.0,
+  "state_code": 1,
+  "anchor_tx_id": "0xabc...def",
+  "sovereign_auditor_ref": null
+}
+```
+
+`sovereign_auditor_ref` is `null` until the Sovereign Auditor closes the investigation. The engineer must not attempt any restoration until this field is populated.
+
+### 14.4 Evidence preservation
+
+The engineer preserves the following evidence in the `ValidatorDossier`:
+1. `DoubleSignGuard` detection record with the two conflicting block signatures.
+2. HSM key-revocation record.
+3. `SlashingLedger` entry with `anchor_tx_id`.
+4. Sentinel `CASE_OPEN` record.
+5. Incident timeline log signed with the engineer's sovereign persona key.
+
+### 14.5 Restoration
+
+After the Sovereign Auditor issues a `SovereignIntervention` clearance:
+1. A new HSM key ceremony is conducted for `V-007` for the current epoch.
+2. The genesis pipeline is re-entered at Stage 3 (epoch key generation).
+3. The `ValidatorDossier` is updated with the restoration event.
+4. The Sentinel case is closed by the Sovereign Auditor.
+
+
+## 15. Engineer-Tier Distinction Competency Framework
+
+The Engineer tier requires a pass threshold of 65% and a distinction threshold of 82%. Distinction at the Engineer tier requires not only precise naming and regulatory anchor citation, but the ability to design, specify, and reason about the engineering pipeline behind each concept.
+
+### 15.1 Distinction signals
+
+1. **Pipeline reasoning.** The candidate explains the automated component behind each concept, not just the concept itself.
+2. **State-machine precision.** The candidate uses `state_code` values without hesitation and explains what each transition means for the engineering pipeline.
+3. **Failure mode depth.** The candidate names the specific engineering failure mode (not just the concept failure) and the recovery path.
+4. **Evidence integrity.** The candidate explains the integrity requirement for each evidence class (LICK level, co-located records, anchor confirmation).
+5. **Bond of Honour engineering dimension.** The candidate explains that fabricating or omitting evidence in an engineered pipeline is a Bond infraction of the same severity as a practitioner's direct fabrication.
+
+### 15.2 Common engineer-tier fail patterns
+
+1. Treating `ConsensusReplay` as a manual recovery tool rather than an engineered DR pipeline.
+2. Describing `BFTQuorum` as a count of validators rather than a threshold signature over a block.
+3. Implementing epoch rotation with timer-based boundary detection rather than block-height detection.
+4. Failing to co-locate the HSM attestation record with the `ValidatorKeyHierarchy` commitment record.
+5. Attempting a fourth automation retry of a stuck genesis pipeline stage without `SovereignIntervention` clearance.
+
+
+## 16. Candidate Preparation Schedule (Engineer Tier)
+
+| Week | Handbook focus | Lab exercise | Case study | Exam element |
+|---|---|---|---|---|
+| 1 | §1–3 Doctrine and doctrinal posture | L-01 GenesisPipeline stage-gate drill | C-01 | Part A Q.01–Q.05 |
+| 2 | §4.1 KoreChain.Validators engineering surfaces | L-02 ValidatorKeyHierarchy HSM integration | C-02 | Part A Q.06–Q.10 |
+| 3 | §4.2 KoreChain surfaces | L-03 BFTQuorum threshold drill | C-03 | Part A Q.11–Q.15 |
+| 4 | §4.3 KoreMesh (validator transport) | L-04 AttestationGossip pipeline inspection | C-04 | Part A Q.16–Q.20 |
+| 5 | §5 Concepts (all 15) — engineering dimension | L-05 Full-concept engineering drill | C-05 | Part B scenario 1 |
+| 6 | §6 Regulatory standards — engineering obligations | L-06 SOC 2 evidence pipeline design | C-06 | Part B scenario 2 |
+| 7 | §12 Epoch rotation engineering reference | L-07 Rotation pipeline implementation | C-07 | Part B scenario 3 |
+| 8 | §13 Genesis pipeline engineering reference | L-08 Stage-gate automation drill | C-08 | Part C artefact 1 |
+| 9 | §11 Evidence retention and integrity | L-09 Retention pipeline verification | C-09 | Part C artefact 2 |
+| 10 | §14 Worked engineering exemplar | L-10 SlashingLedger incident drill | C-10 | Part C artefact 3 |
+| 11 | §10 Knowledge matrix (full) | L-11 Matrix production drill | C-11 | Part D essay draft |
+| 12 | §17 Cross-module evidence dependencies | L-12 Cross-module evidence assembly | C-12, C-13 | Part A revision |
+| 13 | §15 Distinction framework | L-13 Distinction-level response practice | C-14, C-15 | Part B revision |
+| 14 | Full pillar and state-machine re-drill | L-14 State-machine drill | C-16, C-17 | Part D essay refinement |
+| 15 | §18 Self-assessment | Remediation from mock sitting | C-18, C-19 | Mock Paper 1 |
+| 16 | Cross-module engineering case revision | Evidence bundle completion | C-20 | Mock Paper 2 |
+| 17 | Adversarial viva practice | Final evidence bundle review | Viva cases | Mock viva |
+| 18 | Final revision | — | — | Live examination |
+
+
+## 17. Cross-Module Evidence Dependencies (Engineer Edition)
+
+At the Engineer tier, cross-module evidence dependencies are an engineering requirement — the pipeline must produce all cross-module records, not just the primary record.
+
+| Finding type | Primary evidence | Required cross-module evidence | Engineering obligation |
+|---|---|---|---|
+| GenesisPipeline stuck at stage 5 | KoreChain.Validators activation record | KoreChain: anchor record | Anchor pipeline must populate `anchor_tx_id` within 90 seconds |
+| ValidatorKeyHierarchy HSM slot conflict | KoreChain.Validators key-commitment record | HSM attestation log | HSM integration must produce co-located attestation |
+| BFTQuorum below-threshold block finalised | KoreChain.Validators quorum record | KoreChain: FinalityCertificate | Pipeline must gate finality on quorum threshold; never issue certificate without threshold |
+| EpochRotation boundary attestation missed | KoreChain.Validators epoch-boundary record | KoreChain: block 1 of new epoch | Block-height boundary detection must be deterministic |
+| SlashingLedger double-sign entry | KoreChain.Validators forfeiture record | KoreMesh: gossip propagation log; KoreChain: detection evidence | Pipeline must co-locate DoubleSignGuard detection evidence |
+| ConsensusReplay activated without pre-auth | KoreChain replay activation log | KoreChain.Validators: SovereignIntervention pre-auth record | DR pipeline must gate replay on pre-auth record |
+
+
+## 18. Pre-Examination Self-Assessment Checklist (Engineer Tier)
+
+1. Can you state all seven sovereign pillars plus the eighth architectural ADR obligation from memory?
+2. Can you map all fifteen named concepts to their modules, pillars, regulatory anchors, and evidence records?
+3. Can you describe the four engineering components of the epoch rotation pipeline in §12.1?
+4. Can you state the `state_code` values for all genesis pipeline states in §13.2?
+5. Can you describe the six-step engineering response to a `DoubleSignGuard` detection event in §14?
+6. Can you state the HSM integrity requirement for `ValidatorKeyHierarchy` evidence?
+7. Can you explain what happens when an epoch rotation uses timer-based rather than block-height boundary detection?
+8. Can you state the minimum retention period and integrity requirement for `BFTQuorum` threshold-signature records?
+9. Can you explain the three-retry rule for genesis pipeline stage automation and what happens on the fourth failure?
+10. Can you describe the `EpochRetroAttestation` engineering fallback path?
+11. Can you explain the `FinalityCertificate` gating logic — what inputs does it require from `BFTQuorum`?
+12. Can you state which regulatory anchor governs `ConsensusReplay` and what pre-authorisation is required?
+13. Can you describe the engineering pipeline that populates `anchor_tx_id` within 90 seconds?
+14. Can you explain the Bond of Honour obligation for an engineer who discovers a pipeline integrity gap?
+15. Can you describe the full evidence preservation set required for a `SlashingLedger` investigation?
+16. Can you explain the difference between an operational-key revocation and an epoch-key revocation in `ValidatorKeyHierarchy`?
+17. Can you describe the post-rotation verification commands from §12.3?
+18. Can you name three engineer-tier fail patterns from §15.2 that would result in a fail grade?
+
 *End of handbook.*
