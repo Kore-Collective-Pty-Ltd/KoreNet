@@ -1,0 +1,1 @@
+{"spec":{"tls":[{"hosts":["core.korenet.cloud"],"secretName":"wildcard-korenet-cloud-tls"}]}}
