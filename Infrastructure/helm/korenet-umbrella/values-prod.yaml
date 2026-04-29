@@ -142,6 +142,7 @@ global:
   database:
     connectionString: "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Port=5432;Username=bryanadmin;Password=KoreNetProd2026Secure;SSL Mode=Require;"
     postgresConnectionString: "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Port=5432;Username=bryanadmin;Password=KoreNetProd2026Secure;SSL Mode=Require;"
+    ledgerFinalityConnectionString: "Host=korenetprog.postgres.database.azure.com;Database=korenet_ledger_finality;Port=5432;Username=bryanadmin;Password=KoreNetProd2026Secure;SSL Mode=Require;"
   messageBus:
     connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs="
 
