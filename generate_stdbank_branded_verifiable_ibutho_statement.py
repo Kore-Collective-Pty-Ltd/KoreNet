@@ -1147,14 +1147,13 @@ class StandardBankBrandedStatementPDF:
             "connector_balance",
         ):
             resp = prov.get(key, {})
-            if resp:
-                sources_total += 1
-                if "error" not in resp and resp.get("api_status", 200) in (
-                    200,
-                    201,
-                    202,
-                ):
-                    sources_ok += 1
+            if not resp:
+                continue
+            if "api_status" not in resp:
+                continue
+            sources_total += 1
+            if "error" not in resp and resp["api_status"] in (200, 201, 202):
+                sources_ok += 1
         if sources_ok == sources_total and sources_total > 0:
             return "200 OK — BANK VERIFIED"
         if sources_ok > 0:
