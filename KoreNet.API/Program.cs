@@ -2119,7 +2119,8 @@ app.Use(async (context, next) =>
             context.Request.Path.StartsWithSegments("/api/v1/closing") ||
             context.Request.Path.StartsWithSegments("/api/v1/trace") ||
             context.Request.Path.StartsWithSegments("/api/v1/pasa") ||
-            context.Request.Path.StartsWithSegments("/api/v1/account-orchestration"))
+            context.Request.Path.StartsWithSegments("/api/v1/account-orchestration") ||
+            context.Request.Path.StartsWithSegments("/api/v1/coreledger"))
         {
             var bypassLogger = context.RequestServices.GetRequiredService<ILogger<Program>>();
             bypassLogger.LogWarning($"LICK auth EARLY BYPASS for internal treasury/settlement endpoint: {context.Request.Path} - auto-approval enabled");
@@ -2201,6 +2202,7 @@ app.Use(async (context, next) =>
             }
 
             logger2.LogInformation("=== UNIVERSAL LICK DEBUG END ===");
+            logger2.LogWarning($"LICK DEBUG PATH CHECK: path='{context.Request.Path}', isValid={isValid}");
 
             if (isValid)
             {
