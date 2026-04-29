@@ -1,325 +1,395 @@
-# KoreChain-DLT — Double Anchor & Proofs — Practitioner (KN-P-DLT-DAP) — Mock Examination
+﻿---
+document_ref: KN-CM-DLT-DAP-P-004
+credential: KN-P-DLT-DAP
+track: KoreChain-DLT / Double Anchor & Proofs
+tier: Practitioner
+type: Mock Examination
+total_marks: 200
+pass_mark: 140
+time_allowed: 3 hours
+---
 
-## 1. Abstract
+# KoreChain-DLT — Double Anchor & Proofs Practitioner
+# Mock Examination
 
-This mock examination is the sovereign institutional rehearsal of the written assessment component of the Practitioner credential (`KN-P-DLT-DAP`). It carries the same structural weight as the live sitting: four sections (A, B, C, D), 200 marks, three hours, closed-book. Candidates sit the mock under invigilated conditions in the final week; the mark contributes to formative feedback only — not to the credential result.
+## Instructions to Candidates
 
-## 2. Sovereign Pillars
+This paper constitutes the mock written examination for credential `KN-P-DLT-DAP`. It contains four sections. Candidates must answer all questions in all sections.
 
-1. Atomic double-anchor — DB write and chain anchor as one receipt.
-2. Merkle root construction and witness retention.
-3. Inclusion/exclusion proof production and verification.
-4. Proof retention, rotation, and revocation.
-5. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
-6. Audit-chain integrity under institutional review.
+Total marks: 200. Pass mark: 140 (70%). Time allowed: 3 hours.
 
-## 3. Examination Instructions
+Closed book. No reference materials are permitted. Candidates are expected to recall the six sovereign pillars, the fifteen named concepts, the five regulatory anchors, all state codes, all SLO values, and the complete failure-mode-to-procedure matrix without reference to any document.
 
-### 3.1 Sitting rules
+Answer in the spaces provided. For Section A, identify your answer clearly. For Sections B, C, and D, answer in continuous prose unless a table format is specified.
 
-- Closed-book.  No electronic devices except the Academy-issued workstation in review mode.
-- Individual sitting under invigilator supervision.
-- Candidate identifies themselves with KoreID persona certificate.
-- Handwritten or typed answers on Academy-issued materials only.
-- The sitting is under Bond of Honour; any infraction is escalated immediately.
+---
 
-### 3.2 Mark allocation
+## Section A — Knowledge Check (40 marks)
 
-| Section | Weight | Marks |
-|---|---:|---:|
-| A — Short-answer | 30% | 60 |
-| B — Scenario | 35% | 70 |
-| C — Artefact inspection | 15% | 30 |
-| D — Doctrinal essay | 20% | 40 |
-| **Total** | **100%** | **200** |
+*Twenty questions, 2 marks each. Identify the single most correct answer. No partial credit.*
 
-### 3.3 Thresholds
+**A-01.** A `DoubleAnchorReceipt` is best described as:
 
-- Pass: 130 of 200 (65%).
-- Distinction: 164 of 200 (82%).
-- Section B gate: 35 of 70 (50%) minimum regardless of aggregate.
+(a) A Merkle root over all events in a compaction window.
+(b) A pair consisting of a database write and a chain anchor, produced atomically.
+(c) A signed bundle delivered to regulators every four hours.
+(d) A non-membership certificate confirming a payload is absent from a root.
 
-### 3.4 Time guidance
+**Model answer.** (b). A `DoubleAnchorReceipt` is the atomic pair (DB write, chain anchor). Option (a) is a `MerkleRoot`; (c) is an `AuditBundleEnvelope`; (d) is an `ExclusionProof`.
 
-- Section A: 50 minutes.
-- Section B: 70 minutes.
-- Section C: 30 minutes.
-- Section D: 30 minutes.
 
-## 4. Section A — Short-Answer Questions (60 marks)
+**A-02.** What is the single-record write SLO for `anchor_tx_id` to be populated after submission?
 
-Twenty questions; each carries 3 marks. Answers are 3–6 sentences; model answers cite subsystems, enums, or regulatory anchors.
+(a) 30 seconds.
+(b) 60 seconds.
+(c) 90 seconds.
+(d) 300 seconds.
 
-### A.01 — Define `DoubleAnchorReceipt` and explain its role in `KoreChain`.
+**Model answer.** (c). The SLO is 90 seconds.
 
-*Model answer (3 marks).* `DoubleAnchorReceipt`: Pair (DB write, chain anchor) emitted atomically.  Within `KoreChain` it satisfies the pillar *'Atomic double-anchor — DB write and chain anchor as one receipt.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
 
+**A-03.** Which state code indicates that a record has been accepted by the validator and is awaiting chain anchor confirmation?
 
-### A.02 — What sovereign action results from a `MerkleRoot` failure in `KoreChain.Validators`?
+(a) 0.
+(b) 1.
+(c) 3.
+(d) 5.
 
-*Model answer (3 marks).* A `MerkleRoot` failure in `KoreChain.Validators` results in fail-closed rejection at the gateway, a Sentinel `CASE_OPEN` on the persona, and a logged attempt record at `state_code=0` (REJECTED).  The operator escalates per the sovereign runbook.
+**Model answer.** (b). State code 1 (ACCEPTED) indicates the submission was accepted and `anchor_pending=true`.
 
 
-### A.03 — Which regulatory anchor governs `InclusionProof` operations?
+**A-04.** What is the minimum `ChainWitness` quorum required for a `MerkleRoot` to be sovereign evidence?
 
-*Model answer (3 marks).* `InclusionProof` operations are governed by NIST SP 800-107 (hash function security recommendations).  Candidates must know what evidence this anchor requires and its minimum retention period.
+(a) 2-of-5.
+(b) 3-of-5.
+(c) 4-of-5.
+(d) 5-of-5.
 
+**Model answer.** (b). The minimum quorum is 3-of-5.
 
-### A.04 — What doctrinal pillar does `ExclusionProof` satisfy?
 
-*Model answer (3 marks).* `ExclusionProof` satisfies the pillar: *'Proof retention, rotation, and revocation.'*.  It does this by proof that a claimed leaf is not in a committed root.  The pillar is tested in Section D.
+**A-05.** The practitioner has submitted an anchor request and received `state_code=0`. What is the correct next action?
 
+(a) Poll for `anchor_tx_id`.
+(b) Review the rejection reason code, correct the payload, and re-submit.
+(c) Open `CASE_ELEVATED` immediately.
+(d) Wait 90 seconds and re-check.
 
-### A.05 — Describe the evidence artefact produced by a successful `ProofRetentionPolicy` operation.
+**Model answer.** (b). State code 0 (REJECTED) means the submission was rejected. The correct action is to review the rejection reason, correct the payload, and re-submit.
 
-*Model answer (3 marks).* A successful `ProofRetentionPolicy` operation produces a signed record with: (1) `proofretentionpolicy_id` (UUIDv4), (2) `corridor_ref`, (3) `state_code=1` (ACCEPTED), (4) `anchor_tx_id` populated within the SLO, (5) `recorded_at` timestamp.  Retained seven years under sovereign doctrine.
 
+**A-06.** A practitioner wishes to cancel a previously anchored proof. Which of the following is the correct procedure?
 
-### A.06 — Define `ProofRevocation` and explain its role in `PostgreSQL (Fabric.Data)`.
+(a) Set `deleted=true` on the record in `PostgreSQL (Fabric.Data)`.
+(b) Submit a `ProofRevocation` via `POST /v1/proof-revocation` and confirm `state_code=3`.
+(c) Open `CASE_ELEVATED` and await Sovereign Auditor cancellation.
+(d) Delete the record from the `HashChainLedger`.
 
-*Model answer (3 marks).* `ProofRevocation`: Documented revocation of a previously published proof.  Within `PostgreSQL (Fabric.Data)` it satisfies the pillar *'Audit-chain integrity under institutional review.'*.  The candidate must name the subsystem, state the purpose, and explain the consequence of its absence.
+**Model answer.** (b). Only a `ProofRevocation` with `state_code=3` and an anchored `anchor_tx_id` constitutes valid sovereign revocation.
 
 
-### A.07 — An `AnchorCompactor` batch run has missed its 300-second SLO for the third consecutive cycle. What happens automatically, and what must the practitioner do next?
+**A-07.** The `AnchorCompactor` batch compaction SLO is:
 
-*Model answer (3 marks).* After three consecutive SLO breaches, all records still in `anchor_pending=true` state enter `anchor_failed` status and Sentinel raises `CASE_ELEVATED` for Sovereign Auditor review. The practitioner must not manually patch or delete the affected records; re-anchoring must proceed through the compaction service audit path so that the recovery itself is attributable and chain-anchored. A written root-cause report is submitted to the Board within 24 hours.
+(a) 90 seconds.
+(b) 300 seconds.
+(c) 600 seconds.
+(d) 3600 seconds.
 
+**Model answer.** (b). The batch compaction SLO is 300 seconds.
 
-### A.08 — Which regulatory anchor governs `ChainWitness` operations?
 
-*Model answer (3 marks).* `ChainWitness` operations are governed by NIST SP 800-107 (hash function security recommendations).  Candidates must know what evidence this anchor requires and its minimum retention period.
+**A-08.** Which regulatory anchor governs the construction of Merkle trees, including the domain-separation prefixes for leaf and internal nodes?
 
+(a) ISO 20022.
+(b) Basel Committee.
+(c) RFC 6962.
+(d) ISO/IEC 27037.
 
-### A.09 — What doctrinal pillar does `HashChainLedger` satisfy?
+**Model answer.** (c). RFC 6962 defines the Merkle tree construction including the `0x00` and `0x01` node prefixes.
 
-*Model answer (3 marks).* `HashChainLedger` satisfies the pillar: *'Merkle root construction and witness retention.'*.  It does this by SHA-256 forward-chained audit log.  The pillar is tested in Section D.
 
+**A-09.** How often must a `ProofRetentionPolicy` be re-attested?
 
-### A.10 — Describe the evidence artefact produced by a successful `RootCommitSchedule` operation.
+(a) Annually.
+(b) Every 18 months.
+(c) Every 24 months.
+(d) Every 36 months.
 
-*Model answer (3 marks).* A successful `RootCommitSchedule` operation produces a signed record with: (1) `rootcommitschedule_id` (UUIDv4), (2) `corridor_ref`, (3) `state_code=1` (ACCEPTED), (4) `anchor_tx_id` populated within the SLO, (5) `recorded_at` timestamp.  Retained seven years under sovereign doctrine.
+**Model answer.** (c). The re-attestation cycle is every 24 months.
 
 
-### A.11 — A practitioner runs `ForensicReplayKit` on a `DoubleAnchorReceipt` record and receives `REPLAY_FAILED: raw_leaf_hash_mismatch`. What does this indicate and what is the immediate sovereign response?
+**A-10.** A practitioner observes `compaction_lag_seconds = 950`. According to the handbook, what is the correct response?
 
-*Model answer (3 marks).* `REPLAY_FAILED: raw_leaf_hash_mismatch` indicates that the leaf data on the `HashChainLedger` no longer produces the same hash as the published `InclusionProof` — a potential chain integrity breach. The immediate response is: (1) do not release any downstream evidence from this record; (2) open `CASE_ELEVATED` on the Sovereign Auditor docket; (3) preserve the raw replay output as an evidence artefact; (4) do not attempt to correct the leaf manually — any remediation must proceed through a Sovereign Auditor-authorised path.
+(a) Log and monitor at 15-minute intervals.
+(b) Open a corridor health incident and escalate.
+(c) Trigger `CASE_ELEVATED` immediately and suspend non-critical anchoring activity.
+(d) Wait for the lag to resolve naturally.
 
+**Model answer.** (c). A lag of 950 seconds exceeds the 900-second threshold (three times the SLO). The correct response is to trigger `CASE_ELEVATED` and suspend non-critical anchoring.
 
-### A.12 — What HTTP status code does `ProofPortal` return when a request lacks a valid corridor entitlement? What code is returned when the per-corridor rate limit is exceeded?
 
-*Model answer (3 marks).* A request without a valid corridor entitlement returns HTTP 403 with `reason=entitlement_not_found`. A request that exceeds the per-corridor rate limit returns HTTP 429 with a `Retry-After` header indicating the earliest retry window. In both cases the response body must not be stripped of `anchor_tx_id`, `chain_witness_ref`, or `state_code` fields, including when the response is served from cache.
+**A-11.** Which subsystem is the primary location of the `HashChainLedger`?
 
+(a) `KoreChain`.
+(b) `KoreChain.Validators`.
+(c) `PostgreSQL (Fabric.Data)`.
+(d) `ProofPortal`.
 
-### A.13 — What is the minimum number of `ChainWitness` co-signatures required for a valid `MerkleRoot` anchor confirmation in the Double Anchor & Proofs track, and how long is the quorum SLO?
+**Model answer.** (c). The `HashChainLedger` is persisted in `PostgreSQL (Fabric.Data)`.
 
-*Model answer (3 marks).* The minimum is 3-of-5 independent `ChainWitness` observers. The quorum SLO is 60 minutes from root publication. A root published with fewer than 3 co-signatures is incomplete and must not be used as the basis for downstream `InclusionProof` or `ExclusionProof` records until quorum is reached. A root that fails quorum within the SLO enters `CASE_ELEVATED`.
 
+**A-12.** The LICK cryptographic ceiling algorithm is:
 
-### A.14 — An `AnchorCompactor` run fails three consecutive times. Describe the automatic outcome and the practitioner's mandatory next action.
+(a) HMAC-SHA256.
+(b) Ed25519.
+(c) RSA-2048.
+(d) RSA-4096 HSM.
 
-*Model answer (3 marks).* After three consecutive failures, all records remaining in `anchor_pending=true` enter `anchor_failed` state and Sentinel raises `CASE_ELEVATED` for Sovereign Auditor review. The practitioner must: (1) not manually patch or delete the affected records; (2) submit a written root-cause report to the Board of Examiners within 24 hours; (3) re-queue all affected records through the compaction audit path with Sovereign Auditor countersignature; (4) retain the failure logs alongside the recovery artefacts for seven years.
+**Model answer.** (d). The LICK ceiling is RSA-4096 HSM (FIPS 140-2 Level 3 minimum).
 
 
-### A.15 — A `HashChainLedger` leaf append returns HTTP 409 with `reason=chain_tip_mismatch`. What caused this error and what is the correct resolution procedure?
+**A-13.** Which of the following six items is NOT required in a `DisputeResolutionPack`?
 
-*Model answer (3 marks).* `chain_tip_mismatch` means the `prev_leaf_hash` in the submitted leaf does not match the current chain tip on the `HashChainLedger` — a concurrent append has already advanced the chain. The correct resolution is: (1) retrieve the current chain tip via `GET /v1/hashchain-ledger/tip`; (2) re-construct the leaf with the updated `prev_leaf_hash`; (3) re-sign the leaf body with the LICK key family; (4) resubmit. The practitioner must not skip the re-hash step; a mismatched `prev_leaf_hash` is an RFC 6962 violation and constitutes a sovereignty breach if allowed through.
+(a) `DoubleAnchorReceipt`.
+(b) `MerkleRoot`.
+(c) `RootCommitSchedule`.
+(d) `WitnessLedger`.
 
+**Model answer.** (c). A `DisputeResolutionPack` requires: `DoubleAnchorReceipt`, `MerkleRoot`, `InclusionProof`, `HashChainLedger` segment, `AuditBundleEnvelope`, and `WitnessLedger`. `RootCommitSchedule` is a scheduling document, not an evidence artefact.
 
-### A.16 — What are the two SLO windows governed by `RootCommitSchedule`, and what sovereign evidence gap arises when a scheduled commit is missed?
 
-*Model answer (3 marks).* `RootCommitSchedule` governs: (1) the 90-second write SLO for individual anchor writes, and (2) the 300-second batch compaction SLO for `AnchorCompactor` cycles. When a scheduled commit is missed, any records that were due to be included in that batch remain in `anchor_pending=true` beyond the SLO. This constitutes a sovereign evidence gap: any downstream reliance on those records as committed evidence is invalid until the gap is closed by a successful subsequent commit and Sovereign Auditor attestation.
+**A-14.** The `ProofPortal` access rule states that all proof retrievals must pass through `ProofPortal`. What is the primary reason for this requirement?
 
+(a) `ProofPortal` is faster than direct database queries.
+(b) `ProofPortal` creates an audit log entry for each retrieval under the requesting persona handle.
+(c) `ProofPortal` automatically verifies LICK signatures.
+(d) `ProofPortal` compresses proof bundles before delivery.
 
-### A.17 — Explain why `deleted=true` on a sovereign record is not a valid revocation mechanism. What state code does a `ProofRevocation` create, and in which data store?
+**Model answer.** (b). The primary reason is that `ProofPortal` maintains the audit trail. Bypassing it breaks the retrieval chain-of-custody.
 
-*Model answer (3 marks).* Setting `deleted=true` on a sovereign record violates the append-only integrity requirement of the `HashChainLedger` (RFC 6962). Deletion removes the record from the chain rather than appending a cancellation record, which breaks the audit trail and is inadmissible in any regulatory or Bond Court context. The correct mechanism is `ProofRevocation`, which appends a new record with `state_code=3` (CANCELLED) in `PostgreSQL (Fabric.Data)`. The original proof record is preserved; the revocation is the authoritative cancellation evidence.
 
+**A-15.** How long must proof artefacts be retained for Bond Court matters?
 
-### A.18 — Which hash algorithms are deprecated under NIST SP 800-107 and must never appear in a `HashChainLedger` leaf? What is the procedure if they are detected in an existing record?
+(a) 2555 days.
+(b) 7 years from the date of last access.
+(c) 10 years.
+(d) Indefinitely.
 
-*Model answer (3 marks).* MD5 and SHA-1 are deprecated under NIST SP 800-107 and must not appear in any new `HashChainLedger` leaf. If detected in an existing record, the procedure is: (1) flag the affected records with `algorithm_deprecated=true`; (2) open `CASE_ELEVATED` immediately; (3) do not re-hash without a written sovereign waiver from the Sovereign Auditor. Re-hashing without a waiver is itself a breach. The deprecated records and all quarantine actions are retained for seven years.
+**Model answer.** (d). Bond Court matters require indefinite retention.
 
 
-### A.19 — What is the minimum `retention_days` value in a compliant `ProofRetentionPolicy`, and under what condition does retention extend beyond this minimum?
+**A-16.** Which state code indicates a record or root is stuck awaiting quorum or confirmation?
 
-*Model answer (3 marks).* The minimum is 2555 days (seven years). A `ProofRetentionPolicy` with `retention_days` below 2555 is a compliance breach and the record must be flagged and corrected before it can be used as sovereign evidence. Retention extends beyond 2555 days for two categories: (1) any record relating to a Bond Court matter, which must be retained indefinitely until the matter is formally closed by Bond Court order; (2) any record with active regulatory dispute proceedings, which is held pending resolution.
+(a) 0.
+(b) 1.
+(c) 3.
+(d) 5.
 
+**Model answer.** (d). State code 5 (STUCK) indicates the record is awaiting resolution.
 
-### A.20 — A `DisputeResolutionPack` assembled without completing step 3 (obtaining `REPLAY_VERIFIED` from `ForensicReplayKit`) is submitted to Bond Court. What is the doctrinal consequence?
 
-*Model answer (3 marks).* A `DisputeResolutionPack` submitted without `REPLAY_VERIFIED` is doctrinally incomplete: the integrity of the records being disputed has not been independently confirmed against the `HashChainLedger`. Bond Court will not accept this pack as admissible sovereign evidence. The submitting party bears the burden of recall and resubmission; the original submission is a Bond of Honour infraction if done knowingly. The complete five-step procedure is: (1) corridor_ref + time window; (2) retrieve all records in window; (3) `ForensicReplayKit` returning `REPLAY_VERIFIED` for each record; (4) Sovereign Auditor countersignature; (5) record closure with `state_code=1`.
+**A-17.** The independence requirement for `ChainWitness` observers prohibits which of the following?
 
+(a) A witness co-signing more than one root per day.
+(b) The anchor submitter appearing in the `WitnessLedger` as a co-signer.
+(c) Witnesses operating across more than one corridor.
+(d) Witnesses holding credentials below the Practitioner level.
 
+**Model answer.** (b). The independence requirement prohibits the anchor submitter from co-signing as a `ChainWitness`. Self-attestation is a direct sovereignty breach.
 
-## 5. Section B — Scenario Questions (70 marks)
 
-Three scenarios with sub-questions. The candidate demonstrates sovereign analysis, not factual recall alone.
+**A-18.** After three consecutive `AnchorCompactor` failures:
 
-### B.01 — Scenario 1 (24 marks)
+(a) Sentinel auto-raises `CASE_ELEVATED` and all pending records enter `anchor_failed` state.
+(b) The corridor is automatically suspended by the system.
+(c) The practitioner may attempt a fourth recovery run.
+(d) Witnesses are automatically re-requested.
 
-**Scenario.** A production operator submits a signed `ExclusionProof` envelope to `KoreChain`. The gateway accepts the LICK signature. `KoreChain` processes the request. Three seconds later, `KoreChain.Validators` emits a `ProofRetentionPolicy` event that contradicts the accepted state. Sentinel opens a `CASE_ELEVATED` on the operator persona.
+**Model answer.** (a). After three consecutive failures, Sentinel auto-raises `CASE_ELEVATED` and all pending records enter `anchor_failed` state. The practitioner submits a root-cause report within 24 hours.
 
-**Sub-question B.01.1 (8 marks).** Identify the doctrinal conflict. Which two sovereign pillars are in tension? How does the operator resolve the conflict under the sovereign runbook?
 
-*Model answer.* The conflict is between the pillar *'Atomic double-anchor — DB write and chain anchor as one receipt.'* and the pillar *'Merkle root construction and witness retention.'*. The operator halts the operation, opens an incident dossier, escalates to the Sovereign Auditor, and does not release any downstream evidence until the conflict is resolved. The resolution must be witnessed and anchored on KoreChain.
+**A-19.** Which regulatory anchor governs chain-of-custody requirements for digital evidence, including the `HashChainLedger` back-link chain?
 
-**Sub-question B.01.2 (8 marks).** What evidence artefacts must the operator produce for the Board of Examiners?
+(a) ISO 20022.
+(b) NIST SP 800-107.
+(c) RFC 6962.
+(d) ISO/IEC 27037.
 
-*Model answer.* The operator must produce: (1) the original `ExclusionProof` record with its anchor transaction; (2) the `ProofRetentionPolicy` event record; (3) the Sentinel case dossier; (4) the incident resolution narrative signed by a Sovereign Auditor; (5) the KoreChain anchor of the resolution. All artefacts are retained for seven years under sovereign doctrine.
+**Model answer.** (d). ISO/IEC 27037 governs the identification, collection, acquisition, and preservation of digital evidence, including chain-of-custody.
 
-**Sub-question B.01.3 (8 marks).** Which regulatory anchors apply? What is the retention period for each artefact?
 
-*Model answer.* The applicable anchors are: *ISO 20022 — asset tokenisation messaging* and *Basel Committee — cryptoasset prudential treatment*. Under *ISO 20022 — asset tokenisation messaging*, all operational records are retained for the period specified by the standard (minimum seven years under Kore Nation sovereign doctrine). Under Bond of Honour, any matter that enters Bond Court adjudication is retained indefinitely until the matter is closed.
+**A-20.** `ForensicReplayKit` is invoked by:
 
+(a) Any credentialled practitioner at any time.
+(b) The Shift Supervisor after an SLO breach.
+(c) The Sovereign Auditor; practitioner invocation requires SA co-authorisation.
+(d) The `AnchorCompactor` automatically after each compaction run.
 
-### B.02 — Scenario 2 (24 marks)
+**Model answer.** (c). `ForensicReplayKit` invocation is authorised by the Sovereign Auditor. Practitioners do not invoke it unilaterally.
 
-**Scenario.** During a routine audit, an examiner discovers that a `MerkleRoot` record — published six months ago and used as the basis for 47 downstream `InclusionProof` records — was anchored with only 2 `ChainWitness` co-signatures. The minimum quorum is 3-of-5. Several of the 47 `InclusionProof` records have already been submitted to external regulators as sovereign evidence.
+---
 
-**Sub-question B.02.1 (8 marks).** What doctrinal violation does this represent? Which sovereign pillar is breached, and why is the sub-quorum root legally insufficient even though it was anchored?
+## Section B — Applied Scenarios (70 marks)
 
-*Model answer.* The breach is of the pillar *'Merkle root construction and witness retention.'*. A `MerkleRoot` anchored without achieving the minimum 3-of-5 `ChainWitness` quorum is not sovereign evidence under the Basel Committee standard — the anchor only proves the data was written; the witness quorum proves independent observers confirmed the root's integrity. Without quorum, the root is a unilateral assertion. All 47 downstream `InclusionProof` records derived from it inherit the deficiency and are inadmissible until the root is retroactively quorum-completed or superseded.
+*Three scenarios, marks as shown. Answer in continuous prose unless a table is specified.*
 
-**Sub-question B.02.2 (8 marks).** What evidence artefacts must the operator produce, and in what order, to remediate this for regulatory submission?
+### Scenario B-01 (24 marks)
 
-*Model answer.* The operator must: (1) retrieve the original `MerkleRoot` record and all 47 `InclusionProof` records with their `anchor_tx_id` references; (2) run `ForensicReplayKit` on each `InclusionProof` to confirm `REPLAY_VERIFIED` against the existing root — if any return `REPLAY_FAILED`, those records are a separate `CASE_ELEVATED`; (3) obtain retrospective `ChainWitness` co-signatures from independent observers (minimum 1 additional to reach 3-of-5); (4) anchor the quorum completion record on KoreChain; (5) notify external regulators with a corrective submission referencing the quorum-completion anchor; (6) retain all remediation artefacts for seven years.
+**Context.** You are the on-shift practitioner for corridor `KN-COR-SETTLE-001`. At 14:32 UTC, Sentinel raises an alert: `ANCHOR_SLO_BREACH — record_id: rec-928a — anchor_pending=true — elapsed: 105s`. You have not previously seen this record in the shift.
 
-**Sub-question B.02.3 (8 marks).** Which regulatory anchors apply to the original root, the 47 derived proofs, and the regulatory notification? State the retention period for each category.
+**Question 1 (8 marks).** What is the first action you take, and what information do you record in the corridor operational log?
 
-*Model answer.* Three anchors apply: *Basel Committee — cryptoasset prudential treatment* (governs the capital root record; 7 years from reporting period end); *RFC 6962 (Certificate Transparency, Merkle tree patterns)* (governs the append-only integrity of both the root and the 47 derived proofs; no deletion permitted; remediations must be appended); *ISO/IEC 27037 (digital evidence handling)* (governs the chain-of-custody for the regulatory notification bundle; must be delivered in an `AuditBundleEnvelope`; 4-hour SLA for hot records). Any record relating to a Bond Court matter extends to indefinite retention.
+**Model answer.** The first action is to record the breach in the corridor operational log: breach type (`ANCHOR_SLO_BREACH`), timestamp (14:32 UTC), affected record (`rec-928a`), elapsed time (105 seconds), and persona handle. The SLO is 90 seconds; the breach occurred 15 seconds ago. The log entry confirms the practitioner detected and acknowledged the breach.
 
+**Question 2 (8 marks).** What is the correct recovery action, and what constraint governs it?
 
-### B.03 — Scenario 3 (24 marks)
+**Model answer.** The correct recovery action is to re-submit the anchor request for `rec-928a` using the original `idempotency_key`. The constraint is that the same `idempotency_key` must be used to prevent creation of a duplicate record. This is the first occurrence; the practitioner may proceed unilaterally. If the re-submission also fails to populate `anchor_tx_id` within 90 seconds, `CASE_ELEVATED` must be opened.
 
-**Scenario.** A chain break is discovered in the `HashChainLedger`: the leaf at position 847 has a `prev_leaf_hash` value that does not match the `leaf_hash` of leaf 846. Both leaves have valid `anchor_tx_id` values. The break was introduced 14 days ago. Affected records from both sides of the break have already been packaged in `AuditBundleEnvelopes` and submitted to external auditors. Those auditors have sent confirmations of receipt.
+**Question 3 (8 marks).** State the regulatory anchor that governs this artefact and specify the minimum retention period.
 
-**Sub-question B.03.1 (8 marks).** What regulatory anchor is directly violated, and why is the existence of valid `anchor_tx_id` values on both leaves insufficient to resolve the breach?
+**Model answer.** ISO 20022 governs `DoubleAnchorReceipt` records in settlement corridors. The minimum retention period is 2555 days (seven years). If the corridor carries Bond Court matters, retention is indefinite.
 
-*Model answer.* RFC 6962 (Certificate Transparency, Merkle tree patterns) is directly violated: the `HashChainLedger` must be append-only and each leaf must cryptographically link to its predecessor. A valid `anchor_tx_id` proves each leaf was individually anchored on KoreChain but does not prove the chain linkage between them — the two anchors could have been produced from independent, unconnected leaf submissions. The break means the chain between positions 846 and 847 is not a continuous RFC 6962-compliant log; any `InclusionProof` for a leaf in the affected range is compromised.
 
-**Sub-question B.03.2 (8 marks).** The external auditors have confirmed receipt of bundles containing affected records. What sovereign obligations now apply, and what must the practitioner communicate to the auditors within what timeframe?
+### Scenario B-02 (24 marks)
 
-*Model answer.* The practitioner must: (1) immediately open `CASE_ELEVATED` and notify the Sovereign Auditor; (2) run `ForensicReplayKit` across the full affected range to determine the extent of the break; (3) notify external auditors within 24 hours that the previously submitted `AuditBundleEnvelopes` contain records from a compromised chain segment and are under investigation; (4) do not allow auditors to rely on the compromised records for any purpose until the chain is reconstituted and a new `AuditBundleEnvelope` is delivered with Sovereign Auditor countersignature; (5) the compromise notification itself must be delivered in a new signed `AuditBundleEnvelope` to preserve chain-of-custody.
+**Context.** A counterparty legal team has filed a dispute claiming that a settlement of ZAR 2,500,000 on 12 March 2025 did not occur. The Sovereign Auditor instructs you to assemble a `DisputeResolutionPack`.
 
-**Sub-question B.03.3 (8 marks).** Which regulatory anchors apply and what is the retention period for the chain-break evidence, the forensic replay output, and the auditor notifications?
+**Question 1 (6 marks).** List the six artefact types required in a `DisputeResolutionPack`.
 
-*Model answer.* Three anchors apply: *RFC 6962* (chain-break record, forensic replay output, and corrected chain segment — indefinite retention as a chain integrity event; no deletion); *ISO/IEC 27037* (all evidence including auditor notifications must be in `AuditBundleEnvelopes`; hot record 4-hour access SLA; any Bond Court referral extends to indefinite retention); *NIST SP 800-107* (the forensic replay must confirm SHA-256 was used throughout; if any deprecated algorithm is found in the affected range, it compounds the breach). Retention minimum for all categories: seven years from the date the chain break was discovered.
+**Model answer.** (1) `DoubleAnchorReceipt`; (2) `MerkleRoot`; (3) `InclusionProof`; (4) `HashChainLedger` segment (minimum five entries either side of the disputed event); (5) `AuditBundleEnvelope` covering the period; (6) `WitnessLedger` co-signatures for the relevant `MerkleRoot`.
 
+**Question 2 (10 marks).** Describe, step by step, how you retrieve the `InclusionProof` for the disputed record.
 
+**Model answer.** (1) Retrieve the `record_id` for the disputed settlement from `PostgreSQL (Fabric.Data)`. (2) Confirm `state_code=1` and `anchor_tx_id` is populated. (3) Retrieve the `leaf_id` from the `HashChainLedger` entry for the record. (4) Identify the `root_id` for the `MerkleRoot` that covers the 12 March 2025 commit window. (5) Invoke `ForensicReplayKit`: `POST /v1/forensic-replay/inclusion-proof?leaf_id={leaf_id}&root_id={root_id}`. (6) Confirm `verified=true`, `proof_path` non-empty, and `root_hash` matches the anchored `MerkleRoot`. (7) Record the proof reference in the corridor operational log. (8) Submit the proof to `ProofPortal` for logging.
 
-## 6. Section C — Artefact Inspection (30 marks)
+**Question 3 (8 marks).** The counterparty's legal team requests the proof bundle by email from you directly. Explain what you do and why.
 
-Three artefacts for inspection. Each requires identification of compliance concerns and a corrective action.
+**Model answer.** The proof bundle must be delivered via `ProofPortal`, not directly by email. Delivering the bundle directly bypasses the `ProofPortal` audit trail, which records who retrieved which artefact and when. That audit trail is part of the ISO/IEC 27037 chain-of-custody. The practitioner must instead provide the `ProofPortal` retrieval reference and instruct the counterparty's legal team (or their authorised agent with a Sovereign Auditor-level entitlement) to retrieve the bundle through `ProofPortal`. If the counterparty does not have direct access, the Sovereign Auditor must authorise the retrieval on their behalf, and that authorisation must be recorded.
 
-### C.01 — `DoubleAnchorReceipt` artefact inspection (10 marks)
 
-**Artefact extract (synthetic, examination purposes).**
+### Scenario B-03 (22 marks)
+
+**Context.** During your shift, you observe that `next_commit_due_at` for corridor `KN-COR-BOND-007` was 45 minutes ago and no `MerkleRoot` has been committed since. There are 38 unanchored records in the `HashChainLedger`.
+
+**Question 1 (6 marks).** What is the state of the 38 unanchored records, and what must you not do with them?
+
+**Model answer.** The 38 records are pending in the `HashChainLedger` but do not yet have a committed `MerkleRoot`. They are not sovereign evidence. The practitioner must not release them downstream — to counterparties, regulators, or internal systems as sovereign evidence — until the `MerkleRoot` is committed and the `anchor_tx_id` is populated. Releasing unanchored records as sovereign evidence is a sovereign evidence integrity breach.
+
+**Question 2 (8 marks).** What are the steps to force a root commit, and who must authorise it?
+
+**Model answer.** A forced root commit requires Sovereign Auditor co-authorisation. The practitioner cannot force a root commit unilaterally. The steps are: (1) Contact the Sovereign Auditor and provide the breach details (corridor, elapsed time, unanchored record count). (2) The Sovereign Auditor provides a co-signature token. (3) Submit: `POST /v1/root-commit/force` with the SA co-signature header. (4) Confirm the response produces a new `root_hash` and `anchor_tx_id`. (5) Confirm `ChainWitness` quorum is reached for the new root within the 60-minute SLO. (6) Log the forced commit, the SA co-authorisation reference, and the new `root_id` in the corridor operational log. (7) Submit a root-cause report within 24 hours.
+
+**Question 3 (8 marks).** This corridor carries Bond Court matters. What additional retention obligation applies to the records in this window, and which regulatory anchor governs it?
+
+**Model answer.** Records in corridors carrying Bond Court matters must be retained indefinitely. This overrides the standard 2555-day (seven-year) floor. The obligation is governed by the `ProofRetentionPolicy` with `bond_court_override=true`, which is a specific configuration of the `ProofRetentionPolicy` artefact governed by ISO/IEC 27037 (chain-of-custody for legal proceedings) and the Kore Nation Bond Court retention directive.
+
+---
+
+## Section C — Artefact Inspection (30 marks)
+
+*Three artefact inspections, 10 marks each. For each, identify what is correct, what is wrong, and what the practitioner must do.*
+
+### Artefact C-01 (10 marks)
+
+The following API response was received after submitting a `ProofRevocation`:
 
 ```json
 {
-  "doubleanchor_id": "550e8400-e29b-41d4-a716-446655440001",
-  "corridor_ref": "corridor:production:double-anchor-proofs-p",
-  "persona_ref": "persona:kn:prod:double-anchor-proofs:operator-007",
+  "record_id": "rev-44bc",
+  "original_proof_ref": "rec-928a",
   "state_code": 1,
-  "evidence_ref": "anchor:korechain:root:2024-01-15T14:22:00Z:0x0007",
-  "anchor_tx_id": null,
+  "revocation_reason": "DATA_CORRECTION",
+  "revoked_by": "persona:kn:prod:corridor-kn-cor-settle-001:p:op-0012",
   "anchor_pending": true,
-  "recorded_at": "2024-01-15T14:22:05.123Z"
+  "anchor_tx_id": null
 }
 ```
 
-**Question C.01.1 (4 marks).** Identify two compliance concerns with this artefact. Cite the doctrinal basis for each.
+**Question.** Identify what is correct, what is wrong, and what the practitioner must do.
 
-*Model answer.* (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` — the record has not been anchored on KoreChain within the sovereign evidence SLO. This violates the pillar *'Atomic double-anchor — DB write and chain anchor as one receipt.'*. (2) The `state_code` of 1 requires verification against the canonical enum for `DoubleAnchorReceipt` in `KoreChain`. The candidate must state the SLO (90 seconds for write operations) and the anchor failure escalation procedure.
-
-**Question C.01.2 (6 marks).** Draft the corrective action the Board of Examiners would require.
-
-*Model answer.* The corrective action is: (1) Re-submit the `DoubleAnchorReceipt` record to the anchor queue within 15 minutes of detection. (2) If the anchor fails three times, open `CASE_ELEVATED` and engage a Sovereign Auditor. (3) Submit a written narrative explaining the gap to the Board within 24 hours. (4) The corrected record with `anchor_tx_id` populated is the mandatory evidence artefact. (5) The gap record and the corrected record are both retained for seven years alongside the corrective action narrative.
+**Model answer.** What is correct: `original_proof_ref` is populated, linking the revocation to the original record; `revocation_reason` is one of the permitted values; `revoked_by` is a valid persona handle. What is wrong: `state_code=1` (ACCEPTED). A `ProofRevocation` must carry `state_code=3` (CANCELLED) to constitute valid sovereign revocation. A `state_code=1` indicates the record is not yet in the cancelled state. Additionally, `anchor_tx_id=null` means the revocation has not yet been anchored; this is acceptable only while `anchor_pending=true`. What the practitioner must do: poll `GET /v1/proof-revocation/{rev-44bc}` until `anchor_pending=false` and `anchor_tx_id` is populated, and confirm that `state_code` has updated to `3`. If `state_code` does not update to `3` within the 90-second SLO, the revocation has not taken effect and the practitioner must investigate.
 
 
-### C.02 — `ProofRetentionPolicy` artefact inspection (10 marks)
+### Artefact C-02 (10 marks)
 
-**Artefact extract (synthetic, examination purposes).**
+The following `WitnessLedger` response was received:
 
 ```json
 {
-  "proofretenti_id": "550e8400-e29b-41d4-a716-446655440002",
-  "corridor_ref": "corridor:production:double-anchor-proofs-p",
-  "persona_ref": "persona:kn:prod:double-anchor-proofs:operator-007",
-  "state_code": 2,
-  "evidence_ref": "anchor:korechain:root:2024-01-15T14:22:00Z:0x000e",
-  "anchor_tx_id": null,
-  "anchor_pending": true,
-  "recorded_at": "2024-01-15T14:22:05.123Z"
+  "root_id": "root-7f3c",
+  "witness_count": 2,
+  "entries": [
+    {
+      "witness_persona_handle": "persona:kn:prod:witness-service:w:obs-001",
+      "signed_at": "2025-03-12T11:45:00Z"
+    },
+    {
+      "witness_persona_handle": "persona:kn:prod:corridor-kn-cor-bond-007:p:op-0031",
+      "signed_at": "2025-03-12T11:47:00Z"
+    }
+  ]
 }
 ```
 
-**Question C.02.1 (4 marks).** Identify two compliance concerns with this artefact. Cite the doctrinal basis for each.
+The anchor for `root-7f3c` was submitted by `persona:kn:prod:corridor-kn-cor-bond-007:p:op-0031`.
 
-*Model answer.* (1) `state_code=2` is not a valid value in the sovereign state machine. The canonical state codes are: 0 (REJECTED), 1 (ACCEPTED), 3 (CANCELLED), 5 (STUCK). A `ProofRetentionPolicy` record in an unrecognised state is a data integrity concern and must be escalated immediately — it cannot be treated as evidence in any regulatory context. (2) `anchor_tx_id` is `null` with `anchor_pending=true` — even if the state_code were valid, this record has not been anchored within the sovereign evidence SLO, violating the pillar *'Proof retention, rotation, and revocation.'*.
+**Question.** Identify what is correct, what is wrong, and what the practitioner must do.
 
-**Question C.02.2 (6 marks).** Draft the corrective action the Board of Examiners would require.
-
-*Model answer.* (1) Quarantine the record immediately; flag `integrity_suspect=true` and open `CASE_ELEVATED`. (2) Retrieve the raw event log for this record to determine whether the `state_code=2` was written by a valid sovereign subsystem or by a rogue process. (3) If a valid transition path cannot be established, the record is invalid and must be superseded by a new correctly-formed `ProofRetentionPolicy` submission. (4) The superseding record must achieve `state_code=1` and `anchor_tx_id` populated within the SLO before it can be used as evidence. (5) Both the quarantined record and the corrective record are retained for seven years alongside the incident dossier.
+**Model answer.** What is correct: both entries carry unique persona handles and `signed_at` timestamps. What is wrong: (1) `witness_count=2` — the minimum quorum is 3; this root does not have sufficient witnesses. (2) `persona:kn:prod:corridor-kn-cor-bond-007:p:op-0031` is listed as both a `ChainWitness` co-signer and (per the scenario) the anchor submitter. This is a direct independence violation: the anchor submitter may not also be a co-signer. What the practitioner must do: (1) Open `CASE_ELEVATED` immediately — both for the quorum failure (only 2 witnesses) and for the self-attestation breach (the submitter co-signed). (2) Do not derive `InclusionProof` or `ExclusionProof` records from `root-7f3c`. (3) Do not include `root-7f3c` in any `DisputeResolutionPack` or `AuditBundleEnvelope` as sovereign evidence. (4) Await Sovereign Auditor directive on remediation.
 
 
-### C.03 — `HashChainLedger` artefact inspection (10 marks)
+### Artefact C-03 (10 marks)
 
-**Artefact extract (synthetic, examination purposes).**
+A colleague presents the following log entry as evidence that a proof was properly cancelled:
 
-```json
-{
-  "hashchainled_id": "550e8400-e29b-41d4-a716-446655440003",
-  "corridor_ref": "corridor:production:double-anchor-proofs-p",
-  "persona_ref": "persona:kn:prod:double-anchor-proofs:operator-007",
-  "state_code": 3,
-  "evidence_ref": "anchor:korechain:root:2024-01-15T14:22:00Z:0x0015",
-  "anchor_tx_id": null,
-  "anchor_pending": true,
-  "recorded_at": "2024-01-15T14:22:05.123Z"
-}
+```
+2025-05-20T08:15:00Z | KN-COR-SETTLE-001 | PROOF_CANCEL | rec-2219 | deleted=true set by op-0018
 ```
 
-**Question C.03.1 (4 marks).** Identify two compliance concerns with this artefact. Cite the doctrinal basis for each.
+**Question.** Identify what is correct, what is wrong, and what the practitioner must do.
 
-*Model answer.* (1) `state_code=3` (CANCELLED) combined with `anchor_pending=true` is a contradictory state: a CANCELLED record means a `ProofRevocation` has been applied, but `anchor_pending=true` means the revocation itself has not yet been anchored on KoreChain. A `ProofRevocation` that is not anchored is not a valid revocation under RFC 6962 — the original proof remains the authoritative record until the revocation is anchored. (2) `anchor_tx_id` is `null` — the revocation has not been committed to the chain within the 90-second write SLO. This violates the pillar *'Audit-chain integrity under institutional review.'*.
+**Model answer.** What is correct: the log entry has a timestamp and corridor reference. What is wrong: `deleted=true` is not a valid proof cancellation mechanism. ISO/IEC 27037 requires that any cancellation of a sovereign evidence artefact be effected through a `ProofRevocation` record with `state_code=3`, anchored via the standard anchor path, with the `anchor_tx_id` populated. Setting `deleted=true` on a database record does not create a sovereign revocation record, does not satisfy the chain-of-custody requirement, and is not admissible as cancellation evidence in Bond Court. What the practitioner must do: (1) Determine whether `rec-2219` has been physically deleted from the database or merely flagged. (2) If flagged only: immediately issue a proper `ProofRevocation` via `POST /v1/proof-revocation` with appropriate `revocation_reason`. (3) If physically deleted: this is an unrecoverable evidence gap; open `CASE_ELEVATED` and notify the Sovereign Auditor immediately. (4) Investigate the colleague's action as a potential Bond of Honour infraction; report to the Sovereign Auditor.
 
-**Question C.03.2 (6 marks).** Draft the corrective action the Board of Examiners would require.
+---
 
-*Model answer.* (1) Do not treat the original proof as revoked until the `HashChainLedger` contains an anchored CANCELLED record with a valid `anchor_tx_id`. (2) Verify the `ProofRevocation` submission is in the compaction queue and has not been silently dropped. (3) If the compaction queue shows no pending revocation, re-submit the `ProofRevocation` through the correct sovereign path with a new LICK-signed body. (4) Once `anchor_tx_id` is populated within the SLO, confirm `state_code=3` and preserve the anchored revocation record. (5) Both the CANCELLED record and the anchor confirmation are retained for seven years and must be included in any `AuditBundleEnvelope` referencing the original proof.
+## Section D — Extended Essay (60 marks)
 
+*One essay question. Answer in continuous prose. Target: 600–900 words. Quality and precision of doctrinal citation weighted over length.*
 
+### Essay D-01 (60 marks)
 
-## 7. Section D — Doctrinal Essay (40 marks)
+**Question.** A newly appointed Board Director has asked for a plain-language explanation of how the Kore Nation's double-anchor and proofs system ensures that settlement records cannot be retrospectively altered, and how this assurance would survive a formal regulatory audit. Your response should explain the six sovereign pillars, the role of each of the three anchor subsystems, the significance of the `MerkleRoot` and `ChainWitness` quorum, and the evidentiary standard applied to proof artefacts. You may cite regulatory anchors where relevant.
 
-### D.01 — Doctrinal essay (40 marks)
+**Model answer guidance.** A high-quality answer covers the following elements:
 
-**Essay question.** Describe the doctrinal posture of the Kore Nation with respect to the Double Anchor & Proofs track. Your essay must:
+1. **Atomic double-anchor.** Every settlement event produces a `DoubleAnchorReceipt`: the database record and its chain anchor are produced together or neither exists. This eliminates the possibility of a record existing in the database without a corresponding chain anchor. The `KoreChain` subsystem owns this guarantee. (ISO 20022 governs the messaging standard for these records.)
 
-1. State and defend each of the eight sovereign pillars for the track.
-2. Explain how `DoubleAnchorReceipt` and `MerkleRoot` interact to produce sovereign evidence.
-3. Identify the regulatory anchors that apply and explain the Kore Nation's compliance posture.
-4. Describe a failure scenario in `KoreChain` and explain how the sovereign posture guards against it.
-5. Explain what the Bond of Honour requires of a holder of this credential.
+2. **Merkle root construction and witness retention.** Once sufficient events accumulate, the `AnchorCompactor` in `KoreChain.Validators` batches them into a `MerkleRoot` — a single cryptographic commitment to all events in the window. The root is constructed per RFC 6962, using domain-separated leaf and internal node hashes. This means that altering any event after the root is committed changes the root hash, making the alteration immediately detectable.
 
-*Word limit.* 1,200 words (written examination) or equivalent depth in structured-answer format.
+3. **ChainWitness quorum.** After the root is committed, a minimum of 3-of-5 independent `ChainWitness` observers co-sign it. No single entity may control the attestation process. The `WitnessLedger` records every co-signature permanently. This independence requirement satisfies the Basel Committee's standard for independent verification of cryptoasset records.
 
-**Mark scheme.**
+4. **Inclusion and exclusion proofs.** For any event, the `ForensicReplayKit` can regenerate a Merkle path (per RFC 6962) proving that the event is included in a committed root. This `InclusionProof` can be verified by any party with the root hash, without needing access to the full dataset. Conversely, an `ExclusionProof` can prove that a claimed event is not in the root. Both proofs are sovereign evidence.
 
-| Component | Marks |
-|---|---:|
-| Sovereign pillars — stated and defended | 10 |
-| `DoubleAnchorReceipt`/`MerkleRoot` interaction explained | 8 |
-| Regulatory anchors applied correctly | 8 |
-| Failure scenario analysis | 8 |
-| Bond of Honour requirements | 6 |
-| **Total** | **40** |
+5. **Proof retention and the `HashChainLedger`.** Events are entered in the `HashChainLedger` in order, with each entry carrying the SHA-256 hash of its predecessor (NIST SP 800-107 compliance). This back-link chain means that retrospective alteration of any entry invalidates all subsequent entries. The chain is retained for a minimum of 7 years (2555 days) per the `ProofRetentionPolicy`.
 
-*Distinction signal.* A distinction answer cites production-faithful evidence handling, names real enum values, and makes a self-consistent argument about why the sovereign posture is necessary — not merely describing it. Pass threshold: 130 of 200. Distinction threshold: 164 of 200.
+6. **Regulatory audit survival.** A formal regulatory audit would proceed via `ForensicReplayKit` (under Sovereign Auditor authorisation) replaying the entire chain from first principles. A `chain_integrity=true` result with `gaps_detected=0` and `proof_regeneration_rate=100%` demonstrates that the chain has not been altered since it was committed. The `AuditBundleEnvelope` provides the regulator with a LICK-signed, witness-co-signed delivery bundle meeting the ISO 20022 periodic reporting obligation and the ISO/IEC 27037 chain-of-custody standard.
 
+**Mark distribution:** Six sovereign pillars correctly stated (12 marks); three subsystem roles correctly described (15 marks); `MerkleRoot` construction and RFC 6962 citation (10 marks); `ChainWitness` independence and Basel Committee citation (10 marks); `HashChainLedger` and NIST SP 800-107 citation (7 marks); regulatory audit survival and `ForensicReplayKit` (6 marks). Total: 60 marks.
 
-## 8. Feedback and Closing Statement
+---
 
-Candidates receive written feedback on the mock within five working days. Feedback addresses: conceptual gaps, evidence discipline, regulatory anchoring, and examination prose standard. Candidates who pass the mock are on track for the live sitting. Candidates who do not pass are directed to handbook re-reading and additional lab exercises before the live sitting.
+## Document Control
 
-*End of mock examination.*
+| Field | Value |
+|-------|-------|
+| Document reference | KN-CM-DLT-DAP-P-004 |
+| Credential | KN-P-DLT-DAP |
+| Track | KoreChain-DLT / Double Anchor & Proofs |
+| Tier | Practitioner |
+| Total marks | 200 |
+| Pass mark | 140 (70%) |
+| Time allowed | 3 hours |
+| Distribution | Enrolled candidates and credentialled faculty |
+| Classification | Sovereign Institutional — Restricted |
+
+*Issued under Bond of Honour.*

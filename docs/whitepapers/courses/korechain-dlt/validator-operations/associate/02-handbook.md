@@ -511,4 +511,196 @@ The Validator Operations Associate credential establishes the sovereign floor fo
 
 The candidate who holds this credential has demonstrated, under sovereign examination conditions, understanding of `GenesisPipeline`, `ValidatorKeyHierarchy`, `BFTQuorum`, and the full track doctrine as described in this handbook. That understanding is the credential.
 
+---
+
+## 10. Concept-to-Pillar Knowledge Matrix
+
+The following matrix maps every named concept in the Validator Operations track to its anchor module, sovereign pillar, and primary regulatory anchor. At the Associate tier, candidates must be able to match each concept to its module and pillar; the regulatory anchor mapping is examinable at recognition level.
+
+| Concept | Module | Sovereign Pillar | Primary Regulatory Anchor |
+|---|---|---|---|
+| `GenesisPipeline` | KoreChain.Validators | Genesis pipeline — stage-gated validator activation | BIS PFMI |
+| `ValidatorKeyHierarchy` | KoreChain.Validators | Epoch rotation and key hygiene | MAS Notice PSN02 |
+| `BFTQuorum` | KoreChain.Validators | BFT quorum maths and threshold-signature operation | BIS PFMI |
+| `EpochRotation` | KoreChain.Validators | Epoch rotation and key hygiene | MAS Notice PSN02 |
+| `SlashingLedger` | KoreChain.Validators | Slashing conditions and forfeiture ledger | ISO/IEC 27035 |
+| `DoubleSignGuard` | KoreChain.Validators | Slashing conditions and forfeiture ledger | BIS PFMI |
+| `SafetyLivenessPair` | KoreChain | BFT quorum maths and threshold-signature operation | BIS PFMI |
+| `ValidatorDossier` | KoreChain | Evidence must survive Board, regulator, and sovereign-auditor scrutiny | MAS Notice PSN02 |
+| `AttestationGossip` | KoreMesh (validator transport) | BFT quorum maths and threshold-signature operation | SOC 2 Type II |
+| `ConsensusReplay` | KoreChain | Disaster recovery with deterministic replay | ISO/IEC 27035 |
+| `CheckpointManifest` | KoreChain | Disaster recovery with deterministic replay | SOC 2 Type II |
+| `BondSlashSchedule` | KoreChain.Validators | Slashing conditions and forfeiture ledger | BIS PFMI |
+| `FinalityCertificate` | KoreChain | Evidence must survive Board, regulator, and sovereign-auditor scrutiny | IOSCO Principles |
+| `ValidatorUptimeSLO` | KoreChain.Validators | Validator observability — DriftScore, QuestLedger | SOC 2 Type II |
+| `EpochRetroAttestation` | KoreChain.Validators | Epoch rotation and key hygiene | ISO/IEC 27035 |
+
+Associates who can reproduce this matrix accurately under timed conditions are well-positioned for the examination Part A short-answer questions.
+
+
+## 11. Evidence Retention Reference
+
+All sovereign evidence in the Validator Operations corridor has a minimum retention period. Associates must know the retention period and governing anchor for each evidence class at recognition level.
+
+| Evidence class | Minimum retention | Governing anchor | Extension trigger |
+|---|---|---|---|
+| `GenesisPipeline` activation record | 2555 days (7 years) | MAS Notice PSN02 | Slashing investigation extends by 1825 days |
+| `ValidatorKeyHierarchy` key-rotation event | 2555 days (7 years) | MAS Notice PSN02 | HSM audit extends by 1825 days |
+| `BFTQuorum` threshold-signature record | 2555 days (7 years) | BIS PFMI | Finality dispute extends by 1825 days |
+| `EpochRotation` epoch-boundary record | 2555 days (7 years) | MAS Notice PSN02 | Regulatory inquiry extends by 1825 days |
+| `SlashingLedger` forfeiture record | 3650 days (10 years) | ISO/IEC 27035 | Criminal referral: no expiry |
+| `DoubleSignGuard` detection event | 3650 days (10 years) | ISO/IEC 27035 | Criminal referral: no expiry |
+| `FinalityCertificate` issue record | 2555 days (7 years) | IOSCO Principles | Market dispute extends by 1825 days |
+| `ValidatorDossier` legal-entity record | 2555 days (7 years) | MAS Notice PSN02 | Regulatory inquiry extends by 1825 days |
+| `ConsensusReplay` DR activation log | 2555 days (7 years) | ISO/IEC 27035 | Incident inquiry extends by 1825 days |
+| Sentinel `CASE_ELEVATED` record | 2555 days (7 years) | ISO/IEC 27035 | Board escalation: no expiry |
+
+The minimum retention period of 2555 days (7 years) is the sovereign floor. Retention past this minimum is required when an extension trigger is active.
+
+
+## 12. Epoch Rotation — Introductory Reference
+
+An epoch rotation marks the boundary between two consecutive epochs on KoreChain. At each epoch boundary, the validator set may change, validator keys are rotated, and all attestations for the new epoch must be produced with the new epoch key. Associates must understand what an epoch rotation is and what evidence it produces; the operational drill is covered at the Practitioner tier.
+
+### 12.1 What happens at an epoch boundary
+
+At epoch boundary block height B:
+1. `KoreChain.Validators` writes an `EpochRotation` record for the completed epoch with the epoch number, the validator set hash, and the aggregate BFTQuorum signature.
+2. The new epoch key (from `ValidatorKeyHierarchy`) becomes active; the old epoch key is retired.
+3. All validators in the new epoch must attest the boundary block using the new epoch key.
+4. If a validator misses the boundary attestation, an `EpochRetroAttestation` record is required within 12 hours.
+5. The `EpochRotation` record is anchored on KoreChain within 90 seconds.
+
+### 12.2 Evidence produced
+
+Each epoch rotation produces the following evidence records:
+
+| Record | Module | Minimum retention |
+|---|---|---|
+| `EpochRotation` boundary record | KoreChain.Validators | 2555 days |
+| `ValidatorKeyHierarchy` key-commitment record | KoreChain.Validators | 2555 days |
+| `BFTQuorum` boundary signature record | KoreChain.Validators | 2555 days |
+| `EpochRetroAttestation` (if applicable) | KoreChain.Validators | 2555 days |
+
+A missing `EpochRotation` record is an evidence gap and is classified as a finding by the Sovereign Auditor. Associates who encounter a missing record must escalate to the on-call practitioner-tier operator without delay.
+
+
+## 13. Genesis Pipeline — Stage-Gate Overview
+
+The `GenesisPipeline` activates a new validator through a sequence of mandatory stage gates. Associates must recognise the stages and understand why each exists; the detailed operational drill is covered at higher tiers.
+
+| Stage | Name | Purpose |
+|---|---|---|
+| 0 | Application | Operator submits `ValidatorDossier`; gateway validates LICK signature |
+| 1 | Identity | Academy Registrar verifies legal-entity record against MAS Notice PSN02 register |
+| 2 | HSM commissioning | HSM slot allocated; root key generated; key attestation produced |
+| 3 | Epoch key generation | Epoch key generated in HSM; key commitment record written |
+| 4 | Quorum inclusion | Validator added to `BFTQuorum` for activation epoch |
+| 5 | Activation | Activation record written; `FinalityCertificate` issued; validator transitions to ACTIVE |
+
+Each stage produces a signed record on KoreChain.Validators. A validator cannot proceed past a stage without the previous stage's record being in `state_code=1` (ACCEPTED). A validator stranded at `state_code=5` (STUCK) requires `SovereignIntervention`.
+
+
+## 14. Worked Conceptual Exemplar
+
+This section presents a short worked exemplar to illustrate how named concepts interact in a production-equivalent scenario.
+
+**Scenario.** A new validator completes the genesis pipeline and attests its first block in epoch 42.
+
+1. Stage 5 of the `GenesisPipeline` writes an activation record on KoreChain.Validators with `state_code=1`.
+2. The `ValidatorKeyHierarchy` epoch-42 key is committed to HSM; the commitment record is written with `anchor_tx_id` populated.
+3. The validator attests block height 42001 (the first block of epoch 42); its attestation is propagated via `AttestationGossip` across KoreMesh.
+4. `BFTQuorum` verifies the aggregate signature for block 42001; the signature record is written with `state_code=1`.
+5. `KoreChain` issues a `FinalityCertificate` for block 42001; the certificate is anchored with `anchor_tx_id` populated.
+6. The validator's `ValidatorDossier` is updated with the activation epoch and the first-attestation evidence reference.
+
+The `DriftScore` for this validator starts at its baseline in epoch 42. If the validator misses any block attestation, the `DriftScore` decays; if it falls below the `ValidatorUptimeSLO` floor, a Sentinel alert is raised.
+
+
+## 15. Associate-Tier Competency Framework
+
+The Associate tier requires a pass threshold of 65% and a distinction threshold of 82%. At the Associate tier, distinction is awarded for accurate recognition and precise naming across all fifteen concepts, combined with the ability to explain the sovereign consequence of each concept's absence.
+
+### 15.1 Distinction indicators
+
+1. All fifteen concepts named correctly with module and pillar linkage.
+2. At least one regulatory anchor cited correctly per examination answer.
+3. `state_code` values used correctly in scenario answers.
+4. Escalation path named correctly for each failure-mode scenario.
+5. Bond of Honour obligation referenced in at least one substantive answer.
+
+### 15.2 Pass indicators
+
+1. At least twelve of fifteen concepts named correctly.
+2. Module linkage correct for all named concepts.
+3. At least one regulatory anchor per answer where anchors are relevant.
+4. `state_code` values referenced without error in at least 60% of scenario answers.
+
+### 15.3 Common fail patterns
+
+1. Confusing `EpochRotation` (periodic epoch boundary) with `GenesisPipeline` (validator activation).
+2. Treating `SlashingLedger` entries as reversible without `SovereignIntervention`.
+3. Describing the BFTQuorum threshold as a simple majority (50%+1) rather than ⌈2N/3⌉+1.
+4. Omitting the `anchor_tx_id` consequence when discussing evidence completeness.
+
+
+## 16. Candidate Preparation Schedule
+
+The following schedule guides Associate-tier candidates through the 14-week programme.
+
+| Week | Handbook focus | Lab exercise | Case study | Exam element |
+|---|---|---|---|---|
+| 1 | §1–3 (Abstract, Pillars, Doctrine) | L-01 GenesisPipeline activation | C-01 | Part A Q.01–Q.05 |
+| 2 | §4.1 KoreChain.Validators | L-02 ValidatorKeyHierarchy | C-02 | Part A Q.06–Q.10 |
+| 3 | §4.2 KoreChain | L-03 BFTQuorum threshold test | C-03 | Part A Q.11–Q.15 |
+| 4 | §4.3 KoreMesh (validator transport) | L-04 AttestationGossip inspection | C-04 | Part A Q.16–Q.20 |
+| 5 | §5 (Concepts: SlashingLedger, DoubleSignGuard) | L-05 SlashingLedger recognition | C-05 | Part B scenario 1 |
+| 6 | §6 Regulatory standards (BIS, MAS PSN02) | L-06 ValidatorDossier exercise | C-06 | Part B scenario 2 |
+| 7 | §6 Regulatory standards (ISO 27035, SOC 2, IOSCO) | L-07 Evidence escalation drill | C-07 | Part B scenario 3 |
+| 8 | §7 Worked exemplars | L-08 Cross-module recognition | C-08 | Part C artefact 1 |
+| 9 | §10 Knowledge matrix | L-09 Matrix recall drill | C-09 | Part C artefact 2 |
+| 10 | §11 Evidence retention | L-10 Retention recognition | C-10 | Part C artefact 3 |
+| 11 | §12 Epoch rotation overview | L-11 Epoch rotation recognition | C-11 | Part D essay draft |
+| 12 | §13 Genesis pipeline overview | L-12 Stage-gate identification | C-12 | Part A revision |
+| 13 | §14–15 Exemplar and competency | L-13 Evidence bundle assembly | C-13, C-14 | Part B revision |
+| 14 | §17–18 Cross-module / self-assessment | Final revision | C-15 | Mock examination |
+
+
+## 17. Cross-Module Evidence Dependencies
+
+Associates must recognise that some findings require evidence from more than one module. The following table is examinable at recognition level.
+
+| Finding type | Primary evidence module | Supporting evidence module |
+|---|---|---|
+| GenesisPipeline stage-gate failure | KoreChain.Validators | KoreChain (activation anchor) |
+| BFTQuorum below-threshold block | KoreChain.Validators | KoreChain (finality question) |
+| EpochRotation key commitment missing | KoreChain.Validators | KoreChain (epoch block evidence) |
+| SlashingLedger double-sign entry | KoreChain.Validators | KoreMesh (attestation gossip logs) |
+| FinalityCertificate missing | KoreChain | KoreChain.Validators (BFTQuorum record) |
+| ValidatorUptimeSLO breach | KoreChain.Validators | KoreMesh (mesh connectivity logs) |
+
+
+## 18. Pre-Examination Self-Assessment Checklist
+
+Complete this checklist in writing before the examination sitting. Each unanswered item is a preparation gap.
+
+1. Can you state the seven sovereign pillars from memory, in order?
+2. Can you match each of the fifteen named concepts to its module?
+3. Can you define `GenesisPipeline` in one sentence?
+4. Can you define `BFTQuorum` and state the quorum formula (⌈2N/3⌉+1)?
+5. Can you describe the five epoch-boundary events in §12.1 in order?
+6. Can you state the six stage-gate stages in §13 in order?
+7. Can you state the five regulatory anchors for this track?
+8. Can you state the `state_code` enum values (REJECTED=0, ACCEPTED=1, CANCELLED=3, STUCK=5)?
+9. Can you explain what `anchor_tx_id=null` means for evidence admissibility?
+10. Can you explain the difference between `DriftScore` and `ValidatorUptimeSLO`?
+11. Can you name the minimum retention period for a `SlashingLedger` entry?
+12. Can you explain what `EpochRetroAttestation` is and when it is required?
+13. Can you define `DoubleSignGuard` and explain its sovereign role?
+14. Can you describe the escalation path when `CASE_ELEVATED` is opened in Sentinel?
+15. Can you explain what the Bond of Honour requires of an Associate-tier operator?
+16. Can you state which concept governs disaster recovery (ConsensusReplay and CheckpointManifest)?
+17. Can you define `ValidatorDossier` and explain its MAS Notice PSN02 obligation?
+18. Can you name three fail patterns from §15.3 that will place a response below the pass threshold?
+
 *End of handbook.*

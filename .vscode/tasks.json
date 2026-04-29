@@ -1,4 +1,4 @@
-﻿{
+{
 	"version": "2.0.0",
 	"tasks": [
 		{
@@ -2737,6 +2737,47 @@
 				"-NoProfile",
 				"-Command",
 				"$root = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:18083/; $health = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:18083/health; Write-Output \"ROOT_HTTP:$($root.StatusCode)\"; Write-Output \"HEALTH_HTTP:$($health.StatusCode)\"; Write-Output $health.Content"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "acr-build-ncd-portal-livefix2",
+			"type": "shell",
+			"command": "az",
+			"args": [
+				"acr",
+				"build",
+				"--registry",
+				"korenetsacr",
+				"--image",
+				"korenet/controlcenter:20260429-ncd-livefix2",
+				"--file",
+				"services/ncd-portal/Dockerfile",
+				"services/ncd-portal"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "rollout-ncd-portal-livefix2",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"kubectl -n default set image deployment/ncd-portal ncd-portal=korenetsacr.azurecr.io/korenet/controlcenter:20260429-ncd-livefix2; kubectl -n default rollout status deployment/ncd-portal --timeout=300s; kubectl -n default get deployment ncd-portal -o wide; kubectl -n default get pods -l app=ncd-portal -o wide"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "ncd-portal-post-rollout-logs",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"logs",
+				"deployment/ncd-portal",
+				"--tail=60"
 			],
 			"isBackground": false
 		}
