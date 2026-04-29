@@ -43,8 +43,7 @@ cronJob:
   command:
   - /bin/sh
   - -c
-  - "curl -sf -X POST http://credit-reconciler.korenet.svc.cluster.local:80/api/reconcile \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"\
-    action\": \"reconcile\", \"mode\": \"scheduled\"}'\n"
+  - "curl -sf http://credit-reconciler.korenet.svc.cluster.local:80/health"
   resources:
     limits:
       cpu: 2000m
