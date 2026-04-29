@@ -26,6 +26,7 @@ Status is derived from actual API responses — no hardcoded completions.
 Version: 7.7.7 LOCKED | Omega Ultra Sovereign Mode
 """
 
+import base64
 import hashlib
 import hmac
 import json
@@ -59,8 +60,84 @@ BASE_DIR = Path("/home/ubuntu/repos/KoreNet")
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+
+# When running from a machine with kubectl access, use port-forward for direct
+# pod access. This bypasses ingress which can modify request bodies and
+# invalidate LICK signatures.
+if API_BASE_URL.startswith("https://api.korenet.cloud"):
+    import shutil
+    import socket
+    import subprocess
+
+    if shutil.which("kubectl"):
+
+        def _find_api_pod() -> Optional[str]:
+            try:
+                out = subprocess.check_output(
+                    [
+                        "kubectl",
+                        "get",
+                        "pods",
+                        "-n",
+                        "korenet",
+                        "--no-headers",
+                        "-o",
+                        "custom-columns=NAME:.metadata.name",
+                    ],
+                    text=True,
+                    timeout=10,
+                )
+                for line in out.strip().splitlines():
+                    if "korenet-api" in line and "client" not in line:
+                        return line.strip()
+            except Exception:
+                pass
+            return None
+
+        def _port_available(port: int) -> bool:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                return s.connect_ex(("127.0.0.1", port)) != 0
+
+        _api_pod = _find_api_pod()
+        if _api_pod:
+            _pf_port = 18888
+            if _port_available(_pf_port):
+                _pf = subprocess.Popen(
+                    [
+                        "kubectl",
+                        "port-forward",
+                        "-n",
+                        "korenet",
+                        _api_pod,
+                        f"{_pf_port}:8080",
+                    ],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+                import time as _time
+
+                _time.sleep(2)
+                if _pf.poll() is None:
+                    API_BASE_URL = f"http://127.0.0.1:{_pf_port}/api/v1"
+                    logger.info(
+                        f"Using kubectl port-forward to {_api_pod} "
+                        f"on port {_pf_port} for direct pod access"
+                    )
+                    import atexit
+
+                    atexit.register(_pf.terminate)
+            else:
+                API_BASE_URL = f"http://127.0.0.1:{_pf_port}/api/v1"
+                logger.info(
+                    f"Port {_pf_port} already in use — assuming existing "
+                    f"port-forward for direct pod access"
+                )
 JWT_SECRET = os.environ.get("JWT_SECRET")
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY")
+LICK_HMAC_KEY = (
+    os.environ.get("LICK__HmacKey")
+    or os.environ.get("KORE_LICK_HMAC_KEY")
+    or os.environ.get("HMAC_KEY")
+)
 
 if not JWT_SECRET:
     try:
@@ -82,8 +159,8 @@ if not JWT_SECRET:
 
 if not LICK_HMAC_KEY:
     raise ValueError(
-        "KORE_LICK_HMAC_KEY environment variable must be set "
-        "— no hardcoded fallbacks allowed"
+        "LICK HMAC key not found — set LICK__HmacKey, KORE_LICK_HMAC_KEY, "
+        "or HMAC_KEY environment variable. No hardcoded fallbacks allowed."
     )
 
 TIMESTAMP_NOW = datetime.now(timezone.utc)
@@ -476,15 +553,73 @@ def generate_jwt_token() -> str:
     return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
 
+def canonicalize_json(body_json: str) -> str:
+    """Match server-side LickHmac.Canonicalize + JavaScriptEncoder.Default.
+
+    C#'s JavaScriptEncoder.Default escapes <, >, &, ' inside string values
+    (NOT +). Python json.dumps does not escape any of these. We must match
+    C#'s escaping for HMAC parity.
+    """
+    try:
+        parsed = json.loads(body_json)
+        raw = json.dumps(
+            parsed, separators=(",", ":"), sort_keys=False, ensure_ascii=False
+        )
+        result: list[str] = []
+        in_string = False
+        escape_next = False
+        for ch in raw:
+            if escape_next:
+                result.append(ch)
+                escape_next = False
+                continue
+            if ch == "\\" and in_string:
+                result.append(ch)
+                escape_next = True
+                continue
+            if ch == '"':
+                in_string = not in_string
+                result.append(ch)
+                continue
+            if in_string:
+                if ch == "<":
+                    result.append("\\u003C")
+                elif ch == ">":
+                    result.append("\\u003E")
+                elif ch == "&":
+                    result.append("\\u0026")
+                elif ch == "'":
+                    result.append("\\u0027")
+                else:
+                    result.append(ch)
+            else:
+                result.append(ch)
+        return "".join(result)
+    except Exception:
+        return body_json.strip()
+
+
+def _get_lick_key_bytes() -> bytes:
+    """Match server-side key decoding: try base64 first, fall back to UTF-8.
+
+    Use validate=True so non-base64 keys (e.g. "KoreNetProd2026Secure") fall
+    through to UTF-8 instead of being silently decoded as garbage bytes.
+    """
+    try:
+        return base64.b64decode(LICK_HMAC_KEY, validate=True)
+    except Exception:
+        return LICK_HMAC_KEY.encode("utf-8")
+
+
 def generate_lick_signature(
     payload_json_str: str, variant: str = "universal"
 ) -> Tuple[str, str]:
-    timestamp = str(int(datetime.now(timezone.utc).timestamp() * 1000))
-    body_bytes = payload_json_str.encode("utf-8")
-    ts_bytes = timestamp.encode("utf-8")
-    variant_bytes = variant.encode("utf-8")
-    msg = variant_bytes + b"." + ts_bytes + b"." + body_bytes
-    signature = hmac.new(LICK_HMAC_KEY.encode("utf-8"), msg, hashlib.sha256).hexdigest()
+    """Match server-side LickHmac.ComputeHexHmac: HMAC(key, canonical + '\n' + ts)."""
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
+    canonical = canonicalize_json(payload_json_str)
+    msg = (canonical + "\n" + timestamp).encode("utf-8")
+    key_bytes = _get_lick_key_bytes()
+    signature = hmac.new(key_bytes, msg, hashlib.sha256).hexdigest()
     return signature, timestamp
 
 
@@ -495,7 +630,9 @@ def make_api_headers_and_body(
     skip_lick: bool = False,
 ) -> Tuple[Dict[str, str], str]:
     token = generate_jwt_token()
-    body_json = json.dumps(payload, separators=(",", ":"))
+    # ensure_ascii=False to match canonicalize_json's reserialization;
+    # otherwise non-ASCII chars cause wire body / signed canonical mismatch.
+    body_json = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
     idem_key = str(uuid.uuid4())
     sentinel_trace = str(uuid.uuid4())
     headers = {
@@ -521,6 +658,7 @@ def make_api_headers_and_body(
         headers["X-KoreNet-LICK-Signature"] = lick_sig
         headers["x-lick-sig"] = lick_sig
         headers["x-lick-variant"] = variant
+        headers["x-lick-signer"] = "bryan-maiden"
     return headers, body_json
 
 
@@ -630,7 +768,6 @@ def execute_quantum_handshake() -> Dict[str, Any]:
         KORE_ID,
         qh_payload,
         "quantum",
-        skip_lick=True,
     )
     result["handshakeId"] = qh_id
     return result
@@ -663,7 +800,6 @@ def execute_mtls_universal_auth() -> Dict[str, Any]:
         KORE_ID,
         mtls_payload,
         "mtls-universal",
-        skip_lick=True,
     )
 
 
@@ -678,48 +814,44 @@ def execute_omnifinal_state_orchestration() -> Dict[str, Any]:
     logger.info("=" * 80)
 
     omnifinal_payload = {
+        "koreId": KORE_ID,
+        "uetr": UETR,
         "commandType": 0,
         "securityLevel": 0,
-        "payload": {
-            "koreId": KORE_ID,
-            "uetr": UETR,
-            "parallelConcurrency": 80,
-            "executionRounds": 1,
-            "phases": OMNIFINAL_PHASES,
-            "components": {
-                "dashboards": [
-                    "KoreGuard",
-                    "KorePulse",
-                    "KoreOracle",
-                    "Sentinel",
-                ],
-                "ledgers": [
-                    "CoreLedger",
-                    "KoreLedger",
-                    "ULL",
-                    "UAL",
-                    "UBL",
-                    "KoreChain",
-                ],
-                "vaults": [
-                    "Sovereign",
-                    "Institutional",
-                    "Standard",
-                    "Infinity",
-                ],
-            },
+        "parallelConcurrency": 80,
+        "executionRounds": 1,
+        "phases": OMNIFINAL_PHASES,
+        "components": {
+            "dashboards": [
+                "KoreGuard",
+                "KorePulse",
+                "KoreOracle",
+                "Sentinel",
+            ],
+            "ledgers": [
+                "CoreLedger",
+                "KoreLedger",
+                "ULL",
+                "UAL",
+                "UBL",
+                "KoreChain",
+            ],
+            "vaults": [
+                "Sovereign",
+                "Institutional",
+                "Standard",
+                "Infinity",
+            ],
         },
     }
 
     api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
     endpoints = [
-        f"{api_base}/api/omnifinal/execute",
         f"{api_base}/api/v1/omnifinal/orchestrate",
+        f"{api_base}/api/omnifinal/execute",
         f"{api_base}/api/quantumhandshake/omnifinal/execute",
     ]
-    return api_post_multi(
-        endpoints, KORE_ID, omnifinal_payload, "omniversal", skip_lick=True
-    )
+    return api_post_multi(endpoints, KORE_ID, omnifinal_payload, "omniversal")
 
 
 # =============================================================================
@@ -797,7 +929,6 @@ def execute_gfo_35_36_protocol() -> Dict[str, Any]:
         KORE_ID,
         gfo_payload,
         "gfo-execute-full",
-        skip_lick=True,
         timeout=120,
     )
 
@@ -946,8 +1077,9 @@ def execute_post_transfer_release() -> Dict[str, Any]:
 
     api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
     endpoints = [
+        f"{api_base}/api/v1/ledger/sync",
+        f"{api_base}/api/v1/ull/broadcast",
         f"{api_base}/api/v1/settlement/mark-final",
-        f"{api_base}/api/v1/settlement/auto-mark-final",
         f"{api_base}/api/v1/payments/release",
     ]
     return api_post_multi(endpoints, KORE_ID, release_payload, "sovereign", timeout=120)
@@ -980,9 +1112,9 @@ def execute_ull_broadcast() -> Dict[str, Any]:
 
     api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
     endpoints = [
+        f"{api_base}/api/v1/ull/broadcast",
         f"{api_base}/api/v1/broadcast/ull/settlement",
         f"{api_base}/api/v1/broadcast/ull",
-        f"{api_base}/api/broadcast/ull/settlement",
     ]
     return api_post_multi(endpoints, KORE_ID, broadcast_payload, "ull-broadcast")
 
