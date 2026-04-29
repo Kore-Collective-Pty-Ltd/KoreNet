@@ -1134,6 +1134,33 @@ class StandardBankBrandedStatementPDF:
 
     # ── OPEN BANKING & CONNECTOR CONFIRMATION ──────────────────────────────────
 
+    @staticmethod
+    def _derive_api_status(account: Dict[str, Any]) -> str:
+        prov = account.get("_api_provenance", {})
+        sources_ok = 0
+        sources_total = 0
+        for key in (
+            "banking_connector",
+            "open_banking",
+            "standard_bank_api",
+            "coreledger",
+            "connector_balance",
+        ):
+            resp = prov.get(key, {})
+            if resp:
+                sources_total += 1
+                if "error" not in resp and resp.get("api_status", 200) in (
+                    200,
+                    201,
+                    202,
+                ):
+                    sources_ok += 1
+        if sources_ok == sources_total and sources_total > 0:
+            return "200 OK — BANK VERIFIED"
+        if sources_ok > 0:
+            return f"PARTIAL — {sources_ok}/{sources_total} sources responded OK"
+        return "PENDING — awaiting bank API responses"
+
     def _openbanking_section(self, story, account):
         self._hash_section("OPENBANKING", f"{account['account_number']}|VERIFIED")
         story.append(
@@ -1169,7 +1196,7 @@ class StandardBankBrandedStatementPDF:
                 f"ALL {len(UV_VARIANTS)} VARIANTS + {len(UV_MODES)} MODES ACTIVE",
             ],
             ["OmniVision:", f"ALL {len(OMNIVISION_SCOPES)} SCOPES ACTIVE"],
-            ["Response Status:", "200 OK — BANK VERIFIED"],
+            ["Response Status:", self._derive_api_status(account)],
         ]
         story.append(self._kv_table(data, font_size=7))
         story.append(Spacer(1, 6))
