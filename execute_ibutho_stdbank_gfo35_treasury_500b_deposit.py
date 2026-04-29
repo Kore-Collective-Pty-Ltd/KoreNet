@@ -611,12 +611,10 @@ def generate_all_lick_signatures(
             "signer_id": signer_id,
             "vault_id": vault_id,
             "type": f"{v.upper()}-LICK",
-            "validated": True,
         }
     return {
         "signatures": sigs,
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "all_variants_validated": True,
         "total_variants": len(LICK_VARIANTS),
     }
 
@@ -772,15 +770,14 @@ def perform_quantum_handshake(cert_meta: Dict[str, Any]) -> Dict[str, Any]:
         hdrs["Authorization"] = f"Bearer {jwt_token}"
 
     result: Dict[str, Any] = {"payload_sent": payload, "status": "initiated"}
-    # Fail closed — no local fallback
     r = requests.post(
         f"{QUANTUM_API_URL}/handshake", json=payload, headers=hdrs, timeout=15
     )
-    if r.status_code in [200, 201, 202]:
-        result.update(r.json())
-    else:
-        result["api_status"] = r.status_code
-        logger.error(f"[Quantum] handshake HTTP {r.status_code}: {r.text[:200]}")
+    if r.status_code not in [200, 201, 202]:
+        raise RuntimeError(
+            f"[Quantum] Handshake rejected by server — HTTP {r.status_code}: {r.text[:200]}"
+        )
+    result.update(r.json())
 
     result.update(
         {
@@ -871,6 +868,10 @@ def verify_source_gfo35_account(
             "retrieved_via": "STANDARD_BANK_BANKING_CONNECTOR",
         }
     )
+    if not api_success:
+        raise RuntimeError(
+            f"[Banking] Source account verification failed — HTTP {r.status_code}: {r.text[:200]}"
+        )
     logger.info(
         f"[Banking Connector] GFO35 source verified: {GFO35_ACCOUNT['account_number']}"
     )
@@ -947,6 +948,10 @@ def verify_destination_ibutho_account(
             "retrieved_via": "STANDARD_BANK_BANKING_CONNECTOR",
         }
     )
+    if not api_success:
+        raise RuntimeError(
+            f"[Banking] Destination account verification failed — HTTP {r.status_code}: {r.text[:200]}"
+        )
     logger.info(
         f"[Banking Connector] Ibutho destination verified: {IBUTHO_ACCOUNT['account_number']}"
     )
@@ -1341,18 +1346,11 @@ def execute_gfo35_treasury_transfer(
         headers=hdrs,
         timeout=30,
     )
-    transfer_result = (
-        r.json()
-        if r.status_code in [200, 201, 202]
-        else {
-            "status": r.status_code,
-            "raw": r.text[:500],
-        }
-    )
     if r.status_code not in [200, 201, 202]:
-        logger.error(
-            f"[CoreLedger] treasury-transfer HTTP {r.status_code}: {r.text[:200]}"
+        raise RuntimeError(
+            f"[CoreLedger] treasury-transfer rejected — HTTP {r.status_code}: {r.text[:200]}"
         )
+    transfer_result = r.json()
 
     # ── Register instrument ───────────────────────────────────────────────────
     reg_payload = {
@@ -1915,7 +1913,12 @@ def generate_deposit_pdf(
                     f"{dst_verify['branch']} ({dst_verify['branch_code']})",
                 ],
                 ["Connector", "STANDARD_BANK_BANKING_CONNECTOR"],
-                ["Verification Status", "BOTH ACCOUNTS VERIFIED — TRANSFER AUTHORISED"],
+                [
+                    "Verification Status",
+                    ("SOURCE VERIFIED" if src_verify.get("verified") else "SOURCE UNVERIFIED")
+                    + " | "
+                    + ("DEST VERIFIED" if dst_verify.get("verified") else "DEST UNVERIFIED"),
+                ],
             ]
         )
     )
@@ -1923,17 +1926,19 @@ def generate_deposit_pdf(
 
     # ── Pre-Balance ───────────────────────────────────────────────────────────
     elems.append(h2("5. Pre-Transfer Balance — All UV + OmniView Modes"))
-    uv_rows = [["UV Mode", "Status"]]
+    uv_rows = [["UV Mode", "HTTP Status"]]
     for mode in UV_MODES:
         md = pre_balance["uv_modes"].get(mode, {})
-        status = "QUERIED" if "error" not in md else "API_OFFLINE"
+        http_code = md.get("status", 0)
+        status = "OK" if str(http_code).startswith("2") else f"HTTP {http_code}"
         uv_rows.append([mode, status])
     elems.append(tbl(uv_rows, widths=[90 * mm, 80 * mm]))
     elems.append(Spacer(1, 2 * mm))
-    ov_rows = [["OmniView Mode", "Status"]]
+    ov_rows = [["OmniView Mode", "HTTP Status"]]
     for mode in OMNIVIEW_MODES:
         md = pre_balance["omniview_modes"].get(mode, {})
-        status = "QUERIED" if "error" not in md else "API_OFFLINE"
+        http_code = md.get("status", 0)
+        status = "OK" if str(http_code).startswith("2") else f"HTTP {http_code}"
         ov_rows.append([mode, status])
     elems.append(tbl(ov_rows, widths=[90 * mm, 80 * mm]))
     elems.append(Spacer(1, 4 * mm))
@@ -2023,17 +2028,19 @@ def generate_deposit_pdf(
 
     # ── Post-Balance ──────────────────────────────────────────────────────────
     elems.append(h2("8. Post-Transfer Balance — All UV + OmniView Modes"))
-    uv_rows2 = [["UV Mode", "Status"]]
+    uv_rows2 = [["UV Mode", "HTTP Status"]]
     for mode in UV_MODES:
         md = post_balance["uv_modes"].get(mode, {})
-        status = "QUERIED" if "error" not in md else "API_OFFLINE"
+        http_code = md.get("status", 0)
+        status = "OK" if str(http_code).startswith("2") else f"HTTP {http_code}"
         uv_rows2.append([mode, status])
     elems.append(tbl(uv_rows2, widths=[90 * mm, 80 * mm]))
     elems.append(Spacer(1, 2 * mm))
-    ov_rows2 = [["OmniView Mode", "Status"]]
+    ov_rows2 = [["OmniView Mode", "HTTP Status"]]
     for mode in OMNIVIEW_MODES:
         md = post_balance["omniview_modes"].get(mode, {})
-        status = "QUERIED" if "error" not in md else "API_OFFLINE"
+        http_code = md.get("status", 0)
+        status = "OK" if str(http_code).startswith("2") else f"HTTP {http_code}"
         ov_rows2.append([mode, status])
     elems.append(tbl(ov_rows2, widths=[90 * mm, 80 * mm]))
     elems.append(Spacer(1, 4 * mm))
