@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
+using ComprehensiveSettlementRequestModel = KoreNet.API.Models.ComprehensiveSettlementRequest;
+using ComprehensiveSettlementResultModel = KoreNet.API.Models.ComprehensiveSettlementResult;
 // using LICK.Module.Services;
 // using LICK.Module.Abstractions;
 using global::Common.Fabric.Services;
@@ -18,6 +20,7 @@ namespace KoreNet.API.Controllers
         private readonly IClaimProcessingWorkflowService _claimWorkflowService;
         private readonly IInsuranceWrapService _insuranceWrapService;
         private readonly IAtomicSettlementService _atomicSettlementService;
+        private readonly ISettlementOrchestrator _settlementOrchestrator;
         private readonly IKoreNationGovernanceService _governanceService;
         // private readonly IEnhancedQuantumComplianceEngine _qceEngine;
         // private readonly IULLAggregationOperators _ullOperators;
@@ -27,6 +30,7 @@ namespace KoreNet.API.Controllers
             IClaimProcessingWorkflowService claimWorkflowService,
             IInsuranceWrapService insuranceWrapService,
             IAtomicSettlementService atomicSettlementService,
+            ISettlementOrchestrator settlementOrchestrator,
             IKoreNationGovernanceService governanceService,
             // IEnhancedQuantumComplianceEngine qceEngine,
             // IULLAggregationOperators ullOperators,
@@ -35,6 +39,7 @@ namespace KoreNet.API.Controllers
             _claimWorkflowService = claimWorkflowService;
             _insuranceWrapService = insuranceWrapService;
             _atomicSettlementService = atomicSettlementService;
+            _settlementOrchestrator = settlementOrchestrator;
             _governanceService = governanceService;
             // _qceEngine = qceEngine;
             // _ullOperators = ullOperators;
@@ -85,13 +90,19 @@ namespace KoreNet.API.Controllers
 
                 var poolResult = new { Scope = "MASL_PROCESSED", AssetLiquidity = new Dictionary<string, double> { { "USD", (double)(request.ObligeeAmount + request.LenderAmount) } } };
 
-                var atomicSettlementResult = await _atomicSettlementService.ExecuteAtomicSettlementAsync(
-                    new AtomicSettlementExecutionRequest
+                var orchestratorResult = await _settlementOrchestrator.ExecuteAsync(
+                    new ComprehensiveSettlementRequestModel
                     {
                         SettlementId = request.ClaimId,
-                        ObligeeAmount = request.ObligeeAmount,
-                        LenderAmount = request.LenderAmount,
-                        Currency = request.Currency
+                        TotalAmount = request.ObligeeAmount + request.LenderAmount,
+                        Currency = request.Currency,
+                        SettlementType = "ATOMIC",
+                        RequireAtomicSettlement = true,
+                        TransactionReferences = new System.Collections.Generic.List<string> { request.ClaimId },
+                        RunReconciliation = true,
+                        GenerateReports = true,
+                        IncludeProofOfReserves = true,
+                        IncludeCertificates = true
                     });
 
                 var insuranceWrapResult = await _insuranceWrapService.ProcessClaimAsync(
@@ -118,8 +129,10 @@ namespace KoreNet.API.Controllers
                         totalLiquidity = poolResult?.AssetLiquidity?.Values?.Sum() ?? 0
                     },
                     atomicSettlement = new {
-                        transactionId = atomicSettlementResult.TransactionId,
-                        status = atomicSettlementResult.Status
+                        settlementId = orchestratorResult.SettlementId,
+                        status = orchestratorResult.Status,
+                        ledgersSettled = orchestratorResult.LedgerResults.Count,
+                        success = orchestratorResult.Success
                     },
                     insuranceWrap = new {
                         status = insuranceWrapResult.Success ? "SUCCESS" : "FAILED",

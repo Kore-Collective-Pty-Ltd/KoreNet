@@ -111,6 +111,8 @@
 !Sentinel.ForceClear/**
 !Sentinel.ForceClear.Service/
 !Sentinel.ForceClear.Service/**
+!Sentinel.ForceClear.Engine/
+!Sentinel.ForceClear.Engine/**
 !IFICH.Module/
 !IFICH.Module/**
 !KoreNet.AccountsOrchestrator.Module/
