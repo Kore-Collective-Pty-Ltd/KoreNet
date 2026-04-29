@@ -349,18 +349,38 @@ Each active case presents a production-faithful scenario in the Validator Operat
 
 ## 5. Self-Study Cases (C-11 — C-20)
 
+*Self-study cases are not graded but may be discussed in the viva. Associate-level candidates are expected to name the sovereign concept, identify the relevant artefacts, and state the correct escalation path. Extended analysis is not required at this tier.*
+
 ### C-11 — Self-Study: `CheckpointManifest` in `KoreChain`
 
-**Scenario brief.** A `CheckpointManifest` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *IOSCO Principles for the oversight of ETN/ETP markets*.  The applicable pillar is *'Validator observability — DriftScore, QuestLedger.'*.
+**Track.** Validator Operations | **Level.** Associate | **Module.** `KoreChain` | **Concept.** `CheckpointManifest`
 
-**Self-study tasks.**
+**Scenario.** The `CheckpointManifest` for epoch 55 is written to KoreChain. A review reveals that three validators had DriftScore readings above the alert threshold at the time of checkpoint creation, but no QuestLedger entries were raised. An IOSCO inspection report has cited this observability gap.
 
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
+**Candidate brief.** You are a Validator Operations associate. The IOSCO inspector has cited missing QuestLedger entries and is requesting an evidence package. Name the sovereign pillar, the evidence required, and the escalation path.
 
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+**Regulatory context.** IOSCO Principles for the oversight of ETN/ETP markets. Doctrinal pillar: *'Validator observability — DriftScore, QuestLedger.'*
+
+**Model defence path.** (1) Name the pillar: *'Validator observability — DriftScore, QuestLedger'* — DriftScore readings must be reflected in QuestLedger. (2) Name the evidence required: the `CheckpointManifest` anchor reference, the DriftScore records for the three validators, and the QuestLedger audit log. (3) State the escalation path: open a Sentinel case and escalate to the Sovereign Auditor; the operator does not self-resolve the IOSCO gap. (4) State the retention period: all evidence is retained for a minimum of 2555 days under the IOSCO inspection requirement.
+
+**Panel brief — targeted questions.**
+
+- What does `DriftScore` measure in the Validator Operations track?
+- Name the pillar that requires QuestLedger entries to be raised when DriftScore exceeds the threshold.
+- What is the minimum retention period for IOSCO inspection evidence?
+
+**Rubric.**
+
+| Criterion | Marks |
+|---|---:|
+| Correct identification of the sovereign conflict or gap | 4 |
+| Correct escalation procedure cited | 3 |
+| Regulatory anchor correctly applied | 3 |
+| Evidence artefacts correctly specified | 3 |
+| Bond of Honour obligations addressed | 2 |
+| **Total** | **15** |
+
+---
 
 
 ### C-12 — Self-Study: `BondSlashSchedule` in `KoreMesh (validator transport)`

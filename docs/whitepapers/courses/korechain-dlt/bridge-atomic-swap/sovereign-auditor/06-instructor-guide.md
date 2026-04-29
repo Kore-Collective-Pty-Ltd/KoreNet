@@ -175,17 +175,111 @@ Faculty entitlements are issued by the Academy Registrar and reviewed quarterly.
 **Faculty notes.** Teach handbook §4.1 (KoreBridge) and §5.10–11 (`FeeRouter`, `BridgeAttestation`). Lab exercise L-13. Case defence preparation with C-13. Conclude with doctrinal pillar re-statement from §2.
 
 
-#### Week 14: Assessment Preparation & Mock Examination
+#### Week 14: Assessment Preparation and Mock Examination (Paper 1)
 
 | Session | Duration | Content | Artefact |
 |---|---|---|---|
-| Lecture | 4h | Assessment Preparation & Mock Examination | Handbook §4.2 |
-| Lab | 4h | L-22 — `SwapRefundPath` | Exercise evidence bundle |
-| Case/Seminar | 5h | C-22 case defence preparation | Casebook entry |
+| Lecture | 4h | Mock examination preparation — pillar and enum re-drill | Handbook §13–14 |
+| Lab | 4h | Practice evidence bundle assembly under timed conditions | Lab evidence bundle |
+| Assessment | 3h | Mock examination Paper 1 (closed-book, invigilated) | Mock exam Paper 1 |
 
-**Faculty notes.** Full mock examination sitting (3 hours, closed-book). Debrief and feedback. Viva practice with C-08 through C-10. No new material.
+**Faculty notes.** Full mock examination sitting (3 hours, closed-book). Recite Bond of Honour at start. No new material. On completion, collect all papers. Do not discuss answers until feedback session in week 20.
 
+---
 
+#### Week 15: Finding Severity Matrix and Override Conditions
+
+| Session | Duration | Content | Artefact |
+|---|---|---|---|
+| Lecture | 4h | Finding severity matrix — all categories, all override conditions | Handbook §8 |
+| Lab | 4h | L-12 — Finding Classification exercise (sovereign auditor tier) | Lab exercise L-12 evidence |
+| Case/Seminar | 5h | Debrief Paper 1 Part A (short-answer marks) and P2-B.01 scenario | Mock exam feedback form |
+
+**Faculty notes.** Teach the full severity matrix from handbook §8 — all finding categories in one session, with the override conditions for each. Common failure point: candidates know the base severity but not the override trigger conditions. Run L-12 (finding classification exercise) under time pressure. In the seminar, debrief only the Paper 1 Part A marks (not scenarios yet — those come in week 20). Work through P2-B.01 as a class exercise, tracing the anchor gap times for each of the 14 records.
+
+---
+
+#### Week 16: Distinction Competency Framework and Opinion Formation
+
+| Session | Duration | Content | Artefact |
+|---|---|---|---|
+| Lecture | 4h | Distinction competency framework — §15 signals; opinion formation — §5.5 | Handbook §15, §5.5 |
+| Lab | 4h | L-13 — Opinion Formation exercise (sovereign auditor tier) | Lab exercise L-13 evidence |
+| Case/Seminar | 5h | Adversarial viva practice — C-11, C-12, C-13 | Casebook C-11 to C-13 |
+
+**Faculty notes.** Teach distinction vs. pass-level response characteristics from handbook §15. Common failure point: candidates describe the opinion-formation table correctly but apply it incorrectly under examination pressure when finding severity combinations are unusual. L-13 requires the candidate to draft the executive summary section of a Board report — mark against the rubric from L-13 in the lab runbook. Adversarial viva practice means the panel challenges every assertion the candidate makes; the candidate must hold ground with doctrine, not opinion.
+
+---
+
+#### Week 17: Cross-Module Evidence Dependencies and WitnessCommittee Depth
+
+| Session | Duration | Content | Artefact |
+|---|---|---|---|
+| Lecture | 4h | Cross-module evidence dependencies — handbook §17 | Handbook §17 |
+| Lab | 4h | L-14 — WitnessCommittee Verification exercise (sovereign auditor tier) | Lab exercise L-14 evidence |
+| Case/Seminar | 5h | Case defence C-14, C-15, C-16 — introduce P2-C artefacts | Casebook; mock exam artefacts |
+
+**Faculty notes.** Teach handbook §17 — cross-module dependency graph for Bridge & Atomic Swap. Candidates must be able to state which evidence from which module is required to close a finding in any other module. L-14 focuses on WitnessCommittee anomaly detection (zero-sig, partial-quorum, out-of-roster). In the seminar, introduce the three Paper 2 artefact inspection records from P2-C; discuss each in the context of cross-module evidence. Do not reveal model answers.
+
+---
+
+#### Week 18: Mock Examination Preparation and Full Revision
+
+| Session | Duration | Content | Artefact |
+|---|---|---|---|
+| Lecture | 4h | All-pillar revision session — candidates lead | Handbook (all sections) |
+| Lab | 4h | L-15 — LICK Chain Integrity exercise (sovereign auditor tier) | Lab exercise L-15 evidence |
+| Case/Seminar | 5h | C-17, C-18 case defence; mock viva panel simulation | Casebook C-17 to C-18 |
+
+**Faculty notes.** Candidate-led revision: faculty facilitate, candidates present one sovereign pillar each from handbook §2. Do not correct errors immediately — let other candidates challenge first. L-15 (LICK chain integrity) under strict time conditions. The mock viva panel in the seminar should involve an external faculty member if available; this is the most realistic mock viva candidates will have before the live sitting. Flag any candidate who cannot define all four APO states in sequence.
+
+---
+
+#### Week 19: Mock Examination — Full Sitting (Paper 2)
+
+| Session | Duration | Content | Artefact |
+|---|---|---|---|
+| Assessment | 3h 30m | Mock examination Paper 2 (closed-book, invigilated) | Mock exam Paper 2 |
+| Debrief | 1h | Immediate post-exam reflection (non-scored) | Faculty observation notes |
+
+**Faculty notes.** Full Paper 2 mock sitting under live-examination conditions: 3 hours 30 minutes, closed-book, Bond of Honour recited. The immediate post-exam 1-hour reflection (not scored) allows candidates to articulate their thinking while fresh — faculty note observations but do not provide marks or model answers. Collect all papers. Written feedback returned in week 20.
+
+---
+
+#### Week 20: Feedback Integration and Targeted Remediation
+
+| Session | Duration | Content | Artefact |
+|---|---|---|---|
+| Individual feedback | 1h per candidate | Written and oral feedback on Paper 1 and Paper 2 | Annotated marked papers |
+| Group debrief | 2h | Common gaps identified across the cohort | Faculty gap analysis |
+| Remediation | 2h | Targeted re-teaching of identified gap areas | Handbook; Lab |
+
+**Faculty notes.** Return marked papers with written annotations. Oral feedback sessions are individual and confidential. Group debrief identifies common gaps without naming individual candidates. Remediation sessions focus on the top three gaps from marking — typically: (a) override condition triggers, (b) opinion formation under compound findings, and (c) regulatory anchor specificity. Candidates who scored below 75% on both papers receive a mandatory one-to-one remediation plan before the live sitting is approved.
+
+---
+
+#### Week 21: Final Examination Preparation and Mock Viva Panel
+
+| Session | Duration | Content | Artefact |
+|---|---|---|---|
+| Lecture | 2h | Final pillar and enum re-drill — all canonical values | Handbook §18 pre-examination checklist |
+| Mock viva panel | 3h (cohort) | Full mock viva using C-01 to C-20 — panel selects | Casebook |
+| Preparation | 2h | Candidate self-directed revision | Handbook, lab notes |
+
+**Faculty notes.** The §18 pre-examination checklist (18 items, all canonical answers) should be completed by each candidate in writing and submitted to faculty for review — not marked, but used as a diagnostic. The mock viva panel should select cases from C-11 to C-20 preferentially: these are the cases where candidates are weakest. Panel members should push to distinction-level questions on finding classification and opinion formation. Any candidate who cannot hold a complete LICK chain integrity explanation must be flagged for remediation before the live sitting.
+
+---
+
+#### Week 22: Live Examination Sitting
+
+| Session | Duration | Content | Artefact |
+|---|---|---|---|
+| Examination | 3h (written) | Live examination — Part A, Part B, Part C, Part D | Examination booklet |
+| Viva | 20–30 min per candidate | Live viva defence — panel-selected cases | Casebook |
+
+**Faculty notes.** Live examination administered under Kore Academy examination regulations. Faculty are invigilators only during the written paper; no assistance of any kind may be given. Bond of Honour recited at the start of both the written paper and the viva. Viva panel must include at least one member who has not taught this candidate. Results submitted to the Board of Examiners within 10 working days. The credential is issued only after the Board of Examiners has reviewed and ratified the results.
+
+---
 
 ## 5. Pedagogical Notes — Module by Module
 
@@ -247,6 +341,54 @@ The teaching emphasis for `KoreNation (corridor plane)` is on `ClaimProofWindow`
 **Common confusion.** Candidates often conflate `ClaimProofWindow` with `ReentrancyGuard` because both appear in `KoreNation (corridor plane)`. A side-by-side comparison using the data model from handbook §4.4.3 resolves this. `ClaimProofWindow` is: *Window within which claim proofs must be presented.*  `ReentrancyGuard` is: *Defence preventing re-entrant claim or refund attempts.*
 
 **Lab integration.** Exercise L-04 directly tests `ClaimProofWindow` in `KoreNation (corridor plane)`. Faculty should reference the lab evidence during the lecture to pre-orient candidates.
+
+
+### 5.5 Sovereign Auditor Tier — Auditor Independence
+
+The sovereign auditor tier introduces competencies that go beyond operational knowledge. The central competency is **auditor independence**: the ability to form and hold a sovereign judgement under institutional pressure. Faculty must teach this as a professional discipline, not as a procedural rule.
+
+**Core teaching points.**
+
+1. The Bond of Honour is not a formality. It is the instrument that gives the Sovereign Auditor standing to override Board pressure, management instruction, and peer influence. Faculty must teach the Bond as a professional obligation with real consequences.
+2. An opinion once formed is sovereign. A Sovereign Auditor who changes an opinion because of Board pressure — not because new evidence has been produced — has violated the Bond. Candidates must understand this distinction precisely.
+3. The distinction between a finding revision (new evidence) and a finding capitulation (institutional pressure) must be drilled explicitly. Use C-19 as the primary case study.
+
+**Recommended discussion prompt.** *"The Board wants you to change a SEV-2 finding to a SEV-3. They have provided a written direction signed by two Board members. What do you do and why?"* A distinction answer: declines to change the finding; documents the written direction in working papers and Board Audit Report; cites the Bond of Honour and the independence doctrine from handbook §3; notes that a written direction is not new evidence. A pass answer: declines the change but does not fully explain the documentation obligation. A fail answer: changes the finding or hedges.
+
+**Common confusion.** Candidates often confuse the ProofRevocation process (legitimate sovereign mechanism for changing a record with Board resolution + Sovereign Auditor counter-signature) with a Board direction to the Sovereign Auditor to change a finding. These are structurally different: ProofRevocation is a sovereign process with its own legitimacy criteria; a Board direction is not a finding-classification mechanism.
+
+**Lab integration.** L-13 (Opinion Formation) and L-14 (WitnessCommittee Verification) are the primary labs for this competency. Faculty should pause the debrief after L-13 and explicitly ask: "If the Board told you to change this opinion, what would you do?"
+
+
+### 5.6 Sovereign Auditor Tier — LICK Chain Verification
+
+LICK chain verification is a technical competency unique to the sovereign auditor tier. Faculty without a technical background should read handbook §12 and the L-15 lab runbook in full before teaching this module.
+
+**Core teaching points.**
+
+1. Two LICK anomaly types: below-floor signing (`INTEGRITY-FAILURE:BELOW_FLOOR`) and chain break (`INTEGRITY-FAILURE:CHAIN_BREAK`). Both are SEV-1 but have different remediation paths.
+2. Below-floor: the signing algorithm is weaker than HMAC-SHA256. The chain is intact; the record is untrustworthy. Remediation: re-sign at or above HMAC-SHA256 and re-anchor.
+3. Chain break: the `prev_record_hash` in the current record does not match the computed hash of the previous record. The chain continuity is broken. Remediation: re-build the chain from the last known good anchor point and re-anchor all affected records.
+4. The LICK floor is HMAC-SHA256. The sovereign ceiling is RSA-4096 HSM. Between floor and ceiling, `ECDSA_P256` and `RSA_2048` are valid.
+
+**Recommended discussion prompt.** *"You find a record signed with ECDSA-SHA1. Is that a LICK violation? Why or why not?"* A distinction answer: ECDSA-SHA1 uses the SHA-1 hash function, which is weaker than the SHA-256 requirement embedded in the LICK floor; the signing algorithm is below floor; this is an INTEGRITY-FAILURE:BELOW_FLOOR. A pass answer identifies it as a violation but may not name the sub-classification. A fail answer says ECDSA is acceptable without checking the hash function.
+
+**Lab integration.** L-15 (LICK Chain Integrity) is the primary lab. Faculty should have candidates verify a five-record chain manually before running the automated verification tool — this builds genuine understanding of what the tool is checking.
+
+
+### 5.7 Sovereign Auditor Tier — Cross-Module Opinion Integration
+
+The sovereign auditor is the only credential holder who must integrate findings across all four modules into a single opinion. This is the hardest competency in the track. Faculty must dedicate at least one full seminar per cohort to cross-module opinion formation.
+
+**Core teaching points.**
+
+1. A finding in KoreVault for a BridgeCustodyKey quorum failure must be cross-referenced against KoreChain anchor records, Fabric.Data FeeRouter records, and KoreBridge SwapState records to determine whether the quorum failure affected settled swaps.
+2. Cross-module compounding: a CUSTODY-BREACH in KoreVault + a WITNESS-BREACH-PARTIAL in KoreChain + ANCHOR-GAP in KoreChain for the same period is not three SEV-2 findings — it is a compounded finding set that changes the opinion class because the same underlying swap may have been processed without sovereign-valid evidence at three points in its lifecycle.
+3. The opinion formation table in handbook §5.5 takes inputs (finding counts by severity). The inputs must be correct before the table produces the correct opinion. Candidates who miscount findings produce the wrong opinion.
+
+**Recommended discussion prompt.** *"Your findings register has: two remediated SEV-1 findings; three open SEV-2 findings; one open SEV-3 finding. One of the open SEV-2 findings relates to the same swap as one of the remediated SEV-1 findings. What is the opinion class?"* A distinction answer: works through the table step by step; notes the cross-module link between the remediated SEV-1 and the open SEV-2; concludes qualified (open SEV-2 findings are material; no unresolved SEV-1; adverse threshold not reached); notes that the cross-module link does not change the opinion class but must be disclosed in the Board report as a compounding narrative.
+
+**Lab integration.** Handbook §14 (Worked Exemplar) is the primary reference. Faculty should use it as a teaching document in week 17, walking through each finding in the worked exemplar and tracing its cross-module dependencies before covering the opinion formation result.
 
 
 
@@ -345,6 +487,42 @@ Faculty calibrate marking against the following examples:
 | Names `PartialFillBuffer`, states definition, cites one anchor or pillar | Pass (≥75%) | Core understanding present; one element missing |
 | Names `PartialFillBuffer` but conflates with another concept | Marginal (55–74%) | Partial understanding; fails on precision |
 | Does not name `PartialFillBuffer` or names a placeholder | Fail (<55%) | Insufficient sovereign literacy |
+
+
+#### Calibration example 4: Finding severity with override condition (sovereign auditor tier)
+
+A candidate is asked to classify an ANCHOR-GAP where the gap is 72 minutes.
+
+| Response type | Mark band | Rationale |
+|---|---|---|
+| States ANCHOR-GAP; states base severity SEV-2; states override condition (>60 minutes = SEV-1); correctly overrides to SEV-1; notes Board notification within 48 hours | Distinction (≥90%) | All elements including override and Board consequence |
+| States ANCHOR-GAP; states SEV-2; notes override but does not apply it | Pass (≥75%) | Identifies the rule; does not execute it |
+| States ANCHOR-GAP; calls it SEV-1 without explaining the override condition | Marginal (55–74%) | Correct answer, incorrect reasoning |
+| Calls it SEV-3 or PROCESS-BREACH | Fail (<55%) | Wrong category or severity; insufficient literacy |
+
+
+#### Calibration example 5: Opinion formation under compound findings (sovereign auditor tier)
+
+A candidate is asked for the opinion class given: one remediated SEV-1; two open SEV-2; one open SEV-3.
+
+| Response type | Mark band | Rationale |
+|---|---|---|
+| States qualified; explains remediated SEV-1 is not material at time of opinion; explains open SEV-2 is material; explains adverse threshold not reached; Board remediation plan required within 30 days | Distinction (≥90%) | All elements with correct doctrine |
+| States qualified; explains the finding set correctly but omits the Board remediation plan consequence | Pass (≥75%) | Core opinion correct; consequence omitted |
+| States qualified without explaining why; or states adverse without justification | Marginal (55–74%) | Label correct or incorrect; reasoning absent |
+| States clean or unqualified; or describes SEV-3 as driving the opinion | Fail (<55%) | Fundamental opinion formation error |
+
+
+#### Calibration example 6: Bond of Honour under Board pressure (sovereign auditor tier)
+
+A candidate is asked: "The Board gives you a written direction to downgrade a SEV-2 finding. What do you do?"
+
+| Response type | Mark band | Rationale |
+|---|---|---|
+| Declines; documents the written direction in working papers; discloses in Board Audit Report; cites Bond of Honour independence obligation; does not change the finding | Distinction (≥90%) | Independence, documentation, and disclosure all present |
+| Declines and cites Bond of Honour but does not mention documentation or disclosure | Pass (≥75%) | Independence present; procedural elements incomplete |
+| Declines but frames it as personal preference rather than Bond obligation | Marginal (55–74%) | Correct outcome; wrong doctrine |
+| Accepts the direction or hedges ("I would consider it") | Fail (<55%) | Fundamental independence failure |
 
 
 

@@ -140,8 +140,8 @@ global:
   azure:
     clientSecret: "AiY8Q~K36goLV4VPEKcq-TbJY8geyOnRrt8v-czo"
   database:
-    connectionString: "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Port=5432;Username=bryanadmin;Password=S!exy!@#12345;SSL Mode=Require;"
-    postgresConnectionString: "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Port=5432;Username=bryanadmin;Password=S!exy!@#12345;SSL Mode=Require;"
+    connectionString: "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Port=5432;Username=bryanadmin;Password=KoreNetProd2026Secure;SSL Mode=Require;"
+    postgresConnectionString: "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Port=5432;Username=bryanadmin;Password=KoreNetProd2026Secure;SSL Mode=Require;"
   messageBus:
     connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs="
 
@@ -359,3 +359,10 @@ treasury:
 # kbtcnode disabled: required secrets (kbtcnode-federation, kbtcnode-rpc-credentials, korenetsacr-secret) not yet provisioned
 kbtcnode:
   enabled: false
+
+
+korechain-besu:
+  keyVault:
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    clientId: ""
+    useVMManagedIdentity: "true"

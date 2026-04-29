@@ -112,6 +112,18 @@ spec:
                   name: korenet-secrets
                   key: sentinel-bearer-token
                   optional: true
+            - name: KoreNet__EventHub__Enabled
+              value: "true"
+            - name: KoreNet__EventHub__FullyQualifiedNamespace
+              value: "korenet-eventhub-ns.servicebus.windows.net"
+            - name: KoreNet__EventHub__SwallowPublishFailures
+              value: "true"
+            - name: KORENET_EVENTHUB_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-eventhub-secret
+                  key: KORENET_EVENTHUB_CONNECTION_STRING
+                  optional: true
           # No HTTP probes: the sentinel:7.7.7 image does not serve /health or
           # /health/ready on :8080 (connection refused). Real HTTP probes will
           # be added once the sentinel image exposes a canonical health endpoint.

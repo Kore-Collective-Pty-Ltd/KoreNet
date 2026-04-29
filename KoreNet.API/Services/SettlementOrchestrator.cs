@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -25,6 +26,7 @@ namespace KoreNet.API.Services
         private readonly ILogger<SettlementOrchestrator> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IMessageBus _messageBus;
+        private readonly IKoreEventHubPublisher _eventHub;
         private readonly IULLRepository _ullRepository;
         private readonly IKoreIdService _koreIdService;
         private readonly IAtomicSettlementService _atomicSettlement;
@@ -35,6 +37,7 @@ namespace KoreNet.API.Services
             ILogger<SettlementOrchestrator> logger,
             IAuditTrail auditTrail,
             IMessageBus messageBus,
+            IKoreEventHubPublisher eventHub,
             IULLRepository ullRepository,
             IKoreIdService koreIdService,
             IAtomicSettlementService atomicSettlement,
@@ -44,6 +47,7 @@ namespace KoreNet.API.Services
             _logger = logger;
             _auditTrail = auditTrail;
             _messageBus = messageBus;
+            _eventHub = eventHub;
             _ullRepository = ullRepository;
             _koreIdService = koreIdService;
             _atomicSettlement = atomicSettlement;
@@ -103,6 +107,20 @@ namespace KoreNet.API.Services
                             error = atomicResult.ErrorMessage,
                             timestamp = result.CompletedAt
                         });
+
+                        await _eventHub.SendAsync("settlement-events", request.SettlementId,
+                            JsonSerializer.Serialize(new
+                            {
+                                settlementId = result.SettlementId,
+                                status = result.Status,
+                                success = false,
+                                totalAmount = request.TotalAmount,
+                                currency = request.Currency,
+                                settlementType = request.SettlementType,
+                                requireAtomicSettlement = request.RequireAtomicSettlement,
+                                errors = result.Errors,
+                                completedAt = result.CompletedAt
+                            }), ct);
 
                         return result;
                     }
@@ -201,6 +219,23 @@ namespace KoreNet.API.Services
                     errors = result.Errors.Count,
                     timestamp = result.CompletedAt
                 });
+
+                await _eventHub.SendAsync("settlement-events", request.SettlementId,
+                    JsonSerializer.Serialize(new
+                    {
+                        settlementId = result.SettlementId,
+                        status = result.Status,
+                        success = result.Success,
+                        totalAmount = request.TotalAmount,
+                        currency = request.Currency,
+                        settlementType = request.SettlementType,
+                        requireAtomicSettlement = request.RequireAtomicSettlement,
+                        ledgersSettled = result.LedgerResults.Count,
+                        reportsGenerated = result.ReportsGenerated.Count,
+                        errors = result.Errors,
+                        startedAt = result.StartedAt,
+                        completedAt = result.CompletedAt
+                    }), ct);
 
                 _logger.LogInformation("Comprehensive settlement completed: {SettlementId}, Status: {Status}", 
                     request.SettlementId, result.Status);

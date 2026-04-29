@@ -71,5 +71,12 @@
             ]
         }
     },
-    "azureTerraform.checkTerraformCmd": false
+    "azureTerraform.checkTerraformCmd": false,
+    "chat.tools.terminal.autoApprove": {
+        "az": true,
+        "kubectl set": true,
+        "kubectl rollout": true,
+        "kubectl get": true,
+        ".\\.venv\\Scripts\\python.exe": true
+    }
 }

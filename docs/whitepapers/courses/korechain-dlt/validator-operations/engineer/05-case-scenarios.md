@@ -349,18 +349,38 @@ Each active case presents a production-faithful scenario in the Validator Operat
 
 ## 5. Self-Study Cases (C-11 — C-20)
 
+*Self-study cases are not graded but may be discussed in the viva. Engineer-level candidates are expected to trace state machines, specify corrective engineering actions, and provide production-faithful artefact analysis.*
+
 ### C-11 — Self-Study: `CheckpointManifest` in `KoreChain`
 
-**Scenario brief.** A `CheckpointManifest` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *IOSCO Principles for the oversight of ETN/ETP markets*.  The applicable pillar is *'Validator observability — DriftScore, QuestLedger.'*.
+**Track.** Validator Operations | **Level.** Engineer | **Module.** `KoreChain` | **Concept.** `CheckpointManifest`
 
-**Self-study tasks.**
+**Scenario.** The `CheckpointManifest` for epoch 55 is written to KoreChain and anchored. A QuestLedger review three days later reveals that three validators (V-005, V-011, V-022) had DriftScore readings above the alert threshold at checkpoint creation but no QuestLedger entries were raised. The observability automation pipeline is suspected of a silent-drop defect. An IOSCO inspection report has cited the gap.
 
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
+**Candidate brief.** You are the engineer responsible for the observability automation pipeline. The IOSCO inspector requires a root-cause analysis, a corrected evidence package, and a remediation design. Trace the QuestLedger raise path to identify the silent drop.
 
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+**Regulatory context.** IOSCO Principles for the oversight of ETN/ETP markets. Doctrinal pillar: *'Validator observability — DriftScore, QuestLedger.'*
+
+**Model defence path.** (1) Pull the DriftScore event stream for V-005, V-011, V-022 at epoch 55 boundary — confirm the threshold-breach events were emitted by the DriftScore monitor. (2) Trace the DriftScore-to-QuestLedger raise pipeline: identify at which pipeline stage the events were dropped (event bus, QuestLedger write handler, or anchor queue). (3) Retrieve the `CheckpointManifest` anchor proof from KoreChain to confirm the canonical validator set; cross-reference against QuestLedger to confirm the entries are genuinely absent. (4) Open a Sentinel `CASE_ELEVATED` with the pipeline trace log, the DriftScore event stream, and the QuestLedger audit log. (5) Engineer the retroactive QuestLedger writes (if permitted under the `SovereignIntervention` clearance) using the event timestamps from the original DriftScore stream — do not fabricate timestamps. (6) Implement a pipeline monitoring fix: add a dead-letter queue alert to catch future silent drops; validate with a test DriftScore breach event before deploying to production.
+
+**Panel brief — targeted questions.**
+
+- Describe the engineering architecture of the DriftScore-to-QuestLedger raise pipeline. At which stage could a silent drop occur?
+- If the QuestLedger entries are written retroactively, which `state_code` do they receive, and what authorisation is required?
+- Design a monitoring check that would detect a silent-drop defect in the observability pipeline within one epoch boundary cycle.
+
+**Rubric.**
+
+| Criterion | Marks |
+|---|---:|
+| Correct identification of the sovereign conflict or gap | 4 |
+| Correct escalation procedure cited | 3 |
+| Regulatory anchor correctly applied | 3 |
+| Evidence artefacts correctly specified | 3 |
+| Bond of Honour obligations addressed | 2 |
+| **Total** | **15** |
+
+---
 
 
 ### C-12 — Self-Study: `BondSlashSchedule` in `KoreMesh (validator transport)`
