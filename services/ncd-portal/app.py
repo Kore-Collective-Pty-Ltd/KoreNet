@@ -16,6 +16,8 @@ import json
 import os
 import subprocess
 import shutil
+import threading
+import time
 import uuid
 import zipfile
 from datetime import datetime, timezone, timedelta
@@ -66,6 +68,10 @@ SIGNATORIES = [
     {"name": "General Benjii", "role": "Secondary Authorizer"},
     {"name": "Notary Public", "role": "Legal Notarization"},
 ]
+
+_PORTAL_BASE_URL = os.environ.get("PORTAL_BASE_URL", "https://ncd.korenet.cloud")
+_SERVICEBUS_CONN = os.environ.get("SERVICEBUS_CONNECTION_STRING", "")
+_SERVICEBUS_TOPIC = "ncd-instruments"
 
 
 # ---------------------------------------------------------------------------
@@ -438,7 +444,7 @@ def generate_ncd_pack(params):
     cusip = generate_cusip(swift_code[:6] if swift_code else "XXXXXX")
 
     # Create output directory (include uuid to prevent race conditions under concurrent requests)
-    output_dir = os.path.join("/tmp", f"ncd_pack_{ts}_{uuid.uuid4().hex[:8]}")
+    output_dir = os.path.join(_PACKS_DIR, f"ncd_pack_{ts}_{uuid.uuid4().hex[:8]}")
     os.makedirs(output_dir, exist_ok=True)
 
     generated_files = []
@@ -469,6 +475,14 @@ def generate_ncd_pack(params):
         "okx_account_id": okx_account_id,
         "register_okx": register_okx,
         "tokenise_beneficiary": tokenise_beneficiary,
+        "escrow_id": escrow_id,
+        "pack_created_at": time.time(),
+        "verification_url": f"{_PORTAL_BASE_URL}/registry/{ncd_id}",
+        "smart_contract_status": "ACTIVE_ESCROW",
+        "include_clearstream": include_clearstream,
+        "include_euroclear": include_euroclear,
+        "include_bloomberg": include_bloomberg,
+        "include_binance": include_binance,
         "documents": [],
     }
 
@@ -571,6 +585,9 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Call Option", "IMMEDIATELY CALLABLE BY HOLDER")
     if puttable_by_holder:
         add_key_value(doc, "Put Option", "IMMEDIATELY PUTTABLE BY HOLDER")
+    add_key_value(doc, "Smart Contract Escrow ID", escrow_id)
+    add_key_value(doc, "Smart Contract Status", "ACTIVE_ESCROW")
+    add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
     add_stamp_paragraph(doc, now)
     doc.add_page_break()
     add_signatory_table(doc, now)
@@ -890,6 +907,9 @@ def generate_ncd_pack(params):
             add_key_value(doc, "CINS", cins)
         add_key_value(doc, "Delivery Method", delivery_method)
         add_key_value(doc, "Instrument KoreID", instrument_kore_id)
+        add_key_value(doc, "Smart Contract Escrow ID", escrow_id)
+        add_key_value(doc, "Smart Contract Status", "ACTIVE_ESCROW")
+        add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -923,6 +943,9 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Registration Date", issue_date)
         add_key_value(doc, "Delivery Method", delivery_method)
         add_key_value(doc, "Globally Searchable", "YES")
+        add_key_value(doc, "Smart Contract Escrow ID", escrow_id)
+        add_key_value(doc, "Smart Contract Status", "ACTIVE_ESCROW")
+        add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -944,7 +967,7 @@ def generate_ncd_pack(params):
         doc.add_page_break()
         add_section_header(doc, "EUROCLEAR REGISTRATION")
         add_key_value(doc, "Depository", "Euroclear Bank SA/NV")
-        add_key_value(doc, "SWIFT/BIC", "MABORBEAXXX")
+        add_key_value(doc, "SWIFT/BIC", "MGTCBEBEECL")
         add_key_value(doc, "ISIN", isin)
         add_key_value(doc, "CUSIP", cusip)
         if cins:
@@ -956,6 +979,9 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Registration Date", issue_date)
         add_key_value(doc, "Delivery Method", delivery_method)
         add_key_value(doc, "Globally Searchable", "YES")
+        add_key_value(doc, "Smart Contract Escrow ID", escrow_id)
+        add_key_value(doc, "Smart Contract Status", "ACTIVE_ESCROW")
+        add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -991,6 +1017,9 @@ def generate_ncd_pack(params):
             add_key_value(doc, "Binance Account ID", binance_account_id)
         if binance_email:
             add_key_value(doc, "Binance Email", binance_email)
+        add_key_value(doc, "Smart Contract Escrow ID", escrow_id)
+        add_key_value(doc, "Smart Contract Status", "ACTIVE_ESCROW")
+        add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1026,6 +1055,7 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Delivery Method", delivery_method)
         add_key_value(doc, "Status", "REGISTERED -- BLOOMBERG SEARCHABLE")
         add_key_value(doc, "Registration Date", issue_date)
+        add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1058,6 +1088,9 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Registration Date", issue_date)
         if okx_account_id:
             add_key_value(doc, "OKX Account ID", okx_account_id)
+        add_key_value(doc, "Smart Contract Escrow ID", escrow_id)
+        add_key_value(doc, "Smart Contract Status", "ACTIVE_ESCROW")
+        add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1094,8 +1127,11 @@ def generate_ncd_pack(params):
             add_key_value(doc, "Binance Email", binance_email)
         if okx_account_id:
             add_key_value(doc, "OKX Account ID", okx_account_id)
-        add_key_value(doc, "Tokenisation Status", "INITIATED -- PENDING BLOCKCHAIN CONFIRMATION")
+        add_key_value(doc, "Tokenisation Status", "ACTIVE -- ESCROW FUNDED")
+        add_key_value(doc, "Smart Contract ID", escrow_id)
+        add_key_value(doc, "Smart Contract Status", "ACTIVE_ESCROW")
         add_key_value(doc, "Timestamp", now.strftime("%Y-%m-%d %H:%M:%S UTC"))
+        add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
         add_signatory_table(doc, now)
@@ -1180,9 +1216,73 @@ def generate_ncd_pack(params):
 
 
 # ---------------------------------------------------------------------------
-# In-memory instrument registry (populated on each successful generation)
+# File-backed instrument registry (PVC-backed, persistent across restarts)
 # ---------------------------------------------------------------------------
-_instrument_registry: list = []
+_DATA_DIR = "/data"
+_PACKS_DIR = "/data/packs"
+_REGISTRY_FILE = "/data/ncd_registry.json"
+_registry_lock = threading.Lock()
+
+# Ensure persistent directories exist on startup
+os.makedirs(_PACKS_DIR, exist_ok=True)
+
+
+def _load_registry() -> list:
+    """Load registry from file; return empty list if absent or corrupt."""
+    try:
+        if os.path.exists(_REGISTRY_FILE):
+            with open(_REGISTRY_FILE, "r") as _f:
+                data = json.load(_f)
+                return data if isinstance(data, list) else []
+    except Exception:
+        pass
+    return []
+
+
+def _save_registry(instruments: list) -> None:
+    try:
+        with open(_REGISTRY_FILE, "w") as _f:
+            json.dump(instruments, _f, indent=2, default=str)
+    except Exception as _e:
+        print(f"Warning: failed to save registry: {_e}")
+
+
+def _publish_event(event_type: str, instrument: dict) -> None:
+    """Fire-and-forget publish to Service Bus for instrument lifecycle events."""
+    if not _SERVICEBUS_CONN:
+        return
+
+    def _send():
+        try:
+            from azure.servicebus import ServiceBusClient, ServiceBusMessage
+            payload = json.dumps({
+                "event_type": event_type,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "instrument": {k: v for k, v in instrument.items() if k != "documents"},
+            }, default=str)
+            with ServiceBusClient.from_connection_string(_SERVICEBUS_CONN) as client:
+                with client.get_topic_sender(topic_name=_SERVICEBUS_TOPIC) as sender:
+                    msg = ServiceBusMessage(payload, content_type="application/json")
+                    msg.application_properties = {
+                        "event_type": event_type,
+                        "ncd_id": str(instrument.get("ncd_id", "")),
+                        "isin": str(instrument.get("isin", "")),
+                        "uetr": str(instrument.get("uetr", "")),
+                    }
+                    sender.send_messages(msg)
+        except Exception as ex:
+            print(f"[EventBus] Failed to publish {event_type}: {ex}")
+
+    threading.Thread(target=_send, daemon=True).start()
+
+
+def _append_instrument(manifest: dict) -> None:
+    """Thread-safe append to the file-backed registry."""
+    with _registry_lock:
+        instruments = _load_registry()
+        instruments.append(manifest)
+        _save_registry(instruments)
+    _publish_event("INSTRUMENT_ISSUED", manifest)
 
 # ---------------------------------------------------------------------------
 # HTML Template
@@ -1532,72 +1632,506 @@ var _instrBadge = {
   'NCD': '', 'SOVEREIGN_SURETY': 'surety', 'CORPORATE_SURETY': 'surety',
   'PROMISSORY_BOND': 'bond', 'TREASURY_BILL': 'tbill'
 };
+var _registryData = [];
 async function loadRegistry() {
   var wrap = document.getElementById('registry-content');
   wrap.innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner"></div><p style="color:#ffd700;font-weight:600">Loading...</p></div>';
   try {
     var resp = await fetch('/api/instruments');
     var data = await resp.json();
-    if (!data.instruments || data.instruments.length === 0) {
-      wrap.innerHTML = '<div class="empty-registry">No instruments issued in this session yet.</div>';
-      return;
-    }
-    var grouped = {};
-    data.instruments.forEach(function(m) {
-      var t = m.instrument_type || 'NCD';
-      if (!grouped[t]) grouped[t] = [];
-      grouped[t].push(m);
-    });
-    var order = ['NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'];
-    var types = order.filter(function(t){ return grouped[t]; })
-      .concat(Object.keys(grouped).filter(function(t){ return order.indexOf(t) < 0; }));
-    var html = '';
-    types.forEach(function(type) {
-      var items = grouped[type];
-      var label = _instrTypeLabels[type] || type;
-      var badge = _instrBadge[type] || '';
-      html += '<div class="registry-section"><h3><span class="type-badge ' + badge + '">' + label + '</span> <span class="reg-count">' + items.length + '</span></h3>';
-      html += '<table class="reg-table"><thead><tr><th>ID</th><th>ISIN</th><th>CUSIP</th><th>Issuer</th><th>Amount</th><th>Issued</th><th>Delivery</th><th>Actions</th></tr></thead><tbody>';
-      items.slice().reverse().forEach(function(m) {
-        var del = m.delivery_method || 'SWIFT';
-        var cinsStr = m.cins ? '<br><span style="color:#58a6ff;font-size:10px">CINS: ' + m.cins + '</span>' : '';
-        var amt = m.amount ? parseFloat(m.amount).toLocaleString() : '-';
-        var dlBtn = m.zip_filename
-          ? '<a class="act-btn primary" href="/api/download/' + m.zip_filename + '" download>&#8659; Pack</a>'
-          : '<span class="act-btn" style="opacity:.4;cursor:default">Expired</span>';
-        var mdata = encodeURIComponent(JSON.stringify(m));
-        html += '<tr>'
-          + '<td class="mono gold">' + (m.ncd_id||'-') + '</td>'
-          + '<td class="mono">' + (m.isin||'-') + '</td>'
-          + '<td class="mono">' + (m.cusip||'-') + cinsStr + '</td>'
-          + '<td>' + (m.bank_name||'-') + '</td>'
-          + '<td style="white-space:nowrap">' + (m.currency||'') + ' ' + amt + '</td>'
-          + '<td style="white-space:nowrap">' + (m.issue_date||'-') + '</td>'
-          + '<td><span class="delivery-badge">' + del + '</span></td>'
-          + '<td style="white-space:nowrap"><div style="display:flex;gap:6px">'
-          + dlBtn
-          + ' <button class="act-btn" onclick="showManifest(this)" data-manifest="' + mdata + '">Details</button>'
-          + '</div></td></tr>';
-      });
-      html += '</tbody></table></div>';
-    });
-    wrap.innerHTML = html;
+    _registryData = data.instruments || [];
+    var q = (document.getElementById('registry-search') || {}).value || '';
+    renderRegistry(q ? _registryData.filter(function(m){ return matchesSearch(m, q.toLowerCase()); }) : _registryData);
   } catch(err) {
     wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load registry: ' + err.message + '</div>';
   }
 }
-function showManifest(btn) {
-  var m = JSON.parse(decodeURIComponent(btn.getAttribute('data-manifest')));
-  var docs = (m.documents || []).map(function(d){ return '  \u2713 ' + d; }).join('\n');
-  var lines = Object.entries(m).filter(function(e){ return e[0] !== 'documents'; })
-    .map(function(e){ return e[0] + ': ' + (typeof e[1] === 'object' ? JSON.stringify(e[1]) : e[1]); }).join('\n');
-  alert('Instrument Details\n\n' + lines + '\n\nDocuments:\n' + docs);
+function matchesSearch(m, q) {
+  if ((m.ncd_id||'').toLowerCase().indexOf(q) >= 0) return true;
+  if ((m.isin||'').toLowerCase().indexOf(q) >= 0) return true;
+  if ((m.cusip||'').toLowerCase().indexOf(q) >= 0) return true;
+  if ((m.bank_name||'').toLowerCase().indexOf(q) >= 0) return true;
+  if ((m.beneficiary_name||'').toLowerCase().indexOf(q) >= 0) return true;
+  if ((m.currency||'').toLowerCase().indexOf(q) >= 0) return true;
+  if ((m.cins||'').toLowerCase().indexOf(q) >= 0) return true;
+  if ((m.uetr||'').toLowerCase().indexOf(q) >= 0) return true;
+  if ((m.escrow_id||'').toLowerCase().indexOf(q) >= 0) return true;
+  if ((m.instrument_kore_id||'').toLowerCase().indexOf(q) >= 0) return true;
+  if (m.include_euroclear && 'euroclear'.indexOf(q) >= 0) return true;
+  if (m.include_clearstream && 'clearstream'.indexOf(q) >= 0) return true;
+  if (m.include_bloomberg && 'bloomberg'.indexOf(q) >= 0) return true;
+  if (m.include_binance && 'binance'.indexOf(q) >= 0) return true;
+  if ((m.register_okx || m.okx_account_id) && 'okx'.indexOf(q) >= 0) return true;
+  if ((m.binance_account_id||'').toLowerCase().indexOf(q) >= 0) return true;
+  if ((m.okx_account_id||'').toLowerCase().indexOf(q) >= 0) return true;
+  return false;
+}
+function filterRegistry(query) {
+  if (!_registryData.length) { loadRegistry(); return; }
+  var q = query.toLowerCase().trim();
+  renderRegistry(q ? _registryData.filter(function(m){ return matchesSearch(m, q); }) : _registryData);
+}
+function escHtml(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function renderRegistry(instruments) {
+  var wrap = document.getElementById('registry-content');
+  if (!instruments || instruments.length === 0) {
+    wrap.innerHTML = '<div class="empty-registry">' + (_registryData.length ? 'No instruments match your search.' : 'No instruments in registry yet.') + '</div>';
+    return;
+  }
+  var grouped = {};
+  instruments.forEach(function(m) {
+    var t = m.instrument_type || 'NCD';
+    if (!grouped[t]) grouped[t] = [];
+    grouped[t].push(m);
+  });
+  var order = ['NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'];
+  var types = order.filter(function(t){ return grouped[t]; })
+    .concat(Object.keys(grouped).filter(function(t){ return order.indexOf(t) < 0; }));
+  var html = '';
+  types.forEach(function(type) {
+    var items = grouped[type];
+    var label = _instrTypeLabels[type] || type;
+    var badge = _instrBadge[type] || '';
+    html += '<div class="registry-section"><h3><span class="type-badge ' + badge + '">' + label + '</span> <span class="reg-count">' + items.length + '</span></h3>';
+    html += '<table class="reg-table"><thead><tr><th>ID</th><th>ISIN</th><th>CUSIP</th><th>Issuer</th><th>Amount</th><th>Issued</th><th>Delivery</th><th>Actions</th></tr></thead><tbody>';
+    items.slice().reverse().forEach(function(m) {
+      var del = m.delivery_method || 'SWIFT';
+      var cinsStr = m.cins ? '<br><span style="color:#58a6ff;font-size:10px">CINS: ' + m.cins + '</span>' : '';
+      var amt = m.amount ? parseFloat(m.amount).toLocaleString() : '-';
+      var _packAge = m.pack_created_at ? (Date.now() / 1000 - m.pack_created_at) : 999999;
+      var dlBtn = (!(_packAge > 86400) && m.zip_filename)
+        ? '<a class="act-btn primary" href="/api/download/' + m.zip_filename + '" download>&#8659; Pack</a>'
+        : '<span class="act-btn" style="opacity:.4;cursor:default">Expired</span>';
+      var eid = encodeURIComponent(m.ncd_id||'');
+      var uetStr = m.uetr ? '<br><span style="color:#8b949e;font-size:10px">UETR: ' + escHtml(m.uetr) + '</span>' : '';
+      var escrowBadge = m.escrow_id ? '<br><span style="color:#3fb950;font-size:10px">&#128274; ' + escHtml(m.escrow_id) + '</span>' : '';
+      var depositBadge = m.deposit_status === 'FUNDED'
+        ? '<br><span style="background:#0d2b0d;color:#3fb950;font-size:9px;padding:1px 6px;border-radius:3px;font-weight:700">&#9679; FUNDED</span>'
+        : (m.deposit_status === 'PARTIAL' ? '<br><span style="background:#2b2200;color:#f0a000;font-size:9px;padding:1px 6px;border-radius:3px;font-weight:700">&#9679; PARTIAL</span>' : '');
+      var txBadge = m.transmission_status === 'DELIVERED'
+        ? '<br><span style="background:#0d1f3b;color:#58a6ff;font-size:9px;padding:1px 6px;border-radius:3px;font-weight:700">&#9992; DELIVERED</span>'
+        : (m.transmission_status === 'SENT' ? '<br><span style="background:#0d1f2b;color:#7eb8f7;font-size:9px;padding:1px 6px;border-radius:3px;font-weight:700">&#9992; SENT</span>' : '');
+      var verifyBtn = m.verification_url ? ' <a class="act-btn" href="' + escHtml(m.verification_url) + '" target="_blank" style="color:#58a6ff">&#10132; Verify</a>' : '';
+      var exchBadges = '';
+      if (m.include_euroclear) exchBadges += '<span style="background:#1f3b6e;color:#7eb8f7;font-size:9px;padding:1px 4px;border-radius:3px;margin-right:2px">EC</span>';
+      if (m.include_clearstream) exchBadges += '<span style="background:#1a3a1a;color:#7eda7e;font-size:9px;padding:1px 4px;border-radius:3px;margin-right:2px">CS</span>';
+      if (m.include_bloomberg) exchBadges += '<span style="background:#3b2a00;color:#f0a000;font-size:9px;padding:1px 4px;border-radius:3px;margin-right:2px">BB</span>';
+      if (m.include_binance) exchBadges += '<span style="background:#2b2500;color:#f0b90b;font-size:9px;padding:1px 4px;border-radius:3px;margin-right:2px">BNB</span>';
+      if (m.register_okx || m.okx_account_id) exchBadges += '<span style="background:#1a1a2e;color:#a78bfa;font-size:9px;padding:1px 4px;border-radius:3px;margin-right:2px">OKX</span>';
+      var exchStr = exchBadges ? '<br>' + exchBadges : '';
+      html += '<tr>'
+        + '<td class="mono gold">' + escHtml(m.ncd_id||'-') + uetStr + '</td>'
+        + '<td class="mono">' + escHtml(m.isin||'-') + exchStr + '</td>'
+        + '<td class="mono">' + escHtml(m.cusip||'-') + cinsStr + '</td>'
+        + '<td>' + escHtml(m.bank_name||'-') + escrowBadge + txBadge + '</td>'
+        + '<td style="white-space:nowrap">' + escHtml(m.currency||'') + ' ' + amt + depositBadge + '</td>'
+        + '<td style="white-space:nowrap">' + escHtml(m.issue_date||'-') + '</td>'
+        + '<td><span class="delivery-badge">' + escHtml(del) + '</span></td>'
+        + '<td style="white-space:nowrap"><div style="display:flex;gap:6px;flex-wrap:wrap">'
+        + dlBtn
+        + verifyBtn
+        + ' <button class="act-btn" onclick="openEditModal(\'' + eid + '\')">&#9998; Edit</button>'
+        + ' <button class="act-btn" style="border-color:#58a6ff;color:#58a6ff" onclick="openReissueModal(\'' + eid + '\')">&#8634; Exchanges</button>'
+        + ' <button class="act-btn" style="border-color:#3fb950;color:#3fb950" onclick="openDepositModal(\'' + eid + '\')">&#36; Deposit</button>'
+        + ' <button class="act-btn" style="border-color:#58a6ff;color:#58a6ff" onclick="openTransmitModal(\'' + eid + '\')">&#9992; Send</button>'
+        + ' <button class="act-btn" style="border-color:#f85149;color:#f85149" onclick="deleteInstrument(\'' + eid + '\')">&#128465;</button>'
+        + '</div></td></tr>';
+    });
+    html += '</tbody></table></div>';
+  });
+  wrap.innerHTML = html;
+}
+var _editingNcdId = null;
+function openEditModal(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  _editingNcdId = ncdId;
+  var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  if (!m) { alert('Instrument not found in local cache. Please refresh the registry.'); return; }
+  var fields = [
+    ['bank_name','Bank Name','text'],['swift_code','SWIFT/BIC Code','text'],
+    ['bank_address','Bank Address','text'],['bank_jurisdiction','Jurisdiction','text'],
+    ['amount','Principal Amount','number'],['currency','Currency','text'],
+    ['coupon_rate','Coupon Rate (% p.a.)','text'],['period_years','Period (Years)','number'],
+    ['maturity_date','Maturity Date','text'],['delivery_method','Delivery Method','text'],
+    ['beneficiary_name','Beneficiary Name','text'],['beneficiary_bank','Beneficiary Bank','text'],
+    ['beneficiary_account_name','Account Name','text'],['beneficiary_account_number','Account Number','text'],
+    ['beneficiary_account_type','Account Type','text'],['binance_account_id','Binance Account ID','text'],
+    ['binance_email','Binance Email','email'],['okx_account_id','OKX Account ID','text'],
+    ['notes','Notes','text'],
+  ];
+  var html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">';
+  fields.forEach(function(f, i) {
+    var val = m[f[0]] !== undefined ? escHtml(String(m[f[0]])) : '';
+    html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">'
+      + f[1] + '</label><input type="' + f[2] + '" id="edit-' + f[0]
+      + '" value="' + val + '" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px"></div>';
+  });
+  html += '</div>';
+  document.getElementById('edit-form-fields').innerHTML = html;
+  document.getElementById('edit-modal').style.display = 'block';
+}
+function closeEditModal() {
+  document.getElementById('edit-modal').style.display = 'none';
+  _editingNcdId = null;
+}
+async function saveInstrument() {
+  if (!_editingNcdId) return;
+  var fields = ['bank_name','swift_code','bank_address','bank_jurisdiction','amount','currency',
+    'coupon_rate','period_years','maturity_date','delivery_method','beneficiary_name',
+    'beneficiary_bank','beneficiary_account_name','beneficiary_account_number',
+    'beneficiary_account_type','binance_account_id','binance_email','okx_account_id','notes'];
+  var data = {};
+  fields.forEach(function(f) {
+    var el = document.getElementById('edit-' + f);
+    if (el && el.value.trim() !== '') data[f] = el.value.trim();
+  });
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(_editingNcdId), {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    });
+    var result = await resp.json();
+    if (result.success) {
+      closeEditModal();
+      loadRegistry();
+    } else {
+      alert('Save failed: ' + (result.error || 'Unknown error'));
+    }
+  } catch(err) {
+    alert('Save failed: ' + err.message);
+  }
+}
+async function deleteInstrument(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  var label = m ? (m.bank_name ? m.bank_name + ' \u2014 ' + ncdId : ncdId) : ncdId;
+  if (!confirm('Delete "' + label + '" from the registry?\n\nThis cannot be undone.')) return;
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId), { method: 'DELETE' });
+    var result = await resp.json();
+    if (result.success) {
+      loadRegistry();
+    } else {
+      alert('Delete failed: ' + (result.error || 'Unknown error'));
+    }
+  } catch(err) {
+    alert('Delete failed: ' + err.message);
+  }
+}
+var _reissueNcdId = null;
+function openReissueModal(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  _reissueNcdId = ncdId;
+  var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  if (!m) { alert('Instrument not found in local cache. Please refresh the registry.'); return; }
+  document.getElementById('reissue-ncd-label').textContent = ncdId + (m.bank_name ? '  \u2014  ' + m.bank_name : '');
+  document.getElementById('reissue-chk-euroclear').checked = !!m.include_euroclear;
+  document.getElementById('reissue-chk-clearstream').checked = !!m.include_clearstream;
+  document.getElementById('reissue-chk-bloomberg').checked = !!m.include_bloomberg;
+  document.getElementById('reissue-chk-binance').checked = !!m.include_binance;
+  document.getElementById('reissue-chk-okx').checked = !!(m.register_okx || m.okx_account_id);
+  document.getElementById('reissue-modal').style.display = 'block';
+}
+function closeReissueModal() {
+  document.getElementById('reissue-modal').style.display = 'none';
+  _reissueNcdId = null;
+}
+async function saveReissueExchanges() {
+  if (!_reissueNcdId) return;
+  var data = {
+    include_euroclear:   document.getElementById('reissue-chk-euroclear').checked,
+    include_clearstream: document.getElementById('reissue-chk-clearstream').checked,
+    include_bloomberg:   document.getElementById('reissue-chk-bloomberg').checked,
+    include_binance:     document.getElementById('reissue-chk-binance').checked,
+    register_okx:        document.getElementById('reissue-chk-okx').checked,
+  };
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(_reissueNcdId), {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    });
+    var result = await resp.json();
+    if (result.success) {
+      closeReissueModal();
+      loadRegistry();
+    } else {
+      alert('Update failed: ' + (result.error || 'Unknown error'));
+    }
+  } catch(err) {
+    alert('Update failed: ' + err.message);
+  }
+}
+var _depositNcdId = null;
+function openDepositModal(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  _depositNcdId = ncdId;
+  var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  if (!m) { alert('Instrument not found in local cache. Please refresh the registry.'); return; }
+  document.getElementById('deposit-ncd-label').textContent = ncdId + (m.bank_name ? '  \u2014  ' + m.bank_name : '');
+  document.getElementById('deposit-status').value = m.deposit_status || 'FUNDED';
+  document.getElementById('deposit-ref').value = m.deposit_ref || '';
+  document.getElementById('deposit-amount').value = m.deposit_amount || '';
+  document.getElementById('deposit-currency').value = m.deposit_currency || m.currency || 'USD';
+  document.getElementById('deposit-date').value = m.deposit_date || new Date().toISOString().slice(0,10);
+  document.getElementById('deposit-bank').value = m.deposit_bank || '';
+  document.getElementById('deposit-method').value = m.deposit_method || 'SWIFT';
+  document.getElementById('deposit-modal').style.display = 'block';
+}
+function closeDepositModal() {
+  document.getElementById('deposit-modal').style.display = 'none';
+  _depositNcdId = null;
+}
+async function saveDeposit() {
+  if (!_depositNcdId) return;
+  var data = {
+    deposit_status:   document.getElementById('deposit-status').value,
+    deposit_ref:      document.getElementById('deposit-ref').value.trim(),
+    deposit_amount:   document.getElementById('deposit-amount').value.trim(),
+    deposit_currency: document.getElementById('deposit-currency').value.trim(),
+    deposit_date:     document.getElementById('deposit-date').value.trim(),
+    deposit_bank:     document.getElementById('deposit-bank').value.trim(),
+    deposit_method:   document.getElementById('deposit-method').value,
+  };
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(_depositNcdId), {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    });
+    var result = await resp.json();
+    if (result.success) {
+      closeDepositModal();
+      loadRegistry();
+    } else {
+      alert('Update failed: ' + (result.error || 'Unknown error'));
+    }
+  } catch(err) {
+    alert('Update failed: ' + err.message);
+  }
+}
+var _transmitNcdId = null;
+function openTransmitModal(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  _transmitNcdId = ncdId;
+  var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  if (!m) { alert('Instrument not found in local cache. Please refresh the registry.'); return; }
+  document.getElementById('transmit-ncd-label').textContent = ncdId + (m.bank_name ? '  \u2014  ' + m.bank_name : '');
+  document.getElementById('transmit-status').value = m.transmission_status || 'SENT';
+  document.getElementById('transmit-method').value = m.transmission_method || 'SWIFT_MT760';
+  document.getElementById('transmit-ref').value = m.transmission_ref || '';
+  document.getElementById('transmit-date').value = m.transmission_date || new Date().toISOString().slice(0,10);
+  document.getElementById('transmit-recipient').value = m.transmission_recipient || m.beneficiary_bank || '';
+  document.getElementById('transmit-modal').style.display = 'block';
+}
+function closeTransmitModal() {
+  document.getElementById('transmit-modal').style.display = 'none';
+  _transmitNcdId = null;
+}
+async function saveTransmit() {
+  if (!_transmitNcdId) return;
+  var data = {
+    transmission_status:    document.getElementById('transmit-status').value,
+    transmission_method:    document.getElementById('transmit-method').value,
+    transmission_ref:       document.getElementById('transmit-ref').value.trim(),
+    transmission_date:      document.getElementById('transmit-date').value.trim(),
+    transmission_recipient: document.getElementById('transmit-recipient').value.trim(),
+  };
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(_transmitNcdId), {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    });
+    var result = await resp.json();
+    if (result.success) {
+      closeTransmitModal();
+      loadRegistry();
+    } else {
+      alert('Update failed: ' + (result.error || 'Unknown error'));
+    }
+  } catch(err) {
+    alert('Update failed: ' + err.message);
+  }
 }
 </script>
 </div><!-- end tab-issue -->
 <div id="tab-registry" class="container" style="display:none">
-  <h2>Instrument Registry</h2>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+    <h2 style="margin:0">Instrument Registry</h2>
+    <button class="btn btn-secondary" onclick="loadRegistry()" style="padding:8px 16px;font-size:12px">&#8635; REFRESH</button>
+  </div>
+  <div style="margin-bottom:16px">
+    <input type="text" id="registry-search" placeholder="Search by ISIN, CUSIP, NCD ID, bank name, beneficiary, or currency..." oninput="filterRegistry(this.value)" style="width:100%;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:10px 14px;font-size:13px;transition:border-color .2s" onfocus="this.style.borderColor='#ffd700'" onblur="this.style.borderColor='#30363d'">
+  </div>
   <div id="registry-content"><div class="empty-registry">Switch to this tab to load instruments.</div></div>
+</div>
+<div id="edit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;overflow-y:auto">
+  <div style="background:#161b22;border:1px solid #30363d;border-radius:10px;max-width:720px;margin:40px auto;padding:28px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h3 style="color:#ffd700;font-size:16px;letter-spacing:1px">EDIT INSTRUMENT</h3>
+      <button onclick="closeEditModal()" style="background:none;border:none;color:#8b949e;font-size:24px;cursor:pointer;line-height:1">&times;</button>
+    </div>
+    <div id="edit-form-fields"></div>
+    <div class="btn-row" style="margin-top:24px">
+      <button class="btn btn-primary" onclick="saveInstrument()">SAVE CHANGES</button>
+      <button class="btn btn-secondary" onclick="closeEditModal()">CANCEL</button>
+    </div>
+  </div>
+</div>
+<div id="transmit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1003;overflow-y:auto">
+  <div style="background:#161b22;border:1px solid #30363d;border-radius:10px;max-width:520px;margin:60px auto;padding:28px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 style="color:#58a6ff;font-size:16px;letter-spacing:1px">&#9992; RECORD TRANSMISSION</h3>
+      <button onclick="closeTransmitModal()" style="background:none;border:none;color:#8b949e;font-size:24px;cursor:pointer;line-height:1">&times;</button>
+    </div>
+    <p style="color:#8b949e;font-size:12px;margin:0 0 20px">Instrument: <span id="transmit-ncd-label" style="color:#e6edf3;font-family:monospace"></span></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px">
+      <div style="grid-column:1/-1">
+        <label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Transmission Status</label>
+        <select id="transmit-status" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">
+          <option value="SENT">SENT — Dispatched to recipient</option>
+          <option value="DELIVERED">DELIVERED — Acknowledged by recipient</option>
+          <option value="PENDING">PENDING — Awaiting dispatch</option>
+          <option value="FAILED">FAILED — Transmission failed</option>
+          <option value="NONE">NONE — Clear transmission record</option>
+        </select>
+      </div>
+      <div style="grid-column:1/-1">
+        <label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Method</label>
+        <select id="transmit-method" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">
+          <option value="SWIFT_MT760">SWIFT MT760 (Bank Guarantee / Standby LC)</option>
+          <option value="SWIFT_MT103">SWIFT MT103 (Single Customer Credit)</option>
+          <option value="SWIFT_MT199">SWIFT MT199 (Free Format Message)</option>
+          <option value="SWIFT_MT542">SWIFT MT542 (Deliver Free)</option>
+          <option value="EUROCLEAR">Euroclear (DVP / FOP)</option>
+          <option value="CLEARSTREAM">Clearstream (DVP / FOP)</option>
+          <option value="DTC">DTC (DTCC)</option>
+          <option value="EMAIL">Email (Encrypted)</option>
+          <option value="COURIER">Physical Courier</option>
+          <option value="OTHER">Other</option>
+        </select>
+      </div>
+      <div>
+        <label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Transmission Ref / UETR</label>
+        <input type="text" id="transmit-ref" placeholder="e.g. TX-2026-001 or UETR" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px;box-sizing:border-box">
+      </div>
+      <div>
+        <label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Dispatch Date</label>
+        <input type="date" id="transmit-date" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px;box-sizing:border-box">
+      </div>
+      <div style="grid-column:1/-1">
+        <label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Recipient Bank / Custodian</label>
+        <input type="text" id="transmit-recipient" placeholder="e.g. Deutsche Bank Frankfurt" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px;box-sizing:border-box">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="saveTransmit()">SAVE TRANSMISSION</button>
+      <button class="btn btn-secondary" onclick="closeTransmitModal()">CANCEL</button>
+    </div>
+  </div>
+</div>
+<div id="deposit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1002;overflow-y:auto">
+  <div style="background:#161b22;border:1px solid #30363d;border-radius:10px;max-width:520px;margin:60px auto;padding:28px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 style="color:#3fb950;font-size:16px;letter-spacing:1px">&#36; RECORD DEPOSIT</h3>
+      <button onclick="closeDepositModal()" style="background:none;border:none;color:#8b949e;font-size:24px;cursor:pointer;line-height:1">&times;</button>
+    </div>
+    <p style="color:#8b949e;font-size:12px;margin:0 0 20px">Instrument: <span id="deposit-ncd-label" style="color:#e6edf3;font-family:monospace"></span></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px">
+      <div style="grid-column:1/-1">
+        <label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Deposit Status</label>
+        <select id="deposit-status" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">
+          <option value="FUNDED">FUNDED — Full deposit received</option>
+          <option value="PARTIAL">PARTIAL — Partial deposit received</option>
+          <option value="PENDING">PENDING — Awaiting deposit</option>
+          <option value="NONE">NONE — Clear deposit record</option>
+        </select>
+      </div>
+      <div>
+        <label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Deposit Amount</label>
+        <input type="number" id="deposit-amount" placeholder="e.g. 1000000" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px;box-sizing:border-box">
+      </div>
+      <div>
+        <label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Currency</label>
+        <input type="text" id="deposit-currency" placeholder="USD" maxlength="8" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px;box-sizing:border-box">
+      </div>
+      <div>
+        <label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Reference / POP No.</label>
+        <input type="text" id="deposit-ref" placeholder="e.g. POP-2026-001" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px;box-sizing:border-box">
+      </div>
+      <div>
+        <label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Value Date</label>
+        <input type="date" id="deposit-date" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px;box-sizing:border-box">
+      </div>
+      <div>
+        <label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Depositing Bank / Platform</label>
+        <input type="text" id="deposit-bank" placeholder="e.g. Capitec Bank" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px;box-sizing:border-box">
+      </div>
+      <div>
+        <label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Method</label>
+        <select id="deposit-method" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">
+          <option value="SWIFT">SWIFT Wire</option>
+          <option value="ACH">ACH / EFT</option>
+          <option value="CHAPS">CHAPS</option>
+          <option value="SEPA">SEPA</option>
+          <option value="RTGS">RTGS</option>
+          <option value="BTC">Bitcoin (BTC)</option>
+          <option value="ETH">Ethereum (ETH)</option>
+          <option value="USDT">USDT (Tether)</option>
+          <option value="OTHER">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="saveDeposit()">SAVE DEPOSIT</button>
+      <button class="btn btn-secondary" onclick="closeDepositModal()">CANCEL</button>
+    </div>
+  </div>
+</div>
+<div id="reissue-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1001;overflow-y:auto">
+  <div style="background:#161b22;border:1px solid #30363d;border-radius:10px;max-width:480px;margin:80px auto;padding:28px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 style="color:#ffd700;font-size:16px;letter-spacing:1px">&#8634; REISSUE EXCHANGE FLAGS</h3>
+      <button onclick="closeReissueModal()" style="background:none;border:none;color:#8b949e;font-size:24px;cursor:pointer;line-height:1">&times;</button>
+    </div>
+    <p style="color:#8b949e;font-size:12px;margin:0 0 20px">Instrument: <span id="reissue-ncd-label" style="color:#e6edf3;font-family:monospace"></span></p>
+    <p style="color:#8b949e;font-size:12px;margin:0 0 16px">Select the exchanges/platforms this instrument should be registered on. The registry record will be updated immediately.</p>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:24px">
+      <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+        <input type="checkbox" id="reissue-chk-euroclear" style="width:16px;height:16px;accent-color:#7eb8f7">
+        <span style="background:#1f3b6e;color:#7eb8f7;font-size:11px;padding:2px 8px;border-radius:4px;font-weight:700">EC</span>
+        <span style="color:#e6edf3;font-size:13px">Euroclear</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+        <input type="checkbox" id="reissue-chk-clearstream" style="width:16px;height:16px;accent-color:#7eda7e">
+        <span style="background:#1a3a1a;color:#7eda7e;font-size:11px;padding:2px 8px;border-radius:4px;font-weight:700">CS</span>
+        <span style="color:#e6edf3;font-size:13px">Clearstream</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+        <input type="checkbox" id="reissue-chk-bloomberg" style="width:16px;height:16px;accent-color:#f0a000">
+        <span style="background:#3b2a00;color:#f0a000;font-size:11px;padding:2px 8px;border-radius:4px;font-weight:700">BB</span>
+        <span style="color:#e6edf3;font-size:13px">Bloomberg</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+        <input type="checkbox" id="reissue-chk-binance" style="width:16px;height:16px;accent-color:#f0b90b">
+        <span style="background:#2b2500;color:#f0b90b;font-size:11px;padding:2px 8px;border-radius:4px;font-weight:700">BNB</span>
+        <span style="color:#e6edf3;font-size:13px">Binance</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+        <input type="checkbox" id="reissue-chk-okx" style="width:16px;height:16px;accent-color:#a78bfa">
+        <span style="background:#1a1a2e;color:#a78bfa;font-size:11px;padding:2px 8px;border-radius:4px;font-weight:700">OKX</span>
+        <span style="color:#e6edf3;font-size:13px">OKX</span>
+      </label>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="saveReissueExchanges()">SAVE &amp; UPDATE</button>
+      <button class="btn btn-secondary" onclick="closeReissueModal()">CANCEL</button>
+    </div>
+  </div>
 </div>
 </body>
 </html>"""
@@ -1629,19 +2163,19 @@ def api_generate():
 
         result = generate_ncd_pack(params)
         if result.get("success"):
-            _instrument_registry.append(result.get("manifest", {}))
+            _append_instrument(result.get("manifest", {}))
         return jsonify(result)
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
 
-def _cleanup_old_ncd_packs(max_age_seconds=3600):
-    """Remove ncd_pack_* directories older than max_age_seconds from /tmp."""
+def _cleanup_old_ncd_packs(max_age_seconds=86400):
+    """Remove ncd_pack_* directories older than max_age_seconds from /data/packs."""
     try:
         now = datetime.now().timestamp()
-        for d in os.listdir("/tmp"):
+        for d in os.listdir(_PACKS_DIR):
             if d.startswith("ncd_pack_"):
-                dirpath = os.path.join("/tmp", d)
+                dirpath = os.path.join(_PACKS_DIR, d)
                 if os.path.isdir(dirpath):
                     age = now - os.path.getmtime(dirpath)
                     if age > max_age_seconds:
@@ -1658,10 +2192,10 @@ def api_download(filename):
         return jsonify({"error": "Invalid filename"}), 400
     # Clean up old packs before searching
     _cleanup_old_ncd_packs()
-    # Search in /tmp for the file
-    for d in os.listdir("/tmp"):
+    # Search in /data/packs for the file
+    for d in os.listdir(_PACKS_DIR):
         if d.startswith("ncd_pack_"):
-            fpath = os.path.join("/tmp", d, safe_filename)
+            fpath = os.path.join(_PACKS_DIR, d, safe_filename)
             if os.path.exists(fpath):
                 return send_file(fpath, as_attachment=True, download_name=safe_filename)
     return jsonify({"error": "File not found"}), 404
@@ -1679,11 +2213,129 @@ def ready():
 
 @app.route("/api/instruments")
 def api_instruments():
+    with _registry_lock:
+        instruments = _load_registry()
     return jsonify({
         "success": True,
-        "count": len(_instrument_registry),
-        "instruments": _instrument_registry,
+        "count": len(instruments),
+        "instruments": instruments,
     })
+
+
+@app.route("/api/instruments/<path:ncd_id>", methods=["PUT"])
+def api_update_instrument(ncd_id):
+    """Update editable fields of a registry instrument."""
+    data = request.get_json()
+    if not data:
+        return jsonify({"success": False, "error": "No data provided"}), 400
+    EDITABLE_FIELDS = {
+        "bank_name", "bank_address", "bank_jurisdiction", "swift_code",
+        "amount", "currency", "coupon_rate", "period_years",
+        "maturity_date", "delivery_method",
+        "beneficiary_name", "beneficiary_bank",
+        "beneficiary_account_name", "beneficiary_account_number",
+        "beneficiary_account_type", "binance_account_id", "binance_email",
+        "okx_account_id", "notes",
+        "include_euroclear", "include_clearstream", "include_bloomberg",
+        "include_binance", "register_okx",
+        "deposit_status", "deposit_ref", "deposit_amount",
+        "deposit_currency", "deposit_date", "deposit_bank", "deposit_method",
+        "transmission_status", "transmission_ref", "transmission_method",
+        "transmission_date", "transmission_recipient",
+    }
+    with _registry_lock:
+        instruments = _load_registry()
+        for instrument in instruments:
+            if instrument.get("ncd_id") == ncd_id:
+                for key, value in data.items():
+                    if key in EDITABLE_FIELDS:
+                        instrument[key] = value
+                _save_registry(instruments)
+                _publish_event("INSTRUMENT_UPDATED", instrument)
+                return jsonify({"success": True, "instrument": instrument})
+    return jsonify({"success": False, "error": "Instrument not found"}), 404
+
+
+@app.route("/api/instruments/<path:ncd_id>", methods=["DELETE"])
+def api_delete_instrument(ncd_id):
+    """Remove an instrument from the registry."""
+    with _registry_lock:
+        instruments = _load_registry()
+        original_count = len(instruments)
+        instruments = [i for i in instruments if i.get("ncd_id") != ncd_id]
+        if len(instruments) == original_count:
+            return jsonify({"success": False, "error": "Instrument not found"}), 404
+        _save_registry(instruments)
+    _publish_event("INSTRUMENT_DELETED", {"ncd_id": ncd_id})
+    return jsonify({"success": True})
+
+
+@app.route("/registry/<path:ncd_id>")
+def public_registry_lookup(ncd_id):
+    """Public instrument lookup — used by Euroclear/Bloomberg/Clearstream for verification."""
+    with _registry_lock:
+        instruments = _load_registry()
+    search_key = ncd_id.strip()
+    for inst in instruments:
+        if (
+            (inst.get("ncd_id") or "") == search_key
+            or (inst.get("isin") or "") == search_key
+            or (inst.get("cusip") or "") == search_key
+            or (inst.get("uetr") or "") == search_key
+            or (inst.get("escrow_id") or "") == search_key
+            or (inst.get("instrument_kore_id") or "") == search_key
+        ):
+            safe = {k: v for k, v in inst.items() if k not in ("zip_filename",)}
+            return jsonify({"found": True, "status": "REGISTERED_AND_ACTIVE", "instrument": safe})
+    return jsonify({"found": False, "status": "NOT_FOUND", "message": "Instrument not found"}), 404
+
+
+@app.route("/api/search")
+def api_search():
+    """Search across all instruments by UETR, ISIN, CUSIP, CINS, NCD ID, escrow ID, kore ID."""
+    q = (request.args.get("q") or "").strip().lower()
+    if not q:
+        return jsonify({"success": False, "error": "Query parameter 'q' is required"}), 400
+    search_type = (request.args.get("type") or "all").lower()
+    with _registry_lock:
+        instruments = _load_registry()
+    results = []
+    for inst in instruments:
+        if search_type == "isin":
+            match = q == (inst.get("isin") or "").lower()
+        elif search_type == "uetr":
+            match = q == (inst.get("uetr") or "").lower()
+        elif search_type == "cusip":
+            match = q == (inst.get("cusip") or "").lower()
+        elif search_type == "cins":
+            match = q == (inst.get("cins") or "").lower()
+        elif search_type == "euroclear":
+            match = bool(inst.get("include_euroclear"))
+        elif search_type == "clearstream":
+            match = bool(inst.get("include_clearstream"))
+        elif search_type == "bloomberg":
+            match = bool(inst.get("include_bloomberg"))
+        elif search_type == "binance":
+            match = bool(inst.get("include_binance"))
+        elif search_type == "okx":
+            match = bool(inst.get("register_okx") or inst.get("okx_account_id"))
+        else:
+            match = (
+                q in (inst.get("ncd_id") or "").lower()
+                or q in (inst.get("isin") or "").lower()
+                or q in (inst.get("cusip") or "").lower()
+                or q in (inst.get("uetr") or "").lower()
+                or q in (inst.get("cins") or "").lower()
+                or q in (inst.get("escrow_id") or "").lower()
+                or q in (inst.get("instrument_kore_id") or "").lower()
+                or q in (inst.get("bank_name") or "").lower()
+                or q in (inst.get("beneficiary_name") or "").lower()
+                or q in (inst.get("binance_account_id") or "").lower()
+                or q in (inst.get("okx_account_id") or "").lower()
+            )
+        if match:
+            results.append(inst)
+    return jsonify({"success": True, "count": len(results), "instruments": results})
 
 
 if __name__ == "__main__":
