@@ -648,6 +648,7 @@ def fetch_account_data_from_api(
         logger.info(f"[API] Banking connector /account/lookup: HTTP {r.status_code}")
         if r.status_code in (200, 201, 202):
             api_account_data = r.json()
+            api_account_data["api_status"] = r.status_code
     except RequestException as e:
         logger.warning(f"[API] Banking connector lookup: {e}")
 
@@ -662,6 +663,7 @@ def fetch_account_data_from_api(
         logger.info(f"[API] Open Banking /accounts/{acct_num}: HTTP {r.status_code}")
         if r.status_code in (200, 201, 202):
             ob_data = r.json()
+            ob_data["api_status"] = r.status_code
     except RequestException as e:
         logger.warning(f"[API] Open Banking: {e}")
 
@@ -678,6 +680,7 @@ def fetch_account_data_from_api(
         )
         if r.status_code in (200, 201, 202):
             sb_balance_data = r.json()
+            sb_balance_data["api_status"] = r.status_code
     except RequestException as e:
         logger.warning(f"[API] Standard Bank balance: {e}")
 
@@ -692,6 +695,7 @@ def fetch_account_data_from_api(
         logger.info(f"[API] CoreLedger /accounts/{acct_num}: HTTP {r.status_code}")
         if r.status_code in (200, 201, 202):
             cl_data = r.json()
+            cl_data["api_status"] = r.status_code
     except RequestException as e:
         logger.warning(f"[API] CoreLedger: {e}")
 
