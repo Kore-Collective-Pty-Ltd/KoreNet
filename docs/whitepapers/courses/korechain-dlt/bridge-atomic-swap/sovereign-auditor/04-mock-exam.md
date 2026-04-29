@@ -689,3 +689,15 @@ A Sovereign Auditor has issued a qualified opinion in Q3. In Q4, the same two SE
 Candidates receive written feedback on Paper 2 within five working days of submission. Faculty compare performance across Paper 1 and Paper 2 to identify persistent gaps. Candidates who pass both papers are recommended for the live sitting. A candidate who fails one paper but passes the other is directed to targeted remediation; both papers must reach pass standard before the live sitting is approved.
 
 *End of mock examination — Paper 2.*
+
+---
+
+## Paper 3 — Integrated Scenario Analysis (Distinction Pathway)
+
+Paper 3 is optional and is available only to candidates who have passed both Paper 1 and Paper 2 and who wish to be considered for a distinction-class result. It consists of a single integrated scenario requiring the candidate to: (1) form an audit opinion; (2) draft the Bond Court escalation notice using the canonical template; (3) populate the remediation tracking table for all findings; and (4) defend any ProofRevocation counter-signature decision. The scenario is released 48 hours before the live sitting and the candidate's written response is submitted before the viva. The viva panel then interrogates the submitted Paper 3 response for 20 to 30 minutes. Paper 3 is marked on the standard: sovereign-correct reasoning from evidence to opinion, precise use of severity categories and override conditions, and Bond-compliant escalation and correspondence. A Paper 3 submission that reaches the distinction standard is annotated on the credential record as KN-SA-DLT-BAS(D).
+
+*End of mock examination set.*
+
+---
+
+*Candidates are reminded that all three papers assess sovereign reasoning, not only correct answers. Where a question asks for justification, justification must be given in sovereign institutional language, citing the specific finding category, severity, override conditions assessed, and escalation path. Answers that state a finding classification without reasoning are awarded no marks for the reasoning component, regardless of whether the classification is correct.*
