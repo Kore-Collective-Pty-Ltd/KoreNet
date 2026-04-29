@@ -32,12 +32,16 @@ spec:
             image: "{{ .Values.cronJob.image.repository }}:{{ .Values.cronJob.image.tag }}"
             imagePullPolicy: {{ .Values.image.pullPolicy }}
             command:
+            {{- if .Values.cronJob.command }}
+            {{- toYaml .Values.cronJob.command | nindent 12 }}
+            {{- else }}
             - /bin/sh
             - -c
             - >-
-              curl -sf -X POST http://{{ include "credit-reconciler.fullname" . }}:80/api/creditsync/restart
+              curl -sf -X POST http://credit-reconciler.korenet.svc.cluster.local:80/api/reconcile
               -H "Content-Type: application/json"
-              -d '{"action": "restart", "mode": "scheduled"}'
+              -d '{"action": "reconcile", "mode": "scheduled"}'
+            {{- end }}
             env:
             {{- toYaml .Values.env | nindent 12 }}
             resources:
