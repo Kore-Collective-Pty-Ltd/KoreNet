@@ -1,7 +1,7 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-04-30T12:26:25.446235+00:00",
+    "last_updated": "2026-04-30T14:02:23.447534+00:00",
     "total_isins": 213,
     "searchability_backfill": {
       "timestamp": "2026-04-24T19:31:21.000Z",
@@ -12793,31 +12793,31 @@
         "escrow_enabled": true
       }
     },
-    "ZA2808430667": {
-      "isin": "ZA2808430667",
-      "coreledger_isin": "CLBK202604305BCA65",
-      "registration_id": "ISIN-REG-4389F5E137B5",
+    "ZA1394203223": {
+      "isin": "ZA1394203223",
+      "coreledger_isin": "CLBK20260430C972B5",
+      "registration_id": "ISIN-REG-4AE6D3EFCB5A",
       "instrument_type": "TREASURY_BILL",
       "issuer": "Kore Collective Pty Ltd",
       "holder": "Vector Zulu Treasury Management Services",
       "principal": 10000000000.0,
-      "currency": "ZAR",
+      "currency": "USD",
       "issue_date": "2026-04-30",
       "maturity_date": "2031-04-30",
       "ncd_id": null,
-      "coreledger_ref": "CLBK202604305BCA65",
-      "deposit_reference": "CLR-VZ-TBILL-001-DC2152BA",
-      "registration_timestamp": "2026-04-30T12:26:25.248111+00:00",
+      "coreledger_ref": "CLBK20260430C972B5",
+      "deposit_reference": "CLR-VZ-TBILL-001-42C192A5",
+      "registration_timestamp": "2026-04-30T14:02:23.235777+00:00",
       "status": "REGISTERED",
       "registry": "KoreNet ISIN Registry",
       "registry_bank": "CoreLedger Bank AG",
       "registry_swift": "CLBKCHZZ",
       "validation": {
         "isin_valid": true,
-        "check_digit": "7",
+        "check_digit": "3",
         "country_code": "ZA"
       },
-      "blockchain_anchor": "16a31da4aa2429ad7fe6c75e22f311bb8f7f63182684964b67278b882063924d",
+      "blockchain_anchor": "572334541d37c25b370ad18eb6116d0401186b222c34ebdf7a6cd6349a37c088",
       "additional_data": {
         "instrument_subtype": "COUPON_BEARING_CALLABLE_PUTTABLE",
         "coupon_rate": 5.0,
@@ -12841,18 +12841,18 @@
         "reuters_registered": true,
         "okx_registered": true,
         "searchable": true,
-        "cusip": "280843061",
-        "cins": "S28084309",
-        "euroclear_ref": "ECL-VZ-ZA2808430667-A9308675",
-        "clearstream_ref": "CST-VZ-ZA2808430667-C15AF717",
-        "binance_ref": "BNC-VZ-280843061-0604CACE",
-        "okx_ref": "OKX-VZ-280843061-299D14C6",
-        "smart_contract_address": "0x53f18aca874848859ffe51dd13ff0455df68d24d"
+        "cusip": "139420327",
+        "cins": "S13942032",
+        "euroclear_ref": "ECL-VZ-ZA1394203223-AFEAC752",
+        "clearstream_ref": "CST-VZ-ZA1394203223-132BE5B8",
+        "binance_ref": "BNC-VZ-139420327-ACD93206",
+        "okx_ref": "OKX-VZ-139420327-B72AA1F9",
+        "smart_contract_address": "0xc9780a52fd154c65b3a59d313e357af9f66aa899"
       },
       "searchable_identifiers": {
-        "isin": "ZA2808430667",
-        "cusip": "280843061",
-        "cins": "S28084309"
+        "isin": "ZA1394203223",
+        "cusip": "139420327",
+        "cins": "S13942032"
       },
       "tokenization": {
         "available": true,
@@ -12862,39 +12862,39 @@
           "KORENET_DEX"
         ],
         "token_standard": "ERC-3643",
-        "smart_contract": "0x53f18aca874848859ffe51dd13ff0455df68d24d",
+        "smart_contract": "0xc9780a52fd154c65b3a59d313e357af9f66aa899",
         "token_symbol": "VZTBILL01",
         "tokenized": true,
         "smart_contract_name": "TreasuryBillEscrow",
-        "smart_contract_address": "0x53f18aca874848859ffe51dd13ff0455df68d24d",
+        "smart_contract_address": "0xc9780a52fd154c65b3a59d313e357af9f66aa899",
         "escrow_enabled": true
       }
     },
-    "ZA2849457141": {
-      "isin": "ZA2849457141",
-      "coreledger_isin": "CLBK2026043034BA32",
-      "registration_id": "ISIN-REG-C07F0B7D2D1C",
+    "ZA3251983640": {
+      "isin": "ZA3251983640",
+      "coreledger_isin": "CLBK20260430F1194C",
+      "registration_id": "ISIN-REG-CE1E64376758",
       "instrument_type": "TREASURY_BILL",
       "issuer": "Kore Collective Pty Ltd",
       "holder": "Vector Zulu Treasury Management Services",
       "principal": 10000000000.0,
-      "currency": "ZAR",
+      "currency": "USD",
       "issue_date": "2026-04-30",
       "maturity_date": "2031-04-30",
       "ncd_id": null,
-      "coreledger_ref": "CLBK2026043034BA32",
-      "deposit_reference": "CLR-VZ-TBILL-002-F7EBED40",
-      "registration_timestamp": "2026-04-30T12:26:25.289139+00:00",
+      "coreledger_ref": "CLBK20260430F1194C",
+      "deposit_reference": "CLR-VZ-TBILL-002-08E3461E",
+      "registration_timestamp": "2026-04-30T14:02:23.279247+00:00",
       "status": "REGISTERED",
       "registry": "KoreNet ISIN Registry",
       "registry_bank": "CoreLedger Bank AG",
       "registry_swift": "CLBKCHZZ",
       "validation": {
         "isin_valid": true,
-        "check_digit": "1",
+        "check_digit": "0",
         "country_code": "ZA"
       },
-      "blockchain_anchor": "03a7c6b512c904fef6b687bb4ad192832bc9c3c912064d0b28f84dfc93ee711e",
+      "blockchain_anchor": "eb0ce6eab7d0aaf6abdb0be350b578067a403c545f67aefab8042c311aa97445",
       "additional_data": {
         "instrument_subtype": "COUPON_BEARING_CALLABLE_PUTTABLE",
         "coupon_rate": 5.0,
@@ -12918,18 +12918,18 @@
         "reuters_registered": true,
         "okx_registered": true,
         "searchable": true,
-        "cusip": "284945714",
-        "cins": "S28494573",
-        "euroclear_ref": "ECL-VZ-ZA2849457141-524F12B1",
-        "clearstream_ref": "CST-VZ-ZA2849457141-C010C6EE",
-        "binance_ref": "BNC-VZ-284945714-7164E23B",
-        "okx_ref": "OKX-VZ-284945714-79046428",
-        "smart_contract_address": "0x9b24cd4b9b79434ca45c3433cd3d2665a9ec8145"
+        "cusip": "325198364",
+        "cins": "S32519837",
+        "euroclear_ref": "ECL-VZ-ZA3251983640-44DD5091",
+        "clearstream_ref": "CST-VZ-ZA3251983640-AC0E7367",
+        "binance_ref": "BNC-VZ-325198364-E09F2D09",
+        "okx_ref": "OKX-VZ-325198364-2247728F",
+        "smart_contract_address": "0xd0ce20a7ed3b4f4bb81a399043788931ca4305bb"
       },
       "searchable_identifiers": {
-        "isin": "ZA2849457141",
-        "cusip": "284945714",
-        "cins": "S28494573"
+        "isin": "ZA3251983640",
+        "cusip": "325198364",
+        "cins": "S32519837"
       },
       "tokenization": {
         "available": true,
@@ -12939,39 +12939,39 @@
           "KORENET_DEX"
         ],
         "token_standard": "ERC-3643",
-        "smart_contract": "0x9b24cd4b9b79434ca45c3433cd3d2665a9ec8145",
+        "smart_contract": "0xd0ce20a7ed3b4f4bb81a399043788931ca4305bb",
         "token_symbol": "VZTBILL02",
         "tokenized": true,
         "smart_contract_name": "TreasuryBillEscrow",
-        "smart_contract_address": "0x9b24cd4b9b79434ca45c3433cd3d2665a9ec8145",
+        "smart_contract_address": "0xd0ce20a7ed3b4f4bb81a399043788931ca4305bb",
         "escrow_enabled": true
       }
     },
-    "ZA2583791507": {
-      "isin": "ZA2583791507",
-      "coreledger_isin": "CLBK202604300332D6",
-      "registration_id": "ISIN-REG-407DDC644490",
+    "ZA1094573628": {
+      "isin": "ZA1094573628",
+      "coreledger_isin": "CLBK2026043089A14D",
+      "registration_id": "ISIN-REG-27C3AABC818A",
       "instrument_type": "TREASURY_BILL",
       "issuer": "Kore Collective Pty Ltd",
       "holder": "Vector Zulu Treasury Management Services",
       "principal": 10000000000.0,
-      "currency": "ZAR",
+      "currency": "USD",
       "issue_date": "2026-04-30",
       "maturity_date": "2031-04-30",
       "ncd_id": null,
-      "coreledger_ref": "CLBK202604300332D6",
-      "deposit_reference": "CLR-VZ-TBILL-003-AF863CB1",
-      "registration_timestamp": "2026-04-30T12:26:25.331719+00:00",
+      "coreledger_ref": "CLBK2026043089A14D",
+      "deposit_reference": "CLR-VZ-TBILL-003-DDCC8F22",
+      "registration_timestamp": "2026-04-30T14:02:23.323824+00:00",
       "status": "REGISTERED",
       "registry": "KoreNet ISIN Registry",
       "registry_bank": "CoreLedger Bank AG",
       "registry_swift": "CLBKCHZZ",
       "validation": {
         "isin_valid": true,
-        "check_digit": "7",
+        "check_digit": "8",
         "country_code": "ZA"
       },
-      "blockchain_anchor": "81c6476353f3bbe8d6839cebebb5b3b5f6b49629f75f3f052c0e3d41c8f0fb12",
+      "blockchain_anchor": "25e91a720699b449b538ed3c7eb78f7115b3af9d7e69b60b9af46dc0bcba71ea",
       "additional_data": {
         "instrument_subtype": "COUPON_BEARING_CALLABLE_PUTTABLE",
         "coupon_rate": 5.0,
@@ -12995,18 +12995,18 @@
         "reuters_registered": true,
         "okx_registered": true,
         "searchable": true,
-        "cusip": "258379155",
-        "cins": "S25837915",
-        "euroclear_ref": "ECL-VZ-ZA2583791507-4C9990EC",
-        "clearstream_ref": "CST-VZ-ZA2583791507-8A92D551",
-        "binance_ref": "BNC-VZ-258379155-C134108F",
-        "okx_ref": "OKX-VZ-258379155-045D5F44",
-        "smart_contract_address": "0xdc19d2a1286a4ae1b4f884ae1db0d2059dbd4e2f"
+        "cusip": "109457366",
+        "cins": "S10945731",
+        "euroclear_ref": "ECL-VZ-ZA1094573628-E668984F",
+        "clearstream_ref": "CST-VZ-ZA1094573628-8FEE2483",
+        "binance_ref": "BNC-VZ-109457366-24760368",
+        "okx_ref": "OKX-VZ-109457366-2650346F",
+        "smart_contract_address": "0x0d3a58fdd2c64bea80cc77da596e23f432aa4e96"
       },
       "searchable_identifiers": {
-        "isin": "ZA2583791507",
-        "cusip": "258379155",
-        "cins": "S25837915"
+        "isin": "ZA1094573628",
+        "cusip": "109457366",
+        "cins": "S10945731"
       },
       "tokenization": {
         "available": true,
@@ -13016,39 +13016,39 @@
           "KORENET_DEX"
         ],
         "token_standard": "ERC-3643",
-        "smart_contract": "0xdc19d2a1286a4ae1b4f884ae1db0d2059dbd4e2f",
+        "smart_contract": "0x0d3a58fdd2c64bea80cc77da596e23f432aa4e96",
         "token_symbol": "VZTBILL03",
         "tokenized": true,
         "smart_contract_name": "TreasuryBillEscrow",
-        "smart_contract_address": "0xdc19d2a1286a4ae1b4f884ae1db0d2059dbd4e2f",
+        "smart_contract_address": "0x0d3a58fdd2c64bea80cc77da596e23f432aa4e96",
         "escrow_enabled": true
       }
     },
-    "ZA3018128133": {
-      "isin": "ZA3018128133",
-      "coreledger_isin": "CLBK2026043081949F",
-      "registration_id": "ISIN-REG-F2D4F70F6825",
+    "ZA1819367785": {
+      "isin": "ZA1819367785",
+      "coreledger_isin": "CLBK202604307F2559",
+      "registration_id": "ISIN-REG-D9946C50CEBB",
       "instrument_type": "TREASURY_BILL",
       "issuer": "Kore Collective Pty Ltd",
       "holder": "Vector Zulu Treasury Management Services",
       "principal": 10000000000.0,
-      "currency": "ZAR",
+      "currency": "USD",
       "issue_date": "2026-04-30",
       "maturity_date": "2031-04-30",
       "ncd_id": null,
-      "coreledger_ref": "CLBK2026043081949F",
-      "deposit_reference": "CLR-VZ-TBILL-004-19291CE6",
-      "registration_timestamp": "2026-04-30T12:26:25.373379+00:00",
+      "coreledger_ref": "CLBK202604307F2559",
+      "deposit_reference": "CLR-VZ-TBILL-004-3AACBEB8",
+      "registration_timestamp": "2026-04-30T14:02:23.372703+00:00",
       "status": "REGISTERED",
       "registry": "KoreNet ISIN Registry",
       "registry_bank": "CoreLedger Bank AG",
       "registry_swift": "CLBKCHZZ",
       "validation": {
         "isin_valid": true,
-        "check_digit": "3",
+        "check_digit": "5",
         "country_code": "ZA"
       },
-      "blockchain_anchor": "2f364e146e1b551a447482e18eeccc7a911344d20177a94ee71abdf4b0cf86ec",
+      "blockchain_anchor": "8d440c72f784b272db785091db81c1ee60add8bccdd50ab96f8fe4c0ec6067c5",
       "additional_data": {
         "instrument_subtype": "COUPON_BEARING_CALLABLE_PUTTABLE",
         "coupon_rate": 5.0,
@@ -13072,18 +13072,18 @@
         "reuters_registered": true,
         "okx_registered": true,
         "searchable": true,
-        "cusip": "301812814",
-        "cins": "S30181283",
-        "euroclear_ref": "ECL-VZ-ZA3018128133-632AE979",
-        "clearstream_ref": "CST-VZ-ZA3018128133-C6535CA6",
-        "binance_ref": "BNC-VZ-301812814-31C4A511",
-        "okx_ref": "OKX-VZ-301812814-400B501D",
-        "smart_contract_address": "0x8a61307ad2b342b19df43d16b5709bb65b56fb7d"
+        "cusip": "181936774",
+        "cins": "S18193672",
+        "euroclear_ref": "ECL-VZ-ZA1819367785-D6CC9EFC",
+        "clearstream_ref": "CST-VZ-ZA1819367785-55F64B14",
+        "binance_ref": "BNC-VZ-181936774-8FE18789",
+        "okx_ref": "OKX-VZ-181936774-7E895B47",
+        "smart_contract_address": "0xcba0ee11358d44ae824a4f1b974af2e96addf063"
       },
       "searchable_identifiers": {
-        "isin": "ZA3018128133",
-        "cusip": "301812814",
-        "cins": "S30181283"
+        "isin": "ZA1819367785",
+        "cusip": "181936774",
+        "cins": "S18193672"
       },
       "tokenization": {
         "available": true,
@@ -13093,39 +13093,39 @@
           "KORENET_DEX"
         ],
         "token_standard": "ERC-3643",
-        "smart_contract": "0x8a61307ad2b342b19df43d16b5709bb65b56fb7d",
+        "smart_contract": "0xcba0ee11358d44ae824a4f1b974af2e96addf063",
         "token_symbol": "VZTBILL04",
         "tokenized": true,
         "smart_contract_name": "TreasuryBillEscrow",
-        "smart_contract_address": "0x8a61307ad2b342b19df43d16b5709bb65b56fb7d",
+        "smart_contract_address": "0xcba0ee11358d44ae824a4f1b974af2e96addf063",
         "escrow_enabled": true
       }
     },
-    "ZA2569487914": {
-      "isin": "ZA2569487914",
-      "coreledger_isin": "CLBK20260430196FA9",
-      "registration_id": "ISIN-REG-C6D714185989",
+    "ZA2683378460": {
+      "isin": "ZA2683378460",
+      "coreledger_isin": "CLBK20260430D70D69",
+      "registration_id": "ISIN-REG-E2EF867F9E69",
       "instrument_type": "TREASURY_BILL",
       "issuer": "Kore Collective Pty Ltd",
       "holder": "Vector Zulu Treasury Management Services",
       "principal": 10000000000.0,
-      "currency": "ZAR",
+      "currency": "USD",
       "issue_date": "2026-04-30",
       "maturity_date": "2031-04-30",
       "ncd_id": null,
-      "coreledger_ref": "CLBK20260430196FA9",
-      "deposit_reference": "CLR-VZ-TBILL-005-CC039D0C",
-      "registration_timestamp": "2026-04-30T12:26:25.416967+00:00",
+      "coreledger_ref": "CLBK20260430D70D69",
+      "deposit_reference": "CLR-VZ-TBILL-005-6148CB42",
+      "registration_timestamp": "2026-04-30T14:02:23.417596+00:00",
       "status": "REGISTERED",
       "registry": "KoreNet ISIN Registry",
       "registry_bank": "CoreLedger Bank AG",
       "registry_swift": "CLBKCHZZ",
       "validation": {
         "isin_valid": true,
-        "check_digit": "4",
+        "check_digit": "0",
         "country_code": "ZA"
       },
-      "blockchain_anchor": "e99b1681d38b7387f5f90886f25882c87e2480642e5e950b88f876b53ed54b25",
+      "blockchain_anchor": "2f4fede1617c4c51e6a28dbe389c5fab78adb20e829dd877a3b003718e6ac216",
       "additional_data": {
         "instrument_subtype": "COUPON_BEARING_CALLABLE_PUTTABLE",
         "coupon_rate": 5.0,
@@ -13149,18 +13149,18 @@
         "reuters_registered": true,
         "okx_registered": true,
         "searchable": true,
-        "cusip": "256948795",
-        "cins": "S25694878",
-        "euroclear_ref": "ECL-VZ-ZA2569487914-9BE00DCB",
-        "clearstream_ref": "CST-VZ-ZA2569487914-64149169",
-        "binance_ref": "BNC-VZ-256948795-3C7DBEB6",
-        "okx_ref": "OKX-VZ-256948795-CC6AA817",
-        "smart_contract_address": "0x1840eba89e29479c8159ced4a4e2851e52538031"
+        "cusip": "268337847",
+        "cins": "S26833780",
+        "euroclear_ref": "ECL-VZ-ZA2683378460-F7F0A5F4",
+        "clearstream_ref": "CST-VZ-ZA2683378460-A864BBD2",
+        "binance_ref": "BNC-VZ-268337847-5ED679CB",
+        "okx_ref": "OKX-VZ-268337847-DD3984AD",
+        "smart_contract_address": "0x876fc5a18d72407b9b153ece5c44d4a20b241109"
       },
       "searchable_identifiers": {
-        "isin": "ZA2569487914",
-        "cusip": "256948795",
-        "cins": "S25694878"
+        "isin": "ZA2683378460",
+        "cusip": "268337847",
+        "cins": "S26833780"
       },
       "tokenization": {
         "available": true,
@@ -13170,11 +13170,11 @@
           "KORENET_DEX"
         ],
         "token_standard": "ERC-3643",
-        "smart_contract": "0x1840eba89e29479c8159ced4a4e2851e52538031",
+        "smart_contract": "0x876fc5a18d72407b9b153ece5c44d4a20b241109",
         "token_symbol": "VZTBILL05",
         "tokenized": true,
         "smart_contract_name": "TreasuryBillEscrow",
-        "smart_contract_address": "0x1840eba89e29479c8159ced4a4e2851e52538031",
+        "smart_contract_address": "0x876fc5a18d72407b9b153ece5c44d4a20b241109",
         "escrow_enabled": true
       }
     }

@@ -10,7 +10,7 @@
     "total_value": 50000000000.0,
     "issuer": "Kore Collective Pty Ltd",
     "issuer_country": "ZA",
-    "currency": "ZAR",
+    "currency": "USD",
     "numbering_agency": "STRATE (Pty) Ltd",
     "numbering_agency_country": "South Africa",
     "anna_dsb_registered": true,
@@ -18,33 +18,33 @@
     "bills": [
       {
         "bill_number": 1,
-        "isin": "ZA2808430667",
-        "cusip": "280843061",
-        "cins": "S28084309"
+        "isin": "ZA1394203223",
+        "cusip": "139420327",
+        "cins": "S13942032"
       },
       {
         "bill_number": 2,
-        "isin": "ZA2849457141",
-        "cusip": "284945714",
-        "cins": "S28494573"
+        "isin": "ZA3251983640",
+        "cusip": "325198364",
+        "cins": "S32519837"
       },
       {
         "bill_number": 3,
-        "isin": "ZA2583791507",
-        "cusip": "258379155",
-        "cins": "S25837915"
+        "isin": "ZA1094573628",
+        "cusip": "109457366",
+        "cins": "S10945731"
       },
       {
         "bill_number": 4,
-        "isin": "ZA3018128133",
-        "cusip": "301812814",
-        "cins": "S30181283"
+        "isin": "ZA1819367785",
+        "cusip": "181936774",
+        "cins": "S18193672"
       },
       {
         "bill_number": 5,
-        "isin": "ZA2569487914",
-        "cusip": "256948795",
-        "cins": "S25694878"
+        "isin": "ZA2683378460",
+        "cusip": "268337847",
+        "cins": "S26833780"
       }
     ]
   },
