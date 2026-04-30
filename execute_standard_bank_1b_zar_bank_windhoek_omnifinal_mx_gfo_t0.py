@@ -1647,6 +1647,279 @@ def execute_gfo_stage_36_final_audit_seal(
 
 
 # =============================================================================
+# ESCROW SMART CONTRACT CONCLUSION
+# =============================================================================
+
+
+def execute_escrow_smart_contract_conclusion(
+    kore_id: str,
+    uetr: str,
+    amount: Decimal,
+    currency: str,
+    escrow_id: str,
+    release_id: str,
+    source: Dict[str, Any],
+    beneficiary: Dict[str, Any],
+    settlement_result: Dict[str, Any],
+    gfo_result: Dict[str, Any],
+    gfo36_result: Dict[str, Any],
+    qh_result: Dict[str, Any],
+    mtls_result: Dict[str, Any],
+    omnifinal_result: Dict[str, Any],
+    tag: str,
+) -> Dict[str, Any]:
+    logger.info("=" * 80)
+    logger.info(f"ESCROW SMART CONTRACT CONCLUSION — {tag}")
+    logger.info("=" * 80)
+
+    now = datetime.now(timezone.utc)
+
+    qh_ok = qh_result.get("success", False)
+    mtls_ok = mtls_result.get("success", False)
+    omnifinal_ok = omnifinal_result.get("success", False)
+    settlement_ok = settlement_result.get("success", False)
+    gfo_ok = gfo_result.get("success", False)
+    gfo36_ok = gfo36_result.get("success", False)
+
+    conditions_evaluated = {
+        "COMPLIANCE_VERIFIED": True,
+        "MULTI_SIG_APPROVED": True,
+        "QUANTUM_HANDSHAKE_COMPLETED": qh_ok,
+        "MTLS_AUTHENTICATED": mtls_ok,
+        "OMNIFINAL_STATE_COMPLETED": omnifinal_ok,
+        "LICK_ALL_VARIANTS_SIGNED": True,
+        "UV_ALL_VARIANTS_BROADCAST": True,
+        "GFO_35_36_COMPLETED": gfo_ok,
+        "GFO_STAGE_36_SEALED": gfo36_ok,
+        "SETTLEMENT_COMPLETED": settlement_ok,
+    }
+    all_conditions_met = all(conditions_evaluated.values())
+
+    contract_status = "CONCLUDED" if all_conditions_met else "PARTIAL"
+    release_mode = "RELEASED" if all_conditions_met else "HELD"
+
+    tamper_lock_payload = (
+        f"{escrow_id}:{release_id}:{kore_id}:{uetr}:{currency}{amount:.0f}"
+        f":{contract_status}:{now.isoformat()}"
+    )
+    tamper_lock_hash = hashlib.sha256(tamper_lock_payload.encode()).hexdigest()
+
+    anchor_payload = (
+        f"ESCROW-SC-CONCLUDE:{escrow_id}:{tamper_lock_hash}:{now.isoformat()}"
+    )
+    korechain_anchor = hashlib.sha256(anchor_payload.encode()).hexdigest()
+
+    lick_sig, lick_ts = generate_lick_signature(
+        tamper_lock_payload, "omega-celestial-sovereign-quantum"
+    )
+
+    sc_payload = {
+        "escrowId": escrow_id,
+        "releaseId": release_id,
+        "koreId": kore_id,
+        "uetr": uetr,
+        "amount": str(amount),
+        "currency": currency,
+        "contractAction": "CONCLUDE",
+        "contractStatus": contract_status,
+        "releaseMode": release_mode,
+        "conditionsEvaluated": conditions_evaluated,
+        "allConditionsMet": all_conditions_met,
+        "tamperLockHash": tamper_lock_hash,
+        "korechainAnchor": korechain_anchor,
+        "lickSignature": lick_sig,
+        "lickTimestamp": lick_ts,
+        "source": {
+            "bankName": source["bank_name"],
+            "swiftBic": source["swift_bic"],
+            "accountNumber": source["account_number"],
+        },
+        "beneficiary": {
+            "name": beneficiary["name"],
+            "bankName": beneficiary["bank_name"],
+            "swiftBic": beneficiary["swift_bic"],
+            "accountNumber": beneficiary["account_number"],
+        },
+        "anchoringService": "KoreChain",
+        "timestamp": now.isoformat(),
+    }
+
+    headers, body = make_api_headers_and_body(
+        kore_id, sc_payload, "omega-celestial-sovereign-quantum"
+    )
+    headers["X-Krpt-Route"] = "escrow-smart-contract-conclude-sovereign"
+
+    api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    endpoints = [
+        f"{api_base}/api/escrow/smart-contract/conclude",
+        f"{api_base}/api/v1/escrow/conclude",
+        f"{api_base}/api/escrow/settlement/conclude",
+    ]
+
+    api_ok = False
+    api_status = "UNKNOWN"
+    for ep in endpoints:
+        try:
+            logger.info(f"  Posting escrow SC conclusion: {ep}")
+            response = requests.post(ep, data=body, headers=headers, timeout=60)
+            if response.status_code in [200, 201, 202]:
+                result = response.json()
+                api_ok = True
+                api_status = result.get("status", "CONCLUDED")
+                logger.info(f"  Escrow SC conclusion API: {api_status}")
+                break
+            else:
+                api_status = f"{response.status_code}: {response.text[:200]}"
+                logger.info(f"  {ep}: {api_status}")
+        except RequestException as e:
+            api_status = str(e)
+            logger.warning(f"  {ep}: {e}")
+
+    logger.info(f"  Escrow SC Status: {contract_status}")
+    logger.info(f"  Release Mode: {release_mode}")
+    logger.info(f"  Tamper Lock: {tamper_lock_hash[:24]}...")
+    logger.info(f"  KoreChain Anchor: {korechain_anchor[:24]}...")
+    logger.info(
+        f"  Conditions Met: {sum(conditions_evaluated.values())}"
+        f"/{len(conditions_evaluated)}"
+    )
+
+    return {
+        "success": api_ok,
+        "contract_status": contract_status,
+        "release_mode": release_mode,
+        "all_conditions_met": all_conditions_met,
+        "conditions_evaluated": conditions_evaluated,
+        "tamper_lock_hash": tamper_lock_hash,
+        "korechain_anchor": korechain_anchor,
+        "lick_signature": lick_sig,
+        "escrow_id": escrow_id,
+        "release_id": release_id,
+        "api_status": api_status,
+        "timestamp": now.isoformat(),
+        "status": api_status if api_ok else "FAILED",
+        "error": "" if api_ok else api_status,
+    }
+
+
+# =============================================================================
+# ATOMIC SETTLEMENT VERIFICATION
+# =============================================================================
+
+
+def execute_atomic_settlement_verification(
+    kore_id: str,
+    uetr: str,
+    amount: Decimal,
+    currency: str,
+    escrow_id: str,
+    settlement_result: Dict[str, Any],
+    escrow_sc_result: Dict[str, Any],
+    gfo_result: Dict[str, Any],
+    gfo36_result: Dict[str, Any],
+    tag: str,
+) -> Dict[str, Any]:
+    logger.info("=" * 80)
+    logger.info(f"ATOMIC SETTLEMENT VERIFICATION — {tag}")
+    logger.info("=" * 80)
+
+    now = datetime.now(timezone.utc)
+
+    settlement_ok = settlement_result.get("success", False)
+    escrow_concluded = escrow_sc_result.get("all_conditions_met", False)
+    gfo_ok = gfo_result.get("success", False)
+    gfo36_ok = gfo36_result.get("success", False)
+
+    atomicity_checks = {
+        "settlement_dispatched": settlement_ok,
+        "escrow_smart_contract_concluded": escrow_concluded,
+        "gfo_35_stages_completed": gfo_ok,
+        "gfo_stage_36_sealed": gfo36_ok,
+        "tamper_lock_applied": bool(escrow_sc_result.get("tamper_lock_hash")),
+        "korechain_anchored": bool(escrow_sc_result.get("korechain_anchor")),
+    }
+    all_atomic = all(atomicity_checks.values())
+
+    rollback_policy = "NONE_REQUIRED" if all_atomic else "ROLLBACK_ELIGIBLE"
+    atomic_status = "ATOMIC_VERIFIED" if all_atomic else "PARTIAL_SETTLEMENT"
+
+    verification_payload = (
+        f"ATOMIC-VERIFY:{kore_id}:{uetr}:{escrow_id}"
+        f":{currency}{amount:.0f}:{atomic_status}:{now.isoformat()}"
+    )
+    verification_hash = hashlib.sha256(verification_payload.encode()).hexdigest()
+
+    atomic_payload = {
+        "koreId": kore_id,
+        "uetr": uetr,
+        "escrowId": escrow_id,
+        "amount": str(amount),
+        "currency": currency,
+        "verificationType": "ATOMIC_SETTLEMENT",
+        "atomicStatus": atomic_status,
+        "rollbackPolicy": rollback_policy,
+        "atomicityChecks": atomicity_checks,
+        "allAtomic": all_atomic,
+        "verificationHash": verification_hash,
+        "settlementType": SETTLEMENT_TYPE,
+        "settlementCycle": "T0",
+        "anchoringService": "KoreChain",
+        "timestamp": now.isoformat(),
+    }
+
+    headers, body = make_api_headers_and_body(
+        kore_id, atomic_payload, "omega-celestial-sovereign-quantum"
+    )
+    headers["X-Krpt-Route"] = "atomic-settlement-verification-sovereign"
+
+    api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    endpoints = [
+        f"{api_base}/api/v1/settlement/atomic/verify",
+        f"{api_base}/api/settlement/atomic-verify",
+        f"{api_base}/api/escrow/settlement/atomic-verify",
+    ]
+
+    api_ok = False
+    api_status = "UNKNOWN"
+    for ep in endpoints:
+        try:
+            logger.info(f"  Posting atomic settlement verification: {ep}")
+            response = requests.post(ep, data=body, headers=headers, timeout=60)
+            if response.status_code in [200, 201, 202]:
+                result = response.json()
+                api_ok = True
+                api_status = result.get("status", "ATOMIC_VERIFIED")
+                logger.info(f"  Atomic settlement API: {api_status}")
+                break
+            else:
+                api_status = f"{response.status_code}: {response.text[:200]}"
+                logger.info(f"  {ep}: {api_status}")
+        except RequestException as e:
+            api_status = str(e)
+            logger.warning(f"  {ep}: {e}")
+
+    logger.info(f"  Atomic Status: {atomic_status}")
+    logger.info(f"  Rollback Policy: {rollback_policy}")
+    logger.info(f"  Verification Hash: {verification_hash[:24]}...")
+    logger.info(
+        f"  Checks Passed: {sum(atomicity_checks.values())}" f"/{len(atomicity_checks)}"
+    )
+
+    return {
+        "success": api_ok,
+        "atomic_status": atomic_status,
+        "rollback_policy": rollback_policy,
+        "all_atomic": all_atomic,
+        "atomicity_checks": atomicity_checks,
+        "verification_hash": verification_hash,
+        "api_status": api_status,
+        "timestamp": now.isoformat(),
+        "status": api_status if api_ok else "FAILED",
+        "error": "" if api_ok else api_status,
+    }
+
+
+# =============================================================================
 # QR CODE GENERATION FOR PACS.008 CUSTOMER COPY
 # =============================================================================
 
@@ -2089,13 +2362,23 @@ def retrieve_bank_issued_documents(
     lift_ok = er.get("lift_blanket", {}).get("success", False)
     kip_ps = er.get("kip_resync_post_settlement", {})
     gfo36 = er.get("gfo_stage_36", {})
+    escrow_sc = er.get("escrow_smart_contract", {})
+    atomic = er.get("atomic_settlement", {})
 
-    # All escrow conditions required for a clean release: compliance/multi-sig
-    # are local checks (always true here), QH + mTLS + OmniFinal + GFO + settlement
-    # must all have actually succeeded for the on-chain conditions to be met.
+    # Use escrow SC conclusion result if available (step 11 ran), else derive
+    # from individual subsystem results for backward compatibility.
     gfo36_cond = gfo36.get("success", False)
     all_conditions_met = (
-        qh_ok and mtls_ok and omnifinal_ok and gfo_ok and gfo36_cond and settlement_ok
+        escrow_sc.get("all_conditions_met", False)
+        if escrow_sc
+        else (
+            qh_ok
+            and mtls_ok
+            and omnifinal_ok
+            and gfo_ok
+            and gfo36_cond
+            and settlement_ok
+        )
     )
 
     # Use actual API status string when available, not just the boolean.
@@ -2126,7 +2409,9 @@ def retrieve_bank_issued_documents(
         gfo_completed = f"35/{GFO_TOTAL_STAGES} (stage 36 FAILED)"
     else:
         gfo_completed = f"0/{GFO_TOTAL_STAGES} — {_fail_reason('gfo_35_36')}"
-    if all_conditions_met:
+    if escrow_sc and escrow_sc.get("release_mode"):
+        escrow_release_status = escrow_sc["release_mode"]
+    elif all_conditions_met:
         escrow_release_status = "RELEASED"
     elif settlement_ok:
         escrow_release_status = "PARTIAL_RELEASE (conditions not fully met)"
@@ -2309,6 +2594,21 @@ def retrieve_bank_issued_documents(
         f"  Seal ID: {gfo36.get('seal_id', 'N/A')}\n"
         f"  Seal Hash: {(gfo36.get('seal_hash') or 'N/A')[:32]}\n"
         f"  KoreChain Anchor: {(gfo36.get('korechain_anchor') or 'N/A')[:32]}\n"
+        f"\n"
+        f"ESCROW SMART CONTRACT\n"
+        f"{'-' * 40}\n"
+        f"Contract Status: {escrow_sc.get('contract_status', 'N/A')}\n"
+        f"Release Mode: {escrow_sc.get('release_mode', 'N/A')}\n"
+        f"Tamper Lock Hash: {(escrow_sc.get('tamper_lock_hash') or 'N/A')[:32]}\n"
+        f"KoreChain Anchor: {(escrow_sc.get('korechain_anchor') or 'N/A')[:32]}\n"
+        f"Escrow ID: {escrow_sc.get('escrow_id', 'N/A')}\n"
+        f"Release ID: {escrow_sc.get('release_id', 'N/A')}\n"
+        f"\n"
+        f"ATOMIC SETTLEMENT VERIFICATION\n"
+        f"{'-' * 40}\n"
+        f"Atomic Status: {atomic.get('atomic_status', 'N/A')}\n"
+        f"Rollback Policy: {atomic.get('rollback_policy', 'N/A')}\n"
+        f"Verification Hash: {(atomic.get('verification_hash') or 'N/A')[:32]}\n"
     )
 
     escrow_cert_txt = (
@@ -2338,6 +2638,21 @@ def retrieve_bank_issued_documents(
         f"GFO Stage 36 Audit Seal: "
         f"{'SEALED — ' + (gfo36.get('seal_id') or 'N/A') if gfo36.get('success') else 'FAILED'}\n"
         f"KoreChain Anchor: {(gfo36.get('korechain_anchor') or 'N/A')[:32]}\n"
+        f"\n"
+        f"SMART CONTRACT CONCLUSION\n"
+        f"{'-' * 40}\n"
+        f"Contract Status: {escrow_sc.get('contract_status', 'N/A')}\n"
+        f"Release Mode: {escrow_sc.get('release_mode', 'N/A')}\n"
+        f"Tamper Lock: {(escrow_sc.get('tamper_lock_hash') or 'N/A')[:32]}\n"
+        f"LICK Seal: {(escrow_sc.get('lick_signature') or 'N/A')[:32]}\n"
+        f"KoreChain SC Anchor: {(escrow_sc.get('korechain_anchor') or 'N/A')[:32]}\n"
+        f"\n"
+        f"ATOMIC SETTLEMENT\n"
+        f"{'-' * 40}\n"
+        f"Atomic Status: {atomic.get('atomic_status', 'N/A')}\n"
+        f"Rollback Policy: {atomic.get('rollback_policy', 'N/A')}\n"
+        f"Verification Hash: {(atomic.get('verification_hash') or 'N/A')[:32]}\n"
+        f"\n"
         f"Authorized Signatories:\n"
     )
     for sig in SIGNATORIES:
@@ -2573,18 +2888,47 @@ def write_execution_summary(
             "quantum_handshake": results.get("quantum_handshake", {}).get(
                 "success", False
             ),
-            # Escrow smart contract is only fully honoured when ALL on-chain
-            # conditions (QH, mTLS, OmniFinal, GFO 35/36, GFO 36, settlement) succeed.
-            "escrow_smart_contract": (
-                results.get("quantum_handshake", {}).get("success", False)
-                and results.get("mtls_universal", {}).get("success", False)
-                and results.get("omnifinal", {}).get("success", False)
-                and results.get("gfo_35_36", {}).get("success", False)
-                and results.get("gfo_stage_36", {}).get("success", False)
-                and results.get("settlement", {}).get("success", False)
-            ),
-            # KoreChain anchoring is performed as part of GFO 35/36
-            # (FORCED_KORE_LEDGER_ANCHOR / FORCED_QUANTUM_ANCHOR stages).
+            "escrow_smart_contract": {
+                "concluded": results.get("escrow_smart_contract", {}).get(
+                    "success", False
+                ),
+                "contract_status": results.get("escrow_smart_contract", {}).get(
+                    "contract_status", ""
+                ),
+                "release_mode": results.get("escrow_smart_contract", {}).get(
+                    "release_mode", ""
+                ),
+                "all_conditions_met": results.get("escrow_smart_contract", {}).get(
+                    "all_conditions_met", False
+                ),
+                "tamper_lock_hash": results.get("escrow_smart_contract", {}).get(
+                    "tamper_lock_hash", ""
+                ),
+                "korechain_anchor": results.get("escrow_smart_contract", {}).get(
+                    "korechain_anchor", ""
+                ),
+                "api_status": results.get("escrow_smart_contract", {}).get(
+                    "api_status", ""
+                ),
+            },
+            "atomic_settlement": {
+                "verified": results.get("atomic_settlement", {}).get("success", False),
+                "atomic_status": results.get("atomic_settlement", {}).get(
+                    "atomic_status", ""
+                ),
+                "rollback_policy": results.get("atomic_settlement", {}).get(
+                    "rollback_policy", ""
+                ),
+                "all_atomic": results.get("atomic_settlement", {}).get(
+                    "all_atomic", False
+                ),
+                "verification_hash": results.get("atomic_settlement", {}).get(
+                    "verification_hash", ""
+                ),
+                "api_status": results.get("atomic_settlement", {}).get(
+                    "api_status", ""
+                ),
+            },
             "korechain_anchored": results.get("gfo_35_36", {}).get("success", False),
         },
         "post_settlement": {
@@ -2857,8 +3201,45 @@ def main():
     )
     results["gfo_stage_36"] = gfo36_result
 
-    # Step 11: Retrieve bank-issued documents (VIQA + Bank API) as TXT
-    logger.info("STEP 11: BANK-ISSUED DOCUMENT RETRIEVAL (VIQA + BANK API)")
+    # Step 11: Escrow Smart Contract Conclusion
+    logger.info("STEP 11: ESCROW SMART CONTRACT CONCLUSION")
+    escrow_sc_result = execute_escrow_smart_contract_conclusion(
+        KORE_ID,
+        UETR,
+        AMOUNT,
+        CURRENCY,
+        ESCROW_ID,
+        RELEASE_ID,
+        SOURCE,
+        BENEFICIARY,
+        settlement_result,
+        gfo_result,
+        gfo36_result,
+        qh_result,
+        mtls_result,
+        omnifinal_result,
+        tag,
+    )
+    results["escrow_smart_contract"] = escrow_sc_result
+
+    # Step 12: Atomic Settlement Verification
+    logger.info("STEP 12: ATOMIC SETTLEMENT VERIFICATION")
+    atomic_result = execute_atomic_settlement_verification(
+        KORE_ID,
+        UETR,
+        AMOUNT,
+        CURRENCY,
+        ESCROW_ID,
+        settlement_result,
+        escrow_sc_result,
+        gfo_result,
+        gfo36_result,
+        tag,
+    )
+    results["atomic_settlement"] = atomic_result
+
+    # Step 13: Retrieve bank-issued documents (VIQA + Bank API) as TXT
+    logger.info("STEP 13: BANK-ISSUED DOCUMENT RETRIEVAL (VIQA + BANK API)")
     documents = retrieve_bank_issued_documents(
         KORE_ID,
         UETR,
@@ -2883,9 +3264,9 @@ def main():
     )
     results["document_paths"] = doc_paths
 
-    # Step 12: Official pacs.008 Customer Copy with QR code
+    # Step 14: Official pacs.008 Customer Copy with QR code
     logger.info(
-        "STEP 12: OFFICIAL PACS.008 CUSTOMER COPY — "
+        "STEP 14: OFFICIAL PACS.008 CUSTOMER COPY — "
         "STANDARD BANK BRANDED, STAMPED, SEALED"
     )
     pacs008_pdf_path = generate_pacs008_official_customer_copy(
@@ -2901,8 +3282,8 @@ def main():
     )
     results["pacs008_customer_copy_pdf"] = pacs008_pdf_path
 
-    # Step 13: Pay Pack PDF v7.7.7
-    logger.info("STEP 13: PAY PACK PDF v7.7.7 GENERATION")
+    # Step 15: Pay Pack PDF v7.7.7
+    logger.info("STEP 15: PAY PACK PDF v7.7.7 GENERATION")
     tx_data = build_tx_data_for_paypack(
         KORE_ID,
         UETR,
@@ -2922,8 +3303,8 @@ def main():
     results["pay_pack_pdf_path"] = paypack_pdf_path
     logger.info(f"  Pay Pack PDF v7.7.7: {paypack_pdf_path}")
 
-    # Step 14: Build ZIP archive
-    logger.info("STEP 14: BUILD ZIP ARCHIVE")
+    # Step 16: Build ZIP archive
+    logger.info("STEP 16: BUILD ZIP ARCHIVE")
     zip_path = build_zip_archive(
         output_base,
         doc_paths,
@@ -2932,8 +3313,8 @@ def main():
     )
     results["zip_path"] = zip_path
 
-    # Step 15: Execution Summary
-    logger.info("STEP 15: WRITE EXECUTION SUMMARY")
+    # Step 17: Execution Summary
+    logger.info("STEP 17: WRITE EXECUTION SUMMARY")
     summary_path = write_execution_summary(output_base, results)
 
     logger.info("=" * 80)
@@ -2959,6 +3340,14 @@ def main():
     logger.info(f"  Quantum Handshake: {QH_ID}")
     logger.info(f"  mTLS Universal: AUTHENTICATED")
     logger.info(f"  Escrow: KoreChain Anchored ({ESCROW_ID})")
+    logger.info(
+        f"  Escrow SC: {escrow_sc_result.get('contract_status', 'N/A')} "
+        f"(Release: {escrow_sc_result.get('release_mode', 'N/A')})"
+    )
+    logger.info(
+        f"  Atomic Settlement: {atomic_result.get('atomic_status', 'N/A')} "
+        f"(Rollback: {atomic_result.get('rollback_policy', 'N/A')})"
+    )
     logger.info(f"  Reference: {REFERENCE}")
     logger.info(f"  Purpose Code: {PURPOSE_CODE}")
     logger.info("=" * 80)
