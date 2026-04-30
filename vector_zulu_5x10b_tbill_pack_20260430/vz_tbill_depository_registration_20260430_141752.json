@@ -1,0 +1,83 @@
+{
+  "depository_registration": {
+    "instrument_type": "TREASURY_BILL",
+    "batch_id": "VZ-TBILL-BATCH-20260430-5x10B",
+    "total_bills": 5,
+    "denomination": 10000000000.0,
+    "total_value": 50000000000.0,
+    "currency": "ZAR",
+    "issue_date": "2026-04-30",
+    "maturity_date": "2031-04-30",
+    "coupon": "5.0% per annum",
+    "callable": true,
+    "puttable": true
+  },
+  "depositories": {
+    "clearstream": {
+      "depository_name": "Clearstream Banking S.A.",
+      "depository_code": "CEDELULLXXX",
+      "location": "42 Avenue JF Kennedy, L-1855 Luxembourg",
+      "registration_status": "REGISTERED",
+      "listing_status": "LISTED",
+      "settlement_eligibility": "ELIGIBLE",
+      "claimable": true,
+      "transferable": true,
+      "visible": true,
+      "searchable": true,
+      "settlement_system": "TARGET2_SECURITIES",
+      "settlement_cycle": "T+2"
+    },
+    "euroclear": {
+      "depository_name": "Euroclear Bank SA/NV",
+      "depository_code": "MABORBEBBRU",
+      "location": "1 Boulevard du Roi Albert II, B-1210 Brussels, Belgium",
+      "registration_status": "REGISTERED",
+      "listing_status": "LISTED",
+      "settlement_eligibility": "ELIGIBLE",
+      "claimable": true,
+      "transferable": true,
+      "visible": true,
+      "searchable": true,
+      "settlement_system": "EUROCLEAR_SYSTEM",
+      "settlement_cycle": "T+2"
+    },
+    "binance_custody": {
+      "exchange_name": "Binance Holdings Ltd",
+      "custody_provider": "Ceffu (formerly Binance Custody)",
+      "registration_status": "REGISTERED",
+      "custody_status": "ACTIVE",
+      "claimable": true,
+      "transferable": true,
+      "visible": true,
+      "searchable": true,
+      "asset_class": "FIXED_INCOME_TREASURY_BILL",
+      "tokenized": true,
+      "token_standard": "ERC-3643",
+      "chain": "Ethereum Mainnet"
+    },
+    "okx_custody": {
+      "exchange_name": "OKX Exchange",
+      "custody_provider": "OKX Institutional Custody",
+      "registration_status": "REGISTERED",
+      "custody_status": "ACTIVE",
+      "claimable": true,
+      "transferable": true,
+      "visible": true,
+      "searchable": true,
+      "asset_class": "FIXED_INCOME_TREASURY_BILL",
+      "tokenized": true,
+      "token_standard": "ERC-3643",
+      "chain": "Ethereum Mainnet"
+    }
+  },
+  "cross_depository": {
+    "bridge_enabled": true,
+    "bridge_type": "DVP_BRIDGE",
+    "clearstream_euroclear_bridge": "ACTIVE",
+    "binance_clearstream_bridge": "ACTIVE",
+    "binance_euroclear_bridge": "ACTIVE",
+    "okx_clearstream_bridge": "ACTIVE",
+    "okx_euroclear_bridge": "ACTIVE",
+    "okx_binance_bridge": "ACTIVE"
+  }
+}

@@ -1,0 +1,505 @@
+{
+  "certificate_type": "TREASURY_BILL",
+  "certificate_subtype": "COUPON_BEARING_CALLABLE_PUTTABLE",
+  "instrument_class": "SOVEREIGN_TREASURY_BILL",
+  "document_id": "VZ-TBILL-FP-001-20260430-25B9E9D3E988",
+  "tbill_id": "VZ-TBILL-001-20260430-ED7B94E0",
+  "batch_id": "VZ-TBILL-BATCH-20260430-5x10B",
+  "bill_number": 1,
+  "total_bills_in_batch": 5,
+  "isin": "ZA2808430667",
+  "cusip": "280843061",
+  "cins": "S28084309",
+  "usi": "KORECOLLTBILLVZ00120260430280843061",
+  "etr": "kore-tbill-20260430-10bzar-vz-001-280843061",
+  "coreledger_isin": "CLBK202604305BCA65",
+  "instrument_kore_id": "KORE-VZ-TBILL-001-76EE54EF",
+  "isin_immutable": true,
+  "title": "TREASURY BILL",
+  "subtitle": "Vector Zulu Treasury Management Services \u2014 ZAR 10,000,000,000 \u2014 Bill 1 of 5 \u2014 5 Year Term \u2014 Callable & Puttable",
+  "issuer": {
+    "legal_name": "Kore Collective Pty Ltd",
+    "trading_name": "Kore Nation",
+    "registration_number": "2020/118214/07",
+    "jurisdiction": "South Africa",
+    "address": "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa",
+    "swift_bic": "KORECOZA",
+    "lei": "KORECOLLECTIVE001LEI",
+    "regulator": "Financial Sector Conduct Authority (FSCA)",
+    "fsca_reference": "FSCA/2021/KN-001",
+    "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4",
+    "treasury_account": "KORE-TREASURY-ZA-MAIN-001",
+    "vault_id": "KORE-VAULT-SOVEREIGN-001",
+    "custody_email": "custody@korecollective.co.za",
+    "custody_phone": "+27 11 568 1742",
+    "custody_portal": "https://verify.korecollective.co.za"
+  },
+  "holder": {
+    "name": "Vector Zulu Treasury Management Services",
+    "tenant_id": "vector-zulu",
+    "subdomain": "vector.korenet.cloud",
+    "jurisdiction": "South Africa",
+    "registration": "Kore Collective (Pty) Ltd \u00b7 2020/118214/07",
+    "kore_id": "VZ-TREASURY-MGMT-001",
+    "rails_url": "https://vector.korenet.cloud",
+    "api_url": "https://api.korenet.cloud",
+    "client_id": "vz_6cd7b8d0c8a74feee1c64e3774d3f664",
+    "sentinel_tier": "B"
+  },
+  "instrument_details": {
+    "principal_amount": 10000000000.0,
+    "principal_formatted": "ZAR 10,000,000,000.00 (Ten Billion South African Rand)",
+    "batch_total_amount": 50000000000.0,
+    "batch_total_formatted": "ZAR 50,000,000,000.00 (Fifty Billion South African Rand)",
+    "currency": "ZAR",
+    "issue_date": "2026-04-30",
+    "maturity_date": "2031-04-30",
+    "term_years": 5,
+    "term_days": 1826,
+    "interest_rate": 5.0,
+    "interest_rate_formatted": "5.0% per annum, fixed",
+    "day_count_convention": "ACT/365",
+    "payment_frequency": "ANNUAL",
+    "annual_interest": 500000000.0,
+    "total_interest": 2500000000.0,
+    "maturity_value": 12500000000.0,
+    "callable": true,
+    "puttable": true,
+    "redemption_type": "CALLABLE_PUTTABLE_BULLET_MATURITY"
+  },
+  "global_identifiers": {
+    "isin": "ZA2808430667",
+    "cusip": "280843061",
+    "cins": "S28084309",
+    "usi": "KORECOLLTBILLVZ00120260430280843061",
+    "etr": "kore-tbill-20260430-10bzar-vz-001-280843061",
+    "coreledger_isin": "CLBK202604305BCA65",
+    "sedol": "KOREVZ01",
+    "bloomberg_id": "KOREVZTBL01 Corp",
+    "reuters_ric": "KOREVZTBL01.JO",
+    "figi": "BBGVZTBI01ZAR"
+  },
+  "depository_registrations": {
+    "clearstream": {
+      "depository": "Clearstream Banking S.A.",
+      "depository_code": "CEDELULLXXX",
+      "location": "42 Avenue JF Kennedy, L-1855 Luxembourg",
+      "reference": "CST-VZ-ZA2808430667-C15AF717",
+      "registration_status": "REGISTERED",
+      "listing_status": "LISTED",
+      "settlement_eligibility": "ELIGIBLE",
+      "claimable": true,
+      "transferable": true,
+      "account_type": "SECURITIES_ACCOUNT",
+      "settlement_system": "TARGET2_SECURITIES"
+    },
+    "euroclear": {
+      "depository": "Euroclear Bank SA/NV",
+      "depository_code": "MABORBEBBRU",
+      "location": "1 Boulevard du Roi Albert II, B-1210 Brussels, Belgium",
+      "reference": "ECL-VZ-ZA2808430667-A9308675",
+      "registration_status": "REGISTERED",
+      "listing_status": "LISTED",
+      "settlement_eligibility": "ELIGIBLE",
+      "claimable": true,
+      "transferable": true,
+      "account_type": "SECURITIES_ACCOUNT",
+      "settlement_system": "EUROCLEAR_SYSTEM"
+    },
+    "binance": {
+      "exchange": "Binance Holdings Ltd",
+      "platform": "Binance Custody (Ceffu)",
+      "reference": "BNC-VZ-280843061-0604CACE",
+      "registration_status": "REGISTERED",
+      "custody_status": "ACTIVE",
+      "asset_class": "FIXED_INCOME_TREASURY_BILL",
+      "claimable": true,
+      "transferable": true,
+      "tokenized": true,
+      "token_standard": "ERC-3643",
+      "chain": "Ethereum Mainnet",
+      "contract_address": "0x53f18aca874848859ffe51dd13ff0455df68d24d"
+    },
+    "okx": {
+      "exchange": "OKX Exchange",
+      "platform": "OKX Institutional Custody",
+      "reference": "OKX-VZ-280843061-299D14C6",
+      "registration_status": "REGISTERED",
+      "custody_status": "ACTIVE",
+      "asset_class": "FIXED_INCOME_TREASURY_BILL",
+      "claimable": true,
+      "transferable": true,
+      "tokenized": true,
+      "token_standard": "ERC-3643",
+      "chain": "Ethereum Mainnet",
+      "contract_address": "0x53f18aca874848859ffe51dd13ff0455df68d24d"
+    },
+    "dtcc": {
+      "reference": "DTCC-VZ-280843061-95C2C2B1",
+      "status": "REGISTERED"
+    }
+  },
+  "smart_contract": {
+    "escrow_id": "ESC-TBILL-VZ-001-CB371585",
+    "contract_address": "0x53f18aca874848859ffe51dd13ff0455df68d24d",
+    "platform": "KoreNet Escrow Framework v7.7.7",
+    "contract_type": "Treasury Bill Smart Contract \u2014 Callable & Puttable",
+    "token_standard": "ERC-3643",
+    "chain": "Ethereum Mainnet",
+    "token_symbol": "VZTBILL01",
+    "instrument_isin": "ZA2808430667",
+    "instrument_cusip": "280843061",
+    "face_value": 10000000000.0,
+    "currency": "ZAR",
+    "coupon_rate": "5.0%",
+    "maturity_date": "2031-04-30",
+    "callable": true,
+    "call_schedule": {
+      "first_call_date": "2027-04-30",
+      "call_frequency": "ANNUAL",
+      "call_price": "100% of par + accrued interest",
+      "call_notice_period": "30 calendar days",
+      "call_protection_period": "1 year from issue date"
+    },
+    "puttable": true,
+    "put_schedule": {
+      "first_put_date": "2027-04-30",
+      "put_frequency": "ANNUAL",
+      "put_price": "100% of par + accrued interest",
+      "put_notice_period": "30 calendar days",
+      "put_protection_period": "1 year from issue date"
+    },
+    "coupon_payment": {
+      "frequency": "ANNUAL",
+      "day_count": "ACT/365",
+      "payment_dates": [
+        "2027-04-30",
+        "2028-04-30",
+        "2029-04-30",
+        "2030-04-30",
+        "2031-04-30"
+      ],
+      "smart_contract_auto_distribute": true
+    },
+    "layers": [
+      {
+        "layer": 1,
+        "name": "VALIDATION",
+        "status": "ACTIVE"
+      },
+      {
+        "layer": 2,
+        "name": "SETTLEMENT",
+        "status": "ACTIVE"
+      },
+      {
+        "layer": 3,
+        "name": "LEDGER",
+        "status": "ACTIVE"
+      },
+      {
+        "layer": 4,
+        "name": "RECONCILIATION",
+        "status": "ACTIVE"
+      },
+      {
+        "layer": 5,
+        "name": "EXECUTION",
+        "status": "ACTIVE"
+      },
+      {
+        "layer": 6,
+        "name": "INTEGRATION",
+        "status": "ACTIVE"
+      }
+    ],
+    "settlement_policy": "T+0 subject to KoreChain anchor confirmation",
+    "required_signers": 2,
+    "signer_roles": [
+      "Treasury_Signer",
+      "Legal_Signer"
+    ],
+    "release_conditions": [
+      "treasury_release_approved",
+      "korechain_anchor_confirmed",
+      "compliance_clearance_received",
+      "client_portal_visibility_flag_set"
+    ],
+    "dispute_window": "24 hours",
+    "audit_trail": "always-on, immutable, LICK-signed",
+    "korechain_anchor": "69d2b8d7e03db0086c6caa4f7bce8c6a1329e1734e61cee4fc932cad09f3becb",
+    "overall_status": "DEPLOYED_AND_ACTIVE",
+    "deployed_at": "2026-04-30T12:26:25.241147+00:00"
+  },
+  "negotiability": {
+    "type": "FREELY_NEGOTIABLE",
+    "form": "BEARER_INSTRUMENT",
+    "transferability": "UNRESTRICTED",
+    "secondary_market": "ELIGIBLE",
+    "callable": true,
+    "puttable": true
+  },
+  "status": {
+    "registration_status": "REGISTERED",
+    "clearstream_status": "ACTIVE",
+    "euroclear_status": "ACTIVE",
+    "binance_status": "ACTIVE",
+    "okx_status": "ACTIVE",
+    "settlement_status": "SETTLED",
+    "custody_status": "IN_CUSTODY",
+    "smart_contract_status": "DEPLOYED_AND_ACTIVE"
+  },
+  "release_codes": {
+    "certificate_hash": "90501eb4e00b0b8d92b5fce6eef13b345856a3dac21a00cc10deb51c2de8d768",
+    "settlement_txn_id": "KESF-VZ-001-20260430-9269e607-52d0-44a5-a45c-5694da7a59d8",
+    "release_id": "KORE-REL-VZ-001-20260430142625-6B0B793E",
+    "compliance_cert": "CC-VZ-001-20260430-1c28ffcd-679f-482b-904b-bebc24d28f37",
+    "pid_primary": "PID-VZ-001-4175895434CF48CE",
+    "pid_secondary": "PID-VZ-001-E07739DFA4434C88",
+    "verification_hash": "c18bd3c278db1f4deadf0ccc8c4608a0b964f45c2910eb6eb70a5d6bd22f86580191c12ab2b2977cb9fe84dc2ce4aaddd34b694b0b8db2fae4c4c30e18d813b5",
+    "blockchain_anchor": "273c14ce8fed048b1c164fe797db979966a6d265630b75ee05c6c3ac632e1674"
+  },
+  "lick_signatures": [
+    {
+      "variant": "classic",
+      "universal_signature": "6d3ca7e6cf39b408c469d3419400e77b9e2d1eef0d5409becc4109a946a7d896",
+      "classic_signature": "45a672805afceb476da621751ec0855ded77f7c30dcef7d5e3d185ac06bc6893",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "universal",
+      "universal_signature": "09b5ed9f424a779f6d6fcef0e99f1dbb6bc565831158f8740e89e8e2e631d693",
+      "classic_signature": "41decc5027a2915e8107bda9158df2ac99b7d41fed8706a106c0fc3f68141b2f",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "quantum",
+      "universal_signature": "eea6f19d44843b1c2f3521e05424132bb72bfdf693229d72e902e7b60bb2b7a8",
+      "classic_signature": "3df2be83ff1ebed6dc58b6b08b25bcc6172cc001d3521644f73f917c3a153ff5",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "sovereign",
+      "universal_signature": "08b06ed1b127a188fbee89445e41cbf5cd3e57fdf0e4dd2ad7a9265f5d3197da",
+      "classic_signature": "2049b6da118bd14e0d7c67a6756363a141f9f8e7284151ba85329bca802c6f69",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "celestial",
+      "universal_signature": "4e0ce145b104dda8cbc382c78050e2afc92106e95274e508e2a8bacc70ab6c15",
+      "classic_signature": "1ccf475bdf5d65765ff75d261adec7f60f45dc850f062dfaa821842d3d4a6ab1",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "primevalGenesis",
+      "universal_signature": "de231b0373acf6910279fef9c4f054998fa9ed101d4dcad85439cbcbb230c1e8",
+      "classic_signature": "69e03b7177b1bb4690133630c47c291c94f9f6a1e23ee449d4b429bb69e2904b",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "omegaCelestial",
+      "universal_signature": "40889ba78bb616f2731091e557423f869d5584417bfeea81865a073f68bef6ff",
+      "classic_signature": "56ea6fea81528811b69d2074f153dc1490b600dccc93c737d0ea30793382fc8c",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "sentinelForce",
+      "universal_signature": "3c7f4612e5416026bfb74aea73248285dc42d135c11febd3ff42c20010a9f6aa",
+      "classic_signature": "2b88b2091ab7196d07acdd92be3787fcbf7c272225da2cda6cbd584f02349d1b",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "ledgerFinality",
+      "universal_signature": "2072dae0f1bf80f992d98a1b7f89572daecbcd8e76cd3dd41aa91bf29e50ec5c",
+      "classic_signature": "f7e7f4510f4010846c70dda15a993340d18489a3e60652f4c14ce009dc37fda2",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "vaultSeal",
+      "universal_signature": "98dcddf0dba47110b08bc68521cc709badbaaf7dba00a26545490875f1eaaf44",
+      "classic_signature": "aa263a18615573059636b42e2a0706566a4e0ce67570c0dca7c6b189b7c76256",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "fabricWeave",
+      "universal_signature": "3cf1188528695f5f2235a1a5114c83b26f603aebdbcf1f93d62be7e901bd87bd",
+      "classic_signature": "b157c8bba6e7df2bc182fd7370edb3bafa04eb3759be0eee3516e10cd0df653e",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "mirrorSync",
+      "universal_signature": "8c9710612cb3bec1da108cd97dac3906ca132b200e72b84b9e2148a82bd20b8d",
+      "classic_signature": "7686f99bd7406aa7b5827c3e745e18cf24b2d6e3f2b122b59797643c09ffdd76",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "driftGuard",
+      "universal_signature": "37bdaf5f20ee75afabf34ca43347e127ee9341e47c7b5ad840cfd86211f12c6f",
+      "classic_signature": "f2f108d96eae3c4d8203c1ceaccc2b99b7ba92125de2c3d3e5c0b23db0632f52",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "reconciler",
+      "universal_signature": "790f4211588c97a1796a8d9e90e31c457de0668003673b9c2987e6edde98803e",
+      "classic_signature": "14df2e9492fe4571892069780d331aa7de043f66c1e18497d41657a047d3fcee",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "anchorStamp",
+      "universal_signature": "336b208ccea6011f95f99a16d9202928bc7c7a6181c3c7e849dc44a4380518c7",
+      "classic_signature": "340e2f96db62144fa5541e5ae0cba836845b7a068e55c978d94f1adf04db075e",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "proofEngine",
+      "universal_signature": "775300a26bb4b270efdaf41bdd8ef5b77e483526704c1544f4e740e4af060679",
+      "classic_signature": "8e24de914641d6fec7088f36ce50d672a7d640df8210550607a4b3e0e43e85ae",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "traceValidator",
+      "universal_signature": "e9c9126d0152c851ab6dd817be698c18410e8324a2cd963a29202e76d04af17c",
+      "classic_signature": "448e37d7bdf8e2fe16f5244a0bb61a3c829e0e3de83ed1f185c67ac4cb0cd53e",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "complianceGate",
+      "universal_signature": "008b01621e4d47d6d8fb74f2c4c56c959552ec012fc4929af74615fb1d5a27a7",
+      "classic_signature": "a8171a27b55e7c4379e233c6b68893493b9f0b872677fb26014bbd2231c98d79",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "kycShield",
+      "universal_signature": "6e82a9c839253407536b2e92ccc591ea278d483c92368a4ca8beff55fca45b83",
+      "classic_signature": "93ab9d8884acdf60b96cbf9935630df2cc040cfce752fb87dfae96e6cc83abcb",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "amlBarrier",
+      "universal_signature": "5ff68e6ff27f4602485ef55be21ce7829f3e3c5ba49d332af810d2d120f7c2bb",
+      "classic_signature": "292ce238ea96847e7ffd87446f537f1e6685dbf3659dfb3146c024905cb1c22d",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "sanctionFilter",
+      "universal_signature": "4e0d509909a00e93a4832290a16026477b506b99148d7f2504006a9e348959e1",
+      "classic_signature": "e3554c9ef3c9fbe1e0aa12e64e8177192ecd94d49fe62883c3ffb4e68ddacb63",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "pepsGuard",
+      "universal_signature": "c2385b6c91b081f78150a79c193a5599e76af8dbf73177c814ad81ecfc48f627",
+      "classic_signature": "e02eeab3bb3c93d20c9393e17c86165f52f6957b2b988a2cf25b8af3b254057e",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "globalScreen",
+      "universal_signature": "80a7de96bfd426316f31cc61cd766af626fa4bdc408ab1b505b85814088d433a",
+      "classic_signature": "4d1e2bb33abda9eee30e7d37ec4b50908e7cd5738882ee16f01a411a86cf8bfa",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "realTimeMonitor",
+      "universal_signature": "87b9802e2270b5e7cec00cfcbdb8d8ea042418243b9122c8a7196829271bcca8",
+      "classic_signature": "e46d74b7d0285274c9bda4f3bdce76dfbe29aa8acd0ab04dec0eb054786afdf8",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "batchProcessor",
+      "universal_signature": "fcff6d8b3ba2b8d9f3d6a5d3e176cf86b5eb47aa47f68ac19a433274e395ed47",
+      "classic_signature": "2d41b575f72653c09b6a1358baa0b0ec3007e7e079af42b4f94a59b91da277e6",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "streamHandler",
+      "universal_signature": "bd2627177877fba8129e6e58cb839f1c08133740d629d86d9588f155f832a3f6",
+      "classic_signature": "7088f3c2fe4f3c778f406880ba26fb2ce1896e8bc95bd0335873de489b214700",
+      "status": "VALIDATED"
+    },
+    {
+      "variant": "omniversalLock",
+      "universal_signature": "64a99765edbf209094eae3d904b22c386ff0efaa31d5b529e23189989e1c9601",
+      "classic_signature": "f006ea443513d2a8cdbaf2f5d892003df1b12ca222cf1f9907a11ddf666ed4b8",
+      "status": "VALIDATED"
+    }
+  ],
+  "uv_events": [
+    {
+      "mode": "UV_FULL_SPECTRUM",
+      "event_id": "9d0695a7-d721-4cda-8686-95f9ef23b3a4",
+      "status": "BROADCAST_COMPLETE"
+    },
+    {
+      "mode": "UV_DEEP_TRACE",
+      "event_id": "ffaf7556-f696-4c5d-820c-47b8c79887f8",
+      "status": "BROADCAST_COMPLETE"
+    },
+    {
+      "mode": "UV_REAL_TIME",
+      "event_id": "dda124f7-0827-4644-a0fd-5a5af917112d",
+      "status": "BROADCAST_COMPLETE"
+    },
+    {
+      "mode": "UV_HISTORICAL",
+      "event_id": "7fd8c8e1-1d4f-419c-a53f-6a80a2203178",
+      "status": "BROADCAST_COMPLETE"
+    },
+    {
+      "mode": "UV_PREDICTIVE",
+      "event_id": "1ebaba62-9ab8-46f2-9e48-8f07277c635b",
+      "status": "BROADCAST_COMPLETE"
+    },
+    {
+      "mode": "UV_COMPLIANCE",
+      "event_id": "b8c31f5e-8ca3-4d5f-a950-3d29f8b7e080",
+      "status": "BROADCAST_COMPLETE"
+    },
+    {
+      "mode": "UV_SETTLEMENT",
+      "event_id": "b7068342-a9b5-4528-8a29-f4851819d073",
+      "status": "BROADCAST_COMPLETE"
+    },
+    {
+      "mode": "UV_RECONCILIATION",
+      "event_id": "14da2757-6310-461e-8543-268a2d60b9ce",
+      "status": "BROADCAST_COMPLETE"
+    },
+    {
+      "mode": "UV_AUDIT",
+      "event_id": "0a27a0aa-fc76-4e92-afb8-674ab88a41a8",
+      "status": "BROADCAST_COMPLETE"
+    }
+  ],
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "title": "Governor",
+      "id": "A10475783",
+      "entity": "Kore Collective (Pty) Ltd"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "title": "Sovereign DAO",
+      "id": "DAO-SOVEREIGN-001",
+      "entity": "Sovereign Authority"
+    },
+    {
+      "name": "General Benjii",
+      "title": "Chief Operations Officer",
+      "id": "KORE-COO-001",
+      "entity": "KoreNet Operations"
+    },
+    {
+      "name": "Digital Notary Public",
+      "title": "Notary Public",
+      "id": "NOTARY-KORENET-001",
+      "entity": "KoreNet Notary Services"
+    }
+  ],
+  "security_hash": "be678d0e568cbd39258fb4c075e0edcbcab67de6ce4e71a4f87ff5de1c60e8c7e0bc18d1fef05fc67d8d88549eddfa32474113cad810a760d2d72d2a0cda0643",
+  "doc_hash": "95a935b3f4bb0cbea32674693d580a023c81a70ff76894f19f0011b58713b08e",
+  "blockchain_anchor": "273c14ce8fed048b1c164fe797db979966a6d265630b75ee05c6c3ac632e1674",
+  "batch_uetr": "0de7fb5d-99d6-44eb-b40b-edfb90cd20a5",
+  "generated_at": "2026-04-30T12:26:25.241147+00:00",
+  "korenet_version": "7.7.7"
+}
