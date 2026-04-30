@@ -39,6 +39,8 @@ def get_jwt_token():
         )
 
     key_bytes = jwt_secret.encode("utf-8")
+    if len(key_bytes) not in [16, 24, 32]:
+        key_bytes = hashlib.sha256(key_bytes).digest()
 
     payload = {
         "sub": f"tenant:{TENANT_ID}",
