@@ -1414,6 +1414,74 @@ def _append_instrument(manifest: dict) -> None:
     _publish_event("INSTRUMENT_ISSUED", manifest)
 
 
+def _isin_check_digit(country_and_nsin: str) -> str:
+    """Compute the ISO 6166 Luhn check digit for an 11-character ISIN body
+    (2-letter country code + 9-character NSIN).
+
+    Uses the same `i % 2 == 0` (double-rightmost-first) convention as
+    ``generate_isin`` and ``tools/isin_registry.calculate_isin_check_digit``.
+    """
+    digits = ""
+    for ch in country_and_nsin:
+        if ch.isdigit():
+            digits += ch
+        else:
+            digits += str(ord(ch) - ord("A") + 10)
+    total = 0
+    for i, d in enumerate(reversed(digits)):
+        n = int(d)
+        if i % 2 == 0:
+            n *= 2
+            if n > 9:
+                n -= 9
+        total += n
+    return str((10 - (total % 10)) % 10)
+
+
+def _migrate_legacy_isins() -> None:
+    """One-time, idempotent migration of legacy 13-character ISINs.
+
+    Earlier versions of ``generate_isin`` produced 13-character ISINs
+    (2-char country + 10-digit NSIN + 1 check digit) instead of the
+    standard 12-character ISO 6166 format (2 + 9 + 1). Any entries
+    persisted in ``/data/ncd_registry.json`` from those releases are
+    rewritten in place by:
+
+    - keeping the original 2-letter country code,
+    - truncating the NSIN from 10 digits to its first 9 digits,
+    - recomputing the Luhn check digit.
+
+    The original value is preserved under ``legacy_isin`` for traceability.
+    Entries already in 12-character form are left untouched, so this is safe
+    to run on every startup.
+    """
+    with _registry_lock:
+        instruments = _load_registry()
+        changed = 0
+        for inst in instruments:
+            isin = inst.get("isin")
+            if not isinstance(isin, str) or len(isin) != 13:
+                continue
+            country = isin[:2]
+            nsin9 = isin[2:11]  # drop the 10th NSIN digit and the old check
+            if not (country.isalpha() and nsin9.isdigit()):
+                continue
+            new_isin = country + nsin9 + _isin_check_digit(country + nsin9)
+            inst["legacy_isin"] = isin
+            inst["isin"] = new_isin
+            changed += 1
+        if changed:
+            _save_registry(instruments)
+            print(
+                f"[Registry] Migrated {changed} legacy 13-char ISIN(s) "
+                f"to 12-char ISO 6166 format"
+            )
+
+
+# Run migration on startup (no-op if registry is absent or already migrated)
+_migrate_legacy_isins()
+
+
 # ---------------------------------------------------------------------------
 # HTML Template
 # ---------------------------------------------------------------------------
