@@ -268,13 +268,29 @@ def compute_sha256_hash(data: str) -> str:
     return hashlib.sha256(data.encode("utf-8")).hexdigest()
 
 
+def canonicalize_json(body_json: str) -> str:
+    """Match server-side LickHmac.Canonicalize: compact JSON + JavaScriptEncoder.Default escaping."""
+    try:
+        parsed = json.loads(body_json)
+        compact = json.dumps(parsed, separators=(",", ":"), ensure_ascii=False)
+        compact = compact.replace("&", "\\u0026")
+        compact = compact.replace("'", "\\u0027")
+        compact = compact.replace("<", "\\u003C")
+        compact = compact.replace(">", "\\u003E")
+        compact = compact.replace("+", "\\u002B")
+        return compact
+    except Exception:
+        return body_json.strip()
+
+
 def generate_lick_signature(
     payload: str, variant: str, operation: str, timestamp: int = None
 ) -> Dict[str, Any]:
     """Generate LICK HMAC-SHA256 signature matching the server-side LickSigner.
 
     The server computes:
-        var msg = $"{body}\n{ts}";
+        canonical = LickHmac.Canonicalize(body)  // compact + JavaScriptEncoder.Default
+        var msg = $"{canonical}\n{ts}";
         var sig = hmac.ComputeHash(Encoding.UTF8.GetBytes(msg));
         return Convert.ToHexString(sig).ToLowerInvariant();
 
@@ -282,6 +298,7 @@ def generate_lick_signature(
     - timestamp is Unix *seconds* (NOT milliseconds)
     - key is raw UTF-8 bytes (NOT base64-decoded)
     - signature is lowercase hex (NOT base64)
+    - JavaScriptEncoder.Default escapes < > & ' + in string values
     """
     timestamp = timestamp or get_server_timestamp()
     nonce = uuid.uuid4().hex
@@ -289,8 +306,9 @@ def generate_lick_signature(
 
     key_bytes = get_lick_key_bytes()
 
-    # Primary signature: body + \n + timestamp_seconds (matches LickSigner.cs)
-    sig_input = f"{payload}\n{timestamp}"
+    # Canonicalize body to match server-side LickHmac.Canonicalize
+    canonical = canonicalize_json(payload)
+    sig_input = f"{canonical}\n{timestamp}"
     primary_sig = hmac.new(
         key_bytes, sig_input.encode("utf-8"), hashlib.sha256
     ).hexdigest()
@@ -506,7 +524,8 @@ def sync_ledger(ledger_type: str, run_id: str) -> Dict[str, Any]:
         }
 
     # API call with fixed LICK authentication — fail closed on error
-    endpoint = f"{API_BASE_URL}/api/v1/ledger-sync/{ledger_type.lower()}"
+    # Use the working /api/v1/ledger/sync endpoint (ledger type goes in payload)
+    endpoint = f"{API_BASE_URL}/api/v1/ledger/sync"
 
     payload = {
         "sync_id": run_id,
@@ -577,11 +596,13 @@ def broadcast_to_target(
     target: str, run_id: str, payload: Dict[str, Any]
 ) -> Dict[str, Any]:
     """Broadcast to a single target with fixed LICK authentication — fail closed on error."""
-    endpoint = f"{API_BASE_URL}/api/v1/broadcast/{target.lower().replace('-', '_')}"
+    # Use working broadcast endpoints (target goes in payload)
+    endpoint = f"{API_BASE_URL}/api/v1/ull/broadcast"
 
     broadcast_payload = {
         "broadcast_id": f"BROADCAST-{run_id}-{target}",
         "broadcast_type": "GLOBAL_CORELEDGER_SYNC",
+        "target": target,
         "payload": payload,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "lick_authenticated": True,
