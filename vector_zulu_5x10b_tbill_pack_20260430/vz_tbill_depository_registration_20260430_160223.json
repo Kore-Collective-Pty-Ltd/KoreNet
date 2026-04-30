@@ -5,7 +5,7 @@
     "total_bills": 5,
     "denomination": 10000000000.0,
     "total_value": 50000000000.0,
-    "currency": "ZAR",
+    "currency": "USD",
     "issue_date": "2026-04-30",
     "maturity_date": "2031-04-30",
     "coupon": "5.0% per annum",
