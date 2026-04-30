@@ -1,9 +1,9 @@
 {
   "prospectus": {
     "document_type": "PROSPECTUS",
-    "document_id": "PROSP-VZ-TBILL-23C31CB72EF7",
+    "document_id": "PROSP-VZ-TBILL-A2EDE4F5C831",
     "title": "PROSPECTUS \u2014 VECTOR ZULU TREASURY MANAGEMENT SERVICES TREASURY BILLS",
-    "subtitle": "5 x ZAR 10,000,000,000 Treasury Bills \u2014 5.0% Coupon \u2014 5 Year Term \u2014 Callable & Puttable",
+    "subtitle": "5 x USD 10,000,000,000 Treasury Bills \u2014 5.0% Coupon \u2014 5 Year Term \u2014 Callable & Puttable",
     "date": "2026-04-30",
     "status": "FINAL"
   },
@@ -18,12 +18,12 @@
   },
   "offering_summary": {
     "instrument_type": "Treasury Bill",
-    "total_offering": "ZAR 50,000,000,000.00",
-    "total_offering_words": "Fifty Billion South African Rand",
+    "total_offering": "USD 50,000,000,000.00",
+    "total_offering_words": "Fifty Billion United States Dollars",
     "number_of_bills": 5,
-    "denomination": "ZAR 10,000,000,000.00",
-    "denomination_words": "Ten Billion South African Rand",
-    "currency": "ZAR",
+    "denomination": "USD 10,000,000,000.00",
+    "denomination_words": "Ten Billion United States Dollars",
+    "currency": "USD",
     "coupon_rate": "5.0% per annum, fixed",
     "day_count": "ACT/365",
     "payment_frequency": "Annual",
@@ -41,48 +41,48 @@
     "bills": [
       {
         "bill_number": 1,
-        "isin": "ZA2808430667",
-        "cusip": "280843061",
-        "cins": "S28084309",
+        "isin": "ZA1394203223",
+        "cusip": "139420327",
+        "cins": "S13942032",
         "bloomberg": "KOREVZTBL01 Corp",
         "reuters": "KOREVZTBL01.JO",
-        "figi": "BBGVZTBI01ZAR"
+        "figi": "BBGVZTBI01USD"
       },
       {
         "bill_number": 2,
-        "isin": "ZA2849457141",
-        "cusip": "284945714",
-        "cins": "S28494573",
+        "isin": "ZA3251983640",
+        "cusip": "325198364",
+        "cins": "S32519837",
         "bloomberg": "KOREVZTBL02 Corp",
         "reuters": "KOREVZTBL02.JO",
-        "figi": "BBGVZTBI02ZAR"
+        "figi": "BBGVZTBI02USD"
       },
       {
         "bill_number": 3,
-        "isin": "ZA2583791507",
-        "cusip": "258379155",
-        "cins": "S25837915",
+        "isin": "ZA1094573628",
+        "cusip": "109457366",
+        "cins": "S10945731",
         "bloomberg": "KOREVZTBL03 Corp",
         "reuters": "KOREVZTBL03.JO",
-        "figi": "BBGVZTBI03ZAR"
+        "figi": "BBGVZTBI03USD"
       },
       {
         "bill_number": 4,
-        "isin": "ZA3018128133",
-        "cusip": "301812814",
-        "cins": "S30181283",
+        "isin": "ZA1819367785",
+        "cusip": "181936774",
+        "cins": "S18193672",
         "bloomberg": "KOREVZTBL04 Corp",
         "reuters": "KOREVZTBL04.JO",
-        "figi": "BBGVZTBI04ZAR"
+        "figi": "BBGVZTBI04USD"
       },
       {
         "bill_number": 5,
-        "isin": "ZA2569487914",
-        "cusip": "256948795",
-        "cins": "S25694878",
+        "isin": "ZA2683378460",
+        "cusip": "268337847",
+        "cins": "S26833780",
         "bloomberg": "KOREVZTBL05 Corp",
         "reuters": "KOREVZTBL05.JO",
-        "figi": "BBGVZTBI05ZAR"
+        "figi": "BBGVZTBI05USD"
       }
     ]
   },
@@ -97,7 +97,7 @@
   },
   "risk_factors": [
     "Interest rate risk \u2014 Changes in prevailing interest rates may affect the market value",
-    "Currency risk \u2014 These bills are denominated in ZAR; holders in other currency jurisdictions face exchange rate risk",
+    "Currency risk \u2014 These bills are denominated in USD; holders in other currency jurisdictions face exchange rate risk",
     "Credit risk \u2014 Subject to the creditworthiness of the issuer",
     "Call risk \u2014 The issuer may call the bills prior to maturity",
     "Put risk \u2014 The holder may exercise put rights requiring early redemption",
