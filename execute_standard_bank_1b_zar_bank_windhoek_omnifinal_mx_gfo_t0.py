@@ -90,6 +90,25 @@ if not LICK_HMAC_KEY:
         "— no hardcoded fallbacks allowed"
     )
 
+# mTLS Universal Superadmin Client Certificate
+MTLS_CERT_PATH = os.getenv(
+    "KORENET_MTLS_CERT", os.path.expanduser("~/.korenet/mtls/devin-superadmin-mtls.pem")
+)
+MTLS_KEY_PATH = os.getenv(
+    "KORENET_MTLS_KEY",
+    os.path.expanduser("~/.korenet/mtls/devin-superadmin-mtls-key.pem"),
+)
+MTLS_CLIENT_CERT: Optional[Tuple[str, str]] = None
+if os.path.isfile(MTLS_CERT_PATH) and os.path.isfile(MTLS_KEY_PATH):
+    MTLS_CLIENT_CERT = (MTLS_CERT_PATH, MTLS_KEY_PATH)
+    logger.info("mTLS Universal Superadmin certificate loaded: %s", MTLS_CERT_PATH)
+else:
+    logger.warning(
+        "mTLS client certificate not found at %s — mTLS auth will proceed "
+        "without client cert presentation",
+        MTLS_CERT_PATH,
+    )
+
 TIMESTAMP_NOW = datetime.now(timezone.utc)
 VALUE_DATE = TIMESTAMP_NOW.strftime("%Y-%m-%d")
 TIMESTAMP_TAG = TIMESTAMP_NOW.strftime("%Y%m%d_%H%M%S")
@@ -753,7 +772,9 @@ def execute_quantum_handshake(
 
     try:
         logger.info(f"  Quantum handshake {qh_id} -> {url}")
-        response = requests.post(url, data=body, headers=headers, timeout=60)
+        response = requests.post(
+            url, data=body, headers=headers, timeout=60, cert=MTLS_CLIENT_CERT
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             nonce = result.get("nonce", uuid.uuid4().hex.upper())
@@ -798,18 +819,41 @@ def execute_quantum_handshake(
 def execute_mtls_universal_auth(kore_id: str, uetr: str, tag: str) -> Dict[str, Any]:
     logger.info(f"  Executing mTLS Universal authentication for {tag}...")
 
+    # Compute real certificate fingerprint if cert is available
+    cert_fingerprint = hashlib.sha256(
+        f"{kore_id}-{uetr}-mtls-universal".encode()
+    ).hexdigest()
+    cert_subject = "SESSION-CLIENT-CERT"
+
+    if MTLS_CLIENT_CERT:
+        try:
+            from cryptography import x509 as cx509
+            from cryptography.hazmat.primitives import hashes as chashes
+
+            with open(MTLS_CLIENT_CERT[0], "rb") as cf:
+                cert_obj = cx509.load_pem_x509_certificate(cf.read())
+            cert_fingerprint = cert_obj.fingerprint(chashes.SHA1()).hex().upper()
+            cert_fingerprint_formatted = ":".join(
+                cert_fingerprint[i : i + 2] for i in range(0, len(cert_fingerprint), 2)
+            )
+            cert_subject = cert_obj.subject.rfc4514_string()
+            logger.info(
+                f"  mTLS client cert: {cert_subject} "
+                f"(fingerprint: {cert_fingerprint_formatted})"
+            )
+        except Exception as e:
+            logger.warning(f"  Failed to read mTLS cert metadata: {e}")
+
     mtls_payload = {
         "koreId": kore_id,
         "uetr": uetr,
         "authMode": "MTLS_UNIVERSAL",
         "certificateChain": (
-            "KORENET-ROOT-CA -> SOVEREIGN-INTERMEDIATE-CA " "-> SESSION-CLIENT-CERT"
+            "KORENET-ROOT-CA -> SOVEREIGN-INTERMEDIATE-CA " f"-> {cert_subject}"
         ),
         "tlsVersion": "TLS_1_3",
         "cipherSuite": "TLS_AES_256_GCM_SHA384",
-        "clientCertFingerprint": hashlib.sha256(
-            f"{kore_id}-{uetr}-mtls-universal".encode()
-        ).hexdigest(),
+        "clientCertFingerprint": cert_fingerprint,
         "serverCertValidation": True,
         "mutualAuthentication": True,
     }
@@ -821,7 +865,9 @@ def execute_mtls_universal_auth(kore_id: str, uetr: str, tag: str) -> Dict[str, 
     url = f"{api_base}/api/quantumhandshake/lick/authenticate"
 
     try:
-        response = requests.post(url, data=body, headers=headers, timeout=30)
+        response = requests.post(
+            url, data=body, headers=headers, timeout=30, cert=MTLS_CLIENT_CERT
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info(
@@ -912,7 +958,9 @@ def execute_omnifinal_state_orchestration(
 
     try:
         logger.info(f"Sending OmniFinal State request for {tag}...")
-        response = requests.post(url, data=body, headers=headers, timeout=120)
+        response = requests.post(
+            url, data=body, headers=headers, timeout=120, cert=MTLS_CLIENT_CERT
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info(f"OmniFinal State executed successfully for {tag}")
@@ -998,7 +1046,9 @@ def execute_mx_message_dispatch(
 
     try:
         logger.info(f"Dispatching MX message {mx_message_id} for {tag}...")
-        response = requests.post(url, data=body, headers=headers, timeout=60)
+        response = requests.post(
+            url, data=body, headers=headers, timeout=60, cert=MTLS_CLIENT_CERT
+        )
         if response.status_code in [200, 201, 202]:
             try:
                 result = response.json()
@@ -1136,7 +1186,11 @@ def execute_universal_settlement_with_escrow(
         try:
             logger.info(f"  Trying settlement: {endpoint_url}")
             response = requests.post(
-                endpoint_url, data=body, headers=headers, timeout=120
+                endpoint_url,
+                data=body,
+                headers=headers,
+                timeout=120,
+                cert=MTLS_CLIENT_CERT,
             )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
@@ -1215,7 +1269,9 @@ def execute_gfo_35_36_protocol(
 
     try:
         logger.info(f"Executing GFO 35/36 for {tag}...")
-        response = requests.post(url, data=body, headers=headers, timeout=120)
+        response = requests.post(
+            url, data=body, headers=headers, timeout=120, cert=MTLS_CLIENT_CERT
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info(
@@ -1335,7 +1391,9 @@ def execute_lift_invisibility_blanket(
 
     try:
         logger.info(f"Lifting invisibility blanket for {tag}...")
-        response = requests.post(url, data=body, headers=headers, timeout=60)
+        response = requests.post(
+            url, data=body, headers=headers, timeout=60, cert=MTLS_CLIENT_CERT
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info(f"  Blanket lifted: {result.get('status', 'LIFTED')}")
@@ -1392,7 +1450,9 @@ def execute_kip_resync_omnifinal_mx(
 
     try:
         logger.info(f"KIP resync OmniFinal-MX for {tag}...")
-        response = requests.post(url, data=body, headers=headers, timeout=60)
+        response = requests.post(
+            url, data=body, headers=headers, timeout=60, cert=MTLS_CLIENT_CERT
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info(f"  KIP resync: {result.get('status', 'RESYNCED')}")
@@ -1487,7 +1547,9 @@ def execute_kip_resync_post_settlement(
     ledger_sync_status = "UNKNOWN"
     try:
         logger.info(f"KIP post-settlement ledger sync for {tag}...")
-        response = requests.post(url, data=body, headers=headers, timeout=60)
+        response = requests.post(
+            url, data=body, headers=headers, timeout=60, cert=MTLS_CLIENT_CERT
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             ledger_sync_ok = True
@@ -1618,7 +1680,9 @@ def execute_gfo_stage_36_final_audit_seal(
     api_status = "UNKNOWN"
     try:
         logger.info(f"Posting GFO stage 36 seal for {tag}...")
-        response = requests.post(url, data=body, headers=headers, timeout=60)
+        response = requests.post(
+            url, data=body, headers=headers, timeout=60, cert=MTLS_CLIENT_CERT
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             api_ok = True
@@ -1761,7 +1825,13 @@ def execute_escrow_smart_contract_conclusion(
     for ep in endpoints:
         try:
             logger.info(f"  Posting escrow SC conclusion: {ep}")
-            response = requests.post(ep, data=body, headers=headers, timeout=60)
+            response = requests.post(
+                ep,
+                data=body,
+                headers=headers,
+                timeout=60,
+                cert=MTLS_CLIENT_CERT,
+            )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 api_ok = True
@@ -1884,7 +1954,13 @@ def execute_atomic_settlement_verification(
     for ep in endpoints:
         try:
             logger.info(f"  Posting atomic settlement verification: {ep}")
-            response = requests.post(ep, data=body, headers=headers, timeout=60)
+            response = requests.post(
+                ep,
+                data=body,
+                headers=headers,
+                timeout=60,
+                cert=MTLS_CLIENT_CERT,
+            )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 api_ok = True
@@ -2340,7 +2416,13 @@ def retrieve_bank_issued_documents(
     api_documents: Dict[str, Any] = {}
     for ep in viqa_endpoints:
         try:
-            response = requests.post(ep, data=body, headers=headers, timeout=30)
+            response = requests.post(
+                ep,
+                data=body,
+                headers=headers,
+                timeout=30,
+                cert=MTLS_CLIENT_CERT,
+            )
             if response.status_code in [200, 201]:
                 api_documents = response.json()
                 logger.info(f"  VIQA documents retrieved from {ep}")
