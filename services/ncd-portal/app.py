@@ -14,39 +14,37 @@ Generates the complete "Final NCD" document pack as PDF.
 import hashlib
 import json
 import os
-import subprocess
 import shutil
+import subprocess
 import threading
 import time
 import uuid
 import zipfile
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from io import BytesIO
 from pathlib import Path
-from xml.etree.ElementTree import Element, SubElement, tostring
 from xml.dom.minidom import parseString as xml_pretty
-
-from dateutil.relativedelta import relativedelta
-from flask import Flask, Response, jsonify, render_template_string, request, send_file
-from flask_cors import CORS
-
-from docx import Document
-from docx.shared import Pt, Inches, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.enum.table import WD_TABLE_ALIGNMENT
-
-from PIL import Image, ImageDraw, ImageFont
+from xml.etree.ElementTree import Element, SubElement, tostring
 
 import barcode
 from barcode.writer import ImageWriter
+from dateutil.relativedelta import relativedelta
+from docx import Document
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Inches, Pt, RGBColor
+from flask import Flask, Response, jsonify, render_template_string, request, send_file
+from flask_cors import CORS
+from PIL import Image, ImageDraw, ImageFont
+from pypdf import PdfReader as BrandPdfReader
+from pypdf import PdfWriter as BrandPdfWriter
 
 # ReportLab for branding overlay (matching Pay Pack v7.7.7 reference style)
 from reportlab.lib import colors as rl_colors
 from reportlab.lib.pagesizes import A4 as RL_A4
 from reportlab.lib.units import inch as rl_inch
 from reportlab.pdfgen import canvas as rl_canvas
-from pypdf import PdfReader as BrandPdfReader, PdfWriter as BrandPdfWriter
 
 app = Flask(__name__)
 CORS(app)
@@ -152,7 +150,9 @@ def add_signatory_table(doc, now):
 
 
 # Path to the signed/dated KC stamp (rectangular company stamp with Date/Signature)
-KC_SIGNED_STAMP_PATH = os.path.join(_REPO_ROOT, "assets", "kore_collective_stamp_signed_dated.png")
+KC_SIGNED_STAMP_PATH = os.path.join(
+    _REPO_ROOT, "assets", "kore_collective_stamp_signed_dated.png"
+)
 
 
 def add_stamp_paragraph(doc, now):
@@ -182,7 +182,9 @@ def add_release_codes(doc, ncd_id, now):
     compliance_cert = f"CC-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex}"
     pid_primary = f"PID-PRI-{uuid.uuid4().hex[:12].upper()}"
     pid_secondary = f"PID-SEC-{uuid.uuid4().hex[:12].upper()}"
-    verification_hash = hashlib.sha256(f"{ncd_id}:{settlement_id}:{now.isoformat()}".encode()).hexdigest()
+    verification_hash = hashlib.sha256(
+        f"{ncd_id}:{settlement_id}:{now.isoformat()}".encode()
+    ).hexdigest()
 
     add_key_value(doc, "Certificate Hash", cert_hash)
     add_key_value(doc, "Settlement Transaction ID", settlement_id)
@@ -203,8 +205,18 @@ def generate_barcode_image(data, output_path):
 def convert_docx_to_pdf(docx_path, output_dir):
     try:
         subprocess.run(
-            ["soffice", "--headless", "--convert-to", "pdf", "--outdir", output_dir, docx_path],
-            check=True, capture_output=True, timeout=120,
+            [
+                "soffice",
+                "--headless",
+                "--convert-to",
+                "pdf",
+                "--outdir",
+                output_dir,
+                docx_path,
+            ],
+            check=True,
+            capture_output=True,
+            timeout=120,
         )
         return True
     except Exception:
@@ -222,8 +234,17 @@ _BRAND_GREY = rl_colors.Color(0.4, 0.4, 0.4)
 
 
 def _create_branding_overlay_page(
-    page_width, page_height, bank_name, swift_code, jurisdiction,
-    kore_id_ref, issue_date, uetr, ncd_id, page_num, total_pages,
+    page_width,
+    page_height,
+    bank_name,
+    swift_code,
+    jurisdiction,
+    kore_id_ref,
+    issue_date,
+    uetr,
+    ncd_id,
+    page_num,
+    total_pages,
 ):
     """Create a single-page ReportLab PDF with Pay Pack v7.7.7 branding overlay."""
     buf = BytesIO()
@@ -239,14 +260,19 @@ def _create_branding_overlay_page(
     c.setFillColor(rl_colors.white)
     c.drawString(0.5 * rl_inch, h - 0.35 * rl_inch, bank_name.upper())
     c.setFont("Helvetica", 8)
-    c.drawString(0.5 * rl_inch, h - 0.48 * rl_inch,
-                 f"NCD ISSUANCE | SWIFT: {swift_code} | {jurisdiction}")
+    c.drawString(
+        0.5 * rl_inch,
+        h - 0.48 * rl_inch,
+        f"NCD ISSUANCE | SWIFT: {swift_code} | {jurisdiction}",
+    )
 
     c.setFont("Helvetica-Bold", 8)
     c.setFillColor(rl_colors.white)
     c.drawRightString(w - 0.5 * rl_inch, h - 0.3 * rl_inch, "KORE COLLECTIVE (PTY) LTD")
     c.setFont("Helvetica", 7)
-    c.drawRightString(w - 0.5 * rl_inch, h - 0.43 * rl_inch, f"Reg: {KORE_COLLECTIVE_REG}")
+    c.drawRightString(
+        w - 0.5 * rl_inch, h - 0.43 * rl_inch, f"Reg: {KORE_COLLECTIVE_REG}"
+    )
 
     # Green AUTHORISED stamp
     stamp_w, stamp_h = 2.8 * rl_inch, 0.45 * rl_inch
@@ -260,17 +286,23 @@ def _create_branding_overlay_page(
     c.setFont("Helvetica-Bold", 11)
     c.drawCentredString(w / 2, stamp_y + stamp_h - 0.17 * rl_inch, "AUTHORISED")
     c.setFont("Helvetica-Bold", 6.5)
-    c.drawCentredString(w / 2, stamp_y + 0.05 * rl_inch,
-                        f"Auth: {kore_id_ref} | {issue_date}")
+    c.drawCentredString(
+        w / 2, stamp_y + 0.05 * rl_inch, f"Auth: {kore_id_ref} | {issue_date}"
+    )
 
     # KoreNation crest
     crest_path = os.path.abspath(CREST_PATH)
     if os.path.exists(crest_path):
         crest_w, crest_h = 0.6 * rl_inch, 0.65 * rl_inch
-        c.drawImage(crest_path, w - 0.5 * rl_inch - crest_w,
-                    stamp_y - crest_h + 0.05 * rl_inch,
-                    width=crest_w, height=crest_h,
-                    preserveAspectRatio=True, mask="auto")
+        c.drawImage(
+            crest_path,
+            w - 0.5 * rl_inch - crest_w,
+            stamp_y - crest_h + 0.05 * rl_inch,
+            width=crest_w,
+            height=crest_h,
+            preserveAspectRatio=True,
+            mask="auto",
+        )
 
     # Blue footer info bar
     footer_h = 0.22 * rl_inch
@@ -279,10 +311,12 @@ def _create_branding_overlay_page(
     c.rect(0, footer_y, w, footer_h, fill=1, stroke=0)
     c.setFont("Helvetica", 5.5)
     c.setFillColor(rl_colors.white)
-    c.drawString(0.3 * rl_inch, footer_y + 0.06 * rl_inch,
-                 f"KoreID: {kore_id_ref} | UETR: {uetr} | NCD: {ncd_id}")
-    c.drawRightString(w - 0.3 * rl_inch, footer_y + 0.06 * rl_inch,
-                      f"Page {page_num}")
+    c.drawString(
+        0.3 * rl_inch,
+        footer_y + 0.06 * rl_inch,
+        f"KoreID: {kore_id_ref} | UETR: {uetr} | NCD: {ncd_id}",
+    )
+    c.drawRightString(w - 0.3 * rl_inch, footer_y + 0.06 * rl_inch, f"Page {page_num}")
 
     # Digital signatures line
     c.setFillColor(_BRAND_GREY)
@@ -294,10 +328,15 @@ def _create_branding_overlay_page(
     seal_path = os.path.abspath(SEAL_PATH)
     if os.path.exists(seal_path):
         seal_sz = 0.55 * rl_inch
-        c.drawImage(seal_path, w - 0.25 * rl_inch - seal_sz,
-                    footer_y + footer_h + 0.05 * rl_inch,
-                    width=seal_sz, height=seal_sz,
-                    preserveAspectRatio=True, mask="auto")
+        c.drawImage(
+            seal_path,
+            w - 0.25 * rl_inch - seal_sz,
+            footer_y + footer_h + 0.05 * rl_inch,
+            width=seal_sz,
+            height=seal_sz,
+            preserveAspectRatio=True,
+            mask="auto",
+        )
 
     c.showPage()
     c.save()
@@ -306,8 +345,15 @@ def _create_branding_overlay_page(
 
 
 def apply_branding_overlay_portal(
-    input_pdf_path, output_pdf_path, bank_name, swift_code, jurisdiction,
-    kore_id_ref, issue_date, uetr, ncd_id,
+    input_pdf_path,
+    output_pdf_path,
+    bank_name,
+    swift_code,
+    jurisdiction,
+    kore_id_ref,
+    issue_date,
+    uetr,
+    ncd_id,
 ):
     """Apply Pay Pack v7.7.7 branding overlay to every page."""
     reader = BrandPdfReader(input_pdf_path)
@@ -317,8 +363,17 @@ def apply_branding_overlay_portal(
         mb = page.mediabox
         pw, ph = float(mb.width), float(mb.height)
         overlay_buf = _create_branding_overlay_page(
-            pw, ph, bank_name, swift_code, jurisdiction,
-            kore_id_ref, issue_date, uetr, ncd_id, idx + 1, total,
+            pw,
+            ph,
+            bank_name,
+            swift_code,
+            jurisdiction,
+            kore_id_ref,
+            issue_date,
+            uetr,
+            ncd_id,
+            idx + 1,
+            total,
         )
         overlay_reader = BrandPdfReader(overlay_buf)
         page.merge_page(overlay_reader.pages[0])
@@ -335,14 +390,14 @@ def generate_cusip(issuer_prefix):
     for i, ch in enumerate(cusip8):
         if ch.isdigit():
             v = int(ch)
-        elif ch == '*':
+        elif ch == "*":
             v = 36
-        elif ch == '@':
+        elif ch == "@":
             v = 37
-        elif ch == '#':
+        elif ch == "#":
             v = 38
         else:
-            v = ord(ch) - ord('A') + 10
+            v = ord(ch) - ord("A") + 10
         if i % 2 == 1:
             v *= 2
         values.append(v // 10 + v % 10)
@@ -351,14 +406,14 @@ def generate_cusip(issuer_prefix):
 
 
 def generate_isin(country_code="FR"):
-    nsin = ''.join([str(uuid.uuid4().int % 10) for _ in range(10)])
+    nsin = "".join([str(uuid.uuid4().int % 10) for _ in range(9)])
     base = country_code + nsin
     digits = ""
     for ch in base:
         if ch.isdigit():
             digits += ch
         else:
-            digits += str(ord(ch) - ord('A') + 10)
+            digits += str(ord(ch) - ord("A") + 10)
     total = 0
     for i, d in enumerate(reversed(digits)):
         n = int(d)
@@ -429,18 +484,26 @@ def generate_ncd_pack(params):
     uetr = str(uuid.uuid4())
     trn = f"{swift_code[:4]}-{now.strftime('%Y%m%d')}"[:16]
     kore_id_ref = f"KORE-TXN-{swift_code[:4]}-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    instrument_kore_id = f"KORE-NCD-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+    instrument_kore_id = (
+        f"KORE-NCD-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+    )
     escrow_id = f"KESF-{swift_code[:4]}-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
 
-    semi_annual_interest = (amount * coupon_rate / Decimal("100") / 2).quantize(Decimal("0.01"))
-    total_interest = (amount * coupon_rate / Decimal("100") * period_years).quantize(Decimal("0.01"))
+    semi_annual_interest = (amount * coupon_rate / Decimal("100") / 2).quantize(
+        Decimal("0.01")
+    )
+    total_interest = (amount * coupon_rate / Decimal("100") * period_years).quantize(
+        Decimal("0.01")
+    )
     maturity_value = amount + total_interest
 
     # Amount in words (simplified)
     amount_words = f"{currency} {float(amount):,.2f}"
 
     # Generate identifiers
-    isin = generate_isin(bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR")
+    isin = generate_isin(
+        bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR"
+    )
     cusip = generate_cusip(swift_code[:6] if swift_code else "XXXXXX")
 
     # Create output directory (include uuid to prevent race conditions under concurrent requests)
@@ -525,28 +588,47 @@ def generate_ncd_pack(params):
 
         if callable_by_holder:
             add_section_header(doc, "2. HOLDER'S IMMEDIATE CALL RIGHT")
-            add_body_text(doc, "The Holder of this Certificate of Deposit has the unconditional and irrevocable right to demand immediate repayment of the full Principal Amount together with all accrued and unpaid interest at any time prior to the Maturity Date.")
-            add_body_text(doc, f"The Call Right shall be exercisable without penalty, premium, or additional cost to the Holder.")
+            add_body_text(
+                doc,
+                "The Holder of this Certificate of Deposit has the unconditional and irrevocable right to demand immediate repayment of the full Principal Amount together with all accrued and unpaid interest at any time prior to the Maturity Date.",
+            )
+            add_body_text(
+                doc,
+                f"The Call Right shall be exercisable without penalty, premium, or additional cost to the Holder.",
+            )
             doc.add_paragraph()
 
         if puttable_by_holder:
             add_section_header(doc, "3. HOLDER'S IMMEDIATE PUT RIGHT")
-            add_body_text(doc, "The Holder has the unconditional right to put (sell back) this Certificate of Deposit to the Issuer at any time prior to the Maturity Date at the full Principal Amount plus all accrued interest.")
+            add_body_text(
+                doc,
+                "The Holder has the unconditional right to put (sell back) this Certificate of Deposit to the Issuer at any time prior to the Maturity Date at the full Principal Amount plus all accrued interest.",
+            )
             doc.add_paragraph()
 
         add_section_header(doc, "4. INTEREST AND MATURITY VALUE")
-        add_key_value(doc, "Semi-Annual Interest Payment", f"{currency} {float(semi_annual_interest):,.2f}")
+        add_key_value(
+            doc,
+            "Semi-Annual Interest Payment",
+            f"{currency} {float(semi_annual_interest):,.2f}",
+        )
         add_key_value(doc, "Total Interest", f"{currency} {float(total_interest):,.2f}")
         add_key_value(doc, "Maturity Value", f"{currency} {float(maturity_value):,.2f}")
         add_stamp_paragraph(doc, now)
         doc.add_page_break()
 
         add_section_header(doc, "5. GOVERNING LAW")
-        add_body_text(doc, "This Certificate of Deposit shall be governed by and construed in accordance with the laws of England and Wales.")
+        add_body_text(
+            doc,
+            "This Certificate of Deposit shall be governed by and construed in accordance with the laws of England and Wales.",
+        )
         doc.add_paragraph()
 
         add_section_header(doc, "6. SIGNATURE PAGE")
-        add_body_text(doc, "IN WITNESS WHEREOF, the Issuer has caused this Certificate of Deposit to be duly executed by its authorized signatories.")
+        add_body_text(
+            doc,
+            "IN WITNESS WHEREOF, the Issuer has caused this Certificate of Deposit to be duly executed by its authorized signatories.",
+        )
         add_signatory_table(doc, now)
         add_release_codes(doc, ncd_id, now)
         add_stamp_paragraph(doc, now)
@@ -567,7 +649,10 @@ def generate_ncd_pack(params):
     doc.add_page_break()
 
     add_section_header(doc, "1. OWNERSHIP DECLARATION")
-    add_body_text(doc, "This Certificate of Ownership confirms that the entity named below is the registered and beneficial owner of the described instrument.")
+    add_body_text(
+        doc,
+        "This Certificate of Ownership confirms that the entity named below is the registered and beneficial owner of the described instrument.",
+    )
     add_section_header(doc, "2. OWNER DETAILS")
     add_key_value(doc, "Owner Name", beneficiary_name or "Kore Collective Pty Ltd")
     add_key_value(doc, "Registration Number", KORE_COLLECTIVE_REG)
@@ -606,7 +691,9 @@ def generate_ncd_pack(params):
         msg_id = f"PACS008-{ncd_id}-{ts}"
         creation_dt = now.strftime("%Y-%m-%dT%H:%M:%S")
 
-        root = Element("Document", xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.09")
+        root = Element(
+            "Document", xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.09"
+        )
         fi_to_fi = SubElement(root, "FIToFICstmrCdtTrf")
         grp_hdr = SubElement(fi_to_fi, "GrpHdr")
         SubElement(grp_hdr, "MsgId").text = msg_id
@@ -634,9 +721,13 @@ def generate_ncd_pack(params):
         cdtr = SubElement(cdt_trf, "Cdtr")
         SubElement(cdtr, "Nm").text = beneficiary_name or "Kore Collective Pty Ltd"
         rmt = SubElement(cdt_trf, "RmtInf")
-        SubElement(rmt, "Ustrd").text = f"NCD Issuance {ncd_id} ISIN {isin} {kore_id_ref}"
+        SubElement(rmt, "Ustrd").text = (
+            f"NCD Issuance {ncd_id} ISIN {isin} {kore_id_ref}"
+        )
 
-        xml_str = xml_pretty(tostring(root, encoding="unicode")).toprettyxml(indent="  ")
+        xml_str = xml_pretty(tostring(root, encoding="unicode")).toprettyxml(
+            indent="  "
+        )
         xml_fname = f"PACS008_{ncd_id}_{ts}.xml"
         with open(os.path.join(output_dir, xml_fname), "w") as f:
             f.write(xml_str)
@@ -695,7 +786,10 @@ def generate_ncd_pack(params):
         ref = f"MT103-{ncd_id[:10]}"
         mt103_lines = [
             "{1:F01" + swift_code + "AXXX0000000000}",
-            "{2:O1030900" + now.strftime("%y%m%d") + swift_code + "AXXX00000000000000N}",
+            "{2:O1030900"
+            + now.strftime("%y%m%d")
+            + swift_code
+            + "AXXX00000000000000N}",
             "{3:{108:" + uetr + "}}",
             "{4:",
             f":20:{ref}",
@@ -783,9 +877,16 @@ def generate_ncd_pack(params):
     add_stamp_paragraph(doc, now)
     doc.add_page_break()
     add_section_header(doc, "1. BALANCE SHEET TREATMENT")
-    add_body_text(doc, f"The NCD with principal amount {currency} {float(amount):,.2f} is recorded as follows:")
-    add_key_value(doc, "ASSET (Holder)", f"NCD Receivable -- {currency} {float(amount):,.2f}")
-    add_key_value(doc, "LIABILITY (Issuer)", f"NCD Payable -- {currency} {float(amount):,.2f}")
+    add_body_text(
+        doc,
+        f"The NCD with principal amount {currency} {float(amount):,.2f} is recorded as follows:",
+    )
+    add_key_value(
+        doc, "ASSET (Holder)", f"NCD Receivable -- {currency} {float(amount):,.2f}"
+    )
+    add_key_value(
+        doc, "LIABILITY (Issuer)", f"NCD Payable -- {currency} {float(amount):,.2f}"
+    )
     add_section_header(doc, "2. FUND LOCATION")
     add_body_text(doc, f"Funds are held at {bank_name} Treasury, SWIFT: {swift_code}")
     add_key_value(doc, "Treasury Account", f"{swift_code}-TREASURY-{currency}-001")
@@ -812,16 +913,27 @@ def generate_ncd_pack(params):
     img = Image.new("RGB", (1400, 900), (0, 5, 10))
     draw = ImageDraw.Draw(img)
     try:
-        font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 18)
-        font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14)
-        font_header = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 20)
+        font_large = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 18
+        )
+        font_small = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14
+        )
+        font_header = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 20
+        )
     except Exception:
         font_large = ImageFont.load_default()
         font_small = font_large
         font_header = font_large
 
     y = 20
-    draw.text((20, y), f"KORENET TREASURY OPERATIONS -- TRANSFER CONFIRMATION", fill=(0, 255, 0), font=font_header)
+    draw.text(
+        (20, y),
+        f"KORENET TREASURY OPERATIONS -- TRANSFER CONFIRMATION",
+        fill=(0, 255, 0),
+        font=font_header,
+    )
     y += 40
     draw.line([(20, y), (1380, y)], fill=(0, 100, 0), width=1)
     y += 20
@@ -1182,8 +1294,15 @@ def generate_ncd_pack(params):
     # Apply branding overlay
     branded_pdf = os.path.join(output_dir, f"NCD_Pack_{ncd_id}_Full_Pack.pdf")
     apply_branding_overlay_portal(
-        merged_unbranded, branded_pdf, bank_name, swift_code,
-        bank_jurisdiction, kore_id_ref, issue_date, uetr, ncd_id,
+        merged_unbranded,
+        branded_pdf,
+        bank_name,
+        swift_code,
+        bank_jurisdiction,
+        kore_id_ref,
+        issue_date,
+        uetr,
+        ncd_id,
     )
     generated_files.append(f"NCD_Pack_{ncd_id}_Full_Pack.pdf")
 
@@ -1194,7 +1313,11 @@ def generate_ncd_pack(params):
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for fn in os.listdir(output_dir):
             fp = os.path.join(output_dir, fn)
-            if fp != zip_path and os.path.isfile(fp) and not fn.endswith("_unbranded.pdf"):
+            if (
+                fp != zip_path
+                and os.path.isfile(fp)
+                and not fn.endswith("_unbranded.pdf")
+            ):
                 zf.write(fp, fn)
 
     return {
@@ -1255,11 +1378,17 @@ def _publish_event(event_type: str, instrument: dict) -> None:
     def _send():
         try:
             from azure.servicebus import ServiceBusClient, ServiceBusMessage
-            payload = json.dumps({
-                "event_type": event_type,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "instrument": {k: v for k, v in instrument.items() if k != "documents"},
-            }, default=str)
+
+            payload = json.dumps(
+                {
+                    "event_type": event_type,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "instrument": {
+                        k: v for k, v in instrument.items() if k != "documents"
+                    },
+                },
+                default=str,
+            )
             with ServiceBusClient.from_connection_string(_SERVICEBUS_CONN) as client:
                 with client.get_topic_sender(topic_name=_SERVICEBUS_TOPIC) as sender:
                     msg = ServiceBusMessage(payload, content_type="application/json")
@@ -1283,6 +1412,7 @@ def _append_instrument(manifest: dict) -> None:
         instruments.append(manifest)
         _save_registry(instruments)
     _publish_event("INSTRUMENT_ISSUED", manifest)
+
 
 # ---------------------------------------------------------------------------
 # HTML Template
@@ -1621,7 +1751,7 @@ function showTab(tab) {
 function toggleCINS(val) {
   var wrapper = document.getElementById('cinsFieldWrapper');
   if (!wrapper) return;
-  var nonus = val && !/(^|\s)(us|usa|united states|ca|canada)(\s|$)/i.test(val.trim());
+  var nonus = val && !/(^|\\s)(us|usa|united states|ca|canada)(\\s|$)/i.test(val.trim());
   wrapper.style.opacity = nonus ? '1' : '0.45';
 }
 var _instrTypeLabels = {
@@ -1732,11 +1862,11 @@ function renderRegistry(instruments) {
         + '<td style="white-space:nowrap"><div style="display:flex;gap:6px;flex-wrap:wrap">'
         + dlBtn
         + verifyBtn
-        + ' <button class="act-btn" onclick="openEditModal(\'' + eid + '\')">&#9998; Edit</button>'
-        + ' <button class="act-btn" style="border-color:#58a6ff;color:#58a6ff" onclick="openReissueModal(\'' + eid + '\')">&#8634; Exchanges</button>'
-        + ' <button class="act-btn" style="border-color:#3fb950;color:#3fb950" onclick="openDepositModal(\'' + eid + '\')">&#36; Deposit</button>'
-        + ' <button class="act-btn" style="border-color:#58a6ff;color:#58a6ff" onclick="openTransmitModal(\'' + eid + '\')">&#9992; Send</button>'
-        + ' <button class="act-btn" style="border-color:#f85149;color:#f85149" onclick="deleteInstrument(\'' + eid + '\')">&#128465;</button>'
+        + ' <button class="act-btn" onclick="openEditModal(\\'' + eid + '\\')">&#9998; Edit</button>'
+        + ' <button class="act-btn" style="border-color:#58a6ff;color:#58a6ff" onclick="openReissueModal(\\'' + eid + '\\')">&#8634; Exchanges</button>'
+        + ' <button class="act-btn" style="border-color:#3fb950;color:#3fb950" onclick="openDepositModal(\\'' + eid + '\\')">&#36; Deposit</button>'
+        + ' <button class="act-btn" style="border-color:#58a6ff;color:#58a6ff" onclick="openTransmitModal(\\'' + eid + '\\')">&#9992; Send</button>'
+        + ' <button class="act-btn" style="border-color:#f85149;color:#f85149" onclick="deleteInstrument(\\'' + eid + '\\')">&#128465;</button>'
         + '</div></td></tr>';
     });
     html += '</tbody></table></div>';
@@ -1808,7 +1938,7 @@ async function deleteInstrument(encodedId) {
   var ncdId = decodeURIComponent(encodedId);
   var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
   var label = m ? (m.bank_name ? m.bank_name + ' \u2014 ' + ncdId : ncdId) : ncdId;
-  if (!confirm('Delete "' + label + '" from the registry?\n\nThis cannot be undone.')) return;
+  if (!confirm('Delete "' + label + '" from the registry?\\n\\nThis cannot be undone.')) return;
   try {
     var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId), { method: 'DELETE' });
     var result = await resp.json();
@@ -2215,11 +2345,13 @@ def ready():
 def api_instruments():
     with _registry_lock:
         instruments = _load_registry()
-    return jsonify({
-        "success": True,
-        "count": len(instruments),
-        "instruments": instruments,
-    })
+    return jsonify(
+        {
+            "success": True,
+            "count": len(instruments),
+            "instruments": instruments,
+        }
+    )
 
 
 @app.route("/api/instruments/<path:ncd_id>", methods=["PUT"])
@@ -2229,19 +2361,42 @@ def api_update_instrument(ncd_id):
     if not data:
         return jsonify({"success": False, "error": "No data provided"}), 400
     EDITABLE_FIELDS = {
-        "bank_name", "bank_address", "bank_jurisdiction", "swift_code",
-        "amount", "currency", "coupon_rate", "period_years",
-        "maturity_date", "delivery_method",
-        "beneficiary_name", "beneficiary_bank",
-        "beneficiary_account_name", "beneficiary_account_number",
-        "beneficiary_account_type", "binance_account_id", "binance_email",
-        "okx_account_id", "notes",
-        "include_euroclear", "include_clearstream", "include_bloomberg",
-        "include_binance", "register_okx",
-        "deposit_status", "deposit_ref", "deposit_amount",
-        "deposit_currency", "deposit_date", "deposit_bank", "deposit_method",
-        "transmission_status", "transmission_ref", "transmission_method",
-        "transmission_date", "transmission_recipient",
+        "bank_name",
+        "bank_address",
+        "bank_jurisdiction",
+        "swift_code",
+        "amount",
+        "currency",
+        "coupon_rate",
+        "period_years",
+        "maturity_date",
+        "delivery_method",
+        "beneficiary_name",
+        "beneficiary_bank",
+        "beneficiary_account_name",
+        "beneficiary_account_number",
+        "beneficiary_account_type",
+        "binance_account_id",
+        "binance_email",
+        "okx_account_id",
+        "notes",
+        "include_euroclear",
+        "include_clearstream",
+        "include_bloomberg",
+        "include_binance",
+        "register_okx",
+        "deposit_status",
+        "deposit_ref",
+        "deposit_amount",
+        "deposit_currency",
+        "deposit_date",
+        "deposit_bank",
+        "deposit_method",
+        "transmission_status",
+        "transmission_ref",
+        "transmission_method",
+        "transmission_date",
+        "transmission_recipient",
     }
     with _registry_lock:
         instruments = _load_registry()
@@ -2286,8 +2441,15 @@ def public_registry_lookup(ncd_id):
             or (inst.get("instrument_kore_id") or "") == search_key
         ):
             safe = {k: v for k, v in inst.items() if k not in ("zip_filename",)}
-            return jsonify({"found": True, "status": "REGISTERED_AND_ACTIVE", "instrument": safe})
-    return jsonify({"found": False, "status": "NOT_FOUND", "message": "Instrument not found"}), 404
+            return jsonify(
+                {"found": True, "status": "REGISTERED_AND_ACTIVE", "instrument": safe}
+            )
+    return (
+        jsonify(
+            {"found": False, "status": "NOT_FOUND", "message": "Instrument not found"}
+        ),
+        404,
+    )
 
 
 @app.route("/api/search")
@@ -2295,7 +2457,10 @@ def api_search():
     """Search across all instruments by UETR, ISIN, CUSIP, CINS, NCD ID, escrow ID, kore ID."""
     q = (request.args.get("q") or "").strip().lower()
     if not q:
-        return jsonify({"success": False, "error": "Query parameter 'q' is required"}), 400
+        return (
+            jsonify({"success": False, "error": "Query parameter 'q' is required"}),
+            400,
+        )
     search_type = (request.args.get("type") or "all").lower()
     with _registry_lock:
         instruments = _load_registry()
