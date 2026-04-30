@@ -2369,8 +2369,8 @@ def retrieve_bank_issued_documents(
     # from individual subsystem results for backward compatibility.
     gfo36_cond = gfo36.get("success", False)
     all_conditions_met = (
-        escrow_sc.get("all_conditions_met", False)
-        if escrow_sc
+        escrow_sc["all_conditions_met"]
+        if "escrow_smart_contract" in er
         else (
             qh_ok
             and mtls_ok
@@ -2409,7 +2409,7 @@ def retrieve_bank_issued_documents(
         gfo_completed = f"35/{GFO_TOTAL_STAGES} (stage 36 FAILED)"
     else:
         gfo_completed = f"0/{GFO_TOTAL_STAGES} — {_fail_reason('gfo_35_36')}"
-    if escrow_sc and escrow_sc.get("release_mode"):
+    if "escrow_smart_contract" in er and escrow_sc.get("release_mode"):
         escrow_release_status = escrow_sc["release_mode"]
     elif all_conditions_met:
         escrow_release_status = "RELEASED"
@@ -2888,47 +2888,6 @@ def write_execution_summary(
             "quantum_handshake": results.get("quantum_handshake", {}).get(
                 "success", False
             ),
-            "escrow_smart_contract": {
-                "concluded": results.get("escrow_smart_contract", {}).get(
-                    "success", False
-                ),
-                "contract_status": results.get("escrow_smart_contract", {}).get(
-                    "contract_status", ""
-                ),
-                "release_mode": results.get("escrow_smart_contract", {}).get(
-                    "release_mode", ""
-                ),
-                "all_conditions_met": results.get("escrow_smart_contract", {}).get(
-                    "all_conditions_met", False
-                ),
-                "tamper_lock_hash": results.get("escrow_smart_contract", {}).get(
-                    "tamper_lock_hash", ""
-                ),
-                "korechain_anchor": results.get("escrow_smart_contract", {}).get(
-                    "korechain_anchor", ""
-                ),
-                "api_status": results.get("escrow_smart_contract", {}).get(
-                    "api_status", ""
-                ),
-            },
-            "atomic_settlement": {
-                "verified": results.get("atomic_settlement", {}).get("success", False),
-                "atomic_status": results.get("atomic_settlement", {}).get(
-                    "atomic_status", ""
-                ),
-                "rollback_policy": results.get("atomic_settlement", {}).get(
-                    "rollback_policy", ""
-                ),
-                "all_atomic": results.get("atomic_settlement", {}).get(
-                    "all_atomic", False
-                ),
-                "verification_hash": results.get("atomic_settlement", {}).get(
-                    "verification_hash", ""
-                ),
-                "api_status": results.get("atomic_settlement", {}).get(
-                    "api_status", ""
-                ),
-            },
             "korechain_anchored": results.get("gfo_35_36", {}).get("success", False),
         },
         "post_settlement": {
@@ -2960,6 +2919,47 @@ def write_execution_summary(
                     "korechain_anchor", ""
                 ),
                 "api_status": results.get("gfo_stage_36", {}).get("api_status", ""),
+            },
+            "escrow_smart_contract_conclusion": {
+                "concluded": results.get("escrow_smart_contract", {}).get(
+                    "success", False
+                ),
+                "contract_status": results.get("escrow_smart_contract", {}).get(
+                    "contract_status", ""
+                ),
+                "release_mode": results.get("escrow_smart_contract", {}).get(
+                    "release_mode", ""
+                ),
+                "all_conditions_met": results.get("escrow_smart_contract", {}).get(
+                    "all_conditions_met", False
+                ),
+                "tamper_lock_hash": results.get("escrow_smart_contract", {}).get(
+                    "tamper_lock_hash", ""
+                ),
+                "korechain_anchor": results.get("escrow_smart_contract", {}).get(
+                    "korechain_anchor", ""
+                ),
+                "api_status": results.get("escrow_smart_contract", {}).get(
+                    "api_status", ""
+                ),
+            },
+            "atomic_settlement_verification": {
+                "verified": results.get("atomic_settlement", {}).get("success", False),
+                "atomic_status": results.get("atomic_settlement", {}).get(
+                    "atomic_status", ""
+                ),
+                "rollback_policy": results.get("atomic_settlement", {}).get(
+                    "rollback_policy", ""
+                ),
+                "all_atomic": results.get("atomic_settlement", {}).get(
+                    "all_atomic", False
+                ),
+                "verification_hash": results.get("atomic_settlement", {}).get(
+                    "verification_hash", ""
+                ),
+                "api_status": results.get("atomic_settlement", {}).get(
+                    "api_status", ""
+                ),
             },
         },
     }
