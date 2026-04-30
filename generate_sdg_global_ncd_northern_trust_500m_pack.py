@@ -810,7 +810,7 @@ def apply_branding_overlay(input_pdf_path, output_pdf_path, ncd_cfg, isin_record
 # ---------------------------------------------------------------------------
 # ISIN registration
 # ---------------------------------------------------------------------------
-def register_isin_for_ncd(ncd_cfg, cusip: str):
+def register_isin_for_ncd(ncd_cfg, cusip: str, cins: str = ""):
     """Register ISIN in the KoreNet ISIN Registry (idempotent)."""
     from isin_registry import ISINRegistry
 
@@ -868,9 +868,28 @@ def register_isin_for_ncd(ncd_cfg, cusip: str):
             "clearstream_code": "CEDELULLXXX",
             "euroclear_code": "MGTCBEBEECL",
             "dtcc_code": "DTCYUS33XXX",
-            "binance_registered": True,
-            "okx_registered": True,
-            "bloomberg_registered": True,
+            "binance": f"BIN-{isin_code}",
+            "okx": f"OKX-{isin_code}",
+            "bloomberg": isin_code,
+            "listing": "Clearstream Banking S.A.",
+            "euroclear": f"ECL-{isin_code}",
+            "clearstream": f"CLEARSTREAM-{ncd_cfg['ncd_id']}",
+            "cins": cins,
+        }
+        smart_contract_addr = ncd_cfg.get(
+            "smart_contract_address",
+            "0x8A791620dd6260079BF849Dc5567aDC3F2FdC318",
+        )
+        reg_data["isins"][isin_code]["tokenization"] = {
+            "available": True,
+            "exchanges": ["BINANCE", "OKX", "KORENET_DEX"],
+            "token_standard": "ERC-1400",
+            "smart_contract": smart_contract_addr,
+            "token_symbol": isin_code[:6],
+            "tokenized": True,
+            "smart_contract_name": "CentralBankEscrow",
+            "smart_contract_address": smart_contract_addr,
+            "escrow_enabled": True,
         }
         with open(registry_path, "w") as f:
             json.dump(reg_data, f, indent=2, default=str)
@@ -3045,7 +3064,7 @@ def main():
 
         # 3. Register ISIN
         print(f"\n[3/18] Registering ISIN in KoreNet Registry...")
-        isin_record = register_isin_for_ncd(ncd_cfg, cusip)
+        isin_record = register_isin_for_ncd(ncd_cfg, cusip, cins)
         print(f"  ISIN: {isin_record['isin']}")
         print(f"  CoreLedger ISIN: {isin_record['coreledger_isin']}")
         print(f"  Registration ID: {isin_record['registration_id']}")
