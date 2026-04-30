@@ -8,14 +8,14 @@ spec:
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "celestial-quantum-orchestrator.selectorLabelsServer" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
       annotations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 8 }}
+      labels: {{ include "celestial-quantum-orchestrator.selectorLabelsServer" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
