@@ -261,7 +261,7 @@ resource "kubernetes_manifest" "devin_superadmin_mtls_cert" {
     }
     spec = {
       secretName  = "devin-superadmin-mtls-cert"
-      duration    = "43800h"
+      duration    = "8760h"
       renewBefore = "720h"
       commonName  = "devin-superadmin@korenet.cloud"
       subject = {
@@ -273,8 +273,8 @@ resource "kubernetes_manifest" "devin_superadmin_mtls_cert" {
         "devin-superadmin@korenet.cloud"
       ]
       privateKey = {
-        algorithm = "RSA"
-        size      = 2048
+        algorithm = "ECDSA"
+        size      = 256
       }
       usages = [
         "digital signature",
