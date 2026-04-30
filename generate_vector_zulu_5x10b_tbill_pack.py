@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Vector Zulu Treasury Management Services — 5×10B ZAR Treasury Bill Pack
+Vector Zulu Treasury Management Services — 5×10B USD Treasury Bill Pack
 KoreNet Sovereign Treasury v7.7.7
 
-Issues 5 Treasury Bills, each with a face value of ZAR 10,000,000,000
-(Ten Billion South African Rand) to Vector Zulu Treasury Management Services.
+Issues 5 Treasury Bills, each with a face value of USD 10,000,000,000
+(Ten Billion United States Dollars) to Vector Zulu Treasury Management Services.
 
 Each bill is:
 - Registered with a UNIQUE valid ISIN (ISO 6166 Luhn check digit)
@@ -79,19 +79,19 @@ TERM_DAYS = (datetime.strptime(MATURITY_DATE, "%Y-%m-%d").date() - NOW.date()).d
 OUTPUT_DIR = REPO_ROOT / f"vector_zulu_5x10b_tbill_pack_{NOW.strftime('%Y%m%d')}"
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# INSTRUMENT DETAILS — 5 × ZAR 10,000,000,000
+# INSTRUMENT DETAILS — 5 × USD 10,000,000,000
 # ═══════════════════════════════════════════════════════════════════════════════
 
 NUM_BILLS = 5
-PRINCIPAL_PER_BILL = 10_000_000_000.00  # ZAR 10 Billion
+PRINCIPAL_PER_BILL = 10_000_000_000.00  # USD 10 Billion
 COUPON_RATE = 5.0  # 5% per annum
 ANNUAL_INTEREST_PER_BILL = PRINCIPAL_PER_BILL * COUPON_RATE / 100
 TOTAL_INTEREST_PER_BILL = ANNUAL_INTEREST_PER_BILL * TERM_YEARS
 MATURITY_VALUE_PER_BILL = PRINCIPAL_PER_BILL + TOTAL_INTEREST_PER_BILL
 TOTAL_ISSUANCE = PRINCIPAL_PER_BILL * NUM_BILLS
 
-PRINCIPAL_WORDS = "Ten Billion South African Rand"
-TOTAL_WORDS = "Fifty Billion South African Rand"
+PRINCIPAL_WORDS = "Ten Billion United States Dollars"
+TOTAL_WORDS = "Fifty Billion United States Dollars"
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # ENTITIES
@@ -315,7 +315,7 @@ def generate_smart_contract(bill_num, isin, cusip):
         "instrument_isin": isin,
         "instrument_cusip": cusip,
         "face_value": PRINCIPAL_PER_BILL,
-        "currency": "ZAR",
+        "currency": "USD",
         "coupon_rate": f"{COUPON_RATE}%",
         "maturity_date": MATURITY_DATE,
         "callable": True,
@@ -629,7 +629,7 @@ def add_cover_page(story, styles, t):
     )
     story.append(
         Paragraph(
-            f"ZAR {PRINCIPAL_PER_BILL:,.2f} ({PRINCIPAL_WORDS})",
+            f"USD {PRINCIPAL_PER_BILL:,.2f} ({PRINCIPAL_WORDS})",
             styles["Amount"],
         )
     )
@@ -654,7 +654,7 @@ def add_cover_page(story, styles, t):
         ["Token Symbol", t["token_symbol"]],
         ["Holder", HOLDER["name"]],
         ["Issuer", ISSUER["legal_name"]],
-        ["Face Value", f"ZAR {PRINCIPAL_PER_BILL:,.2f}"],
+        ["Face Value", f"USD {PRINCIPAL_PER_BILL:,.2f}"],
         ["Coupon", f"{COUPON_RATE}% p.a. (Fixed)"],
         ["Term", f"{TERM_YEARS} Years ({TERM_DAYS} Days)"],
         ["Maturity Date", MATURITY_DATE],
@@ -726,7 +726,7 @@ def add_tbill_certificate(story, styles, t):
     )
     story.append(
         Paragraph(
-            f"ZAR {PRINCIPAL_PER_BILL:,.2f} ({PRINCIPAL_WORDS})",
+            f"USD {PRINCIPAL_PER_BILL:,.2f} ({PRINCIPAL_WORDS})",
             styles["Amount"],
         )
     )
@@ -753,17 +753,17 @@ def add_tbill_certificate(story, styles, t):
         ["Reuters RIC", t["reuters_ric"]],
         ["FIGI", t["figi"]],
         ["Instrument KoreID", t["instrument_kore_id"]],
-        ["Face Value", f"ZAR {PRINCIPAL_PER_BILL:,.2f}"],
-        ["Currency", "ZAR — South African Rand"],
+        ["Face Value", f"USD {PRINCIPAL_PER_BILL:,.2f}"],
+        ["Currency", "USD — United States Dollar"],
         ["Coupon", f"{COUPON_RATE}% per annum (Fixed)"],
         ["Day Count", "ACT/365"],
         ["Payment Frequency", "ANNUAL"],
         ["Issue Date", ISSUE_DATE],
         ["Maturity Date", MATURITY_DATE],
         ["Term", f"{TERM_YEARS} Years ({TERM_DAYS} Days)"],
-        ["Annual Interest", f"ZAR {ANNUAL_INTEREST_PER_BILL:,.2f}"],
-        ["Total Interest (5 yr)", f"ZAR {TOTAL_INTEREST_PER_BILL:,.2f}"],
-        ["Maturity Value", f"ZAR {MATURITY_VALUE_PER_BILL:,.2f}"],
+        ["Annual Interest", f"USD {ANNUAL_INTEREST_PER_BILL:,.2f}"],
+        ["Total Interest (5 yr)", f"USD {TOTAL_INTEREST_PER_BILL:,.2f}"],
+        ["Maturity Value", f"USD {MATURITY_VALUE_PER_BILL:,.2f}"],
         ["Features", "CALLABLE & PUTTABLE"],
         ["Smart Contract", t["contract_address"]],
         ["ISIN Immutability", "PERMANENT — IMMUTABLE — IRREVOCABLE"],
@@ -816,7 +816,7 @@ def add_ownership_certificate(story, styles, t):
         Paragraph(
             f"This certifies that <b>{HOLDER['name']}</b> is the registered beneficial "
             f"owner of Treasury Bill {t['bill_num']} of {NUM_BILLS} (ISIN: {t['isin']}), "
-            f"with a face value of ZAR {PRINCIPAL_PER_BILL:,.2f}, bearing a coupon of "
+            f"with a face value of USD {PRINCIPAL_PER_BILL:,.2f}, bearing a coupon of "
             f"{COUPON_RATE}% per annum, maturing on {MATURITY_DATE}.",
             styles["Body"],
         )
@@ -977,7 +977,7 @@ def add_smart_contract_section(story, styles, t, sc):
         ["Token Standard", sc["token_standard"]],
         ["Chain", sc["chain"]],
         ["Token Symbol", sc["token_symbol"]],
-        ["Face Value", f"ZAR {PRINCIPAL_PER_BILL:,.2f}"],
+        ["Face Value", f"USD {PRINCIPAL_PER_BILL:,.2f}"],
         ["Coupon Rate", sc["coupon_rate"]],
         ["Callable", "YES"],
         ["First Call Date", sc["call_schedule"]["first_call_date"]],
@@ -1008,7 +1008,7 @@ def add_smart_contract_section(story, styles, t, sc):
             "COUPON PAYMENT DATES (Smart Contract Auto-Distribute)", styles["Section"]
         )
     )
-    cpn = [["Payment #", "Date", "Amount (ZAR)"]]
+    cpn = [["Payment #", "Date", "Amount (USD)"]]
     for idx, dt in enumerate(sc["coupon_payment"]["payment_dates"], 1):
         cpn.append([str(idx), dt, f"{ANNUAL_INTEREST_PER_BILL:,.2f}"])
     story.append(make_table(cpn, [1.2 * inch, 2.5 * inch, 2.5 * inch], header_row=True))
@@ -1361,17 +1361,17 @@ def generate_certificate_json(t, lick_sigs, uv_events, smart_contract):
         "title": "TREASURY BILL",
         "subtitle": (
             f"Vector Zulu Treasury Management Services — "
-            f"ZAR {PRINCIPAL_PER_BILL:,.0f} — Bill {t['bill_num']} of {NUM_BILLS} — "
+            f"USD {PRINCIPAL_PER_BILL:,.0f} — Bill {t['bill_num']} of {NUM_BILLS} — "
             f"5 Year Term — Callable & Puttable"
         ),
         "issuer": ISSUER,
         "holder": HOLDER,
         "instrument_details": {
             "principal_amount": PRINCIPAL_PER_BILL,
-            "principal_formatted": f"ZAR {PRINCIPAL_PER_BILL:,.2f} ({PRINCIPAL_WORDS})",
+            "principal_formatted": f"USD {PRINCIPAL_PER_BILL:,.2f} ({PRINCIPAL_WORDS})",
             "batch_total_amount": TOTAL_ISSUANCE,
-            "batch_total_formatted": f"ZAR {TOTAL_ISSUANCE:,.2f} ({TOTAL_WORDS})",
-            "currency": "ZAR",
+            "batch_total_formatted": f"USD {TOTAL_ISSUANCE:,.2f} ({TOTAL_WORDS})",
+            "currency": "USD",
             "issue_date": ISSUE_DATE,
             "maturity_date": MATURITY_DATE,
             "term_years": TERM_YEARS,
@@ -1532,8 +1532,8 @@ def generate_ownership_json(t):
         "instrument": {
             "type": "TREASURY_BILL",
             "denomination": PRINCIPAL_PER_BILL,
-            "denomination_formatted": f"ZAR {PRINCIPAL_PER_BILL:,.2f} ({PRINCIPAL_WORDS})",
-            "currency": "ZAR",
+            "denomination_formatted": f"USD {PRINCIPAL_PER_BILL:,.2f} ({PRINCIPAL_WORDS})",
+            "currency": "USD",
             "coupon": f"{COUPON_RATE}% per annum",
             "term": f"{TERM_YEARS} Years",
             "maturity_value": MATURITY_VALUE_PER_BILL,
@@ -1612,7 +1612,7 @@ def generate_batch_json(bills):
             "denomination": PRINCIPAL_PER_BILL,
             "total_value": TOTAL_ISSUANCE,
             "coupon": f"{COUPON_RATE}%",
-            "currency": "ZAR",
+            "currency": "USD",
             "issue_date": ISSUE_DATE,
             "maturity_date": MATURITY_DATE,
             "callable": True,
@@ -1662,7 +1662,7 @@ def generate_isin_registration_json(bills):
             "total_value": TOTAL_ISSUANCE,
             "issuer": ISSUER["legal_name"],
             "issuer_country": "ZA",
-            "currency": "ZAR",
+            "currency": "USD",
             "numbering_agency": "STRATE (Pty) Ltd",
             "numbering_agency_country": "South Africa",
             "anna_dsb_registered": True,
@@ -1700,7 +1700,7 @@ def generate_depository_json(bills):
             "total_bills": NUM_BILLS,
             "denomination": PRINCIPAL_PER_BILL,
             "total_value": TOTAL_ISSUANCE,
-            "currency": "ZAR",
+            "currency": "USD",
             "issue_date": ISSUE_DATE,
             "maturity_date": MATURITY_DATE,
             "coupon": f"{COUPON_RATE}% per annum",
@@ -1813,7 +1813,7 @@ def generate_prospectus_json(bills):
             "document_id": f"PROSP-VZ-TBILL-{uuid.uuid4().hex[:12].upper()}",
             "title": "PROSPECTUS — VECTOR ZULU TREASURY MANAGEMENT SERVICES TREASURY BILLS",
             "subtitle": (
-                f"{NUM_BILLS} x ZAR {PRINCIPAL_PER_BILL:,.0f} Treasury Bills — "
+                f"{NUM_BILLS} x USD {PRINCIPAL_PER_BILL:,.0f} Treasury Bills — "
                 f"{COUPON_RATE}% Coupon — {TERM_YEARS} Year Term — Callable & Puttable"
             ),
             "date": ISSUE_DATE,
@@ -1830,12 +1830,12 @@ def generate_prospectus_json(bills):
         },
         "offering_summary": {
             "instrument_type": "Treasury Bill",
-            "total_offering": f"ZAR {TOTAL_ISSUANCE:,.2f}",
+            "total_offering": f"USD {TOTAL_ISSUANCE:,.2f}",
             "total_offering_words": TOTAL_WORDS,
             "number_of_bills": NUM_BILLS,
-            "denomination": f"ZAR {PRINCIPAL_PER_BILL:,.2f}",
+            "denomination": f"USD {PRINCIPAL_PER_BILL:,.2f}",
             "denomination_words": PRINCIPAL_WORDS,
-            "currency": "ZAR",
+            "currency": "USD",
             "coupon_rate": f"{COUPON_RATE}% per annum, fixed",
             "day_count": "ACT/365",
             "payment_frequency": "Annual",
@@ -1881,7 +1881,7 @@ def generate_prospectus_json(bills):
         },
         "risk_factors": [
             "Interest rate risk — Changes in prevailing interest rates may affect the market value",
-            "Currency risk — These bills are denominated in ZAR; holders in other currency jurisdictions face exchange rate risk",
+            "Currency risk — These bills are denominated in USD; holders in other currency jurisdictions face exchange rate risk",
             "Credit risk — Subject to the creditworthiness of the issuer",
             "Call risk — The issuer may call the bills prior to maturity",
             "Put risk — The holder may exercise put rights requiring early redemption",
@@ -1971,7 +1971,7 @@ def generate_manifest_json(bills, all_files):
             "denomination": PRINCIPAL_PER_BILL,
             "total_value": TOTAL_ISSUANCE,
             "coupon": f"{COUPON_RATE}%",
-            "currency": "ZAR",
+            "currency": "USD",
             "issue_date": ISSUE_DATE,
             "maturity_date": MATURITY_DATE,
             "callable": True,
@@ -2003,10 +2003,10 @@ def generate_manifest_json(bills, all_files):
 
 def main():
     print("\n" + "#" * 80)
-    print("# KORE NATION — VECTOR ZULU 5×10B ZAR TREASURY BILL ISSUANCE")
+    print("# KORE NATION — VECTOR ZULU 5×10B USD TREASURY BILL ISSUANCE")
     print(f"# Holder: {HOLDER['name']}")
     print(
-        f"# {NUM_BILLS} × ZAR {PRINCIPAL_PER_BILL:,.0f} | {COUPON_RATE}% Coupon | {TERM_YEARS}-Year Term"
+        f"# {NUM_BILLS} × USD {PRINCIPAL_PER_BILL:,.0f} | {COUPON_RATE}% Coupon | {TERM_YEARS}-Year Term"
     )
     print("# Callable & Puttable | Smart Contracts | Full LICK + Full UV")
     print("# ISIN + CUSIP + CINS | Bloomberg + Clearstream + Binance + OKX")
@@ -2036,7 +2036,7 @@ def main():
             instrument_type="TREASURY_BILL",
             issuer=ISSUER["legal_name"],
             principal=PRINCIPAL_PER_BILL,
-            currency="ZAR",
+            currency="USD",
             issue_date=ISSUE_DATE,
             maturity_date=MATURITY_DATE,
             holder=HOLDER["name"],
@@ -2129,11 +2129,11 @@ def main():
             "batch_id": batch_id,
             "instrument_kore_id": f"KORE-VZ-TBILL-{i:03d}-{uuid.uuid4().hex[:8].upper()}",
             "usi": f"KORECOLLTBILLVZ{i:03d}{NOW.strftime('%Y%m%d')}{cusip_with_check}",
-            "etr": f"kore-tbill-{NOW.strftime('%Y%m%d')}-10bzar-vz-{i:03d}-{cusip_with_check.lower()}",
+            "etr": f"kore-tbill-{NOW.strftime('%Y%m%d')}-10busd-vz-{i:03d}-{cusip_with_check.lower()}",
             "sedol": f"KOREVZ{i:02d}",
             "bloomberg_id": f"KOREVZTBL{i:02d} Corp",
             "reuters_ric": f"KOREVZTBL{i:02d}.JO",
-            "figi": f"BBGVZTBI{i:02d}ZAR",
+            "figi": f"BBGVZTBI{i:02d}USD",
             "custody_ref": f"KC-CUST-VZ-{i:03d}-{uuid.uuid4().hex[:8].upper()}",
             "ownership_cert_id": f"OWN-VZ-TBILL-{i:03d}-{uuid.uuid4().hex[:8].upper()}",
             "blockchain_anchor": blockchain_anchor,
@@ -2267,8 +2267,8 @@ def main():
     print("# ISSUANCE COMPLETE")
     print("#" * 80)
     print(f"# Holder:            {HOLDER['name']}")
-    print(f"# Bills:             {NUM_BILLS} × ZAR {PRINCIPAL_PER_BILL:,.0f}")
-    print(f"# Total Value:       ZAR {TOTAL_ISSUANCE:,.0f}")
+    print(f"# Bills:             {NUM_BILLS} × USD {PRINCIPAL_PER_BILL:,.0f}")
+    print(f"# Total Value:       USD {TOTAL_ISSUANCE:,.0f}")
     print(f"# Coupon:            {COUPON_RATE}% p.a. (Fixed)")
     print(f"# Term:              {TERM_YEARS} Years ({TERM_DAYS} Days)")
     print("# Features:          Callable & Puttable")

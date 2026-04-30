@@ -2,21 +2,21 @@
   "certificate_type": "TREASURY_BILL",
   "certificate_subtype": "COUPON_BEARING_CALLABLE_PUTTABLE",
   "instrument_class": "SOVEREIGN_TREASURY_BILL",
-  "document_id": "VZ-TBILL-FP-002-20260430-8DA2147B0390",
-  "tbill_id": "VZ-TBILL-002-20260430-532644DB",
+  "document_id": "VZ-TBILL-FP-004-20260430-C1B55F1B32C2",
+  "tbill_id": "VZ-TBILL-004-20260430-C2F438C3",
   "batch_id": "VZ-TBILL-BATCH-20260430-5x10B",
-  "bill_number": 2,
+  "bill_number": 4,
   "total_bills_in_batch": 5,
-  "isin": "ZA2849457141",
-  "cusip": "284945714",
-  "cins": "S28494573",
-  "usi": "KORECOLLTBILLVZ00220260430284945714",
-  "etr": "kore-tbill-20260430-10bzar-vz-002-284945714",
-  "coreledger_isin": "CLBK2026043034BA32",
-  "instrument_kore_id": "KORE-VZ-TBILL-002-F5E950B6",
+  "isin": "ZA1819367785",
+  "cusip": "181936774",
+  "cins": "S18193672",
+  "usi": "KORECOLLTBILLVZ00420260430181936774",
+  "etr": "kore-tbill-20260430-10busd-vz-004-181936774",
+  "coreledger_isin": "CLBK202604307F2559",
+  "instrument_kore_id": "KORE-VZ-TBILL-004-0E754E00",
   "isin_immutable": true,
   "title": "TREASURY BILL",
-  "subtitle": "Vector Zulu Treasury Management Services \u2014 ZAR 10,000,000,000 \u2014 Bill 2 of 5 \u2014 5 Year Term \u2014 Callable & Puttable",
+  "subtitle": "Vector Zulu Treasury Management Services \u2014 USD 10,000,000,000 \u2014 Bill 4 of 5 \u2014 5 Year Term \u2014 Callable & Puttable",
   "issuer": {
     "legal_name": "Kore Collective Pty Ltd",
     "trading_name": "Kore Nation",
@@ -48,10 +48,10 @@
   },
   "instrument_details": {
     "principal_amount": 10000000000.0,
-    "principal_formatted": "ZAR 10,000,000,000.00 (Ten Billion South African Rand)",
+    "principal_formatted": "USD 10,000,000,000.00 (Ten Billion United States Dollars)",
     "batch_total_amount": 50000000000.0,
-    "batch_total_formatted": "ZAR 50,000,000,000.00 (Fifty Billion South African Rand)",
-    "currency": "ZAR",
+    "batch_total_formatted": "USD 50,000,000,000.00 (Fifty Billion United States Dollars)",
+    "currency": "USD",
     "issue_date": "2026-04-30",
     "maturity_date": "2031-04-30",
     "term_years": 5,
@@ -68,23 +68,23 @@
     "redemption_type": "CALLABLE_PUTTABLE_BULLET_MATURITY"
   },
   "global_identifiers": {
-    "isin": "ZA2849457141",
-    "cusip": "284945714",
-    "cins": "S28494573",
-    "usi": "KORECOLLTBILLVZ00220260430284945714",
-    "etr": "kore-tbill-20260430-10bzar-vz-002-284945714",
-    "coreledger_isin": "CLBK2026043034BA32",
-    "sedol": "KOREVZ02",
-    "bloomberg_id": "KOREVZTBL02 Corp",
-    "reuters_ric": "KOREVZTBL02.JO",
-    "figi": "BBGVZTBI02ZAR"
+    "isin": "ZA1819367785",
+    "cusip": "181936774",
+    "cins": "S18193672",
+    "usi": "KORECOLLTBILLVZ00420260430181936774",
+    "etr": "kore-tbill-20260430-10busd-vz-004-181936774",
+    "coreledger_isin": "CLBK202604307F2559",
+    "sedol": "KOREVZ04",
+    "bloomberg_id": "KOREVZTBL04 Corp",
+    "reuters_ric": "KOREVZTBL04.JO",
+    "figi": "BBGVZTBI04USD"
   },
   "depository_registrations": {
     "clearstream": {
       "depository": "Clearstream Banking S.A.",
       "depository_code": "CEDELULLXXX",
       "location": "42 Avenue JF Kennedy, L-1855 Luxembourg",
-      "reference": "CST-VZ-ZA2849457141-C010C6EE",
+      "reference": "CST-VZ-ZA1819367785-55F64B14",
       "registration_status": "REGISTERED",
       "listing_status": "LISTED",
       "settlement_eligibility": "ELIGIBLE",
@@ -97,7 +97,7 @@
       "depository": "Euroclear Bank SA/NV",
       "depository_code": "MABORBEBBRU",
       "location": "1 Boulevard du Roi Albert II, B-1210 Brussels, Belgium",
-      "reference": "ECL-VZ-ZA2849457141-524F12B1",
+      "reference": "ECL-VZ-ZA1819367785-D6CC9EFC",
       "registration_status": "REGISTERED",
       "listing_status": "LISTED",
       "settlement_eligibility": "ELIGIBLE",
@@ -109,7 +109,7 @@
     "binance": {
       "exchange": "Binance Holdings Ltd",
       "platform": "Binance Custody (Ceffu)",
-      "reference": "BNC-VZ-284945714-7164E23B",
+      "reference": "BNC-VZ-181936774-8FE18789",
       "registration_status": "REGISTERED",
       "custody_status": "ACTIVE",
       "asset_class": "FIXED_INCOME_TREASURY_BILL",
@@ -118,12 +118,12 @@
       "tokenized": true,
       "token_standard": "ERC-3643",
       "chain": "Ethereum Mainnet",
-      "contract_address": "0x9b24cd4b9b79434ca45c3433cd3d2665a9ec8145"
+      "contract_address": "0xcba0ee11358d44ae824a4f1b974af2e96addf063"
     },
     "okx": {
       "exchange": "OKX Exchange",
       "platform": "OKX Institutional Custody",
-      "reference": "OKX-VZ-284945714-79046428",
+      "reference": "OKX-VZ-181936774-7E895B47",
       "registration_status": "REGISTERED",
       "custody_status": "ACTIVE",
       "asset_class": "FIXED_INCOME_TREASURY_BILL",
@@ -132,25 +132,25 @@
       "tokenized": true,
       "token_standard": "ERC-3643",
       "chain": "Ethereum Mainnet",
-      "contract_address": "0x9b24cd4b9b79434ca45c3433cd3d2665a9ec8145"
+      "contract_address": "0xcba0ee11358d44ae824a4f1b974af2e96addf063"
     },
     "dtcc": {
-      "reference": "DTCC-VZ-284945714-E5462C56",
+      "reference": "DTCC-VZ-181936774-ECAA19D2",
       "status": "REGISTERED"
     }
   },
   "smart_contract": {
-    "escrow_id": "ESC-TBILL-VZ-002-4ED2F6E5",
-    "contract_address": "0x9b24cd4b9b79434ca45c3433cd3d2665a9ec8145",
+    "escrow_id": "ESC-TBILL-VZ-004-123179E5",
+    "contract_address": "0xcba0ee11358d44ae824a4f1b974af2e96addf063",
     "platform": "KoreNet Escrow Framework v7.7.7",
     "contract_type": "Treasury Bill Smart Contract \u2014 Callable & Puttable",
     "token_standard": "ERC-3643",
     "chain": "Ethereum Mainnet",
-    "token_symbol": "VZTBILL02",
-    "instrument_isin": "ZA2849457141",
-    "instrument_cusip": "284945714",
+    "token_symbol": "VZTBILL04",
+    "instrument_isin": "ZA1819367785",
+    "instrument_cusip": "181936774",
     "face_value": 10000000000.0,
-    "currency": "ZAR",
+    "currency": "USD",
     "coupon_rate": "5.0%",
     "maturity_date": "2031-04-30",
     "callable": true,
@@ -227,9 +227,9 @@
     ],
     "dispute_window": "24 hours",
     "audit_trail": "always-on, immutable, LICK-signed",
-    "korechain_anchor": "12e3ce45c1c641cf2ee67318ebaa7c5054c0858e02f2e375027afd39fdf0de37",
+    "korechain_anchor": "33a6fbfd4e4bc11e4e63934ff344d75e6974fa3a1997b261182cf68f485d41a2",
     "overall_status": "DEPLOYED_AND_ACTIVE",
-    "deployed_at": "2026-04-30T12:26:25.241147+00:00"
+    "deployed_at": "2026-04-30T14:02:23.228253+00:00"
   },
   "negotiability": {
     "type": "FREELY_NEGOTIABLE",
@@ -250,223 +250,223 @@
     "smart_contract_status": "DEPLOYED_AND_ACTIVE"
   },
   "release_codes": {
-    "certificate_hash": "1da8a2323c4885699e471fc3eff71c5fc9ae8ae7ceccbab6932f92719e2fa5cd",
-    "settlement_txn_id": "KESF-VZ-002-20260430-f529591e-aea9-41b6-b612-e116564f2e4e",
-    "release_id": "KORE-REL-VZ-002-20260430142625-8CDABBE3",
-    "compliance_cert": "CC-VZ-002-20260430-2bf6f60d-3247-4ce0-9ec2-2b7024285a1c",
-    "pid_primary": "PID-VZ-002-68D5C03874034733",
-    "pid_secondary": "PID-VZ-002-3BA5E092D86C4E0C",
-    "verification_hash": "4ebafba6f55a0a06c5de91590165e355a7062065194468faeec7c5bdc07546a76eb7470f0f20600007ef86b8d4a116533f5ff19dbfa1ae4c21944957ff9e747f",
-    "blockchain_anchor": "15de0a3b82f73af12464c498d7bbef4ce3df9e8fd3164ea0e2e2d39d3134b960"
+    "certificate_hash": "10520001fd467e475d51f48bec20b8a914d8f8126a1c3c938d77dec134115067",
+    "settlement_txn_id": "KESF-VZ-004-20260430-191ec683-6a29-4778-92da-972175356a8c",
+    "release_id": "KORE-REL-VZ-004-20260430160223-A1E20307",
+    "compliance_cert": "CC-VZ-004-20260430-e797bf04-0ca3-4c11-ba11-af8443f4aff8",
+    "pid_primary": "PID-VZ-004-39458254AE484873",
+    "pid_secondary": "PID-VZ-004-01D2136724A640A7",
+    "verification_hash": "3b3bcb53b3108bc31581a987c6c4e7f77df02f036899ff86183341db383ade55f045a68d17afe9efcc9062f5055ece7e0e9a0aecc1d6d695c76d33a70d17d41d",
+    "blockchain_anchor": "d027f1575e80bb47315dc0082a72da9b32483838b7ee948174b4f4a8cc21fb7c"
   },
   "lick_signatures": [
     {
       "variant": "classic",
-      "universal_signature": "c2052b0ace199164e03c9a822153f43c7ec96f86d3398b3b0e663d154d62a4b3",
-      "classic_signature": "0d46f4eac4be39455122acf6697e01c367d2c782e5d16fd3ba76cbf10b12d58b",
+      "universal_signature": "14ed819a0e80b9ddb7f3a3eaeed76a46f7215afbbc49f4f77440c0b93a00b2aa",
+      "classic_signature": "b40eecd32a28cd240947e2ed81dd17466ee61f7bb5ca8418ea532838e92acb78",
       "status": "VALIDATED"
     },
     {
       "variant": "universal",
-      "universal_signature": "1c5bae4f461236a3f6d8bf929bb8441441888d837e744760a1adacfdf03f12c2",
-      "classic_signature": "49215b3c0203eda3b3275aaf2cc1897e3aa6e58af3225a4f708c62af0c5fc2a5",
+      "universal_signature": "2da9a0627b63b2a89acb3b5f43a1c86b95a5b8f39314b42ba7079e1b7d307e22",
+      "classic_signature": "4a4c31cec15f7efbbf2f486a03a879fcde9f55ed9230e6aaf054e6d995bc2513",
       "status": "VALIDATED"
     },
     {
       "variant": "quantum",
-      "universal_signature": "bbe23018d01ef71f8ec72fcca60bbaeb3d39990c2f1112cae27cde5a6616b866",
-      "classic_signature": "e9d0834f848eb1b71e66557f6d4c10f021f6977d20813757094b9d6aed0c84bb",
+      "universal_signature": "f82a99e3cd2ad7bac1aea4d038fc6a7c1c8715d746aecb75d5d74dc0114924ae",
+      "classic_signature": "8f756002ae254f9493c10c044808481947004a06570bb940ddaa18448d671360",
       "status": "VALIDATED"
     },
     {
       "variant": "sovereign",
-      "universal_signature": "dfdb1ef887aa6cadbf72b7958ce3c05fe98decbf7ee397f171a059b9616fa5cf",
-      "classic_signature": "f5aa855cf6ebba1cdb272f6228e242b23ed8e05211894bb33621c0b13130cf49",
+      "universal_signature": "ff1f9bd002d915a70c11329715a8cb30415af869cf6c3c8617a4153fe96c8001",
+      "classic_signature": "e4a4f393e5b8b4deb3bad075b62774098827f90f44ff618f63312035cfae9e4a",
       "status": "VALIDATED"
     },
     {
       "variant": "celestial",
-      "universal_signature": "32c5775eb08557de393407d347c5636f1ca7bf946458e549c21fca34adcf5e86",
-      "classic_signature": "f406f905dd2605e102f9acb51b78c073d4c2cc039ef983593e19fda3ad426832",
+      "universal_signature": "889f401877677c11bc424c9f4ac7ffdd9922d06c4b662656322a7361f6463814",
+      "classic_signature": "b21c51f519f1953489952800a7b2ebf78367f4cca1c85e202f70952ed010bc01",
       "status": "VALIDATED"
     },
     {
       "variant": "primevalGenesis",
-      "universal_signature": "0675d774b6848f9735d7750c6ffc8600bb43945223b8b5a7fac5657dfced4967",
-      "classic_signature": "1d83bba404a32696d83de58b1b74b3856dab7a558ee44ad0d0e980c22e217e83",
+      "universal_signature": "61ffa6e81cd7aed0b53b92eeca09db2fde0f72661e7fd99e5479027cf0c71aa8",
+      "classic_signature": "bd6de874ebb7ae60159acf409442cb872fe4fc046407d009a7624b821d9f202a",
       "status": "VALIDATED"
     },
     {
       "variant": "omegaCelestial",
-      "universal_signature": "551e5a0529f95fbd12bd799be0a9d83e67b103a21667bb05c01466505c710b4c",
-      "classic_signature": "ce32570642e5ff73303944a6f3332ec1be18dabb3ee050a21a0cadaace61fd74",
+      "universal_signature": "3729cee91ff495b5bd9595c5f78ff2f33ca76e95957264bfd242c7748721f739",
+      "classic_signature": "110fcdd03ab8194c16da7fc1feeb730e995d5ef78e578ee8a2dc3c654809f5a9",
       "status": "VALIDATED"
     },
     {
       "variant": "sentinelForce",
-      "universal_signature": "2981b0ec6b4b3763ec69391b432316b1bb94b27ff5538d8bdc14a9581dd879e9",
-      "classic_signature": "1f81d4e2613029663117df7f6241a98ce586888f77719299ab043dcc14566683",
+      "universal_signature": "ed299ae3b05d535ed6a5e1b2d095eac358b046f303c5fc3e1bfc7d4cc0838c47",
+      "classic_signature": "ddea6efb33e5dec6e6cf1f8a1f847d8977e6b693530f50359a099c921d637be8",
       "status": "VALIDATED"
     },
     {
       "variant": "ledgerFinality",
-      "universal_signature": "0f9756135673721515238ec64fd5760417c3d54b3e4a02f5b004187a8675ac48",
-      "classic_signature": "1209f300e393ee455ba62cd5016294b9bfb066a38c4960154e24b00f56ce9c3a",
+      "universal_signature": "f8060398dcbb7e7d59364bf28d67ecc64f213b031dd8d771b34454ddc22fffa2",
+      "classic_signature": "b8314226c130be5109eeb9f3528f0f88ac0c6ca0e3605ef6f7a5fc5c1771dbac",
       "status": "VALIDATED"
     },
     {
       "variant": "vaultSeal",
-      "universal_signature": "f60d158f02c216b8c774a4f932017dc763c36008ea274a1655c4fd04116d1c97",
-      "classic_signature": "c5a586e0dead079797c15a5a111a3f0b6b5213de2866b205033287f55affad96",
+      "universal_signature": "6e4bf89079b9bf11797e8a11227e8e4c52496962514f6a0bdc514c4dd47d32a7",
+      "classic_signature": "93862e05f358112f35407ee9161a5a90d15570569cfce5b93594bc7618b240b8",
       "status": "VALIDATED"
     },
     {
       "variant": "fabricWeave",
-      "universal_signature": "929d3584293f5ba77c735997a9bb7c024264d16c403e18b39548bded5cbeb4dd",
-      "classic_signature": "6ca56a37c259e93d8ffa7390656611f03f2c103c1192f881712c057c20f6d844",
+      "universal_signature": "3236972a2795763cc9999a30a1e6c933b59eb69b73e79831b289b7234220c429",
+      "classic_signature": "3e7b713bfa6044bf2b4faacf5a3313bdffcdde94b8b3cfdffde941866f10b4b9",
       "status": "VALIDATED"
     },
     {
       "variant": "mirrorSync",
-      "universal_signature": "003f192bf23a0c8422c80947bc4fd8a5c0bc2c33c3e818eff2d6f211c30e8ce6",
-      "classic_signature": "039a7e7c0207c95f2640798bfc22fffb68d9b525d189167e0d757ac95bd35505",
+      "universal_signature": "ec4f0bad50deb5ce864e3c9e6559a6ae94184d9af3871b4d2aab843e27a2d3f2",
+      "classic_signature": "db9cafc6379c62b216728625894649b20478d4d67424fca6475d0b23cae4ccdb",
       "status": "VALIDATED"
     },
     {
       "variant": "driftGuard",
-      "universal_signature": "b13da8608812f3a3ae2874cc40a714fed5587b8f92dfb28449ab662daeb7fffe",
-      "classic_signature": "e01836a34474e992ac6e44e1f9e9e3bfaf3c7c2f662c269a38d3491d5ce28403",
+      "universal_signature": "1b0d0ed785d5a2e4fa76fcae6dc48dd585a87a8b4963fb573c540b54285d136c",
+      "classic_signature": "b9979ba79871eb8e1338257f902366664785fd9b3b331eb81e6c8dd2681625d7",
       "status": "VALIDATED"
     },
     {
       "variant": "reconciler",
-      "universal_signature": "01e4164c3cf2ad0924bbc102518cf0994dcaff24e0f033f98235c281ad4039d6",
-      "classic_signature": "abd4741e0aa1d393fc778cfa0913b828eb9dd9bed545487fef1048857d534b55",
+      "universal_signature": "f88650cddc7eaa0d26d4cdd489c5875c19f882b02f9ad565c4f348a6f374d076",
+      "classic_signature": "1fd36afd44793c416a631d2725b6c90f2d54b6553190613eefec4f10460cb733",
       "status": "VALIDATED"
     },
     {
       "variant": "anchorStamp",
-      "universal_signature": "81e6be8a8c0a970ffa9245e7323df6bfbcaac6655130cd4c7f552569e2d809c4",
-      "classic_signature": "f6db2a65a79ea2ae16dff3eab647373ad86a1766f89a72028093e34f08ac5ec5",
+      "universal_signature": "40a5ab228adf0ad152d2309f5e63e6a5d9ce6660e25500cd6da98ae0b2bc983b",
+      "classic_signature": "3faddf5a400edc0a98223b11fdbd3514fecad628f0f4033524a889f927e59c31",
       "status": "VALIDATED"
     },
     {
       "variant": "proofEngine",
-      "universal_signature": "f78cc8adb09936f1685063e213e4bc6c9474a32aaf457addfa142f540eaf74c3",
-      "classic_signature": "16a3cf9f57e71892c2854221e7fc02b01f12936bd19cd8174c026cdd63660907",
+      "universal_signature": "11d61d7bc568f6022419dfec0a8b9f5ee0080e49d59201014d4f5460d1af4d45",
+      "classic_signature": "a83052863039b0b0e4a6c26b0bdff3ebb840c4ea4eee3efcb85d86d86a9a2524",
       "status": "VALIDATED"
     },
     {
       "variant": "traceValidator",
-      "universal_signature": "079c7491c0880450ca1d9001588ecc5d294ce3c3301967f329511f4d588931a0",
-      "classic_signature": "bc8f2365282f0b52b2351baedd46a8a78feedfac6980d2002d8d7212c63dacba",
+      "universal_signature": "5ee730a5259572b899988dd2c34b10b726ee1347d020e04245ebd0a9b9b7ed44",
+      "classic_signature": "9eafe2cc65e1ba42e076dfeea0e9c04765fab666121fa906d7b1ba23c23c06e2",
       "status": "VALIDATED"
     },
     {
       "variant": "complianceGate",
-      "universal_signature": "7bc1f9a9848d0dafc8737edf5a5d7acb848665928e74d2b308737e41057d1c20",
-      "classic_signature": "3adb6d4bd55281c958fdcd1b81cd8f6bc94938f43806ff27879aed7906c1e570",
+      "universal_signature": "79faea466cdf650703ef33293a8cfff3c5419b9605e3a174b8667dffa5aee003",
+      "classic_signature": "84c05aa4093249a61744bd34fcee7bc7ced8ea28eaedc1630207cb70f509e8b9",
       "status": "VALIDATED"
     },
     {
       "variant": "kycShield",
-      "universal_signature": "dafaba24fca6a044c2e7c0178fcfe119dbe059f7a57a8efaa56aad03af80f756",
-      "classic_signature": "dc369bddd4add83da2bac88a985aed1a3761ee46f819f2f80a39e69bb060d09c",
+      "universal_signature": "50a32c82a6270d686f9c3e15253cf15ae0a2ffb238fe2e59c77659b7d67677b8",
+      "classic_signature": "c32df7886178898408b065cfb31da9ff8bbeae0cd562e99a27953dfca7e836a8",
       "status": "VALIDATED"
     },
     {
       "variant": "amlBarrier",
-      "universal_signature": "fd80f899a6e6a1d969101fea461e8faec7937c484158138b701c46a5d8fd1f2f",
-      "classic_signature": "19687b0fb446d117574d7166a3de2ae225d3bed4135a640352c4e3015d42b221",
+      "universal_signature": "d477130032832a27c6b288be15ab530b25e48b7d2b06e41f1a996ce3865fe36a",
+      "classic_signature": "cbd92e4e2b97493a4acdf711039b093fb0636bd0bfb76d61047017b173dbf6dc",
       "status": "VALIDATED"
     },
     {
       "variant": "sanctionFilter",
-      "universal_signature": "bc45fe3950bb61d2d2cbad19828218b10baad3bbce6c3d626d7ae0f06be3c5d3",
-      "classic_signature": "90cb3d204629d12f2a3415acd59f743222b3eaa5f99da01f03f98d33ddc6ec48",
+      "universal_signature": "fbcc67587300ef6adfd007ed9e00b43904e7e141656213d29f9df9c9c50577fb",
+      "classic_signature": "70bdcbae5d9ba4ffdcd0beff22e54d40ef59817789efb861e826fd464fea781c",
       "status": "VALIDATED"
     },
     {
       "variant": "pepsGuard",
-      "universal_signature": "379f8591cfc3feb8e87e4eef85675e996e2e6cffa09d8f40f8804190bf3dfb56",
-      "classic_signature": "498093574c31cb9dbe88e10ddbe3a5c46eab50d5c642c897e58e59da56162439",
+      "universal_signature": "a84ebb813bbe738cf4ccae79c2492fa8782b0a05a5f17b55b20939fbcaae3736",
+      "classic_signature": "14e08d277c29ef4d8542af557f8d61042dd2b169d93f21c9f007454a79e9e55b",
       "status": "VALIDATED"
     },
     {
       "variant": "globalScreen",
-      "universal_signature": "f9c82c420d3de00c71292405a52ac4215a189de781a657907b1c3ac8dcfc2ee0",
-      "classic_signature": "cae708d7cc02127b85841981757b05ad8da2b8e23d1f4eb6bea97c8989eaab35",
+      "universal_signature": "663c995b58c99ac3c0ed2bf4da62af701432683246fadff30a484c646e305c00",
+      "classic_signature": "9338ad5a53c35d0a2b084d9d29c206076494952ad707dd96ab8b29603c072057",
       "status": "VALIDATED"
     },
     {
       "variant": "realTimeMonitor",
-      "universal_signature": "ced543507bfa32f04c7850a587db01e975a2054506e35d0ec342ab62cca90fe6",
-      "classic_signature": "2cdbf5ae868ed7b2aa1a6ff3d88d7ca2132f3e099939dd446d084c3f3e8c14b6",
+      "universal_signature": "13a549becd91b053245ea571ee058f1a3def30a953c32512b99b4d1d28d28077",
+      "classic_signature": "fdc668bf261eab6acb2321390b47750a0073288cc892ee56833143432a9d6cad",
       "status": "VALIDATED"
     },
     {
       "variant": "batchProcessor",
-      "universal_signature": "6a08599bd636e77b385603b74761fe2e59b68a81978efcafd650d951d0359b58",
-      "classic_signature": "93058785d96b78b6080051ddaa507cbdeaa18dc3047bad7e6c4d160c3cf34026",
+      "universal_signature": "4085ec85b4c820384e49c180c82c67d3e148367c46c3643123d6bf2e7d062142",
+      "classic_signature": "d52754edf4a6b9da525479f7c5c3f047c36265755942a2a840d1f258574a93f5",
       "status": "VALIDATED"
     },
     {
       "variant": "streamHandler",
-      "universal_signature": "2ef32f5b5102b5e90a029adf276a5ca0bdd1d965ee311da4e02a64a54df63c85",
-      "classic_signature": "eaa552636103baf72e3108340c62c0d8c399fdeafaae7b470ddbbd5cfe52b762",
+      "universal_signature": "be91260fa27ba7f646d15309d5816c92057265ee6903a8944b77ee54e1e965ca",
+      "classic_signature": "a4dfb04c99c1882ff5dbe7c27c2d0567c9c96ba931b8a4745c99ad4fb95c99ac",
       "status": "VALIDATED"
     },
     {
       "variant": "omniversalLock",
-      "universal_signature": "aa546b7a76dd05392f89bbabcaed4b87dd4717d2773e0de3bb30fc114654d809",
-      "classic_signature": "c9c177b3496235a3acb076d84617bac67ef2a5db032fd4b9c051c150cf760d69",
+      "universal_signature": "480aec31ca92412a4beb8b7bc81080131f046cf14f582e4ecb77ffec2509e5d2",
+      "classic_signature": "9fb6105fccc77cdbc414de98ede770e49fc58a728bddebf857b2f8ba819272f7",
       "status": "VALIDATED"
     }
   ],
   "uv_events": [
     {
       "mode": "UV_FULL_SPECTRUM",
-      "event_id": "03a7ea2d-7cc5-4ae0-8691-9ab841650035",
+      "event_id": "04de7536-186d-42d4-a495-8c647516f36a",
       "status": "BROADCAST_COMPLETE"
     },
     {
       "mode": "UV_DEEP_TRACE",
-      "event_id": "88e9eec2-f592-4b3d-9e11-09eafdfedccc",
+      "event_id": "283990cf-4893-4e6f-a8fa-8dd2741784f7",
       "status": "BROADCAST_COMPLETE"
     },
     {
       "mode": "UV_REAL_TIME",
-      "event_id": "355506d8-6bc1-47b1-8fbb-884f63734847",
+      "event_id": "9d1afc3e-c355-4d07-85c3-28b975438621",
       "status": "BROADCAST_COMPLETE"
     },
     {
       "mode": "UV_HISTORICAL",
-      "event_id": "356b5d34-8a45-45c3-8181-41eb780f1028",
+      "event_id": "ed6cd097-42d3-4bca-8208-9f6659e62a88",
       "status": "BROADCAST_COMPLETE"
     },
     {
       "mode": "UV_PREDICTIVE",
-      "event_id": "cac4f5eb-238e-4520-9b95-2d63e56a5eae",
+      "event_id": "e9ccce29-375f-4b75-b322-fffc378e98a6",
       "status": "BROADCAST_COMPLETE"
     },
     {
       "mode": "UV_COMPLIANCE",
-      "event_id": "a03b04a0-32d8-4e3d-a5e6-213ea20543ab",
+      "event_id": "6b9dba4f-6c7d-44e6-9299-57574464f53f",
       "status": "BROADCAST_COMPLETE"
     },
     {
       "mode": "UV_SETTLEMENT",
-      "event_id": "5f571adb-26e5-4c76-8de7-2b053db66f30",
+      "event_id": "6dad88f7-15ac-4029-a87a-c9da70024012",
       "status": "BROADCAST_COMPLETE"
     },
     {
       "mode": "UV_RECONCILIATION",
-      "event_id": "1a0a9522-4631-485b-b5de-a9b5f4cd8ada",
+      "event_id": "276f3008-069e-4afb-b5f5-a6ea755cddaf",
       "status": "BROADCAST_COMPLETE"
     },
     {
       "mode": "UV_AUDIT",
-      "event_id": "f625033c-4563-4593-af79-2531b0e24bb9",
+      "event_id": "b07dda02-4eec-49ab-8662-ecd66840c5ce",
       "status": "BROADCAST_COMPLETE"
     }
   ],
@@ -496,10 +496,10 @@
       "entity": "KoreNet Notary Services"
     }
   ],
-  "security_hash": "cd4e1ae041778d93dbabe5ee3acddd9a323ca9bce84662fda84c28a0163bbe7a38d49e6c2dba60806bdce34bcf1cc5be1ae950a1c413506cbd4974553861e914",
-  "doc_hash": "51e14bdb103005354924211ee0d3fbc272c0bd217de11cc39ed4bf47a4872367",
-  "blockchain_anchor": "15de0a3b82f73af12464c498d7bbef4ce3df9e8fd3164ea0e2e2d39d3134b960",
-  "batch_uetr": "0de7fb5d-99d6-44eb-b40b-edfb90cd20a5",
-  "generated_at": "2026-04-30T12:26:25.241147+00:00",
+  "security_hash": "a56d8fb349bcab3f575e47fb26119dd49e23c839f5c376f56c6cd592d6700b2ab20e01651eafe391e576d3a9dc7deaef7895baf5bba2394dd8279dfb63b634fc",
+  "doc_hash": "43fcde8c73bda80e67bdb27fa8b4e5978e329678c00ae910f5852c6f4a53a49a",
+  "blockchain_anchor": "d027f1575e80bb47315dc0082a72da9b32483838b7ee948174b4f4a8cc21fb7c",
+  "batch_uetr": "9493402a-aecb-475b-a40d-7a8e584c197b",
+  "generated_at": "2026-04-30T14:02:23.228253+00:00",
   "korenet_version": "7.7.7"
 }
