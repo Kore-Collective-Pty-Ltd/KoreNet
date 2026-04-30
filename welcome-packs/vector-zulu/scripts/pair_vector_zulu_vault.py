@@ -39,8 +39,6 @@ def get_jwt_token():
         )
 
     key_bytes = jwt_secret.encode("utf-8")
-    if len(key_bytes) not in (16, 24, 32):
-        key_bytes = hashlib.sha256(key_bytes).digest()
 
     payload = {
         "sub": f"tenant:{TENANT_ID}",
@@ -72,20 +70,25 @@ def get_jwt_token():
             "transfer:execute",
             "transfer:read",
             "transfer:write",
+            "transfer:cancel",
             "ledger:read",
             "ledger:write",
             "ledger:reconcile",
             "sentinel:read",
             "sentinel:write",
             "sentinel:configure",
+            "sentinel:override",
             "kip:submit",
             "kip:approve",
+            "kip:reject",
             "rails:read",
             "rails:write",
             "compliance:read",
             "compliance:write",
+            "compliance:approve",
             "treasury:read",
             "treasury:write",
+            "treasury:approve",
             "crypto:custody",
             "crypto:transfer",
             "crypto:sign",
