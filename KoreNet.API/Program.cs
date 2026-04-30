@@ -2077,11 +2077,28 @@ app.UseCors("CardPortalPolicy");
 
 app.UseRouting();
 
+// Enable request body buffering early so controllers can re-read the body
+// after [FromBody] model binding has consumed it (needed for LICK HMAC validation
+// in [AllowAnonymous] controllers like GodmodeOrchestratorController).
+app.Use(async (context, next) =>
+{
+    context.Request.EnableBuffering();
+    await next();
+});
+
 app.Use(async (context, next) =>
 {
     var endpoint = context.GetEndpoint();
     if (endpoint?.Metadata.GetMetadata<Microsoft.AspNetCore.Authorization.IAllowAnonymous>() != null)
     {
+        // For [AllowAnonymous] endpoints with LICK headers, still set LICKAuthenticated
+        // so controllers that do their own validation can detect the LICK context.
+        var anonLickTs = context.Request.Headers["x-lick-ts"].FirstOrDefault();
+        var anonLickSig = context.Request.Headers["x-lick-sig"].FirstOrDefault();
+        if (!string.IsNullOrEmpty(anonLickTs) && !string.IsNullOrEmpty(anonLickSig))
+        {
+            context.Items["LICKHeadersPresent"] = true;
+        }
         await next();
         return;
     }

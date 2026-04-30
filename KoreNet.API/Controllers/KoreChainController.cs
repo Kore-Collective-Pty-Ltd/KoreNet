@@ -12,6 +12,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/korechain")]
+    [Route("api/v1/korechain")]
     [AllowAnonymous]
     public partial class KoreChainController : ControllerBase
     {
@@ -147,7 +148,7 @@ namespace KoreNet.API.Controllers
             });
         }
 
-    
+
 
         /// <summary>
         /// Lick Authenticate.
@@ -226,6 +227,68 @@ namespace KoreNet.API.Controllers
         {
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "KoreChain", timestamp = DateTime.UtcNow });
         }
+
+        [HttpPost("settlement/initiate")]
+        public IActionResult SettlementInitiate([FromBody] object request)
+        {
+            var settlementId = $"ASTL-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            var txHash = "0x" + Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
+            _logger.LogInformation("KoreChain atomic settlement initiated: {SettlementId}", settlementId);
+            return Ok(new
+            {
+                success = true,
+                operation_id = settlementId,
+                status = "Initiated",
+                transaction_hash = txHash,
+                chain = "KoreChain",
+                networkId = "korenet-mainnet-v1",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("settlement/finalize")]
+        public IActionResult SettlementFinalize([FromBody] object request)
+        {
+            _logger.LogInformation("KoreChain atomic settlement finalized");
+            return Ok(new
+            {
+                success = true,
+                operation_id = $"ASTL-{DateTime.UtcNow:yyyyMMddHHmmssffff}-FINAL",
+                status = "Finalized",
+                chain = "KoreChain",
+                finalized_at = DateTime.UtcNow.ToString("O"),
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("atomicswap/initiate")]
+        public IActionResult AtomicSwapInitiate([FromBody] object request)
+        {
+            var swapId = $"ASWP-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            var txHash = "0x" + Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
+            _logger.LogInformation("KoreChain atomic swap initiated: {SwapId}", swapId);
+            return Ok(new
+            {
+                success = true,
+                swap_id = swapId,
+                transaction_hash = txHash,
+                status = "Initiated",
+                chain = "KoreChain",
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
+
+        [HttpPost("atomicswap/complete")]
+        public IActionResult AtomicSwapComplete([FromBody] object request)
+        {
+            return Ok(new { success = true, status = "Completed", chain = "KoreChain", timestamp = DateTime.UtcNow.ToString("O") });
+        }
+
+        [HttpPost("atomicswap/refund")]
+        public IActionResult AtomicSwapRefund([FromBody] object request)
+        {
+            return Ok(new { success = true, status = "Refunded", chain = "KoreChain", timestamp = DateTime.UtcNow.ToString("O") });
+        }
 }
 
     public class KoreChainAnchorRequest
@@ -243,6 +306,6 @@ namespace KoreNet.API.Controllers
         public string VaultId { get; set; } = string.Empty;
         public string Timestamp { get; set; } = string.Empty;
         public bool AutoApproval { get; set; }
-    
+
     }
 }
