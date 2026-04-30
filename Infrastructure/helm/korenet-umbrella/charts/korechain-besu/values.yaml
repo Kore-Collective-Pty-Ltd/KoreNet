@@ -31,10 +31,12 @@ chain:
   clique:
     period: 5        # block time seconds
     epoch: 30000
-  # Hard-fork schedule (all enabled at block 0)
+  # Hard-fork schedule for Clique PoA chain.
+  # shanghaiTime/cancunTime set to far-future to avoid activating withdrawal validation
+  # (EIP-4895) which Clique does not implement in mined blocks.
   hardforks:
-    shanghaiTime: 0
-    cancunTime: 0
+    shanghaiTime: 9999999999
+    cancunTime: 9999999999
   gasLimit: "0x1C9C380"   # 30,000,000
   difficulty: "0x1"
   # Clique signer address(es) — derived from KORECHAIN-SIGNER-KEY in AKV koreconfigsa.
