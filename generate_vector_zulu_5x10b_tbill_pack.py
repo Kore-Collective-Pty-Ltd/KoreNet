@@ -328,7 +328,11 @@ def generate_smart_contract(bill_num, isin, cusip):
             "frequency": "ANNUAL",
             "day_count": "ACT/365",
             "payment_dates": [
-                (NOW + timedelta(days=365 * y)).strftime("%Y-%m-%d")
+                (
+                    NOW.replace(year=NOW.year + y)
+                    if (NOW.month != 2 or NOW.day != 29)
+                    else NOW.replace(year=NOW.year + y, day=28)
+                ).strftime("%Y-%m-%d")
                 for y in range(1, TERM_YEARS + 1)
             ],
             "smart_contract_auto_distribute": True,
@@ -2014,7 +2018,7 @@ def main():
     registry = ISINRegistry()
 
     batch_id = f"VZ-TBILL-BATCH-{NOW.strftime('%Y%m%d')}-5x10B"
-    batch_uetr = uuid.uuid4().hex  # 36-char no hyphens
+    batch_uetr = str(uuid.uuid4())  # UUID4 with dashes, lowercase, 36-char
 
     bills = []
     smart_contracts = []
@@ -2071,20 +2075,32 @@ def main():
         # Generate CUSIP check digit for proper CUSIP
         cusip_with_check = cusip[:8] + calculate_cusip_check_digit(cusip[:8])
 
-        # Update registry with CUSIP/CINS
+        # Smart contract (must be created before registry update)
+        sc = generate_smart_contract(i, isin, cusip_with_check)
+        smart_contracts.append(sc)
+
+        # Update registry with CUSIP/CINS and tokenization
         record["additional_data"]["cusip"] = cusip_with_check
         record["additional_data"]["cins"] = cins
+        record["additional_data"]["smart_contract_address"] = sc["contract_address"]
         record["searchable_identifiers"] = {
             "isin": isin,
             "cusip": cusip_with_check,
             "cins": cins,
         }
+        record["tokenization"] = {
+            "available": True,
+            "exchanges": ["BINANCE", "OKX", "KORENET_DEX"],
+            "token_standard": "ERC-3643",
+            "smart_contract": sc["contract_address"],
+            "token_symbol": sc["token_symbol"],
+            "tokenized": True,
+            "smart_contract_name": "TreasuryBillEscrow",
+            "smart_contract_address": sc["contract_address"],
+            "escrow_enabled": True,
+        }
         registry.registry["isins"][isin] = record
         registry._save_registry()
-
-        # Smart contract
-        sc = generate_smart_contract(i, isin, cusip_with_check)
-        smart_contracts.append(sc)
 
         # Build per-bill metadata
         tbill_number = (
