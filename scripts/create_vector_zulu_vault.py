@@ -585,8 +585,6 @@ def generate_vault_certificate(
         )
     )
 
-    for t in doc.build(story) or []:
-        pass
     doc.build(story)
 
     logger.info("Vault certificate generated: %s", filename)
