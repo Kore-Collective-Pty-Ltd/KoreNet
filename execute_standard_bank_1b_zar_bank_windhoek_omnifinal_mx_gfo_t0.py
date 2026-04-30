@@ -2369,7 +2369,7 @@ def retrieve_bank_issued_documents(
     # from individual subsystem results for backward compatibility.
     gfo36_cond = gfo36.get("success", False)
     all_conditions_met = (
-        escrow_sc["all_conditions_met"]
+        escrow_sc.get("all_conditions_met", False)
         if "escrow_smart_contract" in er
         else (
             qh_ok
