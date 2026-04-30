@@ -250,3 +250,44 @@ resource "kubernetes_manifest" "sentinel_mtls_cert" {
 
   depends_on = [kubernetes_manifest.mtls_internal_issuer]
 }
+
+resource "kubernetes_manifest" "devin_superadmin_mtls_cert" {
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "Certificate"
+    metadata = {
+      name      = "devin-superadmin-mtls"
+      namespace = "korenet"
+    }
+    spec = {
+      secretName  = "devin-superadmin-mtls-cert"
+      duration    = "43800h"
+      renewBefore = "720h"
+      commonName  = "devin-superadmin@korenet.cloud"
+      subject = {
+        organizations       = ["Kore Collective (Pty) Ltd"]
+        organizationalUnits = ["KoreNet Sovereign mTLS"]
+        countries           = ["ZA"]
+      }
+      emailAddresses = [
+        "devin-superadmin@korenet.cloud"
+      ]
+      privateKey = {
+        algorithm = "RSA"
+        size      = 2048
+      }
+      usages = [
+        "digital signature",
+        "key encipherment",
+        "client auth"
+      ]
+      issuerRef = {
+        name  = "korenet-mtls-internal"
+        kind  = "Issuer"
+        group = "cert-manager.io"
+      }
+    }
+  }
+
+  depends_on = [kubernetes_manifest.mtls_internal_issuer]
+}
