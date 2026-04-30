@@ -1,21 +1,21 @@
 {
   "ownership_certificate": {
     "certificate_type": "CERTIFICATE_OF_OWNERSHIP",
-    "certificate_id": "OWN-VZ-TBILL-004-39CF8B0D",
-    "bill_id": "VZ-TBILL-004-20260430-EEC20345",
-    "bill_number": 4,
+    "certificate_id": "OWN-VZ-TBILL-005-4F07381C",
+    "bill_id": "VZ-TBILL-005-20260430-BC408F0B",
+    "bill_number": 5,
     "total_bills": 5,
-    "isin": "ZA3018128133",
-    "cusip": "301812814",
-    "cins": "S30181283",
+    "isin": "ZA2683378460",
+    "cusip": "268337847",
+    "cins": "S26833780",
     "issue_date": "2026-04-30",
     "maturity_date": "2031-04-30"
   },
   "instrument": {
     "type": "TREASURY_BILL",
     "denomination": 10000000000.0,
-    "denomination_formatted": "ZAR 10,000,000,000.00 (Ten Billion South African Rand)",
-    "currency": "ZAR",
+    "denomination_formatted": "USD 10,000,000,000.00 (Ten Billion United States Dollars)",
+    "currency": "USD",
     "coupon": "5.0% per annum",
     "term": "5 Years",
     "maturity_value": 12500000000.0,
@@ -95,6 +95,6 @@
       "date": "2026-04-30"
     }
   ],
-  "certificate_hash": "a578bb5b50b4de70729b79f48f23695685996078403a9dd21f45604494471c40",
-  "issued_at": "2026-04-30T12:26:25.241147+00:00"
+  "certificate_hash": "a693e37ff3ba196bd66fa84ffa1aee627c55d6bbb7912616a792c6e8330fc633",
+  "issued_at": "2026-04-30T14:02:23.228253+00:00"
 }
