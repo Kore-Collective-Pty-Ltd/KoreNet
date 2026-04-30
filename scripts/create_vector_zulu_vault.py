@@ -146,9 +146,7 @@ AUTHORIZED_SIGNERS = [
 MULTI_SIG_THRESHOLD = 2
 
 # Crypto wallet configuration
-ETH_CUSTODY_WALLET = (
-    "0xVZ" + hashlib.sha256(b"vector-zulu-eth-custody").hexdigest()[:38]
-)
+ETH_CUSTODY_WALLET = "0x" + hashlib.sha256(b"vector-zulu-eth-custody").hexdigest()[:40]
 BTC_CUSTODY_WALLET = (
     "bc1q" + hashlib.sha256(b"vector-zulu-btc-custody").hexdigest()[:38]
 )
