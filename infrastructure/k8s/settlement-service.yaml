@@ -79,18 +79,6 @@ spec:
                 secretKeyRef:
                   name: korenet-api-secrets
                   key: SERVICEBUS_CONNECTION_STRING
-            - name: KoreNet__EventHub__Enabled
-              value: "true"
-            - name: KoreNet__EventHub__FullyQualifiedNamespace
-              value: "korenet-eventhub-ns.servicebus.windows.net"
-            - name: KoreNet__EventHub__SwallowPublishFailures
-              value: "true"
-            - name: KORENET_EVENTHUB_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-eventhub-secret
-                  key: KORENET_EVENTHUB_CONNECTION_STRING
-                  optional: true
           resources:
             limits:
               cpu: 3000m
