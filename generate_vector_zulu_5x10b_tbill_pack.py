@@ -23,6 +23,7 @@ Each bill is:
 Output: one consolidated PDF per tranche + JSON artifacts + ISIN registry entries.
 """
 
+import calendar
 import hashlib
 import hmac
 import json
@@ -291,6 +292,15 @@ ESCROW_LAYERS = [
 ]
 
 
+def _anniversary(base, years):
+    """Return the calendar anniversary *years* from *base*, handling Feb 29."""
+    target_year = base.year + years
+    if base.month == 2 and base.day == 29:
+        day = 29 if calendar.isleap(target_year) else 28
+        return base.replace(year=target_year, day=day)
+    return base.replace(year=target_year)
+
+
 def generate_smart_contract(bill_num, isin, cusip):
     escrow_id = f"ESC-TBILL-VZ-{bill_num:03d}-{uuid.uuid4().hex[:8].upper()}"
     contract_address = f"0x{uuid.uuid4().hex}{uuid.uuid4().hex[:8]}"
@@ -310,7 +320,7 @@ def generate_smart_contract(bill_num, isin, cusip):
         "maturity_date": MATURITY_DATE,
         "callable": True,
         "call_schedule": {
-            "first_call_date": (NOW + timedelta(days=365)).strftime("%Y-%m-%d"),
+            "first_call_date": _anniversary(NOW, 1).strftime("%Y-%m-%d"),
             "call_frequency": "ANNUAL",
             "call_price": "100% of par + accrued interest",
             "call_notice_period": "30 calendar days",
@@ -318,7 +328,7 @@ def generate_smart_contract(bill_num, isin, cusip):
         },
         "puttable": True,
         "put_schedule": {
-            "first_put_date": (NOW + timedelta(days=365)).strftime("%Y-%m-%d"),
+            "first_put_date": _anniversary(NOW, 1).strftime("%Y-%m-%d"),
             "put_frequency": "ANNUAL",
             "put_price": "100% of par + accrued interest",
             "put_notice_period": "30 calendar days",
@@ -328,11 +338,7 @@ def generate_smart_contract(bill_num, isin, cusip):
             "frequency": "ANNUAL",
             "day_count": "ACT/365",
             "payment_dates": [
-                (
-                    NOW.replace(year=NOW.year + y)
-                    if (NOW.month != 2 or NOW.day != 29)
-                    else NOW.replace(year=NOW.year + y, day=28)
-                ).strftime("%Y-%m-%d")
+                _anniversary(NOW, y).strftime("%Y-%m-%d")
                 for y in range(1, TERM_YEARS + 1)
             ],
             "smart_contract_auto_distribute": True,
