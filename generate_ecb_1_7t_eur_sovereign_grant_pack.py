@@ -12,7 +12,9 @@ European Central Bank (ECB) comprising:
   3. Enhanced Blackscreen PNG — High-resolution 2560x1600 terminal-style
      transfer confirmation visualization.
   4. Vault Ops Manual — Full operational manual for the ECB sovereign vault.
-  5. Sovereign Binder — Master consolidated PDF tying all artifacts together.
+  5. Vault Pack — 7 certificates (Vault, Settlement, Compliance, Custody,
+     Authorization, Blockchain Anchor, KIP Integration).
+  6. Sovereign Binder — Master consolidated PDF tying all artifacts together.
 
 All documents bear:
   - Kore Nation crest, seal, and authorized stamp on every page.
@@ -552,7 +554,7 @@ def apply_branding_overlay(input_pdf_path, output_pdf_path):
 # =============================================================================
 def generate_cover_letter(output_dir):
     """Generate Kore Nation branded cover letter to ECB."""
-    print("\n[1/7] Generating Cover Letter — Founding Partner Offer...")
+    print("\n[1/6] Generating Cover Letter — Founding Partner Offer...")
 
     doc = create_document_from_template()
 
@@ -759,7 +761,7 @@ def generate_cover_letter(output_dir):
 # =============================================================================
 def generate_pacs008(output_dir):
     """Generate ISO 20022 PACS.008.001.09 for EUR 1.7T grant."""
-    print("\n[2/7] Generating PACS.008.001.09 — EUR 1.7T Grant...")
+    print("\n[2/6] Generating PACS.008.001.09 — EUR 1.7T Grant...")
 
     msg_id = f"PACS008-{GRANT_CONFIG['grant_id']}-{TIMESTAMP_STR}"
     creation_dt = NOW.strftime("%Y-%m-%dT%H:%M:%S")
@@ -930,7 +932,7 @@ def generate_pacs008(output_dir):
 # =============================================================================
 def generate_enhanced_blackscreen(output_dir):
     """Generate high-resolution enhanced blackscreen PNG."""
-    print("\n[3/7] Generating Enhanced Blackscreen PNG...")
+    print("\n[3/6] Generating Enhanced Blackscreen PNG...")
 
     width, height = 2560, 1600
     img = Image.new("RGB", (width, height), color=(10, 10, 10))
@@ -1127,7 +1129,7 @@ def generate_enhanced_blackscreen(output_dir):
 # =============================================================================
 def generate_vault_ops_manual(output_dir):
     """Generate comprehensive vault operations manual for ECB."""
-    print("\n[4/7] Generating Vault Operations Manual...")
+    print("\n[4/6] Generating Vault Operations Manual...")
 
     doc = create_document_from_template()
 
@@ -1480,7 +1482,7 @@ VAULT_CONFIG = {
     "currency": "EUR",
     "jurisdiction": ECB_CONFIG["jurisdiction"],
     "status": "ACTIVE — SEALED",
-    "multi_sig_threshold": 3,
+    "multi_sig_threshold": 4,
     "authorized_signers": [s["name"] for s in SIGNATORIES],
     "escrow_id": f"ESC-ECB-{NOW.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
     "escrow_amount": GRANT_CONFIG["amount"],
@@ -2029,7 +2031,7 @@ def generate_kip_integration_certificate(output_dir):
 
 def generate_vault_pack(output_dir):
     """Generate complete vault pack with all certificates."""
-    print("\n[5/7] Generating Vault Pack — All Certificates...")
+    print("\n[5/6] Generating Vault Pack — All Certificates...")
 
     cert_fnames = []
 
@@ -2083,7 +2085,7 @@ def generate_sovereign_binder(
     output_dir, cover_fname, pacs_fname, manual_fname, vault_pack_fnames=None
 ):
     """Generate the master sovereign binder consolidating all documents."""
-    print("\n[7/7] Generating Sovereign Binder (Master Consolidated PDF)...")
+    print("\n[6/6] Generating Sovereign Binder (Master Consolidated PDF)...")
 
     # Table of Contents document
     doc = create_document_from_template()
