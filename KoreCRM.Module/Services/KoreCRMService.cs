@@ -14,12 +14,15 @@ public class KoreCRMService : IKoreCRMService
     private readonly ConcurrentDictionary<string, RelationshipEntity> _relationships = new();
     private readonly ConcurrentDictionary<string, BeneficiaryLinkEntity> _beneficiaryLinks = new();
     private readonly List<AuditEntry> _auditTrail = new();
+    private readonly object _interactionLock = new();
+    private readonly object _noteLock = new();
     private readonly string _lickHmacKey;
 
     public KoreCRMService(ILogger<KoreCRMService> logger, IConfiguration configuration)
     {
         _logger = logger;
-        _lickHmacKey = configuration["KORE_LICK_HMAC_KEY"]
+        _lickHmacKey = configuration["Lick:HmacKey"]
+            ?? configuration["KORE_LICK_HMAC_KEY"]
             ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
             ?? Environment.GetEnvironmentVariable("LICK_HMAC_KEY")
             ?? "";
@@ -284,9 +287,12 @@ public class KoreCRMService : IKoreCRMService
             CreatedAt = DateTime.UtcNow.ToString("o")
         };
 
-        if (!_interactions.ContainsKey(contactId))
-            _interactions[contactId] = new List<InteractionEntity>();
-        _interactions[contactId].Add(entity);
+        lock (_interactionLock)
+        {
+            if (!_interactions.ContainsKey(contactId))
+                _interactions[contactId] = new List<InteractionEntity>();
+            _interactions[contactId].Add(entity);
+        }
         contact.InteractionCount++;
         contact.LastInteractionAt = entity.CreatedAt;
 
@@ -324,9 +330,12 @@ public class KoreCRMService : IKoreCRMService
             Pinned = dto.Pinned,
             CreatedAt = DateTime.UtcNow.ToString("o")
         };
-        if (!_notes.ContainsKey(contactId))
-            _notes[contactId] = new List<NoteEntity>();
-        _notes[contactId].Add(entity);
+        lock (_noteLock)
+        {
+            if (!_notes.ContainsKey(contactId))
+                _notes[contactId] = new List<NoteEntity>();
+            _notes[contactId].Add(entity);
+        }
 
         return Task.FromResult(new NoteDto(entity.NoteId, entity.ContactId, entity.Title, entity.Body, entity.Author, entity.Pinned, entity.CreatedAt));
     }
@@ -372,8 +381,8 @@ public class KoreCRMService : IKoreCRMService
             throw new KeyNotFoundException($"Contact {contactId} not found");
 
         var results = _relationships.Values.Where(r =>
-            (direction is "all" or "outgoing") && r.SourceContactId == contactId ||
-            (direction is "all" or "incoming") && r.TargetContactId == contactId
+            ((direction is "all" or "outgoing") && r.SourceContactId == contactId) ||
+            ((direction is "all" or "incoming") && r.TargetContactId == contactId)
         );
         return Task.FromResult(results.Select(r => new RelationshipDto(r.RelationshipId, r.SourceContactId, r.TargetContactId, r.RelationshipType, r.Description, r.CreatedAt)).ToList());
     }
