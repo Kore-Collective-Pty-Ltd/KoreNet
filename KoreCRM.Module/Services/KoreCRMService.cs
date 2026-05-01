@@ -396,18 +396,21 @@ public class KoreCRMService : IKoreCRMService
         entity.TotalPaymentValueZar += dto.AmountZar;
         entity.UpdatedAt = DateTime.UtcNow.ToString("o");
 
-        _interactions.GetOrAdd(contactId, _ => new List<InteractionEntity>()).Add(new InteractionEntity
+        lock (_interactionLock)
         {
-            InteractionId = GenerateId("INT"),
-            ContactId = contactId,
-            InteractionType = "PAYMENT",
-            Subject = $"Payment: {dto.AmountZar:F2} ZAR ({dto.PaymentType})",
-            Description = $"Kore ID: {dto.KoreId}, UETR: {dto.Uetr}",
-            PerformedBy = "system",
-            ReferenceId = dto.KoreId,
-            ReferenceType = "PAYMENT",
-            CreatedAt = DateTime.UtcNow.ToString("o")
-        });
+            _interactions.GetOrAdd(contactId, _ => new List<InteractionEntity>()).Add(new InteractionEntity
+            {
+                InteractionId = GenerateId("INT"),
+                ContactId = contactId,
+                InteractionType = "PAYMENT",
+                Subject = $"Payment: {dto.AmountZar:F2} ZAR ({dto.PaymentType})",
+                Description = $"Kore ID: {dto.KoreId}, UETR: {dto.Uetr}",
+                PerformedBy = "system",
+                ReferenceId = dto.KoreId,
+                ReferenceType = "PAYMENT",
+                CreatedAt = DateTime.UtcNow.ToString("o")
+            });
+        }
 
         return Task.FromResult(new PaymentRecordDto(contactId, entity.TotalPayments, Math.Round(entity.TotalPaymentValueZar, 2)));
     }
@@ -420,18 +423,21 @@ public class KoreCRMService : IKoreCRMService
         entity.TotalSettlements++;
         entity.UpdatedAt = DateTime.UtcNow.ToString("o");
 
-        _interactions.GetOrAdd(contactId, _ => new List<InteractionEntity>()).Add(new InteractionEntity
+        lock (_interactionLock)
         {
-            InteractionId = GenerateId("INT"),
-            ContactId = contactId,
-            InteractionType = "SETTLEMENT",
-            Subject = $"Settlement: {dto.AmountZar:F2} ZAR ({dto.SettlementType})",
-            Description = $"Settlement ID: {dto.SettlementId}",
-            PerformedBy = "system",
-            ReferenceId = dto.SettlementId,
-            ReferenceType = "SETTLEMENT",
-            CreatedAt = DateTime.UtcNow.ToString("o")
-        });
+            _interactions.GetOrAdd(contactId, _ => new List<InteractionEntity>()).Add(new InteractionEntity
+            {
+                InteractionId = GenerateId("INT"),
+                ContactId = contactId,
+                InteractionType = "SETTLEMENT",
+                Subject = $"Settlement: {dto.AmountZar:F2} ZAR ({dto.SettlementType})",
+                Description = $"Settlement ID: {dto.SettlementId}",
+                PerformedBy = "system",
+                ReferenceId = dto.SettlementId,
+                ReferenceType = "SETTLEMENT",
+                CreatedAt = DateTime.UtcNow.ToString("o")
+            });
+        }
 
         return Task.FromResult(new SettlementRecordDto(contactId, entity.TotalSettlements));
     }
