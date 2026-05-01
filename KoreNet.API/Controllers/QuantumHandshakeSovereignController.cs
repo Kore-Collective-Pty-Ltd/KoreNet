@@ -4,8 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text.Json;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
 {
@@ -55,7 +53,7 @@ namespace KoreNet.API.Controllers
                 quantumResistant = true,
                 sharedKeyHash = Convert.ToHexString(SHA256.HashData(sharedKeyBytes)).ToLower(),
                 publicKeyFingerprint = Convert.ToHexString(SHA256.HashData(publicKeyBytes)).ToLower()[..32],
-                sessionKey = Convert.ToHexString(SHA256.HashData(sessionKeyBytes)).ToLower(),
+                sessionKeyHash = Convert.ToHexString(SHA256.HashData(sessionKeyBytes)).ToLower(),
                 encapsulationSize = 1568,
                 securityLevel = 5,
                 nistLevel = "Level-5",
@@ -112,20 +110,20 @@ namespace KoreNet.API.Controllers
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] JsonElement request)
         {
-            var koreId = request.TryGetProperty("KoreId", out var k) ? k.GetString() : "";
-            var uetr = request.TryGetProperty("Uetr", out var u) ? u.GetString() : "";
-            var accountNumber = request.TryGetProperty("AccountNumber", out var acc) ? acc.GetString() : "";
-            var vaultId = request.TryGetProperty("VaultId", out var v) ? v.GetString() : "";
-            var sessionId = request.TryGetProperty("SessionId", out var s) ? s.GetString() : "";
-            var amount = request.TryGetProperty("Amount", out var am) ? am.GetString() : "0";
-            var currency = request.TryGetProperty("Currency", out var c) ? c.GetString() : "ZAR";
-            var gfoSteps = request.TryGetProperty("GfoSteps", out var gs) ? gs.GetInt32() : 777;
-            var totalStages = request.TryGetProperty("TotalStages", out var ts) ? ts.GetInt32() : 36;
-            var purposeCode = request.TryGetProperty("PurposeCode", out var pc) ? pc.GetString() : "";
-            var reference = request.TryGetProperty("Reference", out var r) ? r.GetString() : "";
+            var koreId = (request.TryGetProperty("KoreId", out var k) || request.TryGetProperty("koreId", out k)) ? k.GetString() : "";
+            var uetr = (request.TryGetProperty("Uetr", out var u) || request.TryGetProperty("uetr", out u)) ? u.GetString() : "";
+            var accountNumber = (request.TryGetProperty("AccountNumber", out var acc) || request.TryGetProperty("accountNumber", out acc)) ? acc.GetString() : "";
+            var vaultId = (request.TryGetProperty("VaultId", out var v) || request.TryGetProperty("vaultId", out v)) ? v.GetString() : "";
+            var sessionId = (request.TryGetProperty("SessionId", out var s) || request.TryGetProperty("sessionId", out s)) ? s.GetString() : "";
+            var amount = (request.TryGetProperty("Amount", out var am) || request.TryGetProperty("amount", out am)) ? am.GetString() : "0";
+            var currency = (request.TryGetProperty("Currency", out var c) || request.TryGetProperty("currency", out c)) ? c.GetString() : "ZAR";
+            var gfoSteps = (request.TryGetProperty("GfoSteps", out var gs) || request.TryGetProperty("gfoSteps", out gs)) ? gs.GetInt32() : 777;
+            var totalStages = (request.TryGetProperty("TotalStages", out var ts) || request.TryGetProperty("totalStages", out ts)) ? ts.GetInt32() : 36;
+            var purposeCode = (request.TryGetProperty("PurposeCode", out var pc) || request.TryGetProperty("purposeCode", out pc)) ? pc.GetString() : "";
+            var reference = (request.TryGetProperty("Reference", out var r) || request.TryGetProperty("reference", out r)) ? r.GetString() : "";
 
             var operations = new List<object>();
-            if (request.TryGetProperty("Operations", out var ops) && ops.ValueKind == JsonValueKind.Array)
+            if ((request.TryGetProperty("Operations", out var ops) || request.TryGetProperty("operations", out ops)) && ops.ValueKind == JsonValueKind.Array)
             {
                 int idx = 0;
                 foreach (var op in ops.EnumerateArray())
@@ -161,7 +159,7 @@ namespace KoreNet.API.Controllers
                 currency,
                 gfoSteps,
                 totalStages,
-                completedOperations = totalStages,
+                completedOperations = operations.Count,
                 operationsExecuted = operations,
                 protocolVersion = "7.7.7",
                 purposeCode,
