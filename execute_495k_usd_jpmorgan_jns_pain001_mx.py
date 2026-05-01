@@ -45,9 +45,7 @@ SWIFT_ENDPOINT = f"{API_BASE_URL}/api/swift/mt103"
 # Security: Secrets must be provided via environment variables
 # These are retrieved from Azure Key Vault (koreconfigsa) in production
 HMAC_SECRET_RAW = os.getenv("KORENET_LICK_HMAC_KEY") or os.getenv("KORENET_HMAC_SECRET")
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET") or os.getenv(
-    "JWT_SECRET", "korenet-default-jwt-secret"
-)
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET") or os.environ["JWT_SECRET"]
 
 
 def validate_secrets():
@@ -118,7 +116,7 @@ class LICKAuthenticator:
 
     def __init__(self):
         self.hmac_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         ).encode("utf-8")
         if not self.hmac_key:
             import secrets

@@ -294,6 +294,10 @@ class SWIFTConnector(BankingRailConnector):
         """Production: always returns NONE — real SWIFT network failure modes only."""
         return SWIFTFailureMode.NONE
 
+    def _should_simulate_failure(self) -> SWIFTFailureMode:
+        """Alias for _should_inject_failure — always returns NONE (production de-simulated mode)."""
+        return SWIFTFailureMode.NONE
+
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
         """
         Initiate an international payment via SWIFT.

@@ -103,7 +103,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 CAPITEC_API_BASE = "https://api.capitecbank.co.za/open-banking/v1"
 
 # LICK Authentication
-JWT_SECRET = os.getenv("JWT_SECRET", "Notmycircus_NotmyMonkeys")
+JWT_SECRET = os.environ["JWT_SECRET"]
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 
 # GBCC Configuration for Capitec

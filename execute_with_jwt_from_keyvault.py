@@ -58,15 +58,17 @@ if JWT_SECRET:
     print(f"JWT Secret: Found (length: {len(JWT_SECRET)})")
 else:
     print("JWT Secret: Not found")
-    JWT_SECRET = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    JWT_SECRET = os.environ["JWT_SECRET"]
 
 if LICK_KEY:
     print(f"LICK Key: Found (length: {len(LICK_KEY)})")
 else:
     print("LICK Key: Not found")
-    LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    LICK_KEY = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    )
     if not LICK_KEY:
-        LICK_KEY = os.getenv("JWT_SECRET", "")
+        LICK_KEY = os.environ["JWT_SECRET"]
 
 # Generate JWT token
 try:

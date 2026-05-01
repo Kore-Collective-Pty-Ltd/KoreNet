@@ -12,7 +12,7 @@ data:
       "opsControlPlane": {
         "version": "1.0.0",
         "enabled": true,
-        "fabricGrpcEndpoint": "{{ .Values.fabricGrpc.endpoint | default "http://fabric-grpc.korenet-prod.svc.cluster.local:50051" }}"
+        "fabricGrpcEndpoint": "{{ .Values.fabricGrpc.endpoint | default "http://korenet-akskoreneet-fabric-data.korenet.svc.cluster.local:50051" }}"
       },
       "slaDefaults": {
         "providerAckMinutes": 15,

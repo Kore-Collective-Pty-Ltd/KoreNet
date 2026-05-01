@@ -55,7 +55,7 @@ except ImportError:
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
     raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
-JWT_SECRET = os.getenv("JWT_SECRET", "Notmycircus_NotmyMonkeys")
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # ============================================================================
 # INVESTEC NOSTRO ACCOUNT CONFIGURATION (Marjorie Bingham)

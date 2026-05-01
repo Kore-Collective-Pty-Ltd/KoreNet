@@ -234,7 +234,9 @@ def generate_lick_headers(body_dict):
     body_json = json.dumps(body_dict, separators=(",", ":"))
 
     # Production: LICK HMAC key must be configured via env var or Azure Key Vault
-    secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    secret = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    )
     if not secret:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 

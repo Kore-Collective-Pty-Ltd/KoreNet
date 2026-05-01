@@ -1,0 +1,33 @@
+{
+  "apiVersion": "v1",
+  "kind": "Pod",
+  "metadata": {
+    "name": "blockscout-db-fixer",
+    "namespace": "korenet"
+  },
+  "spec": {
+    "restartPolicy": "Never",
+    "containers": [
+      {
+        "name": "fixer",
+        "image": "postgres:16",
+        "command": ["/bin/sh", "/scripts/fix.sh"],
+        "volumeMounts": [
+          {
+            "name": "script",
+            "mountPath": "/scripts"
+          }
+        ]
+      }
+    ],
+    "volumes": [
+      {
+        "name": "script",
+        "configMap": {
+          "name": "blockscout-db-fix-script",
+          "defaultMode": 484
+        }
+      }
+    ]
+  }
+}

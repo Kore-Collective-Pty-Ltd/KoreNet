@@ -42,7 +42,7 @@ class CapitecNkeza900MFinalSettlement:
             "account_number": "1051447178",
             "bank": "Capitec Bank",
             "swift": "CABLZAJJ",
-            "branch_code": "450105",
+            "branch_code": "470010",
             "country": "ZA",
         }
 

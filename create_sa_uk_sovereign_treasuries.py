@@ -85,7 +85,7 @@ logger = logging.getLogger(__name__)
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
-JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Production Flags - NO SIMULATION
 

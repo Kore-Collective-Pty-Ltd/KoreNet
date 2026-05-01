@@ -289,9 +289,9 @@ def generate_hmac_signature(data: str, variant: str) -> str:
     secret = os.environ.get("JWT_SECRET") or os.environ.get("LICK_HMAC_SECRET")
     if not secret:
         raise RuntimeError(
-            "KoreNet production enforcement: required credential 'secret' is missing (set env var JWT_SECRET). No fallback allowed; aborting fail-closed."
+            "Production enforcement: secret is required. "
+            "No fallback or silent skip allowed in production."
         )
-
     message = f"{variant}:{data}".encode()
     return hmac.new(
         (secret or "fallback-key").encode(), message, hashlib.sha256

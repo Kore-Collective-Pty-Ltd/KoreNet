@@ -1,12 +1,17 @@
 // KoreNet COV-29B alternate SWIFT rail — Azure Logic App (Consumption).
 //
-// This Logic App receives a LICK-signed MT202 COV or pacs.009 COV envelope
-// from the InvestecCov29BOrchestrator (korenet_infrastructure/sovereign/
+// This Logic App acts as a thin Azure-hosted wrapper around the
+// `korenet_swiftnet_gateway` reference pattern
+// (KoreEcoSystem/repos/LogicApps/reference/korenet_swiftnet_gateway/): it
+// receives a LICK-signed MT202 COV or pacs.009 COV envelope from the
+// InvestecCov29BOrchestrator (korenet_infrastructure/sovereign/
 // investec_cov_29b_orchestrator.py running with KORENET_COV29B_RAIL=LOGIC_APP),
 // verifies the HMAC-SHA256 LICK signature against koreconfigsa/KORE-LICK-HMAC-KEY,
-// drops the FIN/MX body into the Standard Bank SAA SFTP inbound folder,
-// publishes an audit event to the korenet-cov29b-audit Service Bus queue,
-// and returns a bank reference back to KoreNet.
+// HMAC-SHA256 signs the FIN/MX body with the SwiftNet gateway secret, and
+// delivers the cover leg over mTLS HTTPS to the KoreNet SwiftNet Gateway
+// dServer endpoint (see deployment_topology.json in the reference bundle).
+// Audit events are published to the korenet-cov29b-audit Service Bus queue
+// and the dServer bank reference is returned to KoreNet.
 //
 // The workflow definition itself lives in cov29b_swift_workflow.json next
 // to this file; it is loaded at deploy time so the definition can be
@@ -20,7 +25,7 @@ param logicAppName string = 'korenet-cov29b-swift'
 @description('Location for all resources')
 param location string = resourceGroup().location
 
-@description('Key Vault name hosting KORE-LICK-HMAC-KEY and SAA-SFTP-CREDENTIAL')
+@description('Key Vault name hosting KORE-LICK-HMAC-KEY + SwiftNet gateway secrets')
 param keyVaultName string = 'koreconfigsa'
 
 @description('Key Vault secret name for the LICK HMAC signing key')
@@ -32,20 +37,27 @@ param serviceBusNamespace string = 'korenet-servicebus'
 @description('Service Bus queue that receives COV-29B audit events')
 param serviceBusQueueName string = 'korenet-cov29b-audit'
 
-@description('SAA SFTP host for the inbound cover-leg drop')
-param saaSftpHost string = 'saa-sftp.standardbank.co.za'
+@description('KoreNet SwiftNet Gateway dServer base URL (mTLS HTTPS endpoint that accepts the pacs.009 COV / MT202 COV cover leg). Matches the dserver role in korenet_swiftnet_gateway/deployment_topology.json.')
+param dServerBaseUrl string = 'https://dserver.korenet.internal/api/payments'
 
-@description('SAA SFTP directory for the inbound cover-leg drop')
-param saaSftpDirectory string = '/inbound/cov29b'
+@description('Key Vault secret name for the SwiftNet gateway HMAC-SHA256 body-signing key')
+param gatewayHmacSecretName string = 'KORENET-SWIFTNET-GATEWAY-HMAC-KEY'
 
-@description('Key Vault secret name for the SAA SFTP credential (JSON { user, password | privateKey })')
-param saaSftpCredentialSecretName string = 'SAA-SFTP-CREDENTIAL'
+@description('Key Vault secret name for the mTLS client certificate (base64-encoded PKCS#12)')
+param dServerClientCertPfxSecretName string = 'KORENET-SWIFTNET-GATEWAY-CLIENT-PFX'
+
+@description('Key Vault secret name for the mTLS client certificate password')
+param dServerClientCertPasswordSecretName string = 'KORENET-SWIFTNET-GATEWAY-CLIENT-PFX-PASSWORD'
+
+@description('HTTP request timeout (seconds) applied to the dServer mTLS POST')
+param dServerRequestTimeoutSeconds int = 30
 
 @description('Tags applied to all resources')
 param tags object = {
   app: 'korenet-cov29b-swift'
   rail: 'LOGIC_APP'
-  downstream: 'SWIFT_ALLIANCE_ACCESS'
+  downstream: 'KORENET_SWIFTNET_GATEWAY_DSERVER'
+  referenceBundle: 'korenet_swiftnet_gateway'
   owner: 'bryan@korenet.cloud'
 }
 
@@ -77,7 +89,8 @@ resource auditQueue 'Microsoft.ServiceBus/namespaces/queues@2022-10-01-preview' 
   }
 }
 
-// Grant the managed identity read access to the LICK HMAC secret in koreconfigsa.
+// Grant the managed identity read access to the LICK HMAC + SwiftNet gateway secrets
+// in koreconfigsa (LICK HMAC key, gateway HMAC key, mTLS client PFX + password).
 resource keyVaultSecretsUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   scope: keyVault
   name: guid(keyVault.id, managedIdentity.id, 'Key Vault Secrets User')
@@ -122,9 +135,11 @@ resource workflow 'Microsoft.Logic/workflows@2019-05-01' = {
     parameters: {
       keyVaultName: { value: keyVaultName }
       lickHmacSecretName: { value: lickHmacSecretName }
-      saaSftpHost: { value: saaSftpHost }
-      saaSftpDirectory: { value: saaSftpDirectory }
-      saaSftpCredentialSecretName: { value: saaSftpCredentialSecretName }
+      gatewayHmacSecretName: { value: gatewayHmacSecretName }
+      dServerBaseUrl: { value: dServerBaseUrl }
+      dServerClientCertPfxSecretName: { value: dServerClientCertPfxSecretName }
+      dServerClientCertPasswordSecretName: { value: dServerClientCertPasswordSecretName }
+      dServerRequestTimeoutSeconds: { value: dServerRequestTimeoutSeconds }
     }
     definition: json(loadTextContent('cov29b_swift_workflow.json'))
   }

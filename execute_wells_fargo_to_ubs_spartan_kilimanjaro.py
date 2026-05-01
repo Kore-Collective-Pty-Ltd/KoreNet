@@ -131,9 +131,9 @@ def generate_universal_lick_signature(payload):
     lick_key = os.environ.get("KORE_LICK_HMAC_KEY")
     if not lick_key:
         raise RuntimeError(
-            "KoreNet production enforcement: required credential 'lick_key' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+            "Production enforcement: lick_key is required. "
+            "No fallback or silent skip allowed in production."
         )
-
     signature_input = f"{payload}|{lick_key}|{transaction_date.isoformat()}"
     return hashlib.sha256(signature_input.encode()).hexdigest()
 

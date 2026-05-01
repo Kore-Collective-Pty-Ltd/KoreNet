@@ -51,9 +51,9 @@ def get_ovex_jwt_token():
     ovex_token = os.getenv("OVEX_JWT_TOKEN")
     if not ovex_token:
         raise RuntimeError(
-            "KoreNet production enforcement: required credential 'ovex_token' is missing (set env var JWT_BEARER). No fallback allowed; aborting fail-closed."
+            "Production enforcement: ovex_token is required. "
+            "No fallback or silent skip allowed in production."
         )
-
     return ovex_token
 
 

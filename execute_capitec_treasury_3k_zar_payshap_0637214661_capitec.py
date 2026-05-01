@@ -335,10 +335,10 @@ class CapitecInfinityPayShap3kExecutor:
             "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
         ) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
         lick_raw = os.getenv("LICK_HMAC_SECRET") or os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         )
         if not lick_raw:
-            lick_raw = os.getenv("JWT_SECRET", "")
+            lick_raw = os.environ["JWT_SECRET"]
         if preissued and lick_raw:
             logger.info("Using pre-issued bearer token + LICK key from environment")
             try:
@@ -349,16 +349,14 @@ class CapitecInfinityPayShap3kExecutor:
             return
 
         # 2. JWT_SECRET + LICK key -> generate token
-        jwt_secret = os.getenv("KORENET_JWT_SECRET") or os.getenv(
-            "JWT_SECRET", "korenet-default-jwt-secret"
-        )
+        jwt_secret = os.getenv("KORENET_JWT_SECRET") or os.environ["JWT_SECRET"]
         lick_key = (
             lick_raw
             or os.getenv(
                 "KORE_LICK_HMAC_KEY",
-                os.getenv("JWT_SECRET", ""),
+                os.environ["JWT_SECRET"],
             )
-            or os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+            or os.environ["JWT_SECRET"]
         )
 
         if jwt_secret and lick_key:
@@ -449,9 +447,9 @@ class CapitecInfinityPayShap3kExecutor:
     def _generate_fallback_jwt(self) -> str:
         """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
         raise RuntimeError(
-            "KoreNet production enforcement: fallback credentials/JWT generation is disabled (fail-closed). Provide the required secret via Azure Key Vault or env var."
+            "Production enforcement: JWT_SECRET env var is required. "
+            "No fallback JWT generation allowed in production."
         )
-
     def generate_kore_id(self) -> str:
         ts = datetime.now(timezone.utc).strftime("%d%m%y%S")
         rand = uuid.uuid4().hex[:8].upper()
@@ -489,7 +487,10 @@ class CapitecInfinityPayShap3kExecutor:
         self, payload: str, timestamp: str, lick_type: str = "standard"
     ) -> str:
         if not self.hmac_key_bytes:
-            return f"LICK-{lick_type.upper()}-{uuid.uuid4().hex[:32]}"
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required "
+                "for LICK signature generation. No fake signatures allowed."
+            )
         message = f"{lick_type}:{payload}\n{timestamp}"
         signature = hmac.new(
             self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
@@ -1761,7 +1762,7 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

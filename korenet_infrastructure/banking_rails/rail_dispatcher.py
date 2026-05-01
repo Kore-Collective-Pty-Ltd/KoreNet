@@ -48,6 +48,12 @@ from .sa_rail_connector import SA_UNIVERSAL_BRANCH_CODES, SARailConnector
 from .stanlib_connector import StanlibConnector
 from .standard_bank_connector import StandardBankConnector
 from .wells_fargo_connector import WellsFargoConnector
+from .zig_rail_connector import ZIGRailConnector
+from .euroclear_connector import EuroclearConnector
+from .clearstream_connector import ClearstreamConnector
+from .investec_connector import InvestecConnector
+from .absa_connector import ABSAConnector
+from .fnb_connector import FNBConnector
 
 # Lazy import to avoid circular dependency
 _SWIFTConnector = None
@@ -246,6 +252,66 @@ class RailDispatcher:
                 "country": intl_info["country"],
             }
 
+        # Initialize ZIG Rail (Zimbabwe Gold)
+        zig_connector = ZIGRailConnector()
+        zig_connected = zig_connector.connect(credentials)
+        self._connectors["RBZWZWHAXXX"] = zig_connector
+        results["RBZWZWHAXXX"] = {
+            "bank": "Reserve Bank of Zimbabwe (ZIG Rail)",
+            "connected": zig_connected,
+            "status": zig_connector.connectivity_status,
+        }
+
+        # Initialize Euroclear
+        euroclear_connector = EuroclearConnector()
+        euroclear_connected = euroclear_connector.connect(credentials)
+        self._connectors["MGTCBEBEECL"] = euroclear_connector
+        results["MGTCBEBEECL"] = {
+            "bank": "Euroclear Bank",
+            "connected": euroclear_connected,
+            "status": euroclear_connector.connectivity_status,
+        }
+
+        # Initialize Clearstream
+        clearstream_connector = ClearstreamConnector()
+        clearstream_connected = clearstream_connector.connect(credentials)
+        self._connectors["DAKVDEFFXXX"] = clearstream_connector
+        results["DAKVDEFFXXX"] = {
+            "bank": "Clearstream Banking",
+            "connected": clearstream_connected,
+            "status": clearstream_connector.connectivity_status,
+        }
+
+        # Initialize Investec
+        investec_connector = InvestecConnector()
+        investec_connected = investec_connector.connect(credentials)
+        self._connectors["IVESZAJJXXX"] = investec_connector
+        results["IVESZAJJXXX"] = {
+            "bank": "Investec Bank",
+            "connected": investec_connected,
+            "status": investec_connector.connectivity_status,
+        }
+
+        # Initialize ABSA
+        absa_connector = ABSAConnector()
+        absa_connected = absa_connector.connect(credentials)
+        self._connectors["ABSAZAJJXXX"] = absa_connector
+        results["ABSAZAJJXXX"] = {
+            "bank": "ABSA Bank",
+            "connected": absa_connected,
+            "status": absa_connector.connectivity_status,
+        }
+
+        # Initialize FNB
+        fnb_connector = FNBConnector()
+        fnb_connected = fnb_connector.connect(credentials)
+        self._connectors["FIRNZAJJXXX"] = fnb_connector
+        results["FIRNZAJJXXX"] = {
+            "bank": "First National Bank (FNB)",
+            "connected": fnb_connected,
+            "status": fnb_connector.connectivity_status,
+        }
+
         # Initialize shared SWIFT connector
         SWIFTConnectorCls = _get_swift_connector_class()
         self._swift_connector = SWIFTConnectorCls()
@@ -338,6 +404,10 @@ class RailDispatcher:
                     error_code="BENEFICIARY_INVALID",
                     error_message="; ".join(validation.get("errors", [])),
                 )
+            normalized_branch = validation.get("normalized_branch")
+            if normalized_branch and normalized_branch != request.beneficiary_branch:
+                request = copy.copy(request)
+                request.beneficiary_branch = normalized_branch
 
         # Apply rail override if specified (copy to avoid mutating caller's object)
         if rail_override:

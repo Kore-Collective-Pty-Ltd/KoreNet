@@ -64,7 +64,7 @@ class BWMaiden10KTransferWorkflow:
         return str(uuid.uuid4())
 
     def generate_production_jwt(self):
-        jwt_secret = "korenet-jwt-secret-key-2024"
+        jwt_secret = os.environ["JWT_SECRET"]
 
         payload = {
             "iss": "korenet.cloud",
@@ -93,7 +93,7 @@ class BWMaiden10KTransferWorkflow:
             return None
 
     def generate_lick_signature(self, payload):
-        lick_secret = "KORE_LICK_HMAC_SECRET_2024"
+        lick_secret = os.environ["KORE_LICK_HMAC_KEY"]
         timestamp = str(int(self.timestamp.timestamp() * 1000))
 
         canonical_json = json.dumps(payload, separators=(",", ":"))
@@ -137,7 +137,7 @@ def submit_to_production_rail(self, payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

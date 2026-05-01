@@ -97,6 +97,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
@@ -141,22 +151,6 @@ spec:
             - name: sentinel-config
               mountPath: /config/sentinel
               readOnly: true
-          livenessProbe:
-            httpGet:
-              path: {{ .Values.healthCheck.liveness.path }}
-              port: {{ .Values.healthCheck.liveness.port }}
-            initialDelaySeconds: {{ .Values.healthCheck.liveness.initialDelaySeconds }}
-            periodSeconds: {{ .Values.healthCheck.liveness.periodSeconds }}
-            timeoutSeconds: {{ .Values.healthCheck.liveness.timeoutSeconds }}
-            failureThreshold: {{ .Values.healthCheck.liveness.failureThreshold }}
-          readinessProbe:
-            httpGet:
-              path: {{ .Values.healthCheck.readiness.path }}
-              port: {{ .Values.healthCheck.readiness.port }}
-            initialDelaySeconds: {{ .Values.healthCheck.readiness.initialDelaySeconds }}
-            periodSeconds: {{ .Values.healthCheck.readiness.periodSeconds }}
-            timeoutSeconds: {{ .Values.healthCheck.readiness.timeoutSeconds }}
-            failureThreshold: {{ .Values.healthCheck.readiness.failureThreshold }}
           {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:

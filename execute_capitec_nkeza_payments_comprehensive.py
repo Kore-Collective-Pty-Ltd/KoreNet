@@ -28,13 +28,13 @@ VAULT_URL = "https://vault.korenet.cloud"
 SENDER_VAULT = "1560706447"  # Capitec vault
 SENDER_BANK = "Capitec Business Bank"
 SENDER_SWIFT = "CABLZAJJ"
-SENDER_BRANCH = "450105"
+SENDER_BRANCH = "470010"
 
 BENEFICIARY_NAME = "Nkeza Trading and Projects Pty Ltd"
 BENEFICIARY_ACCOUNT = "1051447178"
 BENEFICIARY_BANK = "Capitec Business Bank"
 BENEFICIARY_SWIFT = "CABLZAJJ"
-BENEFICIARY_BRANCH = "450105"
+BENEFICIARY_BRANCH = "470010"
 
 KORENET_SYSTEMS = {
     "koreid": f"{API_BASE_URL}/v1/koreid",
@@ -78,7 +78,7 @@ class LICKAuthenticator:
             print("Attempting to use environment variable...")
             secret_val = os.getenv(
                 "KORE_LICK_HMAC_KEY",
-                os.getenv("JWT_SECRET", ""),
+                os.environ["JWT_SECRET"],
             )
             if not secret_val:
                 pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

@@ -51,7 +51,7 @@ class ElainePapas1BUSDCitibankProductionTransfer:
         self.uetr = str(uuid.uuid4())
 
         self.jwt_token = os.getenv("JWT_BEARER", "")
-        self.lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+        self.lick_key = os.environ["JWT_SECRET"]
         self.quest_api_url = "https://controlcenter-backend.azurewebsites.net/api/v1/quest/transaction/process"
 
         self.amount = 1000000000.00

@@ -105,7 +105,7 @@ class AccessVaultBankRegistration:
             print("[AUTH] Using JWT token from KORENET_PROD_TOKEN")
             return token
 
-        jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        jwt_secret = os.environ["JWT_SECRET"]
 
         try:
             import jwt as pyjwt

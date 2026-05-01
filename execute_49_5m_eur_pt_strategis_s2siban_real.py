@@ -51,12 +51,12 @@ BENEFICIARY = {
     "currency": "EUR",
 }
 
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.environ["JWT_SECRET"]
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 ) or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    LICK_HMAC_KEY = os.getenv("JWT_SECRET", "")
+    LICK_HMAC_KEY = os.environ["JWT_SECRET"]
 
 AUTHORIZED_SIGNERS = [
     "BW Maiden Governor",

@@ -15,13 +15,11 @@ RUN dotnet publish src/OmniView.Api/OmniView.Api.csproj -c Release -o /app/publi
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 
-RUN adduser --disabled-password --gecos "" --uid 1000 appuser
-
 COPY --from=build /app/publish .
 
-RUN chown -R appuser:appuser /app
+RUN chown -R 1000:0 /app
 
-USER appuser
+USER 1000
 
 ENV ASPNETCORE_URLS=http://+:8080
 ENV ASPNETCORE_ENVIRONMENT=Production

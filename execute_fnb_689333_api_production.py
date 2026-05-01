@@ -21,10 +21,10 @@ import requests
 API_BASE_URL = "https://api.korenet.cloud/api"
 JWT_SECRET = "6959e1f9d8910e33d367f78b9b95c6d568697b1861fb22f513f29ce0d20d538f"
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 ) or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    LICK_HMAC_KEY = os.getenv("JWT_SECRET", "")
+    LICK_HMAC_KEY = os.environ["JWT_SECRET"]
 
 TRANSFER_ID = "FNB-ZAR-20251028011338-AFFB4989"
 KORE_ID = "10280113/e701e693-858f-49e6-a0b3-009a51fa5ba2"

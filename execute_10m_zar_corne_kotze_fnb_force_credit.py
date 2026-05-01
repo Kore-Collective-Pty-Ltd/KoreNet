@@ -80,10 +80,10 @@ class CorneKotzeFNBForceCredit:
 
         # LICK HMAC key for authentication
         self.lick_hmac_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         ) or os.getenv("LICK_HMAC_SECRET")
         if not self.lick_hmac_key:
-            self = os.getenv("JWT_SECRET", "")
+            self = os.environ["JWT_SECRET"]
 
         # JWT Token
         jwt_token = os.getenv(

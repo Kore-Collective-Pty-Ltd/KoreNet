@@ -220,7 +220,9 @@ class BarclaysUKLCMNTATruistGPIMT103Settlement:
         logger.info("Initializing authentication credentials...")
 
         # Try environment variables first
-        hmac_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        hmac_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not hmac_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         jwt_secret = os.getenv("JWT_API_KEY")
@@ -1234,7 +1236,7 @@ BARCLAYS UK TREASURY TO LCM-NTA TRUIST
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
             )
-        lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+        lick_key = os.environ["JWT_SECRET"]
         if not lick_key:
             raise RuntimeError(
                 "JWT_SECRET environment variable is required for LICK signature generation"

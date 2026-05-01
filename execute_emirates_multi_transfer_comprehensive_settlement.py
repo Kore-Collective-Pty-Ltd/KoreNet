@@ -43,7 +43,7 @@ logging.basicConfig(
 # self.timestamp = datetime.datetime.now(datetime.timezone.utc)
 # self.api_base_url = "https://api.korenet.cloud"
 # self.jwt_token = os.getenv("JWT_BEARER", "")
-# self.lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+# self.lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
 # self.output_dir = "emirates_comprehensive_settlement_output"
 
 # os.makedirs(self.output_dir, exist_ok=True)
@@ -112,7 +112,7 @@ logging.basicConfig(
 # def generate_lick_signature(self, body: str, timestamp: str) -> str:
 # try:
 # if not self.lick_key:
-self = os.getenv("JWT_SECRET", "")
+self = os.environ["JWT_SECRET"]
 # canonical_string = f"{body}\n{timestamp}"
 # signature = hmac.new(
 # self.lick_key.encode('utf-8'),

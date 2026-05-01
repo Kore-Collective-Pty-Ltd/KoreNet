@@ -112,11 +112,11 @@ class NordicTrustEscrowSettlement:
             f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         )
 
-        self.jwt_secret = os.getenv("JWT_SECRET", "korenet-production-secret-key-2024")
+        self.jwt_secret = os.environ["JWT_SECRET"]
 
         self.lick_hmac_key = os.getenv("KORE_LICK_HMAC_KEY", self.jwt_secret)
         if not self.lick_hmac_key:
-            self = os.getenv("JWT_SECRET", "")
+            self = os.environ["JWT_SECRET"]
 
         print("=" * 100)
         print("KORENET PRODUCTION LOCAL BOOK TRANSFER ESCROW SETTLEMENT")

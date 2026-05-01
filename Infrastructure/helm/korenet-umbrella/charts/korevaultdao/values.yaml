@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korevaultdao
-  tag: 7.7.7
+  tag: 77.7.7
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -239,7 +239,7 @@ env:
 resources:
   limits:
     cpu: 1000m
-    memory: 1Gi
+    memory: 4Gi
   requests:
     cpu: 100m
     memory: 256Mi

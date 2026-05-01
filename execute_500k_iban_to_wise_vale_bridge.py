@@ -109,10 +109,10 @@ def execute_iban_transfer():
 
     # Try to get LICK key from environment or use default
     lick_key = os.getenv("LICK_HMAC_KEY") or os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     )
     if not lick_key:
-        lick_key = os.getenv("JWT_SECRET", "")
+        lick_key = os.environ["JWT_SECRET"]
 
     # Generate LICK signature
     payload_str = json.dumps(transfer_payload, sort_keys=True)

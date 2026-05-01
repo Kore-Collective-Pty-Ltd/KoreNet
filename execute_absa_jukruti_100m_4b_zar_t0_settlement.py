@@ -301,10 +301,10 @@ class ABSAJukrutiDualPaymentExecutor:
         """Initialize authentication credentials from Azure Key Vault or environment"""
         logger.info("Initializing authentication credentials...")
 
-        jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+        jwt_secret = os.environ["JWT_SECRET"]
         lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
-        ) or os.getenv("JWT_SECRET", "fallback-jwt-secret")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        ) or os.environ["JWT_SECRET"]
         if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
@@ -397,15 +397,18 @@ class ABSAJukrutiDualPaymentExecutor:
     def _generate_fallback_jwt(self) -> str:
         """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
         raise RuntimeError(
-            "KoreNet production enforcement: fallback credentials/JWT generation is disabled (fail-closed). Provide the required secret via Azure Key Vault or env var."
+            "Production enforcement: JWT_SECRET env var is required. "
+            "No fallback JWT generation allowed in production."
         )
-
     def generate_lick_signature(
         self, payload: str, timestamp: str, lick_type: str = "standard"
     ) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.hmac_key_bytes:
-            return f"LICK-{lick_type.upper()}-{uuid.uuid4().hex[:32]}"
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required "
+                "for LICK signature generation. No fake signatures allowed."
+            )
 
         message = f"{lick_type}:{payload}\n{timestamp}"
         signature = hmac.new(

@@ -78,6 +78,8 @@ __all__ = [
 
 logger = logging.getLogger(__name__)
 
+IS_REAL_IMPLEMENTATION: bool = True  # fail-closed — never set False
+
 
 # ────────────────────────────────────────────────────────────────────────
 # Canonical constants

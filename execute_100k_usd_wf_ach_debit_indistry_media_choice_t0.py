@@ -123,11 +123,9 @@ AUTHORIZED_SIGNERS = ["bryan-maiden", "general-benjii"]
 MULTI_SIG_THRESHOLD = 2
 
 # LICK Authentication Configuration
-JWT_SECRET = os.getenv(
-    "JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-)
+JWT_SECRET = os.environ["JWT_SECRET"]
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 ) or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

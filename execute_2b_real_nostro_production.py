@@ -62,7 +62,9 @@ def get_jwt_token() -> str:
 
 def get_lick_secret() -> str:
     """Get LICK HMAC secret from environment"""
-    secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    secret = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    )
     if not secret:
         print("❌ ERROR: No LICK HMAC secret found in environment")
         print("Please set KORE_LICK_HMAC_KEY")

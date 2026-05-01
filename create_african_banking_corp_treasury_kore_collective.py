@@ -59,9 +59,7 @@ logger = logging.getLogger(__name__)
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
-JWT_SECRET = os.getenv(
-    "JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-)
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Account Configuration
 INITIAL_BALANCE = 250_000_000.00  # 250M USD

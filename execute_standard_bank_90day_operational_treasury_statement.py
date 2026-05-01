@@ -208,7 +208,7 @@ class StandardBankTreasuryStatementExecutor:
         if not self.hmac_key_bytes:
             raw = os.getenv(
                 "KORE_LICK_HMAC_KEY",
-                os.getenv("JWT_SECRET", ""),
+                os.environ["JWT_SECRET"],
             )
             if not raw:
                 pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

@@ -79,6 +79,16 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: database-connection-string
+        - name: ConnectionStrings__PostgresConnection
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: postgres-connection-string
+        - name: POSTGRES_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: postgres-connection-string
         - name: ENCRYPTION_KEY
           valueFrom:
             secretKeyRef:
@@ -119,11 +129,9 @@ spec:
           {{- if .Values.volumeMounts }}
           {{- toYaml .Values.volumeMounts | nindent 10 }}
           {{- end }}
-        livenessProbe:
-          {{- toYaml .Values.livenessProbe | nindent 10 }}
-        readinessProbe:
-          {{- toYaml .Values.readinessProbe | nindent 10 }}
         envFrom:
+          - secretRef:
+              name: korenet-secrets
           - configMapRef:
               name: korenet-topology-hydration
           - configMapRef:

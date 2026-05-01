@@ -18,7 +18,8 @@ TRON_API_KEY = "327ef4c2-2683-4fc0-aa1b-556236e67101"
 OVEX_JWT_TOKEN = os.getenv("OVEX_JWT_TOKEN")
 if not OVEX_JWT_TOKEN:
     raise RuntimeError(
-        "KoreNet production enforcement: required credential 'OVEX_JWT_TOKEN' is missing (set env var JWT_BEARER). No fallback allowed; aborting fail-closed."
+        "Production enforcement: OVEX_JWT_TOKEN is required. "
+        "No fallback or silent skip allowed in production."
     )
 
 KCSA_VAULT_ADDRESS = "41a614f803b6fd780986a42c78ec9c7f77e6ded13c"

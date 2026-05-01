@@ -171,7 +171,7 @@ LICK_KEY_B64 = "anhFOWQ0amtjYmx4MURIZ1EzbXlXT3pHU0lndmlrbjFjQi84TnB1UmFuZz0="
 LICK_SECRET = base64.b64decode(LICK_KEY_B64)
 
 # JWT Configuration
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 

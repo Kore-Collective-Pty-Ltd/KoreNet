@@ -138,42 +138,6 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: korenet-cloud-rpc
-  namespace: korenet
-  labels:
-    app: korenet
-    component: korechain-rpc
-  annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
-    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
-    nginx.ingress.kubernetes.io/enable-cors: "true"
-    nginx.ingress.kubernetes.io/cors-allow-origin: "*"
-    cert-manager.io/cluster-issuer: letsencrypt-prod
-spec:
-  ingressClassName: nginx
-  tls:
-    - hosts:
-        - rpc.korenet.cloud
-      secretName: wildcardcloudcert
-  rules:
-    - host: rpc.korenet.cloud
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: korechain-rpc
-                port:
-                  number: 8545
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
   name: korenet-cloud-testnet-rpc
   namespace: korenet
   labels:

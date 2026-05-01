@@ -38,18 +38,6 @@ spec:
             mountPath: /config/sentinel
             readOnly: true
         {{- if .Values.healthCheck.enabled }}
-        livenessProbe:
-          httpGet:
-            path: {{ .Values.healthCheck.path }}
-            port: http
-          initialDelaySeconds: {{ .Values.healthCheck.initialDelaySeconds }}
-          periodSeconds: {{ .Values.healthCheck.periodSeconds }}
-        readinessProbe:
-          httpGet:
-            path: {{ .Values.healthCheck.path }}
-            port: http
-          initialDelaySeconds: {{ .Values.healthCheck.initialDelaySeconds }}
-          periodSeconds: {{ .Values.healthCheck.periodSeconds }}
         {{- end }}
         env:
         {{- range .Values.env }}

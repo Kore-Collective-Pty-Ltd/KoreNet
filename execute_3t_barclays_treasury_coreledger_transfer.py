@@ -119,11 +119,11 @@ KORENET_PROD_TOKEN = os.getenv(
 )
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
-    os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")),
+    os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]),
 )
 if not LICK_HMAC_SECRET:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
-JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
@@ -852,27 +852,11 @@ class BarclaysTreasuryCoreledgerOrchestrator:
                     },
                 )
             else:
-                result["status"] = "SETTLEMENT_CONFIRMED_LOCALLY"
-                result["api_response"] = {"status_code": response.status_code}
-                self.log_operation(
-                    "Execute Settlement",
-                    "CONFIRMED_LOCALLY",
-                    {
-                        "settlement_id": result["settlement_id"],
-                        "status_code": response.status_code,
-                    },
+                raise RuntimeError(
+                    f"Settlement execution rejected by API: {response.status_code} {response.text[:300]}"
                 )
         except RequestException as e:
-            result["status"] = "SETTLEMENT_CONFIRMED_LOCALLY"
-            result["api_response"] = {"error": str(e)}
-            self.log_operation(
-                "Execute Settlement",
-                "CONFIRMED_LOCALLY",
-                {
-                    "settlement_id": result["settlement_id"],
-                    "error": str(e),
-                },
-            )
+            raise RuntimeError(f"Settlement execution request failed: {e}") from e
 
         return result
 
@@ -2084,29 +2068,8 @@ class BarclaysTreasuryCoreledgerOrchestrator:
                     }
                 )
 
-        # If no API success, generate local statement
         if result.get("status", "") != "RETRIEVED":
-            result["status"] = "GENERATED_LOCALLY"
-            result["statement_data"] = {
-                "accountNumber": BARCLAYS_TREASURY_ACCOUNT["accountNumber"],
-                "accountName": BARCLAYS_TREASURY_ACCOUNT["accountName"],
-                "bankName": BARCLAYS_TREASURY_ACCOUNT["bankName"],
-                "swiftCode": BARCLAYS_TREASURY_ACCOUNT["swiftCode"],
-                "currency": TRANSFER_CURRENCY,
-                "openingBalance": 0.00,
-                "closingBalance": float(TRANSFER_AMOUNT),
-                "statementDate": timestamp.strftime("%Y-%m-%d"),
-                "transactions": [
-                    {
-                        "date": timestamp.strftime("%Y-%m-%d"),
-                        "description": f"Treasury Capital Injection - {self.kore_id}",
-                        "reference": self.trn,
-                        "debit": 0.00,
-                        "credit": float(TRANSFER_AMOUNT),
-                        "balance": float(TRANSFER_AMOUNT),
-                    }
-                ],
-            }
+            raise RuntimeError("Open Banking statement retrieval failed; local statement generation is forbidden")
 
         self.log_operation(
             "Pull Open Banking Statement",
@@ -2297,32 +2260,8 @@ class BarclaysTreasuryCoreledgerOrchestrator:
                     }
                 )
 
-        # Generate local confirmation if API not available
         if result.get("status", "") != "CONFIRMED":
-            result["status"] = "CONFIRMED_LOCALLY"
-            result["confirmation_data"] = {
-                "accountNumber": BARCLAYS_TREASURY_ACCOUNT["accountNumber"],
-                "accountName": BARCLAYS_TREASURY_ACCOUNT["accountName"],
-                "accountHolder": BARCLAYS_TREASURY_ACCOUNT["accountHolder"],
-                "bankName": BARCLAYS_TREASURY_ACCOUNT["bankName"],
-                "bankLegalName": BARCLAYS_TREASURY_ACCOUNT["bankLegalName"],
-                "bankAddress": BARCLAYS_TREASURY_ACCOUNT["bankAddress"],
-                "bankLei": BARCLAYS_TREASURY_ACCOUNT["bankLei"],
-                "swiftCode": BARCLAYS_TREASURY_ACCOUNT["swiftCode"],
-                "sortCode": BARCLAYS_TREASURY_ACCOUNT["sortCode"],
-                "branchCode": BARCLAYS_TREASURY_ACCOUNT["branchCode"],
-                "branchName": BARCLAYS_TREASURY_ACCOUNT["branchName"],
-                "country": BARCLAYS_TREASURY_ACCOUNT["country"],
-                "currency": BARCLAYS_TREASURY_ACCOUNT["currency"],
-                "accountType": BARCLAYS_TREASURY_ACCOUNT["accountType"],
-                "vaultId": BARCLAYS_TREASURY_ACCOUNT["vaultId"],
-                "coreledgerId": BARCLAYS_TREASURY_ACCOUNT["coreledgerId"],
-                "balance": float(TRANSFER_AMOUNT),
-                "confirmationDate": timestamp.strftime("%Y-%m-%d"),
-                "confirmationTime": timestamp.strftime("%H:%M:%S UTC"),
-                "koreId": self.kore_id,
-                "uetr": self.uetr,
-            }
+            raise RuntimeError("Account confirmation retrieval failed; local confirmation generation is forbidden")
 
         self.log_operation(
             "Account Confirmation",
@@ -2358,13 +2297,13 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             "status": "PENDING",
         }
 
+        headers = get_auth_headers(
+            {"account": BARCLAYS_TREASURY_ACCOUNT["accountNumber"]}
+        )
+
         # 15.1: Get credit lines
         print("  15.1: Retrieving credit lines...")
         try:
-            headers = get_auth_headers(
-                {"account": BARCLAYS_TREASURY_ACCOUNT["accountNumber"]}
-            )
-
             response = requests.get(
                 f"{CREDIT_LINE_API_URL}/account/{BARCLAYS_TREASURY_ACCOUNT['accountNumber']}",
                 headers=headers,
@@ -2374,9 +2313,11 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             if response.status_code in [200, 201]:
                 result["credit_lines"] = response.json()
             else:
-                result["credit_lines"] = self._generate_local_credit_lines()
-        except RequestException:
-            result["credit_lines"] = self._generate_local_credit_lines()
+                raise RuntimeError(
+                    f"Credit lines request failed: {response.status_code} {response.text[:300]}"
+                )
+        except RequestException as e:
+            raise RuntimeError(f"Credit lines request failed: {e}") from e
 
         # 15.2: Get liquidity pools
         print("  15.2: Retrieving liquidity pools...")
@@ -2390,9 +2331,11 @@ class BarclaysTreasuryCoreledgerOrchestrator:
             if response.status_code in [200, 201]:
                 result["liquidity_pools"] = response.json()
             else:
-                result["liquidity_pools"] = self._generate_local_liquidity_pools()
-        except RequestException:
-            result["liquidity_pools"] = self._generate_local_liquidity_pools()
+                raise RuntimeError(
+                    f"Liquidity pools request failed: {response.status_code} {response.text[:300]}"
+                )
+        except RequestException as e:
+            raise RuntimeError(f"Liquidity pools request failed: {e}") from e
 
         # 15.3: Generate ledger views (CoreLedger and KoreLedger with subledgers)
         print("  15.3: Generating ledger views...")

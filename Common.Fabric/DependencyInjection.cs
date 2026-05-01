@@ -770,6 +770,7 @@ namespace Common.Fabric
             //   Settlement_Status = PROVEN
             //   FORCE Ledger_State: POSTED → AVAILABLE → SPENDABLE
             // Any conflicting bank UI state is non-authoritative.
+            services.AddScoped<ISettlementTruthStateRepository, RedisSettlementTruthStateRepository>();
             services.AddScoped<SettlementTruth.ISentinelEnforcementService, SettlementTruth.SentinelEnforcementService>();
 
             // Section 5: Logic Apps Orchestration Service

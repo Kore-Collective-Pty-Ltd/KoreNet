@@ -146,7 +146,7 @@ TRANSACTIONS = [
         "account_number": "1051447178",
         "bank": "Capitec Bank",
         "swift": "CABLZAJJ",
-        "branch_code": "450105",
+        "branch_code": "470010",
     },
     {
         "payment_name": "Capitec Nkeza 100M ZAR",
@@ -158,7 +158,7 @@ TRANSACTIONS = [
         "account_number": "1051447178",
         "bank": "Capitec Bank",
         "swift": "CABLZAJJ",
-        "branch_code": "450105",
+        "branch_code": "470010",
     },
     {
         "payment_name": "Capitec 20K ZAR Initial",

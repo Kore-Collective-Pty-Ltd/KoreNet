@@ -64,7 +64,7 @@ def get_production_auth_token():
 
         import jwt
 
-        jwt_secret = os.getenv("JWT_SECRET", "default-dev-secret")
+        jwt_secret = os.environ["JWT_SECRET"]
 
         current_time = datetime.now(timezone.utc)
         payload = {

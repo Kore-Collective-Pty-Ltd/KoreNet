@@ -102,45 +102,5 @@ namespace PaymentFinality.Module
 
             return services;
         }
-
-        /// <summary>
-        /// Adds Payment Finality services with in-memory database for testing.
-        /// External services still use real implementations with fallback behavior.
-        /// Note: For production, always use AddPaymentFinalityModule with Azure managed services.
-        /// </summary>
-        public static IServiceCollection AddPaymentFinalityModuleInMemory(this IServiceCollection services)
-        {
-            services.AddDbContext<PaymentFinalityDbContext>(options =>
-            {
-                options.UseInMemoryDatabase("PaymentFinalityTestDb");
-            });
-
-            // Register FinalityNotificationService without Service Bus for testing
-            services.AddScoped<IFinalityNotificationService>(sp =>
-            {
-                var logger = sp.GetRequiredService<ILogger<FinalityNotificationService>>();
-                return new FinalityNotificationService(logger, null); // No Service Bus in test mode
-            });
-
-            // Register external service implementations - REAL services with fallback
-            services.AddScoped<INostroBalanceService, NostroBalanceService>();
-            services.AddScoped<IGLBalanceService, GLBalanceService>();
-            services.AddScoped<ISubledgerBalanceService, SubledgerBalanceService>();
-            services.AddScoped<ICustomerPortalService, CustomerPortalService>();
-            services.AddScoped<ILegalOwnershipService, LegalOwnershipService>();
-            services.AddScoped<ISettlementArtifactService, SettlementArtifactService>();
-
-            // Register core services
-            services.AddScoped<IPaymentFinalityService, PaymentFinalityService>();
-            services.AddScoped<ISettlementSentinelService, SettlementSentinelService>();
-            services.AddScoped<IPostingSentinelService, PostingSentinelService>();
-            services.AddScoped<IBookingClassificationService, BookingClassificationService>();
-            services.AddScoped<IReconciliationEngineService, ReconciliationEngineService>();
-
-            // Register parallel processor service - "paralel 30" implementation
-            services.AddScoped<IParallelFinalityProcessorService, ParallelFinalityProcessorService>();
-
-            return services;
-        }
     }
 }

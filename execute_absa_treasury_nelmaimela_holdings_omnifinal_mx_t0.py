@@ -353,12 +353,12 @@ class ABSATreasuryNelmaimelaExecutor:
         """Initialize authentication credentials"""
         logger.info("Initializing authentication credentials...")
 
-        jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+        jwt_secret = os.environ["JWT_SECRET"]
         lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
-        ) or os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        ) or os.environ["JWT_SECRET"]
         if not lick_key:
-            lick_key = os.getenv("JWT_SECRET", "")
+            lick_key = os.environ["JWT_SECRET"]
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables")
@@ -439,7 +439,6 @@ class ABSATreasuryNelmaimelaExecutor:
             "Production enforcement: JWT_SECRET env var is required. "
             "No fallback JWT generation allowed in production."
         )
-
     def generate_kore_id(self) -> str:
         timestamp = datetime.now(timezone.utc).strftime("%d%m%y%S")
         random_part = uuid.uuid4().hex[:8].upper()
@@ -472,7 +471,10 @@ class ABSATreasuryNelmaimelaExecutor:
         self, payload: str, timestamp: str, lick_type: str = "standard"
     ) -> str:
         if not self.hmac_key_bytes:
-            return f"LICK-{lick_type.upper()}-{uuid.uuid4().hex[:32]}"
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required "
+                "for LICK signature generation. No fake signatures allowed."
+            )
         message = f"{lick_type}:{payload}\n{timestamp}"
         signature = hmac.new(
             self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
@@ -1876,7 +1878,7 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

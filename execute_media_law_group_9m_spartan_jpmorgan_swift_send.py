@@ -73,7 +73,7 @@ KEY_VAULT_URL = "https://koreconfigsa.vault.azure.net/"
 TIMEOUT = 120
 
 # Production JWT Secret (from prod-values-akskoreneet.yaml)
-PRODUCTION_JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+PRODUCTION_JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Generate IMMUTABLE identifiers at module load time
 TIMESTAMP = datetime.now(timezone.utc)
@@ -423,7 +423,7 @@ class MediaLawGroup9MSpartanJPMorganSwiftSender:
             if not self.lick_secret:
                 self.lick_secret = os.getenv(
                     "KORE_LICK_HMAC_KEY",
-                    os.getenv("JWT_SECRET", ""),
+                    os.environ["JWT_SECRET"],
                 )
                 if not self.lick_secret:
                     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

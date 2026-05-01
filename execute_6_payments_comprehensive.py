@@ -94,7 +94,7 @@ PAYMENTS = [
         "swift_code": "CABLZAJJ",
         "account_number": "1051447178",
         "account_type": "Capitec Business Account",
-        "branch_code": "450105",
+        "branch_code": "470010",
         "amount": 100000000.00,
         "currency": "ZAR",
         "reference": "Payment to Nkeza Trading",

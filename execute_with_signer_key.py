@@ -98,7 +98,7 @@ for secret_name, signer_id in keys_to_try:
         print(f"Key used as UTF-8 ({len(key_bytes)} bytes)")
 
     # Use production JWT secret
-    JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    JWT_SECRET = os.environ["JWT_SECRET"]
 
     try:
         import jwt

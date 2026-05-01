@@ -333,9 +333,11 @@ KAIROS_PAYMENTS = [
 # AUTHENTICATION & CRYPTO
 # ============================================================================
 def get_hmac_key() -> bytes:
-    key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    key = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    )
     if not key:
-        key = os.getenv("JWT_SECRET", "")
+        key = os.environ["JWT_SECRET"]
     if key:
         return key.encode()
     return b"KORENET_LICK_MASTER_KEY_2025_PRODUCTION"

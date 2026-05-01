@@ -109,9 +109,7 @@ def get_production_auth_token():
             "JWT-API-KEY"
         ) or get_azure_key_vault_secret("JWT-SECRET-KEY")
         if not jwt_secret:
-            jwt_secret = os.getenv(
-                "JWT_SECRET", "korenet-JWT-Secret-Key-2024-Production-Grade"
-            )
+            jwt_secret = os.environ["JWT_SECRET"]
 
         current_time = datetime.now(timezone.utc)
         payload = {
@@ -158,9 +156,11 @@ def generate_lick_signature(payload, timestamp):
         "KORE-LICK-HMAC-KEY"
     ) or get_azure_key_vault_secret("KORE_LICK_HMAC_KEY")
     if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not lick_key:
-            lick_key = os.getenv("JWT_SECRET", "")
+            lick_key = os.environ["JWT_SECRET"]
 
     if isinstance(lick_key, str) and lick_key.startswith("base64:"):
         lick_key = base64.b64decode(lick_key[7:]).decode()
@@ -525,7 +525,7 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

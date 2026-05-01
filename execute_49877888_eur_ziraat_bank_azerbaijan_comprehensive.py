@@ -82,7 +82,7 @@ def get_production_jwt_token():
     if token:
         return token
 
-    jwt_secret = os.getenv("JWT_SECRET", "korenet-production-secret-key-2024")
+    jwt_secret = os.environ["JWT_SECRET"]
 
     header = (
         base64.urlsafe_b64encode(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
@@ -923,7 +923,7 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

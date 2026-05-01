@@ -24,6 +24,7 @@ import hashlib
 import hmac
 import json
 import os
+import subprocess
 import sys
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -1265,6 +1266,99 @@ class NCDComprehensivePdfGenerator:
             return False
 
 
+_SCRIPTS_DIR = Path(__file__).resolve().parent / "scripts"
+VENDOR_NOTIFIERS = [
+    ("depositories", _SCRIPTS_DIR / "notify_depositories_kore_corporate_ncds.py"),
+    ("bloomberg", _SCRIPTS_DIR / "notify_bloomberg_kore_corporate_ncds.py"),
+]
+
+
+def _notify_vendors(manifest_path: Path) -> List[Dict[str, Any]]:
+    """Fire Clearstream/Euroclear + Bloomberg NSS notices for the freshly
+    issued NCDs.
+
+    Uses the NCD_MANIFEST env-var protocol so each notifier targets the
+    manifest we just wrote rather than whatever ``kore_corporate_ncds_*``
+    directory happens to be newest on disk. Set ``KORE_NCD_SKIP_NOTIFY=1``
+    to suppress (e.g. from automated tests / smoke runs).
+    """
+    if os.getenv("KORE_NCD_SKIP_NOTIFY"):
+        print("\nSkipping vendor notifications (KORE_NCD_SKIP_NOTIFY set).")
+        return []
+    print("\n" + "=" * 80)
+    print("VENDOR NOTIFICATIONS")
+    print("=" * 80)
+    env = os.environ.copy()
+    env["NCD_MANIFEST"] = str(manifest_path)
+    outcomes: List[Dict[str, Any]] = []
+    for name, script in VENDOR_NOTIFIERS:
+        if not script.exists():
+            print(f"  [{name}] notifier missing at {script}; skipping.")
+            outcomes.append(
+                {
+                    "notifier": name,
+                    "script": str(script),
+                    "status": "missing",
+                }
+            )
+            continue
+        print(f"  [{name}] running {script.name}")
+        # Use Popen so TimeoutExpired on Linux can still surface the partial
+        # stdout/stderr the child produced before we SIGKILL'd it -- the
+        # convenience wrapper subprocess.run leaves those as None on POSIX.
+        try:
+            proc = subprocess.Popen(
+                [sys.executable, str(script)],
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+        except OSError as exc:
+            print(f"  [{name}] failed to launch: {exc}")
+            outcomes.append(
+                {
+                    "notifier": name,
+                    "script": str(script),
+                    "status": "error",
+                    "error": str(exc),
+                }
+            )
+            continue
+        try:
+            stdout, stderr = proc.communicate(timeout=600)
+            ok = proc.returncode == 0
+            status = "ok" if ok else f"exit_{proc.returncode}"
+            print(f"  [{name}] {status}")
+            if stderr:
+                for line in stderr.strip().splitlines()[-3:]:
+                    print(f"    stderr: {line}")
+            outcomes.append(
+                {
+                    "notifier": name,
+                    "script": str(script),
+                    "status": status,
+                    "returncode": proc.returncode,
+                    "stdout_tail": "\n".join(stdout.splitlines()[-10:]),
+                    "stderr_tail": "\n".join(stderr.splitlines()[-10:]),
+                }
+            )
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            stdout, stderr = proc.communicate()
+            print(f"  [{name}] TIMEOUT after 600s; artefacts may be partial.")
+            outcomes.append(
+                {
+                    "notifier": name,
+                    "script": str(script),
+                    "status": "timeout",
+                    "stdout_tail": "\n".join(stdout.splitlines()[-10:]),
+                    "stderr_tail": "\n".join(stderr.splitlines()[-10:]),
+                }
+            )
+    return outcomes
+
+
 def main():
     """Main function to issue corporate NCDs."""
     print("\n" + "=" * 80)
@@ -1396,6 +1490,14 @@ def main():
     }
 
     manifest_path = OUTPUT_DIR / "master_manifest.json"
+    with open(manifest_path, "w") as f:
+        json.dump(manifest, f, indent=2)
+
+    # Publish vendor notices (Clearstream + Euroclear CSDs, Bloomberg NSS).
+    # Fire-and-forget from issuance: failures here do not roll back the NCDs,
+    # they only leave artefacts on disk for operator replay.
+    notify_results = _notify_vendors(manifest_path)
+    manifest["vendor_notifications"] = notify_results
     with open(manifest_path, "w") as f:
         json.dump(manifest, f, indent=2)
 

@@ -46,14 +46,24 @@ spec:
                 echo "Run real_evm_genesis_orchestrator.py to populate signerAddresses + alloc before starting Besu."
                 exit 2
               fi
-              if [ ! -s /keys/signer.key ]; then
-                echo "FATAL: signer.key is missing or empty (Key Vault CSI mount failed)."
+              # Prefer AKV-mounted key; fall back to env var KORECHAIN_SIGNER_KEY_OVERRIDE
+              if [ -s /keys/signer.key ]; then
+                SK=$(cat /keys/signer.key | tr -d '[:space:]')
+                echo "Using AKV-mounted signer key."
+              elif [ -n "${KORECHAIN_SIGNER_KEY_OVERRIDE:-}" ]; then
+                SK="${KORECHAIN_SIGNER_KEY_OVERRIDE}"
+                echo "WARNING: AKV mount empty — using KORECHAIN_SIGNER_KEY_OVERRIDE env var."
+              else
+                echo "FATAL: signer.key is missing or empty (Key Vault CSI mount failed) and KORECHAIN_SIGNER_KEY_OVERRIDE is not set."
                 exit 3
               fi
               # Normalize signer key (strip 0x if present) for Besu file format.
-              SK=$(cat /keys/signer.key | tr -d '[:space:]')
-              echo "${SK#0x}" > /keys-normalized/key
+              echo "${SK#0x}" | tr -d '[:space:]' > /keys-normalized/key
               echo "Genesis + signer key verification PASSED."
+          {{- with .Values.env }}
+          env:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           volumeMounts:
             - name: genesis
               mountPath: /genesis-ro
@@ -99,6 +109,7 @@ spec:
             {{- end }}
             - --miner-enabled=true
             - --miner-coinbase=0x0000000000000000000000000000000000000000
+            - --min-gas-price=0
           ports:
             - name: rpc-http
               containerPort: {{ .Values.rpc.http.port }}

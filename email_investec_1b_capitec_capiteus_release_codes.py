@@ -23,7 +23,7 @@ TRANSFER DETAILS:
 - Beneficiary: Capiteus Pty Ltd
 - Beneficiary Account: 1051305969
 - Beneficiary Bank: Capitec Bank Limited (CABLZAJJ)
-- Branch: 450105
+- Branch: 470010
 - Settlement: T+0 via SAMOS RTGS
 
 Author: Devin AI
@@ -52,11 +52,12 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 # CONFIGURATION
 # =============================================================================
 
-# API Base URL — configurable per environment
-if os.getenv("ENVIRONMENT") == "development":
-    KORENET_API_URL = os.getenv("KORENET_API_URL", "http://localhost:8081")
-else:
-    KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+# API Base URL — production-safe by default
+KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+if KORENET_API_URL.startswith("http://") and os.getenv("ENVIRONMENT") != "development":
+    raise RuntimeError("KORENET_API_URL must use HTTPS outside development")
+if "localhost" in KORENET_API_URL.lower() and os.getenv("ENVIRONMENT") != "development":
+    raise RuntimeError("localhost KoreNet API endpoints are forbidden outside development")
 
 INVESTEC_OPENBANKING_URL = f"{KORENET_API_URL}/api/investec/openbanking"
 INVESTEC_API_BASE = "https://openapi.investec.com"
@@ -106,7 +107,7 @@ BENEFICIARY_ACCOUNT = {
     "accountNumber": "1051305969",
     "bankName": "Capitec Bank Limited",
     "swiftCode": "CABLZAJJ",
-    "branchCode": "450105",
+    "branchCode": "470010",
     "branchName": "Capitec Bank Head Office",
     "bankAddress": "1 Quantum Street, Techno Park, Stellenbosch, 7600, South Africa",
     "accountType": "Current Account",
@@ -508,7 +509,7 @@ def generate_jwt_token() -> str:
         }
         secret = JWT_SECRET
         if not secret:
-            secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+            secret = os.environ["JWT_SECRET"]
         key_bytes = secret.encode("utf-8")
         if len(key_bytes) not in [16, 24, 32]:
             key_bytes = hashlib.sha256(key_bytes).digest()

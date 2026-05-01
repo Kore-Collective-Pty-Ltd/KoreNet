@@ -196,8 +196,10 @@ class TreasuryTransferExecutor:
         """Fetch JWT and LICK secrets from environment or Azure Key Vault"""
         logger.info("Fetching authentication secrets...")
 
-        jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
-        lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        jwt_secret = os.environ["JWT_SECRET"]
+        lick_secret = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not lick_secret:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
@@ -226,7 +228,7 @@ class TreasuryTransferExecutor:
             logger.warning("Using development fallback secrets")
 
             jwt_secret = "kore-development-jwt-secret-key-for-testing-purposes-only"
-            lick_secret = "kore-development-lick-hmac-key-for-testing-purposes-only"
+            lick_secret = os.environ["KORE_LICK_HMAC_KEY"]
 
             self.lick_secret = lick_secret
             return jwt_secret, lick_secret

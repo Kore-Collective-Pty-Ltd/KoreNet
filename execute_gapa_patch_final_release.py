@@ -311,8 +311,10 @@ class GAPAPatchOrchestrator:
         logger.info("=" * 100)
 
         # Try environment variables first
-        jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        jwt_secret = os.environ["JWT_SECRET"]
+        lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
@@ -410,7 +412,6 @@ class GAPAPatchOrchestrator:
             "Production enforcement: JWT_SECRET env var is required. "
             "No fallback JWT generation allowed in production."
         )
-
     def _setup_pdf_styles(self):
         """Setup PDF styles for evidence pack generation"""
         styles = getSampleStyleSheet()
@@ -476,7 +477,10 @@ class GAPAPatchOrchestrator:
     ) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.hmac_key_bytes:
-            return f"LICK-{lick_type.upper()}-{uuid.uuid4().hex[:32]}"
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required "
+                "for LICK signature generation. No fake signatures allowed."
+            )
 
         message = f"{lick_type}:{payload}\n{timestamp}"
         signature = hmac.new(

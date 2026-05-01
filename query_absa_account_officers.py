@@ -29,7 +29,7 @@ def get_lick_headers(body_dict):
     """Generate LICK HMAC authentication headers"""
     lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_secret:
-        lick_secret = "KoreNet-LICK-HMAC-Secret-Key-2024"
+        lick_secret = os.environ["KORE_LICK_HMAC_KEY"]
     
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     body_json = json.dumps(body_dict, separators=(',', ':'))

@@ -9,7 +9,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 # Production JWT secret from appsettings.Production.json line 18
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.environ["JWT_SECRET"]
 ISSUER = "korenet.cloud"
 AUDIENCE = "api.korenet.cloud"
 

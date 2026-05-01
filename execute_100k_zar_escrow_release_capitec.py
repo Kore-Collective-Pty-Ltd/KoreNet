@@ -43,7 +43,7 @@ class EscrowReleaseWorkflow:
             "accountHolder": "NKEZA TRADING AND PROJ",
             "bankName": "Capitec Bank",
             "swiftCode": "CABLZAJJ",
-            "branchCode": "450105",
+            "branchCode": "470010",
             "accountType": "Business",
         }
 
@@ -69,7 +69,7 @@ class EscrowReleaseWorkflow:
         try:
             lick_key = os.getenv(
                 "KORE_LICK_HMAC_KEY",
-                os.getenv("JWT_SECRET", ""),
+                os.environ["JWT_SECRET"],
             )
             if not lick_key:
                 logger.warning("LICK key not found, using fallback")

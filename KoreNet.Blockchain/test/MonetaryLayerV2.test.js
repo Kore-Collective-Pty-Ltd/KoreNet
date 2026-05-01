@@ -5,7 +5,7 @@ const USD6 = (x) => ethers.parseUnits(x.toString(), 6);
 
 describe("MonetaryLayerV2 — KoreNet New Monetary Layer (NML)", function () {
   let admin, treasury, alice, bob, attestor;
-  let reserves, m1, m2, nml;
+  let reserves, claims, m1, m2, nml, legacyM1, legacyM0;
 
   const ATTESTOR_ROLE = ethers.keccak256(
     ethers.toUtf8Bytes("ATTESTOR_ROLE")
@@ -29,11 +29,31 @@ describe("MonetaryLayerV2 — KoreNet New Monetary Layer (NML)", function () {
     reserves = await Reserves.deploy(admin.address);
     await reserves.grantAttestor(attestor.address);
 
+    const Claims = await ethers.getContractFactory("DissolutionClaimRegistry");
+    claims = await Claims.deploy(admin.address);
+    await claims.grantAttestor(attestor.address);
+
     const M1 = await ethers.getContractFactory("KoreStableV2");
     m1 = await M1.deploy(admin.address);
 
     const M2 = await ethers.getContractFactory("KoreSovereignV2");
     m2 = await M2.deploy(admin.address);
+
+    const LegacyFiat = await ethers.getContractFactory("KoreStable");
+    legacyM1 = await LegacyFiat.deploy(
+      "Legacy KoreStable",
+      "LKUSD",
+      6,
+      0,
+      USD6(10_000_000)
+    );
+    legacyM0 = await LegacyFiat.deploy(
+      "Legacy KoreBase",
+      "LM0",
+      6,
+      0,
+      USD6(10_000_000)
+    );
 
     const NML = await ethers.getContractFactory("MonetaryLayerV2");
     nml = await NML.deploy(
@@ -50,6 +70,13 @@ describe("MonetaryLayerV2 — KoreNet New Monetary Layer (NML)", function () {
 
     // Treasury operator role for NML mint/burn
     await nml.grantRole(TREASURY_ROLE, treasury.address);
+
+    await nml.setLegacyFiatTokens(
+      await legacyM1.getAddress(),
+      await legacyM0.getAddress()
+    );
+    await nml.setDissolutionClaimRegistry(await claims.getAddress());
+    await claims.grantConsumer(await nml.getAddress());
 
     // Alice is a regular holder, Bob is a sovereign holder
     await m2.grantRole(SOVEREIGN_HOLDER_ROLE, bob.address);
@@ -336,5 +363,118 @@ describe("MonetaryLayerV2 — KoreNet New Monetary Layer (NML)", function () {
     await expect(
       nml.connect(treasury).burnM1(alice.address, USD6(600_000), "too-much")
     ).to.be.revertedWith("MonetaryLayerV2: burn exceeds outstanding M1");
+  });
+
+  it("dissolves legacy KoreStable into new KoreStable and can then burn it", async () => {
+    const expiry = (await ethers.provider.getBlock("latest")).timestamp +
+      365 * 24 * 3600;
+    await reserves
+      .connect(attestor)
+      .registerAttestation(
+        ethers.id("NCD-LEGACY-M1"),
+        0,
+        USD6(1_000_000),
+        expiry,
+        ethers.id("evidence:legacy-m1")
+      );
+
+    await legacyM1.mint(alice.address, USD6(250_000), "legacy-issued");
+    await legacyM1.connect(alice).approve(await nml.getAddress(), USD6(250_000));
+
+    await nml
+      .connect(treasury)
+      .dissolveLegacyM1ToKoreStable(
+        alice.address,
+        bob.address,
+        USD6(250_000),
+        "cutover"
+      );
+
+    expect(await legacyM1.balanceOf(alice.address)).to.equal(0n);
+    expect(await m1.balanceOf(bob.address)).to.equal(USD6(250_000));
+    expect(await nml.outstandingM1Usd6()).to.equal(USD6(250_000));
+    expect(await nml.dissolvedLegacyM1Usd6()).to.equal(USD6(250_000));
+
+    await nml
+      .connect(treasury)
+      .burnM1(bob.address, USD6(250_000), "retire-new-m1");
+
+    expect(await m1.balanceOf(bob.address)).to.equal(0n);
+    expect(await nml.outstandingM1Usd6()).to.equal(0n);
+  });
+
+  it("retires legacy M0 via burn ledger", async () => {
+    await legacyM0.mint(alice.address, USD6(90_000), "legacy-m0-issued");
+    await legacyM0.connect(alice).approve(await nml.getAddress(), USD6(90_000));
+
+    await nml
+      .connect(treasury)
+      .retireLegacyM0(alice.address, USD6(90_000), "legacy-m0-retire");
+
+    expect(await legacyM0.balanceOf(alice.address)).to.equal(0n);
+    expect(await nml.retiredLegacyM0Usd6()).to.equal(USD6(90_000));
+  });
+
+  it("dissolves a TRNS/hash-backed claim directly into KoreStable for audit", async () => {
+    const expiry = (await ethers.provider.getBlock("latest")).timestamp +
+      365 * 24 * 3600;
+    await reserves
+      .connect(attestor)
+      .registerAttestation(
+        ethers.id("NCD-CLAIM-M1"),
+        0,
+        USD6(500_000),
+        expiry,
+        ethers.id("evidence:claim-m1-reserve")
+      );
+
+    const claimId = ethers.id("TRNS-HASH-CLAIM-1");
+    await claims
+      .connect(attestor)
+      .registerClaim(
+        claimId,
+        0,
+        USD6(125_000),
+        alice.address,
+        expiry,
+        ethers.id("evidence:claim-m1")
+      );
+
+    await nml
+      .connect(treasury)
+      .dissolveClaimToKoreStable(claimId, alice.address, "audit-cutover");
+
+    const stored = await claims.getClaim(claimId);
+    expect(stored.state).to.equal(2n);
+    expect(await m1.balanceOf(alice.address)).to.equal(USD6(125_000));
+    expect(await nml.outstandingM1Usd6()).to.equal(USD6(125_000));
+    expect(await nml.dissolvedClaimsToM1Usd6()).to.equal(USD6(125_000));
+  });
+
+  it("dissolves a claim into M0 retirement without minting KoreStable", async () => {
+    const expiry = (await ethers.provider.getBlock("latest")).timestamp +
+      365 * 24 * 3600;
+    const claimId = ethers.id("TRNS-HASH-CLAIM-2");
+
+    await claims
+      .connect(attestor)
+      .registerClaim(
+        claimId,
+        1,
+        USD6(75_000),
+        bob.address,
+        expiry,
+        ethers.id("evidence:claim-m0")
+      );
+
+    await nml
+      .connect(treasury)
+      .dissolveClaimToM0(claimId, bob.address, "retire-to-m0");
+
+    const stored = await claims.getClaim(claimId);
+    expect(stored.state).to.equal(2n);
+    expect(await m1.balanceOf(bob.address)).to.equal(0n);
+    expect(await nml.outstandingM1Usd6()).to.equal(0n);
+    expect(await nml.dissolvedClaimsToM0Usd6()).to.equal(USD6(75_000));
   });
 });

@@ -170,12 +170,12 @@ class KBBankIndonesiaEscrowOrchestrator:
         """Fetch JWT and LICK secrets from Azure Key Vault"""
         logger.info("🔐 Fetching production secrets from Azure Key Vault...")
 
-        env_jwt = os.getenv("KORENET_JWT_SECRET") or os.getenv(
-            "JWT_SECRET", "korenet-default-jwt-secret"
+        env_jwt = os.getenv("KORENET_JWT_SECRET") or os.environ["JWT_SECRET"]
+        env_lick = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         )
-        env_lick = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
         if not env_lick:
-            env_lick = os.getenv("JWT_SECRET", "")
+            env_lick = os.environ["JWT_SECRET"]
 
         if env_jwt and env_lick:
             logger.info("✅ Using production secrets from environment variables")
@@ -542,7 +542,7 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

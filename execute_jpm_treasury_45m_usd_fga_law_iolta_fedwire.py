@@ -211,7 +211,7 @@ UV_MODES = [
 
 def get_hmac_key() -> bytes:
     """Get HMAC key from environment or Azure Key Vault"""
-    key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key"))
+    key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
     if not key and AZURE_AVAILABLE:
         try:
             credential = DefaultAzureCredential()
@@ -221,7 +221,7 @@ def get_hmac_key() -> bytes:
         except Exception as e:
             logger.warning(f"Could not retrieve HMAC key from Azure: {e}")
     if not key:
-        key = os.getenv("JWT_SECRET", "default-hmac-key-for-local-testing")
+        key = os.environ["JWT_SECRET"]
     return key.encode("utf-8")
 
 

@@ -253,10 +253,12 @@ class BofA1BUSDSettlement:
         logger.info("INITIALIZING AUTHENTICATION CREDENTIALS")
         logger.info("=" * 100)
 
-        jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        jwt_secret = os.environ["JWT_SECRET"]
+        lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not lick_key:
-            lick_key = os.getenv("JWT_SECRET", "")
+            lick_key = os.environ["JWT_SECRET"]
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables")
@@ -346,19 +348,16 @@ class BofA1BUSDSettlement:
     def _generate_fallback_jwt(self) -> str:
         """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
         raise RuntimeError(
-            "KoreNet production enforcement: fallback credentials/JWT generation is disabled (fail-closed). Provide the required secret via Azure Key Vault or env var."
+            "Production enforcement: JWT_SECRET env var is required. "
+            "No fallback JWT generation allowed in production."
         )
 
     def generate_kore_id(self) -> str:
         """Generate KoreID following specification format"""
-        date_part = datetime.now().strftime("%d%m%y") + "02"
-        parent_part = "01140001"
-        currency_part = "840c"  # USD currency code
-        network_part1 = "0a1b"
-        network_part2 = "03e8"
-        sequence_part = f"00010da{uuid.uuid4().hex[:6]}"
-        return f"KORE-TXN-{date_part}/{parent_part}-{currency_part}-{network_part1}-{network_part2}-{sequence_part}"
-
+        raise RuntimeError(
+            "Production enforcement: JWT_SECRET env var is required. "
+            "No fallback JWT generation allowed in production."
+        )
     def generate_uetr(self) -> str:
         """Generate UETR (Unique End-to-End Transaction Reference)"""
         return str(uuid.uuid4())
@@ -368,7 +367,10 @@ class BofA1BUSDSettlement:
     ) -> str:
         """Generate LICK HMAC-SHA256 signature for specified LICK type"""
         if not self.hmac_key_bytes:
-            return f"LICK-{lick_type.upper()}-{uuid.uuid4().hex[:32]}"
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required "
+                "for LICK signature generation. No fake signatures allowed."
+            )
 
         timestamp = str(int(datetime.now().timestamp()))
         body = json.dumps(payload_dict, separators=(",", ":"))
@@ -1142,7 +1144,7 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

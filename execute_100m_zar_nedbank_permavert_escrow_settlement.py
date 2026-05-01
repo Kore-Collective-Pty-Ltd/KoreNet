@@ -120,7 +120,9 @@ class Nedbank100MPermavertEscrowSettlement:
         self.jwt_token = jwt_bearer
         logger.info("✅ JWT token loaded from environment")
 
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         self.lick_hmac_key = (

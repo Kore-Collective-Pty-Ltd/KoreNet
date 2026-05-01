@@ -438,7 +438,7 @@ class XapoUMALrgcrypto535TreasuryTransferExecutor:
 
     def __init__(self):
         self.hmac_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         ) or os.getenv("LICK_HMAC_SECRET")
         if not self.hmac_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

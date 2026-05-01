@@ -6,35 +6,45 @@ metadata:
 data:
   vault.hcl: |
     ui = true
-    
+    disable_mlock = true
+
     listener "tcp" {
       address = "0.0.0.0:8200"
-      tls_cert_file = "/vault/tls/server.crt"
-      tls_key_file = "/vault/tls/server.key"
+      tls_cert_file = "/vault/tls/tls.crt"
+      tls_key_file = "/vault/tls/tls.key"
       tls_min_version = "tls13"
     }
     
     storage "raft" {
       path = "/vault/data"
-      node_id = "vault-0"
+      node_id = "HOSTNAME"
+      
+      retry_join {
+        leader_api_addr = "https://vault-0.vault-internal:8200"
+        leader_tls_servername = "vault.kip-system.svc.cluster.local"
+        leader_ca_cert_file = "/vault/tls/ca.crt"
+      }
       
       retry_join {
         leader_api_addr = "https://vault-1.vault-internal:8200"
+        leader_tls_servername = "vault.kip-system.svc.cluster.local"
+        leader_ca_cert_file = "/vault/tls/ca.crt"
       }
       
       retry_join {
         leader_api_addr = "https://vault-2.vault-internal:8200"
+        leader_tls_servername = "vault.kip-system.svc.cluster.local"
+        leader_ca_cert_file = "/vault/tls/ca.crt"
       }
     }
     
     cluster_addr = "https://HOSTNAME:8201"
     api_addr = "https://HOSTNAME:8200"
     
-    # Seal configuration with Azure Key Vault
+    # Seal configuration with Azure Key Vault (MSI auth - no client_secret needed for managed identities)
     seal "azurekeyvault" {
       tenant_id      = "${AZURE_TENANT_ID}"
       client_id      = "${AZURE_CLIENT_ID}"
-      client_secret  = "${AZURE_CLIENT_SECRET}"
       vault_name     = "kip-vault-seal"
       key_name       = "vault-unseal-key"
     }
@@ -113,11 +123,6 @@ spec:
             secretKeyRef:
               name: vault-azure-creds
               key: client-id
-        - name: AZURE_CLIENT_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: vault-azure-creds
-              key: client-secret
         ports:
         - containerPort: 8200
           name: vault-port
@@ -139,14 +144,14 @@ spec:
         livenessProbe:
           exec:
             command:
-            - "/bin/sh" 
-            - "-ec"
-            - "vault status -tls-skip-verify"
-          failureThreshold: 2
+            - "/bin/sh"
+            - "-c"
+            - "vault status -tls-skip-verify; s=$?; [ $s -eq 0 ] || [ $s -eq 2 ]"
+          failureThreshold: 3
           initialDelaySeconds: 60
-          periodSeconds: 5
+          periodSeconds: 10
           successThreshold: 1
-          timeoutSeconds: 3
+          timeoutSeconds: 5
         resources:
           requests:
             memory: "256Mi"
@@ -174,7 +179,7 @@ spec:
       name: vault-data
     spec:
       accessModes: ["ReadWriteOnce"]
-      storageClassName: "premium-ssd"
+      storageClassName: "managed-csi-premium"
       resources:
         requests:
           storage: 10Gi
@@ -208,6 +213,7 @@ metadata:
 spec:
   type: ClusterIP
   clusterIP: None
+  publishNotReadyAddresses: true
   ports:
   - name: vault-port
     port: 8200

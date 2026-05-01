@@ -44,11 +44,12 @@ PAYMENT_DETAILS = {
 FABRIC_DATA_ENDPOINT = "fabric-data.default.svc.cluster.local:50051"
 
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_SECRET") or os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 if not LICK_HMAC_KEY:
     raise RuntimeError(
-        "KoreNet production enforcement: required credential 'LICK_HMAC_KEY' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+        "Production enforcement: LICK_HMAC_KEY is required. "
+        "No fallback or silent skip allowed in production."
     )
 
 

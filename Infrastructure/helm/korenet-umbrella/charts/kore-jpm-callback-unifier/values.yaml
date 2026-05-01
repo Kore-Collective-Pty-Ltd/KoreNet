@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/kore-jpm-callback-unifier
-  tag: 7.7.7
+  tag: 77.7.7
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret
@@ -68,11 +68,11 @@ grpcIngress:
     - jpm-callback-grpc.korenet.cloud
 resources:
   limits:
-    cpu: 2000m
-    memory: 2Gi
+    cpu: 1000m
+    memory: 4Gi
   requests:
-    cpu: 500m
-    memory: 512Mi
+    cpu: 200m
+    memory: 256Mi
 autoscaling:
   enabled: true
   minReplicas: 3
@@ -93,14 +93,7 @@ affinity:
             values:
             - kore-jpm-callback-unifier
         topologyKey: kubernetes.io/hostname
-livenessProbe:
-  httpGet:
-    path: /health/live
-    port: 8080
-  initialDelaySeconds: 30
-  periodSeconds: 10
-  timeoutSeconds: 5
-  failureThreshold: 3
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/ready

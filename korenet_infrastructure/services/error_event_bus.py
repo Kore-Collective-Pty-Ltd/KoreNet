@@ -21,15 +21,28 @@ from typing import Optional
 
 logger = logging.getLogger("korenet.error_event_bus")
 
-SERVICEBUS_CONNECTION_STRING = os.getenv(
-    "AZURE_SERVICEBUS_CONNECTION_STRING",
-    os.getenv("KORENET_SERVICEBUS_CONNECTION_STRING"),
-)
+
+def _resolve_servicebus_connection_string() -> Optional[str]:
+    for env_var in (
+        "AZURE_SERVICEBUS_CONNECTION_STRING",
+        "AZURE_SERVICE_BUS_CONNECTION_STRING",
+        "KORENET_SERVICEBUS_CONNECTION_STRING",
+        "SERVICEBUS_CONNECTION_STRING",
+    ):
+        value = os.getenv(env_var)
+        if value:
+            return value
+    return None
+
+
+SERVICEBUS_CONNECTION_STRING = _resolve_servicebus_connection_string()
 
 if not SERVICEBUS_CONNECTION_STRING or "${" in SERVICEBUS_CONNECTION_STRING:
     logger.warning(
         "Azure Service Bus connection string is not configured. "
-        "Set AZURE_SERVICEBUS_CONNECTION_STRING or KORENET_SERVICEBUS_CONNECTION_STRING. "
+        "Set AZURE_SERVICEBUS_CONNECTION_STRING, AZURE_SERVICE_BUS_CONNECTION_STRING, "
+        "KORENET_SERVICEBUS_CONNECTION_STRING, "
+        "or SERVICEBUS_CONNECTION_STRING. "
         "Error events will be logged and shown but NOT sent to Service Bus."
     )
 

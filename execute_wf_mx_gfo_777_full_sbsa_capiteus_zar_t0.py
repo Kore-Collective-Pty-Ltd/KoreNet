@@ -5,7 +5,7 @@ execute_wf_mx_gfo_777_full_sbsa_capiteus_zar_t0.py
 Full KoreNet GFO 777-operation execution for a single corridor:
 
     Standard Bank Treasury  -->  Capiteus Pty Ltd
-    SBZAZAJJ (branch 051001)     CABLZAJJ (branch 450105) @ Capitec Bank
+    SBZAZAJJ (branch 051001)     CABLZAJJ (branch 470010) @ Capitec Bank
     Nostro:  INVESTEC-NOSTRO-MARJORIE-20B
     Rail:    SAMOS RTGS T+0 (ISO 20022 pacs.008 MX — NOT SEPA)
     Amount:  ZAR 10,000,000.00
@@ -164,8 +164,8 @@ def _build_payment() -> Dict[str, Any]:
             "name": "Capiteus Pty Ltd",
             "bank": "Capitec Bank",
             "account": "1051305969",
-            "routing": "450105",
-            "branch": "450105",
+            "routing": "470010",
+            "branch": "470010",
             "accountType": "Current",
             "address": "Capiteus Pty Ltd, South Africa",
             "swift": "CABLZAJJ",

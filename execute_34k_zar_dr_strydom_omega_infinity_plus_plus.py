@@ -50,7 +50,7 @@ FABRIC_ENDPOINTS = [
 # Get credentials from environment
 JWT_TOKEN = os.getenv("JWT_BEARER", "")
 LICK_HMAC_SECRET = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 ) or os.getenv("LICK_HMAC_KEY")
 if not LICK_HMAC_SECRET:
     raise RuntimeError(

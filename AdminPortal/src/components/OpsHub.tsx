@@ -34,6 +34,8 @@ interface RunbookCategory {
   runbooks: RunbookEntry[];
 }
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.korenet.cloud';
+
 export const OpsHub: React.FC<OpsHubProps> = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
@@ -69,7 +71,7 @@ export const OpsHub: React.FC<OpsHubProps> = () => {
   const loadClusters = useCallback(async () => {
     try {
       const token = localStorage.getItem('korenet_admin_token');
-      const apiBase = process.env.REACT_APP_API_URL || 'https://api.korenet.cloud';
+      const apiBase = API_BASE_URL;
       const res = await fetch(`${apiBase}/api/v1/admin/clusters`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -89,7 +91,7 @@ export const OpsHub: React.FC<OpsHubProps> = () => {
   }, [loadAITriage, loadClusters]);
 
   useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
+    let interval: ReturnType<typeof setInterval> | null = null;
     const init = async () => {
       await refreshAll();
       const config = await configService.loadConfig();

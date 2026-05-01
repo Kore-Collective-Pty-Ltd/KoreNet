@@ -40,7 +40,7 @@ class R10BFNBToCapitecWorkflow:
             "accountHolder": "NKEZA TRADING AND PROJ",
             "bankName": "Capitec Bank",
             "swiftCode": "CABLZAJJ",
-            "branchCode": "450105",
+            "branchCode": "470010",
             "accountType": "Business",
         }
 
@@ -49,7 +49,7 @@ class R10BFNBToCapitecWorkflow:
             "accountHolder": "bryan@korechain.cloud",
             "bankName": "Capitec Bank",
             "swiftCode": "CABLZAJJ",
-            "branchCode": "450105",
+            "branchCode": "470010",
             "accountType": "Personal",
         }
 
@@ -63,7 +63,7 @@ class R10BFNBToCapitecWorkflow:
         """Generate LICK HMAC signature using Azure Key Vault secret"""
         try:
             lick_key = os.getenv(
-                "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+                "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
             )
             if not lick_key:
                 logger.warning("LICK key not found in environment, using fallback")
@@ -125,7 +125,7 @@ def submit_to_production_rail(self, payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

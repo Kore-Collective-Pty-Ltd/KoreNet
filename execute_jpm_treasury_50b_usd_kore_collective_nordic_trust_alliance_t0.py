@@ -308,7 +308,9 @@ class JPMTreasury50BNordicTrustTransferOrchestrator:
 
         # Check environment variables first (Devin secrets)
         env_jwt = os.getenv("JWT_SECRET") or os.getenv("KORENET_JWT_SECRET")
-        env_lick = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        env_lick = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not env_lick:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 

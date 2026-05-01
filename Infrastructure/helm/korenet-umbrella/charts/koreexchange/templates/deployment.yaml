@@ -120,7 +120,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: postgres-connection-string
-          {{- if .Values.livenessProbe }}
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt
@@ -128,12 +127,7 @@ spec:
             - name: sentinel-config
               mountPath: /config/sentinel
               readOnly: true
-          livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 12 }}
-          {{- end }}
           {{- if .Values.readinessProbe }}
-          readinessProbe:
-            {{- toYaml .Values.readinessProbe | nindent 12 }}
           {{- end }}
           envFrom:
             - configMapRef:

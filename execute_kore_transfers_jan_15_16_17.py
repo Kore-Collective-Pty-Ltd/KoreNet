@@ -65,7 +65,7 @@ def generate_lick_signature(body: str, timestamp: str, encoding: str = "hex") ->
     try:
         key = fetch_azure_secret(LICK_SECRET_NAME)
     except Exception as e:
-        key = (os.getenv("JWT_SECRET", "korenet-production-secret") or "").encode()
+        key = (os.environ["JWT_SECRET"] or "").encode()
         print(f"Using fallback secret: {e}")
 
     signing_string = body + timestamp
@@ -179,7 +179,7 @@ def get_jwt_token() -> str:
         try:
             jwt_secret = fetch_azure_secret("JWT-API-KEY").decode()
         except Exception as e:
-            jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+            jwt_secret = os.environ["JWT_SECRET"]
             print(f"Using fallback JWT secret: {e}")
 
     try:
@@ -388,7 +388,7 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

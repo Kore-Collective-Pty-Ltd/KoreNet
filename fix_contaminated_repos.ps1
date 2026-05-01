@@ -37,7 +37,6 @@ $repos = @(
     "community-projects-tax",
     "compliance-policy",
     "configmap-governance",
-    "credential-lifecycle",
     "crypto",
     "cryptohostservice",
     "deploy-job",

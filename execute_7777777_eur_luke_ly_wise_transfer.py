@@ -61,7 +61,7 @@ def generate_superadmin_jwt_token():
             "superadminOverride": True,
         }
 
-        secret_key = os.getenv("JWT_SECRET", "korenet-superadmin-secret-key-2024")
+        secret_key = os.environ["JWT_SECRET"]
         token = jwt.encode(payload, secret_key, algorithm="HS256")
         logger.info("✅ Generated superadmin JWT token")
         return token

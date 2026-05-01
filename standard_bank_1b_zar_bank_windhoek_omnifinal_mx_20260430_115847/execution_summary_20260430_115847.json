@@ -1,0 +1,253 @@
+{
+  "session": {
+    "gfo_session_id": "GFO-35-36-20260430_115847-397D2B71",
+    "timestamp_utc": "2026-04-30T11:58:47.134804+00:00",
+    "protocol_version": "7.7.7",
+    "mode": "OMEGA_ULTRA_SOVEREIGN",
+    "gfo_stages": "35/36"
+  },
+  "payment": {
+    "kore_id": "KORE-SBSA-BWLNA-04302647/8C04-9A0B",
+    "uetr": "7c3d8762-e6b5-4001-8d9c-341bcfeae0a0",
+    "trn": "MX-20260430-SBZAZAJJ-BWLINANX-1BZAR",
+    "mx_message_id": "MX202604301158470E209269",
+    "pacs008_id": "PACS00820260430B588EE2E8B30",
+    "amount": "1000000000.00",
+    "currency": "ZAR",
+    "reference": "Kore Collective",
+    "purpose_code": "SOVEREIGN_GRANT",
+    "source_bic": "SBZAZAJJ",
+    "beneficiary_bic": "BWLINANX",
+    "settlement": "T+0",
+    "rail": "PACS_008_MX"
+  },
+  "results": {
+    "kore_id": "KORE-SBSA-BWLNA-04302647/8C04-9A0B",
+    "uetr": "7c3d8762-e6b5-4001-8d9c-341bcfeae0a0",
+    "transaction_id": "TXN-OMNIFINAL-MX-SBSA-BWLNA-20260430_115847",
+    "mx_message_id": "MX202604301158470E209269",
+    "pacs008_id": "PACS00820260430B588EE2E8B30",
+    "trn": "MX-20260430-SBZAZAJJ-BWLINANX-1BZAR",
+    "amount": "1000000000.00",
+    "currency": "ZAR",
+    "reference": "Kore Collective",
+    "purpose_code": "SOVEREIGN_GRANT",
+    "source_bic": "SBZAZAJJ",
+    "beneficiary_bic": "BWLINANX",
+    "escrow_id": "ESC-20260430-BAD6CC2930DC",
+    "gfo_session_id": "GFO-35-36-20260430_115847-397D2B71",
+    "ssi_requested": true,
+    "quantum_handshake": {
+      "success": false,
+      "handshakeId": "QH-B6F43E19",
+      "status": "FAILED",
+      "error": "<html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<"
+    },
+    "mtls_universal": {
+      "success": false,
+      "status": "FAILED",
+      "error": "<html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<"
+    },
+    "omnifinal": {
+      "success": false,
+      "state": "FAILED",
+      "phases_completed": [],
+      "error": "OmniFinal API 400: <html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<"
+    },
+    "mx_dispatch": {
+      "success": false,
+      "status": "FAILED",
+      "error": "MX dispatch 400: <html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<"
+    },
+    "settlement": {
+      "success": false,
+      "status": "FAILED",
+      "error": "https://api.korenet.cloud/api/escrow/settlement/initiate 400: <html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<"
+    },
+    "gfo_35_36": {
+      "success": false,
+      "node_desk_status": "UNKNOWN",
+      "error": "GFO 35/36 400: <html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<"
+    },
+    "monitoring": {
+      "lick_signatures_applied": 84,
+      "uv_broadcasts_applied": 31,
+      "ull_anchor_hash": "2c6da61a80d42e20fae1d574241d288206e39c916cc83da1ac26b51892cd7985",
+      "ull_targets": [
+        "ULL-GLOBAL-NETWORK",
+        "VALIDATOR-NETWORK",
+        "COMPLIANCE-MONITORING",
+        "REGULATORY-AUTHORITIES",
+        "BANKING-PARTNERS",
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "BALKC",
+        "MasterVault",
+        "KoreLedger",
+        "KoreOracle",
+        "KoreOrchestrator"
+      ]
+    },
+    "lift_blanket": {
+      "success": false,
+      "status": "FAILED",
+      "error": "<html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<"
+    },
+    "kip_resync": {
+      "success": false,
+      "status": "FAILED",
+      "error": "<html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<"
+    },
+    "kip_resync_post_settlement": {
+      "success": false,
+      "resync_id": "KIPRESYNC-PS-20260430-E3CC3DD9",
+      "apo_final_state": "SPENDABLE",
+      "apo_walk": {
+        "VISIBLE": "fa16664dc6aa059e991e8964faab1f3fada1a35b7695e12a7b2e5ae006e77ff5",
+        "DEPENDABLE": "df021200eeb18c17f6929746b58780bd9171f65e000279a2134e46db64c90175",
+        "AVAILABLE": "d27333b9ee92d44d9244fbcd12eb50910377fa48c994c70a5addb1bbb9d42302",
+        "SPENDABLE": "3a7cbc1ad29afb4d111638026490831dc74474d092b1d8c64ea8396f7227656d"
+      },
+      "fund_location": "BENEFICIARY_LEDGER",
+      "ledger_sync_status": "400: <html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<",
+      "ull_completion_hash": "4a5ad23084e103432a50500308a0d231e2e4302b54539ffd244715950e4a5e52",
+      "vault_sync_hash": "f8151912b04ef0a6bbabc1082c20c78219e37d5f6e75c51052e5916834f77ca4",
+      "ull_targets_broadcast": 15,
+      "timestamp": "2026-04-30T11:58:49.343618+00:00",
+      "status": "FAILED",
+      "error": "400: <html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<"
+    },
+    "gfo_stage_36": {
+      "success": false,
+      "seal_id": "GFO36-SEAL-20260430-EB64C6B6",
+      "seal_hash": "31d022e3728bac9684f675410320fad7c422d62afcc03786b2de6a6eb443594f",
+      "lick_seal_signature": "f55f3d676966abd1c8e628b6cca968b0c891cdfd816a5aaab24426f3f12584a6",
+      "korechain_anchor": "a6bd9796a3a8f23a03af185af726c6b4df7fd87e9bae879f8f017e89b11284b7",
+      "stage": 36,
+      "stage_name": "FINAL_AUDIT_SEAL",
+      "api_status": "400: <html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<",
+      "timestamp": "2026-04-30T11:58:49.597246+00:00",
+      "status": "FAILED",
+      "error": "400: <html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<"
+    },
+    "escrow_smart_contract": {
+      "success": false,
+      "contract_status": "PARTIAL",
+      "release_mode": "HELD",
+      "all_conditions_met": false,
+      "conditions_evaluated": {
+        "COMPLIANCE_VERIFIED": true,
+        "MULTI_SIG_APPROVED": true,
+        "QUANTUM_HANDSHAKE_COMPLETED": false,
+        "MTLS_AUTHENTICATED": false,
+        "OMNIFINAL_STATE_COMPLETED": false,
+        "LICK_ALL_VARIANTS_SIGNED": true,
+        "UV_ALL_VARIANTS_BROADCAST": true,
+        "GFO_35_36_COMPLETED": false,
+        "GFO_STAGE_36_SEALED": false,
+        "SETTLEMENT_COMPLETED": false
+      },
+      "tamper_lock_hash": "0c02d4ef478aa7c7dc8a70a0fb7ef85b826659fb15f18c790f3e1bcfd90c3231",
+      "korechain_anchor": "dcbac20626762e0bf10f72505c2e5d14b9ff6026a6bba1788cf641e54f992450",
+      "lick_signature": "c729d103a4d3eb926638c662e752c5c9b430a2f73f0013bfd11edec208b1a3f6",
+      "escrow_id": "ESC-20260430-BAD6CC2930DC",
+      "release_id": "REL-20260430_115847-5438A8DE",
+      "api_status": "400: <html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<",
+      "timestamp": "2026-04-30T11:58:49.829539+00:00",
+      "status": "FAILED",
+      "error": "400: <html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<"
+    },
+    "atomic_settlement": {
+      "success": false,
+      "atomic_status": "PARTIAL_SETTLEMENT",
+      "rollback_policy": "ROLLBACK_ELIGIBLE",
+      "all_atomic": false,
+      "atomicity_checks": {
+        "settlement_dispatched": false,
+        "escrow_smart_contract_concluded": false,
+        "gfo_35_stages_completed": false,
+        "gfo_stage_36_sealed": false,
+        "tamper_lock_applied": true,
+        "korechain_anchored": true
+      },
+      "verification_hash": "194fadc2c3feeeba18f82e395d2fb7d95b8c755c16c0e50f7282fc1237526a70",
+      "api_status": "400: <html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<",
+      "timestamp": "2026-04-30T11:58:50.557015+00:00",
+      "status": "FAILED",
+      "error": "400: <html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<"
+    },
+    "documents_count": 11,
+    "document_paths": [
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_115847/bank_issued_documents/sbsa_bank_windhoek_1b_zar_mt103_customer_copy_20260430_115847.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_115847/bank_issued_documents/sbsa_bank_windhoek_1b_zar_mt199_free_format_20260430_115847.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_115847/bank_issued_documents/sbsa_bank_windhoek_1b_zar_pacs008_iso20022_20260430_115847.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_115847/bank_issued_documents/sbsa_bank_windhoek_1b_zar_mt910_confirmation_of_credit_20260430_115847.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_115847/bank_issued_documents/sbsa_bank_windhoek_1b_zar_payment_slip_20260430_115847.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_115847/bank_issued_documents/sbsa_bank_windhoek_1b_zar_deposit_slip_20260430_115847.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_115847/bank_issued_documents/sbsa_bank_windhoek_1b_zar_remittance_advice_20260430_115847.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_115847/bank_issued_documents/sbsa_bank_windhoek_1b_zar_settlement_confirmation_20260430_115847.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_115847/bank_issued_documents/sbsa_bank_windhoek_1b_zar_escrow_release_certificate_20260430_115847.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_115847/bank_issued_documents/sbsa_bank_windhoek_1b_zar_swift_gpi_tracker_20260430_115847.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_115847/bank_issued_documents/sbsa_bank_windhoek_1b_zar_compliance_certificate_20260430_115847.txt"
+    ],
+    "pacs008_customer_copy_pdf": "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_115847/pacs008_official_customer_copy_standard_bank_20260430_115847.pdf",
+    "pay_pack_pdf_path": "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_115847/paypack_20260430_115847/FINAL_PACK_1000000000_00_ZAR_Bank_Windhoek_Limite_20260430_115852.pdf",
+    "zip_path": "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_115847/SBSA_1B_ZAR_BANK_WINDHOEK_20260430_115847.zip"
+  },
+  "security": {
+    "lick_variants_applied": 84,
+    "uv_variants_applied": 31,
+    "auth_tiers": [
+      "STANDARD",
+      "ENHANCED",
+      "SOVEREIGN",
+      "OMEGA",
+      "CELESTIAL",
+      "QUANTUM",
+      "OMNIVERSAL",
+      "APEX",
+      "GENESIS",
+      "TRANSCENDENTAL"
+    ],
+    "mtls_universal": false,
+    "quantum_handshake": false,
+    "korechain_anchored": false
+  },
+  "post_settlement": {
+    "kip_resync_post_settlement": {
+      "success": false,
+      "resync_id": "KIPRESYNC-PS-20260430-E3CC3DD9",
+      "apo_final_state": "SPENDABLE",
+      "fund_location": "BENEFICIARY_LEDGER",
+      "ledger_sync_status": "400: <html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<",
+      "ull_targets_broadcast": 15
+    },
+    "gfo_stage_36_final_audit_seal": {
+      "success": false,
+      "seal_id": "GFO36-SEAL-20260430-EB64C6B6",
+      "seal_hash": "31d022e3728bac9684f675410320fad7c422d62afcc03786b2de6a6eb443594f",
+      "korechain_anchor": "a6bd9796a3a8f23a03af185af726c6b4df7fd87e9bae879f8f017e89b11284b7",
+      "api_status": "400: <html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<"
+    },
+    "escrow_smart_contract_conclusion": {
+      "concluded": false,
+      "contract_status": "PARTIAL",
+      "release_mode": "HELD",
+      "all_conditions_met": false,
+      "tamper_lock_hash": "0c02d4ef478aa7c7dc8a70a0fb7ef85b826659fb15f18c790f3e1bcfd90c3231",
+      "korechain_anchor": "dcbac20626762e0bf10f72505c2e5d14b9ff6026a6bba1788cf641e54f992450",
+      "api_status": "400: <html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<"
+    },
+    "atomic_settlement_verification": {
+      "verified": false,
+      "atomic_status": "PARTIAL_SETTLEMENT",
+      "rollback_policy": "ROLLBACK_ELIGIBLE",
+      "all_atomic": false,
+      "verification_hash": "194fadc2c3feeeba18f82e395d2fb7d95b8c755c16c0e50f7282fc1237526a70",
+      "api_status": "400: <html>\r\n<head><title>400 The SSL certificate error</title></head>\r\n<body>\r\n<center><h1>400 Bad Request</h1></center>\r\n<center>The SSL certificate error</center>\r\n<hr><center>nginx</center>\r\n</body>\r\n<"
+    }
+  }
+}

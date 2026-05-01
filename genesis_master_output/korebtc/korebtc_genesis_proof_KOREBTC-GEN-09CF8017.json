@@ -1,0 +1,32 @@
+{
+  "bitcoind_conf_sha256": "33899adc3b850e346571efb4043492491678ffea76c388b4759cb5eb3e9add56",
+  "block_zero": null,
+  "chain_name": "signet",
+  "config_path": "genesis_master_output\\korebtc\\bitcoin.conf",
+  "default_p2p_port": 38333,
+  "default_rpc_port": 38332,
+  "federation": {
+    "pubkeys": [
+      "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"
+    ],
+    "signet_challenge_hex": "002028205333db922f66e8a941b4a32d66de5cea03d9cda46e3e6658935272b9b24f",
+    "threshold": 1,
+    "witness_script_hex": "51210279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f8179851ae",
+    "witness_script_sha256": "28205333db922f66e8a941b4a32d66de5cea03d9cda46e3e6658935272b9b24f"
+  },
+  "generated_at": "2026-04-23T12:29:49.414188+00:00",
+  "is_real_implementation": true,
+  "magic": "F0CE7777",
+  "mode": "RECONCILE",
+  "orchestrator_id": "KOREBTC-GEN-09CF8017",
+  "rpc_checks": {
+    "performed": false
+  },
+  "signature": {
+    "algorithm": "SHA256",
+    "hash": "e3cccd2f94c0754ef31a93bfdbfcf05b2e0d77c96c74b11478ca540bf18ad202",
+    "signature": "",
+    "signer": "unsigned"
+  },
+  "version": "1.0.0"
+}

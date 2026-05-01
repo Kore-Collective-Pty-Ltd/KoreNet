@@ -134,7 +134,31 @@ namespace OmniView.Module.Services
             // KoreID integration: Repair job ID generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var repairJobId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+
+            var job = new RepairJob
+            {
+                JobId = repairJobId,
+                JobType = "MISSING_POSTING_REPAIR",
+                Description = $"Repair missing posting {missingPosting.PostingId}",
+                Status = RepairJobStatus.Pending,
+                TargetEntity = missingPosting.PostingId,
+                TargetSystem = missingPosting.ExpectedTarget,
+                CreatedAt = DateTime.UtcNow,
+                Parameters = new Dictionary<string, object>
+                {
+                    ["postingId"] = missingPosting.PostingId,
+                    ["expectedSource"] = missingPosting.ExpectedSource,
+                    ["expectedTarget"] = missingPosting.ExpectedTarget,
+                    ["amount"] = missingPosting.ExpectedAmount,
+                    ["currency"] = missingPosting.ExpectedCurrency
+                }
+            };
+
+            missingPosting.RepairJobId = repairJobId;
+            missingPosting.RepairStatus = RepairJobStatus.Pending;
+
+            return job;
         }
 
         public async Task<BankOfficerLetter> GenerateBankOfficerLetterAsync(
