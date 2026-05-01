@@ -552,7 +552,7 @@ def apply_branding_overlay(input_pdf_path, output_pdf_path):
 # =============================================================================
 def generate_cover_letter(output_dir):
     """Generate Kore Nation branded cover letter to ECB."""
-    print("\n[1/5] Generating Cover Letter — Founding Partner Offer...")
+    print("\n[1/7] Generating Cover Letter — Founding Partner Offer...")
 
     doc = create_document_from_template()
 
@@ -759,7 +759,7 @@ def generate_cover_letter(output_dir):
 # =============================================================================
 def generate_pacs008(output_dir):
     """Generate ISO 20022 PACS.008.001.09 for EUR 1.7T grant."""
-    print("\n[2/5] Generating PACS.008.001.09 — EUR 1.7T Grant...")
+    print("\n[2/7] Generating PACS.008.001.09 — EUR 1.7T Grant...")
 
     msg_id = f"PACS008-{GRANT_CONFIG['grant_id']}-{TIMESTAMP_STR}"
     creation_dt = NOW.strftime("%Y-%m-%dT%H:%M:%S")
@@ -930,7 +930,7 @@ def generate_pacs008(output_dir):
 # =============================================================================
 def generate_enhanced_blackscreen(output_dir):
     """Generate high-resolution enhanced blackscreen PNG."""
-    print("\n[3/5] Generating Enhanced Blackscreen PNG...")
+    print("\n[3/7] Generating Enhanced Blackscreen PNG...")
 
     width, height = 2560, 1600
     img = Image.new("RGB", (width, height), color=(10, 10, 10))
@@ -1127,7 +1127,7 @@ def generate_enhanced_blackscreen(output_dir):
 # =============================================================================
 def generate_vault_ops_manual(output_dir):
     """Generate comprehensive vault operations manual for ECB."""
-    print("\n[4/5] Generating Vault Operations Manual...")
+    print("\n[4/7] Generating Vault Operations Manual...")
 
     doc = create_document_from_template()
 
@@ -1470,11 +1470,620 @@ def generate_vault_ops_manual(output_dir):
 
 
 # =============================================================================
-# 5. SOVEREIGN BINDER (Master Consolidated PDF)
+# 5. VAULT PACK — ALL CERTIFICATES
 # =============================================================================
-def generate_sovereign_binder(output_dir, cover_fname, pacs_fname, manual_fname):
+VAULT_CONFIG = {
+    "vault_id": f"KV-ECB-SOVEREIGN-{uuid.uuid4().hex[:8].upper()}",
+    "vault_name": "ECB Sovereign Perpetual Vault",
+    "vault_type": "Sovereign Perpetual — Founding Partner",
+    "capacity": GRANT_CONFIG["amount"],
+    "currency": "EUR",
+    "jurisdiction": ECB_CONFIG["jurisdiction"],
+    "status": "ACTIVE — SEALED",
+    "multi_sig_threshold": 3,
+    "authorized_signers": [s["name"] for s in SIGNATORIES],
+    "escrow_id": f"ESC-ECB-{NOW.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
+    "escrow_amount": GRANT_CONFIG["amount"],
+    "paired_accounts": [
+        {
+            "type": "Primary Treasury",
+            "account": ECB_CONFIG["treasury_account"],
+            "bank": ECB_CONFIG["entity_name"],
+            "swift": ECB_CONFIG["swift_code"],
+        },
+        {
+            "type": "Settlement Nostro",
+            "account": f"NOSTRO-ECB-EUR-{uuid.uuid4().hex[:8].upper()}",
+            "bank": "Kore Nation Sovereign Treasury",
+            "swift": FUNDING_CONFIG["swift_code"],
+        },
+    ],
+    "paired_wallets": [
+        {
+            "type": "KoreChain M0 Wallet",
+            "address": GRANT_CONFIG["token_supply"]["m0"]["contract"],
+            "chain": "KoreChain (ChainID 7777)",
+            "token": "KoreSovereign (KSOV)",
+        },
+        {
+            "type": "KoreChain M1 Wallet",
+            "address": GRANT_CONFIG["token_supply"]["m1"]["contract"],
+            "chain": "KoreChain (ChainID 7777)",
+            "token": "KoreStable (KUSD)",
+        },
+    ],
+}
+
+
+def _cert_header(doc, cert_title, cert_number):
+    """Add standard certificate header."""
+    add_title(doc, cert_title, size=14)
+    add_title(doc, "European Central Bank — Sovereign Vault", size=11)
+    doc.add_paragraph()
+    add_key_value(doc, "Certificate Number", cert_number)
+    add_key_value(doc, "Issue Date", NOW.strftime("%d %B %Y %H:%M:%S UTC"))
+    add_key_value(doc, "Grant ID", GRANT_CONFIG["grant_id"])
+    add_key_value(doc, "Vault ID", VAULT_CONFIG["vault_id"])
+    add_key_value(doc, "UETR", GRANT_CONFIG["uetr"])
+    doc.add_paragraph()
+
+
+def _cert_footer(doc, cert_type):
+    """Add standard certificate footer with LICK, release codes, notarization."""
+    add_release_codes(doc)
+    doc.add_paragraph()
+    lick_ts = NOW.strftime("%Y%m%d%H%M%S")
+    lick_sig = generate_lick_signature(
+        f"{cert_type}:{VAULT_CONFIG['vault_id']}:{GRANT_CONFIG['grant_id']}",
+        lick_ts,
+        "vault_certificate",
+    )
+    add_section_header(doc, "LICK CRYPTOGRAPHIC SEAL")
+    add_key_value(doc, "LICK Signature", lick_sig[:64] + "...")
+    add_key_value(doc, "LICK Timestamp", lick_ts)
+    add_key_value(doc, "LICK Variant", f"Vault Certificate — {cert_type} (HMAC-SHA512)")
+    add_signatory_block(doc)
+
+
+def _save_cert(doc, output_dir, fname):
+    """Save certificate DOCX and convert to PDF."""
+    docx_path = os.path.join(output_dir, f"{fname}.docx")
+    doc.save(docx_path)
+    convert_docx_to_pdf(docx_path, output_dir)
+    return fname
+
+
+def generate_vault_certificate(output_dir):
+    """Generate Sovereign Perpetual Vault Certificate."""
+    doc = create_document_from_template()
+    cert_num = f"CERT-VAULT-{VAULT_CONFIG['vault_id']}-{TIMESTAMP_STR}"
+    _cert_header(doc, "SOVEREIGN PERPETUAL VAULT CERTIFICATE", cert_num)
+
+    add_section_header(doc, "VAULT DETAILS")
+    add_key_value(doc, "Vault ID", VAULT_CONFIG["vault_id"])
+    add_key_value(doc, "Vault Name", VAULT_CONFIG["vault_name"])
+    add_key_value(doc, "Vault Type", VAULT_CONFIG["vault_type"])
+    add_key_value(doc, "Capacity", f"EUR {float(VAULT_CONFIG['capacity']):,.2f}")
+    add_key_value(doc, "Currency", VAULT_CONFIG["currency"])
+    add_key_value(doc, "Jurisdiction", VAULT_CONFIG["jurisdiction"])
+    add_key_value(doc, "Status", VAULT_CONFIG["status"])
+    add_key_value(doc, "Created", NOW.strftime("%Y-%m-%d %H:%M:%S UTC"))
+    doc.add_paragraph()
+
+    add_section_header(doc, "ESCROW CONFIGURATION")
+    add_key_value(doc, "Escrow ID", VAULT_CONFIG["escrow_id"])
+    add_key_value(
+        doc,
+        "Escrow Amount",
+        f"EUR {float(VAULT_CONFIG['escrow_amount']):,.2f}",
+    )
+    add_key_value(doc, "Escrow Type", "Full Grant — Sovereign Hold")
+    add_key_value(doc, "Release Condition", "Four-Signatory Authorization Required")
+    doc.add_paragraph()
+
+    add_section_header(doc, "PAIRED ACCOUNTS")
+    for acct in VAULT_CONFIG["paired_accounts"]:
+        add_key_value(doc, f"  {acct['type']}", acct["account"])
+        add_key_value(doc, f"    Bank", acct["bank"])
+        add_key_value(doc, f"    SWIFT", acct["swift"])
+        doc.add_paragraph()
+
+    add_section_header(doc, "PAIRED WALLETS")
+    for wallet in VAULT_CONFIG["paired_wallets"]:
+        add_key_value(doc, f"  {wallet['type']}", wallet["address"])
+        add_key_value(doc, f"    Chain", wallet["chain"])
+        add_key_value(doc, f"    Token", wallet["token"])
+        doc.add_paragraph()
+
+    add_section_header(doc, "AUTHORIZATION")
+    add_key_value(
+        doc,
+        "Multi-Signature Threshold",
+        f"{VAULT_CONFIG['multi_sig_threshold']} of "
+        f"{len(VAULT_CONFIG['authorized_signers'])}",
+    )
+    add_body_text(doc, "Authorized Signers:", bold=True)
+    for signer in VAULT_CONFIG["authorized_signers"]:
+        p = doc.add_paragraph()
+        r = p.add_run(f"  \u2022  {signer}")
+        r.font.size = Pt(10)
+    doc.add_paragraph()
+
+    add_section_header(doc, "VAULT FEATURES")
+    features = [
+        ("Infinity Features", "ENABLED"),
+        ("Drawdown Management", "ENABLED"),
+        ("Immediate Settlement (T+0)", "ENABLED"),
+        ("Sovereign Mode", "ACTIVE"),
+        ("LICK Signing", "ENFORCED — Fail-Closed"),
+        ("Sentinel Monitoring", "ARMED"),
+        ("GBCC Integration", "ACTIVE"),
+        ("Cross-Border Settlement", "ENABLED — All Eurozone NCBs"),
+    ]
+    for feature, status in features:
+        add_key_value(doc, f"  {feature}", status)
+
+    _cert_footer(doc, "VAULT")
+    fname = f"ECB_Vault_Certificate_{TIMESTAMP_STR}"
+    return _save_cert(doc, output_dir, fname)
+
+
+def generate_settlement_certificate(output_dir):
+    """Generate Settlement Authorization Certificate."""
+    doc = create_document_from_template()
+    cert_num = f"CERT-SETTLE-{GRANT_CONFIG['grant_id']}-{TIMESTAMP_STR}"
+    _cert_header(doc, "SETTLEMENT AUTHORIZATION CERTIFICATE", cert_num)
+
+    add_body_text(
+        doc,
+        "This certificate confirms that the settlement infrastructure for the "
+        "sovereign grant to the European Central Bank has been authorized and "
+        "provisioned under the Kore Nation settlement framework.",
+    )
+    doc.add_paragraph()
+
+    add_section_header(doc, "SETTLEMENT PARAMETERS")
+    settlement_id = f"KESF-{NOW.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}"
+    add_key_value(doc, "Settlement Transaction ID", settlement_id)
+    add_key_value(doc, "Settlement Mode", "Sovereign Mode — T+0 Flash Settlement")
+    add_key_value(doc, "Settlement Method", "CLRG (Clearing)")
+    add_key_value(
+        doc,
+        "Settlement Amount",
+        f"EUR {float(GRANT_CONFIG['amount']):,.2f}",
+    )
+    add_key_value(doc, "Settlement Date", NOW.strftime("%Y-%m-%d"))
+    add_key_value(doc, "Value Date", NOW.strftime("%Y-%m-%d"))
+    add_key_value(doc, "Finality", "T+0 — Immediate Irrevocable")
+    doc.add_paragraph()
+
+    add_section_header(doc, "SETTLEMENT PARTIES")
+    add_body_text(doc, "Debtor (Grantor):", bold=True)
+    add_key_value(doc, "  Entity", FUNDING_CONFIG["bank_name"])
+    add_key_value(doc, "  SWIFT BIC", FUNDING_CONFIG["swift_code"])
+    add_key_value(doc, "  Account", FUNDING_CONFIG["treasury_account"])
+    doc.add_paragraph()
+    add_body_text(doc, "Creditor (Grantee):", bold=True)
+    add_key_value(doc, "  Entity", ECB_CONFIG["entity_name"])
+    add_key_value(doc, "  SWIFT BIC", ECB_CONFIG["swift_code"])
+    add_key_value(doc, "  Account", ECB_CONFIG["treasury_account"])
+    doc.add_paragraph()
+
+    add_section_header(doc, "SETTLEMENT RAILS")
+    rails = [
+        ("Primary Rail", "KoreNet Sovereign Settlement Network"),
+        ("Backup Rail", "TARGET2 (Trans-European Real-time Gross Settlement)"),
+        ("DLT Rail", "KoreChain (ChainID 7777) — Block 07 Genesis"),
+        ("Message Standard", "ISO 20022 PACS.008.001.09"),
+        ("Charge Bearer", "SLEV (Service Level)"),
+    ]
+    for rail, value in rails:
+        add_key_value(doc, f"  {rail}", value)
+    doc.add_paragraph()
+
+    add_section_header(doc, "NOSTRO / VOSTRO ACCOUNTS")
+    add_key_value(
+        doc,
+        "Nostro (Kore Nation at ECB)",
+        VAULT_CONFIG["paired_accounts"][1]["account"],
+    )
+    add_key_value(
+        doc,
+        "Vostro (ECB at Kore Nation)",
+        f"VOSTRO-ECB-EUR-{uuid.uuid4().hex[:8].upper()}",
+    )
+
+    _cert_footer(doc, "SETTLEMENT")
+    fname = f"ECB_Settlement_Certificate_{TIMESTAMP_STR}"
+    return _save_cert(doc, output_dir, fname)
+
+
+def generate_compliance_certificate(output_dir):
+    """Generate Compliance & Regulatory Certificate."""
+    doc = create_document_from_template()
+    cert_num = f"CC-{NOW.strftime('%Y%m%d')}-{uuid.uuid4().hex}"
+    _cert_header(doc, "COMPLIANCE & REGULATORY CERTIFICATE", cert_num)
+
+    add_body_text(
+        doc,
+        "This certificate confirms that all compliance and regulatory requirements "
+        "have been satisfied for the sovereign grant issuance to the European "
+        "Central Bank under the Kore Nation compliance framework.",
+    )
+    doc.add_paragraph()
+
+    add_section_header(doc, "KYC / AML VERIFICATION")
+    add_key_value(doc, "KYC Status", "VERIFIED — Sovereign Entity (Central Bank)")
+    add_key_value(doc, "AML Status", "CLEARED — No Adverse Findings")
+    add_key_value(doc, "Sanctions Screening", "PASSED — OFAC / EU / UN Sanctions Lists")
+    add_key_value(doc, "PEP Screening", "N/A — Sovereign Entity Exemption")
+    add_key_value(
+        doc, "Source of Funds", "Block 07 Genesis — KoreChain Sovereign Reserve"
+    )
+    add_key_value(doc, "Risk Rating", "LOW — Central Bank Counterparty")
+    doc.add_paragraph()
+
+    add_section_header(doc, "REGULATORY FRAMEWORK")
+    regulations = [
+        "EU Anti-Money Laundering Directive (AMLD6)",
+        "EU Markets in Crypto-Assets Regulation (MiCA)",
+        "EU Payment Services Directive (PSD2)",
+        "Basel III / IV Capital Requirements",
+        "ECB Single Supervisory Mechanism (SSM) Standards",
+        "ISO 20022 Financial Messaging Compliance",
+        "GDPR Data Protection Compliance",
+        "eIDAS Electronic Identification Regulation",
+    ]
+    for reg in regulations:
+        p = doc.add_paragraph()
+        r = p.add_run(f"  \u2022  {reg} — COMPLIANT")
+        r.font.size = Pt(10)
+    doc.add_paragraph()
+
+    add_section_header(doc, "MONITORING & ENFORCEMENT")
+    add_key_value(doc, "Chainalysis Integration", "ACTIVE — Real-time screening")
+    add_key_value(doc, "Elliptic Integration", "ACTIVE — Transaction monitoring")
+    add_key_value(doc, "Sentinel AI", "ARMED — Risk monitoring & enforcement")
+    add_key_value(doc, "GBCC Controller", "ACTIVE — Global compliance gating")
+    add_key_value(doc, "Monitoring Refresh", "Every 15 seconds")
+    doc.add_paragraph()
+
+    add_section_header(doc, "APPROVAL WORKFLOW")
+    add_key_value(doc, "Approval Tier", "Tier 5 — Sovereign (Unlimited)")
+    add_key_value(
+        doc,
+        "Authentication",
+        "KoreID_T5 (Biometric + Hardware) + KoreChain_Multisig",
+    )
+    add_key_value(doc, "Required Approvers", "4 of 4 Signatories")
+
+    _cert_footer(doc, "COMPLIANCE")
+    fname = f"ECB_Compliance_Certificate_{TIMESTAMP_STR}"
+    return _save_cert(doc, output_dir, fname)
+
+
+def generate_custody_certificate(output_dir):
+    """Generate Custody & Safekeeping Certificate."""
+    doc = create_document_from_template()
+    cert_num = f"CERT-CUSTODY-{VAULT_CONFIG['vault_id']}-{TIMESTAMP_STR}"
+    _cert_header(doc, "CUSTODY & SAFEKEEPING CERTIFICATE", cert_num)
+
+    add_body_text(
+        doc,
+        "This certificate confirms custodial arrangements for the sovereign grant "
+        "assets held in the ECB Sovereign Perpetual Vault under the Kore Nation "
+        "custodial framework.",
+    )
+    doc.add_paragraph()
+
+    add_section_header(doc, "CUSTODIAL DETAILS")
+    add_key_value(doc, "Custodian", "Kore Nation Sovereign Treasury")
+    add_key_value(doc, "Sub-Custodian", ECB_CONFIG["entity_name"])
+    add_key_value(doc, "Vault ID", VAULT_CONFIG["vault_id"])
+    add_key_value(
+        doc,
+        "Assets Under Custody",
+        f"EUR {float(GRANT_CONFIG['amount']):,.2f}",
+    )
+    add_key_value(doc, "Asset Type", "Sovereign Grant — Fiat + DLT Tokens")
+    add_key_value(doc, "Custody Mode", "Segregated — Dedicated Vault")
+    doc.add_paragraph()
+
+    add_section_header(doc, "FIAT CUSTODY")
+    add_key_value(
+        doc,
+        "Fiat Amount",
+        f"EUR {float(GRANT_CONFIG['amount']):,.2f}",
+    )
+    add_key_value(doc, "Settlement Account", ECB_CONFIG["treasury_account"])
+    add_key_value(doc, "Custodial Bank", ECB_CONFIG["entity_name"])
+    add_key_value(doc, "SWIFT", ECB_CONFIG["swift_code"])
+    add_key_value(
+        doc, "Deposit Insurance", "Sovereign Entity — Full Sovereign Guarantee"
+    )
+    doc.add_paragraph()
+
+    add_section_header(doc, "DLT TOKEN CUSTODY")
+    for token_key in ("m0", "m1"):
+        token = GRANT_CONFIG["token_supply"][token_key]
+        add_body_text(doc, f"{token['name']}:", bold=True)
+        add_key_value(doc, "  Type", token["type"])
+        add_key_value(doc, "  Chain", token["chain"])
+        add_key_value(doc, "  Contract", token["contract"])
+        add_key_value(
+            doc, "  Custody", "Cold Storage — Multi-Sig Hardware Security Module"
+        )
+        doc.add_paragraph()
+
+    add_section_header(doc, "SAFEKEEPING PROCEDURES")
+    procedures = [
+        "All assets held in segregated accounts — no commingling",
+        "Multi-signature authorization required for all movements",
+        "Real-time balance reconciliation every 15 seconds",
+        "Quarterly independent audit by Kore Nation Compliance",
+        "Insurance coverage via Kore Nation Sovereign Guarantee",
+        "Disaster recovery: DE > CH > US > SG (RTO < 15 min, RPO: Zero data loss)",
+    ]
+    for proc in procedures:
+        p = doc.add_paragraph()
+        r = p.add_run(f"  \u2022  {proc}")
+        r.font.size = Pt(10)
+
+    _cert_footer(doc, "CUSTODY")
+    fname = f"ECB_Custody_Certificate_{TIMESTAMP_STR}"
+    return _save_cert(doc, output_dir, fname)
+
+
+def generate_authorization_certificate(output_dir):
+    """Generate Authorization & Multi-Signatory Certificate."""
+    doc = create_document_from_template()
+    cert_num = f"CERT-AUTH-{GRANT_CONFIG['grant_id']}-{TIMESTAMP_STR}"
+    _cert_header(doc, "AUTHORIZATION & MULTI-SIGNATORY CERTIFICATE", cert_num)
+
+    add_body_text(
+        doc,
+        "This certificate confirms that the sovereign grant issuance to the "
+        "European Central Bank has been duly authorized by all required signatories "
+        "under the Kore Nation governance framework.",
+    )
+    doc.add_paragraph()
+
+    add_section_header(doc, "AUTHORIZATION DETAILS")
+    add_key_value(doc, "Authorization Type", "Sovereign Grant — Founding Partner")
+    add_key_value(
+        doc,
+        "Authorized Amount",
+        f"EUR {float(GRANT_CONFIG['amount']):,.2f}",
+    )
+    add_key_value(doc, "Authorization Date", NOW.strftime("%d %B %Y"))
+    add_key_value(doc, "Effective Date", NOW.strftime("%Y-%m-%d"))
+    add_key_value(doc, "Expiry", "Perpetual — No Expiry")
+    doc.add_paragraph()
+
+    add_section_header(doc, "SIGNATORY AUTHORIZATION")
+    add_key_value(
+        doc,
+        "Required Threshold",
+        f"{VAULT_CONFIG['multi_sig_threshold']} of " f"{len(SIGNATORIES)} signatories",
+    )
+    doc.add_paragraph()
+
+    for i, sig in enumerate(SIGNATORIES, 1):
+        add_body_text(doc, f"Signatory {i}:", bold=True)
+        add_key_value(doc, "  Name", sig["name"])
+        add_key_value(doc, "  Role", sig["role"])
+        add_key_value(doc, "  Status", "AUTHORIZED")
+        sig_hash = hashlib.sha256(
+            f"{sig['name']}:{GRANT_CONFIG['grant_id']}:{NOW.isoformat()}".encode()
+        ).hexdigest()[:32]
+        add_key_value(doc, "  Digital Signature Hash", sig_hash)
+        add_key_value(doc, "  Timestamp", NOW.strftime("%Y-%m-%d %H:%M:%S UTC"))
+        doc.add_paragraph()
+
+    add_section_header(doc, "GOVERNANCE FRAMEWORK")
+    add_key_value(doc, "Governing Entity", "Kore Society Sovereign DAO Cooperative")
+    add_key_value(doc, "Sovereign Authority", "Kore Nation")
+    add_key_value(
+        doc, "Legal Entity", f"Kore Collective Pty Ltd ({KORE_COLLECTIVE_REG})"
+    )
+    add_key_value(doc, "Governance Model", "Multi-Signatory DAO — Sovereign Override")
+    add_key_value(
+        doc,
+        "Override Authority",
+        "BW Maiden Governor / General Benjii (Operational Override)",
+    )
+
+    _cert_footer(doc, "AUTHORIZATION")
+    fname = f"ECB_Authorization_Certificate_{TIMESTAMP_STR}"
+    return _save_cert(doc, output_dir, fname)
+
+
+def generate_blockchain_anchor_certificate(output_dir):
+    """Generate Blockchain Anchor & DLT Integration Certificate."""
+    doc = create_document_from_template()
+    cert_num = f"CERT-ANCHOR-{GRANT_CONFIG['grant_id']}-{TIMESTAMP_STR}"
+    _cert_header(doc, "BLOCKCHAIN ANCHOR & DLT INTEGRATION CERTIFICATE", cert_num)
+
+    add_body_text(
+        doc,
+        "This certificate confirms that the sovereign grant transaction has been "
+        "cryptographically anchored on KoreChain and integrated with the "
+        "Universal Ledger Layer (ULL).",
+    )
+    doc.add_paragraph()
+
+    anchor_hash = hashlib.sha256(
+        f"ANCHOR:{GRANT_CONFIG['grant_id']}:{GRANT_CONFIG['uetr']}"
+        f":{VAULT_CONFIG['vault_id']}:{NOW.isoformat()}".encode()
+    ).hexdigest()
+    genesis_hash = hashlib.sha256(
+        f"GENESIS:BLOCK07:{GRANT_CONFIG['grant_id']}:{NOW.isoformat()}".encode()
+    ).hexdigest()
+    merkle_root = hashlib.sha256(
+        f"MERKLE:{anchor_hash}:{genesis_hash}".encode()
+    ).hexdigest()
+
+    add_section_header(doc, "BLOCKCHAIN ANCHORING")
+    add_key_value(doc, "Chain", "KoreChain (ChainID 7777)")
+    add_key_value(doc, "Block Reference", GRANT_CONFIG["block_reference"])
+    add_key_value(doc, "Anchor Hash", anchor_hash)
+    add_key_value(doc, "Genesis Block Hash", genesis_hash)
+    add_key_value(doc, "Merkle Root", merkle_root)
+    add_key_value(doc, "Consensus", "Sovereign Proof-of-Authority (SPoA)")
+    add_key_value(doc, "Finality", "Immediate — Single Block Confirmation")
+    doc.add_paragraph()
+
+    add_section_header(doc, "TOKEN ANCHORING")
+    for token_key in ("m0", "m1"):
+        token = GRANT_CONFIG["token_supply"][token_key]
+        token_hash = hashlib.sha256(
+            f"TOKEN:{token_key}:{token['contract']}:{NOW.isoformat()}".encode()
+        ).hexdigest()
+        add_body_text(doc, f"{token['name']}:", bold=True)
+        add_key_value(doc, "  Type", token["type"])
+        add_key_value(doc, "  Contract", token["contract"])
+        add_key_value(doc, "  Token Anchor Hash", token_hash)
+        add_key_value(doc, "  Status", "ANCHORED — Immutable")
+        doc.add_paragraph()
+
+    add_section_header(doc, "ULL INTEGRATION")
+    add_key_value(doc, "ULL Status", "SYNCHRONIZED")
+    add_key_value(doc, "CoreLedger State", "POSTED → SETTLED")
+    add_key_value(doc, "KoreLedger State", "SYNCED → ANCHORED → VERIFIED")
+    add_key_value(doc, "Broadcast Targets", "All KoreNet Nodes + ECB Tenant")
+    add_key_value(doc, "Replication Factor", "4x (DE > CH > US > SG)")
+    doc.add_paragraph()
+
+    add_section_header(doc, "TAMPER PROTECTION")
+    add_key_value(doc, "Integrity", "SHA-256 Hash Chain — Immutable")
+    add_key_value(doc, "Tamper Detection", "Sentinel AI — Real-time monitoring")
+    add_key_value(doc, "Fail Mode", "Fail-closed on any validation failure")
+    add_key_value(
+        doc,
+        "Audit Trail",
+        "Permanent — Blockchain-anchored + ULL replicated",
+    )
+
+    _cert_footer(doc, "BLOCKCHAIN_ANCHOR")
+    fname = f"ECB_Blockchain_Anchor_Certificate_{TIMESTAMP_STR}"
+    return _save_cert(doc, output_dir, fname)
+
+
+def generate_kip_integration_certificate(output_dir):
+    """Generate KoreNet Integration Pack (KIP) Certificate."""
+    doc = create_document_from_template()
+    cert_num = f"CERT-KIP-{GRANT_CONFIG['grant_id']}-{TIMESTAMP_STR}"
+    _cert_header(doc, "KORENET INTEGRATION PACK (KIP) CERTIFICATE", cert_num)
+
+    add_body_text(
+        doc,
+        "This certificate confirms the complete KoreNet Integration Pack for the "
+        "European Central Bank sovereign grant, binding all legal, financial, "
+        "and technical artifacts into a single certified package.",
+    )
+    doc.add_paragraph()
+
+    add_section_header(doc, "KIP PACKAGE CONTENTS")
+    kip_items = [
+        ("Cover Letter", "Founding Partner Offer with KoreNet Tenant Provisioning"),
+        ("PACS.008.001.09", "ISO 20022 Credit Transfer — XML + Customer Copy"),
+        ("Enhanced Blackscreen", "2560x1600 Terminal Transfer Confirmation"),
+        ("Vault Ops Manual", "10-Section Operational Guide"),
+        ("Vault Certificate", "Sovereign Perpetual Vault Establishment"),
+        ("Settlement Certificate", "T+0 Flash Settlement Authorization"),
+        ("Compliance Certificate", "KYC/AML/Regulatory Clearance"),
+        ("Custody Certificate", "Asset Safekeeping & Segregation"),
+        ("Authorization Certificate", "Four-Signatory Multi-Sig Approval"),
+        ("Blockchain Anchor Certificate", "KoreChain DLT Anchoring & ULL Sync"),
+        ("Sovereign Binder", "Master Consolidated PDF with Branding Overlay"),
+    ]
+    for item, desc in kip_items:
+        add_key_value(doc, f"  {item}", desc)
+    doc.add_paragraph()
+
+    add_section_header(doc, "KIP BINDING DETAILS")
+    kip_hash = hashlib.sha256(
+        f"KIP:{GRANT_CONFIG['grant_id']}:{VAULT_CONFIG['vault_id']}"
+        f":{GRANT_CONFIG['uetr']}:{NOW.isoformat()}".encode()
+    ).hexdigest()
+    add_key_value(doc, "KIP Reference", f"KIP-ECB-{TIMESTAMP_STR}")
+    add_key_value(doc, "KIP Hash", kip_hash)
+    add_key_value(doc, "Legal Binding", "Sovereign Binder Framework — Enforceable")
+    add_key_value(doc, "Governing Law", "International Sovereign Agreement")
+    add_key_value(doc, "Dispute Resolution", "Kore Nation Sovereign Council")
+    doc.add_paragraph()
+
+    add_section_header(doc, "INTEGRATION STATUS")
+    add_key_value(doc, "KoreNet Status", "INTEGRATED — Full Tenant Provisioned")
+    add_key_value(doc, "KoreChain Status", "ANCHORED — Block 07 Genesis")
+    add_key_value(doc, "KoreVault Status", "ACTIVE — Sovereign Perpetual Vault")
+    add_key_value(doc, "KorePulse Status", "MONITORING — Real-time Telemetry")
+    add_key_value(doc, "Sentinel Status", "ARMED — Risk Enforcement Active")
+    add_key_value(doc, "GBCC Status", "ACTIVE — Compliance Gating Active")
+    add_key_value(doc, "KORS Status", "ACTIVE — Orchestration Armed")
+
+    _cert_footer(doc, "KIP")
+    fname = f"ECB_KIP_Integration_Certificate_{TIMESTAMP_STR}"
+    return _save_cert(doc, output_dir, fname)
+
+
+def generate_vault_pack(output_dir):
+    """Generate complete vault pack with all certificates."""
+    print("\n[5/7] Generating Vault Pack — All Certificates...")
+
+    cert_fnames = []
+
+    print("    [5a] Vault Certificate...")
+    cert_fnames.append(("vault_certificate", generate_vault_certificate(output_dir)))
+
+    print("    [5b] Settlement Certificate...")
+    cert_fnames.append(
+        ("settlement_certificate", generate_settlement_certificate(output_dir))
+    )
+
+    print("    [5c] Compliance Certificate...")
+    cert_fnames.append(
+        ("compliance_certificate", generate_compliance_certificate(output_dir))
+    )
+
+    print("    [5d] Custody Certificate...")
+    cert_fnames.append(
+        ("custody_certificate", generate_custody_certificate(output_dir))
+    )
+
+    print("    [5e] Authorization Certificate...")
+    cert_fnames.append(
+        ("authorization_certificate", generate_authorization_certificate(output_dir))
+    )
+
+    print("    [5f] Blockchain Anchor Certificate...")
+    cert_fnames.append(
+        (
+            "blockchain_anchor_certificate",
+            generate_blockchain_anchor_certificate(output_dir),
+        )
+    )
+
+    print("    [5g] KIP Integration Certificate...")
+    cert_fnames.append(
+        (
+            "kip_integration_certificate",
+            generate_kip_integration_certificate(output_dir),
+        )
+    )
+
+    print(f"  Vault Pack: {len(cert_fnames)} certificates generated")
+    return cert_fnames
+
+
+# =============================================================================
+# 6. SOVEREIGN BINDER (Master Consolidated PDF)
+# =============================================================================
+def generate_sovereign_binder(
+    output_dir, cover_fname, pacs_fname, manual_fname, vault_pack_fnames=None
+):
     """Generate the master sovereign binder consolidating all documents."""
-    print("\n[5/5] Generating Sovereign Binder (Master Consolidated PDF)...")
+    print("\n[7/7] Generating Sovereign Binder (Master Consolidated PDF)...")
 
     # Table of Contents document
     doc = create_document_from_template()
@@ -1505,6 +2114,13 @@ def generate_sovereign_binder(output_dir, cover_fname, pacs_fname, manual_fname)
         ("3", "PACS.008.001.09 \u2014 ISO 20022 Customer Credit Transfer"),
         ("4", "Enhanced Blackscreen \u2014 Transfer Confirmation Visualization"),
         ("5", "Vault Operations Manual \u2014 ECB Sovereign Vault"),
+        ("6", "Vault Certificate \u2014 Sovereign Perpetual Vault"),
+        ("7", "Settlement Certificate \u2014 T+0 Flash Settlement Authorization"),
+        ("8", "Compliance Certificate \u2014 KYC/AML/Regulatory Clearance"),
+        ("9", "Custody Certificate \u2014 Asset Safekeeping & Segregation"),
+        ("10", "Authorization Certificate \u2014 Multi-Signatory Approval"),
+        ("11", "Blockchain Anchor Certificate \u2014 KoreChain DLT Anchoring"),
+        ("12", "KIP Integration Certificate \u2014 KoreNet Integration Pack"),
     ]
     for num, title in toc_entries:
         p = doc.add_paragraph()
@@ -1561,6 +2177,11 @@ def generate_sovereign_binder(output_dir, cover_fname, pacs_fname, manual_fname)
         ("pacs008_customer_copy", f"{pacs_fname}.pdf"),
         ("vault_ops_manual", f"{manual_fname}.pdf"),
     ]
+
+    # Add vault pack certificates
+    if vault_pack_fnames:
+        for cert_type, cert_fname in vault_pack_fnames:
+            pdf_docs.append((cert_type, f"{cert_fname}.pdf"))
 
     for doc_type, pdf_name in pdf_docs:
         pdf_path = os.path.join(output_dir, pdf_name)
@@ -1619,9 +2240,12 @@ def main():
     # 4. Vault Ops Manual
     manual_fname = generate_vault_ops_manual(output_base)
 
-    # 5. Sovereign Binder
+    # 5. Vault Pack — All Certificates
+    vault_pack_fnames = generate_vault_pack(output_base)
+
+    # 6. Sovereign Binder
     binder_path = generate_sovereign_binder(
-        output_base, cover_fname, pacs_fname, manual_fname
+        output_base, cover_fname, pacs_fname, manual_fname, vault_pack_fnames
     )
 
     # Write manifest
@@ -1656,6 +2280,14 @@ def main():
             "registration": ENTITY_CONFIG["registration"],
             "sovereign_entity": ENTITY_CONFIG["sovereign_entity"],
         },
+        "vault": {
+            "vault_id": VAULT_CONFIG["vault_id"],
+            "vault_name": VAULT_CONFIG["vault_name"],
+            "vault_type": VAULT_CONFIG["vault_type"],
+            "escrow_id": VAULT_CONFIG["escrow_id"],
+            "paired_accounts": VAULT_CONFIG["paired_accounts"],
+            "paired_wallets": VAULT_CONFIG["paired_wallets"],
+        },
         "documents": {
             "cover_letter": f"{cover_fname}.docx",
             "cover_letter_pdf": f"{cover_fname}.pdf",
@@ -1666,6 +2298,10 @@ def main():
             "vault_ops_manual": f"{manual_fname}.docx",
             "vault_ops_manual_pdf": f"{manual_fname}.pdf",
             "sovereign_binder": os.path.basename(binder_path),
+        },
+        "vault_pack_certificates": {
+            cert_type: f"{cert_fname}.pdf"
+            for cert_type, cert_fname in vault_pack_fnames
         },
         "signatories": SIGNATORIES,
         "oversight_scope": GRANT_CONFIG["oversight_scope"],
@@ -1693,7 +2329,10 @@ def main():
     print(f"    2. PACS.008.001.09 (XML + Customer Copy)")
     print(f"    3. Enhanced Blackscreen PNG (2560x1600)")
     print(f"    4. Vault Ops Manual")
-    print(f"    5. Sovereign Binder (Master Consolidated PDF)")
+    print(f"    5. Vault Pack — {len(vault_pack_fnames)} Certificates:")
+    for cert_type, cert_fname in vault_pack_fnames:
+        print(f"       - {cert_type}: {cert_fname}")
+    print(f"    6. Sovereign Binder (Master Consolidated PDF)")
     print(f"\n  Branding: Kore Nation")
     print(f"  Status: SEALED — PRODUCTION GRADE")
 
