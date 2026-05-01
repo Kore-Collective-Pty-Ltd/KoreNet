@@ -1,8 +1,8 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-04-30T14:02:23.447534+00:00",
-    "total_isins": 213,
+    "last_updated": "2026-04-30T21:35:32.199948+00:00",
+    "total_isins": 214,
     "searchability_backfill": {
       "timestamp": "2026-04-24T19:31:21.000Z",
       "updated_records": 202
@@ -13175,6 +13175,87 @@
         "tokenized": true,
         "smart_contract_name": "TreasuryBillEscrow",
         "smart_contract_address": "0x876fc5a18d72407b9b153ece5c44d4a20b241109",
+        "escrow_enabled": true
+      }
+    },
+    "US1683936439": {
+      "isin": "US1683936439",
+      "coreledger_isin": "CLBK20260430C67553",
+      "registration_id": "ISIN-REG-00B01251E967",
+      "instrument_type": "NCD",
+      "issuer": "Northern Trust Company",
+      "holder": "SDG Global",
+      "principal": 500000000.0,
+      "currency": "USD",
+      "issue_date": "2026-04-30",
+      "maturity_date": "2026-07-29",
+      "ncd_id": "NTRUST-NCD-500MUSD-90D-20260430-FC673ED5",
+      "coreledger_ref": "CLBK202604305430A0",
+      "deposit_reference": "CLEARSTREAM-NTRUST-NCD-500MUSD-90D-20260430-FC673ED5",
+      "registration_timestamp": "2026-04-30T21:35:32.199885+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "US"
+      },
+      "blockchain_anchor": "88559793692fd531eafe301ca22248451c4177500f16528e017c3c18b3c46f92",
+      "additional_data": {
+        "listing": "Clearstream Banking S.A.",
+        "euroclear_listing": "Euroclear Bank SA/NV",
+        "binance_listing": "Binance Exchange",
+        "okx_listing": "OKX Exchange",
+        "bloomberg_listing": "Bloomberg L.P.",
+        "dtcc_listing": "DTCC",
+        "depository_code": "CEDELULLXXX",
+        "euroclear_code": "MGTCBEBEECL",
+        "dtcc_code": "DTCYUS33XXX",
+        "term_days": 90,
+        "interest_rate": 5.0,
+        "day_count": "ACT/360",
+        "payment_frequency": "AT_MATURITY",
+        "instrument_kore_id": "KORE-NCD-D764A1AD-D41A",
+        "uetr": "c00ec992-a879-4f2a-842b-aaf7b7e9b10e",
+        "escrow_id": "KESF-NTRUST-20260430-150a4333",
+        "immediately_callable": true,
+        "immediately_puttable": true,
+        "coupon_rate": "5.00%",
+        "funding_bank": "JPMorgan Chase Bank, N.A.",
+        "funding_swift": "CHASUS33XXX"
+      },
+      "searchable_identifiers": {
+        "isin": "US1683936439",
+        "cusip": "168393643",
+        "ncd_id": "NTRUST-NCD-500MUSD-90D-20260430-FC673ED5",
+        "instrument_kore_id": "KORE-NCD-D764A1AD-D41A",
+        "clearstream_code": "CEDELULLXXX",
+        "euroclear_code": "MGTCBEBEECL",
+        "dtcc_code": "DTCYUS33XXX",
+        "binance": "BIN-US1683936439",
+        "okx": "OKX-US1683936439",
+        "bloomberg": "US1683936439",
+        "listing": "Clearstream Banking S.A.",
+        "euroclear": "ECL-US1683936439",
+        "clearstream": "CLEARSTREAM-NTRUST-NCD-500MUSD-90D-20260430-FC673ED5",
+        "cins": "SA0E5CB13"
+      },
+      "globally_searchable": true,
+      "tokenization": {
+        "available": true,
+        "exchanges": [
+          "BINANCE",
+          "OKX",
+          "KORENET_DEX"
+        ],
+        "token_standard": "ERC-1400",
+        "smart_contract": "0x8A791620dd6260079BF849Dc5567aDC3F2FdC318",
+        "token_symbol": "US1683",
+        "tokenized": true,
+        "smart_contract_name": "CentralBankEscrow",
+        "smart_contract_address": "0x8A791620dd6260079BF849Dc5567aDC3F2FdC318",
         "escrow_enabled": true
       }
     }
