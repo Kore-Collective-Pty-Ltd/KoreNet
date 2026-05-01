@@ -58,6 +58,12 @@ env:
     value: http://+:8080
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
+  - name: MonetaryLayer__V2Address
+    value: '0x95401dc811bb5740090279Ba06cfA8fcF6113778'
+  - name: MonetaryLayer__KoreStableV2Address
+    value: '0x851356ae760d987E095750cCeb3bC6014560891C'
+  - name: MonetaryLayer__KoreSovereignV2Address
+    value: '0xf5059a5D33d5853360D16C683c16e67980206f36'
   - name: NO_MOCKS
     value: 'true'
   - name: NO_STUBS
