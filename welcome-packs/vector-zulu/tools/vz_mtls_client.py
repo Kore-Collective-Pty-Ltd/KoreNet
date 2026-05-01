@@ -86,11 +86,16 @@ def _lick_key_bytes() -> bytes:
     try:
         return base64.b64decode(LICK_KEY_B64, validate=True)
     except Exception:
+        print(
+            "WARNING: LICK key is not valid base64; falling back to raw UTF-8 encoding. "
+            "Verify KORE-LICK-HMAC-KEY in Key Vault is base64-encoded.",
+            file=sys.stderr,
+        )
         return LICK_KEY_B64.encode("utf-8")
 
 
 def canonicalize(payload: str) -> str:
-    """Compact JSON canonicalisation (no whitespace, sorted keys)."""
+    """Compact JSON canonicalisation (no whitespace, preserves key order)."""
     try:
         obj = json.loads(payload)
         return json.dumps(obj, separators=(",", ":"), sort_keys=False)
