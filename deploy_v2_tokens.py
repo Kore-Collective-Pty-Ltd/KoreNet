@@ -56,7 +56,7 @@ def deploy(w3: Web3, artifact: dict, *ctor_args) -> str:
         "from":     DEPLOYER,
         "nonce":    w3.eth.get_transaction_count(DEPLOYER),
         "gas":      3_000_000,
-        "gasPrice": 0,
+        "gasPrice": w3.eth.gas_price,
         "chainId":  CHAIN_ID,
     })
     signed  = w3.eth.account.sign_transaction(tx, DEPLOYER_KEY)
