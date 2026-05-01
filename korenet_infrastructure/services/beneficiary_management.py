@@ -2,12 +2,15 @@
 Beneficiary Management - Round 11 Feature 6.
 CRUD for beneficiary profiles with validation, deduplication.
 """
+
 from __future__ import annotations
+
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
+
 
 class BeneficiaryStatus(Enum):
     ACTIVE = "ACTIVE"
@@ -15,10 +18,12 @@ class BeneficiaryStatus(Enum):
     BLOCKED = "BLOCKED"
     PENDING_VERIFICATION = "PENDING_VERIFICATION"
 
+
 class BeneficiaryType(Enum):
     INDIVIDUAL = "INDIVIDUAL"
     BUSINESS = "BUSINESS"
     GOVERNMENT = "GOVERNMENT"
+
 
 @dataclass
 class Beneficiary:
@@ -40,37 +45,103 @@ class Beneficiary:
     last_payment_at: str = ""
     payment_count: int = 0
     total_paid_zar: float = 0.0
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     updated_at: str = ""
+    crm_contact_id: str = ""
+
     def to_dict(self) -> Dict[str, Any]:
-        return {"beneficiary_id": self.beneficiary_id, "name": self.name, "account_number": self.account_number, "bic": self.bic, "bank_name": self.bank_name, "beneficiary_type": self.beneficiary_type.value, "status": self.status.value, "country": self.country, "currency": self.currency, "tenant_id": self.tenant_id, "screening_status": self.screening_status, "payment_count": self.payment_count, "total_paid_zar": round(self.total_paid_zar, 2), "created_at": self.created_at}
+        d = {
+            "beneficiary_id": self.beneficiary_id,
+            "name": self.name,
+            "account_number": self.account_number,
+            "bic": self.bic,
+            "bank_name": self.bank_name,
+            "beneficiary_type": self.beneficiary_type.value,
+            "status": self.status.value,
+            "country": self.country,
+            "currency": self.currency,
+            "tenant_id": self.tenant_id,
+            "screening_status": self.screening_status,
+            "payment_count": self.payment_count,
+            "total_paid_zar": round(self.total_paid_zar, 2),
+            "created_at": self.created_at,
+        }
+        if self.crm_contact_id:
+            d["crm_contact_id"] = self.crm_contact_id
+        return d
+
 
 class BeneficiaryManager:
     """Manages beneficiary profiles with validation and deduplication."""
+
     def __init__(self) -> None:
         self._beneficiaries: Dict[str, Beneficiary] = {}
         self._initialized_at = datetime.now(timezone.utc).isoformat()
 
-    def create_beneficiary(self, name: str, account_number: str, bic: str = "", bank_name: str = "", branch_code: str = "", beneficiary_type: str = "INDIVIDUAL", country: str = "ZA", email: str = "", phone: str = "", tenant_id: str = "") -> Beneficiary:
+    def create_beneficiary(
+        self,
+        name: str,
+        account_number: str,
+        bic: str = "",
+        bank_name: str = "",
+        branch_code: str = "",
+        beneficiary_type: str = "INDIVIDUAL",
+        country: str = "ZA",
+        email: str = "",
+        phone: str = "",
+        tenant_id: str = "",
+    ) -> Beneficiary:
         for b in self._beneficiaries.values():
-            if b.account_number == account_number and b.bic == bic and b.tenant_id == tenant_id:
-                raise ValueError(f"Beneficiary with account {account_number} and BIC {bic} already exists")
-        ben = Beneficiary(name=name, account_number=account_number, bic=bic, bank_name=bank_name, branch_code=branch_code, beneficiary_type=BeneficiaryType(beneficiary_type), country=country, email=email, phone=phone, tenant_id=tenant_id)
+            if (
+                b.account_number == account_number
+                and b.bic == bic
+                and b.tenant_id == tenant_id
+            ):
+                raise ValueError(
+                    f"Beneficiary with account {account_number} and BIC {bic} already exists"
+                )
+        ben = Beneficiary(
+            name=name,
+            account_number=account_number,
+            bic=bic,
+            bank_name=bank_name,
+            branch_code=branch_code,
+            beneficiary_type=BeneficiaryType(beneficiary_type),
+            country=country,
+            email=email,
+            phone=phone,
+            tenant_id=tenant_id,
+        )
         self._beneficiaries[ben.beneficiary_id] = ben
         return ben
 
-    def update_beneficiary(self, beneficiary_id: str, name: Optional[str] = None, email: Optional[str] = None, phone: Optional[str] = None, status: Optional[str] = None) -> Beneficiary:
-        if beneficiary_id not in self._beneficiaries: raise ValueError(f"Beneficiary {beneficiary_id} not found")
+    def update_beneficiary(
+        self,
+        beneficiary_id: str,
+        name: Optional[str] = None,
+        email: Optional[str] = None,
+        phone: Optional[str] = None,
+        status: Optional[str] = None,
+    ) -> Beneficiary:
+        if beneficiary_id not in self._beneficiaries:
+            raise ValueError(f"Beneficiary {beneficiary_id} not found")
         ben = self._beneficiaries[beneficiary_id]
-        if name is not None: ben.name = name
-        if email is not None: ben.email = email
-        if phone is not None: ben.phone = phone
-        if status is not None: ben.status = BeneficiaryStatus(status)
+        if name is not None:
+            ben.name = name
+        if email is not None:
+            ben.email = email
+        if phone is not None:
+            ben.phone = phone
+        if status is not None:
+            ben.status = BeneficiaryStatus(status)
         ben.updated_at = datetime.now(timezone.utc).isoformat()
         return ben
 
     def record_payment(self, beneficiary_id: str, amount_zar: float) -> Beneficiary:
-        if beneficiary_id not in self._beneficiaries: raise ValueError(f"Beneficiary {beneficiary_id} not found")
+        if beneficiary_id not in self._beneficiaries:
+            raise ValueError(f"Beneficiary {beneficiary_id} not found")
         ben = self._beneficiaries[beneficiary_id]
         ben.payment_count += 1
         ben.total_paid_zar += amount_zar
@@ -78,33 +149,87 @@ class BeneficiaryManager:
         return ben
 
     def block_beneficiary(self, beneficiary_id: str) -> Beneficiary:
-        if beneficiary_id not in self._beneficiaries: raise ValueError(f"Beneficiary {beneficiary_id} not found")
+        if beneficiary_id not in self._beneficiaries:
+            raise ValueError(f"Beneficiary {beneficiary_id} not found")
         self._beneficiaries[beneficiary_id].status = BeneficiaryStatus.BLOCKED
         return self._beneficiaries[beneficiary_id]
 
     def delete_beneficiary(self, beneficiary_id: str) -> Beneficiary:
-        if beneficiary_id not in self._beneficiaries: raise ValueError(f"Beneficiary {beneficiary_id} not found")
+        if beneficiary_id not in self._beneficiaries:
+            raise ValueError(f"Beneficiary {beneficiary_id} not found")
         return self._beneficiaries.pop(beneficiary_id)
 
     def get_beneficiary(self, beneficiary_id: str) -> Optional[Beneficiary]:
         return self._beneficiaries.get(beneficiary_id)
 
-    def search_beneficiaries(self, name: Optional[str] = None, account_number: Optional[str] = None, bic: Optional[str] = None, tenant_id: Optional[str] = None, status: Optional[str] = None) -> List[Beneficiary]:
+    def search_beneficiaries(
+        self,
+        name: Optional[str] = None,
+        account_number: Optional[str] = None,
+        bic: Optional[str] = None,
+        tenant_id: Optional[str] = None,
+        status: Optional[str] = None,
+    ) -> List[Beneficiary]:
         results = list(self._beneficiaries.values())
-        if name: results = [b for b in results if name.lower() in b.name.lower()]
-        if account_number: results = [b for b in results if b.account_number == account_number]
-        if bic: results = [b for b in results if b.bic == bic]
-        if tenant_id: results = [b for b in results if b.tenant_id == tenant_id]
+        if name:
+            results = [b for b in results if name.lower() in b.name.lower()]
+        if account_number:
+            results = [b for b in results if b.account_number == account_number]
+        if bic:
+            results = [b for b in results if b.bic == bic]
+        if tenant_id:
+            results = [b for b in results if b.tenant_id == tenant_id]
         if status:
             try:
                 s = BeneficiaryStatus(status)
                 results = [b for b in results if b.status == s]
-            except ValueError: pass
+            except ValueError:
+                pass
         return sorted(results, key=lambda b: b.created_at, reverse=True)
 
     def list_beneficiaries(self, tenant_id: Optional[str] = None) -> List[Beneficiary]:
         return self.search_beneficiaries(tenant_id=tenant_id)
 
+    def link_crm_contact(self, beneficiary_id: str, crm_contact_id: str) -> Beneficiary:
+        if beneficiary_id not in self._beneficiaries:
+            raise ValueError(f"Beneficiary {beneficiary_id} not found")
+        self._beneficiaries[beneficiary_id].crm_contact_id = crm_contact_id
+        self._beneficiaries[beneficiary_id].updated_at = datetime.now(
+            timezone.utc
+        ).isoformat()
+        return self._beneficiaries[beneficiary_id]
+
+    def unlink_crm_contact(self, beneficiary_id: str) -> Beneficiary:
+        if beneficiary_id not in self._beneficiaries:
+            raise ValueError(f"Beneficiary {beneficiary_id} not found")
+        self._beneficiaries[beneficiary_id].crm_contact_id = ""
+        self._beneficiaries[beneficiary_id].updated_at = datetime.now(
+            timezone.utc
+        ).isoformat()
+        return self._beneficiaries[beneficiary_id]
+
+    def get_beneficiaries_by_crm_contact(
+        self, crm_contact_id: str
+    ) -> List[Beneficiary]:
+        return [
+            b
+            for b in self._beneficiaries.values()
+            if b.crm_contact_id == crm_contact_id
+        ]
+
     def get_dashboard(self) -> Dict[str, Any]:
         all_ben = list(self._beneficiaries.values())
-        return {"total_beneficiaries": len(all_ben), "active": sum(1 for b in all_ben if b.status == BeneficiaryStatus.ACTIVE), "blocked": sum(1 for b in all_ben if b.status == BeneficiaryStatus.BLOCKED), "pending_verification": sum(1 for b in all_ben if b.status == BeneficiaryStatus.PENDING_VERIFICATION), "total_payments": sum(b.payment_count for b in all_ben), "total_paid_zar": round(sum(b.total_paid_zar for b in all_ben), 2), "unique_tenants": len(set(b.tenant_id for b in all_ben if b.tenant_id)), "initialized_at": self._initialized_at}
+        crm_linked = sum(1 for b in all_ben if b.crm_contact_id)
+        return {
+            "total_beneficiaries": len(all_ben),
+            "active": sum(1 for b in all_ben if b.status == BeneficiaryStatus.ACTIVE),
+            "blocked": sum(1 for b in all_ben if b.status == BeneficiaryStatus.BLOCKED),
+            "pending_verification": sum(
+                1 for b in all_ben if b.status == BeneficiaryStatus.PENDING_VERIFICATION
+            ),
+            "total_payments": sum(b.payment_count for b in all_ben),
+            "total_paid_zar": round(sum(b.total_paid_zar for b in all_ben), 2),
+            "unique_tenants": len(set(b.tenant_id for b in all_ben if b.tenant_id)),
+            "crm_linked_beneficiaries": crm_linked,
+            "initialized_at": self._initialized_at,
+        }
