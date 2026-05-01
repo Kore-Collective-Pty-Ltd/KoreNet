@@ -11,24 +11,24 @@ service DatabaseService {
     rpc GetTransaction(GetTransactionRequest) returns (TransactionResponse);
     rpc UpdateTransactionStatus(UpdateStatusRequest) returns (StatusResponse);
     rpc ListTransactions(ListTransactionsRequest) returns (TransactionListResponse);
-    
+
     // Settlement operations
     rpc CreateSettlement(SettlementRequest) returns (SettlementResponse);
     rpc GetSettlement(GetSettlementRequest) returns (SettlementResponse);
     rpc UpdateSettlementStatus(UpdateSettlementStatusRequest) returns (StatusResponse);
-    
+
     // Audit operations
     rpc CreateAuditEvent(AuditEventRequest) returns (StatusResponse);
     rpc GetAuditTrail(AuditTrailRequest) returns (AuditTrailResponse);
-    
+
     // Compliance operations
     rpc RunComplianceCheck(ComplianceCheckRequest) returns (ComplianceCheckResponse);
     rpc GetComplianceReport(ComplianceReportRequest) returns (ComplianceReportResponse);
-    
+
     // KRPT operations
     rpc TriggerKRPT(KRPTTriggerRequest) returns (StatusResponse);
     rpc GetKRPTStatus(KRPTStatusRequest) returns (KRPTStatusResponse);
-    
+
     // Health check
     rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
 }
@@ -72,6 +72,9 @@ message ListTransactionsRequest {
     string status_filter = 3;
     string date_from = 4;
     string date_to = 5;
+    string account_filter = 6;
+    string reference_filter = 7;
+    string sender_filter = 8;
 }
 
 message TransactionListResponse {
