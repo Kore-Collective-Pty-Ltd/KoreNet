@@ -22,6 +22,16 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+try:
+    from korenet_infrastructure.middleware.event_bus_singleton import (
+        _publish as _eb_publish,
+    )
+except ImportError:
+
+    def _eb_publish(topic: str, payload: dict) -> None:
+        pass
+
+
 logger = logging.getLogger("korenet.ecosystem_hardening")
 
 VERSION = "7.7.7"
@@ -39,9 +49,7 @@ def _seal(data: str) -> str:
 # EventBus Payment Error Routing
 # ---------------------------------------------------------------------------
 
-from korenet_infrastructure.services.error_event_bus import (
-    PAYMENT_ERROR_CATEGORIES,
-)
+from korenet_infrastructure.services.error_event_bus import PAYMENT_ERROR_CATEGORIES
 
 TEAMS_ERROR_CHANNELS = {
     "payment-errors": "Payment Errors Queue — all payment failures route here",
@@ -386,6 +394,17 @@ class EcosystemProductionHardening:
         self._init_registries()
         self._init_accreditations()
         self.initialized = True
+
+        _eb_publish(
+            "control-plane-events",
+            {
+                "event_type": "ECOSYSTEM_HARDENED",
+                "system_id": self.system_id,
+                "components_armed": len(self.components),
+                "eventbus_topics": len(EVENTBUS_TOPICS),
+                "version": self.version,
+            },
+        )
 
         return {
             "status": "ECOSYSTEM_HARDENED",
@@ -760,6 +779,23 @@ class EcosystemProductionHardening:
         )
         event.seal_hash = _seal(f"{event.error_id}:{event.category}:{event.timestamp}")
         self.payment_errors.append(event)
+
+        _eb_publish(
+            event.eventbus_topic,
+            {
+                "event_type": "PAYMENT_ERROR",
+                "error_id": event.error_id,
+                "category": category,
+                "severity": severity,
+                "service_name": service_name,
+                "operation": operation,
+                "error_message": error_message,
+                "transaction_id": transaction_id,
+                "corridor": corridor,
+                "teams_channel": teams_channel,
+                "version": self.version,
+            },
+        )
 
         # Log — never silent
         logger.error(

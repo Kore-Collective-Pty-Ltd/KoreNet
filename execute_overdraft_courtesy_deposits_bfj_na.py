@@ -102,10 +102,12 @@ TRANSFER_API_URL = os.getenv("TRANSFER_API_URL", f"{API_BASE_URL}/api/transfer")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
-    os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")),
+    os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    ),
 )
 if not LICK_HMAC_SECRET:
-    LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "")
+    LICK_HMAC_SECRET = os.environ["JWT_SECRET"]
 
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"

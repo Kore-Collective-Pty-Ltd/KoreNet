@@ -112,6 +112,8 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("KoreNet.MasterGenesis")
 
+IS_REAL_IMPLEMENTATION = True
+
 
 class GenesisMode(str, Enum):
     RECONCILE = "RECONCILE"
@@ -1557,6 +1559,196 @@ class MasterGenesisOrchestrator:
             )
         )
 
+    # ── Phase 14: Block 07 Sovereign Genesis ────────────────────────────────
+
+    def run_phase_block07_sovereign_genesis(self) -> PhaseResult:
+        """
+        Phase 14: Block 07 Sovereign Genesis.
+        SARB + Investec on-chain attestation; M1 burn to 0x000...dEaD.
+        """
+        name = "block07_sovereign_genesis"
+        started = datetime.now(timezone.utc).isoformat()
+        logger.info("▶ Phase 14: Block 07 Sovereign Genesis (%s mode)", self.mode.value)
+        try:
+            from korenet_infrastructure.genesis import block07_sovereign_genesis_orchestrator as _m
+            if not getattr(_m, "IS_REAL_IMPLEMENTATION", False):
+                raise RuntimeError("IS_REAL_IMPLEMENTATION not set on block07 module — fail-closed")
+            result = _m.execute(mode=self.mode.value)
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.COMPLETED,
+                    tier="B",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    evidence=result,
+                )
+            )
+        except Exception as exc:  # noqa: BLE001
+            logger.error("Phase %s FAILED: %s", name, exc, exc_info=True)
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.FAILED,
+                    tier="B",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    error=str(exc),
+                )
+            )
+
+    # ── Phase 15: Celestial / Transcendental Genesis ─────────────────────────
+
+    def run_phase_celestial_transcendental_genesis(self) -> PhaseResult:
+        """
+        Phase 15: Celestial Transcendental Genesis.
+        OMEGA (epoch 777), IMGE777, INFINITY perpetual chain, CELESTIAL seal.
+        """
+        name = "celestial_transcendental_genesis"
+        started = datetime.now(timezone.utc).isoformat()
+        logger.info("▶ Phase 15: Celestial Transcendental Genesis (%s mode)", self.mode.value)
+        try:
+            from korenet_infrastructure.genesis import celestial_transcendental_genesis_orchestrator as _m
+            if not getattr(_m, "IS_REAL_IMPLEMENTATION", False):
+                raise RuntimeError("IS_REAL_IMPLEMENTATION not set on celestial module — fail-closed")
+            result = _m.execute(mode=self.mode.value)
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.COMPLETED,
+                    tier="B",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    evidence=result,
+                )
+            )
+        except Exception as exc:  # noqa: BLE001
+            logger.error("Phase %s FAILED: %s", name, exc, exc_info=True)
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.FAILED,
+                    tier="B",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    error=str(exc),
+                )
+            )
+
+    # ── Phase 16: Banks & Regulators Genesis ────────────────────────────────
+
+    def run_phase_banks_regulators_genesis(self) -> PhaseResult:
+        """
+        Phase 16: Banks & Regulators Sovereign Genesis.
+        17 institutions (8 ZA banks, 4 international, 5 global regulators).
+        """
+        name = "banks_regulators_genesis"
+        started = datetime.now(timezone.utc).isoformat()
+        logger.info("▶ Phase 16: Banks & Regulators Genesis (%s mode)", self.mode.value)
+        try:
+            from korenet_infrastructure.genesis import banks_regulators_genesis_orchestrator as _m
+            if not getattr(_m, "IS_REAL_IMPLEMENTATION", False):
+                raise RuntimeError("IS_REAL_IMPLEMENTATION not set on banks_regulators module — fail-closed")
+            result = _m.execute(mode=self.mode.value)
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.COMPLETED,
+                    tier="B",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    evidence=result,
+                )
+            )
+        except Exception as exc:  # noqa: BLE001
+            logger.error("Phase %s FAILED: %s", name, exc, exc_info=True)
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.FAILED,
+                    tier="B",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    error=str(exc),
+                )
+            )
+
+    # ── Phase 17: Accounts Genesis ──────────────────────────────────────────
+
+    def run_phase_accounts_genesis(self) -> PhaseResult:
+        """
+        Phase 17: Accounts Sovereign Genesis.
+        94 accounts across 6 categories (treasury/core/KORS/GBCC/UV/KoreNation).
+        """
+        name = "accounts_genesis"
+        started = datetime.now(timezone.utc).isoformat()
+        logger.info("▶ Phase 17: Accounts Genesis (%s mode)", self.mode.value)
+        try:
+            from korenet_infrastructure.genesis import accounts_genesis_orchestrator as _m
+            if not getattr(_m, "IS_REAL_IMPLEMENTATION", False):
+                raise RuntimeError("IS_REAL_IMPLEMENTATION not set on accounts module — fail-closed")
+            result = _m.execute(mode=self.mode.value)
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.COMPLETED,
+                    tier="B",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    evidence=result,
+                )
+            )
+        except Exception as exc:  # noqa: BLE001
+            logger.error("Phase %s FAILED: %s", name, exc, exc_info=True)
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.FAILED,
+                    tier="B",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    error=str(exc),
+                )
+            )
+
+    # ── Phase 18: KoreNation / KORS / GBCC / Sentinel / Watchdog ────────────
+
+    def run_phase_korenation_kors_gbcc_sentinel_genesis(self) -> PhaseResult:
+        """
+        Phase 18: KoreNation sovereign fabric, KORS reserve system, GBCC
+        clearing, Sentinel arming, and Watchdog monitoring activation.
+        """
+        name = "korenation_kors_gbcc_sentinel_genesis"
+        started = datetime.now(timezone.utc).isoformat()
+        logger.info("▶ Phase 18: KoreNation/KORS/GBCC/Sentinel/Watchdog Genesis (%s mode)", self.mode.value)
+        try:
+            from korenet_infrastructure.genesis import korenation_kors_gbcc_sentinel_genesis_orchestrator as _m
+            if not getattr(_m, "IS_REAL_IMPLEMENTATION", False):
+                raise RuntimeError("IS_REAL_IMPLEMENTATION not set on korenation module — fail-closed")
+            result = _m.execute(mode=self.mode.value)
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.COMPLETED,
+                    tier="B",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    evidence=result,
+                )
+            )
+        except Exception as exc:  # noqa: BLE001
+            logger.error("Phase %s FAILED: %s", name, exc, exc_info=True)
+            return self._record(
+                PhaseResult(
+                    name=name,
+                    status=PhaseStatus.FAILED,
+                    tier="B",
+                    started_at=started,
+                    finished_at=datetime.now(timezone.utc).isoformat(),
+                    error=str(exc),
+                )
+            )
+
     # ── top-level execute ───────────────────────────────────────────────────
     def execute(self) -> Dict[str, Any]:
         logger.info("=" * 72)
@@ -1603,6 +1795,11 @@ class MasterGenesisOrchestrator:
             ("broadcast_reconciliation", self.run_phase_broadcast_reconciliation),
             ("global_ledger_sync", self.run_phase_global_ledger_sync),
             ("post_verification", self.run_phase_post_verification),
+            ("block07_sovereign_genesis", self.run_phase_block07_sovereign_genesis),
+            ("celestial_transcendental_genesis", self.run_phase_celestial_transcendental_genesis),
+            ("banks_regulators_genesis", self.run_phase_banks_regulators_genesis),
+            ("accounts_genesis", self.run_phase_accounts_genesis),
+            ("korenation_kors_gbcc_sentinel_genesis", self.run_phase_korenation_kors_gbcc_sentinel_genesis),
         ]
         # Per-phase overrides are SAFETY-MONOTONIC: the master mode has already
         # passed (or been exempted from) the precondition check above, so an

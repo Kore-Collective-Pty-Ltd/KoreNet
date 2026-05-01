@@ -11,6 +11,7 @@ using Common.Fabric.Services;
 using Common.Fabric.Messaging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Configuration;
 
 namespace Common.Fabric.SettlementTruth
 {
@@ -106,23 +107,29 @@ namespace Common.Fabric.SettlementTruth
         private readonly ILickSigner _lickSigner;
         private readonly IMessageBus _messageBus;
         private readonly IKoreIdService _koreIdService;
-
-        // In-memory storage for demonstration - in production this would be database-backed
-        private static readonly Dictionary<string, LedgerTransaction> _transactions = new();
-        private static readonly object _lock = new();
+        private readonly ISettlementTruthStateRepository _stateRepository;
+        private readonly IConfiguration _configuration;
 
         public CreditDebitLedgerService(
             ILogger<CreditDebitLedgerService> logger,
             IAuditTrail auditTrail,
             ILickSigner lickSigner,
             IMessageBus messageBus,
-            IKoreIdService koreIdService)
+            IKoreIdService koreIdService,
+            ISettlementTruthStateRepository stateRepository,
+            IConfiguration configuration)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _lickSigner = lickSigner;
             _messageBus = messageBus;
             _koreIdService = koreIdService;
+            _stateRepository = stateRepository;
+            _configuration = configuration;
+
+            SettlementTruthProductionGuard.EnsurePersistentStoreConfigured(
+                _configuration,
+                nameof(CreditDebitLedgerService));
         }
 
         public async Task<LedgerTransactionResult> CreateLedgerTransactionAsync(
@@ -159,10 +166,7 @@ namespace Common.Fabric.SettlementTruth
             );
             transaction.LedgerEntries.AddRange(l1Entries);
 
-            lock (_lock)
-            {
-                _transactions[request.KoreId] = transaction;
-            }
+            await _stateRepository.SetLedgerTransactionAsync(transaction, ct);
 
             // Publish to message bus
             await _messageBus.PublishAsync("ledger-transaction-created", new
@@ -209,43 +213,40 @@ namespace Common.Fabric.SettlementTruth
             string koreId,
             CancellationToken ct = default)
         {
-
-            lock (_lock)
+            var transaction = await _stateRepository.GetLedgerTransactionAsync(koreId, ct);
+            if (transaction == null)
             {
-                if (!_transactions.TryGetValue(koreId, out var transaction))
-                {
-                    return new CreditDebitStatus
-                    {
-                        KoreId = koreId,
-                        Found = false
-                    };
-                }
-
-                var totalDebits = transaction.LedgerEntries
-                    .Where(e => e.EntryType == EntryTypeEnum.DEBIT)
-                    .Sum(e => e.Amount);
-
-                var totalCredits = transaction.LedgerEntries
-                    .Where(e => e.EntryType == EntryTypeEnum.CREDIT)
-                    .Sum(e => e.Amount);
-
                 return new CreditDebitStatus
                 {
                     KoreId = koreId,
-                    Found = true,
-                    TransactionId = transaction.TransactionId,
-                    Uetr = transaction.Uetr,
-                    Amount = transaction.Amount,
-                    Currency = transaction.Currency,
-                    CurrentLayer = transaction.CurrentLayer,
-                    ApoState = transaction.ApoState,
-                    TotalDebits = totalDebits,
-                    TotalCredits = totalCredits,
-                    IsBalanced = totalDebits == totalCredits,
-                    EntryCount = transaction.LedgerEntries.Count,
-                    LayerSummary = GetLayerSummary(transaction)
+                    Found = false
                 };
             }
+
+            var totalDebits = transaction.LedgerEntries
+                .Where(e => e.EntryType == EntryTypeEnum.DEBIT)
+                .Sum(e => e.Amount);
+
+            var totalCredits = transaction.LedgerEntries
+                .Where(e => e.EntryType == EntryTypeEnum.CREDIT)
+                .Sum(e => e.Amount);
+
+            return new CreditDebitStatus
+            {
+                KoreId = koreId,
+                Found = true,
+                TransactionId = transaction.TransactionId,
+                Uetr = transaction.Uetr,
+                Amount = transaction.Amount,
+                Currency = transaction.Currency,
+                CurrentLayer = transaction.CurrentLayer,
+                ApoState = transaction.ApoState,
+                TotalDebits = totalDebits,
+                TotalCredits = totalCredits,
+                IsBalanced = totalDebits == totalCredits,
+                EntryCount = transaction.LedgerEntries.Count,
+                LayerSummary = GetLayerSummary(transaction)
+            };
         }
 
         public async Task<LayerProgressionResult> ProgressToNextLayerAsync(
@@ -254,17 +255,14 @@ namespace Common.Fabric.SettlementTruth
         {
             _logger.LogInformation("Progressing transaction {KoreId} to next layer", koreId);
 
-            LedgerTransaction transaction;
-            lock (_lock)
+            var transaction = await _stateRepository.GetLedgerTransactionAsync(koreId, ct);
+            if (transaction == null)
             {
-                if (!_transactions.TryGetValue(koreId, out transaction!))
+                return new LayerProgressionResult
                 {
-                    return new LayerProgressionResult
-                    {
-                        Success = false,
-                        ErrorMessage = $"Transaction {koreId} not found"
-                    };
-                }
+                    Success = false,
+                    ErrorMessage = $"Transaction {koreId} not found"
+                };
             }
 
             var previousLayer = transaction.CurrentLayer;
@@ -350,6 +348,7 @@ namespace Common.Fabric.SettlementTruth
 
             transaction.LedgerEntries.AddRange(newEntries);
             transaction.UpdatedAt = DateTime.UtcNow;
+            await _stateRepository.SetLedgerTransactionAsync(transaction, ct);
 
             // Publish progression event
             await _messageBus.PublishAsync("ledger-layer-progressed", new
@@ -396,72 +395,67 @@ namespace Common.Fabric.SettlementTruth
             string koreId,
             CancellationToken ct = default)
         {
-
-            lock (_lock)
+            var transaction = await _stateRepository.GetLedgerTransactionAsync(koreId, ct);
+            if (transaction == null)
             {
-                if (!_transactions.TryGetValue(koreId, out var transaction))
-                {
-                    return new CreditDebitLedgerTrace
-                    {
-                        KoreId = koreId,
-                        Found = false
-                    };
-                }
-
-                var trace = new CreditDebitLedgerTrace
+                return new CreditDebitLedgerTrace
                 {
                     KoreId = koreId,
-                    Found = true,
-                    TransactionId = transaction.TransactionId,
-                    Uetr = transaction.Uetr,
-                    Amount = transaction.Amount,
-                    Currency = transaction.Currency,
-                    SourceAccount = transaction.SourceAccount,
-                    SourceBank = transaction.SourceBank,
-                    BeneficiaryAccount = transaction.BeneficiaryAccount,
-                    BeneficiaryBank = transaction.BeneficiaryBank,
-                    BeneficiaryName = transaction.BeneficiaryName,
-                    CurrentLayer = transaction.CurrentLayer,
-                    ApoState = transaction.ApoState,
-                    CreatedAt = transaction.CreatedAt,
-                    UpdatedAt = transaction.UpdatedAt,
-                    Entries = transaction.LedgerEntries,
-                    LayerBreakdown = new Dictionary<string, LayerBreakdown>()
+                    Found = false
                 };
-
-                // Group entries by layer
-                foreach (var layer in Enum.GetValues<LedgerLayerType>())
-                {
-                    var layerEntries = transaction.LedgerEntries
-                        .Where(e => e.Layer == layer)
-                        .ToList();
-
-                    if (layerEntries.Any())
-                    {
-                        trace.LayerBreakdown[layer.ToString()] = new LayerBreakdown
-                        {
-                            Layer = layer,
-                            LayerName = GetLayerName(layer),
-                            Entries = layerEntries,
-                            TotalDebits = layerEntries.Where(e => e.EntryType == EntryTypeEnum.DEBIT).Sum(e => e.Amount),
-                            TotalCredits = layerEntries.Where(e => e.EntryType == EntryTypeEnum.CREDIT).Sum(e => e.Amount),
-                            IsBalanced = layerEntries.Where(e => e.EntryType == EntryTypeEnum.DEBIT).Sum(e => e.Amount) ==
-                                        layerEntries.Where(e => e.EntryType == EntryTypeEnum.CREDIT).Sum(e => e.Amount)
-                        };
-                    }
-                }
-
-                // Calculate totals
-                trace.TotalDebits = transaction.LedgerEntries
-                    .Where(e => e.EntryType == EntryTypeEnum.DEBIT)
-                    .Sum(e => e.Amount);
-                trace.TotalCredits = transaction.LedgerEntries
-                    .Where(e => e.EntryType == EntryTypeEnum.CREDIT)
-                    .Sum(e => e.Amount);
-                trace.IsBalanced = trace.TotalDebits == trace.TotalCredits;
-
-                return trace;
             }
+
+            var trace = new CreditDebitLedgerTrace
+            {
+                KoreId = koreId,
+                Found = true,
+                TransactionId = transaction.TransactionId,
+                Uetr = transaction.Uetr,
+                Amount = transaction.Amount,
+                Currency = transaction.Currency,
+                SourceAccount = transaction.SourceAccount,
+                SourceBank = transaction.SourceBank,
+                BeneficiaryAccount = transaction.BeneficiaryAccount,
+                BeneficiaryBank = transaction.BeneficiaryBank,
+                BeneficiaryName = transaction.BeneficiaryName,
+                CurrentLayer = transaction.CurrentLayer,
+                ApoState = transaction.ApoState,
+                CreatedAt = transaction.CreatedAt,
+                UpdatedAt = transaction.UpdatedAt,
+                Entries = transaction.LedgerEntries,
+                LayerBreakdown = new Dictionary<string, LayerBreakdown>()
+            };
+
+            foreach (var layer in Enum.GetValues<LedgerLayerType>())
+            {
+                var layerEntries = transaction.LedgerEntries
+                    .Where(e => e.Layer == layer)
+                    .ToList();
+
+                if (layerEntries.Any())
+                {
+                    trace.LayerBreakdown[layer.ToString()] = new LayerBreakdown
+                    {
+                        Layer = layer,
+                        LayerName = GetLayerName(layer),
+                        Entries = layerEntries,
+                        TotalDebits = layerEntries.Where(e => e.EntryType == EntryTypeEnum.DEBIT).Sum(e => e.Amount),
+                        TotalCredits = layerEntries.Where(e => e.EntryType == EntryTypeEnum.CREDIT).Sum(e => e.Amount),
+                        IsBalanced = layerEntries.Where(e => e.EntryType == EntryTypeEnum.DEBIT).Sum(e => e.Amount) ==
+                                    layerEntries.Where(e => e.EntryType == EntryTypeEnum.CREDIT).Sum(e => e.Amount)
+                    };
+                }
+            }
+
+            trace.TotalDebits = transaction.LedgerEntries
+                .Where(e => e.EntryType == EntryTypeEnum.DEBIT)
+                .Sum(e => e.Amount);
+            trace.TotalCredits = transaction.LedgerEntries
+                .Where(e => e.EntryType == EntryTypeEnum.CREDIT)
+                .Sum(e => e.Amount);
+            trace.IsBalanced = trace.TotalDebits == trace.TotalCredits;
+
+            return trace;
         }
 
         private List<LedgerEntry> CreateLayerEntries(

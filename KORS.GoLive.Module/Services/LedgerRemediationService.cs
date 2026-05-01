@@ -116,7 +116,11 @@ public class LedgerRemediationService : ILedgerRemediationService
                 var discoverResponse = await _httpClient.GetAsync(
                     $"{orchestratorUrl}/api/v1/corridors/{corridor}/remediation/discover/{repairClass}", ct);
 
-                if (!discoverResponse.IsSuccessStatusCode) continue;
+                if (!discoverResponse.IsSuccessStatusCode)
+                {
+                    throw new InvalidOperationException(
+                        $"Repair discovery for class {repairClass} in corridor {corridor} returned HTTP {discoverResponse.StatusCode}.");
+                }
 
                 var content = await discoverResponse.Content.ReadAsStringAsync(ct);
                 var repairItems = JsonSerializer.Deserialize<List<RepairItem>>(content,
@@ -155,14 +159,20 @@ public class LedgerRemediationService : ILedgerRemediationService
                         var repairResponse = await _httpClient.PostAsync(
                             $"{orchestratorUrl}/api/v1/corridors/{corridor}/remediation/execute", repairContent, ct);
 
+                        if (!repairResponse.IsSuccessStatusCode)
+                        {
+                            throw new InvalidOperationException(
+                                $"Repair execution for class {repairClass} in corridor {corridor} returned HTTP {repairResponse.StatusCode}.");
+                        }
+
                         repairs.Add(new RepairAction(
                             RepairId: $"RPR-{Guid.NewGuid():N}",
                             RepairClass: repairClass,
                             Description: item.Description,
                             TransactionId: item.TransactionId,
                             AccountId: item.AccountId,
-                            Success: repairResponse.IsSuccessStatusCode,
-                            ErrorMessage: repairResponse.IsSuccessStatusCode ? null : $"HTTP {repairResponse.StatusCode}",
+                            Success: true,
+                            ErrorMessage: null,
                             ExecutedAt: DateTime.UtcNow));
                     }
                     catch (Exception ex)
@@ -177,16 +187,21 @@ public class LedgerRemediationService : ILedgerRemediationService
                             Success: false,
                             ErrorMessage: ex.Message,
                             ExecutedAt: DateTime.UtcNow));
+                        throw;
                     }
                 }
             }
             catch (HttpRequestException ex)
             {
-                _logger.LogWarning(ex, "[SECTION 9] Orchestrator unreachable for repair class {Class} in corridor {Corridor} — continuing", repairClass, corridor);
+                _logger.LogError(ex, "[SECTION 9] Orchestrator unreachable for repair class {Class} in corridor {Corridor} — FAIL CLOSED", repairClass, corridor);
+                throw new InvalidOperationException(
+                    $"Orchestrator unreachable for repair class {repairClass} in corridor {corridor}.", ex);
             }
             catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
             {
-                _logger.LogWarning(ex, "[SECTION 9] Orchestrator timed out for repair class {Class} in corridor {Corridor} — continuing", repairClass, corridor);
+                _logger.LogError(ex, "[SECTION 9] Orchestrator timed out for repair class {Class} in corridor {Corridor} — FAIL CLOSED", repairClass, corridor);
+                throw new InvalidOperationException(
+                    $"Orchestrator timed out for repair class {repairClass} in corridor {corridor}.", ex);
             }
             catch (Exception ex)
             {
@@ -208,6 +223,12 @@ public class LedgerRemediationService : ILedgerRemediationService
             FailedRepairs: repairs.Count(r => !r.Success),
             ExecutedAt: DateTime.UtcNow,
             LickSignature: lickSignature);
+
+        if (result.FailedRepairs > 0)
+        {
+            throw new InvalidOperationException(
+                $"Ledger remediation failed for corridor {corridor}: {result.FailedRepairs} repairs failed.");
+        }
 
         await _auditTrail.LogAsync("CorridorRemediation", new
         {

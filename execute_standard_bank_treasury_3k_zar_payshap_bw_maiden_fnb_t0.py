@@ -213,7 +213,7 @@ LICK_HMAC_SECRET = os.getenv(
     "LICK__HmacKey", os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_SECRET"))
 )
 JWT_SECRET = os.getenv(
-    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+    "KORENET_JWT_SECRET", os.environ["JWT_SECRET"]
 )
 
 if not KORENET_PROD_TOKEN or not LICK_HMAC_SECRET:

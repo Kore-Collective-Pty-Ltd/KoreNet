@@ -1778,9 +1778,9 @@ class TestRailDispatcher:
         health = dispatcher.health_check()
         assert health["initialized"]
         assert (
-            health["total_connectors"] == 16
-        )  # 7 SA + Wells Fargo + 8 international banks
-        assert health["connected_connectors"] == 16
+            health["total_connectors"] == 22
+        )  # 7 SA + Wells Fargo + 8 international + 6 new (ZIG/Euroclear/Clearstream/Investec/ABSA/FNB)
+        assert health["connected_connectors"] == 22
 
     def test_sa_bank_registry(self):
         assert "SBZAZAJJ" in SA_BANK_REGISTRY
@@ -1885,7 +1885,7 @@ class TestRailDispatcher:
     def test_list_connectors(self):
         dispatcher = self._make_initialized_dispatcher()
         connectors = dispatcher.list_connectors()
-        assert len(connectors) == 16  # 7 SA + Wells Fargo + 8 international
+        assert len(connectors) == 22  # 7 SA + Wells Fargo + 8 international + 6 new (ZIG/Euroclear/Clearstream/Investec/ABSA/FNB)
         assert all(c["connected"] for c in connectors.values())
 
     def test_dispatch_history(self):
@@ -1991,7 +1991,7 @@ class TestInterceptorWithBankingRail:
         d = interceptor.to_dict()
         assert "rail_dispatcher" in d["sub_systems"]
         assert d["sub_systems"]["rail_dispatcher"]["initialized"]
-        assert d["sub_systems"]["rail_dispatcher"]["total_connectors"] == 16
+        assert d["sub_systems"]["rail_dispatcher"]["total_connectors"] == 22
 
 
 # ─── REST API Application Tests ───────────────────────────────────────────────

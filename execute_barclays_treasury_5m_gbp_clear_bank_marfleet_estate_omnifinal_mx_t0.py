@@ -93,7 +93,8 @@ if not LICK_HMAC_KEY:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 if not JWT_SECRET:
     raise RuntimeError(
-        "KoreNet production enforcement: required credential 'JWT_SECRET' is missing (set env var JWT_BEARER). No fallback allowed; aborting fail-closed."
+        "Production enforcement: JWT_SECRET is required. "
+        "No fallback or silent skip allowed in production."
     )
 
 if not WISE_API_TOKEN:

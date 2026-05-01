@@ -35,7 +35,7 @@ WARD_CAPITAL_CONFIG = {
     "currency": "ZAR",
 }
 
-WORKING_JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+WORKING_JWT_SECRET = os.environ["JWT_SECRET"]
 
 
 def get_auth_token():

@@ -30,7 +30,7 @@ public class MultiBotAuthentication : BotFrameworkAuthentication
 
         // Load default (ops bot) credentials
         var defaultAppId = configuration["MicrosoftAppId"] ?? "";
-        var defaultAppPassword = configuration["MicrosoftAppPassword"] ?? "";
+        var defaultAppPassword = ResolveSecret(configuration["MicrosoftAppPassword"]);
         if (!string.IsNullOrEmpty(defaultAppId))
         {
             var auth = CreateAuthInstance(defaultAppId, defaultAppPassword, tenantId, httpClientFactory);
@@ -44,10 +44,10 @@ public class MultiBotAuthentication : BotFrameworkAuthentication
         foreach (var agent in agentsSection.GetChildren())
         {
             var appId = agent["AppId"];
-            var appPassword = agent["AppPassword"];
-            if (!string.IsNullOrEmpty(appId) && !_authInstances.ContainsKey(appId))
+            var appPassword = ResolveSecret(agent["AppPassword"]);
+            if (!string.IsNullOrEmpty(appId) && !string.IsNullOrEmpty(appPassword) && !_authInstances.ContainsKey(appId))
             {
-                _authInstances[appId] = CreateAuthInstance(appId, appPassword ?? "", tenantId, httpClientFactory);
+                _authInstances[appId] = CreateAuthInstance(appId, appPassword, tenantId, httpClientFactory);
                 _logger.LogInformation("Registered bot agent: {AgentName} ({AppId})", agent.Key, appId);
             }
         }
@@ -165,5 +165,22 @@ public class MultiBotAuthentication : BotFrameworkAuthentication
         return claimsIdentity.FindFirst(AuthenticationConstants.AudienceClaim)?.Value
             ?? claimsIdentity.FindFirst("aud")?.Value
             ?? claimsIdentity.FindFirst("appid")?.Value;
+    }
+
+    private static string ResolveSecret(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return string.Empty;
+
+        var trimmed = value.Trim();
+        if (trimmed.StartsWith("${", StringComparison.Ordinal) &&
+            trimmed.EndsWith("}", StringComparison.Ordinal) &&
+            trimmed.Length > 3)
+        {
+            var envVar = trimmed[2..^1];
+            return Environment.GetEnvironmentVariable(envVar) ?? string.Empty;
+        }
+
+        return trimmed;
     }
 }

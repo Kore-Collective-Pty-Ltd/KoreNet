@@ -776,7 +776,7 @@ microservices:
 
 # Database Configuration
 postgresql:
-  enabled: true
+  enabled: false  # Azure PostgreSQL only; do not run PostgreSQL in-cluster
   auth:
     postgresPassword: "${POSTGRES_PASSWORD}"  # Must be overridden from Azure Key Vault at deploy time
     database: korenet

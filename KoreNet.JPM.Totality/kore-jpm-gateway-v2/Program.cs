@@ -9,6 +9,7 @@ using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
 using OpenTelemetry.Trace;
 using OpenTelemetry.Resources;
+using OpenTelemetry.Exporter;
 using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -154,10 +155,11 @@ builder.Services.AddOpenTelemetry()
             .AddAspNetCoreInstrumentation()
             .AddHttpClientInstrumentation()
             .AddGrpcClientInstrumentation()
-            .AddJaegerExporter(options =>
+            .AddOtlpExporter(options =>
             {
-                options.AgentHost = builder.Configuration["Jaeger:Host"] ?? "jaeger-agent.monitoring.svc.cluster.local";
-                options.AgentPort = int.Parse(builder.Configuration["Jaeger:Port"] ?? "6831");
+                var host = builder.Configuration["Jaeger:Host"] ?? "jaeger-collector.monitoring.svc.cluster.local";
+                var otlpPort = builder.Configuration["Jaeger:OtlpPort"] ?? "4317";
+                options.Endpoint = new Uri($"http://{host}:{otlpPort}");
             });
     });
 

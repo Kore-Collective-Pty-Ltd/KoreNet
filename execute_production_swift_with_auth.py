@@ -15,11 +15,13 @@ import requests
 
 # Production credentials from Azure Key Vault
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 ) or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    LICK_HMAC_KEY = os.getenv("JWT_SECRET", "")
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET", ""))
+    LICK_HMAC_KEY = os.environ["JWT_SECRET"]
+JWT_SECRET = os.getenv(
+    "KORENET_JWT_SECRET", os.environ["JWT_SECRET"]
+)
 if not JWT_SECRET:
     pass  # JWT_SECRET fallback
 

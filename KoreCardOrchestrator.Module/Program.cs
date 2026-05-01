@@ -45,9 +45,7 @@ if (!string.IsNullOrEmpty(connectionString))
 }
 else
 {
-    // Fallback to in-memory service (ephemeral, for development/testing only)
-    builder.Services.AddSingleton<ICardOrchestrationService, CardOrchestrationService>();
-    Console.WriteLine("WARNING: No database connection string configured. Using in-memory storage (ephemeral).");
+    throw new InvalidOperationException("FATAL: No database connection string configured. Refusing to start with in-memory storage. Set PostgresConnection or ConnectionStrings__KoreNetDb.");
 }
 
 builder.Services.AddScoped<IUniversalCardOrchestrator, UniversalCardOrchestrator>();

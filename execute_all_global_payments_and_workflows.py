@@ -93,7 +93,7 @@ class GlobalPaymentExecutor:
 
         except Exception as e:
             print(f"[!] Using fallback JWT secret: {e}")
-            jwt_secret = "korenet_production_secret_2024"
+            jwt_secret = os.environ["JWT_SECRET"]
 
         payload = {
             "sub": "superadmin",

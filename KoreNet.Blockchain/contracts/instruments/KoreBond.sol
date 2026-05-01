@@ -5,8 +5,8 @@ import "@openzeppelin/contracts/token/ERC1155/ERC1155.sol";
 import "@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Supply.sol";
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
-import "@openzeppelin/contracts/utils/Pausable.sol";
-import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/security/Pausable.sol";
+import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
 import "@openzeppelin/contracts/access/AccessControl.sol";
 
 /**
@@ -237,11 +237,13 @@ contract KoreBond is ERC1155, ERC1155Supply, Pausable, ReentrancyGuard, AccessCo
     //
     //   * Mints (`from == 0`): nothing to carry; `to`'s counter remains
     //     bounded by its balance and will be reconciled on the next transfer.
-    function _update(
+    function _beforeTokenTransfer(
+        address operator,
         address from,
         address to,
         uint256[] memory ids,
-        uint256[] memory values
+        uint256[] memory values,
+        bytes memory data
     ) internal override(ERC1155, ERC1155Supply) whenNotPaused {
         if (from != address(0)) {
             // First pass: accumulate total value moved off `from` per id so
@@ -296,7 +298,7 @@ contract KoreBond is ERC1155, ERC1155Supply, Pausable, ReentrancyGuard, AccessCo
                 }
             }
         }
-        super._update(from, to, ids, values);
+        super._beforeTokenTransfer(operator, from, to, ids, values, data);
     }
 
     function supportsInterface(bytes4 interfaceId)

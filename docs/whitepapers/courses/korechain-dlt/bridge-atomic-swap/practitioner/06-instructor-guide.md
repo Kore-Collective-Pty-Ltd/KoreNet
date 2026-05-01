@@ -89,8 +89,8 @@ is LICK-bound to the cohort for its full duration.
 
 ## 4. Delivery Cadence
 
-The cohort runs for 10 weeks. 150 contact hours (15 hours per
-week); 210 self-study hours (21 hours per week).
+The cohort runs for 8 weeks. 120 contact hours (15 hours per
+week); 160 self-study hours (20 hours per week).
 
 | Week | Theme | Contact | Laboratory | Viva |
 |---|---|---|---|---|
@@ -100,10 +100,8 @@ week); 210 self-study hours (21 hours per week).
 | 4 | Atomic swap lifecycle | 15h | 8h | — |
 | 5 | Bridge observability | 15h | 8h | — |
 | 6 | Defensive posture; re-entrancy | 15h | 8h | — |
-| 7 | Recovery primitives; SovereignIntervention | 15h | 8h | — |
-| 8 | Regulatory & sovereign posture | 15h | 8h | — |
-| 9 | Composite rehearsal; mock paper | 15h | 8h | — |
-| 10 | Viva week | — | — | full |
+| 7 | Recovery primitives; regulatory & sovereign posture | 15h | 8h | — |
+| 8 | Composite rehearsal; mock paper; viva | 15h | 8h | full |
 
 ## 5. Contact-Hour Agenda — Week 5 exemplar
 
@@ -168,7 +166,7 @@ axis 1 (posture). Faculty do not mark refusal as a failure.
 
 ### 6.5 Composite rehearsal
 
-Week 9 is composite rehearsal week. Candidates chain three
+Week 7 is composite rehearsal week. Candidates chain three
 cases into a single narration; faculty mark the composite with
 emphasis on axis 4 (narration).
 
@@ -335,7 +333,7 @@ The candidates narrate the Bond; the Lead Faculty counter-signs.
 ## 10. Bond of Honour Re-affirmation Script (cohort close)
 
 The Lead Faculty reads the following cohort-close script at the
-end of Week 10, Day 5:
+end of Week 8, Day 5:
 
 > "Candidates of Cohort <cohort-id>, you have acquitted the
 > sovereign audition. You have narrated sovereign posture; you
@@ -578,8 +576,8 @@ The faculty calendar is synchronised with the cohort calendar:
 | T-4 weeks | Mock paper authorship review |
 | T-2 weeks | Laboratory station sovereign drill |
 | T-1 week | Cohort enrolment gate adjudication |
-| Weeks 1–9 | Lecture, laboratory, rehearsal |
-| Week 10 | Viva week |
+| Weeks 1–7 | Lecture, laboratory, rehearsal |
+| Week 8 | Viva week |
 | T+2 weeks | Cohort close envelope authored |
 | T+4 weeks | Sovereign retrospective convened |
 | T+52 weeks | Year 1 candidate re-attestation |

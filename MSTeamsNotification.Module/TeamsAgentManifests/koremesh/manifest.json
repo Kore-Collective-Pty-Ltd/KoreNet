@@ -1,168 +1,165 @@
 {
-  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
-  "manifestVersion": "1.16",
-  "version": "7.7.7",
-  "id": "bc9df930-089b-42ac-8eff-587c4005fcc9",
-  "developer": {
-    "name": "Kore Collective Pty Ltd",
-    "websiteUrl": "https://korenet.cloud",
-    "privacyUrl": "https://korenet.cloud/privacy",
-    "termsOfUseUrl": "https://korenet.cloud/terms"
-  },
-  "name": {
-    "short": "KoreMesh",
-    "full": "KoreMesh - Global Mesh Network & Inter-Service Communication"
-  },
-  "description": {
-    "short": "Mesh networking, service discovery, and inter-module communication",
-    "full": "The nervous system of KoreNet. Manages global mesh networking, service discovery, inter-module communication, and distributed state synchronization. Ensures all modules stay connected and synchronized across the entire platform."
-  },
-  "icons": {
-    "color": "color.png",
-    "outline": "outline.png"
-  },
-  "accentColor": "#0E4D64",
-  "bots": [
-    {
-      "botId": "bc9df930-089b-42ac-8eff-587c4005fcc9",
-      "scopes": [
-        "team",
-        "personal",
-        "groupChat"
-      ],
-      "supportsFiles": true,
-      "isNotificationOnly": false,
-      "commandLists": [
-        {
-          "scopes": [
-            "team",
-            "personal",
-            "groupChat"
-          ],
-          "commands": [
-            {
-              "title": "mesh",
-              "description": "View mesh network topology"
-            },
-            {
-              "title": "discover",
-              "description": "Service discovery operations"
-            },
-            {
-              "title": "sync",
-              "description": "Synchronize distributed state"
-            },
-            {
-              "title": "route",
-              "description": "Manage mesh routing"
-            },
-            {
-              "title": "status",
-              "description": "Get mesh network status"
-            },
-            {
-              "title": "help",
-              "description": "Show available commands"
-            },
-            {
-              "title": "eventbus",
-              "description": "Query EventBus status and payment error routing"
-            },
-            {
-              "title": "errors",
-              "description": "Show recent payment errors from EventBus queue"
-            }
-          ]
-        }
-      ]
-    }
-  ],
-  "staticTabs": [
-    {
-      "entityId": "payments-dashboard",
-      "name": "Payments Dashboard",
-      "contentUrl": "https://api.korenet.cloud/payments-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/payments-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "koreops-dashboard",
-      "name": "KoreOps",
-      "contentUrl": "https://api.korenet.cloud/koreops-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/koreops-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "eventbus-dashboard",
-      "name": "EventBus",
-      "contentUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    }
-  ],
-  "webApplicationInfo": {
-    "id": "bc9df930-089b-42ac-8eff-587c4005fcc9",
-    "resource": "api://teams-bot.korenet.cloud/bc9df930-089b-42ac-8eff-587c4005fcc9"
-  },
-  "permissions": [
-    "identity",
-    "messageTeamMembers"
-  ],
-  "validDomains": [
-    "teams-bot.korenet.cloud",
-    "api.korenet.cloud",
-    "admin.korenet.cloud",
-    "payments.korenet.cloud",
-    "treasury.korenet.cloud",
-    "korenet.cloud",
-    "eventbus.korenet.cloud",
-    "graph.microsoft.com",
-    "login.microsoftonline.com"
-  ],
-  "authorization": {
-    "permissions": {
-      "resourceSpecific": [
-        {
-          "name": "ChannelMessage.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChannelMessage.Send.Group",
-          "type": "Application"
-        },
-        {
-          "name": "TeamMember.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChatMessage.Read.Chat",
-          "type": "Delegated"
-        }
-      ]
-    }
-  },
-  "configurableTabs": [
-    {
-      "configurationUrl": "https://api.korenet.cloud/agent-config.html",
-      "canUpdateConfiguration": true,
-      "scopes": [
-        "team",
-        "groupChat"
-      ],
-      "context": [
-        "channelTab",
-        "privateChatTab"
-      ]
-    }
-  ],
-  "packageName": "com.korecollective.korenet.koremesh"
+    "$schema":  "https://developer.microsoft.com/en-us/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
+    "manifestVersion": "1.17",
+    "version": "77.7.7",
+    "id":  "bc9df930-089b-42ac-8eff-587c4005fcc9",
+    "developer":  {
+                      "name":  "Kore Collective Pty Ltd",
+                      "websiteUrl":  "https://korenet.cloud",
+                      "privacyUrl":  "https://korenet.cloud/privacy",
+                      "termsOfUseUrl":  "https://korenet.cloud/terms"
+                  },
+    "name":  {
+                 "short":  "KoreMesh",
+                 "full":  "KoreMesh - Global Mesh Network & Inter-Service Communication"
+             },
+    "description":  {
+                        "short":  "Mesh networking, service discovery, and inter-module communication",
+                        "full":  "The nervous system of KoreNet. Manages global mesh networking, service discovery, inter-module communication, and distributed state synchronization. Ensures all modules stay connected and synchronized across the entire platform."
+                    },
+    "icons":  {
+                  "color":  "color.png",
+                  "outline":  "outline.png"
+              },
+    "accentColor":  "#0E4D64",
+    "bots":  [
+                 {
+                     "botId":  "bc9df930-089b-42ac-8eff-587c4005fcc9",
+                     "scopes":  [
+                                    "team",
+                                    "personal",
+                                    "groupChat"
+                                ],
+                     "supportsFiles":  true,
+                     "isNotificationOnly":  false,
+                     "commandLists":  [
+                                          {
+                                              "scopes":  [
+                                                             "team",
+                                                             "personal",
+                                                             "groupChat"
+                                                         ],
+                                              "commands":  [
+                                                               {
+                                                                   "title":  "mesh",
+                                                                   "description":  "View mesh network topology"
+                                                               },
+                                                               {
+                                                                   "title":  "discover",
+                                                                   "description":  "Service discovery operations"
+                                                               },
+                                                               {
+                                                                   "title":  "sync",
+                                                                   "description":  "Synchronize distributed state"
+                                                               },
+                                                               {
+                                                                   "title":  "route",
+                                                                   "description":  "Manage mesh routing"
+                                                               },
+                                                               {
+                                                                   "title":  "status",
+                                                                   "description":  "Get mesh network status"
+                                                               },
+                                                               {
+                                                                   "title":  "help",
+                                                                   "description":  "Show available commands"
+                                                               },
+                                                               {
+                                                                   "title":  "eventbus",
+                                                                   "description":  "Query EventBus status and payment error routing"
+                                                               },
+                                                               {
+                                                                   "title":  "errors",
+                                                                   "description":  "Show recent payment errors from EventBus queue"
+                                                               }
+                                                           ]
+                                          }
+                                      ]
+                 }
+             ],
+    "staticTabs":  [
+                       {
+                           "entityId":  "payments-dashboard",
+                           "name":  "Payments Dashboard",
+                           "contentUrl":  "https://api.korenet.cloud/payments-dashboard.html",
+                           "websiteUrl":  "https://api.korenet.cloud/payments-dashboard.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "koreops-dashboard",
+                           "name":  "KoreOps",
+                           "contentUrl":  "https://api.korenet.cloud/koreops-dashboard.html",
+                           "websiteUrl":  "https://api.korenet.cloud/koreops-dashboard.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "eventbus-dashboard",
+                           "name":  "EventBus",
+                           "contentUrl":  "https://api.korenet.cloud/eventbus-dashboard.html",
+                           "websiteUrl":  "https://api.korenet.cloud/eventbus-dashboard.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       }
+                   ],
+    "webApplicationInfo":  {
+                               "id":  "bc9df930-089b-42ac-8eff-587c4005fcc9",
+                               "resource":  "api://teams-bot.korenet.cloud/bc9df930-089b-42ac-8eff-587c4005fcc9"
+                           },
+    "permissions":  [
+                        "identity",
+                        "messageTeamMembers"
+                    ],
+    "validDomains":  [
+                         "teams-bot.korenet.cloud",
+                         "api.korenet.cloud",
+                         "admin.korenet.cloud",
+                         "payments.korenet.cloud",
+                         "treasury.korenet.cloud",
+                         "korenet.cloud",
+                         "eventbus.korenet.cloud"
+                     ],
+    "authorization":  {
+                          "permissions":  {
+                                              "resourceSpecific":  [
+                                                                       {
+                                                                           "name":  "ChannelMessage.Read.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "TeamsActivity.Send.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "TeamMember.Read.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "ChatMessage.Read.Chat",
+                                                                           "type":  "Delegated"
+                                                                       }
+                                                                   ]
+                                          }
+                      },
+    "configurableTabs":  [
+                             {
+                                 "configurationUrl":  "https://api.korenet.cloud/agent-config.html",
+                                 "canUpdateConfiguration":  true,
+                                 "scopes":  [
+                                                "team",
+                                                "groupChat"
+                                            ],
+                                 "context":  [
+                                                 "channelTab",
+                                                 "privateChatTab"
+                                             ]
+                             }
+                         ]
 }

@@ -64,6 +64,7 @@ from typing import Any, Dict, List, Optional
 try:
     from eth_account import Account
     from web3 import Web3
+    from web3.middleware import ExtraDataToPOAMiddleware
 except Exception as exc:  # pragma: no cover - dependency gate
     raise RuntimeError(
         "web3 + eth_account are required for the KoreBridge lock/mint phase."
@@ -286,6 +287,7 @@ class KoreBridgeLockMintPhase:
                 f"{key_rpc} is not configured — bridge phase is fail-closed."
             )
         w3 = Web3(Web3.HTTPProvider(rpc))
+        w3.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
         if not w3.is_connected():
             raise KoreBridgePhaseError(
                 f"{role} RPC {rpc} is not reachable (web3.is_connected=False)."

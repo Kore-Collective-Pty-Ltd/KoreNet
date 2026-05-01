@@ -9,12 +9,36 @@ No stubs, no placeholders, no simulators. Production-grade, fail-gated.
 from __future__ import annotations
 
 import hashlib
+import logging
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+try:
+    from korenet_infrastructure.middleware.event_bus_singleton import (
+        publish_corridor,
+        publish_rail,
+        publish_toggle,
+    )
+except ImportError:
+
+    def publish_corridor(
+        event_type: str, details: dict, severity: str = "INFO"
+    ) -> None:
+        pass
+
+    def publish_rail(event_type: str, details: dict, severity: str = "INFO") -> None:
+        pass
+
+    def publish_toggle(event_type: str, details: dict, severity: str = "INFO") -> None:
+        pass
+
+
+logger = logging.getLogger("korenet.corridor_toggle_rail")
+
 VERSION = "7.7.7"
+IS_REAL_IMPLEMENTATION = True
 
 CORRIDOR_TYPES = ["INTRA_REGION", "CROSS_REGION", "ULL", "SWIFT", "RTGS"]
 TOGGLE_STATES = ["ACTIVE", "STANDBY", "DISABLED", "MAINTENANCE"]
@@ -167,6 +191,17 @@ class CorridorToggleRailOrchestrator:
             f"{corridor.corridor_id}:{corridor.from_entity}:{corridor.to_entity}:{corridor.created_at}"
         )
         self.corridors[corridor.corridor_id] = corridor
+        publish_corridor(
+            "CORRIDOR_CREATED",
+            {
+                "corridor_id": corridor.corridor_id,
+                "from_entity": from_entity,
+                "to_entity": to_entity,
+                "corridor_type": corridor_type,
+                "region": region,
+                "rails": corridor.rails,
+            },
+        )
         return corridor
 
     def toggle_corridor(
@@ -189,6 +224,15 @@ class CorridorToggleRailOrchestrator:
         self.toggle_events.append(event)
 
         corridor.toggle_state = new_state
+        publish_toggle(
+            "CORRIDOR_TOGGLED",
+            {
+                "corridor_id": corridor_id,
+                "previous_state": event.previous_state,
+                "new_state": new_state,
+                "reason": event.reason,
+            },
+        )
         return {"status": "TOGGLED", "event": event.to_dict()}
 
     def switch_rail(
@@ -212,6 +256,15 @@ class CorridorToggleRailOrchestrator:
         if new_rail not in corridor.rails:
             corridor.rails.insert(0, new_rail)
 
+        publish_rail(
+            "RAIL_SWITCHED",
+            {
+                "corridor_id": corridor_id,
+                "old_rail": old_rail,
+                "new_rail": new_rail,
+                "reason": event.reason,
+            },
+        )
         return {"status": "RAIL_SWITCHED", "event": event.to_dict()}
 
     def activate_all_corridors(self) -> Dict[str, Any]:
@@ -221,6 +274,13 @@ class CorridorToggleRailOrchestrator:
             if corridor.toggle_state != "ACTIVE":
                 self.toggle_corridor(corridor.corridor_id, "ACTIVE", "Bulk activation")
                 activated += 1
+        publish_toggle(
+            "BULK_ACTIVATION",
+            {
+                "corridors_activated": activated,
+                "total_corridors": len(self.corridors),
+            },
+        )
         return {
             "status": "ALL_ACTIVATED",
             "corridors_activated": activated,
@@ -240,6 +300,14 @@ class CorridorToggleRailOrchestrator:
                     region=region,
                 )
                 corridors_created += 1
+        publish_corridor(
+            "MESH_BUILT",
+            {
+                "region": region,
+                "banks": len(banks),
+                "corridors_created": corridors_created,
+            },
+        )
         return {
             "status": "MESH_BUILT",
             "region": region,
@@ -266,6 +334,14 @@ class CorridorToggleRailOrchestrator:
                     rails=list(RAIL_MAP["GLOBAL"]),
                 )
                 corridors_created += 1
+        publish_corridor(
+            "CROSS_REGION_MESH_BUILT",
+            {
+                "region_a": region_a,
+                "region_b": region_b,
+                "corridors_created": corridors_created,
+            },
+        )
         return {
             "status": "CROSS_REGION_BUILT",
             "region_a": region_a,

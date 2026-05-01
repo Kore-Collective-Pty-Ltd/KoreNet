@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import "@openzeppelin/contracts/utils/Pausable.sol";
-import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/security/Pausable.sol";
+import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
 import "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
-import "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
 import "@openzeppelin/contracts/access/AccessControl.sol";
 
 import "./WrappedKoreBTC.sol";
@@ -46,7 +45,6 @@ import "./WrappedKoreBTC.sol";
  */
 contract KoreBTCBridge is Pausable, ReentrancyGuard, AccessControl {
     using ECDSA for bytes32;
-    using MessageHashUtils for bytes32;
 
     // ── roles ──────────────────────────────────────────────────────────────
     bytes32 public constant PAUSER_ROLE  = keccak256("PAUSER_ROLE");
@@ -280,7 +278,7 @@ contract KoreBTCBridge is Pausable, ReentrancyGuard, AccessControl {
 
         // Compute eth_signedMessageHash once.  Signers produce standard
         // personal_sign over ``digest``.
-        bytes32 ethHash = digest.toEthSignedMessageHash();
+        bytes32 ethHash = ECDSA.toEthSignedMessageHash(digest);
 
         address[] memory seen = new address[](signatures.length);
         uint256 validCount = 0;

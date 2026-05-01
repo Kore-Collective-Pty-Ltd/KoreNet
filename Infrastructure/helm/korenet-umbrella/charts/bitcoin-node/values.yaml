@@ -1,9 +1,10 @@
 replicaCount: 1
 image:
-  repository: bitcoin/bitcoin
-  pullPolicy: Always
-  tag: 7.7.7
-imagePullSecrets: []
+  repository: korenetsacr.azurecr.io/bitcoin-node
+  pullPolicy: IfNotPresent
+  tag: "77.7.7"
+imagePullSecrets:
+  - name: korenetsacr-secret
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
@@ -41,13 +42,14 @@ tolerations: []
 affinity: {}
 persistence:
   enabled: true
-  storageClass: ''
+  storageClass: 'managed-csi-premium'
   accessMode: ReadWriteOnce
   size: 16384Gi
 bitcoin:
   network: mainnet
-  rpcUser: bitcoin
-  rpcPassword: bitcoin123
+  # RPC credentials injected at runtime from K8s secret bitcoin-node-rpc-credentials.
+  # Do NOT set rpcUser/rpcPassword here.
+  rpcCredentialsSecret: bitcoin-node-rpc-credentials
   walletName: kcsa-vault
   txIndex: true
   server: true
@@ -329,17 +331,7 @@ universalIntegration:
     meshNetworking: true
     distributedCoordination: true
     crossRegionSync: true
-livenessProbe:
-  exec:
-    command:
-    - bitcoin-cli
-    - -rpcuser=bitcoin
-    - -rpcpassword=bitcoin123
-    - getblockchaininfo
-  initialDelaySeconds: 60
-  periodSeconds: 30
-  timeoutSeconds: 10
-  failureThreshold: 3
+livenessProbe: {}
 readinessProbe:
   exec:
     command:

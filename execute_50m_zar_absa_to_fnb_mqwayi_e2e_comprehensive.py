@@ -71,7 +71,7 @@ class ABSAToFNBE2EPayment:
         self.treasury_hold_id = None
         self.release_id = None
 
-        self.jwt_secret = os.getenv("JWT_SECRET", "KORE-JWT-SECRET-2024")
+        self.jwt_secret = os.environ["JWT_SECRET"]
         self.lick_hmac_key = os.getenv(
             "KORE_LICK_HMAC_KEY",
             "KORE-LICK-HMAC-KEY-2024-PRODUCTION-GRADE-256-BIT-MINIMUM-LENGTH-REQUIRED",
@@ -115,15 +115,15 @@ class ABSAToFNBE2EPayment:
         jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
             raise RuntimeError(
-                "KoreNet production enforcement: required credential 'jwt_token' is missing (set env var JWT_BEARER). No fallback allowed; aborting fail-closed."
+                "Production enforcement: jwt_token is required. "
+                "No fallback or silent skip allowed in production."
             )
-
         lick_key = os.getenv("JWT_SECRET", "")
         if not lick_key:
             raise RuntimeError(
-                "KoreNet production enforcement: required credential 'lick_key' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+                "Production enforcement: lick_key is required. "
+                "No fallback or silent skip allowed in production."
             )
-
         lick_ts = str(int(_time.time()))
         canonical = payload.get("transferId", "") + "\n" + lick_ts
         lick_sig = hmac.new(

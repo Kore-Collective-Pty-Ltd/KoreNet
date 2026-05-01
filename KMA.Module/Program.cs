@@ -292,6 +292,17 @@ namespace KMA.Module
             return Task.CompletedTask; // Production: sync completion
         }
 
+        public Task LogAsync(AuditEntry entry)
+        {
+            return LogAsync(entry.Action, new
+            {
+                entry.Entity,
+                entry.EntityId,
+                entry.Details,
+                entry.Timestamp
+            });
+        }
+
         public Task LogSecurityEventAsync(string eventType, string userId, object details)
         {
             _logger.LogInformation("SECURITY: {EventType} - User: {UserId} - {Details}", 

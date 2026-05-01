@@ -4,7 +4,7 @@ pragma solidity ^0.8.19;
 import "./security/KoreVault.sol";
 import "./performance/KoreNow.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
-import "@openzeppelin/contracts/utils/Pausable.sol";
+import "@openzeppelin/contracts/security/Pausable.sol";
 
 /**
  * @title KoreNet Integrated System
@@ -43,7 +43,7 @@ contract KoreNetIntegrated is Ownable, Pausable {
         address initialOwner,
         address koreVaultAddress,
         address koreNowAddress
-    ) Ownable(initialOwner) {
+    ) Ownable() {
         koreVault = KoreVault(koreVaultAddress);
         koreNow = KoreNow(koreNowAddress);
     }

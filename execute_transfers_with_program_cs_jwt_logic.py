@@ -72,7 +72,7 @@ def process_jwt_secret_like_program_cs(jwt_secret):
 def generate_jwt_token_with_program_cs_logic():
     """Generate JWT token using the exact same secret processing as Program.cs"""
 
-    jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    jwt_secret = os.environ["JWT_SECRET"]
 
     key_bytes = process_jwt_secret_like_program_cs(jwt_secret)
 

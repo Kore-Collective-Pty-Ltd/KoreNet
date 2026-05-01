@@ -6,10 +6,10 @@ namespace: korenet-umbrella
 
 images:
   api: korenetsacr.azurecr.io/umbrella-api:77.7.8
-  dashboard: korenetsacr.azurecr.io/umbrella-dashboard:7.7.7
-  evidenceWorker: korenetsacr.azurecr.io/umbrella-evidence-worker:7.7.7
-  pdfRenderer: korenetsacr.azurecr.io/umbrella-pdf-renderer:7.7.7
-  snapshotter: korenetsacr.azurecr.io/umbrella-snapshotter:7.7.7
+  dashboard: korenetsacr.azurecr.io/umbrella-dashboard:77.7.7
+  evidenceWorker: korenetsacr.azurecr.io/umbrella-evidence-worker:77.7.7
+  pdfRenderer: korenetsacr.azurecr.io/umbrella-pdf-renderer:77.7.7
+  snapshotter: korenetsacr.azurecr.io/umbrella-snapshotter:77.7.7
 
 replicaCounts:
   api: 2
@@ -127,7 +127,7 @@ istio:
 global:
   environment: "production"
   region: "eastus"
-  imageTag: "7.7.7"
+  imageTag: "20260429-live1"
   namespace: "korenet-umbrella"
   # Key Vault CSI binding uses the node-attached UAMI
   # `azurekeyvaultsecretsprovider-akskoreneet` (clientId 71ab2b92-...).
@@ -139,6 +139,10 @@ global:
     tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
   azure:
     clientSecret: "AiY8Q~K36goLV4VPEKcq-TbJY8geyOnRrt8v-czo"
+  database:
+    connectionString: "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Port=5432;Username=bryanadmin;Password=S!exy!@#12345;SSL Mode=Require;"
+    postgresConnectionString: "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Port=5432;Username=bryanadmin;Password=S!exy!@#12345;SSL Mode=Require;"
+    ledgerFinalityConnectionString: "Host=korenetprog.postgres.database.azure.com;Database=korenet_ledger_finality;Port=5432;Username=bryanadmin;Password=S!exy!@#12345;SSL Mode=Require;"
   messageBus:
     connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs="
 
@@ -166,8 +170,20 @@ ingress:
 bitcoin-node:
   enabled: true
   image:
-    repository: bitcoin/bitcoin
-    tag: "25.0"
+    repository: korenetsacr.azurecr.io/korebtc-node
+    tag: "27.0-1.0.0"
+  podSecurityContext:
+    runAsUser: 0
+    runAsGroup: 0
+    fsGroup: 1000
+  securityContext:
+    runAsNonRoot: false
+    runAsUser: 0
+    runAsGroup: 0
+    readOnlyRootFilesystem: false
+    allowPrivilegeEscalation: true
+    capabilities:
+      drop: []
   persistence:
     enabled: true
     size: "16384Gi"
@@ -186,12 +202,15 @@ bitcoin-node:
     rpcpassword: "korenet-btc-rpc-prod"
     maxconnections: 125
     dbcache: 8192
+  # Clear corrupt blocks on next start (auto-skips if block data is healthy)
+  clearCorruptBlocks: true
+  command: []
 
 globalmeshDashboard:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
-    tag: "7.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   ingress:
     enabled: true
@@ -206,7 +225,7 @@ mesh:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "7.7.7"
+    tag: "77.7.7"
   env:
     - name: MESH_ENABLED
       value: "true"
@@ -300,9 +319,51 @@ sentinel-ledger-finality:
 sentinel-worker:
   metrics:
     enabled: false
+
+# Portal image tag overrides — only tag available in ACR is 3.0.0
+card-pairing-portal:
+  image:
+    tag: "3.0.0"
+  podSecurityContext:
+    runAsNonRoot: false
+    runAsUser: 0
+    fsGroup: 0
+  securityContext:
+    capabilities:
+      drop: []
+    readOnlyRootFilesystem: false
+    allowPrivilegeEscalation: true
+    runAsNonRoot: false
+    runAsUser: 0
+
+cards-portal:
+  image:
+    tag: "3.0.0"
+  podSecurityContext:
+    runAsNonRoot: false
+    runAsUser: 0
+    fsGroup: 0
+  securityContext:
+    capabilities:
+      drop: []
+    readOnlyRootFilesystem: false
+    allowPrivilegeEscalation: true
+    runAsNonRoot: false
+    runAsUser: 0
 sovereign-core:
   metrics:
     enabled: false
 treasury:
   metrics:
     enabled: false
+
+# kbtcnode disabled: required secrets (kbtcnode-federation, kbtcnode-rpc-credentials, korenetsacr-secret) not yet provisioned
+kbtcnode:
+  enabled: false
+
+
+korechain-besu:
+  keyVault:
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    clientId: ""
+    useVMManagedIdentity: "true"

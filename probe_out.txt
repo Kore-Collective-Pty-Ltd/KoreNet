@@ -1,0 +1,10 @@
+hello 
+Server:  UnKnown
+Address:  fd1c:9077:ef2d::1
+
+DNS request timed out.
+    timeout was 2 seconds.
+Name:    api.korenet.cloud
+Address:  20.36.34.132
+
+STATUS=503 FINAL=https://api.korenet.cloud/health ERR=

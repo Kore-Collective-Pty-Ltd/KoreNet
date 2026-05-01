@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/sentinel-worker
   pullPolicy: Always
-  tag: "7.7.7"
+  tag: "77.7.7"
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -33,7 +33,7 @@ service:
 resources:
   limits:
     cpu: 500m
-    memory: 512Mi
+    memory: 4Gi
   requests:
     cpu: 250m
     memory: 256Mi
@@ -46,7 +46,7 @@ sentinel:
     topicName: korenet-events
     subscriptionName: sentinel-worker
   fabricGrpc:
-    endpoint: fabric-grpc.korenet-prod.svc.cluster.local:50051
+    endpoint: "http://korenet-akskoreneet-fabric-data.korenet.svc.cluster.local:50051"
   slaTimer:
     intervalSeconds: 60
     batchSize: 100
@@ -71,7 +71,7 @@ env:
   - name: ServiceBus__SubscriptionName
     value: sentinel-worker
   - name: FabricGrpc__Endpoint
-    value: fabric-grpc.korenet-prod.svc.cluster.local:50051
+    value: "http://korenet-akskoreneet-fabric-data.korenet.svc.cluster.local:50051"
   - name: Sentinel__SlaTimerIntervalSeconds
     value: '60'
   - name: Sentinel__SlaBatchSize
@@ -290,17 +290,10 @@ env:
     value: http://omnifinal-mx.korenet.svc:80
   - name: OMNIBRIDGE_ENDPOINT
     value: http://omnibridge.korenet.svc:80
-livenessProbe:
-  httpGet:
-    path: /health
-    port: http
-  initialDelaySeconds: 30
-  periodSeconds: 10
-  timeoutSeconds: 5
-  failureThreshold: 6
+livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: http
   initialDelaySeconds: 10
   periodSeconds: 5

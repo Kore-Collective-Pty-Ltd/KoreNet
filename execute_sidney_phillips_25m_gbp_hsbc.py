@@ -68,9 +68,11 @@ def generate_uetr() -> str:
 
 
 def generate_lick_signature(body: str, timestamp: str) -> str:
-    secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    secret = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    )
     if not secret:
-        secret = os.getenv("JWT_SECRET", "")
+        secret = os.environ["JWT_SECRET"]
     canonical = body + "\n" + timestamp
     signature = hmac.new(
         (secret or "fallback-key").encode(), canonical.encode(), hashlib.sha256

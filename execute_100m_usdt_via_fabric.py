@@ -83,7 +83,9 @@ def get_lick_hmac_key():
         print(f"Warning: Could not fetch LICK key from Key Vault: {e}")
 
     # Fallback to environment variable
-    return os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    return os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    )
 
 
 def execute_fabric_transfer():

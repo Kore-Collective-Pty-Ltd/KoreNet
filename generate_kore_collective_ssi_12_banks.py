@@ -240,8 +240,7 @@ class KoreCollectiveSSIGenerator:
         try:
             import jwt
 
-            secret_key = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-
+            secret_key = os.environ["JWT_SECRET"]
             payload = {
                 "sub": "superadmin@korenet.cloud",
                 "email": "superadmin@korenet.cloud",

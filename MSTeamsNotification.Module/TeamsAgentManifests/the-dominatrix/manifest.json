@@ -1,172 +1,169 @@
 {
-  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
-  "manifestVersion": "1.16",
-  "version": "7.7.7",
-  "id": "09f910fc-1190-45da-854f-573fd9894c8d",
-  "developer": {
-    "name": "Kore Collective Pty Ltd",
-    "websiteUrl": "https://korenet.cloud",
-    "privacyUrl": "https://korenet.cloud/privacy",
-    "termsOfUseUrl": "https://korenet.cloud/terms"
-  },
-  "name": {
-    "short": "The Dominatrix",
-    "full": "The Dominatrix - Compliance Guardian & Regulatory Enforcer"
-  },
-  "description": {
-    "short": "PCI-DSS 4.0, GDPR, Basel III compliance and regulatory enforcement",
-    "full": "Ensures all operations meet PCI-DSS 4.0, GDPR, Basel III, MiFID II, and banking security standards. The Dominatrix enforces compliance with an iron fist - no transaction passes without proper validation, no system escapes audit, no exception goes unlogged."
-  },
-  "icons": {
-    "color": "color.png",
-    "outline": "outline.png"
-  },
-  "accentColor": "#4A0E4E",
-  "bots": [
-    {
-      "botId": "09f910fc-1190-45da-854f-573fd9894c8d",
-      "scopes": [
-        "team",
-        "personal",
-        "groupChat"
-      ],
-      "supportsFiles": true,
-      "isNotificationOnly": false,
-      "commandLists": [
-        {
-          "scopes": [
-            "team",
-            "personal",
-            "groupChat"
-          ],
-          "commands": [
-            {
-              "title": "comply",
-              "description": "Run compliance validation"
-            },
-            {
-              "title": "audit",
-              "description": "Execute compliance audit"
-            },
-            {
-              "title": "enforce",
-              "description": "Enforce regulatory standards"
-            },
-            {
-              "title": "pci",
-              "description": "PCI-DSS 4.0 validation check"
-            },
-            {
-              "title": "gdpr",
-              "description": "GDPR compliance check"
-            },
-            {
-              "title": "status",
-              "description": "Get compliance status overview"
-            },
-            {
-              "title": "help",
-              "description": "Show available commands"
-            },
-            {
-              "title": "eventbus",
-              "description": "Query EventBus status and payment error routing"
-            },
-            {
-              "title": "errors",
-              "description": "Show recent payment errors from EventBus queue"
-            }
-          ]
-        }
-      ]
-    }
-  ],
-  "staticTabs": [
-    {
-      "entityId": "payments-dashboard",
-      "name": "Payments Dashboard",
-      "contentUrl": "https://api.korenet.cloud/payments-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/payments-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "koreops-dashboard",
-      "name": "KoreOps",
-      "contentUrl": "https://api.korenet.cloud/koreops-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/koreops-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "eventbus-dashboard",
-      "name": "EventBus",
-      "contentUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    }
-  ],
-  "webApplicationInfo": {
-    "id": "09f910fc-1190-45da-854f-573fd9894c8d",
-    "resource": "api://teams-bot.korenet.cloud/09f910fc-1190-45da-854f-573fd9894c8d"
-  },
-  "permissions": [
-    "identity",
-    "messageTeamMembers"
-  ],
-  "validDomains": [
-    "teams-bot.korenet.cloud",
-    "api.korenet.cloud",
-    "admin.korenet.cloud",
-    "payments.korenet.cloud",
-    "treasury.korenet.cloud",
-    "korenet.cloud",
-    "eventbus.korenet.cloud",
-    "graph.microsoft.com",
-    "login.microsoftonline.com"
-  ],
-  "authorization": {
-    "permissions": {
-      "resourceSpecific": [
-        {
-          "name": "ChannelMessage.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChannelMessage.Send.Group",
-          "type": "Application"
-        },
-        {
-          "name": "TeamMember.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChatMessage.Read.Chat",
-          "type": "Delegated"
-        }
-      ]
-    }
-  },
-  "configurableTabs": [
-    {
-      "configurationUrl": "https://api.korenet.cloud/agent-config.html",
-      "canUpdateConfiguration": true,
-      "scopes": [
-        "team",
-        "groupChat"
-      ],
-      "context": [
-        "channelTab",
-        "privateChatTab"
-      ]
-    }
-  ],
-  "packageName": "com.korecollective.korenet.the_dominatrix"
+    "$schema":  "https://developer.microsoft.com/en-us/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
+    "manifestVersion": "1.17",
+    "version": "77.7.7",
+    "id":  "09f910fc-1190-45da-854f-573fd9894c8d",
+    "developer":  {
+                      "name":  "Kore Collective Pty Ltd",
+                      "websiteUrl":  "https://korenet.cloud",
+                      "privacyUrl":  "https://korenet.cloud/privacy",
+                      "termsOfUseUrl":  "https://korenet.cloud/terms"
+                  },
+    "name":  {
+                 "short":  "The Dominatrix",
+                 "full":  "The Dominatrix - Compliance Guardian & Regulatory Enforcer"
+             },
+    "description":  {
+                        "short":  "PCI-DSS 4.0, GDPR, Basel III compliance and regulatory enforcement",
+                        "full":  "Ensures all operations meet PCI-DSS 4.0, GDPR, Basel III, MiFID II, and banking security standards. The Dominatrix enforces compliance with an iron fist - no transaction passes without proper validation, no system escapes audit, no exception goes unlogged."
+                    },
+    "icons":  {
+                  "color":  "color.png",
+                  "outline":  "outline.png"
+              },
+    "accentColor":  "#4A0E4E",
+    "bots":  [
+                 {
+                     "botId":  "09f910fc-1190-45da-854f-573fd9894c8d",
+                     "scopes":  [
+                                    "team",
+                                    "personal",
+                                    "groupChat"
+                                ],
+                     "supportsFiles":  true,
+                     "isNotificationOnly":  false,
+                     "commandLists":  [
+                                          {
+                                              "scopes":  [
+                                                             "team",
+                                                             "personal",
+                                                             "groupChat"
+                                                         ],
+                                              "commands":  [
+                                                               {
+                                                                   "title":  "comply",
+                                                                   "description":  "Run compliance validation"
+                                                               },
+                                                               {
+                                                                   "title":  "audit",
+                                                                   "description":  "Execute compliance audit"
+                                                               },
+                                                               {
+                                                                   "title":  "enforce",
+                                                                   "description":  "Enforce regulatory standards"
+                                                               },
+                                                               {
+                                                                   "title":  "pci",
+                                                                   "description":  "PCI-DSS 4.0 validation check"
+                                                               },
+                                                               {
+                                                                   "title":  "gdpr",
+                                                                   "description":  "GDPR compliance check"
+                                                               },
+                                                               {
+                                                                   "title":  "status",
+                                                                   "description":  "Get compliance status overview"
+                                                               },
+                                                               {
+                                                                   "title":  "help",
+                                                                   "description":  "Show available commands"
+                                                               },
+                                                               {
+                                                                   "title":  "eventbus",
+                                                                   "description":  "Query EventBus status and payment error routing"
+                                                               },
+                                                               {
+                                                                   "title":  "errors",
+                                                                   "description":  "Show recent payment errors from EventBus queue"
+                                                               }
+                                                           ]
+                                          }
+                                      ]
+                 }
+             ],
+    "staticTabs":  [
+                       {
+                           "entityId":  "payments-dashboard",
+                           "name":  "Payments Dashboard",
+                           "contentUrl":  "https://api.korenet.cloud/payments-dashboard.html",
+                           "websiteUrl":  "https://api.korenet.cloud/payments-dashboard.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "koreops-dashboard",
+                           "name":  "KoreOps",
+                           "contentUrl":  "https://api.korenet.cloud/koreops-dashboard.html",
+                           "websiteUrl":  "https://api.korenet.cloud/koreops-dashboard.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "eventbus-dashboard",
+                           "name":  "EventBus",
+                           "contentUrl":  "https://api.korenet.cloud/eventbus-dashboard.html",
+                           "websiteUrl":  "https://api.korenet.cloud/eventbus-dashboard.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       }
+                   ],
+    "webApplicationInfo":  {
+                               "id":  "09f910fc-1190-45da-854f-573fd9894c8d",
+                               "resource":  "api://teams-bot.korenet.cloud/09f910fc-1190-45da-854f-573fd9894c8d"
+                           },
+    "permissions":  [
+                        "identity",
+                        "messageTeamMembers"
+                    ],
+    "validDomains":  [
+                         "teams-bot.korenet.cloud",
+                         "api.korenet.cloud",
+                         "admin.korenet.cloud",
+                         "payments.korenet.cloud",
+                         "treasury.korenet.cloud",
+                         "korenet.cloud",
+                         "eventbus.korenet.cloud"
+                     ],
+    "authorization":  {
+                          "permissions":  {
+                                              "resourceSpecific":  [
+                                                                       {
+                                                                           "name":  "ChannelMessage.Read.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "TeamsActivity.Send.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "TeamMember.Read.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "ChatMessage.Read.Chat",
+                                                                           "type":  "Delegated"
+                                                                       }
+                                                                   ]
+                                          }
+                      },
+    "configurableTabs":  [
+                             {
+                                 "configurationUrl":  "https://api.korenet.cloud/agent-config.html",
+                                 "canUpdateConfiguration":  true,
+                                 "scopes":  [
+                                                "team",
+                                                "groupChat"
+                                            ],
+                                 "context":  [
+                                                 "channelTab",
+                                                 "privateChatTab"
+                                             ]
+                             }
+                         ]
 }

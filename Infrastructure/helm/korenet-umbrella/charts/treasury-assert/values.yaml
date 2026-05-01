@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/treasury-assert
-  tag: 7.7.7
+  tag: 77.7.7
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret
@@ -42,7 +42,7 @@ ingress:
 resources:
   limits:
     cpu: '2'
-    memory: 2Gi
+    memory: 4Gi
   requests:
     cpu: 500m
     memory: 512Mi
@@ -327,7 +327,7 @@ ullBroadcast:
 probes:
   liveness:
     httpGet:
-      path: /health
+      path: /health/live
       port: 8080
     initialDelaySeconds: 30
     periodSeconds: 10

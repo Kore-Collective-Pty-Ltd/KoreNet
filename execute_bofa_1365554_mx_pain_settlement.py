@@ -157,12 +157,14 @@ def fetch_lick_secret_from_keyvault() -> str:
 def get_lick_secret() -> str:
     """Get LICK HMAC secret from environment or Azure Key Vault"""
     lick_secret = (
-        os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         or os.getenv("LICK_SECRET")
         or os.getenv("LICK_HMAC_SECRET")
     )
     if not lick_secret:
-        lick_secret = os.getenv("JWT_SECRET", "")
+        lick_secret = os.environ["JWT_SECRET"]
     if lick_secret:
         return lick_secret
 
@@ -302,7 +304,7 @@ def get_production_jwt_token() -> str:
         return prod_token
 
     # Generate superadmin JWT token with production secret
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    jwt_secret = os.environ["JWT_SECRET"]
 
     now = datetime.now(timezone.utc)
     payload = {

@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/module-registry
-  tag: 7.7.7
+  tag: 77.7.7
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -10,7 +10,7 @@ service:
 resources:
   limits:
     cpu: '1'
-    memory: 1Gi
+    memory: 4Gi
   requests:
     cpu: 250m
     memory: 256Mi
@@ -32,7 +32,7 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: CorePlatform__Version
-    value: 7.7.7
+    value: 77.7.7
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: NO_MOCKS

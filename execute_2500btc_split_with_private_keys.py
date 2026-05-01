@@ -115,7 +115,7 @@ def get_production_jwt_token():
     try:
         import jwt
 
-        jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+        jwt_secret = os.environ["JWT_SECRET"]
 
         current_time = datetime.now(timezone.utc)
         payload = {
@@ -149,9 +149,11 @@ def get_production_jwt_token():
 
 def generate_lick_signature(payload, timestamp):
     """Generate universal LICK HMAC signature"""
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    lick_key = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    )
     if not lick_key:
-        lick_key = os.getenv("JWT_SECRET", "")
+        lick_key = os.environ["JWT_SECRET"]
 
     canonical_string = (
         json.dumps(payload, separators=(",", ":"), sort_keys=True)
@@ -653,7 +655,7 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

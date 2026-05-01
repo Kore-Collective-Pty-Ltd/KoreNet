@@ -7,6 +7,7 @@ spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
+  {{- $envMap := include "koreone-card-issuance.envMap" . | fromYaml | default (dict) }}
   selector:
     matchLabels: {{ include "koreone-card-issuance.selectorLabels" . | nindent 6 }}
   template:
@@ -21,7 +22,7 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ .Values.serviceAccount.name }}
+      serviceAccountName: {{ include "koreone-card-issuance.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:
@@ -38,20 +39,24 @@ spec:
               containerPort: 50051
               protocol: TCP
           env:
+            {{- if kindIs "slice" .Values.env }}
+            {{- toYaml .Values.env | nindent 12 }}
+            {{- else }}
             - name: ASPNETCORE_ENVIRONMENT
-              value: {{ .Values.env.ASPNETCORE_ENVIRONMENT | quote }}
+              value: {{ $envMap.ASPNETCORE_ENVIRONMENT | quote }}
             - name: ASPNETCORE_URLS
-              value: {{ .Values.env.ASPNETCORE_URLS | quote }}
+              value: {{ $envMap.ASPNETCORE_URLS | quote }}
             - name: PROGRAM_CODE
-              value: {{ .Values.env.PROGRAM_CODE | quote }}
+              value: {{ $envMap.PROGRAM_CODE | quote }}
             - name: SCHEME
-              value: {{ .Values.env.SCHEME | quote }}
+              value: {{ $envMap.SCHEME | quote }}
             - name: PRODUCT_TIER
-              value: {{ .Values.env.PRODUCT_TIER | quote }}
+              value: {{ $envMap.PRODUCT_TIER | quote }}
             - name: DAMPENING_WINDOW_HOURS
-              value: {{ .Values.env.DAMPENING_WINDOW_HOURS | quote }}
+              value: {{ $envMap.DAMPENING_WINDOW_HOURS | quote }}
             - name: BLOCKCHAIN_MODE
-              value: {{ .Values.env.BLOCKCHAIN_MODE | quote }}
+              value: {{ $envMap.BLOCKCHAIN_MODE | quote }}
+            {{- end }}
             - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -156,7 +161,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: storage-connection-string
+                  key: Azure__Storage__ConnectionString
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:
@@ -181,10 +186,6 @@ spec:
             - secretRef:
                 name: {{ include "koreone-card-issuance.fullname" . }}-secrets
           {{- end }}
-          livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 12 }}
-          readinessProbe:
-            {{- toYaml .Values.readinessProbe | nindent 12 }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:

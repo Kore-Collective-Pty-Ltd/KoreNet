@@ -13,7 +13,8 @@
 
 param(
     [string]$AgentName = "",
-    [switch]$ValidateOnly
+    [switch]$ValidateOnly,
+    [switch]$CopilotOnly
 )
 
 $ErrorActionPreference = "Stop"
@@ -23,6 +24,8 @@ $ManifestsRoot = Join-Path $ScriptDir "TeamsAgentManifests"
 $MainManifest  = Join-Path $ScriptDir "TeamsAppManifest"
 $OutputDir     = Join-Path $ScriptDir "TeamsAppPackages"
 $IconSourceDir = Join-Path $ManifestsRoot "sentinel"   # fallback icon source
+$CopilotSchema = "https://developer.microsoft.com/json-schemas/copilot/declarative-agent/v1.6/schema.json"
+$CopilotVersion = "v1.6"
 
 # Required files in every manifest folder
 $RequiredFiles = @("manifest.json", "color.png", "outline.png")
@@ -43,6 +46,24 @@ function Test-ManifestJson([string]$path) {
         return $true
     } catch {
         Write-Host "    [JSON ERROR] $_" -ForegroundColor Red
+        return $false
+    }
+}
+
+function Test-DeclarativeAgentManifest([string]$path) {
+    try {
+        $manifest = Get-Content $path -Raw | ConvertFrom-Json -ErrorAction Stop
+        if ($manifest.'$schema' -ne $CopilotSchema) {
+            Write-Host "    [COPILOT SCHEMA] Expected $CopilotSchema but found $($manifest.'$schema')" -ForegroundColor Red
+            return $false
+        }
+        if ($manifest.version -ne $CopilotVersion) {
+            Write-Host "    [COPILOT VERSION] Expected $CopilotVersion but found $($manifest.version)" -ForegroundColor Red
+            return $false
+        }
+        return $true
+    } catch {
+        Write-Host "    [COPILOT JSON ERROR] $_" -ForegroundColor Red
         return $false
     }
 }
@@ -74,16 +95,104 @@ function Copy-MissingIcons([string]$targetDir) {
                 Copy-Item $src $dest -Force
                 Write-Host "    [ICON] Copied placeholder $icon from sentinel" -ForegroundColor DarkYellow
             } else {
-                Write-Host "    [WARN] Missing $icon — add a 192x192 PNG (color) or 32x32 PNG (outline)" -ForegroundColor Yellow
+                Write-Host "    [WARN] Missing $icon. Add a 192x192 PNG (color) or 32x32 PNG (outline)." -ForegroundColor Yellow
             }
         }
     }
+}
+
+function Get-NormalizedAppManifest([pscustomobject]$manifest, [string]$folderName, [bool]$hasDeclarative) {
+    $manifest.PSObject.Properties.Remove('packageName') | Out-Null
+
+    if ($CopilotOnly -and $hasDeclarative) {
+        foreach ($propertyName in @('bots', 'staticTabs', 'configurableTabs', 'composeExtensions', 'permissions', 'validDomains', 'webApplicationInfo', 'authorization')) {
+            $manifest.PSObject.Properties.Remove($propertyName) | Out-Null
+        }
+    }
+
+    if ($hasDeclarative) {
+        $manifest | Add-Member -NotePropertyName copilotAgents -NotePropertyValue ([ordered]@{
+            declarativeAgents = @(
+                [ordered]@{
+                    id = $folderName
+                    file = "declarative-agent-manifest.json"
+                }
+            )
+        }) -Force
+    } else {
+        $manifest.PSObject.Properties.Remove('copilotAgents') | Out-Null
+    }
+
+    return $manifest
+}
+
+function Get-NormalizedDeclarativeAgentManifest([pscustomobject]$manifest) {
+    $notes = New-Object System.Collections.Generic.List[string]
+
+    $rawCapabilities = $manifest.capabilities
+    $capabilities = New-Object System.Collections.Generic.List[object]
+    if ($rawCapabilities -is [System.Collections.IEnumerable] -and -not ($rawCapabilities -is [string]) -and -not ($rawCapabilities -is [System.Collections.IDictionary])) {
+        foreach ($capability in $rawCapabilities) {
+            if ($null -ne $capability) {
+                $capabilities.Add($capability)
+            }
+        }
+    } elseif ($rawCapabilities -is [System.Collections.IDictionary] -or $rawCapabilities -is [pscustomobject]) {
+        $webSearch = $rawCapabilities.web_search
+        $webSearchEnabled = $false
+        if ($webSearch -is [bool]) {
+            $webSearchEnabled = $webSearch
+        } elseif ($null -ne $webSearch -and $webSearch.enabled -eq $true) {
+            $webSearchEnabled = $true
+        }
+
+        if ($webSearchEnabled) {
+            $capabilities.Add([ordered]@{ name = "WebSearch" })
+        }
+
+        if ($null -ne $rawCapabilities.file_upload) {
+            $notes.Add("removed unsupported file_upload capability")
+        }
+    }
+
+    if ($capabilities.Count -gt 0) {
+        $manifest | Add-Member -NotePropertyName capabilities -NotePropertyValue @($capabilities.ToArray()) -Force
+    } else {
+        $manifest.PSObject.Properties.Remove('capabilities') | Out-Null
+    }
+
+    $rawActions = $manifest.actions
+    $validActions = New-Object System.Collections.Generic.List[object]
+    if ($rawActions -is [System.Collections.IEnumerable] -and -not ($rawActions -is [string])) {
+        foreach ($action in $rawActions) {
+            if ($null -ne $action -and $action.id -and $action.file) {
+                $validActions.Add($action)
+            }
+        }
+
+        if (@($rawActions).Count -ne $validActions.Count) {
+            $notes.Add("removed unsupported declarative actions without plugin manifest files")
+        }
+    }
+
+    if ($validActions.Count -gt 0) {
+        $manifest | Add-Member -NotePropertyName actions -NotePropertyValue @($validActions.ToArray()) -Force
+    } else {
+        $manifest.PSObject.Properties.Remove('actions') | Out-Null
+    }
+
+    return @($manifest, @($notes.ToArray()))
 }
 
 function Build-Package([string]$sourceDir, [string]$packageName) {
     # Validate JSON
     $manifestPath = Join-Path $sourceDir "manifest.json"
     if (-not (Test-ManifestJson $manifestPath)) { return $false }
+
+    $declarativePath = Join-Path $sourceDir "declarative-agent-manifest.json"
+    if (Test-Path $declarativePath) {
+        if (-not (Test-DeclarativeAgentManifest $declarativePath)) { return $false }
+    }
 
     # Validate bot ID alignment
     $aligned = Assert-BotIdAlignment (Split-Path $sourceDir -Leaf) $manifestPath
@@ -94,11 +203,40 @@ function Build-Package([string]$sourceDir, [string]$packageName) {
     # Ensure icons present (copy placeholder if missing)
     Copy-MissingIcons $sourceDir
 
+    $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json -ErrorAction Stop
+    $hasDeclarative = Test-Path $declarativePath
+    $normalizedManifest = Get-NormalizedAppManifest $manifest (Split-Path $sourceDir -Leaf) $hasDeclarative
+
+    $stagingDir = Join-Path ([System.IO.Path]::GetTempPath()) ([System.Guid]::NewGuid().ToString())
+    New-Item -ItemType Directory -Path $stagingDir | Out-Null
+
     # Create zip
-    $zipPath = Join-Path $OutputDir "$packageName.zip"
-    if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
-    Compress-Archive -Path "$sourceDir\*" -DestinationPath $zipPath -Force
-    return $true
+    try {
+        $normalizedManifest | ConvertTo-Json -Depth 32 | Set-Content -Path (Join-Path $stagingDir "manifest.json") -Encoding utf8
+
+        foreach ($asset in @("color.png", "outline.png")) {
+            Copy-Item (Join-Path $sourceDir $asset) (Join-Path $stagingDir $asset) -Force
+        }
+
+        if ($hasDeclarative) {
+            $declarativeManifest = Get-Content $declarativePath -Raw | ConvertFrom-Json -ErrorAction Stop
+            $normalizedDeclarative, $normalizeNotes = Get-NormalizedDeclarativeAgentManifest $declarativeManifest
+            foreach ($note in $normalizeNotes) {
+                Write-Host "    [COPILOT NORMALIZE] $note" -ForegroundColor DarkYellow
+            }
+            $normalizedDeclarative | ConvertTo-Json -Depth 32 | Set-Content -Path (Join-Path $stagingDir "declarative-agent-manifest.json") -Encoding utf8
+        }
+
+        $zipFileName = if ($CopilotOnly -and $hasDeclarative) { "$packageName-copilot.zip" } else { "$packageName.zip" }
+        $zipPath = Join-Path $OutputDir $zipFileName
+        if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+        Compress-Archive -Path "$stagingDir\*" -DestinationPath $zipPath -Force
+        return $true
+    } finally {
+        if (Test-Path $stagingDir) {
+            Remove-Item $stagingDir -Recurse -Force
+        }
+    }
 }
 
 # ---------------------------------------------------------------------------
@@ -177,12 +315,12 @@ if (-not $ValidateOnly) {
     Write-Host "  Packages written to:" -ForegroundColor White
     Write-Host "    $OutputDir" -ForegroundColor Gray
     Write-Host ""
-    Write-Host "  Upload each .zip via Teams Admin Center:" -ForegroundColor White
+    Write-Host "  Upload each package in the Teams Admin Center:" -ForegroundColor White
     Write-Host "    https://admin.teams.microsoft.com" -ForegroundColor Gray
-    Write-Host "    Teams apps > Manage apps > Upload an app" -ForegroundColor Gray
+    Write-Host "    Open Teams apps, then Manage apps, then Upload an app" -ForegroundColor Gray
     Write-Host ""
     Write-Host "  For org-wide deployment (sideloading disabled tenant):" -ForegroundColor White
-    Write-Host "    Teams Admin > Setup policies > Add app to Global policy" -ForegroundColor Gray
+    Write-Host "    Open Setup policies and add the app to the Global policy" -ForegroundColor Gray
 }
 
 Write-Host ("=" * 75) -ForegroundColor Cyan

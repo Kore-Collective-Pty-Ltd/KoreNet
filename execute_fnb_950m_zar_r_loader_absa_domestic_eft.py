@@ -69,7 +69,7 @@ KORENET_PROD_TOKEN = os.getenv(
 )
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")
 JWT_SECRET = os.getenv(
-    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+    "KORENET_JWT_SECRET", os.environ["JWT_SECRET"]
 )
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
@@ -203,7 +203,9 @@ def get_lick_auth_headers(body_str: str) -> Dict[str, str]:
     timestamp = str(int(time.time()))
     secret = (
         os.getenv("LICK_HMAC_SECRET")
-        or os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        or os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         or JWT_SECRET
     )
 

@@ -62,9 +62,7 @@ except ImportError:
 LICK_HMAC_KEY = os.getenv(
     "KORE_LICK_HMAC_KEY", "KoreNet-LICK-Production-HMAC-Key-2024-Secure"
 )
-JWT_SECRET = os.getenv(
-    "JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-)
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"

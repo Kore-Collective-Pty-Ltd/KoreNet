@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"binance","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

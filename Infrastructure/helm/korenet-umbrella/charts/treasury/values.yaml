@@ -3,7 +3,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/treasury
   pullPolicy: Always
-  tag: 7.7.7
+  tag: 77.7.7
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
@@ -80,7 +80,7 @@ grpcIngress:
 resources:
   limits:
     cpu: 500m
-    memory: 512Mi
+    memory: 4Gi
   requests:
     cpu: 250m
     memory: 256Mi
@@ -345,16 +345,10 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-livenessProbe:
-  httpGet:
-    path: /health
-    port: 8080
-  initialDelaySeconds: 60
-  periodSeconds: 30
-  failureThreshold: 5
+livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: 8080
   initialDelaySeconds: 30
   periodSeconds: 10

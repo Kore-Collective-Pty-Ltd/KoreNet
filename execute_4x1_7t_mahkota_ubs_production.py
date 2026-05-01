@@ -71,7 +71,7 @@ UBS_BENEFICIARY = {
     "postalCode": "8004",
 }
 
-JWT_SECRET = os.getenv("JWT_SECRET", "A8FspHKr4RYzXv4lTOKJzzMPVzhlT8iIuh0q9ydfhX0=")
+JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 AZURE_KEYVAULT_URL = "https://koreconfigsa.vault.azure.net"
@@ -100,7 +100,7 @@ AUTHORIZED_SIGNERS = [
 def get_lick_hmac_secret():
     """Fetch LICK HMAC secret - use production secret from Azure Key Vault"""
     production_lick_secret = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     ) or os.getenv("LICK_HMAC_SECRET")
     if not production_lick_secret:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
@@ -645,7 +645,7 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

@@ -163,9 +163,11 @@ class JPMGrothIOLTATransfer:
         self.pid_secondary = f"PID2-{str(uuid.uuid4())[:12].upper()}"
 
         # Fetch secrets
-        self.lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        self.lick_secret = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not self.lick_secret:
-            self = os.getenv("JWT_SECRET", "")
+            self = os.environ["JWT_SECRET"]
         self.jwt_secret = os.getenv("JWT_SECRET", os.getenv("KORENET_JWT_SECRET"))
 
         # Create output directory
@@ -2013,7 +2015,7 @@ def submit_to_production_rail(self, payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

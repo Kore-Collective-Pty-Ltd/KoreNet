@@ -83,6 +83,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
@@ -108,6 +118,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
+            - name: Azure__Storage__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: Azure__Storage__ConnectionString
           {{- end }}
           {{- end }}
           volumeMounts:
@@ -117,10 +132,6 @@ spec:
             - name: sentinel-config
               mountPath: /config/sentinel
               readOnly: true
-          livenessProbe:
-            {{- toYaml .Values.probes.liveness | nindent 12 }}
-          readinessProbe:
-            {{- toYaml .Values.probes.readiness | nindent 12 }}
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration

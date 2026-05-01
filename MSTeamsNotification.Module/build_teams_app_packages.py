@@ -14,6 +14,7 @@ import shutil
 import sys
 import zipfile
 from pathlib import Path
+import argparse
 
 ROOT = Path(__file__).resolve().parent
 MANIFESTS = ROOT / "TeamsAgentManifests"
@@ -23,6 +24,12 @@ ICON_FALLBACK = MANIFESTS / "sentinel"
 EXCLUDED_DIRS = {"production_zips"}
 
 OUTPUT.mkdir(exist_ok=True)
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--copilot-only", action="store_true")
+    return parser.parse_args()
 
 
 def assert_alignment(folder: str, manifest: dict) -> list[str]:
@@ -52,25 +59,111 @@ def copy_missing_icons(target: Path) -> None:
                 shutil.copyfile(src, dest)
 
 
-def build_zip(folder: Path, zip_path: Path) -> list[str]:
+def normalize_app_manifest(folder: str, manifest: dict, has_declarative: bool, copilot_only: bool) -> dict:
+    normalized = dict(manifest)
+    normalized.pop("packageName", None)
+    if copilot_only and has_declarative:
+        for key in (
+            "bots",
+            "staticTabs",
+            "configurableTabs",
+            "composeExtensions",
+            "permissions",
+            "validDomains",
+            "webApplicationInfo",
+            "authorization",
+        ):
+            normalized.pop(key, None)
+    if has_declarative:
+        normalized["copilotAgents"] = {
+            "declarativeAgents": [
+                {
+                    "id": folder,
+                    "file": "declarative-agent-manifest.json",
+                }
+            ]
+        }
+    else:
+        normalized.pop("copilotAgents", None)
+    return normalized
+
+
+def normalize_declarative_manifest(manifest: dict) -> tuple[dict, list[str]]:
+    normalized = dict(manifest)
+    notes: list[str] = []
+
+    raw_capabilities = manifest.get("capabilities")
+    capabilities: list[dict] = []
+    if isinstance(raw_capabilities, list):
+        capabilities = [item for item in raw_capabilities if isinstance(item, dict)]
+    elif isinstance(raw_capabilities, dict):
+        web_search = raw_capabilities.get("web_search")
+        if web_search is True or (
+            isinstance(web_search, dict) and web_search.get("enabled")
+        ):
+            capabilities.append({"name": "WebSearch"})
+        if "file_upload" in raw_capabilities:
+            notes.append("removed unsupported file_upload capability")
+
+    if capabilities:
+        normalized["capabilities"] = capabilities
+    else:
+        normalized.pop("capabilities", None)
+
+    raw_actions = manifest.get("actions")
+    valid_actions = []
+    if isinstance(raw_actions, list):
+        valid_actions = [
+            action
+            for action in raw_actions
+            if isinstance(action, dict) and action.get("id") and action.get("file")
+        ]
+        if len(valid_actions) != len(raw_actions):
+            notes.append("removed unsupported declarative actions without plugin manifest files")
+
+    if valid_actions:
+        normalized["actions"] = valid_actions
+    else:
+        normalized.pop("actions", None)
+
+    return normalized, notes
+
+
+def build_zip(folder: Path, zip_path: Path, copilot_only: bool) -> tuple[list[str], list[str]]:
     members = ["manifest.json", "color.png", "outline.png"]
-    optional = ["declarative-agent-manifest.json"]
     missing: list[str] = []
+    notes: list[str] = []
+    manifest_path = folder / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    declarative_path = folder / "declarative-agent-manifest.json"
+    has_declarative = declarative_path.exists()
+    packaged_manifest = normalize_app_manifest(folder.name, manifest, has_declarative, copilot_only)
+
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("manifest.json", json.dumps(packaged_manifest, indent=2) + "\n")
         for name in members:
+            if name == "manifest.json":
+                continue
             src = folder / name
             if not src.exists():
                 missing.append(name)
                 continue
             zf.write(src, arcname=name)
-        for name in optional:
-            src = folder / name
-            if src.exists():
-                zf.write(src, arcname=name)
-    return missing
+        if has_declarative:
+            declarative_manifest = json.loads(declarative_path.read_text())
+            normalized_declarative, normalize_notes = normalize_declarative_manifest(
+                declarative_manifest
+            )
+            notes.extend(f"[{folder.name}] {note}" for note in normalize_notes)
+            zf.writestr(
+                "declarative-agent-manifest.json",
+                json.dumps(normalized_declarative, indent=2) + "\n",
+            )
+    return missing, notes
 
 
 def main() -> int:
+    args = parse_args()
     errors: list[str] = []
     built: list[tuple[str, Path, int]] = []
 
@@ -92,8 +185,10 @@ def main() -> int:
         errors.extend(assert_alignment(folder.name, manifest))
         copy_missing_icons(folder)
         version = manifest.get("version", "0.0.0")
-        zip_path = OUTPUT / f"{folder.name}-teams-v{version}.zip"
-        missing = build_zip(folder, zip_path)
+        suffix = "-copilot" if args.copilot_only and (folder / "declarative-agent-manifest.json").exists() else "-teams"
+        zip_path = OUTPUT / f"{folder.name}{suffix}-v{version}.zip"
+        missing, notices = build_zip(folder, zip_path, args.copilot_only)
+        errors.extend(notices)
         if missing:
             errors.append(f"[{folder.name}] missing: {missing}")
         size = zip_path.stat().st_size
@@ -105,8 +200,9 @@ def main() -> int:
         errors.extend(assert_alignment("TeamsAppManifest", manifest))
         copy_missing_icons(MAIN_MANIFEST)
         version = manifest.get("version", "0.0.0")
-        zip_path = OUTPUT / f"korenet-fleet-teams-v{version}.zip"
-        build_zip(MAIN_MANIFEST, zip_path)
+        suffix = "-copilot" if args.copilot_only and (MAIN_MANIFEST / "declarative-agent-manifest.json").exists() else "-teams"
+        zip_path = OUTPUT / f"korenet-fleet{suffix}-v{version}.zip"
+        build_zip(MAIN_MANIFEST, zip_path, args.copilot_only)
         built.append(("korenet-fleet", zip_path, zip_path.stat().st_size))
 
     print("\n=== Packaged ===")

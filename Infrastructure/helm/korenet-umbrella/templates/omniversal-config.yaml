@@ -67,7 +67,7 @@ data:
         "CertificatePath": "/etc/certs/tls.crt",
         "KeyPath": "/etc/certs/tls.key",
         "CaCertPath": "/etc/certs/ca.crt",
-        "TlsSecretName": "korenetcloud",
+        "TlsSecretName": "wildcardcloudcert",
         "AllowedProtocols": ["TLSv1.2", "TLSv1.3"]
       },
       "ZeroTrust": {
@@ -81,6 +81,8 @@ data:
         "AllowedIPs": [
           "52.183.72.253",
           "197.184.78.168",
+          "172.58.51.253",
+          "63.245.138.38",
           "172.191.111.161",
           "172.191.98.135",
           "172.191.137.241",

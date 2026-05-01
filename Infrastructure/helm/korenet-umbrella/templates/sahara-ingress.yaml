@@ -14,13 +14,14 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-passthrough: "false"
 spec:
   ingressClassName: webapprouting.kubernetes.azure.com
+{{- $saharadomains := .Values.global.domains | default dict }}
   tls:
   - hosts:
-    - {{ .Values.global.domains.sahara }}
-    - {{ .Values.global.domains.rrr }}
-    secretName: korenetcloud
+    - {{ $saharadomains.sahara | default "sahara.korenet.cloud" }}
+    - {{ $saharadomains.rrr | default "rrr.korenet.cloud" }}
+    secretName: wildcardcloudcert
   rules:
-  - host: {{ .Values.global.domains.sahara }}
+  - host: {{ $saharadomains.sahara | default "sahara.korenet.cloud" }}
     http:
       paths:
       - path: /
@@ -30,7 +31,7 @@ spec:
             name: sahara-sands-korenet-api
             port:
               number: 80
-  - host: {{ .Values.global.domains.rrr }}
+  - host: {{ $saharadomains.rrr | default "rrr.korenet.cloud" }}
     http:
       paths:
       - path: /

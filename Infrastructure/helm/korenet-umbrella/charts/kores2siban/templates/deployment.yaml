@@ -84,6 +84,16 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: database-connection-string
+        - name: ConnectionStrings__PostgresConnection
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: postgres-connection-string
+        - name: POSTGRES_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: postgres-connection-string
         - name: ENCRYPTION_KEY
           valueFrom:
             secretKeyRef:
@@ -129,10 +139,6 @@ spec:
           - name: sentinel-config
             mountPath: /config/sentinel
             readOnly: true
-        livenessProbe:
-          {{- toYaml .Values.livenessProbe | nindent 10 }}
-        readinessProbe:
-          {{- toYaml .Values.readinessProbe | nindent 10 }}
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
       {{- with .Values.nodeSelector }}

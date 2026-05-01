@@ -275,7 +275,7 @@ class GlobalLedgerMergeSyncOrchestrator:
             else:
                 jwt_secret = os.getenv("JWT_SECRET") or os.getenv(
                     "KORE_LICK_HMAC_KEY",
-                    os.getenv("JWT_SECRET", ""),
+                    os.environ["JWT_SECRET"],
                 )
                 if not jwt_secret:
                     raise RuntimeError(

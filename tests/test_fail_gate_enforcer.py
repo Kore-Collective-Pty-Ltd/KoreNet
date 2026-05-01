@@ -8,6 +8,7 @@ from korenet_infrastructure.sovereign.fail_gate_enforcer import (
     ALL_MODULES,
     BANNED_PATTERN_CATEGORIES,
     BANNED_PATTERNS,
+    EXTRA_FAIL_GATED_MODULES,
     FailGateEnforcer,
     ModuleValidationResult,
     _build_pattern_regex,
@@ -110,6 +111,18 @@ class TestBuildPatternRegex:
     def test_hack_lowercase_matches(self):
         assert self.regex.search("# hack: workaround for now")
 
+    def test_in_memory_matches(self):
+        assert self.regex.search("backend switched to in_memory mode")
+
+    def test_in_memory_hyphenated_matches(self):
+        assert self.regex.search("using in-memory backend")
+
+    def test_fallback_matches(self):
+        assert self.regex.search("graceful fallback engaged")
+
+    def test_simulation_matches(self):
+        assert self.regex.search("failure simulation enabled")
+
     def test_regex_is_eagerly_compiled(self):
         """_BANNED_RE must be a compiled Pattern, not None (eager init)."""
         assert isinstance(FailGateEnforcer._BANNED_RE, re.Pattern)
@@ -160,6 +173,12 @@ class TestScanSource:
         result = self.enforcer._scan_source(source)
         assert result.passed is False
         assert result.simulators_found == 2
+
+    def test_in_memory_and_fallback_counted_as_simulators(self):
+        source = "using in-memory backend\nlocal in_memory store\ngraceful fallback\n"
+        result = self.enforcer._scan_source(source)
+        assert result.passed is False
+        assert result.simulators_found == 3
 
     def test_mixed_categories(self):
         source = "stub function\n" "# TODO: later\n" "fake data\n"
@@ -224,6 +243,11 @@ class TestResolveModulePackage:
             assert fq.startswith(
                 "korenet_infrastructure.sovereign."
             ), f"{mod} resolved to {fq}, expected sovereign prefix"
+
+    def test_extra_fail_gated_modules_stay_fully_qualified(self):
+        for mod in EXTRA_FAIL_GATED_MODULES:
+            fq = FailGateEnforcer._resolve_module_package(mod)
+            assert fq == mod
 
     def test_fail_gate_enforcer_resolves_to_sovereign(self):
         fq = FailGateEnforcer._resolve_module_package("fail_gate_enforcer")

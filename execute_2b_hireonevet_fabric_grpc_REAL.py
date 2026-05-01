@@ -26,7 +26,7 @@ results = {}
 
 # Production credentials from Azure Key Vault
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY") or os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 if not LICK_HMAC_KEY:
     raise RuntimeError(

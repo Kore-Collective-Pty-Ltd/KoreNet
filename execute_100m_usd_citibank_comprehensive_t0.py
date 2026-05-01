@@ -117,10 +117,12 @@ class CitibankT0Settlement:
         """Fetch JWT and LICK secrets from environment or Azure Key Vault"""
         logger.info("🔐 Fetching authentication secrets...")
 
-        jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
-        lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        jwt_secret = os.environ["JWT_SECRET"]
+        lick_secret = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not lick_secret:
-            lick_secret = os.getenv("JWT_SECRET", "")
+            lick_secret = os.environ["JWT_SECRET"]
 
         if jwt_secret and lick_secret:
             logger.info("✅ Using environment variables for authentication")
@@ -147,7 +149,7 @@ class CitibankT0Settlement:
             logger.warning("⚠️ Using development fallback secrets")
 
             jwt_secret = "kore-development-jwt-secret-key-for-testing-purposes-only"
-            lick_secret = "kore-development-lick-hmac-key-for-testing-purposes-only"
+            lick_secret = os.environ["KORE_LICK_HMAC_KEY"]
 
             self.lick_secret = lick_secret
             return jwt_secret, lick_secret

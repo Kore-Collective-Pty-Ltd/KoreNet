@@ -90,7 +90,7 @@ def generate_production_jwt():
     """Generate production JWT token for superadmin access"""
     try:
         jwt_secret = (
-            os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+            os.environ["JWT_SECRET"]
             or os.getenv("PRODUCTION_JWT_SECRET")
             or os.getenv("JWT_BEARER", "")
             or get_azure_secret_with_cli("JWT_SECRET_KEY")
@@ -145,7 +145,7 @@ def generate_lick_signature(data, timestamp):
             or get_azure_secret_with_cli("KORE_LICK_HMAC_KEY")
             or os.getenv(
                 "KORE_LICK_HMAC_KEY",
-                os.getenv("JWT_SECRET", ""),
+                os.environ["JWT_SECRET"],
             )
         )
 

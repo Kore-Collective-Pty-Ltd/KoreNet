@@ -82,3 +82,7 @@ public record CloseHedgeResult(bool Success, string HedgeId, decimal SettlementA
 // Market data records
 public record GetMarketDataRequest(string CurrencyPair, string DataType);
 public record GetMarketDataResult(bool Success, string CurrencyPair, decimal Bid, decimal Ask, decimal High24h, decimal Low24h, decimal Volume24h, decimal Change24h, DateTime Timestamp, string? ErrorMessage);
+
+public record ConversionQuote(string QuoteId, string FromCurrency, string ToCurrency, decimal FromAmount, decimal ToAmount, decimal Rate, DateTime CreatedAt, DateTime ValidUntil);
+public record FXOrder(string OrderId, string OrderType, string BaseCurrency, string QuoteCurrency, decimal Amount, decimal Rate, decimal? TargetRate, string Status, DateTime CreatedAt, DateTime? ExecutedAt);
+public record HedgePosition(string HedgeId, string HedgeType, string BaseCurrency, string QuoteCurrency, decimal Amount, decimal Rate, DateTime ExpiryDate, string Status, DateTime CreatedAt, DateTime? ClosedAt, decimal UnrealizedPnL);

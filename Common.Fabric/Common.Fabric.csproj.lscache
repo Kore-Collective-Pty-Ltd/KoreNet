@@ -2,12 +2,10 @@ version=1
 
 # This file caches language service data to improve the performance of C# Dev Kit.
 # It is not intended for manual editing. It can safely be deleted and will be
-# regenerated automatically.
+# regenerated automatically. For more information, see https://aka.ms/lscache
 #
-# To exclude from version control, add *.lscache to your .gitignore file.
-#
-# To disable caching, add the following to your VS Code settings:
-#   "dotnet.projectsystem.enableLanguageServiceCache": false
+# To control where cache files are stored, use the following VS Code setting:
+#   "dotnet.projectsystem.cacheInProjectFolder": true
 
 [project]
 language=C#
@@ -59,19 +57,23 @@ TemporaryDependencyNodeTargetIdentifier=net10.0
 [sourceFiles]
 ALIE/
  Interfaces/IAlieServices.cs
- Models/AlieModels.cs
+ Models/
+  AlieConfigRegistrySnapshot.cs
+  AlieModels.cs
  Services/
   AlieConfigRegistryService.cs
   AlieConfigValidationService.cs
   AlieEngineService.cs
   AliePolicyEnforcementService.cs
 Audit/
+ AuditEntry.cs
  AuditTrail.cs
  IAuditTrail.cs
  ITripleAuditService.cs
  TripleAuditService.cs
 Auth/
  JwtAuthenticationExtensions.cs
+ JwtManualValidator.cs
  JwtValidationOptions.cs
 Authorization/Roles.cs
 BalanceSheetIntelligence/
@@ -191,6 +193,7 @@ GBCC/
  GBCCOperationalAuthorityService.cs
  GBCCOperationalDashboardService.cs
  GBCCPerBankAutomationService.cs
+ GBCCStateSnapshot.cs
 Genesis/Activation/
  ActivationModels.cs
  ActivationService.cs
@@ -263,8 +266,13 @@ MarketIntelligence/
  Models/MarketIntelligenceModels.cs
  Services/MarketIntelligenceService.cs
 Messaging/
+ EventHubMirroringMessageBus.cs
+ IKoreEventHubPublisher.cs
  IMessageBus.cs
+ KoreEventHubOptions.cs
+ KoreEventHubPublisher.cs
  MessageBus.cs
+ NoopKoreEventHubPublisher.cs
 Middleware/
  GeofencingMiddleware.cs
  KoreIdCorrelationMiddleware.cs
@@ -309,6 +317,7 @@ Payments/
  PaystackService.cs
  WiseBeneficiaryRequest.cs
  WiseTransferResult.cs
+Persistence/PostgresJsonStateStore.cs
 ProgrammableBalanceSheet/
  Interfaces/IProgrammableBalanceSheetServices.cs
  Models/ProgrammableBalanceSheetModels.cs
@@ -342,6 +351,7 @@ RetroOps/
  Orchestrator/
   IRetroOpsOrchestrator.cs
   RetroOpsOrchestrator.cs
+ Persistence/PostgresRetroOpsRepositories.cs
  Resilience/
   IConnectorResilience.cs
   PollyConnectorResilience.cs
@@ -387,6 +397,7 @@ Services/
  ClearingResolutionService.cs
  CoherenceActivationService.cs
  ComplianceService.cs
+ ComprehensiveGenesisRerunOrchestrator.cs
  ComprehensiveSettlementOrchestrator.cs
  ComprehensiveTraceGenerationService.cs
  ConfigMapUpdateService.cs
@@ -424,6 +435,7 @@ Services/
  GlobalCreditLineOrchestrator.cs
  GlobalForceReleaseModels.cs
  GlobalForceReleaseService.cs
+ GlobalHydrationOrchestrator.cs
  GlobalKIPResetEscrowOmnifinalOrchestrator.cs
  GlobalLastMileClosingOrchestrator.cs
  GlobalLiquidityPoolOrchestrator.cs
@@ -435,9 +447,11 @@ Services/
  GlobalRestrictionRemovalOrchestrator.cs
  GlobalRestrictionRevocationOrchestrator.cs
  GlobalToggleOrchestrator.cs
+ GlobalTopologyOrchestrator.cs
  GlobalTreasuryOrchestrator.cs
  GlobalUetrOrchestrator.cs
  GlobalUvOrchestrator.cs
+ GlobalVaultOrchestrator.cs
  GodModeAutonomousOrchestrator.cs
  HummingbirdService.cs
  IAIMLIntegrationService.cs
@@ -454,6 +468,7 @@ Services/
  IoTAssetVerificationService.cs
  IPFSIALayerService.cs
  IPolicyEngineService.cs
+ IRailsService.cs
  IReconciliationService.cs
  IReportingService.cs
  Iso20022MessageMapper.cs
@@ -528,6 +543,8 @@ Services/
    TriggerArmerWorker.cs
  PriorityServiceOrchestrator.cs
  ProductionActivationOrchestrator.cs
+ ProductionActivationSystemLauncher.cs
+ ProductionAssessmentEcosystem.cs
  QuantumInfiniteOrchestrator.cs
  QuantumResistantEncryptionService.cs
  QuantumSovereignGlobalKoreNationSystemLauncher.cs
@@ -622,6 +639,7 @@ Services/
  UniversalVariantOrchestrationService.cs
  UniversalVisibilityService.cs
  UtxoAccountReconciliationService.cs
+ UvQuantumTxStoreLickModels.cs
  ValidationPipelineService.cs
  VaultBroadcastService.cs
  WorldExpertOrchestrator.cs
@@ -660,6 +678,8 @@ SettlementTruth/
  SentinelEnforcementService.cs
  SettlementTruthDashboardService.cs
  SettlementTruthModels.cs
+ SettlementTruthProductionGuard.cs
+ SettlementTruthStateRepository.cs
  TreasuryBypassService.cs
  UetrHubNodeCommunicationService.cs
 SurvivabilityCore/
@@ -681,6 +701,10 @@ SystemicRiskAdversarial/
  Interfaces/ISystemicRiskServices.cs
  Models/SystemicRiskModels.cs
  Services/SystemicRiskAdversarialService.cs
+Tickets/
+ ILinearTicketService.cs
+ LinearTicketService.cs
+ NcdIssuanceEvent.cs
 ULL/
  InstitutionLiquidity.cs
  IULLServices.cs
@@ -697,7 +721,7 @@ ZkProof/
 
 [metadataReferences]
 ../KoreNet.Common/obj/Debug/net10.0/ref/KoreNet.Common.dll
-<DOTNET>/packs/Microsoft.AspNetCore.App.Ref/10.0.6/ref/net10.0/
+<DOTNET>/packs/Microsoft.AspNetCore.App.Ref/10.0.7/ref/net10.0/
  Microsoft.AspNetCore.Antiforgery.dll
  Microsoft.AspNetCore.Authentication.Abstractions.dll
  Microsoft.AspNetCore.Authentication.BearerToken.dll
@@ -838,7 +862,7 @@ ZkProof/
  System.Formats.Cbor.dll
  System.Security.Cryptography.Xml.dll
  System.Threading.RateLimiting.dll
-<DOTNET>/packs/Microsoft.NETCore.App.Ref/10.0.6/ref/net10.0/
+<DOTNET>/packs/Microsoft.NETCore.App.Ref/10.0.7/ref/net10.0/
  Microsoft.CSharp.dll
  Microsoft.VisualBasic.Core.dll
  Microsoft.VisualBasic.dll
@@ -1010,6 +1034,7 @@ ZkProof/
  azure.core.amqp/1.3.1/lib/netstandard2.0/Azure.Core.Amqp.dll
  azure.core/1.46.2/lib/net8.0/Azure.Core.dll
  azure.identity/1.14.1/lib/net8.0/Azure.Identity.dll
+ azure.messaging.eventhubs/5.11.5/lib/netstandard2.0/Azure.Messaging.EventHubs.dll
  azure.messaging.servicebus/7.18.1/lib/netstandard2.0/Azure.Messaging.ServiceBus.dll
  azure.security.keyvault.keys/4.8.0/lib/net8.0/Azure.Security.KeyVault.Keys.dll
  azure.security.keyvault.secrets/4.8.0/lib/net8.0/Azure.Security.KeyVault.Secrets.dll
@@ -1030,6 +1055,7 @@ ZkProof/
  microsoft.azure.amqp/2.6.7/lib/netstandard2.0/Microsoft.Azure.Amqp.dll
  microsoft.bcl.asyncinterfaces/8.0.0/lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll
  microsoft.entityframeworkcore.abstractions/10.0.3/lib/net10.0/Microsoft.EntityFrameworkCore.Abstractions.dll
+ microsoft.entityframeworkcore.relational/10.0.3/lib/net10.0/Microsoft.EntityFrameworkCore.Relational.dll
  microsoft.entityframeworkcore/10.0.3/lib/net10.0/Microsoft.EntityFrameworkCore.dll
  microsoft.graph.core/3.2.4/lib/net6.0/Microsoft.Graph.Core.dll
  microsoft.graph/5.78.0/lib/net5.0/Microsoft.Graph.dll
@@ -1052,10 +1078,10 @@ ZkProof/
  microsoft.win32.systemevents/6.0.0/lib/net6.0/Microsoft.Win32.SystemEvents.dll
  newtonsoft.json/13.0.3/lib/net6.0/Newtonsoft.Json.dll
  npgsql/10.0.0/lib/net10.0/Npgsql.dll
- opentelemetry.api.providerbuilderextensions/1.9.0/lib/net8.0/OpenTelemetry.Api.ProviderBuilderExtensions.dll
- opentelemetry.api/1.9.0/lib/net8.0/OpenTelemetry.Api.dll
- opentelemetry.extensions.hosting/1.9.0/lib/net8.0/OpenTelemetry.Extensions.Hosting.dll
- opentelemetry/1.9.0/lib/net8.0/OpenTelemetry.dll
+ opentelemetry.api.providerbuilderextensions/1.15.3/lib/net10.0/OpenTelemetry.Api.ProviderBuilderExtensions.dll
+ opentelemetry.api/1.15.3/lib/net10.0/OpenTelemetry.Api.dll
+ opentelemetry.extensions.hosting/1.15.3/lib/net10.0/OpenTelemetry.Extensions.Hosting.dll
+ opentelemetry/1.15.3/lib/net10.0/OpenTelemetry.dll
  pipelines.sockets.unofficial/2.2.8/lib/net5.0/Pipelines.Sockets.Unofficial.dll
  polly.core/8.2.0/lib/net8.0/Polly.Core.dll
  polly.extensions/8.2.0/lib/net8.0/Polly.Extensions.dll
@@ -1079,7 +1105,7 @@ ZkProof/
  yamldotnet/16.3.0/lib/net8.0/YamlDotNet.dll
 
 [analyzerReferences]
-<DOTNET>/packs/Microsoft.AspNetCore.App.Ref/10.0.6/analyzers/dotnet/cs/
+<DOTNET>/packs/Microsoft.AspNetCore.App.Ref/10.0.7/analyzers/dotnet/cs/
  Microsoft.AspNetCore.App.Analyzers.dll
  Microsoft.AspNetCore.App.CodeFixes.dll
  Microsoft.AspNetCore.App.SourceGenerators.dll
@@ -1087,14 +1113,14 @@ ZkProof/
  Microsoft.Extensions.Logging.Generators.dll
  Microsoft.Extensions.Options.SourceGeneration.dll
  Microsoft.Extensions.Validation.ValidationsGenerator.dll
-<DOTNET>/packs/Microsoft.NETCore.App.Ref/10.0.6/analyzers/dotnet/cs/
+<DOTNET>/packs/Microsoft.NETCore.App.Ref/10.0.7/analyzers/dotnet/cs/
  Microsoft.Interop.ComInterfaceGenerator.dll
  Microsoft.Interop.JavaScript.JSImportGenerator.dll
  Microsoft.Interop.LibraryImportGenerator.dll
  Microsoft.Interop.SourceGeneration.dll
  System.Text.Json.SourceGeneration.dll
  System.Text.RegularExpressions.Generator.dll
-<DOTNET>/sdk/10.0.202/Sdks/Microsoft.NET.Sdk/analyzers/
+<DOTNET>/sdk/10.0.203/Sdks/Microsoft.NET.Sdk/analyzers/
  Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll
  Microsoft.CodeAnalysis.NetAnalyzers.dll
 <NUGET>/
@@ -1103,5 +1129,5 @@ ZkProof/
 
 [analyzerConfigFiles]
 ../.editorconfig
-<DOTNET>/sdk/10.0.202/Sdks/Microsoft.NET.Sdk/analyzers/build/config/analysislevel_10_default.globalconfig
+<DOTNET>/sdk/10.0.203/Sdks/Microsoft.NET.Sdk/analyzers/build/config/analysislevel_10_default.globalconfig
 obj/Debug/net10.0/Common.Fabric.GeneratedMSBuildEditorConfig.editorconfig

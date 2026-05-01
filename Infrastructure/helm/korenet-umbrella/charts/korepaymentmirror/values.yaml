@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korepaymentmirror
   pullPolicy: Always
-  tag: 7.7.7
+  tag: 20260429-live1
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
@@ -39,6 +39,8 @@ env:
     value: http://+:8080
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
+  - name: KorePaymentMirror__KoreStableAddress
+    value: '0x851356ae760d987E095750cCeb3bC6014560891C'
   - name: FLASHMINT_ENABLED
     value: 'true'
   - name: STABLECOIN_MINTING
@@ -232,12 +234,7 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-livenessProbe:
-  httpGet:
-    path: /health/live
-    port: http
-  initialDelaySeconds: 15
-  periodSeconds: 20
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/ready
@@ -247,7 +244,7 @@ readinessProbe:
 resources:
   limits:
     cpu: 500m
-    memory: 512Mi
+    memory: 4Gi
   requests:
     cpu: 250m
     memory: 256Mi

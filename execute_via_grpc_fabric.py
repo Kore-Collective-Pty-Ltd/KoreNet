@@ -49,11 +49,13 @@ print(f"Account: {PAYMENT['beneficiary_account']}")
 print(f"Bank: FNB ({PAYMENT['swift_bic']})")
 
 # Get LICK HMAC key from environment
-LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+LICK_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+)
 if not LICK_KEY:
     # Try to get from Devin secrets
     LICK_KEY = os.getenv("LICK_HMAC_KEY") or os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     )
     if not LICK_KEY:
         raise RuntimeError(

@@ -478,7 +478,7 @@ class WellsFargoHalHirschIOLTA487MTransfer:
             logger.info("Using JWT_BEARER token from environment")
             self.jwt_token = jwt_bearer
         else:
-            jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+            jwt_secret = os.environ["JWT_SECRET"]
             if jwt_secret:
                 logger.info("Generating JWT from JWT_SECRET")
                 self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
@@ -486,7 +486,9 @@ class WellsFargoHalHirschIOLTA487MTransfer:
                 self.jwt_token = None
 
         # --- Step 2: Resolve LICK HMAC key ---
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         if lick_key:
@@ -593,14 +595,17 @@ class WellsFargoHalHirschIOLTA487MTransfer:
     def _generate_fallback_jwt(self) -> str:
         """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
         raise RuntimeError(
-            "KoreNet production enforcement: fallback credentials/JWT generation is disabled (fail-closed). Provide the required secret via Azure Key Vault or env var."
+            "Production enforcement: JWT_SECRET env var is required. "
+            "No fallback JWT generation allowed in production."
         )
-
     def generate_lick_signature(
         self, payload: str, timestamp: str, lick_type: str = "standard"
     ) -> str:
         if not self.hmac_key_bytes:
-            return f"LICK-{lick_type.upper()}-{uuid.uuid4().hex[:32]}"
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required "
+                "for LICK signature generation. No fake signatures allowed."
+            )
 
         message = f"{lick_type}:{payload}\n{timestamp}"
         signature = hmac.new(

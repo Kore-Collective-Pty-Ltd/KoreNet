@@ -19,7 +19,7 @@ import requests
 
 # Configuration
 API_BASE = "https://api.korenet.cloud/api"
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Payment details
 PAYMENT = {
@@ -114,7 +114,7 @@ def execute_fnb_transfer():
         "LICK_HMAC_SECRET"
     )
     if not lick_key:
-        lick_key = os.getenv("JWT_SECRET", "")
+        lick_key = os.environ["JWT_SECRET"]
 
     # Try multiple endpoints with different LICK configurations
     endpoints_to_try = [

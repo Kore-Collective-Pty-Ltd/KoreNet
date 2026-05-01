@@ -1,0 +1,246 @@
+# ExternalName service aliases in korenet namespace for admin-portal backend dependencies
+# admin-portal (default ns) calls http://<svc>.korenet.svc:80
+# These aliases route to the actual services (mostly in default ns)
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lick
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: lick.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: uv
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: uv.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinel
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: sentinel.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sniffsniff
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: sniffsniff.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hummingbird
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: hummingbird.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korerouter
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: korerouter.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: koreorchestrator
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: koreorchestrator.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korebridge
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: korebridge.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: koremesh
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: koremesh.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: koreguard
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: koreguard.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: koresettlement
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: koresettlement.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: treasury
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: treasury.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: escrow
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: escrow.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ull
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: ull.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: koreledger
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: koreledger.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korechain-api
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: korechain-api.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vale
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: vale.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cryptohostservice
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: cryptohostservice.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: koredex
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: koredex.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: koreexchange
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: koreexchange.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: quantum-handshake
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: quantum-handshake.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: globalpassport
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: globalpassport.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: posting
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: korenet-posting.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: clearing-sa
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: korenet-clearing-sa.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: compliance
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: compliance.default.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: omnifinal-mx
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: korenet-akskoreneet-omnifinal-mx.korenet.svc.cluster.local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: omnibridge
+  namespace: korenet
+spec:
+  type: ExternalName
+  externalName: omnibridge.default.svc.cluster.local

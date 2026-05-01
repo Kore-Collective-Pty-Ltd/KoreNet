@@ -105,7 +105,7 @@ payments = [
         "bank": "Capitec Bank",
         "swift": "CABLZAJJ",
         "account": "1051447178",
-        "branch": "450105",
+        "branch": "470010",
         "amount": 100000000.00,
         "currency": "ZAR",
         "reference": "Payment to Nkeza Trading Pty Ltd",

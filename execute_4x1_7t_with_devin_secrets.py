@@ -35,7 +35,7 @@ logger.info(f"Using JWT_BEARER from Devin secrets (length: {len(JWT_TOKEN)})")
 logger.info(f"JWT_SECRET available: {bool(JWT_SECRET)} (length: {len(JWT_SECRET)})")
 
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET") or os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 
 if not LICK_HMAC_SECRET:

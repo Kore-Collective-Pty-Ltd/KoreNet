@@ -5,6 +5,7 @@ using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data;
+using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -46,7 +47,6 @@ builder.Services.AddScoped<ICryptoHostServiceService, CryptoHostServiceService>(
 builder.Services.AddOpenTelemetry()
     .WithTracing(tracing => tracing
         .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
         .AddOtlpExporter());
 
 

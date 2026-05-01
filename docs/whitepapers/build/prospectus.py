@@ -66,6 +66,2214 @@ PAPER = "#fbf9f2"
 INK = "#14213d"
 
 
+NAMED_PATHWAYS = [
+  {
+    "pathway": "Treasury Operator",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT + OPS role family",
+    "bundle": "SCR preferred",
+    "placement": "Treasury desk · liquidity control · release duty",
+  },
+  {
+    "pathway": "Correspondent Settlement Operator",
+    "issuer": "Kore Academy",
+    "anchor": "SCR",
+    "combination": "SCR + OPS role family",
+    "bundle": "CES preferred",
+    "placement": "Corridor dispatch · SWIFT ops · settlement control",
+  },
+  {
+    "pathway": "Identity & Signing Administrator",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS + ADM role family",
+    "bundle": "TEC optional",
+    "placement": "KoreID registry · signing floor · entitlement hygiene",
+  },
+  {
+    "pathway": "Validator Operator",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "LCB + VO + TEC role family",
+    "bundle": "GOV optional",
+    "placement": "Validator lifecycle · epoch rotation · evidence survival",
+  },
+  {
+    "pathway": "Bridge Custodian",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS + CT",
+    "bundle": "OPS preferred",
+    "placement": "Bridge release control · custody evidence · atomic swap duty",
+  },
+  {
+    "pathway": "Incident Commander",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS + CES + OPS role family",
+    "bundle": "CP optional",
+    "placement": "Paging lead · live-fire response · incident attestation",
+  },
+  {
+    "pathway": "Compliance Enforcement Officer",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES + GOV or OPS role family",
+    "bundle": "SCR preferred",
+    "placement": "Sanctions review · release doctrine · evidence escalation",
+  },
+  {
+    "pathway": "Sovereign Solution Architect",
+    "issuer": "Kore Academy",
+    "anchor": "CP",
+    "combination": "CP Architect + one adjacent Practitioner+ track",
+    "bundle": "GOV optional",
+    "placement": "Cross-track design · go-live review · control-plane doctrine",
+  },
+  {
+    "pathway": "Treasury Auditor",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT Architect+ + GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Treasury assurance · release review · quarterly challenge",
+  },
+  {
+    "pathway": "Corridor Onboarding Officer",
+    "issuer": "Kore Academy",
+    "anchor": "SCR",
+    "combination": "SCR + ADM or GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Counterparty intake · admission packs · go-live readiness",
+  },
+  {
+    "pathway": "Corridor Recovery Engineer",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS + TEC role family",
+    "bundle": "CP preferred",
+    "placement": "Break-glass recovery · rollback discipline · remediation",
+  },
+  {
+    "pathway": "Ledger Assurance Auditor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + GOV role family",
+    "bundle": "BAS preferred",
+    "placement": "Validator evidence review · bridge assurance · anchor continuity",
+  },
+  {
+    "pathway": "Card Operations Specialist",
+    "issuer": "Kore Academy",
+    "anchor": "SCR",
+    "combination": "SCR + OPS role family",
+    "bundle": "OPS preferred",
+    "placement": "Card-rail dispatch · scheme windows · settlement exceptions",
+  },
+  {
+    "pathway": "Access Recovery Officer",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS + ADM or OPS role family",
+    "bundle": "CP preferred",
+    "placement": "Identity recovery · signer reset · break-glass restoration",
+  },
+  {
+    "pathway": "Bridge Policy Architect",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV role family",
+    "bundle": "CT preferred",
+    "placement": "Bridge doctrine · release policy · cross-ledger approval design",
+  },
+  {
+    "pathway": "Corridor Security Architect",
+    "issuer": "Kore Academy",
+    "anchor": "CP",
+    "combination": "CP Architect+ + TEC role family",
+    "bundle": "IAS preferred",
+    "placement": "Control-plane hardening · signer policy · secure go-live review",
+  },
+  {
+    "pathway": "Settlement Reconciliation Analyst",
+    "issuer": "Kore Academy",
+    "anchor": "SCR",
+    "combination": "SCR + ADM role family",
+    "bundle": "CT preferred",
+    "placement": "End-of-day balancing · mismatch triage · settlement close",
+  },
+  {
+    "pathway": "Validator Incident Responder",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO + OPS or TEC role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator triage · slashing prevention · anchor recovery",
+  },
+  {
+    "pathway": "Sovereign Entitlement Architect",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + TEC or GOV role family",
+    "bundle": "CP preferred",
+    "placement": "Least-privilege design · role claims · signer policy",
+  },
+  {
+    "pathway": "Corridor Evidence Analyst",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES + ADM or GOV role family",
+    "bundle": "SCR preferred",
+    "placement": "Evidence-pack review · exception files · decision support",
+  },
+  {
+    "pathway": "Liquidity Coverage Controller",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT + ADM or OPS role family",
+    "bundle": "SCR preferred",
+    "placement": "Coverage windows · funding sufficiency · release readiness",
+  },
+  {
+    "pathway": "Sanctions Review Analyst",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES + ADM or GOV role family",
+    "bundle": "SCR preferred",
+    "placement": "Sanctions-case prep · hit triage · review-lane support",
+  },
+  {
+    "pathway": "Bridge Incident Commander",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS + OPS or TEC role family",
+    "bundle": "OPS preferred",
+    "placement": "Bridge failure containment · recovery command · custody exceptions",
+  },
+  {
+    "pathway": "Validator Charter Analyst",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + GOV role family",
+    "bundle": "LCB preferred",
+    "placement": "Charter review · quorum support · validator ratification evidence",
+  },
+  {
+    "pathway": "Cross-Border Release Controller",
+    "issuer": "Kore Academy",
+    "anchor": "SCR",
+    "combination": "SCR + OPS or GOV role family",
+    "bundle": "CT preferred",
+    "placement": "Cross-border release control · evidence-complete dispatch handoff",
+  },
+  {
+    "pathway": "Signing Ceremony Officer",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS + ADM or GOV role family",
+    "bundle": "CP preferred",
+    "placement": "Signer ceremony execution · key-material control · witness discipline",
+  },
+  {
+    "pathway": "Corridor Entitlement Administrator",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS + ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Role claims · access-change hygiene · corridor activation",
+  },
+  {
+    "pathway": "Settlement Assurance Auditor",
+    "issuer": "Kore Academy",
+    "anchor": "SCR",
+    "combination": "SCR Architect+ + GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Settlement evidence assurance · finality review · exception closure",
+  },
+  {
+    "pathway": "DLT Recovery Architect",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + TEC or GOV role family",
+    "bundle": "BAS preferred",
+    "placement": "Recovery doctrine · replay planning · degraded DLT authority",
+  },
+  {
+    "pathway": "Evidence Escalation Officer",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES + ADM or OPS role family",
+    "bundle": "OPS preferred",
+    "placement": "Escalation framing · case-pack routing · control-lane handoff",
+  },
+  {
+    "pathway": "Correspondent Exception Manager",
+    "issuer": "Kore Academy",
+    "anchor": "SCR",
+    "combination": "SCR + ADM or OPS role family",
+    "bundle": "CES preferred",
+    "placement": "Exception-lane ownership · remediation · counterparty follow-up",
+  },
+  {
+    "pathway": "Persona Governance Auditor",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Persona assurance · entitlement lineage · governance review",
+  },
+  {
+    "pathway": "Key Rotation Architect",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Engineer+ + TEC role family",
+    "bundle": "CP preferred",
+    "placement": "Signer rotation design · certificate rollover · crypto transition",
+  },
+  {
+    "pathway": "Corridor Continuity Planner",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS Architect+ + TEC or GOV role family",
+    "bundle": "CP preferred",
+    "placement": "Continuity design · fallback planning · readiness assurance",
+  },
+  {
+    "pathway": "Bridge Settlement Analyst",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS + ADM or OPS role family",
+    "bundle": "CT preferred",
+    "placement": "Bridge settlement support · custody-state matching · release analysis",
+  },
+  {
+    "pathway": "Sovereign Release Auditor",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT Architect+ + GOV role family",
+    "bundle": "SCR preferred",
+    "placement": "Release authority review · quorum correctness · evidence sufficiency",
+  },
+  {
+    "pathway": "Treasury Release Governor",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT Architect+ + GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Governed release authority · quorum challenge · treasury approval",
+  },
+  {
+    "pathway": "Identity Revocation Officer",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS + ADM or GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Revocation-event handling · signer authority withdrawal · impact review",
+  },
+  {
+    "pathway": "Access Certification Analyst",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS + ADM role family",
+    "bundle": "CP preferred",
+    "placement": "Access request review · claim certification · activation support",
+  },
+  {
+    "pathway": "Control Room Duty Officer",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS + OPS role family",
+    "bundle": "SCR preferred",
+    "placement": "Live duty coverage · alert triage · status coordination",
+  },
+  {
+    "pathway": "Validator Evidence Reviewer",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + GOV or ADM role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator proof review · evidence sufficiency · attestation quality",
+  },
+  {
+    "pathway": "Bridge Continuity Architect",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + TEC or GOV role family",
+    "bundle": "VO preferred",
+    "placement": "Bridge resilience design · cross-ledger fallback · failure containment",
+  },
+  {
+    "pathway": "Settlement Control Assessor",
+    "issuer": "Kore Academy",
+    "anchor": "SCR",
+    "combination": "SCR Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Settlement-control assessment · gate quality · finality readiness",
+  },
+  {
+    "pathway": "Entitlement Risk Analyst",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Entitlement-risk review · privilege analysis · claim conflict detection",
+  },
+  {
+    "pathway": "Corridor Readiness Evaluator",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS Architect+ + GOV or OPS role family",
+    "bundle": "CP preferred",
+    "placement": "Readiness evaluation · go-live judgement · checklist completeness",
+  },
+  {
+    "pathway": "Quorum Evidence Curator",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + ADM or GOV role family",
+    "bundle": "BAS preferred",
+    "placement": "Quorum evidence curation · ratification support · record integrity",
+  },
+  {
+    "pathway": "Bridge Recovery Coordinator",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS + OPS or ADM role family",
+    "bundle": "OPS preferred",
+    "placement": "Bridge recovery execution · runbook leadership · operator alignment",
+  },
+  {
+    "pathway": "Release Evidence Archivist",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES + ADM role family",
+    "bundle": "CT preferred",
+    "placement": "Release-record custody · proof-pack preservation · audit continuity",
+  },
+  {
+    "pathway": "Finality Exception Adjudicator",
+    "issuer": "Kore Academy",
+    "anchor": "SCR",
+    "combination": "SCR Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Finality-exception decisions · anomaly review · escalation control",
+  },
+  {
+    "pathway": "Signing Lineage Custodian",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS + ADM or TEC role family",
+    "bundle": "CP preferred",
+    "placement": "Signer-history custody · lineage continuity · trust-chain evidence",
+  },
+  {
+    "pathway": "Service Rollback Steward",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS + OPS or TEC role family",
+    "bundle": "CP preferred",
+    "placement": "Rollback execution · reversion control · degraded-service containment",
+  },
+  {
+    "pathway": "Policy Exception Arbiter",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES Architect+ + GOV or ADM role family",
+    "bundle": "SCR preferred",
+    "placement": "Policy-exception arbitration · doctrine interpretation · approval framing",
+  },
+  {
+    "pathway": "Validator Quorum Coordinator",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO + ADM or OPS role family",
+    "bundle": "LCB preferred",
+    "placement": "Quorum-window coordination · attendance evidence · ratification readiness",
+  },
+  {
+    "pathway": "Bridge Release Assessor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Bridge-release assessment · cross-ledger challenge · conditional approval",
+  },
+  {
+    "pathway": "Settlement Evidence Controller",
+    "issuer": "Kore Academy",
+    "anchor": "SCR",
+    "combination": "SCR Architect+ + ADM or GOV role family",
+    "bundle": "CT preferred",
+    "placement": "Settlement proof-pack control · release-close readiness · evidence hygiene",
+  },
+  {
+    "pathway": "Privilege Exception Reviewer",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Privilege-exception review · access deviation challenge · recommendation framing",
+  },
+  {
+    "pathway": "Change Freeze Coordinator",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS + OPS or ADM role family",
+    "bundle": "CP preferred",
+    "placement": "Change-freeze windows · hold-point control · unsafe rollout stoppage",
+  },
+  {
+    "pathway": "Assurance Case Moderator",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES Architect+ + GOV or ADM role family",
+    "bundle": "SCR preferred",
+    "placement": "Assurance-case moderation · evidence challenge · Board escalation framing",
+  },
+  {
+    "pathway": "Epoch Transition Steward",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO + OPS or TEC role family",
+    "bundle": "LCB preferred",
+    "placement": "Epoch-boundary stewardship · validator rotation continuity · readiness control",
+  },
+  {
+    "pathway": "Bridge Evidence Auditor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Bridge proof audit · cross-ledger release challenge · evidence sufficiency",
+  },
+  {
+    "pathway": "Liquidity Exception Adjudicator",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Liquidity exception judgement · coverage challenge · treasury release control",
+  },
+  {
+    "pathway": "Signing Authority Reviewer",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + GOV or ADM role family",
+    "bundle": "CP preferred",
+    "placement": "Signing-authority review · unsafe signer challenge · doctrine compliance",
+  },
+  {
+    "pathway": "Recovery Readiness Governor",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS Architect+ + GOV or OPS role family",
+    "bundle": "CP preferred",
+    "placement": "Recovery-posture governance · degraded-state readiness · release challenge",
+  },
+  {
+    "pathway": "Control Evidence Custodian",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES Architect+ + ADM or GOV role family",
+    "bundle": "SCR preferred",
+    "placement": "Control-pack custody · assurance continuity · evidence traceability",
+  },
+  {
+    "pathway": "Validator Attestation Coordinator",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO + ADM or OPS role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator attestation collection · quorum continuity · readiness evidence",
+  },
+  {
+    "pathway": "Bridge Condition Reviewer",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Bridge-condition review · release recommendation · cross-ledger posture",
+  },
+  {
+    "pathway": "Treasury Reserve Activation Officer",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT + OPS or ADM role family",
+    "bundle": "SCR preferred",
+    "placement": "Reserve activation · liquidity surge support · treasury continuity",
+  },
+  {
+    "pathway": "Entitlement Review Registrar",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + ADM or GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Entitlement-register review · certification challenge · access posture",
+  },
+  {
+    "pathway": "Incident Rotation Lead",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS + OPS or ADM role family",
+    "bundle": "CP preferred",
+    "placement": "Multi-shift incident continuity · handover control · sustained operations",
+  },
+  {
+    "pathway": "Control Case Archivist",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES + ADM or GOV role family",
+    "bundle": "SCR preferred",
+    "placement": "Control-case archive · challenge chronology · evidence recall",
+  },
+  {
+    "pathway": "Validator Continuity Clerk",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO + ADM role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator continuity records · readiness custody · quorum support",
+  },
+  {
+    "pathway": "Bridge Freeze Marshal",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS + OPS or GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Bridge freeze control · unsafe movement suspension · recovery gating",
+  },
+  {
+    "pathway": "Treasury Cut-Off Steward",
+    "issuer": "Kore Academy",
+    "anchor": "SCR",
+    "combination": "SCR + OPS or ADM role family",
+    "bundle": "CT preferred",
+    "placement": "Cut-off window stewardship · late-queue control · finality-safe closure",
+  },
+  {
+    "pathway": "Delegated Signing Registrar",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + ADM or GOV role family",
+    "bundle": "CP preferred",
+    "placement": "Delegated signer review · substitution control · authority-change safety",
+  },
+  {
+    "pathway": "Service Restoration Marshal",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS + OPS or TEC role family",
+    "bundle": "CP preferred",
+    "placement": "Return-to-service sequencing · safe reactivation · restoration control",
+  },
+  {
+    "pathway": "Policy Waiver Registrar",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES Architect+ + ADM or GOV role family",
+    "bundle": "SCR preferred",
+    "placement": "Policy-waiver framing · exception registry · Board-ready adjudication",
+  },
+  {
+    "pathway": "Validator Freeze Coordinator",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO + ADM or OPS role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator pause coordination · quorum-safe freeze records · re-entry control",
+  },
+  {
+    "pathway": "Bridge Reinstatement Assessor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Bridge return-to-service assessment · reinstatement proof challenge · release gating",
+  },
+  {
+    "pathway": "Settlement Queue Controller",
+    "issuer": "Kore Academy",
+    "anchor": "SCR",
+    "combination": "SCR + ADM or OPS role family",
+    "bundle": "CT preferred",
+    "placement": "Deferred-queue control · release-or-defer judgement · finality-safe backlog handling",
+  },
+  {
+    "pathway": "Delegated Authority Assessor",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + GOV or ADM role family",
+    "bundle": "CP preferred",
+    "placement": "Delegated authority assessment · signer-substitution challenge · safe activation review",
+  },
+  {
+    "pathway": "Incident Evidence Marshal",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS + OPS or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Incident record routing · chronology preservation · restoration input control",
+  },
+  {
+    "pathway": "Assurance Escalation Registrar",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES Architect+ + ADM or GOV role family",
+    "bundle": "SCR preferred",
+    "placement": "Assurance dispute routing · escalation readiness · Board-case preparation",
+  },
+  {
+    "pathway": "Validator Re-Entry Assessor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + GOV or ADM role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator return-to-service assessment · re-entry evidence challenge · quorum-safe resumption",
+  },
+  {
+    "pathway": "Bridge Exception Case Auditor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Bridge exception audit · freeze-or-release routing · sovereign case challenge",
+  },
+  {
+    "pathway": "Treasury Exception Router",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT Architect+ + ADM or GOV role family",
+    "bundle": "SCR preferred",
+    "placement": "Treasury-side exception routing · reserve-versus-escalate judgement · high-value case triage",
+  },
+  {
+    "pathway": "Signing Delegation Custodian",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Engineer+ + ADM or TEC role family",
+    "bundle": "CP preferred",
+    "placement": "Delegated-signing record custody · substitution-lineage preservation · authority archive control",
+  },
+  {
+    "pathway": "Change Evidence Coordinator",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS + ADM or OPS role family",
+    "bundle": "CP preferred",
+    "placement": "Change-window chronology · freeze-state evidence coordination · release or rollback record control",
+  },
+  {
+    "pathway": "Policy Challenge Moderator",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES Architect+ + GOV or ADM role family",
+    "bundle": "SCR preferred",
+    "placement": "Policy challenge moderation · waiver-dispute framing · Board-case preparation",
+  },
+  {
+    "pathway": "Validator Quorum Reinstatement Planner",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + ADM or GOV role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator re-entry planning · quorum-safe reinstatement sequencing · readiness pack preparation",
+  },
+  {
+    "pathway": "Bridge Release Exception Governor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Bridge-side release-exception governance · freeze-or-proceed judgement · sovereign cross-ledger escalation",
+  },
+  {
+    "pathway": "Treasury Reserve Exception Assessor",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Reserve-trigger exception assessment · funding-shortfall challenge · treasury review escalation",
+  },
+  {
+    "pathway": "Delegated Signing Evidence Controller",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + ADM or GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Delegated-signing proof-pack control · authority-change evidence hygiene · registrar-ready record preparation",
+  },
+  {
+    "pathway": "Recovery Handover Coordinator",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS + ADM or OPS role family",
+    "bundle": "CP preferred",
+    "placement": "Recovery-to-operations handover · restoration chronology transfer · incident evidence continuity",
+  },
+  {
+    "pathway": "Assurance Case Escalation Planner",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES Architect+ + GOV or ADM role family",
+    "bundle": "SCR preferred",
+    "placement": "Assurance escalation planning · Board-lane sequencing · doctrine-safe handoff preparation",
+  },
+  {
+    "pathway": "Validator Rejoin Evidence Moderator",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + GOV or ADM role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator rejoin proof moderation · quorum-impact evidence review · reinstatement-support challenge",
+  },
+  {
+    "pathway": "Bridge Quorum Exception Planner",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV or ADM role family",
+    "bundle": "VO preferred",
+    "placement": "Bridge-side quorum exception planning · cross-ledger dependency routing · release-risk preparation",
+  },
+  {
+    "pathway": "Treasury Liquidity Escalation Planner",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT Architect+ + GOV or ADM role family",
+    "bundle": "SCR preferred",
+    "placement": "Liquidity-stress escalation planning · treasury challenge sequencing · reserve or settlement review handoff",
+  },
+  {
+    "pathway": "Signing Authority Case Registrar",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + ADM or GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Signing-authority case routing · evidence-complete registrar handling · Board-ready signer review",
+  },
+  {
+    "pathway": "Incident Recovery Evidence Assessor",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Recovery-phase evidence assessment · return-to-service proof challenge · restoration escalation support",
+  },
+  {
+    "pathway": "Governance Waiver Scheduling Moderator",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES Architect+ + ADM or GOV role family",
+    "bundle": "CP preferred",
+    "placement": "Governance-waiver schedule moderation · review-order planning · policy-exception calendar control",
+  },
+  {
+    "pathway": "Validator Quorum Exception Assessor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + GOV or ADM role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator quorum exception assessment · pause-versus-rejoin challenge · quorum-impact review",
+  },
+  {
+    "pathway": "Bridge Recovery Evidence Governor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Bridge recovery evidence governance · reinstatement-versus-freeze review · sovereign escalation support",
+  },
+  {
+    "pathway": "Treasury Exception Window Governor",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT Architect+ + GOV or ADM role family",
+    "bundle": "SCR preferred",
+    "placement": "Treasury exception timing governance · cut-off decision-window control · liquidity-sensitive escalation posture",
+  },
+  {
+    "pathway": "Signer Revocation Docket Registrar",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + ADM or GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Signer-withdrawal docket control · revocation-case priority handling · Board-ready authority withdrawal review",
+  },
+  {
+    "pathway": "Restoration Cutover Readiness Moderator",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS Architect+ + GOV or ADM role family",
+    "bundle": "CP preferred",
+    "placement": "Restoration cutover moderation · return-to-service readiness gating · cutover-window sequencing",
+  },
+  {
+    "pathway": "Assurance Hearing Docket Governor",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES Architect+ + ADM or GOV role family",
+    "bundle": "SCR preferred",
+    "placement": "Assurance-hearing docket governance · Board-ready case sequencing · challenge-calendar control",
+  },
+  {
+    "pathway": "Validator Pause Window Assessor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + GOV or ADM role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator pause-window assessment · maintenance timing challenge · quorum-safe pause review",
+  },
+  {
+    "pathway": "Bridge Release Window Moderator",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Bridge release-window moderation · cross-ledger timing review · recovery or freeze handoff control",
+  },
+  {
+    "pathway": "Treasury Reserve Surge Governor",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT Architect+ + GOV or ADM role family",
+    "bundle": "SCR preferred",
+    "placement": "Treasury reserve-surge governance · reserve bench activation control · queue or escalation sequencing",
+  },
+  {
+    "pathway": "Signer Suspension Case Registrar",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + ADM or GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Signer-suspension registrar control · urgent authority restriction handling · assurance-ready suspension routing",
+  },
+  {
+    "pathway": "Recovery Reinstatement Window Assessor",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS Architect+ + GOV or ADM role family",
+    "bundle": "CP preferred",
+    "placement": "Recovery reinstatement timing assessment · cutback-versus-re-escalate review · return-to-service governance",
+  },
+  {
+    "pathway": "Board Hearing Quorum Moderator",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES Architect+ + ADM or GOV role family",
+    "bundle": "CP preferred",
+    "placement": "Board-hearing quorum moderation · evidence-safe attendance coordination · challenge-session readiness",
+  },
+  {
+    "pathway": "Validator Reinstatement Window Governor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + GOV or ADM role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator reinstatement governance · quorum-safe return timing review · charter-constrained escalation",
+  },
+  {
+    "pathway": "Bridge Freeze Exit Assessor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Bridge freeze-exit assessment · release-versus-hold transition review · cross-ledger recovery challenge",
+  },
+  {
+    "pathway": "Treasury Reserve Handover Steward",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT Architect+ + GOV or ADM role family",
+    "bundle": "SCR preferred",
+    "placement": "Treasury reserve-duty handover · reserve-bench continuity stewardship · surge-posture rotation review",
+  },
+  {
+    "pathway": "Signer Suspension Relief Registrar",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + ADM or GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Signer-suspension relief coverage · registrar ownership transfer continuity · urgent restriction routing",
+  },
+  {
+    "pathway": "Recovery Command Handover Governor",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS Architect+ + GOV or ADM role family",
+    "bundle": "CP preferred",
+    "placement": "Recovery-command handover governance · degraded-state shift-transfer review · command rotation control",
+  },
+  {
+    "pathway": "Board Alternate Panel Moderator",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES Architect+ + ADM or GOV role family",
+    "bundle": "CP preferred",
+    "placement": "Alternate Board-panel moderation · reserve attendance coordination · challenge-session panel posture",
+  },
+  {
+    "pathway": "Validator Fallback Quorum Governor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + GOV or ADM role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator fallback quorum governance · reserve validator transfer review · epoch-boundary continuity control",
+  },
+  {
+    "pathway": "Bridge Freeze Relief Assessor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Bridge-freeze relief transfer assessment · cross-ledger continuity challenge · reserve rotation review",
+  },
+  {
+    "pathway": "Treasury Reserve Stand-Down Assessor",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT Architect+ + GOV or ADM role family",
+    "bundle": "SCR preferred",
+    "placement": "Treasury reserve stand-down assessment · surge-posture closure review · return-to-routine command decisioning",
+  },
+  {
+    "pathway": "Signer Suspension Exit Registrar",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + ADM or GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Signer-suspension exit control · restored-or-withdrawn authority closure routing · registrar archive readiness",
+  },
+  {
+    "pathway": "Recovery Stand-Down Governor",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS Architect+ + GOV or ADM role family",
+    "bundle": "CP preferred",
+    "placement": "Recovery stand-down governance · guarded-return closure review · routine operations restoration control",
+  },
+  {
+    "pathway": "Board Hearing Close-Out Moderator",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES Architect+ + ADM or GOV role family",
+    "bundle": "CP preferred",
+    "placement": "Board-hearing close-out moderation · final evidence and attendance closure · decision-record sealing",
+  },
+  {
+    "pathway": "Validator Fallback Exit Assessor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + GOV or ADM role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator fallback-exit assessment · quorum restoration review · return-to-primary duty gating",
+  },
+  {
+    "pathway": "Bridge Freeze Stand-Down Governor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Bridge-freeze stand-down governance · guarded closure review · sovereign re-escalation decisioning",
+  },
+  {
+    "pathway": "Treasury Residual Risk Auditor",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT Architect+ + GOV or ADM role family",
+    "bundle": "SCR preferred",
+    "placement": "Treasury residual-risk audit · guarded treasury watch sampling · rebound-indicator review",
+  },
+  {
+    "pathway": "Signer Archive Integrity Registrar",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + ADM or GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Signer archive-integrity review · post-close record-seal verification · archive defect routing",
+  },
+  {
+    "pathway": "Recovery Residual Risk Assessor",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS Architect+ + GOV or ADM role family",
+    "bundle": "CP preferred",
+    "placement": "Recovery residual-risk assessment · aftercare watch sampling · reopen-versus-release review",
+  },
+  {
+    "pathway": "Board Seal Integrity Auditor",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES Architect+ + GOV or ADM role family",
+    "bundle": "CP preferred",
+    "placement": "Board seal-integrity audit · sealed packet verification · adjudication re-open challenge",
+  },
+  {
+    "pathway": "Validator Stability Watch Assessor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + GOV or ADM role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator stability watch assessment · post-fallback epoch review · guarded release decisioning",
+  },
+  {
+    "pathway": "Bridge Variance Watch Governor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Bridge variance-watch governance · cross-ledger drift review · sovereign re-open decisioning",
+  },
+  {
+    "pathway": "Treasury Re-Open Adjudicator",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT Architect+ + GOV or ADM role family",
+    "bundle": "SCR preferred",
+    "placement": "Treasury re-open adjudication · watch-breach review · reserve-versus-escalate determination",
+  },
+  {
+    "pathway": "Signer Archive Re-Open Registrar",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + ADM or GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Signer archive re-open control · archive-defect review · case re-entry routing",
+  },
+  {
+    "pathway": "Recovery Re-Open Governor",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS Architect+ + GOV or ADM role family",
+    "bundle": "CP preferred",
+    "placement": "Recovery re-open governance · aftercare breach challenge · renewed command determination",
+  },
+  {
+    "pathway": "Board Packet Re-Open Moderator",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES Architect+ + ADM or GOV role family",
+    "bundle": "CP preferred",
+    "placement": "Board-packet re-open moderation · late-evidence handling · seal-break process control",
+  },
+  {
+    "pathway": "Validator Stability Re-Open Assessor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + GOV or ADM role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator re-open assessment · renewed quorum-risk challenge · fallback-return review",
+  },
+  {
+    "pathway": "Bridge Variance Re-Open Governor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Bridge variance re-open governance · drift-breach review · freeze-versus-escalate determination",
+  },
+  {
+    "pathway": "Treasury Closure Record Steward",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT Architect+ + GOV or ADM role family",
+    "bundle": "SCR preferred",
+    "placement": "Treasury closure-record stewardship · recycled-exception certification · audit-safe outcome preservation",
+  },
+  {
+    "pathway": "Signer Disposition Record Registrar",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + ADM or GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Signer disposition recording · archive-safe authority outcome certification · assurance-ready evidence preservation",
+  },
+  {
+    "pathway": "Recovery Outcome Record Governor",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS Architect+ + GOV or ADM role family",
+    "bundle": "CP preferred",
+    "placement": "Recovery outcome-record governance · disposition-safe service history · later-review preservation",
+  },
+  {
+    "pathway": "Board Disposition Record Moderator",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES Architect+ + ADM or GOV role family",
+    "bundle": "CP preferred",
+    "placement": "Board disposition-record moderation · decision-safe record stabilization · auditable outcome preservation",
+  },
+  {
+    "pathway": "Validator Stability Closure Assessor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + GOV or ADM role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator stability closure assessment · epoch-safe disposition review · charter-ready evidence preservation",
+  },
+  {
+    "pathway": "Bridge Variance Closure Governor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Bridge variance closure governance · cross-ledger disposition stabilization · sovereign closure evidence preservation",
+  },
+  {
+    "pathway": "Treasury Precedent Index Steward",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT Architect+ + GOV or ADM role family",
+    "bundle": "SCR preferred",
+    "placement": "Treasury precedent indexing · doctrine-reference classification · control-standards feedback routing",
+  },
+  {
+    "pathway": "Signer Precedent Index Registrar",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + ADM or GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Signer precedent indexing · registrar-reference classification · access-doctrine feedback routing",
+  },
+  {
+    "pathway": "Recovery Doctrine Feedback Governor",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS Architect+ + GOV or ADM role family",
+    "bundle": "CP preferred",
+    "placement": "Recovery precedent classification · doctrine feedback routing · operational standards refinement",
+  },
+  {
+    "pathway": "Board Precedent Index Moderator",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES Architect+ + ADM or GOV role family",
+    "bundle": "CP preferred",
+    "placement": "Board precedent indexing · hearing-reference moderation · assurance-doctrine feedback routing",
+  },
+  {
+    "pathway": "Validator Stability Precedent Assessor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + GOV or ADM role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator precedent assessment · charter-reference classification · ratification guidance feedback routing",
+  },
+  {
+    "pathway": "Bridge Variance Doctrine Feedback Governor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Bridge precedent governance · doctrine feedback routing · cross-ledger release-standard refinement",
+  },
+  {
+    "pathway": "Treasury Doctrine Amendment Steward",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT Architect+ + GOV or ADM role family",
+    "bundle": "SCR preferred",
+    "placement": "Treasury doctrine amendment stewardship · controlled standards revision · precedent-traceable change preparation",
+  },
+  {
+    "pathway": "Signer Doctrine Amendment Registrar",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + ADM or GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Signer doctrine amendment control · registrar-guidance revision · authority-doctrine change preparation",
+  },
+  {
+    "pathway": "Recovery Amendment Control Governor",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS Architect+ + GOV or ADM role family",
+    "bundle": "CP preferred",
+    "placement": "Recovery amendment governance · controlled doctrine revision · evidence-bounded standards change control",
+  },
+  {
+    "pathway": "Board Doctrine Amendment Moderator",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES Architect+ + ADM or GOV role family",
+    "bundle": "CP preferred",
+    "placement": "Board doctrine amendment moderation · hearing-guidance revision · sealed-outcome anchored governance change",
+  },
+  {
+    "pathway": "Validator Stability Amendment Assessor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + GOV or ADM role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator amendment assessment · charter-guidance revision · epoch-safe doctrine change control",
+  },
+  {
+    "pathway": "Bridge Variance Amendment Governor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Bridge amendment governance · release-standards revision · precedent-anchored cross-ledger doctrine change",
+  },
+  {
+    "pathway": "Treasury Precedent Correction Steward",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT Architect+ + GOV or ADM role family",
+    "bundle": "SCR preferred",
+    "placement": "Treasury precedent correction · stale-guidance withdrawal · doctrine-cleanup routing",
+  },
+  {
+    "pathway": "Signer Precedent Correction Registrar",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + ADM or GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Signer precedent correction · stale-registrar-guidance withdrawal · doctrine-cleanup routing",
+  },
+  {
+    "pathway": "Recovery Doctrine Correction Governor",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS Architect+ + GOV or ADM role family",
+    "bundle": "CP preferred",
+    "placement": "Recovery doctrine correction · unstable-lesson withdrawal · controlled guidance cleanup",
+  },
+  {
+    "pathway": "Board Precedent Withdrawal Moderator",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES Architect+ + ADM or GOV role family",
+    "bundle": "CP preferred",
+    "placement": "Board precedent withdrawal · disputed-lesson correction · controlled guidance cleanup",
+  },
+  {
+    "pathway": "Validator Stability Correction Assessor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + GOV or ADM role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator precedent correction · unstable charter-lesson withdrawal · doctrine-cleanup routing",
+  },
+  {
+    "pathway": "Bridge Variance Correction Governor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Bridge precedent correction · unstable cross-ledger lesson withdrawal · doctrine-cleanup routing",
+  },
+  {
+    "pathway": "Treasury Publication Ratification Steward",
+    "issuer": "Kore Academy",
+    "anchor": "CT",
+    "combination": "CT Architect+ + GOV or ADM role family",
+    "bundle": "SCR preferred",
+    "placement": "Treasury publication ratification · final doctrine release control · authoritative publication stewardship",
+  },
+  {
+    "pathway": "Signer Publication Ratification Registrar",
+    "issuer": "Kore Academy",
+    "anchor": "IAS",
+    "combination": "IAS Architect+ + ADM or GOV role family",
+    "bundle": "CES preferred",
+    "placement": "Signer publication ratification · final registrar-doctrine release control · authoritative publication stewardship",
+  },
+  {
+    "pathway": "Recovery Publication Ratification Governor",
+    "issuer": "Kore Academy",
+    "anchor": "OPS",
+    "combination": "OPS Architect+ + GOV or ADM role family",
+    "bundle": "CP preferred",
+    "placement": "Recovery publication ratification · final operating-doctrine release control · authoritative publication stewardship",
+  },
+  {
+    "pathway": "Board Publication Ratification Moderator",
+    "issuer": "Kore Academy",
+    "anchor": "CES",
+    "combination": "CES Architect+ + ADM or GOV role family",
+    "bundle": "CP preferred",
+    "placement": "Board publication ratification · final governance-doctrine release control · authoritative publication stewardship",
+  },
+  {
+    "pathway": "Validator Stability Publication Ratification Assessor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "VO",
+    "combination": "VO Architect+ + GOV or ADM role family",
+    "bundle": "LCB preferred",
+    "placement": "Validator publication ratification · final charter-doctrine release control · authoritative publication stewardship",
+  },
+  {
+    "pathway": "Bridge Variance Publication Ratification Governor",
+    "issuer": "KoreChain-DLT",
+    "anchor": "BAS",
+    "combination": "BAS Architect+ + GOV or ADM role family",
+    "bundle": "CES preferred",
+    "placement": "Bridge publication ratification · final cross-ledger doctrine release control · authoritative publication stewardship",
+  },
+]
+
+PATHWAY_FAMILIES = [
+  {
+    "family": "Treasury & Settlement Operations",
+    "pathways": "Treasury Operator · Correspondent Settlement Operator · Card Operations Specialist · Settlement Reconciliation Analyst · Corridor Onboarding Officer · Liquidity Coverage Controller · Correspondent Exception Manager · Treasury Release Governor · Settlement Control Assessor · Finality Exception Adjudicator · Settlement Evidence Controller · Liquidity Exception Adjudicator · Treasury Reserve Activation Officer · Treasury Cut-Off Steward · Settlement Queue Controller · Treasury Exception Router · Treasury Reserve Exception Assessor · Treasury Liquidity Escalation Planner · Treasury Exception Window Governor · Treasury Reserve Surge Governor · Treasury Reserve Handover Steward · Treasury Reserve Stand-Down Assessor · Treasury Residual Risk Auditor · Treasury Re-Open Adjudicator · Treasury Closure Record Steward · Treasury Precedent Index Steward · Treasury Doctrine Amendment Steward · Treasury Precedent Correction Steward · Treasury Publication Ratification Steward",
+    "focus": "Live rail dispatch, balancing, treasury control, and corridor intake",
+  },
+  {
+    "family": "Identity, Access & Recovery",
+    "pathways": "Identity & Signing Administrator · Access Recovery Officer · Sovereign Entitlement Architect · Signing Ceremony Officer · Corridor Entitlement Administrator · Persona Governance Auditor · Key Rotation Architect · Identity Revocation Officer · Access Certification Analyst · Entitlement Risk Analyst · Signing Lineage Custodian · Privilege Exception Reviewer · Signing Authority Reviewer · Entitlement Review Registrar · Delegated Signing Registrar · Delegated Authority Assessor · Signing Delegation Custodian · Delegated Signing Evidence Controller · Signing Authority Case Registrar · Signer Revocation Docket Registrar · Signer Suspension Case Registrar · Signer Suspension Relief Registrar · Signer Suspension Exit Registrar · Signer Archive Integrity Registrar · Signer Archive Re-Open Registrar · Signer Disposition Record Registrar · Signer Precedent Index Registrar · Signer Doctrine Amendment Registrar · Signer Precedent Correction Registrar · Signer Publication Ratification Registrar",
+    "focus": "Persona governance, signing-floor hygiene, break-glass recovery, and entitlement design",
+  },
+  {
+    "family": "Operations, Resilience & Security",
+    "pathways": "Incident Commander · Corridor Recovery Engineer · Corridor Security Architect · Cross-Border Release Controller · Evidence Escalation Officer · Corridor Continuity Planner · Control Room Duty Officer · Corridor Readiness Evaluator · Service Rollback Steward · Change Freeze Coordinator · Recovery Readiness Governor · Incident Rotation Lead · Service Restoration Marshal · Incident Evidence Marshal · Change Evidence Coordinator · Recovery Handover Coordinator · Incident Recovery Evidence Assessor · Restoration Cutover Readiness Moderator · Recovery Reinstatement Window Assessor · Recovery Command Handover Governor · Recovery Stand-Down Governor · Recovery Residual Risk Assessor · Recovery Re-Open Governor · Recovery Outcome Record Governor · Recovery Doctrine Feedback Governor · Recovery Amendment Control Governor · Recovery Doctrine Correction Governor · Recovery Publication Ratification Governor",
+    "focus": "Service continuity, recovery execution, hardening, and secure go-live readiness",
+  },
+  {
+    "family": "Governance, Assurance & Control",
+    "pathways": "Compliance Enforcement Officer · Treasury Auditor · Corridor Evidence Analyst · Ledger Assurance Auditor · Sanctions Review Analyst · Settlement Assurance Auditor · Sovereign Release Auditor · Validator Evidence Reviewer · Release Evidence Archivist · Policy Exception Arbiter · Assurance Case Moderator · Control Evidence Custodian · Control Case Archivist · Policy Waiver Registrar · Assurance Escalation Registrar · Policy Challenge Moderator · Assurance Case Escalation Planner · Governance Waiver Scheduling Moderator · Assurance Hearing Docket Governor · Board Hearing Quorum Moderator · Board Alternate Panel Moderator · Board Hearing Close-Out Moderator · Board Seal Integrity Auditor · Board Packet Re-Open Moderator · Board Disposition Record Moderator · Board Precedent Index Moderator · Board Doctrine Amendment Moderator · Board Precedent Withdrawal Moderator · Board Publication Ratification Moderator",
+    "focus": "Evidence review, control challenge, assurance, and policy-backed adjudication",
+  },
+  {
+    "family": "DLT, Bridge & Sovereign Architecture",
+    "pathways": "Validator Operator · Validator Incident Responder · Bridge Custodian · Bridge Policy Architect · Sovereign Solution Architect · Bridge Incident Commander · Validator Charter Analyst · DLT Recovery Architect · Bridge Settlement Analyst · Bridge Continuity Architect · Quorum Evidence Curator · Bridge Recovery Coordinator · Validator Quorum Coordinator · Bridge Release Assessor · Epoch Transition Steward · Bridge Evidence Auditor · Validator Attestation Coordinator · Bridge Condition Reviewer · Validator Continuity Clerk · Bridge Freeze Marshal · Validator Freeze Coordinator · Bridge Reinstatement Assessor · Validator Re-Entry Assessor · Bridge Exception Case Auditor · Validator Quorum Reinstatement Planner · Bridge Release Exception Governor · Validator Rejoin Evidence Moderator · Bridge Quorum Exception Planner · Validator Quorum Exception Assessor · Bridge Recovery Evidence Governor · Validator Pause Window Assessor · Bridge Release Window Moderator · Validator Reinstatement Window Governor · Bridge Freeze Exit Assessor · Validator Fallback Quorum Governor · Bridge Freeze Relief Assessor · Validator Fallback Exit Assessor · Bridge Freeze Stand-Down Governor · Validator Stability Watch Assessor · Bridge Variance Watch Governor · Validator Stability Re-Open Assessor · Bridge Variance Re-Open Governor · Validator Stability Closure Assessor · Bridge Variance Closure Governor · Validator Stability Precedent Assessor · Bridge Variance Doctrine Feedback Governor · Validator Stability Amendment Assessor · Bridge Variance Amendment Governor · Validator Stability Correction Assessor · Bridge Variance Correction Governor · Validator Stability Publication Ratification Assessor · Bridge Variance Publication Ratification Governor",
+    "focus": "Validator duty, bridge governance, anchor continuity, and cross-track architecture",
+  },
+]
+
+DECISION_SLA_WINDOWS = [
+  {
+    "lane": "Treasury exception window",
+    "ack": "15 minutes from evidence-complete intake",
+    "first_review": "60 minutes from intake",
+    "decision": "Resolve within 4 hours or before the relevant same-day cut-off",
+    "breach": "Escalate to a reserve treasury governor and second reviewer",
+  },
+  {
+    "lane": "Signer revocation docket",
+    "ack": "30 minutes from validated withdrawal request",
+    "first_review": "4 hours from intake",
+    "decision": "Resolve within 1 business day or before the next signer ceremony",
+    "breach": "Escalate to a reserve registrar with CES review support",
+  },
+  {
+    "lane": "Restoration cutover window",
+    "ack": "10 minutes from restoration proof receipt",
+    "first_review": "30 minutes from intake",
+    "decision": "Resolve before scheduled cutover or within 2 hours of proof receipt",
+    "breach": "Escalate to a second operations governor and control-room lead",
+  },
+  {
+    "lane": "Assurance hearing docket",
+    "ack": "4 business hours from evidence-complete filing",
+    "first_review": "1 business day from intake",
+    "decision": "Resolve 3 business days before the Board cycle or within 2 business days for urgent matters",
+    "breach": "Escalate to the Board secretary liaison and reserve moderator",
+  },
+  {
+    "lane": "Validator pause window",
+    "ack": "15 minutes from pause request or fault declaration",
+    "first_review": "2 hours from intake",
+    "decision": "Resolve before the next quorum-significant epoch boundary",
+    "breach": "Escalate to the charter office and reserve validator assessor",
+  },
+  {
+    "lane": "Bridge release window",
+    "ack": "15 minutes from release-proof intake",
+    "first_review": "1 hour from intake",
+    "decision": "Resolve before the release window opens or within 2 hours of recovery proof receipt",
+    "breach": "Escalate to a sovereign bridge reviewer and cross-ledger command lead",
+  },
+]
+
+RESERVE_ESCALATION_ROSTERS = [
+  {
+    "lane": "Treasury reserve surge lane",
+    "bench": "Treasury reserve governors, queue and cut-off reviewers",
+    "coverage": "1 reserve governor and 1 supporting reviewer for every major cut-off window",
+    "trigger": "Activate when same-day treasury surge cases exceed 4 or when two cut-off windows overlap",
+    "handoff": "Hand off to the next reserve pair within 6 hours if surge posture remains active",
+  },
+  {
+    "lane": "Signer suspension reserve lane",
+    "bench": "Archive-capable signing registrars with CES support",
+    "coverage": "2 standby registrars per sovereign signing office",
+    "trigger": "Activate when signer-suspension matters exceed 3 active urgent cases or affect live ceremonies",
+    "handoff": "Hand off at the next completed suspension docket checkpoint or within 1 business day",
+  },
+  {
+    "lane": "Recovery reinstatement reserve lane",
+    "bench": "Control-room reserve leads and recovery governors",
+    "coverage": "1 reserve assessor for each 24x7 restoration lane",
+    "trigger": "Activate when reinstatement review overlaps a live restoration or rollback window",
+    "handoff": "Hand off at the next restoration checkpoint or within 4 hours of continuous surge duty",
+  },
+  {
+    "lane": "Board hearing reserve lane",
+    "bench": "Reserve moderators, Board secretariat liaison, evidence custodian",
+    "coverage": "1 reserve moderator and 1 liaison for each Board-ready hearing cycle",
+    "trigger": "Activate when hearing quorum is at risk or more than 2 urgent Board matters overlap a cycle",
+    "handoff": "Hand off at the close of the hearing block or before the next Board calendar session opens",
+  },
+  {
+    "lane": "Validator reinstatement reserve lane",
+    "bench": "Charter-office reserve assessors and quorum reviewers",
+    "coverage": "1 reserve governor for each validator guild or charter office",
+    "trigger": "Activate when more than 2 validator reinstatement matters approach the same epoch boundary",
+    "handoff": "Hand off at the next epoch boundary or within 3 hours of continuous quorum duty",
+  },
+  {
+    "lane": "Bridge freeze-exit reserve lane",
+    "bench": "Sovereign bridge reviewers with cross-ledger command support",
+    "coverage": "1 reserve assessor and 1 cross-ledger reviewer per bridge command cell",
+    "trigger": "Activate when freeze-exit review overlaps release-window preparation or cross-ledger recovery",
+    "handoff": "Hand off at the next bridge-state checkpoint or within 4 hours of continuous freeze-exit duty",
+  },
+]
+
+FALLBACK_COMMAND_ROSTERS = [
+  {
+    "lane": "Treasury reserve handover lane",
+    "lead": "Alternate treasury reserve steward with queue reviewer",
+    "evidence": "Active surge log, open cut-off position, reserve-bench continuity note",
+    "window": "1 operating shift or 8 hours",
+    "review": "Review if two consecutive reserve handovers occur without surge contraction",
+  },
+  {
+    "lane": "Signer suspension relief lane",
+    "lead": "Relief registrar with CES liaison",
+    "evidence": "Suspension chronology, signer restriction state, next action checkpoint",
+    "window": "1 business day or until the next completed docket checkpoint",
+    "review": "Review if urgent signer restrictions remain open across two relief transfers",
+  },
+  {
+    "lane": "Recovery command handover lane",
+    "lead": "Alternate recovery governor with control-room lead",
+    "evidence": "Restoration chronology, rollback posture, unresolved safety gate list",
+    "window": "1 active restoration block or 6 hours",
+    "review": "Review if recovery command changes while major service restoration remains unresolved",
+  },
+  {
+    "lane": "Board alternate panel lane",
+    "lead": "Alternate panel moderator with Board secretariat liaison",
+    "evidence": "Hearing order, evidence index, recusal and attendance status",
+    "window": "1 hearing block or until the session closes",
+    "review": "Review if alternate composition affects quorum, recusal posture, or evidence custody",
+  },
+  {
+    "lane": "Validator fallback quorum lane",
+    "lead": "Alternate quorum governor with charter-office reviewer",
+    "evidence": "Epoch boundary note, validator posture summary, unresolved quorum exceptions",
+    "window": "Through the next quorum-significant epoch boundary only",
+    "review": "Review if fallback posture persists beyond one epoch or affects ratification integrity",
+  },
+  {
+    "lane": "Bridge freeze relief lane",
+    "lead": "Alternate bridge relief assessor with cross-ledger command reviewer",
+    "evidence": "Freeze-state chronology, recovery checkpoint, cross-ledger dependency summary",
+    "window": "1 bridge-state checkpoint or 6 hours",
+    "review": "Review if freeze relief overlaps live release preparation or dual-ledger recovery",
+  },
+]
+
+STAND_DOWN_THRESHOLDS = [
+  {
+    "lane": "Treasury reserve stand-down lane",
+    "evidence": "Surge case log closed, cut-off queue normalized, reserve handover signed off",
+    "window": "1 additional cut-off window after surge contraction",
+    "closure": "No overlapping surge triggers and treasury control returned to routine staffing",
+    "reopen": "Re-escalate if surge load rebounds before the guarded window closes",
+  },
+  {
+    "lane": "Signer suspension exit lane",
+    "evidence": "Final authority state recorded, entitlement updates confirmed, case archive prepared",
+    "window": "Until the next signer ceremony or 1 business day",
+    "closure": "Signer restored or withdrawn state reflected across all registrar records",
+    "reopen": "Re-escalate if signer state changes before archive closure is complete",
+  },
+  {
+    "lane": "Recovery stand-down lane",
+    "evidence": "Restoration proof complete, unresolved safety gates reduced to routine operations backlog, handover accepted",
+    "window": "1 production watch window or 6 hours",
+    "closure": "Control room accepts routine ownership without open degraded-state blockers",
+    "reopen": "Re-escalate if service instability returns during the guarded watch window",
+  },
+  {
+    "lane": "Board hearing close-out lane",
+    "evidence": "Attendance finalized, evidence index closed, decisions and recusals recorded",
+    "window": "1 Board calendar block or until the session packet is sealed",
+    "closure": "Hearing record sealed with no unresolved quorum or custody exceptions",
+    "reopen": "Re-escalate if post-hearing evidence disputes or quorum defects emerge before seal-off",
+  },
+  {
+    "lane": "Validator fallback-exit lane",
+    "evidence": "Quorum restoration note complete, epoch-impact review signed, charter reviewer concurrence recorded",
+    "window": "Through one normal epoch after fallback exit",
+    "closure": "Validator returns to primary duty with no residual fallback dependency",
+    "reopen": "Re-escalate if quorum integrity weakens again before the next stable epoch closes",
+  },
+  {
+    "lane": "Bridge freeze stand-down lane",
+    "evidence": "Freeze chronology closed, recovery checkpoint accepted, cross-ledger dependency review complete",
+    "window": "1 bridge-state checkpoint after guarded release readiness",
+    "closure": "Bridge returns to routine monitored posture without renewed freeze indicators",
+    "reopen": "Re-escalate if bridge-state variance or recovery defects recur before closure completes",
+  },
+]
+
+RESIDUAL_RISK_WATCHLISTS = [
+  {
+    "lane": "Treasury residual-risk watch lane",
+    "trigger": "Reserve stand-down completed after same-day surge overlap or late cut-off rebound",
+    "interval": "1 sample at the next cut-off plus daily review for 2 business days",
+    "release": "No renewed coverage strain and queue health remains within routine tolerance",
+    "reopen": "Re-open if liquidity stress or reserve-trigger conditions recur during the watch interval",
+  },
+  {
+    "lane": "Signer archive-integrity watch lane",
+    "trigger": "Signer-suspension exit sealed after urgent authority withdrawal or restoration",
+    "interval": "Archive seal review within 1 business day and again before the next signer ceremony",
+    "release": "Archived signer state stays consistent across registrar, entitlement, and ceremony records",
+    "reopen": "Re-open if signer-state divergence, archive defect, or unsigned closure material appears",
+  },
+  {
+    "lane": "Recovery residual-risk watch lane",
+    "trigger": "Recovery stand-down completed after material degradation or rollback activity",
+    "interval": "1 sample each watch window for 24 hours and a final close review at the next service checkpoint",
+    "release": "No fresh instability signals and aftercare backlog stays within routine operations handling",
+    "reopen": "Re-open if degraded-service indicators, rollback pressure, or unresolved recovery defects reappear",
+  },
+  {
+    "lane": "Board seal-integrity watch lane",
+    "trigger": "Hearing close-out sealed after urgent quorum, recusal, or evidence-custody sensitivity",
+    "interval": "Packet integrity review at the next Board secretariat checkpoint and before archive release",
+    "release": "Sealed packet, attendance, and decision index remain internally consistent with no custody disputes",
+    "reopen": "Re-open if seal defects, late evidence challenges, or quorum inconsistencies surface",
+  },
+  {
+    "lane": "Validator stability-watch lane",
+    "trigger": "Fallback exit completed near a quorum-significant epoch or after repeated quorum stress",
+    "interval": "One sample each stable epoch for the next 2 epochs",
+    "release": "Validator remains in primary duty with clean quorum metrics and no residual fallback dependency",
+    "reopen": "Re-open if quorum weakness, validator instability, or fallback dependency returns before watch expiry",
+  },
+  {
+    "lane": "Bridge variance-watch lane",
+    "trigger": "Bridge freeze stand-down completed after recovery variance or dual-ledger dependency stress",
+    "interval": "Review at the next bridge-state checkpoint and daily for 2 checkpoints",
+    "release": "Cross-ledger state stays aligned and no renewed drift or recovery defects emerge",
+    "reopen": "Re-open if bridge-state variance, ledger drift, or guarded-release defects recur",
+  },
+]
+
+REOPEN_ADJUDICATION_LANES = [
+  {
+    "lane": "Treasury re-open adjudication lane",
+    "threshold": "Residual-risk watch breach with renewed coverage strain, queue distortion, or reserve trigger",
+    "recycling": "Return to reserve-exception, queue-control, or liquidity adjudication lane",
+    "reentry": "Allowed only if the prior closure record and rebound evidence are both intact",
+    "escalate": "Escalate instead if evidence is materially inconsistent or multiple treasury control lanes fail at once",
+  },
+  {
+    "lane": "Signer archive re-open lane",
+    "threshold": "Archive defect, signer-state divergence, or unsigned closure material after archive seal",
+    "recycling": "Return to signer-suspension, entitlement review, or Board record lane",
+    "reentry": "Allowed only if archive chronology still supports a traceable signer-state reconstruction",
+    "escalate": "Escalate instead if archive integrity loss creates unresolved authority ambiguity",
+  },
+  {
+    "lane": "Recovery re-open lane",
+    "threshold": "Aftercare breach showing renewed instability, rollback pressure, or unresolved recovery defect",
+    "recycling": "Return to restoration, cutover readiness, or recovery command lane",
+    "reentry": "Allowed only if service chronology remains intact and routine ownership can still be challenged coherently",
+    "escalate": "Escalate instead if system instability spans multiple dependent services or breaks prior recovery evidence",
+  },
+  {
+    "lane": "Board packet re-open lane",
+    "threshold": "Seal-break request supported by late evidence, custody defect, or quorum challenge",
+    "recycling": "Return to hearing docket, packet review, or assurance challenge lane",
+    "reentry": "Allowed only if the Board packet can be reconstructed without losing decision chronology",
+    "escalate": "Escalate instead if packet integrity cannot be restored or Board quorum posture is impaired",
+  },
+  {
+    "lane": "Validator stability re-open lane",
+    "threshold": "Stability-watch breach with renewed quorum weakness, validator churn, or fallback dependency",
+    "recycling": "Return to fallback-exit, quorum-exception, or pause-window lane",
+    "reentry": "Allowed only if epoch chronology and quorum evidence remain reconcilable",
+    "escalate": "Escalate instead if ratification integrity or charter posture is materially weakened",
+  },
+  {
+    "lane": "Bridge variance re-open lane",
+    "threshold": "Variance-watch breach with renewed drift, dual-ledger mismatch, or guarded-release defect",
+    "recycling": "Return to variance watch, freeze-exit, or bridge recovery lane",
+    "reentry": "Allowed only if cross-ledger chronology remains evidence-safe across both ledgers",
+    "escalate": "Escalate instead if bridge-state mismatch threatens sovereign release integrity",
+  },
+]
+
+CLOSURE_RECORD_LANES = [
+  {
+    "lane": "Treasury closure-record lane",
+    "evidence": "Re-open decision, recycled-lane outcome, reserve or queue closure note, and final evidence pack all reconciled",
+    "checkpoint": "Treasury closure record signed by the responsible reviewer and supporting registrar",
+    "clean": "Treasury chronology shows one final resolved path with no conflicting reserve or queue outcomes",
+    "defect": "Re-open if later audit finds unresolved treasury lane conflict, missing closure evidence, or contradictory reserve disposition",
+  },
+  {
+    "lane": "Signer disposition-record lane",
+    "evidence": "Final signer state, archive seal, entitlement synchronization proof, and any Board note all aligned",
+    "checkpoint": "Registrar certifies that restored or withdrawn authority is permanently reflected across all signer records",
+    "clean": "Signer disposition is stable, archive-safe, and traceable through all registrar surfaces",
+    "defect": "Re-open if signer-state divergence, archive inconsistency, or unresolved authority ambiguity appears",
+  },
+  {
+    "lane": "Recovery outcome-record lane",
+    "evidence": "Final restoration or rollback decision, service-history note, and aftercare outcome all reconciled",
+    "checkpoint": "Recovery governor certifies that service outcome history supports later audit and production ownership",
+    "clean": "Recovery chronology preserves one stable service outcome with no unresolved operational contradiction",
+    "defect": "Re-open if later review finds missing service-history evidence, contradictory rollback logic, or unstable retained state",
+  },
+  {
+    "lane": "Board disposition-record lane",
+    "evidence": "Final Board decision record, packet seal status, evidence index, and quorum note all complete",
+    "checkpoint": "Moderator certifies that the final disposition record is decision-safe and archive-ready",
+    "clean": "Board outcome is stable, sealed, and free of unresolved evidence or quorum contradiction",
+    "defect": "Re-open if packet history later conflicts with the sealed disposition or a quorum defect is discovered",
+  },
+  {
+    "lane": "Validator stability closure-record lane",
+    "evidence": "Final epoch disposition, fallback or primary-duty note, and charter review evidence all reconciled",
+    "checkpoint": "Assessor certifies that validator stability outcome is charter-safe and ratification-ready",
+    "clean": "Validator chronology preserves one stable post-review state with no unresolved quorum contradiction",
+    "defect": "Re-open if later epoch review finds fallback ambiguity, quorum inconsistency, or missing disposition proof",
+  },
+  {
+    "lane": "Bridge variance closure-record lane",
+    "evidence": "Final cross-ledger disposition, freeze or release note, and both-ledger evidence trail all reconciled",
+    "checkpoint": "Bridge governor certifies that the closure record is sovereign-safe across both ledgers",
+    "clean": "Bridge chronology ends in one stable cross-ledger outcome with no unresolved drift contradiction",
+    "defect": "Re-open if later review finds cross-ledger mismatch, missing closure evidence, or unstable release history",
+  },
+]
+
+PRECEDENT_INDEX_LANES = [
+  {
+    "lane": "Treasury precedent lane",
+    "threshold": "Final closure record complete, outcome evidence stable, and competing treasury lanes fully resolved",
+    "routing": "Treasury control standards, reserve handling guidance, and queue-governance doctrine",
+    "valid": "Precedent states one clear treasury outcome and cites why alternate lanes were not taken",
+    "reject": "Reject if closure evidence is incomplete, internally contradictory, or too corridor-specific to generalize safely",
+  },
+  {
+    "lane": "Signer precedent lane",
+    "threshold": "Final signer disposition stable across archive, entitlement, and Board references",
+    "routing": "Registrar guidance, signer authority doctrine, and archive handling standards",
+    "valid": "Precedent preserves a traceable signer authority outcome with no unresolved registrar contradiction",
+    "reject": "Reject if authority chronology is ambiguous or archive integrity remains contested",
+  },
+  {
+    "lane": "Recovery precedent lane",
+    "threshold": "Final recovery outcome certified with stable service history and aftercare evidence",
+    "routing": "Recovery operating doctrine, cutover standards, and service command guidance",
+    "valid": "Precedent preserves one coherent service outcome and a reusable control lesson",
+    "reject": "Reject if service history remains unstable, contradictory, or dependent on unresolved local exceptions",
+  },
+  {
+    "lane": "Board precedent lane",
+    "threshold": "Final Board disposition sealed with stable evidence index and quorum note",
+    "routing": "Hearing moderation doctrine, assurance guidance, and Board handling standards",
+    "valid": "Precedent preserves one clear Board outcome and a reusable adjudication lesson",
+    "reject": "Reject if quorum, evidence, or seal history remains materially disputed",
+  },
+  {
+    "lane": "Validator precedent lane",
+    "threshold": "Final validator closure certified with stable epoch and charter evidence",
+    "routing": "Validator doctrine, charter guidance, and ratification review standards",
+    "valid": "Precedent preserves a reusable validator stability outcome without unresolved quorum ambiguity",
+    "reject": "Reject if epoch chronology, fallback status, or charter interpretation remains disputed",
+  },
+  {
+    "lane": "Bridge precedent lane",
+    "threshold": "Final bridge closure certified with stable both-ledger evidence and release history",
+    "routing": "Bridge governance doctrine, cross-ledger release standards, and drift handling guidance",
+    "valid": "Precedent preserves one reusable cross-ledger outcome with stable doctrine value",
+    "reject": "Reject if the matter remains too situational, contradictory across ledgers, or dependent on unresolved drift uncertainty",
+  },
+]
+
+AMENDMENT_CONTROL_LANES = [
+  {
+    "lane": "Treasury doctrine amendment lane",
+    "threshold": "Stable treasury precedents show a repeated lesson that existing treasury standards cannot express cleanly",
+    "routing": "Treasury control standards board, reserve guidance review, and registrar confirmation",
+    "ready": "Proposed change cites stable treasury precedent and preserves fail-closed treasury control",
+    "block": "Block if precedent support is thin, contradictory, or would loosen treasury safety boundaries",
+  },
+  {
+    "lane": "Signer doctrine amendment lane",
+    "threshold": "Stable signer precedents show a repeated lesson that registrar or authority guidance cannot currently encode",
+    "routing": "Registrar doctrine review, signer authority guidance update, and governance sign-off",
+    "ready": "Proposed change cites stable signer precedents and preserves authority traceability",
+    "block": "Block if archive or authority ambiguity remains unresolved or the change would blur signer accountability",
+  },
+  {
+    "lane": "Recovery amendment lane",
+    "threshold": "Stable recovery precedents show a repeated lesson that restoration or cutover doctrine cannot currently encode",
+    "routing": "Recovery standards review, service command guidance update, and platform concurrence",
+    "ready": "Proposed change cites stable recovery precedents and preserves evidence-safe service command",
+    "block": "Block if service-history support is weak, locally exceptional, or would weaken rollback discipline",
+  },
+  {
+    "lane": "Board doctrine amendment lane",
+    "threshold": "Stable Board precedents show a repeated lesson that hearing or assurance guidance cannot currently encode",
+    "routing": "Board doctrine review, assurance guidance update, and moderator sign-off",
+    "ready": "Proposed change cites sealed Board precedents and preserves adjudication integrity",
+    "block": "Block if precedent support is disputed or the change would weaken quorum, seal, or evidence discipline",
+  },
+  {
+    "lane": "Validator amendment lane",
+    "threshold": "Stable validator precedents show a repeated lesson that charter or ratification guidance cannot currently encode",
+    "routing": "Charter review, validator doctrine update, and ratification-office concurrence",
+    "ready": "Proposed change cites stable validator precedents and preserves epoch-safe governance",
+    "block": "Block if quorum or charter ambiguity remains unresolved or the change would blur fallback discipline",
+  },
+  {
+    "lane": "Bridge amendment lane",
+    "threshold": "Stable bridge precedents show a repeated lesson that release or drift doctrine cannot currently encode",
+    "routing": "Bridge governance review, cross-ledger standards update, and sovereign release concurrence",
+    "ready": "Proposed change cites stable bridge precedents and preserves cross-ledger safety boundaries",
+    "block": "Block if dual-ledger evidence is contradictory or the change would weaken guarded release standards",
+  },
+]
+
+CORRECTION_ROUTING_LANES = [
+  {
+    "lane": "Treasury correction lane",
+    "trigger": "A treasury precedent is later shown incomplete, contradictory, or unsafe to generalize",
+    "routing": "Treasury control standards, reserve guidance, and queue-governance cleanup routing",
+    "clean": "Precedent is withdrawn or corrected and all dependent treasury guidance cites the corrected state",
+    "stale": "Stale-precedent persistence exists if active treasury guidance still depends on the invalidated lesson",
+  },
+  {
+    "lane": "Signer correction lane",
+    "trigger": "A signer precedent is later shown ambiguous, contradictory, or unsafe to generalize",
+    "routing": "Registrar guidance, signer authority doctrine, and archive-handling cleanup routing",
+    "clean": "Precedent is withdrawn or corrected and all dependent signer guidance cites the corrected state",
+    "stale": "Stale-precedent persistence exists if registrar or signer doctrine still depends on the invalidated lesson",
+  },
+  {
+    "lane": "Recovery correction lane",
+    "trigger": "A recovery precedent is later shown unstable, contradictory, or too local to generalize safely",
+    "routing": "Recovery doctrine, cutover standards, and service-command cleanup routing",
+    "clean": "Precedent is withdrawn or corrected and dependent recovery guidance no longer relies on the unstable lesson",
+    "stale": "Stale-precedent persistence exists if service guidance still cites the invalidated lesson",
+  },
+  {
+    "lane": "Board correction lane",
+    "trigger": "A Board precedent is later shown disputed, incomplete, or unsafe to teach from",
+    "routing": "Hearing moderation doctrine, assurance guidance, and Board-handling cleanup routing",
+    "clean": "Precedent is withdrawn or corrected and dependent governance guidance cites the corrected state",
+    "stale": "Stale-precedent persistence exists if hearing or assurance guidance still relies on the invalidated lesson",
+  },
+  {
+    "lane": "Validator correction lane",
+    "trigger": "A validator precedent is later shown epoch-unstable, contradictory, or unsafe to generalize",
+    "routing": "Validator doctrine, charter guidance, and ratification cleanup routing",
+    "clean": "Precedent is withdrawn or corrected and dependent validator guidance cites the corrected state",
+    "stale": "Stale-precedent persistence exists if charter or ratification guidance still relies on the invalidated lesson",
+  },
+  {
+    "lane": "Bridge correction lane",
+    "trigger": "A bridge precedent is later shown cross-ledger contradictory, unstable, or unsafe to generalize",
+    "routing": "Bridge governance doctrine, release standards, and drift-handling cleanup routing",
+    "clean": "Precedent is withdrawn or corrected and dependent bridge guidance cites the corrected state",
+    "stale": "Stale-precedent persistence exists if cross-ledger guidance still relies on the invalidated lesson",
+  },
+]
+
+PUBLICATION_RATIFICATION_LANES = [
+  {
+    "lane": "Treasury ratification lane",
+    "threshold": "Treasury precedents, amendments, and corrections are all stabilized and publication notes are complete",
+    "routing": "Treasury control board, reserve guidance sign-off, and registrar publication release",
+    "ready": "Treasury doctrine package is internally consistent and approved for authoritative release",
+    "hold": "Hold if any amendment, correction, or reserve-control conflict remains unresolved",
+  },
+  {
+    "lane": "Signer ratification lane",
+    "threshold": "Signer precedents, amendments, and corrections are all stabilized and publication notes are complete",
+    "routing": "Registrar doctrine sign-off, signer authority guidance approval, and publication release control",
+    "ready": "Signer doctrine package is internally consistent and approved for authoritative release",
+    "hold": "Hold if any authority, archive, or registrar conflict remains unresolved",
+  },
+  {
+    "lane": "Recovery ratification lane",
+    "threshold": "Recovery precedents, amendments, and corrections are all stabilized and publication notes are complete",
+    "routing": "Recovery standards sign-off, service-command approval, and publication release control",
+    "ready": "Recovery doctrine package is internally consistent and approved for authoritative release",
+    "hold": "Hold if any unstable lesson, rollback conflict, or cutover ambiguity remains unresolved",
+  },
+  {
+    "lane": "Board ratification lane",
+    "threshold": "Board precedents, amendments, and corrections are all stabilized and publication notes are complete",
+    "routing": "Board governance sign-off, assurance guidance approval, and publication release control",
+    "ready": "Board doctrine package is internally consistent and approved for authoritative release",
+    "hold": "Hold if any hearing, seal, quorum, or evidence conflict remains unresolved",
+  },
+  {
+    "lane": "Validator ratification lane",
+    "threshold": "Validator precedents, amendments, and corrections are all stabilized and publication notes are complete",
+    "routing": "Charter sign-off, ratification-office approval, and publication release control",
+    "ready": "Validator doctrine package is internally consistent and approved for authoritative release",
+    "hold": "Hold if any epoch, fallback, charter, or ratification conflict remains unresolved",
+  },
+  {
+    "lane": "Bridge ratification lane",
+    "threshold": "Bridge precedents, amendments, and corrections are all stabilized and publication notes are complete",
+    "routing": "Bridge governance sign-off, release-standard approval, and publication release control",
+    "ready": "Bridge doctrine package is internally consistent and approved for authoritative release",
+    "hold": "Hold if any cross-ledger drift, release, or evidence conflict remains unresolved",
+  },
+]
+
+
+SECTOR_CROSSWALKS = [
+  {
+    "sector": "Treasury, Settlement & Liquidity",
+    "tracks": "CT · SCR · CES",
+    "families": "OPS · ADM · GOV",
+    "pathways": "Treasury Operator · Treasury Release Governor · Finality Exception Adjudicator · Settlement Evidence Controller",
+    "question": "Who can move value, judge settlement evidence, and close high-risk rail cases safely?",
+  },
+  {
+    "sector": "Identity, Signing & Entitlements",
+    "tracks": "IAS · CP · CES",
+    "families": "ADM · GOV · TEC",
+    "pathways": "Identity & Signing Administrator · Signing Lineage Custodian · Privilege Exception Reviewer · Sovereign Entitlement Architect",
+    "question": "Who can govern signer authority, entitlement exceptions, and identity continuity?",
+  },
+  {
+    "sector": "Control Room, Change & Resilience",
+    "tracks": "OPS · CP · SCR",
+    "families": "OPS · ADM · TEC · GOV",
+    "pathways": "Incident Commander · Corridor Readiness Evaluator · Service Rollback Steward · Change Freeze Coordinator",
+    "question": "Who holds the floor during alert, freeze, rollback, or go-live windows?",
+  },
+  {
+    "sector": "Governance, Enforcement & Assurance",
+    "tracks": "CES · SCR · CT",
+    "families": "GOV · ADM",
+    "pathways": "Treasury Auditor · Policy Exception Arbiter · Assurance Case Moderator · Release Evidence Archivist",
+    "question": "Who can independently challenge evidence and decide whether a case is ready to close?",
+  },
+  {
+    "sector": "Validator, Quorum & Charter",
+    "tracks": "VO · LCB",
+    "families": "OPS · ADM · TEC · GOV",
+    "pathways": "Validator Operator · Validator Charter Analyst · Validator Quorum Coordinator · Epoch Transition Steward",
+    "question": "Who can sustain ratification, charter readiness, and epoch-boundary continuity?",
+  },
+  {
+    "sector": "Bridge, Cross-Ledger & Sovereign Release",
+    "tracks": "BAS · CES · CT",
+    "families": "OPS · ADM · GOV · TEC",
+    "pathways": "Bridge Custodian · Bridge Release Assessor · Bridge Recovery Coordinator · Bridge Evidence Auditor",
+    "question": "Who can judge bridge-release safety, recovery posture, and cross-ledger proof sufficiency?",
+  },
+]
+
+INSTITUTION_CROSSWALKS = [
+  {
+    "institution": "Bank treasury and settlement desk",
+    "priority": "Liquidity, release control, exception closure, proof-pack quality",
+    "pathways": "Treasury Operator · Liquidity Exception Adjudicator · Settlement Evidence Controller · Finality Exception Adjudicator",
+    "lens": "Treasury, settlement, and funding-control desks",
+  },
+  {
+    "institution": "Payment service provider or corridor operator",
+    "priority": "Dispatch continuity, cut-off performance, freeze control, go-live safety",
+    "pathways": "Correspondent Settlement Operator · Change Freeze Coordinator · Corridor Readiness Evaluator · Recovery Readiness Governor",
+    "lens": "Control room, operations, and corridor activation",
+  },
+  {
+    "institution": "Identity authority or signing office",
+    "priority": "Signer authority, entitlement exceptions, lineage continuity, ceremony safety",
+    "pathways": "Identity & Signing Administrator · Signing Authority Reviewer · Privilege Exception Reviewer · Signing Lineage Custodian",
+    "lens": "Registry, signer, and access-control lanes",
+  },
+  {
+    "institution": "Regulator, assurance office, or Board secretariat",
+    "priority": "Evidence custody, case moderation, independent challenge, policy posture",
+    "pathways": "Treasury Auditor · Control Evidence Custodian · Assurance Case Moderator · Policy Exception Arbiter",
+    "lens": "Governance, assurance, and adjudication functions",
+  },
+  {
+    "institution": "Validator consortium or DLT operating guild",
+    "priority": "Attestation windows, epoch continuity, charter readiness, quorum integrity",
+    "pathways": "Validator Operator · Validator Attestation Coordinator · Validator Quorum Coordinator · Epoch Transition Steward",
+    "lens": "Validator operations, charter, and ratification",
+  },
+  {
+    "institution": "Bridge operator or cross-ledger release authority",
+    "priority": "Bridge condition challenge, release proof audit, custody, degraded recovery",
+    "pathways": "Bridge Custodian · Bridge Condition Reviewer · Bridge Evidence Auditor · Bridge Recovery Coordinator",
+    "lens": "Bridge release, recovery, and cross-ledger assurance",
+  },
+]
+
+EMPLOYMENT_MODEL_CROSSWALKS = [
+  {
+    "model": "Permanent desk staffing",
+    "purpose": "Stable day-to-day ownership of treasury, registry, or governance functions",
+    "pathways": "Treasury Reserve Activation Officer · Entitlement Review Registrar · Control Case Archivist · Validator Continuity Clerk",
+    "implication": "Favor continuity-heavy pathways with strong evidence custody and routine decision discipline",
+  },
+  {
+    "model": "Shift operations",
+    "purpose": "Rotating floor coverage across settlement, control-room, and validator lanes",
+    "pathways": "Treasury Operator · Incident Rotation Lead · Control Room Duty Officer · Validator Operator",
+    "implication": "Emphasize handover discipline, alert triage, and repeatable operating posture",
+  },
+  {
+    "model": "Secondment",
+    "purpose": "Temporary movement of an experienced holder into an adjacent desk or programme",
+    "pathways": "Sovereign Solution Architect · Recovery Readiness Governor · Signing Authority Reviewer · Bridge Condition Reviewer",
+    "implication": "Prioritize holders with adjacent-bundle strength and cross-programme literacy",
+  },
+  {
+    "model": "Audit rotation",
+    "purpose": "Time-bounded independent review assignments inside assurance or registrar functions",
+    "pathways": "Treasury Auditor · Assurance Case Moderator · Control Evidence Custodian · Bridge Evidence Auditor",
+    "implication": "Require independence, evidence challenge, and traceable record handling",
+  },
+  {
+    "model": "Incident reserve",
+    "purpose": "Standby holders who can be called into degraded-state response or governance duty",
+    "pathways": "Incident Commander · Change Freeze Coordinator · Epoch Transition Steward · Bridge Freeze Marshal",
+    "implication": "Prefer readiness-oriented pathways that can activate quickly under stress",
+  },
+  {
+    "model": "Surge mobilization",
+    "purpose": "Short-notice staffing during cut-off spikes, corridor launches, or backlog clearance",
+    "pathways": "Correspondent Settlement Operator · Corridor Readiness Evaluator · Liquidity Exception Adjudicator · Validator Attestation Coordinator",
+    "implication": "Favor operators who can absorb temporary load without weakening fail-closed controls",
+  },
+]
+
+COHORT_PACKAGES = [
+  {
+    "package": "Treasury control cohort",
+    "sponsor": "Bank treasury desk, settlement office, corridor finance unit",
+    "spine": "Treasury Operator · Treasury Cut-Off Steward · Treasury Reserve Activation Officer · Liquidity Exception Adjudicator",
+    "delivery": "Twelve-week operator core plus reserve and adjudication labs",
+  },
+  {
+    "package": "Identity delegation cohort",
+    "sponsor": "KoreID registry, signing office, access-governance desk",
+    "spine": "Identity & Signing Administrator · Delegated Signing Registrar · Entitlement Review Registrar · Signing Authority Reviewer",
+    "delivery": "Registry operations block plus signer-authority case defence",
+  },
+  {
+    "package": "Service restoration cohort",
+    "sponsor": "Control room, SRE desk, incident reserve programme",
+    "spine": "Control Room Duty Officer · Incident Rotation Lead · Service Restoration Marshal · Recovery Readiness Governor",
+    "delivery": "Shift-based simulations plus restoration sequencing exercises",
+  },
+  {
+    "package": "Assurance waiver cohort",
+    "sponsor": "Registrar office, policy board secretariat, assurance team",
+    "spine": "Corridor Evidence Analyst · Policy Waiver Registrar · Assurance Case Moderator · Control Case Archivist",
+    "delivery": "Case-pack moderation, waiver framing, and adjudication drills",
+  },
+  {
+    "package": "Validator continuity cohort",
+    "sponsor": "Validator guild, charter office, DLT operations cell",
+    "spine": "Validator Operator · Validator Freeze Coordinator · Validator Attestation Coordinator · Validator Continuity Clerk",
+    "delivery": "Quorum-window labs plus freeze and re-entry rehearsals",
+  },
+  {
+    "package": "Bridge reinstatement cohort",
+    "sponsor": "Bridge operator, cross-ledger release authority, recovery command",
+    "spine": "Bridge Custodian · Bridge Freeze Marshal · Bridge Reinstatement Assessor · Bridge Recovery Coordinator",
+    "delivery": "Cross-ledger recovery simulation with reinstatement checkpoints",
+  },
+]
+
+ASSESSOR_ROUTING_VIEWS = [
+  {
+    "lane": "Treasury release and queue lane",
+    "focus": "Cut-off judgement, deferred-queue handling, liquidity-sensitive release",
+    "pathways": "Settlement Queue Controller · Treasury Cut-Off Steward · Liquidity Exception Adjudicator · Settlement Control Assessor",
+    "question": "Should queued or liquidity-sensitive movement release now, defer, or fail closed?",
+  },
+  {
+    "lane": "Identity authority lane",
+    "focus": "Delegated authority, signer substitution, entitlement challenge",
+    "pathways": "Delegated Authority Assessor · Delegated Signing Registrar · Entitlement Review Registrar · Signing Authority Reviewer",
+    "question": "Is a proposed signer or authority change doctrine-safe to activate?",
+  },
+  {
+    "lane": "Incident restoration lane",
+    "focus": "Incident chronology, restoration readiness, return-to-service evidence",
+    "pathways": "Incident Evidence Marshal · Service Restoration Marshal · Recovery Readiness Governor · Corridor Readiness Evaluator",
+    "question": "Is the incident record complete enough to restore service safely?",
+  },
+  {
+    "lane": "Assurance escalation lane",
+    "focus": "Assurance dispute routing, case readiness, waiver and moderator intake",
+    "pathways": "Assurance Escalation Registrar · Policy Waiver Registrar · Assurance Case Moderator · Control Evidence Custodian",
+    "question": "Is the case ready for formal assurance review or Board escalation?",
+  },
+  {
+    "lane": "Validator re-entry lane",
+    "focus": "Validator freeze exit, re-entry proof, quorum-safe resumption",
+    "pathways": "Validator Re-Entry Assessor · Validator Freeze Coordinator · Validator Evidence Reviewer · Validator Attestation Coordinator",
+    "question": "Can a validator safely re-enter active duty without weakening quorum integrity?",
+  },
+  {
+    "lane": "Bridge exception lane",
+    "focus": "Bridge exception audit, reinstatement, freeze-versus-release evidence",
+    "pathways": "Bridge Exception Case Auditor · Bridge Reinstatement Assessor · Bridge Freeze Marshal · Bridge Condition Reviewer",
+    "question": "Does the bridge case require continued freeze, recovery, or reinstatement?",
+  },
+]
+
+SPONSOR_PACKAGE_MATRICES = [
+  {
+    "package": "Treasury exception governance pack",
+    "sponsor": "Bank treasury committee, liquidity control office, corridor finance board",
+    "spine": "Settlement Queue Controller · Treasury Exception Router · Liquidity Exception Adjudicator · Treasury Release Governor",
+    "shape": "16-seat treasury cohort with exception labs, reserve-routing clinic, and adjudication workshop",
+    "pricing": "Premium operator cohort plus governance-clinic uplift",
+  },
+  {
+    "package": "Delegated signing assurance pack",
+    "sponsor": "KoreID registry, signing office, access-governance lead",
+    "spine": "Delegated Authority Assessor · Signing Delegation Custodian · Delegated Signing Registrar · Signing Authority Reviewer",
+    "shape": "12-seat registry cohort with delegated-lineage archive workshop and authority-case defence",
+    "pricing": "Mid-size registry cohort plus archive add-on",
+  },
+  {
+    "package": "Change evidence continuity pack",
+    "sponsor": "Control room, release management office, SRE programme",
+    "spine": "Change Evidence Coordinator · Incident Evidence Marshal · Change Freeze Coordinator · Service Restoration Marshal",
+    "shape": "Shift-based simulation block with chronology drills, freeze-state records, and restoration evidence rehearsal",
+    "pricing": "Operational bundle plus simulation surcharge",
+  },
+  {
+    "package": "Policy challenge adjudication pack",
+    "sponsor": "Assurance office, policy board secretariat, registrar function",
+    "spine": "Policy Challenge Moderator · Assurance Escalation Registrar · Policy Waiver Registrar · Control Evidence Custodian",
+    "shape": "Board-case clinic with moderation lab, challenge-session facilitation, and adjudication-prep archive",
+    "pricing": "Assurance bundle plus adjudication retainer",
+  },
+  {
+    "package": "Validator reinstatement planning pack",
+    "sponsor": "Validator guild, charter office, DLT continuity programme",
+    "spine": "Validator Re-Entry Assessor · Validator Quorum Reinstatement Planner · Validator Freeze Coordinator · Validator Evidence Reviewer",
+    "shape": "Quorum-window rehearsal cohort with reinstatement planning pack and charter evidence review",
+    "pricing": "Guild continuity bundle",
+  },
+  {
+    "package": "Bridge release exception pack",
+    "sponsor": "Bridge operator, cross-ledger release authority, sovereign recovery command",
+    "spine": "Bridge Exception Case Auditor · Bridge Release Exception Governor · Bridge Reinstatement Assessor · Bridge Freeze Marshal",
+    "shape": "Cross-ledger scenario lab with freeze-versus-release tabletop and sovereign exception review",
+    "pricing": "Sovereign bridge premium bundle",
+  },
+]
+
+ASSESSOR_STAFFING_RATIOS = [
+  {
+    "lane": "Treasury reserve and release review",
+    "population": "Settlement desks, liquidity controllers, treasury exception queues",
+    "ratio": "1 assessor per 8 active treasury or settlement operators",
+    "reserve": "Maintain 1 additional assessor per major cut-off window",
+    "trigger": "Add a second assessor when reserve-trigger cases exceed 3 concurrent matters",
+  },
+  {
+    "lane": "Delegated signing evidence review",
+    "population": "Signing office, delegated authority records, entitlement registrars",
+    "ratio": "1 assessor per 10 active signing or delegation custodians",
+    "reserve": "Keep 1 archive-capable reserve reviewer for every sovereign signing office",
+    "trigger": "Add a second reviewer when authority-change backlog exceeds 12 open records",
+  },
+  {
+    "lane": "Recovery and handover review",
+    "population": "Control room, restoration marshal rota, change-freeze leads",
+    "ratio": "1 assessor per 12 recovery or handover operators",
+    "reserve": "Keep 1 reserve lead for every 24x7 control room lane",
+    "trigger": "Add a second reviewer when two or more major incidents overlap a live restoration window",
+  },
+  {
+    "lane": "Assurance escalation review",
+    "population": "Assurance moderators, waiver registrars, evidence custodians",
+    "ratio": "1 assessor per 6 active assurance or challenge roles",
+    "reserve": "Keep 1 Board-ready reserve planner for each adjudication office",
+    "trigger": "Add a second reviewer when Board-bound cases exceed 2 in the same review cycle",
+  },
+  {
+    "lane": "Validator rejoin review",
+    "population": "Validator freeze, re-entry, and charter evidence lanes",
+    "ratio": "1 assessor per 5 validator re-entry or evidence moderators",
+    "reserve": "Maintain 1 reserve reviewer for every validator guild or charter office",
+    "trigger": "Add a second reviewer when quorum-affecting rejoin cases exceed 2 concurrent validators",
+  },
+  {
+    "lane": "Bridge quorum exception review",
+    "population": "Bridge release authorities, freeze marshals, cross-ledger exception planners",
+    "ratio": "1 assessor per 4 bridge exception or release-governance roles",
+    "reserve": "Keep 1 sovereign reserve reviewer for each cross-ledger command cell",
+    "trigger": "Add a second reviewer when a bridge case affects both release and validator quorum assumptions",
+  },
+]
+
+REGISTRAR_CASE_CAPACITY = [
+  {
+    "lane": "Treasury escalation registry",
+    "mix": "Treasury exceptions, reserve triggers, liquidity challenge files",
+    "capacity": "18 active cases per registrar",
+    "surge": "Trigger surge mode above 24 active cases or 6 same-day cut-off matters",
+    "reserve": "Route overflow to a reserve treasury planner and second governance reviewer",
+  },
+  {
+    "lane": "Signing authority registry",
+    "mix": "Authority-change cases, delegated-signing records, signer disputes",
+    "capacity": "20 active cases per registrar",
+    "surge": "Trigger surge mode above 28 open signing cases or 10 authority-change requests in 48 hours",
+    "reserve": "Route overflow to archive-capable reserve registrars with CES support",
+  },
+  {
+    "lane": "Recovery evidence registry",
+    "mix": "Incident recovery evidence, handover files, restoration case packs",
+    "capacity": "16 active cases per registrar",
+    "surge": "Trigger surge mode above 22 active cases or 3 major concurrent restorations",
+    "reserve": "Route overflow to recovery reserve leads and assign a second evidence assessor",
+  },
+  {
+    "lane": "Assurance scheduling registry",
+    "mix": "Waiver calendars, Board-ready case packs, assurance escalations",
+    "capacity": "12 active cases per registrar",
+    "surge": "Trigger surge mode above 18 active cases or 4 Board-bound matters in a cycle",
+    "reserve": "Route overflow to a reserve escalation planner and Board secretary liaison",
+  },
+  {
+    "lane": "Validator quorum registry",
+    "mix": "Rejoin cases, quorum exceptions, charter review files",
+    "capacity": "10 active cases per registrar",
+    "surge": "Trigger surge mode above 14 active cases or 3 quorum-affecting validator matters",
+    "reserve": "Route overflow to reserve validator assessors and charter office review",
+  },
+  {
+    "lane": "Bridge recovery registry",
+    "mix": "Bridge exceptions, recovery proofs, reinstatement and freeze cases",
+    "capacity": "8 active cases per registrar",
+    "surge": "Trigger surge mode above 12 active cases or 2 cross-ledger crises affecting release posture",
+    "reserve": "Route overflow to sovereign bridge reserve reviewers with dual-lane oversight",
+  },
+]
+
+
 def _uri(path: Path) -> str:
     return path.resolve().as_uri()
 
@@ -542,22 +2750,18 @@ def cover_page() -> str:
         <div class="sub">Course &amp; Certification Prospectus</div>
       </div>
       <img class="hero" src="{HERO_COVER}"/>
-      <img class="seal" src="{SEAL}"/>
       <div class="footer">Sovereign Edition · 2026 · Kore Collective (Pty) Ltd · Reg. 2020/118214/07</div>
     """
     return _page(False, body)
-
 
 def foreword_page() -> str:
     body = """
       <div class="kicker">Foreword</div>
       <h1>A Sovereign Academy for a Sovereign Ecosystem</h1>
-      <p class="lede">The Kore Nation Academy credentials the people who operate, build, govern and audit the sovereign financial mesh of the Kore Collective. Every course in this prospectus is authored from the production codebase and sovereign operating doctrine — no placeholder pedagogy, no generic financial-services boilerplate.</p>
       <p>The academy rests on a five-rung credential ladder — <strong>Associate → Practitioner → Engineer → Architect → Sovereign Auditor</strong> — that is portable across the three sovereign programmes and all twelve technical tracks. Candidates are not taught about the Kore Nation in abstraction; they are taught the exact subsystems they will later operate — KoreNet.API, KoreVault, RailSync, LICK, KoreID, KoreChain, Sentinel, Hummingbird, KORS.GoLive and the remainder of the module catalogue — under the sovereign operating posture every corridor in production enforces.</p>
       <p class="pull">“Doctrine is the ligament of sovereignty. A credential that is not anchored to live production is ornamental; the Kore Nation does not grant ornamental credentials.”</p>
       <p>Alongside the technical programmes, the academy issues <em>Role-Family Orientations</em> for the four sovereign role families — Technical, Administrative, Governance and Operations — which are mandatory pre-conditions for every role prior to taking up corridor duty. Orientation units are not graded, but an Orientation without a signed Bond-of-Honour is not valid.</p>
       <p>Every unit is continuously re-anchored. If the production codebase advances, the corresponding unit's syllabus, handbook, laboratory runbook, examination bank and case defence scenarios advance with it. Holders of an expired re-attestation are not holders of a live credential; the academy publishes its re-attestation cadence with the same discipline as its primary instruction.</p>
-      <p>This prospectus is the single authoritative guide to every unit on offer — 65 units across three programmes, with every level's duration, prerequisites, topic map and anchor modules stated in full. Where a course is still under cohort construction, the unit card indicates the current phase; where a course is in live delivery, the card carries the current delivery cadence.</p>
     """
     return _page(True, body, running="Foreword", pageno="I")
 
@@ -684,7 +2888,7 @@ def track_intro_page(track: Track, programme_label: str, pageno: int) -> str:
       <h3>Regulatory Anchors</h3>
       <ul>{regulatory}</ul>
       <h3>Concept Spine</h3>
-      <p class="lede">The concept spine below is the track's non-negotiable vocabulary. Every unit in the track — from Associate to Sovereign Auditor — is assessed against its ability to explain, apply and defend these concepts in the exact language used by the production codebase.</p>
+      <p class="lede">{"The concept spine below is the family&#8217;s non-negotiable vocabulary. Every orientation candidate is assessed against their ability to explain, articulate and embody these concepts in the exact language used by the sovereign operating doctrine." if "orientation" in track.levels and len(track.levels) == 1 else "The concept spine below is the track&#8217;s non-negotiable vocabulary. Every unit in the track — from Associate to Sovereign Auditor — is assessed against its ability to explain, apply and defend these concepts in the exact language used by the production codebase."}</p>
       <table>
         <thead><tr><th>Concept</th><th>Canonical description</th></tr></thead>
         <tbody>
@@ -831,6 +3035,627 @@ def pathway_page(programme: str, label: str, tracks: list[Track], pageno: int) -
     return _page(True, body, running=f"Pathway · {label}", pageno=str(pageno))
 
 
+def named_pathways_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['issuer'])}</td>"
+        f"<td>{html.escape(item['pathway'])}</td>"
+        f"<td>{html.escape(item['anchor'])}</td>"
+        f"<td>{html.escape(item['combination'])}</td>"
+        f"<td>{html.escape(item['bundle'])}</td>"
+        f"<td>{html.escape(item['placement'])}</td></tr>"
+        for item in NAMED_PATHWAYS
+    )
+    body = f"""
+      <div class="kicker">Named Pathways</div>
+      <h1>Named Pathways &amp; Course Combinations</h1>
+      <p class="lede">The ladder grids show the constitutional credential matrix. The catalogue below shows the public-facing duty pathways built from that same matrix: a recognised combination of track, level, and role-family doctrine that tells registrars and employers what a holder is ready to do.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:28mm;">Issuer</th>
+            <th style="width:50mm;">Pathway</th>
+            <th style="width:16mm;">Anchor</th>
+            <th>Core combination</th>
+            <th style="width:34mm;">Preferred bundle</th>
+            <th style="width:64mm;">Typical placement</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>Named pathways do not create a fourth credential class. They are a registrar-readable and employer-readable portfolio view over already-issued credentials and live role-family claims.</p>
+      <p>Where a preferred bundle is missing, the underlying credential remains valid but the named pathway should be presented as partial rather than fully production-ready for the listed placement.</p>
+    """
+    return _page(True, body, running="Named Pathways & Course Combinations", pageno=str(pageno))
+
+
+def pathway_families_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['family'])}</td>"
+        f"<td>{html.escape(item['pathways'])}</td>"
+        f"<td>{html.escape(item['focus'])}</td></tr>"
+        for item in PATHWAY_FAMILIES
+    )
+    body = f"""
+      <div class="kicker">Pathway Families</div>
+      <h1>Pathway Families</h1>
+      <p class="lede">The named pathways do not sit as an undifferentiated list. For staffing and prospectus use, they cluster into family views that match how institutions actually structure desks, registries, control rooms, and governance functions.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:52mm;">Family</th>
+            <th>Included pathways</th>
+            <th style="width:70mm;">Staffing focus</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>These family groupings are descriptive staffing lenses, not substitute credentials. The authoritative facts remain the issued track credential, seniority rung, and live role-family claim in the credential envelope.</p>
+    """
+    return _page(True, body, running="Pathway Families", pageno=str(pageno))
+
+
+def sector_crosswalks_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['sector'])}</td>"
+        f"<td>{html.escape(item['tracks'])}</td>"
+        f"<td>{html.escape(item['families'])}</td>"
+        f"<td>{html.escape(item['pathways'])}</td>"
+        f"<td>{html.escape(item['question'])}</td></tr>"
+        for item in SECTOR_CROSSWALKS
+    )
+    body = f"""
+      <div class="kicker">Sector Crosswalks</div>
+      <h1>Sector Crosswalks</h1>
+      <p class="lede">Family groupings help employers think about staffing lenses. Sector crosswalks go one step further: they map the pathway catalogue to the desks, registries, control rooms, assurance functions, and DLT operating sectors institutions actually need to staff.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:48mm;">Sector</th>
+            <th style="width:28mm;">Tracks</th>
+            <th style="width:34mm;">Role families</th>
+            <th>Representative pathways</th>
+            <th style="width:58mm;">Primary staffing question</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>These crosswalks remain descriptive planning tools. Institutions must still validate the holder's live credential envelope, current role-family claim, and corridor-specific entitlements before assigning production duty.</p>
+    """
+    return _page(True, body, running="Sector Crosswalks", pageno=str(pageno))
+
+
+def institution_crosswalks_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['institution'])}</td>"
+        f"<td>{html.escape(item['priority'])}</td>"
+        f"<td>{html.escape(item['pathways'])}</td>"
+        f"<td>{html.escape(item['lens'])}</td></tr>"
+        for item in INSTITUTION_CROSSWALKS
+    )
+    body = f"""
+      <div class="kicker">Institution Crosswalks</div>
+      <h1>Institution-Type Crosswalks</h1>
+      <p class="lede">Not every hiring team starts from doctrine. Some start from institutional shape: a bank desk, a regulator, a corridor operator, a signing office, or a validator guild. The crosswalk below maps those institution types to the most representative pathway combinations.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:54mm;">Institution type</th>
+            <th style="width:60mm;">Operating priority</th>
+            <th>Representative pathways</th>
+            <th style="width:54mm;">Typical staffing lens</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>Institution type is descriptive rather than constitutional. The authoritative facts remain the holder's issued credential, seniority rung, live role-family claim, and any corridor-specific entitlements required for production duty.</p>
+    """
+    return _page(True, body, running="Institution-Type Crosswalks", pageno=str(pageno))
+
+
+def employment_model_crosswalks_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['model'])}</td>"
+        f"<td>{html.escape(item['purpose'])}</td>"
+        f"<td>{html.escape(item['pathways'])}</td>"
+        f"<td>{html.escape(item['implication'])}</td></tr>"
+        for item in EMPLOYMENT_MODEL_CROSSWALKS
+    )
+    body = f"""
+      <div class="kicker">Employment Models</div>
+      <h1>Employment-Model Crosswalks</h1>
+      <p class="lede">Some institutions plan staffing by employment model rather than by operating sector. The crosswalk below maps the pathway catalogue to permanent desks, shift rotations, secondments, audit rotation, incident reserve duty, and surge mobilization.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:42mm;">Employment model</th>
+            <th style="width:62mm;">Operating purpose</th>
+            <th>Representative pathways</th>
+            <th style="width:56mm;">Planning implication</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>Employment model remains a planning convenience layer. Institutions still validate the live credential envelope, current role-family claim, and any corridor-specific entitlements before assigning production or reserve duty.</p>
+    """
+    return _page(True, body, running="Employment-Model Crosswalks", pageno=str(pageno))
+
+
+def cohort_packages_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['package'])}</td>"
+        f"<td>{html.escape(item['sponsor'])}</td>"
+        f"<td>{html.escape(item['spine'])}</td>"
+        f"<td>{html.escape(item['delivery'])}</td></tr>"
+        for item in COHORT_PACKAGES
+    )
+    body = f"""
+      <div class="kicker">Cohort Packaging</div>
+      <h1>Training-Cohort Packaging Views</h1>
+      <p class="lede">Institutional sponsors often plan around whole operating functions rather than isolated seats. The packaging view below groups the pathway catalogue into repeatable cohort shapes that match treasury desks, signing offices, control rooms, assurance lanes, validator guilds, and bridge recovery teams.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:44mm;">Cohort package</th>
+            <th style="width:60mm;">Typical sponsor</th>
+            <th>Pathway spine</th>
+            <th style="width:58mm;">Delivery shape</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>Cohort packaging is a sponsor planning view only. Every seat inside a package still resolves back to the holder's live credential envelope, role-family claim, and any corridor-specific entitlements required for production duty.</p>
+    """
+    return _page(True, body, running="Training-Cohort Packaging", pageno=str(pageno))
+
+
+def assessor_routing_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['lane'])}</td>"
+        f"<td>{html.escape(item['focus'])}</td>"
+        f"<td>{html.escape(item['pathways'])}</td>"
+        f"<td>{html.escape(item['question'])}</td></tr>"
+        for item in ASSESSOR_ROUTING_VIEWS
+    )
+    body = f"""
+      <div class="kicker">Assessor Routing</div>
+      <h1>Assessor-Routing Views</h1>
+      <p class="lede">Some institutions need to know not who executes a duty, but which assessor lane should judge readiness, exceptions, reinstatement, or authority changes. The routing view below maps the pathway catalogue to the most common assessor surfaces.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:48mm;">Assessor lane</th>
+            <th style="width:60mm;">Primary reviewer focus</th>
+            <th>Representative pathways</th>
+            <th style="width:56mm;">Typical escalation question</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>Assessor-routing remains an adjudication aid only. Cases still resolve through the holder's live credential envelope, the active evidence pack, and any corridor-specific entitlements or restrictions recorded on KoreID.</p>
+    """
+    return _page(True, body, running="Assessor Routing", pageno=str(pageno))
+
+
+def sponsor_pricing_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['package'])}</td>"
+        f"<td>{html.escape(item['sponsor'])}</td>"
+        f"<td>{html.escape(item['spine'])}</td>"
+        f"<td>{html.escape(item['shape'])}</td>"
+        f"<td>{html.escape(item['pricing'])}</td></tr>"
+        for item in SPONSOR_PACKAGE_MATRICES
+    )
+    body = f"""
+      <div class="kicker">Sponsor Pricing</div>
+      <h1>Sponsor Pricing &amp; Package Matrices</h1>
+      <p class="lede">Institutional sponsors usually buy pathway delivery as operating bundles rather than one-off seats. The matrix below converts the pathway catalogue into repeatable package shapes with indicative pricing posture for treasury, registry, operations, assurance, validator, and bridge sponsors.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:44mm;">Sponsor package</th>
+            <th style="width:56mm;">Target sponsor</th>
+            <th>Included pathway spine</th>
+            <th style="width:56mm;">Delivery and commercial shape</th>
+            <th style="width:42mm;">Indicative pricing posture</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>Sponsor pricing matrices are procurement planning tools only. Final commercial terms still vary by seat count, lab intensity, sovereign simulation scope, and whether live-case moderation is included.</p>
+    """
+    return _page(True, body, running="Sponsor Pricing", pageno=str(pageno))
+
+
+def assessor_staffing_ratios_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['lane'])}</td>"
+        f"<td>{html.escape(item['population'])}</td>"
+        f"<td>{html.escape(item['ratio'])}</td>"
+        f"<td>{html.escape(item['reserve'])}</td>"
+        f"<td>{html.escape(item['trigger'])}</td></tr>"
+        for item in ASSESSOR_STAFFING_RATIOS
+    )
+    body = f"""
+      <div class="kicker">Staffing Ratios</div>
+      <h1>Assessor Staffing Ratios</h1>
+      <p class="lede">Where named pathways and sponsor packages are already known, institutions still need a planning baseline for how many assessors, moderators, or review leads should cover a live operating population. The ratio table below gives a conservative staffing view for review-intensive lanes.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:42mm;">Assessor staffing lane</th>
+            <th style="width:52mm;">Primary review population</th>
+            <th style="width:40mm;">Recommended ratio baseline</th>
+            <th style="width:50mm;">Reserve bench guidance</th>
+            <th>Escalation trigger</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>Staffing ratios are planning baselines only. High-risk corridors may operate denser assessor coverage when local control doctrine, sovereign simulation scope, or live-case concurrency justify it.</p>
+    """
+    return _page(True, body, running="Assessor Staffing Ratios", pageno=str(pageno))
+
+
+def registrar_case_capacity_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['lane'])}</td>"
+        f"<td>{html.escape(item['mix'])}</td>"
+        f"<td>{html.escape(item['capacity'])}</td>"
+        f"<td>{html.escape(item['surge'])}</td>"
+        f"<td>{html.escape(item['reserve'])}</td></tr>"
+        for item in REGISTRAR_CASE_CAPACITY
+    )
+    body = f"""
+      <div class="kicker">Registrar Capacity</div>
+      <h1>Registrar Workload &amp; Case-Capacity Matrices</h1>
+      <p class="lede">Where staffing ratios answer how many reviewers should exist, workload and case-capacity matrices answer how much active case volume each registrar or review lane should carry before surge controls or reserve routing trigger.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:42mm;">Registrar workload lane</th>
+            <th style="width:48mm;">Primary case mix</th>
+            <th style="width:38mm;">Steady-state case capacity</th>
+            <th style="width:50mm;">Surge threshold</th>
+            <th>Reserve-routing rule</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>Case-capacity matrices are operational planning baselines only. Corridors with higher evidence complexity or more restrictive governance rules may choose lower per-registrar case counts to preserve review quality.</p>
+    """
+    return _page(True, body, running="Registrar Capacity", pageno=str(pageno))
+
+
+def decision_sla_windows_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['lane'])}</td>"
+        f"<td>{html.escape(item['ack'])}</td>"
+        f"<td>{html.escape(item['first_review'])}</td>"
+        f"<td>{html.escape(item['decision'])}</td>"
+        f"<td>{html.escape(item['breach'])}</td></tr>"
+        for item in DECISION_SLA_WINDOWS
+    )
+    body = f"""
+      <div class="kicker">Decision Windows</div>
+      <h1>Decision SLA &amp; Escalation Window Matrices</h1>
+      <p class="lede">Where case-capacity matrices answer how much active volume a registrar should hold, decision-window matrices answer how quickly each lane should acknowledge, first-review, and resolve an evidence-complete matter before the case must escalate.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:38mm;">Decision lane</th>
+            <th style="width:38mm;">Acknowledgement target</th>
+            <th style="width:36mm;">First review target</th>
+            <th style="width:52mm;">Decision window target</th>
+            <th>Breach action</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>Decision windows are governance baselines only. Local sovereign events may justify shorter targets, but not weaker evidence intake or fail-open release, quorum, or signer decisions.</p>
+    """
+    return _page(True, body, running="Decision Windows", pageno=str(pageno))
+
+
+def reserve_escalation_rosters_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['lane'])}</td>"
+        f"<td>{html.escape(item['bench'])}</td>"
+        f"<td>{html.escape(item['coverage'])}</td>"
+        f"<td>{html.escape(item['trigger'])}</td>"
+        f"<td>{html.escape(item['handoff'])}</td></tr>"
+        for item in RESERVE_ESCALATION_ROSTERS
+    )
+    body = f"""
+      <div class="kicker">Reserve Coverage</div>
+      <h1>Reserve Escalation Rosters &amp; Coverage Matrices</h1>
+      <p class="lede">Where decision-window matrices answer how quickly a lane should decide, reserve-roster matrices answer which standby bench should activate, how much coverage should exist, and how long surge duty should run before a formal handoff is required.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:38mm;">Reserve escalation lane</th>
+            <th style="width:44mm;">Primary reserve bench</th>
+            <th style="width:44mm;">Standby coverage target</th>
+            <th style="width:50mm;">Activation trigger</th>
+            <th>Handoff rule</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>Reserve rosters are surge-planning baselines only. Sovereign events may require denser coverage, but reserve activation should always preserve current re-attestation, live entitlements, and evidence continuity across handoff boundaries.</p>
+    """
+    return _page(True, body, running="Reserve Coverage", pageno=str(pageno))
+
+
+def fallback_command_rosters_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['lane'])}</td>"
+        f"<td>{html.escape(item['lead'])}</td>"
+        f"<td>{html.escape(item['evidence'])}</td>"
+        f"<td>{html.escape(item['window'])}</td>"
+        f"<td>{html.escape(item['review'])}</td></tr>"
+        for item in FALLBACK_COMMAND_ROSTERS
+    )
+    body = f"""
+      <div class="kicker">Fallback Command</div>
+      <h1>Fallback Command Rosters &amp; Duty-Transfer Matrices</h1>
+      <p class="lede">Where reserve-roster matrices answer which standby bench should activate, fallback-command matrices answer which alternate lead should inherit command, what transfer evidence must exist, and how long the alternate posture may run before formal sovereign review is required.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:38mm;">Fallback command lane</th>
+            <th style="width:44mm;">Primary alternate lead</th>
+            <th style="width:44mm;">Transfer evidence threshold</th>
+            <th style="width:42mm;">Maximum alternate-duty window</th>
+            <th>Review trigger</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>Fallback command is a continuity control, not a backdoor for weaker review or fail-open decisioning. Alternate leads should inherit duty only with current re-attestation, live entitlements, and an evidence-complete transfer note.</p>
+    """
+    return _page(True, body, running="Fallback Command", pageno=str(pageno))
+
+
+def stand_down_thresholds_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['lane'])}</td>"
+        f"<td>{html.escape(item['evidence'])}</td>"
+        f"<td>{html.escape(item['window'])}</td>"
+        f"<td>{html.escape(item['closure'])}</td>"
+        f"<td>{html.escape(item['reopen'])}</td></tr>"
+        for item in STAND_DOWN_THRESHOLDS
+    )
+    body = f"""
+      <div class="kicker">Stand-Down Thresholds</div>
+      <h1>Stand-Down Thresholds &amp; Closure Matrices</h1>
+      <p class="lede">Where fallback-command matrices answer who inherits control during continuity transfer, stand-down matrices answer what closure evidence must exist, how long guarded postures may continue, and when a lane must either stand down cleanly or re-enter formal sovereign escalation.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:38mm;">Stand-down lane</th>
+            <th style="width:44mm;">Closure evidence threshold</th>
+            <th style="width:40mm;">Guarded-posture window</th>
+            <th style="width:46mm;">Clean closure condition</th>
+            <th>Re-escalation trigger</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>Stand-down thresholds preserve fail-closed closure discipline. If a guarded-posture lane triggers renewed risk before the closure condition is met, the prior stand-down decision is void and the lane returns to formal review.</p>
+    """
+    return _page(True, body, running="Stand-Down Thresholds", pageno=str(pageno))
+
+
+def residual_risk_watchlists_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['lane'])}</td>"
+        f"<td>{html.escape(item['trigger'])}</td>"
+        f"<td>{html.escape(item['interval'])}</td>"
+        f"<td>{html.escape(item['release'])}</td>"
+        f"<td>{html.escape(item['reopen'])}</td></tr>"
+        for item in RESIDUAL_RISK_WATCHLISTS
+    )
+    body = f"""
+      <div class="kicker">Residual-Risk Watchlists</div>
+      <h1>Residual-Risk Watchlists &amp; Audit Sampling Matrices</h1>
+      <p class="lede">Where stand-down matrices answer when a lane may close, watchlist matrices answer what post-closure signals must still be sampled, how often audit checks should occur, and what conditions release a lane from guarded observation or force it back into formal review.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:38mm;">Watchlist lane</th>
+            <th style="width:44mm;">Post-closure watch trigger</th>
+            <th style="width:40mm;">Audit sample interval</th>
+            <th style="width:46mm;">Release-from-watch condition</th>
+            <th>Forced re-open indicator</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>Watchlists are bounded post-closure controls, not a silent extension of unresolved cases. If a forced re-open indicator appears, the lane exits watchlist status immediately and re-enters formal sovereign review.</p>
+    """
+    return _page(True, body, running="Residual-Risk Watchlists", pageno=str(pageno))
+
+
+def reopen_adjudication_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['lane'])}</td>"
+        f"<td>{html.escape(item['threshold'])}</td>"
+        f"<td>{html.escape(item['recycling'])}</td>"
+        f"<td>{html.escape(item['reentry'])}</td>"
+        f"<td>{html.escape(item['escalate'])}</td></tr>"
+        for item in REOPEN_ADJUDICATION_LANES
+    )
+    body = f"""
+      <div class="kicker">Re-Open Adjudication</div>
+      <h1>Re-Open Adjudication &amp; Exception Recycling Matrices</h1>
+      <p class="lede">Where watchlists identify what must still be sampled after closure, re-open adjudication matrices answer which breaches justify formal case re-entry, how reopened exceptions are recycled into prior lanes, and when a matter must bypass recycled routing and escalate directly into sovereign review.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:36mm;">Re-open lane</th>
+            <th style="width:42mm;">Re-open intake threshold</th>
+            <th style="width:40mm;">Exception recycling target</th>
+            <th style="width:44mm;">Re-entry authority condition</th>
+            <th>Escalate-instead indicator</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>Re-open adjudication preserves fail-closed governance after a lane has already closed once. Recycled routing is valid only when chronology, authority, and evidence boundaries remain intact; otherwise the case must escalate immediately.</p>
+    """
+    return _page(True, body, running="Re-Open Adjudication", pageno=str(pageno))
+
+
+def closure_records_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['lane'])}</td>"
+        f"<td>{html.escape(item['evidence'])}</td>"
+        f"<td>{html.escape(item['checkpoint'])}</td>"
+        f"<td>{html.escape(item['clean'])}</td>"
+        f"<td>{html.escape(item['defect'])}</td></tr>"
+        for item in CLOSURE_RECORD_LANES
+    )
+    body = f"""
+      <div class="kicker">Closure Records</div>
+      <h1>Closure Records &amp; Outcome Certification Matrices</h1>
+      <p class="lede">Where re-open matrices answer when a matter must return to formal review, closure-record matrices answer what final disposition evidence must exist after re-open resolution, how the final outcome record is certified, and which defects force a supposedly closed matter back into challenge.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:35mm;">Closure-record lane</th>
+            <th style="width:42mm;">Final disposition evidence threshold</th>
+            <th style="width:40mm;">Outcome certification checkpoint</th>
+            <th style="width:43mm;">Clean-record condition</th>
+            <th>Record-defect re-open indicator</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>Closure-record certification is the final fail-closed control for recycled exceptions. A matter is not finally retired just because it was re-opened and re-routed once; the final disposition must still be evidence-safe, reviewable, and internally coherent.</p>
+    """
+    return _page(True, body, running="Closure Records", pageno=str(pageno))
+
+
+def precedent_indexes_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['lane'])}</td>"
+        f"<td>{html.escape(item['threshold'])}</td>"
+        f"<td>{html.escape(item['routing'])}</td>"
+        f"<td>{html.escape(item['valid'])}</td>"
+        f"<td>{html.escape(item['reject'])}</td></tr>"
+        for item in PRECEDENT_INDEX_LANES
+    )
+    body = f"""
+      <div class="kicker">Precedent Indexes</div>
+      <h1>Precedent Indexes &amp; Doctrine Feedback Routing Matrices</h1>
+      <p class="lede">Where closure-record matrices answer whether a matter is finally certified, precedent-index matrices answer how completed matters are classified into reusable references, how material lessons are routed back into doctrine, and what defects prevent a closed matter from being treated as valid precedent.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:34mm;">Precedent lane</th>
+            <th style="width:41mm;">Index-entry threshold</th>
+            <th style="width:41mm;">Doctrine feedback routing target</th>
+            <th style="width:43mm;">Valid precedent condition</th>
+            <th>Reject-from-index indicator</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>Precedent indexing is not automatic archival convenience. A matter becomes reusable doctrine only when its final disposition is stable enough to teach from without silently importing unresolved contradictions into future guidance.</p>
+    """
+    return _page(True, body, running="Precedent Indexes", pageno=str(pageno))
+
+
+def amendment_control_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['lane'])}</td>"
+        f"<td>{html.escape(item['threshold'])}</td>"
+        f"<td>{html.escape(item['routing'])}</td>"
+        f"<td>{html.escape(item['ready'])}</td>"
+        f"<td>{html.escape(item['block'])}</td></tr>"
+        for item in AMENDMENT_CONTROL_LANES
+    )
+    body = f"""
+      <div class="kicker">Amendment Control</div>
+      <h1>Doctrine Amendment Control Matrices</h1>
+      <p class="lede">Where precedent-index matrices answer which lessons are reusable, amendment-control matrices answer what evidence is required before doctrine itself may be changed, how amendment proposals are routed for controlled review, and what conditions block a proposed doctrine change from advancing.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:34mm;">Amendment lane</th>
+            <th style="width:41mm;">Amendment proposal threshold</th>
+            <th style="width:41mm;">Controlled review routing target</th>
+            <th style="width:43mm;">Amendment-ready condition</th>
+            <th>Block-amendment indicator</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>Doctrine amendment is a controlled sovereign act, not an editorial convenience. Stable precedent can justify refinement, but no amendment may advance if it weakens a fail-closed boundary or leans on unstable case history.</p>
+    """
+    return _page(True, body, running="Amendment Control", pageno=str(pageno))
+
+
+def correction_routing_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['lane'])}</td>"
+        f"<td>{html.escape(item['trigger'])}</td>"
+        f"<td>{html.escape(item['routing'])}</td>"
+        f"<td>{html.escape(item['clean'])}</td>"
+        f"<td>{html.escape(item['stale'])}</td></tr>"
+        for item in CORRECTION_ROUTING_LANES
+    )
+    body = f"""
+      <div class="kicker">Correction Routing</div>
+      <h1>Precedent Withdrawal &amp; Correction Routing Matrices</h1>
+      <p class="lede">Where amendment-control matrices answer when doctrine may change, correction-routing matrices answer how stale or unsafe precedents are withdrawn, how dependent guidance is corrected, and what conditions prevent a bad precedent from lingering in active doctrine.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:34mm;">Correction lane</th>
+            <th style="width:41mm;">Withdrawal-or-correction trigger</th>
+            <th style="width:41mm;">Dependent-guidance routing target</th>
+            <th style="width:43mm;">Clean-correction condition</th>
+            <th>Stale-precedent persistence indicator</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>Once a precedent is invalidated, the sovereign obligation is not merely to note the defect but to route every dependent guidance surface to a corrected state. Stale precedent is itself a governance failure.</p>
+    """
+    return _page(True, body, running="Correction Routing", pageno=str(pageno))
+
+
+def publication_ratification_page(pageno: int) -> str:
+    rows = "".join(
+        f"<tr><td>{html.escape(item['lane'])}</td>"
+        f"<td>{html.escape(item['threshold'])}</td>"
+        f"<td>{html.escape(item['routing'])}</td>"
+        f"<td>{html.escape(item['ready'])}</td>"
+        f"<td>{html.escape(item['hold'])}</td></tr>"
+        for item in PUBLICATION_RATIFICATION_LANES
+    )
+    body = f"""
+      <div class="kicker">Publication Ratification</div>
+      <h1>Publication Ratification &amp; Release Matrices</h1>
+      <p class="lede">Where correction-routing matrices answer how stale doctrine is cleaned up, publication-ratification matrices answer when the full doctrine stack is ready for authoritative release, who must ratify that release, and what defects keep the package from being published as current sovereign guidance.</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:34mm;">Ratification lane</th>
+            <th style="width:41mm;">Publication-readiness threshold</th>
+            <th style="width:41mm;">Final ratification routing target</th>
+            <th style="width:43mm;">Release-ready condition</th>
+            <th>Hold-from-release indicator</th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
+      <p>No doctrine package is current sovereign guidance until publication ratification closes every amendment and correction dependency against a specific releasable version.</p>
+    """
+    return _page(True, body, running="Publication Ratification", pageno=str(pageno))
+
+
 def admissions_page() -> str:
     body = """
       <div class="kicker">Admissions</div>
@@ -888,6 +3713,8 @@ def references_page() -> str:
         <li><code>docs/whitepapers/koreacademy.md</code> — Kore Academy programme charter</li>
         <li><code>docs/whitepapers/korechain-certification.md</code> — KoreChain-DLT programme charter</li>
         <li><code>docs/whitepapers/korenet-certification-roles.md</code> — Role-family orientation charter</li>
+        <li><code>docs/whitepapers/certification-pathways.md</code> — named pathways and course-combination doctrine</li>
+        <li><code>docs/whitepapers/certification-pathway-employer-matrix.md</code> — employer-facing staffing and hiring matrix</li>
         <li><code>docs/whitepapers/koreid.md</code>, <code>korevault.md</code>, <code>korechain.md</code>, <code>railsync.md</code>, <code>sentinel.md</code>, <code>hummingbird.md</code>, <code>paylockx.md</code>, <code>kors-golive.md</code> — anchor-module white papers</li>
       </ul>
       <h3>Regulatory &amp; standards anchors</h3>
@@ -978,6 +3805,8 @@ def build_html() -> str:
 
     # Part III — Role Family Orientations
     for family in ROLE_FAMILIES:
+        pages.append(track_intro_page(family, "Role Family Orientations", pageno))
+        pageno += 1
         unit = next(
             u
             for u in UNITS
@@ -994,6 +3823,48 @@ def build_html() -> str:
     pages.append(
         pathway_page("korechain-dlt", "KoreChain-DLT", KORECHAIN_DLT_TRACKS, pageno)
     )
+    pageno += 1
+    pages.append(named_pathways_page(pageno))
+    pageno += 1
+    pages.append(pathway_families_page(pageno))
+    pageno += 1
+    pages.append(sector_crosswalks_page(pageno))
+    pageno += 1
+    pages.append(institution_crosswalks_page(pageno))
+    pageno += 1
+    pages.append(employment_model_crosswalks_page(pageno))
+    pageno += 1
+    pages.append(cohort_packages_page(pageno))
+    pageno += 1
+    pages.append(assessor_routing_page(pageno))
+    pageno += 1
+    pages.append(sponsor_pricing_page(pageno))
+    pageno += 1
+    pages.append(assessor_staffing_ratios_page(pageno))
+    pageno += 1
+    pages.append(registrar_case_capacity_page(pageno))
+    pageno += 1
+    pages.append(decision_sla_windows_page(pageno))
+    pageno += 1
+    pages.append(reserve_escalation_rosters_page(pageno))
+    pageno += 1
+    pages.append(fallback_command_rosters_page(pageno))
+    pageno += 1
+    pages.append(stand_down_thresholds_page(pageno))
+    pageno += 1
+    pages.append(residual_risk_watchlists_page(pageno))
+    pageno += 1
+    pages.append(reopen_adjudication_page(pageno))
+    pageno += 1
+    pages.append(closure_records_page(pageno))
+    pageno += 1
+    pages.append(precedent_indexes_page(pageno))
+    pageno += 1
+    pages.append(amendment_control_page(pageno))
+    pageno += 1
+    pages.append(correction_routing_page(pageno))
+    pageno += 1
+    pages.append(publication_ratification_page(pageno))
     pageno += 1
 
     # Back matter

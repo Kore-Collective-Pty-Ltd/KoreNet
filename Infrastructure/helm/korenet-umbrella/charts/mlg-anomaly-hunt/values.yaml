@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/mlg-anomaly-hunt
-  tag: 7.7.7
+  tag: 20260429-live2
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret
@@ -39,7 +39,7 @@ ingress:
 resources:
   limits:
     cpu: 1000m
-    memory: 2Gi
+    memory: 4Gi
   requests:
     cpu: 250m
     memory: 512Mi
@@ -256,6 +256,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
+  - name: MLG_ConnectionStrings__MLGAnomalyHunt
+    valueFrom:
+      secretKeyRef:
+        name: mlg-anomaly-hunt-db-secret
+        key: connectionString
 database:
   host: korenetprog.postgres.database.azure.com
   port: 5432
@@ -285,12 +290,7 @@ persistence:
   accessMode: ReadWriteOnce
   size: 50Gi
   mountPath: /cases
-livenessProbe:
-  httpGet:
-    path: /health
-    port: 8080
-  initialDelaySeconds: 30
-  periodSeconds: 10
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/ready

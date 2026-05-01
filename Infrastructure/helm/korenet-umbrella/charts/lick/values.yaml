@@ -1,6 +1,6 @@
 image:
   repository: korenetsacr.azurecr.io/lick
-  tag: "7.7.7"
+  tag: "77.7.7"
   pullPolicy: Always
 replicaCount: 1
 service:
@@ -40,7 +40,7 @@ ingress:
 resources:
   limits:
     cpu: 2000m
-    memory: 2Gi
+    memory: 4Gi
   requests:
     cpu: 200m
     memory: 256Mi
@@ -280,7 +280,7 @@ autoRecovery:
   backoffLimit: 3
   image:
     repository: korenetsacr.azurecr.io/lick-autofix
-    tag: "7.7.7"
+    tag: "77.7.7"
     pullPolicy: Always
   postgres:
     host: korenetprog.postgres.database.azure.com
@@ -323,7 +323,7 @@ autoRecovery:
   resources:
     limits:
       cpu: 500m
-      memory: 512Mi
+      memory: 4Gi
     requests:
       cpu: 100m
       memory: 128Mi

@@ -302,7 +302,7 @@ class TransferResult:
 # =============================================================================
 
 DEFAULT_LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 ) or os.getenv("LICK_HMAC_SECRET")
 
 if not DEFAULT_LICK_HMAC_KEY:

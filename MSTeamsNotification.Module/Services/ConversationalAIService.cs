@@ -14,6 +14,10 @@ public interface IConversationalAIService
 {
     Task<string> GetResponseAsync(AgentPersona persona, string userMessage, string userName, CancellationToken cancellationToken = default);
     Task<string> GetResponseAsync(AgentPersona persona, string userMessage, string userName, string conversationId, CancellationToken cancellationToken = default);
+
+    /// <summary>Clears the server-side thread / local history for this conversation so the agent starts fresh.</summary>
+    Task ResetConversationAsync(string conversationId, AgentPersona persona, CancellationToken cancellationToken = default)
+        => Task.CompletedTask;
 }
 
 public class ConversationalAIService : IConversationalAIService

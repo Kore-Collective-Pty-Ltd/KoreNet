@@ -92,6 +92,15 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
 
     public async Task<GoLiveReport> ExecuteGoLiveAsync(CancellationToken ct = default)
     {
+        async Task FailSectionAsync(int sectionNumber, string sectionName, string error)
+        {
+            await _crossValidation.OnSectionCompleteAsync(sectionNumber, sectionName, false,
+                new Dictionary<string, object> { ["error"] = error }, ct);
+            _logger.LogCritical("SECTION {Section} ({Name}) FAILED — HALTING GO-LIVE: {Error}",
+                sectionNumber, sectionName, error);
+            throw new InvalidOperationException($"GO-LIVE HALTED: {error}");
+        }
+
         _logger.LogCritical("═══════════════════════════════════════════════════");
         _logger.LogCritical("  KORS GLOBAL AUTONOMY GO-LIVE — EXECUTION START");
         _logger.LogCritical("  LICK + UV + ServiceBus + Graph API — FULLY INTEGRATED");
@@ -126,7 +135,17 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         _logger.LogInformation("╔══ SECTION 2 — CONNECTOR DISCOVERY & BUILD ══╗");
         await _crossValidation.OnSectionStartAsync(2, "ConnectorDiscovery", ct);
         var connectorHealth = await _connectorRegistry.CheckAllHealthAsync(ct);
+        var unhealthyConnectors = connectorHealth.Where(kvp => !kvp.Value.IsHealthy).Select(kvp => kvp.Key).ToList();
+        if (unhealthyConnectors.Count > 0)
+        {
+            await FailSectionAsync(2, "ConnectorDiscovery",
+                $"Unhealthy connectors detected: {string.Join(", ", unhealthyConnectors)}");
+        }
         var connectorsDeployed = connectorHealth.Keys.ToList();
+        if (connectorsDeployed.Count == 0)
+        {
+            await FailSectionAsync(2, "ConnectorDiscovery", "No connectors were discovered.");
+        }
         await _crossValidation.OnSectionCompleteAsync(2, "ConnectorDiscovery", true,
             new Dictionary<string, object> { ["connectors"] = connectorsDeployed.Count }, ct);
         _logger.LogInformation("╚══ SECTION 2 COMPLETE — {Count} connectors verified ══╝", connectorsDeployed.Count);
@@ -163,6 +182,10 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         await _crossValidation.OnSectionStartAsync(5, "TransactionDiscovery", ct);
         var genesisTimestamp = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc); // System genesis
         var discoveryIndex = await _discoveryService.DiscoverAllTransactionsAsync(genesisTimestamp, ct);
+        if (discoveryIndex.TotalTransactionsIndexed <= 0)
+        {
+            await FailSectionAsync(5, "TransactionDiscovery", "Global transaction discovery returned zero indexed transactions.");
+        }
         await _crossValidation.OnSectionCompleteAsync(5, "TransactionDiscovery", true,
             new Dictionary<string, object> { ["transactions"] = discoveryIndex.TotalTransactionsIndexed }, ct);
         _logger.LogInformation("╚══ SECTION 5 COMPLETE — {Count} transactions indexed ══╝",
@@ -174,6 +197,10 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         _logger.LogInformation("╔══ SECTION 6 — GLOBAL CORRELATION GRAPH ══╗");
         await _crossValidation.OnSectionStartAsync(6, "CorrelationGraph", ct);
         var correlationGraph = await _correlationGraphService.BuildCorrelationGraphAsync(ct);
+        if (correlationGraph.Nodes.Count == 0 || correlationGraph.Edges.Count == 0)
+        {
+            await FailSectionAsync(6, "CorrelationGraph", "Correlation graph is incomplete.");
+        }
         await _crossValidation.OnSectionCompleteAsync(6, "CorrelationGraph", true,
             new Dictionary<string, object> { ["nodes"] = correlationGraph.Nodes.Count, ["edges"] = correlationGraph.Edges.Count }, ct);
         _logger.LogInformation("╚══ SECTION 6 COMPLETE — {Nodes} nodes, {Edges} edges ══╝",
@@ -187,6 +214,11 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         await _crossValidation.OnSectionStartAsync(17, "GlobalBankDeployment", ct);
         var bankDeployment = await _bankDeployment.DeployAllBanksAsync(ct);
         var bankDeploymentSuccess = bankDeployment.SuccessfulDeployments == bankDeployment.TotalBanks;
+        if (!bankDeploymentSuccess || bankDeployment.TotalBanks <= 0 || !bankDeployment.Omega777FullyActive)
+        {
+            await FailSectionAsync(17, "GlobalBankDeployment",
+                $"Bank deployment incomplete: totalBanks={bankDeployment.TotalBanks}, successful={bankDeployment.SuccessfulDeployments}, omega777={bankDeployment.Omega777FullyActive}.");
+        }
         await _crossValidation.OnSectionCompleteAsync(17, "GlobalBankDeployment", bankDeploymentSuccess,
             new Dictionary<string, object>
             {
@@ -206,6 +238,10 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         _logger.LogInformation("╔══ SECTION 6.6 — GLOBAL ENTITY MERGE ══╗");
         await _crossValidation.OnSectionStartAsync(18, "GlobalEntityMerge", ct);
         var entityMerge = await _entityMerge.MergeAllEntitiesAsync(bankDeployment, ct);
+        if (!entityMerge.AllEntitiesSynced)
+        {
+            await FailSectionAsync(18, "GlobalEntityMerge", "Global entity merge did not fully sync all entities.");
+        }
         await _crossValidation.OnSectionCompleteAsync(18, "GlobalEntityMerge", entityMerge.AllEntitiesSynced,
             new Dictionary<string, object>
             {
@@ -225,6 +261,10 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         _logger.LogInformation("╔══ SECTION 6.7 — GLOBAL ORCHESTRATION ══╗");
         await _crossValidation.OnSectionStartAsync(19, "GlobalOrchestration", ct);
         var orchestrationResult = await _orchestration.RunAllOrchestrationsAsync(bankDeployment, entityMerge, ct);
+        if (!orchestrationResult.Success)
+        {
+            await FailSectionAsync(19, "GlobalOrchestration", "Global orchestration did not complete successfully.");
+        }
         await _crossValidation.OnSectionCompleteAsync(19, "GlobalOrchestration", orchestrationResult.Success,
             new Dictionary<string, object>
             {
@@ -256,6 +296,10 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         _logger.LogInformation("╔══ SECTION 8 — GLOBAL LEDGER MERGE ══╗");
         await _crossValidation.OnSectionStartAsync(8, "CanonicalLedgerMerge", ct);
         var ledgerSnapshots = await _ledgerMergeService.MergeAllCorridorsAsync(ct);
+        if (ledgerSnapshots.Count == 0)
+        {
+            await FailSectionAsync(8, "CanonicalLedgerMerge", "Canonical ledger merge produced no corridor snapshots.");
+        }
         await _crossValidation.OnSectionCompleteAsync(8, "CanonicalLedgerMerge", true,
             new Dictionary<string, object> { ["snapshots"] = ledgerSnapshots.Count }, ct);
         _logger.LogInformation("╚══ SECTION 8 COMPLETE — {Count} corridor snapshots ══╝", ledgerSnapshots.Count);
@@ -271,6 +315,10 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         var transactionRepairs = remediationResults.Sum(r => r.Repairs.Count(rp => rp.RepairClass == RepairClasses.TRANSACTION_REPAIR));
         var orphanedPostings = remediationResults.Sum(r => r.Repairs.Count(rp => rp.RepairClass == RepairClasses.ORPHANED_POSTING));
         var fxSettlementFixes = remediationResults.Sum(r => r.Repairs.Count(rp => rp.RepairClass == RepairClasses.FX_SETTLEMENT_MISMATCH));
+        if (remediationResults.Any(r => r.FailedRepairs > 0))
+        {
+            await FailSectionAsync(9, "LedgerRemediation", "Ledger remediation reported failed repairs.");
+        }
         await _crossValidation.OnSectionCompleteAsync(9, "LedgerRemediation", true,
             new Dictionary<string, object>
             {
@@ -289,6 +337,11 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         _logger.LogInformation("╔══ SECTION 10 — GLOBAL PAYMENT RECOVERY SWEEP ══╗");
         await _crossValidation.OnSectionStartAsync(10, "PaymentRecovery", ct);
         var recoveryResult = await _recoveryService.ExecuteRecoverySweepAsync(ct);
+        if (recoveryResult.FailedCount > 0 || recoveryResult.PendingCount > 0)
+        {
+            await FailSectionAsync(10, "PaymentRecovery",
+                $"Payment recovery incomplete: recovered={recoveryResult.RecoveredCount}, pending={recoveryResult.PendingCount}, failed={recoveryResult.FailedCount}.");
+        }
         await _crossValidation.OnSectionCompleteAsync(10, "PaymentRecovery", true,
             new Dictionary<string, object> { ["recovered"] = recoveryResult.RecoveredCount }, ct);
         _logger.LogInformation("╚══ SECTION 10 COMPLETE — {Recovered} recovered ══╝", recoveryResult.RecoveredCount);
@@ -313,6 +366,10 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         _logger.LogInformation("╔══ SECTION 12 — PARITY VALIDATION ══╗");
         await _crossValidation.OnSectionStartAsync(12, "ParityValidation", ct);
         var parityResults = await _parityValidation.ValidateAllParityAsync(ledgerSnapshots, ct);
+        if (parityResults.Count == 0 || parityResults.Any(p => !p.AllConverged))
+        {
+            await FailSectionAsync(12, "ParityValidation", "One or more corridors failed parity validation.");
+        }
         await _crossValidation.OnSectionCompleteAsync(12, "ParityValidation", true,
             new Dictionary<string, object>
             {
@@ -328,6 +385,10 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         _logger.LogInformation("╔══ SECTION 13 — CORRIDOR RE-ACTIVATION ══╗");
         await _crossValidation.OnSectionStartAsync(13, "CorridorActivation", ct);
         var corridorActivations = await _corridorActivation.ActivateCorridorsAsync(ledgerSnapshots, parityResults, ct);
+        if (corridorActivations.Count == 0 || corridorActivations.Any(c => !c.ExecutionEnabled))
+        {
+            await FailSectionAsync(13, "CorridorActivation", "One or more corridors remained blocked after activation.");
+        }
         await _crossValidation.OnSectionCompleteAsync(13, "CorridorActivation", true,
             new Dictionary<string, object>
             {
@@ -352,6 +413,10 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         _logger.LogInformation("╔══ SECTION 14 — PERMANENT MONITORING ══╗");
         await _crossValidation.OnSectionStartAsync(14, "PermanentMonitoring", ct);
         var monitoringLoops = await _monitoringService.ActivateAllMonitoringLoopsAsync(ct);
+        if (monitoringLoops.Count == 0 || monitoringLoops.Any(loop => !loop.IsActive))
+        {
+            await FailSectionAsync(14, "PermanentMonitoring", "One or more monitoring loops are inactive.");
+        }
         await _crossValidation.OnSectionCompleteAsync(14, "PermanentMonitoring", true,
             new Dictionary<string, object> { ["loops"] = monitoringLoops.Count }, ct);
         _logger.LogInformation("╚══ SECTION 14 COMPLETE — {Count} monitoring loops active ══╝", monitoringLoops.Count);
@@ -362,6 +427,10 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
         _logger.LogInformation("╔══ SECTION 15 — AUTONOMOUS CONTROL HANDOVER ══╗");
         await _crossValidation.OnSectionStartAsync(15, "ControlHandover", ct);
         var controlHandover = await _handoverService.ExecuteHandoverAsync(ct);
+        if (!controlHandover.Success)
+        {
+            await FailSectionAsync(15, "ControlHandover", "Autonomous control handover did not complete successfully.");
+        }
         await _crossValidation.OnSectionCompleteAsync(15, "ControlHandover", controlHandover.Success,
             new Dictionary<string, object> { ["transferredTo"] = controlHandover.TransferredTo }, ct);
         _logger.LogInformation("╚══ SECTION 15 COMPLETE — Transferred to {Target} ══╝", controlHandover.TransferredTo);
@@ -391,26 +460,22 @@ public class GoLiveOrchestrator : IGoLiveOrchestrator
             Orchestration: orchestrationResult);
 
         var report = await _reportService.GenerateReportAsync(reportInput, ct);
+        if (report.GlobalAutonomyState != GlobalAutonomyStates.ACTIVE)
+        {
+            await FailSectionAsync(16, "FinalReport",
+                $"Final report is not ACTIVE. State={report.GlobalAutonomyState}.");
+        }
 
-        // Run full cross-validation: LICK variant matrix, UV broadcast, Service Bus, Graph API report
-        // Wrapped in try/catch so integration failures never block the completed pipeline
-        GoLiveCrossValidationResult crossValidation;
-        try
+        if (report.OutstandingIncidents.Count > 0)
         {
-            crossValidation = await _crossValidation.OnReportGeneratedAsync(report, ct);
+            await FailSectionAsync(16, "FinalReport",
+                $"Final report contains outstanding incidents: {string.Join("; ", report.OutstandingIncidents)}");
         }
-        catch (OperationCanceledException)
+
+        var crossValidation = await _crossValidation.OnReportGeneratedAsync(report, ct);
+        if (!crossValidation.AllValid)
         {
-            throw; // Propagate cancellation
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Cross-validation failed — continuing with empty result");
-            crossValidation = new GoLiveCrossValidationResult
-            {
-                ReportId = report.ReportId,
-                ValidatedAt = DateTime.UtcNow
-            };
+            await FailSectionAsync(16, "FinalReport", "Cross-validation did not fully validate the final report.");
         }
 
         // Attach cross-validation result to report

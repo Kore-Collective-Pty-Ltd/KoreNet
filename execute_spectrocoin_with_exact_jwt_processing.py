@@ -78,7 +78,7 @@ def process_jwt_secret_exact_logic(jwt_secret):
 def generate_exact_jwt_token():
     """Generate JWT token using EXACT Program.cs JWT processing logic"""
     try:
-        jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+        jwt_secret = os.environ["JWT_SECRET"]
 
         key_bytes = process_jwt_secret_exact_logic(jwt_secret)
 
