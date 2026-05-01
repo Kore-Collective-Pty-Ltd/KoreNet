@@ -1,9 +1,9 @@
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/bank-documentation
+  repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 77.7.7
+  tag: 20260429-live1
 
 nameOverride: ""
 fullnameOverride: ""
