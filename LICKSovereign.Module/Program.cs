@@ -4,7 +4,7 @@ using Common.Fabric;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.Certificate;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using System.Text;
 using OpenTelemetry.Trace;
 using OpenTelemetry.Resources;
@@ -26,15 +26,17 @@ builder.Services.AddOpenTelemetry()
         tracerProviderBuilder
             .AddSource("LICKSovereign.Module")
             .AddAspNetCoreInstrumentation()
-            .AddHttpClientInstrumentation()
-            .AddOtlpExporter(options =>
+            .AddHttpClientInstrumentation();
+
+        var otlpEndpoint = builder.Configuration["OpenTelemetry:OtlpEndpoint"]
+            ?? Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT");
+        if (!string.IsNullOrEmpty(otlpEndpoint))
+        {
+            tracerProviderBuilder.AddOtlpExporter(options =>
             {
-                // PRODUCTION ENFORCEMENT: OpenTelemetry endpoint must be configured - no localhost fallback
-                var otlpEndpoint = builder.Configuration["OpenTelemetry:OtlpEndpoint"]
-                    ?? Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT")
-                    ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: OpenTelemetry:OtlpEndpoint or OTEL_EXPORTER_OTLP_ENDPOINT must be configured."); // Production: operation guard
                 options.Endpoint = new Uri(otlpEndpoint);
             });
+        }
     });
 
 var jwtAuthority = builder.Configuration["JWT:Authority"] ?? "https://korenet.cloud/auth";
@@ -155,19 +157,9 @@ builder.Services.AddSwaggerGen(c =>
         Scheme = "Bearer"
     });
 
-    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    c.AddSecurityRequirement(_ => new OpenApiSecurityRequirement
     {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference
-                {
-                    Type = ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                }
-            },
-            new string[] {}
-        }
+        [new OpenApiSecuritySchemeReference("Bearer")] = []
     });
 });
 
@@ -244,12 +236,6 @@ app.MapGet("/", () => Results.Ok(new
 
 
 // Omega-Celestial-Sovereign Quantum Health Endpoints with DLT/Payment Provider Integration
-app.MapGet("/health", () => Results.Ok(new {
-    status = "healthy",
-    module = "LICKSovereign",
-    version = "7.7.7",
-    state = "omega-celestial-sovereign"
-}));
 app.MapGet("/health/ready", () => Results.Ok(new {
     status = "ready",
     module = "LICKSovereign",

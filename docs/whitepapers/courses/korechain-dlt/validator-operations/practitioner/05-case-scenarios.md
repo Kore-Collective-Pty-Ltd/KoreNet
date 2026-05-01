@@ -349,18 +349,38 @@ Each active case presents a production-faithful scenario in the Validator Operat
 
 ## 5. Self-Study Cases (C-11 — C-20)
 
+*Self-study cases are not graded but may be discussed in the viva. Candidates are expected to engage with each case independently, construct a defence path, and identify the regulatory anchor before consulting the model path.*
+
 ### C-11 — Self-Study: `CheckpointManifest` in `KoreChain`
 
-**Scenario brief.** A `CheckpointManifest` operation in `KoreChain` enters an unexpected state.  The regulatory anchor is *IOSCO Principles for the oversight of ETN/ETP markets*.  The applicable pillar is *'Validator observability — DriftScore, QuestLedger.'*.
+**Track.** Validator Operations | **Level.** Practitioner | **Module.** `KoreChain` | **Concept.** `CheckpointManifest`
 
-**Self-study tasks.**
+**Scenario.** The `CheckpointManifest` for epoch 55 is written to KoreChain and anchored. A QuestLedger review conducted three days later reveals that three validators (V-005, V-011, V-022) present in the manifest had DriftScore readings above the alert threshold at the time of checkpoint creation — but no QuestLedger entries were raised. The observability gap is now surfaced in an IOSCO inspection report.
 
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
+**Candidate brief.** You are the Validator Operations operator responsible for the epoch 55 checkpoint period. The IOSCO inspector has cited the missing QuestLedger entries and is requesting an explanation of the gap, an evidence package, and a corrective action plan.
 
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+**Regulatory context.** IOSCO Principles for the oversight of ETN/ETP markets. Doctrinal pillar: *'Validator observability — DriftScore, QuestLedger.'*
+
+**Model defence path.** (1) Acknowledge the observability gap to the IOSCO inspector in writing; do not minimise or reclassify it. (2) Pull the DriftScore records for V-005, V-011, V-022 covering epoch 55 and confirm the exact readings and timestamps. (3) Determine whether the QuestLedger entries were raised but lost or never raised; the KoreChain anchor for the `CheckpointManifest` is the canonical reference. (4) Open a Sentinel `CASE_ELEVATED` citing the gap; attach the DriftScore records, the `CheckpointManifest` anchor reference, and the QuestLedger audit log. (5) Escalate to the Sovereign Auditor with a corrective action plan; the SA decides whether retroactive QuestLedger entry is admissible under IOSCO requirements.
+
+**Panel brief — targeted questions.**
+
+- What is the sovereign significance of a DriftScore reading that is not reflected in the QuestLedger?
+- Why does IOSCO require that validator observability data survive an inspection request, and what retention period applies?
+- If the QuestLedger entries were never raised, what does this indicate about the observability automation, and who must authorise any retroactive correction?
+
+**Rubric.**
+
+| Criterion | Marks |
+|---|---:|
+| Correct identification of the sovereign conflict or gap | 4 |
+| Correct escalation procedure cited | 3 |
+| Regulatory anchor correctly applied | 3 |
+| Evidence artefacts correctly specified | 3 |
+| Bond of Honour obligations addressed | 2 |
+| **Total** | **15** |
+
+---
 
 
 ### C-12 — Self-Study: `BondSlashSchedule` in `KoreMesh (validator transport)`

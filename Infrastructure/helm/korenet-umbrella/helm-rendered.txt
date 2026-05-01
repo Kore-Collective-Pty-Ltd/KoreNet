@@ -801,33 +801,33 @@ stringData:
   LICK_SOVEREIGN_KEY: "kv:KORE-SOVEREIGN-LICK-KEY"
   LICK_OMEGA_ULTRA_KEY: "kv:KORE-OMEGA-ULTRA-LICK-KEY"
   LICK_PRIMEVAL_KEY: "kv:KORE-PRIMEVAL-LICK-KEY"
-  
+
   # UV Authentication Keys (all variants)
   UV_UNIVERSAL_KEY: "kv:UV-API-KEY"
   UV_SOVEREIGN_KEY: "kv:SOVEREIGN-UV-API-KEY"
   UV_QUANTUM_KEY: "kv:QUANTUM-UV-API-KEY"
   UV_CELESTIAL_KEY: "kv:CELESTIAL-UV-API-KEY"
-  
+
   # NoVision Authentication Keys (all variants)
   NOVISION_STANDARD_KEY: "kv:NOVISION-API-KEY"
   NOVISION_QUANTUM_KEY: "kv:NOVISION-QUANTUM-API-KEY"
   NOVISION_CELESTIAL_KEY: "kv:NOVISION-CELESTIAL-API-KEY"
-  
+
   # Celestial Sovereign Quantum Prime Infinity+++ Authentication
   CELESTIAL_SOVEREIGN_QUANTUM_KEY: "kv:CELESTIAL-SOVEREIGN-QUANTUM-KEY"
   PRIME_INFINITY_PLUS_KEY: "kv:PRIME-INFINITY-PLUS-KEY"
   PRIMEVAL_GRANDMASTER_KEY: "kv:PRIMEVAL-GRANDMASTER-KEY"
   TOTALITY_GLOBAL_AUDIT_KEY: "kv:TOTALITY-GLOBAL-AUDIT-KEY"
   IMAX_CREDENTIAL_KEY: "kv:IMAX-CREDENTIAL-KEY"
-  
+
   # Service Bus and Storage
   SERVICEBUS_CONNECTION: "kv:ServiceBus-ConnectionString"
   STORAGE_CONNECTION: "kv:Azure-Blob-ConnectionString"
   APPINSIGHTS_CONNECTION: "kv:AppInsights-ConnectionString"
-  
+
   # KoreChain Anchoring
   KORECHAIN_ANCHOR_KEY: "kv:KORECHAIN-ANCHOR-KEY"
-  
+
   # JWT Authentication
   JWT_SECRET_KEY: "kv:jwt-secret"
   JWT_API_KEY: "kv:JWT-API-KEY"
@@ -883,7 +883,7 @@ data:
   UNIVERSAL_LICK_HMAC_KEY: S29yZU5ldC1ITUFDLU1hc3Rlci1LZXktMjAyNC1Qcm9kdWN0aW9uLVVuaXZlcnNhbA==
   azure-vault-uri: aHR0cHM6Ly9rb3JlY29uZmlnc2EudmF1bHQuYXp1cmUubmV0
   azure-managed-hsm-uri: aHR0cHM6Ly9rb3JlbmV0LW1hbmFnZWQtaHNtLmF6dXJlLm5ldA==
-  azure-managed-identity-client-id: 
+  azure-managed-identity-client-id:
   korevault-jwt-secret: S29yZVZhdWx0LUpXVC1TZWNyZXQtS2V5LTIwMjQtUHJvZHVjdGlvbg==
   korevault-hmac-key: S29yZVZhdWx0LUhNQUMtS2V5LTIwMjQtUHJvZHVjdGlvbg==
   OVEX_JWT_TOKEN: ZGVmYXVsdC1vdmV4LXRva2Vu
@@ -1603,30 +1603,30 @@ data:
 
     # === LICK SYSTEM AUTO-RECOVERY SEQUENCE ===
     # Enterprise-grade recovery with layered rollback mechanisms
-    
+
     TIMESTAMP=$(date -u +"%Y%m%d_%H%M%S")
     LOG_DIR="/var/log/lick-autofix"
     LOG_FILE="${LOG_DIR}/autofix_${TIMESTAMP}.log"
-    
+
     # Create log directory
     mkdir -p "${LOG_DIR}"
-    
+
     # Logging function
     log() {
         local level="$1"
         shift
         echo "[$(date -u +"%Y-%m-%dT%H:%M:%SZ")] [${level}] $*" | tee -a "${LOG_FILE}"
     }
-    
+
     # Rollback stack for tracking operations
     declare -a ROLLBACK_STACK=()
-    
+
     # Add operation to rollback stack
     add_rollback() {
         ROLLBACK_STACK+=("$1")
         log "INFO" "Added rollback operation: $1"
     }
-    
+
     # Execute rollback operations in reverse order
     execute_rollback() {
         log "ERROR" "Executing rollback sequence..."
@@ -1639,12 +1639,12 @@ data:
         done
         log "ERROR" "Rollback sequence completed"
     }
-    
+
     log "INFO" "Starting LICK System auto-recovery stack..."
-    
+
     # === OPERATION 1: gRPC Reflection + Health Checks Integration ===
     log "INFO" "Operation 1: Patching deployment for gRPC reflection & probes..."
-    
+
     # Backup current deployment configuration
     DEPLOYMENT_BACKUP="/tmp/lick-deployment-backup-${TIMESTAMP}.yaml"
     kubectl get deployment korenet-umbrella-lick -n korenet-umbrella -o yaml > "${DEPLOYMENT_BACKUP}" 2>/dev/null
@@ -1654,7 +1654,7 @@ data:
     else
         log "WARN" "Could not backup deployment - may not exist yet"
     fi
-    
+
     # Apply deployment patch
     kubectl patch deployment korenet-umbrella-lick -n korenet-umbrella --type='json' -p='[
       {"op":"add","path":"/spec/template/spec/containers/0/args","value":["--enable-reflection","--enable-health"]},
@@ -1662,29 +1662,29 @@ data:
       {"op":"add","path":"/spec/template/spec/containers/0/readinessProbe","value":{"httpGet":{"path":"/readyz","port":8080},"initialDelaySeconds":5,"periodSeconds":5}},
       {"op":"add","path":"/spec/template/spec/containers/0/lifecycle","value":{"preStop":{"exec":{"command":["/bin/sleep","5"]}}}}
     ]' 2>&1 | tee -a "${LOG_FILE}"
-    
+
     PATCH_RESULT=$?
     if [ $PATCH_RESULT -eq 0 ]; then
         log "INFO" "Deployment patch applied successfully"
     elif [ $PATCH_RESULT -ne 0 ]; then
         log "WARN" "Deployment patch failed or already applied (exit code: ${PATCH_RESULT})"
     fi
-    
+
     # === OPERATION 2: PostgreSQL Queue & Settlement Rebuild ===
     log "INFO" "Operation 2: Requeueing failed transactions in lickdb..."
-    
+
     # Backup settlements table state
     SETTLEMENTS_BACKUP="/tmp/lick-settlements-backup-${TIMESTAMP}.sql"
     PGPASSWORD="${POSTGRES_PASSWORD}" psql -h "${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}" -U "${POSTGRES_USER:-bryanadmin}" -d "${POSTGRES_DB:-korenet_fabric}" \
       -c "COPY (SELECT * FROM settlements WHERE status IN ('failed','stuck','pending')) TO STDOUT;" > "${SETTLEMENTS_BACKUP}" 2>/dev/null
-    
+
     if [ $? -eq 0 ]; then
         log "INFO" "Settlements backup created: ${SETTLEMENTS_BACKUP}"
         add_rollback "PGPASSWORD='${POSTGRES_PASSWORD}' psql -h '${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}' -U '${POSTGRES_USER:-bryanadmin}' -d '${POSTGRES_DB:-korenet_fabric}' -c \"UPDATE settlements SET status = 'failed' WHERE status = 'requeued';\""
     else
         log "WARN" "Could not backup settlements - database may not be available"
     fi
-    
+
     # Execute settlement requeue
     PGPASSWORD="${POSTGRES_PASSWORD}" psql -h "${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}" -U "${POSTGRES_USER:-bryanadmin}" -d "${POSTGRES_DB:-korenet_fabric}" <<'EOFPG' 2>&1 | tee -a "${LOG_FILE}"
     BEGIN;
@@ -1693,7 +1693,7 @@ data:
     COMMIT;
     VACUUM ANALYZE settlements;
     EOFPG
-    
+
     PG_RESULT=$?
     if [ $PG_RESULT -eq 0 ]; then
         log "INFO" "PostgreSQL settlement requeue completed successfully"
@@ -1702,15 +1702,15 @@ data:
         execute_rollback
         exit 1
     fi
-    
+
     # === OPERATION 3: Redis DLQ Recovery ===
     log "INFO" "Operation 3: Restoring DLQ messages to main queue..."
-    
+
     # Backup DLQ state
     DLQ_BACKUP="/tmp/lick-dlq-backup-${TIMESTAMP}.json"
     export DLQ_BACKUP
     export LOG_FILE
-    
+
     python3 <<'PYEOF' 2>&1 | tee -a "${LOG_FILE}"
     import redis
     import os
@@ -1732,20 +1732,20 @@ data:
             password=os.getenv('REDIS_PASSWORD', ''),
             decode_responses=True
         )
-        
+
         # Backup DLQ state
         dlq_backup = {}
         dlq_keys = [key for key in r.keys('DLQ:*')]
-        
+
         for key in dlq_keys:
             msgs = r.lrange(key, 0, -1)
             dlq_backup[key] = msgs
-        
+
         if dlq_backup:
             with open(DLQ_BACKUP, 'w') as f:
                 json.dump(dlq_backup, f)
             log('INFO', f'DLQ backup created: {DLQ_BACKUP} ({len(dlq_keys)} queues)')
-        
+
         # Restore messages to main queues
         restored_count = 0
         for key in dlq_keys:
@@ -1755,14 +1755,14 @@ data:
                 r.lpush(main_key, msg)
                 restored_count += 1
             r.delete(key)
-        
+
         log('INFO', f'DLQ messages restored to MAIN queues: {restored_count} messages from {len(dlq_keys)} queues')
-        
+
     except Exception as e:
         log('ERROR', f'Redis DLQ recovery failed: {e}')
         exit(1)
     PYEOF
-    
+
     REDIS_RESULT=$?
     if [ $REDIS_RESULT -eq 0 ]; then
         log "INFO" "Redis DLQ recovery completed successfully"
@@ -1771,13 +1771,13 @@ data:
         execute_rollback
         exit 1
     fi
-    
+
     # === OPERATION 4: LICK Signature Regeneration ===
     log "INFO" "Operation 4: Regenerating LICK signatures for all variants..."
-    
+
     # Install requests if not available
     pip install requests 2>/dev/null || true
-    
+
     python3 <<'LICKPY' 2>&1 | tee -a "${LOG_FILE}"
     import os
     import sys
@@ -1824,23 +1824,23 @@ data:
         timestamp = timestamp or int(time.time())
         nonce = os.urandom(16).hex()
         signer_id = f"korenet-{variant}-{operation.lower().replace('_', '-')}"
-        
+
         key_bytes = get_lick_key_bytes()
-        
+
         # Classic signature (payload\ntimestamp)
         message_classic = f"{payload}\n{timestamp}"
         classic_sig = hmac.new(key_bytes, message_classic.encode(), hashlib.sha256).hexdigest()
-        
+
         # Universal signature (payload|timestamp|nonce|signer_id)
         message_universal = f"{payload}|{timestamp}|{nonce}|{signer_id}"
         universal_sig = base64.b64encode(
             hmac.new(key_bytes, message_universal.encode(), hashlib.sha256).digest()
         ).decode()
-        
+
         # Sovereign signature
         message_sovereign = f"{payload}:{timestamp}:{nonce}:{signer_id}:sovereign"
         sovereign_sig = hmac.new(key_bytes, message_sovereign.encode(), hashlib.sha256).hexdigest()
-        
+
         return {
             "variant": variant,
             "classic": classic_sig,
@@ -1855,7 +1855,7 @@ data:
     def fix_lick_authentication():
         """Regenerate LICK signatures for all variants"""
         log('INFO', f'Regenerating signatures for {len(LICK_VARIANTS)} LICK variants...')
-        
+
         results = {
             "fix_id": f"FIXLICK-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
             "timestamp": datetime.datetime.utcnow().isoformat(),
@@ -1863,7 +1863,7 @@ data:
             "uv_variants_fixed": [],
             "status": "IN_PROGRESS"
         }
-        
+
         # Regenerate LICK variant signatures
         for variant in LICK_VARIANTS:
             sig = generate_lick_signature("fixlick-validation", variant, "FIXLICK")
@@ -1873,7 +1873,7 @@ data:
                 "timestamp": sig["timestamp"]
             })
             log('INFO', f'  {variant}: Signature regenerated')
-        
+
         # Regenerate UV variant signatures
         log('INFO', f'Regenerating signatures for {len(UV_VARIANTS)} UV variants...')
         for variant in UV_VARIANTS:
@@ -1884,16 +1884,16 @@ data:
                 "timestamp": sig["timestamp"]
             })
             log('INFO', f'  {variant}: Signature regenerated')
-        
+
         # Test authentication against LICK API
         lick_api_url = os.getenv('LICK_API_URL', 'http://lick.korenet.svc.cluster.local:8080')
         korenet_api_url = os.getenv('KORENET_API_URL', 'https://api.korenet.cloud')
-        
+
         try:
             timestamp = str(int(time.time()))
             payload = json.dumps({"operation": "health_check"}, separators=(',', ':'))
             sig = generate_lick_signature(payload, "any", "HEALTH_CHECK")
-            
+
             headers = {
                 "Content-Type": "application/json",
                 "x-lick-ts": timestamp,
@@ -1903,7 +1903,7 @@ data:
                 "x-lick-nonce": sig["nonce"],
                 "x-lick-signer": sig["signer_id"]
             }
-            
+
             # Test LICK API health
             try:
                 req = urllib.request.Request(f"{lick_api_url}/healthz", headers=headers)
@@ -1920,7 +1920,7 @@ data:
             except urllib.error.URLError as e:
                 log('WARN', f'LICK API health check failed: {e}')
                 results["lick_api_health"] = "UNREACHABLE"
-            
+
             # Test KoreNet API health
             try:
                 req = urllib.request.Request(f"{korenet_api_url}/health")
@@ -1937,16 +1937,16 @@ data:
             except urllib.error.URLError as e:
                 log('WARN', f'KoreNet API health check failed: {e}')
                 results["korenet_api_health"] = "UNREACHABLE"
-                
+
         except Exception as e:
             log('ERROR', f'LICK authentication test failed: {e}')
             results["auth_test"] = str(e)
-        
+
         results["status"] = "COMPLETED"
         results["completion_timestamp"] = datetime.datetime.utcnow().isoformat()
-        
+
         log('INFO', f'LICK authentication fix completed: {len(LICK_VARIANTS)} LICK + {len(UV_VARIANTS)} UV variants')
-        
+
         return results
 
     if __name__ == "__main__":
@@ -1957,23 +1957,23 @@ data:
             log('ERROR', f'LICK fix failed: {e}')
             sys.exit(1)
     LICKPY
-    
+
     LICK_RESULT=$?
     if [ $LICK_RESULT -eq 0 ]; then
         log "INFO" "LICK signature regeneration completed successfully"
     else
         log "WARN" "LICK signature regeneration had issues (exit code: ${LICK_RESULT})"
     fi
-    
+
     # === OPERATION 5: Health Validation ===
     log "INFO" "Operation 5: Validating service health..."
-    
+
     LICK_POD=$(kubectl get pods -n korenet-umbrella -l app.kubernetes.io/name=lick -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
-    
+
     if [ -n "$LICK_POD" ]; then
         kubectl exec -n korenet-umbrella "$LICK_POD" -- curl -s http://localhost:8080/healthz 2>&1 | tee -a "${LOG_FILE}"
         HEALTH_RESULT=$?
-        
+
         if [ $HEALTH_RESULT -eq 0 ]; then
             log "INFO" "Health check passed"
         else
@@ -1983,15 +1983,15 @@ data:
         log "WARN" "No lick pods found for health check"
         HEALTH_RESULT=1
     fi
-    
+
     # === OPERATION 6: Status Summary ===
     log "INFO" "LICK System auto-repair completed successfully"
     log "INFO" "Log file: ${LOG_FILE}"
     log "INFO" "Backup files: ${DEPLOYMENT_BACKUP}, ${SETTLEMENTS_BACKUP}, ${DLQ_BACKUP}"
-    
+
     # Clear rollback stack on success
     ROLLBACK_STACK=()
-    
+
     exit 0
 ---
 # Source: korenet-umbrella/charts/sentinel-enforce/templates/vnextplus-configmap.yaml
@@ -2017,7 +2017,7 @@ data:
   # - Silence is evidence
   # - Delay is liability
   # - Liquidity must move
-  
+
   vnextplus-config.json: |
     {
       "version": "7.7.7",
@@ -2706,7 +2706,7 @@ data:
   OMEGA_ULTRA_TIER: "Omega Ultra Prime Infinity+++"
   OMEGA_ULTRA_EDITION: "Celestial Sovereign Quantum Totality Cinematic IMAX Primeval Grandmaster"
   OMEGA_ULTRA_ENABLED: "true"
-  
+
   # Feature Flags
   FEATURE_MILITARY_AUDIT: "true"
   FEATURE_GLOBAL_PASSPORT: "true"
@@ -2729,16 +2729,16 @@ data:
   FEATURE_BIG_GAME: "true"
   FEATURE_OMEGA_OMEGA: "true"
   FEATURE_AFRICOMMODITY_NEXUS: "true"
-  
+
   # Cross-Integration Enabled
   CROSS_INTEGRATION_ENABLED: "true"
-  
+
   # Ledger Endpoints
   ULL_ENDPOINT: "http://ull.default.svc.cluster.local:8080"
   UBL_ENDPOINT: "http://ubl.default.svc.cluster.local:8080"
   UAL_ENDPOINT: "http://ual.default.svc.cluster.local:8080"
   UFG_ENDPOINT: "http://ufg.default.svc.cluster.local:8080"
-  
+
   # Kore Services Endpoints
   KORE_ROUTER_ENDPOINT: "http://korerouter.default.svc.cluster.local:8080"
   KORE_ORACLE_ENDPOINT: "http://koreoracle.default.svc.cluster.local:8080"
@@ -2749,64 +2749,64 @@ data:
   KORE_TREASURY_ENDPOINT: "http://treasury.default.svc.cluster.local:8080"
   KORE_SWIFTNET_ENDPOINT: "http://koreswiftnet.default.svc.cluster.local:8080"
   KORE_CARD_ENDPOINT: "http://korecard.default.svc.cluster.local:8080"
-  
+
   # AI/ML Integration
   NVIDIA_AI_FOUNDRY_ENDPOINT: "http://azureaifoundry.default.svc.cluster.local:8080"
   HUMMINGBIRD_ENDPOINT: "http://hummingbird.default.svc.cluster.local:8080"
   SNIFFSNIFF_ENDPOINT: "http://sniffsniff.default.svc.cluster.local:8080"
-  
+
   # Payment Gateways
   STRIPE_ENDPOINT: "http://stripehook.default.svc.cluster.local:8080"
   WISE_ENDPOINT: "http://wise.default.svc.cluster.local:8080"
   REVOLUT_ENDPOINT: "http://revolut.default.svc.cluster.local:8080"
   PAYSTACK_ENDPOINT: "http://paystack.default.svc.cluster.local:8080"
-  
+
   # Exchanges
   KOREDEX_ENDPOINT: "http://koredex.default.svc.cluster.local:8080"
   KOREEXCHANGE_ENDPOINT: "http://koreexchange.default.svc.cluster.local:8080"
-  
+
   # Omnibridge Configuration
   OMNIBRIDGE_ENDPOINT: "http://omnibridge.default.svc.cluster.local:8080"
   OMNIBRIDGE_ISO20022: "true"
   OMNIBRIDGE_GPI: "true"
   OMNIBRIDGE_SWIFT: "true"
   OMNIBRIDGE_ALLIANCE: "true"
-  
+
   # Governance and Compliance
   GOVERNANCE_ENDPOINT: "http://governance.default.svc.cluster.local:8080"
   COMPLIANCE_ENDPOINT: "http://compliance.default.svc.cluster.local:8080"
-  
+
   # Blockchain Integration
   ATOMIC_SWAP_ENDPOINT: "http://atomicswap.default.svc.cluster.local:8080"
   FIAT_BRIDGE_ENDPOINT: "http://fiatbridge.default.svc.cluster.local:8080"
   SOVEREIGN_BRIDGE_ENDPOINT: "http://sovereignbridge.default.svc.cluster.local:8080"
   DIGITAL_BRIDGE_ENDPOINT: "http://digitalbridge.default.svc.cluster.local:8080"
   BLOCKCHAIN_SWIFT_BRIDGE_ENDPOINT: "http://blockchainswiftbridge.default.svc.cluster.local:8080"
-  
+
   # Orchestrators
   KORE_ORCHESTRATOR_ENDPOINT: "http://koreorchestrator.default.svc.cluster.local:8080"
   ENTERPRISE_ORCHESTRATION_ENDPOINT: "http://enterprise-orchestration.default.svc.cluster.local:8080"
   ACCOUNTS_ORCHESTRATOR_ENDPOINT: "http://accounts-orchestrator.default.svc.cluster.local:8080"
-  
+
   # Global Passport and Quantum
   GLOBAL_PASSPORT_ENDPOINT: "http://globalpassport.default.svc.cluster.local:8080"
   QUANTUM_HANDSHAKE_ENDPOINT: "http://quantum-handshake.default.svc.cluster.local:8080"
-  
+
   # LICK Configuration
   LICK_ENDPOINT: "http://lick.default.svc.cluster.local:8080"
   LICK_VARIANTS: "any,uv,omniView,omegaCelestial,omegaUltraPrimeInfinity,omegaCelestialSovereign0,universal,sovereign"
-  
+
   # Sentinel Integration
   SENTINEL_ENDPOINT: "http://sentinel.default.svc.cluster.local:8080"
   SENTINEL_LIVE_MONITOR_ENDPOINT: "http://sentinel-live-monitor.default.svc.cluster.local:8080"
   SENTINEL_OMNIVIEW_ENDPOINT: "http://sentinel-omniview.default.svc.cluster.local:8080"
   SENTINEL_KRPT_API_ENDPOINT: "http://sentinel-krpt-api.default.svc.cluster.local:8080"
-  
+
   # Escrow and Settlement
   ESCROW_SETTLEMENT_ENDPOINT: "http://escrow.default.svc.cluster.local:8080"
   ITT_ENDPOINT: "http://itt.default.svc.cluster.local:8080"
   KIP_ENDPOINT: "http://kip.default.svc.cluster.local:8080"
-  
+
   # GlobalMesh
   GLOBALMESH_ENDPOINT: "http://globalmesh.default.svc.cluster.local:8080"
   INFINITY_MESH_ENABLED: "true"
@@ -8607,17 +8607,17 @@ data:
   redis-host: "korenet-redis.redis.cache.windows.net"
   redis-port: "6380"
   redis-ssl: "true"
-  paylockx-base-url: 
-  paylockx-threading-enabled: 
+  paylockx-base-url:
+  paylockx-threading-enabled:
   paylockx-max-threads: "50"
   api-domain: "api.korenet.cloud"
   hooks-domain: "hooks.korenet.cloud"
-  
+
   azure-vault-uri: "https://koreconfigsa.vault.azure.net"
   lick-key-size: "4096"
   lick-hardware-protected: "true"
   lick-fips-compliance: "140-3"
-  
+
   blockchain-anchoring-enabled: "true"
   audit-retention-days: "2555"
   blockchain-network: "EthereumMainnet"
@@ -8638,61 +8638,61 @@ data:
   ENTERPRISE_MODE: "true"
   EXPERT_LEVEL: "world-expert"
   ORCHESTRATION_MODE: "master"
-  
+
   QUANTUM_ENABLED: "true"
   QUANTUM_ENCRYPTION: "lattice-based"
   QUANTUM_KEY_DISTRIBUTION: "enabled"
   POST_QUANTUM_CRYPTO: "true"
-  
+
   AI_INTELLIGENCE_ENABLED: "true"
   ML_MODELS_ACTIVE: "47"
   NEURAL_NETWORK_DEPTH: "256"
   REAL_TIME_PROCESSING: "true"
-  
+
   BLOCKCHAIN_MASTERY: "enabled"
   CROSS_CHAIN_BRIDGES: "23"
   ATOMIC_SWAP_CAPABILITY: "true"
   SMART_CONTRACT_AUTO_DEPLOY: "true"
-  
+
   FINANCIAL_ENGINEERING: "advanced"
   SUPPORTED_CURRENCIES: "195"
   FLASH_LOAN_CAPACITY: "1000000000"
   LIQUIDITY_POOLS: "156"
-  
+
   GLOBAL_COMPLIANCE: "enabled"
   COMPLIANCE_JURISDICTIONS: "all"
   REAL_TIME_SANCTIONS: "true"
   AUTOMATED_REPORTING: "true"
-  
+
   ADVANCED_SECURITY: "military-grade"
   SECURITY_LAYERS: "7"
   ENCRYPTION_STANDARD: "AES-256-GCM,RSA-4096,ECDSA"
   MFA_ENABLED: "true"
   BIOMETRIC_AUTH: "true"
   HSM_INTEGRATION: "true"
-  
+
   PREDICTIVE_ANALYTICS: "enabled"
   FORECAST_ACCURACY: "98.5"
   REAL_TIME_ANALYTICS: "true"
-  
+
   CROSS_MODULE_INTEGRATION: "expert"
   VALIDATION_MONITORING: "comprehensive"
   ORCHESTRATION_FEATURES: "advanced,expert,master,enterprise,world-expert"
-  
+
   MONITORING_LEVEL: "world-expert"
   METRICS_COLLECTION: "comprehensive"
   ANOMALY_DETECTION: "ai-powered"
   ALERTING_SYSTEM: "intelligent"
-  
+
   PERFORMANCE_OPTIMIZATION: "ai-driven"
   AUTO_SCALING: "intelligent"
   LOAD_BALANCING: "advanced"
-  
+
   DEPLOYMENT_MODE: "production"
   HIGH_AVAILABILITY: "true"
   DISASTER_RECOVERY: "enabled"
   FAILOVER_STRATEGY: "automatic"
-  
+
   MODULE_INTEGRATION_FABRIC: "true"
   MODULE_INTEGRATION_KOREID: "true"
   MODULE_INTEGRATION_KOREVALUES: "true"
@@ -8725,100 +8725,100 @@ data:
   MODULE_INTEGRATION_KOREHQ: "true"
   MODULE_INTEGRATION_KORETUNNEL: "true"
   MODULE_INTEGRATION_BITCOINNODE: "true"
-  
+
   GRPC_ENABLED: "true"
   HTTP2_ENABLED: "true"
   TLS_ENABLED: "true"
   MTLS_ENABLED: "true"
-  
+
   AZURE_SERVICE_BUS_ENABLED: "true"
   AZURE_CACHE_FOR_REDIS_ENABLED: "true"
   AZURE_POSTGRESQL_ENABLED: "true"
-  
+
   TELEMETRY_ENABLED: "true"
   TRACING_ENABLED: "true"
   METRICS_EXPORT: "prometheus"
   LOGGING_LEVEL: "Information"
-  
+
   RESILIENCE_POLICIES: "enabled"
   CIRCUIT_BREAKER: "true"
   RETRY_POLICY: "exponential-backoff"
   TIMEOUT_POLICY: "adaptive"
-  
+
   CACHE_STRATEGY: "distributed"
   CACHE_TTL: "3600"
-  
+
   API_VERSIONING: "enabled"
   API_VERSION: "v1"
-  
+
   RATE_LIMITING: "enabled"
   RATE_LIMIT_REQUESTS: "10000"
   RATE_LIMIT_WINDOW: "60"
-  
+
   CORS_ENABLED: "true"
   CORS_ORIGINS: "*"
-  
+
   SWAGGER_ENABLED: "true"
   SWAGGER_UI_ENABLED: "true"
-  
+
   HEALTH_CHECK_ENABLED: "true"
   READINESS_PROBE_ENABLED: "true"
   LIVENESS_PROBE_ENABLED: "true"
-  
+
   KUBERNETES_NAMESPACE: "korenet-umbrella"
   DEPLOYMENT_VERSION: "7.7.7"
-  
+
   ULL_ENABLED: "true"
   ULL_CONSENSUS: "enabled"
   ULL_GAMMA_PROVIDER: "advanced"
   ULL_SIGMA_PROVIDER: "quantum-compliant"
-  
+
   LICK_MODULE_ENABLED: "true"
   LICK_LIQUIDITY_ENGINE: "advanced"
   LICK_AGGREGATION: "enabled"
   LICK_GYRO_REBALANCER: "true"
-  
+
   KOREVAULT_MASTER_SERVICES: "enabled"
   KOREVAULT_TWO_PHASE_COMMIT: "true"
   KOREVAULT_STAGED_TRANSACTIONS: "enabled"
-  
+
   BOND_MANAGEMENT: "enabled"
   BINANCE_REGISTRY: "enabled"
   LLOYDS_INSURANCE: "enabled"
   PDF_CERTIFICATE_SERVICE: "enabled"
   SWIFT_MESSAGE_SERVICE: "enabled"
-  
+
   SETTLEMENT_COMPLETION: "automated"
   DOCUMENT_PACK_CONSOLIDATION: "enabled"
-  
+
   APPROVAL_WORKFLOW: "dao-enabled"
   SIGNATURE_VALIDATION: "multi-sig"
-  
+
   OPENBANKING_ENABLED: "true"
   REGIONAL_COMPLIANCE: "psd2,cma9,cdr"
   SETTLEMENT_RELAY: "enabled"
-  
+
   STRIPE_INTEGRATION: "enabled"
   WISE_INTEGRATION: "enabled"
   ABSA_INTEGRATION: "enabled"
   BARCLAYS_QUANTUM: "enabled"
-  
+
   KORENOW_GLOBAL_PATCH: "7777"
   KORENOW_ENABLED: "true"
-  
+
   EVENT_SOURCING: "enabled"
   CQRS_PATTERN: "enabled"
   SAGA_ORCHESTRATION: "enabled"
-  
+
   CHAOS_ENGINEERING: "enabled"
   DISASTER_RESILIENCE: "enabled"
-  
+
   SERVICE_MESH: "enabled"
   DISTRIBUTED_TRACING: "jaeger"
-  
+
   NOTIFICATION_ORCHESTRATION: "enabled"
   WEBSOCKET_INTEGRATION: "enabled"
-  
+
   MULTI_BANK_ORCHESTRATION: "enabled"
   WORKFLOW_ENGINE: "advanced"
 ---
@@ -9411,6 +9411,8 @@ data:
         "AllowedIPs": [
           "52.183.72.253",
           "197.184.78.168",
+          "172.58.51.253",
+          "63.245.138.38",
           "172.191.111.161",
           "172.191.98.135",
           "172.191.137.241",
@@ -115802,30 +115804,30 @@ spec:
     apiVersion: apps/v1
     kind: Deployment
     name: korenet-umbrella-stripehook
-  
+
   progressDeadlineSeconds: 600
-  
+
   service:
     port: 8080
     targetPort: 8080
-  
+
   analysis:
     interval: 5m
     threshold: 5
     maxWeight: 100
     stepWeight: 10
-    
+
     metrics:
     - name: request-success-rate
       thresholdRange:
         min: 95
       interval: 1m
-      
+
     - name: request-duration
       thresholdRange:
         max: 1000
       interval: 1m
-    
+
     webhooks:
     - name: load-test
       type: rollout
@@ -115834,7 +115836,7 @@ spec:
       metadata:
         type: bash
         cmd: "curl -sd 'test' http://stripehook/health"
-    
+
     - name: acceptance-test
       type: pre-rollout
       url: http://flagger-loadtester.flagger-system/

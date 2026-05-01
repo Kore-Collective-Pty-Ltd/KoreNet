@@ -1763,6 +1763,44 @@ public class CardPortalBFFController : ControllerBase
     }
 
     /// <summary>
+    /// Initiate a ledger deposit from a vault into a system or auto ledger.
+    /// </summary>
+    [HttpPost("bff/vaults/{vaultId}/ledger-deposit")]
+    [Authorize]
+    public async Task<IActionResult> InitiateVaultLedgerDeposit(string vaultId, [FromBody] VaultLedgerDepositRequest request)
+    {
+        try
+        {
+            var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
+
+            var vaultClient = _httpClientFactory.CreateClient("KoreVaultAPI");
+            var depositResponse = await vaultClient.PostAsync(
+                $"/api/vaults/{vaultId}/ledger-deposit",
+                new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json")
+            );
+
+            if (!depositResponse.IsSuccessStatusCode)
+            {
+                return StatusCode((int)depositResponse.StatusCode, new { error = "Ledger deposit failed" });
+            }
+
+            await LogAuditEvent("VAULT_LEDGER_DEPOSIT", vaultId, userEmail);
+
+            var result = await depositResponse.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, $"Error initiating ledger deposit for vault {vaultId}");
+            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+        }
+    }
+
+    /// <summary>
     /// Enhanced card settings endpoint with comprehensive LICK/UV authentication and cross-module integration.
     /// Supports military-grade security, sovereign access, and omniversal features.
     /// </summary>
@@ -7626,6 +7664,7 @@ public class CardPortalBFFController : ControllerBase
 public record FreezeRequest(bool Freeze, string? Reason);
 public record TransactionErrorLogRequest(string Context, string EntityId, string Operation, int? StatusCode, string? ErrorCode, string? ErrorMessage);
 public record VaultTransferRequest(string ToVaultId, decimal Amount, string Currency, string? Reference);
+public record VaultLedgerDepositRequest(string DepositType, decimal Amount, string Currency, string? Reference);
 public record RequestCardRequest(string? CardholderName, string? CardType, string? Currency, decimal? InitialBalance, string? ProductId, double? SpendingLimit, string? ShippingAddress);
 public record LinkBankRequest(string BankName, string? AccountType);
 public record CreateVaultRequest(string VaultName, string? Currency, string? VaultType);

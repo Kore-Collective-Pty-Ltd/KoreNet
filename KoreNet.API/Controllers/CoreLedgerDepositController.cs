@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Security;
+using Common.Fabric.Messaging;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using System.Text.Json;
 using System.Security.Cryptography;
 using System.Text;
@@ -15,22 +18,27 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/v1/coreledger")]
     [ApiExplorerSettings(GroupName = "coreledger")]
+    [AllowAnonymous]
     public partial class CoreLedgerDepositController : ControllerBase
     {
         private readonly ILickSigner _lickSigner;
         private readonly IConfiguration _configuration;
         private readonly ILogger<CoreLedgerDepositController> _logger;
-        private static readonly Dictionary<string, CoreLedgerDepositRecord> _depositRegistry = new();
-        private static readonly object _registryLock = new();
+        private readonly FabricDbContext _context;
+        private readonly IKoreEventHubPublisher _eventHub;
 
         public CoreLedgerDepositController(
             ILickSigner lickSigner,
             IConfiguration configuration,
-            ILogger<CoreLedgerDepositController> logger)
+            ILogger<CoreLedgerDepositController> logger,
+            FabricDbContext context,
+            IKoreEventHubPublisher eventHub)
         {
             _lickSigner = lickSigner;
             _configuration = configuration;
             _logger = logger;
+            _context = context;
+            _eventHub = eventHub;
         }
 
         private IActionResult ProductionEndpointUnavailable(string operation)
@@ -80,10 +88,90 @@ namespace KoreNet.API.Controllers
         /// Authentication: LICK (x-lick-sig, x-lick-ts headers)
         /// </summary>
         [HttpPost("deposit")]
-        [AllowAnonymous]
-        public IActionResult CreateDeposit([FromBody] CreateDepositRequest request)
+        public async Task<IActionResult> CreateDeposit()
         {
-            return ProductionEndpointUnavailable("create_coreledger_deposit");
+            string body;
+            using (var reader = new System.IO.StreamReader(Request.Body, Encoding.UTF8))
+            {
+                body = await reader.ReadToEndAsync();
+            }
+
+            if (!ValidateLickAuth(body))
+            {
+                return Unauthorized(new { error = "lick_auth_failed", message = "Invalid or missing LICK authentication headers." });
+            }
+
+            CreateDepositRequest? request;
+            try
+            {
+                request = JsonSerializer.Deserialize<CreateDepositRequest>(body, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            }
+            catch (JsonException ex)
+            {
+                _logger.LogWarning("CreateDeposit: invalid JSON body: {Msg}", ex.Message);
+                return BadRequest(new { error = "invalid_request_body", message = "Request body must be valid JSON." });
+            }
+
+            if (request == null || string.IsNullOrEmpty(request.BankId))
+            {
+                return BadRequest(new { error = "missing_required_fields", message = "BankId is required." });
+            }
+
+            var transferId = $"CLDEP-{Guid.NewGuid():N}";
+            var transfer = new TreasuryTransfer
+            {
+                TransferId = transferId,
+                FromVaultId = request.BankId,
+                ToRecipientCode = "KORENET-CORELEDGER",
+                Amount = request.Amount,
+                Currency = request.Currency ?? "ZAR",
+                TransferType = "coreledger_deposit",
+                Status = "processing",
+                Provider = request.BankSwift ?? request.BankId,
+                Method = request.DepositType ?? "COURTESY_DEPOSIT",
+                DestinationDetails = JsonSerializer.Serialize(new { request.NcdIsin, request.NcdFaceValue, request.NcdMaturityDate, request.InstrumentType }),
+                Metadata = JsonSerializer.Serialize(new { request.BankName, request.BankLei, request.BankCountry, request.DepositorName, request.DepositorRegistration, request.DepositorLei, request.ClearstreamRegistered }),
+                ProviderReference = request.Reference,
+                InitiatedBy = "api",
+                CreatedAt = DateTime.UtcNow,
+            };
+
+            _context.TreasuryTransfers.Add(transfer);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("CoreLedger deposit created: {TransferId} amount={Amount} {Currency} bank={BankId}",
+                transferId, request.Amount, transfer.Currency, request.BankId);
+
+            // Mirror to Event Hub for downstream consumers (Kusto, Sentinel, GBCC, Watchdog, KORS).
+            // Fail-open: publisher never throws back into this path.
+            await _eventHub.SendAsync(
+                "coreledger-events",
+                transferId,
+                JsonSerializer.Serialize(new
+                {
+                    event_type = "coreledger.deposit.created",
+                    transfer_id = transferId,
+                    bank_id = request.BankId,
+                    bank_swift = request.BankSwift,
+                    amount = request.Amount,
+                    currency = transfer.Currency,
+                    deposit_type = transfer.Method,
+                    ncd_isin = request.NcdIsin,
+                    ncd_face_value = request.NcdFaceValue,
+                    status = "processing",
+                    initiated_by = "api",
+                    created_at = transfer.CreatedAt.ToString("O")
+                }));
+
+            return StatusCode(StatusCodes.Status201Created, new
+            {
+                transfer_id = transferId,
+                status = "processing",
+                bank_id = request.BankId,
+                amount = request.Amount,
+                currency = transfer.Currency,
+                created_at = transfer.CreatedAt
+            });
         }
 
         /// <summary>

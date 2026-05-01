@@ -12,8 +12,17 @@ namespace Common.Fabric.Security
 
         public LickSigner(IConfiguration cfg)
         {
-            var secret = cfg["KORE_LICK_HMAC_KEY"] ?? cfg["Lick:HmacKey"] ?? string.Empty;
-            _key = Encoding.UTF8.GetBytes(secret);
+            // LICK__HmacKey env var maps to cfg["LICK:HmacKey"] via .NET config normalisation
+            var secret = cfg["LICK:HmacKey"] ?? cfg["KORE_LICK_HMAC_KEY"] ?? cfg["Lick:HmacKey"] ?? string.Empty;
+            try
+            {
+                // Key is stored as a base64-encoded string — decode to raw bytes
+                _key = Convert.FromBase64String(secret);
+            }
+            catch
+            {
+                _key = Encoding.UTF8.GetBytes(secret);
+            }
             var skew = cfg["LICK_TIMESTAMP_SKEW_SECS"] ?? cfg["LICK:TimestampSkewSeconds"];
             _skewSecs = int.TryParse(skew, out var v) ? v : 120;
         }
@@ -21,7 +30,10 @@ namespace Common.Fabric.Security
         public string Sign(string body, long ts)
         {
             using var hmac = new HMACSHA256(_key);
-            var msg = $"{body}\n{ts}";
+            // Canonicalise before signing so the HMAC matches the "any" variant
+            // used by Python callers and by LickHmac.ComputeHexHmac in the middleware
+            var canonical = LickHmac.Canonicalize(body);
+            var msg = $"{canonical}\n{ts}";
             var sig = hmac.ComputeHash(Encoding.UTF8.GetBytes(msg));
             return Convert.ToHexString(sig).ToLowerInvariant();
         }
