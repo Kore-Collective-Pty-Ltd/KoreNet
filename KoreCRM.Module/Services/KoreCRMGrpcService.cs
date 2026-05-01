@@ -214,7 +214,7 @@ public class KoreCRMGrpcService : Protos.KoreCRMService.KoreCRMServiceBase
 
     public override async Task<RelationshipListResponse> GetRelationships(Protos.GetRelationshipsRequest request, ServerCallContext context)
     {
-        var results = await _crm.GetRelationshipsAsync(request.ContactId, request.Direction, context.CancellationToken);
+        var results = await _crm.GetRelationshipsAsync(request.ContactId, string.IsNullOrEmpty(request.Direction) ? "all" : request.Direction, context.CancellationToken);
         var response = new RelationshipListResponse();
         response.Relationships.AddRange(results.Select(r => new RelationshipResponse
         {
