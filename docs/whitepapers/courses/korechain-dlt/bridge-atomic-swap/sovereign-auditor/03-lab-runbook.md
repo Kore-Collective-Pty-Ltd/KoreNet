@@ -559,9 +559,259 @@ korecli bridge-atomic-swap status \
 
 
 
-## 6. Advanced Exercises (Progression Preparation)
+## 6. Sovereign Auditor — Audit Practice Exercises (L-11 — L-15)
 
-### 6.1 AL-01 — Advanced: BridgeAttestation
+These five exercises are specific to the Sovereign Auditor tier. They do not replicate the operational exercises of lower tiers. They test the auditor's ability to review evidence bundles, classify findings, verify committee endorsements, and form opinions — the three distinctive competencies of the `KN-SA-DLT-BAS` credential. All five must be completed before the mock examination sitting.
+
+### 6.1 L-11 — BridgeAuditBundle Completeness Review
+
+**Outcome mapping.** LO-BAS-SA-11.
+
+**Objective.** Receive a synthetic `BridgeAuditBundle` from the invigilator and conduct a full mandatory-section completeness check per handbook §5.1. Produce a signed written completeness report identifying all deficient sections and classifying each deficiency against the correct finding category.
+
+**Pre-conditions.** All L-01 through L-10 exercises passed. Handbook §5.1 studied.
+
+**Bundle delivery.** The invigilator provides a pre-prepared synthetic bundle at `/home/candidate/audit-bundles/L-11-bundle.json`. The bundle contains two intentional deficiencies; the candidate must identify both without prior knowledge of which sections are affected.
+
+**Review procedure.**
+
+```bash
+# Verify bundle receipt and integrity
+korecli audit bundle verify \
+  --bundle /home/candidate/audit-bundles/L-11-bundle.json \
+  --corridor corridor:sandbox:bridge-atomic-swap-sa \
+  --persona $CANDIDATE_PERSONA \
+  --out ./evidence/L-11/bundle-verify.json
+
+# Extract section manifest
+korecli audit bundle sections \
+  --bundle /home/candidate/audit-bundles/L-11-bundle.json \
+  --out ./evidence/L-11/section-manifest.json
+
+# Cross-check each mandatory section against handbook §5.1 table
+# Each section must appear in the manifest with anchor_present=true where required
+# Deficient sections: produce finding record with category and handbook reference
+```
+
+**Pass criteria.**
+
+- Both deficient sections identified by name and handbook §5.1 reference.
+- Each deficiency classified as EVIDENCE-GAP-CRITICAL (material) or EVIDENCE-GAP-MINOR (non-material) with justification.
+- Completeness report produced at `./evidence/L-11/completeness-report.md` and LICK-signed.
+- Non-deficient sections documented as compliant with evidence references.
+- Time within 60 minutes.
+
+**Failure branches.**
+
+- Bundle hash mismatch on verify → do not proceed; open CUSTODY-BREACH finding immediately; inform invigilator.
+- Manifest extraction failure → invigilator provides the manifest directly; document the tool failure in the session log.
+
+**Evidentiary artefacts.**
+
+- `bundle-verify.json` — hash verification result.
+- `section-manifest.json` — extracted section list.
+- `completeness-report.md` — signed completeness report with all findings.
+- Evidence bundle at `/home/candidate/evidence/L-11/`.
+
+**Time budget.** 60 minutes.
+
+---
+
+### 6.2 L-12 — Finding Classification and Severity Matrix Application
+
+**Outcome mapping.** LO-BAS-SA-12.
+
+**Objective.** Receive a set of ten synthetic finding descriptions from the invigilator. Classify each finding by category, default severity, applicable override conditions, and final severity per handbook §8. Produce a classification table with supporting justification for every finding where an override is applied.
+
+**Pre-conditions.** L-11 passed. Handbook §8 studied.
+
+**Finding set delivery.** Ten finding descriptions are provided at `/home/candidate/audit-bundles/L-12-findings.json`. The set is designed to include: at least one ANCHOR-GAP with a gap duration that triggers the SEV-1 override; at least one GOVERNANCE-BREACH with quorum=0 (SEV-1 override); at least one DRIFT-ALERT that has persisted across two cycles (SEV-2 override); and at least three findings where no override applies.
+
+**Classification procedure.**
+
+```bash
+# Review finding descriptions
+cat /home/candidate/audit-bundles/L-12-findings.json
+
+# Produce classification table at ./evidence/L-12/classification-table.md
+# For each finding record:
+#   finding_id | category | default_severity | override_triggered | override_condition | final_severity | justification
+```
+
+**Expected output format (illustrative).**
+
+```
+Finding    | Category           | Def Sev | Override? | Condition                  | Final Sev
+F-L12-001  | ANCHOR-GAP         | SEV-2   | Yes       | Gap = 72 min (exceeds 60)  | SEV-1
+F-L12-002  | GOVERNANCE-BREACH  | SEV-2   | Yes       | Quorum = 0                 | SEV-1
+F-L12-003  | DRIFT-ALERT        | SEV-3   | Yes       | Persists across 2 cycles   | SEV-2
+F-L12-004  | PROCESS-BREACH     | SEV-2   | No        | Administrative only        | SEV-3
+```
+
+**Pass criteria.**
+
+- All ten findings classified with correct category and default severity.
+- Override conditions applied correctly on every finding where the scenario triggers them.
+- At least 8 of 10 correctly classified for pass credit; all 10 for distinction credit.
+- Classification table produced and LICK-signed.
+- Time within 45 minutes.
+
+**Evidentiary artefacts.**
+
+- `classification-table.md` — full classification table with justifications.
+- Evidence bundle at `/home/candidate/evidence/L-12/`.
+
+**Time budget.** 45 minutes.
+
+---
+
+### 6.3 L-13 — Audit Opinion Formation
+
+**Outcome mapping.** LO-BAS-SA-13.
+
+**Objective.** Receive a synthetic findings register and a regulatory compliance attestation set. Apply the opinion-formation matrix from handbook §5.5 to determine the correct opinion class. Draft the executive summary section and the regulatory compliance section of a Board Audit Report per handbook §5.4 structure.
+
+**Pre-conditions.** L-12 passed. Handbook §5.4 and §5.5 studied.
+
+**Input materials.** The invigilator provides:
+
+- Findings register at `/home/candidate/audit-bundles/L-13-findings-register.json` — eight findings spanning three severity levels, with one SEV-1 finding already marked as remediated.
+- Regulatory compliance attestations at `/home/candidate/audit-bundles/L-13-regulatory.json` — three anchors fully satisfied; one partially satisfied; one not satisfied.
+
+**Opinion formation procedure.**
+
+```bash
+# Review findings register
+cat /home/candidate/audit-bundles/L-13-findings-register.json
+
+# Review regulatory compliance attestations
+cat /home/candidate/audit-bundles/L-13-regulatory.json
+
+# Apply opinion-formation matrix from handbook §5.5
+# Draft executive summary at ./evidence/L-13/executive-summary.md
+# Draft regulatory compliance section at ./evidence/L-13/regulatory-section.md
+# State final opinion class with justification
+```
+
+**Pass criteria.**
+
+- Correct opinion class identified and justified with reference to the opinion-formation matrix.
+- Executive summary contains all six required elements per handbook §5.4: audit period, modules in scope, opinion class, finding count by severity, regulatory anchor summary, Board action required.
+- Regulatory compliance section addresses all five anchors with correct satisfaction status and evidence references.
+- Opinion class held and defended in the post-exercise debrief when examiner challenges the class.
+- Time within 60 minutes.
+
+**Failure branches.**
+
+- Candidate forms the opinion before reviewing all regulatory attestations → the invigilator notes this as a procedural breach; the opinion may still be correct but the candidate receives a Bond observation in the session log.
+
+**Evidentiary artefacts.**
+
+- `executive-summary.md` — Board executive summary, LICK-signed.
+- `regulatory-section.md` — regulatory compliance section.
+- Evidence bundle at `/home/candidate/evidence/L-13/`.
+
+**Time budget.** 60 minutes.
+
+---
+
+### 6.4 L-14 — WitnessCommittee Endorsement Verification
+
+**Outcome mapping.** LO-BAS-SA-14.
+
+**Objective.** Receive a synthetic WitnessCommittee endorsement register containing 15 endorsements. Verify each endorsement against the declared quorum threshold and the active committee roster for the period. Produce a WITNESS-BREACH finding record for every non-compliant endorsement, with correct category (WITNESS-BREACH-CRITICAL vs WITNESS-BREACH-PARTIAL), severity, and recommended remediation.
+
+**Pre-conditions.** L-11 through L-13 passed. Handbook §5.3 studied.
+
+**Input materials.** Endorsement register at `/home/candidate/audit-bundles/L-14-witness-register.json`. Quorum threshold: 3 of 5. The register contains intentional anomalies: one endorsement with zero signatures (WITNESS-BREACH-CRITICAL); two endorsements with fewer than three but more than zero signatures (WITNESS-BREACH-PARTIAL); one endorsement with a signature from a member not on the active committee roster.
+
+```bash
+# Retrieve WitnessCommittee roster for the audit period
+korecli korechain committee roster \
+  --corridor corridor:sandbox:bridge-atomic-swap-sa \
+  --period L14-period \
+  --out ./evidence/L-14/committee-roster.json
+
+# Verify all endorsements against roster and quorum threshold
+korecli audit witness verify \
+  --register /home/candidate/audit-bundles/L-14-witness-register.json \
+  --roster ./evidence/L-14/committee-roster.json \
+  --quorum-threshold 3 \
+  --out ./evidence/L-14/witness-verification.json
+
+# Inspect failed verifications
+korecli audit witness inspect \
+  --results ./evidence/L-14/witness-verification.json \
+  --filter status=FAIL \
+  --out ./evidence/L-14/witness-failures.json
+```
+
+**Pass criteria.**
+
+- All non-compliant endorsements identified, including the out-of-roster signer anomaly.
+- WITNESS-BREACH finding records produced for each non-compliant endorsement with correct category and severity.
+- Compliant endorsements confirmed with evidence references.
+- The zero-signature endorsement classified as WITNESS-BREACH-CRITICAL (SEV-1); partial-quorum endorsements as WITNESS-BREACH-PARTIAL (SEV-2).
+- Verification result LICK-signed and archived.
+- Time within 45 minutes.
+
+**Evidentiary artefacts.**
+
+- `committee-roster.json` — active roster for the period.
+- `witness-verification.json` — verification results for all 15 endorsements.
+- `witness-failures.json` — failing endorsements with finding records.
+- Evidence bundle at `/home/candidate/evidence/L-14/`.
+
+**Time budget.** 45 minutes.
+
+---
+
+### 6.5 L-15 — LICK Chain Integrity Verification
+
+**Outcome mapping.** LO-BAS-SA-15.
+
+**Objective.** Receive a synthetic `BridgeAttestation` series containing 20 records. Verify the LICK signing chain for integrity. Identify any record where the signing falls below the HMAC-SHA256 floor or where the chain is broken. Produce an INTEGRITY-FAILURE finding for each anomaly.
+
+**Pre-conditions.** All L-11 through L-14 passed. Handbook §9 studied.
+
+**Input materials.** Attestation series at `/home/candidate/audit-bundles/L-15-attestations.json`. The series contains two intentional anomalies: one record signed below the HMAC-SHA256 floor (using a weaker algorithm); one record with a broken chain (hash of the previous record does not match).
+
+```bash
+# Verify LICK signing chain for all records in the series
+korecli lick chain verify \
+  --series /home/candidate/audit-bundles/L-15-attestations.json \
+  --key-family lick-family:sandbox:bridge-atomic-swap:sa:$CANDIDATE_ID \
+  --floor hmac-sha256 \
+  --out ./evidence/L-15/chain-verification.json
+
+# Inspect records with verification_status=FAIL
+korecli lick chain inspect \
+  --results ./evidence/L-15/chain-verification.json \
+  --filter status=FAIL \
+  --out ./evidence/L-15/chain-failures.json
+```
+
+**Pass criteria.**
+
+- Both anomalous records identified by record ID and anomaly type (below-floor signature; chain break).
+- INTEGRITY-FAILURE finding records produced for each anomaly with correct description and SEV-1 classification (INTEGRITY-FAILURE is always SEV-1).
+- Compliant records confirmed with verification status.
+- Verification result LICK-signed and archived.
+- Time within 45 minutes.
+
+**Evidentiary artefacts.**
+
+- `chain-verification.json` — verification results for all 20 records.
+- `chain-failures.json` — anomalous records with INTEGRITY-FAILURE finding records.
+- Evidence bundle at `/home/candidate/evidence/L-15/`.
+
+**Time budget.** 45 minutes.
+
+---
+
+## 7. Advanced Exercises (Progression Preparation)
+
+### 7.1 AL-01 — Advanced: BridgeAttestation
 
 **Objective.** Explore edge-case behaviour of `BridgeAttestation` in `KoreVault`.  This exercise is unguided; the candidate works without step-by-step prompts and produces an evidence bundle meeting the next-tier standard.
 
@@ -570,7 +820,7 @@ korecli bridge-atomic-swap status \
 **Time budget.** 45 minutes.
 
 
-### 6.2 AL-02 — Advanced: CorridorWhitelist
+### 7.2 AL-02 — Advanced: CorridorWhitelist
 
 **Objective.** Explore edge-case behaviour of `CorridorWhitelist` in `KoreChain`.  This exercise is unguided; the candidate works without step-by-step prompts and produces an evidence bundle meeting the next-tier standard.
 
@@ -579,7 +829,7 @@ korecli bridge-atomic-swap status \
 **Time budget.** 45 minutes.
 
 
-### 6.3 AL-03 — Advanced: SwapRefundPath
+### 7.3 AL-03 — Advanced: SwapRefundPath
 
 **Objective.** Explore edge-case behaviour of `SwapRefundPath` in `KoreNation (corridor plane)`.  This exercise is unguided; the candidate works without step-by-step prompts and produces an evidence bundle meeting the next-tier standard.
 
@@ -589,7 +839,7 @@ korecli bridge-atomic-swap status \
 
 
 
-## 7. Laboratory Invariants
+## 8. Laboratory Invariants
 
 The following invariants must hold at the end of every session:
 
@@ -603,8 +853,13 @@ The following invariants must hold at the end of every session:
 8. No candidate persona has an open Sentinel case from a production-equivalent operation.
 9. Every exercise evidence bundle is signed, dated, and archived at session end.
 10. The invigilator has countersigned the session close on the Bond ledger.
+11. For L-11: The completeness report must identify all deficient bundle sections and classify each deficiency before the session closes; no unclassified deficiency may remain in the evidence bundle.
+12. For L-12: Every finding in the classification table must carry a final severity; the `override_triggered` column must be explicitly populated (`true` or `false`) for every finding, not left blank.
+13. For L-13: The executive summary must contain all six required elements from handbook §5.4 before the opinion class is stated; an opinion stated before all six elements are present is treated as procedurally invalid in the session record.
+14. For L-14: The out-of-roster signer anomaly must be recorded as a separate WITNESS-BREACH-PARTIAL finding distinct from the quorum-count breach; conflating them into a single finding is a classification error.
+15. For L-15: A below-floor signing anomaly and a chain-break anomaly must be classified as separate INTEGRITY-FAILURE types; they share the same finding category but carry distinct remediation requirements and must not be merged.
 
-## 8. Incident Doctrine
+## 9. Incident Doctrine
 
 If a systemic incident occurs during a lab session, candidates:
 
@@ -615,9 +870,11 @@ If a systemic incident occurs during a lab session, candidates:
 5. The invigilator escalates to the Academy infrastructure team.
 6. Time lost to a systemic incident is credited by the Board of Examiners on application.
 
-## 9. Submission and Evaluation Rubric
+## 10. Submission and Evaluation Rubric
 
 After each session, candidates archive evidence bundles and submit via the Academy Corridor for evaluation.
+
+**Core lab sessions (L-01 through L-10) and advanced exercises (AL-01 through AL-03).**
 
 | Criterion | Weight |
 |---|---:|
@@ -627,9 +884,19 @@ After each session, candidates archive evidence bundles and submit via the Acade
 | Failure branches explored and documented | 15% |
 | Bond of Honour maintained throughout | 10% |
 
+**Sovereign auditor exercises (L-11 through L-15).**
+
+| Criterion | Weight |
+|---|---:|
+| All deficiencies or anomalies correctly identified | 30% |
+| Finding classification correct (category, severity, override) | 25% |
+| Written output (completeness report, classification table, executive summary) meets §5.4 structure | 20% |
+| Cross-module implications noted where applicable | 15% |
+| Bond of Honour maintained throughout (no pre-emptive opinions; no conclusions before evidence complete) | 10% |
+
 Pass threshold per session: 60%. Candidates failing a session may re-sit with fresh evidence under invigilator supervision.
 
-## 10. Closing Statement
+## 11. Closing Statement
 
 The laboratory exercises in this runbook anchor the candidate's doctrinal understanding to production-faithful experience. Every exercise produces evidence; every piece of evidence is sovereign. The standard set here is the standard maintained throughout the holder's career.
 

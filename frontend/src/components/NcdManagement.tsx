@@ -15,6 +15,25 @@ interface NcdManagementProps {
   user: User;
 }
 
+const CURRENCIES = [
+  // Fiat
+  'USD', 'EUR', 'GBP', 'ZAR', 'AED', 'JPY', 'CHF', 'CAD', 'AUD', 'SGD', 'HKD', 'CNY', 'INR', 'BRL', 'MXN', 'NOK', 'SEK', 'DKK', 'NZD', 'KWD',
+  // Crypto
+  'BTC', 'ETH', 'USDT', 'USDC', 'XRP', 'BNB', 'SOL', 'ADA', 'AVAX', 'DOT', 'MATIC', 'LINK', 'UNI', 'LTC', 'BCH', 'XLM', 'ALGO', 'ATOM', 'FIL', 'TRX'
+];
+
+const ESCROW_OPTIONS = [
+  { value: 'CLEARSTREAM', label: 'Clearstream (Luxembourg)' },
+  { value: 'EUROCLEAR', label: 'Euroclear (Belgium)' },
+  { value: 'CORELEDGER', label: 'CoreLedger (KoreNet)' },
+  { value: 'STRATE_SA', label: 'Strate (South Africa)' },
+  { value: 'DTC_US', label: 'DTCC / DTC (USA)' },
+  { value: 'KORENET_VAULT', label: 'KoreNet Sovereign Vault' },
+  { value: 'OKX_CUSTODY', label: 'OKX Custody' },
+  { value: 'FIREBLOCKS', label: 'Fireblocks' },
+  { value: 'EXTERNAL_CUSTODIAN', label: 'External Custodian' }
+];
+
 const ncdBadges = [
   'LIVE',
   'NCD',
@@ -47,6 +66,9 @@ const NcdManagement: React.FC<NcdManagementProps> = ({ user }) => {
   const [searching, setSearching] = useState(false);
   const [submittingDeposit, setSubmittingDeposit] = useState(false);
   const [submittingIsin, setSubmittingIsin] = useState(false);
+  const [submittingCins, setSubmittingCins] = useState(false);
+  const [submittingOkx, setSubmittingOkx] = useState(false);
+  const [activeTab, setActiveTab] = useState<'deposits' | 'registry' | 'cins' | 'okx'>('deposits');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [depositForm, setDepositForm] = useState({
@@ -65,7 +87,11 @@ const NcdManagement: React.FC<NcdManagementProps> = ({ user }) => {
     depositorRegistration: '',
     depositorLei: '',
     reference: '',
-    clearstreamRegistered: false
+    clearstreamRegistered: false,
+    ncdType: 'BANK_NCD',
+    escrowHolder: 'CLEARSTREAM',
+    tokenisable: false,
+    tokenised: false
   });
   const [isinForm, setIsinForm] = useState({
     isin: '',
@@ -83,7 +109,31 @@ const NcdManagement: React.FC<NcdManagementProps> = ({ user }) => {
     ncdId: '',
     coreledgerIsin: '',
     depositReference: '',
-    csdReference: ''
+    csdReference: '',
+    tokenisable: false,
+    tokenised: false
+  });
+  const [cinsForm, setCinsForm] = useState({
+    isin: '',
+    issuerName: '',
+    issuerCountryLetter: '',
+    currency: 'USD',
+    faceValue: '',
+    reference: '',
+    globallySearchable: true
+  });
+  const [okxForm, setOkxForm] = useState({
+    email: '',
+    accountId: '',
+    assetType: 'CRYPTO',
+    currency: 'BTC',
+    amount: '',
+    isin: '',
+    ncdId: '',
+    escrowHolder: 'OKX_CUSTODY',
+    tokenisable: false,
+    tokenised: false,
+    reference: ''
   });
 
   const headers = useMemo(() => ({
@@ -223,6 +273,58 @@ const NcdManagement: React.FC<NcdManagementProps> = ({ user }) => {
     }
   };
 
+  const registerCins = async (event: React.FormEvent) => {
+    event.preventDefault();
+    clearMessages();
+    setSubmittingCins(true);
+    try {
+      ensureHeaders();
+      const response = await fetch(`${API_BASE_URL}/v1/cins/register`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          ...cinsForm,
+          faceValue: cinsForm.faceValue ? parseFloat(cinsForm.faceValue) : undefined
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.message || data.error || 'Failed to register CINS.');
+      }
+      setSuccess(`CINS ${data.cins || 'issued'} registered by CINS Registry for ${cinsForm.issuerName}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to register CINS.');
+    } finally {
+      setSubmittingCins(false);
+    }
+  };
+
+  const registerOkx = async (event: React.FormEvent) => {
+    event.preventDefault();
+    clearMessages();
+    setSubmittingOkx(true);
+    try {
+      ensureHeaders();
+      const response = await fetch(`${API_BASE_URL}/v1/okx/register`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          ...okxForm,
+          amount: okxForm.amount ? parseFloat(okxForm.amount) : undefined
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.message || data.error || 'Failed to register OKX account.');
+      }
+      setSuccess(`OKX account ${data.account_id || okxForm.accountId || okxForm.email} registered with reference ${data.reference || 'created'}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to register OKX account.');
+    } finally {
+      setSubmittingOkx(false);
+    }
+  };
+
   return (
     <div className="ncd-management-container">
       <div className="ncd-header">
@@ -238,6 +340,13 @@ const NcdManagement: React.FC<NcdManagementProps> = ({ user }) => {
       {error && <div className="alert alert-error">{error}</div>}
       {success && <div className="alert alert-success">{success}</div>}
 
+      <div className="ncd-tabs">
+        <button className={`ncd-tab${activeTab === 'deposits' ? ' active' : ''}`} onClick={() => setActiveTab('deposits')}>Deposits</button>
+        <button className={`ncd-tab${activeTab === 'registry' ? ' active' : ''}`} onClick={() => setActiveTab('registry')}>Registry</button>
+        <button className={`ncd-tab${activeTab === 'cins' ? ' active' : ''}`} onClick={() => setActiveTab('cins')}>CINS Registry</button>
+        <button className={`ncd-tab${activeTab === 'okx' ? ' active' : ''}`} onClick={() => setActiveTab('okx')}>OKX</button>
+      </div>
+
       <section className="panel operator-panel">
         <h2>Operator LICK Headers</h2>
         <p className="panel-copy">These endpoints require signed live headers. Paste them explicitly so the browser uses the same execution contract as the backend operators.</p>
@@ -247,7 +356,7 @@ const NcdManagement: React.FC<NcdManagementProps> = ({ user }) => {
         </div>
       </section>
 
-      <div className="ncd-grid two-column">
+      {activeTab === 'deposits' && <div className="ncd-grid two-column">
         <section className="panel">
           <div className="panel-header">
             <h2>CoreLedger Deposits</h2>
@@ -343,9 +452,9 @@ const NcdManagement: React.FC<NcdManagementProps> = ({ user }) => {
             </table>
           </div>
         </section>
-      </div>
+      </div>}
 
-      <div className="ncd-grid two-column">
+      {activeTab === 'deposits' && <div className="ncd-grid two-column">
         <section className="panel">
           <h2>Create Courtesy Deposit</h2>
           <form onSubmit={createDeposit} className="form-stack">
@@ -356,7 +465,9 @@ const NcdManagement: React.FC<NcdManagementProps> = ({ user }) => {
               <div className="field-row"><label htmlFor="deposit-bank-lei">Bank LEI</label><input id="deposit-bank-lei" value={depositForm.bankLei} onChange={(e) => setDepositForm({ ...depositForm, bankLei: e.target.value })} /></div>
               <div className="field-row"><label htmlFor="deposit-country">Country</label><input id="deposit-country" value={depositForm.bankCountry} onChange={(e) => setDepositForm({ ...depositForm, bankCountry: e.target.value.toUpperCase() })} /></div>
               <div className="field-row"><label htmlFor="deposit-amount">Amount</label><input id="deposit-amount" type="number" min="0" step="0.01" value={depositForm.amount} onChange={(e) => setDepositForm({ ...depositForm, amount: e.target.value })} required /></div>
-              <div className="field-row"><label htmlFor="deposit-currency">Currency</label><input id="deposit-currency" value={depositForm.currency} onChange={(e) => setDepositForm({ ...depositForm, currency: e.target.value.toUpperCase() })} required /></div>
+              <div className="field-row"><label htmlFor="deposit-currency">Currency</label><select id="deposit-currency" value={depositForm.currency} onChange={(e) => setDepositForm({ ...depositForm, currency: e.target.value })} required>{CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}</select></div>
+              <div className="field-row"><label htmlFor="deposit-ncd-type">NCD Type</label><select id="deposit-ncd-type" value={depositForm.ncdType} onChange={(e) => setDepositForm({ ...depositForm, ncdType: e.target.value })}><option value="BANK_NCD">Bank NCD</option><option value="CORPORATE_NCD">Corporate NCD</option></select></div>
+              <div className="field-row"><label htmlFor="deposit-escrow-holder">Escrow Held At</label><select id="deposit-escrow-holder" value={depositForm.escrowHolder} onChange={(e) => setDepositForm({ ...depositForm, escrowHolder: e.target.value })}>{ESCROW_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>
               <div className="field-row"><label htmlFor="deposit-isin">NCD ISIN</label><input id="deposit-isin" value={depositForm.ncdIsin} onChange={(e) => setDepositForm({ ...depositForm, ncdIsin: e.target.value.toUpperCase() })} /></div>
               <div className="field-row"><label htmlFor="deposit-face-value">Face Value</label><input id="deposit-face-value" type="number" min="0" step="0.01" value={depositForm.ncdFaceValue} onChange={(e) => setDepositForm({ ...depositForm, ncdFaceValue: e.target.value })} /></div>
               <div className="field-row"><label htmlFor="deposit-maturity-years">Maturity Years</label><input id="deposit-maturity-years" type="number" min="1" value={depositForm.ncdMaturityYears} onChange={(e) => setDepositForm({ ...depositForm, ncdMaturityYears: e.target.value })} /></div>
@@ -367,10 +478,14 @@ const NcdManagement: React.FC<NcdManagementProps> = ({ user }) => {
               <div className="field-row"><label htmlFor="deposit-reference">Reference</label><input id="deposit-reference" value={depositForm.reference} onChange={(e) => setDepositForm({ ...depositForm, reference: e.target.value })} /></div>
             </div>
             <label className="checkbox-row"><input type="checkbox" checked={depositForm.clearstreamRegistered} onChange={(e) => setDepositForm({ ...depositForm, clearstreamRegistered: e.target.checked })} /> Clearstream registered</label>
+            <label className="checkbox-row"><input type="checkbox" checked={depositForm.tokenisable} onChange={(e) => setDepositForm({ ...depositForm, tokenisable: e.target.checked })} /> Tokenisable</label>
+            <label className="checkbox-row"><input type="checkbox" checked={depositForm.tokenised} onChange={(e) => setDepositForm({ ...depositForm, tokenised: e.target.checked })} /> Tokenised</label>
             <button type="submit" className="primary-btn" disabled={submittingDeposit}>{submittingDeposit ? 'Submitting...' : 'Create Deposit'}</button>
           </form>
         </section>
+      </div>}
 
+      {activeTab === 'registry' && <div className="ncd-grid two-column">
         <section className="panel">
           <h2>Register ISIN</h2>
           <form onSubmit={registerIsin} className="form-stack">
@@ -382,7 +497,7 @@ const NcdManagement: React.FC<NcdManagementProps> = ({ user }) => {
               <div className="field-row"><label htmlFor="isin-country">Country</label><input id="isin-country" value={isinForm.country} onChange={(e) => setIsinForm({ ...isinForm, country: e.target.value.toUpperCase() })} required /></div>
               <div className="field-row"><label htmlFor="isin-type">Instrument Type</label><input id="isin-type" value={isinForm.instrumentType} onChange={(e) => setIsinForm({ ...isinForm, instrumentType: e.target.value })} /></div>
               <div className="field-row"><label htmlFor="isin-face-value">Face Value</label><input id="isin-face-value" type="number" min="0" step="0.01" value={isinForm.faceValue} onChange={(e) => setIsinForm({ ...isinForm, faceValue: e.target.value })} required /></div>
-              <div className="field-row"><label htmlFor="isin-currency">Currency</label><input id="isin-currency" value={isinForm.currency} onChange={(e) => setIsinForm({ ...isinForm, currency: e.target.value.toUpperCase() })} required /></div>
+              <div className="field-row"><label htmlFor="isin-currency">Currency</label><select id="isin-currency" value={isinForm.currency} onChange={(e) => setIsinForm({ ...isinForm, currency: e.target.value })} required>{CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}</select></div>
               <div className="field-row"><label htmlFor="isin-interest-rate">Interest Rate</label><input id="isin-interest-rate" type="number" min="0" step="0.01" value={isinForm.interestRate} onChange={(e) => setIsinForm({ ...isinForm, interestRate: e.target.value })} /></div>
               <div className="field-row"><label htmlFor="isin-participant-id">Participant ID</label><input id="isin-participant-id" value={isinForm.participantId} onChange={(e) => setIsinForm({ ...isinForm, participantId: e.target.value })} /></div>
               <div className="field-row"><label htmlFor="isin-reference">Reference</label><input id="isin-reference" value={isinForm.reference} onChange={(e) => setIsinForm({ ...isinForm, reference: e.target.value })} /></div>
@@ -392,10 +507,54 @@ const NcdManagement: React.FC<NcdManagementProps> = ({ user }) => {
               <div className="field-row"><label htmlFor="isin-deposit-reference">Deposit Reference</label><input id="isin-deposit-reference" value={isinForm.depositReference} onChange={(e) => setIsinForm({ ...isinForm, depositReference: e.target.value })} /></div>
               <div className="field-row"><label htmlFor="isin-csd-reference">CSD Reference</label><input id="isin-csd-reference" value={isinForm.csdReference} onChange={(e) => setIsinForm({ ...isinForm, csdReference: e.target.value })} /></div>
             </div>
+            <label className="checkbox-row"><input type="checkbox" checked={isinForm.tokenisable} onChange={(e) => setIsinForm({ ...isinForm, tokenisable: e.target.checked })} /> Tokenisable</label>
+            <label className="checkbox-row"><input type="checkbox" checked={isinForm.tokenised} onChange={(e) => setIsinForm({ ...isinForm, tokenised: e.target.checked })} /> Tokenised</label>
             <button type="submit" className="primary-btn" disabled={submittingIsin}>{submittingIsin ? 'Submitting...' : 'Register ISIN'}</button>
           </form>
         </section>
-      </div>
+      </div>}
+
+      {activeTab === 'cins' && <div className="ncd-grid two-column">
+        <section className="panel">
+          <h2>CINS Registry</h2>
+          <p className="panel-copy">Register a CUSIP International Numbering System (CINS) identifier. Numbers are issued by the CINS Registry on behalf of the issuer.</p>
+          <form onSubmit={registerCins} className="form-stack">
+            <div className="field-grid">
+              <div className="field-row"><label htmlFor="cins-isin">Linked ISIN</label><input id="cins-isin" value={cinsForm.isin} onChange={(e) => setCinsForm({ ...cinsForm, isin: e.target.value.toUpperCase() })} /></div>
+              <div className="field-row"><label htmlFor="cins-issuer-name">Issuer Name</label><input id="cins-issuer-name" value={cinsForm.issuerName} onChange={(e) => setCinsForm({ ...cinsForm, issuerName: e.target.value })} required /></div>
+              <div className="field-row"><label htmlFor="cins-country-letter">Country Letter</label><input id="cins-country-letter" value={cinsForm.issuerCountryLetter} onChange={(e) => setCinsForm({ ...cinsForm, issuerCountryLetter: e.target.value.toUpperCase().slice(0, 1) })} placeholder="e.g. Y for UAE" maxLength={1} /></div>
+              <div className="field-row"><label htmlFor="cins-currency">Currency</label><select id="cins-currency" value={cinsForm.currency} onChange={(e) => setCinsForm({ ...cinsForm, currency: e.target.value })}>{CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}</select></div>
+              <div className="field-row"><label htmlFor="cins-face-value">Face Value</label><input id="cins-face-value" type="number" min="0" step="0.01" value={cinsForm.faceValue} onChange={(e) => setCinsForm({ ...cinsForm, faceValue: e.target.value })} /></div>
+              <div className="field-row"><label htmlFor="cins-reference">Reference</label><input id="cins-reference" value={cinsForm.reference} onChange={(e) => setCinsForm({ ...cinsForm, reference: e.target.value })} /></div>
+            </div>
+            <label className="checkbox-row"><input type="checkbox" checked={cinsForm.globallySearchable} onChange={(e) => setCinsForm({ ...cinsForm, globallySearchable: e.target.checked })} /> Globally Searchable</label>
+            <button type="submit" className="primary-btn" disabled={submittingCins}>{submittingCins ? 'Registering...' : 'Register with CINS Registry'}</button>
+          </form>
+        </section>
+      </div>}
+
+      {activeTab === 'okx' && <div className="ncd-grid two-column">
+        <section className="panel panel-full-width">
+          <h2>OKX Registration</h2>
+          <p className="panel-copy">Register an OKX account or custody position against an NCD instrument.</p>
+          <form onSubmit={registerOkx} className="form-stack">
+            <div className="field-grid">
+              <div className="field-row"><label htmlFor="okx-email">OKX Email</label><input id="okx-email" type="email" value={okxForm.email} onChange={(e) => setOkxForm({ ...okxForm, email: e.target.value })} required placeholder="account@example.com" /></div>
+              <div className="field-row"><label htmlFor="okx-account-id">OKX Account ID</label><input id="okx-account-id" value={okxForm.accountId} onChange={(e) => setOkxForm({ ...okxForm, accountId: e.target.value })} /></div>
+              <div className="field-row"><label htmlFor="okx-asset-type">Asset Type</label><select id="okx-asset-type" value={okxForm.assetType} onChange={(e) => setOkxForm({ ...okxForm, assetType: e.target.value })}><option value="CRYPTO">Crypto</option><option value="TOKENISED_NCD">Tokenised NCD</option><option value="STABLECOIN">Stablecoin</option><option value="CUSTODY">Custody</option></select></div>
+              <div className="field-row"><label htmlFor="okx-currency">Currency</label><select id="okx-currency" value={okxForm.currency} onChange={(e) => setOkxForm({ ...okxForm, currency: e.target.value })}>{CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}</select></div>
+              <div className="field-row"><label htmlFor="okx-amount">Amount</label><input id="okx-amount" type="number" min="0" step="any" value={okxForm.amount} onChange={(e) => setOkxForm({ ...okxForm, amount: e.target.value })} /></div>
+              <div className="field-row"><label htmlFor="okx-isin">Linked ISIN</label><input id="okx-isin" value={okxForm.isin} onChange={(e) => setOkxForm({ ...okxForm, isin: e.target.value.toUpperCase() })} /></div>
+              <div className="field-row"><label htmlFor="okx-ncd-id">NCD ID</label><input id="okx-ncd-id" value={okxForm.ncdId} onChange={(e) => setOkxForm({ ...okxForm, ncdId: e.target.value })} /></div>
+              <div className="field-row"><label htmlFor="okx-escrow-holder">Escrow Held At</label><select id="okx-escrow-holder" value={okxForm.escrowHolder} onChange={(e) => setOkxForm({ ...okxForm, escrowHolder: e.target.value })}>{ESCROW_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>
+              <div className="field-row"><label htmlFor="okx-reference">Reference</label><input id="okx-reference" value={okxForm.reference} onChange={(e) => setOkxForm({ ...okxForm, reference: e.target.value })} /></div>
+            </div>
+            <label className="checkbox-row"><input type="checkbox" checked={okxForm.tokenisable} onChange={(e) => setOkxForm({ ...okxForm, tokenisable: e.target.checked })} /> Tokenisable</label>
+            <label className="checkbox-row"><input type="checkbox" checked={okxForm.tokenised} onChange={(e) => setOkxForm({ ...okxForm, tokenised: e.target.checked })} /> Tokenised</label>
+            <button type="submit" className="primary-btn" disabled={submittingOkx}>{submittingOkx ? 'Registering...' : 'Register OKX'}</button>
+          </form>
+        </section>
+      </div>}
     </div>
   );
 };

@@ -1,8 +1,15 @@
 global:
   tls:
-    enabled: false
+    enabled: true
     clusterIssuer:
       enabled: false
+    certificates:
+      cloud:
+        certManagerEnabled: true
+        secretName: wildcardcloudcert
+      vip:
+        certManagerEnabled: false
+        secretName: korenetvip
   registry: korenetsacr.azurecr.io
   version: 77.7.7
   namespace: korenet
@@ -836,7 +843,7 @@ koreorchestrator:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/koreorchestrator
-    tag: 77.7.7
+    tag: 20260429-live1
 extensions:
   enabled: true
   replicaCount: 1
@@ -894,8 +901,9 @@ saharaIngress:
 globalmeshDashboard:
   enabled: true
   image:
-    repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
+    repository: korenetsacr.azurecr.io/globalmesh-dashboard
     tag: 77.7.7
+    pullPolicy: Always
   service:
     type: ClusterIP
     httpPort: 80
@@ -1518,10 +1526,10 @@ sentinel-inbound-worker:
   resources:
     limits:
       cpu: 500m
-      memory: 512Mi
+      memory: 4Gi
     requests:
       cpu: 100m
-      memory: 256Mi
+      memory: 512Mi
 
 # Swift Dashboard Configuration
 swiftDashboard:
@@ -2213,7 +2221,7 @@ omnifinal-mx:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 77.7.7
+    tag: 20260429-live1
   service:
     type: ClusterIP
     http:
@@ -2260,7 +2268,7 @@ global-restriction-revocation:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 77.7.7
+    tag: 20260429-live1
   service:
     type: ClusterIP
     http:

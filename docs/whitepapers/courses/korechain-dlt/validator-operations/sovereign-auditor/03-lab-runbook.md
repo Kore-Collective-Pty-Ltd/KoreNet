@@ -634,3 +634,161 @@ Pass threshold per session: 60%. Candidates failing a session may re-sit with fr
 The laboratory exercises in this runbook anchor the candidate's doctrinal understanding to production-faithful experience. Every exercise produces evidence; every piece of evidence is sovereign. The standard set here is the standard maintained throughout the holder's career.
 
 *End of lab runbook.*
+
+
+## 11. Invigilator Checklist
+
+The invigilator uses this checklist before and after each session to maintain the sovereign standard of the laboratory programme.
+
+### 11.1 Pre-session checklist (to be completed before candidates are admitted)
+
+| Item | Verified |
+|---|---|
+| Sandbox environment provisioned and accessible | |
+| Corridor `corridor:sandbox:validator-operations-sa` is active | |
+| Candidate persona tokens are valid and unexpired | |
+| `korecli` version matches the syllabus-specified version | |
+| Sentinel case register is clear for all candidate personas | |
+| Evidence bundle directories created (`/home/candidate/evidence/`) | |
+| Observability dashboard accessible from candidate workstations | |
+| Bond of Honour recitation script available | |
+| Session open record created in the Bond ledger | |
+| Invigilator entitlement `entitlement:academy:invigilator:lab` is active | |
+| Emergency escalation contact list posted in the laboratory | |
+| All prior session evidence bundles archived and inaccessible to candidates | |
+| Candidate attendance register confirmed | |
+
+### 11.2 Post-session checklist (to be completed after candidates are dismissed)
+
+| Item | Verified |
+|---|---|
+| All candidate evidence bundles archived at `/home/academy/evidence-archive/` | |
+| Sentinel case register confirmed clear (no residual open cases) | |
+| Session close record signed in the Bond ledger by invigilator | |
+| Any session incidents documented in the session incident register | |
+| Candidate performance notes submitted to the Academy Registrar | |
+| Candidate personas de-activated for the session | |
+| Observability dashboard session data preserved for audit | |
+| Evidence archive anchored on KoreChain with `anchor_tx_id` confirmed | |
+| Any lost-time claims from candidates received and forwarded to Board of Examiners | |
+| Next session preparation tasks assigned | |
+
+## 12. Session Journal Template
+
+The invigilator maintains a written session journal for each laboratory session. The journal is a sovereign document retained for 7 years.
+
+```
+SESSION JOURNAL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Session date      :
+Session reference :
+Corridor          : corridor:sandbox:validator-operations-sa
+Invigilator       :
+Candidates present: [list]
+
+Pre-session checklist completed    : YES / NO
+Any items not verified             : [details or NONE]
+
+EXERCISES CONDUCTED
+━━━━━━━━━━━━━━━━━━━
+| Exercise | Candidate | Start | End | Pass/Fail | Notes |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+
+INCIDENTS DURING SESSION
+━━━━━━━━━━━━━━━━━━━━━━━━
+[Details of any incidents, or NONE]
+
+POST-SESSION CHECKLIST COMPLETED   : YES / NO
+Any items not verified             : [details or NONE]
+
+Evidence archive anchor_tx_id      :
+
+INVIGILATOR SIGNATURE (under Bond) :
+DATE                               :
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
+
+## 13. Candidate Self-Certification Checklist
+
+Before submitting an evidence bundle for evaluation, the candidate self-certifies the following:
+
+| Item | Self-certified |
+|---|---|
+| All evidence artefacts are machine-verifiable (not fabricated or copied) | |
+| Every `result.json` was produced by the candidate's sovereign commands | |
+| Every `result.json` has an `anchor_tx_id` populated (not null) | |
+| Every evidence bundle is signed with the candidate persona LICK key | |
+| No prior session's evidence bundle has been included in this submission | |
+| The doctrinal pillar citation in the session notes is correct and specific | |
+| Failure branches explored are documented with specific error codes | |
+| The session was conducted without Bond of Honour breach | |
+| The submission timestamp is within the session close window | |
+
+The candidate signs the self-certification form under Bond before submitting. A self-certification that is later found to be materially false is a Bond of Honour infraction and may result in disqualification from the credential programme.
+
+## 14. Troubleshooting Guide
+
+### 14.1 `LICK_SIGNATURE_MISSING` error
+
+**Symptom.** The gateway rejects the submission with `reason=lick_signature_missing`.
+
+**Cause.** The envelope body was not signed with the candidate persona's LICK key before submission.
+
+**Remediation.** Re-sign the envelope using `korecli sign-envelope --persona $CANDIDATE_PERSONA --in envelope.json --out envelope-signed.json` and resubmit.
+
+**Evidence.** Document the unsigned attempt in the evidence bundle failure log before resubmitting. The unsigned attempt record is evidence of correct failure handling.
+
+### 14.2 `ENTITLEMENT_EXPIRED` error
+
+**Symptom.** The gateway rejects the submission with `reason=entitlement_expired`.
+
+**Cause.** The candidate persona's session entitlement has expired. Session entitlements have a 90-minute validity window.
+
+**Remediation.** Contact the invigilator. The invigilator renews the entitlement via the Academy administration portal. Time lost to entitlement expiry is credited by the Board of Examiners on application.
+
+### 14.3 `anchor_pending=true` beyond 5 minutes
+
+**Symptom.** The `result.json` shows `anchor_pending=true` after more than 5 minutes.
+
+**Cause.** KoreChain batch compaction has been delayed. This is a systemic condition, not a candidate error.
+
+**Remediation.** Document the delay in the evidence bundle failure log with a timestamp. Wait for a maximum of 10 minutes; if `anchor_pending` remains true, inform the invigilator and open a session incident record. Time lost to anchor delays is credited.
+
+### 14.4 Sentinel `CASE_OPEN` after exercise completion
+
+**Symptom.** Sentinel shows an open case on the candidate persona after an exercise is completed.
+
+**Cause.** A prior failure attempt triggered a Sentinel case that was not resolved during the failure branch documentation step.
+
+**Remediation.** Identify the case via `korecli sentinel list-cases --persona $CANDIDATE_PERSONA`. Determine the case trigger and document it. The invigilator closes the case after confirming it is attributable to a documented exercise attempt. The case itself is retained in the evidence bundle as evidence of failure-branch handling.
+
+
+## 15. Evidence Bundle Naming Convention
+
+All evidence artefacts produced during laboratory sessions must follow the naming convention:
+
+```
+/home/candidate/evidence/<exercise-id>/<artefact-type>-<timestamp-yyyymmdd-hhmmss>.json
+```
+
+Where `<artefact-type>` is one of: `result`, `span`, `screenshot-description`, `failure-log`, `doctrinal-citation`.
+
+The evidence bundle root is:
+
+```
+/home/candidate/evidence/<exercise-id>/
+  result-<timestamp>.json
+  span-<timestamp>.json
+  failure-log-<timestamp>.json
+  doctrinal-citation-<timestamp>.txt
+  self-cert-<timestamp>.txt
+```
+
+All files must be present before submission. A bundle missing the `doctrinal-citation` or `failure-log` artefacts is incomplete and will be returned to the candidate without evaluation.
+
+The `doctrinal-citation` artefact is a plain text file containing: (1) the concept name, (2) the module name, (3) the doctrinal pillar satisfied (pillar number and name), and (4) a one-sentence explanation of why this exercise satisfies that pillar.
+
+The `failure-log` artefact documents at least one failure branch explored during the exercise, stating: the error code observed, the cause (from §14), and the remediation action taken. If no failure was observed (the submission succeeded on first attempt), the candidate documents the most likely failure mode for the exercise and the expected error code.
+
+*End of laboratory runbook.*

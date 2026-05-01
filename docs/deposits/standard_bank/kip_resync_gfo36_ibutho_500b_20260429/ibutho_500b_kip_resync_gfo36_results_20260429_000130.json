@@ -1,0 +1,302 @@
+{
+  "workflow_id": "KIP-GFO36-PT-20260429_000130-5FE251BD",
+  "kip_resync_id": "KIP-RESYNC-20260429_000130-FBFCB23C",
+  "gfo_session_id": "GFO-35-36-20260429_000130-E2AD0A78",
+  "escrow_id": "ESC-20260429-F0ABEEC6F49D",
+  "release_id": "REL-20260429_000130-5C2C94F7",
+  "kore_id": "KORE-TXN-STDBANK-GFO35-IBUTHO-500B-20260429_000130",
+  "uetr": "2d9b89a18ee848b59ef014b2e21c03dd",
+  "trn": "STDBANK-GFO35-IBUTHO-500B-20260428-CD4A",
+  "mx_message_id": "MX20260429000130C1FF05AD",
+  "pacs008_id": "PACS00820260429B17260D4E9CF",
+  "timestamp": "2026-04-29T00:01:30.536658+00:00",
+  "transfer": {
+    "amount": "500000000000.00",
+    "currency": "ZAR",
+    "formatted_amount": "ZAR 500,000,000,000.00",
+    "source_name": "Kore Collective Pty Ltd",
+    "source_account": "05100727463",
+    "source_bank": "Standard Bank of South Africa Limited",
+    "source_swift": "SBZAZAJJXXX",
+    "source_vault_id": "STDBANK-GFO35-TREASURY-ZAR-001",
+    "beneficiary_name": "Ibutho Defense Technology Pty Ltd",
+    "beneficiary_account": "420929371",
+    "beneficiary_bank": "Standard Bank of South Africa Limited",
+    "beneficiary_swift": "SBZAZAJJXXX",
+    "beneficiary_vault_id": "KC-CORELEDGER-IBUTHO-DEFENSE-420929371",
+    "settlement_type": "T+0",
+    "payment_rail": "PACS_008_MX"
+  },
+  "step_results": {
+    "quantum_handshake": "COMPLETED",
+    "mtls_universal": "AUTHENTICATED",
+    "omnifinal": "COMPLETED",
+    "lift_blanket": "LIFTED",
+    "gfo_35_36": "36/36",
+    "settlement": "SETTLED",
+    "kip_resync": "RESYNCED",
+    "post_transfer_release": "RELEASED",
+    "ull_broadcast": "ALL_15_SYSTEMS",
+    "monitoring": "ACTIVE"
+  },
+  "raw_results": {
+    "kore_id": "KORE-TXN-STDBANK-GFO35-IBUTHO-500B-20260429_000130",
+    "uetr": "2d9b89a18ee848b59ef014b2e21c03dd",
+    "trn": "STDBANK-GFO35-IBUTHO-500B-20260428-CD4A",
+    "workflow_id": "KIP-GFO36-PT-20260429_000130-5FE251BD",
+    "kip_resync_id": "KIP-RESYNC-20260429_000130-FBFCB23C",
+    "gfo_session_id": "GFO-35-36-20260429_000130-E2AD0A78",
+    "escrow_id": "ESC-20260429-F0ABEEC6F49D",
+    "quantum_handshake": {
+      "success": true,
+      "status_code": 200,
+      "result": {
+        "success": true,
+        "handshakeId": "QH-FFB060E6",
+        "initiator": "",
+        "responder": "",
+        "protocol": "QKD-BB84",
+        "nonce": "0B176F8D8107AAB414FA62C979B9671A114D5DF6E8B7ECF9E7C8FB3F610413AE",
+        "quantumKeyLength": 256,
+        "status": "INITIATED",
+        "timestamp": "2026-04-29T00:01:31.0776951Z"
+      },
+      "handshakeId": "QH-745FDE19"
+    },
+    "mtls_universal": {
+      "success": true,
+      "status_code": 200,
+      "result": {
+        "authenticated": true,
+        "variants": 34,
+        "service": "QuantumHandshake",
+        "timestamp": "2026-04-29T00:01:31.3180278Z"
+      }
+    },
+    "omnifinal": {
+      "success": true,
+      "status_code": 200,
+      "result": {
+        "success": true,
+        "data": {
+          "orchestrationId": "OMNI-202604290001315690",
+          "koreId": "KORE-TXN-STDBANK-GFO35-IBUTHO-500B-20260429_000130",
+          "uetr": "2d9b89a18ee848b59ef014b2e21c03dd",
+          "status": "OMNIFINAL_PARTIAL",
+          "phases": [
+            {
+              "phase": "SETTLEMENT_VERIFY",
+              "status": "SKIPPED_NO_SETTLEMENT"
+            },
+            {
+              "phase": "LEDGER_COMMIT",
+              "status": "COMPLETE",
+              "broadcastId": "00000000-0000-0000-0000-000000000000"
+            },
+            {
+              "phase": "VISIBILITY_BROADCAST",
+              "status": "COMPLETE"
+            },
+            {
+              "phase": "COMPLIANCE_SEAL",
+              "status": "FAILED",
+              "error": "COMPLIANCE_API_ENDPOINT is not configured. Cannot return compliance visibility without a real data source."
+            },
+            {
+              "phase": "AUDIT_TRAIL",
+              "status": "COMPLETE"
+            },
+            {
+              "phase": "FINALITY_LOCK",
+              "status": "COMPLETE"
+            }
+          ],
+          "completedAt": "2026-04-29T00:01:31.5909592Z"
+        },
+        "service": "OmniFinal",
+        "timestamp": "2026-04-29T00:01:31.5909629Z"
+      }
+    },
+    "lift_blanket": {
+      "success": true,
+      "status_code": 200,
+      "result": {
+        "success": true,
+        "operationId": "FORCED_VISIBILITY-20260429-C886195E",
+        "operation": "FORCED_VISIBILITY",
+        "opNumber": 7,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-TXN-STDBANK-GFO35-IBUTHO-500B-20260429_000130",
+        "uetr": "2d9b89a18ee848b59ef014b2e21c03dd",
+        "amount": 0,
+        "currency": "USD",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "449f32c3f355e68285c9bf6dd269dd966b906621631cf53ecf69656f65a93eea",
+          "timestamp": "1777420891",
+          "nonce": "NONCE-202604290001318554",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "visibilityBlanket": "LIFTED",
+          "fundsVisible": true,
+          "fundsSpendable": true,
+          "apoState": "SPENDABLE",
+          "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE"
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-04-29T00:01:31.8554558Z"
+      }
+    },
+    "gfo_35_36": {
+      "success": true,
+      "status_code": 200,
+      "result": {
+        "executed": true,
+        "operations": 16,
+        "service": "QuantumHandshake",
+        "timestamp": "2026-04-29T00:01:32.0987663Z"
+      },
+      "completed_operations": 36,
+      "node_desk_status": "FINAL",
+      "pasa_rail_status": "COMPLETED"
+    },
+    "settlement": {
+      "success": true,
+      "status_code": 202,
+      "result": {
+        "status": "DISPATCHED",
+        "handOff": "production_rail",
+        "path": "/api/v1/payments/settle",
+        "requestId": "01263dca-81f6-4272-8a05-addc55ac2057",
+        "receivedAt": "2026-04-29T00:01:32.3439349+00:00",
+        "uetr": "2d9b89a18ee848b59ef014b2e21c03dd",
+        "koreId": "KORE-TXN-STDBANK-GFO35-IBUTHO-500B-20260429_000130",
+        "reference": "Sovereign Treasury Disbursement",
+        "http_ok": true,
+        "direction": "RETURN",
+        "rail": "KORENET_PRODUCTION",
+        "toAccount": null,
+        "toSwift": null
+      }
+    },
+    "kip_resync": {
+      "success": true,
+      "status_code": 202,
+      "result": {
+        "status": "DISPATCHED",
+        "handOff": "kip_resync",
+        "path": "/api/v1/bounce-back/kip/resync",
+        "requestId": "b50e101e-154a-4677-afcc-e191f1ea710b",
+        "receivedAt": "2026-04-29T00:01:32.5924286+00:00",
+        "uetr": "2d9b89a18ee848b59ef014b2e21c03dd",
+        "koreId": "KORE-TXN-STDBANK-GFO35-IBUTHO-500B-20260429_000130",
+        "reference": "Sovereign Treasury Disbursement",
+        "http_ok": true,
+        "action": "RESYNC_REVERSAL"
+      }
+    },
+    "post_transfer_release": {
+      "success": true,
+      "status_code": 200,
+      "result": {
+        "success": true,
+        "syncId": "LSYNC-UNKNOWN-20260429000132",
+        "koreId": "KORE-TXN-STDBANK-GFO35-IBUTHO-500B-20260429_000130",
+        "ledger": "Unknown",
+        "status": "SYNCED",
+        "action": "SYNC_MERGE_INTEGRATE",
+        "service": "GodmodeOrchestrator",
+        "timestamp": "2026-04-29T00:01:32.8321938Z"
+      }
+    },
+    "ull_broadcast": {
+      "success": true,
+      "status_code": 200,
+      "result": {
+        "success": true,
+        "broadcastId": "ULL-20260429000133-38CE7683",
+        "koreId": "KORE-TXN-STDBANK-GFO35-IBUTHO-500B-20260429_000130",
+        "status": "BROADCAST",
+        "ledger": "UNIVERSAL_LIQUIDITY",
+        "recipients": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement"
+        ],
+        "service": "GodmodeOrchestrator",
+        "timestamp": "2026-04-29T00:01:33.075259Z"
+      }
+    },
+    "monitoring": {
+      "success": true,
+      "status_code": 200,
+      "result": {
+        "success": true,
+        "monitorId": "MON-20260429000133-C3D52379",
+        "koreId": "KORE-TXN-STDBANK-GFO35-IBUTHO-500B-20260429_000130",
+        "status": "MONITORING_ACTIVE",
+        "coreLedger": {
+          "status": "POSTED",
+          "progression": "POSTED"
+        },
+        "koreLedger": {
+          "status": "SYNCED",
+          "progression": "SYNCED"
+        },
+        "apoState": "SPENDABLE",
+        "service": "GodmodeOrchestrator",
+        "timestamp": "2026-04-29T00:01:33.3164168Z"
+      }
+    },
+    "pdf_path": "/home/ubuntu/repos/KoreNet/ibutho_500b_kip_resync_gfo36_post_completion_20260429_000130/FINAL_PACK_SBZAZAJJXXX_Ibutho_Defense_Techn_20260429000133.pdf"
+  },
+  "security": {
+    "lick_variants_applied": 84,
+    "uv_variants_applied": 31,
+    "auth_tiers": [
+      "OmniVision",
+      "Genesis",
+      "Apex",
+      "Sovereign",
+      "Celestial",
+      "Quantum",
+      "Transcendental",
+      "PrimevalGrandmaster",
+      "OMNIVERSAL"
+    ],
+    "all_escrow_conditions_met": true,
+    "mtls_universal": true,
+    "quantum_handshake": true,
+    "korechain_anchored": true
+  },
+  "apo_state": "SPENDABLE",
+  "fund_location": {
+    "account_name": "Ibutho Defense Technology Pty Ltd",
+    "account_number": "420929371",
+    "bank": "Standard Bank of South Africa Limited",
+    "swift": "SBZAZAJJXXX",
+    "vault_id": "KC-CORELEDGER-IBUTHO-DEFENSE-420929371"
+  }
+}

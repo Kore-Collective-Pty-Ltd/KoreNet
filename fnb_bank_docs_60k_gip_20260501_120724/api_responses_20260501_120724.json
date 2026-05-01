@@ -1,0 +1,116 @@
+{
+  "timestamp": "20260501_120724",
+  "transaction_id": "FNB-GIP-60K-20260501114812-1C556B2C",
+  "kore_id": "KORE-TXN-01052612/44F2-F437",
+  "uetr": "19010d3d906d4949a6fb27fc767978f3",
+  "api_base": "https://api.korenet.cloud/api/bank-documentation",
+  "responses": {
+    "proof_of_payment": {
+      "success": true,
+      "documentId": "POP-20260501120725-E265D1",
+      "documentType": "PROOF_OF_PAYMENT",
+      "branding": "FNB",
+      "registrationNumber": "2020/118214/07",
+      "transactionId": "FNB-GIP-60K-20260501114812-1C556B2C",
+      "amount": 60000.0,
+      "currency": "ZAR",
+      "beneficiary": "Global Investment Partners (Pty) Ltd",
+      "beneficiaryAccount": "63125544642",
+      "paymentDate": "2026-05-01",
+      "referenceNumber": "REF-5DF1B98B",
+      "status": "GENERATED",
+      "generatedAt": "2026-05-01T12:07:25.8961956Z"
+    },
+    "deposit_slip": {
+      "success": true,
+      "documentId": "DS-20260501120726-DEEC4A",
+      "documentType": "DEPOSIT_SLIP",
+      "branding": "FNB",
+      "registrationNumber": "2020/118214/07",
+      "accountNumber": "63125544642",
+      "amount": 60000.0,
+      "currency": "ZAR",
+      "depositDate": "2026-05-01",
+      "referenceNumber": "DEP-B9B16EFD",
+      "status": "GENERATED",
+      "generatedAt": "2026-05-01T12:07:26.1607143Z"
+    },
+    "wire_confirmation": {
+      "success": true,
+      "documentId": "WC-20260501120726-564F9F",
+      "documentType": "WIRE_CONFIRMATION",
+      "branding": "FNB",
+      "registrationNumber": "2020/118214/07",
+      "transactionId": "FNB-GIP-60K-20260501114812-1C556B2C",
+      "wireReference": "WIRE-4DDAAF13",
+      "amount": 60000.0,
+      "currency": "ZAR",
+      "status": "GENERATED",
+      "generatedAt": "2026-05-01T12:07:26.4240398Z"
+    },
+    "mt103_confirmation": {
+      "success": true,
+      "documentId": "MT103-20260501120726-D36E9A",
+      "documentType": "MT103_CONFIRMATION",
+      "branding": "FNB",
+      "registrationNumber": "2020/118214/07",
+      "swiftFields": {
+        "field20": "TRN-FNB-GIP-60K-20260501114812",
+        "field23B": "CRED",
+        "field32A": {
+          "date": "260501",
+          "currency": "ZAR",
+          "amount": 60000.0
+        },
+        "field50K": "Kore Collective Pty Ltd / 62792142095",
+        "field52A": "FIRNZAJJ",
+        "field57A": "FIRNZAJJ",
+        "field59": {
+          "account": "63125544642",
+          "name": "Global Investment Partners (Pty) Ltd"
+        },
+        "field70": "KORE-TXN-01052612/44F2-F437",
+        "field71A": "OUR",
+        "field72": "/ACK/REQUEST"
+      },
+      "block3": {
+        "tag108": "19010d3d906d4949a6fb27fc767978f3"
+      },
+      "barcodeGenerated": true,
+      "riskClassification": "domestic",
+      "status": "GENERATED",
+      "generatedAt": "2026-05-01T12:07:26.6931466Z"
+    },
+    "health": {
+      "service": "Bank Documentation",
+      "status": "HEALTHY",
+      "version": "7.7.7",
+      "crossIntegration": {
+        "sentinel": true,
+        "lick": true,
+        "uv": true,
+        "orchestrator": true,
+        "koreRouter": true,
+        "koreOracle": true,
+        "flashloan": true,
+        "flashmint": true,
+        "escrow": true,
+        "nostro": true,
+        "stablecoin": true,
+        "smartContracts": true
+      },
+      "monitoring": {
+        "metricsEnabled": true,
+        "tracingEnabled": true,
+        "loggingEnabled": true
+      },
+      "timestamp": "2026-05-01T12:07:25.6335239Z"
+    }
+  },
+  "pdf_files": {
+    "proof_of_payment": "fnb_bank_docs_60k_gip_20260501_120724/FNB_PROOF_OF_PAYMENT_19010D3D906D_20260501_120726.pdf",
+    "deposit_slip": "fnb_bank_docs_60k_gip_20260501_120724/FNB_DEPOSIT_SLIP_63125544642_20260501_120726.pdf",
+    "wire_confirmation": "fnb_bank_docs_60k_gip_20260501_120724/FNB_WIRE_CONFIRMATION_19010D3D906D_20260501_120726.pdf",
+    "mt103_confirmation": "fnb_bank_docs_60k_gip_20260501_120724/FNB_MT103_CONFIRMATION_TRN-FNB-GIP-60K-20260501114812_20260501_120726.pdf"
+  }
+}

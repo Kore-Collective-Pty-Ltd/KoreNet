@@ -79,33 +79,26 @@ async function main() {
     `  admin=${admin}\n  treasury=${treasury}\n  attestor=${attestor}\n  collatBps=${collatBps}\n  legacyM1=${legacyM1}\n  legacyM0=${legacyM0}`
   );
 
-  // Phase 1 — independent deploys in parallel.
-  const [reserves, claims, m1, m2] = await Promise.all([
-    (async () => {
-      const F = await ethers.getContractFactory("ReserveAttestationRegistry");
-      const c = await F.deploy(admin);
-      await c.waitForDeployment();
-      return c;
-    })(),
-    (async () => {
-      const F = await ethers.getContractFactory("DissolutionClaimRegistry");
-      const c = await F.deploy(admin);
-      await c.waitForDeployment();
-      return c;
-    })(),
-    (async () => {
-      const F = await ethers.getContractFactory("KoreStableV2");
-      const c = await F.deploy(admin);
-      await c.waitForDeployment();
-      return c;
-    })(),
-    (async () => {
-      const F = await ethers.getContractFactory("KoreSovereignV2");
-      const c = await F.deploy(admin);
-      await c.waitForDeployment();
-      return c;
-    })(),
-  ]);
+  // Phase 1 — deploy sequentially to avoid nonce collisions on a single-signer chain.
+  const reservesF = await ethers.getContractFactory("ReserveAttestationRegistry");
+  const reserves = await reservesF.deploy(admin);
+  await reserves.waitForDeployment();
+  console.log(`  ReserveAttestationRegistry: ${await reserves.getAddress()}`);
+
+  const claimsF = await ethers.getContractFactory("DissolutionClaimRegistry");
+  const claims = await claimsF.deploy(admin);
+  await claims.waitForDeployment();
+  console.log(`  DissolutionClaimRegistry: ${await claims.getAddress()}`);
+
+  const m1F = await ethers.getContractFactory("KoreStableV2");
+  const m1 = await m1F.deploy(admin);
+  await m1.waitForDeployment();
+  console.log(`  KoreStableV2: ${await m1.getAddress()}`);
+
+  const m2F = await ethers.getContractFactory("KoreSovereignV2");
+  const m2 = await m2F.deploy(admin);
+  await m2.waitForDeployment();
+  console.log(`  KoreSovereignV2: ${await m2.getAddress()}`);
 
   const reservesAddr = await reserves.getAddress();
   const claimsAddr = await claims.getAddress();

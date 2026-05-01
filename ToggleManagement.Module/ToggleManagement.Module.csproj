@@ -9,7 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Content Update="appsettings.json"><CopyToPublishDirectory>Never</CopyToPublishDirectory></Content>
-    <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.17.0" />
+    <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.18.0" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Grpc.AspNetCore" Version="2.67.0" />
