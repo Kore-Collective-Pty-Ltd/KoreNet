@@ -1,6 +1,6 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-apikoremesh
+  repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
   tag: 20260429-live1
 imagePullSecrets:
