@@ -529,3 +529,164 @@ The quorum configuration is a trade-off between assurance strength and availabil
 | ProofRetentionPolicy enforcement failure   | Compactor and retention policy in same module | Separation: KoreChain.Validators holds ProofRetentionPolicy; KoreChain cannot self-clear | Sovereign doctrine |
 | KoreChain / Validators co-location         | Cost pressure circumventing invariant         | Architectural invariant verified at provision time; co-location fails deployment gate   | ADR-001        |
 | ForensicReplayKit unavailable at DR        | Single instance in primary failure domain     | Second ForensicReplayKit deployed outside primary domain; 4-hour downtime SLA           | ADR-003        |
+
+---
+
+## 9. SLO and Performance Reference
+
+### 9.1 Sovereign SLO table
+
+| SLO Name | Value | Measured From | Measured To | Breach Action |
+|---|---|---|---|---|
+| Write-path SLO | 90 seconds | Event submission | `DoubleAnchorReceipt` issuance | Sentinel `CASE_OPEN`; anchor held in `anchor_pending=true` |
+| Compaction SLO | 300 seconds | Compaction run start | Last `AuditBundleEnvelope` emitted | Sentinel escalation; SLO extension protocol activated |
+| SLO extension (emergency) | 600 seconds | Compaction run start | Last envelope emitted | Board approval required; logged in ADR Registry |
+| Root commit interval | 15 minutes | Window open | `MerkleRoot` committed | Alert if missed; all events in window held pending |
+| Proof-query SLO (hot tier) | 5 seconds | `ProofPortal` query receipt | Proof returned | Logged as partial availability event |
+| Proof-query SLO (warm tier) | 30 seconds | `ProofPortal` query receipt | Proof returned | Logged; no breach if tier is declared |
+| ForensicReplayKit replay throughput | ≥ 200 events/second | Replay start | Last event re-derived | Alert if throughput falls below 100 events/second |
+| ChainWitness deferred co-signature | 30 minutes | Reconnection | Co-signature appended | Sentinel alert if not co-signed within window |
+| Dispute resolution (sync) | 90 seconds | Dispute received | `DisputeResolutionPack` returned | Escalate to Architect on-call |
+| Dispute resolution (async) | 300 seconds | Dispute received | `DisputeResolutionPack` returned | Escalate to Architect on-call |
+| Cold archive retrieval | 24 hours | Retrieval request | Data available | Logged in ISO/IEC 27037 retrieval register |
+| Integrity check cadence | 24 hours | Previous check completion | Next check completion | Sentinel alert if check not started within window |
+
+### 9.2 Capacity thresholds
+
+| Threshold Name | Value | Trigger Action |
+|---|---|---|
+| Single-compactor capacity ceiling | 10,000 events per 15-minute window | Provision second compactor instance |
+| Auto batch-size increase trigger | Queue depth exceeds 2× batch size | Increase batch size by 50% for current run |
+| Sentinel escalation trigger | Queue depth exceeds 4× batch size | Open Sentinel case; alert Architect on-call |
+| ForensicReplayKit throughput warning | < 100 events/second | Alert; review infrastructure allocation |
+| Hot tier storage alert | > 80% of allocated hot tier | Trigger warm tier migration for oldest 20% of rows |
+| Replication lag alert | > 120 seconds | Alert; check replication health |
+| Replication lag critical | > 300 seconds | Sentinel `CASE_OPEN`; initiate manual sync |
+
+### 9.3 Write-path SLO sizing rationale
+
+The 90-second write-path SLO is set to satisfy three constraints simultaneously. First, the KoreChain anchor transaction must complete before the SLO expires; anchor transactions at the sovereign reference throughput complete within 30–60 seconds under normal conditions, leaving a 30-second margin. Second, the SLO must be short enough that the `RootCommitSchedule` 15-minute window can close with all events in the window having met their individual write-path SLO; 90 seconds is approximately 10% of the 15-minute window, which satisfies this constraint. Third, the SLO must be long enough that transient network latency events between `KoreChain` and `KoreChain.Validators` do not cause routine SLO breaches; 90 seconds provides this margin.
+
+---
+
+## 10. Examination Preparation
+
+### 10.1 Architect-tier competency map
+
+| Competency Domain | Examined Skill | Typical Question Type | Handbook Section |
+|---|---|---|---|
+| Topology selection | Select and justify double-anchor topology for a given corridor profile | Section B scenario | Section 4.1.5 |
+| ADR authorship | Produce a ratifiable ADR for a design decision | Section C artefact inspection | Section 6 |
+| Quorum configuration | Design ChainWitness quorum for regulatory classification | Section A; Section B | Sections 4.2.5, 5.3 |
+| Capacity planning | Size AnchorCompactor for given throughput | Section A; Section B | Sections 4.1.5, 5.1 |
+| Compliance architecture | Map design elements to regulatory anchors | Section A; Section D essay | Section 7 |
+| Failure mode analysis | Identify failure modes and design remedies | Section A; Section C | Section 8 |
+| Disaster recovery | Design DR architecture for declared RTO/RPO | Section B scenario | Section 5.4 |
+| Storage tier design | Design HashChainLedger storage tiers for a given throughput | Section B; Section D | Section 4.3.5 |
+| ProofRevocation | State permitted conditions; design revocation workflow | Section A | Sections 4.2.2, 4.3.2 |
+| ForensicReplayKit | Describe replay architecture; state DR placement requirement | Section A | Section 4.2.5 |
+
+### 10.2 High-value topics for Architect-tier examination
+
+The following topics carry the highest examination weighting at the Architect tier. Candidates who cannot produce a continuous formal prose response to each of these prompts at the required depth are unlikely to pass Section B and Section D.
+
+1. The four double-anchor topology options and the selection criteria for each. The Architect must be able to apply the selection criteria to a novel corridor specification and justify the selection against the corridor's throughput profile, bilateral confirmation requirement, and regulatory classification.
+
+2. The ChainWitness quorum configuration trade-off analysis for 3-of-5 Elevated, 2-of-3 Standard, and 4-of-7 Maximum. The Architect must be able to compute the availability probability for each configuration and articulate the trade-off in formal prose.
+
+3. The HashChainLedger storage tier architecture and the index design for dual query patterns. The Architect must be able to specify the three storage tiers, their boundary conditions, and the index strategy for both operational and audit query patterns.
+
+4. The ProofRevocation workflow: the two permitted revocation conditions, the effect on existing AuditBundleEnvelope records, and the ProofPortal response behaviour. The Architect must be able to distinguish revocation from deletion and explain why deletion is architecturally prohibited.
+
+5. The DR design for a primary-region failure: the sequence of steps, the role of the ForensicReplayKit, and the RTO calculation. The Architect must be able to specify the RTO for a given ForensicReplayKit throughput and RPO gap.
+
+6. The compliance architecture obligations matrix: for each of the five regulatory anchors, the primary architecture obligations and the evidence artefact that demonstrates compliance. The Architect must be able to cite the anchor name, the obligation, and the artefact without reference materials.
+
+### 10.3 Common examination errors at Architect tier
+
+| Error | Why it is penalised | Correction |
+|---|---|---|
+| Stating topology selection without justification | The examination tests design reasoning, not design recall | State the criterion applied and how the corridor's profile satisfies it |
+| Presenting a quorum configuration without availability analysis | The Board expects arithmetic support for architectural choices | State the binomial probability; identify the zone-failure scenario |
+| ADR without all four fields | An ADR missing any field is not ratifiable | Use the four-field format: Context, Options, Decision, Consequences |
+| Citing a regulatory anchor without naming the obligation | Partial citation is penalised | State the anchor, the specific obligation section, and the architecture element that satisfies it |
+| DR plan without RTO calculation | The Board cannot accept an undeclared RTO | State the ForensicReplayKit throughput, the RPO gap estimate, and the resulting re-derivation time |
+| Using bullet points for Section B/C/D responses | Sections B, C, and D require continuous formal prose | Convert bullet points to topic sentences with elaboration |
+| Confusing InclusionProof with ExclusionProof | A mislabelled proof type is a marking failure | Memorise the precise definitions from Section 4.1.5 |
+
+### 10.4 Revision checklist
+
+1. Can you state the four topology options and the distinguishing architectural property of each?
+2. Can you state the SLO values for write-path, compaction, and proof-query?
+3. Can you produce a ratifiable ADR for the quorum configuration of a Basel Committee–classified corridor?
+4. Can you explain the role of domain separation in the Merkle tree hash function?
+5. Can you describe the three storage tiers and the transition triggers for a HashChainLedger?
+6. Can you state the five regulatory anchors and the primary architecture obligation for each?
+7. Can you design a DR plan that achieves a 30-minute RTO for a primary-region failure?
+8. Can you identify all deficiencies in a non-conformant DoubleAnchorReceipt JSON artefact?
+9. Can you state the two conditions under which ProofRevocation is permitted without Board approval?
+10. Can you explain why co-location of KoreChain and KoreChain.Validators violates the separation-of-duties invariant?
+11. Can you state the ProofRetentionPolicy minimum retention period and the regulatory anchor that mandates it?
+12. Can you describe the ForensicReplayKit deployment requirements and the maximum acceptable downtime?
+
+---
+
+## 11. Cross-Module Integration Reference
+
+### 11.1 Integration point matrix
+
+| Integration Point | Source Module | Target Module | Consistency Requirement | SLO | Governing ADR |
+|---|---|---|---|---|---|
+| DoubleAnchorReceipt row ID allocation | Fabric.Data | KoreChain | Atomic; no gap | Write-path SLO | ADR-001 |
+| MerkleRoot cross-layer validation | KoreChain | KoreChain.Validators | Temporally consistent; clock skew < 500ms | Root commit interval | ADR-002 |
+| AuditBundleEnvelope metadata submission | KoreChain.AnchorCompactor | Fabric.Data | Synchronous; within compaction SLO | Compaction SLO | ADR-002 |
+| ProofPortal read path | Fabric.Data | KoreChain.Validators.ProofPortal | Read-only; no writes from ProofPortal | Proof-query SLO | ADR-003 |
+| HashChainLedger integrity check | Fabric.Data replica | KoreChain.Validators | Read-only; cadence 24 hours | 24-hour cadence | Sovereign doctrine |
+| ProofRevocation propagation | Fabric.Data WitnessLedger | KoreChain.Validators.ProofPortal | Within 60 seconds of revocation event | 60 seconds | Sovereign doctrine |
+| ForensicReplayKit read access | KoreChain + Fabric.Data | ForensicReplayKit (Region B) | Read-only; cross-region | Replay throughput SLO | ADR-003 |
+
+### 11.2 Clock synchronisation requirement
+
+All three modules must be NTP-synchronised to a common time source. The sovereign architecture requires that the clock skew between any two module instances does not exceed 100 milliseconds under normal operating conditions. An alert is raised if clock skew exceeds 100 milliseconds; a Sentinel case is opened if clock skew exceeds 500 milliseconds. The 500-millisecond threshold is the maximum permissible skew for the MerkleRoot cross-layer validation integration point; a skew greater than this value could cause a root commit to appear temporally inconsistent between KoreChain and KoreChain.Validators.
+
+Clock skew is monitored by a dedicated NTP health check that runs every 60 seconds on all module instances. The health check result is published to the observability dashboard and stored in the corridor's operational log.
+
+---
+
+## 12. Glossary of Architect-Tier Terms
+
+| Term | Definition |
+|---|---|
+| ADR | Architecture Decision Record. The canonical four-field document (Context, Options, Decision, Consequences) that governs every significant design decision in the proof infrastructure. |
+| AnchorCompactor | The batch processing component that aggregates pending DoubleAnchorReceipt records into AuditBundleEnvelope objects. |
+| AuditBundleEnvelope | The sealed, quorum-attested collection of DoubleAnchorReceipt records for a single compaction cycle. |
+| Bond of Honour | The sovereign operating covenant binding all Architects to doctrine, non-repudiation, and immediate escalation of infractions. |
+| ChainWitness | An independent node that co-signs anchor confirmations and participates in quorum attestation for AuditBundleEnvelope records. |
+| Compaction SLO | The 300-second performance obligation for the AnchorCompactor to complete a batch compaction cycle. |
+| DisputeResolutionPack | The bundle of evidentiary artefacts assembled by KoreChain.Validators in response to a formal dispute. |
+| DoubleAnchorReceipt | The composite evidence record produced by simultaneous anchoring in the HashChainLedger and KoreChain. |
+| ExclusionProof | An RFC 6962–compliant Merkle proof demonstrating the absence of a claimed event leaf from a committed root. |
+| Fabric.Data | The PostgreSQL deployment that hosts the HashChainLedger and WitnessLedger for the corridor. |
+| ForensicReplayKit | The replay and recovery toolset that re-derives proof records from raw chain anchors. |
+| HashChainLedger | The PostgreSQL table recording each anchored event as a row in a SHA-256 forward-chained audit log. |
+| InclusionProof | An RFC 6962–compliant Merkle path demonstrating that a specific event leaf is present in a committed root. |
+| LICK | Layered Institutional Cryptographic Keychain. The sovereign signing specification mandating HMAC-SHA256 and RSA-4096. |
+| MerkleRoot | The root node of the binary hash tree over all event leaves in a RootCommitSchedule window. |
+| ProofPortal | The read-only API surface through which proofs are served to counterparties, auditors, and regulators. |
+| ProofRetentionPolicy | The policy specifying retention schedules by asset class, with a sovereign minimum of seven years. |
+| ProofRevocation | The sovereign act of withdrawing evidentiary validity of a proof without deleting the underlying record. |
+| RootCommitSchedule | The cadence governance for Merkle root commits; canonical interval is 15 minutes. |
+| WitnessLedger | The append-only PostgreSQL table recording ChainWitness attestations and revocation events. |
+| Write-path SLO | The 90-second performance obligation for individual anchor writes from event submission to receipt issuance. |
+
+---
+
+## 13. Closing Statement
+
+The KoreChain-DLT Double Anchor & Proofs Architect credential is the sovereign instrument by which the Kore Nation certifies that a practitioner can design, defend, and ratify the proof infrastructure on which the Kore Nation's sovereign evidence posture depends. The holder has demonstrated, under examination conditions equivalent to a live Board design review, the capacity to select topologies, configure quorums, plan compactor capacity, design DR architectures, and produce ratifiable ADRs that satisfy all five regulatory anchors of this track.
+
+The Architect tier carries obligations beyond the examination itself: participation in the Sovereign Proof Review Panel, contribution to ADR ratification, and second-opinion signatory status for production proof infrastructure. These obligations are not aspirational; they are constitutive of the credential. An Architect who does not fulfil them is not operating at the credential tier they hold.
+
+Re-attestation is required at 12-month abbreviated intervals and full renewal at 24 months. The credential is the holder's sovereign accountability instrument.
+
+*End of handbook.*
