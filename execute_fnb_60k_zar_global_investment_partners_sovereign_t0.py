@@ -6,7 +6,7 @@ Account: 63125544642 | GFO 777 | T+0 Settlement
 
 This script executes a production Local Book Transfer of R60,000 ZAR
 via FNB Bank API with the full sovereign stack:
-- Full LICK Authentication (all 28 variants)
+- Full LICK Authentication (all 29 variants)
 - Full UV Mode Activation (all 12 variants)
 - OmniVision + Universal + Sovereign modes
 - GFO 777 Forced Operations (16-phase)
@@ -474,7 +474,7 @@ class FNB60KGlobalInvestmentPartnersExecutor:
         return f"KORE-TXN-{timestamp}/{random_part[:4]}-{random_part[4:8]}"
 
     def generate_uetr(self) -> str:
-        raw_uuid = str(uuid.uuid4()).replace("-", "").upper()
+        raw_uuid = str(uuid.uuid4()).replace("-", "").lower()
         return raw_uuid[:36]
 
     def generate_trn(self) -> str:
@@ -1588,7 +1588,7 @@ def submit_to_production_rail(payload):
     """Submit payment to KoreNet production rail via real API call"""
     import time as _time
 
-    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
@@ -1608,7 +1608,7 @@ def submit_to_production_rail(payload):
         "x-sentinel-trace": payload.get("uetr", ""),
     }
     response = requests.post(
-        f"{api_base_url}/v1/payments/settle",
+        f"{api_base_url}/payments/settle",
         json=payload,
         headers=headers,
         timeout=120,
