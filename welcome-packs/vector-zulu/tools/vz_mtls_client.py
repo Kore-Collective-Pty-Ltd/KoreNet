@@ -231,6 +231,7 @@ def oauth_token(scope: str = "rails:read rails:write vault:admin admin:full") ->
     resp = session().post(
         TOKEN_URL,
         data={"grant_type": "client_credentials", "scope": scope},
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
         auth=(CLIENT_ID, CLIENT_SECRET),
         timeout=30,
     )
@@ -325,11 +326,10 @@ def token_launch(
         "deployerAddress": deployer_address,
         "tokenType": token_type,
         "properties": properties or {},
-        "lickSignature": "",
     }
-    body = json.dumps(payload, separators=(",", ":"))
+    body_for_sig = json.dumps(payload, separators=(",", ":"))
     ts = int(time.time())
-    payload["lickSignature"] = lick_sign_canonical(body, ts)
+    payload["lickSignature"] = lick_sign_canonical(body_for_sig, ts)
     return _post(f"{API_URL}/api/v1/tokens/launch", payload)
 
 
