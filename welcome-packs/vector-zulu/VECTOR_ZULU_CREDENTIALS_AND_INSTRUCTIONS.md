@@ -100,7 +100,7 @@
 | Valid Until | May 1, 2027 |
 | SHA-256 Fingerprint | `AB:F5:E1:62:C4:E0:E6:48:87:48:CC:DC:C4:D6:E7:94:07:4C:39:87:DC:BD:D3:D2:E0:91:9A:33:00:0C:19:B0` |
 | SHA-1 Fingerprint | `26:A0:E4:DC:B1:69:83:92:43:E8:94:52:9E:D5:E9:FD:A9:ED:58:73` |
-| PFX Passphrase | `B0zzwell` (stored in Azure Key Vault `korenet-kv` as `vector-zulu-client-pfx`) |
+| PFX Passphrase | *Provisioned at build from Azure Key Vault `korenet-kv` as `vector-zulu-client-pfx`* |
 | Issuing CA | KoreNet Issuing CA G1 |
 | CA SHA-256 | `ED:93:01:04:7B:09:47:C9:21:AA:AC:1D:C9:8F:08:66:A9:A8:12:CA:D0:24:7A:1A:20:25:33:C9:F5:20:8C:86` |
 
@@ -163,7 +163,7 @@ export VECTOR_ZULU_CERT="certificates/vector-zulu-client.crt"
 export VECTOR_ZULU_KEY="certificates/vector-zulu-client.key"
 export VECTOR_ZULU_CA="certificates/korenet-issuing-ca.crt"
 export VECTOR_ZULU_PFX="certificates/vector-zulu-client.pfx"
-export VECTOR_ZULU_PFX_PASS="B0zzwell"
+export VECTOR_ZULU_PFX_PASS="<FROM_KEY_VAULT_korenet-kv/vector-zulu-client-pfx>"
 
 # LICK
 export VECTOR_ZULU_LICK_KEY="<FROM_KEY_VAULT_koreconfigsa/VECTOR-ZULU-LICK-KEY>"
