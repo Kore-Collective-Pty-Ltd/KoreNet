@@ -55,6 +55,7 @@
   </ItemGroup>
   <ItemGroup>
     <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" />
+    <Protobuf Include="../Fabric.Data/Protos/database_service.proto" GrpcServices="Client" />
     <Protobuf Include="Protos/sentinel.proto" GrpcServices="Client" />
   </ItemGroup>
   <ItemGroup>
