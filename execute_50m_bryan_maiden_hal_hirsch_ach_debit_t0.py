@@ -222,15 +222,15 @@ class WellsFargo50MAchDebitT0Transfer:
         jwt_token = os.getenv("JWT_BEARER", "")
         if not jwt_token:
             raise RuntimeError(
-                "KoreNet production enforcement: required credential 'jwt_token' is missing (set env var JWT_BEARER). No fallback allowed; aborting fail-closed."
+                "Production enforcement: jwt_token is required. "
+                "No fallback or silent skip allowed in production."
             )
-
         lick_key = os.getenv("JWT_SECRET", "")
         if not lick_key:
             raise RuntimeError(
-                "KoreNet production enforcement: required credential 'lick_key' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+                "Production enforcement: lick_key is required. "
+                "No fallback or silent skip allowed in production."
             )
-
         lick_ts = str(int(_time.time()))
         canonical = payload.get("transferId", "") + "\n" + lick_ts
         lick_sig = hmac.new(

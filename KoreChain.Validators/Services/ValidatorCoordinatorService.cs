@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
@@ -873,7 +875,311 @@ namespace KoreChain.Validators.Services
                     case "bitcoin":
                     case "btc":
                         return await _bitcoinValidator.ValidateTransactionAsync(txHash);
+                    case "polygon":
+                    case "matic":
+                        return await _polygonValidator.ValidateTransactionAsync(txHash);
+                    case "bsc":
+                    case "bnb":
+                        return await _bscValidator.ValidateTransactionAsync(txHash);
+                    case "avalanche":
+                    case "avax":
+                        return await _avalancheValidator.ValidateTransactionAsync(txHash);
+                    case "arbitrum":
+                    case "arb":
+                        return await _arbitrumValidator.ValidateTransactionAsync(txHash);
+                    case "fantom":
+                    case "ftm":
+                        return await _fantomValidator.ValidateTransactionAsync(txHash);
+                    case "cronos":
+                    case "cro":
+                        return await _cronosValidator.ValidateTransactionAsync(txHash);
+                    case "moonbeam":
+                    case "glmr":
+                        return await _moonbeamValidator.ValidateTransactionAsync(txHash);
+                    case "optimism":
+                    case "op":
+                        return await _optimismValidator.ValidateTransactionAsync(txHash);
+                    case "moonriver":
+                    case "movr":
+                        return await _moonriverValidator.ValidateTransactionAsync(txHash);
+                    case "harmony":
+                    case "one":
+                        return await _harmonyValidator.ValidateTransactionAsync(txHash);
+                    case "celo":
+                        return await _celoValidator.ValidateTransactionAsync(txHash);
+                    case "aurora":
+                        return await _auroraValidator.ValidateTransactionAsync(txHash);
+                    case "evmos":
+                        return await _evmosValidator.ValidateTransactionAsync(txHash);
+                    case "kava":
+                        return await _kavaValidator.ValidateTransactionAsync(txHash);
+                    case "metis":
+                        return await _metisValidator.ValidateTransactionAsync(txHash);
+                    case "boba":
+                        return await _bobaValidator.ValidateTransactionAsync(txHash);
+                    case "base":
+                        return await _baseValidator.ValidateTransactionAsync(txHash);
+                    case "linea":
+                        return await _lineaValidator.ValidateTransactionAsync(txHash);
+                    case "scroll":
+                        return await _scrollValidator.ValidateTransactionAsync(txHash);
+                    case "zksyncera":
+                    case "zksync":
+                        return await _zkSyncEraValidator.ValidateTransactionAsync(txHash);
+                    case "polygonzkevm":
+                    case "polygonzk":
+                        return await _polygonZkEvmValidator.ValidateTransactionAsync(txHash);
+                    case "arbitrumnova":
+                    case "arbnova":
+                        return await _arbitrumNovaValidator.ValidateTransactionAsync(txHash);
+                    case "mantle":
+                    case "mnt":
+                        return await _mantleValidator.ValidateTransactionAsync(txHash);
+                    case "blast":
+                        return await _blastValidator.ValidateTransactionAsync(txHash);
+                    case "mode":
+                        return await _modeValidator.ValidateTransactionAsync(txHash);
+                    case "frax":
+                        return await _fraxValidator.ValidateTransactionAsync(txHash);
+                    case "lisk":
+                    case "lsk":
+                        return await _liskValidator.ValidateTransactionAsync(txHash);
+                    case "taiko":
+                        return await _taikoValidator.ValidateTransactionAsync(txHash);
+                    case "immutablex":
+                    case "imx":
+                        return await _immutableXValidator.ValidateTransactionAsync(txHash);
+                    case "gnosis":
+                    case "gno":
+                        return await _gnosisValidator.ValidateTransactionAsync(txHash);
+                    case "klaytn":
+                    case "klay":
+                        return await _klaytnValidator.ValidateTransactionAsync(txHash);
+                    case "oasis":
+                    case "rose":
+                        return await _oasisValidator.ValidateTransactionAsync(txHash);
+                    case "fuse":
+                        return await _fuseValidator.ValidateTransactionAsync(txHash);
+                    case "solana":
+                    case "sol":
+                        return await _solanaValidator.ValidateTransactionAsync(txHash);
+                    case "cardano":
+                    case "ada":
+                        return await _cardanoValidator.ValidateTransactionAsync(txHash);
+                    case "polkadot":
+                    case "dot":
+                        return await _polkadotValidator.ValidateTransactionAsync(txHash);
+                    case "cosmos":
+                    case "atom":
+                        return await _cosmosValidator.ValidateTransactionAsync(txHash);
+                    case "near":
+                        return await _nearValidator.ValidateTransactionAsync(txHash);
+                    case "aptos":
+                    case "apt":
+                        return await _aptosValidator.ValidateTransactionAsync(txHash);
+                    case "terra":
+                    case "luna":
+                        return await _terraValidator.ValidateTransactionAsync(txHash);
+                    case "algorand":
+                    case "algo":
+                        return await _algorandValidator.ValidateTransactionAsync(txHash);
+                    case "sui":
+                        return await _suiValidator.ValidateTransactionAsync(txHash);
+                    case "hedera":
+                    case "hbar":
+                        return await _hederaValidator.ValidateTransactionAsync(txHash);
+                    case "stellar":
+                    case "xlm":
+                        return await _stellarValidator.ValidateTransactionAsync(txHash);
+                    case "ripple":
+                    case "xrp":
+                        return await _rippleValidator.ValidateTransactionAsync(txHash);
+                    case "litecoin":
+                    case "ltc":
+                        return await _litecoinValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoincash":
+                    case "bch":
+                        return await _bitcoinCashValidator.ValidateTransactionAsync(txHash);
+                    case "dogecoin":
+                    case "doge":
+                        return await _dogecoinValidator.ValidateTransactionAsync(txHash);
+                    case "zcash":
+                    case "zec":
+                        return await _zcashValidator.ValidateTransactionAsync(txHash);
+                    case "monero":
+                    case "xmr":
+                        return await _moneroValidator.ValidateTransactionAsync(txHash);
+                    case "dash":
+                        return await _dashValidator.ValidateTransactionAsync(txHash);
+                    case "filecoin":
+                    case "fil":
+                        return await _filecoinValidator.ValidateTransactionAsync(txHash);
+                    case "kusama":
+                    case "ksm":
+                        return await _kusamaValidator.ValidateTransactionAsync(txHash);
+                    case "tezos":
+                    case "xtz":
+                        return await _tezosValidator.ValidateTransactionAsync(txHash);
+                    case "flow":
+                        return await _flowValidator.ValidateTransactionAsync(txHash);
+                    case "elrond":
+                    case "egld":
+                        return await _elrondValidator.ValidateTransactionAsync(txHash);
+                    case "zilliqa":
+                    case "zil":
+                        return await _zilliqaValidator.ValidateTransactionAsync(txHash);
+                    case "waves":
+                        return await _wavesValidator.ValidateTransactionAsync(txHash);
+                    case "neo":
+                        return await _neoValidator.ValidateTransactionAsync(txHash);
+                    case "starknet":
+                    case "strk":
+                        return await _starknetValidator.ValidateTransactionAsync(txHash);
+                    case "loopring":
+                    case "lrc":
+                        return await _loopringValidator.ValidateTransactionAsync(txHash);
+                    case "dydx":
+                        return await _dyDxValidator.ValidateTransactionAsync(txHash);
+                    case "polygonhermez":
+                    case "hermez":
+                        return await _polygonHermezValidator.ValidateTransactionAsync(txHash);
+                    case "aztec":
+                        return await _aztecValidator.ValidateTransactionAsync(txHash);
+                    case "fuel":
+                        return await _fuelValidator.ValidateTransactionAsync(txHash);
+                    case "cartesi":
+                    case "ctsi":
+                        return await _cartesiValidator.ValidateTransactionAsync(txHash);
+                    case "skale":
+                    case "skl":
+                        return await _skaleValidator.ValidateTransactionAsync(txHash);
+                    case "maticplasma":
+                    case "plasma":
+                        return await _maticPlasmaValidator.ValidateTransactionAsync(txHash);
+                    case "omgnetwork":
+                    case "omg":
+                        return await _omgNetworkValidator.ValidateTransactionAsync(txHash);
+                    case "arbitrumone":
+                    case "arbone":
+                        return await _arbitrumOneValidator.ValidateTransactionAsync(txHash);
+                    case "optimismmainnet":
+                    case "opmainnet":
+                        return await _optimismMainnetValidator.ValidateTransactionAsync(txHash);
+                    case "polygonpos":
+                    case "maticpos":
+                        return await _polygonPosValidator.ValidateTransactionAsync(txHash);
+                    case "xdai":
+                        return await _xDaiValidator.ValidateTransactionAsync(txHash);
+                    case "ronin":
+                    case "ron":
+                        return await _roninValidator.ValidateTransactionAsync(txHash);
+                    case "internetcomputer":
+                    case "icp":
+                        return await _internetComputerValidator.ValidateTransactionAsync(txHash);
+                    case "theta":
+                        return await _thetaValidator.ValidateTransactionAsync(txHash);
+                    case "vechain":
+                    case "vet":
+                        return await _veChainValidator.ValidateTransactionAsync(txHash);
+                    case "iota":
+                    case "miota":
+                        return await _iotaValidator.ValidateTransactionAsync(txHash);
+                    case "ontology":
+                    case "ont":
+                        return await _ontologyValidator.ValidateTransactionAsync(txHash);
+                    case "icon":
+                    case "icx":
+                        return await _iconValidator.ValidateTransactionAsync(txHash);
+                    case "qtum":
+                        return await _qtumValidator.ValidateTransactionAsync(txHash);
+                    case "stratis":
+                    case "strax":
+                        return await _stratisValidator.ValidateTransactionAsync(txHash);
+                    case "liskl2":
+                    case "lskl2":
+                        return await _liskL2Validator.ValidateTransactionAsync(txHash);
+                    case "ark":
+                        return await _arkValidator.ValidateTransactionAsync(txHash);
+                    case "nano":
+                        return await _nanoValidator.ValidateTransactionAsync(txHash);
+                    case "mina":
+                        return await _minaValidator.ValidateTransactionAsync(txHash);
+                    case "kadena":
+                    case "kda":
+                        return await _kadenaValidator.ValidateTransactionAsync(txHash);
+                    case "secret":
+                    case "scrt":
+                        return await _secretValidator.ValidateTransactionAsync(txHash);
+                    case "injective":
+                    case "inj":
+                        return await _injectiveValidator.ValidateTransactionAsync(txHash);
+                    case "osmosis":
+                    case "osmo":
+                        return await _osmosisValidator.ValidateTransactionAsync(txHash);
+                    case "thorchain":
+                    case "rune":
+                        return await _thorchainValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoincore":
+                        return await _bitcoinCoreValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoinsv":
+                    case "bsv":
+                        return await _bitcoinSVValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoingold":
+                    case "btg":
+                        return await _bitcoinGoldValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoindiamond":
+                    case "bcd":
+                        return await _bitcoinDiamondValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoinprivate":
+                    case "btcp":
+                        return await _bitcoinPrivateValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoinz":
+                    case "btcz":
+                        return await _bitcoinZValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoinatom":
+                    case "bca":
+                        return await _bitcoinAtomValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoinrhodium":
+                    case "xrc":
+                        return await _bitcoinRhodiumValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoininterest":
+                    case "bci":
+                        return await _bitcoinInterestValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoinhd":
+                    case "bhd":
+                        return await _bitcoinHDValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoinx":
+                    case "bcx":
+                        return await _bitcoinXValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoinplus":
+                    case "xbc":
+                        return await _bitcoinPlusValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoindark":
+                    case "btcd":
+                        return await _bitcoinDarkValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoinfast":
+                    case "bcf":
+                        return await _bitcoinFastValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoingreen":
+                    case "bitg":
+                        return await _bitcoinGreenValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoinred":
+                    case "btcred":
+                        return await _bitcoinRedValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoinwhite":
+                    case "btw":
+                        return await _bitcoinWhiteValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoinblue":
+                    case "blue":
+                        return await _bitcoinBlueValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoinlightning":
+                    case "btcln":
+                        return await _bitcoinLightningValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoinsegwit":
+                    case "btcsegwit":
+                        return await _bitcoinSegwitValidator.ValidateTransactionAsync(txHash);
                     default:
+                        await _auditTrail.LogAsync("ValidatorCoordinatorUnsupportedNetwork", new { blockchain, txHash });
                         return new KoreChain.Validators.Types.ValidatorTransactionResult
                         {
                             Success = false,
@@ -892,16 +1198,139 @@ namespace KoreChain.Validators.Services
         {
             try
             {
-                var ethereumHealth = await _ethereumValidator.IsValidatorRunningAsync();
-                var tronHealth = await _tronValidator.IsValidatorRunningAsync();
-                var bitcoinHealth = await _bitcoinValidator.IsValidatorRunningAsync();
+                var healthTasks = new Dictionary<string, Task<bool>>
+                {
+                    ["ethereum"] = _ethereumValidator.IsValidatorRunningAsync(),
+                    ["tron"] = _tronValidator.IsValidatorRunningAsync(),
+                    ["bitcoin"] = _bitcoinValidator.IsValidatorRunningAsync(),
+                    ["polygon"] = _polygonValidator.IsValidatorRunningAsync(),
+                    ["bsc"] = _bscValidator.IsValidatorRunningAsync(),
+                    ["avalanche"] = _avalancheValidator.IsValidatorRunningAsync(),
+                    ["arbitrum"] = _arbitrumValidator.IsValidatorRunningAsync(),
+                    ["fantom"] = _fantomValidator.IsValidatorRunningAsync(),
+                    ["cronos"] = _cronosValidator.IsValidatorRunningAsync(),
+                    ["moonbeam"] = _moonbeamValidator.IsValidatorRunningAsync(),
+                    ["optimism"] = _optimismValidator.IsValidatorRunningAsync(),
+                    ["moonriver"] = _moonriverValidator.IsValidatorRunningAsync(),
+                    ["harmony"] = _harmonyValidator.IsValidatorRunningAsync(),
+                    ["celo"] = _celoValidator.IsValidatorRunningAsync(),
+                    ["aurora"] = _auroraValidator.IsValidatorRunningAsync(),
+                    ["evmos"] = _evmosValidator.IsValidatorRunningAsync(),
+                    ["kava"] = _kavaValidator.IsValidatorRunningAsync(),
+                    ["metis"] = _metisValidator.IsValidatorRunningAsync(),
+                    ["boba"] = _bobaValidator.IsValidatorRunningAsync(),
+                    ["base"] = _baseValidator.IsValidatorRunningAsync(),
+                    ["linea"] = _lineaValidator.IsValidatorRunningAsync(),
+                    ["scroll"] = _scrollValidator.IsValidatorRunningAsync(),
+                    ["zksyncera"] = _zkSyncEraValidator.IsValidatorRunningAsync(),
+                    ["polygonzkevm"] = _polygonZkEvmValidator.IsValidatorRunningAsync(),
+                    ["arbitrumnova"] = _arbitrumNovaValidator.IsValidatorRunningAsync(),
+                    ["mantle"] = _mantleValidator.IsValidatorRunningAsync(),
+                    ["blast"] = _blastValidator.IsValidatorRunningAsync(),
+                    ["mode"] = _modeValidator.IsValidatorRunningAsync(),
+                    ["frax"] = _fraxValidator.IsValidatorRunningAsync(),
+                    ["lisk"] = _liskValidator.IsValidatorRunningAsync(),
+                    ["taiko"] = _taikoValidator.IsValidatorRunningAsync(),
+                    ["immutablex"] = _immutableXValidator.IsValidatorRunningAsync(),
+                    ["gnosis"] = _gnosisValidator.IsValidatorRunningAsync(),
+                    ["klaytn"] = _klaytnValidator.IsValidatorRunningAsync(),
+                    ["oasis"] = _oasisValidator.IsValidatorRunningAsync(),
+                    ["fuse"] = _fuseValidator.IsValidatorRunningAsync(),
+                    ["solana"] = _solanaValidator.IsValidatorRunningAsync(),
+                    ["cardano"] = _cardanoValidator.IsValidatorRunningAsync(),
+                    ["polkadot"] = _polkadotValidator.IsValidatorRunningAsync(),
+                    ["cosmos"] = _cosmosValidator.IsValidatorRunningAsync(),
+                    ["near"] = _nearValidator.IsValidatorRunningAsync(),
+                    ["aptos"] = _aptosValidator.IsValidatorRunningAsync(),
+                    ["terra"] = _terraValidator.IsValidatorRunningAsync(),
+                    ["algorand"] = _algorandValidator.IsValidatorRunningAsync(),
+                    ["sui"] = _suiValidator.IsValidatorRunningAsync(),
+                    ["hedera"] = _hederaValidator.IsValidatorRunningAsync(),
+                    ["stellar"] = _stellarValidator.IsValidatorRunningAsync(),
+                    ["ripple"] = _rippleValidator.IsValidatorRunningAsync(),
+                    ["litecoin"] = _litecoinValidator.IsValidatorRunningAsync(),
+                    ["bitcoincash"] = _bitcoinCashValidator.IsValidatorRunningAsync(),
+                    ["dogecoin"] = _dogecoinValidator.IsValidatorRunningAsync(),
+                    ["zcash"] = _zcashValidator.IsValidatorRunningAsync(),
+                    ["monero"] = _moneroValidator.IsValidatorRunningAsync(),
+                    ["dash"] = _dashValidator.IsValidatorRunningAsync(),
+                    ["filecoin"] = _filecoinValidator.IsValidatorRunningAsync(),
+                    ["kusama"] = _kusamaValidator.IsValidatorRunningAsync(),
+                    ["tezos"] = _tezosValidator.IsValidatorRunningAsync(),
+                    ["flow"] = _flowValidator.IsValidatorRunningAsync(),
+                    ["elrond"] = _elrondValidator.IsValidatorRunningAsync(),
+                    ["zilliqa"] = _zilliqaValidator.IsValidatorRunningAsync(),
+                    ["waves"] = _wavesValidator.IsValidatorRunningAsync(),
+                    ["neo"] = _neoValidator.IsValidatorRunningAsync(),
+                    ["starknet"] = _starknetValidator.IsValidatorRunningAsync(),
+                    ["loopring"] = _loopringValidator.IsValidatorRunningAsync(),
+                    ["dydx"] = _dyDxValidator.IsValidatorRunningAsync(),
+                    ["polygonhermez"] = _polygonHermezValidator.IsValidatorRunningAsync(),
+                    ["aztec"] = _aztecValidator.IsValidatorRunningAsync(),
+                    ["fuel"] = _fuelValidator.IsValidatorRunningAsync(),
+                    ["cartesi"] = _cartesiValidator.IsValidatorRunningAsync(),
+                    ["skale"] = _skaleValidator.IsValidatorRunningAsync(),
+                    ["maticplasma"] = _maticPlasmaValidator.IsValidatorRunningAsync(),
+                    ["omgnetwork"] = _omgNetworkValidator.IsValidatorRunningAsync(),
+                    ["arbitrumone"] = _arbitrumOneValidator.IsValidatorRunningAsync(),
+                    ["optimismmainnet"] = _optimismMainnetValidator.IsValidatorRunningAsync(),
+                    ["polygonpos"] = _polygonPosValidator.IsValidatorRunningAsync(),
+                    ["xdai"] = _xDaiValidator.IsValidatorRunningAsync(),
+                    ["ronin"] = _roninValidator.IsValidatorRunningAsync(),
+                    ["internetcomputer"] = _internetComputerValidator.IsValidatorRunningAsync(),
+                    ["theta"] = _thetaValidator.IsValidatorRunningAsync(),
+                    ["vechain"] = _veChainValidator.IsValidatorRunningAsync(),
+                    ["iota"] = _iotaValidator.IsValidatorRunningAsync(),
+                    ["ontology"] = _ontologyValidator.IsValidatorRunningAsync(),
+                    ["icon"] = _iconValidator.IsValidatorRunningAsync(),
+                    ["qtum"] = _qtumValidator.IsValidatorRunningAsync(),
+                    ["stratis"] = _stratisValidator.IsValidatorRunningAsync(),
+                    ["liskl2"] = _liskL2Validator.IsValidatorRunningAsync(),
+                    ["ark"] = _arkValidator.IsValidatorRunningAsync(),
+                    ["nano"] = _nanoValidator.IsValidatorRunningAsync(),
+                    ["mina"] = _minaValidator.IsValidatorRunningAsync(),
+                    ["kadena"] = _kadenaValidator.IsValidatorRunningAsync(),
+                    ["secret"] = _secretValidator.IsValidatorRunningAsync(),
+                    ["injective"] = _injectiveValidator.IsValidatorRunningAsync(),
+                    ["osmosis"] = _osmosisValidator.IsValidatorRunningAsync(),
+                    ["thorchain"] = _thorchainValidator.IsValidatorRunningAsync(),
+                    ["bitcoincore"] = _bitcoinCoreValidator.IsValidatorRunningAsync(),
+                    ["bitcoinsv"] = _bitcoinSVValidator.IsValidatorRunningAsync(),
+                    ["bitcoingold"] = _bitcoinGoldValidator.IsValidatorRunningAsync(),
+                    ["bitcoindiamond"] = _bitcoinDiamondValidator.IsValidatorRunningAsync(),
+                    ["bitcoinprivate"] = _bitcoinPrivateValidator.IsValidatorRunningAsync(),
+                    ["bitcoinz"] = _bitcoinZValidator.IsValidatorRunningAsync(),
+                    ["bitcoinatom"] = _bitcoinAtomValidator.IsValidatorRunningAsync(),
+                    ["bitcoinrhodium"] = _bitcoinRhodiumValidator.IsValidatorRunningAsync(),
+                    ["bitcoininterest"] = _bitcoinInterestValidator.IsValidatorRunningAsync(),
+                    ["bitcoinhd"] = _bitcoinHDValidator.IsValidatorRunningAsync(),
+                    ["bitcoinx"] = _bitcoinXValidator.IsValidatorRunningAsync(),
+                    ["bitcoinplus"] = _bitcoinPlusValidator.IsValidatorRunningAsync(),
+                    ["bitcoindark"] = _bitcoinDarkValidator.IsValidatorRunningAsync(),
+                    ["bitcoinfast"] = _bitcoinFastValidator.IsValidatorRunningAsync(),
+                    ["bitcoingreen"] = _bitcoinGreenValidator.IsValidatorRunningAsync(),
+                    ["bitcoinred"] = _bitcoinRedValidator.IsValidatorRunningAsync(),
+                    ["bitcoinwhite"] = _bitcoinWhiteValidator.IsValidatorRunningAsync(),
+                    ["bitcoinblue"] = _bitcoinBlueValidator.IsValidatorRunningAsync(),
+                    ["bitcoinlightning"] = _bitcoinLightningValidator.IsValidatorRunningAsync(),
+                    ["bitcoinsegwit"] = _bitcoinSegwitValidator.IsValidatorRunningAsync(),
+                };
+
+                await Task.WhenAll(healthTasks.Values);
+
+                var statuses = healthTasks.ToDictionary(kv => kv.Key, kv => kv.Value.Result);
+                var healthyCount = statuses.Count(kv => kv.Value);
 
                 return new ValidatorHealthStatus
                 {
-                    IsHealthy = ethereumHealth && tronHealth && bitcoinHealth,
-                    EthereumValidator = ethereumHealth,
-                    TronValidator = tronHealth,
-                    BitcoinValidator = bitcoinHealth,
+                    IsHealthy = statuses["ethereum"] && statuses["tron"] && statuses["bitcoin"],
+                    EthereumValidator = statuses["ethereum"],
+                    TronValidator = statuses["tron"],
+                    BitcoinValidator = statuses["bitcoin"],
+                    TotalValidators = statuses.Count,
+                    HealthyValidators = healthyCount,
+                    UnhealthyValidators = statuses.Count - healthyCount,
+                    ValidatorStatuses = statuses,
                     LastChecked = DateTime.UtcNow
                 };
             }
@@ -913,6 +1342,10 @@ namespace KoreChain.Validators.Services
                     EthereumValidator = false,
                     TronValidator = false,
                     BitcoinValidator = false,
+                    TotalValidators = 0,
+                    HealthyValidators = 0,
+                    UnhealthyValidators = 0,
+                    ValidatorStatuses = new Dictionary<string, bool>(),
                     LastChecked = DateTime.UtcNow,
                     Error = ex.Message
                 };
@@ -932,6 +1365,10 @@ namespace KoreChain.Validators.Services
         public bool EthereumValidator { get; set; }
         public bool TronValidator { get; set; }
         public bool BitcoinValidator { get; set; }
+        public int TotalValidators { get; set; }
+        public int HealthyValidators { get; set; }
+        public int UnhealthyValidators { get; set; }
+        public Dictionary<string, bool> ValidatorStatuses { get; set; } = new Dictionary<string, bool>();
         public DateTime LastChecked { get; set; }
         public string Error { get; set; } = string.Empty;
     }

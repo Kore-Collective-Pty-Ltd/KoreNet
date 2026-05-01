@@ -1,7 +1,9 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Messaging;
 using FluentAssertions;
+using KoreNet.Common.Constants;
 using KorePaymentMirror.Module.Events;
+using KoreNet.Shared.Teams.DTOs;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
@@ -53,6 +55,13 @@ public class PaymentMirrorEventPublisherTests
             PaymentMirrorEventPublisher.TeamsNotificationsTopic, evt), Times.Once);
         _bus.Verify(b => b.PublishAsync(
             PaymentMirrorEventPublisher.FleetEventsTopic, evt), Times.Once);
+        _bus.Verify(b => b.PublishAsync(
+            PaymentMirrorEventPublisher.TeamsEventsTopic,
+            It.Is<KoreNetEventDto>(dto =>
+                dto.EventType == TeamsConstants.EventTypes.PaymentMirrorMinted &&
+                dto.SourceSystem == "KorePaymentMirror.Module" &&
+                dto.Tags["channel"] == TeamsConstants.ChannelCategories.PaymentMirror &&
+                dto.Trn == evt.Uetr)), Times.Once);
     }
 
     [Fact]
@@ -79,6 +88,9 @@ public class PaymentMirrorEventPublisherTests
             PaymentMirrorEventPublisher.TeamsNotificationsTopic, evt), Times.Once);
         _bus.Verify(b => b.PublishAsync(
             PaymentMirrorEventPublisher.FleetEventsTopic, evt), Times.Once);
+        _bus.Verify(b => b.PublishAsync(
+            PaymentMirrorEventPublisher.TeamsEventsTopic,
+            It.IsAny<KoreNetEventDto>()), Times.Once);
     }
 
     [Fact]
@@ -113,6 +125,9 @@ public class PaymentMirrorEventPublisherTests
             PaymentMirrorEventPublisher.TeamsNotificationsTopic, evt), Times.Once);
         _bus.Verify(b => b.PublishAsync(
             PaymentMirrorEventPublisher.FleetEventsTopic, evt), Times.Once);
+        _bus.Verify(b => b.PublishAsync(
+            PaymentMirrorEventPublisher.TeamsEventsTopic,
+            It.IsAny<KoreNetEventDto>()), Times.Once);
     }
 
     [Fact]
@@ -134,9 +149,15 @@ public class PaymentMirrorEventPublisherTests
         await publisher.PublishAsync(new PaymentMirrorPausedEvent(
             "uetr-1", "sentinel-flag", "0xpause", now));
 
-        // 6 events × 4 topics each = 24 publish calls.
+        // 6 events × 5 publishes each = raw fan-out to 4 topics plus a KoreNetEventDto
+        // envelope on the Teams events topic.
         _bus.Verify(b => b.PublishAsync(
             It.IsAny<string>(), It.IsAny<It.IsAnyType>()),
-            Times.Exactly(24));
+            Times.Exactly(30));
+
+        _bus.Verify(b => b.PublishAsync(
+            PaymentMirrorEventPublisher.TeamsEventsTopic,
+            It.Is<KoreNetEventDto>(dto => dto.Tags["channel"] == TeamsConstants.ChannelCategories.PaymentMirror)),
+            Times.Exactly(6));
     }
 }

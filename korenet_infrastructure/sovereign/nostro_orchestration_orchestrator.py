@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import uuid
 from dataclasses import asdict, dataclass, field
@@ -16,6 +17,16 @@ from korenet_infrastructure.sovereign._evidence import (
     seal_phase,
     utcnow,
 )
+
+try:
+    from korenet_infrastructure.middleware.event_bus_singleton import publish_nostro
+except ImportError:
+
+    def publish_nostro(event_type: str, details: dict, severity: str = "INFO") -> None:
+        pass
+
+
+logger = logging.getLogger("korenet.nostro_orchestration")
 
 
 @dataclass
@@ -88,6 +99,16 @@ class NostroOrchestrationOrchestrator:
             balance_minor=balance_minor,
         )
         self._nostros[acc.nostro_id] = acc
+        publish_nostro(
+            "NOSTRO_REGISTERED",
+            {
+                "nostro_id": acc.nostro_id,
+                "holder_bic": holder_bic,
+                "counterparty_bic": counterparty_bic,
+                "currency": currency,
+                "balance_minor": balance_minor,
+            },
+        )
         return acc
 
     def register_vostro(
@@ -105,6 +126,16 @@ class NostroOrchestrationOrchestrator:
             balance_minor=balance_minor,
         )
         self._vostros[acc.vostro_id] = acc
+        publish_nostro(
+            "VOSTRO_REGISTERED",
+            {
+                "vostro_id": acc.vostro_id,
+                "holder_bic": holder_bic,
+                "counterparty_bic": counterparty_bic,
+                "currency": currency,
+                "balance_minor": balance_minor,
+            },
+        )
         return acc
 
     def reconcile_pair(self, nostro_id: str, vostro_id: str) -> ReconciliationEvent:
@@ -135,6 +166,21 @@ class NostroOrchestrationOrchestrator:
             evidence_path=seal["evidence_path"],
         )
         self._events.append(ev)
+        publish_nostro(
+            (
+                "RECONCILIATION_COMPLETE"
+                if status == "AGREED"
+                else "RECONCILIATION_DIVERGED"
+            ),
+            {
+                "event_id": ev.event_id,
+                "nostro_id": nostro_id,
+                "vostro_id": vostro_id,
+                "delta_minor": delta,
+                "status": status,
+            },
+            severity="INFO" if status == "AGREED" else "WARNING",
+        )
         return ev
 
     def attest_composite(self) -> Dict[str, Any]:

@@ -1,0 +1,24 @@
+{
+  "artefact_type": "TBILL_CERTIFICATE",
+  "tbill_id": "TBILL-GNAP50B-20260424-C4AABEF1",
+  "kore_id": "KORE-TBILL-F32FF19D-4A4E",
+  "uetr": "ac093c6f-5265-4dee-b7c7-3173d9285fd1",
+  "isin": "US949746WF07",
+  "cusip": "949746WF6",
+  "coreledger_isin": "CLBK20260402949746WF",
+  "instrument_name": "Genesis Solutions AP T-Bill 50B USD",
+  "principal": 50000000000,
+  "currency": "USD",
+  "rate": "5.00% per annum",
+  "term": "10 Years",
+  "issue_date": "2026-04-02",
+  "maturity_date": "2036-04-02",
+  "holder": "Genesis Solutions A&P LLC",
+  "custodian": "Chase Bank",
+  "hashes": {
+    "cert_hash": "b6a75f0ace0c347901cc43aa9fe1a97505df8e8c36d3c72c1cf9372891704365",
+    "anchor": "b98957a98c0e271c68968d92fc2a2d0b9011212d83af0432b33a2d0352c23440",
+    "lick_sig": "1580c1af82c9cd429c6db403e055ac8398eb7eec59f8f8af992621756d0352f8"
+  },
+  "generated_at": "2026-04-24T23:45:18Z"
+}

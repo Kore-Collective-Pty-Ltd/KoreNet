@@ -34,12 +34,8 @@ spec:
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         ports:
         - name: http
-          containerPort: 80
+          containerPort: {{ .Values.service.targetPort }}
           protocol: TCP
-        livenessProbe:
-          {{- toYaml .Values.livenessProbe | nindent 12 }}
-        readinessProbe:
-          {{- toYaml .Values.readinessProbe | nindent 12 }}
         env:
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
@@ -85,7 +81,17 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: database-connection-string
+                key: ConnectionStrings__FabricDb
+          - name: ConnectionStrings__PostgresConnection
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
+          - name: POSTGRES_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
           - name: ENCRYPTION_KEY
             valueFrom:
               secretKeyRef:
@@ -116,7 +122,11 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: azure-client-secret
+          - name: Sentinel__ConfigBasePath
+            value: /config
         envFrom:
+          - secretRef:
+              name: korenet-secrets
           - configMapRef:
               name: korenet-topology-hydration
           - configMapRef:

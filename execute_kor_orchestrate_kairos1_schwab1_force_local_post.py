@@ -282,7 +282,9 @@ SCHWAB_1 = PaymentContext(
 # HELPER FUNCTIONS
 # ============================================================================
 def get_hmac_key() -> bytes:
-    key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    key = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    )
     if not key:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
     if key:

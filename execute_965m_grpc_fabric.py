@@ -35,10 +35,10 @@ def execute_transfer_via_grpc():
     """Execute transfer using gRPC Fabric payments service"""
 
     LICK_KEY = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     ) or os.getenv("LICK_HMAC_SECRET")
     if not LICK_KEY:
-        LICK_KEY = os.getenv("JWT_SECRET", "")
+        LICK_KEY = os.environ["JWT_SECRET"]
 
     if not LICK_KEY:
 

@@ -1,0 +1,71 @@
+{
+  "artefact_type": "NCD_CERTIFICATE",
+  "ncd_id": "NCD-KOREAI-20260201192615-1D2AB2A4",
+  "kore_id": "KORE-B0FC1865E58D",
+  "uetr": "13825dc2-18e2-4dab-a2ca-6975d81dd029",
+  "isin": "USE6E5C02445",
+  "coreledger_isin": "CLBK20260201D35869",
+  "issuer": {
+    "bank_name": "Kore.ai Inc.",
+    "swift": "KORAIUS1",
+    "address": "3000 Kellway Drive, Suite 100, Carrollton, TX 75006, USA",
+    "jurisdiction": "United States of America"
+  },
+  "holder": {
+    "name": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07",
+    "address": "70 Kruger St, President Park AH, Midrand, 1685, South Africa",
+    "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4"
+  },
+  "instrument": {
+    "principal": 2500000000,
+    "currency": "USD",
+    "formatted": "USD 2,500,000,000.00",
+    "rate": "0.00% (Zero Coupon)",
+    "term": "30 Days",
+    "issue_date": "2026-02-01",
+    "maturity": "2026-03-03",
+    "callable": "IMMEDIATELY CALLABLE AND PUTTABLE",
+    "status": "ISSUED | ACTIVE | CLEARSTREAM REGISTERED"
+  },
+  "hashes": {
+    "cert_hash": "957a2b5718ae1ea44da68e889f5d75de64a551b9111e3d9a76cef040c9b3993b",
+    "anchor": "fae1e5c5b1c2dc13d44cd23cd68e8914dfebc567d4c664a86bf006e8e74227ba",
+    "lick_sig": "a01e6ffdfead200e4c2d5af063c1d433b2e6365f93b03f4eaedc8cf4fd8862fd"
+  },
+  "ledger": {
+    "coreledger_entry": "CL-20260424-026BC8569008",
+    "koreleger_entry": "KL-20260424-E6E6E44765BE"
+  },
+  "clearstream": {
+    "ref": "CLR-KOREAI-20260201",
+    "euroclear": "EUR-NCD-KOREAI-20260201192615-1D2AB2A4"
+  },
+  "generated_at": "2026-04-24T23:32:47Z",
+  "signatories": [
+    {
+      "name": "Bryan Wayne Maiden",
+      "role": "Governor / Primary Authorizer",
+      "signature": "BW MAIDEN [SIGNED]",
+      "date": "2026-04-24"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Chief Operations Officer",
+      "signature": "GENERAL BENJII [SIGNED]",
+      "date": "2026-04-24"
+    },
+    {
+      "name": "Kore Society Sovereign DAO",
+      "role": "Sovereign Authority",
+      "signature": "DAO SEAL [APPLIED]",
+      "date": "2026-04-24"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal Notarization",
+      "signature": "NOTARY [VERIFIED]",
+      "date": "2026-04-24"
+    }
+  ]
+}

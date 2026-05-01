@@ -1467,6 +1467,49 @@ namespace KoreNet.API.Migrations.KoreNet
                     b.ToTable("LinkedBankAccounts");
                 });
 
+            modelBuilder.Entity("KoreNet.API.Models.OpenBanking.OpenBankingPayment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PaymentId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("SettlementStatus")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("PaymentId")
+                        .IsUnique();
+
+                    b.HasIndex("SettlementStatus");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("OpenBankingPayments");
+                });
+
             modelBuilder.Entity("KoreNet.API.Models.TransactionErrorLog", b =>
                 {
                     b.Property<int>("Id")

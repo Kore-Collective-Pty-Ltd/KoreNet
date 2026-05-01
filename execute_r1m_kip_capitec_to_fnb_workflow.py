@@ -28,7 +28,7 @@ class KoreNetR1MKIPCapitecToFNBWorkflow:
         try:
             hmac_key = os.getenv(
                 "KORE_LICK_HMAC_KEY",
-                os.getenv("JWT_SECRET", ""),
+                os.environ["JWT_SECRET"],
             )
             if not hmac_key:
                 pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

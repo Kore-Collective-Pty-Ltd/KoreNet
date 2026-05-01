@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/api
   pullPolicy: Always
-  tag: 7.7.7
+  tag: 77.7.7
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
@@ -48,16 +48,11 @@ ingress:
 resources:
   limits:
     cpu: 500m
-    memory: 512Mi
+    memory: 4Gi
   requests:
     cpu: 100m
     memory: 128Mi
-livenessProbe:
-  httpGet:
-    path: /health/live
-    port: 8080
-  initialDelaySeconds: 15
-  periodSeconds: 20
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/ready

@@ -44,8 +44,7 @@ def generate_universal_settlement_token(expiration_hours: int = 8760) -> str:
 
     if not secret:
         print("WARNING: JWT_SECRET not found in environment, using default")
-        secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-
+        secret = os.environ["JWT_SECRET"]
     now = datetime.datetime.now(datetime.timezone.utc)
 
     settlement_permissions = []

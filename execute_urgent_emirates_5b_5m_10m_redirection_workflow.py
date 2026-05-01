@@ -26,9 +26,11 @@ class UrgentEmiratesRedirectionWorkflow:
     def __init__(self):
         self.api_base_url = "https://api.korenet.cloud"
         self.jwt_token = os.getenv("JWT_BEARER", "")
-        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        self.lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not self.lick_key:
-            self = os.getenv("JWT_SECRET", "")
+            self = os.environ["JWT_SECRET"]
         self.user_email = os.getenv("KORENET_USER_EMAIL", "bryan@korenet.cloud")
 
         if not self.jwt_token:

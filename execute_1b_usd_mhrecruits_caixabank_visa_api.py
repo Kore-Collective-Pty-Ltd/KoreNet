@@ -120,10 +120,12 @@ KORENET_PROD_TOKEN = os.getenv(
 )
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
-    os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")),
+    os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    ),
 )
 if not LICK_HMAC_SECRET:
-    LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "")
+    LICK_HMAC_SECRET = os.environ["JWT_SECRET"]
 TIMEOUT = 15
 
 GFO_OPERATIONS = [
@@ -427,9 +429,9 @@ def get_lick_key_bytes() -> bytes:
     secret = LICK_HMAC_SECRET
     if not secret:
         raise RuntimeError(
-            "KoreNet production enforcement: required credential 'secret' is missing (set env var JWT_SECRET). No fallback allowed; aborting fail-closed."
+            "Production enforcement: secret is required. "
+            "No fallback or silent skip allowed in production."
         )
-
     try:
         return base64.b64decode(secret)
     except Exception:

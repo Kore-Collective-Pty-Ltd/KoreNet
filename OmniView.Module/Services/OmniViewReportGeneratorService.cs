@@ -58,7 +58,7 @@ namespace OmniView.Module.Services
             // KoreID integration: Report ID generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var reportId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             _logger.LogInformation("Generating visibility report {ReportId} from {FromDate} to {ToDate}",
                 reportId, fromDate, toDate);
 
@@ -116,7 +116,7 @@ namespace OmniView.Module.Services
             // KoreID integration: Report ID generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var reportId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             _logger.LogInformation("Generating vault-bank trace report {ReportId} for vault {VaultId} and bank {BankCode}",
                 reportId, vaultId, bankCode);
 
@@ -161,7 +161,7 @@ namespace OmniView.Module.Services
             // KoreID integration: Report ID generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var reportId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             _logger.LogInformation("Generating compliance report {ReportId} from {FromDate} to {ToDate}",
                 reportId, fromDate, toDate);
 
@@ -255,7 +255,7 @@ namespace OmniView.Module.Services
             // KoreID integration: Report ID generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var reportId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             _logger.LogInformation("Generating comprehensive report {ReportId} from {FromDate} to {ToDate}",
                 reportId, fromDate, toDate);
 
@@ -304,7 +304,7 @@ namespace OmniView.Module.Services
             // KoreID integration: Report ID generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var reportId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             _logger.LogInformation("Generating vault visibility report {ReportId} for vault {VaultId}",
                 reportId, vaultId);
 
@@ -346,7 +346,7 @@ namespace OmniView.Module.Services
             // KoreID integration: Report ID generation uses cryptographic ID generation via RandomNumberGenerator
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
+            var reportId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Convert.ToHexString(idBytes).ToUpperInvariant().Substring(0, 12)}";
             _logger.LogInformation("Generating bank visibility report {ReportId} for bank {BankCode}",
                 reportId, bankCode);
 

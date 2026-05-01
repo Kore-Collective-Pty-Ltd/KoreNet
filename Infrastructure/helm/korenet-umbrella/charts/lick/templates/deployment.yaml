@@ -75,6 +75,16 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: database-connection-string
+          - name: ConnectionStrings__PostgresConnection
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
+          - name: POSTGRES_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
           - name: ENCRYPTION_KEY
             valueFrom:
               secretKeyRef:
@@ -119,22 +129,6 @@ spec:
           - name: sentinel-config
             mountPath: /config/sentinel
             readOnly: true
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: 8080
-            scheme: HTTP
-          initialDelaySeconds: 30
-          periodSeconds: 10
-          failureThreshold: 6
-        readinessProbe:
-          httpGet:
-            path: /health
-            port: 8080
-            scheme: HTTP
-          initialDelaySeconds: 5
-          periodSeconds: 5
-          failureThreshold: 3
       volumes:
         - name: krpt-config
           configMap:

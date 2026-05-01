@@ -105,15 +105,15 @@ from reportlab.platypus import (
 #                     logger.info("✅ LICK HMAC key retrieved from Azure Key Vault")
 #                 except Exception as lick_error:
 #                     logger.warning(f"⚠️ Failed to fetch LICK key from Key Vault: {lick_error}")
-# self.lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+# self.lick_key = os.environ["JWT_SECRET"]
 #             else:
 #                 logger.warning("⚠️ Azure SDK not available, using environment variables")
 # self.jwt_token = os.getenv("JWT_BEARER", "")
-# self.lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+# self.lick_key = os.environ["JWT_SECRET"]
 #         except Exception as e:
 #             logger.error(f"❌ Authentication setup failed: {e}")
 # self.jwt_token = os.getenv("JWT_BEARER", "")
-# self.lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+# self.lick_key = os.environ["JWT_SECRET"]
 #
 #         if not self.jwt_token:
 #             logger.warning("⚠️ No JWT token available")
@@ -329,7 +329,7 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

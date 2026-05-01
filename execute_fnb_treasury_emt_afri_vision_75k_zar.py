@@ -57,10 +57,10 @@ class FNBTreasuryTransfer:
         self.amount = 75000.00
         self.currency = "ZAR"
         hmac_key_str = os.getenv("LICK_HMAC_SECRET") or os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         )
         if not hmac_key_str:
-            hmac_key_str = os.getenv("JWT_SECRET", "")
+            hmac_key_str = os.environ["JWT_SECRET"]
         self.hmac_key = hmac_key_str.encode()
         self.token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 

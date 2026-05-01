@@ -180,7 +180,7 @@ class JPMBankOfficerAssignment:
         # Get or generate JWT token
         self.jwt_token = os.getenv("KORENET_PROD_TOKEN")
         if not self.jwt_token:
-            jwt_secret = os.getenv("JWT_SECRET", "korenet-jwt-secret-key")
+            jwt_secret = os.environ["JWT_SECRET"]
             self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
 
         logger.info("Credentials initialized")
@@ -265,29 +265,17 @@ class JPMBankOfficerAssignment:
                 logger.info(f"Bank officer assigned via API: {response.status_code}")
                 return {"status": "SUCCESS", "api_response": response.json()}
             else:
-                logger.info(
-                    f"API returned {response.status_code}, using local assignment"
+                raise RuntimeError(
+                    f"Production enforcement: API returned {response.status_code}. "
+                    "Bank officer assignment must succeed via KoreNet API. No local fallback allowed."
                 )
+        except RuntimeError:
+            raise
         except Exception as e:
-            logger.info(f"API call failed: {e}, using local assignment")
-
-        # Local assignment
-        assignment_result = {
-            "status": "SUCCESS",
-            "assignment_id": f"ASSIGN-{uuid.uuid4().hex[:8].upper()}",
-            "account_id": account["account_id"],
-            "account_number": account["account_number"],
-            "bank_officer": BANK_OFFICER,
-            "assigned_at": self.timestamp.isoformat(),
-            "lick_authenticated": True,
-            "uv_verified": True,
-            "bank_synced": True,
-        }
-
-        logger.info(
-            f"Bank officer assigned locally: {assignment_result['assignment_id']}"
-        )
-        return assignment_result
+            raise RuntimeError(
+                f"Production enforcement: KoreNet API unavailable ({e}). "
+                "Bank officer assignment requires live API. No local fallback allowed."
+            ) from e
 
     def sync_with_bank(self, account, assignment):
         """Sync assignment with JP Morgan banking systems"""

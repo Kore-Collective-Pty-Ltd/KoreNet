@@ -1,8 +1,8 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet/accounts-orchestrator
+  repository: korenetsacr.azurecr.io/accounts-orchestrator
   pullPolicy: Always
-  tag: 7.7.7
+  tag: 20260429-live1
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -26,7 +26,7 @@ securityContext:
 service:
   type: ClusterIP
   http:
-    port: 8081
+    port: 8080
     targetPort: 8081
   grpc:
     port: 50051
@@ -60,7 +60,7 @@ ingress:
 resources:
   limits:
     cpu: 1000m
-    memory: 1024Mi
+    memory: 4Gi
   requests:
     cpu: 100m
     memory: 512Mi
@@ -331,16 +331,11 @@ metrics:
   enabled: true
   port: 9090
   path: /metrics
-livenessProbe:
-  httpGet:
-    path: /health
-    port: 8081
-  initialDelaySeconds: 180
-  periodSeconds: 10
+livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /health
-    port: 8081
+    path: /health/live
+    port: 8080
   initialDelaySeconds: 5
   periodSeconds: 5
 omniversalIntegration:

@@ -138,7 +138,9 @@ class CitibankFedwireTransfer:
     def generate_lick_signature(self, payload: dict) -> dict:
         timestamp = str(int(time.time()))
         body = json.dumps(payload, separators=(",", ":"))
-        secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        secret = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not secret:
             logger.warning("KORE_LICK_HMAC_KEY not set - production key is required")
             secret = ""

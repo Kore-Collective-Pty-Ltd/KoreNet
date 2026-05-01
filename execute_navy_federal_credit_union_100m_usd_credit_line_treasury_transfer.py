@@ -85,10 +85,12 @@ logger = logging.getLogger(__name__)
 # Configuration
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
-    os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")),
+    os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    ),
 )
 if not LICK_HMAC_SECRET:
-    LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "")
+    LICK_HMAC_SECRET = os.environ["JWT_SECRET"]
 TRANSFER_AMOUNT = Decimal("100000000.00")
 TRANSFER_CURRENCY = "USD"
 CREDIT_LINE_AMOUNT = Decimal("100000000.00")
@@ -471,7 +473,7 @@ class NavyFederalCreditLineOrchestrator:
                             "Azure Service Principal not available, using fallback"
                         )
                         self.hmac_key_bytes = (
-                            os.getenv("JWT_SECRET", "korenet-production-secret") or ""
+                            os.environ["JWT_SECRET"] or ""
                         ).encode("utf-8")
 
                 except Exception as vault_error:
@@ -479,11 +481,11 @@ class NavyFederalCreditLineOrchestrator:
                         f"Azure Key Vault access failed: {vault_error}, using fallback"
                     )
                     self.hmac_key_bytes = (
-                        os.getenv("JWT_SECRET", "korenet-production-secret") or ""
+                        os.environ["JWT_SECRET"] or ""
                     ).encode("utf-8")
             else:
                 self.hmac_key_bytes = (
-                    os.getenv("JWT_SECRET", "korenet-production-secret") or ""
+                    os.environ["JWT_SECRET"] or ""
                 ).encode("utf-8")
 
             self.production_token = os.getenv(
@@ -510,7 +512,7 @@ class NavyFederalCreditLineOrchestrator:
         try:
             if not self.hmac_key_bytes:
                 self.hmac_key_bytes = (
-                    os.getenv("JWT_SECRET", "korenet-production-secret") or ""
+                    os.environ["JWT_SECRET"] or ""
                 ).encode("utf-8")
 
             timestamp = self._get_synchronized_timestamp()

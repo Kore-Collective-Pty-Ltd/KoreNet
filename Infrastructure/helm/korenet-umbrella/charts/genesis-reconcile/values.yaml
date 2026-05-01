@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/genesis-reconcile
-  tag: 7.7.7
+  tag: 77.7.7
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -32,10 +32,10 @@ ingress:
 resources:
   requests:
     cpu: 100m
-    memory: 256Mi
+    memory: 4Gi
   limits:
     cpu: 500m
-    memory: 512Mi
+    memory: 4Gi
 serviceAccount:
   create: false
   name: korenet-deploy

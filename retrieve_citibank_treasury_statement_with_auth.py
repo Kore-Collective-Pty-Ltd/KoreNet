@@ -164,9 +164,7 @@ def get_lick_hmac_key() -> bytes:
             return lick_key.encode("utf-8")
 
     # Use JWT secret as fallback for HMAC
-    jwt_secret = os.getenv(
-        "JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-    )
+    jwt_secret = os.environ["JWT_SECRET"]
     return jwt_secret.encode("utf-8")
 
 

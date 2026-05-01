@@ -21,7 +21,9 @@ from payments_pb2_grpc import PaymentsStub
 # Use localhost via kubectl port-forward (insecure channel)
 FABRIC_ENDPOINT = "localhost:50051"
 JWT_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+LICK_HMAC_SECRET = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+)
 
 PAYMENT_34K_ZAR = {
     "name": "R34,000 ZAR to DR LI STRYDOM",

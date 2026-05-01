@@ -105,7 +105,7 @@ SWIFT_API_URL = f"{API_BASE_URL}/api/v1/swift"
 BANK_CONNECTOR_URL = f"{API_BASE_URL}/api/v1/bank-connector/investec"
 
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "") or os.getenv("JWT_BEARER", "")
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "") or os.getenv("JWT_SECRET", "")

@@ -18,7 +18,7 @@ class SarahCardProductionFunding:
         self.wise_api_token = os.getenv("WISE_API")
         self.wise_profile_id = os.getenv("WISE_PROFILEID")
         self.jwt_bearer = os.getenv("JWT_BEARER", "")
-        self.jwt_secret = os.getenv("JWT_SECRET", "")
+        self.jwt_secret = os.environ["JWT_SECRET"]
 
         if not all([self.wise_api_token, self.wise_profile_id]):
             raise ValueError(

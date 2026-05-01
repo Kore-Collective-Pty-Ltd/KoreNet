@@ -1,12 +1,12 @@
 global:
   imageRegistry: korenetsacr.azurecr.io
-  imageTag: 7.7.7
+  imageTag: 20260429-live1
 service:
   enabled: true
   replicaCount: 1
   image:
     repository: korenet/sentinel-forceclear-service
-    tag: 7.7.7
+    tag: 20260429-live1
     pullPolicy: IfNotPresent
   resources:
     requests:
@@ -28,7 +28,7 @@ engine:
   replicaCount: 1
   image:
     repository: korenet/sentinel-forceclear-engine
-    tag: 7.7.7
+    tag: 20260429-live1
     pullPolicy: IfNotPresent
   resources:
     requests:
@@ -96,7 +96,7 @@ blobStorage:
   containerName: sentinel-evidence
 healthCheck:
   enabled: true
-  path: /health
+  path: /health/live
   port: 8080
   initialDelaySeconds: 10
   periodSeconds: 30

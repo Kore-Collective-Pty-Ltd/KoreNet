@@ -708,9 +708,9 @@ def main():
     lick_key = os.environ.get("KORE_LICK_HMAC_KEY")
     if not lick_key:
         raise RuntimeError(
-            "KoreNet production enforcement: required credential 'lick_key' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+            "Production enforcement: lick_key is required. "
+            "No fallback or silent skip allowed in production."
         )
-
     print(f"LICK key loaded: {lick_key[:10]}...")
     print()
 

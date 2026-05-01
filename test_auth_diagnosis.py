@@ -49,7 +49,7 @@ payload = {
 }
 
 # Try the production secret from Program.cs default
-jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
+jwt_secret = os.environ["JWT_SECRET"]
 token = jwt.encode(payload, jwt_secret, algorithm="HS256")
 
 headers = {

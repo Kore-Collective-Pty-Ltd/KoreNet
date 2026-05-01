@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 import jwt
 import requests
 
-JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+JWT_SECRET = os.environ["JWT_SECRET"]
 API_BASE = "http://korenet-api.korenet-prod.svc.cluster.local:8080"
 
 print(f"=== KIP Resync Workflow - {datetime.now(timezone.utc).isoformat()}Z ===\n")

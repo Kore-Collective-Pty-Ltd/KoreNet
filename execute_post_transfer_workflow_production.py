@@ -62,7 +62,7 @@ KORENET_LEDGER_URL = os.getenv(
 
 # Authentication - JWT Bearer + LICK HMAC dual authentication
 # Production JWT secret from prod-values-akskoreneet.yaml
-PRODUCTION_JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+PRODUCTION_JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
 LICK_HMAC_KEY = os.getenv(
     "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", PRODUCTION_JWT_SECRET)

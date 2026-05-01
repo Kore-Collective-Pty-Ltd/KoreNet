@@ -35,7 +35,8 @@ namespace KoreNet.API.Controllers
             _logger?.LogInformation("Sentinel event {EventId}: {EventType} from {Source} severity={Severity}",
                 eventId, request.EventType, request.Source, request.Severity ?? "INFO");
 
-            var serviceBusConnectionString = Environment.GetEnvironmentVariable("AZURE_SERVICE_BUS_CONNECTION_STRING");
+            var serviceBusConnectionString = Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("AZURE_SERVICE_BUS_CONNECTION_STRING");
             if (!string.IsNullOrEmpty(serviceBusConnectionString))
             {
                 try
@@ -206,7 +207,8 @@ namespace KoreNet.API.Controllers
             _logger?.LogInformation("Sentinel tiered escalation {EscalationId}: tier={Tier} ({TierName})",
                 escalationId, request.Tier, tierConfig.name);
 
-            var sbConn = Environment.GetEnvironmentVariable("AZURE_SERVICE_BUS_CONNECTION_STRING");
+            var sbConn = Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("AZURE_SERVICE_BUS_CONNECTION_STRING");
             if (!string.IsNullOrEmpty(sbConn))
             {
                 try

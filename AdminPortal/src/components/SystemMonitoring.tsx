@@ -37,34 +37,14 @@ interface SystemMetrics {
   requestsPerSecond: number;
 }
 
-const SERVICES_BASELINE: ServiceStatus[] = [
-  { name: 'KoreNet API', status: 'healthy', uptime: '99.99%', responseTime: 28, lastCheck: new Date() },
-  { name: 'KoreVault Service', status: 'warning', uptime: '98.7%', responseTime: 120, lastCheck: new Date() },
-  { name: 'KoreLedger', status: 'healthy', uptime: '99.97%', responseTime: 32, lastCheck: new Date() },
-  { name: 'KoreOracle', status: 'healthy', uptime: '99.95%', responseTime: 41, lastCheck: new Date() },
-  { name: 'KoreRouter', status: 'healthy', uptime: '99.92%', responseTime: 55, lastCheck: new Date() },
-  { name: 'KoreEscrow', status: 'warning', uptime: '98.9%', responseTime: 98, lastCheck: new Date() },
-  { name: 'KoreSettlement', status: 'healthy', uptime: '99.98%', responseTime: 44, lastCheck: new Date() },
-  { name: 'KoreTreasury', status: 'healthy', uptime: '99.96%', responseTime: 37, lastCheck: new Date() },
-  { name: 'KoreExchange', status: 'healthy', uptime: '99.91%', responseTime: 63, lastCheck: new Date() },
-  { name: 'KoreIdentity', status: 'healthy', uptime: '99.99%', responseTime: 21, lastCheck: new Date() },
-  { name: 'PayLockX API', status: 'healthy', uptime: '99.98%', responseTime: 45, lastCheck: new Date() },
-  { name: 'Sentinel API', status: 'healthy', uptime: '99.95%', responseTime: 52, lastCheck: new Date() },
-  { name: 'Autoboxx Protocol', status: 'healthy', uptime: '99.92%', responseTime: 67, lastCheck: new Date() },
-  { name: 'AI Foundry', status: 'healthy', uptime: '99.89%', responseTime: 89, lastCheck: new Date() },
-  { name: 'Authentication Service', status: 'healthy', uptime: '99.97%', responseTime: 41, lastCheck: new Date() },
-  { name: 'Audit Logging', status: 'healthy', uptime: '99.94%', responseTime: 55, lastCheck: new Date() },
-  { name: 'SignalR Hub', status: 'healthy', uptime: '99.99%', responseTime: 18, lastCheck: new Date() },
-  { name: 'RabbitMQ Broker', status: 'healthy', uptime: '99.96%', responseTime: 12, lastCheck: new Date() },
-  { name: 'Redis Cache', status: 'healthy', uptime: '99.99%', responseTime: 3, lastCheck: new Date() },
-  { name: 'Fabric DB', status: 'healthy', uptime: '99.93%', responseTime: 74, lastCheck: new Date() }
-];
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.korenet.cloud';
 
 export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
+  user,
   onUserAction
 }) => {
   const navigate = useNavigate();
-  const [services, setServices] = useState<ServiceStatus[]>(SERVICES_BASELINE);
+  const [services, setServices] = useState<ServiceStatus[]>([]);
   const [showInsights, setShowInsights] = useState(false);
   const [mlPredictions, setMlPredictions] = useState<MLPredictions | null>(null);
   const [nvidiaStatus, setNvidiaStatus] = useState<'online' | 'offline'>('offline');
@@ -72,14 +52,13 @@ export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [selectedTimeRange, setSelectedTimeRange] = useState('1h');
   const [metrics, setMetrics] = useState<SystemMetrics>({
-    cpuUsage: 45,
-    memoryUsage: 67,
-    diskUsage: 34,
-    networkThroughput: 850,
-    activeConnections: 1247,
-    requestsPerSecond: 342
+    cpuUsage: 0,
+    memoryUsage: 0,
+    diskUsage: 0,
+    networkThroughput: 0,
+    activeConnections: 0,
+    requestsPerSecond: 0
   });
-  const metricsIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const mlIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const orchestrationLinks = [
@@ -95,16 +74,33 @@ export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
     setIsLoading(true);
     setError(null);
     try {
+      const token = localStorage.getItem('korenet_admin_token') || user.id;
+      const dashboardResponse = await fetch(`${API_BASE_URL}/api/dashboard/system-health`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+
+      if (!dashboardResponse.ok) {
+        throw new Error(`System health endpoint returned ${dashboardResponse.status}`);
+      }
+
+      const dashboardData = await dashboardResponse.json();
+      const liveServices = extractServices(dashboardData);
+      const liveMetrics = extractMetrics(dashboardData);
+
+      setServices(liveServices);
+      setMetrics(liveMetrics);
+
       const [predictions, triage] = await Promise.all([
         mlApiClient.getMLPredictions(),
-        mlApiClient.getAITriage(services.map(s => s.name))
+        mlApiClient.getAITriage(liveServices.map(s => s.name))
       ]);
       setMlPredictions(predictions);
       setNvidiaStatus('online');
       // Patch services with triage status where available
-      if (triage?.services) {
+      const triagedServices = triage?.services;
+      if (triagedServices) {
         setServices(prev => prev.map(svc => {
-          const triaged = triage.services.find((t: any) => t.name === svc.name);
+          const triaged = triagedServices.find((t: any) => t.name === svc.name);
           return triaged ? { ...svc, status: triaged.status ?? svc.status, lastCheck: new Date() } : { ...svc, lastCheck: new Date() };
         }));
       }
@@ -130,22 +126,10 @@ export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
       mlIntervalRef.current = setInterval(loadMLData, config.healthCheckInterval || 60000);
     });
 
-    metricsIntervalRef.current = setInterval(() => {
-      setMetrics(prev => ({
-        cpuUsage: Math.max(10, Math.min(90, prev.cpuUsage + (Math.random() - 0.5) * 10)),
-        memoryUsage: Math.max(30, Math.min(85, prev.memoryUsage + (Math.random() - 0.5) * 6)),
-        diskUsage: Math.max(20, Math.min(80, prev.diskUsage + (Math.random() - 0.5) * 2)),
-        networkThroughput: Math.max(100, Math.min(1000, prev.networkThroughput + (Math.random() - 0.5) * 100)),
-        activeConnections: Math.max(800, Math.min(1500, prev.activeConnections + Math.floor((Math.random() - 0.5) * 50))),
-        requestsPerSecond: Math.max(200, Math.min(500, prev.requestsPerSecond + Math.floor((Math.random() - 0.5) * 40)))
-      }));
-    }, 5000);
-
     return () => {
-      if (metricsIntervalRef.current) clearInterval(metricsIntervalRef.current);
       if (mlIntervalRef.current) clearInterval(mlIntervalRef.current);
     };
-  }, [loadMLData]);
+  }, [loadMLData, onUserAction]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -207,9 +191,9 @@ export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
 
       {showInsights && (
         <InsightsPanel
-          context="System health monitoring — ML triage across {services.length} services"
-          isExpanded={showInsights}
-          onToggle={() => setShowInsights(!showInsights)}
+          dashboardId="system-monitoring"
+          dashboardLabel="System Monitoring"
+          pageContext={`System health monitoring across ${services.length} services`}
         />
       )}
 
@@ -310,6 +294,17 @@ export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
       <div className="services-status">
         <h3>🔧 Service Status</h3>
         <div className="services-grid">
+          {services.length === 0 && (
+            <div className="service-card">
+              <div className="service-info">
+                <h4>No live service telemetry</h4>
+                <div className="service-status status-offline">
+                  <AlertTriangle size={20} />
+                  <span>Unavailable</span>
+                </div>
+              </div>
+            </div>
+          )}
           {services.map(service => (
             <div key={service.name} className="service-card">
               <div className="service-header">
@@ -389,3 +384,63 @@ export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
     </div>
   );
 };
+
+function extractServices(payload: any): ServiceStatus[] {
+  const rawServices = Array.isArray(payload?.services)
+    ? payload.services
+    : Array.isArray(payload?.result?.services)
+      ? payload.result.services
+      : [];
+
+  return rawServices.map((entry: any) => ({
+    name: entry.name ?? entry.serviceName ?? 'Unknown Service',
+    status: normalizeStatus(entry.status ?? entry.health ?? entry.state),
+    uptime: formatUptime(entry.uptime ?? entry.availability ?? entry.uptimePercentage),
+    responseTime: Number(entry.responseTime ?? entry.latency ?? entry.responseTimeMs ?? 0),
+    lastCheck: entry.lastCheck ? new Date(entry.lastCheck) : new Date(),
+  }));
+}
+
+function extractMetrics(payload: any): SystemMetrics {
+  const source = payload?.metrics ?? payload?.result?.metrics ?? payload ?? {};
+
+  return {
+    cpuUsage: Number(source.cpuUsage ?? source.cpu ?? 0),
+    memoryUsage: Number(source.memoryUsage ?? source.memory ?? 0),
+    diskUsage: Number(source.diskUsage ?? source.disk ?? 0),
+    networkThroughput: Number(source.networkThroughput ?? source.network ?? 0),
+    activeConnections: Number(source.activeConnections ?? source.connections ?? 0),
+    requestsPerSecond: Number(source.requestsPerSecond ?? source.rps ?? 0),
+  };
+}
+
+function normalizeStatus(value: string | undefined): ServiceStatus['status'] {
+  switch ((value ?? '').toLowerCase()) {
+    case 'healthy':
+    case 'online':
+    case 'ok':
+      return 'healthy';
+    case 'warning':
+    case 'degraded':
+      return 'warning';
+    case 'critical':
+      return 'critical';
+    case 'offline':
+    case 'down':
+      return 'offline';
+    default:
+      return 'offline';
+  }
+}
+
+function formatUptime(value: unknown): string {
+  if (typeof value === 'number') {
+    return `${value.toFixed(2)}%`;
+  }
+
+  if (typeof value === 'string' && value.trim()) {
+    return value;
+  }
+
+  return 'N/A';
+}

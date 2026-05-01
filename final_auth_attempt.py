@@ -13,7 +13,7 @@ import base64
 
 def process_jwt_secret_exactly_like_server():
     """Process JWT secret exactly like Program.cs does"""
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    jwt_secret = os.environ["JWT_SECRET"]
 
     print(f"Using JWT secret: {jwt_secret[:50]}...")
 

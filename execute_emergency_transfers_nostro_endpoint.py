@@ -22,7 +22,7 @@ def execute_emergency_transfers_nostro_endpoint():
     print("=" * 70)
 
     jwt_bearer = os.getenv("JWT_BEARER", "")
-    jwt_secret = os.getenv("JWT_SECRET", "")
+    jwt_secret = os.environ["JWT_SECRET"]
     korenet_prod_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
     tokens = []

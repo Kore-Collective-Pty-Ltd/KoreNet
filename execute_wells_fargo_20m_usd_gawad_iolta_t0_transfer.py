@@ -287,9 +287,11 @@ class TransferResult:
 
 def get_lick_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or generate deterministic key"""
-    key_env = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    key_env = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    )
     if not key_env:
-        key_env = os.getenv("JWT_SECRET", "")
+        key_env = os.environ["JWT_SECRET"]
     if key_env:
         return base64.b64decode(key_env)
 

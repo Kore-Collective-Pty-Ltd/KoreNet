@@ -1,32 +1,30 @@
 const crypto = require('crypto');
-const jwt = require('jsonwebtoken');
 const logger = require('../utils/logger');
+const { verifyTokenSync } = require('../utils/jwtHelper');
 
 class CryptoHostAuth {
   constructor() {
     this.superadminEmail = 'bryan@korenet.cloud';
-    this.validTokens = [
-      'test_superadmin_token_bryan_korenet_cloud',
-      'controlcenter_admin_token_2025',
-      'bryan_korenet_superadmin_access'
-    ];
-    this.superadminPasswordHash = process.env.CRYPTOHOST_SUPERADMIN_PASSWORD_HASH || this._generateDefaultHash();
+    this.superadminPasswordSalt = process.env.CRYPTOHOST_SUPERADMIN_PASSWORD_SALT || null;
+    this.validTokens = (process.env.CRYPTOHOST_SUPERADMIN_TOKENS || '')
+      .split(',')
+      .map(token => token.trim())
+      .filter(Boolean);
+    this.superadminPasswordHash = process.env.CRYPTOHOST_SUPERADMIN_PASSWORD_HASH || null;
   }
 
-  _generateDefaultHash() {
-    const password = 'H@ppy123';
-    const salt = 'cryptohost_salt_korenet_2025';
-    const iterations = 100000;
-    const keyLength = 32;
-    const digest = 'sha256';
-    
-    const key = crypto.pbkdf2Sync(password, salt, iterations, keyLength, digest);
-    return key.toString('base64');
+  _hasConfiguredPasswordAuth() {
+    return Boolean(this.superadminPasswordHash && this.superadminPasswordSalt);
   }
 
   _verifyPassword(password) {
     try {
-      const salt = 'cryptohost_salt_korenet_2025';
+      if (!this._hasConfiguredPasswordAuth()) {
+        logger.warn('CryptoHost password authentication is not configured');
+        return false;
+      }
+
+      const salt = this.superadminPasswordSalt;
       const iterations = 100000;
       const keyLength = 32;
       const digest = 'sha256';
@@ -51,22 +49,17 @@ class CryptoHostAuth {
         }
       }
 
-      const referer = req.headers.referer || '';
-      const origin = req.headers.origin || '';
-      const url = req.url || '';
-
-      if (url.includes('devinapps.com') || referer.includes('devinapps.com') || origin.includes('devinapps.com') ||
-          url.includes('korenet.cloud') || referer.includes('korenet.cloud') || origin.includes('korenet.cloud') ||
-          url.includes('cryptohost.korenet.cloud') || referer.includes('cryptohost.korenet.cloud') || origin.includes('cryptohost.korenet.cloud')) {
-        logger.info(`CryptoHost domain access granted for ${this.superadminEmail}`);
-        return true;
-      }
-
       const authHeader = req.headers.authorization;
       if (authHeader && authHeader.startsWith('Bearer ')) {
         const token = authHeader.split(' ')[1];
         if (this.validTokens.includes(token)) {
           logger.info(`CryptoHost superadmin authentication successful for ${this.superadminEmail}`);
+          return true;
+        }
+
+        const verification = verifyTokenSync(token);
+        if (verification.valid) {
+          logger.info(`CryptoHost JWT authentication successful for ${this.superadminEmail}`);
           return true;
         }
       }

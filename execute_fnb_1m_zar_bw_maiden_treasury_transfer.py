@@ -87,9 +87,11 @@ TRANSFER_CONFIG = {
 def generate_lick_signature(payload: str, timestamp: str) -> str:
     import os
 
-    secret_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    secret_key = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    )
     if not secret_key:
-        secret_key = os.getenv("JWT_SECRET", "")
+        secret_key = os.environ["JWT_SECRET"]
     canonical = f"{payload}\n{timestamp}"
     signature = hmac.new(
         secret_key.encode(), canonical.encode(), hashlib.sha256

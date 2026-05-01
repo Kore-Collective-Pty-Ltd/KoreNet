@@ -69,6 +69,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/koreid
   condition: koreid.enabled
+- name: korecrm
+  version: 7.7.7
+  repository: file://./charts/korecrm
+  condition: korecrm.enabled
 - name: koredoctor
   version: 7.7.7
   repository: file://./charts/koredoctor
@@ -713,6 +717,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/bitcoin-node
   condition: bitcoin-node.enabled
+- name: kbtcnode
+  version: 7.7.7
+  repository: file://./charts/kbtcnode
+  condition: kbtcnode.enabled
 - name: cardcorrespondence
   version: 7.7.7
   repository: file://./charts/cardcorrespondence
@@ -1377,6 +1385,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/smart-contract-deployment
   condition: smart-contract-deployment.enabled
+- name: deployment-orchestrator
+  version: 7.7.7
+  repository: file://./charts/deployment-orchestrator
+  condition: deployment-orchestrator.enabled
 - name: banks
   version: 7.7.7
   repository: file://./charts/banks

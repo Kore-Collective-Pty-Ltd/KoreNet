@@ -81,6 +81,16 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: database-connection-string
+          - name: ConnectionStrings__PostgresConnection
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
+          - name: POSTGRES_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
           - name: ENCRYPTION_KEY
             valueFrom:
               secretKeyRef:
@@ -138,18 +148,6 @@ spec:
           readOnly: true
         - name: tmp-volume
           mountPath: /tmp
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: http
-          initialDelaySeconds: {{ .Values.livenessProbe.initialDelaySeconds | default 30 }}
-          periodSeconds: {{ .Values.livenessProbe.periodSeconds | default 10 }}
-        readinessProbe:
-          httpGet:
-            path: /health
-            port: http
-          initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds | default 15 }}
-          periodSeconds: {{ .Values.readinessProbe.periodSeconds | default 5 }}
       volumes:
       - name: krpt-config
         configMap:

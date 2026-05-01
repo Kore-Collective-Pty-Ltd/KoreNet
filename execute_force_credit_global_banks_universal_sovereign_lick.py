@@ -444,7 +444,7 @@ class GlobalBanksForcedCredit:
             # Still need LICK key - try Azure Key Vault or fallback
             lick_key = os.getenv(
                 "KORE_LICK_HMAC_KEY",
-                os.getenv("JWT_SECRET", ""),
+                os.environ["JWT_SECRET"],
             )
             if not lick_key:
                 pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
@@ -457,10 +457,12 @@ class GlobalBanksForcedCredit:
             # Fall through to Azure Key Vault for LICK key only
 
         # Priority 2: Use JWT_SECRET to generate token
-        jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        jwt_secret = os.environ["JWT_SECRET"]
+        lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not lick_key:
-            lick_key = os.getenv("JWT_SECRET", "")
+            lick_key = os.environ["JWT_SECRET"]
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables (Devin secrets)")

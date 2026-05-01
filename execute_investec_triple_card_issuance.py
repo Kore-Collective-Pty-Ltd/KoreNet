@@ -32,7 +32,7 @@ ENDPOINT_URL = f"{KORENET_API_URL}{ENDPOINT_PATH}"
 
 JWT_BEARER = os.getenv("JWT_BEARER", "")
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY") or os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 
 INPUT_FILE = os.path.join(

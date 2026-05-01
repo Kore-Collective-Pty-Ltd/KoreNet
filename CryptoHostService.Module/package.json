@@ -31,7 +31,6 @@
     "dotenv": "^16.3.1",
     "joi": "^17.9.2",
     "axios": "^1.4.0",
-    "grpc": "^1.24.11",
     "@grpc/grpc-js": "^1.8.18",
     "@grpc/proto-loader": "^0.7.8",
     "@azure/identity": "^4.0.0",

@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api-client
-  tag: 7.7.7
+  tag: 77.7.7
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -30,6 +30,11 @@ ingress:
     hosts:
     - korenet-api-client.korenet.cloud
 env:
+  - name: ConnectionStrings__GenesisDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -244,7 +249,7 @@ autoscaling:
 resources:
   limits:
     cpu: 1000m
-    memory: 1Gi
+    memory: 4Gi
   requests:
     cpu: 100m
     memory: 256Mi

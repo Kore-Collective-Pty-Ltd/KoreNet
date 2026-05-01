@@ -190,8 +190,8 @@ SA_BANKS = {
     },
     "mercantile_bank": {
         "name": "Mercantile Bank Limited",
-        "swift": "MERCZAJJ",
-        "swift_bic": "MERCZAJJXXX",
+        "swift": "LISAZAJJ",
+        "swift_bic": "LISAZAJJXXX",
         "country": "ZA",
         "deposit_amount_usd": 5_000_000_000,  # 5B USD
         "ncd_maturity_years": 5,
@@ -223,7 +223,9 @@ class LICKAuthenticator:
     def _get_lick_secret(self) -> str:
         """Get LICK HMAC secret from Azure Key Vault or environment"""
         # Try environment variable first
-        secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        secret = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not secret:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         if secret:

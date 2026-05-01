@@ -29,6 +29,7 @@ import argparse
 import asyncio
 import html as _html
 import sys
+import time
 from pathlib import Path
 
 from playwright.async_api import async_playwright
@@ -278,7 +279,7 @@ async def render_artefact(browser, unit: Unit, artefact_id: str) -> Path | None:
     # Cover.
     page = await browser.new_page()
     try:
-        await page.goto(cover_path.resolve().as_uri(), wait_until="networkidle")
+        await page.goto(cover_path.resolve().as_uri(), wait_until="load")
         await page.wait_for_timeout(400)
         await page.emulate_media(media="print")
         await page.pdf(
@@ -296,7 +297,7 @@ async def render_artefact(browser, unit: Unit, artefact_id: str) -> Path | None:
     header_html, footer_html = build_header_footer(meta["name"], meta["reference"])
     page = await browser.new_page()
     try:
-        await page.goto(body_path.resolve().as_uri(), wait_until="networkidle")
+        await page.goto(body_path.resolve().as_uri(), wait_until="load")
         await page.wait_for_timeout(400)
         await page.emulate_media(media="print")
         await page.pdf(
@@ -323,8 +324,15 @@ async def render_artefact(browser, unit: Unit, artefact_id: str) -> Path | None:
         p.merge_page(wm_page, over=False)
         writer.add_page(p)
 
-    with open(pdf_path, "wb") as fh:
-        writer.write(fh)
+    for _attempt in range(5):
+        try:
+            with open(pdf_path, "wb") as fh:
+                writer.write(fh)
+            break
+        except OSError:
+            if _attempt == 4:
+                raise
+            time.sleep(0.5)
 
     return pdf_path
 

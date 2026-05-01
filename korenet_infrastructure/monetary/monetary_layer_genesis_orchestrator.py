@@ -95,6 +95,7 @@ from typing import Any, Dict, List, Optional
 try:
     from eth_account import Account
     from web3 import Web3
+    from web3.middleware import ExtraDataToPOAMiddleware
 except Exception as exc:  # pragma: no cover - dependency gate
     raise RuntimeError(
         "web3 + eth_account are required for the real monetary-layer genesis "
@@ -481,6 +482,8 @@ class MonetaryLayerGenesisOrchestrator:
                 raise RuntimeError(
                     f"KoreChain RPC not reachable at {self.rpc_url} (fail-closed)"
                 )
+            # Inject PoA middleware for Clique/IBFT chains (Besu extraData > 32 bytes)
+            w3.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
             self._w3 = w3
         return self._w3
 

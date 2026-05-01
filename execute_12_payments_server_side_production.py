@@ -333,7 +333,7 @@ class ServerSidePaymentExecutor:
                 logger.warning(
                     "⚠️ Could not retrieve JWT secret from Key Vault, using default"
                 )
-                jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+                jwt_secret = os.environ["JWT_SECRET"]
 
             logger.info("🔐 Generating JWT token locally...")
 

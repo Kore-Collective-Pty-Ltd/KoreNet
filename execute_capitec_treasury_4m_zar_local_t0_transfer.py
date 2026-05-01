@@ -51,7 +51,7 @@ BENEFICIARY = {
     "registration": "2020/033238/07",
     "bank": "Capitec Business",
     "swift": "CABLZAJJ",
-    "branch_code": "450105",
+    "branch_code": "470010",
     "branch_name": "Horizon",
     "account": "1051305969",
     "account_type": "Current",

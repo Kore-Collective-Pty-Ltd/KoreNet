@@ -214,7 +214,7 @@ class AccessInstitutionalVaultCreator:
             return token
 
         # Use production JWT secret
-        jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        jwt_secret = os.environ["JWT_SECRET"]
 
         try:
             import jwt as pyjwt
@@ -268,7 +268,9 @@ class AccessInstitutionalVaultCreator:
 
     def _get_lick_hmac_key(self) -> str:
         """Get LICK HMAC key from environment"""
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         print("[LICK] Using LICK HMAC key for authentication")

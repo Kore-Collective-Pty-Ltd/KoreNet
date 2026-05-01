@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Orchestration.Adapters;
+using MSTeamsNotification.Module.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -12,13 +13,16 @@ namespace KoreNet.API.Controllers
     {
         private readonly ILogger<DashboardController> _logger;
         private readonly IDashboardReportingAdapter _dashboardAdapter;
+        private readonly IAgentFleetTopologyService _agentFleetTopologyService;
         
         public DashboardController(
             ILogger<DashboardController> logger,
-            IDashboardReportingAdapter dashboardAdapter)
+            IDashboardReportingAdapter dashboardAdapter,
+            IAgentFleetTopologyService agentFleetTopologyService)
         {
             _logger = logger;
             _dashboardAdapter = dashboardAdapter;
+            _agentFleetTopologyService = agentFleetTopologyService;
         }
         
         /// <summary>
@@ -275,6 +279,13 @@ namespace KoreNet.API.Controllers
                 _logger.LogError(ex, "Error generating payment trace report");
                 return StatusCode(500, new { error = ex.Message });
             }
+        }
+
+        [HttpGet("agent-fleet")]
+        public IActionResult GetAgentFleetTopology()
+        {
+            var snapshot = _agentFleetTopologyService.GetSnapshot();
+            return Ok(snapshot);
         }
     
     /// <summary>

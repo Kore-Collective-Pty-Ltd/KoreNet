@@ -555,6 +555,9 @@ namespace KoreNet.API.Services
             var valueDate = DateTime.UtcNow.ToString("yyMMdd");
             var amount = request.Amount.ToString("F2").Replace(".", ",");
             var trn = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{koreId.Substring(0, 12)}";
+            var beneficiaryField59 = string.IsNullOrWhiteSpace(request.BeneficiaryAccount)
+                ? $":59:{request.BeneficiaryName}"
+                : $":59:/{request.BeneficiaryAccount}\n{request.BeneficiaryName}";
 
             return $@"{{1:F01{request.OrderingBic}XXXX0000000000}}
 {{2:O1030000{valueDate}{correspondentBic}XXXX00000000000000000000N}}
@@ -569,8 +572,7 @@ KoreNet Primary Settlement Node
 :52A:{request.OrderingBic}
 :53A:{correspondentBic}
 :57A:{request.BeneficiaryBic}
-:59:/{request.BeneficiaryAccount}
-{request.BeneficiaryName}
+{beneficiaryField59}
 :70:{request.RemittanceInfo}
 KoreID: {koreId}
 :71A:OUR
@@ -587,6 +589,14 @@ KoreID: {koreId}
         {
             var msgId = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{koreId.Substring(0, 12)}";
             var creationDateTime = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
+                        var creditorAccountBlock = string.IsNullOrWhiteSpace(request.BeneficiaryAccount)
+                                ? string.Empty
+                                : $@"
+            <CdtrAcct>
+                <Id>
+                    <IBAN>{request.BeneficiaryAccount}</IBAN>
+                </Id>
+            </CdtrAcct>";
 
             return $@"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Document xmlns=""urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"">
@@ -649,11 +659,7 @@ KoreID: {koreId}
       <Cdtr>
         <Nm>{request.BeneficiaryName}</Nm>
       </Cdtr>
-      <CdtrAcct>
-        <Id>
-          <IBAN>{request.BeneficiaryAccount}</IBAN>
-        </Id>
-      </CdtrAcct>
+{creditorAccountBlock}
       <RmtInf>
         <Ustrd>{request.RemittanceInfo} | KoreID: {koreId}</Ustrd>
       </RmtInf>
@@ -815,7 +821,7 @@ KoreID: {koreId}
         public string OrderingAccount { get; set; } = string.Empty;
         public string OrderingName { get; set; } = string.Empty;
         public string BeneficiaryBic { get; set; } = string.Empty;
-        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string? BeneficiaryAccount { get; set; }
         public string BeneficiaryName { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string Currency { get; set; } = "EUR";

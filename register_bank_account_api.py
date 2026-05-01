@@ -43,7 +43,7 @@ def generate_superadmin_token(secret):
 def register_bank_account_via_api():
     """Register bank account via REST API."""
 
-    jwt_secret = os.getenv("JWT_SECRET", "Notmycircus_NotmyMonkeys")
+    jwt_secret = os.environ["JWT_SECRET"]
     vault_id = os.getenv("VAULT_ID", "BARC-INSTITUTIONAL-7C2D4E6F")
     bank_name = os.getenv("BANK_NAME", "Barclays Plc London")
     swift_code = os.getenv("SWIFT_CODE", "BARCGB22")

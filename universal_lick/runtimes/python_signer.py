@@ -61,13 +61,12 @@ def load_pfx(pfx_path: str = None, password: str = None):
                 logger.warning(
                     "PFX found but 'cryptography' not installed - falling back to HMAC mode"
                 )
-    # Fallback: use an HMAC secret derived from environment or random
+    # Fallback: use HMAC secret from environment (fail-closed)
     secret = os.getenv("UNIVERSAL_LICK_SECRET")
     if not secret:
-        # deterministic fallback to prevent accidental secrets in repo: derive from project path
-        secret = hashlib.sha256(str(Path.cwd()).encode("utf-8")).hexdigest()
-        logger.info(
-            "Using deterministic HMAC fallback key (set UNIVERSAL_LICK_SECRET to override)"
+        raise RuntimeError(
+            "Production enforcement: UNIVERSAL_LICK_SECRET env var is required "
+            "when PFX is unavailable. No deterministic fallback key allowed."
         )
     return {"type": "hmac", "secret": secret}
 

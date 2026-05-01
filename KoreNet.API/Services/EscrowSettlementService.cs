@@ -38,6 +38,7 @@ namespace KoreNet.API.Services
         private readonly IPdfConfirmationService _pdfService;
         private readonly ISwiftMessageService _swiftService;
         private readonly INotificationService _notificationService;
+        private readonly IAtomicSettlementService _atomicSettlementService;
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
         private readonly KoreNetDbContext _dbContext;
@@ -53,6 +54,7 @@ namespace KoreNet.API.Services
             IPdfConfirmationService pdfService,
             ISwiftMessageService swiftService,
             INotificationService notificationService,
+            IAtomicSettlementService atomicSettlementService,
             IHttpClientFactory httpClientFactory,
             IConfiguration configuration,
             KoreNetDbContext dbContext)
@@ -67,6 +69,7 @@ namespace KoreNet.API.Services
             _pdfService = pdfService;
             _swiftService = swiftService;
             _notificationService = notificationService;
+            _atomicSettlementService = atomicSettlementService;
             _httpClient = httpClientFactory.CreateClient("KoreOrchestrator");
             _configuration = configuration;
             _dbContext = dbContext;
@@ -207,7 +210,36 @@ namespace KoreNet.API.Services
                 await AddExecutionStep(result, 2, "Generate Escrow Contract", "COMPLETED", 
                     $"Escrow created via KoreOrchestrator: {escrowId}, Hash: {escrowCreation.TransactionHash}");
 
-                await AddExecutionStep(result, 3, "Reserve Treasury Funds", "IN_PROGRESS", 
+                await AddExecutionStep(result, 3, "Initiate Atomic Settlement Envelope", "IN_PROGRESS",
+                    "Creating canonical atomic settlement envelope for escrow settlement");
+
+                var atomicSettlement = await _atomicSettlementService.ExecuteAtomicSettlementAsync(
+                    new AtomicSettlementExecutionRequest
+                    {
+                        SettlementId = escrowId,
+                        ObligeeAmount = request.Amount,
+                        LenderAmount = 0m,
+                        Currency = request.Currency,
+                        SourceAddress = "treasury://escrow/source",
+                        ObligeeAddress = request.Beneficiary.AccountNumber,
+                        DestinationChain = request.EscrowContract.SettlementPolicy.RequestedSettlement
+                    },
+                    ct);
+
+                if (!atomicSettlement.Success)
+                {
+                    await AddExecutionStep(result, 3, "Initiate Atomic Settlement Envelope", "FAILED", atomicSettlement.ErrorMessage ?? atomicSettlement.Status);
+                    result.Success = false;
+                    result.ErrorMessage = $"Atomic settlement initiation failed: {atomicSettlement.ErrorMessage}";
+                    result.FinalStatus = "ATOMIC_SETTLEMENT_FAILED";
+                    return result;
+                }
+
+                result.AuditLogId = atomicSettlement.TransactionId;
+                await AddExecutionStep(result, 3, "Initiate Atomic Settlement Envelope", "COMPLETED",
+                    $"Atomic settlement envelope initiated: {atomicSettlement.TransactionId}");
+
+                await AddExecutionStep(result, 4, "Reserve Treasury Funds", "IN_PROGRESS", 
                     $"Reserving {request.Amount} {request.Currency} in treasury");
 
                 string holdId;
@@ -216,7 +248,7 @@ namespace KoreNet.API.Services
                     holdId = await ReserveTreasuryFundsAsync(escrowId, request.Amount, request.Currency, ct);
                     result.TreasuryHoldId = holdId;
 
-                    await AddExecutionStep(result, 3, "Reserve Treasury Funds", "COMPLETED", 
+                    await AddExecutionStep(result, 4, "Reserve Treasury Funds", "COMPLETED", 
                         $"Funds reserved with hold ID: {holdId}");
                 }
                 catch (Exception ex)
@@ -225,7 +257,7 @@ namespace KoreNet.API.Services
                     throw;
                 }
 
-                await AddExecutionStep(result, 4, "Compose Bank Payment Instruction", "IN_PROGRESS", 
+                await AddExecutionStep(result, 5, "Compose Bank Payment Instruction", "IN_PROGRESS", 
                     "Generating SWIFT payment instruction with UETR");
 
                 result.Uetr = uetr;
@@ -246,18 +278,18 @@ namespace KoreNet.API.Services
 
                 result.BankInstructionReference = koreId;
 
-                await AddExecutionStep(result, 4, "Compose Bank Payment Instruction", "COMPLETED", 
+                await AddExecutionStep(result, 5, "Compose Bank Payment Instruction", "COMPLETED", 
                     $"Payment instruction created with UETR: {uetr}, KoreID: {koreId}");
 
-                await AddExecutionStep(result, 5, "Treasury Operator Sign-off", "IN_PROGRESS", 
+                await AddExecutionStep(result, 6, "Treasury Operator Sign-off", "IN_PROGRESS", 
                     "Sending to treasury queue for dual sign-off and SWIFT dispatch");
 
                 await SendToTreasuryQueueAsync(escrowId, paymentInstruction, ct);
 
-                await AddExecutionStep(result, 5, "Treasury Operator Sign-off", "PENDING", 
+                await AddExecutionStep(result, 6, "Treasury Operator Sign-off", "PENDING", 
                     "Awaiting treasury and legal signatures for SWIFT dispatch");
 
-                await AddExecutionStep(result, 6, "Attach UETR to Escrow", "COMPLETED", 
+                await AddExecutionStep(result, 7, "Attach UETR to Escrow", "COMPLETED", 
                     $"UETR {uetr} attached to escrow contract {escrowId}");
 
                 await _auditTrail.LogAsync("EscrowUetrAttached", new

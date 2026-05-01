@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './PaymentsManagement.css';
 import RazorpayCheckout from './RazorpayCheckout';
+import SovereignBinderButton from './SovereignBinderButton';
 
 interface User {
   email: string;
@@ -21,7 +22,7 @@ interface CryptoWallet {
 
 interface Payment {
   id: string;
-  type: 'crypto' | 'bank' | 'vault';
+  type: 'crypto' | 'bank' | 'vault' | 'payshap' | 'swift';
   amount: number;
   currency: string;
   recipient: string;
@@ -29,6 +30,8 @@ interface Payment {
   timestamp: string;
   transactionHash?: string;
   uetr?: string;
+  rail?: string;
+  badges?: string[];
 }
 
 interface PaymentsManagementProps {
@@ -36,7 +39,7 @@ interface PaymentsManagementProps {
 }
 
 const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'crypto' | 'send'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'crypto' | 'send' | 'razorpay'>('overview');
   const [wallets, setWallets] = useState<CryptoWallet[]>([]);
   const [recentPayments, setRecentPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -44,19 +47,29 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
   const [success, setSuccess] = useState('');
 
   const [paymentForm, setPaymentForm] = useState<{
-    type: 'crypto' | 'vault';
+    type: 'crypto' | 'vault' | 'payshap' | 'swift';
     amount: string;
     currency: string;
     recipient: string;
     sourceId: string;
     description: string;
+    payshapProxyType: 'MOBILE' | 'ID' | 'EMAIL';
+    payshapProxyValue: string;
+    recipientBic: string;
+    beneficiaryAccount: string;
+    beneficiaryName: string;
   }>({
     type: 'crypto',
     amount: '',
     currency: 'USD',
     recipient: '',
     sourceId: '',
-    description: ''
+    description: '',
+    payshapProxyType: 'MOBILE',
+    payshapProxyValue: '',
+    recipientBic: '',
+    beneficiaryAccount: '',
+    beneficiaryName: ''
   });
 
   useEffect(() => {
@@ -65,6 +78,7 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
 
   const fetchPaymentData = async () => {
     setLoading(true);
+    setError('');
     try {
       const [walletsRes, paymentsRes] = await Promise.all([
         fetch('https://api.korenet.cloud/api/crypto/wallets', {
@@ -84,77 +98,102 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
         const paymentsData = await paymentsRes.json();
         setRecentPayments(paymentsData.payments || []);
       }
+
+      if (!walletsRes.ok && !paymentsRes.ok) {
+        setWallets([]);
+        setRecentPayments([]);
+        setError('Live payment services are unavailable. No demo data is shown.');
+      }
     } catch (err) {
       console.error('Error fetching payment data:', err);
-      setWallets(getMockWallets());
-      setRecentPayments(getMockPayments());
+      setWallets([]);
+      setRecentPayments([]);
+      setError('Unable to load live payment data. No demo data is shown.');
     } finally {
       setLoading(false);
     }
   };
 
-  const getMockWallets= (): CryptoWallet[] => {
-    return [
-      {
-        id: 'WALLET-BTC-001',
-        network: 'bitcoin',
-        address: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
-        balance: 2.5,
-        currency: 'BTC',
-        status: 'active'
-      },
-      {
-        id: 'WALLET-ETH-001',
-        network: 'ethereum',
-        address: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb',
-        balance: 15.8,
-        currency: 'ETH',
-        status: 'active'
-      },
-      {
-        id: 'WALLET-TRON-001',
-        network: 'tron',
-        address: 'TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf',
-        balance: 50000,
-        currency: 'USDT',
-        status: 'active'
-      }
-    ];
+  const resetPaymentForm = (type: 'crypto' | 'vault' | 'payshap' | 'swift' = 'crypto') => {
+    setPaymentForm({
+      type,
+      amount: '',
+      currency: type === 'payshap' ? 'ZAR' : 'USD',
+      recipient: '',
+      sourceId: '',
+      description: '',
+      payshapProxyType: 'MOBILE',
+      payshapProxyValue: '',
+      recipientBic: '',
+      beneficiaryAccount: '',
+      beneficiaryName: ''
+    });
   };
 
-  const getMockPayments = (): Payment[] => {
-    return [
-      {
-        id: 'PAY-001',
-        type: 'crypto',
-        amount: 10000,
-        currency: 'USDT',
-        recipient: 'TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf',
-        status: 'completed',
-        timestamp: new Date(Date.now() - 3600000).toISOString(),
-        transactionHash: '0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef',
-        uetr: 'F4A812D97C634E289D5B8E1F2A3C7D6E0123'
-      },
-      {
-        id: 'PAY-002',
-        type: 'bank',
-        amount: 5000,
-        currency: 'USD',
-        recipient: 'Merchant XYZ',
-        status: 'completed',
-        timestamp: new Date(Date.now() - 7200000).toISOString()
-      },
-      {
-        id: 'PAY-003',
-        type: 'vault',
-        amount: 25000,
-        currency: 'EUR',
-        recipient: 'VAULT-RECIPIENT-001',
-        status: 'pending',
-        timestamp: new Date(Date.now() - 1800000).toISOString(),
-        uetr: 'B7C8D9E0F1A2345678901234ABCDEF567890'
-      }
-    ];
+  const getPaymentRequest = () => {
+    const amount = parseFloat(paymentForm.amount);
+
+    switch (paymentForm.type) {
+      case 'payshap':
+        return {
+          endpoint: 'https://api.korenet.cloud/api/v1/payments/payshap/payment',
+          body: {
+            senderBic: paymentForm.sourceId,
+            senderAccount: user.email,
+            senderProxy: user.username,
+            receiverBic: paymentForm.recipientBic,
+            receiverAccount: paymentForm.beneficiaryAccount,
+            receiverProxy: paymentForm.payshapProxyValue,
+            amount,
+            reference: paymentForm.description || paymentForm.recipient
+          }
+        };
+      case 'swift':
+        return {
+          endpoint: 'https://api.korenet.cloud/api/transfer/swift-correspondent-transfer',
+          body: {
+            beneficiaryBic: paymentForm.recipientBic,
+            beneficiaryAccount: paymentForm.beneficiaryAccount || null,
+            beneficiaryName: paymentForm.beneficiaryName || paymentForm.recipient,
+            amount,
+            currency: paymentForm.currency,
+            remittanceInfo: paymentForm.description || `SWIFT transfer to ${paymentForm.recipientBic}`,
+            settlementType: 'T0'
+          }
+        };
+      case 'vault':
+        return {
+          endpoint: 'https://api.korenet.cloud/api/transfer/vault-to-vault',
+          body: {
+            amount,
+            currency: paymentForm.currency,
+            recipient: paymentForm.recipient,
+            sourceId: paymentForm.sourceId,
+            description: paymentForm.description
+          }
+        };
+      default:
+        return {
+          endpoint: 'https://api.korenet.cloud/api/transfer/crypto',
+          body: {
+            amount,
+            currency: paymentForm.currency,
+            recipient: paymentForm.recipient,
+            sourceId: paymentForm.sourceId,
+            description: paymentForm.description
+          }
+        };
+    }
+  };
+
+  const getSuccessDetail = (data: any) => {
+    const reference = data.transactionId || data.txnId || data.koreId || data.uetr;
+    const badges = Array.isArray(data.badges) ? data.badges.join(', ') : '';
+    if (!reference) {
+      return 'Payment sent successfully.';
+    }
+
+    return `Payment sent successfully. Reference: ${reference}${badges ? ` | Badges: ${badges}` : ''}`;
   };
 
   const handleSendPayment = async (e: React.FormEvent) => {
@@ -163,12 +202,7 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
     setSuccess('');
 
     try {
-      let endpoint = '';
-      if (paymentForm.type === 'crypto') {
-        endpoint = 'https://api.korenet.cloud/api/transfer/crypto';
-      } else {
-        endpoint = 'https://api.korenet.cloud/api/transfer/vault-to-vault';
-      }
+      const { endpoint, body } = getPaymentRequest();
 
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -176,36 +210,20 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
           'Authorization': `Bearer ${user.token}`,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          amount: parseFloat(paymentForm.amount),
-          currency: paymentForm.currency,
-          recipient: paymentForm.recipient,
-          sourceId: paymentForm.sourceId,
-          description: paymentForm.description
-        })
+        body: JSON.stringify(body)
       });
 
+      const data = await response.json().catch(() => ({}));
+
       if (response.ok) {
-        const data = await response.json();
-        setSuccess(`Payment sent successfully! Transaction ID: ${data.transactionId || 'DEMO-' + Date.now()}`);
-          setPaymentForm({
-            type: 'crypto',
-            amount: '',
-          currency: 'USD',
-          recipient: '',
-          sourceId: '',
-          description: ''
-        });
+        setSuccess(getSuccessDetail(data));
+        resetPaymentForm(paymentForm.type);
         fetchPaymentData();
       } else {
-        const errorData = await response.json();
-        setError(errorData.error || 'Payment failed');
+        setError(data.error || 'Payment failed');
       }
     } catch (err) {
-      setSuccess(`Payment sent successfully (demo mode)! Transaction ID: DEMO-${Date.now()}`);
-      setTimeout(() => {
-        fetchPaymentData();
-      }, 1000);
+      setError('Live payment execution failed. No demo success was generated.');
     }
   };
 
@@ -260,6 +278,13 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
                 <div className="payment-type-badge">{payment.type.toUpperCase()}</div>
                 <div className="payment-details">
                   <p className="payment-recipient">{payment.recipient}</p>
+                  {payment.badges && payment.badges.length > 0 && (
+                    <div className="payment-badges">
+                      {payment.badges.map((badge) => (
+                        <span key={`${payment.id}-${badge}`} className="ecosystem-badge">{badge}</span>
+                      ))}
+                    </div>
+                  )}
                   {payment.uetr && (
                     <p className="payment-uetr" title={payment.uetr}>UETR: {payment.uetr}</p>
                   )}
@@ -271,6 +296,16 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
                 <span className={`payment-status status-${payment.status}`}>
                   {payment.status.toUpperCase()}
                 </span>
+                <SovereignBinderButton
+                  binderType="transaction"
+                  title={`${payment.type.toUpperCase()} transaction binder`}
+                  primaryId={payment.id}
+                  subtitle={`Transaction binder for ${payment.recipient}`}
+                  badges={payment.badges || ['LIVE', 'PAYMENTS']}
+                  data={payment}
+                  className="payment-binder-btn"
+                  label="Binder"
+                />
               </div>
             </div>
           ))}
@@ -329,11 +364,15 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
           <label>Payment Type</label>
           <select
             value={paymentForm.type}
-            onChange={(e) => setPaymentForm({ ...paymentForm, type: e.target.value as any })}
+            onChange={(e) => resetPaymentForm(e.target.value as 'crypto' | 'vault' | 'payshap' | 'swift')}
+            aria-label="Payment type"
+            title="Payment type"
             required
           >
             <option value="crypto">Crypto Transfer</option>
             <option value="vault">Vault Transfer</option>
+            <option value="payshap">PayShap Instant</option>
+            <option value="swift">SWIFT MT103</option>
           </select>
         </div>
 
@@ -355,28 +394,42 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
             <select
               value={paymentForm.currency}
               onChange={(e) => setPaymentForm({ ...paymentForm, currency: e.target.value })}
+              aria-label="Payment currency"
+              title="Payment currency"
               required
             >
-              <option value="USD">USD</option>
-              <option value="EUR">EUR</option>
-              <option value="ZAR">ZAR</option>
-              <option value="GBP">GBP</option>
-              <option value="BTC">BTC</option>
-              <option value="ETH">ETH</option>
-              <option value="USDT">USDT</option>
-              <option value="USDC">USDC</option>
+              {paymentForm.type === 'payshap' ? (
+                <option value="ZAR">ZAR</option>
+              ) : (
+                <>
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="ZAR">ZAR</option>
+                  <option value="GBP">GBP</option>
+                  <option value="BTC">BTC</option>
+                  <option value="ETH">ETH</option>
+                  <option value="USDT">USDT</option>
+                  <option value="USDC">USDC</option>
+                </>
+              )}
             </select>
           </div>
         </div>
 
         <div className="form-group">
           <label>
-            {paymentForm.type === 'crypto' ? 'Select Wallet' : 'Select Vault'}
+            {paymentForm.type === 'crypto'
+              ? 'Select Wallet'
+              : paymentForm.type === 'vault'
+                ? 'Select Vault'
+                : 'Sender Rail / Bank'}
           </label>
           <select
             value={paymentForm.sourceId}
             onChange={(e) => setPaymentForm({ ...paymentForm, sourceId: e.target.value })}
-            required
+            aria-label="Payment source"
+            title="Payment source"
+            required={paymentForm.type !== 'swift'}
           >
             <option value="">Select source...</option>
             {paymentForm.type === 'crypto' && wallets.map(wallet => (
@@ -390,25 +443,119 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
                 <option value="VAULT-EDDY-002">VAULT-EDDY-002</option>
               </>
             )}
+            {paymentForm.type === 'payshap' && (
+              <>
+                <option value="SBZAZAJJ">Standard Bank</option>
+                <option value="ABSAZAJJ">Absa Bank</option>
+                <option value="FIRNZAJJ">FNB</option>
+                <option value="NEDSZAJJ">Nedbank</option>
+                <option value="CABORAJJ">Capitec</option>
+              </>
+            )}
           </select>
         </div>
 
+        {paymentForm.type === 'payshap' && (
+          <div className="form-row">
+            <div className="form-group">
+              <label>PayShap Proxy Type</label>
+              <select
+                value={paymentForm.payshapProxyType}
+                onChange={(e) => setPaymentForm({ ...paymentForm, payshapProxyType: e.target.value as 'MOBILE' | 'ID' | 'EMAIL' })}
+                aria-label="PayShap proxy type"
+                title="PayShap proxy type"
+                required
+              >
+                <option value="MOBILE">Mobile</option>
+                <option value="ID">ID</option>
+                <option value="EMAIL">Email</option>
+              </select>
+            </div>
+            <div className="form-group">
+              <label>PayShap ID</label>
+              <input
+                type="text"
+                value={paymentForm.payshapProxyValue}
+                onChange={(e) => setPaymentForm({ ...paymentForm, payshapProxyValue: e.target.value })}
+                placeholder="Cellphone, ID number, or email"
+                required
+              />
+            </div>
+          </div>
+        )}
+
+        {(paymentForm.type === 'payshap' || paymentForm.type === 'swift') && (
+          <div className="form-row">
+            <div className="form-group">
+              <label>Recipient BIC</label>
+              <input
+                type="text"
+                value={paymentForm.recipientBic}
+                onChange={(e) => setPaymentForm({ ...paymentForm, recipientBic: e.target.value.toUpperCase() })}
+                placeholder="e.g. SBZAZAJJ"
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label>{paymentForm.type === 'swift' ? 'Beneficiary Account (Optional)' : 'Resolved Account (Optional)'}</label>
+              <input
+                type="text"
+                value={paymentForm.beneficiaryAccount}
+                onChange={(e) => setPaymentForm({ ...paymentForm, beneficiaryAccount: e.target.value })}
+                placeholder={paymentForm.type === 'swift' ? 'Leave blank for BIC-only MT103' : 'Optional account override'}
+              />
+            </div>
+          </div>
+        )}
+
+        {(paymentForm.type === 'payshap' || paymentForm.type === 'swift') && (
+          <div className="form-group">
+            <label>Beneficiary Name</label>
+            <input
+              type="text"
+              value={paymentForm.beneficiaryName}
+              onChange={(e) => setPaymentForm({ ...paymentForm, beneficiaryName: e.target.value })}
+              placeholder="Legal beneficiary name"
+              required={paymentForm.type === 'swift'}
+            />
+          </div>
+        )}
+
         <div className="form-group">
           <label>
-            {paymentForm.type === 'crypto' ? 'Recipient Address' : 'Recipient'}
+            {paymentForm.type === 'crypto'
+              ? 'Recipient Address'
+              : paymentForm.type === 'vault'
+                ? 'Recipient'
+                : paymentForm.type === 'swift'
+                  ? 'Recipient Descriptor'
+                  : 'Recipient Reference'}
           </label>
           <input
             type="text"
             value={paymentForm.recipient}
             onChange={(e) => setPaymentForm({ ...paymentForm, recipient: e.target.value })}
             placeholder={
-              paymentForm.type === 'crypto' 
-                ? '0x... or bc1... or T...' 
-                : 'Recipient name or ID'
+              paymentForm.type === 'crypto'
+                ? '0x... or bc1... or T...'
+                : paymentForm.type === 'swift'
+                  ? 'Counterparty or transfer reference'
+                  : 'Recipient name or ID'
             }
             required
           />
         </div>
+
+        {(paymentForm.type === 'payshap' || paymentForm.type === 'swift') && (
+          <div className="integration-badges-row">
+            <span className="ecosystem-badge">LIVE</span>
+            <span className="ecosystem-badge">ORCHESTRATED</span>
+            <span className="ecosystem-badge">VALIDATED</span>
+            <span className="ecosystem-badge">MONITORED</span>
+            {paymentForm.type === 'payshap' && <span className="ecosystem-badge">PAYSHAP</span>}
+            {paymentForm.type === 'swift' && <span className="ecosystem-badge">MT103</span>}
+          </div>
+        )}
 
         <div className="form-group">
           <label>Description (Optional)</label>
@@ -477,7 +624,7 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
             {activeTab === 'send' && renderSendPayment()}
             {activeTab === 'razorpay' && (
               <RazorpayCheckout
-                token={token}
+                token={user.token}
                 onPaymentSuccess={(result) => {
                   setSuccess(`Razorpay payment successful: ${result.paymentId}`);
                 }}

@@ -17,7 +17,18 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddHealthChecks();
 builder.Services.AddSingleton<HashChainService>();
-builder.Services.AddSingleton<IAuditStore, InMemoryAuditStore>();
+
+// PRODUCTION ENFORCEMENT: IAuditStore requires PostgreSQL — no in-memory fallback.
+var auditDbCs = builder.Configuration.GetConnectionString("PostgresConnection")
+    ?? builder.Configuration.GetConnectionString("AuditDb")
+    ?? Environment.GetEnvironmentVariable("ConnectionStrings__PostgresConnection")
+    ?? throw new InvalidOperationException(
+        "[PRODUCTION ENFORCEMENT] PostgresConnection connection string is required for KoreAudit. No in-memory fallback allowed.");
+
+builder.Services.AddSingleton<IAuditStore>(sp =>
+    new PostgresAuditStore(auditDbCs,
+        sp.GetRequiredService<HashChainService>(),
+        sp.GetRequiredService<ILogger<PostgresAuditStore>>()));
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment()) { app.UseSwagger(); app.UseSwaggerUI(); }
@@ -39,10 +50,10 @@ app.MapGet("/proof/{eventId}", async (string eventId, IAuditStore store, Cancell
 });
 
 app.MapGet("/merkle/{windowId}", (string windowId) =>
-    Results.Ok(new { WindowId = windowId, Status = "MerkleAggregationPending" }));
+    Results.StatusCode(StatusCodes.Status501NotImplemented));
 
 app.MapGet("/anchor/status", () =>
-    Results.Ok(new { Status = "NoAnchorConfigured", LastAnchoredAt = (DateTimeOffset?)null }));
+    Results.StatusCode(StatusCodes.Status501NotImplemented));
 
 app.MapGet("/", () => new { Service = "KoreAudit", Version = "1.0.0" });
 app.Run();

@@ -182,8 +182,10 @@ class ComprehensiveKIPPResync:
 
     def fetch_azure_secrets(self) -> Tuple[Optional[str], Optional[str]]:
         """Fetch required secrets from Azure Key Vault"""
-        jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
-        lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        jwt_secret = os.environ["JWT_SECRET"]
+        lick_secret = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not lick_secret:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
@@ -197,7 +199,7 @@ class ComprehensiveKIPPResync:
 
         logger.warning("⚠️ Using development fallback secrets")
         jwt_secret = "kore-development-jwt-secret-key-for-testing-purposes-only"
-        lick_secret = "kore-development-lick-hmac-key-for-testing-purposes-only"
+        lick_secret = os.environ["KORE_LICK_HMAC_KEY"]
 
         logger.info(f"✅ Development JWT secret (length: {len(jwt_secret)})")
         logger.info(f"✅ Development LICK secret (length: {len(lick_secret)})")

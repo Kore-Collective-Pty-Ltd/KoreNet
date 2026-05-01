@@ -12,6 +12,11 @@ from datetime import datetime, timezone
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
+try:
+    from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
+except ImportError:
+    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        pass
 
 SENTINEL_VERSION = "1.0.0-SOVEREIGN"
 KILL_SWITCH_CODE = "SENTINEL-KILL-OVERRIDE-ALPHA"
@@ -351,3 +356,29 @@ class SentinelAutonomous:
                 "delivered": True,
                 "payload_hash": hashlib.sha256(str(payload).encode()).hexdigest()[:16],
             })
+        # Publish to sovereign event bus (Azure Service Bus → Teams)
+        _eb_publish("sentinel-events", {
+            "event_type": f"SENTINEL_{msg_type}",
+            "system_id": self.system_id,
+            "msg_type": msg_type,
+            "severity": "CRITICAL" if "THREAT" in msg_type else "INFO",
+            "sovereign_version": SENTINEL_VERSION,
+        })
+        _eb_publish("security-events", {
+            "event_type": f"SENTINEL_{msg_type}",
+            "system": "SENTINEL",
+            "severity": "CRITICAL" if "THREAT" in msg_type else "INFO",
+        })
+        # Publish to sovereign event bus (Azure Service Bus → Teams)
+        _eb_publish("sentinel-events", {
+            "event_type": f"SENTINEL_{msg_type}",
+            "system_id": self.system_id,
+            "msg_type": msg_type,
+            "severity": "CRITICAL" if "THREAT" in msg_type else "INFO",
+            "sovereign_version": SENTINEL_VERSION,
+        })
+        _eb_publish("security-events", {
+            "event_type": f"SENTINEL_{msg_type}",
+            "system": "SENTINEL",
+            "severity": "CRITICAL" if "THREAT" in msg_type else "INFO",
+        })
