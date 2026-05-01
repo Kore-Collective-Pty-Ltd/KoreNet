@@ -1,9 +1,9 @@
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/sentinel-persona
+  repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: IfNotPresent
-  tag: 77.7.7
+  tag: 20260429-live1
 
 service:
   type: ClusterIP
