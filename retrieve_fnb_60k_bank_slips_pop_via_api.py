@@ -213,7 +213,9 @@ def call_bank_api(endpoint: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         if response.status_code >= 400:
             logger.warning("  Error body: %s", response.text[:500])
         try:
-            return response.json()
+            data = response.json()
+            data.setdefault("_http_status", response.status_code)
+            return data
         except ValueError:
             return {"status": response.status_code, "raw": response.text[:500]}
     except RequestException as e:
@@ -921,6 +923,9 @@ def main():
         if status == "CONNECTION_FAILED":
             return True
         if isinstance(status, int) and status >= 400:
+            return True
+        http_status = resp.get("_http_status")
+        if isinstance(http_status, int) and http_status >= 400:
             return True
         if resp.get("success") is False:
             return True
