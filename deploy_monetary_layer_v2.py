@@ -37,7 +37,8 @@ KORE_SOVEREIGN_V2_ADDRESS = ""   # KSOVv2 (M2) — optional wiring
 # 1_000_000 KUSD base = 1_000_000_000_000 units (6 dec)
 GENESIS_M0_AMOUNT_6DEC = 1_000_000 * 10**6
 
-ARTIFACTS_ROOT = Path(__file__).parent / "KoreNet.Blockchain" / "artifacts" / "contracts_v2"
+ARTIFACTS_ROOT  = Path(__file__).parent / "KoreNet.Blockchain" / "artifacts" / "contracts_v2"
+ADDRESSES_FILE  = Path(__file__).parent / "deployments" / "korechain-mainnet" / "v2-addresses.json"
 
 # ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -124,8 +125,23 @@ def read_policy_state(w3: Web3, controller_artifact: dict, controller_addr: str)
 # ─── Main ────────────────────────────────────────────────────────────────────
 
 def main():
-    if not KORE_STABLE_V2_ADDRESS:
-        print("[ERROR] Set KORE_STABLE_V2_ADDRESS before running.")
+    # Auto-load addresses from v2-addresses.json if constants are blank
+    stable_addr = KORE_STABLE_V2_ADDRESS
+    sov_addr    = KORE_SOVEREIGN_V2_ADDRESS
+
+    if not stable_addr or not sov_addr:
+        if ADDRESSES_FILE.exists():
+            saved = json.loads(ADDRESSES_FILE.read_text())
+            if not stable_addr:
+                stable_addr = saved.get("KoreStableV2", "")
+            if not sov_addr:
+                sov_addr    = saved.get("KoreSovereignV2", "")
+            if stable_addr or sov_addr:
+                print(f"[INFO] Loaded addresses from {ADDRESSES_FILE}")
+
+    if not stable_addr:
+        print("[ERROR] KORE_STABLE_V2_ADDRESS is not set and not found in v2-addresses.json.")
+        print("        Run: python deploy_v2_tokens.py")
         sys.exit(1)
 
     w3 = Web3(Web3.HTTPProvider(RPC_URL))
@@ -141,23 +157,30 @@ def main():
     # ── Step 1: Deploy MonetaryLayerV2 ────────────────────────────────────────
     print("\n[1/4] Deploying MonetaryLayerV2...")
     mlv2_artifact = load_artifact("MonetaryLayerV2")
-    controller_addr = deploy(w3, mlv2_artifact, DEPLOYER, KORE_STABLE_V2_ADDRESS)
+    controller_addr = deploy(w3, mlv2_artifact, DEPLOYER, stable_addr)
     print(f"      MonetaryLayerV2 deployed at: {controller_addr}")
 
     # ── Step 2: Grant CONTROLLER_ROLE on KoreStableV2 ────────────────────────
     print("\n[2/4] Granting CONTROLLER_ROLE on KoreStableV2 to MonetaryLayerV2...")
     stable_artifact = load_artifact("KoreStableV2")
-    tx_hash = grant_role(w3, stable_artifact, KORE_STABLE_V2_ADDRESS, "CONTROLLER_ROLE", controller_addr)
+    tx_hash = grant_role(w3, stable_artifact, stable_addr, "CONTROLLER_ROLE", controller_addr)
     print(f"      CONTROLLER_ROLE granted. tx={tx_hash}")
 
     # ── Step 3: Grant CONTROLLER_ROLE on KoreSovereignV2 (if configured) ─────
-    if KORE_SOVEREIGN_V2_ADDRESS:
+    if sov_addr:
         print("\n[3/4] Granting CONTROLLER_ROLE on KoreSovereignV2 to MonetaryLayerV2...")
         sov_artifact = load_artifact("KoreSovereignV2")
-        tx_hash = grant_role(w3, sov_artifact, KORE_SOVEREIGN_V2_ADDRESS, "CONTROLLER_ROLE", controller_addr)
+        tx_hash = grant_role(w3, sov_artifact, sov_addr, "CONTROLLER_ROLE", controller_addr)
         print(f"      CONTROLLER_ROLE granted. tx={tx_hash}")
     else:
         print("\n[3/4] KoreSovereignV2 address not set — skipping CONTROLLER_ROLE grant.")
+
+    # ── Persist MonetaryLayerV2 address ───────────────────────────────────────
+    if ADDRESSES_FILE.exists():
+        saved = json.loads(ADDRESSES_FILE.read_text())
+        saved["MonetaryLayerV2"] = controller_addr
+        ADDRESSES_FILE.write_text(json.dumps(saved, indent=2))
+        print(f"\n[SAVED] MonetaryLayerV2 address written to {ADDRESSES_FILE}")
 
     # ── Step 4: Seed genesis M0 reserve ──────────────────────────────────────
     print(f"\n[4/4] Seeding genesis M0 reserve: {GENESIS_M0_AMOUNT_6DEC / 1e6:,.0f} KUSD ({GENESIS_M0_AMOUNT_6DEC} raw)...")
