@@ -159,8 +159,10 @@ def _generate_superadmin_jwt(jwt_secret: str) -> str:
 
 def get_lick_headers(payload_json: str) -> Dict[str, str]:
     """Generate LICK HMAC-SHA256 + superadmin JWT authentication headers."""
-    # Production JWT secret from AKS korenet-secrets/JWT__SecretKey
-    prod_jwt_secret = "KoreNet-JWT-Secret-Key-2025-Production"
+    # Production JWT secret from env var or AKS korenet-secrets/JWT__SecretKey
+    prod_jwt_secret = os.getenv("KORENET_JWT_SECRET", "") or os.getenv(
+        "JWT__SecretKey", ""
+    )
     jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     if not jwt_token and JWT_AVAILABLE:
         jwt_token = _generate_superadmin_jwt(prod_jwt_secret)
@@ -170,11 +172,15 @@ def get_lick_headers(payload_json: str) -> Dict[str, str]:
     lick_key = os.getenv("KORE_LICK_HMAC_KEY", "") or os.getenv("LICK_HMAC_SECRET", "")
     if not lick_key:
         lick_key = os.getenv("JWT_SECRET", "")
-    if not jwt_token or not lick_key:
+    if not jwt_token:
         raise RuntimeError(
-            "Production enforcement: JWT_BEARER/JWT_SECRET and "
-            "KORE_LICK_HMAC_KEY/LICK_HMAC_SECRET are required. "
-            "No unauthenticated bank document requests allowed (fail-closed)."
+            "Production enforcement: KORENET_PROD_TOKEN or KORENET_JWT_SECRET required "
+            "for JWT auth. No unauthenticated bank document requests allowed (fail-closed)."
+        )
+    if not lick_key:
+        raise RuntimeError(
+            "Production enforcement: KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET required "
+            "for LICK signing. No unauthenticated bank document requests allowed (fail-closed)."
         )
     lick_ts = str(int(time.time()))
     canonical = payload_json + "\n" + lick_ts
@@ -202,7 +208,7 @@ def call_bank_api(endpoint: str, payload: Dict[str, Any]) -> Dict[str, Any]:
 
     logger.info("Calling %s ...", url)
     try:
-        response = requests.post(url, json=payload, headers=headers, timeout=120)
+        response = requests.post(url, data=payload_json, headers=headers, timeout=120)
         logger.info("  Response: %d", response.status_code)
         if response.status_code >= 400:
             logger.warning("  Error body: %s", response.text[:500])
@@ -281,10 +287,9 @@ def retrieve_mt103_confirmation() -> Dict[str, Any]:
 
 
 def check_service_health() -> Dict[str, Any]:
-    """Check bank documentation service health."""
+    """Check bank documentation service health (AllowAnonymous endpoint)."""
     url = f"{BANK_DOC_PATH}/health"
-    jwt_token = os.getenv("JWT_BEARER", "") or os.getenv("JWT_SECRET", "")
-    headers = {"Authorization": f"Bearer {jwt_token}"} if jwt_token else {}
+    headers: Dict[str, str] = {}
     try:
         response = requests.get(url, headers=headers, timeout=30)
         return response.json()
