@@ -128,6 +128,7 @@ _EXTERNAL_FASTAPI_ROUTER_MODULES = [
     "kip_endpoints",
     "pipeline_endpoints",
     "trade_finance_endpoints",
+    "crm_endpoints",
 ]
 
 
