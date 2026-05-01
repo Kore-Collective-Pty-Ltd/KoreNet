@@ -63,6 +63,8 @@
 !KMA.Module/**
 !KoreChain.Validators/
 !M1TokenDeployment.Module/
+!MoneySupply.Module/
+!MoneySupply.Module/**
 !AtomicSettlement.Module/
 !Sentinel.Module/
 !CoreBanking.Connectors.Module/
