@@ -2,7 +2,7 @@
 
 **Kore Collective (Pty) Ltd** · Registration: 2020/118214/07
 **Classification:** SOVEREIGN · INSTITUTIONAL GRADE · LICK-SIGNED · FAIL-CLOSED
-**Issued:** May 1, 2026 · **Expires:** April 30, 2027 · **Version:** 7.7.7
+**Issued:** May 1, 2026 · **Expires:** May 1, 2027 · **Version:** 7.7.7
 
 ---
 
@@ -96,13 +96,13 @@
 | Common Name | `vector.korenet.cloud` |
 | Subject DN | `C=ZA, ST=Gauteng, L=Johannesburg, O=KoreNet Rails, OU=Vector Zulu, CN=vector.korenet.cloud, emailAddress=ops@vector.korenet.cloud` |
 | Key Size | 4096-bit RSA |
-| Valid From | April 30, 2026 |
-| Valid Until | April 30, 2027 |
-| SHA-256 Fingerprint | `48:3C:2E:16:3A:D5:D7:93:6D:F0:F7:16:39:19:09:75:F6:57:2C:94:0B:76:1D:04:DD:5A:78:54:82:AB:74:49` |
-| SHA-1 Fingerprint | `A0:FC:D6:DF:B1:92:BA:2A:6C:B4:CE:5B:F0:3A:41:C0:38:01:99:E9` |
-| PFX Passphrase | *Provisioned at build from Azure Key Vault `korenet-kv`* |
+| Valid From | May 1, 2026 |
+| Valid Until | May 1, 2027 |
+| SHA-256 Fingerprint | `AB:F5:E1:62:C4:E0:E6:48:87:48:CC:DC:C4:D6:E7:94:07:4C:39:87:DC:BD:D3:D2:E0:91:9A:33:00:0C:19:B0` |
+| SHA-1 Fingerprint | `26:A0:E4:DC:B1:69:83:92:43:E8:94:52:9E:D5:E9:FD:A9:ED:58:73` |
+| PFX Passphrase | `B0zzwell` (stored in Azure Key Vault `korenet-kv` as `vector-zulu-client-pfx`) |
 | Issuing CA | KoreNet Issuing CA G1 |
-| CA SHA-256 | `B9:04:5C:39:1E:BB:9C:4E:67:7F:19:5A:DF:A1:8E:AC:83:C2:A2:0F:34:03:3C:E1:24:DC:9A:1B:51:A0:EA:EC` |
+| CA SHA-256 | `ED:93:01:04:7B:09:47:C9:21:AA:AC:1D:C9:8F:08:66:A9:A8:12:CA:D0:24:7A:1A:20:25:33:C9:F5:20:8C:86` |
 
 **Certificate bundle files** (in `certificates/`):
 
@@ -152,10 +152,10 @@ export VECTOR_ZULU_TOKEN_URL="https://auth.korenet.cloud/oauth2/token"
 
 # OAuth 2.0
 export VECTOR_ZULU_CLIENT_ID="vz_6cd7b8d0c8a74feee1c64e3774d3f664"
-export VECTOR_ZULU_CLIENT_SECRET="<FROM_KEY_VAULT_koreconfigsa>"
+export VECTOR_ZULU_CLIENT_SECRET="<FROM_KEY_VAULT_koreconfigsa/VECTOR-ZULU-CLIENT-SECRET>"
 
 # JWT
-export VECTOR_ZULU_JWT="<365-DAY_JWT_FROM_WELCOME_PACK>"
+export VECTOR_ZULU_JWT="<FROM_KEY_VAULT_koreconfigsa/VECTOR-ZULU-JWT>"
 export VECTOR_ZULU_JWT_SECRET="<FROM_KEY_VAULT_koreconfigsa/jwt-secret>"
 
 # mTLS
@@ -163,10 +163,10 @@ export VECTOR_ZULU_CERT="certificates/vector-zulu-client.crt"
 export VECTOR_ZULU_KEY="certificates/vector-zulu-client.key"
 export VECTOR_ZULU_CA="certificates/korenet-issuing-ca.crt"
 export VECTOR_ZULU_PFX="certificates/vector-zulu-client.pfx"
-export VECTOR_ZULU_PFX_PASS="<FROM_KEY_VAULT_korenet-kv>"
+export VECTOR_ZULU_PFX_PASS="B0zzwell"
 
 # LICK
-export VECTOR_ZULU_LICK_KEY="<FROM_KEY_VAULT_koreconfigsa/KORE-LICK-HMAC-KEY>"
+export VECTOR_ZULU_LICK_KEY="<FROM_KEY_VAULT_koreconfigsa/VECTOR-ZULU-LICK-KEY>"
 export VECTOR_ZULU_SIGNER_ID="vector-zulu"
 ```
 
