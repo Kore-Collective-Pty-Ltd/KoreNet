@@ -168,6 +168,10 @@ namespace KoreNet.API.Services
                             documentsRetrieved++;
                             auditTrail.Add($"[{DateTime.UtcNow:O}] Retrieved {docType} for {paymentId}: TXT={document.RawTextFileName}, PDF={document.BrandedPdfFileName}");
                         }
+                        catch (OperationCanceledException)
+                        {
+                            throw;
+                        }
                         catch (Exception ex)
                         {
                             documentsFailed++;
