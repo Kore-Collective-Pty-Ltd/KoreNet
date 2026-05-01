@@ -369,7 +369,7 @@ print(resp.json())
 dotnet run --project LICKCLI -- sign \
   --data '{"test":"payload"}' \
   --key-id "$KORE_LICK_HMAC_KEY" \
-  --algorithm HMACSHA512
+  --algorithm HMACSHA256
 
 # Generate dual signatures (BWM + BENJII)
 dotnet run --project LICKCLI -- dual-sign \
