@@ -1592,9 +1592,17 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    if not jwt_token:
+        jwt_token = os.getenv("JWT_SECRET", "")
     lick_key = os.getenv("KORE_LICK_HMAC_KEY", "") or os.getenv("LICK_HMAC_SECRET", "")
     if not lick_key:
         lick_key = os.environ.get("JWT_SECRET", "")
+    if not jwt_token or not lick_key:
+        raise RuntimeError(
+            "Production enforcement: JWT_BEARER/KORENET_PROD_TOKEN/JWT_SECRET and "
+            "KORE_LICK_HMAC_KEY/LICK_HMAC_SECRET are required for production rail "
+            "submission. No unauthenticated requests allowed (fail-closed)."
+        )
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
@@ -1617,7 +1625,7 @@ def submit_to_production_rail(payload):
         print(f"Production rail response: {response.status_code}")
     try:
         return response.json()
-    except (ValueError, Exception):
+    except ValueError:
         return {
             "status": response.status_code,
             "message": (
