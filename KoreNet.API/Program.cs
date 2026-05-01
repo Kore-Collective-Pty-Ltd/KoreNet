@@ -1721,6 +1721,45 @@ builder.Services.AddScoped(provider =>
     return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
 });
 builder.Services.AddScoped<IEventPublishingService, EventPublishingService>();
+
+// PRODUCTION: DatabaseService gRPC client for settlement/transaction queries
+builder.Services.AddScoped(provider =>
+{
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"]
+        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:FabricData must be configured for DatabaseService.");
+    var socketsHandler = new SocketsHttpHandler
+    {
+        PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5),
+        KeepAlivePingDelay = TimeSpan.FromSeconds(30),
+        KeepAlivePingTimeout = TimeSpan.FromSeconds(10),
+        EnableMultipleHttp2Connections = true,
+        ConnectTimeout = TimeSpan.FromSeconds(10)
+    };
+    var channel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions
+    {
+        HttpHandler = socketsHandler,
+        MaxReceiveMessageSize = 50 * 1024 * 1024,
+        MaxSendMessageSize = 50 * 1024 * 1024,
+        ThrowOperationCanceledOnCancellation = true
+    });
+    return new Korenet.Database.DatabaseService.DatabaseServiceClient(channel);
+});
+
+// PRODUCTION: BankConnector HttpClient for real bank API document retrieval
+builder.Services.AddHttpClient("BankConnector", client =>
+{
+    var bankConnectorEndpoint = Environment.GetEnvironmentVariable("BANK_CONNECTOR_ENDPOINT")
+        ?? builder.Configuration["BankConnector:BaseUrl"]
+        ?? "https://api.korenet.cloud/api/bankconnector";
+    client.BaseAddress = new Uri(bankConnectorEndpoint);
+    client.Timeout = TimeSpan.FromSeconds(60);
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
+}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+{
+    PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5),
+    ConnectTimeout = TimeSpan.FromSeconds(15)
+});
+
 builder.Services.AddScoped<global::Common.Fabric.Clients.IFabricClient>(provider =>
 {
     // Production: operation guard

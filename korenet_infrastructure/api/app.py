@@ -128,6 +128,7 @@ _EXTERNAL_FASTAPI_ROUTER_MODULES = [
     "kip_endpoints",
     "pipeline_endpoints",
     "trade_finance_endpoints",
+    "crm_endpoints",
 ]
 
 
@@ -219,7 +220,6 @@ def _include_external_fastapi_routers(app: FastAPI) -> None:
                 include_in_schema=route.include_in_schema,
                 response_class=route.response_class,
                 name=route.name,
-                callbacks=route.callbacks,
                 openapi_extra=route.openapi_extra,
                 generate_unique_id_function=route.generate_unique_id_function,
             )
