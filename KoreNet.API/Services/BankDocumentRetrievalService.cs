@@ -183,6 +183,10 @@ namespace KoreNet.API.Services
 
                     packages.Add(package);
                 }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
                 catch (Exception ex)
                 {
                     documentsFailed++;
