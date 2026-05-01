@@ -158,13 +158,23 @@ namespace KoreNet.API.Services
 
                     foreach (var docType in requestedTypes)
                     {
-                        var document = await RetrieveDocumentFromBankConnectorAsync(
-                            client, bankConnectorEndpoint, request.SenderBankCode,
-                            paymentId, paymentDetails, docType, senderBankName, ct);
+                        try
+                        {
+                            var document = await RetrieveDocumentFromBankConnectorAsync(
+                                client, bankConnectorEndpoint, request.SenderBankCode,
+                                paymentId, paymentDetails, docType, senderBankName, ct);
 
-                        package.Documents.Add(document);
-                        documentsRetrieved++;
-                        auditTrail.Add($"[{DateTime.UtcNow:O}] Retrieved {docType} for {paymentId}: TXT={document.RawTextFileName}, PDF={document.BrandedPdfFileName}");
+                            package.Documents.Add(document);
+                            documentsRetrieved++;
+                            auditTrail.Add($"[{DateTime.UtcNow:O}] Retrieved {docType} for {paymentId}: TXT={document.RawTextFileName}, PDF={document.BrandedPdfFileName}");
+                        }
+                        catch (Exception ex)
+                        {
+                            documentsFailed++;
+                            _logger.LogWarning(ex, "Failed to retrieve {DocType} for payment {PaymentId}", docType, paymentId);
+                            errors.Add($"Payment {paymentId}: {docType} retrieval failed — {ex.Message}");
+                            auditTrail.Add($"[{DateTime.UtcNow:O}] FAILED: {docType} for {paymentId} — {ex.Message}");
+                        }
                     }
 
                     packages.Add(package);
@@ -294,7 +304,6 @@ namespace KoreNet.API.Services
             };
 
             var payloadJson = JsonSerializer.Serialize(requestPayload);
-            var content = new StringContent(payloadJson, Encoding.UTF8, "application/json");
 
             // Retrieve raw text document with retry
             byte[] rawTextBytes = await ExecuteWithRetryAsync(async () =>
@@ -427,7 +436,7 @@ namespace KoreNet.API.Services
                 var grpcResponse = await _databaseClient.ListTransactionsAsync(
                     new ListTransactionsRequest
                     {
-                        StatusFilter = batchId,
+                        ReferenceFilter = batchId,
                         Limit = 1000
                     },
                     cancellationToken: ct);
@@ -447,7 +456,7 @@ namespace KoreNet.API.Services
                 var grpcResponse = await _databaseClient.ListTransactionsAsync(
                     new ListTransactionsRequest
                     {
-                        StatusFilter = remediationId,
+                        ReferenceFilter = remediationId,
                         Limit = 1000
                     },
                     cancellationToken: ct);
@@ -481,10 +490,14 @@ namespace KoreNet.API.Services
                     lastException = ex;
                     _logger.LogWarning(ex, "gRPC call failed for {Operation} (attempt {Attempt}/{MaxRetries})", operationName, attempt, MaxRetries);
                 }
-                catch (HttpRequestException ex)
+                catch (HttpRequestException ex) when (ex.StatusCode == null || (int)ex.StatusCode >= 500)
                 {
                     lastException = ex;
                     _logger.LogWarning(ex, "HTTP call failed for {Operation} (attempt {Attempt}/{MaxRetries})", operationName, attempt, MaxRetries);
+                }
+                catch (HttpRequestException)
+                {
+                    throw; // 4xx client errors are not retriable
                 }
                 catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
                 {
