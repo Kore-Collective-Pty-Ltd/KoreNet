@@ -1370,9 +1370,15 @@ class CRMManager:
         self._get_contact_or_raise(contact_id)
         results: List[ContactRelationship] = []
         for rel in self._relationships.values():
-            if direction in ("all", "outgoing") and rel.source_contact_id == contact_id:
+            if (
+                direction in ("all", "outgoing")
+                and rel.source_contact_id == contact_id
+            ):
                 results.append(rel)
-            if direction in ("all", "incoming") and rel.target_contact_id == contact_id:
+            elif (
+                direction in ("all", "incoming")
+                and rel.target_contact_id == contact_id
+            ):
                 results.append(rel)
         return results
 
