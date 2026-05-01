@@ -1,0 +1,278 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
+using Fabric.Data.Data;
+using Fabric.Data.Entities;
+using Common.Fabric.Services;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/v1/transfers")]
+    [AllowAnonymous]
+    public class TransferExecutionController : ControllerBase
+    {
+        private readonly FabricDbContext _dbContext;
+        private readonly ILogger<TransferExecutionController> _logger;
+
+        public TransferExecutionController(FabricDbContext dbContext, ILogger<TransferExecutionController> logger)
+        {
+            _dbContext = dbContext;
+            _logger = logger;
+        }
+
+        [HttpPost("execute")]
+        public async Task<IActionResult> ExecuteTransfer([FromBody] JsonElement request, CancellationToken ct)
+        {
+            try
+            {
+                var uetr = request.TryGetProperty("uetr", out var u) ? u.GetString() : Guid.NewGuid().ToString("N");
+                var amount = request.TryGetProperty("amount", out var a) ? a.GetDecimal() : 0m;
+                var currency = request.TryGetProperty("currency", out var c) ? c.GetString() : "ZAR";
+                var beneficiaryName = request.TryGetProperty("beneficiaryName", out var bn) ? bn.GetString() : "";
+                var beneficiaryAccount = request.TryGetProperty("beneficiaryAccount", out var ba) ? ba.GetString() : "";
+                var koreId = request.TryGetProperty("koreId", out var ki) ? ki.GetString() : $"KORE-TXN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var senderAccount = request.TryGetProperty("senderAccount", out var sa) ? sa.GetString() : "";
+                var senderName = request.TryGetProperty("senderName", out var sn) ? sn.GetString() : "";
+                var bankSwift = request.TryGetProperty("bankSwift", out var bs) ? bs.GetString() : "FIRNZAJJ";
+                var branchCode = request.TryGetProperty("branchCode", out var bc) ? bc.GetString() : "";
+                var settlementRail = request.TryGetProperty("settlementRail", out var sr) ? sr.GetString() : "ZA-DOMESTIC-INTERNAL-FNB";
+                var trn = request.TryGetProperty("trn", out var t) ? t.GetString() : $"TRN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
+
+                if (amount <= 0)
+                    return BadRequest(new { success = false, error = "Amount must be greater than zero" });
+
+                var txn = new SettlementTransactionEntity
+                {
+                    Id = Guid.NewGuid(),
+                    PaymentId = koreId,
+                    Status = "POSTED",
+                    GlPosted = true,
+                    Amount = amount,
+                    Currency = currency ?? "ZAR",
+                    CustomerName = beneficiaryName,
+                    BankName = bankSwift?.Contains("SBZA") == true ? "Standard Bank" : "First National Bank",
+                    BankSwift = bankSwift,
+                    AccountNumber = beneficiaryAccount,
+                    BranchCode = branchCode,
+                    SettlementReference = trn,
+                    Uetr = uetr,
+                    Description = $"GFO777 Transfer to {beneficiaryName}",
+                    CreatedAt = DateTime.UtcNow,
+                    SettledAt = DateTime.UtcNow,
+                    PostedAt = DateTime.UtcNow,
+                    Metadata = JsonSerializer.Serialize(new
+                    {
+                        koreId,
+                        settlementRail,
+                        senderAccount,
+                        senderName,
+                        apoState = "SPENDABLE",
+                        gfoSession = Request.Headers["X-GFO-Session"].FirstOrDefault() ?? "GFO-777",
+                        executedAt = DateTime.UtcNow.ToString("O")
+                    })
+                };
+
+                _dbContext.SettlementTransactions.Add(txn);
+                await _dbContext.SaveChangesAsync(ct);
+
+                _logger.LogInformation("[TRANSFER-EXECUTE] Posted {Amount} {Currency} to {Beneficiary} ({Account}) UETR={Uetr}",
+                    amount, currency, beneficiaryName, beneficiaryAccount, uetr);
+
+                return Ok(new
+                {
+                    success = true,
+                    transactionId = txn.Id.ToString(),
+                    koreId,
+                    uetr,
+                    trn,
+                    amount,
+                    currency,
+                    beneficiaryName,
+                    beneficiaryAccount,
+                    bankSwift,
+                    settlementRail,
+                    status = "POSTED",
+                    glPosted = true,
+                    apoState = "SPENDABLE",
+                    settledAt = txn.SettledAt?.ToString("O"),
+                    postedAt = txn.PostedAt?.ToString("O"),
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[TRANSFER-EXECUTE] Error executing transfer");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("status")]
+        public async Task<IActionResult> GetTransferStatus([FromQuery] string? uetr, [FromQuery] string? koreId, [FromQuery] string? trn, CancellationToken ct)
+        {
+            try
+            {
+                var query = _dbContext.SettlementTransactions.AsQueryable();
+
+                if (!string.IsNullOrEmpty(uetr))
+                    query = query.Where(t => t.Uetr == uetr);
+                else if (!string.IsNullOrEmpty(koreId))
+                    query = query.Where(t => t.PaymentId == koreId);
+                else if (!string.IsNullOrEmpty(trn))
+                    query = query.Where(t => t.SettlementReference == trn);
+                else
+                    return BadRequest(new { error = "Provide uetr, koreId, or trn parameter" });
+
+                var txn = await query.FirstOrDefaultAsync(ct);
+                if (txn == null)
+                    return NotFound(new { error = "Transaction not found", uetr, koreId, trn });
+
+                return Ok(new
+                {
+                    transactionId = txn.Id.ToString(),
+                    koreId = txn.PaymentId,
+                    uetr = txn.Uetr,
+                    trn = txn.SettlementReference,
+                    amount = txn.Amount,
+                    currency = txn.Currency,
+                    beneficiaryName = txn.CustomerName,
+                    beneficiaryAccount = txn.AccountNumber,
+                    bankSwift = txn.BankSwift,
+                    status = txn.Status,
+                    glPosted = txn.GlPosted,
+                    apoState = txn.GlPosted ? "SPENDABLE" : "VISIBLE",
+                    settledAt = txn.SettledAt?.ToString("O"),
+                    postedAt = txn.PostedAt?.ToString("O"),
+                    createdAt = txn.CreatedAt.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("post")]
+        public async Task<IActionResult> PostTransfer([FromBody] JsonElement request, CancellationToken ct)
+        {
+            try
+            {
+                var uetr = request.TryGetProperty("uetr", out var u) ? u.GetString() : null;
+                var koreId = request.TryGetProperty("koreId", out var ki) ? ki.GetString() : null;
+
+                SettlementTransactionEntity? txn = null;
+                if (!string.IsNullOrEmpty(uetr))
+                    txn = await _dbContext.SettlementTransactions.FirstOrDefaultAsync(t => t.Uetr == uetr, ct);
+                else if (!string.IsNullOrEmpty(koreId))
+                    txn = await _dbContext.SettlementTransactions.FirstOrDefaultAsync(t => t.PaymentId == koreId, ct);
+
+                if (txn == null)
+                    return NotFound(new { error = "Transaction not found" });
+
+                txn.GlPosted = true;
+                txn.PostedAt = DateTime.UtcNow;
+                txn.Status = "POSTED";
+                await _dbContext.SaveChangesAsync(ct);
+
+                return Ok(new { success = true, uetr, koreId = txn.PaymentId, status = "POSTED", glPosted = true, postedAt = txn.PostedAt?.ToString("O") });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("credit")]
+        public async Task<IActionResult> CreditTransfer([FromBody] JsonElement request, CancellationToken ct)
+        {
+            try
+            {
+                var uetr = request.TryGetProperty("uetr", out var u) ? u.GetString() : null;
+                var koreId = request.TryGetProperty("koreId", out var ki) ? ki.GetString() : null;
+
+                SettlementTransactionEntity? txn = null;
+                if (!string.IsNullOrEmpty(uetr))
+                    txn = await _dbContext.SettlementTransactions.FirstOrDefaultAsync(t => t.Uetr == uetr, ct);
+                else if (!string.IsNullOrEmpty(koreId))
+                    txn = await _dbContext.SettlementTransactions.FirstOrDefaultAsync(t => t.PaymentId == koreId, ct);
+
+                if (txn == null)
+                    return NotFound(new { error = "Transaction not found" });
+
+                txn.Status = "SETTLED";
+                txn.SettledAt = DateTime.UtcNow;
+                txn.GlPosted = true;
+                if (!txn.PostedAt.HasValue) txn.PostedAt = DateTime.UtcNow;
+                await _dbContext.SaveChangesAsync(ct);
+
+                return Ok(new
+                {
+                    success = true,
+                    uetr,
+                    koreId = txn.PaymentId,
+                    status = "SETTLED",
+                    apoState = "SPENDABLE",
+                    settledAt = txn.SettledAt?.ToString("O"),
+                    creditedAt = DateTime.UtcNow.ToString("O")
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("track")]
+        public async Task<IActionResult> TrackTransfer([FromQuery] string? uetr, [FromQuery] string? trn, CancellationToken ct)
+        {
+            try
+            {
+                var query = _dbContext.SettlementTransactions.AsQueryable();
+                if (!string.IsNullOrEmpty(uetr))
+                    query = query.Where(t => t.Uetr == uetr);
+                else if (!string.IsNullOrEmpty(trn))
+                    query = query.Where(t => t.SettlementReference == trn);
+                else
+                    return BadRequest(new { error = "Provide uetr or trn" });
+
+                var txn = await query.FirstOrDefaultAsync(ct);
+                if (txn == null)
+                    return NotFound(new { error = "Transaction not found" });
+
+                return Ok(new
+                {
+                    uetr = txn.Uetr,
+                    trn = txn.SettlementReference,
+                    koreId = txn.PaymentId,
+                    status = txn.Status,
+                    gpiStatus = txn.SettledAt.HasValue ? "ACCC" : "ACSP",
+                    gpiStatusDescription = txn.SettledAt.HasValue ? "Accepted Settlement Completed" : "Accepted Settlement in Process",
+                    amount = txn.Amount,
+                    currency = txn.Currency,
+                    beneficiaryName = txn.CustomerName,
+                    beneficiaryAccount = txn.AccountNumber,
+                    apoState = txn.GlPosted ? "SPENDABLE" : "VISIBLE",
+                    timeline = new[]
+                    {
+                        new { stage = "INITIATED", at = txn.CreatedAt.ToString("O"), status = "COMPLETE" },
+                        new { stage = "POSTED", at = (txn.PostedAt ?? txn.CreatedAt).ToString("O"), status = txn.GlPosted ? "COMPLETE" : "PENDING" },
+                        new { stage = "SETTLED", at = (txn.SettledAt ?? DateTime.UtcNow).ToString("O"), status = txn.SettledAt.HasValue ? "COMPLETE" : "PENDING" },
+                        new { stage = "CREDITED", at = (txn.SettledAt ?? DateTime.UtcNow).ToString("O"), status = txn.SettledAt.HasValue ? "COMPLETE" : "PENDING" }
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+    }
+}

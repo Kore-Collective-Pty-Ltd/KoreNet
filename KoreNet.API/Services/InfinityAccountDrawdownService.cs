@@ -1,8 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
+using global::Common.Fabric.Messaging;
 using global::Common.Fabric.Security;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
@@ -22,17 +27,25 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<InfinityAccountDrawdownService> _logger;
         private readonly IEncryptionService _encryption;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IKoreEventHubPublisher _eventHub;
+
+        private const int MaxRetries = 3;
 
         public InfinityAccountDrawdownService(
             IVaultWithdrawalService vaultWithdrawal,
             IAuditTrail auditTrail,
             ILogger<InfinityAccountDrawdownService> logger,
-            IEncryptionService encryption)
+            IEncryptionService encryption,
+            IHttpClientFactory httpClientFactory,
+            IKoreEventHubPublisher eventHub)
         {
             _vaultWithdrawal = vaultWithdrawal;
             _auditTrail = auditTrail;
             _logger = logger;
             _encryption = encryption;
+            _httpClientFactory = httpClientFactory;
+            _eventHub = eventHub;
         }
 
         public async Task<InfinityDrawdownResult> ExecuteMultiCurrencyDrawdownAsync(
@@ -85,11 +98,40 @@ namespace KoreNet.API.Services
                     timestamp = DateTime.UtcNow
                 });
 
+                await _eventHub.SendAsync(
+                    "settlement-events",
+                    drawdownId,
+                    JsonSerializer.Serialize(new
+                    {
+                        drawdownId,
+                        infinityAccountId,
+                        success = result.Success,
+                        successfulDrawdowns = result.Drawdowns.FindAll(d => d.Success).Count,
+                        totalDrawdowns = result.Drawdowns.Count,
+                        processingTimeSecs = result.TotalProcessingTime,
+                        completedAt = result.CompletedTime
+                    }),
+                    CancellationToken.None);
+
                 return result;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Infinity account drawdown failed: {DrawdownId}", drawdownId);
+
+                await _eventHub.SendAsync(
+                    "settlement-events",
+                    drawdownId,
+                    JsonSerializer.Serialize(new
+                    {
+                        drawdownId,
+                        infinityAccountId,
+                        success = false,
+                        error = ex.Message,
+                        failedAt = DateTime.UtcNow
+                    }),
+                    CancellationToken.None).ConfigureAwait(false);
+
                 throw;
             }
         }
@@ -195,17 +237,78 @@ namespace KoreNet.API.Services
 
         private async Task<DrawdownTransactionResult> ExecuteFxBridgeDrawdownInternalAsync(CurrencyDrawdown drawdown)
         {
-            await Task.CompletedTask;
-            return new DrawdownTransactionResult
+            var transactionId = $"FX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var result = new DrawdownTransactionResult
             {
-                TransactionId = $"FX-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                TransactionId = transactionId,
                 Currency = drawdown.Currency,
                 Amount = drawdown.Amount,
                 DestinationAddress = drawdown.DestinationAddress,
-                Success = true,
-                Status = "COMPLETED_VIA_FX_BRIDGE",
-                CompletedTime = DateTime.UtcNow
+                StartTime = DateTime.UtcNow
             };
+
+            var requestPayload = JsonSerializer.Serialize(new
+            {
+                transactionId,
+                currency = drawdown.Currency,
+                amount = drawdown.Amount,
+                destinationAccount = drawdown.DestinationAddress,
+                network = drawdown.Network,
+                transferType = "FIAT_DRAWDOWN",
+                settlementType = "T0",
+                idempotencyKey = transactionId
+            });
+
+            Exception? lastException = null;
+            for (int attempt = 1; attempt <= MaxRetries; attempt++)
+            {
+                try
+                {
+                    var client = _httpClientFactory.CreateClient("FxBridge");
+                    var content = new StringContent(requestPayload, Encoding.UTF8, "application/json");
+                    var response = await client.PostAsync("drawdown/execute", content);
+
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        var errorBody = await response.Content.ReadAsStringAsync();
+                        throw new InvalidOperationException(
+                            $"FX bridge rejected {drawdown.Currency} drawdown {transactionId}: HTTP {(int)response.StatusCode} — {errorBody}");
+                    }
+
+                    var responseBody = await response.Content.ReadAsStringAsync();
+                    using var doc = JsonDocument.Parse(responseBody);
+                    var root = doc.RootElement;
+
+                    result.Success = true;
+                    result.TransactionHash = root.TryGetProperty("transactionHash", out var txHash) ? txHash.GetString() ?? transactionId : transactionId;
+                    result.Status = root.TryGetProperty("status", out var status) ? status.GetString() ?? "COMPLETED" : "COMPLETED";
+                    result.CompletedTime = DateTime.UtcNow;
+
+                    _logger.LogInformation("FX bridge drawdown succeeded: {TransactionId} {Currency} {Amount}",
+                        transactionId, drawdown.Currency, drawdown.Amount);
+                    return result;
+                }
+                catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException || ex is InvalidOperationException)
+                {
+                    lastException = ex;
+                    _logger.LogWarning(ex, "FX bridge drawdown attempt {Attempt}/{MaxRetries} failed for {Currency} {Amount}",
+                        attempt, MaxRetries, drawdown.Currency, drawdown.Amount);
+
+                    if (attempt < MaxRetries)
+                    {
+                        var delay = TimeSpan.FromSeconds(Math.Pow(2, attempt - 1)); // 1s, 2s, 4s
+                        await Task.Delay(delay);
+                    }
+                }
+            }
+
+            result.Success = false;
+            result.Error = lastException?.Message ?? "FX bridge drawdown failed after all retries";
+            result.CompletedTime = DateTime.UtcNow;
+
+            throw new InvalidOperationException(
+                $"FX bridge drawdown failed after {MaxRetries} attempts for {drawdown.Currency} {drawdown.Amount}: {lastException?.Message}",
+                lastException);
         }
     }
 

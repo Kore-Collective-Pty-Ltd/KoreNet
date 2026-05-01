@@ -118,6 +118,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
+            - name: Azure__Storage__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: Azure__Storage__ConnectionString
           {{- end }}
           volumeMounts:
             - name: krpt-config

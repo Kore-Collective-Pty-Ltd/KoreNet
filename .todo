@@ -41,6 +41,27 @@
       "category": "Blocked",
       "dueDate": null,
       "completed": false
+    },
+    {
+      "id": "1777447342551i6sru",
+      "title": "Review blocked/reverted work in docs/whitepapers/courses/korechain-dlt/mesh-transport/architect/06-instructor-guide.md",
+      "category": "Blocked",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1777447343666n20d5r",
+      "title": "Review blocked/reverted work in docs/whitepapers/courses/korechain-dlt/mesh-transport/architect/04-mock-exam.md",
+      "category": "Blocked",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1777447344728hm5c8k",
+      "title": "Review blocked/reverted work in docs/whitepapers/courses/korechain-dlt/mesh-transport/architect/05-case-scenarios.md",
+      "category": "Blocked",
+      "dueDate": null,
+      "completed": false
     }
   ]
 }

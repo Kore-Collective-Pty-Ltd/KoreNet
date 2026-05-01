@@ -200,3 +200,25 @@ clientCertificates:
       - key encipherment
     role: "superadmin"
     accessLevel: "SUPER_ADMIN_ELEVATED"
+
+  - name: "vector-zulu-mtls"
+    secretName: "vector-zulu-mtls-cert"
+    commonName: "vector.korenet.cloud"
+    emailAddresses:
+      - "ops@vector.korenet.cloud"
+    dnsNames:
+      - "vector.korenet.cloud"
+      - "*.korenet.cloud"
+      - "korenet.cloud"
+    duration: "8760h"
+    renewBefore: "720h"
+    usages:
+      - client auth
+      - digital signature
+      - key encipherment
+    role: "superadmin"
+    accessLevel: "TENANT_SUPERADMIN"
+    tenantId: "vector-zulu"
+    ipAddresses:
+      - "172.58.51.253"
+      - "63.245.138.38"

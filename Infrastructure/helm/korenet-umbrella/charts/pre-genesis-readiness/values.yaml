@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/pre-genesis-readiness
-  tag: 7.7.7
+  tag: 20260429-live1
   pullPolicy: Always
 serviceAccount:
   create: false

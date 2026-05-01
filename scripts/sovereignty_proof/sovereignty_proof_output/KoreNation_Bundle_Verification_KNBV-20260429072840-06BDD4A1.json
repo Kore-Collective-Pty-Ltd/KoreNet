@@ -1,0 +1,139 @@
+{
+  "cert_id": "KNBV-20260429072840-06BDD4A1",
+  "filename": "KoreNation_Bundle_Verification_KNBV-20260429072840-06BDD4A1.pdf",
+  "issued_at": "2026-04-29T07:28:40.523297+00:00",
+  "overall": "PASS",
+  "n_checked": 10,
+  "n_pass": 10,
+  "n_fail": 0,
+  "sha256": "a99c3f4cd34e74ab27fc3bb125a3a0df189e295d180e2959f29caa7f70c101d6",
+  "lick_hash": "e7f2ac501c9177d538a31ac84ca366c1b863b777c411959277f976fea7af5a13",
+  "checks": [
+    {
+      "filename": "KoreNation_Compliance_Attestation_KCSA-20260427235144-63E507D9.pdf",
+      "doc_type": "Sovereignty Proof",
+      "label": "Compliance Attestation",
+      "file_found": true,
+      "sha256_ok": true,
+      "lick_ok": true,
+      "status": "PASS",
+      "actual_sha256": "ff82ab4774c24401fb07ff59ca3adfa7b813411df98900e19f92c18567d67e8a",
+      "actual_lick": "300e974ee2ded65dc787174cd0a90edfbc81b24cd6e6eee929acc017dd6a285c",
+      "notes": []
+    },
+    {
+      "filename": "KoreNation_Self_Sovereign_Declaration_KSSD-20260427235144-A109B0F1.pdf",
+      "doc_type": "Sovereignty Proof",
+      "label": "Self-Sovereign Declaration",
+      "file_found": true,
+      "sha256_ok": true,
+      "lick_ok": true,
+      "status": "PASS",
+      "actual_sha256": "51bca0a0b2526957f308fd144dd5f0da18ae0cafcf108f26b55e338c0249adab",
+      "actual_lick": "e7a1e56154c8c2e656cbeb7b394195ae649d64b09acaa0c02dce778b17c13489",
+      "notes": []
+    },
+    {
+      "filename": "KoreNation_Technical_Sovereignty_Audit_KTSA-20260427235145-DDD9DCA7.pdf",
+      "doc_type": "Sovereignty Proof",
+      "label": "Technical Sovereignty Audit",
+      "file_found": true,
+      "sha256_ok": true,
+      "lick_ok": true,
+      "status": "PASS",
+      "actual_sha256": "6a65c4a6769143cfee40f60c84af5132d410ab8ccd6dac0ceba28f11e2bb2c3f",
+      "actual_lick": "6bbb15aa20627ac404fc1dbded9b26bd3b30d809bf4b166aefc1a0bba8f3c0c2",
+      "notes": []
+    },
+    {
+      "filename": "KoreNation_Notarisation_KNC-20260428034847-FFA87EDE.pdf",
+      "doc_type": "Notarisation Certificate",
+      "label": "Compliance Attestation",
+      "file_found": true,
+      "sha256_ok": true,
+      "lick_ok": true,
+      "status": "PASS",
+      "actual_sha256": "49e060a399167e1563404a971076d82254c1a1fd63255771d47c32c566160bc3",
+      "actual_lick": "eca9876fb45f880f9f8233745f41d1614e75a678f1db2e03f2807a7925e086e9",
+      "notes": []
+    },
+    {
+      "filename": "KoreNation_Apostille_KAP-20260428034847-5235C19C.pdf",
+      "doc_type": "Apostille Certificate",
+      "label": "Compliance Attestation",
+      "file_found": true,
+      "sha256_ok": true,
+      "lick_ok": true,
+      "status": "PASS",
+      "actual_sha256": "50f6e086a970c7048e4785c4ccb1720ddb064dcd4d40ec405fa2046ceb3f8630",
+      "actual_lick": "b0ae85e42efeb5a800f01b21eac5fe7f936a572675a43cfb1eeee4cfc0d2ff0a",
+      "notes": []
+    },
+    {
+      "filename": "KoreNation_Notarisation_KNC-20260428034848-291F24BA.pdf",
+      "doc_type": "Notarisation Certificate",
+      "label": "Self-Sovereign Declaration",
+      "file_found": true,
+      "sha256_ok": true,
+      "lick_ok": true,
+      "status": "PASS",
+      "actual_sha256": "0f4a9aec84932dca7454eebc1fad1c67fdfb12c990d591b869795f56f4f3b301",
+      "actual_lick": "16c6e3753ba54baf5d8061808f3c3a2a469033becd0084fc0b17d3759dbd7856",
+      "notes": []
+    },
+    {
+      "filename": "KoreNation_Apostille_KAP-20260428034848-13014C1E.pdf",
+      "doc_type": "Apostille Certificate",
+      "label": "Self-Sovereign Declaration",
+      "file_found": true,
+      "sha256_ok": true,
+      "lick_ok": true,
+      "status": "PASS",
+      "actual_sha256": "9fd91648eebe1b20b537e822624cd3a1b735cadae4b3c1e907f4ffd869273387",
+      "actual_lick": "eefc471b785a1eaa84414e90363e34207b7d8ae93422cc5751575994ddfac77a",
+      "notes": []
+    },
+    {
+      "filename": "KoreNation_Notarisation_KNC-20260428034848-4605CA5F.pdf",
+      "doc_type": "Notarisation Certificate",
+      "label": "Technical Sovereignty Audit",
+      "file_found": true,
+      "sha256_ok": true,
+      "lick_ok": true,
+      "status": "PASS",
+      "actual_sha256": "1d2def0a516d120efa712d93c9f4943d28c71299da1b339ad639bf53d940c59f",
+      "actual_lick": "04cb4ab8e114d882915619d6995dd66722f5ad0df2ccb78bcba434026df7ac10",
+      "notes": []
+    },
+    {
+      "filename": "KoreNation_Apostille_KAP-20260428034849-845C1301.pdf",
+      "doc_type": "Apostille Certificate",
+      "label": "Technical Sovereignty Audit",
+      "file_found": true,
+      "sha256_ok": true,
+      "lick_ok": true,
+      "status": "PASS",
+      "actual_sha256": "11759fd26e29d9e31c7a8cf734e5e4a1fb9931f597dfc9c0bb7583d18972a488",
+      "actual_lick": "462e5d4d9674e5a7de139c995f249c4bdc49cb1492d2b7c60c32680b97971918",
+      "notes": []
+    },
+    {
+      "filename": "KoreNation_Sovereign_Bundle_Cover_KNSB-20260429022231-ADB35DE7.pdf",
+      "doc_type": "Bundle Cover",
+      "label": "Sovereign Bundle Cover",
+      "file_found": true,
+      "sha256_ok": true,
+      "lick_ok": true,
+      "status": "PASS",
+      "actual_sha256": "5c623e68c1d8ee4e3188c9e0bfc44377f04d4570ba559cc64a6b3a19384b2354",
+      "actual_lick": "54f0154fbbecf7c66597f06999323b8abc8bffc15ad21d1c0579dc790c880335",
+      "notes": []
+    }
+  ],
+  "lick_attestation": {
+    "signature": "OUc7jAQD8W0JEr5rzaMAJP0TWCZJmgi/SYWeDu5cTnQ=",
+    "signed_at": "2026-04-29T07:28:40.990345Z",
+    "digest": "2cf757563ac5ac3e2b9c362c29a06979d87b75eca8e8db9403d8998490fca88c",
+    "sign_method": "hmac-sha256-lick-v7"
+  }
+}

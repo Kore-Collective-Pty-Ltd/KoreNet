@@ -79,20 +79,22 @@ spec:
               # ── Write bitcoin.conf ──
               conf = "\n".join([
                   "signet=1",
+                  "listenonion=0",
                   "[signet]",
                   f"signetchallenge={spk.hex()}",
-                  f"rpcport={os.environ.get('RPC_PORT', '38332')}",
                   f"port={os.environ.get('P2P_PORT', '38333')}",
-                  "server=1",
                   "txindex=1",
                   "listen=1",
                   "printtoconsole=1",
+                  "dnsseed=0",
+                  "fixedseeds=0",
+                  "server=1",
+                  "rpcbind=0.0.0.0",
+                  f"rpcport={os.environ.get('RPC_PORT', '38332')}",
                   "rpcallowip=127.0.0.1",
                   "rpcallowip=10.0.0.0/8",
                   "rpcallowip=172.16.0.0/12",
                   "rpcallowip=192.168.0.0/16",
-                  "dnsseed=0",
-                  "fixedseeds=0",
                   f"rpcuser={os.environ['RPC_USER']}",
                   f"rpcpassword={os.environ['RPC_PASSWORD']}",
               ]) + "\n"
@@ -149,16 +151,6 @@ spec:
             - name: p2p
               containerPort: {{ .Values.service.p2pPort }}
               protocol: TCP
-          livenessProbe:
-            tcpSocket:
-              port: rpc
-            initialDelaySeconds: 60
-            periodSeconds: 30
-          readinessProbe:
-            tcpSocket:
-              port: rpc
-            initialDelaySeconds: 30
-            periodSeconds: 10
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:

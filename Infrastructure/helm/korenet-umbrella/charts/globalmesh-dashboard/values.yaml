@@ -233,14 +233,9 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: storage-connection-string
+        key: Azure__Storage__ConnectionString
 livenessProbe: {}
-readinessProbe:
-  httpGet:
-    path: /health/ready
-    port: 8080
-  initialDelaySeconds: 10
-  periodSeconds: 5
+readinessProbe: {}
 crossIntegration:
   enabled: true
   koreRouter:

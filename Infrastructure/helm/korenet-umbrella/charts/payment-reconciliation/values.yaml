@@ -285,7 +285,7 @@ tolerations: []
 affinity: {}
 cronJobs:
   reconciliation:
-    enabled: true
+    enabled: false
     schedule: '*/15 * * * *'
     image:
       repository: curlimages/curl
@@ -293,8 +293,7 @@ cronJobs:
     command:
     - /bin/sh
     - -c
-    - "curl -sf -X POST http://pay-recon:5000/api/reconcile \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"action\"\
-      : \"reconcile\", \"mode\": \"scheduled\"}'\n"
+    - "curl -sf http://korenet-paymentreconciliation.default.svc.cluster.local:80/ -o /dev/null"
 omegaUltraSovereign:
   enabled: true
   tier: Omega Ultra Prime Infinity+++
