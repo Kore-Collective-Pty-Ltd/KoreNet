@@ -213,7 +213,9 @@ def call_bank_api(endpoint: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         if response.status_code >= 400:
             logger.warning("  Error body: %s", response.text[:500])
         try:
-            return response.json()
+            data = response.json()
+            data.setdefault("_http_status", response.status_code)
+            return data
         except ValueError:
             return {"status": response.status_code, "raw": response.text[:500]}
     except RequestException as e:
@@ -913,11 +915,23 @@ def main():
         "wire_confirmation": wire_response,
         "mt103_confirmation": mt103_response,
     }
-    failed = [
-        name
-        for name, resp in all_responses.items()
-        if resp.get("error") or resp.get("status") == "CONNECTION_FAILED"
-    ]
+
+    def _is_failed(resp: Dict[str, Any]) -> bool:
+        if resp.get("error"):
+            return True
+        status = resp.get("status")
+        if status == "CONNECTION_FAILED":
+            return True
+        if isinstance(status, int) and status >= 400:
+            return True
+        http_status = resp.get("_http_status")
+        if isinstance(http_status, int) and http_status >= 400:
+            return True
+        if resp.get("success") is False:
+            return True
+        return False
+
+    failed = [name for name, resp in all_responses.items() if _is_failed(resp)]
     if failed:
         logger.error(
             "API calls failed for: %s — aborting PDF generation (fail-closed)",
