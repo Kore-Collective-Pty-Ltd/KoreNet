@@ -75,7 +75,7 @@ SIGNER_ID = os.environ.get("VECTOR_ZULU_SIGNER_ID", "vector-zulu")
 
 
 def _lick_key_bytes() -> bytes:
-    """Decode the LICK HMAC key from base64 (or fall back to UTF-8)."""
+    """Decode the LICK HMAC key from base64. Aborts on invalid encoding."""
     if not LICK_KEY_B64:
         print(
             "FAIL-CLOSED: No LICK HMAC key configured. "
@@ -87,11 +87,11 @@ def _lick_key_bytes() -> bytes:
         return base64.b64decode(LICK_KEY_B64, validate=True)
     except Exception:
         print(
-            "WARNING: LICK key is not valid base64; falling back to raw UTF-8 encoding. "
+            "FAIL-CLOSED: LICK key is not valid base64. "
             "Verify KORE-LICK-HMAC-KEY in Key Vault is base64-encoded.",
             file=sys.stderr,
         )
-        return LICK_KEY_B64.encode("utf-8")
+        sys.exit(1)
 
 
 def canonicalize(payload: str) -> str:
