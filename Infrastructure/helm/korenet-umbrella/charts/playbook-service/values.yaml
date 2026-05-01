@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/playbook-service
-  tag: 77.7.7
+  repository: korenetsacr.azurecr.io/korenet-api
+  tag: 20260429-live1
   pullPolicy: Always
 service:
   type: ClusterIP
