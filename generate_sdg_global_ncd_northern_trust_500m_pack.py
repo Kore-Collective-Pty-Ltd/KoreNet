@@ -261,7 +261,9 @@ for cfg in NCD_CONFIGS:
     # 5-year semi-annual = 10 coupon periods; 10th coupon paid at maturity
     cfg["num_coupon_periods"] = cfg["term_years"] * 2
     cfg["maturity_value"] = cfg["principal"] + cfg["semi_annual_interest"]
-    cfg["total_lifetime_proceeds"] = cfg["principal"] + interest_amount
+    cfg["total_lifetime_proceeds"] = (
+        cfg["principal"] + cfg["semi_annual_interest"] * cfg["num_coupon_periods"]
+    )
     cfg["interest_rate_display"] = f"{cfg['interest_rate']}% p.a. (ACT/360)"
     cfg["coupon_frequency_display"] = "Semi-Annual (every 6 months)"
 
@@ -1028,17 +1030,13 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip, 
     )
     add_key_value(
         doc,
-        (
-            f"Interest Amount ({ncd_cfg['term_years']} Years)"
-            if ncd_cfg.get("term_years", 0) > 0
-            else f"Interest Amount ({ncd_cfg['term_days']} Days)"
-        ),
-        f"{ncd_cfg['currency']} {float(ncd_cfg['total_interest']):,.2f}",
+        "Semi-Annual Coupon Payment",
+        f"{ncd_cfg['currency']} {float(ncd_cfg['semi_annual_interest']):,.2f}",
     )
     add_key_value(
         doc,
-        "Semi-Annual Coupon Payment",
-        f"{ncd_cfg['currency']} {float(ncd_cfg['semi_annual_interest']):,.2f}",
+        f"Number of Coupon Periods",
+        f"{ncd_cfg['num_coupon_periods']} ({ncd_cfg['term_years']} years, every 6 months)",
     )
     add_key_value(
         doc,
