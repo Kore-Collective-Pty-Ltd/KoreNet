@@ -108,6 +108,8 @@
 !MLG.AnomalyHunt.Module/**
 !KoreNext.Module/
 !KoreNext.Module/**
+!KoreCRM.Module/
+!KoreCRM.Module/**
 !DeadManSwitch.Module/
 !DeadManSwitch.Module/**
 !Sentinel.ForceClear/
