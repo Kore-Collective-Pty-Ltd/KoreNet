@@ -4,7 +4,7 @@ SDG Global NCD Comprehensive Pack Generator — Northern Trust Company
 ====================================================================
 
 Generates comprehensive NCD documentation pack for SDG Global:
-  USD 500,000,000.00 (Five Hundred Million) — 90-day term, 5% coupon
+  USD 500,000,000.00 (Five Hundred Million) — 5-year term, 5% coupon
   Immediately callable and puttable by holder
 
 Issuer: Northern Trust Company (SWIFT: CNORUS44XXX)
@@ -12,7 +12,7 @@ Holder: SDG Global
 Funding: JP Morgan Treasury Account
 
 Each NCD pack includes:
-  - NCD Long Form Certificate (immediately callable & puttable, 90 days, 5% coupon)
+  - NCD Long Form Certificate (immediately callable & puttable, 5 years, 5% coupon)
   - Ownership Certificate
   - Custodial Receipt (Northern Trust)
   - Repository Receipt (DTCC)
@@ -209,26 +209,26 @@ CONTACT_INFO = {
 }
 
 # ---------------------------------------------------------------------------
-# NCD Configuration — single instrument: USD 500M, 5% coupon, 90-day
+# NCD Configuration — single instrument: USD 500M, 5% coupon, 5-year
 # ---------------------------------------------------------------------------
 NOW = datetime.now(timezone.utc)
 ISSUE_DATE = NOW.strftime("%Y-%m-%d")
-MATURITY_DATE = (NOW + timedelta(days=90)).strftime("%Y-%m-%d")
+MATURITY_DATE = (NOW + timedelta(days=1826)).strftime("%Y-%m-%d")
 TIMESTAMP_STR = NOW.strftime("%Y%m%d_%H%M%S")
 
 NCD_CONFIGS = [
     {
         "label": "500M",
-        "ncd_id": f"NTRUST-NCD-500MUSD-90D-{NOW.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
+        "ncd_id": f"NTRUST-NCD-500MUSD-5Y-{NOW.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
         "instrument_kore_id": f"KORE-NCD-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
         "principal": Decimal("500000000.00"),
         "principal_words": "Five Hundred Million United States Dollars",
         "currency": "USD",
         "interest_rate": Decimal("5.00"),
-        "term_days": 90,
-        "term_years": 0,
+        "term_days": 1826,
+        "term_years": 5,
         "day_count": "ACT/360",
-        "payment_frequency": "AT_MATURITY",
+        "payment_frequency": "SEMI_ANNUAL",
         "issue_date": ISSUE_DATE,
         "maturity_date": MATURITY_DATE,
         "uetr": generate_uetr(),
@@ -248,10 +248,17 @@ for cfg in NCD_CONFIGS:
         / Decimal("360")
     ).quantize(Decimal("0.01"))
     cfg["total_interest"] = interest_amount
-    cfg["semi_annual_interest"] = interest_amount
+    # Semi-annual interest = principal * rate / 100 * 180 / 360
+    cfg["semi_annual_interest"] = (
+        cfg["principal"]
+        * cfg["interest_rate"]
+        / Decimal("100")
+        * Decimal("180")
+        / Decimal("360")
+    ).quantize(Decimal("0.01"))
     cfg["maturity_value"] = cfg["principal"] + interest_amount
     cfg["interest_rate_display"] = f"{cfg['interest_rate']}% p.a. (ACT/360)"
-    cfg["coupon_frequency_display"] = "At Maturity (90 days)"
+    cfg["coupon_frequency_display"] = "Semi-Annual (every 6 months)"
 
 
 # ---------------------------------------------------------------------------
@@ -901,7 +908,7 @@ def register_isin_for_ncd(ncd_cfg, cusip: str, cins: str = ""):
 # Document generators
 # ---------------------------------------------------------------------------
 def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip, cins):
-    """Generate NCD Long Form Certificate — immediately callable & puttable, 90-day."""
+    """Generate NCD Long Form Certificate — immediately callable & puttable, 5-year."""
     print(f"  [{ncd_cfg['label']}] Generating NCD Long Form Certificate...")
     doc = create_document_from_template()
 
@@ -934,7 +941,15 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip, 
     )
     add_key_value(doc, "Issue Date", ncd_cfg["issue_date"])
     add_key_value(doc, "Maturity Date", ncd_cfg["maturity_date"])
-    add_key_value(doc, "Term", f"{ncd_cfg['term_days']} Days")
+    add_key_value(
+        doc,
+        "Term",
+        (
+            f"{ncd_cfg['term_years']} Years"
+            if ncd_cfg.get("term_years", 0) > 0
+            else f"{ncd_cfg['term_days']} Days"
+        ),
+    )
     add_key_value(
         doc,
         "Interest Rate",
@@ -1008,7 +1023,11 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip, 
     )
     add_key_value(
         doc,
-        "Interest Amount (90 days)",
+        (
+            f"Interest Amount ({ncd_cfg['term_years']} Years)"
+            if ncd_cfg.get("term_years", 0) > 0
+            else f"Interest Amount ({ncd_cfg['term_days']} Days)"
+        ),
         f"{ncd_cfg['currency']} {float(ncd_cfg['total_interest']):,.2f}",
     )
     add_key_value(
@@ -1018,9 +1037,10 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip, 
     )
     add_body_text(
         doc,
-        f"Interest is calculated on an ACT/360 basis for {ncd_cfg['term_days']} "
-        f"days at {ncd_cfg['interest_rate']}% p.a. and is payable at maturity "
-        f"together with the Principal Amount.",
+        f"Interest is calculated on an ACT/360 basis for {ncd_cfg['term_years']} years "
+        f"({ncd_cfg['term_days']} days) at {ncd_cfg['interest_rate']}% p.a., payable "
+        f"semi-annually with the final payment at maturity together with the "
+        f"Principal Amount.",
     )
     doc.add_page_break()
 
@@ -1143,7 +1163,12 @@ def generate_ownership_certificate(output_dir, ncd_cfg, isin_record, cusip, cins
         f"{ncd_cfg['currency']} {float(ncd_cfg['principal']):,.2f}",
     )
     add_key_value(doc, "Interest Rate", ncd_cfg["interest_rate_display"])
-    add_key_value(doc, "Term", f"{ncd_cfg['term_days']} Days")
+    term_display = (
+        f"{ncd_cfg['term_years']} Years"
+        if ncd_cfg.get("term_years", 0) > 0
+        else f"{ncd_cfg['term_days']} Days"
+    )
+    add_key_value(doc, "Term", term_display)
     add_key_value(doc, "Issue Date", ncd_cfg["issue_date"])
     add_key_value(doc, "Maturity Date", ncd_cfg["maturity_date"])
     add_key_value(doc, "Call Option", "IMMEDIATELY CALLABLE BY HOLDER")
@@ -1222,7 +1247,12 @@ def generate_custodial_receipt(output_dir, ncd_cfg, isin_record, cusip, cins):
         f"{ncd_cfg['currency']} {float(ncd_cfg['principal']):,.2f}",
     )
     add_key_value(doc, "Interest Rate", ncd_cfg["interest_rate_display"])
-    add_key_value(doc, "Term", f"{ncd_cfg['term_days']} Days")
+    term_display = (
+        f"{ncd_cfg['term_years']} Years"
+        if ncd_cfg.get("term_years", 0) > 0
+        else f"{ncd_cfg['term_days']} Days"
+    )
+    add_key_value(doc, "Term", term_display)
     add_key_value(doc, "Issue Date", ncd_cfg["issue_date"])
     add_key_value(doc, "Maturity Date", ncd_cfg["maturity_date"])
     add_key_value(doc, "UETR", ncd_cfg["uetr"])
@@ -2281,7 +2311,12 @@ def _generate_exchange_registration(
         f"{ncd_cfg['currency']} {float(ncd_cfg['principal']):,.2f}",
     )
     add_key_value(doc, "Interest Rate", ncd_cfg["interest_rate_display"])
-    add_key_value(doc, "Term", f"{ncd_cfg['term_days']} Days")
+    term_display = (
+        f"{ncd_cfg['term_years']} Years"
+        if ncd_cfg.get("term_years", 0) > 0
+        else f"{ncd_cfg['term_days']} Days"
+    )
+    add_key_value(doc, "Term", term_display)
     add_key_value(doc, "Issue Date", ncd_cfg["issue_date"])
     add_key_value(doc, "Maturity Date", ncd_cfg["maturity_date"])
     doc.add_paragraph()
@@ -2746,7 +2781,12 @@ def generate_bloomberg_registration(output_dir, ncd_cfg, isin_record, cusip, cin
         f"{ncd_cfg['currency']} {float(ncd_cfg['principal']):,.2f}",
     )
     add_key_value(doc, "Coupon", ncd_cfg["interest_rate_display"])
-    add_key_value(doc, "Term", f"{ncd_cfg['term_days']} Days")
+    term_display = (
+        f"{ncd_cfg['term_years']} Years"
+        if ncd_cfg.get("term_years", 0) > 0
+        else f"{ncd_cfg['term_days']} Days"
+    )
+    add_key_value(doc, "Term", term_display)
     add_key_value(doc, "Issue Date", ncd_cfg["issue_date"])
     add_key_value(doc, "Maturity Date", ncd_cfg["maturity_date"])
     add_key_value(doc, "UETR", ncd_cfg["uetr"])
@@ -3218,7 +3258,7 @@ def main():
             (
                 "NCD Long Form Certificate",
                 f"Negotiable Certificate of Deposit — {ncd_cfg['currency']} "
-                f"{float(ncd_cfg['principal']):,.2f}, {ncd_cfg['term_days']}-day, "
+                f"{float(ncd_cfg['principal']):,.2f}, {ncd_cfg['term_years']}-year, "
                 f"{ncd_cfg['interest_rate']}% coupon, callable/puttable",
             ),
             (
