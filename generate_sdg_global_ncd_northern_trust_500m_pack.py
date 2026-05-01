@@ -258,18 +258,9 @@ for cfg in NCD_CONFIGS:
         * Decimal("180")
         / Decimal("360")
     ).quantize(Decimal("0.01"))
-    # For semi-annual instruments, maturity payment = principal + final coupon
-    num_full_periods = cfg["term_days"] // 180
-    stub_days = cfg["term_days"] - (num_full_periods * 180)
-    final_coupon = (
-        cfg["principal"]
-        * cfg["interest_rate"]
-        / Decimal("100")
-        * Decimal(str(stub_days if stub_days > 0 else 180))
-        / Decimal("360")
-    ).quantize(Decimal("0.01"))
-    cfg["final_coupon"] = final_coupon
-    cfg["maturity_value"] = cfg["principal"] + final_coupon
+    # 5-year semi-annual = 10 coupon periods; 10th coupon paid at maturity
+    cfg["num_coupon_periods"] = cfg["term_years"] * 2
+    cfg["maturity_value"] = cfg["principal"] + cfg["semi_annual_interest"]
     cfg["total_lifetime_proceeds"] = cfg["principal"] + interest_amount
     cfg["interest_rate_display"] = f"{cfg['interest_rate']}% p.a. (ACT/360)"
     cfg["coupon_frequency_display"] = "Semi-Annual (every 6 months)"
