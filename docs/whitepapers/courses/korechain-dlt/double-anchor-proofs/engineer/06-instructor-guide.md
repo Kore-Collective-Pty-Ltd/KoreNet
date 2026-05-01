@@ -344,8 +344,163 @@ Faculty calibrate marking against the following examples:
 | External examiner rubric disagreement | Document disagreement, escalate | Board of Examiners |
 | Cohort pass-rate below 50% | Convene emergency faculty review | Lead Faculty → Board of Examiners |
 
-## 9. Closing Statement
+
+## 10. Marking Guidance — Section-by-Section
+
+### 10.1 Section A short-answer marking
+
+Each of the 20 Section A questions carries 3 marks:
+
+| Marks | Standard |
+|---|---|
+| 3 | Correct definition, correct subsystem attribution, correct doctrinal implication stated |
+| 2 | Correct definition and subsystem; implication missing or imprecise |
+| 1 | Partial definition; subsystem wrong or absent; implication not addressed |
+| 0 | No answer, wrong concept, or placeholder text |
+
+**Faculty guidance.** The most common 3→2 slip is a correct definition without naming the owning subsystem. Reward candidates who name the subsystem explicitly. Do not reward "the system" or "KoreChain generally" as a subsystem attribution.
+
+### 10.2 Section B scenario marking
+
+Section B questions carry between 10 and 20 marks per question. The mark scheme is rubric-based:
+
+| Component | Marks |
+|---|---|
+| Correct state classification (REJECTED/STUCK/FROZEN/CANCELLED) | 3 |
+| Correct regulatory anchor identification | 4 |
+| Remediation steps — technically correct and in sequence | 5 |
+| Escalation path — correct persona and Sentinel action | 4 |
+| Bond of Honour statement — accurate and personally attributed | 4 |
+
+**Faculty guidance.** Candidates who give technically correct steps out of sequence lose 1 mark per transposition. Candidates who prescribe the correct action but assign it to the wrong role (for example, assigning Sovereign Auditor duties to an Engineer) lose 2 marks. The Bond of Honour statement must be in the candidate's own words; quotation of the Compact text without interpretation scores 1 of 4.
+
+### 10.3 Section C artefact inspection marking
+
+Section C presents three artefacts. Each carries 10 marks:
+
+| Component | Marks |
+|---|---|
+| Correct field identification | 3 |
+| Correct anomaly detection | 3 |
+| Correct remediation action | 2 |
+| Regulatory anchor cited correctly | 2 |
+
+**Faculty guidance.** Artefacts are presented as JSON or SQL results from the sandbox environment. The candidate must identify the anomaly (for example, `anchor_pending=true` with a timestamp outside SLO) and prescribe the remediation. Partial credit applies: a candidate who correctly identifies the anomaly but prescribes no remediation scores 3 of 10.
+
+### 10.4 Section D essay marking
+
+The essay is marked holistically against five components:
+
+| Component | Marks |
+|---|---|
+| Sovereign pillars — stated and defended | 10 |
+| `DoubleAnchorReceipt`/`MerkleRoot` interaction explained | 8 |
+| Regulatory anchors applied correctly | 8 |
+| Failure scenario analysis | 8 |
+| Bond of Honour requirements | 6 |
+
+**Faculty guidance.** A pass essay names all eight sovereign pillars and defends at least five. A distinction essay defends all eight with specific examples. Essays that recite the pillars without defence score a maximum of 5 for that component.
+
+
+## 11. Faculty Calibration Session
+
+### 11.1 Pre-cohort calibration
+
+Before delivering the first cohort session, all faculty must complete a calibration session with the Lead Faculty. The calibration session covers:
+
+1. Review of the marking rubrics for all four sections.
+2. Blind marking of three sample answer scripts (one fail, one pass, one distinction).
+3. Discussion of inter-rater reliability: faculty must agree on marks to within ±5 marks for all sample scripts before delivery begins.
+4. Review of the lab environment: faculty must confirm access to the sandbox `corridor:sandbox:double-anchor-proofs` and confirm that all API endpoints are reachable.
+
+### 11.2 Post-cohort moderation
+
+After marking the first cohort, faculty must:
+
+1. Submit all marked scripts to the Lead Faculty for moderation within 3 working days of the sitting.
+2. Attend the moderation meeting to review inter-rater reliability across the cohort.
+3. Document any marking discrepancies of >10 marks per question and the resolution agreed.
+4. Submit the cohort summary to the Academy Registrar within 5 working days of the sitting.
+
+### 11.3 Faculty development requirements
+
+All faculty delivering the Double Anchor & Proofs Engineer credential must:
+
+| Requirement | Frequency | Evidence |
+|---|---|---|
+| Re-read 02-handbook.md | Per cohort | Signed faculty declaration |
+| Complete sandbox lab exercises | Per cohort | Lab completion log |
+| Attend calibration session | Per cohort | Attendance record |
+| Attend moderation meeting | Per cohort | Attendance record |
+| Re-attest LICK entitlement | Annually | Entitlement renewal record |
+| Complete Honour Compact re-attestation | Annually | Compact attestation record |
+
+
+## 12. Viva Panel Guidance
+
+### 12.1 Panel composition
+
+The viva panel for the Engineer credential must include:
+
+1. At least one faculty member who is themselves a credentialled KN-E-DLT-DAP holder or above.
+2. At least one panel member who is not the candidate's primary instructor.
+3. For distinction-level candidates, the Lead Faculty must be present or must review the panel notes before the result is ratified.
+
+### 12.2 Question sequencing
+
+The viva should follow this sequence:
+
+| Stage | Duration | Purpose |
+|---|---|---|
+| Opening — candidate context | 3 minutes | Establish baseline; reduce candidate anxiety |
+| Core doctrine — definitions | 5 minutes | Test attributable understanding of top-5 concepts |
+| Scenario defence — one case | 8 minutes | Test applied understanding under pressure |
+| Honour and regulatory | 5 minutes | Test ethical posture and regulatory literacy |
+| Candidate closing question | 2 minutes | Candidate may raise one question for the panel |
+| Panel debrief | Immediate post-session | Record marks; agree result |
+
+### 12.3 Distinction signal in viva
+
+A distinction viva is characterised by:
+
+1. The candidate corrects an imprecise question from the panel with respectful precision.
+2. The candidate volunteers regulatory anchor specifics without being prompted.
+3. The candidate's scenario response includes at least one consideration the scenario description did not mention.
+4. The candidate's Honour statement is personal, specific, and demonstrates ownership of the obligation.
+5. The candidate's closing question demonstrates curiosity about the corridor's evolution — not a request for mark confirmation.
+
+### 12.4 Fail signals in viva
+
+| Signal | Interpretation |
+|---|---|
+| Candidate cannot name the owning subsystem for any top-5 concept | Insufficient sovereign literacy |
+| Candidate describes correct action but assigns it to wrong role | Role confusion; suggests rote learning without understanding |
+| Candidate's Honour statement is recited verbatim from the Compact | Lacks personal ownership; scores 1 of 4 |
+| Candidate's scenario response is shorter than 3 minutes without prompting | Insufficient depth |
+| Candidate cannot name any regulatory anchor when prompted | Insufficient regulatory literacy |
+
+
+## 14. Faculty Quick Reference
+
+| Topic | Key fact |
+|---|---|
+| Anchor SLO | 90 seconds from batch close |
+| RootCommitSchedule cadence | Every 15 minutes |
+| ChainWitness SLO | 60 minutes from root commit |
+| Proof retrieval SLO | 2 seconds (critical) |
+| FROZEN state code | 12 |
+| Retention period | 7 years |
+| LICK floor | HMAC-SHA256 |
+| Sovereign ceiling | RSA-4096 HSM |
+| Viva questions | 5 of 15 rotating |
+| Pass mark | 120/200 (60%) |
+| Distinction mark | 160/200 (80%) |
+
+
+## 13. Closing Statement
 
 The Double Anchor & Proofs Engineer credential is a sovereign institutional credential. Its integrity depends on every faculty member maintaining the sovereign standard established in this guide. Faculty who are uncertain about any aspect of delivery or examination must escalate to the Lead Faculty before the relevant session — not during it, and never after the fact.
+
+The standard does not vary by cohort, by candidate seniority, or by institutional pressure. A candidate who does not meet the threshold is directed to additional preparation; a credential is not awarded in anticipation of future competence. Faculty are the custodians of that standard.
 
 *End of instructor facilitator guide.*

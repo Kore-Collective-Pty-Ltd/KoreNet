@@ -319,3 +319,109 @@ The credential `KN-X-DLT-DAP` is issued to candidates who achieve the pass mark 
 The credential identifier is `KN-CM-DLT-DAP-X-001`. The credential is recorded in the KoreNet sovereign credential registry with the candidate's LICK-signed identity hash, the cohort identifier, the issuance date, and the expiry date.
 
 Distinction credentials carry the notation `KN-X-DLT-DAP-DIST` and are issued to candidates achieving 280/325 or above.
+
+---
+
+## 8. Assessment Marking Guide
+
+### 8.1 Section A marking notes
+
+Section A comprises twenty structured knowledge questions at five marks each. Marks are awarded according to the following schedule:
+
+| Mark | Criterion |
+|---|---|
+| 5 | Answer is accurate, specific, and references the Handbook section or ADR that governs the point. |
+| 4 | Answer is accurate and specific but does not reference a Handbook section or ADR. |
+| 3 | Answer is accurate but generic; no evidence of Handbook engagement. |
+| 2 | Answer is partially correct; one or more significant errors. |
+| 1 | Answer is largely incorrect but demonstrates some understanding of the domain. |
+| 0 | Answer is absent, wholly incorrect, or is a Bond infraction. |
+
+Common marking pitfalls:
+
+1. Do not award full marks for answers that state the correct value without the correct unit or the correct standard reference. For example, an answer to A-02 that states "90 seconds" without attributing it to the write-path SLO is awarded three marks, not five.
+
+2. Do not penalise answers that use alternative acceptable terminology (for example, "chain-side anchor" in place of `KoreChain anchor`) provided the meaning is unambiguous.
+
+3. Do penalise answers that confuse InclusionProof with ExclusionProof; these are distinct concepts with distinct regulatory use cases. A transposition is a marking failure for the specific question but does not attract additional penalty.
+
+### 8.2 Section B marking notes
+
+Section B comprises three system-design scenarios at twenty-five marks each. Each scenario is marked against a four-point rubric:
+
+| Rubric Point | Mark Range | Criterion |
+|---|---|---|
+| Topology selection and justification | 0–7 | Correct topology named; selection criterion applied correctly to the scenario; justification in formal prose |
+| Quorum configuration and zone distribution | 0–7 | Correct quorum class named; zone distribution specified; degraded quorum scenario addressed |
+| Capacity plan and SLO compliance | 0–6 | Batch size and interval arithmetically valid; scale triggers specified; SLO compliance confirmed |
+| Regulatory compliance and ADR obligations | 0–5 | Minimum four regulatory anchors referenced; relevant ADR obligations identified |
+
+Marking notes for Section B:
+
+1. Candidates who address only three of the four rubric points receive a maximum of 20 marks (the sum of the three highest rubric points). Partial credit within a rubric point is awarded at the faculty's discretion.
+
+2. Candidates who present a correct design using bullet points rather than formal prose are penalised two marks per scenario for failure to follow the format instruction.
+
+3. Candidates who select an incorrect topology but produce a coherent and internally consistent design around that topology may receive partial marks for the capacity and compliance rubric points, at faculty discretion.
+
+### 8.3 Section C marking notes
+
+Section C comprises three artefact inspection questions at twenty marks each. Each question is marked against the number of correctly identified and correctly described issues:
+
+| Issues Identified and Described | Marks Awarded |
+|---|---|
+| All issues, correctly described | 20 |
+| All issues identified, one description incorrect | 17 |
+| All issues identified, two descriptions incorrect | 14 |
+| One issue missed, remaining correctly described | 15 |
+| Two issues missed, remaining correctly described | 10 |
+| Three or more issues missed | Proportional; minimum 0 |
+
+For each identified issue, the candidate must state: the issue description, the rule or standard violated, and the required correction. An issue that is named without a correction is awarded half marks for that issue.
+
+### 8.4 Section D marking notes
+
+Section D comprises one extended design essay at thirty marks. The essay is marked against five criteria:
+
+| Criterion | Mark Range | Criterion Description |
+|---|---|---|
+| Depth of architectural reasoning | 0–8 | Designs are co-dependent, not independently specified; constraints interact; trade-offs articulated |
+| Regulatory anchor coverage | 0–6 | Minimum four of five anchors correctly referenced; obligations named |
+| Formal prose quality | 0–6 | Continuous formal prose; no bullet substitutions; British English; third person |
+| DR architecture correctness | 0–5 | RTO declared and calculated; replay sequence stated; post-recovery verification included |
+| ADR corpus identification | 0–5 | At least three relevant ADRs named; design decisions traced to ADRs |
+
+The minimum word count for a passing Section D essay is 800 words. Essays below 800 words are awarded a maximum of 20 marks regardless of content quality.
+
+---
+
+## 9. Faculty Calibration Notes
+
+### 9.1 Viva calibration
+
+The live examination includes a ten-minute viva conducted by the Lead Faculty after the written examination. The viva is not a re-examination; it is a calibration instrument used to confirm that the written answers reflect genuine understanding rather than rote reproduction. The viva does not add marks but may reduce marks if the Lead Faculty determines that a written answer cannot be defended by the candidate.
+
+Viva questions are drawn from the candidate's own written answers. The Lead Faculty selects three answers from the Section B and Section D responses and asks the candidate to clarify or extend a specific claim. A candidate who cannot extend their own written answer is considered to have reproduced without comprehension; the relevant section mark is reduced by up to 30%.
+
+### 9.2 Cohort benchmarking
+
+After marking, the Lead Faculty runs the cohort benchmark report by executing the following command:
+
+```powershell
+$cohort = "KN-X-DLT-DAP-2026-C01"
+python .venv/Scripts/python.exe docs/whitepapers/build/courses/report_cohort.py --cohort $cohort
+```
+
+The report outputs: mean score, standard deviation, pass rate, distinction rate, and the three most commonly missed Section A questions. If the pass rate is below 70%, the Lead Faculty reviews the marking for systematic bias before results are confirmed. If the distinction rate is above 40%, the Lead Faculty reviews the Section D marking for grade inflation.
+
+### 9.3 Post-cohort review obligations
+
+| Obligation | Responsible Party | Deadline |
+|---|---|---|
+| Cohort benchmark report filed in ADR Registry | Lead Faculty | Within 3 working days of marking completion |
+| Section A common errors documented for next cohort | Associate Faculty | Within 5 working days |
+| Candidate feedback letters issued | Lead Faculty | Within 10 working days |
+| Credential issuance records signed and filed | Lead Faculty | On cohort pass list confirmation |
+| Faculty Bond compliance review | Lead Faculty | Annual; after each cohort |
+
+*End of Instructor Guide.*

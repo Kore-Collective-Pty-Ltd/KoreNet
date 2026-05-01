@@ -463,4 +463,55 @@ The Architect returns the ADR with specific revision instructions and confirms t
 
 ---
 
+## 3. Case Preparation Notes
+
+### 3.1 How to approach a case session
+
+A case session at Architect tier is structured as a design review before a sovereign panel. The panel is not asking the candidate to recite doctrine; it is assessing whether the candidate can apply doctrine to a novel situation, defend a design decision under challenge, and concede gracefully when a better design is proposed. The following preparation notes describe the canonical approach to each phase of a case session.
+
+**Phase 1: Context absorption (5 minutes).** The candidate reads the Sovereign Context and Candidate Brief carefully. The candidate identifies the regulatory classification of the corridor, the throughput profile, the availability requirements, and any constraints that are unusual. A constraint that is unusual (for example, an RTO that is significantly shorter than the sovereign reference, or a quorum requirement that exceeds the regulatory minimum) is a signal that the case is testing the candidate's ability to reason beyond the standard architecture. The candidate notes each unusual constraint before beginning the design.
+
+**Phase 2: Regulatory anchor mapping (3 minutes).** The candidate maps each requirement to its regulatory anchor. For example, a 7-year retention requirement maps to the Basel Committee obligation; an SHA-256 mandate maps to NIST SP 800-107; a specific proof structure requirement maps to RFC 6962. The candidate does not proceed to design without completing this mapping, because the regulatory anchor determines the minimum design specification. A design that satisfies the functional requirement but violates the regulatory anchor is non-compliant.
+
+**Phase 3: Architecture design (10 minutes).** The candidate produces the design, working through the four topology options, the quorum configuration, the compactor capacity plan, and the DR plan. The candidate notes each design decision and the reason for it. The reason must be traceable to a sovereign pillar, a regulatory anchor, or an SLO. A design decision with no stated reason is not defensible.
+
+**Phase 4: ADR identification (3 minutes).** The candidate identifies which design decisions require ADRs. Every significant design decision requires an ADR; the candidate should be able to name the ADR titles before the session begins. Arriving at a case session without a planned ADR corpus is a preparation failure.
+
+**Phase 5: Panel defence.** The candidate presents the design in continuous formal prose. The panel asks questions from the Panel Questions list and may improvise additional questions. The candidate answers each question directly and concisely. If the candidate does not know an answer, they state this and offer to reason through it from first principles. Bluffing is a Bond infraction.
+
+### 3.2 Regulatory anchor reference for case preparation
+
+| Anchor | Obligation Summary | Triggered By |
+|---|---|---|
+| ISO 20022 | Message schema compliance at the corridor boundary; ISO 20022 reference in DoubleAnchorReceipt | Any asset tokenisation corridor |
+| Basel Committee | Elevated quorum; 7-year retention; separation of duties | Any Basel-classified cryptoasset corridor |
+| NIST SP 800-107 | SHA-256 with domain separation; no deprecated hash functions | Any corridor using Merkle proofs |
+| RFC 6962 | Binary Merkle tree; RFC 6962 proof path construction | Any corridor using InclusionProof or ExclusionProof |
+| ISO/IEC 27037 | Forensic integrity of all proof records; annual cold archive retrieval test | Any corridor with 7-year retention obligation |
+
+### 3.3 Architecture pattern reference for case preparation
+
+| Pattern | Select When | Key Constraint |
+|---|---|---|
+| Topology A (in-process sync) | Low throughput; no separate chain node | Throughput ceiling at chain write latency |
+| Topology B (out-of-process sync) | Separate chain node; moderate throughput | Synchronous inter-process call adds latency |
+| Topology C (async queue) | High throughput; provisional receipts acceptable | Provisional receipt state must be tracked |
+| Topology D (saga) | High resilience; bilateral confirmation; Basel-classified | Implementation complexity is highest |
+| 3-of-5 Elevated quorum | Basel Committee prudential corridors | Zone A failure reduces to threshold margin |
+| 4-of-7 Maximum quorum | Sovereign tribunal; cross-border | Governance overhead of 7 witnesses |
+| 3-tier storage (hot/warm/cold) | 7-year retention with forensic audit access | Cold retrieval requires ForensicReplayKit |
+
+### 3.4 Common candidate errors in case sessions
+
+| Error | Panel Response | Correct Approach |
+|---|---|---|
+| Selecting Topology A for a high-throughput Basel corridor | Panel challenges with throughput arithmetic | Apply the throughput ceiling test to Topology A; select Topology C or D |
+| Configuring Standard quorum for a Basel-classified corridor | Panel cites Basel Committee Elevated obligation | Upgrade to Elevated (3-of-5 minimum) and note the ADR requirement |
+| Omitting the ForensicReplayKit DR placement from the design | Panel asks how a primary-region failure is recovered | State the deployment requirement: outside the primary failure domain |
+| Declaring RTO without calculating re-derivation time | Panel asks for arithmetic | State throughput, RPO gap, re-derivation time, and overhead steps |
+| Presenting an ADR with missing Consequences field | Panel returns ADR for revision | Use the four-field template in all ADR submissions |
+| Stating a retention period of 5 years for a Basel corridor | Panel cites the 7-year minimum obligation | Basel Committee mandates 7-year minimum; update the policy |
+
+---
+
 *End of Case Scenario Corpus*

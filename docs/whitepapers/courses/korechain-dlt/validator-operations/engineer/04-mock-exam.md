@@ -672,5 +672,32 @@ Blocks returning `REPLAY_FAILED: raw_leaf_hash_mismatch` are those whose Merkle 
 ## 14. Paper 2 — Feedback and Closing Statement
 
 Paper 2 feedback is delivered in the same session as Paper 1 feedback. The combined mock report identifies which engineering failure modes the candidate did not diagnose correctly, which state-machine transitions were misidentified, and which regulatory anchors were not cited. Candidates who achieve distinction on both papers are invited to the engineering viva preparation workshop.
+---
+
+## 15. Examination Administration Notes
+
+### 15.1 Permitted reference materials
+
+The Engineer examination is a closed-book examination. No printed or electronic reference materials are permitted in the examination room. Candidates may not access the KoreChain documentation portal, the validator dossier, or any personal notes during the examination. The only materials provided are the examination paper, blank answer booklets, and a formula sheet listing the BFTQuorum formula, the APO state identifiers, and the TransactionState FROZEN code. The formula sheet is issued by the invigilator and collected at the close of the examination.
+
+### 15.2 Time allocation guidance
+
+Total examination time for Paper 1 is 240 minutes. The recommended time allocation is: Section A Short-Answer Questions, 60 minutes; Section B Scenario Questions, 70 minutes; Section C Artefact Inspection, 40 minutes; Section D Doctrinal Essay, 70 minutes. Total examination time for Paper 2 is 240 minutes with the same section-proportional allocation. Candidates who complete a section ahead of schedule should use remaining time for review rather than moving ahead.
+
+### 15.3 Marking and moderation
+
+Each paper is marked independently by two examiners. Where the two marks differ by more than five percentage points on any section, a third examiner moderates. The moderated mark is final. The Board of Examiners reviews all papers that result in a fail grade before the result is communicated to the candidate.
+
+### 15.4 Special circumstances
+
+Candidates who require accommodations due to disability or other certified circumstances must submit a Special Circumstances application to the Board of Examiners at least 14 days before the examination date. Approved accommodations are recorded in the candidate dossier and communicated to the invigilator. No accommodation may alter the substantive assessment criteria; only delivery adjustments — such as additional time or alternative answer format — are permissible. The existence of an accommodation is not disclosed to the marking examiners.
+
+### 15.5 Result communication timeline
+
+Mock examination results are communicated to candidates within 14 days of the sitting date. Results for the formal Engineer credential examination are communicated within 21 days. Appeals against examination results must be submitted in writing to the Board of Examiners within 14 days of result communication. The Board of Examiners issues its appeal decision within 30 days. A candidate whose appeal is upheld receives a revised result within five working days of the Board decision.
+
+### 15.6 Record retention
+
+All examination scripts, viva recordings, and laboratory submission records are retained for a minimum of 2555 days from the date of the sitting. Records are archived on KoreMesh and anchored on KoreChain. Candidates may request access to their own examination records by written application to the Board of Examiners. The Board responds within 30 days of a valid access request.
 
 *End of mock examination.*
