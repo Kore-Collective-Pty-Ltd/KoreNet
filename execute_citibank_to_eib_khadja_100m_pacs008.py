@@ -295,7 +295,7 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
             if not jwt_secret:
                 jwt_secret = self._fetch_azure_secret("JWT-API-KEY")
             if not jwt_secret:
-                jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+                jwt_secret = os.environ["JWT_SECRET"]
 
             if jwt_secret:
                 self.jwt_token = self._generate_jwt_token(jwt_secret)
@@ -312,7 +312,7 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
             if not self.lick_secret:
                 self.lick_secret = os.getenv(
                     "KORE_LICK_HMAC_KEY",
-                    os.getenv("JWT_SECRET", ""),
+                    os.environ["JWT_SECRET"],
                 )
                 if not self.lick_secret:
                     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

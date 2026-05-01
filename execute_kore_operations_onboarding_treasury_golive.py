@@ -192,12 +192,14 @@ def generate_kore_id(prefix: str = "OPS") -> str:
 
 
 def get_lick_key() -> str:
-    jwt_secret = os.getenv("JWT_SECRET", "")
+    jwt_secret = os.environ["JWT_SECRET"]
     if jwt_secret:
         return jwt_secret
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    lick_key = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    )
     if not lick_key:
-        lick_key = os.getenv("JWT_SECRET", "")
+        lick_key = os.environ["JWT_SECRET"]
     if lick_key:
         return lick_key
     return "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"

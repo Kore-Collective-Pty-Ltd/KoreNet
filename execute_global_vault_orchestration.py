@@ -71,7 +71,9 @@ except ImportError:
     print("Warning: reportlab not available, PDF generation will be skipped")
 
 # Configuration
-LICK_SECRET = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+LICK_SECRET = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+)
 
 # Environment defaults for production
 if not os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"):

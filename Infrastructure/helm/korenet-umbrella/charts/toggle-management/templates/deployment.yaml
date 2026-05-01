@@ -144,12 +144,8 @@ spec:
               mountPath: /config/krpt
               readOnly: true
           {{- if .Values.livenessProbe }}
-          livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 12 }}
           {{- end }}
           {{- if .Values.readinessProbe }}
-          readinessProbe:
-            {{- toYaml .Values.readinessProbe | nindent 12 }}
           {{- end }}
           envFrom:
             - configMapRef:

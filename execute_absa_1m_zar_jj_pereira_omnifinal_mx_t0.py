@@ -429,12 +429,12 @@ class ABSA1MZARJJPereiraOmniFinalMXExecutor:
         """Initialize authentication credentials"""
         logger.info("Initializing authentication credentials...")
 
-        jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+        jwt_secret = os.environ["JWT_SECRET"]
         lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
-        ) or os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        ) or os.environ["JWT_SECRET"]
         if not lick_key:
-            lick_key = os.getenv("JWT_SECRET", "")
+            lick_key = os.environ["JWT_SECRET"]
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables")
@@ -513,7 +513,10 @@ class ABSA1MZARJJPereiraOmniFinalMXExecutor:
     def _generate_lick_signature(self, payload: str, variant: str = "universal") -> str:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.hmac_key_bytes:
-            return f"LICK-{variant.upper()}-{uuid.uuid4().hex[:32]}"
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required "
+                "for LICK signature generation. No fake signatures allowed."
+            )
 
         timestamp = str(int(time.time()))
         message = f"{variant}:{payload}\n{timestamp}"
@@ -1762,7 +1765,7 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

@@ -36,25 +36,26 @@ spec:
             - name: KeyVault__VaultUri
               value: "https://{{ .Values.keyVault.vaultName }}.vault.azure.net/"
             {{- end }}
+            - name: Cosmos__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: Cosmos__ConnectionString
+            - name: BlobStorage__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: storage-connection-string
+            - name: ServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: servicebus-connection-string
           envFrom:
             {{- if .Values.keyVault.enabled }}
             - secretRef:
                 name: {{ include "sentinel-forceclear.fullname" . }}-secrets
             {{- end }}
-          livenessProbe:
-            httpGet:
-              path: {{ .Values.healthCheck.path }}
-              port: health
-            initialDelaySeconds: {{ .Values.healthCheck.initialDelaySeconds }}
-            periodSeconds: {{ .Values.healthCheck.periodSeconds }}
-            timeoutSeconds: {{ .Values.healthCheck.timeoutSeconds }}
-            failureThreshold: {{ .Values.healthCheck.failureThreshold }}
-          readinessProbe:
-            httpGet:
-              path: {{ .Values.healthCheck.path }}
-              port: health
-            initialDelaySeconds: 5
-            periodSeconds: 10
           resources:
             {{- toYaml .Values.service.resources | nindent 12 }}
           volumeMounts:

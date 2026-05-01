@@ -520,6 +520,42 @@ bitcoin-node:
     storageClass: managed-csi-premium
     size: 16384Gi
 
+kbtcnode:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/korebtc-node
+    tag: "27.0-1.0.0"
+  network: signet
+  rpcCredentialsSecret: kbtcnode-rpc-credentials
+  rpcUserKey: KOREBTC_RPC_USER
+  rpcPasswordKey: KOREBTC_RPC_PASSWORD
+  federation:
+    enabled: true
+    threshold: 2
+    totalKeys: 3
+    pubkeysSecret: kbtcnode-federation
+    pubkeysKey: KOREBTC_FEDERATION_PUBKEYS
+    skipChallenge: "false"
+  service:
+    type: ClusterIP
+    rpcPort: 38332
+    p2pPort: 38333
+    zmqPort: 28332
+  persistence:
+    enabled: true
+    storageClass: managed-csi-premium
+    size: 2Ti
+  imagePullSecrets:
+    - name: korenetsacr-secret
+  namespaceOverride: korebtc
+  resources:
+    requests:
+      cpu: "2"
+      memory: "8Gi"
+    limits:
+      cpu: "8"
+      memory: "16Gi"
+
 watchdog:
   enabled: true
 
@@ -1121,18 +1157,14 @@ koreone-card-issuance:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/koreone-card-issuance
+    repository: korenetsacr.azurecr.io/korecard
     tag: "7.7.7"
     pullPolicy: Always
   env:
-    - name: ASPNETCORE_ENVIRONMENT
-      value: Production
-    - name: BLOCKCHAIN_MODE
-      value: PRODUCTION
-    - name: SOVEREIGN_MODE
-      value: "true"
-    - name: CARD_TIER
-      value: "KoreOne-Global-Black-Mastercard-World-Elite"
+    ASPNETCORE_ENVIRONMENT: Production
+    BLOCKCHAIN_MODE: PRODUCTION
+    SOVEREIGN_MODE: "true"
+    CARD_TIER: "KoreOne-Global-Black-Mastercard-World-Elite"
   resources:
     limits:
       cpu: 1000m

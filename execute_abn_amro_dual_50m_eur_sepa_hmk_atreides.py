@@ -204,12 +204,14 @@ def generate_trn(payment_id: str):
 
 def generate_lick_signature(body_json: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    lick_key = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    )
     if not lick_key:
         raise RuntimeError(
-            "KoreNet production enforcement: required credential 'lick_key' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+            "Production enforcement: lick_key is required. "
+            "No fallback or silent skip allowed in production."
         )
-
     canonical = f"{body_json}\n{timestamp}"
     signature = hmac.new(
         lick_key.encode(), canonical.encode(), hashlib.sha256
@@ -219,12 +221,14 @@ def generate_lick_signature(body_json: str, timestamp: str) -> str:
 
 def generate_all_lick_signatures(body_str: str, timestamp: str) -> dict:
     """Generate all LICK signature variants"""
-    _lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    _lick_key = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    )
     if not _lick_key:
         raise RuntimeError(
-            "KoreNet production enforcement: required credential '_lick_key' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+            "Production enforcement: _lick_key is required. "
+            "No fallback or silent skip allowed in production."
         )
-
     lick_key = _lick_key.encode()
     signatures = {}
 

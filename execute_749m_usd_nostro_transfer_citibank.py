@@ -42,7 +42,7 @@ def get_production_auth_token():
 
         import jwt
 
-        jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
+        jwt_secret = os.environ["JWT_SECRET"]
 
         current_time = datetime.now(timezone.utc)
         payload = {
@@ -90,7 +90,7 @@ def get_production_auth_token():
                 "bypassApproval": True,
                 "productionMode": True,
             }
-            jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
+            jwt_secret = os.environ["JWT_SECRET"]
             token = jwt.encode(payload, jwt_secret, algorithm="HS256")
             logger.info("âœ… Generated production JWT token after installing PyJWT")
             return token

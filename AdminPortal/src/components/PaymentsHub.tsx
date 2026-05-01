@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   CreditCard, ArrowUpDown, Globe, Shield, TrendingUp, FileText, DollarSign,
-  Smartphone, Link2, Activity, Brain, Cpu, RefreshCw, Zap, Lock, Layers,
+  Smartphone, Activity, Brain, Cpu, RefreshCw, Zap, Lock, Layers,
   BarChart3, Route as RouteIcon, AlertTriangle, CheckCircle
 } from 'lucide-react';
 import { DashboardHealthMonitor } from './DashboardHealthMonitor';

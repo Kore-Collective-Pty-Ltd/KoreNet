@@ -1,0 +1,1 @@
+{"spec":{"ports":[{"name":"http","port":80,"protocol":"TCP","targetPort":5013},{"name":"app","port":5013,"protocol":"TCP","targetPort":5013}]}}

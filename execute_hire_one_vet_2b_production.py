@@ -16,10 +16,10 @@ import requests
 # Secrets from Azure Key Vault
 JWT_SECRET = "/qeyIN5KxgP2Ik3u7KfKi2vTbN/RzCoS2IJlPy5SNBCStQI60hlV0XE8XaIe1swvV3QO4Dtjv6odC1IEYve2RQ=="
 LICK_HMAC_SECRET = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 ) or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_SECRET:
-    LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "")
+    LICK_HMAC_SECRET = os.environ["JWT_SECRET"]
 
 API_BASE_URL = "https://api.korenet.cloud"
 

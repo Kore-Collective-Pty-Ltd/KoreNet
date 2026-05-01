@@ -140,6 +140,7 @@ const PlaybookViewer: React.FC<PlaybookViewerProps> = ({ user }) => {
   const fetchPlaybook = useCallback(async () => {
     try {
       setLoading(true);
+      setError('');
       const res = await fetch(`${API_BASE}/api/playbook/${slug}`, {
         headers: { Authorization: `Bearer ${user.token}` },
       });
@@ -147,28 +148,11 @@ const PlaybookViewer: React.FC<PlaybookViewerProps> = ({ user }) => {
         const data: PlaybookDoc = await res.json();
         setPlaybook(data);
       } else {
-        const fallbackRes = await fetch('/docs/playbooks/kore-bank-playbook.md');
-        if (fallbackRes.ok) {
-          const content = await fallbackRes.text();
-          setPlaybook({
-            documentId: 'local',
-            slug,
-            title: 'Kore Bank Onboarding & Platform Operations Playbook',
-            content,
-            contentHash: '',
-            version: 1,
-            status: 'published',
-            category: 'operations',
-            tags: '[]',
-            lastSyncedAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            createdAt: new Date().toISOString(),
-          });
-        } else {
-          setError('Playbook not available. Trigger a sync to load from system.');
-        }
+        setPlaybook(null);
+        setError('Playbook not available from the live system. Trigger a sync to load it.');
       }
     } catch {
+      setPlaybook(null);
       setError('Failed to load playbook. API may be unavailable.');
     } finally {
       setLoading(false);
@@ -183,17 +167,13 @@ const PlaybookViewer: React.FC<PlaybookViewerProps> = ({ user }) => {
       if (res.ok) {
         const data = await res.json();
         setVersions(data.versions || []);
+      } else {
+        setVersions([]);
       }
     } catch {
-      setVersions([{
-        version: 1,
-        contentHash: playbook?.contentHash || '',
-        status: 'published',
-        updatedAt: new Date().toISOString(),
-        changeReason: 'Initial version',
-      }]);
+      setVersions([]);
     }
-  }, [user.token, playbook?.contentHash]);
+  }, [user.token]);
 
   const fetchAudit = useCallback(async () => {
     try {
@@ -369,7 +349,7 @@ const PlaybookViewer: React.FC<PlaybookViewerProps> = ({ user }) => {
       {!loading && isSearching && searchResults.length > 0 && (
         <div className="playbook-search-results">
           <h3>Search Results ({searchResults.length})</h3>
-          <button onClick={clearSearch} style={{ marginBottom: 12, cursor: 'pointer', background: 'none', border: '1px solid #d1d5db', padding: '4px 12px', borderRadius: 4 }}>
+          <button onClick={clearSearch} className="playbook-clear-search-btn playbook-clear-search-btn-spaced">
             Clear Search
           </button>
           {searchResults.map((r, i) => (
@@ -385,7 +365,7 @@ const PlaybookViewer: React.FC<PlaybookViewerProps> = ({ user }) => {
       {!loading && isSearching && searchResults.length === 0 && searchQuery && (
         <div className="playbook-search-results">
           <p>No results found for &quot;{searchQuery}&quot;</p>
-          <button onClick={clearSearch} style={{ cursor: 'pointer', background: 'none', border: '1px solid #d1d5db', padding: '4px 12px', borderRadius: 4 }}>
+          <button onClick={clearSearch} className="playbook-clear-search-btn">
             Clear Search
           </button>
         </div>

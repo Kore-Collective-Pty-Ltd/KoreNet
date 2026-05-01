@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 7.7.7
+  tag: 20260429-live1
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -122,7 +122,7 @@ ingress:
 resources:
   limits:
     cpu: 1000m
-    memory: 1Gi
+    memory: 4Gi
   requests:
     cpu: 500m
     memory: 512Mi
@@ -197,11 +197,11 @@ env:
         name: korenet-secrets
         key: storage-connection-string
 
-  # Azure Cache for Redis connection — required by PaymentFinality / UV persistent store.
+  # Azure Cache for Redis connection â€” required by PaymentFinality / UV persistent store.
   # .NET IConfiguration.GetConnectionString("Redis") binds to ConnectionStrings__Redis;
   # Redis__ConnectionString is mirrored for call sites that read that specific key;
   # REDIS_CONNECTION_STRING is mirrored for raw env-var consumers.
-  # All three source the same value from koreconfigsa/REDIS_CONNECTION_STRING — the same
+  # All three source the same value from koreconfigsa/REDIS_CONNECTION_STRING â€” the same
   # secret key used by kores2siban (for its ConnectionStrings__Redis env) and
   # blockchain-monitor (for its REDIS_CONNECTION_STRING env).
   - name: ConnectionStrings__Redis
@@ -485,14 +485,7 @@ env:
 configMapRefs: []
 secretRefs:
 - korenet-secrets
-livenessProbe:
-  httpGet:
-    path: /health/live
-    port: 8080
-  initialDelaySeconds: 15
-  periodSeconds: 10
-  timeoutSeconds: 5
-  failureThreshold: 3
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/ready

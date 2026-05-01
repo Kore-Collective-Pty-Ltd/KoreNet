@@ -75,12 +75,13 @@ LICK_HMAC_KEY = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv(
         "KORE_LICK_HMAC_KEY",
-        os.getenv("JWT_SECRET", "fallback-jwt-secret"),
+        os.environ["JWT_SECRET"],
     ),
 )
 if not LICK_HMAC_KEY:
     raise RuntimeError(
-        "KoreNet production enforcement: required credential 'LICK_HMAC_KEY' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+        "Production enforcement: LICK_HMAC_KEY is required. "
+        "No fallback or silent skip allowed in production."
     )
 
 KORE_COLLECTIVE_REG = "2020/118214/07"

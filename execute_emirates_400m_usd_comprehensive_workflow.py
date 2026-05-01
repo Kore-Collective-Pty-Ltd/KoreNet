@@ -36,7 +36,9 @@ class Emirates400MWorkflow:
         self.currency = "USD"
         self.user_email = os.getenv("USER_EMAIL", "settlement.executor@korenet.vip")
         self.jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        self.lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not self.lick_key:
             raise RuntimeError(
                 "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."

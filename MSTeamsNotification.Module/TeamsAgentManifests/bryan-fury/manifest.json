@@ -1,172 +1,169 @@
 {
-  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
-  "manifestVersion": "1.16",
-  "version": "7.7.7",
-  "id": "4d21fe5a-6067-4915-b4f3-e51970bb85a5",
-  "developer": {
-    "name": "Kore Collective Pty Ltd",
-    "websiteUrl": "https://korenet.cloud",
-    "privacyUrl": "https://korenet.cloud/privacy",
-    "termsOfUseUrl": "https://korenet.cloud/terms"
-  },
-  "name": {
-    "short": "Bryan Fury",
-    "full": "Bryan Fury - Top 2 Global Architect & Financial Engineer"
-  },
-  "description": {
-    "short": "Infrastructure orchestration, zero-downtime deploys, and finance engineering",
-    "full": "World-renowned architect and financial engineer, ranked top 2 globally. Master of infrastructure orchestration, zero-downtime deployments, GPU management, quantum architecture, global payment systems, and AI-driven scaling."
-  },
-  "icons": {
-    "color": "color.png",
-    "outline": "outline.png"
-  },
-  "accentColor": "#8B0000",
-  "bots": [
-    {
-      "botId": "4d21fe5a-6067-4915-b4f3-e51970bb85a5",
-      "scopes": [
-        "team",
-        "personal",
-        "groupChat"
-      ],
-      "supportsFiles": true,
-      "isNotificationOnly": false,
-      "commandLists": [
-        {
-          "scopes": [
-            "team",
-            "personal",
-            "groupChat"
-          ],
-          "commands": [
-            {
-              "title": "architect",
-              "description": "Execute architecture design"
-            },
-            {
-              "title": "deploy",
-              "description": "Zero-downtime deployment"
-            },
-            {
-              "title": "gpu",
-              "description": "GPU cluster management"
-            },
-            {
-              "title": "quantum",
-              "description": "Quantum infrastructure operations"
-            },
-            {
-              "title": "scale",
-              "description": "AI-driven scaling operations"
-            },
-            {
-              "title": "status",
-              "description": "Get infrastructure status"
-            },
-            {
-              "title": "help",
-              "description": "Show available commands"
-            },
-            {
-              "title": "eventbus",
-              "description": "Query EventBus status and payment error routing"
-            },
-            {
-              "title": "errors",
-              "description": "Show recent payment errors from EventBus queue"
-            }
-          ]
-        }
-      ]
-    }
-  ],
-  "staticTabs": [
-    {
-      "entityId": "payments-dashboard",
-      "name": "Payments Dashboard",
-      "contentUrl": "https://api.korenet.cloud/payments-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/payments-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "koreops-dashboard",
-      "name": "KoreOps",
-      "contentUrl": "https://api.korenet.cloud/koreops-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/koreops-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "eventbus-dashboard",
-      "name": "EventBus",
-      "contentUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    }
-  ],
-  "webApplicationInfo": {
-    "id": "4d21fe5a-6067-4915-b4f3-e51970bb85a5",
-    "resource": "api://teams-bot.korenet.cloud/4d21fe5a-6067-4915-b4f3-e51970bb85a5"
-  },
-  "permissions": [
-    "identity",
-    "messageTeamMembers"
-  ],
-  "validDomains": [
-    "teams-bot.korenet.cloud",
-    "api.korenet.cloud",
-    "admin.korenet.cloud",
-    "payments.korenet.cloud",
-    "treasury.korenet.cloud",
-    "korenet.cloud",
-    "eventbus.korenet.cloud",
-    "graph.microsoft.com",
-    "login.microsoftonline.com"
-  ],
-  "authorization": {
-    "permissions": {
-      "resourceSpecific": [
-        {
-          "name": "ChannelMessage.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChannelMessage.Send.Group",
-          "type": "Application"
-        },
-        {
-          "name": "TeamMember.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChatMessage.Read.Chat",
-          "type": "Delegated"
-        }
-      ]
-    }
-  },
-  "configurableTabs": [
-    {
-      "configurationUrl": "https://api.korenet.cloud/agent-config.html",
-      "canUpdateConfiguration": true,
-      "scopes": [
-        "team",
-        "groupChat"
-      ],
-      "context": [
-        "channelTab",
-        "privateChatTab"
-      ]
-    }
-  ],
-  "packageName": "com.korecollective.korenet.bryan_fury"
+    "$schema":  "https://developer.microsoft.com/en-us/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
+    "manifestVersion": "1.17",
+    "version": "77.7.7",
+    "id":  "4d21fe5a-6067-4915-b4f3-e51970bb85a5",
+    "developer":  {
+                      "name":  "Kore Collective Pty Ltd",
+                      "websiteUrl":  "https://korenet.cloud",
+                      "privacyUrl":  "https://korenet.cloud/privacy",
+                      "termsOfUseUrl":  "https://korenet.cloud/terms"
+                  },
+    "name":  {
+                 "short":  "Bryan Fury",
+                 "full":  "Bryan Fury - Top 2 Global Architect & Financial Engineer"
+             },
+    "description":  {
+                        "short":  "Infrastructure orchestration, zero-downtime deploys, and finance engineering",
+                        "full":  "World-renowned architect and financial engineer, ranked top 2 globally. Master of infrastructure orchestration, zero-downtime deployments, GPU management, quantum architecture, global payment systems, and AI-driven scaling."
+                    },
+    "icons":  {
+                  "color":  "color.png",
+                  "outline":  "outline.png"
+              },
+    "accentColor":  "#8B0000",
+    "bots":  [
+                 {
+                     "botId":  "4d21fe5a-6067-4915-b4f3-e51970bb85a5",
+                     "scopes":  [
+                                    "team",
+                                    "personal",
+                                    "groupChat"
+                                ],
+                     "supportsFiles":  true,
+                     "isNotificationOnly":  false,
+                     "commandLists":  [
+                                          {
+                                              "scopes":  [
+                                                             "team",
+                                                             "personal",
+                                                             "groupChat"
+                                                         ],
+                                              "commands":  [
+                                                               {
+                                                                   "title":  "architect",
+                                                                   "description":  "Execute architecture design"
+                                                               },
+                                                               {
+                                                                   "title":  "deploy",
+                                                                   "description":  "Zero-downtime deployment"
+                                                               },
+                                                               {
+                                                                   "title":  "gpu",
+                                                                   "description":  "GPU cluster management"
+                                                               },
+                                                               {
+                                                                   "title":  "quantum",
+                                                                   "description":  "Quantum infrastructure operations"
+                                                               },
+                                                               {
+                                                                   "title":  "scale",
+                                                                   "description":  "AI-driven scaling operations"
+                                                               },
+                                                               {
+                                                                   "title":  "status",
+                                                                   "description":  "Get infrastructure status"
+                                                               },
+                                                               {
+                                                                   "title":  "help",
+                                                                   "description":  "Show available commands"
+                                                               },
+                                                               {
+                                                                   "title":  "eventbus",
+                                                                   "description":  "Query EventBus status and payment error routing"
+                                                               },
+                                                               {
+                                                                   "title":  "errors",
+                                                                   "description":  "Show recent payment errors from EventBus queue"
+                                                               }
+                                                           ]
+                                          }
+                                      ]
+                 }
+             ],
+    "staticTabs":  [
+                       {
+                           "entityId":  "payments-dashboard",
+                           "name":  "Payments Dashboard",
+                           "contentUrl":  "https://api.korenet.cloud/payments-dashboard.html",
+                           "websiteUrl":  "https://api.korenet.cloud/payments-dashboard.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "koreops-dashboard",
+                           "name":  "KoreOps",
+                           "contentUrl":  "https://api.korenet.cloud/koreops-dashboard.html",
+                           "websiteUrl":  "https://api.korenet.cloud/koreops-dashboard.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "eventbus-dashboard",
+                           "name":  "EventBus",
+                           "contentUrl":  "https://api.korenet.cloud/eventbus-dashboard.html",
+                           "websiteUrl":  "https://api.korenet.cloud/eventbus-dashboard.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       }
+                   ],
+    "webApplicationInfo":  {
+                               "id":  "4d21fe5a-6067-4915-b4f3-e51970bb85a5",
+                               "resource":  "api://teams-bot.korenet.cloud/4d21fe5a-6067-4915-b4f3-e51970bb85a5"
+                           },
+    "permissions":  [
+                        "identity",
+                        "messageTeamMembers"
+                    ],
+    "validDomains":  [
+                         "teams-bot.korenet.cloud",
+                         "api.korenet.cloud",
+                         "admin.korenet.cloud",
+                         "payments.korenet.cloud",
+                         "treasury.korenet.cloud",
+                         "korenet.cloud",
+                         "eventbus.korenet.cloud"
+                     ],
+    "authorization":  {
+                          "permissions":  {
+                                              "resourceSpecific":  [
+                                                                       {
+                                                                           "name":  "ChannelMessage.Read.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "TeamsActivity.Send.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "TeamMember.Read.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "ChatMessage.Read.Chat",
+                                                                           "type":  "Delegated"
+                                                                       }
+                                                                   ]
+                                          }
+                      },
+    "configurableTabs":  [
+                             {
+                                 "configurationUrl":  "https://api.korenet.cloud/agent-config.html",
+                                 "canUpdateConfiguration":  true,
+                                 "scopes":  [
+                                                "team",
+                                                "groupChat"
+                                            ],
+                                 "context":  [
+                                                 "channelTab",
+                                                 "privateChatTab"
+                                             ]
+                             }
+                         ]
 }

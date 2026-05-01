@@ -523,7 +523,7 @@ Cardholder:         KORE COLLECTIVE (PTY)LTD
 Account:            1053597150
 Bank:               Capitec Business
 SWIFT:              CABLZAJJ
-Branch Code:        450105
+Branch Code:        470010
 
 VAULT DETAILS
 -------------

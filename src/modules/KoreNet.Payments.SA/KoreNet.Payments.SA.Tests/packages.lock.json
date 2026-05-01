@@ -487,8 +487,8 @@
       },
       "OpenTelemetry.Api": {
         "type": "Transitive",
-        "resolved": "1.10.0",
-        "contentHash": "HcmxppwGFna1oY8cLX6hZ/nU1dw07UutfOVCltrbVE3RNYwRD7qFdQRtQQAoKZnbXE9yW4QMdtohcLClNFOk8w=="
+        "resolved": "1.15.3",
+        "contentHash": "fX+fkCysfPut+qCcT3bKqyX4QN9Saf4CgX8HLOHywEVD+Xr7sULtfuypITpoDysjx8R59dn/3mWhgimMH8cm/g=="
       },
       "Polly": {
         "type": "Transitive",
@@ -631,7 +631,7 @@
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
           "Npgsql": "[10.0.0, )",
-          "OpenTelemetry.Api": "[1.10.*, )"
+          "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
       "korenet.bankserv.sa.core": {
@@ -678,7 +678,7 @@
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Options": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )",
-          "OpenTelemetry.Api": "[1.10.*, )"
+          "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
       "korenet.omegaengine": {
@@ -691,7 +691,7 @@
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
           "Npgsql": "[10.0.0, )",
-          "OpenTelemetry.Api": "[1.10.*, )"
+          "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
       "korenet.payments.sa.application": {
@@ -743,7 +743,7 @@
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Http": "[10.0.3, )",
           "Microsoft.Extensions.Http.Polly": "[10.0.3, )",
-          "Microsoft.Extensions.Http.Resilience": "[10.0.3, )",
+          "Microsoft.Extensions.Http.Resilience": "[10.1.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       },
@@ -776,7 +776,7 @@
           "KoreNet.OmegaEngine": "[7.7.7, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
-          "OpenTelemetry.Api": "[1.10.*, )"
+          "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
       "korenet.treasury.sa.core": {

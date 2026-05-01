@@ -90,7 +90,7 @@ def get_production_auth_token():
             "environment": "production",
         }
 
-        secret_key = os.getenv("JWT_SECRET", "korenet-production-secret-key-2024")
+        secret_key = os.environ["JWT_SECRET"]
 
         header = (
             base64.urlsafe_b64encode(
@@ -251,7 +251,7 @@ def parse_beneficiaries():
             "name": "Grothink Capital (Pty) Ltd",
             "bank": "Capitec Business",
             "account": "4001589885",
-            "branch_code": "450105",
+            "branch_code": "470010",
             "amount": 3000000.00,
             "currency": "ZAR",
             "contact": "comfort.sekwaila@gmail.com",
@@ -405,7 +405,7 @@ def parse_beneficiaries():
             "name": "B2 Technologies (Pty) Ltd",
             "bank": "Capitec Business",
             "account": "1054054967",
-            "branch_code": "450105",
+            "branch_code": "470010",
             "amount": 12000000.00,
             "currency": "ZAR",
             "contact": "sizasteel@gmail.com",

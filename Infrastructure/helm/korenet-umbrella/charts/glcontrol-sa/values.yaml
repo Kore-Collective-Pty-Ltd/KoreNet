@@ -1,21 +1,21 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/glcontrol-sa
-  tag: 7.7.7
+  tag: 77.7.7
   pullPolicy: Always
 serviceAccount:
   create: false
   name: korenet-deploy
 service:
   type: ClusterIP
-  port: 8092
+  port: 8080
 resources:
   requests:
     cpu: 100m
     memory: 256Mi
   limits:
     cpu: 500m
-    memory: 512Mi
+    memory: 4Gi
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -230,12 +230,12 @@ secretProvider:
 probes:
   readiness:
     path: /health/ready
-    port: 8092
+    port: 8080
     initialDelaySeconds: 10
     periodSeconds: 15
   liveness:
     path: /health/live
-    port: 8092
+    port: 8080
     initialDelaySeconds: 15
     periodSeconds: 30
 omniversalIntegration:

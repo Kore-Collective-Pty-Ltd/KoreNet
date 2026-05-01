@@ -12,6 +12,12 @@ from datetime import datetime, timezone
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
+try:
+    from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
+except ImportError:
+    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        pass
+
 
 KORS_VERSION = "1.0.0-SOVEREIGN"
 KILL_SWITCH_CODE = "KORS-KILL-OVERRIDE-ALPHA"
@@ -349,3 +355,19 @@ class KorsAutonomous:
                 "delivered": True,
                 "payload_hash": hashlib.sha256(str(payload).encode()).hexdigest()[:16],
             })
+        # Publish to sovereign event bus (Azure Service Bus → Teams)
+        _eb_publish("kors-events", {
+            "event_type": f"KORS_{msg_type}",
+            "system_id": self.system_id,
+            "msg_type": msg_type,
+            "severity": "WARNING" if "LOCK" in msg_type or "FREEZE" in msg_type else "INFO",
+            "sovereign_version": KORS_VERSION,
+            "payload_summary": {k: v for k, v in (payload or {}).items()},
+        })
+        _eb_publish("enforcement-events", {
+            "event_type": f"KORS_{msg_type}",
+            "system": "KORS",
+            "msg_type": msg_type,
+            "severity": "WARNING",
+            "sovereign_version": KORS_VERSION,
+        })

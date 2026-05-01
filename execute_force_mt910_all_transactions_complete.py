@@ -65,13 +65,13 @@ except ImportError:
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_SECRET") or os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 if not LICK_HMAC_KEY:
     raise RuntimeError(
-        "KoreNet production enforcement: required credential 'LICK_HMAC_KEY' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+        "Production enforcement: LICK_HMAC_KEY is required. "
+        "No fallback or silent skip allowed in production."
     )
-
 JWT_SECRET = os.getenv(
     "KORENET_JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
 )

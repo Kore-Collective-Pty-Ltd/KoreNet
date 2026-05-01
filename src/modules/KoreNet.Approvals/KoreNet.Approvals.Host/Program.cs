@@ -1,5 +1,6 @@
 using KoreNet.Approvals.Application;
 using KoreNet.Approvals.Infrastructure;
+using KoreNet.Approvals.Host.Services;
 using Common.Fabric.Auth;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using OpenTelemetry.Trace;
@@ -11,6 +12,11 @@ builder.Services.AddApprovalsApplication();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.Configure<SearchabilityOptions>(builder.Configuration.GetSection("Searchability"));
+builder.Services.AddHttpClient<IInstrumentSearchabilityService, InstrumentSearchabilityService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(8);
+});
 
 builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

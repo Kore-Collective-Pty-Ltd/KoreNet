@@ -116,7 +116,7 @@ KORENET_PROD_TOKEN = os.getenv(
 )
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")
 JWT_SECRET = os.getenv(
-    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+    "KORENET_JWT_SECRET", os.environ["JWT_SECRET"]
 )
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
@@ -520,7 +520,7 @@ def generate_jwt_token_manual() -> str:
 def get_lick_hmac_secret() -> str:
     """Get LICK HMAC secret from environment"""
     secret = os.getenv("LICK_HMAC_SECRET") or os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     )
     if not secret:
         secret = JWT_SECRET
@@ -2167,7 +2167,7 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

@@ -61,7 +61,7 @@ def setup_server_side_lick_authentication():
             return True
         else:
             logger.warning("⚠️ LICK key not found in Kubernetes secrets, using fallback")
-            jwt_secret = os.getenv("JWT_SECRET", "")
+            jwt_secret = os.environ["JWT_SECRET"]
             if jwt_secret:
                 os.environ["LICK_HMAC_SECRET"] = jwt_secret
                 os.environ["LICK_AUTH_MODE"] = "hmac"

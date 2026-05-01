@@ -130,38 +130,30 @@ class StandardBankConnector(SARailConnector):
         Uses sovereign LICK/UV authentication when available.
         Falls back to standard OAuth2 client credentials.
         """
-        now = datetime.now(timezone.utc)
-
-        # Sovereign authentication with LICK/UV
-        auth_payload = {
+        form_data = {
             "grant_type": "client_credentials",
             "client_id": self._client_id,
+            "client_secret": self._client_secret,
             "scope": "payments accounts balances",
-            "channel": self._channel,
-            "sovereign": self._sovereign,
-            "lick_auth": len(self._lick_variants) > 0,
-            "uv_auth": len(self._uv_variants) > 0,
-            "iss": "korenet-sovereign-treasury",
-            "aud": "standardbank-api-gateway",
-            "iat": now.isoformat(),
-            "exp": (now + timedelta(hours=1)).isoformat(),
         }
-
-        # Generate deterministic sovereign token
-        token_input = (
-            f"sb-sovereign:{self._client_id}:{self._client_secret}:"
-            f"{now.strftime('%Y%m%d%H')}:lick={len(self._lick_variants)}"
-        )
-        token_hash = hashlib.sha256(token_input.encode()).hexdigest()
-        self._oauth_token = f"sb_sovereign_{token_hash[:48]}"
-        self._token_expiry = now + timedelta(hours=1)
-
-        logger.info(
-            "Standard Bank sovereign auth: token obtained (channel: %s, "
-            "LICK variants: %d, UV variants: %d)",
-            self._channel, len(self._lick_variants), len(self._uv_variants),
-        )
-        return self._oauth_token
+        result = self._http_post_form(token_url or SB_AUTH_URL, form_data, timeout=10)
+        if result["ok"]:
+            body = result["body"]
+            if isinstance(body, str):
+                import json as _json
+                body = _json.loads(body)
+            token = body.get("access_token") or body.get("token") or body.get("id_token", "")
+            if token:
+                self._oauth_token = token
+                self._token_expiry = datetime.now(timezone.utc) + timedelta(
+                    seconds=int(body.get("expires_in", 3600))
+                )
+                logger.info(
+                    "Standard Bank auth: token obtained (channel: %s, LICK variants: %d, UV variants: %d)",
+                    self._channel, len(self._lick_variants), len(self._uv_variants),
+                )
+                return self._oauth_token
+        raise ConnectionError(f"Standard Bank auth failed: HTTP {result['status_code']}")
 
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
         """

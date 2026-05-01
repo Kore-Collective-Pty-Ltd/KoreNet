@@ -53,7 +53,7 @@ PAYMENTS = [
         "name": "Nkeza Trading (Capitec)",
         "bank": "Capitec",
         "account_number": "1051447178",
-        "branch_code": "450105",
+        "branch_code": "470010",
         "amount": 100000000.00,
         "currency": "ZAR",
         "beneficiary_name": "Nkeza trading and projects pty ltd",

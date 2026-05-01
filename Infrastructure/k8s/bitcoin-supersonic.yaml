@@ -35,11 +35,9 @@ data:
     discover=1
     dnsseed=1
     
-    # RPC Settings
+    # RPC Settings — credentials injected from env vars KOREBTC_RPC_USER / KOREBTC_RPC_PASSWORD
     rpcallowip=0.0.0.0/0
     rpcbind=0.0.0.0
-    rpcuser=korenet
-    rpcpassword=korenet_supersonic_2025
     
     # ZMQ for Real-time Updates
     zmqpubrawblock=tcp://0.0.0.0:28332
@@ -102,9 +100,12 @@ spec:
         app: bitcoin-supersonic
         version: supersonic
     spec:
+      imagePullSecrets:
+        - name: korenetsacr-secret
       containers:
       - name: bitcoin-supersonic
-        image: bitcoin/bitcoin:27.0
+        image: korenetsacr.azurecr.io/korebtc-node:27.0-1.0.0
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8332
           name: rpc
@@ -118,10 +119,6 @@ spec:
           name: zmq-hashtx
         - containerPort: 28335
           name: zmq-hashblock
-        command:
-        - bitcoind
-        - -conf=/config/bitcoin.conf
-        - -datadir=/data
         volumeMounts:
         - name: bitcoin-data
           mountPath: /data
@@ -135,26 +132,55 @@ spec:
             cpu: "16"
             memory: "32Gi"
         env:
+        - name: KOREBTC_RPC_USER
+          valueFrom:
+            secretKeyRef:
+              name: bitcoin-supersonic-rpc-credentials
+              key: KOREBTC_RPC_USER
+        - name: KOREBTC_RPC_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: bitcoin-supersonic-rpc-credentials
+              key: KOREBTC_RPC_PASSWORD
+        - name: KOREBTC_NETWORK
+          value: "mainnet"
+        - name: BITCOIN_DATA
+          value: /data
         - name: BITCOIN_SUPERSONIC
           value: "true"
+        startupProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - "bitcoin-cli -rpcuser=$KOREBTC_RPC_USER -rpcpassword=$KOREBTC_RPC_PASSWORD -rpcconnect=127.0.0.1 -rpcport=8332 getblockchaininfo"
+          periodSeconds: 30
+          timeoutSeconds: 30
+          failureThreshold: 720
         livenessProbe:
           exec:
             command:
-            - bitcoin-cli
-            - -conf=/config/bitcoin.conf
-            - getblockchaininfo
+            - sh
+            - -c
+            - "bitcoin-cli -rpcuser=$KOREBTC_RPC_USER -rpcpassword=$KOREBTC_RPC_PASSWORD -rpcconnect=127.0.0.1 -rpcport=8332 getblockchaininfo"
           initialDelaySeconds: 300
           periodSeconds: 60
           timeoutSeconds: 30
+          failureThreshold: 5
         readinessProbe:
           exec:
             command:
-            - bitcoin-cli
-            - -conf=/config/bitcoin.conf
-            - getblockchaininfo
+            - sh
+            - -c
+            - "bitcoin-cli -rpcuser=$KOREBTC_RPC_USER -rpcpassword=$KOREBTC_RPC_PASSWORD -rpcconnect=127.0.0.1 -rpcport=8332 getblockchaininfo"
           initialDelaySeconds: 120
           periodSeconds: 30
           timeoutSeconds: 30
+          failureThreshold: 3
+        securityContext:
+          runAsUser: 1000
+          runAsGroup: 1000
+          allowPrivilegeEscalation: false
       volumes:
       - name: config
         configMap:
@@ -164,7 +190,7 @@ spec:
       name: bitcoin-data
     spec:
       accessModes: ["ReadWriteOnce"]
-      storageClassName: managed-premium
+      storageClassName: managed-csi-premium
       resources:
         requests:
           storage: 2Ti

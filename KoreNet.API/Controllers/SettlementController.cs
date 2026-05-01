@@ -6,6 +6,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
+using ComprehensiveSettlementRequestModel = KoreNet.API.Models.ComprehensiveSettlementRequest;
+using ComprehensiveSettlementResultModel = KoreNet.API.Models.ComprehensiveSettlementResult;
 using Microsoft.AspNetCore.Mvc;
 using Fabric.Data.Repositories;
 using Fabric.Data.Entities;
@@ -24,6 +26,8 @@ namespace KoreNet.API.Controllers
         private readonly IReconciliationService _reconciliationService;
         private readonly IVaultHandler _vaultHandler;
         private readonly ITreasuryBookingPostQueryService _treasuryBookingPostQueryService;
+        private readonly IAtomicSettlementService _atomicSettlementService;
+        private readonly ISettlementOrchestrator _settlementOrchestrator;
         private readonly ILogger<SettlementController> _logger;
 
         public SettlementController(
@@ -32,6 +36,8 @@ namespace KoreNet.API.Controllers
             IReconciliationService reconciliationService,
             IVaultHandler vaultHandler,
             ITreasuryBookingPostQueryService treasuryBookingPostQueryService,
+            IAtomicSettlementService atomicSettlementService,
+            ISettlementOrchestrator settlementOrchestrator,
             ILogger<SettlementController> logger)
         {
             _svc = svc;
@@ -39,6 +45,8 @@ namespace KoreNet.API.Controllers
             _reconciliationService = reconciliationService;
             _vaultHandler = vaultHandler;
             _treasuryBookingPostQueryService = treasuryBookingPostQueryService;
+            _atomicSettlementService = atomicSettlementService;
+            _settlementOrchestrator = settlementOrchestrator;
             _logger = logger;
         }
 
@@ -321,6 +329,32 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
+                var orchestratorResult = await _settlementOrchestrator.ExecuteAsync(
+                    new ComprehensiveSettlementRequestModel
+                    {
+                        SettlementId = request.SettlementId ?? request.KoreId,
+                        TotalAmount = request.Amount,
+                        Currency = request.Currency,
+                        SettlementType = "ATOMIC",
+                        RequireAtomicSettlement = true,
+                        TransactionReferences = new List<string> { request.KoreId },
+                        RunReconciliation = true,
+                        GenerateReports = true,
+                        IncludeProofOfReserves = true,
+                        IncludeCertificates = true
+                    });
+
+                if (!orchestratorResult.Success)
+                {
+                    _logger.LogWarning("Settlement orchestration failed for {SettlementId}: {Errors}", request.SettlementId ?? request.KoreId, string.Join("; ", orchestratorResult.Errors));
+                    return StatusCode(502, new
+                    {
+                        error = "Settlement orchestration failed",
+                        status = orchestratorResult.Status,
+                        details = string.Join("; ", orchestratorResult.Errors)
+                    });
+                }
+
                 // Create new settlement record
                 var settlement = new SettlementTransactionEntity
                 {
@@ -335,8 +369,10 @@ namespace KoreNet.API.Controllers
                     Metadata = JsonSerializer.Serialize(new
                     {
                         koreId = request.KoreId,
+                        orchestratorSettlementId = orchestratorResult.SettlementId,
                         sourceAccount = request.SourceAccount,
                         destinationAccount = request.DestinationAccount,
+                        ledgersSettled = orchestratorResult.LedgerResults.Count,
                         initiatedAt = DateTime.UtcNow
                     })
                 };
@@ -350,6 +386,7 @@ namespace KoreNet.API.Controllers
                 {
                     settlementId = created.Id,
                     koreId = request.KoreId,
+                    orchestratorSettlementId = orchestratorResult.SettlementId,
                     status = "PENDING_SETTLEMENT",
                     message = "Settlement initiated successfully",
                     createdAt = created.CreatedAt

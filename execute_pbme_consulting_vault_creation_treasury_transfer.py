@@ -512,7 +512,7 @@ class LICKAuthenticator:
 
         logger.warning("LICK_HMAC_SECRET not available - using fallback")
         _lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         ) or os.getenv("LICK_HMAC_SECRET")
         if not _lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

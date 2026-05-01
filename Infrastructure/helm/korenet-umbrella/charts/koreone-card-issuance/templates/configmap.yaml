@@ -3,6 +3,7 @@ kind: ConfigMap
 metadata:
   name: {{ include "koreone-card-issuance.fullname" . }}-config
   labels: {{ include "koreone-card-issuance.labels" . | nindent 4 }}
+{{- $envMap := include "koreone-card-issuance.envMap" . | fromYaml | default (dict) }}
 data:
   appsettings.json: |
     {
@@ -15,10 +16,10 @@ data:
       },
       "AllowedHosts": "*",
       "CardIssuance": {
-        "ProgramCode": "{{ .Values.env.PROGRAM_CODE }}",
-        "Scheme": "{{ .Values.env.SCHEME }}",
-        "ProductTier": "{{ .Values.env.PRODUCT_TIER }}",
-        "DampeningWindowHours": {{ .Values.env.DAMPENING_WINDOW_HOURS }}
+        "ProgramCode": "{{ $envMap.PROGRAM_CODE }}",
+        "Scheme": "{{ $envMap.SCHEME }}",
+        "ProductTier": "{{ $envMap.PRODUCT_TIER }}",
+        "DampeningWindowHours": {{ $envMap.DAMPENING_WINDOW_HOURS | default 24 }}
       },
       "Sentinel": {
         "Enabled": {{ .Values.sentinel.enabled }},

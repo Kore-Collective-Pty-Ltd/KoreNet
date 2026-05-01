@@ -133,9 +133,11 @@ def generate_pid() -> str:
 
 def generate_lick_signature(payload: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
-    secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    secret = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    )
     if not secret:
-        secret = os.getenv("JWT_SECRET", "")
+        secret = os.environ["JWT_SECRET"]
     message = f"{payload}{timestamp}"
     signature = hmac.new(
         (secret or "fallback-key").encode(), message.encode(), hashlib.sha256

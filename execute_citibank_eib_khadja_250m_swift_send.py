@@ -43,7 +43,7 @@ except ImportError:
     )
 
 # Production JWT Secret (from prod-values-akskoreneet.yaml)
-PRODUCTION_JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+PRODUCTION_JWT_SECRET = os.environ["JWT_SECRET"]
 
 logging.basicConfig(
     level=logging.INFO,
@@ -336,7 +336,7 @@ class CitibankEIBKhadja250MSwiftSender:
                 logger.info("Using JWT_BEARER from Devin secrets (production token)")
             else:
                 # Priority 2: Use JWT_SECRET from Devin secrets to generate token
-                jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+                jwt_secret = os.environ["JWT_SECRET"]
                 if jwt_secret:
                     self.jwt_token = self._generate_jwt_token(jwt_secret)
                     logger.info(
@@ -353,7 +353,7 @@ class CitibankEIBKhadja250MSwiftSender:
             if not self.lick_secret:
                 self.lick_secret = os.getenv(
                     "KORE_LICK_HMAC_KEY",
-                    os.getenv("JWT_SECRET", ""),
+                    os.environ["JWT_SECRET"],
                 )
                 if not self.lick_secret:
                     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

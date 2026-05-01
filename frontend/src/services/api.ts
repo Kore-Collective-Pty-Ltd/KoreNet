@@ -1,5 +1,40 @@
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'https://api.korenet.cloud/api';
-const ENABLE_MOCKS = process.env.REACT_APP_ENABLE_MOCKS === 'true' && process.env.NODE_ENV !== 'production';
+export const API_BASE_URL = process.env.REACT_APP_API_URL || 'https://api.korenet.cloud/api';
+
+export interface TransactionSearchFilters {
+  status?: string;
+  currency?: string;
+  minAmount?: number;
+  maxAmount?: number;
+  fromDate?: string;
+  toDate?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export interface TransactionSearchResponse {
+  total: number;
+  offset: number;
+  limit: number;
+  count: number;
+  transactions: Array<{
+    id: string;
+    paymentId?: string;
+    uetr?: string;
+    status?: string;
+    amount: number;
+    currency: string;
+    glPosted?: boolean;
+    customerName?: string;
+    bankName?: string;
+    bankSwift?: string;
+    accountNumber?: string;
+    vaultId?: string;
+    settlementReference?: string;
+    createdAt?: string;
+    settledAt?: string;
+    postedAt?: string;
+  }>;
+}
 
 interface RequestOptions extends RequestInit {
   token?: string;
@@ -106,15 +141,18 @@ export const paymentService = {
 };
 
 export const transactionService = {
-  getTransactions: (token: string, userEmail?: string, filters?: any) => {
+  getTransactions: (token: string, filters?: TransactionSearchFilters) => {
     const params = new URLSearchParams();
-    if (userEmail) params.append('userEmail', userEmail);
     if (filters) {
       Object.keys(filters).forEach(key => {
-        if (filters[key]) params.append(key, filters[key]);
+        const value = filters[key as keyof TransactionSearchFilters];
+        if (value !== undefined && value !== null && value !== '') {
+          params.append(key, String(value));
+        }
       });
     }
-    return api.get(`/transactions?${params.toString()}`, token);
+    const query = params.toString();
+    return api.get<TransactionSearchResponse>(`/v1/transactions/search${query ? `?${query}` : ''}`, token);
   },
   
   getTransaction: (txId: string, token: string) =>

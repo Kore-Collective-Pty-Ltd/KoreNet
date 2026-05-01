@@ -242,7 +242,7 @@ class FNBDynamicsCaseOrchestrator:
                             "Azure Service Principal not available, using fallback"
                         )
                         self.hmac_key_bytes = (
-                            os.getenv("JWT_SECRET", "korenet-production-secret") or ""
+                            os.environ["JWT_SECRET"] or ""
                         ).encode("utf-8")
 
                 except Exception as vault_error:
@@ -250,11 +250,11 @@ class FNBDynamicsCaseOrchestrator:
                         f"Azure Key Vault access failed: {vault_error}, using fallback"
                     )
                     self.hmac_key_bytes = (
-                        os.getenv("JWT_SECRET", "korenet-production-secret") or ""
+                        os.environ["JWT_SECRET"] or ""
                     ).encode("utf-8")
             else:
                 self.hmac_key_bytes = (
-                    os.getenv("JWT_SECRET", "korenet-production-secret") or ""
+                    os.environ["JWT_SECRET"] or ""
                 ).encode("utf-8")
 
             self.production_token = os.getenv(

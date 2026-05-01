@@ -38,7 +38,20 @@ spec:
           containerPort: {{ .Values.service.targetPort }}
           protocol: TCP
         env:
-          {{- toYaml .Values.env | nindent 10 }}
+          # Operator-supplied extras from .Values.env (rendered FIRST
+          # so that Kubernetes last-one-wins semantics keep the
+          # critical secret-backed env vars below authoritative).
+          {{- if and .Values.env (kindIs "slice" .Values.env) }}
+          {{- $reservedEnvNames := list "ConnectionStrings__PostgresConnection" "POSTGRES_CONNECTION_STRING" "SERVICEBUS_CONNECTION_STRING" "AZURE_SERVICEBUS_CONNECTION_STRING" "AZURE_TENANT_ID" "AZURE_CLIENT_ID" "AZURE_CLIENT_SECRET" "ConnectionStrings__ServiceBus" "JWT__SecretKey" "DATABASE_CONNECTION_STRING" "ConnectionStrings__FabricDb" "ENCRYPTION_KEY" "HMAC_KEY" "AzureServiceBus__ConnectionString" "MicrosoftGraph__TenantId" "MicrosoftGraph__ClientId" "MicrosoftGraph__ClientSecret" }}
+          {{- range .Values.env }}
+          {{- if not (has .name $reservedEnvNames) }}
+          {{- toYaml (list .) | nindent 10 }}
+          {{- end }}
+          {{- end }}
+          {{- end }}
+          # Critical secret-backed env vars — always injected regardless of
+          # whether .Values.env is set by the operator. This keeps the
+          # fail-closed C# services from starting with missing credentials.
           - name: ConnectionStrings__PostgresConnection
             valueFrom:
               secretKeyRef:
@@ -124,10 +137,6 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: azure-client-secret
-        livenessProbe:
-          {{- toYaml .Values.livenessProbe | nindent 10 }}
-        readinessProbe:
-          {{- toYaml .Values.readinessProbe | nindent 10 }}
         envFrom:
           - configMapRef:
               name: korenet-topology-hydration

@@ -92,13 +92,15 @@ BENEFICIARY = {
 # "KoreVault-HMAC-Key-2024-Production" is not valid base64 → used as raw UTF-8 bytes
 LICK_SECRET = (
     os.getenv("LICK_HMAC_SECRET")
-    or os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    or os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    )
     or "KoreVault-HMAC-Key-2024-Production"
 )
 LICK_SECRET_FALLBACK = "A8FspHKr4RYzXv4lTOKJzzMPVzhlT8iIuh0q9ydfhX0="
 
 JWT_SECRET = (
-    os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    os.environ["JWT_SECRET"]
     or os.getenv("KORENET_JWT_SECRET")
     or "korenet-JWT-Secret-Key-2024-Production-Grade"
 )
@@ -361,7 +363,7 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

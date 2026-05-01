@@ -18,7 +18,8 @@ API_BASE = "https://api.korenet.cloud"
 JWT_SECRET = os.environ.get("JWT_SECRET", "")
 if not JWT_SECRET:
     raise RuntimeError(
-        "KoreNet production enforcement: required credential 'JWT_SECRET' is missing (set env var JWT_BEARER). No fallback allowed; aborting fail-closed."
+        "Production enforcement: JWT_SECRET is required. "
+        "No fallback or silent skip allowed in production."
     )
 
 

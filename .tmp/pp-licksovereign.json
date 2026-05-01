@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"licksovereign","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

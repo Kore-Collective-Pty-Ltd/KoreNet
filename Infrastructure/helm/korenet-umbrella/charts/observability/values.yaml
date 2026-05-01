@@ -1,7 +1,7 @@
 observability:
   enabled: true
   serviceName: KoreNet
-  serviceVersion: 7.7.7
+  serviceVersion: 77.7.7
   logging:
     enabled: true
     level: Information
@@ -79,7 +79,7 @@ observability:
       grpc:
         enabled: true
 global:
-  imageTag: 7.7.7
+  imageTag: 77.7.7
 env:
   - name: LICK__HmacKey
     valueFrom:

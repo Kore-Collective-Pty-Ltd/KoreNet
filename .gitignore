@@ -123,6 +123,7 @@ fedaykin_50k_eur_currency_cloud_*/
 fnb_payment_documents_*/
 frontend/build/
 global_central_bank_vault_documents_*/
+genesis_master_output/
 investec_payment_documents_*/
 Kore_Collective_Bank_Windhoek_Reopen_Onboarding_*/
 Kore_Collective_Investec_Onboarding_*/
@@ -167,6 +168,7 @@ unified_global_release_resync_*/
 var/
 wheels/
 wwwroot/mobile/*.apk
+*.csproj.lscache
 
 # --- Whitepaper branded PDF assets (tracked) ---
 !docs/whitepapers/pdf/
@@ -196,3 +198,6 @@ docs/whitepapers/build/content/__pycache__/
 !docs/whitepapers/build/content/*.py
 depository_notifications_*/
 bloomberg_notifications_*/
+
+# Global sovereign binder output (generated on demand)
+global_sovereign_binder_output/

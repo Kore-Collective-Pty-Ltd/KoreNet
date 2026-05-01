@@ -7,10 +7,27 @@ corridor mesh, ledger entries, hydration records, compliance status, quantum han
 
 from __future__ import annotations
 
+import logging
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+
+try:
+    from korenet_infrastructure.middleware.event_bus_singleton import (
+        publish_account,
+        publish_ledger,
+    )
+except ImportError:
+
+    def publish_account(event_type: str, details: dict, severity: str = "INFO") -> None:
+        pass
+
+    def publish_ledger(event_type: str, details: dict, severity: str = "INFO") -> None:
+        pass
+
+
+logger = logging.getLogger("korenet.global_bank_ledger")
 
 
 def _utcnow() -> str:
@@ -439,7 +456,7 @@ REGIONS: Dict[str, Dict[str, Any]] = {
             (
                 "mercantile_bank",
                 "Mercantile Bank",
-                "MERCZAJJXXX",
+                "LISAZAJJXXX",
                 "Johannesburg",
                 "ZAR",
             ),
@@ -527,6 +544,16 @@ class GlobalBankLedgerIntegration:
             )
             accounts.append(acct)
             self._sub_accounts.append(acct)
+            publish_account(
+                "SUB_ACCOUNT_CREATED",
+                {
+                    "account_id": acct.account_id,
+                    "bank_slug": bank_slug,
+                    "account_type": acct_type,
+                    "balance": acct.balance,
+                    "currency": currency,
+                },
+            )
         return accounts
 
     def post_hydration_ledger_entries(
@@ -548,6 +575,16 @@ class GlobalBankLedgerIntegration:
             )
             entries.append(entry)
             self._ledger_entries.append(entry)
+            publish_ledger(
+                "HYDRATION_LEDGER_POSTED",
+                {
+                    "entry_id": entry.entry_id,
+                    "bank_slug": bank_slug,
+                    "account_id": acct.account_id,
+                    "credit": acct.balance,
+                    "entry_type": "HYDRATION",
+                },
+            )
         return entries
 
     def create_corridor_mesh(self, region_key: str) -> List[BankCorridor]:
@@ -610,6 +647,14 @@ class GlobalBankLedgerIntegration:
             corridors = self.create_corridor_mesh(region_key)
             for h in region_hydrations:
                 h.corridors_activated = len(corridors)
+        publish_ledger(
+            "REGION_HYDRATED",
+            {
+                "region": config["name"],
+                "banks_hydrated": len(region_hydrations),
+                "corridors_activated": len(corridors),
+            },
+        )
         return {
             "region": config["name"],
             "banks_hydrated": len(region_hydrations),
@@ -633,6 +678,15 @@ class GlobalBankLedgerIntegration:
         total_sub_accounts = sum(r["sub_accounts_created"] for r in results.values())
         total_ledger_entries = sum(r["ledger_entries_posted"] for r in results.values())
         total_corridors = sum(r["corridors_activated"] for r in results.values())
+        publish_ledger(
+            "ALL_REGIONS_HYDRATED",
+            {
+                "total_banks": total_banks,
+                "total_sub_accounts": total_sub_accounts,
+                "total_ledger_entries": total_ledger_entries,
+                "total_corridors": total_corridors,
+            },
+        )
         return {
             "regions": results,
             "total_banks": total_banks,

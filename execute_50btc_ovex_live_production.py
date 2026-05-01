@@ -29,10 +29,10 @@ KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 UNIVERSAL_LICK_SECRET = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 ) or os.getenv("LICK_HMAC_SECRET")
 if not UNIVERSAL_LICK_SECRET:
-    UNIVERSAL_LICK_SECRET = os.getenv("JWT_SECRET", "")
+    UNIVERSAL_LICK_SECRET = os.environ["JWT_SECRET"]
 
 BTC_SERVICE_BASE = f"{KORENET_API_BASE}/btc"
 VAULT_API_BASE = f"{KORENET_API_BASE}/vault"

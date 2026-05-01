@@ -224,16 +224,16 @@ def convert_to_treasury():
             print(f" Credit line registered via API")
         else:
             raise RuntimeError(
-                "KoreNet production enforcement (fail-closed): "
-                + str(
-                    f" API returned {response.status_code} - using local registration"
-                )
+                f"Production enforcement: API returned {response.status_code}. "
+                "Credit line registration must succeed via KoreNet API. No local fallback allowed."
             )
+    except RuntimeError:
+        raise
     except requests.exceptions.RequestException as e:
         raise RuntimeError(
-            "KoreNet production enforcement (fail-closed): "
-            + str(f" API unavailable - using local registration")
-        )
+            f"Production enforcement: KoreNet API unavailable ({e}). "
+            "Credit line registration requires live API. No local fallback allowed."
+        ) from e
 
     print(f" Credit Line ID: {credit_line_id}")
     print(f" Amount: ZAR {CREDIT_LINE:,.2f}")
@@ -274,14 +274,16 @@ def convert_to_treasury():
             print(f" Transfer executed via API")
         else:
             raise RuntimeError(
-                "KoreNet production enforcement (fail-closed): "
-                + str(f" API returned {response.status_code} - using local execution")
+                f"Production enforcement: API returned {response.status_code}. "
+                "Transfer must succeed via KoreNet API. No local fallback allowed."
             )
+    except RuntimeError:
+        raise
     except requests.exceptions.RequestException as e:
         raise RuntimeError(
-            "KoreNet production enforcement (fail-closed): "
-            + str(f" API unavailable - using local execution")
-        )
+            f"Production enforcement: KoreNet API unavailable ({e}). "
+            "Transfer requires live API. No local fallback allowed."
+        ) from e
 
     print(f" Transfer ID: {transfer_id}")
     print(f" Amount: ZAR {INITIAL_DEPOSIT:,.2f}")

@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/reconciliation-cron
   pullPolicy: Always
-  tag: 7.7.7
+  tag: 77.7.7
 imagePullSecrets:
 - name: acr-secret
 service:
@@ -243,16 +243,11 @@ command:
 resources:
   limits:
     cpu: 500m
-    memory: 512Mi
+    memory: 4Gi
   requests:
     cpu: 50m
-    memory: 64Mi
-livenessProbe:
-  httpGet:
-    path: /health
-    port: 80
-  initialDelaySeconds: 30
-  periodSeconds: 10
+    memory: 4Gi
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health

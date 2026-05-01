@@ -19,7 +19,13 @@ builder.Services.AddSwaggerGen(c =>
 });
 builder.Services.AddHttpClient();
 
-builder.Services.AddSingleton<ITrancheRepository, InMemoryTrancheRepository>();
+// PRODUCTION ENFORCEMENT: ITrancheRepository requires PostgreSQL — no in-memory fallback.
+var mirrorDbCs = builder.Configuration.GetConnectionString("PostgresConnection")
+    ?? builder.Configuration.GetConnectionString("MirrorDb")
+    ?? Environment.GetEnvironmentVariable("ConnectionStrings__PostgresConnection")
+    ?? throw new InvalidOperationException(
+        "[PRODUCTION ENFORCEMENT] PostgresConnection connection string is required for KorePaymentMirror. No in-memory fallback allowed.");
+builder.Services.AddSingleton<ITrancheRepository>(new PostgresTrancheRepository(mirrorDbCs));
 builder.Services.AddSingleton<IStandardCharteredCollateralMirrorReporter, StandardCharteredCollateralMirrorReporter>();
 
 builder.Services.AddSingleton<IKmaCredentialProvider, KmaCredentialProvider>();

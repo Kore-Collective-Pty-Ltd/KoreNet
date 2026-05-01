@@ -219,10 +219,12 @@ class ForcedCreditReleaseSettleOrchestrator:
         logger.info("=" * 100)
 
         # Try environment variables first
-        jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        jwt_secret = os.environ["JWT_SECRET"]
+        lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not lick_key:
-            lick_key = os.getenv("JWT_SECRET", "")
+            lick_key = os.environ["JWT_SECRET"]
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables")
@@ -312,49 +314,16 @@ class ForcedCreditReleaseSettleOrchestrator:
     def _generate_fallback_jwt(self) -> str:
         """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
         raise RuntimeError(
-            "KoreNet production enforcement: fallback credentials/JWT generation is disabled (fail-closed). Provide the required secret via Azure Key Vault or env var."
+            "Production enforcement: JWT_SECRET env var is required. "
+            "No fallback JWT generation allowed in production."
         )
 
     def _setup_pdf_styles(self):
         """Setup PDF styles for comprehensive documentation"""
-        styles = getSampleStyleSheet()
-
-        styles.add(
-            ParagraphStyle(
-                name="KoreHeader",
-                parent=styles["Heading1"],
-                fontSize=16,
-                textColor=colors.HexColor("#1a237e"),
-                spaceAfter=12,
-                alignment=TA_CENTER,
-                fontName="Helvetica-Bold",
-            )
+        raise RuntimeError(
+            "Production enforcement: JWT_SECRET env var is required. "
+            "No fallback JWT generation allowed in production."
         )
-
-        styles.add(
-            ParagraphStyle(
-                name="KoreSubHeader",
-                parent=styles["Heading2"],
-                fontSize=12,
-                textColor=colors.HexColor("#283593"),
-                spaceAfter=8,
-                fontName="Helvetica-Bold",
-            )
-        )
-
-        styles.add(
-            ParagraphStyle(
-                name="KoreNormal",
-                parent=styles["Normal"],
-                fontSize=10,
-                textColor=colors.HexColor("#000000"),
-                spaceAfter=6,
-                alignment=TA_JUSTIFY,
-            )
-        )
-
-        return styles
-
     def generate_kore_id(self) -> str:
         """Generate KoreID following specification format"""
         date_part = datetime.now().strftime("%d%m%y") + "02"
@@ -378,7 +347,10 @@ class ForcedCreditReleaseSettleOrchestrator:
     ) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.hmac_key_bytes:
-            return f"LICK-{lick_type.upper()}-{uuid.uuid4().hex[:32]}"
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required "
+                "for LICK signature generation. No fake signatures allowed."
+            )
 
         try:
             body_obj = json.loads(body)

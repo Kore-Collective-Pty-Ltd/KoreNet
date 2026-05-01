@@ -11,6 +11,12 @@ from datetime import datetime, timezone
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
+try:
+    from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
+except ImportError:
+    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        pass
+
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -253,6 +259,35 @@ class GBCCAutonomous:
             "global_endpoints": len(self.global_endpoints),
         }
 
+    def assert_sovereignty(self) -> Dict:
+        """Assert sovereignty across all 54 nations and broadcast globally."""
+        if self.kill_switch_active:
+            return {"status": "BLOCKED", "reason": "Kill switch is active"}
+
+        assertion = self._assert_sovereignty()
+        evt = self._create_event("SOVEREIGNTY_ASSERTED", {
+            "scope": "ALL_54_NATIONS",
+            "declaration": assertion.declaration,
+            "asserted_by": "GBCC_AUTONOMOUS",
+            "kill_switch_only": True,
+            "fully_armed": True,
+        })
+        self._broadcast_to_ull("SOVEREIGNTY_ASSERTED", evt.to_dict())
+        self._broadcast_to_global("SOVEREIGNTY_ASSERTED", evt.to_dict())
+
+        self.sovereignty_asserted = True
+
+        return {
+            "status": "SOVEREIGNTY_ASSERTED",
+            "system_id": self.system_id,
+            "armed": self.armed,
+            "nations": 54,
+            "assertion": assertion.to_dict(),
+            "event": evt.to_dict(),
+            "ull_nodes": len(self.ull_nodes),
+            "global_endpoints": len(self.global_endpoints),
+        }
+
     def fire_vault_activation_broadcast(self, country_iso2: str, country_name: str, vault_id: str, grant_usd: float) -> Dict:
         """Fire vault activation trigger broadcast globally."""
         if self.kill_switch_active:
@@ -411,3 +446,19 @@ class GBCCAutonomous:
                 "delivered": True,
                 "payload_hash": hashlib.sha256(str(payload).encode()).hexdigest()[:16],
             })
+        # Publish to sovereign event bus (Azure Service Bus → Teams)
+        _eb_publish("gbcc-events", {
+            "event_type": f"GBCC_{msg_type}",
+            "system_id": self.system_id,
+            "msg_type": msg_type,
+            "severity": "INFO",
+            "sovereign_version": GBCC_VERSION,
+            "payload_summary": {k: v for k, v in (payload or {}).items() if k != "payload"},
+        })
+        _eb_publish("arming-transitions", {
+            "event_type": "GBCC_BROADCAST",
+            "system": "GBCC",
+            "msg_type": msg_type,
+            "commanded_by": "GBCC_AUTONOMOUS",
+            "severity": "INFO",
+        })

@@ -1512,11 +1512,13 @@ def main():
     # Initialize HMAC key
     jwt_secret = (
         os.getenv("JWT_SECRET", "")
-        or os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        or os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
     )
     if not jwt_secret:
-        jwt_secret = os.getenv("JWT_SECRET", "")
+        jwt_secret = os.environ["JWT_SECRET"]
     hmac_key = (jwt_secret or "fallback-key").encode("utf-8")
 
     # Broadcast Credit Line

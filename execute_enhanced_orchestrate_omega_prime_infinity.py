@@ -375,7 +375,9 @@ class EnhancedOrchestrateOmegaPrimeInfinity:
 
     def _generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
-        secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        secret = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not secret:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         message = (body + timestamp).encode()

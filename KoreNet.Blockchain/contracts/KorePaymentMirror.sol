@@ -2,8 +2,8 @@
 pragma solidity ^0.8.20;
 
 import "@openzeppelin/contracts/access/Ownable.sol";
-import "@openzeppelin/contracts/utils/Pausable.sol";
-import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/security/Pausable.sol";
+import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
 
 /**
  * @title KorePaymentMirror
@@ -78,7 +78,7 @@ contract KorePaymentMirror is Ownable, Pausable, ReentrancyGuard {
         _;
     }
 
-    constructor(address _orchestrator) Ownable(msg.sender) {
+    constructor(address _orchestrator) Ownable() {
         require(_orchestrator != address(0), "KorePaymentMirror: zero orchestrator");
         orchestrator = _orchestrator;
         emit OrchestratorUpdated(address(0), _orchestrator);

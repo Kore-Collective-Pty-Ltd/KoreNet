@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/international-receptors
-  tag: 7.7.7
+  tag: 77.7.7
   pullPolicy: Always
 imagePullSecrets:
 - name: korenetsacr-secret
@@ -129,7 +129,7 @@ env:
 resources:
   limits:
     cpu: 500m
-    memory: 512Mi
+    memory: 4Gi
   requests:
     cpu: 100m
     memory: 256Mi

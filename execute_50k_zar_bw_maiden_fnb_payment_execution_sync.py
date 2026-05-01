@@ -143,7 +143,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 SENTINEL_ENDPOINT = os.getenv("SENTINEL_ENDPOINT", "sentinel.korenet.cloud:443")
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY") or os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 )
 if not LICK_HMAC_KEY:
     raise RuntimeError(

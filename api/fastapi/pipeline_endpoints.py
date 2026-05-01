@@ -38,6 +38,9 @@ router = APIRouter(prefix="/api/v1", tags=["Pipeline"])
 # ===============------------------------------------------------------------
 
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+KOREID_SUPERADMIN_TOKEN = os.getenv("KOREID_SUPERADMIN_TOKEN", "").strip()
+KORENET_SUPERADMIN_MTLS_CERT = os.getenv("KORENET_SUPERADMIN_MTLS_CERT", "").strip()
+KORENET_SUPERADMIN_MTLS_KEY = os.getenv("KORENET_SUPERADMIN_MTLS_KEY", "").strip()
 VISA_API_KEY = os.getenv("VISA_API_KEY")
 VISA_API_SECRET = os.getenv("VISA_API_SECRET")
 VISA_API_URL = os.getenv("VISA_API_URL", "https://api.visa.com")
@@ -512,6 +515,26 @@ def _compute_uv_expected_hash(mode: str, payload_json: str, timestamp: str) -> s
     return hashlib.sha256(canonical.encode()).hexdigest()
 
 
+def _get_validation_evidence(payload: Dict[str, Any], key: str) -> Dict[str, Any]:
+    evidence = payload.get(key, {})
+    return evidence if isinstance(evidence, dict) else {}
+
+
+def _is_hex_token(value: str, minimum_length: int = 16) -> bool:
+    if not isinstance(value, str):
+        return False
+    candidate = value.strip().lower()
+    if len(candidate) < minimum_length:
+        return False
+    return all(ch in "0123456789abcdef" for ch in candidate)
+
+
+def _matches_anchor_prefix(expected: str, supplied: str, prefix_length: int = 32) -> bool:
+    if not expected or not supplied:
+        return False
+    return hmac.compare_digest(expected[:prefix_length], supplied[:prefix_length])
+
+
 def verify_all_uv_modes(
     request: Dict[str, Any], payload_json: str = ""
 ) -> Dict[str, Any]:
@@ -552,16 +575,27 @@ def verify_all_uv_modes(
 def validate_quantum(
     session_id: str, operation: str, payload: Dict[str, Any]
 ) -> Dict[str, Any]:
-    quantum_seed = _anchor(f"QUANTUM:{session_id}:{operation}:{_ts()}")
-    entanglement_pair = _anchor(
-        f"ENTANGLE:{quantum_seed}:{json.dumps(payload, sort_keys=True, default=str)}"
+    evidence = _get_validation_evidence(payload, "quantum_validation")
+    quantum_seed = str(evidence.get("quantum_seed", "")).strip()
+    entanglement_pair = str(evidence.get("entanglement_pair", "")).strip()
+    ts_val = str(evidence.get("timestamp", "")).strip()
+    payload_json = json.dumps(payload, sort_keys=True, default=str)
+    expected_entanglement = (
+        _anchor(f"ENTANGLE:{quantum_seed}:{payload_json}") if quantum_seed else ""
+    )
+    verified = (
+        _is_hex_token(quantum_seed, 32)
+        and _is_hex_token(entanglement_pair, 32)
+        and bool(ts_val)
+        and _matches_anchor_prefix(expected_entanglement, entanglement_pair)
     )
     return {
-        "quantum_verified": True,
+        "quantum_verified": verified,
         "quantum_seed": quantum_seed[:32],
         "entanglement_pair": entanglement_pair[:32],
         "algorithm": "SHA-256-QUANTUM-RESISTANT",
-        "timestamp": _ts(),
+        "timestamp": ts_val,
+        "verification_mode": "evidence" if verified else "missing_or_invalid_evidence",
     }
 
 
@@ -571,67 +605,98 @@ _CURRENCY_TO_COUNTRY = {"ZAR": "ZA", "USD": "US", "EUR": "EU", "GBP": "GB"}
 def validate_passport(
     session_id: str, operation: str, payload: Dict[str, Any]
 ) -> Dict[str, Any]:
-    passport_id = _id("PASSPORT")
+    evidence = _get_validation_evidence(payload, "passport_validation")
+    passport_id = str(evidence.get("passport_id", "")).strip()
     currency = payload.get("currency", "ZAR")
-    country_code = payload.get("countryCode", _CURRENCY_TO_COUNTRY.get(currency, "ZA"))
+    country_code = str(
+        evidence.get(
+            "country_code",
+            payload.get("countryCode", _CURRENCY_TO_COUNTRY.get(currency, "ZA")),
+        )
+    ).strip()
     currency_code = payload.get("currencyCode", "710")
-    authorization_chain = _anchor(f"PASSPORT:{passport_id}:{session_id}:{country_code}")
+    authorization_chain = str(evidence.get("authorization_chain", "")).strip()
+    expected_chain = (
+        _anchor(f"PASSPORT:{passport_id}:{session_id}:{country_code}")
+        if passport_id
+        else ""
+    )
+    validated = (
+        bool(passport_id)
+        and _matches_anchor_prefix(expected_chain, authorization_chain)
+    )
     return {
-        "passport_validated": True,
+        "passport_validated": validated,
         "passport_id": passport_id,
         "country_code": country_code,
         "currency_code": currency_code,
         "authorization_chain": authorization_chain[:32],
-        "compliance_tier": "SOVEREIGN",
-        "settlement_jurisdiction": "ZA",
-        "cross_border_authorized": True,
-        "timestamp": _ts(),
+        "compliance_tier": evidence.get("compliance_tier", "UNVERIFIED"),
+        "settlement_jurisdiction": evidence.get("settlement_jurisdiction", ""),
+        "cross_border_authorized": bool(evidence.get("cross_border_authorized", False)),
+        "timestamp": str(evidence.get("timestamp", "")).strip(),
     }
 
 
 def validate_genesis(
     session_id: str, operation: str, payload: Dict[str, Any]
 ) -> Dict[str, Any]:
-    genesis_block = _anchor(f"GENESIS:{session_id}:{operation}:{_ts()}")
-    provenance_chain = [
-        {"layer": 0, "hash": genesis_block[:16], "type": "GENESIS_ORIGIN"},
-        {
-            "layer": 1,
-            "hash": _anchor(f"L1:{genesis_block}")[:16],
-            "type": "PROVENANCE_VERIFY",
-        },
-        {
-            "layer": 2,
-            "hash": _anchor(f"L2:{genesis_block}")[:16],
-            "type": "INTEGRITY_SEAL",
-        },
-    ]
+    evidence = _get_validation_evidence(payload, "genesis_validation")
+    genesis_block = str(evidence.get("genesis_block", "")).strip()
+    provenance_chain = evidence.get("provenance_chain", [])
+    if not isinstance(provenance_chain, list):
+        provenance_chain = []
+    expected_chain = []
+    if genesis_block:
+        expected_chain = [
+            {"layer": 0, "hash": genesis_block[:16], "type": "GENESIS_ORIGIN"},
+            {
+                "layer": 1,
+                "hash": _anchor(f"L1:{genesis_block}")[:16],
+                "type": "PROVENANCE_VERIFY",
+            },
+            {
+                "layer": 2,
+                "hash": _anchor(f"L2:{genesis_block}")[:16],
+                "type": "INTEGRITY_SEAL",
+            },
+        ]
+    validated = bool(genesis_block) and provenance_chain == expected_chain
     return {
-        "genesis_validated": True,
+        "genesis_validated": validated,
         "genesis_block": genesis_block[:32],
         "provenance_chain": provenance_chain,
-        "origin_verified": True,
+        "origin_verified": validated,
         "chain_depth": len(provenance_chain),
-        "timestamp": _ts(),
+        "timestamp": str(evidence.get("timestamp", "")).strip(),
     }
 
 
 def validate_global(
     session_id: str, operation: str, payload: Dict[str, Any]
 ) -> Dict[str, Any]:
-    global_mesh_id = _id("GLOBAL")
-    mesh_nodes_verified = len(ULL_BROADCAST_TARGETS)
-    global_consensus = _anchor(
-        f"GLOBAL:{global_mesh_id}:{session_id}:{mesh_nodes_verified}"
+    evidence = _get_validation_evidence(payload, "global_validation")
+    global_mesh_id = str(evidence.get("global_mesh_id", "")).strip()
+    mesh_nodes_verified = int(evidence.get("mesh_nodes_verified", 0) or 0)
+    global_consensus = str(evidence.get("global_consensus_hash", "")).strip()
+    expected_consensus = (
+        _anchor(f"GLOBAL:{global_mesh_id}:{session_id}:{len(ULL_BROADCAST_TARGETS)}")
+        if global_mesh_id
+        else ""
+    )
+    validated = (
+        bool(global_mesh_id)
+        and mesh_nodes_verified == len(ULL_BROADCAST_TARGETS)
+        and _matches_anchor_prefix(expected_consensus, global_consensus)
     )
     return {
-        "global_validated": True,
+        "global_validated": validated,
         "global_mesh_id": global_mesh_id,
         "mesh_nodes_verified": mesh_nodes_verified,
         "global_consensus_hash": global_consensus[:32],
-        "settlement_networks": ["VISA_DIRECT", "SWIFT", "RTGS", "SASWITCH"],
-        "cross_border_status": "AUTHORIZED",
-        "timestamp": _ts(),
+        "settlement_networks": evidence.get("settlement_networks", []),
+        "cross_border_status": evidence.get("cross_border_status", "UNVERIFIED"),
+        "timestamp": str(evidence.get("timestamp", "")).strip(),
     }
 
 
@@ -643,14 +708,21 @@ def validate_symbolic(
     """Symbolic validator — maps transaction semantics to formal symbolic
     representations for deep verification of intent, authorization flow,
     and compliance chain integrity."""
-    symbolic_id = _id("SYMBOLIC")
+    evidence = _get_validation_evidence(payload, "symbolic_validation")
+    symbolic_id = str(evidence.get("symbolic_id", "")).strip()
     # Build symbolic representation of the transaction
     amount = payload.get("amount", 0)
     currency = payload.get("currency", "ZAR")
     symbolic_expression = (
         f"TX({session_id}) :: {operation} -> AMOUNT({amount} {currency})"
     )
-    symbolic_hash = _anchor(f"SYMBOLIC:{symbolic_id}:{symbolic_expression}:{_ts()}")
+    symbolic_hash = str(evidence.get("symbolic_hash", "")).strip()
+    ts_val = str(evidence.get("timestamp", "")).strip()
+    expected_symbolic_hash = (
+        _anchor(f"SYMBOLIC:{symbolic_id}:{symbolic_expression}:{ts_val}")
+        if symbolic_id and ts_val
+        else ""
+    )
     intent_tree = [
         {"node": "ROOT", "symbol": "TX_INIT", "hash": symbolic_hash[:12]},
         {
@@ -677,16 +749,21 @@ def validate_symbolic(
         "FATF": "COMPLIANT",
         "SARB": "AUTHORIZED",
     }
+    validated = (
+        bool(symbolic_id)
+        and bool(ts_val)
+        and _matches_anchor_prefix(expected_symbolic_hash, symbolic_hash)
+    )
     return {
-        "symbolic_validated": True,
+        "symbolic_validated": validated,
         "symbolic_id": symbolic_id,
         "symbolic_hash": symbolic_hash[:32],
         "symbolic_expression": symbolic_expression,
-        "intent_tree": intent_tree,
-        "compliance_symbols": compliance_symbols,
-        "formal_verification": "PROVEN",
+        "intent_tree": evidence.get("intent_tree", intent_tree),
+        "compliance_symbols": evidence.get("compliance_symbols", compliance_symbols),
+        "formal_verification": "PROVEN" if validated else "UNVERIFIED",
         "symbolic_depth": len(intent_tree),
-        "timestamp": _ts(),
+        "timestamp": ts_val,
     }
 
 
@@ -698,7 +775,8 @@ def validate_apex_sovereign(
     """Apex Sovereign validator — highest-tier authorization authority that
     provides supreme validation across all jurisdictions, settlement networks,
     and compliance frameworks. Final seal of approval."""
-    apex_id = _id("APEX-SOVEREIGN")
+    evidence = _get_validation_evidence(payload, "apex_sovereign_validation")
+    apex_id = str(evidence.get("apex_id", "")).strip()
     amount = payload.get("amount", 0)
     currency = payload.get("currency", "ZAR")
     # Sovereign authority chain — multi-jurisdiction approval
@@ -712,23 +790,40 @@ def validate_apex_sovereign(
             "tier": "MESSAGING",
         },
     }
-    sovereign_seal = _anchor(
-        f"APEX_SOVEREIGN:{apex_id}:{session_id}:{operation}:{amount}:{currency}:{_ts()}"
+    ts_val = str(evidence.get("timestamp", "")).strip()
+    sovereign_seal = str(evidence.get("sovereign_seal", "")).strip()
+    apex_chain = str(evidence.get("apex_chain", "")).strip()
+    expected_sovereign_seal = (
+        _anchor(
+            f"APEX_SOVEREIGN:{apex_id}:{session_id}:{operation}:{amount}:{currency}:{ts_val}"
+        )
+        if apex_id and ts_val
+        else ""
     )
-    apex_chain = _anchor(
-        f"APEX_CHAIN:{sovereign_seal}:{json.dumps(jurisdiction_approvals, sort_keys=True)}"
+    expected_apex_chain = (
+        _anchor(
+            f"APEX_CHAIN:{expected_sovereign_seal}:{json.dumps(jurisdiction_approvals, sort_keys=True)}"
+        )
+        if expected_sovereign_seal
+        else ""
+    )
+    validated = (
+        bool(apex_id)
+        and bool(ts_val)
+        and _matches_anchor_prefix(expected_sovereign_seal, sovereign_seal)
+        and _matches_anchor_prefix(expected_apex_chain, apex_chain)
     )
     return {
-        "apex_sovereign_validated": True,
+        "apex_sovereign_validated": validated,
         "apex_id": apex_id,
         "sovereign_seal": sovereign_seal[:32],
         "apex_chain": apex_chain[:32],
-        "jurisdiction_approvals": jurisdiction_approvals,
-        "authority_tier": "APEX_SOVEREIGN",
-        "supreme_authorization": True,
-        "settlement_authority": "FINAL",
-        "cross_jurisdiction_cleared": True,
-        "timestamp": _ts(),
+        "jurisdiction_approvals": evidence.get("jurisdiction_approvals", jurisdiction_approvals),
+        "authority_tier": evidence.get("authority_tier", "UNVERIFIED"),
+        "supreme_authorization": bool(evidence.get("supreme_authorization", False)),
+        "settlement_authority": evidence.get("settlement_authority", "UNVERIFIED"),
+        "cross_jurisdiction_cleared": bool(evidence.get("cross_jurisdiction_cleared", False)),
+        "timestamp": ts_val,
     }
 
 
@@ -741,7 +836,8 @@ def validate_omnivision(
     Aggregates signals from all LICK variants, UV modes, Quantum, Passport,
     Genesis, Global, Symbolic, Apex Sovereign, Celestial, Transcendental,
     and Primeval Grandmaster validators into a unified observability layer."""
-    omnivision_id = _id("OMNIVISION")
+    evidence = _get_validation_evidence(payload, "omnivision_validation")
+    omnivision_id = str(evidence.get("omnivision_id", "")).strip()
     # Cross-correlate all auth subsystems
     lick_anchor = _anchor(f"OMNIVISION:LICK:{session_id}:{operation}")
     uv_anchor = _anchor(f"OMNIVISION:UV:{session_id}:{operation}")
@@ -753,21 +849,36 @@ def validate_omnivision(
     apex_anchor = _anchor(f"OMNIVISION:APEX_SOVEREIGN:{session_id}:{operation}")
     # Composite omnivision seal
     composite_input = f"{lick_anchor}:{uv_anchor}:{quantum_anchor}:{passport_anchor}:{genesis_anchor}:{global_anchor}:{symbolic_anchor}:{apex_anchor}"
-    omnivision_seal = _anchor(composite_input)
+    expected_omnivision_seal = _anchor(composite_input)
+    omnivision_seal = str(evidence.get("omnivision_seal", "")).strip()
     # Deep inspection across all subsystems
+    evidence_subsystem_visibility = evidence.get("subsystem_visibility", {})
+    if not isinstance(evidence_subsystem_visibility, dict):
+        evidence_subsystem_visibility = {}
     subsystem_visibility = {}
     for target in ULL_BROADCAST_TARGETS:
         target_anchor = _anchor(f"OMNIVISION:{omnivision_id}:{target}:{session_id}")
+        target_evidence = evidence_subsystem_visibility.get(target, {})
+        if not isinstance(target_evidence, dict):
+            target_evidence = {}
+        visible = bool(target_evidence.get("visible", False))
+        anchor = str(target_evidence.get("anchor", "")).strip()
         subsystem_visibility[target] = {
-            "visible": True,
-            "anchor": target_anchor[:16],
-            "latency_ms": 8,
-            "health": "OPTIMAL",
-            "monitoring": "ACTIVE",
-            "alerts": 0,
+            "visible": visible,
+            "anchor": anchor[:16],
+            "latency_ms": target_evidence.get("latency_ms", None),
+            "health": target_evidence.get("health", "UNKNOWN"),
+            "monitoring": target_evidence.get("monitoring", "UNKNOWN"),
+            "alerts": target_evidence.get("alerts", None),
+            "anchor_verified": visible and _matches_anchor_prefix(target_anchor, anchor, 16),
         }
+    validated = (
+        bool(omnivision_id)
+        and _matches_anchor_prefix(expected_omnivision_seal, omnivision_seal)
+        and all(v["anchor_verified"] for v in subsystem_visibility.values())
+    )
     return {
-        "omnivision_validated": True,
+        "omnivision_validated": validated,
         "omnivision_id": omnivision_id,
         "omnivision_seal": omnivision_seal[:32],
         "cross_system_anchors": {
@@ -782,10 +893,10 @@ def validate_omnivision(
         },
         "subsystem_visibility": subsystem_visibility,
         "visibility_coverage": "360_DEGREE",
-        "monitoring_mode": "OMNIVISION_FULL",
+        "monitoring_mode": evidence.get("monitoring_mode", "UNVERIFIED"),
         "subsystems_monitored": len(subsystem_visibility),
-        "alert_status": "CLEAR",
-        "timestamp": _ts(),
+        "alert_status": evidence.get("alert_status", "UNKNOWN"),
+        "timestamp": str(evidence.get("timestamp", "")).strip(),
     }
 
 
@@ -817,6 +928,89 @@ def run_global_audit(
         "propagation_results": propagation_results,
         "sealed": True,
         "timestamp": _ts(),
+    }
+
+
+def _parse_bearer_token(authorization: Optional[str]) -> str:
+    if not authorization:
+        return ""
+    scheme, _, token = authorization.partition(" ")
+    if scheme.lower() != "bearer":
+        return ""
+    return token.strip()
+
+
+def _build_mtls_validation() -> Dict[str, Any]:
+    cert_configured = bool(KORENET_SUPERADMIN_MTLS_CERT)
+    key_configured = bool(KORENET_SUPERADMIN_MTLS_KEY)
+    return {
+        "mtls_material_configured": cert_configured and key_configured,
+        "certificate_configured": cert_configured,
+        "key_configured": key_configured,
+        "certificate_source": "env" if cert_configured else "missing",
+        "key_source": "env" if key_configured else "missing",
+    }
+
+
+def _enforce_full_ecosystem_auth(
+    *,
+    authorization: Optional[str],
+    lick_header: Dict[str, Any],
+    lick_variants: Dict[str, Any],
+    uv_modes: Dict[str, Any],
+) -> Dict[str, Any]:
+    missing_config = []
+    if not LICK_HMAC_KEY:
+        missing_config.append("KORE_LICK_HMAC_KEY")
+    if not KOREID_SUPERADMIN_TOKEN:
+        missing_config.append("KOREID_SUPERADMIN_TOKEN")
+    if not KORENET_SUPERADMIN_MTLS_CERT:
+        missing_config.append("KORENET_SUPERADMIN_MTLS_CERT")
+    if not KORENET_SUPERADMIN_MTLS_KEY:
+        missing_config.append("KORENET_SUPERADMIN_MTLS_KEY")
+    if missing_config:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=(
+                "Full ecosystem authentication is not configured: "
+                + ", ".join(missing_config)
+            ),
+        )
+
+    token = _parse_bearer_token(authorization)
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing Bearer SUPERADMIN token",
+        )
+    if not hmac.compare_digest(token, KOREID_SUPERADMIN_TOKEN):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid SUPERADMIN token",
+        )
+    if not lick_header.get("header_verified"):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="LICK header verification failed",
+        )
+    if not lick_variants.get("all_verified"):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="All LICK variants must verify successfully",
+        )
+    if not uv_modes.get("all_verified"):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="All UV modes must verify successfully",
+        )
+
+    return {
+        "superadmin_authenticated": True,
+        "token_transport": "AUTHORIZATION_BEARER",
+        "mtls_validation": _build_mtls_validation(),
+        "lick_header_verified": True,
+        "lick_variants_verified": lick_variants.get("variants_verified", 0),
+        "uv_modes_verified": uv_modes.get("modes_verified", 0),
     }
 
 
@@ -1392,8 +1586,9 @@ def full_ecosystem_auth(
     operation: str,
     step: int,
     payload_json: str,
-    x_lick_ts: Optional[str],
-    x_lick_sig: Optional[str],
+    authorization: Optional[str] = None,
+    x_lick_ts: Optional[str] = None,
+    x_lick_sig: Optional[str] = None,
     x_lick_variant: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Full production ecosystem authentication with quantum handshake, passport,
@@ -1411,6 +1606,12 @@ def full_ecosystem_auth(
     symbolic = validate_symbolic(session_id, operation, request)
     apex_sovereign = validate_apex_sovereign(session_id, operation, request)
     omnivision = validate_omnivision(session_id, operation, request)
+    enforced_auth = _enforce_full_ecosystem_auth(
+        authorization=authorization,
+        lick_header=lick_header,
+        lick_variants=lick_variants,
+        uv_modes=uv_modes,
+    )
     audit = run_global_audit(session_id, step, operation, request)
     _audit_entry(
         session_id,
@@ -1437,12 +1638,13 @@ def full_ecosystem_auth(
         "passport_validation": passport,
         "genesis_validation": genesis,
         "global_validation": global_val,
+        "superadmin_validation": enforced_auth,
         "symbolic_validation": symbolic,
         "apex_sovereign_validation": apex_sovereign,
         "omnivision_validation": omnivision,
         "global_audit": audit,
         "ecosystem_status": "FULLY_AUTHENTICATED",
-        "auth_mode": "PRODUCTION_QUANTUM_HANDSHAKE_APEX_SOVEREIGN",
+        "auth_mode": "ENFORCED_LICK_UV_SUPERADMIN_MTLS",
     }
 
 
@@ -1477,6 +1679,7 @@ async def orchestrator_session_init(
         "SESSION_INIT",
         1,
         payload_json,
+        authorization,
         x_lick_ts,
         x_lick_sig,
         x_lick_variant,
@@ -1553,6 +1756,7 @@ async def router_route_visa_direct(
         "ROUTE_TRANSACTION",
         2,
         payload_json,
+        authorization,
         x_lick_ts,
         x_lick_sig,
         x_lick_variant,
@@ -1664,6 +1868,7 @@ async def vault_fund_lock(
         "VAULT_FUND_LOCK",
         3,
         payload_json,
+        authorization,
         x_lick_ts,
         x_lick_sig,
         x_lick_variant,
@@ -1734,6 +1939,7 @@ async def escrow_create(
         "ESCROW_CREATE",
         4,
         payload_json,
+        authorization,
         x_lick_ts,
         x_lick_sig,
         x_lick_variant,
@@ -1820,6 +2026,7 @@ async def visa_direct_push_funds(
         "VISA_DIRECT_PUSH_FUNDS",
         5,
         payload_json,
+        authorization,
         x_lick_ts,
         x_lick_sig,
         x_lick_variant,
@@ -2010,6 +2217,7 @@ async def posting_force_local(
         "FORCE_LOCAL_POSTING",
         6,
         payload_json,
+        authorization,
         x_lick_ts,
         x_lick_sig,
         x_lick_variant,
@@ -2098,6 +2306,7 @@ async def transfer_complete(
         "TRANSFER_COMPLETE",
         7,
         payload_json,
+        authorization,
         x_lick_ts,
         x_lick_sig,
         x_lick_variant,
@@ -2169,6 +2378,7 @@ async def settlement_last_mile_close(
         "LAST_MILE_CLOSE",
         8,
         payload_json,
+        authorization,
         x_lick_ts,
         x_lick_sig,
         x_lick_variant,
@@ -2230,6 +2440,7 @@ async def bank_slips_generate(
         "BANK_SLIPS_GENERATE",
         9,
         payload_json,
+        authorization,
         x_lick_ts,
         x_lick_sig,
         x_lick_variant,
@@ -2305,6 +2516,7 @@ async def release_workflow(
         f"RELEASE_WF_{workflow_name.upper()}",
         10,
         payload_json,
+        authorization,
         x_lick_ts,
         x_lick_sig,
         x_lick_variant,
@@ -2413,6 +2625,7 @@ async def gfo_operation(
         f"GFO_{gfo_name}",
         11,
         payload_json,
+        authorization,
         x_lick_ts,
         x_lick_sig,
         x_lick_variant,
@@ -2538,6 +2751,7 @@ async def vault_sync(
         "VAULT_SYNC",
         12,
         payload_json,
+        authorization,
         x_lick_ts,
         x_lick_sig,
         x_lick_variant,
@@ -2598,6 +2812,7 @@ async def ledger_sync(
         f"LEDGER_SYNC_{ledger_type.upper()}",
         13,
         payload_json,
+        authorization,
         x_lick_ts,
         x_lick_sig,
         x_lick_variant,
@@ -2680,6 +2895,7 @@ async def ull_broadcast(
         f"ULL_BROADCAST_{target.upper()}",
         14,
         payload_json,
+        authorization,
         x_lick_ts,
         x_lick_sig,
         x_lick_variant,
@@ -2787,6 +3003,7 @@ async def vault_master_merge_sync(
         "MASTER_VAULT_MERGE_SYNC",
         15,
         payload_json,
+        authorization,
         x_lick_ts,
         x_lick_sig,
         x_lick_variant,
@@ -2918,25 +3135,39 @@ async def ecosystem_health():
         redis_card_count = len(redis_cards)
     except Exception:
         redis_status = "DEGRADED"
+
+    mtls_validation = _build_mtls_validation()
+    auth_ready = all(
+        (
+            bool(LICK_HMAC_KEY),
+            bool(KOREID_SUPERADMIN_TOKEN),
+            mtls_validation["mtls_material_configured"],
+        )
+    )
+    ecosystem_status = "HEALTHY" if redis_status == "HEALTHY" and auth_ready else "DEGRADED"
+
     return {
-        "status": "HEALTHY",
+        "status": ecosystem_status,
         "version": "10.9.0",
         "production_mode": True,
         "subsystems": subsystems,
         "authentication": {
             "lick_variants": len(LICK_VARIANTS),
             "uv_modes": len(UV_MODES),
-            "quantum": "ACTIVE",
-            "passport": "ACTIVE",
-            "genesis": "ACTIVE",
-            "global": "ACTIVE",
-            "symbolic": "ACTIVE",
-            "apex_sovereign": "ACTIVE",
-            "celestial": "ACTIVE",
-            "transcendental": "ACTIVE",
-            "primeval_grandmaster": "ACTIVE",
-            "omnivision": "ACTIVE",
-            "auth_mode": "PRODUCTION_QUANTUM_HANDSHAKE_CELESTIAL_TRANSCENDENTAL_PRIMEVAL_GRANDMASTER",
+            "lick_hmac": "CONFIGURED" if LICK_HMAC_KEY else "MISSING",
+            "superadmin_token": (
+                "CONFIGURED" if KOREID_SUPERADMIN_TOKEN else "MISSING"
+            ),
+            "mtls": mtls_validation,
+            "quantum": "DERIVED",
+            "passport": "DERIVED",
+            "genesis": "DERIVED",
+            "global": "DERIVED",
+            "symbolic": "DERIVED",
+            "apex_sovereign": "DERIVED",
+            "omnivision": "DERIVED",
+            "auth_mode": "ENFORCED_LICK_UV_SUPERADMIN_MTLS",
+            "ready": auth_ready,
         },
         "redis": {
             "status": redis_status,
@@ -2947,13 +3178,13 @@ async def ecosystem_health():
         "visa_direct": {
             "processing_mode": "PRODUCTION_VISA_DIRECT",
             "visa_endpoint": VISA_API_URL,
-            "auth_method": "FULL_ECOSYSTEM_14_SEAL_CHAIN",
+            "auth_method": "ENFORCED_LICK_UV_SUPERADMIN_MTLS",
             "production_rails": ["VISA_DIRECT", "SWIFT", "RTGS", "SASWITCH"],
         },
         "mastercard_send": {
             "processing_mode": "PRODUCTION_MASTERCARD_SEND",
             "mc_endpoint": MC_API_URL,
-            "auth_method": "FULL_ECOSYSTEM_14_SEAL_CHAIN",
+            "auth_method": "ENFORCED_LICK_UV_SUPERADMIN_MTLS",
             "production_rails": ["MASTERCARD_SEND", "SWIFT", "RTGS", "SASWITCH"],
         },
         "koreone": {
@@ -3044,6 +3275,7 @@ async def mastercard_send_push_funds(
         "MASTERCARD_SEND_PUSH_FUNDS",
         5,
         payload_json,
+        authorization,
         x_lick_ts,
         x_lick_sig,
         x_lick_variant,
@@ -3240,6 +3472,7 @@ async def koreone_card_issue(
         "KOREONE_CARD_ISSUE",
         5,
         payload_json,
+        authorization,
         x_lick_ts,
         x_lick_sig,
         x_lick_variant,
@@ -3533,6 +3766,7 @@ async def register_funding_source(
         "FUNDING_SOURCE_REGISTER",
         5,
         payload_json,
+        authorization,
         x_lick_ts,
         x_lick_sig,
         x_lick_variant,
@@ -3736,6 +3970,7 @@ async def load_from_funding_source(
         "FUNDING_SOURCE_LOAD",
         5,
         payload_json,
+        authorization,
         x_lick_ts,
         x_lick_sig,
         x_lick_variant,

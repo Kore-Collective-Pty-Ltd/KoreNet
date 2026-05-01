@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"governance-dashboard","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

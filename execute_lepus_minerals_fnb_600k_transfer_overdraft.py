@@ -96,7 +96,9 @@ class LICKSignatureGenerator:
     ]
 
     def __init__(self):
-        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        self.lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not self.lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         self.signatures = {}
@@ -208,7 +210,9 @@ class LepusMineralsFNBTransferWorkflow:
 
     def generate_lick_signature(self, payload: str, timestamp: str) -> str:
         """Generate LICK HMAC signature"""
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         canonical_string = f"{payload}\n{timestamp}"

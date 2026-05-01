@@ -1,6 +1,6 @@
 require("@nomicfoundation/hardhat-toolbox");
 require("@openzeppelin/hardhat-upgrades");
-require("dotenv").config();
+require("./scripts/lib/load-private-pairs-env").loadPrivatePairsEnv();
 
 // Resolve deployer private key for a given chain. We allow a chain-specific
 // env var (e.g. ETHEREUM_DEPLOYER_KEY) or fall back to the shared
@@ -17,13 +17,17 @@ function resolveAccounts(chainEnvVar) {
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
+  paths: {
+    sources: "./contracts"
+  },
   solidity: {
     compilers: [
       {
         version: "0.8.20",
         settings: {
           optimizer: { enabled: true, runs: 200 },
-          viaIR: true
+          viaIR: true,
+          evmVersion: "london"
         }
       },
       {
@@ -31,7 +35,7 @@ module.exports = {
         settings: {
           optimizer: { enabled: true, runs: 200 },
           viaIR: true,
-          evmVersion: "cancun"
+          evmVersion: "london"
         }
       }
     ]

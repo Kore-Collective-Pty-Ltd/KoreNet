@@ -44,7 +44,7 @@ logger = logging.getLogger(__name__)
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_SECRET = os.getenv("JWT_SECRET", "korenet-production-secret-key-2025")
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Transfer Details
 TRANSFER_AMOUNT = 20_000_000.00  # 20M EUR
@@ -106,7 +106,7 @@ class LICKAuthenticator:
 
     def __init__(self):
         self.hmac_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         ).encode("utf-8")
         if not self.hmac_key:
             import secrets

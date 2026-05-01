@@ -64,7 +64,7 @@
       },
       "Nethereum.Web3": {
         "type": "Direct",
-        "requested": "[4.24.0, )",
+        "requested": "[4.25.0, )",
         "resolved": "4.25.0",
         "contentHash": "tCHQIy3McElju65MiIQ66kT8bip6RA+Hyy0PVgZ3Yi1HpHb/kdxU2d2jrzN2diQp1ScZY8JsrV5che5uKxgvoA==",
         "dependencies": {

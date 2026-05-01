@@ -268,7 +268,7 @@ class ComprehensiveSettlementWorkflow:
         try:
             env_key = os.getenv(
                 "KORE_LICK_HMAC_KEY",
-                os.getenv("JWT_SECRET", ""),
+                os.environ["JWT_SECRET"],
             )
             if not env_key:
                 pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

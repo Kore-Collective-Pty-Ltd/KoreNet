@@ -34,7 +34,7 @@ def generate_production_jwt():
         "blockchain_mode": "PRODUCTION",
     }
 
-    secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    secret = os.environ["JWT_SECRET"]
     token = jwt.encode(payload, secret, algorithm="HS256")
     return token
 

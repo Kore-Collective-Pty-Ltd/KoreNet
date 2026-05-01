@@ -43,7 +43,7 @@ OPENBANKING_URL = os.getenv("OPENBANKING_URL", "https://api.korenet.cloud/api/op
 ULL_ENDPOINT = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1")
 
 # JWT Secret for production (from notes)
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"

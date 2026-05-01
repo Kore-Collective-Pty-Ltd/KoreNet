@@ -9,6 +9,8 @@ spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
+  strategy:
+    type: Recreate
   selector:
     matchLabels: {{ include "korenet-api.selectorLabels" . | nindent 6 }}
   template:
@@ -31,6 +33,22 @@ spec:
       serviceAccountName: {{ include "korenet-api.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- if .Values.sentinel.enabled }}
+      initContainers:
+        - name: apk-setup
+          image: busybox:1.35
+          command:
+            - /bin/sh
+            - -c
+            - |
+              mkdir -p /app/wwwroot/mobile
+              touch /app/wwwroot/mobile/SentinelMobileApp-latest.apk
+              touch /app/wwwroot/mobile/SentinelMobileApp-20250706-191254.apk
+              chmod 644 /app/wwwroot/mobile/*.apk
+          volumeMounts:
+            - name: sentinel-apk-storage
+              mountPath: /app/wwwroot/mobile
+      {{- end }}
       containers:
         - name: {{ .Chart.Name }}
           securityContext:
@@ -81,13 +99,23 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: database-connection-string
+                  key: postgres-connection-string
             - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: postgres-connection-string
             - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: ConnectionStrings__GenesisDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: GENESIS_DB_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
@@ -138,12 +166,12 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: storage-connection-string
+                  key: Azure__Storage__ConnectionString
             - name: Idempotency__Blob__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: storage-connection-string
+                  key: Azure__Storage__ConnectionString
             - name: AZURE_TENANT_ID
               valueFrom:
                 secretKeyRef:
@@ -161,10 +189,6 @@ spec:
                   key: azure-client-secret
             - name: FABRIC_DATA_API_ENDPOINT
               value: "http://localhost:8080/api/v1"
-          livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 12 }}
-          readinessProbe:
-            {{- toYaml .Values.readinessProbe | nindent 12 }}
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration

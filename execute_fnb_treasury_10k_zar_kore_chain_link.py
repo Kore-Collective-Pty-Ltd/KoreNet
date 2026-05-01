@@ -184,9 +184,11 @@ OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/FNB_Treasury_10K_ZAR_Kore_Chain_Link"
 
 def get_lick_headers(body_dict):
     """Generate LICK HMAC authentication headers"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    lick_secret = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    )
     if not lick_secret:
-        lick_secret = "KoreNet-LICK-HMAC-Secret-Key-2024"
+        lick_secret = os.environ["KORE_LICK_HMAC_KEY"]
 
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     body_json = json.dumps(body_dict, separators=(",", ":"))
@@ -216,7 +218,7 @@ def get_production_jwt_token():
 
     jwt_secret = os.environ.get("JWT_SECRET", "")
     if not jwt_secret:
-        jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        jwt_secret = os.environ["JWT_SECRET"]
 
     key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
     if len(key_bytes) not in [16, 24, 32]:
@@ -252,7 +254,7 @@ def get_auth_headers(body_dict=None):
     token = (
         os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         or os.getenv("JWT_BEARER", "")
-        or os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+        or os.environ["JWT_SECRET"]
     )
     if not token:
         try:
@@ -1413,7 +1415,7 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

@@ -75,8 +75,7 @@ def generate_production_jwt_token():
 
         import jwt
 
-        secret_key = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-
+        secret_key = os.environ["JWT_SECRET"]
         payload = {
             "iss": "korenet.cloud",
             "aud": "api.korenet.cloud",

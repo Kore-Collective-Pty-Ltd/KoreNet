@@ -3397,7 +3397,7 @@ class LickSignatureService:
             if hmac_key
             else os.getenv(
                 "KORE_LICK_HMAC_KEY",
-                os.getenv("JWT_SECRET", ""),
+                os.environ["JWT_SECRET"],
             ).encode()
         )
 

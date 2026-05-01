@@ -224,7 +224,7 @@ class TokenNetworkSyncExecutor:
             return token
 
         # Use production JWT secret
-        jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        jwt_secret = os.environ["JWT_SECRET"]
 
         try:
             import jwt as pyjwt
@@ -281,7 +281,7 @@ class TokenNetworkSyncExecutor:
     def _get_lick_hmac_key(self) -> str:
         """Get LICK HMAC key from environment"""
         lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         ) or os.getenv("LICK_HMAC_SECRET")
         if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
@@ -1196,7 +1196,7 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

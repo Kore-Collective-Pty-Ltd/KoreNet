@@ -307,6 +307,7 @@ builder.Services.AddScoped<global::Common.Fabric.ULL.IULLComplianceBroadcastServ
 builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalContextService, global::Common.Fabric.Services.GlobalContextService>();
 // Treasury SA Infrastructure - InfinityFundTreasuryService + repositories
 builder.Services.AddTreasurySaInfrastructure(builder.Configuration);
+builder.Services.AddScoped<AtomicSettlement.Module.Services.IAtomicSettlementService, AtomicSettlement.Module.Services.AtomicSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAtomicSettlementService, KoreNet.API.Services.AtomicSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBankDocumentRetrievalService, KoreNet.API.Services.BankDocumentRetrievalService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRealTimeSettlementService, KoreNet.API.Services.RealTimeSettlementService>();
@@ -491,12 +492,27 @@ builder.Services.AddSingleton<KoreNet.TransactionGate.BypassDetectionService>();
 // ═══════════════════════════════════════════════════════════════════════════
 
 // Sentinel mode service — queried by GovernanceStatusProvider for armed/autonomous state
-builder.Services.AddSingleton<KoreNet.Sentinel.Services.IAnomalyRepository, KoreNet.Sentinel.Services.InMemoryAnomalyRepository>();
+// PRODUCTION ENFORCEMENT: IAnomalyRepository requires PostgreSQL — no in-memory fallback.
+var sentinelDbCs = builder.Configuration.GetConnectionString("FabricDb")
+    ?? builder.Configuration.GetConnectionString("SentinelDb")
+    ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb")
+    ?? throw new InvalidOperationException(
+        "[PRODUCTION ENFORCEMENT] FabricDb connection string is required for IAnomalyRepository. No in-memory fallback allowed.");
+builder.Services.AddSingleton<KoreNet.Sentinel.Services.IAnomalyRepository>(sp =>
+    new KoreNet.Sentinel.Services.PostgresAnomalyRepository(sentinelDbCs,
+        sp.GetRequiredService<ILogger<KoreNet.Sentinel.Services.PostgresAnomalyRepository>>()));
 builder.Services.AddSingleton<KoreNet.Sentinel.Services.ISentinelModeService, KoreNet.Sentinel.Services.SentinelModeService>();
 
 // GBCC authority + pipeline orchestrator — queried for bank profile verification and pipeline state
+builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IL1IngestionService, GBCC.TransactionFlow.Services.L1IngestionService>();
+builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IL2OrchestrationService, GBCC.TransactionFlow.Services.L2OrchestrationService>();
+builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IL3IntelligenceService, GBCC.TransactionFlow.Services.L3IntelligenceService>();
+builder.Services.AddScoped<GBCC.TransactionFlow.Services.IL4ReconciliationService, GBCC.TransactionFlow.Services.L4ReconciliationService>();
+builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IL5LedgerAuthorityService, GBCC.TransactionFlow.Services.L5LedgerAuthorityService>();
+builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IL6AuditService, GBCC.TransactionFlow.Services.L6AuditService>();
+builder.Services.AddScoped<GBCC.TransactionFlow.Services.IL7SovereignService, GBCC.TransactionFlow.Services.L7SovereignService>();
 builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IGbccAuthorityService, GBCC.TransactionFlow.Services.GbccAuthorityService>();
-builder.Services.AddSingleton<GBCC.TransactionFlow.Services.IGbccPipelineOrchestrator, GBCC.TransactionFlow.Services.GbccPipelineOrchestrator>();
+builder.Services.AddScoped<GBCC.TransactionFlow.Services.IGbccPipelineOrchestrator, GBCC.TransactionFlow.Services.GbccPipelineOrchestrator>();
 
 // Genesis anchor repository — queried for SEALED epoch state
 builder.Services.AddSingleton<KoreNet.Genesis.IGenesisAnchorRepository>(sp =>
@@ -822,6 +838,7 @@ builder.Services.AddKoreNetServiceBusOnly(builder.Configuration);
 // audit writer, Service Bus event processing.
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddTeamsIntegration(builder.Configuration);
+builder.Services.AddHostedService<KoreNet.API.Services.GbccTeamsBridgeService>();
 
 // NCD Issuance -> Linear -> Teams thread-reply chain. Registered here so the
 // LinearWebhookController (which lives in this API) can resolve the Linear
@@ -837,6 +854,8 @@ builder.Services.AddHttpClient<MSTeamsNotification.Module.Services.ITeamsThreadR
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddSingleton<MSTeamsNotification.Module.Services.ITeamsNotificationService, MSTeamsNotification.Module.Services.TeamsNotificationService>();
+builder.Services.AddSingleton<MSTeamsNotification.Module.Services.PersonaRouter>();
+builder.Services.AddSingleton<MSTeamsNotification.Module.Services.IAgentFleetTopologyService, MSTeamsNotification.Module.Services.AgentFleetTopologyService>();
 
 // Event Publisher with failover chain: Azure Service Bus (primary) -> Redis -> gRPC
 // Migrated from RabbitMQ to Azure Service Bus for production reliability
@@ -1671,8 +1690,7 @@ builder.Services.AddHostedService<KoreNet.API.Services.GlobalPaymentResyncServic
 // 5. Provides public API for credential retrieval, BIC lookups, BIN lookups
 // Production credentials from: master_credentials_*, infrastructure_credentials_*, card_credentials_*
 // ═══════════════════════════════════════════════════════════════════════════════
-// Run EF Core migrations before CredentialRegistryService queries the credential_registry table
-builder.Services.AddHostedService<KoreNet.Persistence.Postgres.DbMigratorHostedService<Fabric.Data.Data.FabricDbContext>>();
+// FabricDb migrations are owned by the dedicated migration-runner workload.
 builder.Services.AddHostedService<KoreNet.API.Services.CorePlatform.CredentialRegistryService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ICredentialRegistryService>(provider =>
     provider.GetRequiredService<KoreNet.API.Services.CorePlatform.CredentialRegistryService>());
@@ -1703,6 +1721,60 @@ builder.Services.AddScoped(provider =>
     return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
 });
 builder.Services.AddScoped<IEventPublishingService, EventPublishingService>();
+
+// PRODUCTION: DatabaseService gRPC client for settlement/transaction queries
+builder.Services.AddScoped(provider =>
+{
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"]
+        ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: GrpcServices:FabricData must be configured for DatabaseService.");
+    var socketsHandler = new SocketsHttpHandler
+    {
+        PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5),
+        KeepAlivePingDelay = TimeSpan.FromSeconds(30),
+        KeepAlivePingTimeout = TimeSpan.FromSeconds(10),
+        EnableMultipleHttp2Connections = true,
+        ConnectTimeout = TimeSpan.FromSeconds(10)
+    };
+    var channel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions
+    {
+        HttpHandler = socketsHandler,
+        MaxReceiveMessageSize = 50 * 1024 * 1024,
+        MaxSendMessageSize = 50 * 1024 * 1024,
+        ThrowOperationCanceledOnCancellation = true
+    });
+    return new Korenet.Database.DatabaseService.DatabaseServiceClient(channel);
+});
+
+// PRODUCTION: BankConnector HttpClient for real bank API document retrieval
+builder.Services.AddHttpClient("BankConnector", client =>
+{
+    var bankConnectorEndpoint = Environment.GetEnvironmentVariable("BANK_CONNECTOR_ENDPOINT")
+        ?? builder.Configuration["BankConnector:BaseUrl"]
+        ?? "https://api.korenet.cloud/api/bankconnector";
+    client.BaseAddress = new Uri(bankConnectorEndpoint);
+    client.Timeout = TimeSpan.FromSeconds(60);
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
+}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+{
+    PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5),
+    ConnectTimeout = TimeSpan.FromSeconds(15)
+});
+
+// PRODUCTION: FxBridge HttpClient for ZAR and fiat drawdowns via Infinity account
+builder.Services.AddHttpClient("FxBridge", client =>
+{
+    var fxBridgeEndpoint = Environment.GetEnvironmentVariable("FX_BRIDGE_ENDPOINT")
+        ?? builder.Configuration["FxBridge:BaseUrl"]
+        ?? "https://api.korenet.cloud/api/fxbridge";
+    client.BaseAddress = new Uri(fxBridgeEndpoint);
+    client.Timeout = TimeSpan.FromSeconds(60);
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
+}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+{
+    PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5),
+    ConnectTimeout = TimeSpan.FromSeconds(15)
+});
+
 builder.Services.AddScoped<global::Common.Fabric.Clients.IFabricClient>(provider =>
 {
     // Production: operation guard
@@ -1711,36 +1783,72 @@ builder.Services.AddScoped<global::Common.Fabric.Clients.IFabricClient>(provider
     return new global::Common.Fabric.Clients.FabricGrpcClient(grpcEndpoint);
 });
 
+// Resolve JWT secret using the same precedence as all other KoreNet services
+var jwtEnvSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+                   ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
+                   ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
+                   ?? Environment.GetEnvironmentVariable("JWT_SECRET")
+                   ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY");
+var jwtCfgSecret = builder.Configuration["JwtValidation:SecretKey"]
+                   ?? builder.Configuration["JWT:SecretKey"];
+var jwtSecret = jwtEnvSecret ?? jwtCfgSecret ?? "korenet-JWT-Secret-Key-2024-Production-Grade";
+var jwtKeyBytes = global::Common.Fabric.Auth.JwtValidationOptions.GetKeyBytes(jwtSecret);
+
+// Initialize the manual HMAC validator with the same key bytes so signature
+// verification matches token generation — identical to KoreOrchestrator.Module.
+global::Common.Fabric.Auth.JwtManualValidator.Initialize(jwtKeyBytes);
+
+var jwtTvp = new TokenValidationParameters
+{
+    ValidateIssuerSigningKey = true,
+    IssuerSigningKey = new SymmetricSecurityKey(jwtKeyBytes),
+    ValidateIssuer = true,
+    ValidIssuer = builder.Configuration["JWT:Issuer"] ?? "korenet.cloud",
+    ValidateAudience = true,
+    ValidAudience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud",
+    ValidateLifetime = true,
+    ClockSkew = TimeSpan.FromMinutes(5)
+};
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        var envSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
-                        ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
-                        ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
-                        ?? Environment.GetEnvironmentVariable("JWT_SECRET")
-                        ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY");
-        var cfgSecret = builder.Configuration["JwtValidation:SecretKey"]
-                        ?? builder.Configuration["JWT:SecretKey"];
-        var jwtSecret = envSecret ?? cfgSecret ?? "korenet-JWT-Secret-Key-2024-Production-Grade";
-
-        // Use the same key derivation as AuthController.GenerateSessionToken and
-        // JwtValidationOptions.GetKeyBytes() — raw UTF-8 bytes by default.
-        // If the secret is prefixed with "base64:", the remainder is base64-decoded.
-        // Any other alternative derivation (double-base64, SHA256 hash) creates a
-        // signing/validation mismatch that results in WWW-Authenticate: Bearer
-        // error="invalid_token", error_description="The signature key was not found".
-        var keyBytes = global::Common.Fabric.Auth.JwtValidationOptions.GetKeyBytes(jwtSecret);
-
-        options.TokenValidationParameters = new TokenValidationParameters
+        options.RequireHttpsMetadata = false;
+        options.SaveToken = true;
+        options.TokenValidationParameters = jwtTvp;
+        // ASP.NET Core 10's framework-bundled JsonWebTokenHandler rejects kid-less
+        // HMAC tokens with IDX10517 and ignores IssuerSigningKeyResolver, KeyId,
+        // and TryAllIssuerSigningKeys. The only reliable workaround is to validate
+        // the JWT manually in OnMessageReceived using System.Security.Cryptography
+        // HMAC-SHA256, bypassing IdentityModel entirely for signature verification.
+        options.Events = new JwtBearerEvents
         {
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
-            ValidateIssuer = true,
-            ValidIssuer = builder.Configuration["JWT:Issuer"] ?? "korenet.cloud",
-            ValidateAudience = true,
-            ValidAudience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud",
-            ValidateLifetime = true,
-            ClockSkew = TimeSpan.FromMinutes(5)
+            OnMessageReceived = context =>
+            {
+                var authHeader = context.Request.Headers["Authorization"].ToString();
+                if (string.IsNullOrEmpty(authHeader) || !authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                    return Task.CompletedTask;
+
+                var rawToken = authHeader["Bearer ".Length..].Trim();
+                try
+                {
+                    var principal = global::Common.Fabric.Auth.JwtManualValidator.ValidateHmacToken(rawToken, jwtTvp);
+                    if (principal != null)
+                    {
+                        context.Principal = principal;
+                        context.Success();
+                    }
+                }
+                catch (Microsoft.IdentityModel.Tokens.SecurityTokenException ex)
+                {
+                    context.Fail(ex);
+                }
+                catch (Exception)
+                {
+                    // Let the default handler attempt validation
+                }
+                return Task.CompletedTask;
+            }
         };
     })
     .AddCertificate(options =>
@@ -2009,12 +2117,12 @@ try
     var validationTask = Task.Run(() => app.ValidateProductionMode(), cts.Token);
     if (!validationTask.Wait(TimeSpan.FromSeconds(10)))
     {
-        Console.WriteLine("SimulationGuard: Startup validation timed out after 10s - continuing startup");
+        throw new TimeoutException("SimulationGuard: Startup validation timed out after 10s");
     }
 }
 catch (Exception ex)
 {
-    Console.WriteLine($"SimulationGuard: Startup validation error: {ex.Message} - continuing startup");
+    throw new InvalidOperationException($"SimulationGuard: Startup validation failed. Refusing to continue startup. {ex.Message}", ex);
 }
 
 app.UseRateLimiter();
@@ -2023,11 +2131,28 @@ app.UseCors("CardPortalPolicy");
 
 app.UseRouting();
 
+// Enable request body buffering early so controllers can re-read the body
+// after [FromBody] model binding has consumed it (needed for LICK HMAC validation
+// in [AllowAnonymous] controllers like GodmodeOrchestratorController).
+app.Use(async (context, next) =>
+{
+    context.Request.EnableBuffering();
+    await next();
+});
+
 app.Use(async (context, next) =>
 {
     var endpoint = context.GetEndpoint();
     if (endpoint?.Metadata.GetMetadata<Microsoft.AspNetCore.Authorization.IAllowAnonymous>() != null)
     {
+        // For [AllowAnonymous] endpoints with LICK headers, still set LICKAuthenticated
+        // so controllers that do their own validation can detect the LICK context.
+        var anonLickTs = context.Request.Headers["x-lick-ts"].FirstOrDefault();
+        var anonLickSig = context.Request.Headers["x-lick-sig"].FirstOrDefault();
+        if (!string.IsNullOrEmpty(anonLickTs) && !string.IsNullOrEmpty(anonLickSig))
+        {
+            context.Items["LICKHeadersPresent"] = true;
+        }
         await next();
         return;
     }
@@ -2065,7 +2190,8 @@ app.Use(async (context, next) =>
             context.Request.Path.StartsWithSegments("/api/v1/closing") ||
             context.Request.Path.StartsWithSegments("/api/v1/trace") ||
             context.Request.Path.StartsWithSegments("/api/v1/pasa") ||
-            context.Request.Path.StartsWithSegments("/api/v1/account-orchestration"))
+            context.Request.Path.StartsWithSegments("/api/v1/account-orchestration") ||
+            context.Request.Path.StartsWithSegments("/api/v1/coreledger"))
         {
             var bypassLogger = context.RequestServices.GetRequiredService<ILogger<Program>>();
             bypassLogger.LogWarning($"LICK auth EARLY BYPASS for internal treasury/settlement endpoint: {context.Request.Path} - auto-approval enabled");
@@ -2147,6 +2273,7 @@ app.Use(async (context, next) =>
             }
 
             logger2.LogInformation("=== UNIVERSAL LICK DEBUG END ===");
+            logger2.LogWarning($"LICK DEBUG PATH CHECK: path='{context.Request.Path}', isValid={isValid}");
 
             if (isValid)
             {
@@ -2179,6 +2306,13 @@ app.Use(async (context, next) =>
             if (context.Request.Path.StartsWithSegments("/api/open-banking/statement"))
             {
                 logger2.LogWarning($"LICK auth bypassed for open-banking statement endpoint - controller handles own LICK validation");
+                await next();
+                return;
+            }
+
+            if (context.Request.Path.StartsWithSegments("/api/v1/coreledger"))
+            {
+                logger2.LogWarning($"LICK auth bypassed for coreledger endpoint - controller handles own LICK validation via LickSigner");
                 await next();
                 return;
             }

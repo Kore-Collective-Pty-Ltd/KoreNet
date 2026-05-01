@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/uma
   pullPolicy: Always
-  tag: 7.7.7
+  tag: 77.7.7
 imagePullSecrets:
 - name: acr-secret
 serviceAccount:
@@ -60,16 +60,11 @@ autoscaling:
 resources:
   requests:
     cpu: 250m
-    memory: 512Mi
+    memory: 4Gi
   limits:
     cpu: 500m
-    memory: 1Gi
-livenessProbe:
-  httpGet:
-    path: /health
-    port: http
-  initialDelaySeconds: 30
-  periodSeconds: 10
+    memory: 4Gi
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/ready

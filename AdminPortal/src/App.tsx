@@ -14,8 +14,12 @@ import { DashboardEmbed } from './components/DashboardEmbed';
 import { PaymentsHub } from './components/PaymentsHub';
 import { TreasuryHub } from './components/TreasuryHub';
 import { OpsHub } from './components/OpsHub';
+import { TransferApprovalDashboard } from './components/TransferApprovalDashboard';
+import { InstrumentSearchability } from './components/InstrumentSearchability';
 import { dashboards } from './dashboards';
 import './App.css';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.korenet.cloud';
 
 interface User {
   id: string;
@@ -61,7 +65,7 @@ const App: React.FC = () => {
   useEffect(() => {
     if (!authState.isAuthenticated || !authState.token) return;
 
-    const apiBaseUrl = process.env.REACT_APP_API_URL || 'https://api.korenet.cloud';
+    const apiBaseUrl = API_BASE_URL;
     const connection = new HubConnectionBuilder()
       .withUrl(`${apiBaseUrl}/hubs/admin`, {
         accessTokenFactory: () => authState.token!,
@@ -102,7 +106,7 @@ const App: React.FC = () => {
   }, [authState.isAuthenticated, authState.token]);
 
   const handleLogin = async (credentials: { username: string; password: string }) => {
-    const apiBaseUrl = process.env.REACT_APP_API_URL || 'https://api.korenet.cloud';
+    const apiBaseUrl = API_BASE_URL;
     
     try {
       const response = await fetch(`${apiBaseUrl}/api/auth/login`, {
@@ -245,6 +249,26 @@ const App: React.FC = () => {
                   onUserAction={updateUserAction}
                 />
               } 
+            />
+            <Route 
+              path="/approvals-console" 
+              element={
+                <TransferApprovalDashboard 
+                  user={authState.user!}
+                  token={authState.token!}
+                  onUserAction={updateUserAction}
+                />
+              } 
+            />
+            <Route
+              path="/instrument-searchability"
+              element={
+                <InstrumentSearchability
+                  user={authState.user!}
+                  token={authState.token!}
+                  onUserAction={updateUserAction}
+                />
+              }
             />
             {dashboards.map(dashboard => (
               <Route

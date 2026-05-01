@@ -33,7 +33,7 @@ tx = {
     "beneficiary_account": "1051305969",
     "beneficiary_bank": "Capitec Business",
     "beneficiary_swift": "CABLZAJJ",
-    "beneficiary_branch": "450105",
+    "beneficiary_branch": "470010",
     "beneficiary_branch_name": "Horizon",
     "treasury_name": "Capitec Treasury Services",
     "treasury_bank": "Capitec Bank Limited",

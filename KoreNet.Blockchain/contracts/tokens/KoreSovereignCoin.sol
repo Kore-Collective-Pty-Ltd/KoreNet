@@ -3,7 +3,7 @@ pragma solidity ^0.8.24;
 
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol";
-import "@openzeppelin/contracts/utils/Pausable.sol";
+import "@openzeppelin/contracts/security/Pausable.sol";
 import "@openzeppelin/contracts/access/AccessControl.sol";
 
 /**
@@ -117,9 +117,9 @@ contract KoreSovereignCoin is ERC20, ERC20Permit, Pausable, AccessControl {
     function reserveCount() external view returns (uint256) { return _reserveIds.length; }
     function reserveAt(uint256 i) external view returns (Reserve memory) { return reserves[_reserveIds[i]]; }
 
-    function _update(address from, address to, uint256 value) internal override whenNotPaused {
+    function _beforeTokenTransfer(address from, address to, uint256 value) internal override whenNotPaused {
         if (from != address(0) && blacklisted[from]) revert Blacklisted(from);
         if (to   != address(0) && blacklisted[to])   revert Blacklisted(to);
-        super._update(from, to, value);
+        super._beforeTokenTransfer(from, to, value);
     }
 }

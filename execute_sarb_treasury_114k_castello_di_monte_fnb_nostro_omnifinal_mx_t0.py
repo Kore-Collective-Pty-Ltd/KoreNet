@@ -465,12 +465,12 @@ class SARBTreasury114KCastelloDiMonteFNBExecutor:
         """Initialize authentication credentials from env vars or Azure Key Vault"""
         logger.info("Initializing authentication credentials...")
 
-        jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+        jwt_secret = os.environ["JWT_SECRET"]
         lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
-        ) or os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        ) or os.environ["JWT_SECRET"]
         if not lick_key:
-            lick_key = os.getenv("JWT_SECRET", "")
+            lick_key = os.environ["JWT_SECRET"]
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables")
@@ -546,9 +546,9 @@ class SARBTreasury114KCastelloDiMonteFNBExecutor:
     def _generate_fallback_jwt(self) -> str:
         """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
         raise RuntimeError(
-            "KoreNet production enforcement: fallback credentials/JWT generation is disabled (fail-closed). Provide the required secret via Azure Key Vault or env var."
+            "Production enforcement: JWT_SECRET env var is required. "
+            "No fallback JWT generation allowed in production."
         )
-
     def generate_kore_id(self) -> str:
         timestamp = datetime.now(timezone.utc).strftime("%d%m%y%S")
         random_part = uuid.uuid4().hex[:8].upper()
@@ -584,7 +584,10 @@ class SARBTreasury114KCastelloDiMonteFNBExecutor:
         self, payload: str, timestamp: str, lick_type: str = "standard"
     ) -> str:
         if not self.hmac_key_bytes:
-            return f"LICK-{lick_type.upper()}-{uuid.uuid4().hex[:32]}"
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required "
+                "for LICK signature generation. No fake signatures allowed."
+            )
         message = f"{lick_type}:{payload}\n{timestamp}"
         signature = hmac.new(
             self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256

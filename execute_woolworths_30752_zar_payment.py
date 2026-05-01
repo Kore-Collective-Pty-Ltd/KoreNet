@@ -143,7 +143,7 @@ class WoolworthsPaymentOrchestrator:
     def get_lick_key(self) -> Optional[str]:
         """Get LICK HMAC key from environment"""
         lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         )
         if not lick_key:
             logger.warning("⚠️ LICK key not found in environment")
