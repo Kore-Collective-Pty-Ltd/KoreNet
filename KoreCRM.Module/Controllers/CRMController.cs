@@ -147,7 +147,8 @@ public class CRMController : ControllerBase
     [HttpPost("contacts/{contactId}/relationships")]
     public async Task<IActionResult> AddRelationship(string contactId, [FromBody] AddRelationshipDto dto)
     {
-        var result = await _crm.AddRelationshipAsync(dto);
+        var bound = dto with { SourceContactId = contactId };
+        var result = await _crm.AddRelationshipAsync(bound);
         return Ok(result);
     }
 
