@@ -294,10 +294,10 @@ data:
         listen 80;
         listen 443 ssl;
         server_name korenet-superadmin.* bryan.korenet.cloud;
-        
+
         ssl_certificate /etc/ssl/certs/korenet/tls.crt;
         ssl_certificate_key /etc/ssl/certs/korenet/tls.key;
-        
+
         location / {
             proxy_pass http://localhost:3000;
             proxy_set_header Host $host;
@@ -306,24 +306,24 @@ data:
             proxy_set_header X-Forwarded-Proto $scheme;
             proxy_set_header X-SuperAdmin-User "bryan@korenet.cloud";
         }
-        
+
         location /api/ {
             proxy_pass http://korenet-functions-prod.azurewebsites.net/api/;
             proxy_set_header Authorization "Bearer ${SUPERADMIN_TOKEN}";
             proxy_set_header X-SuperAdmin-Access "unlimited";
         }
-        
+
         location /kubernetes/ {
             proxy_pass https://kubernetes.default.svc.cluster.local/;
             proxy_ssl_verify off;
             proxy_set_header Authorization "Bearer ${KUBERNETES_TOKEN}";
         }
-        
+
         location /health {
             return 200 '{"status":"healthy","superadmin":"bryan@korenet.cloud","access":"unlimited"}';
             add_header Content-Type application/json;
         }
-        
+
         location /ready {
             return 200 '{"status":"ready","timestamp":"${msec}"}';
             add_header Content-Type application/json;
@@ -346,7 +346,7 @@ data:
     upstream capitec-api {
         server capitec-api.banking.korenet.cloud:443;
     }
-    
+
     # International banks
     upstream chase-api {
         server chase-api.international.korenet.cloud:443;
@@ -354,32 +354,32 @@ data:
     upstream hsbc-api {
         server hsbc-api.international.korenet.cloud:443;
     }
-    
+
     server {
         listen 8080;
         server_name banking-admin.korenet.cloud;
-        
+
         # ABSA Banking Access
         location /banking/absa/ {
             proxy_pass https://absa-api/;
             proxy_set_header X-SuperAdmin-Access "unlimited";
             proxy_set_header X-Banking-User "bryan@korenet.cloud";
         }
-        
+
         # Standard Bank Access
         location /banking/standardbank/ {
             proxy_pass https://standardbank-api/;
             proxy_set_header X-SuperAdmin-Access "unlimited";
             proxy_set_header X-Banking-User "bryan@korenet.cloud";
         }
-        
+
         # FNB Access
         location /banking/fnb/ {
             proxy_pass https://fnb-api/;
             proxy_set_header X-SuperAdmin-Access "unlimited";
             proxy_set_header X-Banking-User "bryan@korenet.cloud";
         }
-        
+
         # All other banks follow similar pattern...
     }
 ---
@@ -491,7 +491,7 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-secret: korenet/korenet-mtls-root-ca-secret
     nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/whitelist-source-range: "52.183.72.253/32,197.184.78.168/32"
+    nginx.ingress.kubernetes.io/whitelist-source-range: "52.183.72.253/32,197.184.78.168/32,172.58.51.253/32,63.245.138.38/32"
 spec:
   tls:
   - hosts:
