@@ -164,7 +164,7 @@ def get_lick_headers(payload_json: str) -> Dict[str, str]:
         "JWT__SecretKey", ""
     )
     jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    if not jwt_token and JWT_AVAILABLE:
+    if not jwt_token and JWT_AVAILABLE and prod_jwt_secret:
         jwt_token = _generate_superadmin_jwt(prod_jwt_secret)
         logger.info("Generated superadmin JWT with production secret key")
     if not jwt_token:
@@ -813,7 +813,7 @@ def generate_mt103_confirmation_pdf(api_response: Dict, output_dir: Path) -> str
                 (
                     f"{f32a.get('date', '')} {f32a.get('currency', CURRENCY)} {f32a.get('amount', AMOUNT):,.2f}"
                     if isinstance(f32a.get("amount"), (int, float))
-                    else str(f32a)
+                    else f"{CURRENCY} {AMOUNT:,.2f}"
                 ),
             ],
             [
@@ -906,6 +906,24 @@ def main():
     logger.info("=" * 60)
     logger.info("GENERATING FNB-BRANDED PDF DOCUMENTS")
     logger.info("=" * 60)
+
+    all_responses = {
+        "pop": pop_response,
+        "deposit_slip": deposit_response,
+        "wire_confirmation": wire_response,
+        "mt103_confirmation": mt103_response,
+    }
+    failed = [
+        name
+        for name, resp in all_responses.items()
+        if resp.get("error") or resp.get("status") == "CONNECTION_FAILED"
+    ]
+    if failed:
+        logger.error(
+            "API calls failed for: %s — aborting PDF generation (fail-closed)",
+            ", ".join(failed),
+        )
+        sys.exit(1)
 
     pop_pdf = generate_pop_pdf(pop_response, output_dir)
     logger.info("POP PDF: %s", pop_pdf)
