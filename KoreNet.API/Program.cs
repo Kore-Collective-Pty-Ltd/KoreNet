@@ -1760,6 +1760,21 @@ builder.Services.AddHttpClient("BankConnector", client =>
     ConnectTimeout = TimeSpan.FromSeconds(15)
 });
 
+// PRODUCTION: FxBridge HttpClient for ZAR and fiat drawdowns via Infinity account
+builder.Services.AddHttpClient("FxBridge", client =>
+{
+    var fxBridgeEndpoint = Environment.GetEnvironmentVariable("FX_BRIDGE_ENDPOINT")
+        ?? builder.Configuration["FxBridge:BaseUrl"]
+        ?? "https://api.korenet.cloud/api/fxbridge";
+    client.BaseAddress = new Uri(fxBridgeEndpoint);
+    client.Timeout = TimeSpan.FromSeconds(60);
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
+}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+{
+    PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5),
+    ConnectTimeout = TimeSpan.FromSeconds(15)
+});
+
 builder.Services.AddScoped<global::Common.Fabric.Clients.IFabricClient>(provider =>
 {
     // Production: operation guard
