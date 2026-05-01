@@ -128,7 +128,7 @@ namespace KoreNet.API.Controllers
                 int idx = 0;
                 foreach (var op in ops.EnumerateArray())
                 {
-                    var opName = op.GetString() ?? $"FORCED_OP_{idx}";
+                    var opName = op.ValueKind == JsonValueKind.String ? (op.GetString() ?? $"FORCED_OP_{idx}") : $"FORCED_OP_{idx}";
                     operations.Add(new
                     {
                         stage = idx + 1,
