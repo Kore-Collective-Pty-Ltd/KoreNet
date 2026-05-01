@@ -1746,12 +1746,18 @@ def execute_transfer(leg: Dict[str, Any], output_dir: str) -> Dict[str, Any]:
         logger.info(
             f"  Rollback: " f"{'OK' if rollback_result.get('success') else 'FAILED'}"
         )
+        results["escrow_release_verify"] = {"success": False, "skipped": True}
+        results["escrow_settle"] = {"success": False, "skipped": True}
+        logger.warning(
+            "  FAILGATE: Skipping escrow release/settle — "
+            "atomic settlement was rolled back"
+        )
+    else:
+        # Step 5d: Escrow Release Verify
+        results["escrow_release_verify"] = execute_escrow_release_verify(leg, ids)
 
-    # Step 5d: Escrow Release Verify
-    results["escrow_release_verify"] = execute_escrow_release_verify(leg, ids)
-
-    # Step 5e: Escrow Settle
-    results["escrow_settle"] = execute_escrow_settle(leg, ids)
+        # Step 5e: Escrow Settle
+        results["escrow_settle"] = execute_escrow_settle(leg, ids)
 
     # Step 6: KoreChain Anchor + Sentinel/GBCC/KORS Arm + Proof Pack Seal
     results["anchor_arm"] = execute_korechain_anchor_and_arm(leg, ids)
