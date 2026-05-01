@@ -32,7 +32,7 @@ spec:
               service:
                 name: {{ include "korecrm.fullname" $ }}
                 port:
-                  number: 8080
+                  number: {{ $.Values.service.http.port }}
           {{- end }}
     {{- end }}
 {{- end }}
