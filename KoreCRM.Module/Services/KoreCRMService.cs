@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 
 namespace KoreCRM.Module.Services;
 
@@ -16,6 +17,7 @@ public class KoreCRMService : IKoreCRMService
     private readonly List<AuditEntry> _auditTrail = new();
     private readonly object _interactionLock = new();
     private readonly object _noteLock = new();
+    private readonly object _counterLock = new();
     private readonly string _lickHmacKey;
 
     public KoreCRMService(ILogger<KoreCRMService> logger, IConfiguration configuration)
@@ -297,7 +299,7 @@ public class KoreCRMService : IKoreCRMService
                 _interactions[contactId] = new List<InteractionEntity>();
             _interactions[contactId].Add(entity);
         }
-        contact.InteractionCount++;
+        Interlocked.Increment(ref contact.InteractionCount);
         contact.LastInteractionAt = entity.CreatedAt;
 
         return Task.FromResult(new InteractionDto(entity.InteractionId, entity.ContactId, entity.InteractionType, entity.Subject, entity.Description, entity.PerformedBy, entity.CreatedAt));
@@ -405,8 +407,8 @@ public class KoreCRMService : IKoreCRMService
         if (!_contacts.TryGetValue(contactId, out var entity))
             throw new KeyNotFoundException($"Contact {contactId} not found");
 
-        entity.TotalPayments++;
-        entity.TotalPaymentValueZar += dto.AmountZar;
+        Interlocked.Increment(ref entity.TotalPayments);
+        lock (_counterLock) { entity.TotalPaymentValueZar += dto.AmountZar; }
         entity.UpdatedAt = DateTime.UtcNow.ToString("o");
 
         lock (_interactionLock)
@@ -433,7 +435,7 @@ public class KoreCRMService : IKoreCRMService
         if (!_contacts.TryGetValue(contactId, out var entity))
             throw new KeyNotFoundException($"Contact {contactId} not found");
 
-        entity.TotalSettlements++;
+        Interlocked.Increment(ref entity.TotalSettlements);
         entity.UpdatedAt = DateTime.UtcNow.ToString("o");
 
         lock (_interactionLock)
@@ -499,8 +501,8 @@ public class KoreCRMService : IKoreCRMService
             all.Count,
             all.Count(c => c.Status == "ACTIVE"),
             _beneficiaryLinks.Count,
-            _interactions.Values.Sum(l => { lock (_interactionLock) { return l.Count; } }),
-            _notes.Values.Sum(l => { lock (_noteLock) { return l.Count; } }),
+            InteractionCountSnapshot(),
+            NoteCountSnapshot(),
             _relationships.Count,
             auditCount,
             JsonSerializer.Serialize(new
@@ -511,6 +513,16 @@ public class KoreCRMService : IKoreCRMService
                 total_payment_value_zar = Math.Round(all.Sum(c => c.TotalPaymentValueZar), 2)
             })
         ));
+    }
+
+    private int InteractionCountSnapshot()
+    {
+        lock (_interactionLock) { return _interactions.Values.Sum(l => l.Count); }
+    }
+
+    private int NoteCountSnapshot()
+    {
+        lock (_noteLock) { return _notes.Values.Sum(l => l.Count); }
     }
 
     private static ContactDto MapToDto(ContactEntity e) => new(
@@ -549,10 +561,10 @@ public class KoreCRMService : IKoreCRMService
         public List<string> Tags { get; set; } = new();
         public string TenantId { get; set; } = "";
         public string AssignedTo { get; set; } = "";
-        public int TotalPayments { get; set; }
+        public int TotalPayments;
         public double TotalPaymentValueZar { get; set; }
-        public int TotalSettlements { get; set; }
-        public int InteractionCount { get; set; }
+        public int TotalSettlements;
+        public int InteractionCount;
         public string LastInteractionAt { get; set; } = "";
         public string CreatedAt { get; set; } = "";
         public string UpdatedAt { get; set; } = "";
