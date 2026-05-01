@@ -317,7 +317,8 @@ namespace KoreNet.API.Services
                 {
                     var errorBody = await rawTextResponse.Content.ReadAsStringAsync(ct);
                     throw new HttpRequestException(
-                        $"Bank connector returned {(int)rawTextResponse.StatusCode} for {docType} raw text on payment {paymentId}: {errorBody}");
+                        $"Bank connector returned {(int)rawTextResponse.StatusCode} for {docType} raw text on payment {paymentId}: {errorBody}",
+                        null, rawTextResponse.StatusCode);
                 }
 
                 return await rawTextResponse.Content.ReadAsByteArrayAsync(ct);
@@ -354,7 +355,8 @@ namespace KoreNet.API.Services
                 {
                     var errorBody = await brandedPdfResponse.Content.ReadAsStringAsync(ct);
                     throw new HttpRequestException(
-                        $"Bank connector returned {(int)brandedPdfResponse.StatusCode} for {docType} branded PDF on payment {paymentId}: {errorBody}");
+                        $"Bank connector returned {(int)brandedPdfResponse.StatusCode} for {docType} branded PDF on payment {paymentId}: {errorBody}",
+                        null, brandedPdfResponse.StatusCode);
                 }
 
                 return await brandedPdfResponse.Content.ReadAsByteArrayAsync(ct);
