@@ -3,6 +3,9 @@ using System.Text;
 using KoreNet.API.Models;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
+using Korenet.Database;
+using Grpc.Core;
+
 namespace KoreNet.API.Services
 {
     public interface IBankStatementService
@@ -22,6 +25,7 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
         private readonly ILogger<BankStatementService> _logger;
+        private readonly DatabaseService.DatabaseServiceClient _databaseClient;
 
         private static readonly string[] LickVariants = new[]
         {
@@ -95,13 +99,15 @@ namespace KoreNet.API.Services
             ILickSignatureService lickSignatureService,
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
-            ILogger<BankStatementService> logger)
+            ILogger<BankStatementService> logger,
+            DatabaseService.DatabaseServiceClient databaseClient)
         {
             _openBankingService = openBankingService;
             _lickSignatureService = lickSignatureService;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
             _logger = logger;
+            _databaseClient = databaseClient;
         }
 
         public async Task<ComprehensiveBankStatement> GenerateComprehensiveStatementAsync(
@@ -151,11 +157,28 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[BANK-STATEMENT] Transaction history unavailable from data source, generating statement with available data");
+                _logger.LogWarning(ex, "[BANK-STATEMENT] OpenBanking unavailable, querying Fabric.Data gRPC for real transaction data");
                 transactionHistory = new TransactionHistory { Transactions = new List<Transaction>() };
             }
 
+            if (transactionHistory.Transactions.Count == 0)
+            {
+                _logger.LogInformation("[BANK-STATEMENT] OpenBanking returned zero transactions, fetching from Fabric.Data gRPC");
+                transactionHistory = await FetchTransactionsFromGrpcAsync(request.AccountId, fromDate, toDate);
+            }
+
             var balanceInfo = await SafeGetBalanceAsync(request.AccountId, request.ConsentId);
+
+            if (balanceInfo == null && transactionHistory.Transactions.Count > 0)
+            {
+                var totalAmount = transactionHistory.Transactions.Sum(t => t.Amount);
+                balanceInfo = new BalanceInformation
+                {
+                    AvailableBalance = totalAmount,
+                    BookedBalance = totalAmount,
+                    Currency = request.Currency ?? "ZAR"
+                };
+            }
 
             var statementTransactions = BuildStatementTransactions(
                 transactionHistory.Transactions,
@@ -299,9 +322,52 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Could not retrieve balance for account {AccountId}", accountId);
+                _logger.LogWarning(ex, "Could not retrieve balance for account {AccountId} from OpenBanking", accountId);
                 return null;
             }
+        }
+
+        private async Task<TransactionHistory> FetchTransactionsFromGrpcAsync(string accountId, DateTime fromDate, DateTime toDate)
+        {
+            for (int attempt = 1; attempt <= 3; attempt++)
+            {
+                try
+                {
+                    var grpcResponse = await _databaseClient.ListTransactionsAsync(
+                        new ListTransactionsRequest
+                        {
+                            StatusFilter = accountId,
+                            DateFrom = fromDate.ToString("O"),
+                            DateTo = toDate.ToString("O"),
+                            Limit = 5000
+                        });
+
+                    var transactions = grpcResponse.Transactions.Select(t => new Transaction
+                    {
+                        TransactionId = t.TransactionId,
+                        Amount = decimal.TryParse(t.Amount, out var amt) ? amt : 0m,
+                        Currency = t.Currency,
+                        BookingDate = DateTime.TryParse(t.CreatedAt, out var bd) ? bd : DateTime.UtcNow,
+                        ValueDate = DateTime.TryParse(t.UpdatedAt, out var vd) ? vd : DateTime.UtcNow,
+                        TransactionType = t.Status,
+                        Reference = t.TransactionId,
+                        RemittanceInformation = t.Message
+                    }).ToList();
+
+                    _logger.LogInformation("[BANK-STATEMENT] Fetched {Count} transactions from Fabric.Data gRPC for account {AccountId}", transactions.Count, accountId);
+
+                    return new TransactionHistory { Transactions = transactions };
+                }
+                catch (RpcException ex) when (ex.StatusCode == StatusCode.Unavailable || ex.StatusCode == StatusCode.DeadlineExceeded)
+                {
+                    _logger.LogWarning(ex, "[BANK-STATEMENT] Fabric.Data gRPC unavailable (attempt {Attempt}/3)", attempt);
+                    if (attempt < 3)
+                        await Task.Delay(TimeSpan.FromSeconds(Math.Pow(2, attempt - 1)));
+                }
+            }
+
+            throw new InvalidOperationException(
+                $"FAIL-GATE: Could not fetch transaction data for account {accountId} from any source (OpenBanking and Fabric.Data gRPC both failed after retries)");
         }
 
         private List<BankStatementTransaction> BuildStatementTransactions(
