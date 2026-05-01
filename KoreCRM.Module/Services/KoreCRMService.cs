@@ -118,8 +118,18 @@ public class KoreCRMService : IKoreCRMService
         if (!_contacts.TryGetValue(contactId, out var entity))
             throw new KeyNotFoundException($"Contact {contactId} not found");
 
-        if (dto.FirstName != null) entity.FullName = $"{dto.FirstName} {entity.FullName.Split(' ').LastOrDefault()}".Trim();
-        if (dto.LastName != null) entity.FullName = $"{entity.FullName.Split(' ').FirstOrDefault()} {dto.LastName}".Trim();
+        if (dto.FirstName != null)
+        {
+            var parts = entity.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var rest = parts.Length > 1 ? string.Join(' ', parts.Skip(1)) : "";
+            entity.FullName = string.IsNullOrEmpty(rest) ? dto.FirstName : $"{dto.FirstName} {rest}".Trim();
+        }
+        if (dto.LastName != null)
+        {
+            var parts = entity.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var head = parts.Length > 1 ? string.Join(' ', parts.Take(parts.Length - 1)) : (parts.Length == 1 ? parts[0] : "");
+            entity.FullName = string.IsNullOrEmpty(head) ? dto.LastName : $"{head} {dto.LastName}".Trim();
+        }
         if (dto.FullName != null) entity.FullName = dto.FullName;
         if (dto.Email != null) entity.Email = dto.Email;
         if (dto.Phone != null) entity.Phone = dto.Phone;
