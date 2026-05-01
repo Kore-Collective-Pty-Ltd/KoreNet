@@ -17,6 +17,7 @@ Prerequisites:
 
 import json
 import sys
+import time
 from pathlib import Path
 
 from web3 import Web3
@@ -52,58 +53,92 @@ def load_artifact(contract_name: str) -> dict:
     return json.loads(path.read_text())
 
 
-def deploy(w3: Web3, artifact: dict, *ctor_args) -> str:
+def make_w3() -> Web3:
+    """Create a fresh authenticated web3 connection."""
+    w3 = Web3(Web3.HTTPProvider(RPC_URL))
+    w3.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
+    return w3
+
+
+_CONN_ERRORS = ("RemoteDisconnected", "ConnectionError", "ConnectionRefused",
+                "Connection refused", "RemoteError", "failed to establish",
+                "ConnectionResetError", "BrokenPipe")
+
+
+def wait_for_receipt(tx_hash_bytes, timeout: int = 120) -> dict:
+    """Poll for tx receipt, auto-reconnecting if the port-forward drops."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            w3 = make_w3()
+            remaining = max(5, int(deadline - time.time()))
+            return w3.eth.wait_for_transaction_receipt(tx_hash_bytes, timeout=remaining)
+        except Exception as e:
+            err = str(e)
+            if any(x.lower() in err.lower() for x in _CONN_ERRORS):
+                print("  [RECONNECT] Connection dropped — reconnecting in 3s...")
+                time.sleep(3)
+            else:
+                raise
+    raise TimeoutError(f"Tx {tx_hash_bytes.hex()} not confirmed within {timeout}s")
+
+
+def deploy(artifact: dict, *ctor_args) -> str:
+    w3 = make_w3()
     contract = w3.eth.contract(abi=artifact["abi"], bytecode=artifact["bytecode"])
     tx = contract.constructor(*ctor_args).build_transaction({
         "from":     DEPLOYER,
         "nonce":    w3.eth.get_transaction_count(DEPLOYER),
         "gas":      4_000_000,
-        "gasPrice": 0,
+        "gasPrice": w3.eth.gas_price,
         "chainId":  CHAIN_ID,
     })
-    signed = w3.eth.account.sign_transaction(tx, DEPLOYER_KEY)
+    signed  = w3.eth.account.sign_transaction(tx, DEPLOYER_KEY)
     tx_hash = w3.eth.send_raw_transaction(signed.raw_transaction)
-    receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=60)
+    receipt = wait_for_receipt(tx_hash)
     assert receipt.status == 1, f"Deploy failed: {tx_hash.hex()}"
     return receipt.contractAddress
 
 
-def grant_role(w3: Web3, token_artifact: dict, token_addr: str,
+def grant_role(token_artifact: dict, token_addr: str,
                role_name: str, grantee: str) -> str:
-    contract   = w3.eth.contract(address=token_addr, abi=token_artifact["abi"])
-    role_hash  = w3.keccak(text=role_name)
+    w3 = make_w3()
+    contract  = w3.eth.contract(address=token_addr, abi=token_artifact["abi"])
+    role_hash = w3.keccak(text=role_name)
     tx = contract.functions.grantRole(role_hash, grantee).build_transaction({
         "from":     DEPLOYER,
         "nonce":    w3.eth.get_transaction_count(DEPLOYER),
         "gas":      200_000,
-        "gasPrice": 0,
+        "gasPrice": w3.eth.gas_price,
         "chainId":  CHAIN_ID,
     })
-    signed   = w3.eth.account.sign_transaction(tx, DEPLOYER_KEY)
-    tx_hash  = w3.eth.send_raw_transaction(signed.raw_transaction)
-    receipt  = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=60)
+    signed  = w3.eth.account.sign_transaction(tx, DEPLOYER_KEY)
+    tx_hash = w3.eth.send_raw_transaction(signed.raw_transaction)
+    receipt = wait_for_receipt(tx_hash)
     assert receipt.status == 1, f"grantRole failed: {tx_hash.hex()}"
     return tx_hash.hex()
 
 
-def seed_genesis(w3: Web3, controller_artifact: dict, controller_addr: str,
+def seed_genesis(controller_artifact: dict, controller_addr: str,
                  m0_amount: int) -> str:
+    w3 = make_w3()
     contract = w3.eth.contract(address=controller_addr, abi=controller_artifact["abi"])
     tx = contract.functions.seedGenesis(m0_amount).build_transaction({
         "from":     DEPLOYER,
         "nonce":    w3.eth.get_transaction_count(DEPLOYER),
         "gas":      200_000,
-        "gasPrice": 0,
+        "gasPrice": w3.eth.gas_price,
         "chainId":  CHAIN_ID,
     })
-    signed   = w3.eth.account.sign_transaction(tx, DEPLOYER_KEY)
-    tx_hash  = w3.eth.send_raw_transaction(signed.raw_transaction)
-    receipt  = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=60)
+    signed  = w3.eth.account.sign_transaction(tx, DEPLOYER_KEY)
+    tx_hash = w3.eth.send_raw_transaction(signed.raw_transaction)
+    receipt = wait_for_receipt(tx_hash)
     assert receipt.status == 1, f"seedGenesis failed: {tx_hash.hex()}"
     return tx_hash.hex()
 
 
-def read_policy_state(w3: Web3, controller_artifact: dict, controller_addr: str) -> dict:
+def read_policy_state(controller_artifact: dict, controller_addr: str) -> dict:
+    w3 = make_w3()
     contract = w3.eth.contract(address=controller_addr, abi=controller_artifact["abi"])
     state    = contract.functions.policyState().call()
     return {
@@ -144,9 +179,7 @@ def main():
         print("        Run: python deploy_v2_tokens.py")
         sys.exit(1)
 
-    w3 = Web3(Web3.HTTPProvider(RPC_URL))
-    w3.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
-
+    w3 = make_w3()
     if not w3.is_connected():
         print(f"[ERROR] Cannot connect to {RPC_URL}. Is port-forward active?")
         sys.exit(1)
@@ -157,20 +190,20 @@ def main():
     # ── Step 1: Deploy MonetaryLayerV2 ────────────────────────────────────────
     print("\n[1/4] Deploying MonetaryLayerV2...")
     mlv2_artifact = load_artifact("MonetaryLayerV2")
-    controller_addr = deploy(w3, mlv2_artifact, DEPLOYER, stable_addr)
+    controller_addr = deploy(mlv2_artifact, DEPLOYER, stable_addr)
     print(f"      MonetaryLayerV2 deployed at: {controller_addr}")
 
     # ── Step 2: Grant CONTROLLER_ROLE on KoreStableV2 ────────────────────────
     print("\n[2/4] Granting CONTROLLER_ROLE on KoreStableV2 to MonetaryLayerV2...")
     stable_artifact = load_artifact("KoreStableV2")
-    tx_hash = grant_role(w3, stable_artifact, stable_addr, "CONTROLLER_ROLE", controller_addr)
+    tx_hash = grant_role(stable_artifact, stable_addr, "CONTROLLER_ROLE", controller_addr)
     print(f"      CONTROLLER_ROLE granted. tx={tx_hash}")
 
     # ── Step 3: Grant CONTROLLER_ROLE on KoreSovereignV2 (if configured) ─────
     if sov_addr:
         print("\n[3/4] Granting CONTROLLER_ROLE on KoreSovereignV2 to MonetaryLayerV2...")
         sov_artifact = load_artifact("KoreSovereignV2")
-        tx_hash = grant_role(w3, sov_artifact, sov_addr, "CONTROLLER_ROLE", controller_addr)
+        tx_hash = grant_role(sov_artifact, sov_addr, "CONTROLLER_ROLE", controller_addr)
         print(f"      CONTROLLER_ROLE granted. tx={tx_hash}")
     else:
         print("\n[3/4] KoreSovereignV2 address not set — skipping CONTROLLER_ROLE grant.")
@@ -184,12 +217,12 @@ def main():
 
     # ── Step 4: Seed genesis M0 reserve ──────────────────────────────────────
     print(f"\n[4/4] Seeding genesis M0 reserve: {GENESIS_M0_AMOUNT_6DEC / 1e6:,.0f} KUSD ({GENESIS_M0_AMOUNT_6DEC} raw)...")
-    tx_hash = seed_genesis(w3, mlv2_artifact, controller_addr, GENESIS_M0_AMOUNT_6DEC)
+    tx_hash = seed_genesis(mlv2_artifact, controller_addr, GENESIS_M0_AMOUNT_6DEC)
     print(f"      Genesis M0 seeded. tx={tx_hash}")
 
     # ── Read back policy state ────────────────────────────────────────────────
     print("\n── Post-Deploy Policy State ──────────────────────────────────────")
-    state = read_policy_state(w3, mlv2_artifact, controller_addr)
+    state = read_policy_state(mlv2_artifact, controller_addr)
     for k, v in state.items():
         print(f"  {k:30s}: {v}")
 

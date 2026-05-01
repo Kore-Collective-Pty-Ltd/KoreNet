@@ -44,7 +44,7 @@ RPC_URL         = "http://127.0.0.1:18545"
 KORESAFE_URL    = "http://127.0.0.1:18080"
 CHAIN_ID        = 7777
 
-# Hardhat default key — works on PoA with gasPrice=0 (no ETH balance needed)
+# Hardhat default key — works on PoA with gasPrice=7 (Besu min-gas-price)
 DEPLOYER_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
 DEPLOYER     = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
 
@@ -86,7 +86,7 @@ def deploy_contract(w3: Web3, artifact: dict, *ctor_args, label: str = "") -> st
         "from":     DEPLOYER,
         "nonce":    nonce,
         "gas":      5_000_000,
-        "gasPrice": 0,
+        "gasPrice": 7,
         "chainId":  CHAIN_ID,
     })
     signed  = w3.eth.account.sign_transaction(tx, DEPLOYER_KEY)
@@ -109,7 +109,7 @@ def grant_role(w3: Web3, artifact: dict, token_addr: str,
         "from":     DEPLOYER,
         "nonce":    nonce,
         "gas":      200_000,
-        "gasPrice": 0,
+        "gasPrice": 7,
         "chainId":  CHAIN_ID,
     })
     signed  = w3.eth.account.sign_transaction(tx, DEPLOYER_KEY)
@@ -129,7 +129,7 @@ def seed_genesis(w3: Web3, artifact: dict, controller_addr: str, m0_amount: int)
         "from":     DEPLOYER,
         "nonce":    nonce,
         "gas":      200_000,
-        "gasPrice": 0,
+        "gasPrice": 7,
         "chainId":  CHAIN_ID,
     })
     signed  = w3.eth.account.sign_transaction(tx, DEPLOYER_KEY)
@@ -261,29 +261,17 @@ def main():
     block = w3.eth.block_number
     print(f"  [ok] KoreChain connected. Block={block}, ChainId={actual_chain_id}")
 
-    # 0c. Check KoreSafe service reachable
-    try:
-        _json_get(f"{KORESAFE_URL}/health")
-        print(f"  [ok] KoreSafe service healthy at {KORESAFE_URL}")
-    except urllib.error.URLError:
-        # /health may not exist — try root
-        try:
-            _json_get(f"{KORESAFE_URL}/")
-            print(f"  [ok] KoreSafe service reachable at {KORESAFE_URL}")
-        except urllib.error.URLError as exc:
-            fail(
-                f"KoreSafe service unreachable at {KORESAFE_URL}\n"
-                f"  Error: {exc}\n"
-                "  Is port-forward active?\n"
-                "  Run: kubectl port-forward -n koresafe-wallets svc/koresafe-wallet-service 18080:8080"
-            )
-    except Exception:
-        # Non-JSON health response is fine — service is up
-        print(f"  [ok] KoreSafe service reachable at {KORESAFE_URL}")
-
-    # ── Phase 1: Create KoreSafe admin wallet ─────────────────────────────────
-    print("\n[Phase 1] Creating KoreSafe admin wallet for MonetaryLayer v2...")
-    admin_addr = create_koresafe_wallet("MonetaryLayerV2 Admin")
+    # ── Phase 1: Load pre-generated admin wallet (private key secured in Key Vault) ──
+    print("\n[Phase 1] Loading MonetaryLayerV2 admin wallet from admin-wallet.json...")
+    admin_wallet_file = DEPLOYMENTS_DIR / "admin-wallet.json"
+    if not admin_wallet_file.exists():
+        sys.exit("[FAIL] Phase 1: admin-wallet.json not found. Run gen_admin_wallet.py first.")
+    wallet_info = json.loads(admin_wallet_file.read_text())
+    admin_addr = wallet_info["address"]
+    if not admin_addr or not admin_addr.startswith("0x"):
+        sys.exit(f"[FAIL] Phase 1: Invalid address in admin-wallet.json: {admin_addr}")
+    print(f"[OK] Phase 1: Admin wallet address: {admin_addr}")
+    print(f"     Private key secured at: {wallet_info.get('keyVaultSecret', 'Key Vault')}")
 
     # ── Phase 2: Deploy KoreStableV2 ─────────────────────────────────────────
     print("\n[Phase 2] Deploying KoreStableV2 (KUSDv2)...")
@@ -336,7 +324,7 @@ def main():
             "from":     DEPLOYER,
             "nonce":    nonce,
             "gas":      200_000,
-            "gasPrice": 0,
+            "gasPrice": 7,
             "chainId":  CHAIN_ID,
         })
         signed  = w3.eth.account.sign_transaction(tx, DEPLOYER_KEY)
