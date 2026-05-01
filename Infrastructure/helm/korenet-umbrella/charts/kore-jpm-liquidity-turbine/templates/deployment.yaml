@@ -127,6 +127,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
+            - name: ConnectionStrings__LedgerFinalityDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ConnectionStrings__LedgerFinalityDb
           {{- end }}
           volumeMounts:
             - name: krpt-config

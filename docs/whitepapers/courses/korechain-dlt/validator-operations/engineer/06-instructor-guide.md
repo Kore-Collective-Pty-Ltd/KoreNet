@@ -348,5 +348,154 @@ Faculty calibrate marking against the following examples:
 ## 9. Closing Statement
 
 The Validator Operations Engineer credential is a sovereign institutional credential. Its integrity depends on every faculty member maintaining the sovereign standard established in this guide. Faculty who are uncertain about any aspect of delivery or examination must escalate to the Lead Faculty before the relevant session — not during it, and never after the fact.
+---
+
+## 10. Faculty Preparation Checklist
+
+### 10.1 Pre-cohort preparation
+
+Before each cohort commences, the Lead Faculty completes the following preparation checklist. Completion of the checklist is documented and anchored on KoreChain as a faculty evidence artefact.
+
+| Preparation item | Due | Responsible party |
+|---|---|---|
+| Review all module materials against the current protocol version | 14 days before cohort start | Lead Faculty |
+| Confirm sandbox node and test harness are running on the current anchored version | 7 days before cohort start | Technical Faculty |
+| Issue candidate onboarding packs including laboratory access credentials | 5 days before cohort start | Lead Faculty |
+| Verify that all candidate dossiers from prior sessions are archived and anchored | 7 days before cohort start | Lead Faculty |
+| Confirm examination scheduling and invigilator assignments | 14 days before cohort start | Lead Faculty |
+
+### 10.2 Post-cohort obligations
+
+After each cohort concludes, the Lead Faculty: (1) archives all examination scripts, laboratory submissions, and viva recordings; (2) anchors the cohort outcome report on KoreChain; (3) submits the cohort outcome report to the Board of Examiners within 30 days; and (4) updates the cohort tracking register maintained on KoreMesh.
+
+---
+
+## 11. Cohort Management
+
+### 11.1 Cohort size limits
+
+The Engineer cohort is limited to a maximum of eight candidates per delivery cycle. This limit reflects the time required for individual viva examinations and laboratory submission reviews. Requests to exceed this limit require Board of Examiners approval.
+
+### 11.2 Candidate progress tracking
+
+The Lead Faculty maintains a candidate progress tracker on KoreMesh, updated after each module and each assessment event. The tracker records: module attendance; laboratory submission status; mock examination completion; viva scheduling; and any remediation requirements.
+
+### 11.3 At-risk candidate intervention
+
+A candidate is classified as at-risk when they: fail two or more mock examination sections; fail to submit a laboratory exercise within the grace period; or miss more than 20% of scheduled module sessions. The Lead Faculty initiates a one-to-one intervention session within five working days of the at-risk classification. The intervention outcome is documented and anchored.
+
+---
+
+## 12. Competency Benchmarks for Faculty Assessment
+
+### 12.1 Benchmark purpose
+
+Competency benchmarks enable consistent grading across different faculty members and examination sittings. Benchmarks define the observable behaviours that distinguish Excellent, Competent, and Developing performance in the viva and case defence settings.
+
+### 12.2 Viva benchmarks
+
+| Competency domain | Excellent behaviour | Competent behaviour | Developing behaviour |
+|---|---|---|---|
+| Technical implementation | Correct answer with unsolicited depth; anticipates follow-on questions | Correct answer; depth only when prompted | Partially correct; significant gaps |
+| Regulatory knowledge | Cites specific instrument clauses; links to operational obligation | Names correct instruments; link to obligation incomplete | Instrument names missing or incorrect |
+| Incident management | Articulates four-phase procedure fluently; prioritises correctly under pressure | Articulates procedure; prioritisation hesitant | Phase sequence incomplete or incorrect |
+| Evidence management | Names all artefact types, retention periods, and anchor obligations without prompting | Names most artefact types; minor gaps | Significant artefact types missing |
+
+### 12.3 Laboratory submission benchmarks
+
+Laboratory submissions are assessed against three criteria: technical correctness (the procedures produce the expected KoreChain outcomes); evidence completeness (all required artefacts are present and anchored); and methodology clarity (the written notes explain the approach in a manner that could be followed by another Engineer). A submission that fails any one criterion fails the laboratory regardless of performance on the other two.
+
+---
+
+## 13. Examination Administration Errors
+
+### 13.1 Common errors and remediation
+
+Faculty must be familiar with the following common examination administration errors and their remediation procedures.
+
+| Error | Detection | Remediation |
+|---|---|---|
+| Candidate given incorrect formula sheet version | Discovered during examination | Stop examination; replace sheet; extend time by 5 minutes; document |
+| Laboratory sandbox on superseded protocol version | Discovered during laboratory session | Halt session; restore correct version; reschedule if restoration takes more than 30 minutes |
+| Viva recording equipment failure | Discovered during viva | Pause viva; resolve equipment issue; if unresolvable, reschedule to next available slot |
+| Examination script anonymisation breach | Discovered before marking | Re-anonymise; assign scripts to examiners who have not seen candidate identifiers |
+
+### 13.2 Escalation for examination irregularities
+
+Any suspected examination irregularity — including suspected collusion, candidate impersonation, or evidence fabrication — is escalated to the Board of Examiners immediately. Faculty must not attempt to resolve irregularities independently. The Board of Examiners convenes an irregularity panel within five working days and issues a ruling within 30 days.
+
+---
+
+## 14. Regulatory Reference for Faculty
+
+### 14.1 Faculty obligations under applicable standards
+
+Faculty members who administer the Engineer examination are bound by the same regulatory obligations as candidates with respect to evidence integrity. Specifically: SOC 2 Type II processing integrity controls apply to all examination records; ISO/IEC 27035 incident management obligations apply to any examination security incident; and MAS Notice PSN02 obligations apply if a faculty member becomes aware of a material operational breach by a candidate during the examination period.
+
+### 14.2 Faculty evidence retention obligations
+
+All examination and laboratory records generated by faculty must be retained for a minimum of 2555 days from the date of creation. Faculty are prohibited from destroying examination records, modifying marks after anchoring, or sharing examination content outside the authorised faculty channel. Breaches of these obligations are reportable to the Board of Examiners and may constitute grounds for faculty credential suspension.
+
+---
+
+## 15. Document Control
+
+| Field | Value |
+|---|---|
+| Document identifier | KN-CM-DLT-VO-EN-006 |
+| Version | 1.0 |
+| Status | Approved |
+| Author | Kore Academy — Curriculum Development Unit |
+| Approver | Board of Examiners |
+| Issue date | 2025-01-01 |
+| Next review | 12 months from issue date |
+
+---
+
+## 16. Continuous Faculty Development
+
+### 16.1 Faculty CPD obligations
+
+All faculty members who deliver the Validator Operations Engineer credential are required to complete a minimum of 10 hours of continuing professional development per year relevant to the credential content. Faculty CPD activities include: attendance at KoreChain protocol update briefings; participation in cross-track faculty review sessions; review of examination outcome statistics and trend analysis; and peer review of examination materials produced by other faculty members.
+
+### 16.2 Faculty dossier
+
+Each faculty member maintains a faculty dossier on KoreMesh. The dossier records: CPD activity logs; examination administration records; cohort outcome contributions; and any irregularity or remediation events. The faculty dossier is reviewed by the Lead Faculty at each annual cycle and is submitted to the Board of Examiners as part of the faculty annual review.
+
+### 16.3 Faculty credential renewal
+
+Faculty credentials are renewed on a 24-month cycle. The renewal assessment reviews: the faculty member's CPD record; the cohort outcomes attributable to their delivery; any examination administration errors recorded in their dossier; and a peer review of one module delivery within the renewal period. Faculty who do not meet the renewal standard are placed on a supervised delivery programme for one cohort before re-assessment.
+
+### 16.4 Faculty peer review process
+
+The peer review component of faculty credential renewal requires the faculty member to be observed delivering one live module session by a co-faculty reviewer appointed by the Lead Faculty. The co-faculty reviewer completes a standardised observation form assessing: technical accuracy of content delivered; accuracy of sovereign doctrine presentation; handling of candidate questions; and adherence to the pedagogical guidelines in this guide. The observation form is submitted to the Lead Faculty and becomes part of the faculty member's dossier. The faculty member has the right to respond to the observation form in writing within 10 days of receipt.
+
+### 16.5 Faculty escalation for unresolved pedagogical disputes
+
+Where a faculty member disagrees with a curriculum position, examination marking standard, or pedagogical guideline in this guide, the dispute is escalated to the Lead Faculty in writing. If the Lead Faculty cannot resolve the dispute within 10 working days, the matter is referred to the Board of Examiners. The Board of Examiners issues a binding determination within 30 days. Faculty members must not act contrary to the current approved guidelines while a dispute is under review. Escalation does not suspend any existing obligation.
+
+### 16.6 Faculty recognition
+
+The Lead Faculty nominates one faculty member per annual cycle for the KoreChain Faculty Excellence recognition. The nominee is the faculty member who, in the Lead Faculty's assessment, has made the most significant contribution to sovereign credential quality during the year. The recognition is recorded in the faculty dossier, communicated to the Board of Examiners, and noted in the annual cohort report. The recognition does not confer any additional authority or remuneration; it is a standing record of distinguished contribution to the sovereign credential programme.
+
+### 16.7 Faculty succession planning
+
+The Lead Faculty identifies at least one faculty member per track as a nominated successor. The nominated successor receives additional delivery experience during the current cycle, is copied on all escalation communications, and participates in Board of Examiners sessions as an observer. Succession nominations are reviewed annually. The absence of a named successor for any credential track is reported to the Board of Examiners as a governance finding.
+
+### 16.8 Annual faculty review cycle
+
+The annual faculty review cycle runs from the first day of the third calendar month to the last day of the second calendar month of the following year. The Lead Faculty submits the annual faculty review report to the Board of Examiners by the 15th day of the third calendar month following the cycle close. The report records: each faculty member's CPD hours, cohort contributions, examination administration record, peer review outcome, and succession development activities. The Board reviews the report within 30 days and communicates any required actions to the Lead Faculty. Actions must be resolved within the following 90 days.
+
+### 16.9 Document version and review
+
+This instructor facilitator guide is issued under document identifier KN-CM-DLT-VO-EN-006, version 1.0, approved 2025-01-01. The document is reviewed on a 24-month cycle by the Lead Faculty and the Board of Examiners. Faculty members who identify errors, gaps, or superseded regulatory references should submit a written notice to the Lead Faculty within 30 days of identification. The Lead Faculty logs all notices and includes them in the next scheduled document review. Critical errors that affect active cohorts are corrected by interim bulletin without waiting for the scheduled review cycle.
+
+Faculty who have contributed to a document review cycle are acknowledged by name in the document revision history, which is maintained by the Lead Faculty and submitted to the Board of Examiners as an annex to the annual faculty review report.
+
+The revision history is the authoritative record of all changes to this guide and is stored on KoreMesh with a KoreChain anchor transaction confirming the version hash at each review cycle close. The version hash is included in the document header of each published revision.
+
+| Version | Approval date | Approved by |
+|---|---|---|
+| 1.0 | 2025-01-01 | Board of Examiners |
 
 *End of instructor facilitator guide.*

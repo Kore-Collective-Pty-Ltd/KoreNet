@@ -18,10 +18,14 @@ from typing import Any, Dict
 
 
 def _get_hmac_key() -> bytes:
-    key = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_SECRET")
+    key = (
+        os.environ.get("KORE_LICK_HMAC_KEY")
+        or os.environ.get("LICK_HMAC_SECRET")
+        or os.environ.get("UNIVERSAL_LICK_SECRET")
+    )
     if not key:
         raise RuntimeError(
-            "KORE_LICK_HMAC_KEY / LICK_HMAC_SECRET not set. "
+            "KORE_LICK_HMAC_KEY / LICK_HMAC_SECRET / UNIVERSAL_LICK_SECRET not set. "
             "Sovereignty documents require LICK signing — fail-closed."
         )
     return key.encode("utf-8")
@@ -40,7 +44,9 @@ def lick_sign(payload: Dict[str, Any]) -> Dict[str, str]:
     canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True)
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
-    sig = hmac.new(key, (canonical + ts).encode("utf-8"), hashlib.sha256).digest()
+    sig = hmac.new(
+        key, (canonical + "\n" + ts).encode("utf-8"), hashlib.sha256
+    ).digest()
     digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
     return {

@@ -1,17 +1,20 @@
 # KoreNet Rails — Tenant Configuration
 # Tenant: Vector Zulu
 # Subdomain: vector.korenet.cloud
-# Generated: April 20, 2026
+# Generated: April 30, 2026
+# Classification: SOVEREIGN · INSTITUTIONAL GRADE · LICK-SIGNED · FAIL-CLOSED
 
 tenant:
   id: vector-zulu
   name: "Vector Zulu"
   subdomain: vector.korenet.cloud
   registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  admin_level: FULL_ADMIN
 
 endpoints:
   rails: https://vector.korenet.cloud
   api: https://api.korenet.cloud
+  vault_api: https://vault.korenet.cloud/v1
   oauth: https://auth.korenet.cloud
   token_url: https://auth.korenet.cloud/oauth2/token
   jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
@@ -24,7 +27,8 @@ oauth2:
   audience:
     - https://api.korenet.cloud
     - https://vector.korenet.cloud
-  scope: "rails:read rails:write transfers:read transfers:write vault:read vault:write ledger:read sentinel:read kip:submit"
+    - https://vault.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read vault:write vault:admin ledger:read ledger:write sentinel:read sentinel:write sentinel:admin kip:submit kip:approve compliance:read compliance:write treasury:read treasury:write crypto:custody crypto:transfer blockchain:anchor blockchain:verify admin:full"
 
 mtls:
   enabled: true
@@ -38,8 +42,8 @@ mtls:
   sha256_fingerprint: "48:3C:2E:16:3A:D5:D7:93:6D:F0:F7:16:39:19:09:75:F6:57:2C:94:0B:76:1D:04:DD:5A:78:54:82:AB:74:49"
   sha1_fingerprint:   "A0:FC:D6:DF:B1:92:BA:2A:6C:B4:CE:5B:F0:3A:41:C0:38:01:99:E9"
   subject_dn:         "ZA, ST = Gauteng, L = Johannesburg, O = KoreNet Rails, OU = Vector Zulu, CN = vector.korenet.cloud, emailAddress = ops@vector.korenet.cloud"
-  valid_from:         "April 20, 2026"
-  valid_until:        "April 20, 2027"
+  valid_from:         "April 30, 2026"
+  valid_until:        "April 30, 2027"
 
 security:
   jwt_algorithm: HS256
@@ -48,4 +52,89 @@ security:
   bearer_token_env: VECTOR_ZULU_JWT
   fail_closed: true
   lick_signing: required
-  sentinel_tier: B
+  sentinel_tier: A
+  korechain_anchoring: true
+  quorum: "4-Signatory (Maiden / Governor / Kore Society DAO / General Benjii)"
+
+admin:
+  level: FULL_ADMIN
+  roles:
+    - superadmin
+    - vault_admin
+    - transfer_admin
+    - ledger_admin
+    - sentinel_admin
+    - kip_admin
+    - compliance_admin
+    - treasury_admin
+    - crypto_admin
+  permissions:
+    - "vault:create"
+    - "vault:read"
+    - "vault:write"
+    - "vault:delete"
+    - "vault:fund"
+    - "vault:withdraw"
+    - "vault:pair"
+    - "vault:dissolve"
+    - "transfer:execute"
+    - "transfer:read"
+    - "transfer:write"
+    - "transfer:cancel"
+    - "ledger:read"
+    - "ledger:write"
+    - "ledger:reconcile"
+    - "sentinel:read"
+    - "sentinel:write"
+    - "sentinel:configure"
+    - "sentinel:override"
+    - "kip:submit"
+    - "kip:approve"
+    - "kip:reject"
+    - "rails:read"
+    - "rails:write"
+    - "compliance:read"
+    - "compliance:write"
+    - "compliance:approve"
+    - "treasury:read"
+    - "treasury:write"
+    - "treasury:approve"
+    - "crypto:custody"
+    - "crypto:transfer"
+    - "crypto:sign"
+    - "blockchain:anchor"
+    - "blockchain:verify"
+    - "admin:tenant"
+    - "admin:users"
+    - "admin:roles"
+    - "admin:audit"
+
+vaults:
+  usd:
+    amount: 50000000000
+    currency: USD
+    type: SOVEREIGN_INSTITUTIONAL
+    status: ACTIVE
+    sentinel_tier: A
+
+  usdt_erc20:
+    amount: 25000000000
+    currency: USDT
+    token_standard: ERC-20
+    contract_address: "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+    type: SOVEREIGN_INSTITUTIONAL
+    status: ACTIVE
+    sentinel_tier: A
+
+  btc:
+    amount: 5000
+    currency: BTC
+    type: SOVEREIGN_INSTITUTIONAL
+    status: ACTIVE
+    sentinel_tier: A
+
+network:
+  allowed_ips:
+    - "172.58.51.253"
+    - "63.245.138.38"
+  note: "Vector Zulu authorised IPs — whitelisted April 30, 2026"

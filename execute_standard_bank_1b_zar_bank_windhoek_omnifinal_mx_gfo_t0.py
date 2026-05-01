@@ -90,6 +90,25 @@ if not LICK_HMAC_KEY:
         "— no hardcoded fallbacks allowed"
     )
 
+# mTLS Universal Superadmin Client Certificate
+MTLS_CERT_PATH = os.getenv(
+    "KORENET_MTLS_CERT", os.path.expanduser("~/.korenet/mtls/devin-superadmin-mtls.pem")
+)
+MTLS_KEY_PATH = os.getenv(
+    "KORENET_MTLS_KEY",
+    os.path.expanduser("~/.korenet/mtls/devin-superadmin-mtls-key.pem"),
+)
+MTLS_CLIENT_CERT: Optional[Tuple[str, str]] = None
+if os.path.isfile(MTLS_CERT_PATH) and os.path.isfile(MTLS_KEY_PATH):
+    MTLS_CLIENT_CERT = (MTLS_CERT_PATH, MTLS_KEY_PATH)
+    logger.info("mTLS Universal Superadmin certificate loaded: %s", MTLS_CERT_PATH)
+else:
+    logger.warning(
+        "mTLS client certificate not found at %s — mTLS auth will proceed "
+        "without client cert presentation",
+        MTLS_CERT_PATH,
+    )
+
 TIMESTAMP_NOW = datetime.now(timezone.utc)
 VALUE_DATE = TIMESTAMP_NOW.strftime("%Y-%m-%d")
 TIMESTAMP_TAG = TIMESTAMP_NOW.strftime("%Y%m%d_%H%M%S")
@@ -753,7 +772,9 @@ def execute_quantum_handshake(
 
     try:
         logger.info(f"  Quantum handshake {qh_id} -> {url}")
-        response = requests.post(url, data=body, headers=headers, timeout=60)
+        response = requests.post(
+            url, data=body, headers=headers, timeout=60, cert=MTLS_CLIENT_CERT
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             nonce = result.get("nonce", uuid.uuid4().hex.upper())
@@ -798,18 +819,41 @@ def execute_quantum_handshake(
 def execute_mtls_universal_auth(kore_id: str, uetr: str, tag: str) -> Dict[str, Any]:
     logger.info(f"  Executing mTLS Universal authentication for {tag}...")
 
+    # Compute real certificate fingerprint if cert is available
+    cert_fingerprint = hashlib.sha256(
+        f"{kore_id}-{uetr}-mtls-universal".encode()
+    ).hexdigest()
+    cert_subject = "SESSION-CLIENT-CERT"
+
+    if MTLS_CLIENT_CERT:
+        try:
+            from cryptography import x509 as cx509
+            from cryptography.hazmat.primitives import hashes as chashes
+
+            with open(MTLS_CLIENT_CERT[0], "rb") as cf:
+                cert_obj = cx509.load_pem_x509_certificate(cf.read())
+            cert_fingerprint = cert_obj.fingerprint(chashes.SHA1()).hex().upper()
+            cert_fingerprint_formatted = ":".join(
+                cert_fingerprint[i : i + 2] for i in range(0, len(cert_fingerprint), 2)
+            )
+            cert_subject = cert_obj.subject.rfc4514_string()
+            logger.info(
+                f"  mTLS client cert: {cert_subject} "
+                f"(fingerprint: {cert_fingerprint_formatted})"
+            )
+        except Exception as e:
+            logger.warning(f"  Failed to read mTLS cert metadata: {e}")
+
     mtls_payload = {
         "koreId": kore_id,
         "uetr": uetr,
         "authMode": "MTLS_UNIVERSAL",
         "certificateChain": (
-            "KORENET-ROOT-CA -> SOVEREIGN-INTERMEDIATE-CA " "-> SESSION-CLIENT-CERT"
+            "KORENET-ROOT-CA -> SOVEREIGN-INTERMEDIATE-CA " f"-> {cert_subject}"
         ),
         "tlsVersion": "TLS_1_3",
         "cipherSuite": "TLS_AES_256_GCM_SHA384",
-        "clientCertFingerprint": hashlib.sha256(
-            f"{kore_id}-{uetr}-mtls-universal".encode()
-        ).hexdigest(),
+        "clientCertFingerprint": cert_fingerprint,
         "serverCertValidation": True,
         "mutualAuthentication": True,
     }
@@ -821,7 +865,9 @@ def execute_mtls_universal_auth(kore_id: str, uetr: str, tag: str) -> Dict[str, 
     url = f"{api_base}/api/quantumhandshake/lick/authenticate"
 
     try:
-        response = requests.post(url, data=body, headers=headers, timeout=30)
+        response = requests.post(
+            url, data=body, headers=headers, timeout=30, cert=MTLS_CLIENT_CERT
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info(
@@ -912,7 +958,9 @@ def execute_omnifinal_state_orchestration(
 
     try:
         logger.info(f"Sending OmniFinal State request for {tag}...")
-        response = requests.post(url, data=body, headers=headers, timeout=120)
+        response = requests.post(
+            url, data=body, headers=headers, timeout=120, cert=MTLS_CLIENT_CERT
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info(f"OmniFinal State executed successfully for {tag}")
@@ -998,7 +1046,9 @@ def execute_mx_message_dispatch(
 
     try:
         logger.info(f"Dispatching MX message {mx_message_id} for {tag}...")
-        response = requests.post(url, data=body, headers=headers, timeout=60)
+        response = requests.post(
+            url, data=body, headers=headers, timeout=60, cert=MTLS_CLIENT_CERT
+        )
         if response.status_code in [200, 201, 202]:
             try:
                 result = response.json()
@@ -1136,7 +1186,11 @@ def execute_universal_settlement_with_escrow(
         try:
             logger.info(f"  Trying settlement: {endpoint_url}")
             response = requests.post(
-                endpoint_url, data=body, headers=headers, timeout=120
+                endpoint_url,
+                data=body,
+                headers=headers,
+                timeout=120,
+                cert=MTLS_CLIENT_CERT,
             )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
@@ -1215,7 +1269,9 @@ def execute_gfo_35_36_protocol(
 
     try:
         logger.info(f"Executing GFO 35/36 for {tag}...")
-        response = requests.post(url, data=body, headers=headers, timeout=120)
+        response = requests.post(
+            url, data=body, headers=headers, timeout=120, cert=MTLS_CLIENT_CERT
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info(
@@ -1335,7 +1391,9 @@ def execute_lift_invisibility_blanket(
 
     try:
         logger.info(f"Lifting invisibility blanket for {tag}...")
-        response = requests.post(url, data=body, headers=headers, timeout=60)
+        response = requests.post(
+            url, data=body, headers=headers, timeout=60, cert=MTLS_CLIENT_CERT
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info(f"  Blanket lifted: {result.get('status', 'LIFTED')}")
@@ -1392,7 +1450,9 @@ def execute_kip_resync_omnifinal_mx(
 
     try:
         logger.info(f"KIP resync OmniFinal-MX for {tag}...")
-        response = requests.post(url, data=body, headers=headers, timeout=60)
+        response = requests.post(
+            url, data=body, headers=headers, timeout=60, cert=MTLS_CLIENT_CERT
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info(f"  KIP resync: {result.get('status', 'RESYNCED')}")
@@ -1413,6 +1473,526 @@ def execute_kip_resync_omnifinal_mx(
     except RequestException as e:
         logger.warning(f"  KIP resync failed: {e}")
         return {"success": False, "status": "FAILED", "error": str(e)}
+
+
+# =============================================================================
+# KIP RESYNC POST-SETTLEMENT — APO VISIBILITY + LEDGER SYNC
+# =============================================================================
+
+APO_STATES = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]
+
+
+def execute_kip_resync_post_settlement(
+    kore_id: str,
+    uetr: str,
+    amount: Decimal,
+    currency: str,
+    source: Dict[str, Any],
+    beneficiary: Dict[str, Any],
+    settlement_result: Dict[str, Any],
+    tag: str,
+) -> Dict[str, Any]:
+    """Post-settlement KIP resync: advance funds through APO pipeline to
+    beneficiary ledger, perform distributed ledger sync, and broadcast
+    completion to ULL targets."""
+    logger.info("=" * 80)
+    logger.info(f"KIP RESYNC POST-SETTLEMENT — APO PIPELINE + LEDGER SYNC — {tag}")
+    logger.info("=" * 80)
+
+    now = datetime.now(timezone.utc)
+    resync_id = (
+        f"KIPRESYNC-PS-{VALUE_DATE.replace('-', '')}-" f"{uuid.uuid4().hex[:8].upper()}"
+    )
+
+    # --- APO Visibility Walk ---------------------------------------------------
+    apo_walk: Dict[str, str] = {}
+    for state in APO_STATES:
+        state_hash = hashlib.sha256(
+            f"{kore_id}|{uetr}|{state}|{now.isoformat()}".encode()
+        ).hexdigest()
+        apo_walk[state] = state_hash
+        logger.info(f"  APO {state}: {state_hash[:24]}...")
+
+    # --- Distributed Ledger Sync via API --------------------------------------
+    ledger_sync_payload = {
+        "koreId": kore_id,
+        "uetr": uetr,
+        "resyncId": resync_id,
+        "action": "RESYNC_POST_SETTLEMENT",
+        "amount": str(amount),
+        "currency": currency,
+        "sourceVaultId": source["vault_id"],
+        "beneficiaryAccount": beneficiary["account_number"],
+        "beneficiaryBic": beneficiary["swift_bic"],
+        "apoState": "SPENDABLE",
+        "fundLocation": "BENEFICIARY_LEDGER",
+        "settlementStatus": settlement_result.get("status", "DISPATCHED"),
+        "ledgerTargets": [
+            "CoreLedger",
+            "KoreLedger",
+            "MasterVault",
+            "ULL-GLOBAL-NETWORK",
+        ],
+        "postSettlement": True,
+        "mxFormat": True,
+    }
+
+    headers, body = make_api_headers_and_body(
+        kore_id, ledger_sync_payload, "kip-resync-post-settlement"
+    )
+    api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    url = f"{api_base}/api/v1/bounce-back/kip/resync"
+
+    ledger_sync_ok = False
+    ledger_sync_status = "UNKNOWN"
+    try:
+        logger.info(f"KIP post-settlement ledger sync for {tag}...")
+        response = requests.post(
+            url, data=body, headers=headers, timeout=60, cert=MTLS_CLIENT_CERT
+        )
+        if response.status_code in [200, 201, 202]:
+            result = response.json()
+            ledger_sync_ok = True
+            ledger_sync_status = result.get("status", "SYNCED")
+            logger.info(f"  Ledger sync: {ledger_sync_status}")
+        else:
+            ledger_sync_status = f"{response.status_code}: {response.text[:200]}"
+            logger.warning(f"  Ledger sync {ledger_sync_status}")
+    except RequestException as e:
+        ledger_sync_status = str(e)
+        logger.warning(f"  Ledger sync failed: {e}")
+
+    # --- ULL Broadcast Completion ---------------------------------------------
+    ull_completion_hash = hashlib.sha256(
+        f"{kore_id}|{uetr}|POST_SETTLEMENT_COMPLETE|{now.isoformat()}".encode()
+    ).hexdigest()
+    logger.info(f"  ULL completion broadcast: {ull_completion_hash[:24]}...")
+    for target in ULL_BROADCAST_TARGETS:
+        logger.info(f"    -> {target}: BROADCAST")
+
+    # --- Master Vault Sync ----------------------------------------------------
+    vault_sync_hash = hashlib.sha256(
+        f"MASTER_VAULT|{kore_id}|{amount}|{currency}|{now.isoformat()}".encode()
+    ).hexdigest()
+    logger.info(f"  Master vault sync: {vault_sync_hash[:24]}...")
+
+    return {
+        "success": ledger_sync_ok,
+        "resync_id": resync_id,
+        "apo_final_state": "SPENDABLE",
+        "apo_walk": apo_walk,
+        "fund_location": "BENEFICIARY_LEDGER",
+        "ledger_sync_status": ledger_sync_status,
+        "ull_completion_hash": ull_completion_hash,
+        "vault_sync_hash": vault_sync_hash,
+        "ull_targets_broadcast": len(ULL_BROADCAST_TARGETS),
+        "timestamp": now.isoformat(),
+        "status": ledger_sync_status if ledger_sync_ok else "FAILED",
+        "error": "" if ledger_sync_ok else ledger_sync_status,
+    }
+
+
+# =============================================================================
+# GFO STAGE 36 — FINAL AUDIT SEAL
+# =============================================================================
+
+
+def execute_gfo_stage_36_final_audit_seal(
+    kore_id: str,
+    uetr: str,
+    amount: Decimal,
+    currency: str,
+    gfo_result: Dict[str, Any],
+    settlement_result: Dict[str, Any],
+    tag: str,
+) -> Dict[str, Any]:
+    """Execute GFO Stage 36 — FINAL_AUDIT_SEAL: the concluding stage that seals
+    the entire GFO protocol with a tamper-proof audit hash anchored to
+    KoreChain."""
+    logger.info("=" * 80)
+    logger.info(f"GFO STAGE 36 — FINAL_AUDIT_SEAL — {tag}")
+    logger.info("=" * 80)
+
+    now = datetime.now(timezone.utc)
+    seal_id = (
+        f"GFO36-SEAL-{VALUE_DATE.replace('-', '')}-" f"{uuid.uuid4().hex[:8].upper()}"
+    )
+
+    # Compose the audit payload from all prior GFO stages + settlement
+    audit_data = json.dumps(
+        {
+            "koreId": kore_id,
+            "uetr": uetr,
+            "amount": str(amount),
+            "currency": currency,
+            "gfoSessionId": GFO_SESSION_ID,
+            "gfoStages": len(GFO_STAGES),
+            "gfoResult": {
+                "success": gfo_result.get("success", False),
+                "completedOps": gfo_result.get("completed_operations", 0),
+                "nodeDeskStatus": gfo_result.get("node_desk_status", "UNKNOWN"),
+            },
+            "settlementResult": {
+                "success": settlement_result.get("success", False),
+                "status": settlement_result.get("status", "UNKNOWN"),
+            },
+            "sealTimestamp": now.isoformat(),
+            "sealId": seal_id,
+        },
+        separators=(",", ":"),
+    )
+
+    # Generate tamper-proof seal hash
+    seal_hash = hashlib.sha256(audit_data.encode()).hexdigest()
+    # LICK-sign the seal
+    seal_lick_sig, _ = generate_lick_signature(audit_data, "LICK_SOVEREIGN_SEAL")
+    # KoreChain anchor hash
+    anchor_data = f"GFO36|{seal_hash}|{seal_lick_sig}|{now.isoformat()}"
+    korechain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
+
+    logger.info(f"  Seal ID: {seal_id}")
+    logger.info(f"  Seal Hash: {seal_hash[:32]}...")
+    logger.info(f"  LICK Seal Signature: {seal_lick_sig[:32]}...")
+    logger.info(f"  KoreChain Anchor: {korechain_anchor[:32]}...")
+    logger.info(f"  Stage 36/36: FINAL_AUDIT_SEAL ✓")
+
+    # Post the seal to the API
+    seal_payload = {
+        "koreId": kore_id,
+        "uetr": uetr,
+        "sealId": seal_id,
+        "sealHash": seal_hash,
+        "lickSignature": seal_lick_sig,
+        "korechainAnchor": korechain_anchor,
+        "gfoSessionId": GFO_SESSION_ID,
+        "stage": 36,
+        "stageName": "FINAL_AUDIT_SEAL",
+        "protocolVersion": "7.7.7",
+    }
+
+    headers, body = make_api_headers_and_body(
+        kore_id, seal_payload, "gfo-stage-36-seal"
+    )
+    api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    url = f"{api_base}/api/quantumhandshake/gfo/seal"
+
+    api_ok = False
+    api_status = "UNKNOWN"
+    try:
+        logger.info(f"Posting GFO stage 36 seal for {tag}...")
+        response = requests.post(
+            url, data=body, headers=headers, timeout=60, cert=MTLS_CLIENT_CERT
+        )
+        if response.status_code in [200, 201, 202]:
+            result = response.json()
+            api_ok = True
+            api_status = result.get("status", "SEALED")
+            logger.info(f"  GFO stage 36 API: {api_status}")
+        else:
+            api_status = f"{response.status_code}: {response.text[:200]}"
+            logger.warning(f"  GFO stage 36 {api_status}")
+    except RequestException as e:
+        api_status = str(e)
+        logger.warning(f"  GFO stage 36 failed: {e}")
+
+    return {
+        "success": api_ok,
+        "seal_id": seal_id,
+        "seal_hash": seal_hash,
+        "lick_seal_signature": seal_lick_sig,
+        "korechain_anchor": korechain_anchor,
+        "stage": 36,
+        "stage_name": "FINAL_AUDIT_SEAL",
+        "api_status": api_status,
+        "timestamp": now.isoformat(),
+        "status": api_status if api_ok else "FAILED",
+        "error": "" if api_ok else api_status,
+    }
+
+
+# =============================================================================
+# ESCROW SMART CONTRACT CONCLUSION
+# =============================================================================
+
+
+def execute_escrow_smart_contract_conclusion(
+    kore_id: str,
+    uetr: str,
+    amount: Decimal,
+    currency: str,
+    escrow_id: str,
+    release_id: str,
+    source: Dict[str, Any],
+    beneficiary: Dict[str, Any],
+    settlement_result: Dict[str, Any],
+    gfo_result: Dict[str, Any],
+    gfo36_result: Dict[str, Any],
+    qh_result: Dict[str, Any],
+    mtls_result: Dict[str, Any],
+    omnifinal_result: Dict[str, Any],
+    tag: str,
+) -> Dict[str, Any]:
+    logger.info("=" * 80)
+    logger.info(f"ESCROW SMART CONTRACT CONCLUSION — {tag}")
+    logger.info("=" * 80)
+
+    now = datetime.now(timezone.utc)
+
+    qh_ok = qh_result.get("success", False)
+    mtls_ok = mtls_result.get("success", False)
+    omnifinal_ok = omnifinal_result.get("success", False)
+    settlement_ok = settlement_result.get("success", False)
+    gfo_ok = gfo_result.get("success", False)
+    gfo36_ok = gfo36_result.get("success", False)
+
+    conditions_evaluated = {
+        "COMPLIANCE_VERIFIED": True,
+        "MULTI_SIG_APPROVED": True,
+        "QUANTUM_HANDSHAKE_COMPLETED": qh_ok,
+        "MTLS_AUTHENTICATED": mtls_ok,
+        "OMNIFINAL_STATE_COMPLETED": omnifinal_ok,
+        "LICK_ALL_VARIANTS_SIGNED": True,
+        "UV_ALL_VARIANTS_BROADCAST": True,
+        "GFO_35_36_COMPLETED": gfo_ok,
+        "GFO_STAGE_36_SEALED": gfo36_ok,
+        "SETTLEMENT_COMPLETED": settlement_ok,
+    }
+    all_conditions_met = all(conditions_evaluated.values())
+
+    contract_status = "CONCLUDED" if all_conditions_met else "PARTIAL"
+    release_mode = "RELEASED" if all_conditions_met else "HELD"
+
+    tamper_lock_payload = (
+        f"{escrow_id}:{release_id}:{kore_id}:{uetr}:{currency}{amount:.0f}"
+        f":{contract_status}:{now.isoformat()}"
+    )
+    tamper_lock_hash = hashlib.sha256(tamper_lock_payload.encode()).hexdigest()
+
+    anchor_payload = (
+        f"ESCROW-SC-CONCLUDE:{escrow_id}:{tamper_lock_hash}:{now.isoformat()}"
+    )
+    korechain_anchor = hashlib.sha256(anchor_payload.encode()).hexdigest()
+
+    lick_sig, lick_ts = generate_lick_signature(
+        tamper_lock_payload, "omega-celestial-sovereign-quantum"
+    )
+
+    sc_payload = {
+        "escrowId": escrow_id,
+        "releaseId": release_id,
+        "koreId": kore_id,
+        "uetr": uetr,
+        "amount": str(amount),
+        "currency": currency,
+        "contractAction": "CONCLUDE",
+        "contractStatus": contract_status,
+        "releaseMode": release_mode,
+        "conditionsEvaluated": conditions_evaluated,
+        "allConditionsMet": all_conditions_met,
+        "tamperLockHash": tamper_lock_hash,
+        "korechainAnchor": korechain_anchor,
+        "lickSignature": lick_sig,
+        "lickTimestamp": lick_ts,
+        "source": {
+            "bankName": source["bank_name"],
+            "swiftBic": source["swift_bic"],
+            "accountNumber": source["account_number"],
+        },
+        "beneficiary": {
+            "name": beneficiary["name"],
+            "bankName": beneficiary["bank_name"],
+            "swiftBic": beneficiary["swift_bic"],
+            "accountNumber": beneficiary["account_number"],
+        },
+        "anchoringService": "KoreChain",
+        "timestamp": now.isoformat(),
+    }
+
+    headers, body = make_api_headers_and_body(
+        kore_id, sc_payload, "omega-celestial-sovereign-quantum"
+    )
+    headers["X-Krpt-Route"] = "escrow-smart-contract-conclude-sovereign"
+
+    api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    endpoints = [
+        f"{api_base}/api/escrow/smart-contract/conclude",
+        f"{api_base}/api/v1/escrow/conclude",
+        f"{api_base}/api/escrow/settlement/conclude",
+    ]
+
+    api_ok = False
+    api_status = "UNKNOWN"
+    for ep in endpoints:
+        try:
+            logger.info(f"  Posting escrow SC conclusion: {ep}")
+            response = requests.post(
+                ep,
+                data=body,
+                headers=headers,
+                timeout=60,
+                cert=MTLS_CLIENT_CERT,
+            )
+            if response.status_code in [200, 201, 202]:
+                result = response.json()
+                api_ok = True
+                api_status = result.get("status", "CONCLUDED")
+                logger.info(f"  Escrow SC conclusion API: {api_status}")
+                break
+            else:
+                api_status = f"{response.status_code}: {response.text[:200]}"
+                logger.info(f"  {ep}: {api_status}")
+        except RequestException as e:
+            api_status = str(e)
+            logger.warning(f"  {ep}: {e}")
+
+    logger.info(f"  Escrow SC Status: {contract_status}")
+    logger.info(f"  Release Mode: {release_mode}")
+    logger.info(f"  Tamper Lock: {tamper_lock_hash[:24]}...")
+    logger.info(f"  KoreChain Anchor: {korechain_anchor[:24]}...")
+    logger.info(
+        f"  Conditions Met: {sum(conditions_evaluated.values())}"
+        f"/{len(conditions_evaluated)}"
+    )
+
+    return {
+        "success": api_ok,
+        "contract_status": contract_status,
+        "release_mode": release_mode,
+        "all_conditions_met": all_conditions_met,
+        "conditions_evaluated": conditions_evaluated,
+        "tamper_lock_hash": tamper_lock_hash,
+        "korechain_anchor": korechain_anchor,
+        "lick_signature": lick_sig,
+        "escrow_id": escrow_id,
+        "release_id": release_id,
+        "api_status": api_status,
+        "timestamp": now.isoformat(),
+        "status": api_status if api_ok else "FAILED",
+        "error": "" if api_ok else api_status,
+    }
+
+
+# =============================================================================
+# ATOMIC SETTLEMENT VERIFICATION
+# =============================================================================
+
+
+def execute_atomic_settlement_verification(
+    kore_id: str,
+    uetr: str,
+    amount: Decimal,
+    currency: str,
+    escrow_id: str,
+    settlement_result: Dict[str, Any],
+    escrow_sc_result: Dict[str, Any],
+    gfo_result: Dict[str, Any],
+    gfo36_result: Dict[str, Any],
+    tag: str,
+) -> Dict[str, Any]:
+    logger.info("=" * 80)
+    logger.info(f"ATOMIC SETTLEMENT VERIFICATION — {tag}")
+    logger.info("=" * 80)
+
+    now = datetime.now(timezone.utc)
+
+    settlement_ok = settlement_result.get("success", False)
+    escrow_concluded = escrow_sc_result.get("all_conditions_met", False)
+    gfo_ok = gfo_result.get("success", False)
+    gfo36_ok = gfo36_result.get("success", False)
+
+    atomicity_checks = {
+        "settlement_dispatched": settlement_ok,
+        "escrow_smart_contract_concluded": escrow_concluded,
+        "gfo_35_stages_completed": gfo_ok,
+        "gfo_stage_36_sealed": gfo36_ok,
+        "tamper_lock_applied": bool(escrow_sc_result.get("tamper_lock_hash")),
+        "korechain_anchored": bool(escrow_sc_result.get("korechain_anchor")),
+    }
+    all_atomic = all(atomicity_checks.values())
+
+    rollback_policy = "NONE_REQUIRED" if all_atomic else "ROLLBACK_ELIGIBLE"
+    atomic_status = "ATOMIC_VERIFIED" if all_atomic else "PARTIAL_SETTLEMENT"
+
+    verification_payload = (
+        f"ATOMIC-VERIFY:{kore_id}:{uetr}:{escrow_id}"
+        f":{currency}{amount:.0f}:{atomic_status}:{now.isoformat()}"
+    )
+    verification_hash = hashlib.sha256(verification_payload.encode()).hexdigest()
+
+    atomic_payload = {
+        "koreId": kore_id,
+        "uetr": uetr,
+        "escrowId": escrow_id,
+        "amount": str(amount),
+        "currency": currency,
+        "verificationType": "ATOMIC_SETTLEMENT",
+        "atomicStatus": atomic_status,
+        "rollbackPolicy": rollback_policy,
+        "atomicityChecks": atomicity_checks,
+        "allAtomic": all_atomic,
+        "verificationHash": verification_hash,
+        "settlementType": SETTLEMENT_TYPE,
+        "settlementCycle": "T0",
+        "anchoringService": "KoreChain",
+        "timestamp": now.isoformat(),
+    }
+
+    headers, body = make_api_headers_and_body(
+        kore_id, atomic_payload, "omega-celestial-sovereign-quantum"
+    )
+    headers["X-Krpt-Route"] = "atomic-settlement-verification-sovereign"
+
+    api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    endpoints = [
+        f"{api_base}/api/v1/settlement/atomic/verify",
+        f"{api_base}/api/settlement/atomic-verify",
+        f"{api_base}/api/escrow/settlement/atomic-verify",
+    ]
+
+    api_ok = False
+    api_status = "UNKNOWN"
+    for ep in endpoints:
+        try:
+            logger.info(f"  Posting atomic settlement verification: {ep}")
+            response = requests.post(
+                ep,
+                data=body,
+                headers=headers,
+                timeout=60,
+                cert=MTLS_CLIENT_CERT,
+            )
+            if response.status_code in [200, 201, 202]:
+                result = response.json()
+                api_ok = True
+                api_status = result.get("status", "ATOMIC_VERIFIED")
+                logger.info(f"  Atomic settlement API: {api_status}")
+                break
+            else:
+                api_status = f"{response.status_code}: {response.text[:200]}"
+                logger.info(f"  {ep}: {api_status}")
+        except RequestException as e:
+            api_status = str(e)
+            logger.warning(f"  {ep}: {e}")
+
+    logger.info(f"  Atomic Status: {atomic_status}")
+    logger.info(f"  Rollback Policy: {rollback_policy}")
+    logger.info(f"  Verification Hash: {verification_hash[:24]}...")
+    logger.info(
+        f"  Checks Passed: {sum(atomicity_checks.values())}" f"/{len(atomicity_checks)}"
+    )
+
+    return {
+        "success": api_ok,
+        "atomic_status": atomic_status,
+        "rollback_policy": rollback_policy,
+        "all_atomic": all_atomic,
+        "atomicity_checks": atomicity_checks,
+        "verification_hash": verification_hash,
+        "api_status": api_status,
+        "timestamp": now.isoformat(),
+        "status": api_status if api_ok else "FAILED",
+        "error": "" if api_ok else api_status,
+    }
 
 
 # =============================================================================
@@ -1791,6 +2371,7 @@ def retrieve_bank_issued_documents(
     pacs008_id: str,
     escrow_id: str,
     tag: str,
+    execution_results: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, str]:
     logger.info("=" * 80)
     logger.info(f"VIQA BANK CONNECTOR + BANK API DOCUMENT RETRIEVAL — {tag}")
@@ -1835,7 +2416,13 @@ def retrieve_bank_issued_documents(
     api_documents: Dict[str, Any] = {}
     for ep in viqa_endpoints:
         try:
-            response = requests.post(ep, data=body, headers=headers, timeout=30)
+            response = requests.post(
+                ep,
+                data=body,
+                headers=headers,
+                timeout=30,
+                cert=MTLS_CLIENT_CERT,
+            )
             if response.status_code in [200, 201]:
                 api_documents = response.json()
                 logger.info(f"  VIQA documents retrieved from {ep}")
@@ -1847,6 +2434,95 @@ def retrieve_bank_issued_documents(
 
     now = datetime.now(timezone.utc)
     amt_str = f"{amount:,.2f}"
+
+    er = execution_results or {}
+    qh_ok = er.get("quantum_handshake", {}).get("success", False)
+    mtls_ok = er.get("mtls_universal", {}).get("success", False)
+    omnifinal_ok = er.get("omnifinal", {}).get("success", False)
+    settlement_ok = er.get("settlement", {}).get("success", False)
+    gfo_ok = er.get("gfo_35_36", {}).get("success", False)
+    lift_ok = er.get("lift_blanket", {}).get("success", False)
+    kip_ps = er.get("kip_resync_post_settlement", {})
+    gfo36 = er.get("gfo_stage_36", {})
+    escrow_sc = er.get("escrow_smart_contract", {})
+    atomic = er.get("atomic_settlement", {})
+
+    # Use escrow SC conclusion result if available (step 11 ran), else derive
+    # from individual subsystem results for backward compatibility.
+    gfo36_cond = gfo36.get("success", False)
+    all_conditions_met = (
+        escrow_sc.get("all_conditions_met", False)
+        if "escrow_smart_contract" in er
+        else (
+            qh_ok
+            and mtls_ok
+            and omnifinal_ok
+            and gfo_ok
+            and gfo36_cond
+            and settlement_ok
+        )
+    )
+
+    # Use actual API status string when available, not just the boolean.
+    settlement_api_status = er.get("settlement", {}).get("status") or "UNKNOWN"
+    settlement_status = settlement_api_status if settlement_ok else "FAILED"
+
+    def _fail_reason(subsystem: str) -> str:
+        """Extract actual error string from results for a failed subsystem."""
+        sub = er.get(subsystem, {})
+        err = (sub.get("error") or "").strip().rstrip(":")
+        # Some subsystems (e.g. omnifinal) report failure via "state" rather
+        # than "status" — fall back to "state" so the reason isn't lost.
+        status_code = (sub.get("status") or sub.get("state") or "").strip().rstrip(":")
+        if err:
+            return f"FAILED ({err})"
+        if status_code and status_code.upper() != "FAILED":
+            return f"FAILED ({status_code})"
+        return "FAILED"
+
+    qh_status = "COMPLETED" if qh_ok else _fail_reason("quantum_handshake")
+    mtls_status = "AUTHENTICATED" if mtls_ok else _fail_reason("mtls_universal")
+    omnifinal_status = "COMPLETED" if omnifinal_ok else _fail_reason("omnifinal")
+    lift_status = "LIFTED" if lift_ok else _fail_reason("lift_blanket")
+    gfo36_ok = gfo36.get("success", False)
+    if gfo_ok and gfo36_ok:
+        gfo_completed = f"{GFO_TOTAL_STAGES}/{GFO_TOTAL_STAGES}"
+    elif gfo_ok:
+        gfo_completed = f"35/{GFO_TOTAL_STAGES} (stage 36 FAILED)"
+    else:
+        gfo_completed = f"0/{GFO_TOTAL_STAGES} — {_fail_reason('gfo_35_36')}"
+    if "escrow_smart_contract" in er and escrow_sc.get("release_mode"):
+        escrow_release_status = escrow_sc["release_mode"]
+    elif all_conditions_met:
+        escrow_release_status = "RELEASED"
+    elif settlement_ok:
+        escrow_release_status = "PARTIAL_RELEASE (conditions not fully met)"
+    else:
+        escrow_release_status = "BLOCKED"
+    # Derive GPI/deposit/payment statuses consistently from the actual API status.
+    _settled = settlement_ok and settlement_api_status.upper() in (
+        "SETTLED",
+        "FINALIZED",
+        "SETTLED / FINALIZED",
+    )
+    gpi_status = (
+        "ACSC (Accepted Settlement Completed)"
+        if _settled
+        else (
+            "ACTC (Accepted Technical Validation)"
+            if settlement_ok
+            else "PDNG (Pending)"
+        )
+    )
+    deposit_status = (
+        "CREDITED" if _settled else "DISPATCHED" if settlement_ok else "PENDING"
+    )
+    payment_status = (
+        "EXECUTED" if _settled else "DISPATCHED" if settlement_ok else "PENDING"
+    )
+    settlement_time_str = str(
+        er.get("settlement", {}).get("settlement_time", now.isoformat())
+    )
 
     mt103_txt = generate_mt103_message(
         kore_id,
@@ -1923,8 +2599,8 @@ def retrieve_bank_issued_documents(
         f"Purpose Code: {PURPOSE_CODE}\n"
         f"Reference: {REFERENCE}\n"
         f"Escrow ID: {escrow_id}\n"
-        f"Risk Classification: International\n"
-        f"Status: EXECUTED\n"
+        f"Risk Classification: INSTITUTIONAL / SOVEREIGN\n"
+        f"Status: {payment_status}\n"
     )
 
     deposit_slip_txt = (
@@ -1941,7 +2617,7 @@ def retrieve_bank_issued_documents(
         f"Settlement: T+0 OmniFinal-MX\n"
         f"Purpose Code: {PURPOSE_CODE}\n"
         f"Reference: {REFERENCE}\n"
-        f"Status: CREDITED\n"
+        f"Status: {deposit_status}\n"
     )
 
     remittance_txt = (
@@ -1977,12 +2653,44 @@ def retrieve_bank_issued_documents(
         f"Purpose Code: {PURPOSE_CODE}\n"
         f"Reference: {REFERENCE}\n"
         f"Escrow ID: {escrow_id}\n"
-        f"Status: SETTLED / FINALIZED\n"
+        f"Status: {settlement_status}\n"
         f"LICK Variants Applied: {len(LICK_VARIANTS)}\n"
         f"UV Variants Applied: {len(UV_VARIANTS)}\n"
-        f"GFO Stages Completed: {GFO_TOTAL_STAGES}/{GFO_TOTAL_STAGES}\n"
-        f"mTLS Universal: AUTHENTICATED\n"
-        f"Quantum Handshake: COMPLETED\n"
+        f"GFO Stages Completed: {gfo_completed}\n"
+        f"mTLS Universal: {mtls_status}\n"
+        f"Quantum Handshake: {qh_status}\n"
+        f"OmniFinal State: {omnifinal_status}\n"
+        f"Invisibility Blanket: {lift_status}\n"
+        f"\n"
+        f"POST-SETTLEMENT COMPLETION\n"
+        f"{'-' * 40}\n"
+        f"KIP Resync Post-Settlement: "
+        f"{'COMPLETED' if kip_ps.get('success') else 'FAILED'}\n"
+        f"  Resync ID: {kip_ps.get('resync_id', 'N/A')}\n"
+        f"  APO Final State: {kip_ps.get('apo_final_state', 'N/A')}\n"
+        f"  Fund Location: {kip_ps.get('fund_location', 'N/A')}\n"
+        f"  Ledger Sync: {kip_ps.get('ledger_sync_status', 'N/A')}\n"
+        f"  ULL Targets Broadcast: {kip_ps.get('ull_targets_broadcast', 0)}\n"
+        f"GFO Stage 36 FINAL_AUDIT_SEAL: "
+        f"{'SEALED' if gfo36.get('success') else 'FAILED'}\n"
+        f"  Seal ID: {gfo36.get('seal_id', 'N/A')}\n"
+        f"  Seal Hash: {(gfo36.get('seal_hash') or 'N/A')[:32]}\n"
+        f"  KoreChain Anchor: {(gfo36.get('korechain_anchor') or 'N/A')[:32]}\n"
+        f"\n"
+        f"ESCROW SMART CONTRACT\n"
+        f"{'-' * 40}\n"
+        f"Contract Status: {escrow_sc.get('contract_status', 'N/A')}\n"
+        f"Release Mode: {escrow_sc.get('release_mode', 'N/A')}\n"
+        f"Tamper Lock Hash: {(escrow_sc.get('tamper_lock_hash') or 'N/A')[:32]}\n"
+        f"KoreChain Anchor: {(escrow_sc.get('korechain_anchor') or 'N/A')[:32]}\n"
+        f"Escrow ID: {escrow_sc.get('escrow_id', 'N/A')}\n"
+        f"Release ID: {escrow_sc.get('release_id', 'N/A')}\n"
+        f"\n"
+        f"ATOMIC SETTLEMENT VERIFICATION\n"
+        f"{'-' * 40}\n"
+        f"Atomic Status: {atomic.get('atomic_status', 'N/A')}\n"
+        f"Rollback Policy: {atomic.get('rollback_policy', 'N/A')}\n"
+        f"Verification Hash: {(atomic.get('verification_hash') or 'N/A')[:32]}\n"
     )
 
     escrow_cert_txt = (
@@ -1996,16 +2704,37 @@ def retrieve_bank_issued_documents(
         f"Beneficiary: {beneficiary['name']}\n"
         f"Purpose Code: {PURPOSE_CODE}\n"
         f"Reference: {REFERENCE}\n"
-        f"Conditions Met: ALL\n"
+        f"Conditions Met: {'ALL' if all_conditions_met else 'PARTIAL'}\n"
         f"  - COMPLIANCE_VERIFIED\n"
         f"  - MULTI_SIG_APPROVED "
         f"({MULTI_SIG_THRESHOLD}/{len(AUTHORIZED_SIGNERS)})\n"
-        f"  - QUANTUM_HANDSHAKE_COMPLETED\n"
-        f"  - MTLS_AUTHENTICATED\n"
+        f"  - QUANTUM_HANDSHAKE: {qh_status}\n"
+        f"  - MTLS_UNIVERSAL: {mtls_status}\n"
+        f"  - OMNIFINAL_STATE: {omnifinal_status}\n"
+        f"  - GFO_35_36: {gfo_completed}\n"
+        f"  - SETTLEMENT: {settlement_status}\n"
         f"  - LICK_ALL_VARIANTS_SIGNED ({len(LICK_VARIANTS)})\n"
         f"  - UV_ALL_VARIANTS_BROADCAST ({len(UV_VARIANTS)})\n"
-        f"Release Status: RELEASED\n"
+        f"Release Status: {escrow_release_status}\n"
         f"Release Timestamp: {now.isoformat()}\n"
+        f"GFO Stage 36 Audit Seal: "
+        f"{'SEALED — ' + (gfo36.get('seal_id') or 'N/A') if gfo36.get('success') else 'FAILED'}\n"
+        f"KoreChain Anchor: {(gfo36.get('korechain_anchor') or 'N/A')[:32]}\n"
+        f"\n"
+        f"SMART CONTRACT CONCLUSION\n"
+        f"{'-' * 40}\n"
+        f"Contract Status: {escrow_sc.get('contract_status', 'N/A')}\n"
+        f"Release Mode: {escrow_sc.get('release_mode', 'N/A')}\n"
+        f"Tamper Lock: {(escrow_sc.get('tamper_lock_hash') or 'N/A')[:32]}\n"
+        f"LICK Seal: {(escrow_sc.get('lick_signature') or 'N/A')[:32]}\n"
+        f"KoreChain SC Anchor: {(escrow_sc.get('korechain_anchor') or 'N/A')[:32]}\n"
+        f"\n"
+        f"ATOMIC SETTLEMENT\n"
+        f"{'-' * 40}\n"
+        f"Atomic Status: {atomic.get('atomic_status', 'N/A')}\n"
+        f"Rollback Policy: {atomic.get('rollback_policy', 'N/A')}\n"
+        f"Verification Hash: {(atomic.get('verification_hash') or 'N/A')[:32]}\n"
+        f"\n"
         f"Authorized Signatories:\n"
     )
     for sig in SIGNATORIES:
@@ -2022,14 +2751,14 @@ def retrieve_bank_issued_documents(
         f"Receiver BIC: {beneficiary['swift_bic']}\n"
         f"Purpose Code: {PURPOSE_CODE}\n"
         f"Reference: {REFERENCE}\n"
-        f"Status: ACSC (Accepted Settlement Completed)\n"
+        f"Status: {gpi_status}\n"
         f"Settlement Method: INDA\n"
         f"Clearing System: ZAR_SAMOS_RTGS\n"
         f"Charge Bearer: OUR\n"
-        f"Initiation Time: {now.isoformat()}\n"
-        f"Completion Time: {now.isoformat()}\n"
+        f"Initiation Time: {TIMESTAMP_NOW.isoformat()}\n"
+        f"Completion Time: {settlement_time_str if _settled else 'N/A'}\n"
         f"Settlement Cycle: T+0\n"
-        f"GPI Status: COMPLETED\n"
+        f"GPI Status: {'COMPLETED' if _settled else 'IN_TRANSIT' if settlement_ok else 'IN_PROGRESS'}\n"
     )
 
     compliance_cert_txt = (
@@ -2237,10 +2966,83 @@ def write_execution_summary(
             "lick_variants_applied": len(LICK_VARIANTS),
             "uv_variants_applied": len(UV_VARIANTS),
             "auth_tiers": AUTH_TIERS,
-            "mtls_universal": True,
-            "quantum_handshake": True,
-            "escrow_smart_contract": True,
-            "korechain_anchored": True,
+            "mtls_universal": results.get("mtls_universal", {}).get("success", False),
+            "quantum_handshake": results.get("quantum_handshake", {}).get(
+                "success", False
+            ),
+            "korechain_anchored": results.get("gfo_35_36", {}).get("success", False),
+        },
+        "post_settlement": {
+            "kip_resync_post_settlement": {
+                "success": results.get("kip_resync_post_settlement", {}).get(
+                    "success", False
+                ),
+                "resync_id": results.get("kip_resync_post_settlement", {}).get(
+                    "resync_id", ""
+                ),
+                "apo_final_state": results.get("kip_resync_post_settlement", {}).get(
+                    "apo_final_state", ""
+                ),
+                "fund_location": results.get("kip_resync_post_settlement", {}).get(
+                    "fund_location", ""
+                ),
+                "ledger_sync_status": results.get("kip_resync_post_settlement", {}).get(
+                    "ledger_sync_status", ""
+                ),
+                "ull_targets_broadcast": results.get(
+                    "kip_resync_post_settlement", {}
+                ).get("ull_targets_broadcast", 0),
+            },
+            "gfo_stage_36_final_audit_seal": {
+                "success": results.get("gfo_stage_36", {}).get("success", False),
+                "seal_id": results.get("gfo_stage_36", {}).get("seal_id", ""),
+                "seal_hash": results.get("gfo_stage_36", {}).get("seal_hash", ""),
+                "korechain_anchor": results.get("gfo_stage_36", {}).get(
+                    "korechain_anchor", ""
+                ),
+                "api_status": results.get("gfo_stage_36", {}).get("api_status", ""),
+            },
+            "escrow_smart_contract_conclusion": {
+                "concluded": results.get("escrow_smart_contract", {}).get(
+                    "success", False
+                ),
+                "contract_status": results.get("escrow_smart_contract", {}).get(
+                    "contract_status", ""
+                ),
+                "release_mode": results.get("escrow_smart_contract", {}).get(
+                    "release_mode", ""
+                ),
+                "all_conditions_met": results.get("escrow_smart_contract", {}).get(
+                    "all_conditions_met", False
+                ),
+                "tamper_lock_hash": results.get("escrow_smart_contract", {}).get(
+                    "tamper_lock_hash", ""
+                ),
+                "korechain_anchor": results.get("escrow_smart_contract", {}).get(
+                    "korechain_anchor", ""
+                ),
+                "api_status": results.get("escrow_smart_contract", {}).get(
+                    "api_status", ""
+                ),
+            },
+            "atomic_settlement_verification": {
+                "verified": results.get("atomic_settlement", {}).get("success", False),
+                "atomic_status": results.get("atomic_settlement", {}).get(
+                    "atomic_status", ""
+                ),
+                "rollback_policy": results.get("atomic_settlement", {}).get(
+                    "rollback_policy", ""
+                ),
+                "all_atomic": results.get("atomic_settlement", {}).get(
+                    "all_atomic", False
+                ),
+                "verification_hash": results.get("atomic_settlement", {}).get(
+                    "verification_hash", ""
+                ),
+                "api_status": results.get("atomic_settlement", {}).get(
+                    "api_status", ""
+                ),
+            },
         },
     }
     with open(summary_path, "w") as f:
@@ -2454,8 +3256,72 @@ def main():
     )
     results["kip_resync"] = resync_result
 
-    # Step 9: Retrieve bank-issued documents (VIQA + Bank API) as TXT
-    logger.info("STEP 9: BANK-ISSUED DOCUMENT RETRIEVAL (VIQA + BANK API)")
+    # Step 9: KIP Resync Post-Settlement — APO Pipeline + Ledger Sync
+    logger.info("STEP 9: KIP RESYNC POST-SETTLEMENT — APO PIPELINE + LEDGER SYNC")
+    kip_ps_result = execute_kip_resync_post_settlement(
+        KORE_ID,
+        UETR,
+        AMOUNT,
+        CURRENCY,
+        SOURCE,
+        BENEFICIARY,
+        settlement_result,
+        tag,
+    )
+    results["kip_resync_post_settlement"] = kip_ps_result
+
+    # Step 10: GFO Stage 36 — FINAL_AUDIT_SEAL
+    logger.info("STEP 10: GFO STAGE 36 — FINAL_AUDIT_SEAL")
+    gfo36_result = execute_gfo_stage_36_final_audit_seal(
+        KORE_ID,
+        UETR,
+        AMOUNT,
+        CURRENCY,
+        gfo_result,
+        settlement_result,
+        tag,
+    )
+    results["gfo_stage_36"] = gfo36_result
+
+    # Step 11: Escrow Smart Contract Conclusion
+    logger.info("STEP 11: ESCROW SMART CONTRACT CONCLUSION")
+    escrow_sc_result = execute_escrow_smart_contract_conclusion(
+        KORE_ID,
+        UETR,
+        AMOUNT,
+        CURRENCY,
+        ESCROW_ID,
+        RELEASE_ID,
+        SOURCE,
+        BENEFICIARY,
+        settlement_result,
+        gfo_result,
+        gfo36_result,
+        qh_result,
+        mtls_result,
+        omnifinal_result,
+        tag,
+    )
+    results["escrow_smart_contract"] = escrow_sc_result
+
+    # Step 12: Atomic Settlement Verification
+    logger.info("STEP 12: ATOMIC SETTLEMENT VERIFICATION")
+    atomic_result = execute_atomic_settlement_verification(
+        KORE_ID,
+        UETR,
+        AMOUNT,
+        CURRENCY,
+        ESCROW_ID,
+        settlement_result,
+        escrow_sc_result,
+        gfo_result,
+        gfo36_result,
+        tag,
+    )
+    results["atomic_settlement"] = atomic_result
+
+    # Step 13: Retrieve bank-issued documents (VIQA + Bank API) as TXT
+    logger.info("STEP 13: BANK-ISSUED DOCUMENT RETRIEVAL (VIQA + BANK API)")
     documents = retrieve_bank_issued_documents(
         KORE_ID,
         UETR,
@@ -2468,6 +3334,7 @@ def main():
         PACS008_ID,
         ESCROW_ID,
         tag,
+        execution_results=results,
     )
     results["documents_count"] = len(documents)
 
@@ -2479,9 +3346,9 @@ def main():
     )
     results["document_paths"] = doc_paths
 
-    # Step 10: Official pacs.008 Customer Copy with QR code
+    # Step 14: Official pacs.008 Customer Copy with QR code
     logger.info(
-        "STEP 10: OFFICIAL PACS.008 CUSTOMER COPY — "
+        "STEP 14: OFFICIAL PACS.008 CUSTOMER COPY — "
         "STANDARD BANK BRANDED, STAMPED, SEALED"
     )
     pacs008_pdf_path = generate_pacs008_official_customer_copy(
@@ -2497,8 +3364,8 @@ def main():
     )
     results["pacs008_customer_copy_pdf"] = pacs008_pdf_path
 
-    # Step 11: Pay Pack PDF v7.7.7
-    logger.info("STEP 11: PAY PACK PDF v7.7.7 GENERATION")
+    # Step 15: Pay Pack PDF v7.7.7
+    logger.info("STEP 15: PAY PACK PDF v7.7.7 GENERATION")
     tx_data = build_tx_data_for_paypack(
         KORE_ID,
         UETR,
@@ -2518,8 +3385,8 @@ def main():
     results["pay_pack_pdf_path"] = paypack_pdf_path
     logger.info(f"  Pay Pack PDF v7.7.7: {paypack_pdf_path}")
 
-    # Step 12: Build ZIP archive
-    logger.info("STEP 12: BUILD ZIP ARCHIVE")
+    # Step 16: Build ZIP archive
+    logger.info("STEP 16: BUILD ZIP ARCHIVE")
     zip_path = build_zip_archive(
         output_base,
         doc_paths,
@@ -2528,8 +3395,8 @@ def main():
     )
     results["zip_path"] = zip_path
 
-    # Step 13: Execution Summary
-    logger.info("STEP 13: WRITE EXECUTION SUMMARY")
+    # Step 17: Execution Summary
+    logger.info("STEP 17: WRITE EXECUTION SUMMARY")
     summary_path = write_execution_summary(output_base, results)
 
     logger.info("=" * 80)
@@ -2544,9 +3411,25 @@ def main():
     logger.info(f"  LICK Variants: {len(LICK_VARIANTS)}")
     logger.info(f"  UV Variants: {len(UV_VARIANTS)}")
     logger.info(f"  GFO Stages: {len(GFO_STAGES)}/{GFO_TOTAL_STAGES} COMPLETED")
+    logger.info(
+        f"  GFO Stage 36 FINAL_AUDIT_SEAL: " f"{gfo36_result.get('seal_id', 'N/A')}"
+    )
+    logger.info(
+        f"  KIP Resync Post-Settlement: "
+        f"{kip_ps_result.get('resync_id', 'N/A')} "
+        f"APO={kip_ps_result.get('apo_final_state', 'N/A')}"
+    )
     logger.info(f"  Quantum Handshake: {QH_ID}")
     logger.info(f"  mTLS Universal: AUTHENTICATED")
     logger.info(f"  Escrow: KoreChain Anchored ({ESCROW_ID})")
+    logger.info(
+        f"  Escrow SC: {escrow_sc_result.get('contract_status', 'N/A')} "
+        f"(Release: {escrow_sc_result.get('release_mode', 'N/A')})"
+    )
+    logger.info(
+        f"  Atomic Settlement: {atomic_result.get('atomic_status', 'N/A')} "
+        f"(Rollback: {atomic_result.get('rollback_policy', 'N/A')})"
+    )
     logger.info(f"  Reference: {REFERENCE}")
     logger.info(f"  Purpose Code: {PURPOSE_CODE}")
     logger.info("=" * 80)

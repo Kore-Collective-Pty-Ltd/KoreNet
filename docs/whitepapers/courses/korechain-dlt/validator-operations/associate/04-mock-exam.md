@@ -319,8 +319,289 @@ Three artefacts for inspection. Each requires identification of compliance conce
 *Distinction signal.* A distinction answer cites production-faithful evidence handling, names real enum values, and makes a self-consistent argument about why the sovereign posture is necessary — not merely describing it. Pass threshold: 120 of 200. Distinction threshold: 160 of 200.
 
 
-## 8. Feedback and Closing Statement
+## 8. Paper 1 — Feedback and Closing Statement
 
-Candidates receive written feedback on the mock within five working days. Feedback addresses: conceptual gaps, evidence discipline, regulatory anchoring, and examination prose standard. Candidates who pass the mock are on track for the live sitting. Candidates who do not pass are directed to handbook re-reading and additional lab exercises before the live sitting.
+Candidates receive written feedback on Paper 1 within five working days. Feedback addresses: conceptual gaps, evidence discipline, regulatory anchoring, and examination prose standard. Candidates who pass the mock are on track for the live sitting. Candidates who do not pass are directed to handbook re-reading and additional lab exercises before the live sitting.
+
+---
+
+# Paper 2 — Validator Operations Associate
+
+## 9. Paper 2 — Instructions
+
+Paper 2 tests the same seven sovereign pillars as Paper 1 through recognition-based questions and guided scenario observation. Bloom ceiling: Remember and Understand. The same 200-mark structure applies. Pass threshold: 120 of 200. Distinction threshold: 160 of 200. Time: 3 hours.
+
+### 9.1 Mark allocation
+
+| Section | Weight | Marks |
+|---|---:|---:|
+| P2-A — Recognition short-answer | 30% | 60 |
+| P2-B — Guided scenario | 35% | 70 |
+| P2-C — Artefact observation | 15% | 30 |
+| P2-D — Descriptive essay | 20% | 40 |
+| **Total** | **100%** | **200** |
+
+---
+
+## 10. Section P2-A — Recognition Short-Answer Questions (60 marks)
+
+Twenty questions; each carries 3 marks. Answers require recognition of the correct concept, name, or state — not extended analysis.
+
+### P2-A.01 — Name the formula for BFTQuorum threshold. What is the minimum number of validators needed to sign a block when N=7?
+
+*Model answer (3 marks).* The formula is ⌈2N/3⌉+1. When N=7, the threshold is ⌈14/3⌉+1 = ⌈4.67⌉+1 = 5+1 = 6. Six validators must sign a block for it to be finalised.
+
+### P2-A.02 — What is `EpochRetroAttestation` used for?
+
+*Model answer (3 marks).* `EpochRetroAttestation` is used when a validator misses the epoch boundary attestation. It allows the validator to submit a retroactive attestation after the boundary. It must be submitted within 12 hours; late submissions are rejected.
+
+### P2-A.03 — What is the `ValidatorUptimeSLO` floor for production corridors?
+
+*Model answer (3 marks).* The `ValidatorUptimeSLO` floor for production corridors is 99.5%. A validator below this floor receives a `DriftScore` alert. Continued breach triggers `CASE_ELEVATED` in Sentinel.
+
+### P2-A.04 — Name one field that must be updated in `ValidatorDossier` when a validator changes its legal entity.
+
+*Model answer (3 marks).* The `legal_entity_ref` field must be updated. The MAS Notice PSN02 requires accurate legal-entity records. The updated record must be re-signed and re-anchored within 90 seconds.
+
+### P2-A.05 — When `DoubleSignGuard` confirms a double-sign, what `state_code` does the resulting `SlashingLedger` entry receive?
+
+*Model answer (3 marks).* The `SlashingLedger` entry receives `state_code=1` (ACCEPTED). It is written automatically by `KoreChain.Validators`.
+
+### P2-A.06 — Which sovereign pillar does `CheckpointManifest` satisfy?
+
+*Model answer (3 marks).* `CheckpointManifest` satisfies the pillar *'Disaster recovery with deterministic replay.'* It provides the committed checkpoint block required to restart replay operations.
+
+### P2-A.07 — What must be written on KoreChain before `ConsensusReplay` is activated?
+
+*Model answer (3 marks).* A `SovereignIntervention` clearance record must be written by a credentialled Sovereign Auditor before `ConsensusReplay` is activated.
+
+### P2-A.08 — Which concept determines whether a `FinalityCertificate` is issued?
+
+*Model answer (3 marks).* `BFTQuorum` determines whether a `FinalityCertificate` is issued. The certificate is issued only after the ⌈2N/3⌉+1 threshold signature is confirmed.
+
+### P2-A.09 — What happens to a validator's status in `KoreChain.Validators` after a confirmed double-sign slash?
+
+*Model answer (3 marks).* The validator transitions from ACTIVE to SUSPENDED. The validator cannot attest blocks or participate in BFTQuorum while SUSPENDED.
+
+### P2-A.10 — What does 'safety' mean in `SafetyLivenessPair`?
+
+*Model answer (3 marks).* Safety means no two conflicting blocks are ever finalised. In KoreChain, safety is preserved by requiring BFTQuorum threshold agreement before issuing a `FinalityCertificate`.
+
+### P2-A.11 — A genesis pipeline activation has `state_code=5`. What does this mean?
+
+*Model answer (3 marks).* `state_code=5` means STUCK. The activation pipeline has stalled and automation cannot complete it. A `SovereignIntervention` record is required to resolve the STUCK state.
+
+### P2-A.12 — A genesis pipeline activation receives `state_code=0`. What does this mean?
+
+*Model answer (3 marks).* `state_code=0` means REJECTED. The activation record was refused — the validator must submit a corrected `ValidatorDossier` and re-apply.
+
+### P2-A.13 — Name the two `INTEGRITY-FAILURE` sub-classifications for a `ValidatorDossier` record.
+
+*Model answer (3 marks).* The two sub-classifications are `INTEGRITY-FAILURE:BELOW_FLOOR` (signature is below the HMAC-SHA256 minimum) and `INTEGRITY-FAILURE:CHAIN_BREAK` (hash chain continuity is broken).
+
+### P2-A.14 — What is the evidence write-SLO for `KoreChain.Validators`?
+
+*Model answer (3 marks).* The evidence write-SLO is 90 seconds. An `anchor_tx_id` must be populated within 90 seconds of a record being written.
+
+### P2-A.15 — How many days must a `SlashingLedger` entry be retained at minimum?
+
+*Model answer (3 marks).* A `SlashingLedger` entry must be retained for a minimum of 3650 days (10 years).
+
+### P2-A.16 — What is the LICK floor for validator evidence signing?
+
+*Model answer (3 marks).* The LICK floor is HMAC-SHA256. Records signed below this level are classified `INTEGRITY-FAILURE:BELOW_FLOOR` and rejected.
+
+### P2-A.17 — What does KoreMesh transport in support of `BFTQuorum`?
+
+*Model answer (3 marks).* KoreMesh transports `AttestationGossip` messages between validator nodes. These carry the individual validator attestations that are aggregated into the BFTQuorum threshold signature.
+
+### P2-A.18 — What Sentinel escalation is automatically triggered when `anchor_pending=true` persists beyond the evidence SLO?
+
+*Model answer (3 marks).* An automatic escalation to `CASE_ELEVATED` is triggered in Sentinel when `anchor_pending=true` persists beyond 90 seconds.
+
+### P2-A.19 — What does `state_code=3` mean in the canonical validator-operations state enum?
+
+*Model answer (3 marks).* `state_code=3` means CANCELLED. The record was accepted but subsequently cancelled by a sovereign action (such as a `SovereignIntervention` reversing a `SlashingLedger` entry).
+
+### P2-A.20 — Name two Bond of Honour obligations that apply when an associate-tier candidate discovers a `FinalityCertificate` for a below-threshold block.
+
+*Model answer (3 marks).* (1) Preserve all evidence immediately — do not delete or modify any record. (2) Notify the on-call Sovereign Auditor within 30 minutes.
+
+---
+
+## 11. Section P2-B — Guided Scenario Questions (70 marks)
+
+Three guided scenarios. Sub-questions direct the candidate; no open-ended analysis is expected. Answers at recognition and simple understanding level.
+
+### P2-B.01 — Epoch Key Missing from HSM (24 marks)
+
+**Scenario.** At epoch 201 boundary, the `ValidatorKeyHierarchy` record for V-009 is written with `hsm_attestation_ref=null`. The epoch 201 key was generated on a software wallet, not in an HSM.
+
+**P2-B.01.1 (8 marks).** Which two sovereign pillars are breached by an epoch key generated outside the HSM? Name each pillar.
+
+*Model answer.* (1) *'Epoch rotation and key hygiene'* — the key was not generated in a tamper-evident HSM, violating key custody requirements. (2) *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny'* — the `ValidatorKeyHierarchy` record cannot be verified as HSM-generated without an attestation reference.
+
+**P2-B.01.2 (8 marks).** Which regulatory anchor requires that epoch keys be generated in HSM? Name the anchor.
+
+*Model answer.* MAS Notice PSN02 (Payment Technology & Digital Payment Tokens operators) requires tamper-evident key generation for validators in regulated corridors.
+
+**P2-B.01.3 (8 marks).** Name three evidence records that must be preserved when this defect is discovered.
+
+*Model answer.* (1) The `ValidatorKeyHierarchy` record for V-009 epoch 201 (with `hsm_attestation_ref=null`). (2) The software wallet key-generation log. (3) The Sentinel incident record opened to track the defect. All three must be retained for at least 2555 days.
+
+
+### P2-B.02 — BFTQuorum Partition (24 marks)
+
+**Scenario.** In epoch 177, N=5 validators are registered. Two validators are unreachable due to a KoreMesh partition. Block 708000 receives 3 attestations only.
+
+**P2-B.02.1 (8 marks).** With N=5, what is the BFTQuorum threshold? How many attestations were received? Is the block finalised?
+
+*Model answer.* Threshold = ⌈2×5/3⌉+1 = 5. Three attestations were received. The block is NOT finalised because 3 < 5. No `FinalityCertificate` is issued.
+
+**P2-B.02.2 (8 marks).** Which pillar governs this situation? What does KoreChain do to preserve safety?
+
+*Model answer.* The pillar *'BFT quorum maths and threshold-signature operation'* governs this situation. KoreChain halts finality at the last finalised block height, preserving safety by refusing to issue a certificate below threshold.
+
+**P2-B.02.3 (8 marks).** Name two records that must be written during the partition period.
+
+*Model answer.* (1) The KoreMesh partition log (recording which validators are unreachable and from when). (2) The Sentinel incident record for the partition event. Both must be anchored within the evidence SLO.
+
+
+### P2-B.03 — SlashingLedger Entry Review (22 marks)
+
+**Scenario.** V-019 receives a `SlashingLedger` entry at epoch 210 for a double-sign. V-019's operator disputes it. The entry has `state_code=1` (ACCEPTED).
+
+**P2-B.03.1 (7 marks).** May the operator delete or modify the `SlashingLedger` entry to correct what they believe is a false positive?
+
+*Model answer.* No. The `SlashingLedger` entry is anchored sovereign evidence. It cannot be deleted or modified by the operator. The operator must submit exculpatory evidence to the Sovereign Auditor through the Sentinel petition process.
+
+**P2-B.03.2 (8 marks).** What `state_code` does the entry receive if the Sovereign Auditor determines it was a false positive?
+
+*Model answer.* The entry receives `state_code=3` (CANCELLED). A `SovereignIntervention` record is co-located with it, and the original `state_code=1` record remains in evidence permanently.
+
+**P2-B.03.3 (7 marks).** Name the minimum retention period for a `SlashingLedger` entry — even one that is subsequently cancelled.
+
+*Model answer.* The minimum retention period is 3650 days (10 years). A cancelled entry is not deleted; it remains in the sovereign evidence archive for the full retention period.
+
+---
+
+## 12. Section P2-C — Artefact Observation (30 marks)
+
+Three artefacts are shown with defects pre-identified by labels. The candidate must name the doctrinal reason each defect is a compliance concern and state what single corrective field change would begin remediation.
+
+### P2-C.01 — `EpochRotation` record (10 marks)
+
+**Artefact (synthetic):**
+
+```json
+{
+  "epochrotation_id": "7c3f2a11-0000-4b2c-9a1f-000000000001",
+  "epoch_number": 215,
+  "validator_set_hash": null,
+  "state_code": 5,
+  "anchor_tx_id": null,
+  "anchor_pending": true
+}
+```
+
+**Defect labels:** (A) `validator_set_hash=null`; (B) `state_code=5`; (C) `anchor_tx_id=null`.
+
+**P2-C.01.1 (4 marks).** For defect (A), name the pillar that requires `validator_set_hash` to be populated.
+
+*Model answer.* The pillar *'Epoch rotation and key hygiene'* requires that the hash of the validator set be recorded on the epoch rotation record to prove which validators were active.
+
+**P2-C.01.2 (6 marks).** For defects (B) and (C), name the single sovereign actor who must take action to begin remediation and name the record they must produce.
+
+*Model answer.* The Sovereign Auditor must take action. They must produce a `SovereignIntervention` record authorising the transition from STUCK (`state_code=5`) to ACCEPTED (`state_code=1`) and directing the anchor queue retry.
+
+
+### P2-C.02 — `ValidatorKeyHierarchy` record missing HSM attestation (10 marks)
+
+**Artefact (synthetic):**
+
+```json
+{
+  "validatorkeyhi_id": "aa00bb11-1111-4c3d-b2e1-111111111111",
+  "validator_id": "V-033",
+  "epoch": 220,
+  "key_type": "EPOCH_KEY",
+  "hsm_attestation_ref": null,
+  "state_code": 1,
+  "anchor_tx_id": "0xdeadbeef00000001"
+}
+```
+
+**Defect label:** (A) `hsm_attestation_ref=null`.
+
+**P2-C.02.1 (4 marks).** Name the regulatory anchor that requires an HSM attestation reference on this record.
+
+*Model answer.* MAS Notice PSN02 requires tamper-evident key generation; the `hsm_attestation_ref` field is the evidence that satisfies this requirement.
+
+**P2-C.02.2 (6 marks).** The `state_code=1` and `anchor_tx_id` are both populated — does this mean the defect is acceptable? Explain.
+
+*Model answer.* No. The defect is not acceptable. The `state_code=1` and `anchor_tx_id` mean the record is anchored, but anchoring a record that lacks HSM attestation anchors the defect into sovereign evidence. The record must be treated as `INTEGRITY-FAILURE:BELOW_FLOOR` and the Sovereign Auditor must review whether the underlying key was actually generated in HSM.
+
+
+### P2-C.03 — `BFTQuorum` record with invalid finality certificate (10 marks)
+
+**Artefact (synthetic):**
+
+```json
+{
+  "bftquorum_id": "cc22dd33-2222-4e4f-c3f2-222222222222",
+  "n_validators": 5,
+  "signature_count": 3,
+  "threshold": 5,
+  "finality_certificate_id": "fc-880000-abc",
+  "state_code": 1
+}
+```
+
+**Defect label:** (A) `signature_count=3` with `threshold=5` and `finality_certificate_id` populated.
+
+**P2-C.03.1 (4 marks).** Name the pillar that is violated when a `FinalityCertificate` is issued with `signature_count < threshold`.
+
+*Model answer.* The pillar *'BFT quorum maths and threshold-signature operation'* is violated. A certificate may only be issued when `signature_count >= threshold`.
+
+**P2-C.03.2 (6 marks).** Who must be notified immediately, and what is the first action they take?
+
+*Model answer.* The Sovereign Auditor must be notified immediately. Their first action is to open a `CASE_ELEVATED` in Sentinel citing the invalid `FinalityCertificate` fc-880000-abc and to issue a hold on any downstream operations that relied on the false finality of the block.
+
+---
+
+## 13. Section P2-D — Descriptive Essay (40 marks)
+
+### P2-D.01 — Descriptive essay (40 marks)
+
+**Essay question.** Describe the seven sovereign pillars of the Validator Operations track. For each pillar, name one KoreChain subsystem that satisfies it and one piece of evidence that the subsystem produces. Explain why the evidence must survive Board, regulator, and sovereign-auditor scrutiny.
+
+Your essay must:
+
+1. State each of the seven pillars in order.
+2. For each pillar, name one subsystem (for example, `GenesisPipeline`, `BFTQuorum`, `SlashingLedger`).
+3. For each subsystem, name one evidence record it produces (for example, a `ValidatorKeyHierarchy` record, a `FinalityCertificate`).
+4. Explain what "sovereign scrutiny" means and why evidence must be anchored on KoreChain.
+5. Name two regulatory anchors that govern the validator-operations track and describe what they require.
+
+*Word limit.* 900 words (written examination).
+
+**Mark scheme.**
+
+| Component | Marks |
+|---|---:|
+| Seven pillars stated in order | 7 |
+| Subsystem named for each pillar | 7 |
+| Evidence record named for each subsystem | 7 |
+| Sovereign scrutiny explained | 10 |
+| Two regulatory anchors named and described | 9 |
+| **Total** | **40** |
+
+*Distinction signal.* A distinction answer uses correct subsystem names without errors, names real enum values (for example, `state_code=1`, HMAC_SHA256), and explains sovereign scrutiny with a concrete example.
+
+---
+
+## 14. Paper 2 — Feedback and Closing Statement
+
+Paper 2 feedback is delivered in the same session as Paper 1 feedback. The combined mock report identifies which sections drove the aggregate below pass, which sections were distinction-grade, and which concepts require targeted remediation before the live sitting.
 
 *End of mock examination.*

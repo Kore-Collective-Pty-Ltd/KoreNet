@@ -634,3 +634,167 @@ Pass threshold per session: 60%. Candidates failing a session may re-sit with fr
 The laboratory exercises in this runbook anchor the candidate's doctrinal understanding to production-faithful experience. Every exercise produces evidence; every piece of evidence is sovereign. The standard set here is the standard maintained throughout the holder's career.
 
 *End of lab runbook.*
+
+---
+
+## 11. Per-Exercise Evaluation Detail
+
+The following table maps each exercise to its doctrinal pillar, minimum evidence artefacts, and pass threshold. The examiner scores each exercise independently; a session pass requires the weighted average of all attempted exercises to exceed 60%.
+
+| Exercise | Doctrinal Pillar | Minimum Evidence Artefacts | Pass Threshold |
+|---|---|---|---|
+| L-01 | HTLC construction and sovereign time-bounds | `anchor_tx_id` + state log + HTLC record JSON | 60% |
+| L-02 | Bridge custody keys under threshold cryptography | `anchor_tx_id` + key-manifest excerpt + ceremony log line | 60% |
+| L-03 | Atomic swap lifecycle â€” propose, fund, claim, refund | Full state log covering all four transitions + two `anchor_tx_id` values | 60% |
+| L-04 | Bridge observability â€” flows, inventory, drift | Inventory snapshot before/after + `anchor_tx_id` for each | 60% |
+| L-05 | Defence against re-entrancy and partial-swap exploits | Rejection log + `anchor_tx_id` of initial terminal state | 60% |
+| L-06 | Recovery via SovereignIntervention primitive | WitnessCommittee payload + `anchor_tx_id` of resolution | 60% |
+| L-07 | Evidence must survive Board scrutiny | `BridgeAuditBundle` JSON + `anchor_tx_id` | 60% |
+| L-08 | HTLC construction and sovereign time-bounds | Refund path log + `anchor_tx_id` of REFUNDED state | 60% |
+| L-09 | Bridge observability â€” flows, inventory, drift | `SwapTelemetry` dump + alert configuration export | 60% |
+| L-10 | Defence against re-entrancy and partial-swap exploits | Void record + `BridgeAuditBundle` for voided fill | 60% |
+| AL-01 | All seven pillars (advanced integration) | `BridgeAuditBundle` + Sentinel case reference | 70% |
+| AL-02 | All seven pillars (advanced integration) | `BridgeAuditBundle` + Sentinel case reference | 70% |
+| AL-03 | All seven pillars (advanced integration) | `BridgeAuditBundle` + Sentinel case reference | 70% |
+
+Evidence artefacts submitted without an `anchor_tx_id` are treated as unanchored and score zero on the evidence-present criterion.
+
+---
+
+## 12. Common Error Codes and Troubleshooting Reference
+
+The following error codes appear during normal laboratory operations. Candidates must be able to explain each code without consulting this table by the end of the programme.
+
+| Error Code | Subsystem | Meaning | Typical Resolution |
+|---|---|---|---|
+| `HTLC_TIMELOCK_EXPIRED` | KoreBridge | HTLC timelock has passed without a claim | Execute the SwapRefundPath |
+| `CLAIM_PROOF_INVALID` | KoreNation (corridor plane) | Submitted preimage does not hash to the stored commitment | Verify preimage integrity; re-submit if within window |
+| `CUSTODY_THRESHOLD_UNMET` | KoreVault | Fewer than 3 signatory confirmations received | Confirm additional signatory nodes; retry |
+| `REENTRANCY_DETECTED` | KoreBridge | A second claim or refund call arrived before the first completed | Examine the call stack; confirm terminal-state anchoring |
+| `PARTIAL_FILL_VOIDED` | KoreBridge | ClaimProofWindow elapsed before partial fill promoted | Author `BridgeAuditBundle` for the voided fill |
+| `CORRIDOR_NOT_WHITELISTED` | KoreNation (corridor plane) | Corridor reference not in the active `CorridorWhitelist` | Verify corridor ratification status |
+| `ANCHOR_SLO_BREACH` | KoreChain | Write operation exceeded 90-second SLO | Investigate infrastructure latency; escalate if persistent |
+| `TRAVEL_RULE_MISSING` | KoreBridge | FATF Rec 16 data block absent on above-threshold swap | Populate Travel Rule block before re-submission |
+| `ISO_FORMAT_VIOLATION` | KoreBridge | SwapProposal envelope does not conform to ISO 20022 schema | Validate envelope against schema; correct and resubmit |
+| `CIRCUIT_OPEN` | KoreBridge | Circuit breaker has opened on the external ledger connector | Wait for reset timeout or escalate to infrastructure team |
+| `WITNESS_QUORUM_UNMET` | KoreVault | SovereignIntervention invoked without 3-of-5 quorum | Confirm additional WitnessCommittee signatories |
+| `ATTESTATION_MISSED` | KoreChain | BridgeAttestation not produced within 15-minute cadence | Investigate anchor pipeline; produce written explanation |
+
+---
+
+## 13. Invigilator Checklist
+
+The following checklist is completed by the invigilator before and after each lab session. Candidates are aware of this checklist but do not complete it themselves.
+
+**Pre-session (invigilator):**
+
+1. Confirm corridor `corridor:sandbox:bridge-atomic-swap-e` is live and accepting proposals.
+2. Confirm sandbox inventory is seeded to required levels for all ten exercises.
+3. Confirm each candidate persona is provisioned with current-session LICK credentials.
+4. Confirm Bond ledger session record is open.
+5. Brief candidates on session scope, time budget, evidence submission procedure, and Bond of Honour obligations.
+6. Start session clock.
+
+**During session (invigilator):**
+
+7. Verify no candidate is accessing production corridors.
+8. Log any incident immediately in the Bond ledger session record.
+9. Log any request for hints; charge against the candidate's pillar-understanding score.
+10. Confirm time-check announcements at T-60 min and T-30 min.
+
+**Post-session (invigilator):**
+
+11. Confirm each candidate has archived their evidence bundle.
+12. Confirm Bond ledger session record is closed with the invigilator countersignature.
+13. Submit the session record to the Academy infrastructure team within 2 hours.
+14. Flag any Bond of Honour concerns to the Board of Examiners within 24 hours.
+
+---
+
+*End of extended lab runbook. This document is sovereign; it is part of credential pack `KN-CM-DLT-BAS-E-001`.*
+
+
+---
+
+## 14. Evidence Bundle Format Reference
+
+All evidence bundles submitted for evaluation must conform to the following structure. Non-conforming bundles are returned for correction before evaluation; the correction period counts against the candidate's session window.
+
+### 14.1 Required bundle fields
+
+```json
+{
+  "bundle_id": "<uuid>",
+  "exercise_ref": "L-01",
+  "candidate_persona": "persona:kn:sandbox:bridge-atomic-swap:e:candidate-<NNN>",
+  "session_date": "YYYY-MM-DD",
+  "anchor_tx_ids": ["<tx_id_1>", "<tx_id_2>"],
+  "state_transitions": [
+    {"from": "PENDING", "to": "TIMELOCKED", "timestamp": "<ISO8601>"},
+    {"from": "TIMELOCKED", "to": "COMPLETED", "timestamp": "<ISO8601>"}
+  ],
+  "doctrinal_pillar_cited": "Atomic swap lifecycle — propose, fund, claim, refund",
+  "failure_branches_documented": true,
+  "candidate_signature": "<LICK-signed digest>",
+  "invigilator_countersignature": "<LICK-signed digest>"
+}
+```
+
+### 14.2 Bundle submission command
+
+```bash
+korecli bundle submit \
+  --bundle-path ./evidence-bundle-L01.json \
+  --corridor corridor:sandbox:bridge-atomic-swap-e \
+  --persona persona:kn:sandbox:bridge-atomic-swap:e:candidate-<NNN>
+```
+
+Expected response:
+
+```json
+{
+  "status": "ACCEPTED",
+  "bundle_receipt_id": "<uuid>",
+  "anchor_tx_id": "<tx_id>"
+}
+```
+
+A `REJECTED` status carries a `rejection_reason` field. The candidate must resolve the rejection reason before the session window closes. A bundle that remains rejected at session close counts as unsubmitted.
+
+### 14.3 Bundle retention
+
+All submitted bundles are retained in the Academy evidence archive for 7 years in accordance with the sovereign evidence retention policy. Candidates may not retrieve or alter a submitted bundle. If a candidate believes a submitted bundle is erroneous, they must inform the invigilator; the invigilator logs the dispute in the Bond ledger.
+
+---
+
+*End of lab runbook — all sections.*
+
+
+---
+
+## 15. Session Time Budget Reference
+
+The following time budget applies to assessed lab sessions. Candidates are advised to pace themselves against this reference.
+
+| Exercise Block | Exercises | Time Budget |
+|---|---|---|
+| Core block A | L-01, L-02, L-03 | 90 minutes |
+| Core block B | L-04, L-05, L-06 | 90 minutes |
+| Core block C | L-07, L-08, L-09, L-10 | 120 minutes |
+| Advanced block | AL-01, AL-02, AL-03 (optional) | 45 minutes each |
+| Evidence bundle preparation | All exercises | 30 minutes total |
+| Submission | All exercises | 15 minutes |
+
+Candidates who complete core exercises ahead of schedule may attempt advanced exercises. Advanced exercises are graded separately and contribute to the progression portfolio, not the core pass mark. A candidate may pass the core block without attempting any advanced exercise.
+
+Evidence bundle preparation time is included in the session window. Candidates who leave preparation to the final 15 minutes risk incomplete bundles; incomplete bundles are treated as unsubmitted.
+
+*This runbook is a sovereign instrument. It is part of credential pack KN-CM-DLT-BAS-E-001.*
+
+
+The time budget above is a guide, not a ceiling. Candidates who complete exercises faster may use the additional time to strengthen their evidence bundles. A thin evidence bundle submitted early scores lower than a comprehensive bundle submitted within the window. Quality of evidence is weighted at 30% of the session score; quantity of exercises attempted is not rewarded above completeness.
+
+Candidates should note that the Bond of Honour applies to time management: declaring an exercise complete when evidence has not been fully gathered is a breach. The invigilator may challenge any completion claim.
+
+
+The invigilator's challenge is not adversarial; it is sovereign. When the invigilator asks a candidate to justify a completion declaration, the candidate who cannot cite the nchor_tx_id and the state-transition log at that moment has not completed the exercise to the sovereign standard. The candidate who can do so has demonstrated the doctrinal posture the credential requires.

@@ -255,18 +255,27 @@
     },
     "KoreStableV2": {
       "registrationStatus": "REGISTERED",
-      "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
-      "addressStatus": "Hardhat reference"
+      "address": "0x851356ae760d987E095750cCeb3bC6014560891C",
+      "addressStatus": "Production",
+      "chainId": 7777,
+      "status": "korechain-live",
+      "deployedAt": "2026-05-01T17:12:46.442061+00:00"
     },
     "KoreSovereignV2": {
       "registrationStatus": "REGISTERED",
-      "address": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
-      "addressStatus": "Hardhat reference"
+      "address": "0xf5059a5D33d5853360D16C683c16e67980206f36",
+      "addressStatus": "Production",
+      "chainId": 7777,
+      "status": "korechain-live",
+      "deployedAt": "2026-05-01T17:12:46.442061+00:00"
     },
     "MonetaryLayerV2": {
       "registrationStatus": "REGISTERED",
-      "address": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
-      "addressStatus": "Hardhat reference"
+      "address": "0x95401dc811bb5740090279Ba06cfA8fcF6113778",
+      "addressStatus": "Production",
+      "chainId": 7777,
+      "status": "korechain-live",
+      "deployedAt": "2026-05-01T17:12:46.442061+00:00"
     },
     "KoreCoin": {
       "registrationStatus": "REGISTERED",

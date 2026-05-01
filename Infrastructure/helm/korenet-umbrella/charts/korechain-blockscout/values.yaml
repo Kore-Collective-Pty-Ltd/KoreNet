@@ -19,8 +19,8 @@ imagePullSecrets: []
 keyVault:
   enabled: true
   name: koreconfigsa
-  tenantId: ""
-  clientId: ""
+  tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+  clientId: "71ab2b92-a0c1-4c66-a3c7-868df99a822b"
   useVMManagedIdentity: "true"
   secrets:
     # Postgres connection string for Blockscout DB (separate DB from korechain-api).
@@ -80,6 +80,8 @@ backend:
       value: "30"
     - name: DISPLAY_TOKEN_ICONS
       value: "true"
+    - name: TZDATA_DATA_DIR
+      value: "/tmp/tzdata"
   port: 4000
   service:
     type: ClusterIP

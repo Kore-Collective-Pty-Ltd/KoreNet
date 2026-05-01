@@ -1,0 +1,1 @@
+{"spec":{"tls":[{"hosts":["admin-grpc.korenet.cloud"],"secretName":"superadmin-dashboard-tls"}]}}

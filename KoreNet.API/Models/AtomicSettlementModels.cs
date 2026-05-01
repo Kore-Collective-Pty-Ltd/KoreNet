@@ -358,4 +358,17 @@ namespace KoreNet.API.Models
         public string SourceHash { get; set; } = string.Empty;
         public DateTime RetrievedAt { get; set; }
     }
+
+    public class PaymentDetailInfo
+    {
+        public string PaymentId { get; set; } = string.Empty;
+        public string TransactionId { get; set; } = string.Empty;
+        public string Uetr { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string ReceivingBankCode { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+    }
 }
