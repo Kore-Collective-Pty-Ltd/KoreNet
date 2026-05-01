@@ -82,16 +82,14 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 GRPC_ENDPOINT = os.getenv("KORENET_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 
 # JWT Configuration
-JWT_SECRET = os.getenv(
-    "JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-)
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # LICK Configuration
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 ) or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    LICK_HMAC_KEY = os.getenv("JWT_SECRET", "")
+    LICK_HMAC_KEY = os.environ["JWT_SECRET"]
 
 # Payment Configuration
 PAYMENT_CONFIG = {

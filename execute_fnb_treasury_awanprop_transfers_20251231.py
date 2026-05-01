@@ -54,7 +54,9 @@ OUTPUT_DIR = Path(
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # LICK Protocol Configuration
-LICK_SECRET = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+LICK_SECRET = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+)
 
 # Source Account (FNB Treasury)
 SOURCE_ACCOUNT = {

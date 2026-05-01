@@ -27,10 +27,10 @@ SOURCE_VAULT = "OMEGA-OMEGA-PRIME-INFINITY-UV"
 
 # LICK HMAC Key from Azure Key Vault
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 ) or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    LICK_HMAC_KEY = os.getenv("JWT_SECRET", "")
+    LICK_HMAC_KEY = os.environ["JWT_SECRET"]
 LICK_SIGNER = "bryan-maiden"
 LICK_AUTHORIZATION = "General Benjii"
 

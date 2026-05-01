@@ -21,7 +21,9 @@ FABRIC_DATA = "http://fabric-data.korenet.svc.cluster.local:50051"
 KORENET_API = "http://korenet-api.korenet.svc.cluster.local:80"
 
 # LICK HMAC Key from environment
-LICK_HMAC_KEY_B64 = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+LICK_HMAC_KEY_B64 = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+)
 LICK_HMAC_KEY = base64.b64decode(LICK_HMAC_KEY_B64) if LICK_HMAC_KEY_B64 else b""
 
 # Sarah Thompson's Payments

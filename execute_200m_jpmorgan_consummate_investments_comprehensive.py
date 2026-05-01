@@ -146,9 +146,7 @@ class JPMorganComprehensivePaymentProcessor:
         except Exception as e:
             logger.warning(f"Azure Key Vault access failed: {e}")
             logger.info("Falling back to environment variable fallback")
-            return os.getenv("LICK_HMAC_KEY", "fallback-lick-key"), os.getenv(
-                "JWT_SECRET", "fallback-jwt-secret"
-            )
+            return os.getenv("LICK_HMAC_KEY", "fallback-lick-key"), os.environ["JWT_SECRET"]
 
     def generate_superadmin_jwt_token(self, jwt_secret: str) -> str:
         """Generate JWT token with superadmin permissions"""
@@ -382,7 +380,7 @@ def submit_to_production_rail(self, payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

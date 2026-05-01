@@ -13,10 +13,10 @@ import requests
 
 API_BASE = "https://api.korenet.cloud"
 _lick_key_b64 = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 ) or os.getenv("LICK_HMAC_SECRET")
 if not _lick_key_b64:
-    _lick_key_b64 = os.getenv("JWT_SECRET", "")
+    _lick_key_b64 = os.environ["JWT_SECRET"]
 LICK_KEY = base64.b64decode(_lick_key_b64)
 
 
@@ -37,8 +37,7 @@ def generate_superadmin_jwt():
         "exp": int(time.time()) + 3600,
         "jti": str(uuid.uuid4()),
     }
-    secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-
+    secret = os.environ["JWT_SECRET"]
     def b64url(data):
         return base64.urlsafe_b64encode(json.dumps(data).encode()).rstrip(b"=").decode()
 

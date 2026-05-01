@@ -499,7 +499,7 @@ class KoreChainDLTIntegrationService:
                     logger.info("LICK secret loaded from environment variable")
 
             if not self.jwt_token:
-                jwt_secret = os.getenv("JWT_SECRET", "korenet-jwt-secret-key-2024")
+                jwt_secret = os.environ["JWT_SECRET"]
                 self.jwt_token = self._generate_jwt(jwt_secret)
                 logger.info("JWT token generated from environment variable")
 

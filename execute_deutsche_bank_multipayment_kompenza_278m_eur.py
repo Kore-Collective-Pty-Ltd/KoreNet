@@ -288,9 +288,11 @@ def generate_lick_signature(body_json: str, timestamp: str) -> str:
 
     Retrieve from Azure Key Vault (koreconfigsa) before executing payments.
     """
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    lick_key = os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    )
     if not lick_key:
-        lick_key = os.getenv("JWT_SECRET", "")
+        lick_key = os.environ["JWT_SECRET"]
 
     if not lick_key:
         raise ValueError(
@@ -312,7 +314,7 @@ def generate_jwt_token() -> str:
     Retrieve from Azure Key Vault (koreconfigsa) secret 'JWT-API-KEY' before executing.
     """
     jwt_secret = (
-        os.getenv("JWT_SECRET", "fallback-jwt-secret")
+        os.environ["JWT_SECRET"]
         or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
         or os.getenv("JWT_API_KEY")
     )

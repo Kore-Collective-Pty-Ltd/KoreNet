@@ -42,7 +42,7 @@ globalmeshDashboard:
 
     tls:
 
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
 
         hosts:
 

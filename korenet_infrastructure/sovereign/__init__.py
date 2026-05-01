@@ -21,6 +21,13 @@ from korenet_infrastructure.sovereign.africa_orchestrator import (
     RepairEngine,
 )
 from korenet_infrastructure.sovereign.agent_fleet_bots import AgentFleetManager
+from korenet_infrastructure.sovereign.benjii_master_orchestrator import (
+    BenjiiMasterOrchestrator,
+    BenjiiSovereignReport,
+    BenjiiTaskResult,
+    benjii_sovereign_launch,
+    get_benjii,
+)
 from korenet_infrastructure.sovereign.binder_generator import SovereignBinderGenerator
 from korenet_infrastructure.sovereign.broadcast_engine import (
     BroadcastEngine,
@@ -38,6 +45,9 @@ from korenet_infrastructure.sovereign.corridor_toggle_rail_orchestrator import (
 )
 from korenet_infrastructure.sovereign.ecosystem_production_hardening import (
     EcosystemProductionHardening,
+)
+from korenet_infrastructure.sovereign.eventbus_two_way_integration import (
+    EventBusTwoWayIntegrationHub,
 )
 from korenet_infrastructure.sovereign.fail_gate_enforcer import FailGateEnforcer
 from korenet_infrastructure.sovereign.ftp_provisioning import (
@@ -90,8 +100,31 @@ from korenet_infrastructure.sovereign.production_activation_launcher import (
 from korenet_infrastructure.sovereign.quantum_sovereign_launcher import (
     QuantumSovereignLauncher,
 )
+from korenet_infrastructure.sovereign.quest_engine import (
+    QuestActivationReport,
+    QuestEngine,
+    QuestPhaseResult,
+    activate_quest,
+    get_quest_engine,
+)
 from korenet_infrastructure.sovereign.sa_bank_topology import SABankTopologyDeployer
 from korenet_infrastructure.sovereign.sentinel_autonomous import SentinelAutonomous
+from korenet_infrastructure.sovereign.sovereign_persona_fleet import (
+    AdmiralTogo,
+    BryanFury,
+    CaptainBenton,
+    Hachiko,
+    LordVader,
+    PersonaActionResult,
+    PersonaFleetStatus,
+    SovereignPersonaFleet,
+    get_admiral_togo,
+    get_bryan_fury,
+    get_captain_benton,
+    get_hachiko,
+    get_lord_vader,
+    get_persona_fleet,
+)
 from korenet_infrastructure.sovereign.sync_rails_uetr_uv_orchestrator import (
     SyncRailsUETRUVOrchestrator,
 )
@@ -175,4 +208,33 @@ __all__ = [
     "GlobalLedgerRepairRemediateOrchestrator",
     "FailGateEnforcer",
     "EcosystemProductionHardening",
+    # EventBus Two-Way Integration Hub
+    "EventBusTwoWayIntegrationHub",
+    # QUEST Engine
+    "QuestEngine",
+    "QuestActivationReport",
+    "QuestPhaseResult",
+    "activate_quest",
+    "get_quest_engine",
+    # Sovereign Persona Fleet
+    "AdmiralTogo",
+    "CaptainBenton",
+    "LordVader",
+    "Hachiko",
+    "BryanFury",
+    "SovereignPersonaFleet",
+    "PersonaFleetStatus",
+    "PersonaActionResult",
+    "get_persona_fleet",
+    "get_admiral_togo",
+    "get_captain_benton",
+    "get_lord_vader",
+    "get_hachiko",
+    "get_bryan_fury",
+    # Benjii Master Orchestrator
+    "BenjiiMasterOrchestrator",
+    "BenjiiSovereignReport",
+    "BenjiiTaskResult",
+    "get_benjii",
+    "benjii_sovereign_launch",
 ]

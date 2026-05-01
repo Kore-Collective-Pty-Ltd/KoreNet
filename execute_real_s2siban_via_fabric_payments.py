@@ -34,7 +34,9 @@ FABRIC_DATA_HOST = os.getenv(
     "FABRIC_DATA_HOST", "fabric-data.default.svc.cluster.local"
 )
 FABRIC_DATA_PORT = int(os.getenv("FABRIC_DATA_PORT", "50051"))
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+)
 
 BENEFICIARY = {
     "companyName": "PT STRATEGIS PRIMA KONSULTAN INDO",

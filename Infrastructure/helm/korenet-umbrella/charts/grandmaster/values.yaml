@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/grandmaster
-  tag: 7.7.7
+  tag: 77.7.7
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret
@@ -93,14 +93,7 @@ affinity:
             values:
             - grandmaster
         topologyKey: kubernetes.io/hostname
-livenessProbe:
-  httpGet:
-    path: /health/live
-    port: 8080
-  initialDelaySeconds: 30
-  periodSeconds: 10
-  timeoutSeconds: 5
-  failureThreshold: 3
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/ready
@@ -570,7 +563,7 @@ grandmasterConfig:
         rotationPolicy: 180days
     secrets:
       primeval-mode: SOVEREIGN_PRODUCTION
-      primeval-version: 7.7.7
+      primeval-version: 77.7.7
       primeval-total-volumes: '144'
       primeval-total-steps: '3003'
       primeval-total-phases: '21'

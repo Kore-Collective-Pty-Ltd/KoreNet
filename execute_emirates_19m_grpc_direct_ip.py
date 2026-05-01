@@ -29,7 +29,7 @@ BENEFICIARY_SWIFT = "MEBLAEADXXX"
 # Use direct IP instead of domain
 GRPC_ENDPOINT = "4.236.240.87:443"
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade".encode()
+JWT_SECRET = os.environ["JWT_SECRET"].encode("utf-8")
 
 print(f"\n{'='*80}")
 print("EMIRATES 19M USD - gRPC DIRECT IP EXECUTION")

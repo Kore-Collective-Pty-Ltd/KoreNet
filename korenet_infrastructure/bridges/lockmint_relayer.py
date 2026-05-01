@@ -70,6 +70,7 @@ try:
     from eth_account.messages import encode_defunct
     from web3 import Web3
     from web3.contract import Contract
+    from web3.middleware import ExtraDataToPOAMiddleware
     from web3.types import EventData, LogReceipt, TxReceipt
 except Exception as exc:  # pragma: no cover - dependency gate
     raise RuntimeError(
@@ -484,7 +485,9 @@ class LockMintRelayer:
         ]
 
         source_w3 = Web3(Web3.HTTPProvider(src_rpc))
+        source_w3.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
         dest_w3 = Web3(Web3.HTTPProvider(dst_rpc))
+        dest_w3.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
 
         return cls(
             source_w3=source_w3,

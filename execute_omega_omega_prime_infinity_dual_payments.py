@@ -51,10 +51,10 @@ KORENET_PROD_TOKEN = os.getenv(
     "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 )
 LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
 ) or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    LICK_HMAC_KEY = os.getenv("JWT_SECRET", "")
+    LICK_HMAC_KEY = os.environ["JWT_SECRET"]
 
 # Output directory
 OUTPUT_DIR = Path("/home/ubuntu/repos/KoreNet/omega_omega_prime_infinity_output")

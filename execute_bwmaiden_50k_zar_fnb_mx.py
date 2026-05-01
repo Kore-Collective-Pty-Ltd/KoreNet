@@ -311,7 +311,9 @@ class BWMaiden50KZarFNB:
         )
 
     def _initialize_credentials(self):
-        self.lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        self.lick_secret = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         self.jwt_secret = os.getenv("JWT_API_KEY")
         if not self.lick_secret:
             raise RuntimeError(

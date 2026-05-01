@@ -234,6 +234,7 @@
         <a href="/dashboard" class="{% if request.url.path == '/dashboard' %}active{% endif %}">Dashboard</a>
         <a href="/credentials" class="{% if request.url.path == '/credentials' %}active{% endif %}">Credentials</a>
         <a href="/certificates" class="{% if request.url.path == '/certificates' %}active{% endif %}">Certificates</a>
+        <a href="/trade-finance" class="{% if request.url.path == '/trade-finance' %}active{% endif %}">Trade Finance</a>
         <a href="/vault" class="{% if request.url.path == '/vault' %}active{% endif %}">Vault</a>
         {% if 'ncd:issue' in tenant.scopes %}<a href="/ncd" class="{% if request.url.path == '/ncd' %}active{% endif %}">NCD</a>{% endif %}
         <a href="/sentinel" class="{% if request.url.path == '/sentinel' %}active{% endif %}">Sentinel</a>

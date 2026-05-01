@@ -39,7 +39,7 @@ KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 KORENET_LEDGER_URL = os.getenv("KORENET_LEDGER_URL", "https://api.korenet.cloud/api/v1/ledger")
 
 # LICK Authentication - Production JWT secret from prod-values-akskoreneet.yaml
-PRODUCTION_JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+PRODUCTION_JWT_SECRET = os.environ["JWT_SECRET"]
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", PRODUCTION_JWT_SECRET))
 JWT_BEARER_TOKEN = os.getenv("JWT_BEARER")
 

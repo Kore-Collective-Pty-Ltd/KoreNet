@@ -14,6 +14,7 @@ using Common.Fabric.Messaging;
 using Common.Fabric.DLT;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Configuration;
 
 namespace Common.Fabric.SettlementTruth
 {
@@ -166,6 +167,7 @@ namespace Common.Fabric.SettlementTruth
         private readonly INodeDeskVerificationService _nodeDeskVerification;
         private readonly IUetrHubNodeCommunicationService _hubNodeCommunication;
         private readonly HttpClient _httpClient;
+        private readonly IConfiguration _configuration;
         private readonly AfricanPaymentRailsConfig _config;
 
         // African Payment Rail Gateway Configurations
@@ -456,7 +458,8 @@ namespace Common.Fabric.SettlementTruth
             INodeDeskVerificationService nodeDeskVerification,
             IUetrHubNodeCommunicationService hubNodeCommunication,
             HttpClient httpClient,
-            IOptions<AfricanPaymentRailsConfig> config)
+            IOptions<AfricanPaymentRailsConfig> config,
+            IConfiguration configuration)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -466,6 +469,11 @@ namespace Common.Fabric.SettlementTruth
             _hubNodeCommunication = hubNodeCommunication;
             _httpClient = httpClient;
             _config = config.Value;
+            _configuration = configuration;
+
+            SettlementTruthProductionGuard.EnsurePersistentStoreConfigured(
+                _configuration,
+                nameof(AfricanPaymentRailsService));
         }
 
         public async Task<AfricanRailCrossingResult> ExecuteAfricanRailCrossingAsync(

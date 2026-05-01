@@ -78,13 +78,13 @@ class GFOSwiftConfirmation:
         }
 
         hmac_key_str = os.getenv("LICK_HMAC_SECRET") or os.getenv(
-            "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
         )
         if not hmac_key_str:
             raise RuntimeError(
-                "KoreNet production enforcement: required credential 'hmac_key_str' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+                "Production enforcement: hmac_key_str is required. "
+                "No fallback or silent skip allowed in production."
             )
-
         self.hmac_key = hmac_key_str.encode()
         self.token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 

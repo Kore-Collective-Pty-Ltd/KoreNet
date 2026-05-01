@@ -228,7 +228,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "OmniView.Api", version = "v2" }));
+var healthPayload = new { status = "ok", service = "OmniView.Api", version = "v2" };
+
+app.MapGet("/health", () => Results.Ok(healthPayload));
+app.MapGet("/health/live", () => Results.Ok(healthPayload));
+app.MapGet("/health/ready", () => Results.Ok(healthPayload));
 
 app.MapGet("/api/visibility", async (IVisibilityService svc, int take) =>
 {

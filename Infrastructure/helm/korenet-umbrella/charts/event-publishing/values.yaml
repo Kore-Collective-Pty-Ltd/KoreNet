@@ -2,12 +2,12 @@ enabled: true
 replicaCount: 1
 image:
   repository: korecollective.azurecr.io/korenet-event-publishing
-  tag: 7.7.7
+  tag: 77.7.7
   pullPolicy: IfNotPresent
 resources:
   limits:
     cpu: 500m
-    memory: 512Mi
+    memory: 4Gi
   requests:
     cpu: 100m
     memory: 128Mi
@@ -16,7 +16,7 @@ service:
   port: 80
 health:
   enabled: true
-  path: /health
+  path: /health/live
 monitoring:
   enabled: true
   metricsPath: /metrics

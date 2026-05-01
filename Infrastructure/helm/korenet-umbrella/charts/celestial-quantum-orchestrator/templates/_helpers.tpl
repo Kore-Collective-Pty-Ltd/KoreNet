@@ -52,6 +52,15 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
+Server-only selector labels (excludes CronJob pods)
+*/}}
+{{- define "celestial-quantum-orchestrator.selectorLabelsServer" -}}
+app.kubernetes.io/name: {{ include "celestial-quantum-orchestrator.name" . }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+korenet.cloud/role: server
+{{- end }}
+
+{{/*
 Create the name of the service account to use
 */}}
 {{- define "celestial-quantum-orchestrator.serviceAccountName" -}}

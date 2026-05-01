@@ -19,6 +19,7 @@ builder.Services.AddSingleton<BotFrameworkAuthentication, MultiBotAuthentication
 builder.Services.AddSingleton<IBotFrameworkHttpAdapter, AdapterWithErrorHandler>();
 builder.Services.AddSingleton<ITeamsNotificationService, TeamsNotificationService>();
 builder.Services.AddSingleton<PersonaRouter>();
+builder.Services.AddSingleton<IAgentFleetTopologyService, AgentFleetTopologyService>();
 
 // Graph-backed thread reply service: routes webhook-triggered ticket
 // updates as a reply to the originating adaptive card's thread, preserving
@@ -58,7 +59,9 @@ else
     builder.Services.AddDistributedMemoryCache();
 
 builder.Services.AddSingleton<IConversationMemoryService, ConversationMemoryService>();
-builder.Services.AddSingleton<IConversationalAIService, ConversationalAIServiceWithMemory>();
+builder.Services.AddSingleton<IConversationReferenceStore, ConversationReferenceStore>();
+builder.Services.AddHttpClient("foundry");
+builder.Services.AddSingleton<IConversationalAIService, FoundryAssistantsConversationalService>();
 builder.Services.AddTransient<IBot, KoreNetTeamsBotWithMemory>();
 
 
@@ -82,6 +85,75 @@ app.MapControllers();
 app.MapPost("/api/messages", async (HttpContext context, IBotFrameworkHttpAdapter adapter, IBot bot) =>
 {
     await adapter.ProcessAsync(context.Request, context.Response, bot);
+});
+
+// Proactive messaging endpoint — sends a bot-initiated message into an existing Teams conversation.
+// The conversationId is the Teams conversation ID captured when the user first messaged the bot.
+// Any internal service (e.g. LinearWebhookController, KoreNet.API) can call this to push a message
+// back into a specific bot thread without needing to know the Bot Framework routing details.
+app.MapPost("/api/proactive", async (
+    ProactiveMessageRequest req,
+    IBotFrameworkHttpAdapter adapter,
+    IConversationReferenceStore referenceStore,
+    PersonaRouter personaRouter,
+    ILogger<Program> logger,
+    CancellationToken cancellationToken) =>
+{
+    if (string.IsNullOrWhiteSpace(req.ConversationId))
+        return Results.BadRequest("conversationId is required.");
+    if (string.IsNullOrWhiteSpace(req.Message))
+        return Results.BadRequest("message is required.");
+
+    var convRef = await referenceStore.GetAsync(req.ConversationId, cancellationToken);
+    if (convRef is null)
+        return Results.NotFound($"No conversation reference found for conversationId '{req.ConversationId}'. " +
+            "The bot must receive at least one inbound message from the user before proactive messages can be sent.");
+
+    // Resolve the persona so the card title reflects the correct bot identity.
+    var persona = personaRouter.GetPersona(req.BotAppId);
+    var title = req.Title ?? persona.Name;
+
+    // ContinueConversationAsync sends the proactive turn using the stored bot identity.
+    // The botId must match the app ID that originally received messages in this conversation.
+    var botAppId = req.BotAppId ?? convRef.Bot?.Id ?? string.Empty;
+
+    try
+    {
+        await ((CloudAdapter)adapter).ContinueConversationAsync(
+            botAppId,
+            convRef,
+            async (turnContext, ct) =>
+            {
+                var cardContent = new
+                {
+                    type = "AdaptiveCard",
+                    version = "1.4",
+                    body = new object[]
+                    {
+                        new { type = "TextBlock", text = title, weight = "Bolder", size = "Large", color = "Accent" },
+                        new { type = "TextBlock", text = req.Message, wrap = true },
+                        new { type = "TextBlock", text = $"KoreNet v8.0.0 | {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}", size = "Small", isSubtle = true }
+                    }
+                };
+                var attachment = new Microsoft.Bot.Schema.Attachment
+                {
+                    ContentType = "application/vnd.microsoft.card.adaptive",
+                    Content = cardContent
+                };
+                await turnContext.SendActivityAsync(Microsoft.Bot.Builder.MessageFactory.Attachment(attachment), ct);
+            },
+            cancellationToken);
+
+        logger.LogInformation("Proactive message sent to conversation {ConversationId} as {BotAppId}: {Title}",
+            req.ConversationId, botAppId, title);
+
+        return Results.Ok(new { sent = true, conversationId = req.ConversationId, botAppId });
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Failed to send proactive message to conversation {ConversationId}", req.ConversationId);
+        return Results.Problem($"Failed to send proactive message: {ex.Message}", statusCode: 502);
+    }
 });
 
 app.MapPost("/notify", async (NotificationRequest req, IHttpClientFactory httpClientFactory, IConfiguration config) =>
@@ -296,3 +368,19 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
 app.Run();
 
 record NotificationRequest(string Message, string? Title, string Level);
+
+/// <summary>
+/// Request body for POST /api/proactive — sends a bot-initiated message into an existing conversation.
+/// </summary>
+/// <param name="ConversationId">
+/// The Teams conversation ID (from <c>turnContext.Activity.Conversation.Id</c>) captured when the
+/// user first messaged the bot. Stored in Redis by <see cref="ConversationReferenceStore"/>.
+/// </param>
+/// <param name="BotAppId">
+/// The Azure AD app ID of the bot persona to send as (e.g. <c>4e87a6ca-db47-4fbe-ad55-f8633d2c1823</c>
+/// for General Benjii). Optional — falls back to the app ID recorded in the stored conversation reference.
+/// </param>
+/// <param name="Message">The message body to send.</param>
+/// <param name="Title">Optional card title; defaults to the persona's display name.</param>
+record ProactiveMessageRequest(string ConversationId, string? BotAppId, string Message, string? Title);
+

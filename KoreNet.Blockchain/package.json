@@ -5,10 +5,20 @@
   "main": "scripts/deploy.js",
   "scripts": {
     "compile": "hardhat compile",
+    "sync:registry": "node scripts/sync-blockchain-registry.js",
+    "readiness:korechain": "hardhat run --network korechain scripts/check-deployment-readiness.js",
+    "deploy:korebtc-bridge": "hardhat run --network korechain scripts/deploy-korebtc-bridge.js",
+    "deploy:lockmint-bridge": "hardhat run --network korechain scripts/deploy-lockmint-bridge.js",
+    "deploy:external-contracts": "hardhat run --network korechain scripts/deploy-external-contracts.js",
     "deploy:testnet": "hardhat run --network polygon-mumbai scripts/deploy.js",
     "deploy:mainnet": "hardhat run --network polygon scripts/deploy.js",
     "deploy:ethereum": "hardhat run --network ethereum scripts/deploy.js",
     "deploy:bsc": "hardhat run --network bsc scripts/deploy.js",
+    "deploy:private-pairs": "hardhat run scripts/deploy-private-korestable-pairs.js",
+    "preflight:private-pairs": "node scripts/preflight-private-korestable-pairs.js",
+    "ready:private-pairs": "node scripts/ready-private-korestable-pairs.js",
+    "status:private-pairs": "node scripts/status-private-korestable-pairs.js",
+    "smoke:private-pairs": "hardhat run scripts/smoke-private-korestable-pairs.js",
     "deploy:dual-wallets": "hardhat run scripts/deploy-dual-master-wallets.js",
     "deploy:dual-wallets:testnet": "hardhat run --network polygon-mumbai scripts/deploy-dual-master-wallets.js",
     "deploy:dual-wallets:mainnet": "hardhat run --network polygon scripts/deploy-dual-master-wallets.js",
@@ -35,7 +45,7 @@
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "^3.0.0",
     "@nomicfoundation/hardhat-toolbox": "^4.0.0",
-    "@openzeppelin/contracts": "^5.4.0",
+    "@openzeppelin/contracts": "^4.9.0",
     "@openzeppelin/hardhat-upgrades": "^3.0.0",
     "chai": "^4.3.0",
     "dotenv": "^16.3.1",
@@ -44,7 +54,7 @@
     "mocha": "^10.2.0"
   },
   "dependencies": {
-    "@openzeppelin/contracts-upgradeable": "^5.0.0"
+    "@openzeppelin/contracts-upgradeable": "^4.9.0"
   },
   "keywords": [],
   "bugs": {

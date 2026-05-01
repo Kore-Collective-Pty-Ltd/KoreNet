@@ -47,6 +47,8 @@ from typing import Any, Callable, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
+IS_REAL_IMPLEMENTATION: bool = True  # fail-closed — never set False
+
 DEFAULT_RPC_TIMEOUT_SECONDS = 10
 DEFAULT_MAX_BLOCKS_PER_TICK = 5_000
 LOCKED_EVENT_TOPIC = (

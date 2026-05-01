@@ -67,7 +67,7 @@ class ConsummateInvestmentsInternalLedgerTransfer:
         self.korerouter_url = "https://korerouter.korenet.cloud"
         self.orchestrator_url = "https://api.korenet.cloud/api/v1/workflow"
 
-        self.jwt_secret = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+        self.jwt_secret = os.environ["JWT_SECRET"]
         self.lick_hmac_key = None
         self.auth_token = None
 

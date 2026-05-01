@@ -1,7 +1,7 @@
 // DNS management for korenet.cloud and korenet.vip domains
 // Azure DNS is the authoritative DNS provider for these domains
 
-// LOCKED STATIC IP: 4.157.37.241
+// LOCKED STATIC IP: 52.226.139.55
 // This is the permanent static load balancer IP for all korenet.cloud and korenet.vip domains
 // DO NOT CHANGE THIS IP without explicit authorization
 
@@ -9,7 +9,7 @@
 param location string = resourceGroup().location
 
 @description('Static load balancer IP - LOCKED')
-var staticLoadBalancerIP = '4.157.37.241'
+var staticLoadBalancerIP = '52.226.139.55'
 
 // Azure DNS Zone for korenet.cloud
 resource dnsZoneCloud 'Microsoft.Network/dnsZones@2018-05-01' = {

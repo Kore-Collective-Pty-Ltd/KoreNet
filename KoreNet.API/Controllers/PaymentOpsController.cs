@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using KoreNet.API.Services;
+using KoreNet.API.Models;
 
 namespace KoreNet.API.Controllers
 {
@@ -92,6 +94,41 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
+                var atomicSettlementService = HttpContext.RequestServices.GetService<IAtomicSettlementService>();
+                if (atomicSettlementService == null)
+                {
+                    logger?.LogError("IAtomicSettlementService unavailable via DI");
+                    return StatusCode(503, new
+                    {
+                        error = "ServiceUnavailable",
+                        message = "Atomic settlement service is unavailable.",
+                        koreId,
+                        retryAfter = 30
+                    });
+                }
+
+                var atomicSettlement = await atomicSettlementService.ExecuteAtomicSettlementAsync(new AtomicSettlementExecutionRequest
+                {
+                    SettlementId = paymentId,
+                    ObligeeAmount = amount,
+                    LenderAmount = 0m,
+                    Currency = currency,
+                    SourceAddress = sourceAccount,
+                    ObligeeAddress = destinationAccount,
+                    DestinationChain = "KoreSettlement"
+                }, ct);
+
+                if (!atomicSettlement.Success)
+                {
+                    logger?.LogWarning("Atomic settlement preflight failed for {PaymentId}: {Status}", paymentId, atomicSettlement.Status);
+                    return StatusCode(502, new
+                    {
+                        error = "Atomic settlement initiation failed",
+                        status = atomicSettlement.Status,
+                        details = atomicSettlement.ErrorMessage
+                    });
+                }
+
                 var entity = new SettlementTransactionEntity
                 {
                     PaymentId = paymentId,
@@ -105,6 +142,7 @@ namespace KoreNet.API.Controllers
                     Metadata = JsonSerializer.Serialize(new
                     {
                         koreId,
+                        atomicSettlementId = atomicSettlement.TransactionId,
                         sourceAccount,
                         destinationAccount,
                         initiatedAt = DateTime.UtcNow
@@ -120,6 +158,7 @@ namespace KoreNet.API.Controllers
                 {
                     settlementId = created.Id,
                     koreId,
+                    atomicSettlementId = atomicSettlement.TransactionId,
                     status = "PENDING_SETTLEMENT",
                     message = "Settlement initiated successfully",
                     createdAt = created.CreatedAt

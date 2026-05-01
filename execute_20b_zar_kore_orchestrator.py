@@ -76,7 +76,7 @@ ESCROW_API_URL = os.getenv("ESCROW_API_URL", "https://escrow.korenet.cloud")
 KORENET_PROD_TOKEN = os.getenv(
     "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
 )
-JWT_SECRET = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # =============================================================================
 # WORKFLOW STATUS ENUM
@@ -256,7 +256,7 @@ def get_lick_hmac_secret() -> str:
     """Get LICK HMAC secret"""
     return (
         os.getenv("LICK_HMAC_SECRET")
-        or os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "fallback-hmac-key"))
+        or os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
         or JWT_SECRET
     )
 

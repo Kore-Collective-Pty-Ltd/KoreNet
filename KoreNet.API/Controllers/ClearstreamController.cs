@@ -48,6 +48,16 @@ namespace KoreNet.API.Controllers
             EnsureSeeded();
         }
 
+        private IActionResult ProductionEndpointUnavailable(string operation)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                error = "production_endpoint_unavailable",
+                operation,
+                message = "This Clearstream NCD endpoint is disabled in production because it still relies on local registry and file-backed state instead of a live Clearstream integration."
+            });
+        }
+
         /// <summary>
         /// Validates LICK authentication headers (x-lick-sig, x-lick-ts)
         /// </summary>
@@ -86,118 +96,9 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpPost("register-isin")]
         [AllowAnonymous]
-        public async Task<IActionResult> RegisterIsin([FromBody] IsinRegistrationRequest request)
+        public IActionResult RegisterIsin([FromBody] IsinRegistrationRequest request)
         {
-            var clearstreamRef = $"CS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var bodyJson = JsonSerializer.Serialize(request);
-
-            if (!ValidateLickAuth(bodyJson))
-            {
-                return Unauthorized(new
-                {
-                    error = "lick_auth_required",
-                    message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
-                });
-            }
-
-            _logger.LogInformation("Clearstream ISIN registration request for {ISIN} authenticated via LICK", request.Isin);
-
-            // Validate ISIN format
-            if (string.IsNullOrEmpty(request.Isin) || request.Isin.Length != 12)
-            {
-                return BadRequest(new
-                {
-                    error = "invalid_isin",
-                    message = "ISIN must be exactly 12 characters"
-                });
-            }
-
-            // Validate Luhn check digit
-            if (!ValidateIsinCheckDigit(request.Isin))
-            {
-                return BadRequest(new
-                {
-                    error = "invalid_isin_checksum",
-                    message = "ISIN check digit validation failed"
-                });
-            }
-
-            // Generate Clearstream reference
-            var registrationTimestamp = DateTime.UtcNow;
-
-            var registration = new ClearstreamRegistration
-            {
-                Isin = request.Isin,
-                ClearstreamReference = clearstreamRef,
-                IssuerName = request.IssuerName,
-                IssuerLei = request.IssuerLei,
-                IssuerSwift = request.IssuerSwift,
-                Country = request.Country,
-                InstrumentType = request.InstrumentType ?? "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",
-                FaceValue = request.FaceValue,
-                Currency = request.Currency ?? "USD",
-                IssueDate = request.IssueDate ?? DateOnly.FromDateTime(DateTime.UtcNow),
-                MaturityDate = request.MaturityDate,
-                InterestRate = request.InterestRate,
-                InterestPaymentFrequency = request.InterestPaymentFrequency ?? "SEMI_ANNUAL",
-                DayCountConvention = request.DayCountConvention ?? "ACT/360",
-                ParticipantId = request.ParticipantId,
-                Reference = request.Reference,
-                HolderName = request.HolderName,
-                NcdId = request.NcdId,
-                CoreledgerIsin = request.CoreledgerIsin,
-                DepositReference = request.DepositReference,
-                CsdReference = request.CsdReference,
-                RegistrationTimestamp = registrationTimestamp,
-                Status = "REGISTERED",
-                BlockchainAnchor = new BlockchainAnchorInfo
-                {
-                    Network = "korenet-mainnet-1",
-                    TransactionHash = string.IsNullOrEmpty(request.BlockchainAnchorHash)
-                        ? ComputeSha256Hash($"{request.Isin}-{clearstreamRef}-{registrationTimestamp:O}")
-                        : request.BlockchainAnchorHash,
-                    BlockHeight = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-                    Timestamp = registrationTimestamp
-                }
-            };
-
-            // Store in registry
-            lock (_registryLock)
-            {
-                _isinRegistry[request.Isin] = registration;
-            }
-            PersistRegistry();
-
-            _logger.LogInformation("ISIN {ISIN} registered with Clearstream reference {Reference}", request.Isin, clearstreamRef);
-
-            return Ok(new
-            {
-                success = true,
-                status = "REGISTERED",
-                isin = request.Isin,
-                clearstream_reference = clearstreamRef,
-                registration_timestamp = registrationTimestamp,
-                instrument_type = registration.InstrumentType,
-                issuer = new
-                {
-                    name = request.IssuerName,
-                    lei = request.IssuerLei,
-                    swift = request.IssuerSwift,
-                    country = request.Country
-                },
-                security = new
-                {
-                    face_value = request.FaceValue,
-                    currency = registration.Currency,
-                    issue_date = registration.IssueDate,
-                    maturity_date = registration.MaturityDate,
-                    interest_rate = registration.InterestRate,
-                    interest_payment_frequency = registration.InterestPaymentFrequency,
-                    day_count_convention = registration.DayCountConvention
-                },
-                blockchain_anchor = registration.BlockchainAnchor,
-                message = "ISIN successfully registered with Clearstream"
-            });
+            return ProductionEndpointUnavailable("register_clearstream_isin");
         }
 
         /// <summary>
@@ -209,66 +110,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult GetIsin(string isin)
         {
-            if (!ValidateLickAuth())
-            {
-                return Unauthorized(new
-                {
-                    error = "lick_auth_required",
-                    message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
-                });
-            }
-
-            _logger.LogInformation("Clearstream ISIN lookup for {ISIN} authenticated via LICK", isin);
-
-            ClearstreamRegistration? registration;
-            lock (_registryLock)
-            {
-                _isinRegistry.TryGetValue(isin, out registration);
-            }
-
-            if (registration == null)
-            {
-                return NotFound(new
-                {
-                    error = "isin_not_found",
-                    message = $"ISIN {isin} not found in Clearstream registry"
-                });
-            }
-
-            return Ok(new
-            {
-                success = true,
-                status = registration.Status,
-                isin = registration.Isin,
-                clearstream_reference = registration.ClearstreamReference,
-                registration_timestamp = registration.RegistrationTimestamp,
-                instrument_type = registration.InstrumentType,
-                issuer = new
-                {
-                    name = registration.IssuerName,
-                    lei = registration.IssuerLei,
-                    swift = registration.IssuerSwift,
-                    country = registration.Country
-                },
-                holder = string.IsNullOrEmpty(registration.HolderName)
-                    ? null
-                    : new { name = registration.HolderName },
-                ncd_id = registration.NcdId,
-                coreledger_isin = registration.CoreledgerIsin,
-                deposit_reference = registration.DepositReference,
-                csd_reference = registration.CsdReference,
-                security = new
-                {
-                    face_value = registration.FaceValue,
-                    currency = registration.Currency,
-                    issue_date = registration.IssueDate,
-                    maturity_date = registration.MaturityDate,
-                    interest_rate = registration.InterestRate,
-                    interest_payment_frequency = registration.InterestPaymentFrequency,
-                    day_count_convention = registration.DayCountConvention
-                },
-                blockchain_anchor = registration.BlockchainAnchor
-            });
+            return ProductionEndpointUnavailable("get_clearstream_isin");
         }
 
         /// <summary>
@@ -280,52 +122,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult ListIsins([FromQuery] string? country = null, [FromQuery] string? instrumentType = null)
         {
-            if (!ValidateLickAuth())
-            {
-                return Unauthorized(new
-                {
-                    error = "lick_auth_required",
-                    message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
-                });
-            }
-
-            _logger.LogInformation("Clearstream ISIN list request authenticated via LICK");
-
-            List<ClearstreamRegistration> registrations;
-            lock (_registryLock)
-            {
-                registrations = _isinRegistry.Values.ToList();
-            }
-
-            // Apply filters
-            if (!string.IsNullOrEmpty(country))
-            {
-                registrations = registrations.Where(r => r.Country == country).ToList();
-            }
-            if (!string.IsNullOrEmpty(instrumentType))
-            {
-                registrations = registrations.Where(r => r.InstrumentType == instrumentType).ToList();
-            }
-
-            return Ok(new
-            {
-                success = true,
-                count = registrations.Count,
-                isins = registrations.Select(r => new
-                {
-                    isin = r.Isin,
-                    clearstream_reference = r.ClearstreamReference,
-                    issuer_name = r.IssuerName,
-                    holder_name = r.HolderName,
-                    ncd_id = r.NcdId,
-                    country = r.Country,
-                    instrument_type = r.InstrumentType,
-                    face_value = r.FaceValue,
-                    currency = r.Currency,
-                    status = r.Status,
-                    registration_timestamp = r.RegistrationTimestamp
-                })
-            });
+            return ProductionEndpointUnavailable("list_clearstream_isins");
         }
 
         /// <summary>
@@ -351,107 +148,7 @@ namespace KoreNet.API.Controllers
             [FromQuery] string? instrumentType = null,
             [FromQuery] int limit = 100)
         {
-            if (!ValidateLickAuth())
-            {
-                return Unauthorized(new
-                {
-                    error = "lick_auth_required",
-                    message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
-                });
-            }
-
-            List<ClearstreamRegistration> registrations;
-            lock (_registryLock)
-            {
-                registrations = _isinRegistry.Values.ToList();
-            }
-
-            IEnumerable<ClearstreamRegistration> filtered = registrations;
-
-            if (!string.IsNullOrWhiteSpace(isin))
-            {
-                filtered = filtered.Where(r => MatchesContains(r.Isin, isin) || MatchesContains(r.CoreledgerIsin, isin));
-            }
-            if (!string.IsNullOrWhiteSpace(issuer))
-            {
-                filtered = filtered.Where(r => MatchesContains(r.IssuerName, issuer) || MatchesContains(r.IssuerLei, issuer) || MatchesContains(r.IssuerSwift, issuer));
-            }
-            if (!string.IsNullOrWhiteSpace(holder))
-            {
-                filtered = filtered.Where(r => MatchesContains(r.HolderName, holder));
-            }
-            if (!string.IsNullOrWhiteSpace(reference))
-            {
-                filtered = filtered.Where(r =>
-                    MatchesContains(r.ClearstreamReference, reference)
-                    || MatchesContains(r.DepositReference, reference)
-                    || MatchesContains(r.CsdReference, reference)
-                    || MatchesContains(r.Reference, reference)
-                    || MatchesContains(r.NcdId, reference));
-            }
-            if (!string.IsNullOrWhiteSpace(anchor))
-            {
-                filtered = filtered.Where(r => MatchesContains(r.BlockchainAnchor?.TransactionHash, anchor));
-            }
-            if (!string.IsNullOrWhiteSpace(country))
-            {
-                filtered = filtered.Where(r => string.Equals(r.Country, country, StringComparison.OrdinalIgnoreCase));
-            }
-            if (!string.IsNullOrWhiteSpace(instrumentType))
-            {
-                filtered = filtered.Where(r => string.Equals(r.InstrumentType, instrumentType, StringComparison.OrdinalIgnoreCase));
-            }
-            if (!string.IsNullOrWhiteSpace(q))
-            {
-                filtered = filtered.Where(r =>
-                    MatchesContains(r.Isin, q)
-                    || MatchesContains(r.CoreledgerIsin, q)
-                    || MatchesContains(r.ClearstreamReference, q)
-                    || MatchesContains(r.DepositReference, q)
-                    || MatchesContains(r.CsdReference, q)
-                    || MatchesContains(r.Reference, q)
-                    || MatchesContains(r.NcdId, q)
-                    || MatchesContains(r.IssuerName, q)
-                    || MatchesContains(r.IssuerLei, q)
-                    || MatchesContains(r.IssuerSwift, q)
-                    || MatchesContains(r.HolderName, q)
-                    || MatchesContains(r.BlockchainAnchor?.TransactionHash, q));
-            }
-
-            var results = filtered
-                .OrderByDescending(r => r.RegistrationTimestamp)
-                .Take(Math.Clamp(limit, 1, 1000))
-                .ToList();
-
-            return Ok(new
-            {
-                success = true,
-                count = results.Count,
-                total_registered = registrations.Count,
-                query = new { q, isin, issuer, holder, reference, anchor, country, instrument_type = instrumentType },
-                results = results.Select(r => new
-                {
-                    isin = r.Isin,
-                    clearstream_reference = r.ClearstreamReference,
-                    coreledger_isin = r.CoreledgerIsin,
-                    ncd_id = r.NcdId,
-                    deposit_reference = r.DepositReference,
-                    csd_reference = r.CsdReference,
-                    issuer_name = r.IssuerName,
-                    issuer_lei = r.IssuerLei,
-                    issuer_swift = r.IssuerSwift,
-                    holder_name = r.HolderName,
-                    country = r.Country,
-                    instrument_type = r.InstrumentType,
-                    face_value = r.FaceValue,
-                    currency = r.Currency,
-                    issue_date = r.IssueDate,
-                    maturity_date = r.MaturityDate,
-                    status = r.Status,
-                    registration_timestamp = r.RegistrationTimestamp,
-                    blockchain_anchor = r.BlockchainAnchor
-                })
-            });
+            return ProductionEndpointUnavailable("search_clearstream_isins");
         }
 
         /// <summary>
@@ -461,122 +158,9 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpPost("register-bulk")]
         [AllowAnonymous]
-        public async Task<IActionResult> RegisterBulk([FromBody] BulkIsinRegistrationRequest request)
+        public IActionResult RegisterBulk([FromBody] BulkIsinRegistrationRequest request)
         {
-            var clearstreamRef = $"CS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var bodyJson = JsonSerializer.Serialize(request);
-
-            if (!ValidateLickAuth(bodyJson))
-            {
-                return Unauthorized(new
-                {
-                    error = "lick_auth_required",
-                    message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
-                });
-            }
-
-            _logger.LogInformation("Clearstream bulk ISIN registration request for {Count} ISINs authenticated via LICK", request.Registrations?.Count ?? 0);
-
-            if (request.Registrations == null || request.Registrations.Count == 0)
-            {
-                return BadRequest(new
-                {
-                    error = "no_registrations",
-                    message = "At least one ISIN registration is required"
-                });
-            }
-
-            var results = new List<object>();
-            var successCount = 0;
-            var failureCount = 0;
-
-            foreach (var reg in request.Registrations)
-            {
-                try
-                {
-                    // Validate ISIN format
-                    if (string.IsNullOrEmpty(reg.Isin) || reg.Isin.Length != 12)
-                    {
-                        results.Add(new { isin = reg.Isin, success = false, error = "Invalid ISIN format" });
-                        failureCount++;
-                        continue;
-                    }
-
-                    // Generate Clearstream reference
-                    var registrationTimestamp = DateTime.UtcNow;
-
-                    var registration = new ClearstreamRegistration
-                    {
-                        Isin = reg.Isin,
-                        ClearstreamReference = clearstreamRef,
-                        IssuerName = reg.IssuerName,
-                        IssuerLei = reg.IssuerLei,
-                        IssuerSwift = reg.IssuerSwift,
-                        Country = reg.Country,
-                        InstrumentType = reg.InstrumentType ?? "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",
-                        FaceValue = reg.FaceValue,
-                        Currency = reg.Currency ?? "USD",
-                        IssueDate = reg.IssueDate ?? DateOnly.FromDateTime(DateTime.UtcNow),
-                        MaturityDate = reg.MaturityDate,
-                        InterestRate = reg.InterestRate,
-                        InterestPaymentFrequency = reg.InterestPaymentFrequency ?? "SEMI_ANNUAL",
-                        DayCountConvention = reg.DayCountConvention ?? "ACT/360",
-                        ParticipantId = reg.ParticipantId,
-                        Reference = reg.Reference,
-                        HolderName = reg.HolderName,
-                        NcdId = reg.NcdId,
-                        CoreledgerIsin = reg.CoreledgerIsin,
-                        DepositReference = reg.DepositReference,
-                        CsdReference = reg.CsdReference,
-                        RegistrationTimestamp = registrationTimestamp,
-                        Status = "REGISTERED",
-                        BlockchainAnchor = new BlockchainAnchorInfo
-                        {
-                            Network = "korenet-mainnet-1",
-                            TransactionHash = string.IsNullOrEmpty(reg.BlockchainAnchorHash)
-                                ? ComputeSha256Hash($"{reg.Isin}-{clearstreamRef}-{registrationTimestamp:O}")
-                                : reg.BlockchainAnchorHash,
-                            BlockHeight = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-                            Timestamp = registrationTimestamp
-                        }
-                    };
-
-                    // Store in registry
-                    lock (_registryLock)
-                    {
-                        _isinRegistry[reg.Isin] = registration;
-                    }
-
-                    results.Add(new
-                    {
-                        isin = reg.Isin,
-                        success = true,
-                        clearstream_reference = clearstreamRef,
-                        registration_timestamp = registrationTimestamp
-                    });
-                    successCount++;
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "Failed to register ISIN {ISIN}", reg.Isin);
-                    results.Add(new { isin = reg.Isin, success = false, error = ex.Message });
-                    failureCount++;
-                }
-            }
-
-            if (successCount > 0)
-            {
-                PersistRegistry();
-            }
-
-            return Ok(new
-            {
-                success = true,
-                total = request.Registrations.Count,
-                successful = successCount,
-                failed = failureCount,
-                results
-            });
+            return ProductionEndpointUnavailable("register_bulk_clearstream_isins");
         }
 
         /// <summary>

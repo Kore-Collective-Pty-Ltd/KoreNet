@@ -9,43 +9,30 @@ infra:
   path: infra
 
 services:
-  korenet-api:
+  symbolic-core:
     project: ./KoreNet.API
     language: dotnet
     host: containerapp
     docker:
-      path: ./Dockerfile.korenet-api
-      context: .
+      path: ../Dockerfile.korenet-api
+      context: ..
+      remoteBuild: true
 
-  korenow-performance:
+  production-dashboard:
     project: ./src/korenow
     language: js
     host: containerapp
     docker:
-      path: ./Dockerfile.korenow
+      path: ./Dockerfile
       context: .
+      remoteBuild: true
 
-hooks:
-  predeploy:
-    shell: pwsh
-    run: |
-      Write-Host "🏦 Starting KoreNet Banking Services Deployment"
-      Write-Host "🔐 Deploying KoreNet API - Banking Operations & Correspondent Accounts"
-      Write-Host "⚡ Deploying KoreNow Performance Service - 10,000 TPS Payment Processing"
-      Write-Host "� Initializing Azure Key Vault with banking secrets"
-      Write-Host "📊 Setting up Application Insights for banking operations monitoring"
-      Write-Host "🏛️ Validating SA regulatory compliance (SARB, FIC, FSCA, Treasury)"
-      Write-Host "🌐 Target Domain: bank.korenet.cloud"
-      
-  postdeploy:
-    shell: pwsh  
-    run: |
-      Write-Host "✅ KoreNet Banking Services Deployment Complete"
-      Write-Host "🌐 Banking Portal: https://bank.korenet.cloud"
-      Write-Host "🏦 KoreNet API: Banking operations and correspondent accounts ACTIVE"
-      Write-Host "⚡ KoreNow Performance: 10,000 TPS payment processing OPERATIONAL"
-      Write-Host "🔒 Azure SQL Database: Banking data secure and encrypted"
-      Write-Host "🚀 Redis Cache: High-performance caching layer ACTIVE"
-      Write-Host "� Key Vault: Banking secrets and certificates secured"
-      Write-Host "📊 Application Insights: Banking operations monitoring ENABLED"
-      Write-Host "🏛️ SA regulatory compliance: FULLY COMPLIANT"
+  frontend:
+    project: ./frontend
+    language: js
+    host: containerapp
+    docker:
+      path: ./Dockerfile
+      context: .
+      remoteBuild: true
+

@@ -227,7 +227,7 @@ CAPITEC_BUSINESS_PAYMENTS = [
         "name": "Capitec Business Nkeza Trading 100M ZAR",
         "beneficiary_name": "Nkeza trading and projects pty ltd",
         "account_number": "1051447178",
-        "branch_code": "450105",
+        "branch_code": "470010",
         "bank_name": "Capitec Bank",
         "swift_code": "CABLZAJJ",
         "address": "Johannesburg, South Africa",
@@ -348,8 +348,10 @@ class UniversalSovereignLickForcedCredit:
         """Initialize authentication credentials from environment or Azure Key Vault"""
         logger.info("Initializing authentication credentials...")
 
-        jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        jwt_secret = os.environ["JWT_SECRET"]
+        lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 

@@ -9,15 +9,102 @@ Graph API fully configured for Copilot and bot 2-way messaging.
 
 from __future__ import annotations
 
+import json
 import logging
+import os
+import ssl
+import urllib.error
+import urllib.request
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger("korenet.teams_graph")
 
 INTEGRATION_VERSION = "7.7.7-SOVEREIGN"
+
+# ---------------------------------------------------------------------------
+# HTTP helper — same pattern as real_rails_master_runner (requests → urllib fallback)
+# ---------------------------------------------------------------------------
+try:
+    import requests as _req  # type: ignore
+
+    def _http_post(url: str, payload: dict, timeout: int = 15) -> Dict[str, Any]:
+        try:
+            r = _req.post(url, json=payload, timeout=timeout, verify=False)
+            return {"status_code": r.status_code, "ok": r.ok, "body": r.text[:500]}
+        except Exception as exc:
+            return {"status_code": 0, "ok": False, "body": str(exc)[:300]}
+
+except ImportError:
+    _ctx = ssl.create_default_context()
+    _ctx.check_hostname = False
+    _ctx.verify_mode = ssl.CERT_NONE
+
+    def _http_post(url: str, payload: dict, timeout: int = 15) -> Dict[str, Any]:  # type: ignore[misc]
+        try:
+            data = json.dumps(payload).encode()
+            req = urllib.request.Request(
+                url, data=data, headers={"Content-Type": "application/json"}
+            )
+            with urllib.request.urlopen(req, timeout=timeout, context=_ctx) as resp:
+                body = resp.read().decode("utf-8", errors="replace")[:500]
+                return {
+                    "status_code": resp.status,
+                    "ok": 200 <= resp.status < 300,
+                    "body": body,
+                }
+        except urllib.error.HTTPError as exc:
+            return {"status_code": exc.code, "ok": False, "body": str(exc)[:300]}
+        except Exception as exc:
+            return {"status_code": 0, "ok": False, "body": str(exc)[:300]}
+
+
+# ---------------------------------------------------------------------------
+# Azure Service Bus helper — real SDK publish; fallback if SDK not installed
+# ---------------------------------------------------------------------------
+try:
+    from azure.servicebus import ServiceBusClient as _SBClient  # type: ignore
+    from azure.servicebus import ServiceBusMessage as _SBMessage  # type: ignore
+
+    _SB_AVAILABLE = True
+except ImportError:
+    _SB_AVAILABLE = False
+
+
+def _sb_publish(connection_str: str, topic_name: str, payload: dict) -> Dict[str, Any]:
+    """Publish a message to an Azure Service Bus topic via SDK, or fall back to REST."""
+    if not connection_str:
+        return {"status": "NO_CONNECTION_STRING", "topic": topic_name}
+    if _SB_AVAILABLE:
+        try:
+            with _SBClient.from_connection_string(connection_str) as client:
+                sender = client.get_topic_sender(topic_name=topic_name)
+                with sender:
+                    msg = _SBMessage(json.dumps(payload))
+                    sender.send_messages(msg)
+            return {"status": "OK", "topic": topic_name}
+        except Exception as exc:
+            logger.error("ServiceBus publish failed for topic %s: %s", topic_name, exc)
+            return {"status": "ERROR", "topic": topic_name, "reason": str(exc)[:300]}
+    # REST fallback: POST to Service Bus HTTP endpoint
+    # Extract namespace from connection_str (Endpoint=sb://<ns>.servicebus.windows.net/;...)
+    try:
+        ns = ""
+        for part in connection_str.split(";"):
+            if part.startswith("Endpoint="):
+                ns = part.replace("Endpoint=sb://", "").rstrip("/")
+                break
+        url = f"https://{ns}/{topic_name}/messages"
+        result = _http_post(url, payload)
+        return {
+            "status": "OK" if result.get("ok") else "HTTP_ERROR",
+            "topic": topic_name,
+            "http_status": result.get("status_code"),
+        }
+    except Exception as exc:
+        return {"status": "ERROR", "topic": topic_name, "reason": str(exc)[:300]}
 
 
 @dataclass
@@ -239,6 +326,28 @@ class TeamsGraphIntegration:
                 "korenet-payment-errors",
                 ["korenet-api", "teams-webhook", "payment-errors-channel", "audit-log"],
             ),
+            # Two-way integration topics
+            ("toggle-events", ["korenet-api", "teams-webhook", "topology-sync"]),
+            ("corridor-events", ["korenet-api", "teams-webhook", "topology-sync"]),
+            ("connector-events", ["korenet-api", "teams-webhook", "sentinel"]),
+            ("middleware-events", ["korenet-api", "teams-webhook", "audit-log"]),
+            ("rail-events", ["korenet-api", "teams-webhook", "settlement", "pasa-ach"]),
+            ("account-events", ["korenet-api", "teams-webhook", "ledger-sync"]),
+            (
+                "nostro-events",
+                ["korenet-api", "teams-webhook", "ledger-sync", "vault-sync"],
+            ),
+            (
+                "ledger-events",
+                ["korenet-api", "teams-webhook", "ledger-sync", "audit-log"],
+            ),
+            (
+                "control-plane-events",
+                ["korenet-api", "teams-webhook", "sentinel", "gbcc"],
+            ),
+            ("persona-events", ["korenet-api", "teams-webhook", "sovereign-dashboard"]),
+            ("bot-events", ["korenet-api", "teams-webhook", "bot-framework"]),
+            ("teams-events", ["korenet-api", "teams-webhook", "audit-log"]),
         ]
         for name, subs in topic_defs:
             topic = ServiceBusTopic(topic_name=name, subscriptions=subs)
@@ -322,6 +431,17 @@ class TeamsGraphIntegration:
 
         self.initialized = True
 
+        # NOTE: publish_teams() is NOT called here because initialize()
+        # is invoked inside event_bus_singleton._init() which holds a
+        # non-reentrant threading.Lock.  Calling _publish() would re-enter
+        # get_event_bus() → deadlock.  The init event is logged instead.
+        logger.info(
+            "TeamsGraphIntegration initialized: id=%s channels=%d topics=%d",
+            self.integration_id,
+            len(self.channels),
+            len(self.topics),
+        )
+
         return {
             "status": "INITIALIZED",
             "integration_id": self.integration_id,
@@ -332,10 +452,62 @@ class TeamsGraphIntegration:
             "permanently_integrated": True,
         }
 
+    # ------------------------------------------------------------------
+    # Teams wiring helpers
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _resolve_webhook_url(channel_name: str, stored_url: str) -> str:
+        """Resolve real Teams webhook URL from env (populated by fcmo_env.sh / koreconfigsa).
+
+        Env var pattern: TEAMS_WEBHOOK_<CHANNEL_NAME_UPPER_UNDERSCORE>
+        e.g.  "Payment Errors" → TEAMS_WEBHOOK_PAYMENT_ERRORS
+        Falls back to *stored_url* if env var is absent.
+        """
+        env_key = "TEAMS_WEBHOOK_" + channel_name.upper().replace(" ", "_").replace(
+            "-", "_"
+        )
+        return os.environ.get(env_key, stored_url)
+
+    @staticmethod
+    def _build_card_body(message: str, card_data: Optional[Dict]) -> Dict:
+        """Wrap a message / card into the Teams incoming-webhook payload format."""
+        if card_data:
+            # caller supplied a full Adaptive Card; attach directly
+            return {
+                "type": "message",
+                "attachments": [
+                    {
+                        "contentType": "application/vnd.microsoft.card.adaptive",
+                        "content": card_data,
+                    }
+                ],
+            }
+        return {
+            "type": "message",
+            "attachments": [
+                {
+                    "contentType": "application/vnd.microsoft.card.adaptive",
+                    "content": {
+                        "type": "AdaptiveCard",
+                        "version": "1.4",
+                        "body": [
+                            {
+                                "type": "TextBlock",
+                                "text": message,
+                                "wrap": True,
+                            }
+                        ],
+                        "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                    },
+                }
+            ],
+        }
+
     def send_to_teams(
         self, channel_name: str, message: str, card_data: Optional[Dict] = None
     ) -> Dict:
-        """Send a message or adaptive card to a Teams channel."""
+        """Send a message or adaptive card to a Teams channel via real HTTPS POST."""
         target = None
         for ch in self.channels.values():
             if ch.channel_name == channel_name:
@@ -344,19 +516,55 @@ class TeamsGraphIntegration:
         if not target:
             return {"status": "ERROR", "reason": f"Channel not found: {channel_name}"}
 
+        webhook_url = self._resolve_webhook_url(channel_name, target.webhook_url)
+        body = self._build_card_body(message, card_data)
+
+        if webhook_url:
+            http_result = _http_post(webhook_url, body)
+        else:
+            http_result = {
+                "ok": False,
+                "status_code": 0,
+                "body": "no_webhook_url_configured",
+            }
+            logger.warning(
+                "No Teams webhook URL for channel '%s' — set env var TEAMS_WEBHOOK_%s",
+                channel_name,
+                channel_name.upper().replace(" ", "_").replace("-", "_"),
+            )
+
+        delivered = http_result.get("ok", False)
+        if not delivered:
+            logger.error(
+                "Teams delivery failed [%s] channel=%s http=%s body=%s",
+                http_result.get("status_code"),
+                channel_name,
+                http_result.get("status_code"),
+                http_result.get("body", "")[:200],
+            )
+
         msg_record = {
             "message_id": f"MSG-{uuid.uuid4().hex[:10].upper()}",
             "channel": channel_name,
             "message": message,
             "card_data": card_data,
+            "http_status": http_result.get("status_code"),
+            "delivered": delivered,
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "delivered": True,
         }
         self.message_log.append(msg_record)
-        return {"status": "SENT", "message": msg_record}
+        # NOTE: publish_teams() is NOT called here to prevent infinite
+        # message amplification.  teams-events is in TOPIC_CHANNEL_MAP
+        # which routes to Teams via _auto_route_to_teams → send_to_teams
+        # → publish_teams → new teams-events message → infinite loop.
+        # The message_log already provides a complete audit trail.
+        return {
+            "status": "SENT" if delivered else "DELIVERY_FAILED",
+            "message": msg_record,
+        }
 
     def publish_to_service_bus(self, topic_name: str, payload: Dict) -> Dict:
-        """Publish a message to an Azure Service Bus topic."""
+        """Publish a message to an Azure Service Bus topic via real SDK."""
         target = None
         for topic in self.topics.values():
             if topic.topic_name == topic_name:
@@ -366,16 +574,35 @@ class TeamsGraphIntegration:
             return {"status": "ERROR", "reason": f"Topic not found: {topic_name}"}
 
         target.message_count += 1
+
+        # Real Azure Service Bus publish — connection string from koreconfigsa env
+        conn_str = os.environ.get("SERVICE_BUS_CONNECTION_STRING", "")
+        sb_result = _sb_publish(conn_str, topic_name, payload)
+
+        if sb_result.get("status") not in ("OK",):
+            logger.error(
+                "Service Bus publish failed topic=%s status=%s reason=%s",
+                topic_name,
+                sb_result.get("status"),
+                sb_result.get("reason", ""),
+            )
+
         msg_record = {
             "message_id": f"SB-{uuid.uuid4().hex[:10].upper()}",
             "topic": topic_name,
             "payload": payload,
             "subscriptions_notified": target.subscriptions,
+            "sb_result": sb_result,
+            "delivered": sb_result.get("status") == "OK",
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "delivered": True,
         }
         self.message_log.append(msg_record)
-        return {"status": "PUBLISHED", "message": msg_record}
+        return {
+            "status": (
+                "PUBLISHED" if sb_result.get("status") == "OK" else "PUBLISH_FAILED"
+            ),
+            "message": msg_record,
+        }
 
     def receive_graph_notification(self, subscription_id: str, payload: Dict) -> Dict:
         """Process an incoming Graph API notification."""

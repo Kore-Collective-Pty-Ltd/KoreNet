@@ -37,7 +37,6 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y \
     libfontconfig1 \
     libfreetype6 \
-    libjpeg62-turbo \
     libpng16-16 \
     libx11-6 \
     libxext6 \

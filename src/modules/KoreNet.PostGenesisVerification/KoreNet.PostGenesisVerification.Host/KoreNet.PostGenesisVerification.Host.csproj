@@ -13,10 +13,7 @@
     <Description>KoreNet Post-Genesis Verification - Host Layer - API controllers, background workers</Description>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Core" Version="2.2.5" />
-    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.3" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.3" />
-  </ItemGroup>
+</ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../KoreNet.PostGenesisVerification.Application/KoreNet.PostGenesisVerification.Application.csproj" />
     <ProjectReference Include="../KoreNet.PostGenesisVerification.Infrastructure/KoreNet.PostGenesisVerification.Infrastructure.csproj" />

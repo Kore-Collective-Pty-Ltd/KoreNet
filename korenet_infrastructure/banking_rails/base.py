@@ -454,6 +454,170 @@ class BankingRailConnector(ABC):
         """Return list of rails supported by this connector."""
         return [self._rail_type]
 
+    # ------------------------------------------------------------------
+    # Production HTTP helpers — all subclasses inherit these
+    # ------------------------------------------------------------------
+
+    def _lick_sign(self, payload: Dict[str, Any]) -> str:
+        """HMAC-SHA256 LICK signature over sorted JSON payload."""
+        import hmac as _hmac
+        import json as _json
+        import os as _os
+        key = (
+            _os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
+            or _os.environ.get("KORE_LICK_HMAC_KEY")
+            or _os.environ.get("LICK_HMAC_SECRET", "")
+        )
+        if not key:
+            return ""
+        sorted_body = _json.dumps(payload, sort_keys=True, separators=(",", ":"))
+        return _hmac.new(key.encode(), sorted_body.encode(), "sha256").hexdigest()
+
+    def _http_post(
+        self,
+        url: str,
+        payload: Dict[str, Any],
+        token: str = "",
+        timeout: int = 15,
+        extra_headers: Optional[Dict[str, str]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Make authenticated HTTP POST to a banking rail endpoint.
+
+        Uses requests library with urllib fallback.
+        Attaches:
+          - Authorization: Bearer {token} (if provided, else SUPERADMIN_JWT_TOKEN env)
+          - X-Sovereign-Version: 7.7.7
+          - X-Lick-Sig: HMAC-SHA256 signature (when LICK key is present)
+          - X-Request-Id: random UUID
+        Returns: {status_code: int, ok: bool, body: str}
+        NEVER raises — errors returned in body field.
+        """
+        import json as _json
+        import os as _os
+        import uuid as _uuid
+        headers: Dict[str, str] = {
+            "Content-Type": "application/json",
+            "X-Sovereign-Version": "7.7.7",
+            "X-Request-Id": str(_uuid.uuid4()),
+        }
+        lick_sig = self._lick_sign(payload)
+        if lick_sig:
+            headers["X-Lick-Sig"] = lick_sig
+        bearer = token or _os.environ.get("SUPERADMIN_JWT_TOKEN", "")
+        if bearer:
+            headers["Authorization"] = f"Bearer {bearer}"
+        if extra_headers:
+            headers.update(extra_headers)
+        try:
+            import requests as _req
+            r = _req.post(url, json=payload, headers=headers, timeout=timeout, verify=False)
+            return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
+        except Exception:
+            pass
+        try:
+            import ssl as _ssl
+            import urllib.request as _ur
+            data = _json.dumps(payload).encode()
+            req = _ur.Request(url, data=data, headers=headers, method="POST")
+            _ctx = _ssl.create_default_context()
+            _ctx.check_hostname = False
+            _ctx.verify_mode = _ssl.CERT_NONE
+            with _ur.urlopen(req, timeout=timeout, context=_ctx) as r:
+                return {
+                    "status_code": r.status,
+                    "ok": r.status < 400,
+                    "body": r.read().decode(),
+                }
+        except Exception as exc:
+            return {"status_code": 0, "ok": False, "body": str(exc)}
+
+    def _http_get(
+        self,
+        url: str,
+        token: str = "",
+        timeout: int = 15,
+        extra_headers: Optional[Dict[str, str]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Make authenticated HTTP GET to a banking rail endpoint.
+
+        Returns: {status_code: int, ok: bool, body: str}
+        NEVER raises — errors returned in body field.
+        """
+        import os as _os
+        import uuid as _uuid
+        headers: Dict[str, str] = {
+            "X-Sovereign-Version": "7.7.7",
+            "X-Request-Id": str(_uuid.uuid4()),
+        }
+        bearer = token or _os.environ.get("SUPERADMIN_JWT_TOKEN", "")
+        if bearer:
+            headers["Authorization"] = f"Bearer {bearer}"
+        if extra_headers:
+            headers.update(extra_headers)
+        try:
+            import requests as _req
+            r = _req.get(url, headers=headers, timeout=timeout, verify=False)
+            return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
+        except Exception:
+            pass
+        try:
+            import ssl as _ssl
+            import urllib.request as _ur
+            req = _ur.Request(url, headers=headers, method="GET")
+            _ctx = _ssl.create_default_context()
+            _ctx.check_hostname = False
+            _ctx.verify_mode = _ssl.CERT_NONE
+            with _ur.urlopen(req, timeout=timeout, context=_ctx) as r:
+                return {
+                    "status_code": r.status,
+                    "ok": r.status < 400,
+                    "body": r.read().decode(),
+                }
+        except Exception as exc:
+            return {"status_code": 0, "ok": False, "body": str(exc)}
+
+    def _http_post_form(
+        self,
+        url: str,
+        form_data: Dict[str, str],
+        timeout: int = 10,
+    ) -> Dict[str, Any]:
+        """
+        POST application/x-www-form-urlencoded (for OAuth2 token endpoints).
+
+        Returns: {status_code: int, ok: bool, body: str}
+        NEVER raises.
+        """
+        import urllib.parse as _up
+        encoded = _up.urlencode(form_data).encode()
+        headers: Dict[str, str] = {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-Sovereign-Version": "7.7.7",
+        }
+        try:
+            import requests as _req
+            r = _req.post(url, data=form_data, headers=headers, timeout=timeout, verify=False)
+            return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
+        except Exception:
+            pass
+        try:
+            import ssl as _ssl
+            import urllib.request as _ur
+            req = _ur.Request(url, data=encoded, headers=headers, method="POST")
+            _ctx = _ssl.create_default_context()
+            _ctx.check_hostname = False
+            _ctx.verify_mode = _ssl.CERT_NONE
+            with _ur.urlopen(req, timeout=timeout, context=_ctx) as r:
+                return {
+                    "status_code": r.status,
+                    "ok": r.status < 400,
+                    "body": r.read().decode(),
+                }
+        except Exception as exc:
+            return {"status_code": 0, "ok": False, "body": str(exc)}
+
     def health_check(self) -> Dict[str, Any]:
         """Check health/connectivity of this connector."""
         return {

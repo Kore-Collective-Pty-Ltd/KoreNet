@@ -6,6 +6,9 @@ Combines all KoreNet APIs into a unified service
 import asyncio
 import json
 import logging
+import os
+from urllib import error as urllib_error
+from urllib import request as urllib_request
 from datetime import datetime, timezone
 from decimal import Decimal
 from enum import Enum
@@ -54,7 +57,9 @@ app.add_middleware(
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(
     TrustedHostMiddleware,
-    allowed_hosts=["api.korenet.cloud", "gateway.korenet.cloud", "localhost"],
+    allowed_hosts=["api.korenet.cloud", "gateway.korenet.cloud"]
+    if is_production_environment()
+    else ["api.korenet.cloud", "gateway.korenet.cloud", "localhost"],
 )
 
 # Service configuration
@@ -81,7 +86,7 @@ SERVICES = {
     },
 }
 
-# Global stores for demo purposes
+# Global stores reserved for non-production diagnostics only.
 global_store = {
     "transactions": {},
     "settlements": {},
@@ -92,9 +97,59 @@ global_store = {
 }
 
 
+def is_production_environment() -> bool:
+    environment = (os.getenv("ENVIRONMENT") or os.getenv("KORENET_ENVIRONMENT") or "").strip().lower()
+    return environment == "production"
+
+
+def require_configured_backend(feature: str) -> None:
+    if is_production_environment():
+        raise HTTPException(
+            status_code=503,
+            detail=f"{feature} requires a configured sovereign production backend and is fail-closed until wired.",
+        )
+
+
+def require_nonlocal_managed_backends() -> None:
+    if not is_production_environment():
+        return
+
+    candidates = [
+        os.getenv("REDIS_CONNECTION_STRING", ""),
+        os.getenv("REDIS_CONNECTIONSTRING", ""),
+        os.getenv("POSTGRES_CONNECTION_STRING", ""),
+        os.getenv("POSTGRES_URL", ""),
+        os.getenv("RABBITMQ_CONNECTIONSTRING", ""),
+        os.getenv("RABBITMQ_URL", ""),
+    ]
+    local_markers = ("localhost", "127.0.0.1", "::1", "host.docker.internal", "rabbitmq", "fabric-data")
+
+    for candidate in candidates:
+        lowered = candidate.lower()
+        if lowered and any(marker in lowered for marker in local_markers):
+            raise HTTPException(
+                status_code=503,
+                detail="Production gateway configuration rejects local Redis, Postgres, and RabbitMQ endpoints.",
+            )
+
+
+async def fetch_json(url: str, timeout_seconds: float = 5.0) -> Dict[str, Any]:
+    def _load() -> Dict[str, Any]:
+        req = urllib_request.Request(url, headers={"Accept": "application/json"})
+        with urllib_request.urlopen(req, timeout=timeout_seconds) as response:
+            body = response.read().decode("utf-8")
+            if not body:
+                return {}
+            parsed = json.loads(body)
+            return parsed if isinstance(parsed, dict) else {"data": parsed}
+
+    return await asyncio.to_thread(_load)
+
+
 # Authentication
 async def verify_unified_auth(authorization: Optional[str] = Header(None)):
     """Unified authentication for all services"""
+    require_nonlocal_managed_backends()
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(
             status_code=401, detail="Missing or invalid authorization header"
@@ -102,7 +157,13 @@ async def verify_unified_auth(authorization: Optional[str] = Header(None)):
 
     token = authorization.split("Bearer ")[1]
 
-    # Validate token (simplified for demo)
+    if is_production_environment():
+        raise HTTPException(
+            status_code=503,
+            detail="Unified gateway authentication is fail-closed in production until a sovereign auth backend is configured.",
+        )
+
+    # Validate token (development-only demo tokens)
     valid_tokens = {
         "korenet_unified_token_123": {
             "user_id": "user_001",
@@ -194,32 +255,13 @@ async def check_service_health(
     start_time = time.time()
 
     try:
+        base_url = service_config["base_url"].rstrip("/")
+        health_endpoint = service_config["health_endpoint"]
+        payload = await fetch_json(f"{base_url}{health_endpoint}")
 
-        import os
-
-        is_production = (
-            os.getenv("ENVIRONMENT").lower() == "production"
-            or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
-        )
-
-        if is_production:
-            raise RuntimeError(
-                f"Mock health check for {service_name} is not allowed in production. "
-                "Configure real service health endpoints. "
-                "Set ENVIRONMENT=development to enable mock health checks for testing."
-            )
-
-        # Development/test health check - NOT FOR PRODUCTION USE
-        await asyncio.sleep(0.01)
-
-        # Development/test version data - NOT FOR PRODUCTION USE
-        status = "healthy"
-        version = {
-            "korenet": "v2024.1",
-            "korenow": "v2024.1",
-            "vaults": "v3.2.1",
-            "sentinel": "v4.1.0",
-        }.get(service_name, "v1.0.0")
+        raw_status = str(payload.get("status") or payload.get("gateway_status") or "healthy").lower()
+        status = raw_status if raw_status in {"healthy", "degraded", "unhealthy"} else "healthy"
+        version = str(payload.get("version") or payload.get("service_version") or "unknown")
 
         response_time = (time.time() - start_time) * 1000
 
@@ -231,6 +273,15 @@ async def check_service_health(
             version=version,
         )
 
+    except (urllib_error.URLError, urllib_error.HTTPError, TimeoutError, json.JSONDecodeError) as e:
+        logger.error(f"Health check failed for {service_name}: {e}")
+        return ServiceHealthStatus(
+            service=service_name,
+            status="unhealthy",
+            response_time_ms=(time.time() - start_time) * 1000,
+            last_check=datetime.now(timezone.utc),
+            version="unreachable",
+        )
     except Exception as e:
         logger.error(f"Health check failed for {service_name}: {e}")
         return ServiceHealthStatus(
@@ -246,6 +297,7 @@ async def cross_service_transaction(
     request: UnifiedTransactionRequest, auth: Dict
 ) -> Dict:
     """Execute transaction across multiple services"""
+    require_configured_backend("Unified transaction orchestration")
     transaction_id = str(uuid4())
     results = {}
 
@@ -388,6 +440,7 @@ async def get_unified_transaction_status(
     transaction_id: str, auth: Dict = Depends(verify_unified_auth)
 ):
     """Get status of unified transaction"""
+    require_configured_backend("Unified transaction status store")
 
     if transaction_id not in global_store["transactions"]:
         raise HTTPException(status_code=404, detail="Transaction not found")
@@ -457,72 +510,11 @@ async def execute_service_search(
     sample results for integration testing only.
     """
 
-    import os
-
-    is_production = (
-        os.getenv("ENVIRONMENT").lower() == "production"
-        or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
+    _ = query
+    _ = filters
+    raise RuntimeError(
+        f"Cross-service search backend is not configured for {service}. Refusing mock or placeholder results."
     )
-
-    if is_production:
-        raise RuntimeError(
-            f"Mock search results for {service} are not allowed in production. "
-            "Configure real service search endpoints. "
-            "Set ENVIRONMENT=development to enable mock search for testing."
-        )
-
-    # Development/test search - NOT FOR PRODUCTION USE
-    await asyncio.sleep(0.01)
-
-    # Development/test search results - NOT FOR PRODUCTION USE
-    mock_results = {
-        "korenet": [
-            SearchResult(
-                service="korenet",
-                entity_type="payment",
-                entity_id="pay_123",
-                title="Payment Transaction",
-                description=f"Payment matching query: {query}",
-                relevance_score=0.95,
-                metadata={"amount": "1000.00", "currency": "USD"},
-            )
-        ],
-        "korenow": [
-            SearchResult(
-                service="korenow",
-                entity_type="message",
-                entity_id="msg_456",
-                title="Financial Message",
-                description=f"Message related to: {query}",
-                relevance_score=0.87,
-                metadata={"message_type": "pacs.008", "status": "delivered"},
-            )
-        ],
-        "vaults": [
-            SearchResult(
-                service="vaults",
-                entity_type="vault",
-                entity_id="vault_789",
-                title="Secure Vault",
-                description=f"Vault containing assets related to: {query}",
-                relevance_score=0.82,
-                metadata={"vault_type": "institutional", "asset_count": 5},
-            )
-        ],
-        "sentinel": [
-            SearchResult(
-                service="sentinel",
-                entity_type="alert",
-                entity_id="alert_012",
-                title="Security Alert",
-                description=f"Security event matching: {query}",
-                relevance_score=0.78,
-                metadata={"severity": "medium", "category": "fraud"},
-            )
-        ],
-    }
-
-    return mock_results.get(service, [])
 
 
 @app.get("/services")
@@ -560,59 +552,21 @@ async def get_analytics_dashboard(auth: Dict = Depends(verify_unified_auth)):
             status_code=403, detail="Insufficient permissions for analytics"
         )
 
-    import os
-
-    is_production = (
-        os.getenv("ENVIRONMENT").lower() == "production"
-        or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
-    )
-
-    if is_production:
-        raise HTTPException(
-            status_code=503,
-            detail="Mock analytics data is not allowed in production. Configure real analytics service.",
-        )
-
-    # Development/test analytics data - NOT FOR PRODUCTION USE
-    import random
-
-    dashboard_data = {
-        "timestamp": datetime.now(timezone.utc),
-        "overview": {
-            "total_transactions": random.randint(1000, 10000),
-            "active_vaults": random.randint(100, 500),
-            "security_alerts": random.randint(0, 20),
-            "messages_processed": random.randint(5000, 50000),
-        },
-        "performance": {
-            "average_response_time": round(random.uniform(50, 200), 2),
-            "success_rate": round(random.uniform(0.95, 0.999), 3),
-            "throughput_tps": round(random.uniform(100, 1000), 2),
-        },
-        "security": {
-            "threats_detected": random.randint(0, 10),
-            "compliance_score": round(random.uniform(0.85, 1.0), 3),
-            "risk_score": round(random.uniform(0.1, 0.5), 3),
-        },
-        "services": {},
-    }
-
-    # Add per-service metrics
-    for service_name in SERVICES:
-        if service_name in auth["services"]:
-            dashboard_data["services"][service_name] = {
-                "requests_24h": random.randint(100, 1000),
-                "errors": random.randint(0, 5),
-                "response_time": round(random.uniform(20, 100), 2),
-            }
-
-    return dashboard_data
+    require_configured_backend("Unified analytics dashboard")
+    return {}
 
 
 # Background tasks
 async def process_transaction_notifications(transaction_id: str, results: Dict):
     """Background task to process transaction notifications"""
     await asyncio.sleep(1)
+
+    if is_production_environment():
+        logger.warning(
+            "Skipping in-memory notification completion for %s because production requires a real transaction state backend",
+            transaction_id,
+        )
+        return
 
     # Update transaction status
     if transaction_id in global_store["transactions"]:

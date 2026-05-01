@@ -2,10 +2,11 @@
 pragma solidity ^0.8.20;
 
 import "@openzeppelin/contracts/access/AccessControl.sol";
-import "@openzeppelin/contracts/utils/Pausable.sol";
-import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/security/Pausable.sol";
+import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
 
 import "./ReserveAttestationRegistry.sol";
+import "./DissolutionClaimRegistry.sol";
 
 /**
  * @dev Minimal mint/burn interface that MonetaryLayerV2 drives.
@@ -26,6 +27,16 @@ interface IControllableToken {
     ) external;
 
     function totalSupply() external view returns (uint256);
+
+    function decimals() external view returns (uint8);
+}
+
+interface ILegacyFiatToken {
+    function burn(
+        address from,
+        uint256 amount,
+        string memory reason
+    ) external;
 
     function decimals() external view returns (uint8);
 }
@@ -56,6 +67,13 @@ contract MonetaryLayerV2 is AccessControl, Pausable, ReentrancyGuard {
     IControllableToken public immutable m1; // KoreStable v2
     IControllableToken public immutable m2; // KoreSovereign v2
     ReserveAttestationRegistry public immutable reserves;
+    DissolutionClaimRegistry public dissolutionClaims;
+
+    /// @notice optional legacy fiat M1 token accepted for cut-over burns.
+    ILegacyFiatToken public legacyM1Fiat;
+
+    /// @notice optional legacy fiat M0 token accepted for retirement burns.
+    ILegacyFiatToken public legacyM0Fiat;
 
     /// @notice outstanding M1 principal tracked by the controller (USD-6).
     uint256 public outstandingM1Usd6;
@@ -66,6 +84,21 @@ contract MonetaryLayerV2 is AccessControl, Pausable, ReentrancyGuard {
     /// @notice basis-points over-collateralization required before M1 mint.
     ///         e.g. 10500 = 105% (5% over-collateral buffer).
     uint16 public collateralizationBps;
+
+    /// @notice cumulative legacy fiat M1 dissolved into new KoreStable v2.
+    uint256 public dissolvedLegacyM1Usd6;
+
+    /// @notice cumulative legacy fiat M1 retired directly into M0 accounting.
+    uint256 public retiredLegacyM1ToM0Usd6;
+
+    /// @notice cumulative legacy fiat M0 retired via explicit burn.
+    uint256 public retiredLegacyM0Usd6;
+
+    /// @notice cumulative audited dissolution claims minted into KoreStable.
+    uint256 public dissolvedClaimsToM1Usd6;
+
+    /// @notice cumulative audited dissolution claims retired into M0 layer.
+    uint256 public dissolvedClaimsToM0Usd6;
 
     event M1Minted(
         address indexed to,
@@ -89,6 +122,46 @@ contract MonetaryLayerV2 is AccessControl, Pausable, ReentrancyGuard {
         address indexed from,
         uint256 amountUsd6,
         uint256 outstandingM2Usd6,
+        string reason
+    );
+    event LegacyFiatTokensConfigured(
+        address indexed legacyM1Fiat,
+        address indexed legacyM0Fiat
+    );
+    event DissolutionClaimRegistryConfigured(address indexed registry);
+    event LegacyM1DissolvedToKoreStable(
+        address indexed from,
+        address indexed to,
+        uint256 amountUsd6,
+        uint256 dissolvedLegacyM1Usd6,
+        uint256 outstandingM1Usd6,
+        string reason
+    );
+    event LegacyM1RetiredToM0(
+        address indexed from,
+        uint256 amountUsd6,
+        uint256 retiredLegacyM1ToM0Usd6,
+        string reason
+    );
+    event LegacyM0Retired(
+        address indexed from,
+        uint256 amountUsd6,
+        uint256 retiredLegacyM0Usd6,
+        string reason
+    );
+    event DissolutionClaimMintedToKoreStable(
+        bytes32 indexed claimId,
+        address indexed beneficiary,
+        uint256 amountUsd6,
+        uint256 dissolvedClaimsToM1Usd6,
+        uint256 outstandingM1Usd6,
+        string reason
+    );
+    event DissolutionClaimRetiredToM0(
+        bytes32 indexed claimId,
+        address indexed beneficiary,
+        uint256 amountUsd6,
+        uint256 dissolvedClaimsToM0Usd6,
         string reason
     );
     event CollateralizationUpdated(uint16 oldBps, uint16 newBps);
@@ -133,6 +206,26 @@ contract MonetaryLayerV2 is AccessControl, Pausable, ReentrancyGuard {
         require(newBps >= 10000, "MonetaryLayerV2: <100%");
         emit CollateralizationUpdated(collateralizationBps, newBps);
         collateralizationBps = newBps;
+    }
+
+    function setLegacyFiatTokens(
+        ILegacyFiatToken legacyM1Token,
+        ILegacyFiatToken legacyM0Token
+    ) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        legacyM1Fiat = legacyM1Token;
+        legacyM0Fiat = legacyM0Token;
+        emit LegacyFiatTokensConfigured(
+            address(legacyM1Token),
+            address(legacyM0Token)
+        );
+    }
+
+    function setDissolutionClaimRegistry(DissolutionClaimRegistry registry)
+        external
+        onlyRole(DEFAULT_ADMIN_ROLE)
+    {
+        dissolutionClaims = registry;
+        emit DissolutionClaimRegistryConfigured(address(registry));
     }
 
     function pause() external onlyRole(PAUSER_ROLE) {
@@ -183,6 +276,147 @@ contract MonetaryLayerV2 is AccessControl, Pausable, ReentrancyGuard {
         outstandingM1Usd6 -= amountUsd6;
         m1.burn(from, _toTokenUnits(m1, amountUsd6), reason);
         emit M1Burned(from, amountUsd6, outstandingM1Usd6, reason);
+    }
+
+    function dissolveLegacyM1ToKoreStable(
+        address from,
+        address to,
+        uint256 amountUsd6,
+        string calldata reason
+    ) external whenNotPaused nonReentrant onlyRole(TREASURY_ROLE) {
+        require(address(legacyM1Fiat) != address(0), "MonetaryLayerV2: legacy M1 not configured");
+        require(from != address(0), "MonetaryLayerV2: from=0");
+        require(to != address(0), "MonetaryLayerV2: to=0");
+        require(amountUsd6 > 0, "MonetaryLayerV2: amount=0");
+
+        uint256 requiredReserveUsd6 = _applyCollateralBps(
+            outstandingM1Usd6 + amountUsd6 + outstandingM2Usd6
+        );
+        require(
+            requiredReserveUsd6 <= reserves.totalActiveValueUsd6(),
+            "MonetaryLayerV2: insufficient reserve for M1 mint"
+        );
+
+        legacyM1Fiat.burn(from, _toLegacyTokenUnits(legacyM1Fiat, amountUsd6), reason);
+
+        outstandingM1Usd6 += amountUsd6;
+        dissolvedLegacyM1Usd6 += amountUsd6;
+        m1.mint(to, _toTokenUnits(m1, amountUsd6), reason);
+
+        emit LegacyM1DissolvedToKoreStable(
+            from,
+            to,
+            amountUsd6,
+            dissolvedLegacyM1Usd6,
+            outstandingM1Usd6,
+            reason
+        );
+        emit M1Minted(to, amountUsd6, outstandingM1Usd6, reason);
+    }
+
+    function retireLegacyM1ToM0(
+        address from,
+        uint256 amountUsd6,
+        string calldata reason
+    ) external whenNotPaused nonReentrant onlyRole(TREASURY_ROLE) {
+        require(address(legacyM1Fiat) != address(0), "MonetaryLayerV2: legacy M1 not configured");
+        require(from != address(0), "MonetaryLayerV2: from=0");
+        require(amountUsd6 > 0, "MonetaryLayerV2: amount=0");
+
+        legacyM1Fiat.burn(from, _toLegacyTokenUnits(legacyM1Fiat, amountUsd6), reason);
+        retiredLegacyM1ToM0Usd6 += amountUsd6;
+
+        emit LegacyM1RetiredToM0(
+            from,
+            amountUsd6,
+            retiredLegacyM1ToM0Usd6,
+            reason
+        );
+    }
+
+    function retireLegacyM0(
+        address from,
+        uint256 amountUsd6,
+        string calldata reason
+    ) external whenNotPaused nonReentrant onlyRole(TREASURY_ROLE) {
+        require(address(legacyM0Fiat) != address(0), "MonetaryLayerV2: legacy M0 not configured");
+        require(from != address(0), "MonetaryLayerV2: from=0");
+        require(amountUsd6 > 0, "MonetaryLayerV2: amount=0");
+
+        legacyM0Fiat.burn(from, _toLegacyTokenUnits(legacyM0Fiat, amountUsd6), reason);
+        retiredLegacyM0Usd6 += amountUsd6;
+
+        emit LegacyM0Retired(
+            from,
+            amountUsd6,
+            retiredLegacyM0Usd6,
+            reason
+        );
+    }
+
+    function dissolveClaimToKoreStable(
+        bytes32 claimId,
+        address to,
+        string calldata reason
+    ) external whenNotPaused nonReentrant onlyRole(TREASURY_ROLE) {
+        require(address(dissolutionClaims) != address(0), "MonetaryLayerV2: dissolution registry not configured");
+        require(to != address(0), "MonetaryLayerV2: to=0");
+
+        bytes32 consumeRef = keccak256(
+            abi.encodePacked("CLAIM_TO_M1", claimId, to, reason)
+        );
+        DissolutionClaimRegistry.Claim memory claim =
+            dissolutionClaims.consumeClaim(claimId, consumeRef);
+        require(claim.beneficiary == to, "MonetaryLayerV2: beneficiary mismatch");
+
+        uint256 amountUsd6 = claim.amountUsd6;
+        uint256 requiredReserveUsd6 = _applyCollateralBps(
+            outstandingM1Usd6 + amountUsd6 + outstandingM2Usd6
+        );
+        require(
+            requiredReserveUsd6 <= reserves.totalActiveValueUsd6(),
+            "MonetaryLayerV2: insufficient reserve for M1 mint"
+        );
+
+        outstandingM1Usd6 += amountUsd6;
+        dissolvedClaimsToM1Usd6 += amountUsd6;
+        m1.mint(to, _toTokenUnits(m1, amountUsd6), reason);
+
+        emit DissolutionClaimMintedToKoreStable(
+            claimId,
+            to,
+            amountUsd6,
+            dissolvedClaimsToM1Usd6,
+            outstandingM1Usd6,
+            reason
+        );
+        emit M1Minted(to, amountUsd6, outstandingM1Usd6, reason);
+    }
+
+    function dissolveClaimToM0(
+        bytes32 claimId,
+        address beneficiary,
+        string calldata reason
+    ) external whenNotPaused nonReentrant onlyRole(TREASURY_ROLE) {
+        require(address(dissolutionClaims) != address(0), "MonetaryLayerV2: dissolution registry not configured");
+        require(beneficiary != address(0), "MonetaryLayerV2: beneficiary=0");
+
+        bytes32 consumeRef = keccak256(
+            abi.encodePacked("CLAIM_TO_M0", claimId, beneficiary, reason)
+        );
+        DissolutionClaimRegistry.Claim memory claim =
+            dissolutionClaims.consumeClaim(claimId, consumeRef);
+        require(claim.beneficiary == beneficiary, "MonetaryLayerV2: beneficiary mismatch");
+
+        dissolvedClaimsToM0Usd6 += claim.amountUsd6;
+
+        emit DissolutionClaimRetiredToM0(
+            claimId,
+            beneficiary,
+            claim.amountUsd6,
+            dissolvedClaimsToM0Usd6,
+            reason
+        );
     }
 
     // ------------------------------------------------------------------
@@ -263,6 +497,21 @@ contract MonetaryLayerV2 is AccessControl, Pausable, ReentrancyGuard {
         // (e.g. decimals=0..5). The shipped M1/M2 both use decimals=6 so
         // the branch is unreachable today; it is kept for forward-compat
         // but should be audited before bonding any sub-6-decimal token.
+        uint8 d = token.decimals();
+        if (d == 6) {
+            return amountUsd6;
+        }
+        if (d > 6) {
+            return amountUsd6 * (10 ** (d - 6));
+        }
+        return amountUsd6 / (10 ** (6 - d));
+    }
+
+    function _toLegacyTokenUnits(ILegacyFiatToken token, uint256 amountUsd6)
+        internal
+        view
+        returns (uint256)
+    {
         uint8 d = token.decimals();
         if (d == 6) {
             return amountUsd6;

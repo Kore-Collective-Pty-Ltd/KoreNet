@@ -12,7 +12,7 @@ TRANSFER DETAILS:
 - Beneficiary: Capiteus Pty Ltd
 - Account: 1051305969
 - Bank: Capitec Business (CABLZAJJ)
-- Branch: 450105 (Horizon)
+- Branch: 470010 (Universal)
 - Account Type: Current Account
 - Settlement: T+0 via SAMOS RTGS
 - Message Format: ISO 20022 MX (pacs.008.001.08, NON-SEPA)
@@ -94,12 +94,14 @@ KORENET_PROD_TOKEN = os.getenv(
 )
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
-    os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")),
+    os.getenv(
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+    ),
 )
 if not LICK_HMAC_SECRET:
-    LICK_HMAC_SECRET = os.getenv("JWT_SECRET", "")
+    LICK_HMAC_SECRET = os.environ["JWT_SECRET"]
 JWT_SECRET = os.getenv(
-    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", "fallback-jwt-secret")
+    "KORENET_JWT_SECRET", os.environ["JWT_SECRET"]
 )
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
@@ -140,7 +142,7 @@ BENEFICIARY_ACCOUNT = {
     "accountNumber": "1051305969",
     "bankName": "Capitec Bank Limited",
     "swiftCode": "CABLZAJJ",
-    "branchCode": "450105",
+    "branchCode": "470010",
     "branchName": "Horizon",
     "bankAddress": "1 Quantum Street, Techno Park, Stellenbosch, 7600, South Africa",
     "accountType": "Current Account",
@@ -364,7 +366,7 @@ def submit_to_production_rail(self, payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "korenet-default-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
@@ -563,7 +565,7 @@ def generate_jwt_token_manual() -> str:
 def get_lick_hmac_secret() -> str:
     """Get LICK HMAC secret from environment"""
     secret = os.getenv("LICK_HMAC_SECRET") or os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     )
     if not secret:
         secret = JWT_SECRET
@@ -2177,7 +2179,7 @@ def main():
     print(f"Beneficiary: Capiteus Pty Ltd")
     print(f"Account: 1051305969")
     print(f"Bank: Capitec Bank Limited (CABLZAJJ)")
-    print(f"Branch: 450105 (Horizon)")
+    print(f"Branch: 470010 (Universal)")
     print(f"Amount: R4,000,000.00")
     print(f"Format: ISO 20022 MX (pacs.008, NON-SEPA)")
     print(f"Settlement: T+0 via SAMOS RTGS")

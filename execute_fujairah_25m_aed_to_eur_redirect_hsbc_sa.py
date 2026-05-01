@@ -106,9 +106,11 @@ class FujairahAEDtoEURRedirectWorkflow:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
         self.jwt_token = os.getenv("JWT_BEARER", "")
-        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+        self.lick_key = os.getenv(
+            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+        )
         if not self.lick_key:
-            self = os.getenv("JWT_SECRET", "")
+            self = os.environ["JWT_SECRET"]
         self.user_email = "bryan@korenet.cloud"
         self.marjorie_config = get_marjorie_vault_config()
 

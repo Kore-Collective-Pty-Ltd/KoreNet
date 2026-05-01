@@ -762,7 +762,7 @@ def get_lick_headers(method="GET", path="/", body=""):
 
 def get_production_jwt_token():
     """Generate production JWT token"""
-    secret = os.getenv("JWT_SECRET", "kore-jwt-secret-2024")
+    secret = os.environ["JWT_SECRET"]
     payload = {
         "sub": "treasury-admin",
         "name": "Bryan Wayne Maiden",

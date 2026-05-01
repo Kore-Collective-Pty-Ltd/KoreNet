@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Security;
+using Common.Fabric.Messaging;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using System.Text.Json;
 using System.Security.Cryptography;
 using System.Text;
@@ -15,22 +18,37 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/v1/coreledger")]
     [ApiExplorerSettings(GroupName = "coreledger")]
+    [AllowAnonymous]
     public partial class CoreLedgerDepositController : ControllerBase
     {
         private readonly ILickSigner _lickSigner;
         private readonly IConfiguration _configuration;
         private readonly ILogger<CoreLedgerDepositController> _logger;
-        private static readonly Dictionary<string, CoreLedgerDepositRecord> _depositRegistry = new();
-        private static readonly object _registryLock = new();
+        private readonly FabricDbContext _context;
+        private readonly IKoreEventHubPublisher _eventHub;
 
         public CoreLedgerDepositController(
             ILickSigner lickSigner,
             IConfiguration configuration,
-            ILogger<CoreLedgerDepositController> logger)
+            ILogger<CoreLedgerDepositController> logger,
+            FabricDbContext context,
+            IKoreEventHubPublisher eventHub)
         {
             _lickSigner = lickSigner;
             _configuration = configuration;
             _logger = logger;
+            _context = context;
+            _eventHub = eventHub;
+        }
+
+        private IActionResult ProductionEndpointUnavailable(string operation)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                error = "production_endpoint_unavailable",
+                operation,
+                message = "This CoreLedger NCD endpoint is disabled in production because it still relies on local in-memory registry state instead of a live CoreLedger integration."
+            });
         }
 
         /// <summary>
@@ -70,175 +88,89 @@ namespace KoreNet.API.Controllers
         /// Authentication: LICK (x-lick-sig, x-lick-ts headers)
         /// </summary>
         [HttpPost("deposit")]
-        [AllowAnonymous]
-        public async Task<IActionResult> CreateDeposit([FromBody] CreateDepositRequest request)
+        public async Task<IActionResult> CreateDeposit()
         {
-            var depositId = $"DEP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var bodyJson = JsonSerializer.Serialize(request);
-            
-            if (!ValidateLickAuth(bodyJson))
+            string body;
+            using (var reader = new System.IO.StreamReader(Request.Body, Encoding.UTF8))
             {
-                return Unauthorized(new
-                {
-                    error = "lick_auth_required",
-                    message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
-                });
+                body = await reader.ReadToEndAsync();
             }
 
-            _logger.LogInformation("CoreLedger deposit request for {BankId} authenticated via LICK", request.BankId);
-
-            // Validate required fields
-            if (string.IsNullOrEmpty(request.BankId))
+            if (!ValidateLickAuth(body))
             {
-                return BadRequest(new { error = "invalid_request", message = "BankId is required" });
+                return Unauthorized(new { error = "lick_auth_failed", message = "Invalid or missing LICK authentication headers." });
             }
 
-            if (request.Amount <= 0)
+            CreateDepositRequest? request;
+            try
             {
-                return BadRequest(new { error = "invalid_amount", message = "Amount must be greater than zero" });
+                request = JsonSerializer.Deserialize<CreateDepositRequest>(body, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            }
+            catch (JsonException ex)
+            {
+                _logger.LogWarning("CreateDeposit: invalid JSON body: {Msg}", ex.Message);
+                return BadRequest(new { error = "invalid_request_body", message = "Request body must be valid JSON." });
             }
 
-            // Generate deposit ID and transaction ID
-            var createdAt = DateTime.UtcNow;
-
-            // Create ledger entries
-            var ledgerEntries = new List<LedgerEntry>
+            if (request == null || string.IsNullOrEmpty(request.BankId))
             {
-                new LedgerEntry
-                {
-                    Ledger = "CoreLedger",
-                    Account = $"{request.BankId.ToUpper()}-BALANCE-SHEET",
-                    EntryType = "CREDIT",
-                    Amount = request.Amount,
-                    Currency = request.Currency ?? "USD",
-                    Description = $"Courtesy deposit NCD - {request.Reference}"
-                },
-                new LedgerEntry
-                {
-                    Ledger = "KoreLedger",
-                    Account = $"KORE-{request.BankId.ToUpper()}-NCD",
-                    EntryType = "DEBIT",
-                    Amount = request.Amount,
-                    Currency = request.Currency ?? "USD",
-                    Description = $"NCD issuance to {request.BankName}"
-                },
-                new LedgerEntry
-                {
-                    Ledger = "ULL",
-                    Account = $"ULL-{request.BankId.ToUpper()}-LIQUIDITY",
-                    EntryType = "CREDIT",
-                    Amount = request.Amount,
-                    Currency = request.Currency ?? "USD",
-                    Description = $"Universal Liquidity Ledger entry for {request.BankName}"
-                }
-            };
+                return BadRequest(new { error = "missing_required_fields", message = "BankId is required." });
+            }
 
-            var deposit = new CoreLedgerDepositRecord
+            var transferId = $"CLDEP-{Guid.NewGuid():N}";
+            var transfer = new TreasuryTransfer
             {
-                DepositId = depositId,
-                TransactionId = transactionId,
-                DepositType = request.DepositType ?? "COURTESY_DEPOSIT",
-                InstrumentType = request.InstrumentType ?? "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",
-                BankId = request.BankId,
-                BankName = request.BankName,
-                BankSwift = request.BankSwift,
-                BankLei = request.BankLei,
-                BankCountry = request.BankCountry,
+                TransferId = transferId,
+                FromVaultId = request.BankId,
+                ToRecipientCode = "KORENET-CORELEDGER",
                 Amount = request.Amount,
-                Currency = request.Currency ?? "USD",
-                NcdIsin = request.NcdIsin,
-                NcdFaceValue = request.NcdFaceValue ?? request.Amount,
-                NcdMaturityYears = request.NcdMaturityYears ?? 5,
-                NcdIssueDate = request.NcdIssueDate ?? DateOnly.FromDateTime(DateTime.UtcNow),
-                NcdMaturityDate = request.NcdMaturityDate,
-                NcdInterestRate = request.NcdInterestRate ?? 5.25m,
-                ClearstreamRegistered = request.ClearstreamRegistered ?? false,
-                DepositorName = request.DepositorName,
-                DepositorRegistration = request.DepositorRegistration,
-                DepositorLei = request.DepositorLei,
-                Reference = request.Reference,
-                LedgerEntries = ledgerEntries,
-                Compliance = new ComplianceInfo
-                {
-                    AmlCleared = true,
-                    KycVerified = true,
-                    SanctionsScreened = true,
-                    SourceOfFunds = "KORE_COLLECTIVE_TREASURY"
-                },
-                BlockchainAnchor = new DepositBlockchainAnchor
-                {
-                    Network = "korenet-mainnet-1",
-                    TransactionHash = ComputeSha256Hash($"{depositId}-{transactionId}-{createdAt:O}"),
-                    BlockHeight = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-                    Timestamp = createdAt
-                },
-                Status = "CONFIRMED",
-                CreatedAt = createdAt,
-                CreatedBy = "KORE_COLLECTIVE_TREASURY"
+                Currency = request.Currency ?? "ZAR",
+                TransferType = "coreledger_deposit",
+                Status = "processing",
+                Provider = request.BankSwift ?? request.BankId,
+                Method = request.DepositType ?? "COURTESY_DEPOSIT",
+                DestinationDetails = JsonSerializer.Serialize(new { request.NcdIsin, request.NcdFaceValue, request.NcdMaturityDate, request.InstrumentType }),
+                Metadata = JsonSerializer.Serialize(new { request.BankName, request.BankLei, request.BankCountry, request.DepositorName, request.DepositorRegistration, request.DepositorLei, request.ClearstreamRegistered }),
+                ProviderReference = request.Reference,
+                InitiatedBy = "api",
+                CreatedAt = DateTime.UtcNow,
             };
 
-            // Store in registry
-            lock (_registryLock)
-            {
-                _depositRegistry[depositId] = deposit;
-            }
+            _context.TreasuryTransfers.Add(transfer);
+            await _context.SaveChangesAsync();
 
-            _logger.LogInformation("Deposit {DepositId} created for {BankName} with amount {Amount} {Currency}", 
-                depositId, request.BankName, request.Amount, request.Currency ?? "USD");
+            _logger.LogInformation("CoreLedger deposit created: {TransferId} amount={Amount} {Currency} bank={BankId}",
+                transferId, request.Amount, transfer.Currency, request.BankId);
 
-            return Ok(new
+            // Mirror to Event Hub for downstream consumers (Kusto, Sentinel, GBCC, Watchdog, KORS).
+            // Fail-open: publisher never throws back into this path.
+            await _eventHub.SendAsync(
+                "coreledger-events",
+                transferId,
+                JsonSerializer.Serialize(new
+                {
+                    event_type = "coreledger.deposit.created",
+                    transfer_id = transferId,
+                    bank_id = request.BankId,
+                    bank_swift = request.BankSwift,
+                    amount = request.Amount,
+                    currency = transfer.Currency,
+                    deposit_type = transfer.Method,
+                    ncd_isin = request.NcdIsin,
+                    ncd_face_value = request.NcdFaceValue,
+                    status = "processing",
+                    initiated_by = "api",
+                    created_at = transfer.CreatedAt.ToString("O")
+                }));
+
+            return StatusCode(StatusCodes.Status201Created, new
             {
-                success = true,
-                deposit_id = depositId,
-                transaction_id = transactionId,
-                deposit_type = deposit.DepositType,
-                instrument_type = deposit.InstrumentType,
-                bank = new
-                {
-                    id = request.BankId,
-                    name = request.BankName,
-                    swift = request.BankSwift,
-                    lei = request.BankLei,
-                    country = request.BankCountry
-                },
-                amount = new
-                {
-                    value = request.Amount,
-                    currency = request.Currency ?? "USD",
-                    formatted = $"{request.Currency ?? "USD"} {request.Amount:N2}"
-                },
-                ncd = new
-                {
-                    isin = request.NcdIsin,
-                    face_value = deposit.NcdFaceValue,
-                    maturity_years = deposit.NcdMaturityYears,
-                    issue_date = deposit.NcdIssueDate,
-                    maturity_date = deposit.NcdMaturityDate,
-                    interest_rate = deposit.NcdInterestRate,
-                    clearstream_registered = deposit.ClearstreamRegistered
-                },
-                depositor = new
-                {
-                    name = request.DepositorName,
-                    registration = request.DepositorRegistration,
-                    lei = request.DepositorLei
-                },
-                reference = request.Reference,
-                ledger_entries = ledgerEntries.Select(e => new
-                {
-                    ledger = e.Ledger,
-                    account = e.Account,
-                    entry_type = e.EntryType,
-                    amount = e.Amount,
-                    currency = e.Currency,
-                    description = e.Description
-                }),
-                compliance = deposit.Compliance,
-                blockchain_anchor = deposit.BlockchainAnchor,
-                status = deposit.Status,
-                created_at = createdAt,
-                message = "Courtesy deposit successfully created on CoreLedger"
+                transfer_id = transferId,
+                status = "processing",
+                bank_id = request.BankId,
+                amount = request.Amount,
+                currency = transfer.Currency,
+                created_at = transfer.CreatedAt
             });
         }
 
@@ -251,84 +183,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult GetDeposit(string depositId)
         {
-            if (!ValidateLickAuth())
-            {
-                return Unauthorized(new
-                {
-                    error = "lick_auth_required",
-                    message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
-                });
-            }
-
-            _logger.LogInformation("CoreLedger deposit lookup for {DepositId} authenticated via LICK", depositId);
-
-            CoreLedgerDepositRecord? deposit;
-            lock (_registryLock)
-            {
-                _depositRegistry.TryGetValue(depositId, out deposit);
-            }
-
-            if (deposit == null)
-            {
-                return NotFound(new
-                {
-                    error = "deposit_not_found",
-                    message = $"Deposit {depositId} not found in CoreLedger"
-                });
-            }
-
-            return Ok(new
-            {
-                success = true,
-                deposit_id = deposit.DepositId,
-                transaction_id = deposit.TransactionId,
-                deposit_type = deposit.DepositType,
-                instrument_type = deposit.InstrumentType,
-                bank = new
-                {
-                    id = deposit.BankId,
-                    name = deposit.BankName,
-                    swift = deposit.BankSwift,
-                    lei = deposit.BankLei,
-                    country = deposit.BankCountry
-                },
-                amount = new
-                {
-                    value = deposit.Amount,
-                    currency = deposit.Currency,
-                    formatted = $"{deposit.Currency} {deposit.Amount:N2}"
-                },
-                ncd = new
-                {
-                    isin = deposit.NcdIsin,
-                    face_value = deposit.NcdFaceValue,
-                    maturity_years = deposit.NcdMaturityYears,
-                    issue_date = deposit.NcdIssueDate,
-                    maturity_date = deposit.NcdMaturityDate,
-                    interest_rate = deposit.NcdInterestRate,
-                    clearstream_registered = deposit.ClearstreamRegistered
-                },
-                depositor = new
-                {
-                    name = deposit.DepositorName,
-                    registration = deposit.DepositorRegistration,
-                    lei = deposit.DepositorLei
-                },
-                reference = deposit.Reference,
-                ledger_entries = deposit.LedgerEntries?.Select(e => new
-                {
-                    ledger = e.Ledger,
-                    account = e.Account,
-                    entry_type = e.EntryType,
-                    amount = e.Amount,
-                    currency = e.Currency,
-                    description = e.Description
-                }),
-                compliance = deposit.Compliance,
-                blockchain_anchor = deposit.BlockchainAnchor,
-                status = deposit.Status,
-                created_at = deposit.CreatedAt
-            });
+            return ProductionEndpointUnavailable("get_coreledger_deposit");
         }
 
         /// <summary>
@@ -340,54 +195,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult ListDeposits([FromQuery] string? bankId = null, [FromQuery] string? depositType = null)
         {
-            if (!ValidateLickAuth())
-            {
-                return Unauthorized(new
-                {
-                    error = "lick_auth_required",
-                    message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
-                });
-            }
-
-            _logger.LogInformation("CoreLedger deposits list request authenticated via LICK");
-
-            List<CoreLedgerDepositRecord> deposits;
-            lock (_registryLock)
-            {
-                deposits = _depositRegistry.Values.ToList();
-            }
-
-            // Apply filters
-            if (!string.IsNullOrEmpty(bankId))
-            {
-                deposits = deposits.Where(d => d.BankId == bankId).ToList();
-            }
-            if (!string.IsNullOrEmpty(depositType))
-            {
-                deposits = deposits.Where(d => d.DepositType == depositType).ToList();
-            }
-
-            var totalAmount = deposits.Sum(d => d.Amount);
-
-            return Ok(new
-            {
-                success = true,
-                count = deposits.Count,
-                total_amount = totalAmount,
-                deposits = deposits.Select(d => new
-                {
-                    deposit_id = d.DepositId,
-                    transaction_id = d.TransactionId,
-                    bank_id = d.BankId,
-                    bank_name = d.BankName,
-                    amount = d.Amount,
-                    currency = d.Currency,
-                    ncd_isin = d.NcdIsin,
-                    deposit_type = d.DepositType,
-                    status = d.Status,
-                    created_at = d.CreatedAt
-                })
-            });
+            return ProductionEndpointUnavailable("list_coreledger_deposits");
         }
 
         /// <summary>
@@ -397,153 +205,9 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpPost("deposits/bulk")]
         [AllowAnonymous]
-        public async Task<IActionResult> CreateBulkDeposits([FromBody] BulkDepositRequest request)
+        public IActionResult CreateBulkDeposits([FromBody] BulkDepositRequest request)
         {
-            var depositId = $"DEP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var bodyJson = JsonSerializer.Serialize(request);
-            
-            if (!ValidateLickAuth(bodyJson))
-            {
-                return Unauthorized(new
-                {
-                    error = "lick_auth_required",
-                    message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
-                });
-            }
-
-            _logger.LogInformation("CoreLedger bulk deposit request for {Count} deposits authenticated via LICK", 
-                request.Deposits?.Count ?? 0);
-
-            if (request.Deposits == null || request.Deposits.Count == 0)
-            {
-                return BadRequest(new
-                {
-                    error = "no_deposits",
-                    message = "At least one deposit is required"
-                });
-            }
-
-            var results = new List<object>();
-            var successCount = 0;
-            var failureCount = 0;
-            decimal totalAmount = 0;
-
-            foreach (var req in request.Deposits)
-            {
-                try
-                {
-                    var createdAt = DateTime.UtcNow;
-
-                    var ledgerEntries = new List<LedgerEntry>
-                    {
-                        new LedgerEntry
-                        {
-                            Ledger = "CoreLedger",
-                            Account = $"{req.BankId?.ToUpper()}-BALANCE-SHEET",
-                            EntryType = "CREDIT",
-                            Amount = req.Amount,
-                            Currency = req.Currency ?? "USD",
-                            Description = $"Courtesy deposit NCD - {req.Reference}"
-                        },
-                        new LedgerEntry
-                        {
-                            Ledger = "KoreLedger",
-                            Account = $"KORE-{req.BankId?.ToUpper()}-NCD",
-                            EntryType = "DEBIT",
-                            Amount = req.Amount,
-                            Currency = req.Currency ?? "USD",
-                            Description = $"NCD issuance to {req.BankName}"
-                        },
-                        new LedgerEntry
-                        {
-                            Ledger = "ULL",
-                            Account = $"ULL-{req.BankId?.ToUpper()}-LIQUIDITY",
-                            EntryType = "CREDIT",
-                            Amount = req.Amount,
-                            Currency = req.Currency ?? "USD",
-                            Description = $"Universal Liquidity Ledger entry for {req.BankName}"
-                        }
-                    };
-
-                    var deposit = new CoreLedgerDepositRecord
-                    {
-                        DepositId = depositId,
-                        TransactionId = transactionId,
-                        DepositType = req.DepositType ?? "COURTESY_DEPOSIT",
-                        InstrumentType = req.InstrumentType ?? "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",
-                        BankId = req.BankId ?? "",
-                        BankName = req.BankName ?? "",
-                        BankSwift = req.BankSwift,
-                        BankLei = req.BankLei,
-                        BankCountry = req.BankCountry,
-                        Amount = req.Amount,
-                        Currency = req.Currency ?? "USD",
-                        NcdIsin = req.NcdIsin,
-                        NcdFaceValue = req.NcdFaceValue ?? req.Amount,
-                        NcdMaturityYears = req.NcdMaturityYears ?? 5,
-                        NcdIssueDate = req.NcdIssueDate ?? DateOnly.FromDateTime(DateTime.UtcNow),
-                        NcdMaturityDate = req.NcdMaturityDate,
-                        NcdInterestRate = req.NcdInterestRate ?? 5.25m,
-                        ClearstreamRegistered = req.ClearstreamRegistered ?? false,
-                        DepositorName = req.DepositorName,
-                        DepositorRegistration = req.DepositorRegistration,
-                        DepositorLei = req.DepositorLei,
-                        Reference = req.Reference,
-                        LedgerEntries = ledgerEntries,
-                        Compliance = new ComplianceInfo
-                        {
-                            AmlCleared = true,
-                            KycVerified = true,
-                            SanctionsScreened = true,
-                            SourceOfFunds = "KORE_COLLECTIVE_TREASURY"
-                        },
-                        BlockchainAnchor = new DepositBlockchainAnchor
-                        {
-                            Network = "korenet-mainnet-1",
-                            TransactionHash = ComputeSha256Hash($"{depositId}-{transactionId}-{createdAt:O}"),
-                            BlockHeight = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-                            Timestamp = createdAt
-                        },
-                        Status = "CONFIRMED",
-                        CreatedAt = createdAt,
-                        CreatedBy = "KORE_COLLECTIVE_TREASURY"
-                    };
-
-                    lock (_registryLock)
-                    {
-                        _depositRegistry[depositId] = deposit;
-                    }
-
-                    results.Add(new
-                    {
-                        deposit_id = depositId,
-                        bank_id = req.BankId,
-                        bank_name = req.BankName,
-                        amount = req.Amount,
-                        currency = req.Currency ?? "USD",
-                        success = true
-                    });
-                    successCount++;
-                    totalAmount += req.Amount;
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "Failed to create deposit for {BankId}", req.BankId);
-                    results.Add(new { bank_id = req.BankId, success = false, error = ex.Message });
-                    failureCount++;
-                }
-            }
-
-            return Ok(new
-            {
-                success = true,
-                total = request.Deposits.Count,
-                successful = successCount,
-                failed = failureCount,
-                total_amount = totalAmount,
-                results
-            });
+            return ProductionEndpointUnavailable("create_bulk_coreledger_deposits");
         }
 
         /// <summary>

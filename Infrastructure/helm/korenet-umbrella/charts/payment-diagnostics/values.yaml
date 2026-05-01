@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/payment-diagnostics
   pullPolicy: Always
-  tag: 7.7.7
+  tag: 77.7.7
 imagePullSecrets:
 - name: acr-secret
 service:
@@ -36,7 +36,7 @@ ingress:
 resources:
   limits:
     cpu: 1000m
-    memory: 1Gi
+    memory: 4Gi
   requests:
     cpu: 500m
     memory: 512Mi

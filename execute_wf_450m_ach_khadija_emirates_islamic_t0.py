@@ -89,7 +89,9 @@ ULL_API_URL = f"{API_BASE_URL}/api/v1/ull"
 WF_API_BASE_URL = "https://api.wellsfargo.com"
 WF_ACH_API_URL = f"{WF_API_BASE_URL}/ach/v2/payments/direct-debits"
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
+)
 BEARER_TOKEN = os.getenv(
     "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
 ) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
@@ -321,9 +323,9 @@ def get_coreledger_server_time() -> float:
 def generate_lick_signature(payload_str: str, timestamp: int) -> str:
     if not LICK_HMAC_KEY:
         raise RuntimeError(
-            "KoreNet production enforcement: required credential 'LICK_HMAC_KEY' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+            "Production enforcement: LICK_HMAC_KEY is required. "
+            "No fallback or silent skip allowed in production."
         )
-
     message = payload_str + "\n" + str(timestamp)
     try:
         key_bytes = base64.b64decode(LICK_HMAC_KEY)

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './BondManagement.css';
+import SovereignBinderButton from './SovereignBinderButton';
 
 interface User {
   email: string;
@@ -25,6 +26,10 @@ interface Bond {
   bondType: 'sovereign' | 'corporate' | 'municipal' | 'surety';
   collateral?: string;
   vaultId?: string;
+  sourceBank?: string;
+  custodialBank?: string;
+  depositoryBank?: string;
+  registrationVenue?: string;
 }
 
 interface BondManagementProps {
@@ -48,7 +53,11 @@ const BondManagement: React.FC<BondManagementProps> = ({ user }) => {
     bondType: 'corporate' as const,
     callableDate: '',
     collateral: '',
-    vaultId: ''
+    vaultId: '',
+    sourceBank: '',
+    custodialBank: '',
+    depositoryBank: '',
+    registrationVenue: ''
   });
 
   useEffect(() => {
@@ -73,66 +82,10 @@ const BondManagement: React.FC<BondManagementProps> = ({ user }) => {
       }
     } catch (err) {
       console.error('Error fetching bonds:', err);
-      setBonds(getMockBonds());
+      setError('Failed to fetch live bond portfolio');
     } finally {
       setLoading(false);
     }
-  };
-
-  const getMockBonds = (): Bond[] => {
-    return [
-      {
-        id: 'BOND-001',
-        bondNumber: 'ZA-SOV-2025-001',
-        issuer: 'Republic of South Africa',
-        faceValue: 1000000000,
-        currency: 'ZAR',
-        issueDate: '2024-01-15',
-        maturityDate: '2034-01-15',
-        couponRate: 8.75,
-        status: 'active',
-        callableDate: '2029-01-15',
-        currentValue: 1050000000,
-        yieldToMaturity: 8.25,
-        bondType: 'sovereign',
-        collateral: 'Government Securities',
-        vaultId: 'VAULT-ZA-001'
-      },
-      {
-        id: 'BOND-002',
-        bondNumber: 'US-CORP-2024-042',
-        issuer: 'Kore Collective (Pty) Ltd',
-        faceValue: 500000000,
-        currency: 'USD',
-        issueDate: '2024-06-01',
-        maturityDate: '2029-06-01',
-        couponRate: 6.50,
-        status: 'active',
-        callableDate: '2027-06-01',
-        currentValue: 515000000,
-        yieldToMaturity: 6.15,
-        bondType: 'corporate',
-        collateral: 'Multi-Currency Vault',
-        vaultId: 'VAULT-US-042'
-      },
-      {
-        id: 'BOND-003',
-        bondNumber: 'EU-SURETY-2025-018',
-        issuer: 'European Investment Bank',
-        faceValue: 250000000,
-        currency: 'EUR',
-        issueDate: '2025-03-01',
-        maturityDate: '2030-03-01',
-        couponRate: 4.25,
-        status: 'pending',
-        callableDate: '2028-03-01',
-        currentValue: 252500000,
-        yieldToMaturity: 4.10,
-        bondType: 'surety',
-        collateral: 'EUR Treasury Bonds',
-        vaultId: 'VAULT-EU-018'
-      }
-    ];
   };
 
   const handleCallBond = async (bondId: string) => {
@@ -160,12 +113,7 @@ const BondManagement: React.FC<BondManagementProps> = ({ user }) => {
         setError(errorData.error || 'Failed to call bond');
       }
     } catch (err) {
-      setSuccess('Bond call request submitted (demo mode)');
-      setTimeout(() => {
-        setBonds(bonds.map(b => 
-          b.id === bondId ? { ...b, status: 'called' as const } : b
-        ));
-      }, 1000);
+      setError('Failed to call bond');
     }
   };
 
@@ -194,12 +142,7 @@ const BondManagement: React.FC<BondManagementProps> = ({ user }) => {
         setError(errorData.error || 'Failed to claim bond');
       }
     } catch (err) {
-      setSuccess('Bond claimed successfully (demo mode)');
-      setTimeout(() => {
-        setBonds(bonds.map(b => 
-          b.id === bondId ? { ...b, status: 'claimed' as const } : b
-        ));
-      }, 1000);
+      setError('Failed to claim bond');
     }
   };
 
@@ -234,7 +177,11 @@ const BondManagement: React.FC<BondManagementProps> = ({ user }) => {
           bondType: 'corporate',
           callableDate: '',
           collateral: '',
-          vaultId: ''
+          vaultId: '',
+          sourceBank: '',
+          custodialBank: '',
+          depositoryBank: '',
+          registrationVenue: ''
         });
         fetchBonds();
       } else {
@@ -242,7 +189,6 @@ const BondManagement: React.FC<BondManagementProps> = ({ user }) => {
         setError(errorData.error || 'Failed to issue bond');
       }
     } catch (err) {
-      setSuccess('Bond issuance request submitted (demo mode)');
       setNewBond({
         issuer: '',
         faceValue: '',
@@ -252,8 +198,13 @@ const BondManagement: React.FC<BondManagementProps> = ({ user }) => {
         bondType: 'corporate',
         callableDate: '',
         collateral: '',
-        vaultId: ''
+        vaultId: '',
+        sourceBank: '',
+        custodialBank: '',
+        depositoryBank: '',
+        registrationVenue: ''
       });
+      setError('Failed to issue bond');
     }
   };
 
@@ -300,7 +251,7 @@ const BondManagement: React.FC<BondManagementProps> = ({ user }) => {
         <div className="summary-card">
           <h3>Average Yield</h3>
           <p className="summary-value">
-            {(bonds.reduce((sum, b) => sum + b.yieldToMaturity, 0) / bonds.length).toFixed(2)}%
+            {bonds.length === 0 ? '0.00%' : `${(bonds.reduce((sum, b) => sum + b.yieldToMaturity, 0) / bonds.length).toFixed(2)}%`}
           </p>
         </div>
       </div>
@@ -361,6 +312,30 @@ const BondManagement: React.FC<BondManagementProps> = ({ user }) => {
                   <span className="detail-value">{bond.vaultId}</span>
                 </div>
               )}
+              {bond.sourceBank && (
+                <div className="detail-row">
+                  <span className="detail-label">Source Bank:</span>
+                  <span className="detail-value">{bond.sourceBank}</span>
+                </div>
+              )}
+              {bond.custodialBank && (
+                <div className="detail-row">
+                  <span className="detail-label">Custodial Bank:</span>
+                  <span className="detail-value">{bond.custodialBank}</span>
+                </div>
+              )}
+              {bond.depositoryBank && (
+                <div className="detail-row">
+                  <span className="detail-label">Depository Bank:</span>
+                  <span className="detail-value">{bond.depositoryBank}</span>
+                </div>
+              )}
+              {bond.registrationVenue && (
+                <div className="detail-row">
+                  <span className="detail-label">Registration Venue:</span>
+                  <span className="detail-value">{bond.registrationVenue}</span>
+                </div>
+              )}
             </div>
 
             <div className="bond-actions">
@@ -370,6 +345,16 @@ const BondManagement: React.FC<BondManagementProps> = ({ user }) => {
               >
                 View Details
               </button>
+              <SovereignBinderButton
+                binderType="instrument"
+                title={`${bond.bondNumber} sovereign binder`}
+                primaryId={bond.id}
+                subtitle={`Instrument binder for ${bond.issuer}`}
+                badges={['LIVE', 'BOND', bond.bondType.toUpperCase(), bond.status.toUpperCase()]}
+                data={bond}
+                className="btn-view"
+                label="Binder"
+              />
               {bond.status === 'active' && bond.callableDate && new Date(bond.callableDate) <= new Date() && (
                 <button 
                   className="btn-call"
@@ -409,8 +394,10 @@ const BondManagement: React.FC<BondManagementProps> = ({ user }) => {
             />
           </div>
           <div className="form-group">
-            <label>Bond Type</label>
+            <label htmlFor="bond-type">Bond Type</label>
             <select
+              id="bond-type"
+              title="Bond Type"
               value={newBond.bondType}
               onChange={(e) => setNewBond({ ...newBond, bondType: e.target.value as any })}
               required
@@ -437,8 +424,10 @@ const BondManagement: React.FC<BondManagementProps> = ({ user }) => {
             />
           </div>
           <div className="form-group">
-            <label>Currency</label>
+            <label htmlFor="bond-currency">Currency</label>
             <select
+              id="bond-currency"
+              title="Currency"
               value={newBond.currency}
               onChange={(e) => setNewBond({ ...newBond, currency: e.target.value })}
               required
@@ -468,9 +457,11 @@ const BondManagement: React.FC<BondManagementProps> = ({ user }) => {
             />
           </div>
           <div className="form-group">
-            <label>Maturity Date</label>
+            <label htmlFor="maturity-date">Maturity Date</label>
             <input
+              id="maturity-date"
               type="date"
+              title="Maturity Date"
               value={newBond.maturityDate}
               onChange={(e) => setNewBond({ ...newBond, maturityDate: e.target.value })}
               required
@@ -480,9 +471,11 @@ const BondManagement: React.FC<BondManagementProps> = ({ user }) => {
 
         <div className="form-row">
           <div className="form-group">
-            <label>Callable Date (Optional)</label>
+            <label htmlFor="callable-date">Callable Date (Optional)</label>
             <input
+              id="callable-date"
               type="date"
+              title="Callable Date"
               value={newBond.callableDate}
               onChange={(e) => setNewBond({ ...newBond, callableDate: e.target.value })}
             />
@@ -506,6 +499,60 @@ const BondManagement: React.FC<BondManagementProps> = ({ user }) => {
             placeholder="Describe the collateral backing this bond"
             rows={3}
           />
+        </div>
+
+        <div className="form-row">
+          <div className="form-group">
+            <label htmlFor="source-bank">Source Bank</label>
+            <input
+              id="source-bank"
+              type="text"
+              title="Source Bank"
+              value={newBond.sourceBank}
+              onChange={(e) => setNewBond({ ...newBond, sourceBank: e.target.value })}
+              placeholder="Originating bank"
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="custodial-bank">Custodial Bank</label>
+            <input
+              id="custodial-bank"
+              type="text"
+              title="Custodial Bank"
+              value={newBond.custodialBank}
+              onChange={(e) => setNewBond({ ...newBond, custodialBank: e.target.value })}
+              placeholder="Custodian bank"
+              required
+            />
+          </div>
+        </div>
+
+        <div className="form-row">
+          <div className="form-group">
+            <label htmlFor="depository-bank">Depository Bank</label>
+            <input
+              id="depository-bank"
+              type="text"
+              title="Depository Bank"
+              value={newBond.depositoryBank}
+              onChange={(e) => setNewBond({ ...newBond, depositoryBank: e.target.value })}
+              placeholder="Depository bank"
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="registration-venue">Registration Venue</label>
+            <input
+              id="registration-venue"
+              type="text"
+              title="Registration Venue"
+              value={newBond.registrationVenue}
+              onChange={(e) => setNewBond({ ...newBond, registrationVenue: e.target.value })}
+              placeholder="Registry or venue"
+              required
+            />
+          </div>
         </div>
 
         <button type="submit" className="btn-issue-bond">

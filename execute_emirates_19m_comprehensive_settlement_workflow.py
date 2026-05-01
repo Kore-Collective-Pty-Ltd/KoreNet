@@ -48,7 +48,7 @@ EMIRATES_TRANSFER_DETAILS = {
 
 
 def get_superadmin_token() -> str:
-    jwt_secret = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+    jwt_secret = os.environ["JWT_SECRET"]
     if not jwt_secret:
         raise ValueError("JWT_SECRET not found in environment")
 

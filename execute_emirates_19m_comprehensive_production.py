@@ -41,7 +41,7 @@ BENEFICIARY_SWIFT = "MEBLAEADXXX"
 GRPC_ENDPOINT = "4.157.37.241:443"
 
 # JWT/LICK Secret
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade".encode()
+JWT_SECRET = os.environ["JWT_SECRET"].encode("utf-8")
 
 print(f"\n{'='*100}")
 print("EMIRATES 19M USD - COMPREHENSIVE SETTLEMENT PRODUCTION EXECUTION")

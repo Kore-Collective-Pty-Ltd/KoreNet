@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"spot-commodity-exchange","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

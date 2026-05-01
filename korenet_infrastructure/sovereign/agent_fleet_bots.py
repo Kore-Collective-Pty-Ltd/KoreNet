@@ -7,10 +7,27 @@ marketing agent with campaign automation, and full-fleet agent wiring.
 from __future__ import annotations
 
 import hashlib
+import logging
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
+
+try:
+    from korenet_infrastructure.middleware.event_bus_singleton import (
+        publish_agent,
+        publish_bot,
+    )
+except ImportError:
+
+    def publish_agent(event_type: str, details: dict, severity: str = "INFO") -> None:
+        pass
+
+    def publish_bot(event_type: str, details: dict, severity: str = "INFO") -> None:
+        pass
+
+
+logger = logging.getLogger("korenet.agent_fleet_bots")
 
 FLEET_VERSION = "1.0.0-SOVEREIGN"
 PLATFORM_COPILOT_STUDIO = "COPILOT_STUDIO"
@@ -441,10 +458,29 @@ class AgentFleetManager:
                 assigned_nations=all_nations,
             )
             self.agents[agent.agent_id] = agent
+            publish_agent(
+                "AGENT_DEPLOYED",
+                {
+                    "agent_id": agent.agent_id,
+                    "agent_name": name,
+                    "agent_type": agent_type,
+                    "role": role,
+                    "nations": len(all_nations),
+                },
+            )
 
             # Wire agent to all matching bots (Copilot Studio + Teams)
             for matching_bot in matching_bots:
                 matching_bot.agents_wired.append(agent.agent_id)
+                publish_bot(
+                    "BOT_WIRED",
+                    {
+                        "bot_id": matching_bot.bot_id,
+                        "bot_name": matching_bot.bot_name,
+                        "agent_id": agent.agent_id,
+                        "platform": matching_bot.platform,
+                    },
+                )
                 self.wiring_log.append(
                     {
                         "agent_id": agent.agent_id,
@@ -461,6 +497,16 @@ class AgentFleetManager:
         self._init_marketing_campaigns()
 
         self.initialized = True
+
+        publish_agent(
+            "FLEET_INITIALIZED",
+            {
+                "fleet_id": self.fleet_id,
+                "agents_deployed": len(self.agents),
+                "bots_deployed": len(self.bots),
+                "wirings_completed": len(self.wiring_log),
+            },
+        )
 
         return {
             "status": "INITIALIZED",
@@ -601,6 +647,14 @@ class AgentFleetManager:
 
         bot.commands_executed += 1
         bot.messages_processed += 1
+        publish_bot(
+            "BOT_COMMAND_EXECUTED",
+            {
+                "bot_id": bot_id,
+                "bot_name": bot.bot_name,
+                "command": command,
+            },
+        )
 
         return {
             "status": "EXECUTED",

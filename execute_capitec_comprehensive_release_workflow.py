@@ -28,7 +28,7 @@ class CapitecComprehensiveReleaseWorkflow:
     def generate_lick_signature(self, payload: str) -> str:
         """Generate LICK HMAC-SHA256 signature for authentication"""
         try:
-            lick_secret = os.getenv("JWT_SECRET", "fallback-lick-secret-key")
+            lick_secret = os.environ["JWT_SECRET"]
             signature = hmac.new(
                 lick_secret.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256
             ).hexdigest()
@@ -233,7 +233,7 @@ def submit_to_production_rail(self, payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "fallback-jwt-secret")
+    lick_key = os.environ["JWT_SECRET"]
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))

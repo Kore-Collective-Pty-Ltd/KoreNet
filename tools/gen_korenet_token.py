@@ -1,34 +1,22 @@
-import os, sys, base64, hashlib, json, time, hmac
-
-
-def try_b64(s: str) -> bytes | None:
-    try:
-        return base64.b64decode(s, validate=True)
-    except Exception:
-        return None
+import base64
+import hashlib
+import hmac
+import json
+import os
+import sys
+import time
 
 
 def derive_key_from_config(raw_secret: str) -> bytes:
-    key_bytes = None
-    first = try_b64(raw_secret)
-    if first is not None:
-        try:
-            inner_str = first.decode("utf-8")
-        except Exception:
-            inner_str = None
-        if inner_str is not None:
-            second = try_b64(inner_str)
-            if second is not None:
-                key_bytes = second
-    if key_bytes is None:
-        single = try_b64(raw_secret)
-        if single is not None:
-            key_bytes = single
-    if key_bytes is None:
-        key_bytes = raw_secret.encode("utf-8")
-    if len(key_bytes) not in (16, 24, 32):
-        key_bytes = hashlib.sha256(key_bytes).digest()
-    return key_bytes
+    """Match server-side Common.Fabric.Auth.JwtValidationOptions.GetKeyBytes():
+    - If the secret starts with "base64:", decode the remainder.
+    - Otherwise use raw UTF-8 bytes.
+    Do NOT SHA256-hash or double-base64 decode — that creates a signing/validation
+    mismatch with the server."""
+    base64_prefix = "base64:"
+    if raw_secret.startswith(base64_prefix):
+        return base64.b64decode(raw_secret[len(base64_prefix) :])
+    return raw_secret.encode("utf-8")
 
 
 def b64url(data: bytes) -> str:

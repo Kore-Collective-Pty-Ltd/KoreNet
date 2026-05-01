@@ -26,6 +26,60 @@
   "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
   "coinbase": "0x0000000000000000000000000000000000000000",
   "extraData": "__EXTRA_DATA__",
+  "koreNetGenesis": {
+    "blockPreparation": {
+      "block": "07",
+      "sourceAnchor": "BLOCK07_SOVEREIGN_GENESIS",
+      "status": "GENESIS_PREPARED"
+    },
+    "foundingPartners": [
+      {
+        "id": "SOUTH_AFRICA",
+        "kind": "SOVEREIGN",
+        "name": "Republic of South Africa"
+      },
+      {
+        "bic": "RESAZAJJ",
+        "id": "SARB",
+        "kind": "REGULATOR",
+        "name": "South African Reserve Bank"
+      },
+      {
+        "bic": "SBZAZAJJ",
+        "id": "STD",
+        "kind": "BANK",
+        "name": "Standard Bank of South Africa Limited"
+      },
+      {
+        "bic": "FIRNZAJJ",
+        "id": "FNB",
+        "kind": "BANK",
+        "name": "First National Bank"
+      },
+      {
+        "bic": "IVESZAJJ",
+        "id": "INV",
+        "kind": "BANK",
+        "name": "Investec Bank Limited"
+      },
+      {
+        "bic": "ABSAZAJJ",
+        "id": "ABSA",
+        "kind": "BANK",
+        "name": "ABSA Bank Limited"
+      },
+      {
+        "id": "ACB",
+        "kind": "PAN_AFRICAN_REGULATOR",
+        "name": "African Central Bank"
+      },
+      {
+        "id": "AFRA",
+        "kind": "PAN_AFRICAN_REGULATOR",
+        "name": "African Free Trade Area Authority"
+      }
+    ]
+  },
   "alloc": {
     "__DEPLOYER_ADDRESS__": {
       "balance": "0x21e19e0c9bab2400000",

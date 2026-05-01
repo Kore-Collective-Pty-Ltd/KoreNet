@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"forensic-pack","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

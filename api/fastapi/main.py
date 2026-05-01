@@ -1,9 +1,12 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException, Depends, status, Header
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field, validator
+from fastapi.routing import APIRoute
+from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List, Dict, Any, Union
 from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
@@ -19,6 +22,28 @@ import os
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
+def _generate_operation_id(route: APIRoute) -> str:
+    methods = "_".join(sorted(method.lower() for method in (route.methods or [])))
+    normalized_path = (
+        route.path_format.strip("/")
+        .replace("/", "_")
+        .replace("{", "")
+        .replace("}", "")
+        .replace("-", "_")
+    )
+    tag = (route.tags[0] if route.tags else "default").lower().replace(" ", "_")
+    return f"{tag}_{methods}_{normalized_path or 'root'}"
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info("KoreNet API Gateway starting up...")
+    try:
+        yield
+    finally:
+        logger.info("KoreNet API Gateway shutting down...")
+
 # Initialize FastAPI app
 app = FastAPI(
     title="KoreNet API Gateway",
@@ -27,6 +52,8 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url="/openapi.json",
+    generate_unique_id_function=_generate_operation_id,
+    lifespan=lifespan,
 )
 
 try:
@@ -85,6 +112,14 @@ try:
 except Exception as e:
     logger.warning(f"⚠️ Could not load pipeline endpoints: {e}")
 
+try:
+    from trade_finance_endpoints import router as trade_finance_router
+
+    app.include_router(trade_finance_router)
+    logger.info("✅ Trade finance endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load trade finance endpoints: {e}")
+
 # Security
 security = HTTPBearer()
 
@@ -140,8 +175,9 @@ class PaymentRequest(BaseModel):
     description: Optional[str] = Field(None, max_length=500)
     metadata: Optional[Dict[str, Any]] = None
 
-    @validator("currency")
-    def validate_currency(cls, v):
+    @field_validator("currency")
+    @classmethod
+    def validate_currency(cls, v: str) -> str:
         allowed_currencies = ["USD", "EUR", "GBP", "ZAR", "UGX", "KES", "NGN"]
         if v not in allowed_currencies:
             raise ValueError(
@@ -195,9 +231,6 @@ class HealthResponse(BaseModel):
     version: str
     timestamp: datetime
     services: Dict[str, str]
-
-    class Config:
-        json_encoders = {datetime: lambda v: v.isoformat()}
 
 
 class ErrorResponse(BaseModel):
@@ -266,6 +299,9 @@ async def login_user(request: LoginRequest):
                 "payments:write",
                 "vaults:read",
                 "vaults:write",
+                "trade_finance:read",
+                "trade_finance:write",
+                "trade_finance:approve",
             ],
             "expires_at": datetime.now(timezone.utc) + timedelta(hours=1),
         }
@@ -279,6 +315,9 @@ async def login_user(request: LoginRequest):
                 "payments:write",
                 "vaults:read",
                 "vaults:write",
+                "trade_finance:read",
+                "trade_finance:write",
+                "trade_finance:approve",
             ],
         )
 
@@ -303,6 +342,9 @@ async def refresh_token(request: RefreshRequest):
             "payments:write",
             "vaults:read",
             "vaults:write",
+            "trade_finance:read",
+            "trade_finance:write",
+            "trade_finance:approve",
         ],
         "expires_at": datetime.now(timezone.utc) + timedelta(hours=1),
     }
@@ -311,7 +353,15 @@ async def refresh_token(request: RefreshRequest):
         access_token=access_token,
         refresh_token=request.refresh_token,
         user_id=user_id,
-        permissions=["payments:read", "payments:write", "vaults:read", "vaults:write"],
+        permissions=[
+            "payments:read",
+            "payments:write",
+            "vaults:read",
+            "vaults:write",
+            "trade_finance:read",
+            "trade_finance:write",
+            "trade_finance:approve",
+        ],
     )
 
 
@@ -819,20 +869,6 @@ async def general_exception_handler(request, exc):
     return create_error_response(
         error="INTERNAL_ERROR", message="An internal error occurred", code=500
     )
-
-
-# Startup and shutdown events
-@app.on_event("startup")
-async def startup_event():
-    logger.info("KoreNet API Gateway starting up...")
-    # Initialize services, database connections, etc.
-
-
-@app.on_event("shutdown")
-async def shutdown_event():
-    logger.info("KoreNet API Gateway shutting down...")
-    # Cleanup resources
-
 
 if __name__ == "__main__":
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True, log_level="info")

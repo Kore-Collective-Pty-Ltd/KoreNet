@@ -480,9 +480,7 @@ class CharlesSchwabTreasuryOrchestrator:
         try:
             import jwt as pyjwt
 
-            jwt_secret = os.getenv(
-                "JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-            )
+            jwt_secret = os.environ["JWT_SECRET"]
 
             payload = {
                 "sub": "bryan@korenet.cloud",

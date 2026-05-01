@@ -273,7 +273,7 @@ def amount_to_words(amount: float) -> str:
 def get_lick_headers(body_dict: Dict) -> Dict[str, str]:
     """Generate LICK HMAC authentication headers with all variants for sovereign operations"""
     lick_secret = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", "")
+        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
     ) or os.getenv("LICK_HMAC_SECRET")
     if not lick_secret:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

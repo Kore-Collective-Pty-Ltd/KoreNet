@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/sentinel
   pullPolicy: Always
-  tag: 7.7.7
+  tag: 77.7.7
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -75,7 +75,7 @@ grpcIngress:
 resources:
   limits:
     cpu: 2000m
-    memory: 2Gi
+    memory: 4Gi
   requests:
     cpu: 500m
     memory: 512Mi
@@ -346,7 +346,7 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-# No HTTP probes: the sentinel:7.7.7 image does not serve /health or
+# No HTTP probes: the sentinel:77.7.7 image does not serve /health or
 # /health/ready on :8080 (connection refused). Real HTTP probes will
 # be added once the sentinel image exposes a canonical health endpoint.
 livenessProbe: {}
