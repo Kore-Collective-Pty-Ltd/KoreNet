@@ -213,7 +213,9 @@ CONTACT_INFO = {
 # ---------------------------------------------------------------------------
 NOW = datetime.now(timezone.utc)
 ISSUE_DATE = NOW.strftime("%Y-%m-%d")
-MATURITY_DATE = (NOW + timedelta(days=1826)).strftime("%Y-%m-%d")
+_MATURITY_DT = NOW + relativedelta(years=5)
+MATURITY_DATE = _MATURITY_DT.strftime("%Y-%m-%d")
+_TERM_DAYS = (_MATURITY_DT - NOW).days
 TIMESTAMP_STR = NOW.strftime("%Y%m%d_%H%M%S")
 
 NCD_CONFIGS = [
@@ -225,7 +227,7 @@ NCD_CONFIGS = [
         "principal_words": "Five Hundred Million United States Dollars",
         "currency": "USD",
         "interest_rate": Decimal("5.00"),
-        "term_days": 1826,
+        "term_days": _TERM_DAYS,
         "term_years": 5,
         "day_count": "ACT/360",
         "payment_frequency": "SEMI_ANNUAL",
@@ -256,7 +258,19 @@ for cfg in NCD_CONFIGS:
         * Decimal("180")
         / Decimal("360")
     ).quantize(Decimal("0.01"))
-    cfg["maturity_value"] = cfg["principal"] + interest_amount
+    # For semi-annual instruments, maturity payment = principal + final coupon
+    num_full_periods = cfg["term_days"] // 180
+    stub_days = cfg["term_days"] - (num_full_periods * 180)
+    final_coupon = (
+        cfg["principal"]
+        * cfg["interest_rate"]
+        / Decimal("100")
+        * Decimal(str(stub_days if stub_days > 0 else 180))
+        / Decimal("360")
+    ).quantize(Decimal("0.01"))
+    cfg["final_coupon"] = final_coupon
+    cfg["maturity_value"] = cfg["principal"] + final_coupon
+    cfg["total_lifetime_proceeds"] = cfg["principal"] + interest_amount
     cfg["interest_rate_display"] = f"{cfg['interest_rate']}% p.a. (ACT/360)"
     cfg["coupon_frequency_display"] = "Semi-Annual (every 6 months)"
 
@@ -1032,15 +1046,25 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip, 
     )
     add_key_value(
         doc,
-        "Maturity Value (Principal + Interest)",
+        "Semi-Annual Coupon Payment",
+        f"{ncd_cfg['currency']} {float(ncd_cfg['semi_annual_interest']):,.2f}",
+    )
+    add_key_value(
+        doc,
+        "Final Maturity Payment (Principal + Last Coupon)",
         f"{ncd_cfg['currency']} {float(ncd_cfg['maturity_value']):,.2f}",
+    )
+    add_key_value(
+        doc,
+        "Total Lifetime Proceeds (Principal + All Interest)",
+        f"{ncd_cfg['currency']} {float(ncd_cfg['total_lifetime_proceeds']):,.2f}",
     )
     add_body_text(
         doc,
         f"Interest is calculated on an ACT/360 basis for {ncd_cfg['term_years']} years "
         f"({ncd_cfg['term_days']} days) at {ncd_cfg['interest_rate']}% p.a., payable "
-        f"semi-annually with the final payment at maturity together with the "
-        f"Principal Amount.",
+        f"semi-annually (every 6 months). The final coupon and principal are "
+        f"paid together at maturity.",
     )
     doc.add_page_break()
 
