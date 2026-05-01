@@ -28,7 +28,7 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 // Add module services
-builder.Services.AddScoped<IKoreCRMService, KoreCRMService>();
+builder.Services.AddSingleton<IKoreCRMService, KoreCRMService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
