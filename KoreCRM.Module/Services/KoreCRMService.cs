@@ -146,6 +146,10 @@ public class KoreCRMService : IKoreCRMService
             _contacts.TryRemove(contactId, out _);
             _interactions.TryRemove(contactId, out _);
             _notes.TryRemove(contactId, out _);
+            var linkIds = _beneficiaryLinks.Where(kv => kv.Value.ContactId == contactId).Select(kv => kv.Key).ToList();
+            foreach (var linkId in linkIds) _beneficiaryLinks.TryRemove(linkId, out _);
+            var relIds = _relationships.Where(kv => kv.Value.SourceContactId == contactId || kv.Value.TargetContactId == contactId).Select(kv => kv.Key).ToList();
+            foreach (var relId in relIds) _relationships.TryRemove(relId, out _);
             Audit("CONTACT", contactId, "HARD_DELETE", "system", entity.TenantId);
         }
         else
@@ -304,7 +308,12 @@ public class KoreCRMService : IKoreCRMService
         if (!_contacts.ContainsKey(contactId))
             throw new KeyNotFoundException($"Contact {contactId} not found");
 
-        var interactions = _interactions.GetValueOrDefault(contactId, new List<InteractionEntity>()).AsEnumerable();
+        List<InteractionEntity> snapshot;
+        lock (_interactionLock)
+        {
+            snapshot = _interactions.GetValueOrDefault(contactId, new List<InteractionEntity>()).ToList();
+        }
+        var interactions = snapshot.AsEnumerable();
         if (!string.IsNullOrWhiteSpace(interactionType))
             interactions = interactions.Where(i => i.InteractionType == interactionType);
 
@@ -345,9 +354,13 @@ public class KoreCRMService : IKoreCRMService
         if (!_contacts.ContainsKey(contactId))
             throw new KeyNotFoundException($"Contact {contactId} not found");
 
-        var notes = _notes.GetValueOrDefault(contactId, new List<NoteEntity>());
-        var pinned = notes.Where(n => n.Pinned).Select(n => new NoteDto(n.NoteId, n.ContactId, n.Title, n.Body, n.Author, n.Pinned, n.CreatedAt));
-        var unpinned = notes.Where(n => !n.Pinned).OrderByDescending(n => n.CreatedAt).Select(n => new NoteDto(n.NoteId, n.ContactId, n.Title, n.Body, n.Author, n.Pinned, n.CreatedAt));
+        List<NoteEntity> noteSnapshot;
+        lock (_noteLock)
+        {
+            noteSnapshot = _notes.GetValueOrDefault(contactId, new List<NoteEntity>()).ToList();
+        }
+        var pinned = noteSnapshot.Where(n => n.Pinned).Select(n => new NoteDto(n.NoteId, n.ContactId, n.Title, n.Body, n.Author, n.Pinned, n.CreatedAt));
+        var unpinned = noteSnapshot.Where(n => !n.Pinned).OrderByDescending(n => n.CreatedAt).Select(n => new NoteDto(n.NoteId, n.ContactId, n.Title, n.Body, n.Author, n.Pinned, n.CreatedAt));
         return Task.FromResult(pinned.Concat(unpinned).ToList());
     }
 
@@ -451,11 +464,21 @@ public class KoreCRMService : IKoreCRMService
             .Where(l => l.ContactId == contactId)
             .Select(l => new BeneficiaryLinkDto(l.LinkId, l.ContactId, l.BeneficiaryId, l.IsPrimary, l.LinkedAt))
             .ToList();
-        var interactions = _interactions.GetValueOrDefault(contactId, new List<InteractionEntity>())
+        List<InteractionEntity> intSnapshot;
+        lock (_interactionLock)
+        {
+            intSnapshot = _interactions.GetValueOrDefault(contactId, new List<InteractionEntity>()).ToList();
+        }
+        var interactions = intSnapshot
             .OrderByDescending(i => i.CreatedAt).Take(100)
             .Select(i => new InteractionDto(i.InteractionId, i.ContactId, i.InteractionType, i.Subject, i.Description, i.PerformedBy, i.CreatedAt))
             .ToList();
-        var notes = _notes.GetValueOrDefault(contactId, new List<NoteEntity>())
+        List<NoteEntity> noteSnap;
+        lock (_noteLock)
+        {
+            noteSnap = _notes.GetValueOrDefault(contactId, new List<NoteEntity>()).ToList();
+        }
+        var notes = noteSnap
             .Select(n => new NoteDto(n.NoteId, n.ContactId, n.Title, n.Body, n.Author, n.Pinned, n.CreatedAt))
             .ToList();
         var relationships = _relationships.Values
@@ -476,8 +499,8 @@ public class KoreCRMService : IKoreCRMService
             all.Count,
             all.Count(c => c.Status == "ACTIVE"),
             _beneficiaryLinks.Count,
-            _interactions.Values.Sum(l => l.Count),
-            _notes.Values.Sum(l => l.Count),
+            _interactions.Values.Sum(l => { lock (_interactionLock) { return l.Count; } }),
+            _notes.Values.Sum(l => { lock (_noteLock) { return l.Count; } }),
             _relationships.Count,
             auditCount,
             JsonSerializer.Serialize(new
