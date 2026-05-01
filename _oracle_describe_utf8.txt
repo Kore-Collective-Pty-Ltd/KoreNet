@@ -1,0 +1,104 @@
+﻿Name:             koreoracle-9b9b7579d-nxjg5
+Namespace:        korenet-bridges
+Priority:         0
+Service Account:  default
+Node:             aks-mainpool-10421212-vmss00003n/10.224.21.20
+Start Time:       Thu, 30 Apr 2026 00:39:40 +0200
+Labels:           app=koreoracle
+                  pod-template-hash=9b9b7579d
+                  version=10.7.7
+Annotations:      kubectl.kubernetes.io/restartedAt: 2026-04-20T23:39:34Z
+Status:           Running
+IP:               10.224.21.35
+IPs:
+  IP:           10.224.21.35
+Controlled By:  ReplicaSet/koreoracle-9b9b7579d
+Containers:
+  koreoracle:
+    Container ID:    containerd://6524022d0e53664861e83069641239dc94913e984c9495079475eb490a54329a
+    Image:           korenetsacr.azurecr.io/korenet/koreoracle:77.7.7
+    Image ID:        korenetsacr.azurecr.io/afri-token@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e
+    Port:            5008/TCP
+    Host Port:       0/TCP
+    SeccompProfile:  RuntimeDefault
+    State:           Waiting
+      Reason:        CrashLoopBackOff
+    Last State:      Terminated
+      Reason:        Error
+      Exit Code:     137
+      Started:       Thu, 30 Apr 2026 12:21:41 +0200
+      Finished:      Thu, 30 Apr 2026 12:23:11 +0200
+    Ready:           False
+    Restart Count:   177
+    Limits:
+      cpu:     500m
+      memory:  4Gi
+    Requests:
+      cpu:      250m
+      memory:   1Gi
+    Liveness:   tcp-socket :8080 delay=15s timeout=1s period=10s #success=1 #failure=5
+    Readiness:  tcp-socket :8080 delay=10s timeout=1s period=5s #success=1 #failure=3
+    Environment Variables from:
+      korenet-secrets               Secret     Optional: false
+      korevault-integration-config  ConfigMap  Optional: true
+    Environment:
+      ASPNETCORE_ENVIRONMENT:                      Production
+      ASPNETCORE_URLS:                             http://+:5008
+      ConnectionStrings__FabricDb:                 <set to the key 'database-connection-string' in secret 'korenet-secrets'>  Optional: false
+      KoreNet__EventHub__Enabled:                  true
+      KoreNet__EventHub__FullyQualifiedNamespace:  korenet-eventhub-ns.servicebus.windows.net
+      KoreNet__EventHub__SwallowPublishFailures:   true
+      KORENET_EVENTHUB_CONNECTION_STRING:          <set to the key 'KORENET_EVENTHUB_CONNECTION_STRING' in secret 'korenet-eventhub-secret'>  Optional: false
+      SUPERSONIC_ENABLED:                          true
+      SUPERSONIC_PARALLEL_PROCESSING:              true
+      SUPERSONIC_BATCH_SIZE:                       1000
+      SUPERSONIC_CACHE_ENABLED:                    true
+      SUPERSONIC_COMPRESSION:                      true
+      SUPERSONIC_ASYNC_OPERATIONS:                 true
+      BLOCKCHAIN_FAST_SYNC:                        true
+      BLOCKCHAIN_CACHE_SIZE:                       65536
+      BLOCKCHAIN_PARALLEL_THREADS:                 32
+    Mounts:
+      /app/config/krpt from krpt-config (rw)
+      /app/config/sentinel from sentinel-config (rw)
+      /tmp from tmp (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-t6txv (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  sentinel-config:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      sentinel-escalation-files
+    Optional:  false
+  krpt-config:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      krpt-config-files
+    Optional:  true
+  tmp:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     
+    SizeLimit:  <unset>
+  kube-api-access-t6txv:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/memory-pressure:NoSchedule op=Exists
+                             node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                     From     Message
+  ----     ------     ----                    ----     -------
+  Normal   Killing    22m (x173 over 11h)     kubelet  Container koreoracle failed liveness probe, will be restarted
+  Warning  Unhealthy  12m (x2990 over 11h)    kubelet  Readiness probe failed: dial tcp 10.224.21.35:8080: connect: connection refused
+  Normal   Created    7m18s (x177 over 11h)   kubelet  Created container: koreoracle
+  Normal   Pulled     7m18s (x176 over 11h)   kubelet  Container image "korenetsacr.azurecr.io/korenet/koreoracle:77.7.7" already present on machine
+  Warning  BackOff    2m36s (x2187 over 11h)  kubelet  Back-off restarting failed container koreoracle in pod koreoracle-9b9b7579d-nxjg5_korenet-bridges(a1649a47-cd14-4380-936a-bdcba2f610b0)

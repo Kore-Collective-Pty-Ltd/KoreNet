@@ -406,4 +406,89 @@ The synthesis is an architecture in which topology, quorum, compactor, proof ava
 
 ---
 
+## 6. Examination Reference Materials
+
+*The following tables are provided for use during the mock examination only. They are not available in the live examination.*
+
+### 6.1 SLO Quick Reference
+
+| SLO Name | Value |
+|---|---|
+| Write-path SLO | 90 seconds |
+| Compaction SLO | 300 seconds |
+| Emergency compaction SLO extension | 600 seconds |
+| Root commit interval | 15 minutes |
+| Proof-query SLO (hot tier) | 5 seconds |
+| Proof-query SLO (warm tier) | 30 seconds |
+| ForensicReplayKit replay throughput minimum | 200 events/second |
+| ChainWitness deferred co-signature window | 30 minutes |
+| Dispute resolution (sync) | 90 seconds |
+| Dispute resolution (async) | 300 seconds |
+| Cold archive retrieval | 24 hours |
+| Integrity check cadence | 24 hours |
+
+### 6.2 Quorum Classification Quick Reference
+
+| Classification | Minimum Concurring Witnesses | Regulatory Association |
+|---|---|---|
+| Minimum | 1 of N | Internal audit; non-regulated corridors |
+| Standard | 2 of N (N ≥ 3) | ISO 20022 reporting; standard corridors |
+| Elevated | 3 of N (N ≥ 5) | Basel Committee prudential; regulated |
+| Maximum | 4 of N (N ≥ 6) | Sovereign tribunal; cross-border |
+
+### 6.3 Regulatory Anchor Obligations Quick Reference
+
+| Regulatory Anchor | Primary Architecture Obligation | Evidence Artefact |
+|---|---|---|
+| ISO 20022 | ISO 20022 message schema at the corridor boundary; message reference in DoubleAnchorReceipt | `ProofPortal` inclusion proof query response |
+| Basel Committee | Elevated quorum for regulated corridors; 7-year retention minimum | `quorum-status.json`; `retention-policy.json` |
+| NIST SP 800-107 | SHA-256 with 0x00/0x01 domain separation; no deprecated hash functions | Hash function review record in ADR Registry |
+| RFC 6962 | Binary Merkle tree; RFC 6962 InclusionProof and ExclusionProof path construction | `ForensicReplayKit` replay output |
+| ISO/IEC 27037 | Forensic integrity: collect, preserve, present; annual cold archive retrieval test | `AuditBundleEnvelope`; cold archive retrieval test record |
+
+### 6.4 Storage Tier Quick Reference
+
+| Tier | Boundary | Query Support | Retrieval Method | SLO |
+|---|---|---|---|---|
+| Hot | 0–90 days | All proof query types; full index | Direct SQL | 5 seconds |
+| Warm | 90 days – 3 years | Range queries; limited index | Direct SQL (compressed replica) | 30 seconds |
+| Cold archive | 3–7 years | Forensic retrieval only | ForensicReplayKit | 24 hours |
+
+### 6.5 ADR State Transitions
+
+| State | Description | Transition To |
+|---|---|---|
+| DRAFT | Under authorship by the Architect | PENDING_RATIFICATION (on submission) |
+| PENDING_RATIFICATION | Submitted for review | RATIFIED or REJECTED |
+| RATIFIED | Approved by Lead Faculty or Board of Examiners | SUPERSEDED (on successor ADR) |
+| SUPERSEDED | Replaced by a successor ADR | Terminal |
+| REJECTED | Declined at review | DRAFT (for revision and resubmission) |
+
+---
+
+## 7. Honour Compact and Appeal Process
+
+### 7.1 Bond of Honour compact
+
+The following statements are read by the invigilator at the commencement of the examination session. Candidates confirm their assent verbally before the examination begins.
+
+1. All work submitted in this examination is my own.
+2. I have not communicated examination content to any other candidate before, during, or after this sitting.
+3. I understand that misrepresentation of my design rationale is a Bond infraction.
+4. I will not cite a regulatory anchor unless I can state the obligation it imposes.
+5. I will not produce an ADR without all four canonical fields.
+6. I submit to the authority of the Board of Examiners in all matters of assessment.
+
+### 7.2 Appeal process
+
+| Step | Procedure | Deadline |
+|---|---|---|
+| 1 | Candidate requests formal review in writing to Lead Faculty | Within 5 working days of result notification |
+| 2 | Lead Faculty reviews marked script; confirms or adjusts mark | Within 5 working days of review request |
+| 3 | If candidate disagrees with Lead Faculty review, appeal to Board of Examiners | Within 3 working days of Lead Faculty review |
+| 4 | Board of Examiners convenes a marking panel; final determination issued | Within 10 working days of appeal submission |
+| 5 | Board determination is final; no further appeal path | Terminal |
+
+---
+
 *End of Mock Examination*
