@@ -17,7 +17,6 @@ European Central Bank (ECB) comprising:
   6. Sovereign Binder — Master consolidated PDF tying all artifacts together.
 
 All documents bear:
-  - Kore Nation crest, seal, and authorized stamp on every page.
   - Four-signatory digital notarization (BW Maiden Governor,
     Kore Society Sovereign DAO Cooperative, General Benjii, Notary Public).
   - LICK cryptographic signing (production HMAC-SHA512).
@@ -297,9 +296,6 @@ def add_signatory_block(doc):
         r3.font.size = Pt(9)
         doc.add_paragraph()
 
-    add_key_value(
-        doc, "Entity", f"{ENTITY_CONFIG['name']} (Reg: {KORE_COLLECTIVE_REG})"
-    )
     add_key_value(doc, "Sovereign Authority", ENTITY_CONFIG["sovereign_entity"])
     lick_ts = NOW.strftime("%Y%m%d%H%M%S")
     lick_sig = generate_lick_signature(GRANT_CONFIG["grant_id"], lick_ts, "sovereign")
@@ -404,43 +400,6 @@ def _create_branding_overlay_page(page_width, page_height, page_num, total_pages
         f"Grant ID: {GRANT_CONFIG['grant_id']}",
     )
 
-    # Authorized stamp
-    stamp_w = 1.5 * rl_inch
-    stamp_h = 0.65 * rl_inch
-    stamp_x = 0.5 * rl_inch
-    stamp_y = 0.8 * rl_inch
-
-    c.setStrokeColor(_BRAND_GREEN_BORDER)
-    c.setLineWidth(2)
-    c.setFillColor(rl_colors.Color(0.85, 0.95, 0.85))
-    c.roundRect(stamp_x, stamp_y, stamp_w, stamp_h, 4, fill=1, stroke=1)
-
-    c.setFillColor(_BRAND_GREEN_BORDER)
-    c.setFont("Helvetica-Bold", 12)
-    c.drawCentredString(
-        stamp_x + stamp_w / 2, stamp_y + stamp_h - 0.22 * rl_inch, "AUTHORISED"
-    )
-
-    c.setFont("Helvetica-Bold", 6.5)
-    c.drawCentredString(
-        stamp_x + stamp_w / 2,
-        stamp_y + 0.06 * rl_inch,
-        f"Auth: {GRANT_CONFIG['kore_id'][:30]} | {NOW.strftime('%Y-%m-%d')}",
-    )
-
-    # Crest
-    if os.path.exists(CREST_PATH):
-        crest_w, crest_h = 0.6 * rl_inch, 0.65 * rl_inch
-        c.drawImage(
-            CREST_PATH,
-            w - 0.5 * rl_inch - crest_w,
-            stamp_y - crest_h + 0.05 * rl_inch,
-            width=crest_w,
-            height=crest_h,
-            preserveAspectRatio=True,
-            mask="auto",
-        )
-
     # Footer bar
     footer_h = 0.22 * rl_inch
     footer_y = 0.45 * rl_inch
@@ -465,65 +424,6 @@ def _create_branding_overlay_page(page_width, page_height, page_num, total_pages
     c.setFont("Helvetica", 5)
     sigs = " | ".join(s["name"] for s in SIGNATORIES)
     c.drawCentredString(w / 2, 0.3 * rl_inch, f"Digital Signatures: {sigs}")
-
-    # Seal
-    if os.path.exists(SEAL_PATH):
-        seal_sz = 0.55 * rl_inch
-        c.drawImage(
-            SEAL_PATH,
-            stamp_x + stamp_w + 0.1 * rl_inch,
-            stamp_y,
-            width=seal_sz,
-            height=seal_sz,
-            preserveAspectRatio=True,
-            mask="auto",
-        )
-
-    # Kore Collective stamp box
-    stamp_x_br = w - 2.4 * rl_inch
-    stamp_y_base = footer_y + footer_h + 0.08 * rl_inch
-    stamp_box_w = 2.1 * rl_inch
-    stamp_box_h = 0.95 * rl_inch
-
-    c.setStrokeColor(rl_colors.HexColor("#003087"))
-    c.setLineWidth(1.2)
-    c.setFillColor(rl_colors.white)
-    c.rect(stamp_x_br, stamp_y_base, stamp_box_w, stamp_box_h, fill=1, stroke=1)
-
-    c.setFillColor(rl_colors.HexColor("#003087"))
-    c.setFont("Helvetica-Bold", 6)
-    c.drawCentredString(
-        stamp_x_br + stamp_box_w / 2,
-        stamp_y_base + stamp_box_h - 0.12 * rl_inch,
-        "KORE Collective Pty Ltd",
-    )
-    c.setFont("Helvetica", 4.5)
-    c.drawCentredString(
-        stamp_x_br + stamp_box_w / 2,
-        stamp_y_base + stamp_box_h - 0.20 * rl_inch,
-        KORE_COLLECTIVE_REG,
-    )
-    c.drawCentredString(
-        stamp_x_br + stamp_box_w / 2,
-        stamp_y_base + stamp_box_h - 0.28 * rl_inch,
-        "70 Kruger St Priscient Park JH",
-    )
-    c.drawCentredString(
-        stamp_x_br + stamp_box_w / 2,
-        stamp_y_base + stamp_box_h - 0.35 * rl_inch,
-        "Midrand 1685 South Africa",
-    )
-
-    if os.path.exists(STAMP_PATH):
-        c.drawImage(
-            STAMP_PATH,
-            stamp_x_br + 0.15 * rl_inch,
-            stamp_y_base + 0.05 * rl_inch,
-            width=stamp_box_w - 0.3 * rl_inch,
-            height=0.55 * rl_inch,
-            preserveAspectRatio=True,
-            mask="auto",
-        )
 
     c.save()
     buf.seek(0)
@@ -586,8 +486,7 @@ def generate_cover_letter(output_dir):
     # Body paragraphs
     add_body_text(
         doc,
-        f"On behalf of Kore Nation and Kore Collective Pty Ltd "
-        f"(Reg: {KORE_COLLECTIVE_REG}), it is our distinct honour to present "
+        f"On behalf of Kore Nation, it is our distinct honour to present "
         f"this Sovereign Grant Pack to the European Central Bank in the amount "
         f"of EUR {float(GRANT_CONFIG['amount']):,.2f} "
         f"({GRANT_CONFIG['amount_words']}).",
@@ -741,7 +640,6 @@ def generate_cover_letter(output_dir):
 
     add_body_text(doc, "BW Maiden", bold=True)
     add_body_text(doc, "Governor, Kore Nation")
-    add_body_text(doc, f"Kore Collective Pty Ltd (Reg: {KORE_COLLECTIVE_REG})")
     add_body_text(doc, "Email: bryan@korecollective.co.za")
     add_body_text(doc, "Phone: +27 73 855 5959")
 
@@ -1100,7 +998,7 @@ def generate_enhanced_blackscreen(output_dir):
     # Authorization
     draw.text(
         (30, y),
-        f"  Authorized: KORE NATION \u2014 Kore Collective (PTY) LTD \u2014 Reg: {KORE_COLLECTIVE_REG}",
+        f"  Source: Kore Nation Sovereign Treasury",
         fill=yellow,
         font=font_med,
     )
@@ -1885,9 +1783,6 @@ def generate_authorization_certificate(output_dir):
     add_section_header(doc, "GOVERNANCE FRAMEWORK")
     add_key_value(doc, "Governing Entity", "Kore Society Sovereign DAO Cooperative")
     add_key_value(doc, "Sovereign Authority", "Kore Nation")
-    add_key_value(
-        doc, "Legal Entity", f"Kore Collective Pty Ltd ({KORE_COLLECTIVE_REG})"
-    )
     add_key_value(doc, "Governance Model", "Multi-Signatory DAO — Sovereign Override")
     add_key_value(
         doc,
@@ -2149,9 +2044,6 @@ def generate_sovereign_binder(
     add_section_header(doc, "PARTIES")
     add_body_text(doc, "Grantor:", bold=True)
     add_key_value(doc, "  Entity", "Kore Nation")
-    add_key_value(
-        doc, "  Legal Entity", f"Kore Collective Pty Ltd (Reg: {KORE_COLLECTIVE_REG})"
-    )
     add_key_value(doc, "  Address", ENTITY_CONFIG["address"])
     add_key_value(doc, "  SWIFT", FUNDING_CONFIG["swift_code"])
     doc.add_paragraph()
