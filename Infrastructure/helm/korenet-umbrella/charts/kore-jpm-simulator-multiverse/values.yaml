@@ -119,7 +119,7 @@ env:
   - name: SIMULATOR_MODE
     value: MULTIVERSE
   - name: PAYMENT_SIMULATION
-    value: 'true'
+    value: 'false'
   - name: SANDBOX_TESTING
     value: 'true'
   - name: SCENARIO_MODELING
