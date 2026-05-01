@@ -393,7 +393,7 @@ Program.cs
  azure.security.keyvault.keys/4.8.0/lib/net8.0/Azure.Security.KeyVault.Keys.dll
  azure.security.keyvault.secrets/4.8.0/lib/net8.0/Azure.Security.KeyVault.Secrets.dll
  google.protobuf/3.28.3/lib/net5.0/Google.Protobuf.dll
- grpc.core.api/2.76.0/lib/netstandard2.1/Grpc.Core.Api.dll
+ grpc.core.api/2.80.0/lib/netstandard2.1/Grpc.Core.Api.dll
  grpc.core/2.46.6/lib/netstandard2.0/Grpc.Core.dll
  grpc.net.client/2.76.0/lib/net10.0/Grpc.Net.Client.dll
  grpc.net.clientfactory/2.71.0/lib/net8.0/Grpc.Net.ClientFactory.dll
@@ -418,12 +418,12 @@ Program.cs
  microsoft.graph/5.78.0/lib/net5.0/Microsoft.Graph.dll
  microsoft.identity.client.extensions.msal/4.71.1/lib/net8.0/Microsoft.Identity.Client.Extensions.Msal.dll
  microsoft.identity.client/4.71.1/lib/net8.0/Microsoft.Identity.Client.dll
- microsoft.identitymodel.abstractions/8.17.0/lib/net10.0/Microsoft.IdentityModel.Abstractions.dll
- microsoft.identitymodel.jsonwebtokens/8.17.0/lib/net10.0/Microsoft.IdentityModel.JsonWebTokens.dll
- microsoft.identitymodel.logging/8.17.0/lib/net10.0/Microsoft.IdentityModel.Logging.dll
+ microsoft.identitymodel.abstractions/8.18.0/lib/net10.0/Microsoft.IdentityModel.Abstractions.dll
+ microsoft.identitymodel.jsonwebtokens/8.18.0/lib/net10.0/Microsoft.IdentityModel.JsonWebTokens.dll
+ microsoft.identitymodel.logging/8.18.0/lib/net10.0/Microsoft.IdentityModel.Logging.dll
  microsoft.identitymodel.protocols.openidconnect/8.6.1/lib/net9.0/Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
  microsoft.identitymodel.protocols/8.6.1/lib/net9.0/Microsoft.IdentityModel.Protocols.dll
- microsoft.identitymodel.tokens/8.17.0/lib/net10.0/Microsoft.IdentityModel.Tokens.dll
+ microsoft.identitymodel.tokens/8.18.0/lib/net10.0/Microsoft.IdentityModel.Tokens.dll
  microsoft.identitymodel.validators/8.6.1/lib/net9.0/Microsoft.IdentityModel.Validators.dll
  microsoft.kiota.abstractions/1.17.1/lib/net8.0/Microsoft.Kiota.Abstractions.dll
  microsoft.kiota.authentication.azure/1.17.1/lib/net8.0/Microsoft.Kiota.Authentication.Azure.dll
@@ -454,7 +454,7 @@ Program.cs
  system.clientmodel/1.4.2/lib/net8.0/System.ClientModel.dll
  system.configuration.configurationmanager/6.0.0/lib/net6.0/System.Configuration.ConfigurationManager.dll
  system.drawing.common/6.0.0/lib/net6.0/System.Drawing.Common.dll
- system.identitymodel.tokens.jwt/8.17.0/lib/net10.0/System.IdentityModel.Tokens.Jwt.dll
+ system.identitymodel.tokens.jwt/8.18.0/lib/net10.0/System.IdentityModel.Tokens.Jwt.dll
  system.memory.data/6.0.1/lib/net6.0/System.Memory.Data.dll
  system.security.cryptography.protecteddata/6.0.0/lib/net6.0/System.Security.Cryptography.ProtectedData.dll
  system.security.permissions/6.0.0/lib/net6.0/System.Security.Permissions.dll

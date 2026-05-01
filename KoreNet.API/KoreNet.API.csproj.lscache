@@ -125,6 +125,7 @@ Controllers/
  CreditController.cs
  CreditFacilitiesController.cs
  CreditLineActivationController.cs
+ CreditSettlementStatusController.cs
  CrossChainController.cs
  CrossModuleIntegrationController.cs
  CryptoController.cs
@@ -144,6 +145,7 @@ Controllers/
  EscrowController.cs
  EscrowSettlementController.cs
  ExpertModeController.cs
+ FabricUllController.cs
  FinancialTruthController.cs
  FlashLoanController.cs
  FlashMintController.cs
@@ -251,6 +253,7 @@ Controllers/
  ModulesController.cs
  MonitoringController.cs
  MT199NudgeController.cs
+ MtlsUniversalController.cs
  MuntahaDepositController.cs
  NationOnboarding/
   NationAdminController.cs
@@ -273,6 +276,7 @@ Controllers/
  OneKoreNetController.cs
  OnOffRampController.cs
  OpenBankingController.cs
+ OpenBankingTransferController.cs
  OpsController.cs
  OptimizationController.cs
  OrchestrationController.cs
@@ -307,6 +311,7 @@ Controllers/
  PrologisBofAController.cs
  QuantumDNSController.cs
  QuantumHandshakeController.cs
+ QuantumHandshakeSovereignController.cs
  QuantumInfiniteController.cs
  QuantumPostmanController.cs
  QuantumSovereignSystemController.cs
@@ -362,6 +367,7 @@ Controllers/
  TransactionProcessorController.cs
  TranscendentUniversalController.cs
  TransferController.cs
+ TransferExecutionController.cs
  TreasuryBookingController.cs
  TreasuryBypassController.cs
  TreasuryCryptoController.cs
@@ -526,6 +532,8 @@ Models/
  ZimbabweModels.cs
 obj/Debug/net10.0/
  .NETCoreApp,Version=v10.0.AssemblyAttributes.cs
+ DatabaseService.cs
+ DatabaseServiceGrpc.cs
  Korefabric.cs
  KorefabricGrpc.cs
  KoreNet.API.AssemblyInfo.cs
@@ -1464,12 +1472,12 @@ Utilities/LogSanitizer.cs
  grpc.aspnetcore.server.clientfactory/2.67.0/lib/net9.0/Grpc.AspNetCore.Server.ClientFactory.dll
  grpc.aspnetcore.server.reflection/2.67.0/lib/net9.0/Grpc.AspNetCore.Server.Reflection.dll
  grpc.aspnetcore.server/2.70.0/lib/net9.0/Grpc.AspNetCore.Server.dll
- grpc.core.api/2.76.0/lib/netstandard2.1/Grpc.Core.Api.dll
+ grpc.core.api/2.80.0/lib/netstandard2.1/Grpc.Core.Api.dll
  grpc.core/2.46.6/lib/netstandard2.0/Grpc.Core.dll
  grpc.healthcheck/2.70.0/lib/net8.0/Grpc.HealthCheck.dll
- grpc.net.client/2.76.0/lib/net10.0/Grpc.Net.Client.dll
+ grpc.net.client/2.80.0/lib/net10.0/Grpc.Net.Client.dll
  grpc.net.clientfactory/2.71.0/lib/net8.0/Grpc.Net.ClientFactory.dll
- grpc.net.common/2.76.0/lib/net10.0/Grpc.Net.Common.dll
+ grpc.net.common/2.80.0/lib/net10.0/Grpc.Net.Common.dll
  grpc.reflection/2.67.0/lib/netstandard2.0/Grpc.Reflection.dll
  hashicorp.vault/0.3.0/lib/netstandard2.0/Vault.dll
  humanizer.core/2.14.1/lib/net6.0/Humanizer.dll
@@ -1539,16 +1547,16 @@ Utilities/LogSanitizer.cs
  microsoft.extensions.telemetry.abstractions/10.1.0/lib/net10.0/Microsoft.Extensions.Telemetry.Abstractions.dll
  microsoft.extensions.telemetry/10.1.0/lib/net10.0/Microsoft.Extensions.Telemetry.dll
  microsoft.graph.core/3.2.5/lib/net6.0/Microsoft.Graph.Core.dll
- microsoft.graph/5.104.0/lib/net5.0/Microsoft.Graph.dll
+ microsoft.graph/5.105.0/lib/net5.0/Microsoft.Graph.dll
  microsoft.identity.client.extensions.msal/4.83.1/lib/net8.0/Microsoft.Identity.Client.Extensions.Msal.dll
  microsoft.identity.client/4.83.3/lib/net8.0/Microsoft.Identity.Client.dll
  microsoft.identity.web.certificateless/1.26.0/lib/netstandard2.0/Microsoft.Identity.Web.Certificateless.dll
- microsoft.identitymodel.abstractions/8.17.0/lib/net10.0/Microsoft.IdentityModel.Abstractions.dll
- microsoft.identitymodel.jsonwebtokens/8.17.0/lib/net10.0/Microsoft.IdentityModel.JsonWebTokens.dll
- microsoft.identitymodel.logging/8.17.0/lib/net10.0/Microsoft.IdentityModel.Logging.dll
+ microsoft.identitymodel.abstractions/8.18.0/lib/net10.0/Microsoft.IdentityModel.Abstractions.dll
+ microsoft.identitymodel.jsonwebtokens/8.18.0/lib/net10.0/Microsoft.IdentityModel.JsonWebTokens.dll
+ microsoft.identitymodel.logging/8.18.0/lib/net10.0/Microsoft.IdentityModel.Logging.dll
  microsoft.identitymodel.protocols.openidconnect/8.15.0/lib/net10.0/Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
  microsoft.identitymodel.protocols/8.15.0/lib/net10.0/Microsoft.IdentityModel.Protocols.dll
- microsoft.identitymodel.tokens/8.17.0/lib/net10.0/Microsoft.IdentityModel.Tokens.dll
+ microsoft.identitymodel.tokens/8.18.0/lib/net10.0/Microsoft.IdentityModel.Tokens.dll
  microsoft.identitymodel.validators/8.6.1/lib/net9.0/Microsoft.IdentityModel.Validators.dll
  microsoft.kiota.abstractions/1.21.1/lib/net8.0/Microsoft.Kiota.Abstractions.dll
  microsoft.kiota.authentication.azure/1.21.1/lib/net8.0/Microsoft.Kiota.Authentication.Azure.dll
@@ -1670,7 +1678,7 @@ Utilities/LogSanitizer.cs
  system.configuration.configurationmanager/6.0.0/lib/net6.0/System.Configuration.ConfigurationManager.dll
  system.diagnostics.performancecounter/6.0.0/lib/net6.0/System.Diagnostics.PerformanceCounter.dll
  system.drawing.common/6.0.0/lib/net6.0/System.Drawing.Common.dll
- system.identitymodel.tokens.jwt/8.17.0/lib/net10.0/System.IdentityModel.Tokens.Jwt.dll
+ system.identitymodel.tokens.jwt/8.18.0/lib/net10.0/System.IdentityModel.Tokens.Jwt.dll
  system.io.hashing/10.0.1/lib/net10.0/System.IO.Hashing.dll
  system.memory.data/10.0.3/lib/net10.0/System.Memory.Data.dll
  system.numerics.tensors/8.0.0/lib/net8.0/System.Numerics.Tensors.dll
