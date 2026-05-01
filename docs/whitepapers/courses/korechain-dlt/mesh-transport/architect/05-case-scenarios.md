@@ -1,509 +1,213 @@
-# KoreChain-DLT — Mesh & Transport — Architect (KN-X-DLT-MT) — Case Defence Scenarios
+﻿# KoreChain-DLT Mesh & Transport Architect â€” Case Scenarios
 
-## 1. Abstract
+**Credential:** `KN-X-DLT-MT`
+**Reference:** `KN-CM-DLT-MT-X-001`
+**Document class:** Case Scenario Library
 
-This casebook contains the sovereign case defence scenarios for the KoreChain-DLT Mesh & Transport Architect credential (`KN-X-DLT-MT`). The casebook is structured as ten active cases (C-01 through C-10) used in assessed viva sessions and ten self-study cases (C-11 through C-20) for independent preparation.
-
-Each active case presents a production-faithful scenario in the Mesh & Transport track, a candidate brief, a model defence path, targeted panel questions, and a rubric. Candidates defend their answers under oral examination conditions; the panel assesses doctrinal clarity, sovereign evidence discipline, and regulatory anchoring.
-
-## 2. Sovereign Pillars
-
-1. Libp2p / gRPC hybrid transport with mTLS.
-2. Gossip discipline — rate, TTL, anti-amplification.
-3. Peer scoring and eviction doctrine.
-4. NAT traversal and sovereign edge ingress.
-5. Transport observability and sovereign routing metrics.
-6. DDoS posture and throttled ingress via KorePulse signals.
-7. Evidence must survive Board, regulator, and sovereign-auditor scrutiny.
-
-## 3. How to Use the Casebook
-
-**For candidates.** Read each active case and prepare a defence path independently before reading the model. After self-preparation, compare your path with the model and identify gaps. Bring unresolved questions to faculty.
-
-**For faculty.** Use the panel questions to probe beyond the model path. Distinction candidates cite production-faithful evidence handling, name real enum values, and make self-consistent sovereign arguments.
-
-**For examiners.** The rubric for each active case is the marking baseline. Variation from the model defence path is acceptable if the candidate's path is doctrinally sound and cites the correct regulatory anchors.
-
-## 4. Active Cases (C-01 — C-10)
-
-### C-01 — `PeerGraph`: Incident Response
-
-**Track.** Mesh & Transport | **Level.** Architect | **Module.** `KoreMesh` | **Concept.** `PeerGraph`
-
-**Scenario.** A production operator invokes ``PeerGraph`` in ``KoreMesh`` during a live settlement window. Midway through the operation, ``KoreChain.Validators (transport)`` emits a contradicting state event. The operation is in a partially-settled state.
-
-**Candidate brief.** You are the first responder. ``PeerGraph`` has entered an inconsistent state. ``KoreMesh`` shows `state_code=2` but ``KoreChain.Validators (transport)`` shows the corridor as `state_code=0`. Sentinel is escalating to `CASE_ELEVATED`.
-
-**Regulatory context.** RFC 5246 / RFC 8446 (TLS 1.2 / 1.3). Doctrinal pillar: *'Libp2p / gRPC hybrid transport with mTLS.'*.
-
-**Model defence path.** (1) Halt the operation and preserve current state. (2) Open an incident dossier citing both ``PeerGraph`` and ``GossipProtocol``. (3) Escalate to Sovereign Auditor with a timeline. (4) Do not release any downstream evidence until contradicting states are reconciled by quorum. (5) Produce a KoreChain-anchored resolution record.
-
-**Panel brief — targeted questions.**
-
-- Why does the contradiction between ``KoreMesh`` and ``KoreChain.Validators (transport)`` require a Sovereign Auditor?
-- What regulatory anchor (RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)) requires you to preserve state during reconciliation?
-- What happens to the operation if reconciliation fails within the time-bound?
-
-**Rubric.**
-
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
-| **Total** | **15** |
+These case scenarios are used for structured analysis exercises throughout the programme. Each case presents a realistic operational or architectural situation that a `KN-X-DLT-MT` holder may encounter. Candidates are expected to produce written analyses that demonstrate sovereign architecture reasoning, evidence obligation awareness, and professional judgement.
 
 ---
 
+## Case C-01 â€” Certificate Expiry During Peak Evidence Load
 
-### C-02 — `GossipProtocol`: Anchor Gap Remediation
+**Background.** A production corridor with 38 active `KoreBridge` nodes is processing a high-volume evidence event (a large batch of regulated transactions). The LICK signing cluster is operating at 85% capacity. At 14:32 UTC, the `corridor-leaf-cert-07` certificate expires. This certificate is held by `KoreBridge` node `mesh-node-07`, which is one of three designated anchor relay nodes.
 
-**Track.** Mesh & Transport | **Level.** Architect | **Module.** `KoreChain.Validators (transport)` | **Concept.** `GossipProtocol`
+**Observed behaviour.** `mesh-node-07` begins rejecting mTLS handshakes from all peers. The two remaining anchor relay nodes absorb the additional evidence pipeline load but both rise to 97% capacity. The `SessionResumptionCache` still contains 412 session entries that reference the expired certificate.
 
-**Scenario.** An audit inspection reveals that 12 ``GossipProtocol`` records in ``KoreChain.Validators (transport)`` have `anchor_tx_id=null`. They were written but never anchored to KoreChain.
+**Questions for analysis:**
 
-**Candidate brief.** You are the operator responsible. The audit team requests an explanation and a corrective action plan within 24 hours.
+1. Describe the immediate operational actions required in the first 15 minutes after the certificate expiry is detected.
+2. Identify the evidence SLO risk posed by the remaining anchor relay nodes operating at 97% capacity.
+3. Explain whether the 412 `SessionResumptionCache` entries referencing the expired certificate constitute a security failure, and what action must be taken.
+4. Describe the architectural control that should have prevented this scenario.
+5. Identify the Bond of Honour obligation triggered by the certificate expiry event and the disclosure timeline.
 
-**Regulatory context.** NIST SP 800-77 Rev 1 (IPsec VPNs). Doctrinal pillar: *'Gossip discipline — rate, TTL, anti-amplification.'*.
-
-**Model defence path.** (1) Identify the anchor failure window from the compaction logs. (2) Re-queue all 12 records for anchoring via the compaction service. (3) Escalate records older than 48 hours to Sovereign Auditor. (4) Write a corrective action plan: root cause, timeline, and controls. (5) Submit the plan to the Board of Examiners via the Academy Registrar.
-
-**Panel brief — targeted questions.**
-
-- What is the sovereign evidence SLO for ``GossipProtocol`` anchoring?
-- Which doctrinal pillar is violated by un-anchored records?
-- What is the difference between a `CASE_OPEN` and a `CASE_ELEVATED` in this context?
-
-**Rubric.**
-
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
-| **Total** | **15** |
+**Key considerations.** The `SessionResumptionCache` invalidation requirement is the most frequently missed element in candidate analyses. Invalid sessions must be purged immediately upon certificate expiry, not at TTL. The anchor relay node capacity risk requires a calculation using the evidence pipeline capacity formula from Section 15 of the handbook.
 
 ---
 
+## Case C-02 â€” NAT Traversal Failure in Multi-Zone Deployment
 
-### C-03 — `MTLSHandshake`: Corridor Onboarding Gate
+**Background.** A corridor spanning three geographic zones uses the `NATTraversalKit` for peer connectivity across zone boundaries. Following a cloud provider network maintenance event in Zone C, 7 of the 12 Zone C nodes are reporting STUN address discovery failures. The TURN relay server for Zone C is unreachable.
 
-**Track.** Mesh & Transport | **Level.** Architect | **Module.** `KoreBridge (mesh transport)` | **Concept.** `MTLSHandshake`
+**Observed behaviour.** Zone C nodes cannot establish new mTLS connections to peers in Zones A and B. Existing sessions persist (as they were established before the maintenance event) but are not being renewed. The `RouteTable` for Zone C nodes has not been updated in 18 minutes.
 
-**Scenario.** A new corridor is being onboarded for the Mesh & Transport track. The ``MTLSHandshake`` configuration in ``KoreBridge (mesh transport)`` has not yet been ratified by the Corridor Chamber.
+**Questions for analysis:**
 
-**Candidate brief.** You are the operator preparing the corridor onboarding. The ``MTLSHandshake`` configuration is staged but not ratified. A counterparty is requesting a test operation.
-
-**Regulatory context.** RFC 9000 (QUIC) — transport-layer multiplexing. Doctrinal pillar: *'Peer scoring and eviction doctrine.'*.
-
-**Model defence path.** (1) Refuse the test operation until the ``MTLSHandshake`` configuration is ratified. (2) Escalate the ratification request to the Corridor Chamber with a complete dossier. (3) The dossier must include: ``PeerScoreRubric`` configuration review, regulatory anchor mapping (RFC 9000 (QUIC) — transport-layer multiplexing), and a dry-run report from the sandbox environment. (4) Do not allow production-equivalent operations on an un-ratified corridor.
-
-**Panel brief — targeted questions.**
-
-- What is the difference between a staged and a ratified ``MTLSHandshake`` configuration?
-- Which sovereign body ratifies corridor configurations?
-- What evidence must the ratification dossier contain?
-
-**Rubric.**
-
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
-| **Total** | **15** |
+1. Distinguish between the STUN failure and the TURN failure observed and explain which is the more operationally critical.
+2. Describe the route table staleness implication for evidence pipeline integrity.
+3. Propose a minimum-change architectural intervention to restore Zone C connectivity without requiring a full corridor restart.
+4. Identify the evidence records that must be produced throughout the Zone C isolation period and explain the LICK signing requirements for those records.
+5. At what point would the Zone C isolation constitute a sovereign evidence SLO breach, and what is the required response?
 
 ---
 
+## Case C-03 â€” PeerScoreRubric Mass Degradation
 
-### C-04 — `PeerScoreRubric`: Sequence Anomaly
+**Background.** A 50-node corridor experiences a sudden degradation in the gossip propagation metric. Within 6 minutes, 14 peers have dropped their honesty score below 0.45, 9 peers have dropped their reliability score below 0.55, and 3 peers have both scores below threshold. The `EvictionPolicy` eviction cycle interval is 5 minutes.
 
-**Track.** Mesh & Transport | **Level.** Architect | **Module.** `KoreMesh` | **Concept.** `PeerScoreRubric`
+**Observed behaviour.** The first eviction cycle triggers and removes 5 peers (the maximum batch size). The `PeerGraph` Merkle root changes. Gossip propagation coverage drops to 72% (corridor minimum is 80%). The remaining degraded peers continue to deteriorate.
 
-**Scenario.** A ``EvictionPolicy`` event is received from ``KoreChain.Validators (transport)`` that was not preceded by the expected ``PeerScoreRubric`` event from ``KoreMesh``. The sequence is out of order.
+**Questions for analysis:**
 
-**Candidate brief.** You are on watch when the out-of-sequence event arrives. ``KoreChain.Validators (transport)`` has accepted the ``EvictionPolicy`` event. ``KoreMesh`` has no corresponding ``PeerScoreRubric`` record.
-
-**Regulatory context.** ENISA guidelines on secure communications. Doctrinal pillar: *'NAT traversal and sovereign edge ingress.'*.
-
-**Model defence path.** (1) Flag the ``EvictionPolicy`` record as `sequence_anomaly=true`. (2) Open a Sentinel case with the anomaly evidence. (3) Investigate ``KoreMesh`` logs for the missing ``PeerScoreRubric`` event. (4) If found, reconcile and close the case with a resolution record. (5) If not found, escalate to Sovereign Auditor; preserve both records.
-
-**Panel brief — targeted questions.**
-
-- Why must ``PeerScoreRubric`` precede ``EvictionPolicy`` in the sovereign state machine?
-- What regulatory obligation (ENISA guidelines on secure communications) requires you to flag the anomaly?
-- What is the retention period for the anomaly evidence?
-
-**Rubric.**
-
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
-| **Total** | **15** |
+1. Calculate the number of eviction cycles required to remove all 17 degraded peers and estimate the total duration of the eviction process.
+2. Explain why gossip propagation coverage falling below 80% before the eviction process is complete is architecturally significant.
+3. Describe the evidence obligations that apply to each eviction event in the batch process.
+4. Propose an architectural recommendation to reduce the probability of simultaneous mass degradation events. Reference the specific `GossipProtocol` and `PeerScoreRubric` parameters that would provide earlier warning.
+5. Identify the ADR(s) that govern the eviction batch size limit and explain the design rationale for the limit.
 
 ---
 
+## Case C-04 â€” Trust Anchor Rotation Under Load
 
-### C-05 — `EvictionPolicy`: Re-attestation Gap
+**Background.** The corridor Architect initiates a scheduled trust anchor rotation for the `kore-intermediate-ca` certificate, which is 45 days from expiry. The corridor is currently processing 620 evidence events per minute. The rotation ceremony requires a dual-anchor period of 30 minutes.
 
-**Track.** Mesh & Transport | **Level.** Architect | **Module.** `KoreChain.Validators (transport)` | **Concept.** `EvictionPolicy`
+**Observed behaviour.** During the dual-anchor period, the mTLS handshake processing load increases by approximately 30% due to certificate chain validation overhead. The LICK signing cluster utilisation rises from 71% to 87%. At T+22 minutes into the dual-anchor period, a non-critical gossip storm event occurs, increasing corridor message volume by 180%.
 
-**Scenario.** A Sovereign Auditor inspection reveals that the ``EvictionPolicy`` rubric in ``KoreChain.Validators (transport)`` has not been re-attested for 26 months — two months past the 24-month renewal window.
+**Questions for analysis:**
 
-**Candidate brief.** You are the operator responsible for the overdue re-attestation. The Sovereign Auditor has flagged the gap and is requesting immediate corrective action.
-
-**Regulatory context.** ISO/IEC 27033 (Network security). Doctrinal pillar: *'Transport observability and sovereign routing metrics.'*.
-
-**Model defence path.** (1) Acknowledge the gap in writing to the Sovereign Auditor. (2) Initiate the full 24-month re-attestation process for ``EvictionPolicy``. (3) Compile evidence of all operations on ``KoreChain.Validators (transport)`` during the gap period. (4) Submit a gap analysis report to the Board of Examiners. (5) Do not certify new ``EvictionPolicy`` operations until re-attestation is signed off.
-
-**Panel brief — targeted questions.**
-
-- What are the Bond of Honour consequences of operating on an expired ``EvictionPolicy`` re-attestation?
-- Which regulatory anchor (ISO/IEC 27033 (Network security)) requires regular re-attestation?
-- What is the minimum evidence required for a gap analysis report?
-
-**Rubric.**
-
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
-| **Total** | **15** |
+1. Describe the risk to the trust anchor rotation ceremony posed by the gossip storm and identify the first decision point at which the Architect must choose between continuing the ceremony and deferring it.
+2. Calculate whether the LICK signing cluster at 87% utilisation can absorb a 180% increase in gossip-related evidence events without breaching the 90-second evidence write SLO.
+3. Explain the consequence of aborting the rotation ceremony after the dual-anchor period has been activated but before the old intermediate CA has been revoked.
+4. Describe the minimum evidence record set that must be produced throughout the rotation ceremony, including the KoreChain anchoring requirement.
+5. What is the Architect's Bond of Honour obligation if the decision is made to abort the ceremony and reschedule?
 
 ---
 
+## Case C-05 â€” RouteTable Update Failure
 
-### C-06 — `MeshTelemetry`: Evidence Chain Corruption
+**Background.** Following a `CorridorSdn` controller upgrade, the `RouteTable` update distribution mechanism fails silently. Route tables on 18 of 40 corridor nodes are not receiving updates. The failure is not detected immediately because the monitoring alert for route table staleness is configured with a 30-minute threshold.
 
-**Track.** Mesh & Transport | **Level.** Architect | **Module.** `KoreBridge (mesh transport)` | **Concept.** `MeshTelemetry`
+**Observed behaviour.** After 35 minutes, the staleness alert fires. Investigation reveals that the 18 affected nodes have been routing evidence records to stale endpoints for the full 35 minutes. Some evidence records have been successfully delivered; others have been silently dropped because the destination endpoint no longer exists.
 
-**Scenario.** A ``MeshTelemetry`` evidence chain in ``KoreBridge (mesh transport)`` is found to have a hash mismatch at position 7 of an 18-record chain. The KoreChain anchor is valid but the local record is corrupted.
+**Questions for analysis:**
 
-**Candidate brief.** You are the evidence custodian. The hash mismatch was detected during nightly reconciliation. The affected records are from three days ago.
-
-**Regulatory context.** RFC 5246 / RFC 8446 (TLS 1.2 / 1.3). Doctrinal pillar: *'DDoS posture and throttled ingress via KorePulse signals.'*.
-
-**Model defence path.** (1) Isolate the affected records immediately; flag as `evidence_suspect=true`. (2) Open a Sentinel `CASE_ELEVATED` with the hash mismatch evidence. (3) Retrieve the canonical record from the KoreChain anchor via the proof service. (4) Replace the corrupted local record with the chain-recovered version after Sovereign Auditor sign-off. (5) Document the chain of custody for the replacement and anchor the corrective record.
-
-**Panel brief — targeted questions.**
-
-- How does the KoreChain anchor establish the canonical version of a corrupted record?
-- What regulatory obligation (RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)) applies to evidence chain integrity?
-- Can an evidence chain with a known corruption gap satisfy a Board inspection?
-
-**Rubric.**
-
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
-| **Total** | **15** |
+1. Distinguish between the `CorridorSdn` controller being unreachable (which triggers fail-closed behaviour) and the `CorridorSdn` controller being reachable but distributing incorrect or no updates (the scenario described).
+2. Quantify the potential evidence pipeline impact using the following assumptions: average evidence record size 2 KB, 620 events per minute, 18 affected nodes handling 40% of evidence traffic, 35 minutes of degraded routing.
+3. Describe the procedure for recovering dropped evidence records and assess whether KoreChain reanchoring is required for any affected records.
+4. Identify the monitoring configuration failure and propose a corrected alert configuration with the appropriate threshold and escalation path.
+5. Describe the ADR that should be produced as a result of this incident and identify what design decision it should document.
 
 ---
 
+## Case C-06 â€” Gossip Anti-Amplification Filter Misconfiguration
 
-### C-07 — `RouteTable`: Regulatory Escalation
+**Background.** During a routine corridor configuration update, the `GossipProtocol` anti-amplification filter parameter `max_relay_factor` is accidentally set to 0, disabling the filter entirely. The change is deployed to all 35 corridor nodes. The corridor does not have a configuration change evidence record requirement, so no LICK-signed evidence record is produced for the configuration change.
 
-**Track.** Mesh & Transport | **Level.** Architect | **Module.** `KoreMesh` | **Concept.** `RouteTable`
+**Observed behaviour.** Within 4 minutes of the configuration deployment, message volume increases from a baseline of 180 messages/second to 2,400 messages/second. Several nodes begin reporting memory pressure. The `IngressThrottle` triggers at level 2 on three nodes.
 
-**Scenario.** A regulator requests a full audit trail of all ``RouteTable`` operations on corridor `mesh-transport` for the past 18 months. The request window is 72 hours.
+**Questions for analysis:**
 
-**Candidate brief.** You are the compliance officer responsible for responding to the regulator. The ``KoreMesh`` audit trail has 14,200 records covering the period.
-
-**Regulatory context.** NIST SP 800-77 Rev 1 (IPsec VPNs). Doctrinal pillar: *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.
-
-**Model defence path.** (1) Confirm scope with the regulator: which ``RouteTable`` operation types and which personas. (2) Extract the canonical audit trail from ``KoreMesh`` using the evidence retrieval API. (3) Verify each record has a valid `anchor_tx_id` before including it in the response. (4) Package the response as a signed bundle with a custodian attestation. (5) Deliver within 72 hours; retain a copy for seven years.
-
-**Panel brief — targeted questions.**
-
-- Which API endpoint produces the canonical audit trail extract?
-- What regulatory anchor (NIST SP 800-77 Rev 1 (IPsec VPNs)) governs the regulator's request?
-- What happens if some records in the audit trail have `anchor_pending=true`?
-
-**Rubric.**
-
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
-| **Total** | **15** |
+1. Explain why the absence of a LICK-signed evidence record for the configuration change constitutes a sovereign evidence failure independent of the operational impact.
+2. Calculate the approximate amplification factor given the observed message volume increase.
+3. Describe the emergency rollback procedure, including the evidence records that must be produced during and after rollback.
+4. Identify the architectural control gap that allowed this misconfiguration to be deployed without detection and propose a preventive control.
+5. Describe the Bond of Honour disclosure obligations arising from the unrecorded configuration change and the subsequent operational degradation.
 
 ---
 
+## Case C-07 â€” KorePulse Signal Failure
 
-### C-08 — `IngressThrottle`: Sovereign Intervention Request
+**Background.** The `KorePulse` heartbeat signal for `mesh-node-22` stops being received at 11:47 UTC. No alert fires. At 14:15 UTC, a routine peer health check reveals that `mesh-node-22` has not produced a `TransportAttestation` record since 11:43 UTC â€” a gap of 152 minutes.
 
-**Track.** Mesh & Transport | **Level.** Architect | **Module.** `KoreChain.Validators (transport)` | **Concept.** `IngressThrottle`
+**Observed behaviour.** Investigation reveals that `mesh-node-22` is still connected to the corridor and processing some traffic, but its evidence pipeline is silently failing: the LICK signing worker on `mesh-node-22` is deadlocked. Evidence events are being received by the node but are not being signed or written to the evidence store. The node appears healthy to the gossip layer.
 
-**Scenario.** A ``IngressThrottle`` operation in ``KoreChain.Validators (transport)`` has entered `state_code=5` (STUCK) due to a counterparty timeout. The operation cannot be automatically resolved.
+**Questions for analysis:**
 
-**Candidate brief.** You are the operator. The stuck operation is blocking corridor settlement. A Sovereign Intervention request has been raised.
-
-**Regulatory context.** RFC 9000 (QUIC) — transport-layer multiplexing. Doctrinal pillar: *'Libp2p / gRPC hybrid transport with mTLS.'*.
-
-**Model defence path.** (1) Prepare the Sovereign Intervention dossier: stuck record, timeline, counterparty correspondence, and evidence of the original operation. (2) Submit the dossier to the Board of Reliability (3-of-5 quorum required). (3) Await quorum sign-off; do not act unilaterally. (4) Execute the intervention only after quorum and witness committee sign-off. (5) Anchor the intervention record on KoreChain; notify the regulator under RFC 9000 (QUIC) — transport-layer multiplexing.
-
-**Panel brief — targeted questions.**
-
-- What is the minimum quorum for a Sovereign Intervention on ``IngressThrottle``?
-- What regulatory obligation (RFC 9000 (QUIC) — transport-layer multiplexing) applies to a sovereign intervention?
-- What is the retention period for the intervention dossier?
-
-**Rubric.**
-
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
-| **Total** | **15** |
+1. Identify the monitoring gap that allowed a 152-minute `TransportAttestation` gap to go undetected. What alert should have fired and at what threshold?
+2. Explain the sovereign evidence implications of 152 minutes of unrecorded evidence events on `mesh-node-22`.
+3. Describe the recovery procedure for the deadlocked LICK signing worker, including how to assess whether any evidence records can be recovered from the signing queue.
+4. Assess whether the 152-minute evidence gap constitutes an SLO breach and describe the required notification obligations.
+5. Identify the `MeshForensicsKit` procedures needed to establish the full extent of the evidence gap.
 
 ---
 
+## Case C-08 â€” Evidence Bundle Integrity Failure
 
-### C-09 — `DDoSShield`: Cross-Module Atomicity Failure
+**Background.** A sovereign auditor has requested a complete evidence bundle for a 72-hour audit period. The Architect produces the bundle using `MeshForensicsKit` but, during verification, the bundle integrity check fails. The error message states: `anchor_tx_id mismatch on 3 records`. Investigation reveals that three evidence records were rewritten after their initial KoreChain anchor was recorded, producing a hash mismatch.
 
-**Track.** Mesh & Transport | **Level.** Architect | **Module.** `KoreBridge (mesh transport)` | **Concept.** `DDoSShield`
+**Observed behaviour.** The three affected records relate to a peer join event, a `TransportAttestation` update, and a route table change. The rewrites occurred 18 hours after the initial anchor. No incident record documents the rewrites.
 
-**Scenario.** A cross-module operation requires ``DDoSShield`` in ``KoreBridge (mesh transport)`` and ``TransportAttestation`` in ``KoreMesh`` to complete atomically. ``KoreBridge (mesh transport)`` succeeds; ``KoreMesh`` rejects with `reason=validation_gap`.
+**Questions for analysis:**
 
-**Candidate brief.** You are the operator. The composite operation is now in a split state: one leg accepted, one leg rejected.
-
-**Regulatory context.** ENISA guidelines on secure communications. Doctrinal pillar: *'Gossip discipline — rate, TTL, anti-amplification.'*.
-
-**Model defence path.** (1) Flag the ``DDoSShield`` record as `cross_module_anomaly=true`. (2) Open an incident dossier citing both records. (3) Do not release any downstream evidence from the accepted leg. (4) Investigate ``KoreMesh`` rejection reason and resolve the validation gap. (5) If the gap cannot be resolved within the SLO, invoke the rollback path and anchor both the attempt record and the rollback record on KoreChain.
-
-**Panel brief — targeted questions.**
-
-- Why is the accepted leg of a split state not usable as sovereign evidence?
-- What regulatory anchor (ENISA guidelines on secure communications) requires cross-module atomicity?
-- How does the rollback path differ from the Sovereign Intervention path?
-
-**Rubric.**
-
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
-| **Total** | **15** |
+1. Explain why a hash mismatch between an evidence record and its KoreChain anchor is a sovereign evidence integrity failure even if the content of the rewritten record is substantively identical to the original.
+2. Describe the procedure for investigating who made the rewrites and when, using available audit tooling.
+3. Assess the Bond of Honour implications for the `KN-X-DLT-MT` holder who authorised or performed the rewrites.
+4. Describe the disclosure obligation to the sovereign auditor and the Corridor Chamber arising from this finding.
+5. Propose the architectural control that would prevent evidence record rewrites after KoreChain anchoring.
 
 ---
 
+## Case C-09 â€” Auditor Evidence Demand with Partial Data Loss
 
-### C-10 — `TransportAttestation`: Quorum Dispute
+**Background.** A sovereign auditor issues a formal evidence demand for a 14-day period. During that period, the corridor's trace store experienced a storage failure that destroyed 36 hours of forensic trace data. The KoreChain anchor log for the affected period is intact. The `TransportAttestation` records for the affected period are intact. The peer join/leave event log for the affected period is incomplete: records for hours 17â€“26 of the 36-hour window are missing.
 
-**Track.** Mesh & Transport | **Level.** Architect | **Module.** `KoreMesh` | **Concept.** `TransportAttestation`
+**Questions for analysis:**
 
-**Scenario.** The Mesh & Transport track's witness committee cannot reach quorum: two of five witnesses are offline. A ``TransportAttestation`` operation awaiting witness attestation has been pending for 45 minutes.
-
-**Candidate brief.** You are the senior operator on duty. The ``TransportAttestation`` operation cannot complete without witness committee attestation. The corridor SLO is 60 minutes.
-
-**Regulatory context.** ISO/IEC 27033 (Network security). Doctrinal pillar: *'Peer scoring and eviction doctrine.'*.
-
-**Model defence path.** (1) Notify the Sovereign Auditor of the quorum gap immediately. (2) Do not force the operation through without attestation. (3) Contact the offline witnesses through the emergency contact protocol. (4) If quorum cannot be reached within the SLO, invoke the corridor suspension protocol. (5) Document the quorum gap, the notifications, and the suspension in the incident dossier; anchor on KoreChain; notify the regulator under ISO/IEC 27033 (Network security).
-
-**Panel brief — targeted questions.**
-
-- What is the minimum quorum size for the Mesh & Transport witness committee?
-- What regulatory obligation (ISO/IEC 27033 (Network security)) applies when a quorum gap suspends operations?
-- What is the difference between a corridor suspension and a Sovereign Intervention?
-
-**Rubric.**
-
-| Criterion | Marks |
-|---|---:|
-| Correct identification of the sovereign conflict or gap | 4 |
-| Correct escalation procedure cited | 3 |
-| Regulatory anchor correctly applied | 3 |
-| Evidence artefacts correctly specified | 3 |
-| Bond of Honour obligations addressed | 2 |
-| **Total** | **15** |
+1. Distinguish between the data that is recoverable (via KoreChain anchors and intact records) and the data that is permanently lost (the destroyed trace data).
+2. Explain whether the intact KoreChain anchor log is sufficient to satisfy the sovereign auditor's evidence demand in the absence of the trace data.
+3. Describe the disclosure procedure to the sovereign auditor when the evidence demand cannot be fully satisfied.
+4. Assess the sovereign evidence SLO implications of the 36-hour trace store loss, specifically addressing the relationship between the trace store failure and the evidence write SLO.
+5. Propose the architectural control (including redundancy mechanism and evidence pipeline configuration) that would prevent this scenario.
 
 ---
 
+## Case C-10 â€” CorridorSdn Controller Compromise
 
+**Background.** At 02:14 UTC, an attacker gains access to the `CorridorSdn` controller via a compromised administrative credential. The attacker modifies flow table entries for 8 corridor nodes, rerouting evidence records for those nodes to an external endpoint controlled by the attacker. The compromise is not detected for 94 minutes.
 
-## 5. Self-Study Cases (C-11 — C-20)
+**Observed behaviour.** During the 94-minute window, evidence records from the 8 affected nodes are delivered to both the correct evidence store (via the original flow rules that remain partially in place) and the attacker's endpoint. The `MeshTelemetry` system shows a 15% increase in outbound traffic volume from the affected nodes but the alert threshold for traffic volume anomaly is set to 30%.
 
-### C-11 — Self-Study: `NATTraversalKit` in `KoreChain.Validators (transport)`
+**Questions for analysis:**
 
-**Scenario brief.** A `NATTraversalKit` operation in `KoreChain.Validators (transport)` enters an unexpected state.  The regulatory anchor is *RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)*.  The applicable pillar is *'NAT traversal and sovereign edge ingress.'*.
+1. Explain the sovereign evidence integrity implications of evidence records being delivered to an external, uncontrolled endpoint.
+2. Describe the incident response procedure, specifying the order of actions and the evidence records that must be produced at each step.
+3. Identify the monitoring configuration failure and propose corrected alert thresholds.
+4. Assess whether the LICK-signed evidence records delivered to the attacker's endpoint constitute a confidentiality breach under the Seven Sovereign Pillars.
+5. Describe the disclosure obligations to the Corridor Chamber and affected corridor participants.
 
-**Self-study tasks.**
+---
 
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
+## Case C-11 â€” mTLS Handshake Failures Across Multiple Nodes
 
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+**Background.** Following a scheduled `SessionResumptionCache` flush, 14 corridor nodes begin reporting elevated mTLS handshake failure rates. The failure rate is 23% across these nodes, compared to a baseline of < 0.5%. The failures are concentrated on connections between nodes in Zone B and Zone C.
 
+**Questions for analysis:**
 
-### C-12 — Self-Study: `QuicMultiplexer` in `KoreBridge (mesh transport)`
+1. Propose three hypotheses for the elevated mTLS handshake failure rate and describe the diagnostic command to test each hypothesis.
+2. Explain the relationship between the `SessionResumptionCache` flush and the observed failures. Is the flush the likely cause?
+3. Describe the evidence records that should have been produced at the time of the `SessionResumptionCache` flush and assess whether their absence constitutes an evidence obligation failure.
+4. Identify the `MTLSHandshake` configuration parameter most likely to be causing failures in a specific zone pair and describe how to adjust it.
+5. Calculate the evidence pipeline impact assuming 620 evidence events per minute and a 23% delivery failure rate across the 14 affected nodes.
 
-**Scenario brief.** A `QuicMultiplexer` operation in `KoreBridge (mesh transport)` enters an unexpected state.  The regulatory anchor is *NIST SP 800-77 Rev 1 (IPsec VPNs)*.  The applicable pillar is *'Transport observability and sovereign routing metrics.'*.
+---
 
-**Self-study tasks.**
+## Case C-12 â€” Capacity Planning Failure
 
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
+**Background.** A corridor Architect approved a capacity plan for a new corridor deployment with 30 nodes, projecting 400 evidence events per minute at peak load. Six months after deployment, the corridor is processing 790 evidence events per minute at peak. The evidence write SLO (90-second window) is being breached for 14 minutes per day during peak periods.
 
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+**Questions for analysis:**
 
+1. Identify the specific capacity planning formula components that were underestimated (using Section 15 of the handbook as reference) and propose a revised capacity model.
+2. Describe the immediate interim architectural intervention to reduce SLO breaches while a full capacity expansion is planned.
+3. Assess the Bond of Honour implications for the Architect who approved the original capacity plan.
+4. Describe the ADR that should be produced to document the capacity planning failure and the corrective decision.
+5. Propose a monitoring configuration that would have provided earlier warning of the approaching capacity breach.
 
-### C-13 — Self-Study: `SessionResumptionCache` in `KoreMesh`
+---
 
-**Scenario brief.** A `SessionResumptionCache` operation in `KoreMesh` enters an unexpected state.  The regulatory anchor is *RFC 9000 (QUIC) — transport-layer multiplexing*.  The applicable pillar is *'DDoS posture and throttled ingress via KorePulse signals.'*.
+## Case C-13 â€” Peer Forensic Trace Replay Dispute
 
-**Self-study tasks.**
+**Background.** A corridor participant disputes a peer eviction decision, claiming that the eviction was based on incorrect honesty score data. The `MeshForensicsKit` trace replay is invoked to reconstruct the peer's scoring history. The trace replay produces results that differ from the live scoring system's recorded eviction justification: the replay shows a composite score of 0.43 (above the 0.40 eviction threshold) at the time of eviction, whereas the eviction record cites a composite score of 0.37.
 
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
+**Questions for analysis:**
 
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
+1. Explain why a discrepancy between a trace replay result and the live eviction record is a sovereign evidence integrity concern.
+2. Describe the investigation procedure to determine which record (trace replay or eviction record) reflects the ground truth.
+3. Assess the remediation options if the trace replay is found to be correct and the eviction was erroneous.
+4. Identify the Bond of Honour obligation of the `KN-X-DLT-MT` holder who executed the eviction command, given the dispute.
+5. Describe the disclosure obligations to the Corridor Chamber arising from the disputed eviction.
 
+---
 
-### C-14 — Self-Study: `MeshForensicsKit` in `KoreChain.Validators (transport)`
-
-**Scenario brief.** A `MeshForensicsKit` operation in `KoreChain.Validators (transport)` enters an unexpected state.  The regulatory anchor is *ENISA guidelines on secure communications*.  The applicable pillar is *'Evidence must survive Board, regulator, and sovereign-auditor scrutiny.'*.
-
-**Self-study tasks.**
-
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
-
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
-
-
-### C-15 — Self-Study: `CorridorSdn` in `KoreBridge (mesh transport)`
-
-**Scenario brief.** A `CorridorSdn` operation in `KoreBridge (mesh transport)` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27033 (Network security)*.  The applicable pillar is *'Libp2p / gRPC hybrid transport with mTLS.'*.
-
-**Self-study tasks.**
-
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
-
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
-
-
-### C-16 — Self-Study: `PeerGraph` in `KoreMesh`
-
-**Scenario brief.** A `PeerGraph` operation in `KoreMesh` enters an unexpected state.  The regulatory anchor is *RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)*.  The applicable pillar is *'Libp2p / gRPC hybrid transport with mTLS.'*.
-
-**Self-study tasks.**
-
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
-
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
-
-
-### C-17 — Self-Study: `GossipProtocol` in `KoreChain.Validators (transport)`
-
-**Scenario brief.** A `GossipProtocol` operation in `KoreChain.Validators (transport)` enters an unexpected state.  The regulatory anchor is *NIST SP 800-77 Rev 1 (IPsec VPNs)*.  The applicable pillar is *'Gossip discipline — rate, TTL, anti-amplification.'*.
-
-**Self-study tasks.**
-
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
-
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
-
-
-### C-18 — Self-Study: `MTLSHandshake` in `KoreBridge (mesh transport)`
-
-**Scenario brief.** A `MTLSHandshake` operation in `KoreBridge (mesh transport)` enters an unexpected state.  The regulatory anchor is *RFC 9000 (QUIC) — transport-layer multiplexing*.  The applicable pillar is *'Peer scoring and eviction doctrine.'*.
-
-**Self-study tasks.**
-
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
-
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
-
-
-### C-19 — Self-Study: `PeerScoreRubric` in `KoreMesh`
-
-**Scenario brief.** A `PeerScoreRubric` operation in `KoreMesh` enters an unexpected state.  The regulatory anchor is *ENISA guidelines on secure communications*.  The applicable pillar is *'NAT traversal and sovereign edge ingress.'*.
-
-**Self-study tasks.**
-
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
-
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
-
-
-### C-20 — Self-Study: `EvictionPolicy` in `KoreChain.Validators (transport)`
-
-**Scenario brief.** A `EvictionPolicy` operation in `KoreChain.Validators (transport)` enters an unexpected state.  The regulatory anchor is *ISO/IEC 27033 (Network security)*.  The applicable pillar is *'Transport observability and sovereign routing metrics.'*.
-
-**Self-study tasks.**
-
-1. Identify what evidence the operator must produce.
-2. Explain the escalation path to Sovereign Auditor.
-3. Draft a corrective action plan outline.
-4. State the retention period for all evidence produced.
-
-*Model solution notes are available from faculty on request; self-study cases are not graded but may be discussed in the viva.*
-
-
-
-## 6. Assessment Rubric
-
-| Criterion | Weight |
-|---|---:|
-| Doctrinal accuracy | 25% |
-| Evidence discipline | 25% |
-| Regulatory anchoring | 20% |
-| Escalation procedure | 15% |
-| Bond of Honour posture | 15% |
-
-Viva sessions are 20–30 minutes per candidate.  Two panel members minimum.  Written notes are prohibited during the viva; the candidate speaks from sovereign understanding.
-
-## 7. Closing Statement
-
-The case scenarios in this casebook are not thought experiments — they are production-faithful representations of the situations Mesh & Transport operators encounter. The candidate who defends them well is the candidate who has internalised the sovereign doctrine of the track, not merely studied for an examination.
-
-*End of case defence scenarios.*
+*End of 05-case-scenarios.md*

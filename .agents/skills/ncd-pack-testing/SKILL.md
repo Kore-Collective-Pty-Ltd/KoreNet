@@ -61,20 +61,52 @@ Output goes to timestamped directories like `abn_amro_ncds_20260309_051025/`.
 ## Deploying Download Page
 Create a simple HTML page in `~/pdf_serve/index.html` with download links, then use the `deploy` tool with `command: 'expose'` and `port: 8888` to get a public URL.
 
+## NCD Portal Local Testing
+
+The NCD portal (`services/ncd-portal/app.py`) is a self-contained Flask app serving an embedded HTML/JS template.
+
+### Setup
+```bash
+# Create data directories (Flask app expects /data to exist)
+sudo mkdir -p /data/packs && sudo chmod 777 /data /data/packs
+
+# Install dependencies and run
+cd ~/repos/KoreNet
+pip install flask reportlab qrcode
+python services/ncd-portal/app.py
+# Runs on http://localhost:5555 — no auth required
+```
+
+### Key Endpoints
+- `GET /` — Portal UI (Issue Instrument form + Instrument Registry tab)
+- `GET /health` — Health check
+- `GET /api/instruments` — Registry JSON
+- `POST /api/generate` — Generate NCD pack from form data
+- `GET /api/download/<filename>` — Download generated pack ZIP
+
+### Testing Workflow
+1. Verify server health: `curl http://localhost:5555/health`
+2. Open Chrome to `http://localhost:5555`
+3. Test **tab switching**: Click "INSTRUMENT REGISTRY" — should load table with instruments
+4. Test **NCD generation**: Fill form (Bank Name, SWIFT, Amount required), click "GENERATE NCD PACK"
+5. Verify ISIN is exactly **12 characters** (ISO 6166: 2 country + 9 NSIN + 1 check)
+6. Switch to registry and verify new instrument appears with all action buttons
+7. Test **delete dialog**: Click trash icon, verify confirm() dialog shows multiline text
+
+### Common Issues
+- **JS escape sequences in Python templates**: The portal uses a Python triple-quoted string (`PORTAL_HTML`) containing embedded JavaScript. Backslash escapes behave differently in Python vs JS:
+  - `\'` in Python renders as `'` (Python escape) — use `\\'` to get `\'` in JS output
+  - `\n` in Python renders as a literal newline — use `\\n` to get `\n` (JS newline escape)
+  - `\s` triggers Python SyntaxWarning — use `\\s` for JS regex `\s`
+  - **Tip**: Extract the rendered `<script>` block and validate with `node --check` to catch parse errors
+- **Permission denied on /data**: The Flask app writes to `/data/ncd_registry.json` and `/data/packs/`. Create these with `sudo mkdir -p` and `chmod 777`
+- **ISIN length**: Standard is 12 chars. If seeing 13-char ISINs, check `generate_isin()` — NSIN should use `range(9)` not `range(10)`
+
 ## Common Pitfalls
 - **CUSIP/ISIN mismatch**: Always generate CUSIP first, embed in ISIN via `nsin_base`. Never generate them independently. See "CUSIP/ISIN Generation Rules" above
 - **Empty CUSIP in registry**: `searchable_identifiers.cusip` must be set explicitly with the derived CUSIP, not pulled from `ncd_cfg` (which doesn't have it)
 - **Copy-paste currency bug**: When adapting a generator for a different currency, `rg` for the old currency code (e.g. `USD`) — there are typically 30+ references scattered across certificate, PACS008 XML (`Ccy=` attribute), MT103 FIN (Field 32A), balance sheet, black screen, registration certificates, and screenshots
 - **Branding overlay fallbacks**: The `_create_branding_overlay_page()` function has fallback values for bank name, SWIFT, and jurisdiction. These must reference `ISSUER_CONFIG` dynamically, not hardcoded strings
-- **ISIN country code**: Must match the issuer's jurisdiction (e.g. CA for Canadian banks, not FR)
-- **Large PDFs**: Full packs are ~47MB each due to branding overlays. Download page deployment works but attachments may fail — always provide a download page URL as backup
-- **Wrong Euroclear BIC**: Use `MGTCBEBEECL`, not `MABORBEAXXX`
-
-## Running Tests
-```bash
-cd ~/repos/KoreNet && source .venv/bin/activate && python -m pytest -q
-```
-Tests verify generators run without exceptions but do NOT verify PDF content correctness. Visual inspection of generated PDFs is required.
 
 ## Devin Secrets Needed
-No secrets required for NCD generation and testing. Repository access via git is sufficient.
+None — the NCD portal runs locally without authentication.

@@ -132,7 +132,9 @@ spec:
       volumes:
         - name: krpt-config
           configMap:
-            name: korenet-krpt-yaml
+            name: krpt-config-files
+            optional: true
         - name: sentinel-config
           configMap:
-            name: korenet-sentinel-yaml
+            name: sentinel-escalation-files
+            optional: true

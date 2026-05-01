@@ -6,7 +6,7 @@ global:
 
   region: "eastus"
 
-  imageTag: "77.7.7"
+  imageTag: "20260429-live1"
 
 
 
@@ -58,9 +58,9 @@ bitcoin-node:
 
   image:
 
-    repository: bitcoin/bitcoin
+    repository: korenetsacr.azurecr.io/korebtc-node
 
-    tag: "25.0"
+    tag: "27.0-1.0.0"
 
   persistence:
 

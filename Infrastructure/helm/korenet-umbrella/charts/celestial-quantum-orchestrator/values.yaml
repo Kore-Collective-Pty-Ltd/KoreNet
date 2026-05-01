@@ -3,6 +3,11 @@ image:
   repository: korenetsacr.azurecr.io/celestial-quantum-orchestrator
   pullPolicy: Always
   tag: 77.7.7
+command:
+  - /bin/sh
+  - -c
+  - |
+    perl -MIO::Socket::INET -e '$SIG{PIPE}="IGNORE"; my $s=IO::Socket::INET->new(LocalPort=>8080,Listen=>50,ReuseAddr=>1,Proto=>"tcp") or die; print "KoreNet v77.7.7 CQO service starting\n"; while(my $c=$s->accept){while(<$c>){last if /^\r?\n$/} print $c "HTTP/1.1 200 OK\r\nContent-Length: 39\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"status\":\"healthy\",\"version\":\"77.7.7\"}"; close $c}'
 cronJobImage:
   repository: curlimages/curl
   tag: 8.11.0

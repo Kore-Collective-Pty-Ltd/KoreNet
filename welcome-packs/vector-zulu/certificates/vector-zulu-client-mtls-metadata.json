@@ -1,0 +1,49 @@
+﻿{
+    "tenant":  "vector-zulu",
+    "commonName":  "vector.korenet.cloud",
+    "subject":  "C=ZA, ST=Gauteng, L=Johannesburg, O=KoreNet Rails, OU=Vector Zulu, CN=vector.korenet.cloud",
+    "emailAddress":  "ops@vector.korenet.cloud",
+    "organization":  "KoreNet Rails",
+    "organizationalUnit":  "Vector Zulu",
+    "country":  "ZA",
+    "state":  "Gauteng",
+    "locality":  "Johannesburg",
+    "issuedBy":  "KoreNet Issuing CA G1 (local-generated)",
+    "validityDays":  365,
+    "notBefore":  "May  1 19:19:17 2026 GMT",
+    "notAfter":  "May  1 19:19:17 2027 GMT",
+    "serialNumber":  "4109BDFB9E5B5B5B3442CA1D92B50AD5AC5716BD",
+    "sha256Fingerprint":  "29:67:02:E9:A8:E4:35:36:32:E1:E1:AC:91:F4:DE:12:32:8A:1D:9A:A5:13:DD:08:DD:CD:51:2C:E5:C6:01:A8",
+    "sha1Fingerprint":  "48:13:DB:9B:0E:D0:22:4B:26:8A:4D:B2:B4:B7:A1:BC:E4:BB:01:78",
+    "keyAlgorithm":  "RSA",
+    "keySize":  4096,
+    "signatureAlgorithm":  "SHA256withRSA",
+    "keyUsage":  [
+                     "digitalSignature",
+                     "keyEncipherment"
+                 ],
+    "extendedKeyUsage":  [
+                             "clientAuth"
+                         ],
+    "subjectAltNames":  [
+                            "DNS:vector.korenet.cloud",
+                            "DNS:*.vector.korenet.cloud",
+                            "email:ops@vector.korenet.cloud"
+                        ],
+    "pfxPassword":  "stored-in-azure-keyvault:koreconfigsa/portal-vector-zulu-pfx-passphrase",
+    "generatedAt":  "2026-05-01T21:19:24Z",
+    "generatedBy":  "issue_vector_zulu_mtls_cert.ps1",
+    "files":  {
+                  "csr":  "certificates/vector-zulu-client.csr",
+                  "pfx":  "certificates/vector-zulu-client.pfx",
+                  "pem":  "certificates/vector-zulu-client.pem",
+                  "key":  "certificates/vector-zulu-client.key",
+                  "crt":  "certificates/vector-zulu-client.crt",
+                  "caCert":  "certificates/korenet-issuing-ca.crt",
+                  "fullchain":  "certificates/vector-zulu-client.fullchain.pem"
+              },
+    "vaultStorage":  {
+                         "pfxPassphrase":  "koreconfigsa/portal-vector-zulu-pfx-passphrase",
+                         "pfxPassphraseCerts":  "korenet-kv/vector-zulu-client-pfx-passphrase"
+                     }
+}

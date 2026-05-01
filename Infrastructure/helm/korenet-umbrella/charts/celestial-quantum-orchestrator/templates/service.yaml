@@ -14,4 +14,4 @@ spec:
       targetPort: {{ .Values.service.grpcPort }}
       protocol: TCP
       name: grpc
-  selector: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 4 }}
+  selector: {{ include "celestial-quantum-orchestrator.selectorLabelsServer" . | nindent 4 }}

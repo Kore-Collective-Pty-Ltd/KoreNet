@@ -1,6 +1,8 @@
 ﻿using Common.Fabric.Services;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
+using ComprehensiveSettlementRequestModel = KoreNet.API.Models.ComprehensiveSettlementRequest;
+using ComprehensiveSettlementResultModel = KoreNet.API.Models.ComprehensiveSettlementResult;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -25,12 +27,14 @@ namespace KoreNet.API.Controllers
         private readonly IUniversalVisibilityService _visibilityService;
         private readonly IEscrowSettlementService _escrowService;
         private readonly IKoreIdService _koreIdService;
+        private readonly ISettlementOrchestrator _settlementOrchestrator;
 
         public UniversalSettlementController(ILogger<UniversalSettlementController> logger,
             IEscrowSettlementService escrowService,
             IKoreIdService koreIdService,
             IUniversalLickService lickService,
-            IUniversalVisibilityService visibilityService)
+            IUniversalVisibilityService visibilityService,
+            ISettlementOrchestrator settlementOrchestrator)
         {
         _lickService = lickService;
         _visibilityService = visibilityService;
@@ -38,6 +42,7 @@ namespace KoreNet.API.Controllers
             _logger = logger;
             _escrowService = escrowService;
             _koreIdService = koreIdService;
+            _settlementOrchestrator = settlementOrchestrator;
         }
 
         /// <summary>
@@ -88,6 +93,32 @@ namespace KoreNet.API.Controllers
 
                 // Execute escrow settlement
                 var escrowResult = await _escrowService.InitiateEscrowSettlementAsync(escrowRequest, ct);
+
+                // Execute comprehensive settlement (ledger posting, reports, tamper-lock, Event Hub)
+                ComprehensiveSettlementResultModel comprehensiveResult = null;
+                if (escrowResult.Success)
+                {
+                    comprehensiveResult = await _settlementOrchestrator.ExecuteAsync(
+                        new ComprehensiveSettlementRequestModel
+                        {
+                            SettlementId = escrowId,
+                            TotalAmount = request.Amount,
+                            Currency = request.Currency,
+                            SettlementType = request.Workflow ?? "T+0",
+                            RequireAtomicSettlement = false,
+                            TransactionReferences = new List<string> { escrowId },
+                            RunReconciliation = true,
+                            GenerateReports = true,
+                            IncludeProofOfReserves = true,
+                            IncludeCertificates = true
+                        }, ct);
+
+                    if (comprehensiveResult?.Errors?.Count > 0)
+                    {
+                        _logger.LogWarning("[UNIVERSAL-SETTLEMENT] Comprehensive settlement completed with errors: {Errors}",
+                            string.Join("; ", comprehensiveResult.Errors));
+                    }
+                }
 
                 // Execute forced operations if requested
                 var forcedOpsResults = new Dictionary<string, bool>();
