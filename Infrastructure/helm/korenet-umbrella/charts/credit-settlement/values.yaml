@@ -304,6 +304,16 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__LedgerFinalityDb
+  - name: ConnectionStrings__FabricDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__FabricDb
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__FabricDb
   - name: ConnectionStrings__PostgresConnection
     valueFrom:
       secretKeyRef:
