@@ -1,0 +1,24 @@
+==============================================================================
+MT910 - CONFIRMATION OF CREDIT
+==============================================================================
+
+Bank: Metropolitan Bank & Trust Company
+SWIFT: MBTCPHMMXXX
+Date: 02/05/2026  Time: 07:07:25 UTC
+
+------------------------------------------------------------------------------
+F20: Transaction Reference   : KC-METROBANK-PHP-2026-05-02-4F3F9E
+F21: Related Reference       : KORE-TXN-02052601/1F0B2369-117D
+F25: Account Identification  : 292-7-29200001-8
+F13D: Date/Time Indication   : 2026-05-02T07:07:25.419276+00:00
+F32A: Value Date/Currency/Amt: 260502/PHP/500000000,00
+F50: Ordering Customer       : Kore Collective Pty Ltd
+F52A: Ordering Institution   : MBTCPHMMXXX
+F56A: Intermediary           : N/A (INTRABANK)
+F72: Sender to Receiver Info : SOVEREIGN T+0 BOOK TRANSFER
+
+STATUS: CREDIT CONFIRMED
+APO STATE: SPENDABLE
+UETR: 34100a36c9aa4c0785be1b23b8dc3f11
+BLOCKCHAIN ANCHOR: 905656b70deee6e2ea834bda26502d84
+==============================================================================
