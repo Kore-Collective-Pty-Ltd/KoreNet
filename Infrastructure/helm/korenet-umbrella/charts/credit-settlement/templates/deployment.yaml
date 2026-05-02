@@ -50,6 +50,13 @@ spec:
               drop:
               - ALL
             readOnlyRootFilesystem: false
+          volumeMounts:
+            - name: sentinel-config
+              mountPath: /app/config/sentinel
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml
 {{- end }}
