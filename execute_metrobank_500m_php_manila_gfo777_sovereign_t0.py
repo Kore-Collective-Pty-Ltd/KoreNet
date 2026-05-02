@@ -296,7 +296,7 @@ OUTPUT_REF = f"{DATE_SHORT}{EXECUTION_TIME.replace(':', '')[:4]}MBTCPHMM{MSG_ID[
 # BANK & ACCOUNT CONFIGURATION
 # =============================================================================
 
-# SOURCE: Kore MetroBank Treasury PHP Main Account
+# SOURCE: Kore MetroBank Treasury CHF Main Account
 SOURCE_BANK = {
     "name": "Metropolitan Bank & Trust Company",
     "display_name": "MetroBank Manila",
