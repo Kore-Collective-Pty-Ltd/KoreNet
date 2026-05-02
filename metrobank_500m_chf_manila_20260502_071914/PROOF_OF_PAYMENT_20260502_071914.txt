@@ -5,20 +5,20 @@ PROOF OF PAYMENT - BANK ISSUED
 BANK: Metropolitan Bank & Trust Company
 SWIFT: MBTCPHMMXXX
 DATE: 02/05/2026
-TIME: 07:07:25 UTC
+TIME: 07:19:14 UTC
 
 PAYMENT DETAILS
 ------------------------------------------------------------------------------
-Payment Reference    : KC-METROBANK-PHP-2026-05-02-4F3F9E
-UETR                 : 34100a36c9aa4c0785be1b23b8dc3f11
-KoreID               : KORE-TXN-02052601/1F0B2369-117D
+Payment Reference    : KC-METROBANK-CHF-2026-05-02-4B4620
+UETR                 : 653c7294844049fdabaeee8eebd369ca
+KoreID               : KORE-TXN-02052601/ABB4DB39-4CD6
 Payment Type         : INTRABANK BOOK TRANSFER (T+0)
 Status               : COMPLETED - SETTLED
 
 SENDER DETAILS
 ------------------------------------------------------------------------------
 Account Name         : Kore Collective Pty Ltd
-Account Number       : METRO-PHP-50B-001
+Account Number       : METRO-CHF-50B-001
 Bank                 : Metropolitan Bank & Trust Company
 SWIFT                : MBTCPHMMXXX
 Branch               : 000
@@ -34,9 +34,9 @@ Bank Officer         : RICARDO SANTOS
 
 AMOUNT
 ------------------------------------------------------------------------------
-Currency             : PHP (Philippine Peso)
-Amount               : PHP 500,000,000.00
-Amount in Words      : FIVE HUNDRED MILLION PHILIPPINE PESOS AND ZERO CENTAVOS
+Currency             : CHF (Swiss Franc)
+Amount               : CHF 500,000,000.00
+Amount in Words      : FIVE HUNDRED MILLION SWISS FRANCS AND ZERO CENTIMES
 Charges              : OUR (All charges borne by sender)
 
 REFERENCE
@@ -49,7 +49,7 @@ FIELD 72 INSTRUCTIONS
 INTRABANK BOOK TRANSFER - METROBANK INTERNAL RAILS.
 T+0 SETTLEMENT VIA TREASURY TRANSFER ORCHESTRATOR.
 RAIL PREFERENCE: INTRABANK (IBankTreasuryConnector.ExecuteIntrabankAsync).
-PLEASE RECEIVE AND APPLY FUNDS IN PHP.
+PLEASE RECEIVE AND APPLY FUNDS IN CHF.
 SOVEREIGN TREASURY TRANSFER - FULL STACK EXECUTION.
 FUNDS IMMEDIATELY AVAILABLE POST-SETTLEMENT.
 
@@ -63,9 +63,9 @@ Sovereign Mode       : ACTIVE
 
 VERIFICATION
 ------------------------------------------------------------------------------
-Verification Hash    : 49c57e2a5308efe9c1a8d556721587f0
-Blockchain Anchor    : 905656b70deee6e2ea834bda26502d84
-Compliance Cert      : CC-2026-05-02-8cdbdddf913c
+Verification Hash    : f34e4e2385defa82be69f1c581059a3b
+Blockchain Anchor    : e90630262c3e02742ae045f806cd9897
+Compliance Cert      : CC-2026-05-02-a0c2887406db
 
 This is a bank-issued Proof of Payment confirming the successful
 execution and settlement of the above transaction via full
