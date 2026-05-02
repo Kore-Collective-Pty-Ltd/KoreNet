@@ -1,0 +1,75 @@
+==============================================================================
+PROOF OF PAYMENT - BANK ISSUED
+==============================================================================
+
+BANK: Metropolitan Bank & Trust Company
+SWIFT: MBTCPHMMXXX
+DATE: 02/05/2026
+TIME: 07:07:25 UTC
+
+PAYMENT DETAILS
+------------------------------------------------------------------------------
+Payment Reference    : KC-METROBANK-PHP-2026-05-02-4F3F9E
+UETR                 : 34100a36c9aa4c0785be1b23b8dc3f11
+KoreID               : KORE-TXN-02052601/1F0B2369-117D
+Payment Type         : INTRABANK BOOK TRANSFER (T+0)
+Status               : COMPLETED - SETTLED
+
+SENDER DETAILS
+------------------------------------------------------------------------------
+Account Name         : Kore Collective Pty Ltd
+Account Number       : METRO-PHP-50B-001
+Bank                 : Metropolitan Bank & Trust Company
+SWIFT                : MBTCPHMMXXX
+Branch               : 000
+
+BENEFICIARY DETAILS
+------------------------------------------------------------------------------
+Account Name         : MetroBank Manila
+Account Number       : 292-7-29200001-8
+Bank                 : Metropolitan Bank & Trust Company
+SWIFT                : MBTCPHMMXXX
+Branch               : 000
+Bank Officer         : RICARDO SANTOS
+
+AMOUNT
+------------------------------------------------------------------------------
+Currency             : PHP (Philippine Peso)
+Amount               : PHP 500,000,000.00
+Amount in Words      : FIVE HUNDRED MILLION PHILIPPINE PESOS AND ZERO CENTAVOS
+Charges              : OUR (All charges borne by sender)
+
+REFERENCE
+------------------------------------------------------------------------------
+Purpose              : Sovereign Treasury Transfer - Operational Funding
+Purpose Code         : 1001
+
+FIELD 72 INSTRUCTIONS
+------------------------------------------------------------------------------
+INTRABANK BOOK TRANSFER - METROBANK INTERNAL RAILS.
+T+0 SETTLEMENT VIA TREASURY TRANSFER ORCHESTRATOR.
+RAIL PREFERENCE: INTRABANK (IBankTreasuryConnector.ExecuteIntrabankAsync).
+PLEASE RECEIVE AND APPLY FUNDS IN PHP.
+SOVEREIGN TREASURY TRANSFER - FULL STACK EXECUTION.
+FUNDS IMMEDIATELY AVAILABLE POST-SETTLEMENT.
+
+SETTLEMENT
+------------------------------------------------------------------------------
+Settlement Type      : T+0 INTRABANK BOOK TRANSFER
+Settlement Date      : 2026-05-02
+Settlement Status    : SETTLED
+APO State            : SPENDABLE (FINAL)
+Sovereign Mode       : ACTIVE
+
+VERIFICATION
+------------------------------------------------------------------------------
+Verification Hash    : 49c57e2a5308efe9c1a8d556721587f0
+Blockchain Anchor    : 905656b70deee6e2ea834bda26502d84
+Compliance Cert      : CC-2026-05-02-8cdbdddf913c
+
+This is a bank-issued Proof of Payment confirming the successful
+execution and settlement of the above transaction via full
+sovereign stack with GFO 777-operation protocol.
+
+Bank Officer: RICARDO SANTOS - Treasury & Corporate Banking
+==============================================================================

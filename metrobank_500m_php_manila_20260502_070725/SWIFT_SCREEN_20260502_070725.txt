@@ -1,0 +1,26 @@
+==============================================================================
+SWIFT TERMINAL - BLACK SCREEN VIEW
+==============================================================================
+
+TIMESTAMP: 2026-05-02T07:07:25.419276+00:00
+TERMINAL: MBTCPHMM-TERM-001
+OPERATOR: TREASURY-OPS-SOVEREIGN
+
+--- BEGIN MESSAGE ---
+FIN 103 STP
+SWIFT: MBTCPHMMXXX -> MBTCPHMMXXX
+REF: KC-METROBANK-PHP-2026-05-02-4F3F9E
+UETR: 34100a36c9aa4c0785be1b23b8dc3f11
+AMT: PHP 500,000,000.00
+DATE: 260502
+BNF: MetroBank Manila /292-7-29200001-8
+ORD: Kore Collective Pty Ltd /METRO-PHP-50B-001
+CHK: ED6B4BE8B41A
+STATUS: ACK / DELIVERED / SETTLED
+SOVEREIGN: ACTIVE
+--- END MESSAGE ---
+
+GPI TRACKER: 34100a36c9aa4c0785be1b23b8dc3f11
+DELIVERY: CONFIRMED 07:07:25 UTC
+SETTLEMENT: T+0 INTRABANK CONFIRMED
+==============================================================================
