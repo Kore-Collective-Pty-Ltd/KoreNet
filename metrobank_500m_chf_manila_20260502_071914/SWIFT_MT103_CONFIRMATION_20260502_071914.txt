@@ -2,7 +2,7 @@
 SWIFT MT103 SINGLE CUSTOMER CREDIT TRANSFER - BANK ISSUED COPY
 ==============================================================================
 
-Date: 02/05/2026  Time: 07:07:25 UTC
+Date: 02/05/2026  Time: 07:19:14 UTC
 Bank: Metropolitan Bank & Trust Company
 SWIFT: MBTCPHMMXXX
 
@@ -10,18 +10,18 @@ SWIFT: MBTCPHMMXXX
 Notification (Transmission) of Original sent to SWIFT (ACK)
 Network Delivery Status  : Network Ack
 Priority/Delivery        : Urgent / Same Day
-Message Input Reference  : 2605020707MBTCPHMMPACS008-METR
-Message Output Reference : 2605020707MBTCPHMMPACS008-METR
-***UETR                  : 34100a36c9aa4c0785be1b23b8dc3f11
+Message Input Reference  : 2605020719MBTCPHMMPACS008-METR
+Message Output Reference : 2605020719MBTCPHMMPACS008-METR
+***UETR                  : 653c7294844049fdabaeee8eebd369ca
 
 ------------------------------ Message Header --------------------------------
 Swift Input: ISO 20022 MX-103 (PACS.008) CASH TRANSFER
-{1:F21MBTCPHMMPACS008-METR}{4:{177:2605020707}{451:0}}
+{1:F21MBTCPHMMPACS008-METR}{4:{177:2605020719}{451:0}}
 
 Sender
   BANK NAME       : METROPOLITAN BANK & TRUST COMPANY
   BANK ADDRESS    : METROBANK PLAZA, SEN. GIL J. PUYAT AVENUE, MAKATI CITY, METRO MANILA, PHILIPPINES
-  ACCOUNT NUMBER  : METRO-PHP-50B-001
+  ACCOUNT NUMBER  : METRO-CHF-50B-001
   BRANCH CODE     : 000
   ACCOUNT NAME    : KORE COLLECTIVE PTY LTD
   ACCOUNT ADDRESS : 70 KRUGER STREET PRESIDENT PARK AH, MIDRAND, GAUTENG, 1685, SOUTH AFRICA
@@ -36,11 +36,11 @@ Receiver
   SWIFT CODE      : MBTCPHMMXXX
 
 ------------------------------ Message Text ----------------------------------
-*** F20: SENDER'S REFERENCE       : KC-METROBANK-PHP-2026-05-02-4F3F9E
+*** F20: SENDER'S REFERENCE       : KC-METROBANK-CHF-2026-05-02-4B4620
 *** F23B: BANK OPERATION CODE     : CRED
-*** F32A: VALUE DATE/CURRENCY/AMT : 260502PHP500000000,00
-*** F33B: INSTRUCTED AMOUNT       : PHP500000000,00
-*** F50K: ORDERING CUSTOMER       : /METRO-PHP-50B-001
+*** F32A: VALUE DATE/CURRENCY/AMT : 260502CHF500000000,00
+*** F33B: INSTRUCTED AMOUNT       : CHF500000000,00
+*** F50K: ORDERING CUSTOMER       : /METRO-CHF-50B-001
                                     KORE COLLECTIVE PTY LTD
                                     70 KRUGER STREET PRESIDENT PARK AH, MIDRAND, GAUTENG, 1685, SOUTH AFRICA
 *** F52A: ORDERING INSTITUTION    : MBTCPHMMXXX
@@ -48,7 +48,7 @@ Receiver
 *** F59:  BENEFICIARY             : /292-7-29200001-8
                                     METROBANK MANILA
                                     MAKATI CITY, METRO MANILA, PHILIPPINES
-*** F70:  REMITTANCE INFORMATION  : /ROC/KORE-TXN-02052601/1F0B2369-117D
+*** F70:  REMITTANCE INFORMATION  : /ROC/KORE-TXN-02052601/ABB4DB39-4CD6
                                     Sovereign Treasury Transfer - Operational Funding
 *** F71A: DETAILS OF CHARGES      : OUR
 *** F72:  SENDER TO RECEIVER INFO :
@@ -59,14 +59,14 @@ Receiver
     FUNDS IMMEDIATELY AVAILABLE POST-SETTLEMENT.
 
 ------------------------------ Message Trailer -------------------------------
-(CHK: ED6B4BE8B41A)
+(CHK: 77D60BFB6F0E)
 PKI SIGNATURE: MAC-EQUIVALENT
-TRACKING CODE: TRK34100a36c9aa
-UETR: 34100a36c9aa4c0785be1b23b8dc3f11
-KoreID: KORE-TXN-02052601/1F0B2369-117D
+TRACKING CODE: TRK653c72948440
+UETR: 653c7294844049fdabaeee8eebd369ca
+KoreID: KORE-TXN-02052601/ABB4DB39-4CD6
 
 ------------------------------ VERIFICATION ---------------------------------
-Verification Hash: 49c57e2a5308efe9c1a8d556721587f0
-Blockchain Anchor: 905656b70deee6e2ea834bda26502d84
-Timestamp: 2026-05-02T07:07:25.419276+00:00
+Verification Hash: f34e4e2385defa82be69f1c581059a3b
+Blockchain Anchor: e90630262c3e02742ae045f806cd9897
+Timestamp: 2026-05-02T07:19:14.634021+00:00
 ==============================================================================
