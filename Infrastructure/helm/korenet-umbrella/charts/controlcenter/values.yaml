@@ -1,8 +1,8 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/korenet/controlcenter
   pullPolicy: Always
-  tag: 20260429-live1
+  tag: 7.7.7
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -20,6 +20,9 @@ securityContext:
     - ALL
     add:
     - NET_BIND_SERVICE
+    - CHOWN
+    - SETUID
+    - SETGID
   readOnlyRootFilesystem: false
   runAsNonRoot: false
   runAsUser: 0
