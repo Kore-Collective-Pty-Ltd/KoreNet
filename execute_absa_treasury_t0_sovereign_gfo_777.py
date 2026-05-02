@@ -2450,7 +2450,9 @@ def retrieve_bank_issued_documents(
     settlement_ok = er.get("settlement", {}).get("success", False)
     gfo_ok = er.get("gfo_35_36", {}).get("success", False)
     lift_ok = er.get("lift_blanket", {}).get("success", False)
+    lift_skipped = "lift_blanket" not in er
     kip_ps = er.get("kip_resync_post_settlement", {})
+    kip_ps_skipped = "kip_resync_post_settlement" not in er
     gfo36 = er.get("gfo_stage_36", {})
     escrow_sc = er.get("escrow_smart_contract", {})
     atomic = er.get("atomic_settlement", {})
@@ -2491,7 +2493,11 @@ def retrieve_bank_issued_documents(
     qh_status = "COMPLETED" if qh_ok else _fail_reason("quantum_handshake")
     mtls_status = "AUTHENTICATED" if mtls_ok else _fail_reason("mtls_universal")
     omnifinal_status = "COMPLETED" if omnifinal_ok else _fail_reason("omnifinal")
-    lift_status = "LIFTED" if lift_ok else _fail_reason("lift_blanket")
+    lift_status = (
+        "SKIPPED"
+        if lift_skipped
+        else ("LIFTED" if lift_ok else _fail_reason("lift_blanket"))
+    )
     gfo36_ok = gfo36.get("success", False)
     if gfo_ok and gfo36_ok:
         gfo_completed = f"{GFO_TOTAL_STAGES}/{GFO_TOTAL_STAGES}"
@@ -2673,12 +2679,12 @@ def retrieve_bank_issued_documents(
         f"POST-SETTLEMENT COMPLETION\n"
         f"{'-' * 40}\n"
         f"KIP Resync Post-Settlement: "
-        f"{'COMPLETED' if kip_ps.get('success') else 'FAILED'}\n"
-        f"  Resync ID: {kip_ps.get('resync_id', 'N/A')}\n"
-        f"  APO Final State: {kip_ps.get('apo_final_state', 'N/A')}\n"
-        f"  Fund Location: {kip_ps.get('fund_location', 'N/A')}\n"
-        f"  Ledger Sync: {kip_ps.get('ledger_sync_status', 'N/A')}\n"
-        f"  ULL Targets Broadcast: {kip_ps.get('ull_targets_broadcast', 0)}\n"
+        f"{'SKIPPED' if kip_ps_skipped else ('COMPLETED' if kip_ps.get('success') else 'FAILED')}\n"
+        f"  Resync ID: {kip_ps.get('resync_id', 'SKIPPED' if kip_ps_skipped else 'N/A')}\n"
+        f"  APO Final State: {kip_ps.get('apo_final_state', 'SKIPPED' if kip_ps_skipped else 'N/A')}\n"
+        f"  Fund Location: {kip_ps.get('fund_location', 'SKIPPED' if kip_ps_skipped else 'N/A')}\n"
+        f"  Ledger Sync: {kip_ps.get('ledger_sync_status', 'SKIPPED' if kip_ps_skipped else 'N/A')}\n"
+        f"  ULL Targets Broadcast: {kip_ps.get('ull_targets_broadcast', 'SKIPPED' if kip_ps_skipped else 0)}\n"
         f"GFO Stage 36 FINAL_AUDIT_SEAL: "
         f"{'SEALED' if gfo36.get('success') else 'FAILED'}\n"
         f"  Seal ID: {gfo36.get('seal_id', 'N/A')}\n"
@@ -2981,26 +2987,33 @@ def write_execution_summary(
             "korechain_anchored": results.get("gfo_35_36", {}).get("success", False),
         },
         "post_settlement": {
-            "kip_resync_post_settlement": {
-                "success": results.get("kip_resync_post_settlement", {}).get(
-                    "success", False
-                ),
-                "resync_id": results.get("kip_resync_post_settlement", {}).get(
-                    "resync_id", ""
-                ),
-                "apo_final_state": results.get("kip_resync_post_settlement", {}).get(
-                    "apo_final_state", ""
-                ),
-                "fund_location": results.get("kip_resync_post_settlement", {}).get(
-                    "fund_location", ""
-                ),
-                "ledger_sync_status": results.get("kip_resync_post_settlement", {}).get(
-                    "ledger_sync_status", ""
-                ),
-                "ull_targets_broadcast": results.get(
-                    "kip_resync_post_settlement", {}
-                ).get("ull_targets_broadcast", 0),
-            },
+            "kip_resync_post_settlement": (
+                {
+                    "status": "SKIPPED",
+                    "reason": "Resync + post-transfer completion skipped per user request",
+                }
+                if "kip_resync_post_settlement" not in results
+                else {
+                    "success": results["kip_resync_post_settlement"].get(
+                        "success", False
+                    ),
+                    "resync_id": results["kip_resync_post_settlement"].get(
+                        "resync_id", ""
+                    ),
+                    "apo_final_state": results["kip_resync_post_settlement"].get(
+                        "apo_final_state", ""
+                    ),
+                    "fund_location": results["kip_resync_post_settlement"].get(
+                        "fund_location", ""
+                    ),
+                    "ledger_sync_status": results["kip_resync_post_settlement"].get(
+                        "ledger_sync_status", ""
+                    ),
+                    "ull_targets_broadcast": results["kip_resync_post_settlement"].get(
+                        "ull_targets_broadcast", 0
+                    ),
+                }
+            ),
             "gfo_stage_36_final_audit_seal": {
                 "success": results.get("gfo_stage_36", {}).get("success", False),
                 "seal_id": results.get("gfo_stage_36", {}).get("seal_id", ""),
