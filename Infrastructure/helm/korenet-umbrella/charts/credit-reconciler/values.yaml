@@ -297,6 +297,21 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: Azure__Storage__ConnectionString
+  - name: ConnectionStrings__LedgerFinalityDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__LedgerFinalityDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: postgres-connection-string
+  - name: POSTGRES_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: postgres-connection-string
 creditReconciliation:
   enabled: true
   dualPosting: true
