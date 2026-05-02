@@ -31,6 +31,10 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                if (page < 1) page = 1;
+                if (pageSize < 1) pageSize = 1;
+                if (pageSize > 1000) pageSize = 1000;
+
                 var query = _db.Vaults.AsNoTracking().AsQueryable();
 
                 if (!string.IsNullOrWhiteSpace(currency))
