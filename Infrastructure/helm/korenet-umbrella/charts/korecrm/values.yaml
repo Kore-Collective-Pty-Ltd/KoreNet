@@ -151,3 +151,13 @@ env:
     value: 'true'
   - name: CRM_AUDIT_TRAIL_ENABLED
     value: 'true'
+  - name: POSTGRES_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: postgres-connection-string
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: postgres-connection-string
