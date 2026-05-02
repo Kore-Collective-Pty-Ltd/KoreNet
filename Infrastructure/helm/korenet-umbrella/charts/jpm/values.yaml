@@ -9,8 +9,8 @@ global:
 enabled: true
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
-  tag: 20260429-live1
+  repository: korenetsacr.azurecr.io/jpm
+  tag: 77.7.7
   pullPolicy: Always
 serviceAccount:
   create: true
