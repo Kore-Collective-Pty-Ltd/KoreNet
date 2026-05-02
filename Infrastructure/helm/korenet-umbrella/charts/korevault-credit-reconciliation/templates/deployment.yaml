@@ -166,6 +166,9 @@ spec:
         - name: sentinel-config
           mountPath: /app/config/sentinel
           readOnly: true
+        - name: krpt-config
+          mountPath: /app/config/krpt
+          readOnly: true
         - name: logs
           mountPath: /app/logs
       volumes:
