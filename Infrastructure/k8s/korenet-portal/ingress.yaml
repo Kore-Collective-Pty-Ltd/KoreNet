@@ -7,9 +7,9 @@ metadata:
     app: korenet-portal
     korenet.cloud/component: tenant-portal
   annotations:
-    kubernetes.io/ingress.class: nginx
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
     nginx.ingress.kubernetes.io/proxy-body-size: "10m"
 spec:
   ingressClassName: nginx
@@ -18,6 +18,10 @@ spec:
         - korenet.cloud
         - www.korenet.cloud
         - tenant.korenet.cloud
+        - sarb.korenet.cloud
+        - absa.korenet.cloud
+        - investec.korenet.cloud
+        - vector.korenet.cloud
       secretName: korenet-wildcard-cloud-tls
   rules:
     - host: korenet.cloud
@@ -41,6 +45,46 @@ spec:
                 port:
                   number: 80
     - host: tenant.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: sarb.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: absa.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: investec.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: vector.korenet.cloud
       http:
         paths:
           - path: /
