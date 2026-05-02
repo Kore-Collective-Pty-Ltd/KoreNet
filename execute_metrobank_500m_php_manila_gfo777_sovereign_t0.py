@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-METROBANK MANILA 500M PHP - INTRABANK T+0 SOVEREIGN TRANSFER + GFO 777 + PAY PACK v7.7.7
+METROBANK MANILA 500M CHF - INTRABANK T+0 SOVEREIGN TRANSFER + GFO 777 + PAY PACK v7.7.7
 =========================================================================================
 
-Production execution: Pay 500,000,000 PHP from Kore MetroBank Treasury Operational
+Production execution: Pay 500,000,000 CHF from Kore MetroBank Treasury Operational
 Active Account to MetroBank Manila via T+0 INTRABANK BOOK TRANSFER through Treasury
 Transfer Orchestrator with RailPreference=INTRABANK routing through MetroBank connector
 (IBankTreasuryConnector.ExecuteIntrabankAsync), FULL GFO 777-operation protocol,
@@ -12,8 +12,8 @@ with ALL LICK variants, ALL UV variants, quantum handshake, full sovereign stack
 and comprehensive Pay Pack PDF v7.7.7.
 
 Source:
-    Kore Collective Pty Ltd - MetroBank Treasury PHP Main
-    Account: METRO-PHP-50B-001
+    Kore Collective Pty Ltd - MetroBank Treasury CHF Main
+    Account: METRO-CHF-50B-001
     SWIFT: MBTCPHMMXXX
     Bank: Metropolitan Bank & Trust Company
     Branch: Metrobank Head Office, Metrobank Plaza, Sen. Gil J. Puyat Avenue,
@@ -32,7 +32,7 @@ MT103 Field 72:
     INTRABANK BOOK TRANSFER - METROBANK INTERNAL RAILS.
     T+0 SETTLEMENT VIA TREASURY TRANSFER ORCHESTRATOR.
     RAIL PREFERENCE: INTRABANK (IBankTreasuryConnector.ExecuteIntrabankAsync).
-    PLEASE RECEIVE AND APPLY FUNDS IN PHP.
+    PLEASE RECEIVE AND APPLY FUNDS IN CHF.
     SOVEREIGN TREASURY TRANSFER - FULL STACK EXECUTION.
     FUNDS IMMEDIATELY AVAILABLE POST-SETTLEMENT.
 
@@ -267,7 +267,7 @@ KORE_ID = (
     f"{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 )
 UETR = str(uuid.uuid4()).replace("-", "")
-TRN = f"KC-METROBANK-PHP-{EXECUTION_DATE}-{uuid.uuid4().hex[:6].upper()}"
+TRN = f"KC-METROBANK-CHF-{EXECUTION_DATE}-{uuid.uuid4().hex[:6].upper()}"
 MSG_ID = (
     f"PACS008-METROBANK-MANILA-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-"
     f"{uuid.uuid4().hex[:8].upper()}"
@@ -312,10 +312,10 @@ SOURCE_BANK = {
 }
 
 SOURCE_ACCOUNT = {
-    "id": "METRO-TREASURY-PHP-MAIN",
-    "number": "METRO-PHP-50B-001",
+    "id": "METRO-TREASURY-CHF-MAIN",
+    "number": "METRO-CHF-50B-001",
     "holder": "Kore Collective Pty Ltd",
-    "currency": "PHP",
+    "currency": "CHF",
     "type": "Sovereign Treasury Account",
     "apo_state": "SPENDABLE",
 }
@@ -362,9 +362,9 @@ BANK_OFFICER = {
 
 TRANSFER = {
     "amount": Decimal("500000000.00"),
-    "currency": "PHP",
-    "formatted": "PHP 500,000,000.00",
-    "words": "FIVE HUNDRED MILLION PHILIPPINE PESOS AND ZERO CENTAVOS",
+    "currency": "CHF",
+    "formatted": "CHF 500,000,000.00",
+    "words": "FIVE HUNDRED MILLION SWISS FRANCS AND ZERO CENTIMES",
     "settlement": "T+0 INTRABANK BOOK TRANSFER",
     "reference": "Sovereign Treasury Transfer - Operational Funding",
     "purpose_code": "1001",
@@ -374,7 +374,7 @@ FIELD_72_INSTRUCTIONS = (
     "INTRABANK BOOK TRANSFER - METROBANK INTERNAL RAILS.\n"
     "T+0 SETTLEMENT VIA TREASURY TRANSFER ORCHESTRATOR.\n"
     "RAIL PREFERENCE: INTRABANK (IBankTreasuryConnector.ExecuteIntrabankAsync).\n"
-    "PLEASE RECEIVE AND APPLY FUNDS IN PHP.\n"
+    "PLEASE RECEIVE AND APPLY FUNDS IN CHF.\n"
     "SOVEREIGN TREASURY TRANSFER - FULL STACK EXECUTION.\n"
     "FUNDS IMMEDIATELY AVAILABLE POST-SETTLEMENT."
 )
@@ -424,7 +424,7 @@ AUTHORIZED_SIGNERS = [
 
 # Output directory
 SCRIPT_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = SCRIPT_DIR / f"metrobank_500m_php_manila_{TIMESTAMP_STR}"
+OUTPUT_DIR = SCRIPT_DIR / f"metrobank_500m_chf_manila_{TIMESTAMP_STR}"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -475,7 +475,7 @@ def get_lick_auth_headers(
     """Generate full LICK + UV + OmniVision + Quantum + Sovereign auth headers."""
     timestamp = str(int(time.time()))
     nonce = uuid.uuid4().hex
-    signer_id = "korenet-metrobank-500m-php-manila-sovereign-t0"
+    signer_id = "korenet-metrobank-500m-chf-manila-sovereign-t0"
     trace_id = str(uuid.uuid4())
     idempotency_key = str(uuid.uuid4())
 
@@ -553,14 +553,14 @@ def get_lick_auth_headers(
         "x-quantum-resistance": QUANTUM_HANDSHAKE["resistance"],
         # Tracing and routing
         "x-sentinel-trace": trace_id,
-        "x-krpt-route": "metrobank-500m-php-manila-sovereign-intrabank-t0",
+        "x-krpt-route": "metrobank-500m-chf-manila-sovereign-intrabank-t0",
         "idempotency_key": idempotency_key,
         "Idempotency-Key": idempotency_key,
         "audit_tags": (
             "production,t0-settlement,metrobank-manila,"
-            "intrabank-book-transfer,php,500m,sovereign-stack"
+            "intrabank-book-transfer,chf,500m,sovereign-stack"
         ),
-        "X-KoreNet-Client": "metrobank-500m-php-manila-sovereign-t0/v1.0",
+        "X-KoreNet-Client": "metrobank-500m-chf-manila-sovereign-t0/v1.0",
         "X-SuperAdmin-Override": "true",
         "X-Auto-Approval": "true",
         "X-LICK-Override": "true",
@@ -704,7 +704,7 @@ def api_call_safe(
 
 
 def execute_treasury_transfer_intrabank() -> Dict[str, Any]:
-    """Execute 500M PHP via TreasuryTransferOrchestrator with INTRABANK rail."""
+    """Execute 500M CHF via TreasuryTransferOrchestrator with INTRABANK rail."""
     print("\n" + "=" * 80)
     print("TREASURY TRANSFER ORCHESTRATOR - INTRABANK EXECUTION")
     print("Endpoint: POST api/treasury/transfer/execute")
@@ -866,7 +866,7 @@ def generate_all_lick_signatures() -> List[Dict[str, str]]:
     body_str = json.dumps(payload, separators=(",", ":"))
     ts = int(time.time())
     nonce = uuid.uuid4().hex
-    signer_id = "korenet-metrobank-500m-php-manila-sovereign-t0"
+    signer_id = "korenet-metrobank-500m-chf-manila-sovereign-t0"
     vault_id = "KORENET-MASTER-SETTLEMENT-VAULT"
 
     for variant in ALL_LICK_VARIANTS:
@@ -1091,8 +1091,8 @@ class MetroBankConnector:
             f"{d30} Message Text {'-' * 34}",
             f"*** F20: SENDER'S REFERENCE       : {TRN}",
             "*** F23B: BANK OPERATION CODE     : CRED",
-            f"*** F32A: VALUE DATE/CURRENCY/AMT : {VALUE_DATE_SWIFT}PHP500000000,00",
-            "*** F33B: INSTRUCTED AMOUNT       : PHP500000000,00",
+            f"*** F32A: VALUE DATE/CURRENCY/AMT : {VALUE_DATE_SWIFT}CHF500000000,00",
+            "*** F33B: INSTRUCTED AMOUNT       : CHF500000000,00",
             f"*** F50K: ORDERING CUSTOMER       : /{SOURCE_ACCOUNT['number']}",
             f"                                    {SOURCE_ACCOUNT['holder'].upper()}",
             f"                                    {ENTITY['address'].upper()}",
@@ -1166,7 +1166,7 @@ class MetroBankConnector:
             "",
             "AMOUNT",
             dash,
-            "Currency             : PHP (Philippine Peso)",
+            "Currency             : CHF (Swiss Franc)",
             f"Amount               : {TRANSFER['formatted']}",
             f"Amount in Words      : {TRANSFER['words']}",
             "Charges              : OUR (All charges borne by sender)",
@@ -1247,7 +1247,7 @@ class MetroBankConnector:
             FIELD_72_INSTRUCTIONS,
             "",
             "IMPORTANT NOTICE:",
-            "Funds received in PHP via INTRABANK BOOK TRANSFER.",
+            "Funds received in CHF via INTRABANK BOOK TRANSFER.",
             "Sovereign Treasury Transfer - Full Stack Execution.",
             "Funds are immediately available post-settlement.",
             "",
@@ -1274,7 +1274,7 @@ class MetroBankConnector:
             f"SWIFT: {SOURCE_BANK['swift']} -> {BENEFICIARY_BANK['swift']}",
             f"REF: {TRN}",
             f"UETR: {UETR}",
-            f"AMT: PHP 500,000,000.00",
+            f"AMT: CHF 500,000,000.00",
             f"DATE: {VALUE_DATE_SWIFT}",
             f"BNF: {BENEFICIARY['name']} /{BENEFICIARY['account']}",
             f"ORD: {SOURCE_ACCOUNT['holder']} /{SOURCE_ACCOUNT['number']}",
@@ -1307,7 +1307,7 @@ class MetroBankConnector:
             f"F21: Related Reference       : {KORE_ID}",
             f"F25: Account Identification  : {BENEFICIARY['account']}",
             f"F13D: Date/Time Indication   : {TIMESTAMP_ISO}",
-            f"F32A: Value Date/Currency/Amt: {VALUE_DATE_SWIFT}/PHP/500000000,00",
+            f"F32A: Value Date/Currency/Amt: {VALUE_DATE_SWIFT}/CHF/500000000,00",
             f"F50: Ordering Customer       : {SOURCE_ACCOUNT['holder']}",
             f"F52A: Ordering Institution   : {SOURCE_BANK['swift']}",
             f"F56A: Intermediary           : N/A (INTRABANK)",
@@ -1341,8 +1341,8 @@ class MetroBankConnector:
             f"Value Date   : {VALUE_DATE}",
             f"Description  : INTRABANK CREDIT - SOVEREIGN TREASURY TRANSFER",
             f"Reference    : {TRN}",
-            f"Credit       : PHP 500,000,000.00",
-            f"Balance      : PHP 500,000,000.00 CR",
+            f"Credit       : CHF 500,000,000.00",
+            f"Balance      : CHF 500,000,000.00 CR",
             "",
             "NARRATIVE",
             dash,
@@ -1410,7 +1410,7 @@ def execute_gfo_777_full() -> List[Dict[str, Any]]:
     }
 
     results = execute_gfo_777_protocol(
-        slot_label="metrobank-500m-php-manila-sovereign-t0",
+        slot_label="metrobank-500m-chf-manila-sovereign-t0",
         kore_id=KORE_ID,
         uetr=UETR,
         transfer_context=transfer_context,
@@ -1686,7 +1686,7 @@ def generate_pay_pack_v777(
             output_dir,
         )
 
-    pdf_filename = f"PayPack_v7.7.7_MetroBank_500M_PHP_Manila_{TIMESTAMP_STR}.pdf"
+    pdf_filename = f"PayPack_v7.7.7_MetroBank_500M_CHF_Manila_{TIMESTAMP_STR}.pdf"
     pdf_path = output_dir / pdf_filename
 
     doc = SimpleDocTemplate(
@@ -1978,12 +1978,12 @@ def _generate_text_pay_pack(
     output_dir,
 ) -> str:
     """Fallback text-based Pay Pack when ReportLab is unavailable."""
-    filename = f"PayPack_v7.7.7_MetroBank_500M_PHP_Manila_{TIMESTAMP_STR}.txt"
+    filename = f"PayPack_v7.7.7_MetroBank_500M_CHF_Manila_{TIMESTAMP_STR}.txt"
     filepath = output_dir / filename
 
     lines = [
         "=" * 80,
-        "PAY PACK v7.7.7 - METROBANK MANILA 500M PHP SOVEREIGN T+0",
+        "PAY PACK v7.7.7 - METROBANK MANILA 500M CHF SOVEREIGN T+0",
         "=" * 80,
         "",
         f"KoreID: {KORE_ID}",
@@ -2034,9 +2034,9 @@ def generate_execution_summary(
     """Generate JSON execution summary."""
     summary = {
         "execution": {
-            "script": "execute_metrobank_500m_php_manila_gfo777_sovereign_t0.py",
+            "script": "execute_metrobank_500m_chf_manila_gfo777_sovereign_t0.py",
             "timestamp": TIMESTAMP_ISO,
-            "type": "METROBANK_MANILA_500M_PHP_INTRABANK_T0_GFO777_SOVEREIGN",
+            "type": "METROBANK_MANILA_500M_CHF_INTRABANK_T0_GFO777_SOVEREIGN",
             "settlement": "T+0 INTRABANK BOOK TRANSFER",
             "sovereignMode": True,
             "rail": "INTRABANK",
@@ -2161,7 +2161,7 @@ def generate_index_file(
     """Generate index file listing all outputs."""
     index_lines = [
         "=" * 80,
-        "METROBANK MANILA 500M PHP - SOVEREIGN T+0 GFO 777 - OUTPUT INDEX",
+        "METROBANK MANILA 500M CHF - SOVEREIGN T+0 GFO 777 - OUTPUT INDEX",
         "=" * 80,
         "",
         f"Execution Date: {EXECUTION_DATE_DISPLAY} {EXECUTION_TIME} UTC",
@@ -2196,7 +2196,7 @@ def main() -> None:
     print("#")
     print("#  KORENET PAYMENT EXECUTION - SOVEREIGN STACK")
     print("#  MetroBank Manila T+0 INTRABANK Book Transfer")
-    print("#  500,000,000 PHP -> MetroBank Manila")
+    print("#  500,000,000 CHF -> MetroBank Manila")
     print("#  Treasury Transfer Orchestrator + GFO 777-Op + Pay Pack v7.7.7")
     print("#  FULL SOVEREIGN STACK: ALL LICK + ALL UV + Quantum + OmniVision")
     print("#")
