@@ -469,7 +469,7 @@ def generate_leg_ids(leg: Dict[str, Any]) -> Dict[str, str]:
     leg_tag = leg["leg_id"]
     return {
         "kore_id": f"KORE-TXN-{leg_tag}-{TIMESTAMP_TAG}-{tag}",
-        "uetr": str(uuid.uuid4()),
+        "uetr": (uuid.uuid4().hex + uuid.uuid4().hex[:4])[:36],
         "trn": f"FNB-{leg_tag}-{TIMESTAMP_NOW.strftime('%Y%m%d')}-{tag}",
         "mx_message_id": f"MX{TIMESTAMP_NOW.strftime('%Y%m%d%H%M%S')}{tag}",
         "pacs008_id": (
