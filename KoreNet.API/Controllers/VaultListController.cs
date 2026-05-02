@@ -82,25 +82,23 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var vault = await _db.Vaults.AsNoTracking()
-                    .Where(v => v.Id == vaultId)
-                    .Select(v => new VaultSummary
-                    {
-                        VaultId = v.Id,
-                        VaultName = v.VaultName,
-                        Balance = v.Balance,
-                        Currency = v.Currency,
-                        Owner = v.OwnerId,
-                        IssuedCards = v.IssuedCards,
-                        PairedWallets = v.PairedWallets,
-                        CreatedAt = v.CreatedAt
-                    })
-                    .FirstOrDefaultAsync();
+                var record = await _db.Vaults.AsNoTracking()
+                    .FirstOrDefaultAsync(v => v.Id == vaultId);
 
-                if (vault == null)
+                if (record == null)
                     return NotFound(new { error = $"Vault {vaultId} not found" });
 
-                return Ok(vault);
+                return Ok(new VaultSummary
+                {
+                    VaultId = record.Id,
+                    VaultName = record.VaultName,
+                    Balance = record.Balance,
+                    Currency = record.Currency,
+                    Owner = record.OwnerId,
+                    IssuedCards = record.IssuedCards,
+                    PairedWallets = record.PairedWallets,
+                    CreatedAt = record.CreatedAt
+                });
             }
             catch (Exception ex)
             {
