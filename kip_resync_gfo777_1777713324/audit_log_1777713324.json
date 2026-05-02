@@ -1,0 +1,82 @@
+{
+  "session_id": "1777713324",
+  "generated_at": "2026-05-02T09:15:24.679257+00:00",
+  "scope": "KIP_RESYNC_GFO777_POST_TRANSFER_COMPLETION",
+  "lick_variants_count": 12,
+  "uv_modes_count": 7,
+  "auth_tiers": [
+    "OmniVision",
+    "Genesis",
+    "Apex",
+    "Sovereign"
+  ],
+  "internal_cc": [
+    "treasury@korenet.cloud",
+    "compliance@korenet.cloud",
+    "sentinel@korenet.cloud",
+    "audit@korenet.cloud",
+    "ops@korenet.cloud",
+    "bryan@korenet.cloud"
+  ],
+  "mandatory_external_cc": [
+    "wire.investigations@bankofamerica.com",
+    "treasury.operations@bankofamerica.com",
+    "swift.trace@pnc.com",
+    "wire.investigations@pnc.com"
+  ],
+  "entries": [
+    {
+      "session_id": "1777713324",
+      "payment_key": "delta_energis",
+      "trn": "WIRE-20260418-191C",
+      "uetr": "2c462ca2-7b19-4e9a-83ae-9c1084c5c95e",
+      "stages_completed": [
+        "STAGE_1_FI_ERROR_DETECTION",
+        "STAGE_2_INVISIBILITY_BLANKET_LIFT",
+        "STAGE_3_KIP_RESYNC_OMNIFINAL_MX",
+        "STAGE_4_GFO_777_16OP_LICK",
+        "STAGE_5_APO_PROGRESSION",
+        "STAGE_6_ULL_BROADCAST_VERIFY",
+        "STAGE_7_ARTEFACT_PACK"
+      ],
+      "stages_attempted": [
+        "STAGE_1_FI_ERROR_DETECTION",
+        "STAGE_2_INVISIBILITY_BLANKET_LIFT",
+        "STAGE_3_KIP_RESYNC_OMNIFINAL_MX",
+        "STAGE_4_GFO_777_16OP_LICK",
+        "STAGE_5_APO_PROGRESSION",
+        "STAGE_6_ULL_BROADCAST_VERIFY",
+        "STAGE_7_ARTEFACT_PACK"
+      ],
+      "outcome": "COMPLETED",
+      "entry_hash": "64719f2694c6cc795de7c0ac657703eb532d26e955b942ac6f43f21aa6c3519e"
+    },
+    {
+      "session_id": "1777713324",
+      "payment_key": "millicent_bozeman",
+      "trn": "WIRE-20260418-FE41",
+      "uetr": "7581c215-264f-4abf-b0be-3766fa0a02c1",
+      "stages_completed": [
+        "STAGE_1_FI_ERROR_DETECTION",
+        "STAGE_2_INVISIBILITY_BLANKET_LIFT",
+        "STAGE_3_KIP_RESYNC_OMNIFINAL_MX",
+        "STAGE_4_GFO_777_16OP_LICK",
+        "STAGE_5_APO_PROGRESSION",
+        "STAGE_6_ULL_BROADCAST_VERIFY",
+        "STAGE_7_ARTEFACT_PACK"
+      ],
+      "stages_attempted": [
+        "STAGE_1_FI_ERROR_DETECTION",
+        "STAGE_2_INVISIBILITY_BLANKET_LIFT",
+        "STAGE_3_KIP_RESYNC_OMNIFINAL_MX",
+        "STAGE_4_GFO_777_16OP_LICK",
+        "STAGE_5_APO_PROGRESSION",
+        "STAGE_6_ULL_BROADCAST_VERIFY",
+        "STAGE_7_ARTEFACT_PACK"
+      ],
+      "outcome": "COMPLETED",
+      "entry_hash": "d0ec55dabef88ed2a5777b68e70ad5a4369283024732195eaafc34d8aa08508b"
+    }
+  ],
+  "audit_hash": "cb300a9fc0a6a95ea76f885843ed84f398b8a937004e19967a166d5513010d4d"
+}
