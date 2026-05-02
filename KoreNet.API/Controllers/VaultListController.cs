@@ -54,8 +54,8 @@ namespace KoreNet.API.Controllers
                         Balance = v.Balance,
                         Currency = v.Currency,
                         Owner = v.OwnerId,
-                        IssuedCards = v.IssuedCards.ToList(),
-                        PairedWallets = v.PairedWallets.ToList(),
+                        IssuedCards = v.IssuedCards,
+                        PairedWallets = v.PairedWallets,
                         CreatedAt = v.CreatedAt
                     })
                     .ToListAsync();
@@ -91,8 +91,8 @@ namespace KoreNet.API.Controllers
                         Balance = v.Balance,
                         Currency = v.Currency,
                         Owner = v.OwnerId,
-                        IssuedCards = v.IssuedCards.ToList(),
-                        PairedWallets = v.PairedWallets.ToList(),
+                        IssuedCards = v.IssuedCards,
+                        PairedWallets = v.PairedWallets,
                         CreatedAt = v.CreatedAt
                     })
                     .FirstOrDefaultAsync();
