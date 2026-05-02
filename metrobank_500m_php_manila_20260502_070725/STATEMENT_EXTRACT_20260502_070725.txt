@@ -1,0 +1,29 @@
+==============================================================================
+STATEMENT EXTRACT - CREDIT ENTRY
+==============================================================================
+
+Bank: Metropolitan Bank & Trust Company
+Account: 292-7-29200001-8
+Account Name: MetroBank Manila
+Statement Date: 02/05/2026
+
+------------------------------------------------------------------------------
+TRANSACTION DETAILS
+------------------------------------------------------------------------------
+Date         : 02/05/2026
+Value Date   : 2026-05-02
+Description  : INTRABANK CREDIT - SOVEREIGN TREASURY TRANSFER
+Reference    : KC-METROBANK-PHP-2026-05-02-4F3F9E
+Credit       : PHP 500,000,000.00
+Balance      : PHP 500,000,000.00 CR
+
+NARRATIVE
+------------------------------------------------------------------------------
+FROM: Kore Collective Pty Ltd
+ACCT: METRO-PHP-50B-001
+REF: KORE-TXN-02052601/1F0B2369-117D
+UETR: 34100a36c9aa4c0785be1b23b8dc3f11
+TYPE: SOVEREIGN INTRABANK T+0
+
+Bank Officer: RICARDO SANTOS
+==============================================================================
