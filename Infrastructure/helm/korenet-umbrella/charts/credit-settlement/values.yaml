@@ -299,6 +299,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
+  - name: ConnectionStrings__LedgerFinalityDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__LedgerFinalityDb
 creditSettlement:
   enabled: true
   finalPosting: true
