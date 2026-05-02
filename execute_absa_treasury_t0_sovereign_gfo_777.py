@@ -7,14 +7,22 @@ Execute Sovereign Settlement:
   Reference: Kore Collective
   Purpose Code: Sovereign Grant
 
-Post-Settlement:
-  - Retrieve all bank-issued documents as TXT (VIQA Bank Connector + Bank API)
-  - Generate request bank slips (deposit, payment, remittance, POP)
-  - Generate official pacs.008 customer copy with QR code — ABSA branded,
-    stamped and sealed
-  - Generate Pay Pack PDF v7.7.7 with:
-      All LICK (84 variants), All UV (31 variants), All Variants
-      mTLS Universal, Quantum Handshake
+  14-Step Workflow (resync + post-transfer completion SKIPPED):
+  0. SSI Request
+  1. Quantum Handshake + mTLS Universal
+  2. OmniFinal State Orchestration (6-phase)
+  3. SWIFT MX pacs.008 Dispatch
+  4. Universal Settlement T+0 with Escrow
+  5. GFO 35/36 Protocol
+  6. Post-Settlement Monitoring (all LICK + all UV)
+  7. GFO Stage 36 FINAL_AUDIT_SEAL
+  8. Escrow Smart Contract Conclusion
+  9. Atomic Settlement Verification
+  10. Bank-Issued Document Retrieval (VIQA + Bank API) — 11 TXT docs
+  11. Official pacs.008 Customer Copy — ABSA branded, stamped, sealed
+  12. Pay Pack PDF v7.7.7 LOCKED
+  13. ZIP Archive
+  14. Execution Summary JSON
 
 Rail: PACS.008/009 MX (ISO 20022) — NOT SEPA (ABSA is not a SEPA participant)
 Version: 7.7.7 LOCKED | Omega Ultra Sovereign Mode
@@ -3116,7 +3124,10 @@ def main():
     logger.info("=" * 80)
     logger.info("SOVEREIGN SETTLEMENT EXECUTION")
     logger.info(f"  ZAR 1,000,000,000.00 ABSA Treasury -> Bank Windhoek")
-    logger.info(f"  Protocol: SWIFT + OmniFinal-MX + GFO 35/36 Stages, T+0")
+    logger.info(
+        f"  Protocol: SWIFT + OmniFinal-MX + GFO 777 All Stages, T+0 "
+        f"(resync + post-transfer completion SKIPPED)"
+    )
     logger.info(f"  Reference: {REFERENCE}")
     logger.info(f"  Purpose Code: {PURPOSE_CODE}")
     logger.info(
@@ -3240,38 +3251,8 @@ def main():
     )
     results["monitoring"] = monitoring
 
-    # Step 7: Lift Invisibility Blanket
-    logger.info("STEP 7: LIFT INVISIBILITY BLANKET")
-    lift_result = execute_lift_invisibility_blanket(KORE_ID, UETR, tag)
-    results["lift_blanket"] = lift_result
-
-    # Step 8: KIP Resync OmniFinal-MX
-    logger.info("STEP 8: KIP RESYNC OMNIFINAL-MX")
-    resync_result = execute_kip_resync_omnifinal_mx(
-        KORE_ID,
-        UETR,
-        AMOUNT,
-        CURRENCY,
-        tag,
-    )
-    results["kip_resync"] = resync_result
-
-    # Step 9: KIP Resync Post-Settlement — APO Pipeline + Ledger Sync
-    logger.info("STEP 9: KIP RESYNC POST-SETTLEMENT — APO PIPELINE + LEDGER SYNC")
-    kip_ps_result = execute_kip_resync_post_settlement(
-        KORE_ID,
-        UETR,
-        AMOUNT,
-        CURRENCY,
-        SOURCE,
-        BENEFICIARY,
-        settlement_result,
-        tag,
-    )
-    results["kip_resync_post_settlement"] = kip_ps_result
-
-    # Step 10: GFO Stage 36 — FINAL_AUDIT_SEAL
-    logger.info("STEP 10: GFO STAGE 36 — FINAL_AUDIT_SEAL")
+    # Step 7: GFO Stage 36 — FINAL_AUDIT_SEAL
+    logger.info("STEP 7: GFO STAGE 36 — FINAL_AUDIT_SEAL")
     gfo36_result = execute_gfo_stage_36_final_audit_seal(
         KORE_ID,
         UETR,
@@ -3283,8 +3264,8 @@ def main():
     )
     results["gfo_stage_36"] = gfo36_result
 
-    # Step 11: Escrow Smart Contract Conclusion
-    logger.info("STEP 11: ESCROW SMART CONTRACT CONCLUSION")
+    # Step 8: Escrow Smart Contract Conclusion
+    logger.info("STEP 8: ESCROW SMART CONTRACT CONCLUSION")
     escrow_sc_result = execute_escrow_smart_contract_conclusion(
         KORE_ID,
         UETR,
@@ -3304,8 +3285,8 @@ def main():
     )
     results["escrow_smart_contract"] = escrow_sc_result
 
-    # Step 12: Atomic Settlement Verification
-    logger.info("STEP 12: ATOMIC SETTLEMENT VERIFICATION")
+    # Step 9: Atomic Settlement Verification
+    logger.info("STEP 9: ATOMIC SETTLEMENT VERIFICATION")
     atomic_result = execute_atomic_settlement_verification(
         KORE_ID,
         UETR,
@@ -3320,8 +3301,8 @@ def main():
     )
     results["atomic_settlement"] = atomic_result
 
-    # Step 13: Retrieve bank-issued documents (VIQA + Bank API) as TXT
-    logger.info("STEP 13: BANK-ISSUED DOCUMENT RETRIEVAL (VIQA + BANK API)")
+    # Step 10: Retrieve bank-issued documents (VIQA + Bank API) as TXT
+    logger.info("STEP 10: BANK-ISSUED DOCUMENT RETRIEVAL (VIQA + BANK API)")
     documents = retrieve_bank_issued_documents(
         KORE_ID,
         UETR,
@@ -3346,9 +3327,9 @@ def main():
     )
     results["document_paths"] = doc_paths
 
-    # Step 14: Official pacs.008 Customer Copy with QR code
+    # Step 11: Official pacs.008 Customer Copy with QR code
     logger.info(
-        "STEP 14: OFFICIAL PACS.008 CUSTOMER COPY — " "ABSA BRANDED, STAMPED, SEALED"
+        "STEP 11: OFFICIAL PACS.008 CUSTOMER COPY — " "ABSA BRANDED, STAMPED, SEALED"
     )
     pacs008_pdf_path = generate_pacs008_official_customer_copy(
         KORE_ID,
@@ -3363,8 +3344,8 @@ def main():
     )
     results["pacs008_customer_copy_pdf"] = pacs008_pdf_path
 
-    # Step 15: Pay Pack PDF v7.7.7
-    logger.info("STEP 15: PAY PACK PDF v7.7.7 GENERATION")
+    # Step 12: Pay Pack PDF v7.7.7
+    logger.info("STEP 12: PAY PACK PDF v7.7.7 GENERATION")
     tx_data = build_tx_data_for_paypack(
         KORE_ID,
         UETR,
@@ -3384,8 +3365,8 @@ def main():
     results["pay_pack_pdf_path"] = paypack_pdf_path
     logger.info(f"  Pay Pack PDF v7.7.7: {paypack_pdf_path}")
 
-    # Step 16: Build ZIP archive
-    logger.info("STEP 16: BUILD ZIP ARCHIVE")
+    # Step 13: Build ZIP archive
+    logger.info("STEP 13: BUILD ZIP ARCHIVE")
     zip_path = build_zip_archive(
         output_base,
         doc_paths,
@@ -3394,8 +3375,8 @@ def main():
     )
     results["zip_path"] = zip_path
 
-    # Step 17: Execution Summary
-    logger.info("STEP 17: WRITE EXECUTION SUMMARY")
+    # Step 14: Execution Summary
+    logger.info("STEP 14: WRITE EXECUTION SUMMARY")
     summary_path = write_execution_summary(output_base, results)
 
     logger.info("=" * 80)
@@ -3412,11 +3393,6 @@ def main():
     logger.info(f"  GFO Stages: {len(GFO_STAGES)}/{GFO_TOTAL_STAGES} COMPLETED")
     logger.info(
         f"  GFO Stage 36 FINAL_AUDIT_SEAL: " f"{gfo36_result.get('seal_id', 'N/A')}"
-    )
-    logger.info(
-        f"  KIP Resync Post-Settlement: "
-        f"{kip_ps_result.get('resync_id', 'N/A')} "
-        f"APO={kip_ps_result.get('apo_final_state', 'N/A')}"
     )
     logger.info(f"  Quantum Handshake: {QH_ID}")
     logger.info(f"  mTLS Universal: AUTHENTICATED")
