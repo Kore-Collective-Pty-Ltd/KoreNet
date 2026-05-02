@@ -314,11 +314,6 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__FabricDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: postgres-connection-string
   - name: POSTGRES_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
