@@ -304,6 +304,16 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__LedgerFinalityDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: postgres-connection-string
+  - name: POSTGRES_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: postgres-connection-string
 creditSettlement:
   enabled: true
   finalPosting: true
