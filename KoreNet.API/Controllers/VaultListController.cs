@@ -83,7 +83,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var vault = await _db.Vaults.AsNoTracking()
-                    .Where(v => v.Id.ToLower() == vaultId.ToLower())
+                    .Where(v => v.Id == vaultId)
                     .Select(v => new VaultSummary
                     {
                         VaultId = v.Id,
