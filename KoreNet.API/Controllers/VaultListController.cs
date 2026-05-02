@@ -75,37 +75,7 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        [HttpGet("{vaultId}")]
-        [AllowAnonymous]
-        [ProducesResponseType(typeof(VaultSummary), 200)]
-        public async Task<IActionResult> GetVault(string vaultId)
-        {
-            try
-            {
-                var record = await _db.Vaults.AsNoTracking()
-                    .FirstOrDefaultAsync(v => v.Id == vaultId);
 
-                if (record == null)
-                    return NotFound(new { error = $"Vault {vaultId} not found" });
-
-                return Ok(new VaultSummary
-                {
-                    VaultId = record.Id,
-                    VaultName = record.VaultName,
-                    Balance = record.Balance,
-                    Currency = record.Currency,
-                    Owner = record.OwnerId,
-                    IssuedCards = record.IssuedCards,
-                    PairedWallets = record.PairedWallets,
-                    CreatedAt = record.CreatedAt
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to get vault {VaultId}", vaultId);
-                return StatusCode(500, new { error = "Failed to retrieve vault", detail = ex.Message });
-            }
-        }
     }
 
     public class VaultListResponse
