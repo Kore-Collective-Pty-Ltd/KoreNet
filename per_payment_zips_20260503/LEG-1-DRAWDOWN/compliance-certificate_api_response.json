@@ -1,0 +1,22 @@
+{
+  "success": true,
+  "documentId": "CC-20260503-57A5B4CC",
+  "documentType": "COMPLIANCE_CERTIFICATE",
+  "branding": "KORE_COLLECTIVE",
+  "registrationNumber": "2020/118214/07",
+  "transactionId": "FNB-LEG-1-DRAWDOWN-20260503-A356FCF1",
+  "amlScreening": {
+    "status": "CLEARED",
+    "screenedAt": "2026-05-03T02:23:02.8410474Z"
+  },
+  "sanctionsScreening": {
+    "status": "CLEARED",
+    "screenedAt": "2026-05-03T02:23:02.8410492Z"
+  },
+  "kycVerification": {
+    "status": "VERIFIED",
+    "verifiedAt": "2026-05-03T02:23:02.8410495Z"
+  },
+  "status": "GENERATED",
+  "generatedAt": "2026-05-03T02:23:02.8410500Z"
+}
