@@ -2159,8 +2159,8 @@ def initialize_fnb_connector() -> FNBConnector:
     logger.info("[FNB] Initializing FNBConnector...")
     connector = FNBConnector(rail_type=BankingRailType.SAMOS_RTGS)
     credentials = {
-        "client_id": FNB_CLIENT_ID or "korenet-fnb-gateway",
-        "client_secret": FNB_CLIENT_SECRET or "",
+        "fnb_client_id": FNB_CLIENT_ID or "korenet-fnb-gateway",
+        "fnb_client_secret": FNB_CLIENT_SECRET or "",
         "channel": "API_GATEWAY",
         "lick_variants": LICK_VARIANTS,
         "uv_variants": UV_VARIANTS,
