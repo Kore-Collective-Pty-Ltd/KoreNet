@@ -4,6 +4,7 @@ FastAPI-based REST API exposing all KoreNet infrastructure services.
 
 Endpoints:
 - POST /api/v1/payments              - Process a payment
+- POST /api/v1/payments/initiate     - Initiate payment (alias for SA rail connector)
 - GET  /api/v1/payments               - List processed payments
 - GET  /api/v1/payments/{kore_id}     - Get payment by Kore ID
 - POST /api/v1/bic/validate           - Validate a single BIC
@@ -2450,6 +2451,20 @@ def create_app(
         response_model=PaymentResponse,
         tags=["Payments"],
         dependencies=[Depends(auth_mw.require_permission("payment:create"))],
+    )
+    @app.post(
+        "/api/v1/payments/initiate",
+        response_model=PaymentResponse,
+        tags=["Payments"],
+        dependencies=[Depends(auth_mw.require_permission("payment:create"))],
+        summary="Initiate payment (alias)",
+    )
+    @app.post(
+        "/v1/payments/initiate",
+        response_model=PaymentResponse,
+        tags=["Payments"],
+        dependencies=[Depends(auth_mw.require_permission("payment:create"))],
+        summary="Initiate payment (SA rail connector path)",
     )
     def process_payment(request: PaymentRequest) -> PaymentResponse:
         """

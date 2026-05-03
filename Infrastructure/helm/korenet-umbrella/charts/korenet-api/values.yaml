@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 20260429-live1
+  tag: 20260503-lickfix
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
