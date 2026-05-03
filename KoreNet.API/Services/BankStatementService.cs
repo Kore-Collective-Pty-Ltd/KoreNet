@@ -336,7 +336,7 @@ namespace KoreNet.API.Services
                     var grpcResponse = await _databaseClient.ListTransactionsAsync(
                         new ListTransactionsRequest
                         {
-                            StatusFilter = accountId,
+                            AccountFilter = accountId,
                             DateFrom = fromDate.ToString("O"),
                             DateTo = toDate.ToString("O"),
                             Limit = 5000

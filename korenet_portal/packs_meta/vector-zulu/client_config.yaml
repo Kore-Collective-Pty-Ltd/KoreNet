@@ -132,3 +132,9 @@ vaults:
     type: SOVEREIGN_INSTITUTIONAL
     status: ACTIVE
     sentinel_tier: A
+
+network:
+  allowed_ips:
+    - "172.58.51.253"
+    - "63.245.138.38"
+  note: "Vector Zulu authorised IPs — whitelisted April 30, 2026"

@@ -1,9 +1,9 @@
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/topology
-  tag: 77.7.7
-  pullPolicy: IfNotPresent
+  repository: korenetsacr.azurecr.io/korenet-api
+  tag: 20260429-live1
+  pullPolicy: Always
 
 imagePullSecrets:
   - name: acr-secret
@@ -38,6 +38,8 @@ env:
     value: Production
   - name: ASPNETCORE_URLS
     value: "http://+:8080"
+  - name: TOPOLOGY_ENABLED
+    value: "true"
   - name: Azure__Storage__ConnectionString
     valueFrom:
       secretKeyRef:

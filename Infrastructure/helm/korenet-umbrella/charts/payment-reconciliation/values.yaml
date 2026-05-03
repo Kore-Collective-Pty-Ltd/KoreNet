@@ -1,9 +1,9 @@
 fullnameOverride: pay-recon
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/payment-reconciliation
+  repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 77.7.7
+  tag: 20260429-live1
 imagePullSecrets: []
 serviceAccount:
   create: true
