@@ -4194,8 +4194,8 @@ class StandardBankPayShapFoodPayment:
                 "Fabric gRPC unavailable (%s) — falling back to REST API settlement",
                 fabric_result.get("error", "Unknown"),
             )
-            # REST API fallback: confirm settlement via the same endpoint that
-            # accepted the payment in Step 3
+            # REST API fallback: confirm settlement via the settlement
+            # confirmation endpoint (separate from Step 3 dispatch)
             rest_url = f"{API_BASE_URL}/api/v1/settlement/confirm"
             rest_payload = {
                 "koreId": self.kore_id,
