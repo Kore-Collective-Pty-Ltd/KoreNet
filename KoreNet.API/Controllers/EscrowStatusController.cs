@@ -10,7 +10,7 @@ namespace KoreNet.API.Controllers
     /// Avoids heavy DI chain of EscrowSettlementService.
     /// </summary>
     [ApiController]
-    [Route("api/escrow")]
+    [Route("api/escrow-db")]
     public class EscrowStatusController : ControllerBase
     {
         private readonly ILogger<EscrowStatusController> _logger;
