@@ -142,6 +142,9 @@ spec:
         - name: sentinel-config
           mountPath: /config/sentinel
           readOnly: true
+        - name: krpt-config
+          mountPath: /config/krpt
+          readOnly: true
         - name: secrets-store
           mountPath: /mnt/secrets-store
           readOnly: true

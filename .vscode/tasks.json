@@ -2780,6 +2780,71 @@
 				"--tail=60"
 			],
 			"isBackground": false
+		},
+		{
+			"label": "acr-build-crm-portal",
+			"type": "shell",
+			"command": "az",
+			"args": [
+				"acr",
+				"build",
+				"--registry",
+				"korenetsacr",
+				"--image",
+				"crm-portal:latest",
+				"--file",
+				"services/crm-portal/Dockerfile",
+				"services/crm-portal"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "deploy-crm-portal",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"kubectl apply -f services/crm-portal/k8s.yaml; kubectl -n default rollout status deployment/crm-portal --timeout=300s"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "rollout-crm-portal",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"rollout",
+				"restart",
+				"deployment/crm-portal"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "crm-portal-logs",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"logs",
+				"deployment/crm-portal",
+				"--tail=80"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "crm-portal-health-check",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"kubectl -n default port-forward deployment/crm-portal 18086:8080 &; Start-Sleep 3; $h = Invoke-WebRequest -UseBasicParsing http://localhost:18086/health; Write-Output $h.Content"
+			],
+			"isBackground": false
 		}
 	],
 	"inputs": [
