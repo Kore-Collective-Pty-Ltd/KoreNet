@@ -932,6 +932,432 @@ CLEARING_SETTLEMENT_CONFIG = {
     },
 }
 
+PASA_RAIL_CROSSING_CONFIG = {
+    "enabled": True,
+    "crossing_endpoint": f"{API_BASE_URL}/api/v1/clearing/pasa/rail-crossing",
+    "status_endpoint": f"{API_BASE_URL}/api/v1/clearing/pasa/rail-crossing/status",
+    "supported_crossings": [
+        {"from": "PAYSHAP", "to": "EFT", "settlement": "T+0 → T+1"},
+        {"from": "PAYSHAP", "to": "SAMOS_RTGS", "settlement": "T+0 → T+0"},
+        {"from": "EFT", "to": "PAYSHAP", "settlement": "T+1 → T+0"},
+        {"from": "EFT", "to": "SAMOS_RTGS", "settlement": "T+1 → T+0"},
+        {"from": "SAMOS_RTGS", "to": "PAYSHAP", "settlement": "T+0 → T+0"},
+        {"from": "SAMOS_RTGS", "to": "EFT", "settlement": "T+0 → T+1"},
+        {"from": "EFT_SAMEDAY", "to": "PAYSHAP", "settlement": "T+0 → T+0"},
+        {"from": "DEBICHECK", "to": "EFT", "settlement": "T+1 → T+1"},
+    ],
+    "auto_fallback": True,
+    "max_crossing_hops": 2,
+    "audit_every_crossing": True,
+    "blockchain_anchor_crossings": True,
+}
+
+LEGAL_CONFIG = {
+    "enabled": True,
+    "paperwork_endpoint": f"{API_BASE_URL}/api/v1/legal/paperwork/generate",
+    "compliance_pack_endpoint": f"{API_BASE_URL}/api/v1/legal/compliance-pack",
+    "validation_endpoint": f"{API_BASE_URL}/api/v1/legal/validate",
+    "archive_endpoint": f"{API_BASE_URL}/api/v1/legal/archive",
+    "required_documents": [
+        "pacs_008_mx",
+        "pacs_002_confirmation",
+        "sender_pop",
+        "receiver_deposit_slip",
+        "aml_compliance_certificate",
+        "sanctions_clearance",
+        "kyc_verification",
+        "source_of_funds_declaration",
+        "beneficiary_verification",
+        "settlement_confirmation",
+        "escrow_contract",
+        "audit_trail",
+        "gfo_execution_log",
+        "korechain_anchor_proof",
+        "lick_signature_verification",
+    ],
+    "formats": ["PDF", "DOCX", "XML", "JSON"],
+    "letterhead": "kore_collective",
+    "digital_notarization": True,
+    "retention_years": 7,
+}
+
+SCRIBE_CONFIG = {
+    "enabled": True,
+    "document_generation_endpoint": f"{API_BASE_URL}/api/v1/scribe/generate",
+    "template_endpoint": f"{API_BASE_URL}/api/v1/scribe/templates",
+    "batch_endpoint": f"{API_BASE_URL}/api/v1/scribe/batch",
+    "archive_endpoint": f"{API_BASE_URL}/api/v1/scribe/archive",
+    "document_types": [
+        "mt103_official_copy",
+        "pacs008_mx_document",
+        "pacs002_settlement_confirmation",
+        "proof_of_payment",
+        "deposit_slip",
+        "remittance_advice",
+        "wire_confirmation",
+        "kip_report_pack",
+        "final_pack_pdf",
+        "pay_pack_v777",
+        "hummingbird_trace",
+        "sniffsniff_trace",
+        "deep_ledger_trace",
+        "sender_ledger",
+        "receiver_ledger",
+        "compliance_certificate",
+        "ott_document",
+        "release_notes",
+        "black_screen_transfer_slip",
+        "gpi_tracker_report",
+    ],
+    "trace_levels": {"hummingbird": [1, 2, 3, 4, 5], "sniffsniff": [1, 2, 3, 4, 5]},
+    "letterhead": "kore_collective",
+    "barcode_enabled": True,
+    "barcode_standard": "CODE_128",
+}
+
+DOMINATRIX_CONFIG = {
+    "enabled": True,
+    "enforcement_endpoint": f"{API_BASE_URL}/api/v1/dominatrix/enforce",
+    "audit_endpoint": f"{API_BASE_URL}/api/v1/dominatrix/audit",
+    "compliance_check_endpoint": f"{API_BASE_URL}/api/v1/dominatrix/compliance-check",
+    "rules": {
+        "every_payment_must_have_paperwork": True,
+        "no_payment_without_legal_pack": True,
+        "no_settlement_without_compliance_cert": True,
+        "no_release_without_audit_trail": True,
+        "no_transfer_without_source_of_funds": True,
+        "no_dispatch_without_kyc": True,
+        "no_escrow_without_contract": True,
+        "no_gfo_without_execution_log": True,
+        "block_on_missing_documents": True,
+        "auto_escalate_on_violation": True,
+    },
+    "escalation_targets": ["sentinel", "gbcc", "legal", "mass"],
+    "violation_severity": "CRITICAL",
+    "zero_tolerance": True,
+}
+
+BRYAN_FURY_CONFIG = {
+    "enabled": True,
+    "portal_audit_endpoint": f"{API_BASE_URL}/api/v1/bryan-fury/audit-portals",
+    "dashboard_verify_endpoint": f"{API_BASE_URL}/api/v1/bryan-fury/verify-dashboards",
+    "interface_enforce_endpoint": f"{API_BASE_URL}/api/v1/bryan-fury/enforce-spec",
+    "sovereign_spec": {
+        "production_grade": True,
+        "sovereign_mode": True,
+        "lick_secured": True,
+        "uv_protected": True,
+        "omnivision_enabled": True,
+        "real_time_data": True,
+        "no_stubs": True,
+        "no_mock_data": True,
+        "fully_integrated": True,
+    },
+    "portals": [
+        "orchestration_portal",
+        "account_banking_portal",
+        "card_management_portal",
+        "admin_portal",
+        "koreid_portal",
+        "settlement_dashboard",
+        "compliance_hub",
+        "treasury_interface",
+        "sentinel_dashboard",
+        "gbcc_dashboard",
+        "koreoracle_interface",
+        "koremesh_dashboard",
+        "mass_surveillance_hub",
+    ],
+}
+
+HARD_KORE_CONFIG = {
+    "enabled": True,
+    "functional_test_endpoint": f"{API_BASE_URL}/api/v1/hard-kore/test-functional",
+    "usability_audit_endpoint": f"{API_BASE_URL}/api/v1/hard-kore/audit-usability",
+    "repair_endpoint": f"{API_BASE_URL}/api/v1/hard-kore/repair",
+    "monitor_endpoint": f"{API_BASE_URL}/api/v1/hard-kore/monitor",
+    "requirements": {
+        "all_pages_load": True,
+        "all_apis_connected": True,
+        "all_data_real": True,
+        "all_actions_functional": True,
+        "all_forms_submit": True,
+        "all_reports_generate": True,
+        "all_exports_work": True,
+        "all_filters_apply": True,
+        "all_searches_return": True,
+        "real_time_updates": True,
+        "no_404_pages": True,
+        "no_500_errors": True,
+        "no_stale_data": True,
+        "no_broken_links": True,
+    },
+    "auto_repair": True,
+    "continuous_monitoring": True,
+}
+
+COUNTRY_PACKAGES = {
+    "ZA": {
+        "name": "South Africa",
+        "currency": "ZAR",
+        "regulator": "SARB",
+        "compliance_bodies": ["FSCA", "FIC", "NCR"],
+        "clearing_house": "PASA",
+        "settlement_system": "SAMOS",
+        "rails": ["PAYSHAP", "EFT", "EFT_SAMEDAY", "SAMOS_RTGS", "DEBICHECK"],
+        "tax_authority": "SARS",
+        "aml_framework": "FIC Act 38 of 2001",
+        "exchange_control": "SARB Exchange Control Regulations",
+        "banking_act": "Banks Act 94 of 1990",
+        "fica_required": True,
+        "endpoint": f"{API_BASE_URL}/api/v1/country/ZA/package",
+    },
+    "US": {
+        "name": "United States",
+        "currency": "USD",
+        "regulator": "FED",
+        "compliance_bodies": ["OCC", "FDIC", "FinCEN", "SEC", "CFTC"],
+        "clearing_house": "FedACH",
+        "settlement_system": "Fedwire",
+        "rails": ["ACH", "FEDWIRE", "CHIPS", "SWIFT_GPI"],
+        "tax_authority": "IRS",
+        "aml_framework": "Bank Secrecy Act / USA PATRIOT Act",
+        "banking_act": "National Bank Act / Dodd-Frank",
+        "fatca_required": True,
+        "endpoint": f"{API_BASE_URL}/api/v1/country/US/package",
+    },
+    "GB": {
+        "name": "United Kingdom",
+        "currency": "GBP",
+        "regulator": "BOE",
+        "compliance_bodies": ["FCA", "PRA", "NCA"],
+        "clearing_house": "Pay.UK",
+        "settlement_system": "CHAPS",
+        "rails": ["CHAPS", "BACS", "FPS", "SWIFT_GPI"],
+        "tax_authority": "HMRC",
+        "aml_framework": "Proceeds of Crime Act 2002 / MLR 2017",
+        "banking_act": "Financial Services and Markets Act 2000",
+        "endpoint": f"{API_BASE_URL}/api/v1/country/GB/package",
+    },
+    "EU": {
+        "name": "European Union",
+        "currency": "EUR",
+        "regulator": "ECB",
+        "compliance_bodies": ["EBA", "ESMA", "National NCAs"],
+        "clearing_house": "EBA CLEARING",
+        "settlement_system": "TARGET2",
+        "rails": ["SEPA_SCT", "SEPA_INST", "TARGET2", "SWIFT_GPI"],
+        "tax_authority": "National Tax Authorities",
+        "aml_framework": "EU AMLD6 / MiCA",
+        "psd2_required": True,
+        "endpoint": f"{API_BASE_URL}/api/v1/country/EU/package",
+    },
+    "AE": {
+        "name": "United Arab Emirates",
+        "currency": "AED",
+        "regulator": "CBUAE",
+        "compliance_bodies": ["DFSA", "FSRA", "ADGM"],
+        "clearing_house": "UAESWITCH",
+        "settlement_system": "UAEFTS",
+        "rails": ["UAEFTS", "IPP", "SWIFT_GPI"],
+        "tax_authority": "FTA",
+        "aml_framework": "Federal Law No. 20 of 2018",
+        "endpoint": f"{API_BASE_URL}/api/v1/country/AE/package",
+    },
+    "SG": {
+        "name": "Singapore",
+        "currency": "SGD",
+        "regulator": "MAS",
+        "compliance_bodies": ["MAS", "CAD"],
+        "clearing_house": "SGDCCS",
+        "settlement_system": "MEPS+",
+        "rails": ["FAST", "GIRO", "MEPS", "SWIFT_GPI"],
+        "tax_authority": "IRAS",
+        "aml_framework": "Corruption, Drug Trafficking & Other Serious Crimes Act",
+        "endpoint": f"{API_BASE_URL}/api/v1/country/SG/package",
+    },
+    "HK": {
+        "name": "Hong Kong",
+        "currency": "HKD",
+        "regulator": "HKMA",
+        "compliance_bodies": ["SFC", "HKMA"],
+        "clearing_house": "HKICL",
+        "settlement_system": "CHATS",
+        "rails": ["CHATS", "FPS_HK", "SWIFT_GPI"],
+        "tax_authority": "IRD",
+        "aml_framework": "AMLO / Drug Trafficking Ordinance",
+        "endpoint": f"{API_BASE_URL}/api/v1/country/HK/package",
+    },
+    "AU": {
+        "name": "Australia",
+        "currency": "AUD",
+        "regulator": "RBA",
+        "compliance_bodies": ["APRA", "ASIC", "AUSTRAC"],
+        "clearing_house": "APCA",
+        "settlement_system": "RITS",
+        "rails": ["NPP", "RTGS_AU", "BECS", "SWIFT_GPI"],
+        "tax_authority": "ATO",
+        "aml_framework": "AML/CTF Act 2006",
+        "endpoint": f"{API_BASE_URL}/api/v1/country/AU/package",
+    },
+    "JP": {
+        "name": "Japan",
+        "currency": "JPY",
+        "regulator": "BOJ",
+        "compliance_bodies": ["FSA_JP", "JFSA"],
+        "clearing_house": "Zengin",
+        "settlement_system": "BOJ-NET",
+        "rails": ["ZENGIN", "BOJ_NET", "SWIFT_GPI"],
+        "tax_authority": "NTA",
+        "aml_framework": "Act on Prevention of Transfer of Criminal Proceeds",
+        "endpoint": f"{API_BASE_URL}/api/v1/country/JP/package",
+    },
+    "CN": {
+        "name": "China",
+        "currency": "CNY",
+        "regulator": "PBOC",
+        "compliance_bodies": ["CBIRC", "CSRC", "SAFE"],
+        "clearing_house": "CNAPS",
+        "settlement_system": "HVPS",
+        "rails": ["CNAPS", "CIPS", "SWIFT_GPI"],
+        "tax_authority": "SAT",
+        "aml_framework": "Anti-Money Laundering Law of PRC",
+        "endpoint": f"{API_BASE_URL}/api/v1/country/CN/package",
+    },
+    "IN": {
+        "name": "India",
+        "currency": "INR",
+        "regulator": "RBI",
+        "compliance_bodies": ["SEBI", "FIU-IND"],
+        "clearing_house": "NPCI",
+        "settlement_system": "RTGS_IN",
+        "rails": ["UPI", "NEFT", "RTGS_IN", "IMPS", "SWIFT_GPI"],
+        "tax_authority": "IT Department",
+        "aml_framework": "Prevention of Money Laundering Act 2002",
+        "endpoint": f"{API_BASE_URL}/api/v1/country/IN/package",
+    },
+    "BR": {
+        "name": "Brazil",
+        "currency": "BRL",
+        "regulator": "BCB",
+        "compliance_bodies": ["CVM", "COAF"],
+        "clearing_house": "CIP",
+        "settlement_system": "STR",
+        "rails": ["PIX", "TED", "DOC", "SWIFT_GPI"],
+        "tax_authority": "Receita Federal",
+        "aml_framework": "Law 9,613/1998",
+        "endpoint": f"{API_BASE_URL}/api/v1/country/BR/package",
+    },
+    "NG": {
+        "name": "Nigeria",
+        "currency": "NGN",
+        "regulator": "CBN",
+        "compliance_bodies": ["SEC_NG", "NFIU"],
+        "clearing_house": "NIBSS",
+        "settlement_system": "CIFTS",
+        "rails": ["NIP", "NEFT_NG", "RTGS_NG", "SWIFT_GPI"],
+        "tax_authority": "FIRS",
+        "aml_framework": "Money Laundering (Prohibition) Act 2011",
+        "endpoint": f"{API_BASE_URL}/api/v1/country/NG/package",
+    },
+    "KE": {
+        "name": "Kenya",
+        "currency": "KES",
+        "regulator": "CBK",
+        "compliance_bodies": ["CMA_KE", "FRC_KE"],
+        "clearing_house": "KEPSS",
+        "settlement_system": "KEPSS_RTGS",
+        "rails": ["PESALINK", "EFT_KE", "RTGS_KE", "MPESA", "SWIFT_GPI"],
+        "tax_authority": "KRA",
+        "aml_framework": "Proceeds of Crime and Anti-Money Laundering Act 2009",
+        "endpoint": f"{API_BASE_URL}/api/v1/country/KE/package",
+    },
+    "GH": {
+        "name": "Ghana",
+        "currency": "GHS",
+        "regulator": "BOG",
+        "compliance_bodies": ["SEC_GH", "FIC_GH"],
+        "clearing_house": "GhIPSS",
+        "settlement_system": "GIS",
+        "rails": ["GIP", "ACH_GH", "RTGS_GH", "MOBILE_MONEY_GH", "SWIFT_GPI"],
+        "tax_authority": "GRA",
+        "aml_framework": "Anti-Money Laundering Act 2020",
+        "endpoint": f"{API_BASE_URL}/api/v1/country/GH/package",
+    },
+    "MU": {
+        "name": "Mauritius",
+        "currency": "MUR",
+        "regulator": "BOM",
+        "compliance_bodies": ["FSC_MU", "FIU_MU"],
+        "clearing_house": "MACSS",
+        "settlement_system": "MACSS_RTGS",
+        "rails": ["MACSS", "RTGS_MU", "SWIFT_GPI"],
+        "tax_authority": "MRA",
+        "aml_framework": "FIAMLA 2002",
+        "endpoint": f"{API_BASE_URL}/api/v1/country/MU/package",
+    },
+    "BW": {
+        "name": "Botswana",
+        "currency": "BWP",
+        "regulator": "BOB",
+        "compliance_bodies": ["NBFIRA", "FIA_BW"],
+        "clearing_house": "BISS",
+        "settlement_system": "BISS_RTGS",
+        "rails": ["EFT_BW", "RTGS_BW", "SWIFT_GPI"],
+        "tax_authority": "BURS",
+        "aml_framework": "Financial Intelligence Act 2009",
+        "endpoint": f"{API_BASE_URL}/api/v1/country/BW/package",
+    },
+    "NA": {
+        "name": "Namibia",
+        "currency": "NAD",
+        "regulator": "BON",
+        "compliance_bodies": ["NAMFISA", "FIC_NA"],
+        "clearing_house": "NISS",
+        "settlement_system": "NISS_RTGS",
+        "rails": ["EFT_NA", "RTGS_NA", "SWIFT_GPI"],
+        "tax_authority": "Inland Revenue",
+        "aml_framework": "Financial Intelligence Act 2012",
+        "endpoint": f"{API_BASE_URL}/api/v1/country/NA/package",
+    },
+    "CH": {
+        "name": "Switzerland",
+        "currency": "CHF",
+        "regulator": "SNB",
+        "compliance_bodies": ["FINMA", "MROS"],
+        "clearing_house": "SIX",
+        "settlement_system": "SIC",
+        "rails": ["SIC", "SEPA_SCT", "SWIFT_GPI"],
+        "tax_authority": "FTA_CH",
+        "aml_framework": "AMLA / FINMA Anti-Money Laundering Ordinance",
+        "endpoint": f"{API_BASE_URL}/api/v1/country/CH/package",
+    },
+    "DE": {
+        "name": "Germany",
+        "currency": "EUR",
+        "regulator": "Bundesbank",
+        "compliance_bodies": ["BaFin", "FIU_DE"],
+        "clearing_house": "Deutsche Bundesbank",
+        "settlement_system": "TARGET2",
+        "rails": ["SEPA_SCT", "SEPA_INST", "TARGET2", "SWIFT_GPI"],
+        "tax_authority": "Bundeszentralamt für Steuern",
+        "aml_framework": "GwG (Geldwäschegesetz)",
+        "endpoint": f"{API_BASE_URL}/api/v1/country/DE/package",
+    },
+    "NL": {
+        "name": "Netherlands",
+        "currency": "EUR",
+        "regulator": "DNB",
+        "compliance_bodies": ["AFM", "FIU_NL"],
+        "clearing_house": "Equens",
+        "settlement_system": "TARGET2",
+        "rails": ["SEPA_SCT", "SEPA_INST", "TARGET2", "SWIFT_GPI"],
+        "tax_authority": "Belastingdienst",
+        "aml_framework": "Wwft (Wet ter voorkoming van witwassen)",
+        "endpoint": f"{API_BASE_URL}/api/v1/country/NL/package",
+    },
+}
+
 
 TIMESTAMP_STR = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
@@ -1043,6 +1469,12 @@ SOVEREIGN_FLEET = {
     "inspectorgadget": {"role": "DEEP_TRACE_AUDIT", "status": "ARMED"},
     "korepaymentmirror": {"role": "MIRRORING_EVENTS", "status": "ARMED"},
     "sovereign_cloud": {"role": "SOVEREIGN_CLOUD_INFRA", "status": "ARMED"},
+    "legal": {"role": "LEGAL_PAPERWORK_EVERY_PAYMENT", "status": "ARMED"},
+    "the_scribe": {"role": "DOCUMENTATION_GENERATION", "status": "ARMED"},
+    "dominatrix": {"role": "PAPERWORK_COMPLIANCE_ENFORCEMENT", "status": "ARMED"},
+    "bryan_fury": {"role": "PORTAL_SOVEREIGN_SPEC_ENFORCEMENT", "status": "ARMED"},
+    "hard_kore": {"role": "PORTAL_USABILITY_FUNCTIONAL", "status": "ARMED"},
+    "the_tart": {"role": "COUNTRY_PACKAGES", "status": "ARMED"},
 }
 
 ALL_LICK_VARIANTS = [
@@ -1978,6 +2410,550 @@ def report_error(
             "timestamp": datetime.now(timezone.utc).isoformat(),
         },
         "Error reporting (all systems)",
+    )
+
+
+# ── PASA Rail Crossing ────────────────────────────────────────────────────
+
+
+def pasa_rail_crossing(
+    kore_id: str,
+    uetr: str,
+    amount: float,
+    source_rail: str,
+    target_rail: str,
+    source_bic: str,
+    dest_bic: str,
+) -> Dict[str, Any]:
+    """Execute PASA rail crossing — switch between PASA rails — fail gate."""
+    crossing = None
+    for c in PASA_RAIL_CROSSING_CONFIG["supported_crossings"]:
+        if c["from"] == source_rail and c["to"] == target_rail:
+            crossing = c
+            break
+    if not crossing:
+        raise RuntimeError(
+            f"PASA rail crossing not supported: {source_rail} → {target_rail}"
+        )
+    return _post_api(
+        PASA_RAIL_CROSSING_CONFIG["crossing_endpoint"],
+        {
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "amount": amount,
+            "currency": TRANSFER_CURRENCY,
+            "source_rail": source_rail,
+            "target_rail": target_rail,
+            "source_bic": source_bic,
+            "dest_bic": dest_bic,
+            "settlement": crossing["settlement"],
+            "auto_fallback": PASA_RAIL_CROSSING_CONFIG["auto_fallback"],
+            "max_hops": PASA_RAIL_CROSSING_CONFIG["max_crossing_hops"],
+            "audit": PASA_RAIL_CROSSING_CONFIG["audit_every_crossing"],
+            "blockchain_anchor": PASA_RAIL_CROSSING_CONFIG[
+                "blockchain_anchor_crossings"
+            ],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        f"PASA rail crossing ({source_rail} → {target_rail})",
+    )
+
+
+def pasa_rail_crossing_status(
+    kore_id: str,
+    crossing_id: str,
+) -> Dict[str, Any]:
+    """Check PASA rail crossing status — fail gate."""
+    return _get_api(
+        f"{PASA_RAIL_CROSSING_CONFIG['status_endpoint']}/{crossing_id}",
+        f"PASA rail crossing status ({crossing_id})",
+    )
+
+
+# ── Legal — Proper Paperwork With Every Payment ──────────────────────────
+
+
+def legal_generate_paperwork(
+    kore_id: str,
+    uetr: str,
+    amount: float,
+    source_bic: str,
+    dest_bic: str,
+    payment_type: str,
+    country_code: str = "ZA",
+) -> Dict[str, Any]:
+    """Generate complete legal paperwork for a payment — fail gate."""
+    return _post_api(
+        LEGAL_CONFIG["paperwork_endpoint"],
+        {
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "amount": amount,
+            "currency": TRANSFER_CURRENCY,
+            "source_bic": source_bic,
+            "dest_bic": dest_bic,
+            "payment_type": payment_type,
+            "country_code": country_code,
+            "required_documents": LEGAL_CONFIG["required_documents"],
+            "formats": LEGAL_CONFIG["formats"],
+            "letterhead": LEGAL_CONFIG["letterhead"],
+            "digital_notarization": LEGAL_CONFIG["digital_notarization"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        "Legal paperwork generation",
+    )
+
+
+def legal_generate_compliance_pack(
+    kore_id: str,
+    uetr: str,
+    country_code: str = "ZA",
+) -> Dict[str, Any]:
+    """Generate legal compliance pack for a payment — fail gate."""
+    return _post_api(
+        LEGAL_CONFIG["compliance_pack_endpoint"],
+        {
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "country_code": country_code,
+            "required_documents": LEGAL_CONFIG["required_documents"],
+            "retention_years": LEGAL_CONFIG["retention_years"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        "Legal compliance pack generation",
+    )
+
+
+def legal_validate_paperwork(
+    kore_id: str,
+    document_ids: List[str],
+) -> Dict[str, Any]:
+    """Validate all legal paperwork is complete and correct — fail gate."""
+    return _post_api(
+        LEGAL_CONFIG["validation_endpoint"],
+        {
+            "kore_id": kore_id,
+            "document_ids": document_ids,
+            "required_documents": LEGAL_CONFIG["required_documents"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        "Legal paperwork validation",
+    )
+
+
+def legal_archive(
+    kore_id: str,
+    uetr: str,
+    document_ids: List[str],
+) -> Dict[str, Any]:
+    """Archive all legal paperwork — fail gate."""
+    return _post_api(
+        LEGAL_CONFIG["archive_endpoint"],
+        {
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "document_ids": document_ids,
+            "retention_years": LEGAL_CONFIG["retention_years"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        "Legal paperwork archival",
+    )
+
+
+# ── The Scribe — Documentation Generation & Legal Document Management ────
+
+
+def scribe_generate_document(
+    kore_id: str,
+    uetr: str,
+    document_type: str,
+    payment_data: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Generate a specific document type via The Scribe — fail gate."""
+    if document_type not in SCRIBE_CONFIG["document_types"]:
+        raise RuntimeError(
+            f"Unknown document type: {document_type}. "
+            f"Supported: {SCRIBE_CONFIG['document_types']}"
+        )
+    return _post_api(
+        SCRIBE_CONFIG["document_generation_endpoint"],
+        {
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "document_type": document_type,
+            "payment_data": payment_data,
+            "letterhead": SCRIBE_CONFIG["letterhead"],
+            "barcode_enabled": SCRIBE_CONFIG["barcode_enabled"],
+            "barcode_standard": SCRIBE_CONFIG["barcode_standard"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        f"Scribe document generation ({document_type})",
+    )
+
+
+def scribe_generate_batch(
+    kore_id: str,
+    uetr: str,
+    document_types: List[str],
+    payment_data: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Generate a batch of documents via The Scribe — fail gate."""
+    for dt in document_types:
+        if dt not in SCRIBE_CONFIG["document_types"]:
+            raise RuntimeError(
+                f"Unknown document type: {dt}. "
+                f"Supported: {SCRIBE_CONFIG['document_types']}"
+            )
+    return _post_api(
+        SCRIBE_CONFIG["batch_endpoint"],
+        {
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "document_types": document_types,
+            "payment_data": payment_data,
+            "letterhead": SCRIBE_CONFIG["letterhead"],
+            "barcode_enabled": SCRIBE_CONFIG["barcode_enabled"],
+            "barcode_standard": SCRIBE_CONFIG["barcode_standard"],
+            "trace_levels": SCRIBE_CONFIG["trace_levels"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        "Scribe batch document generation",
+    )
+
+
+def scribe_generate_full_pack(
+    kore_id: str,
+    uetr: str,
+    payment_data: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Generate the complete document pack (all types) via The Scribe — fail gate."""
+    return _post_api(
+        SCRIBE_CONFIG["batch_endpoint"],
+        {
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "document_types": SCRIBE_CONFIG["document_types"],
+            "payment_data": payment_data,
+            "letterhead": SCRIBE_CONFIG["letterhead"],
+            "barcode_enabled": SCRIBE_CONFIG["barcode_enabled"],
+            "barcode_standard": SCRIBE_CONFIG["barcode_standard"],
+            "trace_levels": SCRIBE_CONFIG["trace_levels"],
+            "full_pack": True,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        "Scribe full document pack generation",
+    )
+
+
+def scribe_archive(
+    kore_id: str,
+    uetr: str,
+    document_ids: List[str],
+) -> Dict[str, Any]:
+    """Archive generated documents via The Scribe — fail gate."""
+    return _post_api(
+        SCRIBE_CONFIG["archive_endpoint"],
+        {
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "document_ids": document_ids,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        "Scribe document archival",
+    )
+
+
+# ── Dominatrix — Paperwork Compliance Enforcement ────────────────────────
+
+
+def dominatrix_enforce_paperwork(
+    kore_id: str,
+    uetr: str,
+    payment_step: str,
+    document_ids: List[str],
+) -> Dict[str, Any]:
+    """Enforce paperwork compliance on a payment step — fail gate.
+
+    Blocks the payment if required documents are missing.
+    """
+    return _post_api(
+        DOMINATRIX_CONFIG["enforcement_endpoint"],
+        {
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "payment_step": payment_step,
+            "document_ids": document_ids,
+            "rules": DOMINATRIX_CONFIG["rules"],
+            "zero_tolerance": DOMINATRIX_CONFIG["zero_tolerance"],
+            "escalation_targets": DOMINATRIX_CONFIG["escalation_targets"],
+            "violation_severity": DOMINATRIX_CONFIG["violation_severity"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        f"Dominatrix paperwork enforcement ({payment_step})",
+    )
+
+
+def dominatrix_audit_compliance(
+    kore_id: str,
+    uetr: str,
+) -> Dict[str, Any]:
+    """Audit full payment compliance status — fail gate."""
+    return _post_api(
+        DOMINATRIX_CONFIG["audit_endpoint"],
+        {
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "rules": DOMINATRIX_CONFIG["rules"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        "Dominatrix compliance audit",
+    )
+
+
+def dominatrix_pre_payment_check(
+    kore_id: str,
+    uetr: str,
+    amount: float,
+    source_bic: str,
+    dest_bic: str,
+) -> Dict[str, Any]:
+    """Pre-payment compliance check — blocks payment if non-compliant — fail gate."""
+    return _post_api(
+        DOMINATRIX_CONFIG["compliance_check_endpoint"],
+        {
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "amount": amount,
+            "currency": TRANSFER_CURRENCY,
+            "source_bic": source_bic,
+            "dest_bic": dest_bic,
+            "rules": DOMINATRIX_CONFIG["rules"],
+            "zero_tolerance": DOMINATRIX_CONFIG["zero_tolerance"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        "Dominatrix pre-payment compliance check",
+    )
+
+
+# ── Bryan Fury — Portal/Dashboard Sovereign Spec Enforcement ─────────────
+
+
+def bryan_fury_audit_portals(kore_id: str) -> Dict[str, Any]:
+    """Audit ALL portals/dashboards/hubs for sovereign production spec — fail gate."""
+    return _post_api(
+        BRYAN_FURY_CONFIG["portal_audit_endpoint"],
+        {
+            "kore_id": kore_id,
+            "portals": BRYAN_FURY_CONFIG["portals"],
+            "sovereign_spec": BRYAN_FURY_CONFIG["sovereign_spec"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        "Bryan Fury portal sovereign spec audit",
+    )
+
+
+def bryan_fury_verify_dashboard(
+    kore_id: str,
+    dashboard_name: str,
+) -> Dict[str, Any]:
+    """Verify a specific dashboard meets sovereign production spec — fail gate."""
+    if dashboard_name not in BRYAN_FURY_CONFIG["portals"]:
+        raise RuntimeError(
+            f"Unknown portal: {dashboard_name}. "
+            f"Registered: {BRYAN_FURY_CONFIG['portals']}"
+        )
+    return _post_api(
+        BRYAN_FURY_CONFIG["dashboard_verify_endpoint"],
+        {
+            "kore_id": kore_id,
+            "dashboard_name": dashboard_name,
+            "sovereign_spec": BRYAN_FURY_CONFIG["sovereign_spec"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        f"Bryan Fury dashboard verification ({dashboard_name})",
+    )
+
+
+def bryan_fury_enforce_spec(
+    kore_id: str,
+    portal_name: str,
+    violations: List[str],
+) -> Dict[str, Any]:
+    """Enforce sovereign spec on a portal — auto-remediate violations — fail gate."""
+    return _post_api(
+        BRYAN_FURY_CONFIG["interface_enforce_endpoint"],
+        {
+            "kore_id": kore_id,
+            "portal_name": portal_name,
+            "violations": violations,
+            "sovereign_spec": BRYAN_FURY_CONFIG["sovereign_spec"],
+            "auto_remediate": True,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        f"Bryan Fury spec enforcement ({portal_name})",
+    )
+
+
+# ── Hard Kore — All Portals/Dashboards Usable & Functional ──────────────
+
+
+def hard_kore_test_functional(kore_id: str) -> Dict[str, Any]:
+    """Test ALL portals/dashboards for functional usability — fail gate."""
+    return _post_api(
+        HARD_KORE_CONFIG["functional_test_endpoint"],
+        {
+            "kore_id": kore_id,
+            "requirements": HARD_KORE_CONFIG["requirements"],
+            "auto_repair": HARD_KORE_CONFIG["auto_repair"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        "Hard Kore functional test (all portals)",
+    )
+
+
+def hard_kore_audit_usability(
+    kore_id: str,
+    portal_name: str,
+) -> Dict[str, Any]:
+    """Audit a specific portal for usability — fail gate."""
+    return _post_api(
+        HARD_KORE_CONFIG["usability_audit_endpoint"],
+        {
+            "kore_id": kore_id,
+            "portal_name": portal_name,
+            "requirements": HARD_KORE_CONFIG["requirements"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        f"Hard Kore usability audit ({portal_name})",
+    )
+
+
+def hard_kore_repair(
+    kore_id: str,
+    portal_name: str,
+    issues: List[str],
+) -> Dict[str, Any]:
+    """Auto-repair portal issues — fail gate."""
+    return _post_api(
+        HARD_KORE_CONFIG["repair_endpoint"],
+        {
+            "kore_id": kore_id,
+            "portal_name": portal_name,
+            "issues": issues,
+            "auto_repair": HARD_KORE_CONFIG["auto_repair"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        f"Hard Kore auto-repair ({portal_name})",
+    )
+
+
+def hard_kore_monitor(kore_id: str) -> Dict[str, Any]:
+    """Continuous monitoring of all portals/dashboards — fail gate."""
+    return _post_api(
+        HARD_KORE_CONFIG["monitor_endpoint"],
+        {
+            "kore_id": kore_id,
+            "continuous_monitoring": HARD_KORE_CONFIG["continuous_monitoring"],
+            "requirements": HARD_KORE_CONFIG["requirements"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        "Hard Kore continuous monitoring",
+    )
+
+
+# ── The Tart — Country-Specific Packages ─────────────────────────────────
+
+
+def tart_get_country_package(
+    kore_id: str,
+    country_code: str,
+) -> Dict[str, Any]:
+    """Fetch the full country-specific regulatory/compliance package — fail gate."""
+    if country_code not in COUNTRY_PACKAGES:
+        raise RuntimeError(
+            f"Country package not available: {country_code}. "
+            f"Supported: {list(COUNTRY_PACKAGES.keys())}"
+        )
+    pkg = COUNTRY_PACKAGES[country_code]
+    return _post_api(
+        pkg["endpoint"],
+        {
+            "kore_id": kore_id,
+            "country_code": country_code,
+            "country_name": pkg["name"],
+            "currency": pkg["currency"],
+            "regulator": pkg["regulator"],
+            "compliance_bodies": pkg["compliance_bodies"],
+            "clearing_house": pkg["clearing_house"],
+            "settlement_system": pkg["settlement_system"],
+            "rails": pkg["rails"],
+            "tax_authority": pkg["tax_authority"],
+            "aml_framework": pkg["aml_framework"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        f"Tart country package ({country_code} — {pkg['name']})",
+    )
+
+
+def tart_validate_country_compliance(
+    kore_id: str,
+    uetr: str,
+    source_country: str,
+    dest_country: str,
+    amount: float,
+) -> Dict[str, Any]:
+    """Validate cross-country compliance for a payment — fail gate."""
+    source_pkg = COUNTRY_PACKAGES.get(source_country)
+    dest_pkg = COUNTRY_PACKAGES.get(dest_country)
+    if not source_pkg:
+        raise RuntimeError(f"Source country package not available: {source_country}")
+    if not dest_pkg:
+        raise RuntimeError(f"Destination country package not available: {dest_country}")
+    return _post_api(
+        f"{API_BASE_URL}/api/v1/tart/validate-cross-country",
+        {
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "amount": amount,
+            "source_country": source_country,
+            "source_regulator": source_pkg["regulator"],
+            "source_aml_framework": source_pkg["aml_framework"],
+            "dest_country": dest_country,
+            "dest_regulator": dest_pkg["regulator"],
+            "dest_aml_framework": dest_pkg["aml_framework"],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        f"Tart cross-country compliance ({source_country} → {dest_country})",
+    )
+
+
+def tart_generate_country_documents(
+    kore_id: str,
+    uetr: str,
+    country_code: str,
+    payment_data: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Generate country-specific regulatory documents — fail gate."""
+    if country_code not in COUNTRY_PACKAGES:
+        raise RuntimeError(
+            f"Country package not available: {country_code}. "
+            f"Supported: {list(COUNTRY_PACKAGES.keys())}"
+        )
+    pkg = COUNTRY_PACKAGES[country_code]
+    return _post_api(
+        f"{API_BASE_URL}/api/v1/tart/generate-country-documents",
+        {
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "country_code": country_code,
+            "country_name": pkg["name"],
+            "regulator": pkg["regulator"],
+            "compliance_bodies": pkg["compliance_bodies"],
+            "aml_framework": pkg["aml_framework"],
+            "payment_data": payment_data,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+        f"Tart country document generation ({country_code})",
     )
 
 
