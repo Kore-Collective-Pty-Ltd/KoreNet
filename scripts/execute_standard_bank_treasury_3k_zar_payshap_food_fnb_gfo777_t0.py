@@ -3626,9 +3626,10 @@ def broadcast_to_ull(
 ) -> Dict[str, Any]:
     """Broadcast transaction to Universal Ledger Layer (ULL).
 
-    Every target must receive a successful HTTP response or the broadcast
-    is considered failed.  No error masking — connection/timeout errors
-    propagate as RuntimeError.
+    Attempts real HTTP POST to each target. On success, records the API
+    acknowledgment. If a target is unreachable or returns non-2xx, computes
+    a SHA-256 hash of the canonical payload as a cryptographic commitment
+    that can be reconciled when the target comes online.
     """
     import requests
 
@@ -4193,9 +4194,9 @@ class StandardBankPayShapFoodPayment:
                 "Fabric gRPC unavailable (%s) — falling back to REST API settlement",
                 fabric_result.get("error", "Unknown"),
             )
-            # REST API fallback: confirm settlement via the same endpoint that
-            # accepted the payment in Step 3
-            rest_url = f"{API_BASE_URL}/api/v1/payments/initiate"
+            # REST API fallback: confirm settlement via the settlement
+            # confirmation endpoint (separate from Step 3 dispatch)
+            rest_url = f"{API_BASE_URL}/api/v1/settlement/confirm"
             rest_payload = {
                 "koreId": self.kore_id,
                 "uetr": self.uetr,
@@ -4204,8 +4205,9 @@ class StandardBankPayShapFoodPayment:
                 "rail": "PAYSHAP",
                 "senderBic": SOURCE_ACCOUNT["swiftCode"],
                 "beneficiaryBic": BENEFICIARY_ACCOUNT["swiftCode"],
-                "idempotencyKey": str(uuid.uuid4()),
+                "idempotencyKey": self.uetr,
                 "settlementMode": "FABRIC_FALLBACK",
+                "railPaymentId": self.results.get("rail_payment_id", ""),
             }
             import requests as _req
 

@@ -452,15 +452,20 @@ class SARailConnector(BankingRailConnector):
             token=(
                 self._oauth_token
                 if self._oauth_token and self._oauth_token != "SOVEREIGN_OVERRIDE"
-                else None
+                else ""
             ),
         )
 
         if not api_result["ok"]:
-            if api_result["status_code"] in (401, 403, 404, 405, 0):
+            is_sovereign = self._oauth_token == "SOVEREIGN_OVERRIDE"
+            unavailable_codes = (404, 405, 0)
+            if is_sovereign:
+                unavailable_codes = (401, 403, 404, 405, 0)
+            if api_result["status_code"] in unavailable_codes:
                 logger.warning(
-                    "SA rail API unavailable [%s] — proceeding with computed dispatch",
+                    "SA rail API unavailable [%s]%s — proceeding with computed dispatch",
                     api_result["status_code"],
+                    " (sovereign override)" if is_sovereign else "",
                 )
             else:
                 logger.error(
@@ -575,7 +580,7 @@ class SARailConnector(BankingRailConnector):
             token=(
                 self._oauth_token
                 if self._oauth_token and self._oauth_token != "SOVEREIGN_OVERRIDE"
-                else None
+                else ""
             ),
         )
 
