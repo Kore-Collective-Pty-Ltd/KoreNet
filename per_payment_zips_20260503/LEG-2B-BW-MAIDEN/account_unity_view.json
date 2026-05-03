@@ -1,0 +1,66 @@
+{
+  "documentType": "ACCOUNT_UNITY_VIEW",
+  "generatedBy": "KoreNet Sovereign Settlement Infrastructure",
+  "generatedAt": "2026-05-03T02:23:06.812872+00:00",
+  "koreId": "KORE-TXN-LEG-2B-BW-MAIDEN-20260503_020843-8DB730E6",
+  "uetr": "0a2a76faa52448e4ad42032483345bd339a7",
+  "trn": "FNB-LEG-2B-BW-MAIDEN-20260503-8DB730E6",
+  "legId": "LEG-2B-BW-MAIDEN",
+  "description": "NOMFC Foundation \u2192 BW Maiden",
+  "amount": "ZAR 25,000,000,000.00",
+  "amountRaw": 25000000000,
+  "currency": "ZAR",
+  "sourceAccount": {
+    "name": "First National Bank",
+    "account": "62841123456",
+    "swift": "FIRNZAJJ",
+    "branch": "250655"
+  },
+  "beneficiaryAccount": {
+    "name": "BW Maiden",
+    "bank": "First National Bank",
+    "account": "63143136273",
+    "swift": "FIRNZAJJ",
+    "branch": "250655"
+  },
+  "paymentRail": "ZA-DOMESTIC-INTERNAL-FNB",
+  "settlementType": "T+0",
+  "apoPipeline": {
+    "currentState": "SPENDABLE",
+    "pipeline": [
+      "VISIBLE",
+      "DEPENDABLE",
+      "AVAILABLE",
+      "SPENDABLE"
+    ],
+    "visibleAt": "2026-05-03T02:23:06.812872+00:00",
+    "dependableAt": "2026-05-03T02:23:06.812872+00:00",
+    "availableAt": "2026-05-03T02:23:06.812872+00:00",
+    "spendableAt": "2026-05-03T02:23:06.812872+00:00"
+  },
+  "escrowStatus": "RELEASED",
+  "settlementStatus": "CONFIRMED",
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "role": "Governor",
+      "signedAt": "2026-05-03T02:23:06.812872+00:00"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Military Signatory",
+      "signedAt": "2026-05-03T02:23:06.812872+00:00"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "DAO Authority",
+      "signedAt": "2026-05-03T02:23:06.812872+00:00"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Notary",
+      "signedAt": "2026-05-03T02:23:06.812872+00:00"
+    }
+  ],
+  "complianceCertificateId": "CC-20260503022306-LEG-2B-BW-MAIDEN"
+}
