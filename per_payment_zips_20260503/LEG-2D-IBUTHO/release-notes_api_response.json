@@ -1,0 +1,22 @@
+{
+  "success": true,
+  "documentId": "RN-20260503022310-7F2DF0",
+  "documentType": "RELEASE_NOTES",
+  "branding": "Standard Bank",
+  "registrationNumber": "2020/118214/07",
+  "transactionId": "FNB-LEG-2D-IBUTHO-20260503-A9320D7C",
+  "releaseCode": "KESF-20260503-7148F3E8",
+  "certificateHash": "0xd63475b3a691469192f29dc46b24fadc",
+  "complianceCertNumber": "CC-20260503-A335A92C",
+  "digitalNotarization": {
+    "notaries": [
+      "Bryan Maiden",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative",
+      "Notary Public"
+    ],
+    "timestamp": "2026-05-03T02:23:10.1128573Z"
+  },
+  "status": "GENERATED",
+  "generatedAt": "2026-05-03T02:23:10.1128592Z"
+}
