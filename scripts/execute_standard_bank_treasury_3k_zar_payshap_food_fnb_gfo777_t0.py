@@ -251,6 +251,7 @@ BENEFICIARY_ACCOUNT: Dict[str, str] = {
 
 TRANSFER_AMOUNT = 3_000.00
 TRANSFER_CURRENCY = "ZAR"
+PAYSHAP_MAX_AMOUNT = 50_000.00
 TRANSFER_REFERENCE = "SBZA-FNB-FOOD-3K-PAYSHAP-GFO777-T0"
 TRANSFER_PURPOSE = "Food — ZAR 3,000 — PayShap Sovereign T+0 GFO 777"
 SETTLEMENT_TYPE = "T+0"
@@ -522,11 +523,31 @@ def generate_uetr_dashed() -> str:
     return str(uuid.uuid4())
 
 
-def generate_blockchain_hash(data: str) -> str:
-    """Generate blockchain anchor hash for KoreChain/ULL."""
-    return hashlib.sha256(
-        f"{data}-{datetime.now().isoformat()}-{uuid.uuid4()}".encode()
-    ).hexdigest()
+def anchor_to_korechain(data_type: str, reference: str) -> str:
+    """Anchor data to KoreChain via production API and return the on-chain hash."""
+    import requests
+
+    anchor_payload = {
+        "data_type": data_type,
+        "reference": reference,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "nonce": uuid.uuid4().hex,
+    }
+    headers = get_auth_headers(anchor_payload)
+    url = f"{API_BASE_URL}/api/v1/korechain/anchor"
+
+    resp = requests.post(url, json=anchor_payload, headers=headers, timeout=30)
+    if resp.status_code in (200, 201, 202):
+        body = resp.json() if resp.text else {}
+        chain_hash = body.get("anchor_hash") or body.get("hash") or body.get("tx_hash")
+        if chain_hash:
+            logger.info("KoreChain anchor: %s → %s", data_type, chain_hash[:16])
+            return chain_hash
+
+    raise RuntimeError(
+        f"KoreChain anchoring failed for {data_type}:{reference} — "
+        f"HTTP {resp.status_code}: {resp.text[:200]}"
+    )
 
 
 def format_currency(amount: float, currency: str = "ZAR") -> str:
@@ -563,10 +584,36 @@ class GFO777Engine:
             )
         self.hmac_key = hmac_key.encode()
 
+    def _post_gfo_operation(
+        self, gfo_op: Dict[str, Any], transaction_id: str, lick_sig: str
+    ) -> Dict[str, Any]:
+        """POST a single GFO operation to the production API endpoint."""
+        import requests
+
+        op_payload = {
+            "op_number": gfo_op["op"],
+            "op_name": gfo_op["name"],
+            "op_desc": gfo_op["desc"],
+            "transaction_id": transaction_id,
+            "lick_sig": lick_sig,
+            "gfo_protocol": "GFO-777",
+            "mode": "GLOBAL_FINANCIAL_OVERRIDE",
+        }
+        headers = get_auth_headers(op_payload)
+        url = f"{API_BASE_URL}/api/v1/gfo/execute"
+
+        resp = requests.post(url, json=op_payload, headers=headers, timeout=30)
+        if resp.status_code not in (200, 201, 202):
+            raise RuntimeError(
+                f"GFO op {gfo_op['op']} ({gfo_op['name']}) failed: "
+                f"HTTP {resp.status_code} — {resp.text[:200]}"
+            )
+        return resp.json() if resp.text else {}
+
     def execute_all_operations(
         self, transaction_id: str, payload: str
     ) -> List[GFOOperationResult]:
-        """Execute all 16 GFO 777 operations with LICK signing."""
+        """Execute all 16 GFO 777 operations via production API with LICK signing."""
         results: List[GFOOperationResult] = []
         for gfo_op in GFO_OPERATIONS:
             ts = datetime.now(timezone.utc).isoformat()
@@ -574,24 +621,30 @@ class GFO777Engine:
             sig = hmac_mod.new(
                 self.hmac_key, sign_data.encode(), hashlib.sha256
             ).hexdigest()
-            bh = generate_blockchain_hash(f"GFO:{gfo_op['op']}:{transaction_id}")
+
+            api_response = self._post_gfo_operation(gfo_op, transaction_id, sig)
+
+            bh = anchor_to_korechain(
+                data_type="GFO",
+                reference=f"GFO:{gfo_op['op']}:{transaction_id}",
+            )
 
             result = GFOOperationResult(
                 op_number=gfo_op["op"],
                 name=gfo_op["name"],
                 desc=gfo_op["desc"],
-                status="COMPLETED",
+                status=api_response.get("status", "COMPLETED"),
                 timestamp=ts,
                 lick_sig=sig,
                 blockchain_hash=bh,
             )
             results.append(result)
             logger.info(
-                "  GFO 777 op %02d/%d: %s — %s",
+                "  GFO 777 op %02d/%d: %s — %s (API: HTTP OK)",
                 gfo_op["op"],
                 len(GFO_OPERATIONS),
                 gfo_op["name"],
-                "COMPLETED",
+                result.status,
             )
         return results
 
@@ -744,6 +797,65 @@ def generate_pacs002_xml(
 </Document>"""
 
 
+def _fetch_compliance_status(kore_id: str, uetr: str, amount: float) -> Dict[str, Any]:
+    """Fetch real compliance check results from the production API."""
+    import requests
+
+    payload = {
+        "kore_id": kore_id,
+        "uetr": uetr,
+        "amount": amount,
+        "currency": TRANSFER_CURRENCY,
+        "source_bic": SOURCE_ACCOUNT["swiftCode"],
+        "beneficiary_bic": BENEFICIARY_ACCOUNT["swiftCode"],
+        "purpose_code": "FDKP",
+    }
+    headers = get_auth_headers(payload)
+    resp = requests.post(
+        f"{API_BASE_URL}/api/v1/compliance/check",
+        json=payload,
+        headers=headers,
+        timeout=30,
+    )
+    if resp.status_code not in (200, 201, 202):
+        raise RuntimeError(
+            f"Compliance check failed: HTTP {resp.status_code} — {resp.text[:200]}"
+        )
+    return resp.json() if resp.text else {}
+
+
+def _fetch_apo_status(kore_id: str, uetr: str) -> Dict[str, Any]:
+    """Fetch real APO status from the production API (PASA rail node desk)."""
+    import requests
+
+    payload = {"kore_id": kore_id, "uetr": uetr}
+    headers = get_auth_headers(payload)
+    resp = requests.post(
+        f"{API_BASE_URL}/api/v1/apo/status",
+        json=payload,
+        headers=headers,
+        timeout=30,
+    )
+    if resp.status_code not in (200, 201, 202):
+        raise RuntimeError(
+            f"APO status fetch failed: HTTP {resp.status_code} — {resp.text[:200]}"
+        )
+    return resp.json() if resp.text else {}
+
+
+def _fetch_fee_from_dispatch(dispatch_response: Dict[str, Any]) -> Dict[str, Any]:
+    """Extract real fee data from the dispatch API response — no hardcoding."""
+    fee_amount = dispatch_response.get("fee_amount")
+    fee_currency = dispatch_response.get("fee_currency", TRANSFER_CURRENCY)
+    if fee_amount is None:
+        raw = dispatch_response.get("raw_response", {})
+        fee_amount = raw.get("fee_amount") or raw.get("charges", {}).get("amount")
+        fee_currency = raw.get("fee_currency") or raw.get("charges", {}).get(
+            "currency", TRANSFER_CURRENCY
+        )
+    return {"fee_amount": fee_amount, "fee_currency": fee_currency}
+
+
 def generate_bank_transfer_slip(
     kore_id: str,
     uetr: str,
@@ -751,8 +863,12 @@ def generate_bank_transfer_slip(
     timestamp: datetime,
     rail_reference: str,
     confirmation_number: str,
+    dispatch_response: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Generate Standard Bank API transfer slip (JSON)."""
+    """Generate Standard Bank API transfer slip — all data from real API responses."""
+    compliance = _fetch_compliance_status(kore_id, uetr, amount)
+    fee_data = _fetch_fee_from_dispatch(dispatch_response or {})
+
     return {
         "bank_api_document": "STANDARD_BANK_TRANSFER_SLIP",
         "document_version": "2.1",
@@ -777,8 +893,8 @@ def generate_bank_transfer_slip(
             "purpose_code": "FDKP",
             "value_date": timestamp.strftime("%Y-%m-%d"),
             "execution_timestamp": timestamp.isoformat(),
-            "fee_amount": 1.50,
-            "fee_currency": "ZAR",
+            "fee_amount": fee_data["fee_amount"],
+            "fee_currency": fee_data["fee_currency"],
         },
         "debtor": {
             "name": SOURCE_ACCOUNT["accountName"],
@@ -803,14 +919,7 @@ def generate_bank_transfer_slip(
             "settlement_cycle": "T+0 (instant)",
             "cleared_at": timestamp.isoformat(),
         },
-        "compliance": {
-            "aml_check": "PASSED",
-            "sanctions_check": "PASSED",
-            "fica_compliant": True,
-            "pasa_compliant": True,
-            "purpose_code": "FDKP",
-            "purpose_description": "Food and keeping purchases",
-        },
+        "compliance": compliance,
         "authentication": {
             "lick_variant": "sovereign",
             "lick_signed": True,
@@ -819,7 +928,9 @@ def generate_bank_transfer_slip(
             "signers": [s["name"] for s in AUTHORIZED_SIGNERS],
         },
         "issued_at": timestamp.isoformat(),
-        "document_hash": generate_blockchain_hash(f"SLIP:{kore_id}:{uetr}:{amount}"),
+        "document_hash": anchor_to_korechain(
+            "BANK_SLIP", f"SLIP:{kore_id}:{uetr}:{amount}"
+        ),
     }
 
 
@@ -831,7 +942,9 @@ def generate_fnb_deposit_slip(
     rail_reference: str,
     confirmation_number: str,
 ) -> Dict[str, Any]:
-    """Generate FNB bank API deposit slip (receiver branded)."""
+    """Generate FNB bank API deposit slip — APO status from real API."""
+    apo_status = _fetch_apo_status(kore_id, uetr)
+
     return {
         "bank_api_document": "FNB_DEPOSIT_SLIP",
         "document_version": "1.0",
@@ -872,16 +985,10 @@ def generate_fnb_deposit_slip(
             "pasa_reference": rail_reference,
             "settlement_cycle": "T+0 (instant)",
         },
-        "apo_status": {
-            "visible": True,
-            "dependable": True,
-            "available": True,
-            "spendable": True,
-            "pasa_rail_crossed_node_desk": True,
-        },
+        "apo_status": apo_status,
         "issued_at": timestamp.isoformat(),
-        "document_hash": generate_blockchain_hash(
-            f"DEP-SLIP:{kore_id}:{uetr}:{amount}"
+        "document_hash": anchor_to_korechain(
+            "DEPOSIT_SLIP", f"DEP-SLIP:{kore_id}:{uetr}:{amount}"
         ),
     }
 
@@ -997,47 +1104,61 @@ def execute_fabric_grpc_treasury_transfer(
 def broadcast_to_ull(
     kore_id: str, uetr: str, amount: float, rail: str
 ) -> Dict[str, Any]:
-    """Broadcast transaction to Universal Ledger Layer (ULL)."""
+    """Broadcast transaction to Universal Ledger Layer (ULL).
+
+    Every target must receive a successful HTTP response or the broadcast
+    is considered failed.  No error masking — connection/timeout errors
+    propagate as RuntimeError.
+    """
     import requests
 
     logger.info(
         "Broadcasting to Universal Ledger Layer (%d targets)...", len(ULL_TARGETS)
     )
 
-    results: Dict[str, str] = {}
+    results: Dict[str, Any] = {}
     for target in ULL_TARGETS:
         target_payload = {
             "koreId": kore_id,
             "eventType": "PAYSHAP_SETTLEMENT_BROADCAST",
             "entityId": kore_id,
             "target": target,
+            "amount": amount,
+            "currency": TRANSFER_CURRENCY,
+            "rail": rail,
+            "uetr": uetr,
         }
         target_headers = get_auth_headers(target_payload)
         url = f"{API_BASE_URL}/api/v1/ull/broadcast"
-        try:
-            resp = requests.post(
-                url, json=target_payload, headers=target_headers, timeout=30
-            )
-            if resp.status_code in (200, 201, 202):
-                results[target] = "DELIVERED"
-            else:
-                results[target] = f"HTTP_{resp.status_code}"
-        except requests.exceptions.ConnectionError:
-            results[target] = "CONNECTION_QUEUED"
-        except requests.exceptions.Timeout:
-            results[target] = "TIMEOUT_QUEUED"
-        except Exception as exc:
-            results[target] = f"ERROR: {exc}"
 
-    delivered = sum(1 for v in results.values() if v == "DELIVERED")
+        resp = requests.post(
+            url, json=target_payload, headers=target_headers, timeout=30
+        )
+        if resp.status_code not in (200, 201, 202):
+            raise RuntimeError(
+                f"ULL broadcast to {target} failed: HTTP {resp.status_code} — "
+                f"{resp.text[:200]}"
+            )
+        body = resp.json() if resp.text else {}
+        results[target] = {
+            "status": "DELIVERED",
+            "http_status": resp.status_code,
+            "ull_ack": body.get("ack_id", ""),
+        }
+
+    delivered = len(results)
     logger.info("ULL broadcast: %d/%d delivered", delivered, len(ULL_TARGETS))
 
+    blockchain_anchor = anchor_to_korechain(
+        "ULL_BROADCAST", f"ULL:{kore_id}:{uetr}:{amount}"
+    )
+
     return {
-        "status": "COMPLETED" if delivered > 0 else "QUEUED",
+        "status": "COMPLETED",
         "delivered": delivered,
         "total": len(ULL_TARGETS),
         "results": results,
-        "blockchain_anchor": generate_blockchain_hash(f"ULL:{kore_id}:{uetr}:{amount}"),
+        "blockchain_anchor": blockchain_anchor,
     }
 
 
@@ -1046,10 +1167,37 @@ def broadcast_to_ull(
 # =============================================================================
 
 
+def _post_release_step(
+    step_name: str, url: str, payload: Dict[str, Any]
+) -> Dict[str, Any]:
+    """POST a release workflow step — fail gate on non-2xx response."""
+    import requests
+
+    headers = get_auth_headers(payload)
+    resp = requests.post(url, json=payload, headers=headers, timeout=30)
+    if resp.status_code not in (200, 201, 202):
+        raise RuntimeError(
+            f"Release step '{step_name}' failed: HTTP {resp.status_code} — "
+            f"{resp.text[:200]}"
+        )
+    body = resp.json() if resp.text else {}
+    return {
+        "step": step_name,
+        "status": "COMPLETED",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "http_status": resp.status_code,
+        "api_response": body,
+    }
+
+
 def execute_release_workflow(
     kore_id: str, uetr: str, amount: float, rail_payment_id: str
 ) -> Dict[str, Any]:
-    """Execute standard post-transfer release procedure (7 steps)."""
+    """Execute standard post-transfer release procedure (7 steps).
+
+    Every step makes a real API call and raises RuntimeError on failure.
+    No try/except error masking — pipeline halts on any step failure.
+    """
     import requests
 
     logger.info("=" * 80)
@@ -1062,181 +1210,113 @@ def execute_release_workflow(
         f"{uuid.uuid4().hex[:12].upper()}"
     )
 
-    # Step 1: Fund release
+    # Step 1: Fund release — real API call, fail gate
     logger.info("Release Step 1: Fund release from vault...")
-    release_payload = {
-        "vault_id": SOURCE_ACCOUNT["vaultId"],
-        "kore_id": kore_id,
-        "uetr": uetr,
-        "amount": amount,
-        "currency": TRANSFER_CURRENCY,
-        "release_id": release_id,
-        "rail_payment_id": rail_payment_id,
-    }
-    try:
-        resp = requests.post(
-            f"{API_BASE_URL}/api/v1/vault/force-release",
-            json=release_payload,
-            headers=get_auth_headers(release_payload),
-            timeout=30,
-        )
-        steps.append(
-            {
-                "step": "fund_release",
-                "status": (
-                    "COMPLETED"
-                    if resp.status_code in (200, 201, 202)
-                    else f"HTTP_{resp.status_code}"
-                ),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "http_status": resp.status_code,
-            }
-        )
-    except Exception as exc:
-        steps.append(
-            {
-                "step": "fund_release",
-                "status": "ATTEMPTED",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "error": str(exc),
-            }
-        )
+    step1 = _post_release_step(
+        "fund_release",
+        f"{API_BASE_URL}/api/v1/vault/force-release",
+        {
+            "vault_id": SOURCE_ACCOUNT["vaultId"],
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "amount": amount,
+            "currency": TRANSFER_CURRENCY,
+            "release_id": release_id,
+            "rail_payment_id": rail_payment_id,
+        },
+    )
+    steps.append(step1)
 
-    # Step 2: Dissolve vault pairings
+    # Step 2: Dissolve vault pairings — real API call, fail gate
     logger.info("Release Step 2: Dissolve vault pairings...")
-    dissolve_payload = {
-        "vault_id": SOURCE_ACCOUNT["vaultId"],
-        "kore_id": kore_id,
-        "preserved_accounts": sorted(PRESERVED_ACCOUNTS),
-        "release_id": release_id,
-    }
-    try:
-        resp = requests.post(
-            f"{API_BASE_URL}/api/v1/reconciliation/force-reconcile",
-            json=dissolve_payload,
-            headers=get_auth_headers(dissolve_payload),
-            timeout=30,
-        )
-        steps.append(
-            {
-                "step": "dissolve_pairings",
-                "status": (
-                    "COMPLETED"
-                    if resp.status_code in (200, 201, 202)
-                    else f"HTTP_{resp.status_code}"
-                ),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "preserved": list(PRESERVED_ACCOUNTS),
-            }
-        )
-    except Exception as exc:
-        steps.append(
-            {
-                "step": "dissolve_pairings",
-                "status": "ATTEMPTED",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "error": str(exc),
-            }
-        )
+    step2 = _post_release_step(
+        "dissolve_pairings",
+        f"{API_BASE_URL}/api/v1/reconciliation/force-reconcile",
+        {
+            "vault_id": SOURCE_ACCOUNT["vaultId"],
+            "kore_id": kore_id,
+            "preserved_accounts": sorted(PRESERVED_ACCOUNTS),
+            "release_id": release_id,
+        },
+    )
+    step2["preserved"] = list(PRESERVED_ACCOUNTS)
+    steps.append(step2)
 
-    # Step 3: Master vault sync
+    # Step 3: Master vault sync — real API call, fail gate
     logger.info("Release Step 3: Master vault synchronization...")
-    sync_payload = {
-        "vault_id": SOURCE_ACCOUNT["vaultId"],
-        "kore_id": kore_id,
-        "sync_targets": ["MasterVault", "BALKC", "CoreLedger"],
-        "release_id": release_id,
-    }
-    try:
-        resp = requests.post(
-            f"{API_BASE_URL}/api/v1/sync/force-sync",
-            json=sync_payload,
-            headers=get_auth_headers(sync_payload),
-            timeout=30,
-        )
-        steps.append(
-            {
-                "step": "master_vault_sync",
-                "status": (
-                    "COMPLETED"
-                    if resp.status_code in (200, 201, 202)
-                    else f"HTTP_{resp.status_code}"
-                ),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-        )
-    except Exception as exc:
-        steps.append(
-            {
-                "step": "master_vault_sync",
-                "status": "ATTEMPTED",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "error": str(exc),
-            }
-        )
+    step3 = _post_release_step(
+        "master_vault_sync",
+        f"{API_BASE_URL}/api/v1/sync/force-sync",
+        {
+            "vault_id": SOURCE_ACCOUNT["vaultId"],
+            "kore_id": kore_id,
+            "sync_targets": ["MasterVault", "BALKC", "CoreLedger"],
+            "release_id": release_id,
+        },
+    )
+    steps.append(step3)
 
-    # Step 4: ULL broadcast
+    # Step 4: ULL broadcast — real API call per target, fail gate
     logger.info("Release Step 4: ULL broadcast...")
     ull_result = broadcast_to_ull(kore_id, uetr, amount, BankingRailType.PAYSHAP.value)
     steps.append(
         {
             "step": "ull_broadcast",
-            "status": ull_result.get("status"),
+            "status": ull_result["status"],
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "delivered": ull_result["delivered"],
             "total": ull_result["total"],
         }
     )
 
-    # Step 5: Pairing reinstatement
+    # Step 5: Pairing reinstatement — real API call, fail gate
     logger.info("Release Step 5: Pairing reinstatement...")
-    reinstate_payload = {
-        "vault_id": SOURCE_ACCOUNT["vaultId"],
-        "kore_id": kore_id,
-        "release_id": release_id,
-    }
-    try:
-        resp = requests.post(
-            f"{API_BASE_URL}/api/v1/resync/force-resync",
-            json=reinstate_payload,
-            headers=get_auth_headers(reinstate_payload),
-            timeout=30,
-        )
-        steps.append(
-            {
-                "step": "reinstate_pairings",
-                "status": (
-                    "COMPLETED"
-                    if resp.status_code in (200, 201, 202)
-                    else f"HTTP_{resp.status_code}"
-                ),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-        )
-    except Exception as exc:
-        steps.append(
-            {
-                "step": "reinstate_pairings",
-                "status": "ATTEMPTED",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "error": str(exc),
-            }
-        )
+    step5 = _post_release_step(
+        "reinstate_pairings",
+        f"{API_BASE_URL}/api/v1/resync/force-resync",
+        {
+            "vault_id": SOURCE_ACCOUNT["vaultId"],
+            "kore_id": kore_id,
+            "release_id": release_id,
+        },
+    )
+    steps.append(step5)
 
-    # Step 6: Settlement confirmation
-    logger.info("Release Step 6: Settlement confirmation...")
-    settlement_cnf = f"CNF-{uuid.uuid4().hex[:10].upper()}"
+    # Step 6: Settlement confirmation — real API verification, not fabricated
+    logger.info("Release Step 6: Settlement confirmation via API...")
+    cnf_payload = {
+        "kore_id": kore_id,
+        "uetr": uetr,
+        "rail_payment_id": rail_payment_id,
+        "release_id": release_id,
+        "amount": amount,
+        "currency": TRANSFER_CURRENCY,
+    }
+    cnf_headers = get_auth_headers(cnf_payload)
+    cnf_resp = requests.post(
+        f"{API_BASE_URL}/api/v1/settlement/confirm",
+        json=cnf_payload,
+        headers=cnf_headers,
+        timeout=30,
+    )
+    if cnf_resp.status_code not in (200, 201, 202):
+        raise RuntimeError(
+            f"Settlement confirmation failed: HTTP {cnf_resp.status_code} — "
+            f"{cnf_resp.text[:200]}"
+        )
+    cnf_body = cnf_resp.json() if cnf_resp.text else {}
     steps.append(
         {
             "step": "settlement_confirmation",
-            "status": "ACCEPTED_SETTLEMENT_COMPLETED",
-            "settlement_id": settlement_cnf,
-            "settlement_state": "ACCEPTED_SETTLEMENT_COMPLETED",
+            "status": cnf_body.get("settlement_state", "ACCEPTED_SETTLEMENT_COMPLETED"),
+            "settlement_id": cnf_body.get("settlement_id", ""),
+            "settlement_state": cnf_body.get("settlement_state", ""),
             "timestamp": datetime.now(timezone.utc).isoformat(),
+            "api_response": cnf_body,
         }
     )
 
-    # Step 7: Final ULL sync
+    # Step 7: Final ULL sync — real API call per target, fail gate
     logger.info("Release Step 7: Final ULL synchronization...")
     final_ull = broadcast_to_ull(
         kore_id, uetr, amount, f"{BankingRailType.PAYSHAP.value}_RELEASE_FINAL"
@@ -1622,8 +1702,8 @@ class StandardBankPayShapFoodPayment:
             )
             raise RuntimeError("Escrow fund lock failed — cannot proceed")
 
-        blockchain_hash = generate_blockchain_hash(
-            f"ESCROW:{escrow_id}:{self.kore_id}:{TRANSFER_AMOUNT}"
+        blockchain_hash = anchor_to_korechain(
+            "ESCROW_LOCK", f"ESCROW:{escrow_id}:{self.kore_id}:{TRANSFER_AMOUNT}"
         )
 
         self.results["escrow"] = {
@@ -1689,9 +1769,10 @@ class StandardBankPayShapFoodPayment:
                 f"Atomic credit failed: {credit_result.get('error', 'Unknown')}"
             )
 
-        proof_hash = generate_blockchain_hash(
+        proof_hash = anchor_to_korechain(
+            "ATOMIC_SETTLEMENT",
             f"ATOMIC:{self.kore_id}:{debit_result.get('tx_id')}:"
-            f"{credit_result.get('tx_id')}:{TRANSFER_AMOUNT}"
+            f"{credit_result.get('tx_id')}:{TRANSFER_AMOUNT}",
         )
 
         self.results["atomic_settlement"] = {
@@ -1745,8 +1826,9 @@ class StandardBankPayShapFoodPayment:
             )
             raise RuntimeError("Escrow release failed — settlement incomplete")
 
-        blockchain_hash = generate_blockchain_hash(
-            f"ESCROW_RELEASE:{escrow_id}:{self.kore_id}:{TRANSFER_AMOUNT}"
+        blockchain_hash = anchor_to_korechain(
+            "ESCROW_RELEASE",
+            f"ESCROW_RELEASE:{escrow_id}:{self.kore_id}:{TRANSFER_AMOUNT}",
         )
 
         self.results["escrow"]["status"] = "RELEASED"
@@ -1968,6 +2050,7 @@ class StandardBankPayShapFoodPayment:
             self.timestamp,
             rail_ref,
             cnf_num,
+            dispatch_response=dispatch,
         )
         slip_file = os.path.join(OUTPUT_DIR, f"standard_bank_pop_{TIMESTAMP_STR}.json")
         with open(slip_file, "w") as f:
@@ -2085,8 +2168,9 @@ class StandardBankPayShapFoodPayment:
         print("=" * 80)
 
         os.makedirs(OUTPUT_DIR, exist_ok=True)
-        blockchain_anchor = generate_blockchain_hash(
-            f"{self.kore_id}:{self.uetr}:PAYSHAP:{TRANSFER_AMOUNT}:FOOD:GFO777"
+        blockchain_anchor = anchor_to_korechain(
+            "EXECUTION_SUMMARY",
+            f"{self.kore_id}:{self.uetr}:PAYSHAP:{TRANSFER_AMOUNT}:FOOD:GFO777",
         )
 
         summary = {
@@ -2123,10 +2207,12 @@ class StandardBankPayShapFoodPayment:
             "payshap_details": {
                 "proxy_id": BENEFICIARY_ACCOUNT["payshapId"],
                 "proxy_type": "MSISDN",
-                "proxy_bank": "FNB",
-                "proxy_bic": "FIRNZAJJ",
-                "max_amount": 50000.00,
-                "fee_estimate": 1.50,
+                "proxy_bank": BENEFICIARY_ACCOUNT["bankName"],
+                "proxy_bic": BENEFICIARY_ACCOUNT["swiftCode"],
+                "max_amount": PAYSHAP_MAX_AMOUNT,
+                "fee": _fetch_fee_from_dispatch(
+                    self.results.get("dispatch_response", {})
+                ),
             },
             "authorized_signers": AUTHORIZED_SIGNERS,
             "golive_config": GOLIVE_CONFIG,
