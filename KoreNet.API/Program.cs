@@ -2176,6 +2176,8 @@ app.Use(async (context, next) =>
             context.Request.Path.StartsWithSegments("/api/escrow/settlement") ||
             context.Request.Path.StartsWithSegments("/api/escrow/ops/settlement") ||
             context.Request.Path.StartsWithSegments("/api/escrow/ops/postpaymentreport") ||
+            context.Request.Path.StartsWithSegments("/api/escrow/postpaymentreport") ||
+            context.Request.Path.StartsWithSegments("/api/v1/postpaymentreport") ||
             context.Request.Path.StartsWithSegments("/api/v1/godmode") ||
             context.Request.Path.StartsWithSegments("/api/v1/sovereignty") ||
             context.Request.Path.StartsWithSegments("/api/v1/nostro") ||
