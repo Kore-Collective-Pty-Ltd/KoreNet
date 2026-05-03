@@ -40,7 +40,7 @@ namespace KoreNet.API.Controllers
                     .FirstOrDefaultAsync(e => e.EscrowId == escrowId, ct);
 
                 if (entity == null)
-                    return NotFound(new { error = $"Escrow settlement not found: {escrowId}", escrowId });
+                    return NotFound(new { error = "Escrow settlement not found", escrowId });
 
                 return Ok(new
                 {
@@ -84,6 +84,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 if (pageSize > 200) pageSize = 200;
+                if (page < 0) page = 0;
                 var entities = await _dbContext.EscrowSettlements
                     .AsNoTracking()
                     .OrderBy(e => e.CreatedAt)
