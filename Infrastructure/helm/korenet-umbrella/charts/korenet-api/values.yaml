@@ -39,6 +39,9 @@ ingress:
     nginx.ingress.kubernetes.io/rate-limit-window: 1m
     nginx.ingress.kubernetes.io/enable-http2: 'true'
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '300'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '300'
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: '30'
   clientAuth:
     enabled: true
     verifyClient: optional
