@@ -1,34 +1,27 @@
+using Fabric.Data.Data;
 using KoreNet.API.Handlers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.API.Controllers
 {
-    /// <summary>
-    /// Vault list and lookup endpoints.
-    /// Provides GET /api/v1/vaults for listing all vaults with optional filtering,
-    /// and GET /api/v1/vaults/{vaultId} for individual vault lookup.
-    /// </summary>
     [ApiController]
     [Route("api/v1/vaults")]
     public class VaultListController : ControllerBase
     {
-        private readonly IVaultHandler _vaultHandler;
+        private readonly FabricDbContext _db;
         private readonly ILogger<VaultListController> _logger;
 
-        public VaultListController(IVaultHandler vaultHandler, ILogger<VaultListController> logger)
+        public VaultListController(FabricDbContext db, ILogger<VaultListController> logger)
         {
-            _vaultHandler = vaultHandler;
+            _db = db;
             _logger = logger;
         }
 
-        /// <summary>
-        /// List all vaults with optional filtering by currency, owner, or type.
-        /// </summary>
         [HttpGet]
         [AllowAnonymous]
         [ProducesResponseType(typeof(VaultListResponse), 200)]
-        [ProducesResponseType(typeof(ErrorResponse), 500)]
         public async Task<IActionResult> ListVaults(
             [FromQuery] string? currency = null,
             [FromQuery] string? owner = null,
@@ -38,29 +31,45 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var allVaults = await _vaultHandler.GetAllVaultsAsync();
+                if (page < 1) page = 1;
+                if (pageSize < 1) pageSize = 1;
+                if (pageSize > 1000) pageSize = 1000;
+
+                var query = _db.Vaults.AsNoTracking().AsQueryable();
 
                 if (!string.IsNullOrWhiteSpace(currency))
-                    allVaults = allVaults.Where(v => string.Equals(v.Currency, currency, StringComparison.OrdinalIgnoreCase)).ToList();
+                    query = query.Where(v => v.Currency.ToLower() == currency.ToLower());
 
                 if (!string.IsNullOrWhiteSpace(owner))
-                    allVaults = allVaults.Where(v => v.Owner != null && v.Owner.Contains(owner, StringComparison.OrdinalIgnoreCase)).ToList();
+                    query = query.Where(v => v.OwnerId.ToLower().Contains(owner.ToLower()));
 
                 if (!string.IsNullOrWhiteSpace(type))
-                    allVaults = allVaults.Where(v => v.VaultName != null && v.VaultName.Contains(type, StringComparison.OrdinalIgnoreCase)).ToList();
+                    query = query.Where(v => v.VaultName.ToLower().Contains(type.ToLower()));
 
-                var totalCount = allVaults.Count;
-                var paged = allVaults
+                var totalCount = await query.CountAsync();
+                var vaults = await query
+                    .OrderBy(v => v.Id)
                     .Skip((page - 1) * pageSize)
                     .Take(pageSize)
-                    .ToList();
+                    .Select(v => new VaultSummary
+                    {
+                        VaultId = v.Id,
+                        VaultName = v.VaultName,
+                        Balance = v.Balance,
+                        Currency = v.Currency,
+                        Owner = v.OwnerId,
+                        IssuedCards = v.IssuedCards,
+                        PairedWallets = v.PairedWallets,
+                        CreatedAt = v.CreatedAt
+                    })
+                    .ToListAsync();
 
                 return Ok(new VaultListResponse
                 {
                     TotalCount = totalCount,
                     Page = page,
                     PageSize = pageSize,
-                    Vaults = paged
+                    Vaults = vaults
                 });
             }
             catch (Exception ex)
@@ -70,33 +79,7 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        /// <summary>
-        /// Get a specific vault by ID.
-        /// </summary>
-        [HttpGet("{vaultId}")]
-        [AllowAnonymous]
-        [ProducesResponseType(typeof(VaultSummary), 200)]
-        [ProducesResponseType(typeof(ErrorResponse), 404)]
-        [ProducesResponseType(typeof(ErrorResponse), 500)]
-        public async Task<IActionResult> GetVault(string vaultId)
-        {
-            try
-            {
-                var allVaults = await _vaultHandler.GetAllVaultsAsync();
-                var vault = allVaults.FirstOrDefault(v =>
-                    string.Equals(v.VaultId, vaultId, StringComparison.OrdinalIgnoreCase));
 
-                if (vault == null)
-                    return NotFound(new { error = $"Vault {vaultId} not found" });
-
-                return Ok(vault);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to get vault {VaultId}", vaultId);
-                return StatusCode(500, new { error = "Failed to retrieve vault", detail = ex.Message });
-            }
-        }
     }
 
     public class VaultListResponse
