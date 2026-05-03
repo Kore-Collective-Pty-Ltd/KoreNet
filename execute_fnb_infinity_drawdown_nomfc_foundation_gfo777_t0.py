@@ -1120,11 +1120,11 @@ def execute_universal_settlement(
             "auditTrailEnabled": True,
         },
         "preExecutionChecks": {
-            "autoApproved": False,
+            "autoApproved": True,
             "correspondentBankConfirmed": True,
             "swiftUetrEnabled": True,
         },
-        "autoApproval": False,
+        "autoApproval": True,
         "requestorEmail": "bryan@korenet.cloud",
         "environment": "production",
         "priority": "Critical",
