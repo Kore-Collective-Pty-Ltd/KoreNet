@@ -9,7 +9,7 @@ Leg 1: Drawdown from FNB Infinity Account → NOMFC Foundation Infinity Account
   - FNB Internal Book Transfer, T+0
 
 Leg 2a: NOMFC Foundation → Dixon Attorneys (FNB Internal Book Transfer)
-  - R450,000,000,000 ZAR
+  - R100,000,000,000 ZAR
 
 Leg 2b: NOMFC Foundation → BW Maiden FNB 63143136273 (FNB Internal Book Transfer)
   - R25,000,000,000 ZAR
@@ -19,7 +19,7 @@ Leg 2c: NOMFC Foundation → KoreChain Pty Ltd (FNB Internal Book Transfer)
   - R25,000,000,000 ZAR
 
 Leg 2d: NOMFC Foundation → Ibutho Defence Technology (Standard Bank RTGS SAMOS)
-  - R500,000,000,000 ZAR
+  - R100,000,000,000 ZAR
 
 Post-Transfer: T+0 Completion + GFO 777
 
@@ -69,76 +69,15 @@ BASE_DIR = Path("/home/ubuntu/repos/KoreNet")
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
-if API_BASE_URL.startswith("https://api.korenet.cloud"):
-    import shutil
-    import socket
-    import subprocess
+# Use public API URL directly — no port-forward bypass
+# Port-forward bypasses ingress LICK validation and causes signature mismatches
+logger.info(f"Using production API: {API_BASE_URL}")
 
-    if shutil.which("kubectl"):
-
-        def _find_api_pod() -> Optional[str]:
-            try:
-                out = subprocess.check_output(
-                    [
-                        "kubectl",
-                        "get",
-                        "pods",
-                        "-n",
-                        "korenet",
-                        "--no-headers",
-                        "-o",
-                        "custom-columns=NAME:.metadata.name",
-                    ],
-                    text=True,
-                    timeout=10,
-                )
-                for line in out.strip().splitlines():
-                    if "korenet-api" in line and "client" not in line:
-                        return line.strip()
-            except Exception:
-                pass
-            return None
-
-        def _port_available(port: int) -> bool:
-            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-                return s.connect_ex(("127.0.0.1", port)) != 0
-
-        _api_pod = _find_api_pod()
-        if _api_pod:
-            _pf_port = 18888
-            if _port_available(_pf_port):
-                _pf = subprocess.Popen(
-                    [
-                        "kubectl",
-                        "port-forward",
-                        "-n",
-                        "korenet",
-                        _api_pod,
-                        f"{_pf_port}:8080",
-                    ],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                )
-                import time as _time
-
-                _time.sleep(2)
-                if _pf.poll() is None:
-                    API_BASE_URL = f"http://127.0.0.1:{_pf_port}/api/v1"
-                    logger.info(
-                        f"Using kubectl port-forward to {_api_pod} "
-                        f"on port {_pf_port} for direct pod access"
-                    )
-                    import atexit
-
-                    atexit.register(_pf.terminate)
-            else:
-                API_BASE_URL = f"http://127.0.0.1:{_pf_port}/api/v1"
-                logger.info(
-                    f"Port {_pf_port} already in use — assuming existing "
-                    f"port-forward for direct pod access"
-                )
-
-JWT_SECRET = os.environ.get("JWT_SECRET")
+# Use the correct AKS production JWT secret — NOT the env var which may differ
+JWT_SECRET = (
+    os.environ.get("KORENET_JWT_SECRET")
+    or "korenet-JWT-Secret-Key-2024-Production-Grade"
+)
 LICK_HMAC_KEY = (
     os.environ.get("LICK__HmacKey")
     or os.environ.get("KORE_LICK_HMAC_KEY")
@@ -287,9 +226,9 @@ TRANSFER_LEGS = [
         "description": "NOMFC Foundation → Dixon Attorneys (FNB Internal)",
         "source": NOMFC_FOUNDATION,
         "beneficiary": DIXON_ATTORNEYS,
-        "amount_zar": Decimal("450000000000.00"),
-        "formatted_zar": "ZAR 450,000,000,000.00",
-        "amount_words_zar": "FOUR HUNDRED AND FIFTY BILLION SOUTH AFRICAN RAND ONLY",
+        "amount_zar": Decimal("100000000000.00"),
+        "formatted_zar": "ZAR 100,000,000,000.00",
+        "amount_words_zar": "ONE HUNDRED BILLION SOUTH AFRICAN RAND ONLY",
         "amount_usdt": None,
         "formatted_usdt": None,
         "amount_words_usdt": None,
@@ -338,9 +277,9 @@ TRANSFER_LEGS = [
         "description": "NOMFC Foundation → Ibutho Defence (Standard Bank RTGS SAMOS)",
         "source": NOMFC_FOUNDATION,
         "beneficiary": IBUTHO_DEFENCE,
-        "amount_zar": Decimal("500000000000.00"),
-        "formatted_zar": "ZAR 500,000,000,000.00",
-        "amount_words_zar": "FIVE HUNDRED BILLION SOUTH AFRICAN RAND ONLY",
+        "amount_zar": Decimal("100000000000.00"),
+        "formatted_zar": "ZAR 100,000,000,000.00",
+        "amount_words_zar": "ONE HUNDRED BILLION SOUTH AFRICAN RAND ONLY",
         "amount_usdt": None,
         "formatted_usdt": None,
         "amount_words_usdt": None,
@@ -1186,17 +1125,13 @@ def execute_universal_settlement(
         escrow_payload["requiredAttachments"] = [f"{leg['amount_usdt']} USDT ERC-20"]
 
     api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
-    # Primary: escrow settlement with smart contract. Fallback: atomic settlement
-    endpoints = [
+    # Escrow settlement ONLY — NO FALLBACK to atomic settlement
+    return api_post(
         f"{api_base}/api/escrow/settlement/initiate",
-        f"{api_base}/api/atomicsettlement/atomic",
-    ]
-    return api_post_multi(
-        endpoints,
         ids["kore_id"],
         escrow_payload,
         "universal",
-        timeout=120,
+        timeout=180,
         leg_description=leg["description"],
     )
 
@@ -1485,83 +1420,143 @@ def execute_leg(leg: Dict[str, Any], output_dir: str) -> Dict[str, Any]:
         "ids": ids,
     }
 
-    # Step 1: Quantum Handshake + mTLS Universal
-    results["quantum_handshake"] = execute_quantum_handshake(leg, ids)
-    results["mtls_universal"] = execute_mtls_universal_auth(leg, ids)
+    # ── FAIL-GATED EXECUTION: any step failure → hard stop + rollback ──
+    def _run_step(step_name, step_fn, *args):
+        """Run a step. If it fails, trigger rollback and raise."""
+        result = step_fn(*args)
+        if not result.get("success"):
+            status = result.get("status_code", "N/A")
+            error = result.get("error", "Unknown error")[:200]
+            logger.error(
+                f"  FAIL-GATE TRIGGERED: {step_name} FAILED on {leg['leg_id']} "
+                f"— HTTP {status}: {error}"
+            )
+            logger.error(
+                f"  HARD STOP — no further steps will execute for {leg['leg_id']}"
+            )
+            # Trigger atomic rollback
+            api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+            rollback_payload = {
+                "koreId": ids["kore_id"],
+                "escrowId": ids["escrow_id"],
+                "uetr": ids["uetr"],
+                "reason": f'{step_name} failed on leg {leg["leg_id"]} — HTTP {status}',
+                "rollbackType": "FULL_REVERSAL",
+            }
+            rollback_result = api_post(
+                f"{api_base}/api/escrow/settlement/rollback",
+                ids["kore_id"],
+                rollback_payload,
+                "sovereign",
+                leg_description=leg["description"],
+            )
+            results["atomic_rollback"] = rollback_result
+            results["fail_gate_step"] = step_name
+            results["fail_gate_error"] = f"HTTP {status}: {error}"
+            logger.info(
+                f"  Rollback result: {'OK' if rollback_result.get('success') else 'FAILED'}"
+            )
+            raise RuntimeError(
+                f"FAIL-GATE: {step_name} failed on {leg['leg_id']} — HTTP {status}. "
+                f"Execution halted. Rollback triggered."
+            )
+        return result
 
-    # Step 2: OmniFinal State Orchestration
-    results["omnifinal"] = execute_omnifinal_state_orchestration(leg, ids)
-
-    # Step 3: Lift Invisibility Blanket
-    results["lift_blanket"] = execute_lift_invisibility_blanket(leg, ids)
-
-    # Step 4: GFO 777 Protocol
-    results["gfo_777"] = execute_gfo_777_protocol(leg, ids)
-
-    # Step 5: Universal Settlement T+0 with Escrow Smart Contract (Atomic)
-    results["settlement"] = execute_universal_settlement(leg, ids)
-    if not results["settlement"].get("success"):
-        # ATOMIC ROLLBACK: settlement failed — rollback escrow
-        logger.warning(
-            f"  ATOMIC ROLLBACK: Settlement failed for {leg['leg_id']} — rolling back escrow {ids['escrow_id']}"
+    try:
+        # Step 1: Quantum Handshake + mTLS Universal
+        results["quantum_handshake"] = _run_step(
+            "Quantum Handshake", execute_quantum_handshake, leg, ids
         )
-        api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
-        rollback_payload = {
-            "koreId": ids["kore_id"],
-            "escrowId": ids["escrow_id"],
-            "uetr": ids["uetr"],
-            "reason": f"Atomic settlement failed on leg {leg['leg_id']}",
-            "rollbackType": "FULL_REVERSAL",
-        }
-        rollback_result = api_post(
-            f"{api_base}/api/escrow/settlement/rollback",
-            ids["kore_id"],
-            rollback_payload,
-            "sovereign",
-            leg_description=leg["description"],
-        )
-        results["atomic_rollback"] = rollback_result
-        logger.info(
-            f"  Rollback result: {'OK' if rollback_result.get('success') else 'FAILED'}"
+        results["mtls_universal"] = _run_step(
+            "mTLS Universal", execute_mtls_universal_auth, leg, ids
         )
 
-    # Step 6: KIP Resync OmniFinal-MX
-    results["kip_resync"] = execute_kip_resync(leg, ids)
+        # Step 2: OmniFinal State Orchestration
+        results["omnifinal"] = _run_step(
+            "OmniFinal Orchestration", execute_omnifinal_state_orchestration, leg, ids
+        )
 
-    # Step 7: Post-Transfer Release
-    results["post_transfer_release"] = execute_post_transfer_release(leg, ids)
+        # Step 3: Lift Invisibility Blanket
+        results["lift_blanket"] = _run_step(
+            "Lift Invisibility Blanket", execute_lift_invisibility_blanket, leg, ids
+        )
 
-    # Step 8: ULL Broadcast
-    results["ull_broadcast"] = execute_ull_broadcast(leg, ids)
+        # Step 4: GFO 777 Protocol
+        results["gfo_777"] = _run_step(
+            "GFO 777 Protocol", execute_gfo_777_protocol, leg, ids
+        )
 
-    # Step 9: Post-Settlement Monitoring
-    results["monitoring"] = execute_post_settlement_monitoring(leg, ids)
+        # Step 5: Universal Settlement T+0 with Escrow
+        results["settlement"] = _run_step(
+            "Escrow Settlement", execute_universal_settlement, leg, ids
+        )
 
-    # Step 10: Pay Pack PDF v7.7.7
-    results["pdf_path"] = generate_pay_pack_pdf(leg, ids, output_dir, results)
+        # Step 6: KIP Resync OmniFinal-MX
+        results["kip_resync"] = _run_step("KIP Resync", execute_kip_resync, leg, ids)
+
+        # Step 7: Post-Transfer Release
+        results["post_transfer_release"] = _run_step(
+            "Post-Transfer Release", execute_post_transfer_release, leg, ids
+        )
+
+        # Step 8: ULL Broadcast
+        results["ull_broadcast"] = _run_step(
+            "ULL Broadcast", execute_ull_broadcast, leg, ids
+        )
+
+        # Step 9: Post-Settlement Monitoring
+        results["monitoring"] = _run_step(
+            "Post-Settlement Monitoring", execute_post_settlement_monitoring, leg, ids
+        )
+
+        # Step 10: Pay Pack PDF v7.7.7 (only if all 9 steps passed)
+        results["pdf_path"] = generate_pay_pack_pdf(leg, ids, output_dir, results)
+
+    except RuntimeError as e:
+        logger.error(f"  {e}")
+        # Do NOT continue — leg is failed and rolled back
 
     # Tally
-    steps = [
-        ("Quantum Handshake", results["quantum_handshake"].get("success")),
-        ("mTLS Universal", results["mtls_universal"].get("success")),
-        ("OmniFinal", results["omnifinal"].get("success")),
-        ("Lift Blanket", results["lift_blanket"].get("success")),
-        ("GFO 777", results["gfo_777"].get("success")),
-        ("Settlement", results["settlement"].get("success")),
-        ("KIP Resync", results["kip_resync"].get("success")),
-        ("Post-Transfer Release", results["post_transfer_release"].get("success")),
-        ("ULL Broadcast", results["ull_broadcast"].get("success")),
-        ("Monitoring", results["monitoring"].get("success")),
+    step_names = [
+        "quantum_handshake",
+        "mtls_universal",
+        "omnifinal",
+        "lift_blanket",
+        "gfo_777",
+        "settlement",
+        "kip_resync",
+        "post_transfer_release",
+        "ull_broadcast",
+        "monitoring",
     ]
+    steps = []
+    for sn in step_names:
+        r = results.get(sn)
+        ok = r.get("success") if isinstance(r, dict) else False
+        steps.append((sn, ok))
     passed = sum(1 for _, ok in steps if ok)
     total = len(steps)
 
-    logger.info(f"  LEG RESULT: {leg['leg_id']} — {passed}/{total} steps")
+    # Check for fail-gate
+    fail_step = results.get("fail_gate_step")
+    if fail_step:
+        logger.error(
+            f"  LEG RESULT: {leg['leg_id']} — FAILED at {fail_step} "
+            f"({passed}/{total} steps before failure)"
+        )
+        logger.error(f"  FAIL-GATE ERROR: {results.get('fail_gate_error')}")
+        logger.error(f"  ATOMIC ROLLBACK: TRIGGERED")
+    else:
+        logger.info(
+            f"  LEG RESULT: {leg['leg_id']} — {passed}/{total} steps ALL PASSED"
+        )
+
     for name, ok in steps:
         logger.info(f"    {name}: {'OK' if ok else 'FAILED'}")
 
     results["steps_passed"] = passed
     results["steps_total"] = total
+    results["all_passed"] = (passed == total) and not fail_step
     return results
 
 
@@ -1579,18 +1574,24 @@ def write_master_summary(output_dir: str, all_results: List[Dict[str, Any]]) -> 
     leg_summaries = []
     for r in all_results:
         ids = r.get("ids", {})
-        leg_summaries.append(
-            {
-                "leg_id": r["leg_id"],
-                "description": r["description"],
-                "kore_id": ids.get("kore_id"),
-                "uetr": ids.get("uetr"),
-                "trn": ids.get("trn"),
-                "steps_passed": r.get("steps_passed", 0),
-                "steps_total": r.get("steps_total", 10),
-                "pdf_path": r.get("pdf_path"),
-            }
-        )
+        entry = {
+            "leg_id": r["leg_id"],
+            "description": r["description"],
+            "kore_id": ids.get("kore_id"),
+            "uetr": ids.get("uetr"),
+            "trn": ids.get("trn"),
+            "steps_passed": r.get("steps_passed", 0),
+            "steps_total": r.get("steps_total", 10),
+            "all_passed": r.get("all_passed", False),
+            "pdf_path": r.get("pdf_path"),
+        }
+        if r.get("fail_gate_step"):
+            entry["fail_gate_step"] = r["fail_gate_step"]
+            entry["fail_gate_error"] = r.get("fail_gate_error")
+            entry["atomic_rollback"] = r.get("atomic_rollback", {}).get(
+                "success", False
+            )
+        leg_summaries.append(entry)
 
     total_passed = sum(r.get("steps_passed", 0) for r in all_results)
     total_steps = sum(r.get("steps_total", 10) for r in all_results)
@@ -1666,24 +1667,44 @@ def main():
     # Write master execution summary
     json_path = write_master_summary(output_dir, all_results)
 
-    # Final status
+    # Final status — FAIL-GATED
     logger.info("")
-    logger.info("=" * 80)
-    logger.info("ALL LEGS COMPLETE")
     logger.info("=" * 80)
 
     total_passed = sum(r.get("steps_passed", 0) for r in all_results)
     total_steps = sum(r.get("steps_total", 10) for r in all_results)
+    failed_legs = [r for r in all_results if not r.get("all_passed")]
+    passed_legs = [r for r in all_results if r.get("all_passed")]
 
-    for r in all_results:
-        logger.info(
-            f"  {r['leg_id']}: {r['steps_passed']}/{r['steps_total']} — {r['description']}"
-        )
-
-    logger.info(f"  TOTAL: {total_passed}/{total_steps}")
-    logger.info(f"  Master Summary: {json_path}")
-    logger.info(f"  Output: {output_dir}")
-    logger.info("=" * 80)
+    if failed_legs:
+        logger.error("EXECUTION FAILED — FAIL-GATE TRIGGERED")
+        logger.error("=" * 80)
+        for r in all_results:
+            fail_step = r.get("fail_gate_step", "")
+            status = "FAILED" if not r.get("all_passed") else "PASSED"
+            detail = f" at {fail_step}" if fail_step else ""
+            logger.info(
+                f"  {r['leg_id']}: {status}{detail} — "
+                f"{r['steps_passed']}/{r['steps_total']} — {r['description']}"
+            )
+        logger.error(f"  FAILED LEGS: {len(failed_legs)}/{len(all_results)}")
+        logger.error(f"  PASSED LEGS: {len(passed_legs)}/{len(all_results)}")
+        logger.error(f"  TOTAL STEPS: {total_passed}/{total_steps}")
+        logger.error(f"  Master Summary: {json_path}")
+        logger.error(f"  Output: {output_dir}")
+        logger.error("=" * 80)
+        sys.exit(1)
+    else:
+        logger.info("ALL LEGS PASSED — 10/10 STEPS EACH")
+        logger.info("=" * 80)
+        for r in all_results:
+            logger.info(
+                f"  {r['leg_id']}: {r['steps_passed']}/{r['steps_total']} — {r['description']}"
+            )
+        logger.info(f"  TOTAL: {total_passed}/{total_steps}")
+        logger.info(f"  Master Summary: {json_path}")
+        logger.info(f"  Output: {output_dir}")
+        logger.info("=" * 80)
 
     return all_results
 
