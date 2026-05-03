@@ -3162,7 +3162,15 @@ class StandardBankPayShapFoodPayment:
             "rail": "PAYSHAP",
         }
 
-        escrow_id = self.escrow_manager.open_contract(escrow_contract)
+        escrow_result = self.escrow_manager.open_escrow(
+            kore_id=self.kore_id,
+            uetr=self.uetr,
+            amount=TRANSFER_AMOUNT,
+            currency=TRANSFER_CURRENCY,
+            sender_account=SOURCE_ACCOUNT["accountNumber"],
+            receiver_account=BENEFICIARY_ACCOUNT["payshapId"],
+        )
+        escrow_id = escrow_result.get("escrow_id")
         if not escrow_id:
             self.log_step(
                 "Open Escrow Contract",
@@ -3171,13 +3179,8 @@ class StandardBankPayShapFoodPayment:
             )
             raise RuntimeError("Escrow contract creation failed — cannot proceed")
 
-        lock_result = self.escrow_manager.lock_funds(
-            escrow_id=escrow_id,
-            amount=TRANSFER_AMOUNT,
-            currency=TRANSFER_CURRENCY,
-            source_account=SOURCE_ACCOUNT["accountNumber"],
-        )
-        if not lock_result:
+        lock_result = self.escrow_manager.lock_escrow(escrow_id)
+        if lock_result.get("status") != "LOCKED":
             self.log_step(
                 "Lock Escrow Funds",
                 "FAILED",
@@ -3218,50 +3221,43 @@ class StandardBankPayShapFoodPayment:
         if not escrow_id:
             raise RuntimeError("FAIL GATE: No escrow_id — atomic settlement aborted")
 
-        debit_result = self.atomic_engine.post_debit(
-            account=SOURCE_ACCOUNT["accountNumber"],
+        settlement = self.atomic_engine.execute_settlement(
+            kore_id=self.kore_id,
+            uetr=self.uetr,
+            debit_account=SOURCE_ACCOUNT["accountNumber"],
+            credit_account=BENEFICIARY_ACCOUNT["accountNumber"],
             amount=TRANSFER_AMOUNT,
             currency=TRANSFER_CURRENCY,
-            reference=f"KORE-{self.kore_id}",
-            escrow_id=escrow_id,
         )
-        if not debit_result.get("success"):
+        if settlement.get("status") != "SETTLED":
             self.log_step(
-                "Atomic Debit",
+                "Atomic Settlement",
                 "FAILED",
-                {"message": f"FAIL GATE: Debit failed: {debit_result.get('error')}"},
+                {
+                    "message": "FAIL GATE: Atomic settlement failed",
+                    "result": settlement,
+                },
             )
             raise RuntimeError(
-                f"Atomic debit failed: {debit_result.get('error', 'Unknown')}"
+                f"Atomic settlement failed: {settlement.get('status', 'Unknown')}"
             )
 
-        credit_result = self.atomic_engine.post_credit(
-            account=BENEFICIARY_ACCOUNT["accountNumber"],
-            amount=TRANSFER_AMOUNT,
-            currency=TRANSFER_CURRENCY,
-            reference=f"KORE-{self.kore_id}",
-            escrow_id=escrow_id,
-        )
-        if not credit_result.get("success"):
-            self.log_step(
-                "Atomic Credit",
-                "FAILED",
-                {"message": f"FAIL GATE: Credit failed: {credit_result.get('error')}"},
-            )
-            raise RuntimeError(
-                f"Atomic credit failed: {credit_result.get('error', 'Unknown')}"
-            )
+        proof_hash = settlement["proof_hash"]
+        debit_result = settlement["debit"]
+        credit_result = settlement["credit"]
 
-        proof_hash = anchor_to_korechain(
+        chain_hash = anchor_to_korechain(
             "ATOMIC_SETTLEMENT",
-            f"ATOMIC:{self.kore_id}:{debit_result.get('tx_id')}:"
-            f"{credit_result.get('tx_id')}:{TRANSFER_AMOUNT}",
+            f"ATOMIC:{self.kore_id}:{debit_result['record_id']}:"
+            f"{credit_result['record_id']}:{TRANSFER_AMOUNT}",
         )
 
         self.results["atomic_settlement"] = {
+            "settlement_id": settlement["settlement_id"],
             "debit": debit_result,
             "credit": credit_result,
             "proof_hash": proof_hash,
+            "blockchain_anchor": chain_hash,
             "escrow_id": escrow_id,
             "status": "SETTLED",
         }
@@ -3293,14 +3289,7 @@ class StandardBankPayShapFoodPayment:
                 "FAIL GATE: Atomic settlement not confirmed — release aborted"
             )
 
-        release_result = self.escrow_manager.release(
-            escrow_id=escrow_id,
-            proof_hash=atomic_data.get("proof_hash", ""),
-            release_conditions_met=[
-                "bank_credit_confirmation_received",
-                "treasury_release_approved",
-            ],
-        )
+        release_result = self.escrow_manager.release_escrow(escrow_id)
         if not release_result:
             self.log_step(
                 "Release Escrow",
