@@ -158,6 +158,12 @@ endpoints:
   token_url: https://auth.korenet.cloud/oauth2/token
   jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
 
+network:
+  allowed_ips:
+    - "172.58.51.253"
+    - "63.245.138.38"
+  note: "Vector Zulu authorised IPs — whitelisted April 30, 2026"
+
 support:
   onboarding: onboarding@korenet.cloud
   technical: dev-support@korenet.cloud

@@ -154,7 +154,7 @@ spec:
               mountPath: /config/krpt
               readOnly: true
             - name: sentinel-config
-              mountPath: /config/sentinel
+              mountPath: /app/config/sentinel
               readOnly: true
             {{- if .Values.volumeMounts }}
             {{- toYaml .Values.volumeMounts | nindent 12 }}
