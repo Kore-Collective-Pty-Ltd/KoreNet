@@ -1136,7 +1136,7 @@ def execute_universal_settlement(
     api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
     # Escrow settlement ONLY — NO FALLBACK to atomic settlement
     return api_post(
-        f"{api_base}/api/escrow/settlement/initiate",
+        f"{api_base}/api/escrow/ops/settlement/initiate",
         ids["kore_id"],
         escrow_payload,
         "universal",
@@ -1212,7 +1212,7 @@ def execute_post_transfer_release(
     endpoints = [
         f"{api_base}/api/v1/ledger/sync",
         f"{api_base}/api/v1/ull/broadcast",
-        f"{api_base}/api/escrow/settlement/sign-off",
+        f"{api_base}/api/escrow/ops/settlement/sign-off",
     ]
     # Add sign-off fields for escrow release
     release_payload["signerName"] = "BW Maiden"
@@ -1296,7 +1296,7 @@ def execute_post_settlement_monitoring(
     # postpaymentreport uses query params (uetr, pid) not JSON body
     endpoints = [
         f"{api_base}/api/v1/monitoring/post-settlement",
-        f"{api_base}/api/escrow/postpaymentreport?uetr={ids['uetr']}&pid={pid}",
+        f"{api_base}/api/escrow/ops/postpaymentreport?uetr={ids['uetr']}&pid={pid}",
     ]
     return api_post_multi(
         endpoints,
@@ -1454,7 +1454,7 @@ def execute_leg(leg: Dict[str, Any], output_dir: str) -> Dict[str, Any]:
                 "rollbackType": "FULL_REVERSAL",
             }
             rollback_result = api_post(
-                f"{api_base}/api/escrow/settlement/rollback",
+                f"{api_base}/api/escrow/ops/settlement/rollback",
                 ids["kore_id"],
                 rollback_payload,
                 "sovereign",
