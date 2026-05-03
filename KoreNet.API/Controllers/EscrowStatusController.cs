@@ -70,19 +70,25 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error querying escrow settlement status for {EscrowId}", escrowId);
-                return StatusCode(500, new { error = "STATUS_ERROR", message = ex.Message, escrowId });
+                return StatusCode(500, new { error = "An error occurred while retrieving settlement status", code = "STATUS_ERROR" });
             }
         }
 
         [HttpGet("settlement/status/all")]
         [AllowAnonymous]
-        public async Task<IActionResult> GetAllSettlementStatuses(CancellationToken ct)
+        public async Task<IActionResult> GetAllSettlementStatuses(
+            [FromQuery] int page = 0,
+            [FromQuery] int pageSize = 50,
+            CancellationToken ct = default)
         {
             try
             {
+                if (pageSize > 200) pageSize = 200;
                 var entities = await _dbContext.EscrowSettlements
                     .AsNoTracking()
                     .OrderBy(e => e.CreatedAt)
+                    .Skip(page * pageSize)
+                    .Take(pageSize)
                     .ToListAsync(ct);
 
                 return Ok(new
@@ -109,7 +115,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error querying all escrow settlement statuses");
-                return StatusCode(500, new { error = "STATUS_ERROR", message = ex.Message });
+                return StatusCode(500, new { error = "An error occurred while retrieving settlement statuses", code = "STATUS_ERROR" });
             }
         }
 

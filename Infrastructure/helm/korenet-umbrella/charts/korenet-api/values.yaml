@@ -504,6 +504,7 @@ persistence:
   size: 10Gi
 sentinel:
   enabled: true
+  useEmptyDir: true
   storageSize: 1Gi
 metrics:
   enabled: true
