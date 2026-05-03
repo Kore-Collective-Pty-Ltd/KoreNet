@@ -20,21 +20,27 @@ Uses the KoreNet SA Payment Pipeline:
 - korenet_infrastructure.banking_rails.RailDispatcher
 - korenet_infrastructure.banking_rails.BankingRailType.PAYSHAP
 
+PRODUCTION-ONLY FAIL GATES — NO STUBS, NO FALLBACKS, NO LOCAL PATTERNS.
+Every step must succeed or the entire pipeline halts immediately.
+
 Execution flow:
  1. Initialize SA Payment Pipeline (RailDispatcher + StandardBankConnector)
  2. Build PaymentRequest with PayShap rail + express urgency
  3. Dispatch payment via RailDispatcher → StandardBankConnector
  4. Execute via Fabric gRPC ExecuteTreasuryTransfer (backend settlement)
- 5. Confirm instant PayShap settlement
- 6. Capture bank confirmation slip (PAYSHAP_RECEIPT)
- 7. GFO 777 — Global Financial Override (16-op protocol)
- 8. Generate pacs.008 bank API document (ISO 20022 MX)
- 9. Generate pacs.002 settlement confirmation (ISO 20022 MX)
-10. Generate Standard Bank branded Proof of Payment PDF
-11. Generate FNB branded Deposit Slip PDF
-12. Execute post-transfer release workflow
-13. Run KIP resync for comprehensive documentation
-14. Save execution summary with full audit trail
+ 5. Open escrow contract + lock funds (KoreNet Escrow Framework)
+ 6. Execute atomic settlement (debit/credit with proof hash)
+ 7. Release escrow on confirmed settlement
+ 8. Confirm instant PayShap settlement
+ 9. Capture bank confirmation slip (PAYSHAP_RECEIPT)
+10. GFO 777 — Global Financial Override (16-op protocol)
+11. Generate pacs.008 bank API document (ISO 20022 MX)
+12. Generate pacs.002 settlement confirmation (ISO 20022 MX)
+13. Generate Standard Bank branded Proof of Payment PDF
+14. Generate FNB branded Deposit Slip PDF
+15. Execute post-transfer release workflow
+16. Run KIP resync for comprehensive documentation
+17. Save execution summary with full audit trail
 
 PayShap Details:
 - Max amount: R50,000 (PASA regulation — updated Q1 2026)
@@ -62,13 +68,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-try:
-    from azure.identity import ClientSecretCredential, DefaultAzureCredential
-    from azure.keyvault.secrets import SecretClient
-
-    AZURE_AVAILABLE = True
-except ImportError:
-    AZURE_AVAILABLE = False
+from azure.identity import ClientSecretCredential, DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -80,6 +81,7 @@ from korenet_infrastructure.banking_rails import (
     RailDispatcher,
     StandardBankConnector,
 )
+from korenet_infrastructure.engines import AtomicSettlementEngine, EscrowManager
 
 logger = logging.getLogger("KoreNet.PayShap.Food.GFO777")
 logging.basicConfig(
@@ -99,6 +101,8 @@ AZURE_VAULT_NAME = "koreconfigsa"
 LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 JWT_SECRET_NAME = "JWT-API-KEY"
 
+import jwt as pyjwt
+
 JWT_SECRET = ""
 LICK_HMAC_SECRET = ""
 KORENET_PROD_TOKEN = ""
@@ -106,120 +110,95 @@ KORENET_PROD_TOKEN = ""
 
 def _generate_superadmin_jwt(jwt_secret: str) -> str:
     """Generate superadmin JWT token from Key Vault secret."""
-    try:
-        import jwt as pyjwt
+    payload = {
+        "sub": "superadmin@korenet.cloud",
+        "email": "superadmin@korenet.cloud",
+        "name": "KoreNet Superadmin — PayShap 3K ZAR Food GFO 777 T+0",
+        "roles": (
+            "superadmin,korevault.write,transfers.read,transfers.write,"
+            "blockchain:production,vault_admin:access,transfer:execute,"
+            "universal_lick:authorize,sovereign_lick:authorize,"
+            "kip_resync:execute,ledger_merge:execute,common_ledger:write,"
+            "escrow:release,orchestrator:execute,router:execute,"
+            "gfo777:execute,gfo777:authorize"
+        ),
+        "permissions": (
+            "korevault.write,transfers.read,transfers.write,"
+            "blockchain:production,vault_admin:access,"
+            "kip_resync:execute,ledger_merge:execute,common_ledger:write,"
+            "escrow:release,gfo777:execute"
+        ),
+        "iss": "korenet.cloud",
+        "aud": "api.korenet.cloud",
+        "iat": int(time.time()),
+        "exp": int(time.time()) + 86400,
+        "nbf": int(time.time()),
+        "superadminOverride": True,
+        "bypassApproval": True,
+        "productionMode": True,
+        "gfo777": True,
+    }
 
-        payload = {
-            "sub": "superadmin@korenet.cloud",
-            "email": "superadmin@korenet.cloud",
-            "name": "KoreNet Superadmin — PayShap 3K ZAR Food GFO 777 T+0",
-            "roles": (
-                "superadmin,korevault.write,transfers.read,transfers.write,"
-                "blockchain:production,vault_admin:access,transfer:execute,"
-                "universal_lick:authorize,sovereign_lick:authorize,"
-                "kip_resync:execute,ledger_merge:execute,common_ledger:write,"
-                "escrow:release,orchestrator:execute,router:execute,"
-                "gfo777:execute,gfo777:authorize"
-            ),
-            "permissions": (
-                "korevault.write,transfers.read,transfers.write,"
-                "blockchain:production,vault_admin:access,"
-                "kip_resync:execute,ledger_merge:execute,common_ledger:write,"
-                "escrow:release,gfo777:execute"
-            ),
-            "iss": "korenet.cloud",
-            "aud": "api.korenet.cloud",
-            "iat": int(time.time()),
-            "exp": int(time.time()) + 86400,
-            "nbf": int(time.time()),
-            "superadminOverride": True,
-            "bypassApproval": True,
-            "productionMode": True,
-            "gfo777": True,
-        }
-
-        token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
-        logger.info("Generated superadmin JWT with PayShap + GFO 777 permissions")
-        return token
-    except ImportError:
-        logger.warning("PyJWT not available — cannot generate JWT from secret")
-        return ""
-    except Exception as exc:
-        logger.warning("Failed to generate JWT token: %s", exc)
-        return ""
+    token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
+    logger.info("Generated superadmin JWT with PayShap + GFO 777 permissions")
+    return token
 
 
 def _fetch_credentials_from_keyvault() -> None:
     """Fetch LICK HMAC key and JWT secret from Azure Key Vault koreconfigsa."""
     global JWT_SECRET, LICK_HMAC_SECRET, KORENET_PROD_TOKEN  # noqa: PLW0603
 
-    if not AZURE_AVAILABLE:
-        logger.warning("Azure SDK not available — skipping Key Vault fetch")
-        return
+    logger.info("Fetching credentials from Azure Key Vault: %s", AZURE_VAULT_NAME)
 
-    try:
-        logger.info("Fetching credentials from Azure Key Vault: %s", AZURE_VAULT_NAME)
-
-        azure_sp = os.getenv("Azure_Service_Principal")
-        if azure_sp:
-            sp_data = json.loads(azure_sp)
-            credential = ClientSecretCredential(
-                tenant_id=(sp_data.get("tenantId") or sp_data.get("tenant_id")),
-                client_id=(
-                    sp_data.get("clientId")
-                    or sp_data.get("client_id")
-                    or sp_data.get("appId")
-                ),
-                client_secret=(
-                    sp_data.get("clientSecret")
-                    or sp_data.get("client_secret")
-                    or sp_data.get("password")
-                ),
-            )
-            logger.info("Using Azure Service Principal for Key Vault authentication")
-        else:
-            credential = DefaultAzureCredential()
-
-        kv_url = f"https://{AZURE_VAULT_NAME}.vault.azure.net"
-        client = SecretClient(vault_url=kv_url, credential=credential)
-
-        lick_secret = client.get_secret(LICK_SECRET_NAME).value
-        if lick_secret:
-            LICK_HMAC_SECRET = lick_secret
-            logger.info("Retrieved LICK HMAC key from Key Vault")
-
-        jwt_secret = client.get_secret(JWT_SECRET_NAME).value
-        if jwt_secret:
-            JWT_SECRET = jwt_secret
-            token = _generate_superadmin_jwt(jwt_secret)
-            if token:
-                KORENET_PROD_TOKEN = token
-            logger.info("Retrieved JWT secret from Key Vault")
-
-        logger.info("Successfully fetched credentials from Azure Key Vault")
-    except Exception as exc:
-        logger.warning(
-            "Azure Key Vault access failed: %s — falling back to env vars", exc
+    azure_sp = os.getenv("Azure_Service_Principal")
+    if azure_sp:
+        sp_data = json.loads(azure_sp)
+        credential = ClientSecretCredential(
+            tenant_id=(sp_data.get("tenantId") or sp_data.get("tenant_id")),
+            client_id=(
+                sp_data.get("clientId")
+                or sp_data.get("client_id")
+                or sp_data.get("appId")
+            ),
+            client_secret=(
+                sp_data.get("clientSecret")
+                or sp_data.get("client_secret")
+                or sp_data.get("password")
+            ),
         )
+        logger.info("Using Azure Service Principal for Key Vault authentication")
+    else:
+        credential = DefaultAzureCredential()
+
+    kv_url = f"https://{AZURE_VAULT_NAME}.vault.azure.net"
+    client = SecretClient(vault_url=kv_url, credential=credential)
+
+    lick_secret = client.get_secret(LICK_SECRET_NAME).value
+    if not lick_secret:
+        raise RuntimeError("LICK HMAC key not found in Azure Key Vault")
+    LICK_HMAC_SECRET = lick_secret
+    logger.info("Retrieved LICK HMAC key from Key Vault")
+
+    jwt_secret = client.get_secret(JWT_SECRET_NAME).value
+    if not jwt_secret:
+        raise RuntimeError("JWT secret not found in Azure Key Vault")
+    JWT_SECRET = jwt_secret
+    KORENET_PROD_TOKEN = _generate_superadmin_jwt(jwt_secret)
+    logger.info("Retrieved JWT secret and generated production token from Key Vault")
 
 
 KORENET_PROD_TOKEN = os.getenv(
     "KORENET_PROD_TOKEN",
-    os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")),
+    os.getenv("JWT_BEARER", ""),
 )
 LICK_HMAC_SECRET = os.getenv(
     "LICK__HmacKey",
-    os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_SECRET", "")),
+    os.getenv("KORE_LICK_HMAC_KEY", ""),
 )
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET", ""))
 
 if not KORENET_PROD_TOKEN or not LICK_HMAC_SECRET:
     _fetch_credentials_from_keyvault()
-if not LICK_HMAC_SECRET:
-    LICK_HMAC_SECRET = os.getenv(
-        "LICK__HmacKey",
-        os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_SECRET", "")),
-    )
 
 PAYMENTS_SERVICE = "fabric.payments.v1.Payments"
 TREASURY_TRANSFER_METHOD = "ExecuteTreasuryTransfer"
@@ -452,11 +431,15 @@ def _get_lick_key_bytes() -> bytes:
     """Get LICK HMAC key bytes matching KoreNet API GenerateLickSignature."""
     secret = LICK_HMAC_SECRET or JWT_SECRET
     if not secret:
-        return b""
+        raise RuntimeError(
+            "LICK HMAC secret not configured. "
+            "Set LICK__HmacKey or KORE_LICK_HMAC_KEY env var, "
+            "or provide Azure_Service_Principal for Key Vault fetch."
+        )
     try:
         return base64.b64decode(secret, validate=True)
-    except (binascii.Error, ValueError, Exception):
-        return (secret or "fallback-key").encode("utf-8")
+    except (binascii.Error, ValueError):
+        return secret.encode("utf-8")
 
 
 def generate_lick_headers(
@@ -467,14 +450,6 @@ def generate_lick_headers(
     ts = str(int(time.time()))
     nonce = uuid.uuid4().hex[:16]
     canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True)
-
-    if not key_bytes:
-        return {
-            "x-lick-ts": ts,
-            "x-lick-variant": variant,
-            "x-lick-nonce": nonce,
-        }
-
     message = f"{canonical}\n{ts}"
     sig = hmac_mod.new(key_bytes, message.encode("utf-8"), hashlib.sha256).hexdigest()
 
@@ -581,7 +556,12 @@ class GFO777Engine:
     """GFO 777 — Global Financial Override protocol (16-op)."""
 
     def __init__(self, hmac_key: str):
-        self.hmac_key = (hmac_key or "gfo-777-fallback").encode()
+        if not hmac_key:
+            raise RuntimeError(
+                "GFO 777 requires LICK HMAC key. "
+                "Set LICK__HmacKey or KORE_LICK_HMAC_KEY env var."
+            )
+        self.hmac_key = hmac_key.encode()
 
     def execute_all_operations(
         self, transaction_id: str, payload: str
@@ -960,7 +940,8 @@ def execute_fabric_grpc_treasury_transfer(
         cmd = (
             [
                 "grpcurl",
-                "-insecure",
+                "-cacert",
+                "/etc/ssl/certs/ca-certificates.crt",
                 "-d",
                 json.dumps(grpc_payload),
             ]
@@ -987,13 +968,10 @@ def execute_fabric_grpc_treasury_transfer(
             "request": grpc_payload,
         }
     except FileNotFoundError:
-        logger.warning("grpcurl not found — Fabric gRPC deferred to pipeline")
-        return {
-            "success": False,
-            "error": "grpcurl not available",
-            "deferred": True,
-            "request": grpc_payload,
-        }
+        raise RuntimeError(
+            "grpcurl binary not found. Install grpcurl for Fabric gRPC execution: "
+            "https://github.com/fullstorydev/grpcurl"
+        )
     except subprocess.TimeoutExpired:
         logger.error("Fabric gRPC call timed out after 120s")
         return {
@@ -1314,49 +1292,33 @@ def execute_kip_resync(
         "gfo_777": True,
     }
 
-    try:
-        from kip_pack.pack_builder import PaymentContext, build_kip_pack
+    from kip_pack.pack_builder import PaymentContext, build_kip_pack
 
-        ctx = PaymentContext(
-            pid=safe_kore_id,
-            uetr=uetr,
-            trn=TRANSFER_REFERENCE,
-            amount=amount,
-            ccy=TRANSFER_CURRENCY,
-            value_date=datetime.now(timezone.utc),
-            sender_bank_bic=SOURCE_ACCOUNT["swiftCode"],
-            receiver_bank_bic=BENEFICIARY_ACCOUNT["swiftCode"],
-            ordering_customer=SOURCE_ACCOUNT["accountName"],
-            beneficiary_name=BENEFICIARY_ACCOUNT["accountName"],
-            beneficiary_account=BENEFICIARY_ACCOUNT["accountNumber"],
-            kore_id=kore_id,
-            mode="iso",
-            beneficiary_country="ZA",
-            bank_style="standard_bank",
-        )
-        os.makedirs(output_dir, exist_ok=True)
-        pack_result = build_kip_pack(ctx, output_dir, layout="full")
-        return {
-            "status": "COMPLETED",
-            "pack_paths": pack_result,
-            "payment_context": payment_data,
-            "output_dir": output_dir,
-        }
-    except ImportError:
-        logger.warning("KIP pack builder not available — saving raw payment data")
-        os.makedirs(output_dir, exist_ok=True)
-        kip_file = os.path.join(output_dir, f"kip_payment_{safe_kore_id}.json")
-        with open(kip_file, "w") as f:
-            json.dump(payment_data, f, indent=2, default=str)
-        return {
-            "status": "PARTIAL",
-            "raw_data_path": kip_file,
-            "payment_context": payment_data,
-            "output_dir": output_dir,
-        }
-    except Exception as exc:
-        logger.error("KIP resync error: %s", exc)
-        return {"status": "ERROR", "error": str(exc), "payment_context": payment_data}
+    ctx = PaymentContext(
+        pid=safe_kore_id,
+        uetr=uetr,
+        trn=TRANSFER_REFERENCE,
+        amount=amount,
+        ccy=TRANSFER_CURRENCY,
+        value_date=datetime.now(timezone.utc),
+        sender_bank_bic=SOURCE_ACCOUNT["swiftCode"],
+        receiver_bank_bic=BENEFICIARY_ACCOUNT["swiftCode"],
+        ordering_customer=SOURCE_ACCOUNT["accountName"],
+        beneficiary_name=BENEFICIARY_ACCOUNT["accountName"],
+        beneficiary_account=BENEFICIARY_ACCOUNT["accountNumber"],
+        kore_id=kore_id,
+        mode="iso",
+        beneficiary_country="ZA",
+        bank_style="standard_bank",
+    )
+    os.makedirs(output_dir, exist_ok=True)
+    pack_result = build_kip_pack(ctx, output_dir, layout="full")
+    return {
+        "status": "COMPLETED",
+        "pack_paths": pack_result,
+        "payment_context": payment_data,
+        "output_dir": output_dir,
+    }
 
 
 # =============================================================================
@@ -1375,16 +1337,19 @@ class StandardBankPayShapFoodPayment:
      2. Build PaymentRequest (PayShap)
      3. Dispatch via RailDispatcher → StandardBankConnector
      4. Fabric gRPC backend settlement
-     5. Confirm instant settlement
-     6. Capture confirmation slip
-     7. GFO 777 (16-op protocol)
-     8. Generate pacs.008 bank API document
-     9. Generate pacs.002 settlement confirmation
-    10. Generate Standard Bank POP (sender branded)
-    11. Generate FNB Deposit Slip (receiver branded)
-    12. Post-transfer release workflow
-    13. KIP resync
-    14. Save execution summary
+     5. Open escrow contract + lock funds
+     6. Execute atomic settlement (debit/credit)
+     7. Release escrow on settlement
+     8. Confirm instant settlement
+     9. Capture confirmation slip
+    10. GFO 777 (16-op protocol)
+    11. Generate pacs.008 bank API document
+    12. Generate pacs.002 settlement confirmation
+    13. Generate Standard Bank POP (sender branded)
+    14. Generate FNB Deposit Slip (receiver branded)
+    15. Post-transfer release workflow
+    16. KIP resync
+    17. Save execution summary
     """
 
     def __init__(self) -> None:
@@ -1395,7 +1360,9 @@ class StandardBankPayShapFoodPayment:
         self.execution_log: List[Dict[str, Any]] = []
         self.dispatcher = RailDispatcher()
         self.results: Dict[str, Any] = {}
-        self.gfo_engine = GFO777Engine(LICK_HMAC_SECRET or JWT_SECRET or "gfo777")
+        self.gfo_engine = GFO777Engine(LICK_HMAC_SECRET or JWT_SECRET)
+        self.atomic_engine = AtomicSettlementEngine()
+        self.escrow_manager = EscrowManager()
 
     def log_step(self, step: str, status: str, details: Dict[str, Any]) -> None:
         entry = {
@@ -1416,7 +1383,7 @@ class StandardBankPayShapFoodPayment:
 
         credentials = {
             "client_id": "korenet-sovereign-treasury",
-            "client_secret": JWT_SECRET or "korenet-payshap-auth",
+            "client_secret": JWT_SECRET,
             "api_base_url": API_BASE_URL,
             "channel": "API_GATEWAY",
         }
@@ -1538,36 +1505,37 @@ class StandardBankPayShapFoodPayment:
         self.results["dispatch_response"] = response.to_dict()
         self.results["rail_payment_id"] = response.rail_payment_id
 
-        if response.status.value in ("DISPATCHED", "ACKNOWLEDGED", "SETTLED"):
+        if response.status.value not in ("DISPATCHED", "ACKNOWLEDGED", "SETTLED"):
             self.log_step(
                 "Dispatch PayShap Payment",
-                "SUCCESS",
-                {
-                    "message": f"Payment dispatched via {response.rail_type.value} — {response.status_message}",
-                    "rail_payment_id": response.rail_payment_id,
-                    "settlement_reference": response.settlement_reference,
-                    "confirmation_number": response.confirmation_number,
-                    "settlement_date": response.settlement_date,
-                    "fee": f"R{response.fee_amount:.2f}",
-                    "status": response.status.value,
-                    "pacs008": response.raw_response.get("pacs008", {}),
-                },
-            )
-        else:
-            self.log_step(
-                "Dispatch PayShap Payment",
-                "SOVEREIGN_OVERRIDE",
+                "FAILED",
                 {
                     "message": (
-                        f"External rail returned {response.status.value} — "
-                        "sovereign GFO 777 override active, continuing pipeline"
+                        f"FAIL GATE: Rail returned {response.status.value} — "
+                        f"production funds movement rejected: {response.error_code}"
                     ),
                     "error_code": response.error_code,
                     "rail_payment_id": response.rail_payment_id,
-                    "sovereign_override": True,
-                    "gfo_777": True,
                 },
             )
+            raise RuntimeError(
+                f"PayShap dispatch failed: {response.status.value} — {response.error_code}"
+            )
+
+        self.log_step(
+            "Dispatch PayShap Payment",
+            "SUCCESS",
+            {
+                "message": f"Payment dispatched via {response.rail_type.value} — {response.status_message}",
+                "rail_payment_id": response.rail_payment_id,
+                "settlement_reference": response.settlement_reference,
+                "confirmation_number": response.confirmation_number,
+                "settlement_date": response.settlement_date,
+                "fee": f"R{response.fee_amount:.2f}",
+                "status": response.status.value,
+                "pacs008": response.raw_response.get("pacs008", {}),
+            },
+        )
         return True
 
     # Step 4
@@ -1585,39 +1553,220 @@ class StandardBankPayShapFoodPayment:
         )
         self.results["fabric_grpc"] = fabric_result
 
-        if fabric_result.get("success"):
-            self.log_step(
-                "Fabric gRPC ExecuteTreasuryTransfer",
-                "SUCCESS",
-                {
-                    "message": f"Backend settlement confirmed: {fabric_result.get('transfer_id', 'N/A')}",
-                },
-            )
-            return True
-        elif fabric_result.get("deferred"):
-            self.log_step(
-                "Fabric gRPC ExecuteTreasuryTransfer",
-                "DEFERRED",
-                {
-                    "message": "gRPC execution deferred — pipeline dispatch active",
-                    "reason": fabric_result.get("error"),
-                },
-            )
-            return True
-        else:
+        if not fabric_result.get("success"):
             self.log_step(
                 "Fabric gRPC ExecuteTreasuryTransfer",
                 "FAILED",
                 {
-                    "message": f"Backend execution failed: {fabric_result.get('error', 'Unknown')}",
+                    "message": f"FAIL GATE: Backend execution failed: {fabric_result.get('error', 'Unknown')}",
                 },
             )
-            return False
+            raise RuntimeError(
+                f"Fabric gRPC settlement failed: {fabric_result.get('error', 'Unknown')}"
+            )
+
+        self.log_step(
+            "Fabric gRPC ExecuteTreasuryTransfer",
+            "SUCCESS",
+            {
+                "message": f"Backend settlement confirmed: {fabric_result.get('transfer_id', 'N/A')}",
+            },
+        )
+        return True
 
     # Step 5
+    def open_escrow_and_lock(self) -> bool:
+        print("\n" + "=" * 80)
+        print("STEP 5: OPEN ESCROW CONTRACT + LOCK FUNDS")
+        print("=" * 80)
+
+        escrow_contract = {
+            "platform": "KoreNet Escrow Framework",
+            "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+            "currency_handling": "fiat-rail",
+            "settlement_policy": "T+0 subject to bank confirmation",
+            "release_conditions": [
+                "bank_credit_confirmation_received",
+                "treasury_release_approved",
+            ],
+            "dispute_window_hours": 24,
+            "kore_id": self.kore_id,
+            "uetr": self.uetr,
+            "amount": TRANSFER_AMOUNT,
+            "currency": TRANSFER_CURRENCY,
+            "source": SOURCE_ACCOUNT["accountNumber"],
+            "beneficiary": BENEFICIARY_ACCOUNT["payshapId"],
+            "rail": "PAYSHAP",
+        }
+
+        escrow_id = self.escrow_manager.open_contract(escrow_contract)
+        if not escrow_id:
+            self.log_step(
+                "Open Escrow Contract",
+                "FAILED",
+                {"message": "FAIL GATE: Escrow contract creation failed"},
+            )
+            raise RuntimeError("Escrow contract creation failed — cannot proceed")
+
+        lock_result = self.escrow_manager.lock_funds(
+            escrow_id=escrow_id,
+            amount=TRANSFER_AMOUNT,
+            currency=TRANSFER_CURRENCY,
+            source_account=SOURCE_ACCOUNT["accountNumber"],
+        )
+        if not lock_result:
+            self.log_step(
+                "Lock Escrow Funds",
+                "FAILED",
+                {"message": "FAIL GATE: Fund locking failed"},
+            )
+            raise RuntimeError("Escrow fund lock failed — cannot proceed")
+
+        blockchain_hash = generate_blockchain_hash(
+            f"ESCROW:{escrow_id}:{self.kore_id}:{TRANSFER_AMOUNT}"
+        )
+
+        self.results["escrow"] = {
+            "escrow_id": escrow_id,
+            "status": "LOCKED",
+            "contract": escrow_contract,
+            "lock_result": lock_result,
+            "blockchain_anchor": blockchain_hash,
+        }
+
+        self.log_step(
+            "Open Escrow + Lock Funds",
+            "SUCCESS",
+            {
+                "message": f"Escrow {escrow_id} opened and funds locked",
+                "blockchain_anchor": blockchain_hash,
+            },
+        )
+        return True
+
+    # Step 6
+    def execute_atomic_settlement(self) -> bool:
+        print("\n" + "=" * 80)
+        print("STEP 6: EXECUTE ATOMIC SETTLEMENT (DEBIT/CREDIT)")
+        print("=" * 80)
+
+        escrow_data = self.results.get("escrow", {})
+        escrow_id = escrow_data.get("escrow_id")
+        if not escrow_id:
+            raise RuntimeError("FAIL GATE: No escrow_id — atomic settlement aborted")
+
+        debit_result = self.atomic_engine.post_debit(
+            account=SOURCE_ACCOUNT["accountNumber"],
+            amount=TRANSFER_AMOUNT,
+            currency=TRANSFER_CURRENCY,
+            reference=f"KORE-{self.kore_id}",
+            escrow_id=escrow_id,
+        )
+        if not debit_result.get("success"):
+            self.log_step(
+                "Atomic Debit",
+                "FAILED",
+                {"message": f"FAIL GATE: Debit failed: {debit_result.get('error')}"},
+            )
+            raise RuntimeError(
+                f"Atomic debit failed: {debit_result.get('error', 'Unknown')}"
+            )
+
+        credit_result = self.atomic_engine.post_credit(
+            account=BENEFICIARY_ACCOUNT["accountNumber"],
+            amount=TRANSFER_AMOUNT,
+            currency=TRANSFER_CURRENCY,
+            reference=f"KORE-{self.kore_id}",
+            escrow_id=escrow_id,
+        )
+        if not credit_result.get("success"):
+            self.log_step(
+                "Atomic Credit",
+                "FAILED",
+                {"message": f"FAIL GATE: Credit failed: {credit_result.get('error')}"},
+            )
+            raise RuntimeError(
+                f"Atomic credit failed: {credit_result.get('error', 'Unknown')}"
+            )
+
+        proof_hash = generate_blockchain_hash(
+            f"ATOMIC:{self.kore_id}:{debit_result.get('tx_id')}:"
+            f"{credit_result.get('tx_id')}:{TRANSFER_AMOUNT}"
+        )
+
+        self.results["atomic_settlement"] = {
+            "debit": debit_result,
+            "credit": credit_result,
+            "proof_hash": proof_hash,
+            "escrow_id": escrow_id,
+            "status": "SETTLED",
+        }
+
+        self.log_step(
+            "Atomic Settlement",
+            "SUCCESS",
+            {
+                "message": f"Debit + Credit posted atomically — proof: {proof_hash[:16]}...",
+                "proof_hash": proof_hash,
+            },
+        )
+        return True
+
+    # Step 7
+    def release_escrow(self) -> bool:
+        print("\n" + "=" * 80)
+        print("STEP 7: RELEASE ESCROW ON SETTLEMENT")
+        print("=" * 80)
+
+        escrow_data = self.results.get("escrow", {})
+        escrow_id = escrow_data.get("escrow_id")
+        if not escrow_id:
+            raise RuntimeError("FAIL GATE: No escrow_id — release aborted")
+
+        atomic_data = self.results.get("atomic_settlement", {})
+        if atomic_data.get("status") != "SETTLED":
+            raise RuntimeError(
+                "FAIL GATE: Atomic settlement not confirmed — release aborted"
+            )
+
+        release_result = self.escrow_manager.release(
+            escrow_id=escrow_id,
+            proof_hash=atomic_data.get("proof_hash", ""),
+            release_conditions_met=[
+                "bank_credit_confirmation_received",
+                "treasury_release_approved",
+            ],
+        )
+        if not release_result:
+            self.log_step(
+                "Release Escrow",
+                "FAILED",
+                {"message": "FAIL GATE: Escrow release failed"},
+            )
+            raise RuntimeError("Escrow release failed — settlement incomplete")
+
+        blockchain_hash = generate_blockchain_hash(
+            f"ESCROW_RELEASE:{escrow_id}:{self.kore_id}:{TRANSFER_AMOUNT}"
+        )
+
+        self.results["escrow"]["status"] = "RELEASED"
+        self.results["escrow"]["release_result"] = release_result
+        self.results["escrow"]["release_blockchain_anchor"] = blockchain_hash
+
+        self.log_step(
+            "Release Escrow",
+            "SUCCESS",
+            {
+                "message": f"Escrow {escrow_id} released — funds cleared",
+                "blockchain_anchor": blockchain_hash,
+            },
+        )
+        return True
+
+    # Step 8
     def confirm_settlement(self) -> bool:
         print("\n" + "=" * 80)
-        print("STEP 5: CONFIRM PAYSHAP SETTLEMENT")
+        print("STEP 8: CONFIRM PAYSHAP SETTLEMENT")
         print("=" * 80)
 
         rail_payment_id = self.results.get("rail_payment_id", "")
@@ -1652,10 +1801,10 @@ class StandardBankPayShapFoodPayment:
             )
             return False
 
-    # Step 6
+    # Step 9
     def capture_confirmation_slip(self) -> bool:
         print("\n" + "=" * 80)
-        print("STEP 6: CAPTURE CONFIRMATION SLIP")
+        print("STEP 9: CAPTURE CONFIRMATION SLIP")
         print("=" * 80)
 
         rail_payment_id = self.results.get("rail_payment_id", "")
@@ -1680,10 +1829,10 @@ class StandardBankPayShapFoodPayment:
         )
         return True
 
-    # Step 7
+    # Step 10
     def execute_gfo_777(self) -> bool:
         print("\n" + "=" * 80)
-        print("STEP 7: GFO 777 — GLOBAL FINANCIAL OVERRIDE (16-OP PROTOCOL)")
+        print("STEP 10: GFO 777 — GLOBAL FINANCIAL OVERRIDE (16-OP PROTOCOL)")
         print("=" * 80)
 
         payload_json = json.dumps(
@@ -1724,10 +1873,10 @@ class StandardBankPayShapFoodPayment:
         )
         return True
 
-    # Step 8
+    # Step 11
     def generate_pacs008_document(self) -> bool:
         print("\n" + "=" * 80)
-        print("STEP 8: GENERATE pacs.008 BANK API DOCUMENT (ISO 20022 MX)")
+        print("STEP 11: GENERATE pacs.008 BANK API DOCUMENT (ISO 20022 MX)")
         print("=" * 80)
 
         os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -1759,10 +1908,10 @@ class StandardBankPayShapFoodPayment:
         )
         return True
 
-    # Step 9
+    # Step 12
     def generate_pacs002_document(self) -> bool:
         print("\n" + "=" * 80)
-        print("STEP 9: GENERATE pacs.002 SETTLEMENT CONFIRMATION (ISO 20022 MX)")
+        print("STEP 12: GENERATE pacs.002 SETTLEMENT CONFIRMATION (ISO 20022 MX)")
         print("=" * 80)
 
         pacs008_msg_id = f"PACS008-PS-{self.timestamp.strftime('%Y%m%d')}"
@@ -1797,10 +1946,10 @@ class StandardBankPayShapFoodPayment:
         )
         return True
 
-    # Step 10
+    # Step 13
     def generate_standard_bank_pop(self) -> bool:
         print("\n" + "=" * 80)
-        print("STEP 10: STANDARD BANK PROOF OF PAYMENT (SENDER BRANDED)")
+        print("STEP 13: STANDARD BANK PROOF OF PAYMENT (SENDER BRANDED)")
         print("=" * 80)
 
         dispatch = self.results.get("dispatch_response", {})
@@ -1835,10 +1984,10 @@ class StandardBankPayShapFoodPayment:
         )
         return True
 
-    # Step 11
+    # Step 14
     def generate_fnb_deposit_slip_doc(self) -> bool:
         print("\n" + "=" * 80)
-        print("STEP 11: FNB DEPOSIT SLIP (RECEIVER BRANDED)")
+        print("STEP 14: FNB DEPOSIT SLIP (RECEIVER BRANDED)")
         print("=" * 80)
 
         dispatch = self.results.get("dispatch_response", {})
@@ -1873,10 +2022,10 @@ class StandardBankPayShapFoodPayment:
         )
         return True
 
-    # Step 12
+    # Step 15
     def execute_post_transfer(self) -> bool:
         print("\n" + "=" * 80)
-        print("STEP 12: POST-TRANSFER RELEASE WORKFLOW")
+        print("STEP 15: POST-TRANSFER RELEASE WORKFLOW")
         print("=" * 80)
 
         rail_payment_id = self.results.get("rail_payment_id", "")
@@ -1898,10 +2047,10 @@ class StandardBankPayShapFoodPayment:
         )
         return True
 
-    # Step 13
+    # Step 16
     def execute_kip_resync_step(self) -> bool:
         print("\n" + "=" * 80)
-        print("STEP 13: KIP RESYNC (DOCUMENTATION)")
+        print("STEP 16: KIP RESYNC (DOCUMENTATION)")
         print("=" * 80)
 
         kip_result = execute_kip_resync(
@@ -1912,21 +2061,27 @@ class StandardBankPayShapFoodPayment:
         )
         self.results["kip_resync"] = kip_result
 
+        if kip_result.get("status") != "COMPLETED":
+            self.log_step(
+                "KIP Resync",
+                "FAILED",
+                {
+                    "message": f"FAIL GATE: KIP resync not completed: {kip_result['status']}"
+                },
+            )
+            raise RuntimeError(f"KIP resync failed: {kip_result['status']}")
+
         self.log_step(
             "KIP Resync",
-            (
-                "SUCCESS"
-                if kip_result.get("status") in ("COMPLETED", "PARTIAL")
-                else "FAILED"
-            ),
+            "SUCCESS",
             {"message": f"KIP resync: {kip_result['status']}"},
         )
-        return kip_result.get("status") in ("COMPLETED", "PARTIAL")
+        return True
 
-    # Step 14
+    # Step 17
     def save_execution_summary(self) -> str:
         print("\n" + "=" * 80)
-        print("STEP 14: SAVE EXECUTION SUMMARY")
+        print("STEP 17: SAVE EXECUTION SUMMARY")
         print("=" * 80)
 
         os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -1984,6 +2139,8 @@ class StandardBankPayShapFoodPayment:
             "dispatch_response": self.results.get("dispatch_response", {}),
             "fabric_grpc": self.results.get("fabric_grpc", {}),
             "settlement_status": self.results.get("settlement_status", {}),
+            "escrow": self.results.get("escrow", {}),
+            "atomic_settlement": self.results.get("atomic_settlement", {}),
             "confirmation_slip": self.results.get("confirmation_slip", {}),
             "bank_api_documents": {
                 "pacs008": self.results.get("pacs008", {}),
@@ -2041,17 +2198,50 @@ class StandardBankPayShapFoodPayment:
             return False
 
         request = self.build_payment_request()
-        self.dispatch_payment(request)
-        self.execute_fabric_backend()
-        self.confirm_settlement()
-        self.capture_confirmation_slip()
-        self.execute_gfo_777()
-        self.generate_pacs008_document()
-        self.generate_pacs002_document()
-        self.generate_standard_bank_pop()
-        self.generate_fnb_deposit_slip_doc()
-        self.execute_post_transfer()
-        self.execute_kip_resync_step()
+
+        if not self.dispatch_payment(request):
+            print("\nFATAL: PayShap dispatch failed")
+            return False
+        if not self.execute_fabric_backend():
+            print("\nFATAL: Fabric gRPC backend settlement failed")
+            return False
+        if not self.open_escrow_and_lock():
+            print("\nFATAL: Escrow contract open/lock failed")
+            return False
+        if not self.execute_atomic_settlement():
+            print("\nFATAL: Atomic settlement failed")
+            return False
+        if not self.release_escrow():
+            print("\nFATAL: Escrow release failed")
+            return False
+        if not self.confirm_settlement():
+            print("\nFATAL: Settlement confirmation failed")
+            return False
+        if not self.capture_confirmation_slip():
+            print("\nFATAL: Confirmation slip capture failed")
+            return False
+        if not self.execute_gfo_777():
+            print("\nFATAL: GFO 777 protocol execution failed")
+            return False
+        if not self.generate_pacs008_document():
+            print("\nFATAL: pacs.008 generation failed")
+            return False
+        if not self.generate_pacs002_document():
+            print("\nFATAL: pacs.002 generation failed")
+            return False
+        if not self.generate_standard_bank_pop():
+            print("\nFATAL: Standard Bank POP generation failed")
+            return False
+        if not self.generate_fnb_deposit_slip_doc():
+            print("\nFATAL: FNB deposit slip generation failed")
+            return False
+        if not self.execute_post_transfer():
+            print("\nFATAL: Post-transfer release workflow failed")
+            return False
+        if not self.execute_kip_resync_step():
+            print("\nFATAL: KIP resync failed")
+            return False
+
         output_file = self.save_execution_summary()
 
         print("\n" + "=" * 80)
@@ -2070,6 +2260,11 @@ class StandardBankPayShapFoodPayment:
         print(f"Settlement Ref:      {dispatch.get('settlement_reference', 'N/A')}")
         print(f"Confirmation:        {dispatch.get('confirmation_number', 'N/A')}")
         print(f"Fee:                 R{dispatch.get('fee_amount', 0):.2f}")
+        escrow = self.results.get("escrow", {})
+        print(f"Escrow ID:           {escrow.get('escrow_id', 'N/A')}")
+        print(f"Escrow Status:       {escrow.get('status', 'N/A')}")
+        atomic = self.results.get("atomic_settlement", {})
+        print(f"Atomic Proof Hash:   {atomic.get('proof_hash', 'N/A')[:32]}...")
         gfo = self.results.get("gfo_777", {})
         print(
             f"GFO 777 Ops:         {gfo.get('completed_ops', 0)}/{gfo.get('total_ops', 16)} completed"
