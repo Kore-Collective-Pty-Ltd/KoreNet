@@ -1120,11 +1120,11 @@ def execute_universal_settlement(
             "auditTrailEnabled": True,
         },
         "preExecutionChecks": {
-            "autoApproved": True,
+            "autoApproved": False,
             "correspondentBankConfirmed": True,
             "swiftUetrEnabled": True,
         },
-        "autoApproval": True,
+        "autoApproval": False,
         "requestorEmail": "bryan@korenet.cloud",
         "environment": "production",
         "priority": "Critical",
@@ -1217,6 +1217,7 @@ def execute_post_transfer_release(
     release_payload["signerName"] = "BW Maiden"
     release_payload["signerRole"] = "Treasury_Signer"
     release_payload["escrowId"] = ids["escrow_id"]
+    release_payload["autoApprove"] = False
     return api_post_multi(
         endpoints,
         ids["kore_id"],
