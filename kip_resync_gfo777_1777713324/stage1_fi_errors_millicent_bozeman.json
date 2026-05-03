@@ -1,0 +1,60 @@
+{
+  "stage": "STAGE_1_FI_ERROR_DETECTION",
+  "payment_key": "millicent_bozeman",
+  "trn": "WIRE-20260418-FE41",
+  "uetr": "7581c215-264f-4abf-b0be-3766fa0a02c1",
+  "scanned_classes": [
+    "FI.GW.TIMEOUT",
+    "FI.EDGE.HANDSHAKE_MISSING",
+    "FI.RTNG.OBSOLETE",
+    "FI.SUSP.HOLDING_ACCT",
+    "FI.HOP.INTERMEDIARY_BLOCK",
+    "FI.ACK.SILENCE",
+    "FI.DRIFT.SCORE_BREACH",
+    "FI.NACK.PRESENT",
+    "FI.CACHE.STALE_SSI",
+    "FI.LCR.PARTIAL_COMMIT",
+    "FI.CLSL.NOT_FINAL",
+    "FI.SHADE.TAG_RESIDUAL"
+  ],
+  "detected_count": 6,
+  "detected_errors": [
+    {
+      "class": "FI.SUSP.HOLDING_ACCT",
+      "description": "Funds parked in correspondent suspense / holding account",
+      "evidence": "MT103/pacs.008 dispatched, BOA ACK_RECEIVED, no PNC posting confirmation",
+      "severity": "HIGH"
+    },
+    {
+      "class": "FI.HOP.INTERMEDIARY_BLOCK",
+      "description": "Intermediary correspondent hop blocking onward credit",
+      "evidence": "Visibility gap between BOA ACK and PNC credit posting",
+      "severity": "HIGH"
+    },
+    {
+      "class": "FI.ACK.SILENCE",
+      "description": "ACK silence beyond expected SLA window",
+      "evidence": "No PNC credit-posting ACK within standard FedWire T+0 window",
+      "severity": "MEDIUM"
+    },
+    {
+      "class": "FI.LCR.PARTIAL_COMMIT",
+      "description": "Ledger Commit Register partial-commit (semi-finalised)",
+      "evidence": "BOA-side SETTLED but beneficiary-side not yet committed - LCR semi-finalised",
+      "severity": "MEDIUM"
+    },
+    {
+      "class": "FI.CLSL.NOT_FINAL",
+      "description": "Cross-Layer Settlement Lock not yet final",
+      "evidence": "Cross-Layer Settlement Lock not finalised pending PNC posting",
+      "severity": "MEDIUM"
+    },
+    {
+      "class": "FI.SHADE.TAG_RESIDUAL",
+      "description": "Residual SHADE-tag preventing visibility",
+      "evidence": "SHADE-tag residual until forced index reset + node recalibrate completed",
+      "severity": "LOW"
+    }
+  ],
+  "outcome": "ERRORS_DETECTED"
+}
