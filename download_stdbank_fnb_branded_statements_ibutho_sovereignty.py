@@ -184,6 +184,7 @@ SB_BANK = {
     "brand_accent": "#0066CC",
     "stamp_color": "#006600",
     "website": "www.standardbank.co.za",
+    "api_base": SB_API_BASE,
 }
 
 SB_ENTITY = {
@@ -237,6 +238,7 @@ FNB_BANK = {
     "brand_accent": "#00783C",
     "stamp_color": "#006600",
     "website": "www.fnb.co.za",
+    "api_base": FNB_API_BASE,
 }
 
 FNB_ACCOUNTS = [
