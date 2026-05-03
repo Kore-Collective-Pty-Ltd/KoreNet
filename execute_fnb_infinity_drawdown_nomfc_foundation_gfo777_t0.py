@@ -1291,13 +1291,13 @@ def execute_post_settlement_monitoring(
         "superadminOverride": True,
     }
     api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    pid = ids.get("pid", f"PID-{uuid.uuid4().hex[:8].upper()}")
+    monitoring_payload["pid"] = pid
+    # postpaymentreport uses query params (uetr, pid) not JSON body
     endpoints = [
         f"{api_base}/api/v1/monitoring/post-settlement",
-        f"{api_base}/api/escrow/postpaymentreport",
+        f"{api_base}/api/escrow/postpaymentreport?uetr={ids['uetr']}&pid={pid}",
     ]
-    # Add fields for postpaymentreport
-    monitoring_payload["uetr"] = monitoring_payload.get("uetr", ids["uetr"])
-    monitoring_payload["pid"] = ids.get("pid", f"PID-{uuid.uuid4().hex[:8].upper()}")
     return api_post_multi(
         endpoints,
         ids["kore_id"],
