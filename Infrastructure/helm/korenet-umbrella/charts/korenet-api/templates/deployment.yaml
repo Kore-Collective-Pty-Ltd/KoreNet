@@ -224,8 +224,7 @@ spec:
           emptyDir: {}
         {{- if .Values.sentinel.enabled }}
         - name: sentinel-apk-storage
-          persistentVolumeClaim:
-            claimName: {{ include "korenet-api.fullname" . }}-sentinel-apk
+          emptyDir: {}
         {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
