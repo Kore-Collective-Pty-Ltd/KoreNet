@@ -32,7 +32,8 @@ namespace KoreNet.API.Controllers
                 artifactsJson = arts.GetRawText();
             }
 
-            var payload = $"{uetr}:{pid}:{koreId}:{artifactsJson}:{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
+            var timestamp = DateTimeOffset.UtcNow;
+            var payload = $"{uetr}:{pid}:{koreId}:{artifactsJson}:{timestamp.ToUnixTimeMilliseconds()}";
             var payloadBytes = Encoding.UTF8.GetBytes(payload);
 
             using var sha256 = SHA256.Create();
@@ -43,8 +44,6 @@ namespace KoreNet.API.Controllers
             var txBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(txPayload));
             var txId = "0x" + BitConverter.ToString(txBytes).Replace("-", "").ToLower();
 
-            var timestamp = DateTimeOffset.UtcNow;
-
             var certificate = new
             {
                 anchorHash,
@@ -53,7 +52,7 @@ namespace KoreNet.API.Controllers
                 uetr,
                 pid,
                 network = "korechain-mainnet",
-                blockHeight = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                blockHeight = timestamp.ToUnixTimeSeconds(),
                 anchoredAt = timestamp.ToString("o"),
                 validatorCount = 4,
                 consensusReached = true,
