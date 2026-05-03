@@ -73,10 +73,11 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 # Port-forward bypasses ingress LICK validation and causes signature mismatches
 logger.info(f"Using production API: {API_BASE_URL}")
 
-# Use the correct AKS production JWT secret
+# Use the correct AKS production JWT secret (must match appsettings.Production.json)
 JWT_SECRET = (
     os.environ.get("KORENET_JWT_SECRET")
-    or "korenet-JWT-Secret-Key-2024-Production-Grade"
+    or os.environ.get("JWT_SECRET")
+    or "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 )
 LICK_HMAC_KEY = (
     os.environ.get("LICK__HmacKey")
