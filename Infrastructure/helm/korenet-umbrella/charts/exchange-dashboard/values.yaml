@@ -1,5 +1,10 @@
 replicaCount: 1
 
+# deployment.enabled: set to false when the Deployment is managed by the
+# parent umbrella release (korenet) to avoid immutable selector conflicts.
+deployment:
+  enabled: false
+
 image:
   repository: korenetsacr.azurecr.io/korenet/exchange-dashboard
   tag: 20260429-live1
@@ -15,7 +20,14 @@ ingress:
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_clear_headers "Content-Disposition";
   hosts:
     - host: exchange.korenet.cloud
       paths:
