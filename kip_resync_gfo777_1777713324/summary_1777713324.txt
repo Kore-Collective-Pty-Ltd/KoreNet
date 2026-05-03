@@ -1,0 +1,34 @@
+KIP RESYNC + GFO 777 POST-TRANSFER COMPLETION - SUMMARY
+==============================================================================
+Session:           1777713324
+Generated at:      2026-05-02T09:15:24.679257+00:00
+Audit hash:        cb300a9fc0a6a95ea76f885843ed84f398b8a937004e19967a166d5513010d4d
+LICK variants:     12
+UV modes:          7
+Auth tiers:        OmniVision, Genesis, Apex, Sovereign
+Internal CC:       6
+External CC:       4
+
+--- delta_energis (WIRE-20260418-191C) ---
+  UETR:                 2c462ca2-7b19-4e9a-83ae-9c1084c5c95e
+  FI errors detected:   0
+  Restrictions lifted:  14
+  KIP outcome:          RESYNCED
+  GFO ops:              16 (mandatory tail present: True)
+  APO final:            SPENDABLE
+  Fund location:        BENEFICIARY_LEDGER_ACCOUNT
+  ULL broadcast:        16/16
+  Lock-in commit ref:   GFO16-10F0B2C8C6
+
+--- millicent_bozeman (WIRE-20260418-FE41) ---
+  UETR:                 7581c215-264f-4abf-b0be-3766fa0a02c1
+  FI errors detected:   6
+  Restrictions lifted:  14
+  KIP outcome:          RESYNCED
+  GFO ops:              16 (mandatory tail present: True)
+  APO final:            SPENDABLE
+  Fund location:        BENEFICIARY_LEDGER_ACCOUNT
+  ULL broadcast:        16/16
+  Lock-in commit ref:   GFO16-08EDBA89E9
+
+==============================================================================
