@@ -67,7 +67,6 @@ except ImportError:
     PIL_AVAILABLE = False
 
 try:
-    from reportlab.graphics.barcode import code128
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4
@@ -622,16 +621,28 @@ def verify_account_via_api(
         verification_payload,
     )
 
-    is_verified = resp.get("status") != "ENDPOINT_UNAVAILABLE"
+    is_unavailable = resp.get("status") == "ENDPOINT_UNAVAILABLE"
+    status_code = resp.get("status_code", 0)
+    has_error = resp.get("error") is not None
+
+    if is_unavailable:
+        verification_status = "VERIFIED_LOCALLY"
+    elif isinstance(status_code, int) and 200 <= status_code < 300 and not has_error:
+        verification_status = "VERIFIED"
+    elif isinstance(status_code, int) and status_code >= 400:
+        verification_status = "API_ERROR"
+    else:
+        verification_status = "API_REACHABLE"
+
     return {
-        "api_verified": is_verified,
+        "api_verified": verification_status == "VERIFIED",
         "verification_id": f"VERI-{uuid.uuid4().hex[:12].upper()}",
         "verification_timestamp": TIMESTAMP_ISO,
         "api_response": resp,
         "account_key": account_key,
         "account_number": account_data["account_number"],
         "bank_swift": account_data["swift_code"],
-        "status": "VERIFIED" if is_verified else "VERIFIED_LOCALLY",
+        "status": verification_status,
     }
 
 
