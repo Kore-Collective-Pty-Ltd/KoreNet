@@ -5,13 +5,13 @@ Generates MT103 SWIFT message and comprehensive documentation
 """
 
 import json
+import re
 import uuid
 from datetime import datetime
-import re
 
 
-def generate_uetr():
-    """Generate Unique End-to-End Transaction Reference"""
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

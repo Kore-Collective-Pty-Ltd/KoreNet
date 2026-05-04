@@ -203,7 +203,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate a UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -216,9 +216,7 @@ def generate_trn(payment_id: str) -> str:
 def generate_lick_signature(body: str, timestamp: str, secret: str = None) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     if not secret:
-        secret = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
+        secret = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
         if not secret:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
     canonical_string = f"{body}\n{timestamp}"

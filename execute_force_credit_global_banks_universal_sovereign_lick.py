@@ -458,9 +458,7 @@ class GlobalBanksForcedCredit:
 
         # Priority 2: Use JWT_SECRET to generate token
         jwt_secret = os.environ["JWT_SECRET"]
-        lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
         if not lick_key:
             lick_key = os.environ["JWT_SECRET"]
 
@@ -609,7 +607,7 @@ class GlobalBanksForcedCredit:
         return f"KORE-TXN-{timestamp}/{random_part[:4]}-{random_part[4:8]}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR (Unique End-to-End Transaction Reference)"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:

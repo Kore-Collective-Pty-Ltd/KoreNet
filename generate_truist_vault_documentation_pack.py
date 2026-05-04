@@ -19,20 +19,21 @@ Date: 2025-12-08
 Version: 7.7.7 - Omega Ultra Sovereign Edition
 """
 
+import hashlib
+import json
 import os
 import sys
-import json
-import uuid
-import hashlib
 import time
-from datetime import datetime, timezone, timedelta
+import uuid
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-from typing import Dict, Any, List, Optional
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 # Try to import PIL for black screen generation
 try:
     from PIL import Image, ImageDraw, ImageFont
+
     PIL_AVAILABLE = True
 except ImportError:
     PIL_AVAILABLE = False
@@ -41,11 +42,20 @@ except ImportError:
 # Try to import reportlab for PDF generation
 try:
     from reportlab.lib import colors
-    from reportlab.lib.pagesizes import letter, A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4, letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import inch, mm
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Image as RLImage
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+    from reportlab.platypus import Image as RLImage
+    from reportlab.platypus import (
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -80,20 +90,28 @@ TRUIST_ACCOUNT = {
         "phone": "+1 210-762-3120",
         "fax": "+1 210-525-8570",
         "client_care": "+1 844-487-8478",
-        "nmlsr": "2540353"
+        "nmlsr": "2540353",
     },
     "vault_id": "VAULT-TRUIST-TREASURY-KC001",
     "pairing_id": "PAIR-TRUIST-KC-20251208",
     "status": "ACTIVE",
-    "opening_date": "2025-12-08"
+    "opening_date": "2025-12-08",
 }
 
 # Signatories (4 required)
 SIGNATORIES = [
     {"name": "BW Maiden", "role": "Governor", "title": "Primary Authority"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "role": "Sovereign Authority", "title": "Entity"},
-    {"name": "General Benjii", "role": "Primary Authorizer", "title": "Authorized Signatory"},
-    {"name": "Notary Public", "role": "Legal Notarization", "title": "Notary"}
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "role": "Sovereign Authority",
+        "title": "Entity",
+    },
+    {
+        "name": "General Benjii",
+        "role": "Primary Authorizer",
+        "title": "Authorized Signatory",
+    },
+    {"name": "Notary Public", "role": "Legal Notarization", "title": "Notary"},
 ]
 
 # Output Directory
@@ -105,22 +123,29 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 # UTILITY FUNCTIONS
 # =============================================================================
 
+
 def generate_kore_id() -> str:
     """Generate KoreID for transaction tracking"""
     timestamp = int(time.time())
-    random_part1 = ''.join([chr(ord('A') + (timestamp >> (i*5)) % 26) for i in range(8)])
-    random_part2 = ''.join([chr(ord('A') + (timestamp >> (i*3)) % 26) for i in range(4)])
+    random_part1 = "".join(
+        [chr(ord("A") + (timestamp >> (i * 5)) % 26) for i in range(8)]
+    )
+    random_part2 = "".join(
+        [chr(ord("A") + (timestamp >> (i * 3)) % 26) for i in range(4)]
+    )
     return f"KORE-TXN-{random_part1}-{random_part2}"
 
 
 def generate_uetr() -> str:
-    """Generate UETR for SWIFT tracking"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
 def generate_certificate_hash(data: Dict[str, Any]) -> str:
     """Generate certificate hash for blockchain anchoring"""
-    canonical_json = json.dumps(data, sort_keys=True, separators=(',', ':'), default=str)
+    canonical_json = json.dumps(
+        data, sort_keys=True, separators=(",", ":"), default=str
+    )
     return hashlib.sha256(canonical_json.encode()).hexdigest()
 
 
@@ -138,22 +163,23 @@ def get_timestamp() -> str:
 # DOCUMENT GENERATORS
 # =============================================================================
 
+
 class TruistVaultDocumentationGenerator:
     """Generate comprehensive Truist vault documentation pack"""
-    
+
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
         self.run_id = f"TRUIST-DOC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.kore_id = generate_kore_id()
         self.uetr = generate_uetr()
         self.documents_generated = []
-        
+
     def generate_funds_confirmation_clearance(self) -> Dict[str, Any]:
         """Generate funds confirmation and clearance document"""
         print("\n" + "=" * 80)
         print("GENERATING FUNDS CONFIRMATION AND CLEARANCE DOCUMENT")
         print("=" * 80)
-        
+
         doc_data = {
             "document_type": "FUNDS_CONFIRMATION_AND_CLEARANCE",
             "document_id": f"FCC-TRUIST-{self.timestamp.strftime('%Y%m%d%H%M%S')}",
@@ -163,7 +189,7 @@ class TruistVaultDocumentationGenerator:
             "issuer": {
                 "name": COMPANY_NAME,
                 "registration": COMPANY_REG_NO,
-                "country": COMPANY_COUNTRY
+                "country": COMPANY_COUNTRY,
             },
             "bank_account": {
                 "bank_name": TRUIST_ACCOUNT["bank_name"],
@@ -172,46 +198,56 @@ class TruistVaultDocumentationGenerator:
                 "routing_number": TRUIST_ACCOUNT["routing_number"],
                 "account_type": TRUIST_ACCOUNT["account_type"],
                 "currency": TRUIST_ACCOUNT["currency"],
-                "branch": TRUIST_ACCOUNT["branch"]
+                "branch": TRUIST_ACCOUNT["branch"],
             },
             "funds_status": {
                 "account_balance": str(TRUIST_ACCOUNT["account_balance"]),
                 "credit_line": str(TRUIST_ACCOUNT["credit_line"]),
-                "total_available": str(TRUIST_ACCOUNT["account_balance"] + TRUIST_ACCOUNT["credit_line"]),
+                "total_available": str(
+                    TRUIST_ACCOUNT["account_balance"] + TRUIST_ACCOUNT["credit_line"]
+                ),
                 "clearance_status": "CLEARED",
                 "funds_origin": "TREASURY_ALLOCATION",
                 "verification_status": "VERIFIED",
                 "aml_status": "CLEARED",
                 "kyc_status": "VERIFIED",
-                "sanctions_check": "PASSED"
+                "sanctions_check": "PASSED",
             },
             "confirmation": {
                 "confirmed_by": "KoreNet Treasury Operations",
                 "confirmation_date": self.timestamp.strftime("%Y-%m-%d"),
                 "confirmation_time": self.timestamp.strftime("%H:%M:%S UTC"),
-                "reference_number": f"CONF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+                "reference_number": f"CONF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             },
             "relationship_manager": TRUIST_ACCOUNT["relationship_manager"],
-            "signatories": [{"name": s["name"], "role": s["role"], "signed": True, "timestamp": self.timestamp.isoformat()} for s in SIGNATORIES],
-            "certificate_hash": ""
+            "signatories": [
+                {
+                    "name": s["name"],
+                    "role": s["role"],
+                    "signed": True,
+                    "timestamp": self.timestamp.isoformat(),
+                }
+                for s in SIGNATORIES
+            ],
+            "certificate_hash": "",
         }
-        
+
         doc_data["certificate_hash"] = generate_certificate_hash(doc_data)
-        
+
         # Generate text content
         content = self._generate_funds_confirmation_text(doc_data)
-        
+
         # Save document
         filename = f"truist_funds_confirmation_clearance_{self.timestamp.strftime('%Y%m%d_%H%M%S')}"
         self._save_document(filename, content, doc_data)
-        
+
         print(f"Document ID: {doc_data['document_id']}")
         print(f"Account Balance: {format_currency(TRUIST_ACCOUNT['account_balance'])}")
         print(f"Credit Line: {format_currency(TRUIST_ACCOUNT['credit_line'])}")
         print(f"Clearance Status: CLEARED")
-        
+
         return doc_data
-    
+
     def _generate_funds_confirmation_text(self, doc_data: Dict[str, Any]) -> str:
         """Generate funds confirmation text content"""
         return f"""
@@ -287,7 +323,7 @@ Verification URL:   https://verify.korenet.cloud/funds/{doc_data['document_id']}
         print("\n" + "=" * 80)
         print("GENERATING TRUIST BANK VAULT CERTIFICATE")
         print("=" * 80)
-        
+
         doc_data = {
             "certificate_type": "TRUIST_BANK_VAULT_CERTIFICATE",
             "certificate_id": f"CERT-TRUIST-{self.timestamp.strftime('%Y%m%d%H%M%S')}",
@@ -297,9 +333,11 @@ Verification URL:   https://verify.korenet.cloud/funds/{doc_data['document_id']}
                 "vault_id": TRUIST_ACCOUNT["vault_id"],
                 "vault_name": "Truist Bank Corporate Treasury Vault",
                 "vault_type": "CORPORATE_TREASURY_VAULT",
-                "capacity": format_currency(TRUIST_ACCOUNT["account_balance"] + TRUIST_ACCOUNT["credit_line"]),
+                "capacity": format_currency(
+                    TRUIST_ACCOUNT["account_balance"] + TRUIST_ACCOUNT["credit_line"]
+                ),
                 "status": TRUIST_ACCOUNT["status"],
-                "security_level": "INSTITUTIONAL"
+                "security_level": "INSTITUTIONAL",
             },
             "bank_account": {
                 "bank_name": TRUIST_ACCOUNT["bank_name"],
@@ -307,12 +345,14 @@ Verification URL:   https://verify.korenet.cloud/funds/{doc_data['document_id']}
                 "swift_code": TRUIST_ACCOUNT["swift_code"],
                 "routing_number": TRUIST_ACCOUNT["routing_number"],
                 "account_type": TRUIST_ACCOUNT["account_type"],
-                "currency": TRUIST_ACCOUNT["currency"]
+                "currency": TRUIST_ACCOUNT["currency"],
             },
             "balances": {
                 "account_balance": str(TRUIST_ACCOUNT["account_balance"]),
                 "credit_line": str(TRUIST_ACCOUNT["credit_line"]),
-                "total_capacity": str(TRUIST_ACCOUNT["account_balance"] + TRUIST_ACCOUNT["credit_line"])
+                "total_capacity": str(
+                    TRUIST_ACCOUNT["account_balance"] + TRUIST_ACCOUNT["credit_line"]
+                ),
             },
             "escrows": [],  # No escrows configured yet
             "paired_accounts": [
@@ -321,7 +361,7 @@ Verification URL:   https://verify.korenet.cloud/funds/{doc_data['document_id']}
                     "account_number": TRUIST_ACCOUNT["account_number"],
                     "bank": TRUIST_ACCOUNT["bank_name"],
                     "type": "PRIMARY_TREASURY",
-                    "status": "ACTIVE"
+                    "status": "ACTIVE",
                 }
             ],
             "wallets": [],  # No crypto wallets paired
@@ -331,41 +371,52 @@ Verification URL:   https://verify.korenet.cloud/funds/{doc_data['document_id']}
                 "registration": "Binance Exchange Verified",
                 "aml_status": "CLEARED",
                 "kyc_status": "VERIFIED",
-                "regulatory": "COMPLIANT"
+                "regulatory": "COMPLIANT",
             },
             "authorization": {
                 "authority": "Kore Collective Treasury",
                 "primary_authorizer": "Bryan Wayne Maiden",
-                "relationship_manager": TRUIST_ACCOUNT["relationship_manager"]["name"]
+                "relationship_manager": TRUIST_ACCOUNT["relationship_manager"]["name"],
             },
-            "signatories": [{"name": s["name"], "role": s["role"], "signed": True} for s in SIGNATORIES],
+            "signatories": [
+                {"name": s["name"], "role": s["role"], "signed": True}
+                for s in SIGNATORIES
+            ],
             "cryptographic_verification": {
                 "certificate_hash": "",
                 "merkle_root": "",
-                "blockchain_anchor": ""
-            }
+                "blockchain_anchor": "",
+            },
         }
-        
-        doc_data["cryptographic_verification"]["certificate_hash"] = generate_certificate_hash(doc_data)
-        doc_data["cryptographic_verification"]["merkle_root"] = hashlib.sha256(f"KORENET-TRUIST-{self.timestamp.isoformat()}".encode()).hexdigest()
-        doc_data["cryptographic_verification"]["blockchain_anchor"] = hashlib.sha256(f"ETH-TRUIST-{self.timestamp.isoformat()}".encode()).hexdigest()[:32]
-        
+
+        doc_data["cryptographic_verification"]["certificate_hash"] = (
+            generate_certificate_hash(doc_data)
+        )
+        doc_data["cryptographic_verification"]["merkle_root"] = hashlib.sha256(
+            f"KORENET-TRUIST-{self.timestamp.isoformat()}".encode()
+        ).hexdigest()
+        doc_data["cryptographic_verification"]["blockchain_anchor"] = hashlib.sha256(
+            f"ETH-TRUIST-{self.timestamp.isoformat()}".encode()
+        ).hexdigest()[:32]
+
         content = self._generate_vault_certificate_text(doc_data, "TRUIST BANK")
-        
-        filename = f"truist_bank_vault_certificate_{self.timestamp.strftime('%Y%m%d_%H%M%S')}"
+
+        filename = (
+            f"truist_bank_vault_certificate_{self.timestamp.strftime('%Y%m%d_%H%M%S')}"
+        )
         self._save_document(filename, content, doc_data)
-        
+
         print(f"Certificate ID: {doc_data['certificate_id']}")
         print(f"Vault ID: {doc_data['vault_information']['vault_id']}")
-        
+
         return doc_data
-    
+
     def generate_korenet_vault_certificate(self) -> Dict[str, Any]:
         """Generate KoreNet vault certificate"""
         print("\n" + "=" * 80)
         print("GENERATING KORENET VAULT CERTIFICATE")
         print("=" * 80)
-        
+
         doc_data = {
             "certificate_type": "KORENET_VAULT_CERTIFICATE",
             "certificate_id": f"CERT-KORENET-TRUIST-{self.timestamp.strftime('%Y%m%d%H%M%S')}",
@@ -375,23 +426,27 @@ Verification URL:   https://verify.korenet.cloud/funds/{doc_data['document_id']}
                 "vault_id": TRUIST_ACCOUNT["vault_id"],
                 "vault_name": "KoreNet Truist Treasury Vault",
                 "vault_type": "KORENET_INSTITUTIONAL_VAULT",
-                "capacity": format_currency(TRUIST_ACCOUNT["account_balance"] + TRUIST_ACCOUNT["credit_line"]),
+                "capacity": format_currency(
+                    TRUIST_ACCOUNT["account_balance"] + TRUIST_ACCOUNT["credit_line"]
+                ),
                 "status": TRUIST_ACCOUNT["status"],
                 "security_level": "ULTRA_CRITICAL",
                 "mathematical_framework": "KORENET_VAULT_MATHEMATICS",
-                "pulse_frequency": "REAL-TIME MONITORING"
+                "pulse_frequency": "REAL-TIME MONITORING",
             },
             "linked_bank_account": {
                 "bank_name": TRUIST_ACCOUNT["bank_name"],
                 "account_number": TRUIST_ACCOUNT["account_number"],
                 "swift_code": TRUIST_ACCOUNT["swift_code"],
-                "routing_number": TRUIST_ACCOUNT["routing_number"]
+                "routing_number": TRUIST_ACCOUNT["routing_number"],
             },
             "balances": {
                 "usd_balance": str(TRUIST_ACCOUNT["account_balance"]),
                 "credit_line": str(TRUIST_ACCOUNT["credit_line"]),
-                "total_capacity": str(TRUIST_ACCOUNT["account_balance"] + TRUIST_ACCOUNT["credit_line"]),
-                "backing": "100.0%"
+                "total_capacity": str(
+                    TRUIST_ACCOUNT["account_balance"] + TRUIST_ACCOUNT["credit_line"]
+                ),
+                "backing": "100.0%",
             },
             "escrows": [],
             "paired_accounts": [
@@ -400,7 +455,7 @@ Verification URL:   https://verify.korenet.cloud/funds/{doc_data['document_id']}
                     "account_number": TRUIST_ACCOUNT["account_number"],
                     "bank": TRUIST_ACCOUNT["bank_name"],
                     "type": "PRIMARY_TREASURY",
-                    "status": "ACTIVE"
+                    "status": "ACTIVE",
                 }
             ],
             "wallets": [],
@@ -412,51 +467,76 @@ Verification URL:   https://verify.korenet.cloud/funds/{doc_data['document_id']}
                 "pulse_monitor": "REAL-TIME",
                 "treasury_sync": "SYNCHRONIZED",
                 "blockchain": "ANCHORED",
-                "ledger_system": "OPERATIONAL"
+                "ledger_system": "OPERATIONAL",
             },
             "compliance": {
                 "insurance": "Lloyd's of London Coverage",
                 "registration": "Binance Exchange Verified",
                 "aml_status": "CLEARED",
                 "kyc_status": "VERIFIED",
-                "regulatory": "COMPLIANT"
+                "regulatory": "COMPLIANT",
             },
             "authorization": {
                 "authority": "KoreNet Sovereign Authority",
                 "primary_authorizer": "Bryan Wayne Maiden",
-                "sovereign_entity": "Kore Society Sovereign DAO Cooperative"
+                "sovereign_entity": "Kore Society Sovereign DAO Cooperative",
             },
-            "signatories": [{"name": s["name"], "role": s["role"], "signed": True} for s in SIGNATORIES],
+            "signatories": [
+                {"name": s["name"], "role": s["role"], "signed": True}
+                for s in SIGNATORIES
+            ],
             "cryptographic_verification": {
                 "certificate_hash": "",
                 "merkle_root": "",
-                "blockchain_anchor": ""
-            }
+                "blockchain_anchor": "",
+            },
         }
-        
-        doc_data["cryptographic_verification"]["certificate_hash"] = generate_certificate_hash(doc_data)
-        doc_data["cryptographic_verification"]["merkle_root"] = hashlib.sha256(f"KORENET-VAULT-{self.timestamp.isoformat()}".encode()).hexdigest()
-        doc_data["cryptographic_verification"]["blockchain_anchor"] = hashlib.sha256(f"ETH-KORENET-{self.timestamp.isoformat()}".encode()).hexdigest()[:32]
-        
+
+        doc_data["cryptographic_verification"]["certificate_hash"] = (
+            generate_certificate_hash(doc_data)
+        )
+        doc_data["cryptographic_verification"]["merkle_root"] = hashlib.sha256(
+            f"KORENET-VAULT-{self.timestamp.isoformat()}".encode()
+        ).hexdigest()
+        doc_data["cryptographic_verification"]["blockchain_anchor"] = hashlib.sha256(
+            f"ETH-KORENET-{self.timestamp.isoformat()}".encode()
+        ).hexdigest()[:32]
+
         content = self._generate_vault_certificate_text(doc_data, "KORENET")
-        
-        filename = f"korenet_vault_certificate_{self.timestamp.strftime('%Y%m%d_%H%M%S')}"
+
+        filename = (
+            f"korenet_vault_certificate_{self.timestamp.strftime('%Y%m%d_%H%M%S')}"
+        )
         self._save_document(filename, content, doc_data)
-        
+
         print(f"Certificate ID: {doc_data['certificate_id']}")
         print(f"Vault ID: {doc_data['vault_information']['vault_id']}")
-        
+
         return doc_data
-    
-    def _generate_vault_certificate_text(self, doc_data: Dict[str, Any], cert_type: str) -> str:
+
+    def _generate_vault_certificate_text(
+        self, doc_data: Dict[str, Any], cert_type: str
+    ) -> str:
         """Generate vault certificate text content"""
         vault = doc_data["vault_information"]
         crypto = doc_data["cryptographic_verification"]
-        
-        escrows_text = "None configured" if not doc_data.get("escrows") else "\n".join([f"    - {e}" for e in doc_data["escrows"]])
-        wallets_text = "None paired" if not doc_data.get("wallets") else "\n".join([f"    - {w}" for w in doc_data["wallets"]])
-        cards_text = "None paired" if not doc_data.get("cards") else "\n".join([f"    - {c}" for c in doc_data["cards"]])
-        
+
+        escrows_text = (
+            "None configured"
+            if not doc_data.get("escrows")
+            else "\n".join([f"    - {e}" for e in doc_data["escrows"]])
+        )
+        wallets_text = (
+            "None paired"
+            if not doc_data.get("wallets")
+            else "\n".join([f"    - {w}" for w in doc_data["wallets"]])
+        )
+        cards_text = (
+            "None paired"
+            if not doc_data.get("cards")
+            else "\n".join([f"    - {c}" for c in doc_data["cards"]])
+        )
+
         paired_accounts_text = ""
         for acc in doc_data.get("paired_accounts", []):
             paired_accounts_text += f"""
@@ -466,7 +546,7 @@ Verification URL:   https://verify.korenet.cloud/funds/{doc_data['document_id']}
     Type:           {acc['type']}
     Status:         {acc['status']}
 """
-        
+
         return f"""
 ================================================================================
                          {cert_type} VAULT CERTIFICATE
@@ -549,7 +629,7 @@ Verification URL:   https://verify.korenet.cloud/vault/{doc_data['certificate_id
         print("\n" + "=" * 80)
         print("GENERATING VAULT SUMMARY DOCUMENT")
         print("=" * 80)
-        
+
         doc_data = {
             "document_type": "VAULT_SUMMARY",
             "document_id": f"SUMMARY-TRUIST-{self.timestamp.strftime('%Y%m%d%H%M%S')}",
@@ -561,22 +641,24 @@ Verification URL:   https://verify.korenet.cloud/vault/{doc_data['certificate_id
                 "entity": COMPANY_NAME,
                 "registration": COMPANY_REG_NO,
                 "status": TRUIST_ACCOUNT["status"],
-                "opening_date": TRUIST_ACCOUNT["opening_date"]
+                "opening_date": TRUIST_ACCOUNT["opening_date"],
             },
             "financial_summary": {
                 "total_balance": str(TRUIST_ACCOUNT["account_balance"]),
                 "credit_line": str(TRUIST_ACCOUNT["credit_line"]),
-                "total_capacity": str(TRUIST_ACCOUNT["account_balance"] + TRUIST_ACCOUNT["credit_line"]),
+                "total_capacity": str(
+                    TRUIST_ACCOUNT["account_balance"] + TRUIST_ACCOUNT["credit_line"]
+                ),
                 "currency": TRUIST_ACCOUNT["currency"],
                 "utilization": "100.0%",
-                "liquidity_status": "FULLY LIQUID"
+                "liquidity_status": "FULLY LIQUID",
             },
             "bank_details": {
                 "bank_name": TRUIST_ACCOUNT["bank_name"],
                 "account_number": TRUIST_ACCOUNT["account_number"],
                 "swift_code": TRUIST_ACCOUNT["swift_code"],
                 "routing_number": TRUIST_ACCOUNT["routing_number"],
-                "branch": TRUIST_ACCOUNT["branch"]
+                "branch": TRUIST_ACCOUNT["branch"],
             },
             "relationship_manager": TRUIST_ACCOUNT["relationship_manager"],
             "compliance_status": {
@@ -584,20 +666,22 @@ Verification URL:   https://verify.korenet.cloud/vault/{doc_data['certificate_id
                 "kyc": "VERIFIED",
                 "sanctions": "PASSED",
                 "insurance": "ACTIVE",
-                "regulatory": "COMPLIANT"
+                "regulatory": "COMPLIANT",
             },
-            "signatories": [{"name": s["name"], "role": s["role"]} for s in SIGNATORIES]
+            "signatories": [
+                {"name": s["name"], "role": s["role"]} for s in SIGNATORIES
+            ],
         }
-        
+
         content = self._generate_vault_summary_text(doc_data)
-        
+
         filename = f"truist_vault_summary_{self.timestamp.strftime('%Y%m%d_%H%M%S')}"
         self._save_document(filename, content, doc_data)
-        
+
         print(f"Document ID: {doc_data['document_id']}")
-        
+
         return doc_data
-    
+
     def _generate_vault_summary_text(self, doc_data: Dict[str, Any]) -> str:
         """Generate vault summary text content"""
         return f"""
@@ -672,13 +756,15 @@ AUTHORIZED SIGNATORIES
         print("\n" + "=" * 80)
         print("GENERATING BLACK SCREEN POF WITH SYSTEM LEDGER")
         print("=" * 80)
-        
+
         # Generate verification hashes
         vault_config_str = f"{TRUIST_ACCOUNT['vault_id']}-{self.timestamp.isoformat()}-{TRUIST_ACCOUNT['account_balance']}"
         tx_hash = hashlib.sha256(vault_config_str.encode()).hexdigest()
         merkle_root = hashlib.sha256(f"KORENET-{self.kore_id}".encode()).hexdigest()
-        blockchain_anchor = hashlib.sha256(f"ETH-{self.kore_id}".encode()).hexdigest()[:32]
-        
+        blockchain_anchor = hashlib.sha256(f"ETH-{self.kore_id}".encode()).hexdigest()[
+            :32
+        ]
+
         doc_data = {
             "document_type": "BLACK_SCREEN_POF_WITH_SYSTEM_LEDGER",
             "document_id": f"POF-TRUIST-{self.timestamp.strftime('%Y%m%d%H%M%S')}",
@@ -691,20 +777,22 @@ AUTHORIZED SIGNATORIES
                 "entity": COMPANY_NAME,
                 "vault_type": "CORPORATE TREASURY VAULT",
                 "security_level": "INSTITUTIONAL",
-                "status": "OPERATIONAL"
+                "status": "OPERATIONAL",
             },
             "financial_data": {
                 "usd_balance": str(TRUIST_ACCOUNT["account_balance"]),
                 "credit_line": str(TRUIST_ACCOUNT["credit_line"]),
-                "total_available": str(TRUIST_ACCOUNT["account_balance"] + TRUIST_ACCOUNT["credit_line"]),
+                "total_available": str(
+                    TRUIST_ACCOUNT["account_balance"] + TRUIST_ACCOUNT["credit_line"]
+                ),
                 "currency": "USD",
-                "backing": "100.0%"
+                "backing": "100.0%",
             },
             "bank_account": {
                 "bank_name": TRUIST_ACCOUNT["bank_name"],
                 "account_number": TRUIST_ACCOUNT["account_number"],
                 "swift_code": TRUIST_ACCOUNT["swift_code"],
-                "routing_number": TRUIST_ACCOUNT["routing_number"]
+                "routing_number": TRUIST_ACCOUNT["routing_number"],
             },
             "ledger_entries": [
                 {
@@ -713,7 +801,7 @@ AUTHORIZED SIGNATORIES
                     "description": "Treasury vault initialization",
                     "debit": "",
                     "credit": str(TRUIST_ACCOUNT["account_balance"]),
-                    "balance": str(TRUIST_ACCOUNT["account_balance"])
+                    "balance": str(TRUIST_ACCOUNT["account_balance"]),
                 },
                 {
                     "date": TRUIST_ACCOUNT["opening_date"],
@@ -721,13 +809,16 @@ AUTHORIZED SIGNATORIES
                     "description": "Credit line establishment",
                     "debit": "",
                     "credit": str(TRUIST_ACCOUNT["credit_line"]),
-                    "balance": str(TRUIST_ACCOUNT["account_balance"] + TRUIST_ACCOUNT["credit_line"])
-                }
+                    "balance": str(
+                        TRUIST_ACCOUNT["account_balance"]
+                        + TRUIST_ACCOUNT["credit_line"]
+                    ),
+                },
             ],
             "cryptographic_verification": {
                 "transaction_hash": tx_hash,
                 "merkle_root": merkle_root,
-                "blockchain_anchor": blockchain_anchor
+                "blockchain_anchor": blockchain_anchor,
             },
             "system_status": {
                 "korenet_api": "OPERATIONAL",
@@ -738,24 +829,26 @@ AUTHORIZED SIGNATORIES
                 "blockchain": "ANCHORED",
                 "ledger_system": "OPERATIONAL",
                 "backup_systems": "REDUNDANT",
-                "security_grid": "INSTITUTIONAL"
-            }
+                "security_grid": "INSTITUTIONAL",
+            },
         }
-        
+
         content = self._generate_black_screen_text(doc_data)
-        
-        filename = f"truist_black_screen_pof_ledger_{self.timestamp.strftime('%Y%m%d_%H%M%S')}"
+
+        filename = (
+            f"truist_black_screen_pof_ledger_{self.timestamp.strftime('%Y%m%d_%H%M%S')}"
+        )
         self._save_document(filename, content, doc_data)
-        
+
         # Also generate PNG if PIL is available
         if PIL_AVAILABLE:
             self._generate_black_screen_png(content, filename)
-        
+
         print(f"Document ID: {doc_data['document_id']}")
         print(f"Operation ID: {doc_data['operation_id']}")
-        
+
         return doc_data
-    
+
     def _generate_black_screen_text(self, doc_data: Dict[str, Any]) -> str:
         """Generate black screen terminal-style content"""
         vault = doc_data["vault_data"]
@@ -763,12 +856,12 @@ AUTHORIZED SIGNATORIES
         bank = doc_data["bank_account"]
         crypto = doc_data["cryptographic_verification"]
         status = doc_data["system_status"]
-        
+
         ledger_rows = ""
         for entry in doc_data["ledger_entries"]:
             ledger_rows += f"""
   {entry['date']:<12} {entry['reference']:<16} {entry['description']:<35} {entry['debit']:>20} {entry['credit']:>25} {entry['balance']:>25}"""
-        
+
         return f"""
 +==============================================================================================+
 |                                  KORENET ENTERPRISE SYSTEM                                   |
@@ -858,36 +951,36 @@ AUTHORIZED SIGNATORIES
         height = 1800
         background_color = (0, 0, 0)
         text_color = (0, 255, 0)
-        
+
         image = Image.new("RGB", (width, height), background_color)
         draw = ImageDraw.Draw(image)
-        
+
         try:
             font_paths = [
                 "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
                 "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf",
                 "/System/Library/Fonts/Monaco.ttf",
             ]
-            
+
             font = None
             for font_path in font_paths:
                 if os.path.exists(font_path):
                     font = ImageFont.truetype(font_path, 11)
                     break
-            
+
             if font is None:
                 font = ImageFont.load_default()
         except Exception:
             font = ImageFont.load_default()
-        
+
         lines = content.split("\n")
         y_offset = 10
         line_height = 14
-        
+
         for line in lines:
             draw.text((10, y_offset), line, fill=text_color, font=font)
             y_offset += line_height
-        
+
         png_path = OUTPUT_DIR / f"{filename}.png"
         image.save(str(png_path))
         print(f"Black screen PNG generated: {png_path}")
@@ -897,15 +990,19 @@ AUTHORIZED SIGNATORIES
         print("\n" + "=" * 80)
         print("GENERATING CALLABLE SURETY BOND (200% LLOYD'S, BINANCE REGISTERED)")
         print("=" * 80)
-        
+
         bond_amount = TRUIST_ACCOUNT["account_balance"] + TRUIST_ACCOUNT["credit_line"]
         insurance_coverage = bond_amount * Decimal("2.0")  # 200% coverage
-        
+
         bond_id = f"SSB-TRUIST-{self.timestamp.strftime('%Y%m%d%H%M%S')}"
-        lloyd_policy_id = f"LLOYDS-{self.timestamp.strftime('%Y%m%d')}-TRUIST-{int(bond_amount)}"
-        binance_registration_id = f"BINANCE-{self.timestamp.strftime('%Y%m%d')}-SSB-TRUIST"
+        lloyd_policy_id = (
+            f"LLOYDS-{self.timestamp.strftime('%Y%m%d')}-TRUIST-{int(bond_amount)}"
+        )
+        binance_registration_id = (
+            f"BINANCE-{self.timestamp.strftime('%Y%m%d')}-SSB-TRUIST"
+        )
         escrow_id = f"KESF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
-        
+
         doc_data = {
             "document_type": "CALLABLE_SURETY_BOND",
             "bond_id": bond_id,
@@ -917,9 +1014,11 @@ AUTHORIZED SIGNATORIES
                 "face_value": str(bond_amount),
                 "currency": "USD",
                 "issue_date": self.timestamp.isoformat(),
-                "maturity_date": (self.timestamp + timedelta(days=3650)).isoformat(),  # 10 years
+                "maturity_date": (
+                    self.timestamp + timedelta(days=3650)
+                ).isoformat(),  # 10 years
                 "callable_status": "IMMEDIATELY_CALLABLE",
-                "settlement_terms": "T+0"
+                "settlement_terms": "T+0",
             },
             "issuer": {
                 "entity_name": COMPANY_NAME,
@@ -928,12 +1027,12 @@ AUTHORIZED SIGNATORIES
                 "treasury_name": "KoreNet Sovereign Treasury",
                 "backing_vault": TRUIST_ACCOUNT["vault_id"],
                 "vault_capacity": format_currency(bond_amount),
-                "sovereign_authority": "Kore Society Sovereign DAO Cooperative"
+                "sovereign_authority": "Kore Society Sovereign DAO Cooperative",
             },
             "beneficiary": {
                 "name": COMPANY_NAME,
                 "registration": COMPANY_REG_NO,
-                "address": "South Africa"
+                "address": "South Africa",
             },
             "lloyd_insurance": {
                 "policy_id": lloyd_policy_id,
@@ -949,10 +1048,12 @@ AUTHORIZED SIGNATORIES
                 "claims_handling": "24_7_GLOBAL_COVERAGE",
                 "underwriter": "Lloyd's of London (Syndicate #4472)",
                 "policy_effective_date": self.timestamp.isoformat(),
-                "policy_expiry_date": (self.timestamp + timedelta(days=3650)).isoformat(),
+                "policy_expiry_date": (
+                    self.timestamp + timedelta(days=3650)
+                ).isoformat(),
                 "contact_name": "James Whitmore",
                 "contact_email": "claims@lloyds.com",
-                "contact_phone": "+44 20 7327 1000"
+                "contact_phone": "+44 20 7327 1000",
             },
             "binance_registration": {
                 "registration_id": binance_registration_id,
@@ -971,7 +1072,7 @@ AUTHORIZED SIGNATORIES
                 "custody_type": "BINANCE_INSTITUTIONAL_CUSTODY",
                 "trading_enabled": False,
                 "callable_enabled": True,
-                "callable_interface": "BINANCE_INSTITUTIONAL_API"
+                "callable_interface": "BINANCE_INSTITUTIONAL_API",
             },
             "escrow": {
                 "escrow_id": escrow_id,
@@ -979,44 +1080,61 @@ AUTHORIZED SIGNATORIES
                 "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
                 "settlement_policy": "T+0 subject to bank confirmation",
                 "required_signers": [s["name"] for s in SIGNATORIES],
-                "signers_count": 4
+                "signers_count": 4,
             },
             "callable_mechanism": {
                 "submission_email": "bryan@korenet.cloud",
                 "required_documents": ["Invoice", "Bond Certificate"],
                 "execution_timeline": "IMMEDIATE (T+0)",
                 "settlement_method": "SWIFT/Wire Transfer",
-                "callable_status": "IMMEDIATELY_CALLABLE"
+                "callable_status": "IMMEDIATELY_CALLABLE",
             },
             "sovereign_guarantee": {
                 "guarantor": "Kore Society Sovereign DAO Cooperative",
                 "guarantee_type": "FULL_FAITH_AND_CREDIT",
                 "backing_institution": "KoreNet Sovereign Treasury",
                 "backing_vault": f"{TRUIST_ACCOUNT['vault_id']} ({format_currency(bond_amount)} capacity)",
-                "credit_rating": "AAA (KoreNet Internal)"
+                "credit_rating": "AAA (KoreNet Internal)",
             },
-            "signatories": [{"name": s["name"], "role": s["role"], "signed": True, "timestamp": self.timestamp.isoformat()} for s in SIGNATORIES],
-            "certificate_hash": ""
+            "signatories": [
+                {
+                    "name": s["name"],
+                    "role": s["role"],
+                    "signed": True,
+                    "timestamp": self.timestamp.isoformat(),
+                }
+                for s in SIGNATORIES
+            ],
+            "certificate_hash": "",
         }
-        
+
         # Generate certificate hash
         doc_data["certificate_hash"] = generate_certificate_hash(doc_data)
-        doc_data["binance_registration"]["certificate_hash"] = doc_data["certificate_hash"]
-        doc_data["binance_registration"]["smart_contract_address"] = "0x" + doc_data["certificate_hash"][:40]
-        doc_data["binance_registration"]["transaction_hash"] = "0x" + hashlib.sha256(f"{doc_data['certificate_hash']}{self.timestamp.timestamp()}".encode()).hexdigest()
-        
+        doc_data["binance_registration"]["certificate_hash"] = doc_data[
+            "certificate_hash"
+        ]
+        doc_data["binance_registration"]["smart_contract_address"] = (
+            "0x" + doc_data["certificate_hash"][:40]
+        )
+        doc_data["binance_registration"]["transaction_hash"] = (
+            "0x"
+            + hashlib.sha256(
+                f"{doc_data['certificate_hash']}{self.timestamp.timestamp()}".encode()
+            ).hexdigest()
+        )
+
         content = self._generate_surety_bond_text(doc_data)
-        
+
         filename = f"truist_callable_surety_bond_lloyds_binance_{self.timestamp.strftime('%Y%m%d_%H%M%S')}"
         self._save_document(filename, content, doc_data)
-        
+
         print(f"Bond ID: {doc_data['bond_id']}")
         print(f"Face Value: {format_currency(bond_amount)}")
         print(f"Lloyd's Coverage: {format_currency(insurance_coverage)} (200%)")
         print(f"Binance Registration: {binance_registration_id}")
-        
+
         return doc_data
-    
+
     def _generate_surety_bond_text(self, doc_data: Dict[str, Any]) -> str:
         """Generate surety bond certificate text"""
         bond = doc_data["bond_details"]
@@ -1026,7 +1144,7 @@ AUTHORIZED SIGNATORIES
         escrow = doc_data["escrow"]
         callable_mech = doc_data["callable_mechanism"]
         guarantee = doc_data["sovereign_guarantee"]
-        
+
         return f"""
 ================================================================================
                       SOVEREIGN SURETY BOND CERTIFICATE
@@ -1146,7 +1264,7 @@ Verification URL:   https://verify.korenet.cloud/bond/{doc_data['bond_id']}
                     THIS BOND IS DIGITALLY SIGNED AND VERIFIED
                     IMMEDIATELY CALLABLE BY SUBMITTING INVOICE
                          AND BOND TO bryan@korenet.cloud
-                         
+
                          KORE COLLECTIVE PTY LTD - {COMPANY_REG_NO}
 ================================================================================
 """
@@ -1159,7 +1277,7 @@ Verification URL:   https://verify.korenet.cloud/bond/{doc_data['bond_id']}
             lines.append(f"  Timestamp: {self.timestamp.isoformat()}")
             lines.append("")
         return "\n".join(lines)
-    
+
     def _save_document(self, filename: str, content: str, data: Dict[str, Any]):
         """Save document as text and JSON"""
         # Save text file
@@ -1167,20 +1285,24 @@ Verification URL:   https://verify.korenet.cloud/bond/{doc_data['bond_id']}
         with open(txt_path, "w") as f:
             f.write(content)
         print(f"Saved: {txt_path}")
-        
+
         # Save JSON file
         json_path = OUTPUT_DIR / f"{filename}.json"
         with open(json_path, "w") as f:
             json.dump(data, f, indent=2, default=str)
         print(f"Saved: {json_path}")
-        
-        self.documents_generated.append({
-            "filename": filename,
-            "txt_path": str(txt_path),
-            "json_path": str(json_path),
-            "document_type": data.get("document_type", data.get("certificate_type", "UNKNOWN"))
-        })
-    
+
+        self.documents_generated.append(
+            {
+                "filename": filename,
+                "txt_path": str(txt_path),
+                "json_path": str(json_path),
+                "document_type": data.get(
+                    "document_type", data.get("certificate_type", "UNKNOWN")
+                ),
+            }
+        )
+
     def run(self) -> Dict[str, Any]:
         """Execute complete documentation generation"""
         print("\n" + "=" * 80)
@@ -1192,7 +1314,7 @@ Verification URL:   https://verify.korenet.cloud/bond/{doc_data['bond_id']}
         print(f"Registration: {COMPANY_REG_NO}")
         print(f"Vault: {TRUIST_ACCOUNT['vault_id']}")
         print(f"Account: {TRUIST_ACCOUNT['account_number']}")
-        
+
         # Generate all documents
         funds_conf = self.generate_funds_confirmation_clearance()
         truist_cert = self.generate_truist_vault_certificate()
@@ -1200,7 +1322,7 @@ Verification URL:   https://verify.korenet.cloud/bond/{doc_data['bond_id']}
         vault_summary = self.generate_vault_summary()
         black_screen = self.generate_black_screen_pof_ledger()
         surety_bond = self.generate_callable_surety_bond()
-        
+
         # Generate manifest
         manifest = {
             "run_id": self.run_id,
@@ -1208,23 +1330,28 @@ Verification URL:   https://verify.korenet.cloud/bond/{doc_data['bond_id']}
             "entity": {
                 "name": COMPANY_NAME,
                 "registration": COMPANY_REG_NO,
-                "country": COMPANY_COUNTRY
+                "country": COMPANY_COUNTRY,
             },
             "vault": {
                 "vault_id": TRUIST_ACCOUNT["vault_id"],
                 "bank": TRUIST_ACCOUNT["bank_name"],
                 "account_number": TRUIST_ACCOUNT["account_number"],
                 "balance": str(TRUIST_ACCOUNT["account_balance"]),
-                "credit_line": str(TRUIST_ACCOUNT["credit_line"])
+                "credit_line": str(TRUIST_ACCOUNT["credit_line"]),
             },
             "documents_generated": self.documents_generated,
-            "signatories": [{"name": s["name"], "role": s["role"]} for s in SIGNATORIES]
+            "signatories": [
+                {"name": s["name"], "role": s["role"]} for s in SIGNATORIES
+            ],
         }
-        
-        manifest_path = OUTPUT_DIR / f"truist_documentation_pack_manifest_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.json"
+
+        manifest_path = (
+            OUTPUT_DIR
+            / f"truist_documentation_pack_manifest_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.json"
+        )
         with open(manifest_path, "w") as f:
             json.dump(manifest, f, indent=2, default=str)
-        
+
         print("\n" + "=" * 80)
         print("DOCUMENTATION PACK GENERATION COMPLETE")
         print("=" * 80)
@@ -1233,7 +1360,7 @@ Verification URL:   https://verify.korenet.cloud/bond/{doc_data['bond_id']}
         print(f"Output Directory: {OUTPUT_DIR}")
         print(f"Manifest: {manifest_path}")
         print("=" * 80)
-        
+
         return manifest
 
 
@@ -1241,11 +1368,11 @@ def main():
     """Main entry point"""
     generator = TruistVaultDocumentationGenerator()
     manifest = generator.run()
-    
+
     print("\n\nGenerated Documents:")
     for doc in manifest["documents_generated"]:
         print(f"  - {doc['document_type']}: {doc['filename']}")
-    
+
     return 0
 
 

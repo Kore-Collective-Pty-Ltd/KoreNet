@@ -327,9 +327,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate production UETR - full 36 character format without hyphens"""
-    raw_uuid = str(uuid.uuid4()).replace("-", "")
-    return raw_uuid  # 32 characters, no hyphens
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_trn() -> str:

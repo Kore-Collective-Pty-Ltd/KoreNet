@@ -34,17 +34,17 @@ Author: Devin AI
 Date: 2026-03-09
 """
 
-import os
-import uuid
 import hashlib
 import hmac
-import time
 import json
 import logging
+import os
 import subprocess
+import time
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, Tuple
 from pathlib import Path
+from typing import Any, Dict, Optional, Tuple
 
 try:
     import requests
@@ -57,19 +57,19 @@ except ImportError:
     REQUESTS_AVAILABLE = False
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
     )
-    from reportlab.lib.enums import TA_CENTER
 
     REPORTLAB_AVAILABLE = True
 except ImportError:
@@ -435,9 +435,8 @@ def generate_kore_id(entity_type: str = "iban_retrieval") -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR in standard UUID format with dashes"""
-    raw = uuid.uuid4()
-    return str(raw).upper()
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 # =============================================================================

@@ -165,7 +165,7 @@ def generate_koreid() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -176,9 +176,7 @@ def generate_trn() -> str:
 
 def get_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or default"""
-    key = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
+    key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
     if not key:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
     if key:

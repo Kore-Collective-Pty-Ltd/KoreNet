@@ -105,8 +105,8 @@ SIGNATORIES = [
 OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/FNB_Treasury_10K_ZAR_BW_Maiden"
 
 
-def generate_uetr():
-    """Generate a SWIFT UETR (Unique End-to-End Transaction Reference)"""
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

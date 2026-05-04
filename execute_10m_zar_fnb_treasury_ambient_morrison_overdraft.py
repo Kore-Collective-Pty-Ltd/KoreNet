@@ -3,7 +3,7 @@
 Execute 10M ZAR Payment from FNB Treasury to Ambient Morrison Overdraft
 ========================================================================
 
-Production script to execute ZAR 10,000,000 T+0 courtesy deposit from 
+Production script to execute ZAR 10,000,000 T+0 courtesy deposit from
 Kore Collective FNB Treasury to Ambient Morrison Connect FNB overdraft account.
 
 Purpose: Courtesy deposit to make the overdraft available on CoreLedger OmniVision UV
@@ -116,9 +116,7 @@ if not LICK_HMAC_SECRET:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
 # JWT Configuration
-JWT_SECRET = os.getenv(
-    "KORENET_JWT_SECRET", os.environ["JWT_SECRET"]
-)
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.environ["JWT_SECRET"])
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -523,7 +521,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

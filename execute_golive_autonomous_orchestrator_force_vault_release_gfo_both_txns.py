@@ -8,7 +8,7 @@ on BOTH 4M ZAR transactions from Standard Bank Treasury to Capiteus Pty Ltd.
 
 AUTONOMOUS GO-LIVE MODE:
 - Sentinel: ARMED AND ACTIVE
-- GBCC: ARMED AND ACTIVE  
+- GBCC: ARMED AND ACTIVE
 - KORS: ARMED AND ACTIVE
 - GlobalAutonomyState: ACTIVE
 
@@ -94,9 +94,7 @@ LICK_HMAC_SECRET = os.getenv(
 )
 if not LICK_HMAC_SECRET:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
-JWT_SECRET = os.getenv(
-    "KORENET_JWT_SECRET", os.environ["JWT_SECRET"]
-)
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.environ["JWT_SECRET"])
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -321,6 +319,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

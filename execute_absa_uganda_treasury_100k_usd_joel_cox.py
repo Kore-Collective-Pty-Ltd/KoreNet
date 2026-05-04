@@ -182,7 +182,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -264,9 +264,7 @@ def amount_to_words(amount: float) -> str:
 
 def get_lick_headers(body_dict: Dict) -> Dict[str, str]:
     """Generate LICK HMAC authentication headers"""
-    lick_secret = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
+    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
     if not lick_secret:
         lick_secret = os.environ["JWT_SECRET"]
 

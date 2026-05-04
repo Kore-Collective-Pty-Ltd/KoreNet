@@ -383,9 +383,10 @@ class UBSTreasury2x250MEurQuantumCapitalExecutor:
         logger.info("Initializing authentication credentials...")
 
         jwt_secret = os.environ["JWT_SECRET"]
-        lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        ) or os.environ["JWT_SECRET"]
+        lick_key = (
+            os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
+            or os.environ["JWT_SECRET"]
+        )
         if not lick_key:
             lick_key = os.environ["JWT_SECRET"]
 
@@ -466,14 +467,15 @@ class UBSTreasury2x250MEurQuantumCapitalExecutor:
             "Production enforcement: JWT_SECRET env var is required. "
             "No fallback JWT generation allowed in production."
         )
+
     def generate_kore_id(self) -> str:
         timestamp = datetime.now(timezone.utc).strftime("%d%m%y%S")
         random_part = uuid.uuid4().hex[:8].upper()
         return f"KORE-TXN-{timestamp}/{random_part[:4]}-{random_part[4:8]}"
 
     def generate_uetr(self) -> str:
-        raw_uuid = str(uuid.uuid4()).replace("-", "").upper()
-        return raw_uuid[:36]
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+        return str(uuid.uuid4())
 
     def generate_trn(self, transfer_num: int) -> str:
         return (

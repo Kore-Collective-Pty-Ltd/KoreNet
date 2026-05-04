@@ -97,8 +97,9 @@ def generate_kore_id():
     return f"{date_part}/{uuid_part[:8]}-{uuid_part[8:12]}-{uuid_part[12:16]}-{uuid_part[16:20]}"
 
 
-def generate_uetr():
-    return str(uuid.uuid4()).replace("-", "")
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_trn(currency):
