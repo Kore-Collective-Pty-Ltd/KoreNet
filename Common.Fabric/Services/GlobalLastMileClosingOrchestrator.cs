@@ -1129,40 +1129,40 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<List<string>> GetAllActiveVaultIdsAsync(CancellationToken ct)
         {
-            
+
             // Return comprehensive list of vault types
             var vaultIds = new List<string>();
-            
+
             // Institutional vaults
             for (int i = 1; i <= 10; i++)
             {
-                vaultIds.Add($"VAULT-INST-{i:D4}");
+                vaultIds.Add($"VAULT-INST-{i:D4}-KORE");
             }
-            
+
             // Sovereign vaults
             foreach (var jurisdiction in SUPPORTED_JURISDICTIONS)
             {
-                vaultIds.Add($"VAULT-SOV-{jurisdiction}");
+                vaultIds.Add($"VAULT-SOV-{jurisdiction}-KORE");
             }
-            
+
             // Exchange vaults
-            vaultIds.AddRange(new[] { "VAULT-EXC-BINANCE", "VAULT-EXC-COINBASE", "VAULT-EXC-KRAKEN" });
-            
+            vaultIds.AddRange(new[] { "VAULT-EXC-BINANCE-KORE", "VAULT-EXC-COINBASE-KORE", "VAULT-EXC-KRAKEN-KORE" });
+
             // Crypto wallets
-            vaultIds.AddRange(new[] { "WALLET-BTC-001", "WALLET-ETH-001", "WALLET-USDT-001", "WALLET-USDC-001" });
-            
+            vaultIds.AddRange(new[] { "WALLET-BTC-001-KORE", "WALLET-ETH-001-KORE", "WALLET-USDT-001-KORE", "WALLET-USDC-001-KORE" });
+
             // Fiat wallets
-            vaultIds.AddRange(new[] { "WALLET-USD-001", "WALLET-EUR-001", "WALLET-ZAR-001", "WALLET-CNY-001" });
-            
+            vaultIds.AddRange(new[] { "WALLET-USD-001-KORE", "WALLET-EUR-001-KORE", "WALLET-ZAR-001-KORE", "WALLET-CNY-001-KORE" });
+
             // Special preservation vaults
-            vaultIds.AddRange(new[] { "VAULT-BOC-20B", "VAULT-INVESTEC-20B", "VAULT-BOC-CBDC", "VAULT-BOC-INST" });
-            
+            vaultIds.AddRange(new[] { "VAULT-BOC-20B-KORE", "VAULT-INVESTEC-20B-KORE", "VAULT-BOC-CBDC-KORE", "VAULT-BOC-INST-KORE" });
+
             return vaultIds;
         }
 
         private async Task<List<EscrowInfo>> GetActiveEscrowsForClosingAsync(CancellationToken ct)
         {
-            
+
             var escrows = new List<EscrowInfo>();
 
             // Add preservation accounts
@@ -1248,7 +1248,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<string> GenerateTamperLockAnchorAsync(EscrowConclusionResult result, CancellationToken ct)
         {
-            
+
 
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var message = $"TAMPER_LOCK:{result.ConclusionId}:{result.TotalConcluded}:{result.TotalPreserved}:{timestamp}";
@@ -1286,7 +1286,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             CancellationToken ct)
         {
 
-            
+
             return new JurisdictionClosingVisibility
             {
                 Jurisdiction = jurisdiction,
@@ -1298,7 +1298,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<List<VaultClosingVisibility>> GetVaultClosingVisibilityAsync(CancellationToken ct)
         {
-            
+
             var vaults = new List<VaultClosingVisibility>();
 
             for (int i = 0; i < 10; i++)
@@ -1317,7 +1317,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<List<EscrowClosingVisibility>> GetEscrowClosingVisibilityAsync(CancellationToken ct)
         {
-            
+
 
             var escrows = new List<EscrowClosingVisibility>();
 
@@ -1340,7 +1340,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             string jurisdiction,
             CancellationToken ct)
         {
-            
+
 
             return new JurisdictionClosingMetric
             {
@@ -1354,7 +1354,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<VaultDocumentSection> GenerateTransactionCoreSection(string vaultId, CancellationToken ct)
         {
-            
+
             return new VaultDocumentSection
             {
                 SectionName = "Transaction Core",
@@ -1367,7 +1367,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<VaultDocumentSection> GenerateMessagingEvidenceSection(string vaultId, CancellationToken ct)
         {
-            
+
             return new VaultDocumentSection
             {
                 SectionName = "Messaging Evidence",
@@ -1380,7 +1380,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<VaultDocumentSection> GenerateVaultEvidenceSection(string vaultId, CancellationToken ct)
         {
-            
+
             return new VaultDocumentSection
             {
                 SectionName = "Vault Evidence",
@@ -1393,7 +1393,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<VaultDocumentSection> GenerateComplianceApprovalsSection(string vaultId, CancellationToken ct)
         {
-            
+
             return new VaultDocumentSection
             {
                 SectionName = "Compliance & Approvals",
@@ -1406,7 +1406,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<VaultDocumentSection> GenerateLedgerNotificationsSection(string vaultId, CancellationToken ct)
         {
-            
+
             return new VaultDocumentSection
             {
                 SectionName = "Ledger & Notifications",
@@ -1419,7 +1419,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<VaultDocumentSection> GenerateTracesSection(string vaultId, CancellationToken ct)
         {
-            
+
             return new VaultDocumentSection
             {
                 SectionName = "Traces",
@@ -1432,7 +1432,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<VaultDocumentSection> GenerateConfirmationsSection(string vaultId, CancellationToken ct)
         {
-            
+
             return new VaultDocumentSection
             {
                 SectionName = "Confirmations",
@@ -1445,7 +1445,7 @@ var conclusionId = $"CONCL-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
         private async Task<VaultDocumentSection> GenerateAssuranceAnchorsSection(string vaultId, CancellationToken ct)
         {
-            
+
             return new VaultDocumentSection
             {
                 SectionName = "Assurance & Anchors",

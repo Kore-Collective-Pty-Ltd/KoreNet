@@ -98,8 +98,8 @@ namespace KoreNet.API.Controllers
                 var request = new GlobalPaymentRequest
                 {
                     PaymentId = operationId,
-                    SourceAccount = "VAULT-TREASURY-001",
-                    DestinationAccount = "VAULT-ESCROW-001",
+                    SourceAccount = "VAULT-TREASURY-001-KORE",
+                    DestinationAccount = "VAULT-ESCROW-001-KORE",
                     Amount = 0,
                     Currency = "USD",
                     Purpose = "Auto-scheduled payment with escrow",
