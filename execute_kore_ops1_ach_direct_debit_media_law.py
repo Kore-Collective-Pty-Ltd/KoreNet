@@ -62,9 +62,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 CORELEDGER_API_URL = f"{API_BASE_URL}/api/v1/coreledger"
 WF_ACH_API_URL = "https://api.wellsfargo.com/ach/v2/payments/direct-debits"
 WF_ACH_API_KEY = os.getenv("WELLSFARGO_ACH_API_KEY")
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
 BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 MTLS_CERT_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_CERT")
 MTLS_KEY_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_KEY")
@@ -238,6 +236,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

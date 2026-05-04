@@ -84,8 +84,8 @@ def generate_trn():
     return f"PAY-{date_part}-{sequence}"
 
 
-def generate_uetr():
-    """Generate UETR (UUID format for SWIFT GPI)"""
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

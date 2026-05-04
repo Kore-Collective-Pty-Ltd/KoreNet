@@ -262,7 +262,8 @@ OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/output/pay_pack_v777"
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 
-def generate_uetr():
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

@@ -39,8 +39,8 @@ def generate_lick_signature(payload: str, context: str) -> Dict[str, Any]:
 
 
 def generate_uetr() -> str:
-    """Generate SWIFT UETR"""
-    return uuid.uuid4().hex.upper()
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_kore_id(prefix: str = "KORE") -> str:

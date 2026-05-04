@@ -164,6 +164,7 @@ SIGNATORIES = [
     },
 ]
 
+
 class GladiusForensicReportGenerator:
     """
     Deep Forensic Report Generator for GLADIUS SA Payments
@@ -291,7 +292,7 @@ class GladiusForensicReportGenerator:
         return f"KORE-FORENSIC-{timestamp}/{random_part[:4]}-{random_part[4:8]}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR (Unique End-to-End Transaction Reference)"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def analyze_payment(self, payment: Dict[str, Any]) -> Dict[str, Any]:
@@ -434,7 +435,7 @@ FUND FLOW TRACE (Level {level}):
     Timestamp: {self.timestamp.strftime('%Y-%m-%dT%H:%M:%S')}Z
     Status: POSTED
     Ledger Reference: DR-{uuid.uuid4().hex[:8].upper()}
-    
+
   CREDIT ENTRY:
     Account: {GLADIUS_BENEFICIARY['iban']}
     Beneficiary: {GLADIUS_BENEFICIARY['name']}
@@ -495,7 +496,7 @@ ORIGINATOR LEDGER ENTRY:
   Narrative: Payment to {GLADIUS_BENEFICIARY['name']}
   GL Code: 1001-TREASURY-OUTFLOW
   Cost Center: CC-INTERNATIONAL-TRANSFERS
-  
+
 BENEFICIARY LEDGER ENTRY:
   Bank: {GLADIUS_BENEFICIARY['bank_name']}
   SWIFT: {GLADIUS_BENEFICIARY['swift_code']}
@@ -508,27 +509,27 @@ BENEFICIARY LEDGER ENTRY:
   Reference: {analysis['trn']}
   Narrative: Receipt from {payment['source_bank']}
   GL Code: 2001-CURRENT-ACCOUNT-INFLOW
-  
+
 INTERMEDIARY PROCESSING (Level {level}):
   Correspondent Bank: SWIFT Network Hub
   Processing Time: {45 + level * 15}ms
   Compliance Checks: {3 + level} gates passed
   FX Applied: NO (Same Currency)
   Charges: OUR (Sender Bears All)
-  
+
 RECONCILIATION STATUS:
   Source Balance Before: [VERIFIED]
   Source Balance After: [VERIFIED - REDUCED BY {payment['amount']:,.2f}]
   Target Balance Before: [VERIFIED]
   Target Balance After: [VERIFIED - INCREASED BY {payment['amount']:,.2f}]
   Net Position: ZERO (Balanced)
-  
+
 AUDIT TRAIL:
   Created By: KoreNet Settlement Engine
   Approved By: Multi-Signatory Authorization
   Posted By: Automated STP Processing
   Verified By: Reconciliation Engine
-  
+
 STATUS: DEEP_LEDGER_TRACE_COMPLETE_LEVEL_{level}
 Ledger Hash: {hashlib.sha256(f'{trace_id}{level}deep'.encode()).hexdigest()[:40]}
 """
@@ -1537,11 +1538,11 @@ STATUS: PROCESSING COMPLETED
         # Executive Summary
         story.append(Paragraph("1. EXECUTIVE SUMMARY", self.styles["KoreHeader"]))
         exec_summary = f"""
-        This deep forensic report provides comprehensive analysis of all payments made to GLADIUS SA 
-        through the KoreNet financial infrastructure. The analysis covers {len(GLADIUS_PAYMENTS)} payments 
-        totaling USD {self.total_amount:,.2f}, including complete trace analysis at all levels, 
+        This deep forensic report provides comprehensive analysis of all payments made to GLADIUS SA
+        through the KoreNet financial infrastructure. The analysis covers {len(GLADIUS_PAYMENTS)} payments
+        totaling USD {self.total_amount:,.2f}, including complete trace analysis at all levels,
         SWIFT message reconstruction, ledger verification, and compliance documentation.
-        
+
         All payments have been verified as legitimate institutional transfers with proper authorization,
         compliance clearance, and settlement confirmation. The beneficiary GLADIUS SA has been verified
         as a legitimate Swiss corporate entity with proper KYC/AML documentation on file.
@@ -2270,14 +2271,14 @@ STATUS: PROCESSING COMPLETED
         story.append(Paragraph("8. DIGITAL NOTARIZATION", self.styles["KoreHeader"]))
 
         notarization_text = f"""
-        This forensic report has been digitally notarized and anchored to the blockchain for 
+        This forensic report has been digitally notarized and anchored to the blockchain for
         immutable record-keeping and verification purposes.
-        
+
         Report Hash: {self.audit_hash}
         Blockchain Anchor: 0x{hashlib.sha256(self.audit_hash.encode()).hexdigest()}
         Notarization Timestamp: {self.timestamp.isoformat()}Z
-        
-        This document is cryptographically signed and any modification will invalidate the 
+
+        This document is cryptographically signed and any modification will invalidate the
         verification hash. The original document can be verified against the blockchain anchor.
         """
         story.append(Paragraph(notarization_text, self.styles["KoreNormal"]))
@@ -2410,6 +2411,7 @@ STATUS: PROCESSING COMPLETED
             "total_amount": self.total_amount,
         }
 
+
 def main():
     """Main entry point"""
     print("Initializing Gladius Deep Forensic Report Generator...")
@@ -2426,6 +2428,7 @@ def main():
     print(f"  Total Amount: USD {result['total_amount']:,.2f}")
 
     return result
+
 
 if __name__ == "__main__":
     main()

@@ -402,7 +402,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -1516,11 +1516,11 @@ class BarclaysTreasuryCoreledgerOrchestrator:
         elements.append(Paragraph("DIGITAL NOTARIZATION", styles["KoreHeader"]))
         notarization_text = f"""
         This document has been digitally notarized and blockchain anchored.
-        
+
         Document Hash: {self.blockchain_anchor[:32]}...
         Network: KoreNet Mainnet
         Timestamp: {datetime.now(timezone.utc).isoformat()}
-        
+
         Authorized Signatories:
         - BW Maiden Governor (Primary Authorizer)
         - General Benjii (Secondary Authorizer)
@@ -1938,7 +1938,7 @@ class BarclaysTreasuryCoreledgerOrchestrator:
   LEDGER:           CoreLedger
   LEDGER ID:        CL-BARCLAYS-TREASURY
   POSTING ID:       {self.coreledger_posting_id}
-  
+
   ENTRY TYPE:       CREDIT
   AMOUNT:           {TRANSFER_CURRENCY} {float(TRANSFER_AMOUNT):,.2f}
   VALUE DATE:       {timestamp.strftime('%Y-%m-%d')}
@@ -1952,12 +1952,12 @@ class BarclaysTreasuryCoreledgerOrchestrator:
 
   LEDGER:           KoreLedger
   LEDGER ID:        KL-BARCLAYS-TREASURY
-  
+
   ENTRY TYPE:       CREDIT
   AMOUNT:           {TRANSFER_CURRENCY} {float(TRANSFER_AMOUNT):,.2f}
   VALUE DATE:       {timestamp.strftime('%Y-%m-%d')}
   REFERENCE:        {self.trn}
-  
+
   SUBLEDGERS:
     - Treasury Subledger (KL-SUB-TREASURY): SYNCED
     - Capital Injection Subledger (KL-SUB-CAPITAL): SYNCED
@@ -2069,7 +2069,9 @@ class BarclaysTreasuryCoreledgerOrchestrator:
                 )
 
         if result.get("status", "") != "RETRIEVED":
-            raise RuntimeError("Open Banking statement retrieval failed; local statement generation is forbidden")
+            raise RuntimeError(
+                "Open Banking statement retrieval failed; local statement generation is forbidden"
+            )
 
         self.log_operation(
             "Pull Open Banking Statement",
@@ -2261,7 +2263,9 @@ class BarclaysTreasuryCoreledgerOrchestrator:
                 )
 
         if result.get("status", "") != "CONFIRMED":
-            raise RuntimeError("Account confirmation retrieval failed; local confirmation generation is forbidden")
+            raise RuntimeError(
+                "Account confirmation retrieval failed; local confirmation generation is forbidden"
+            )
 
         self.log_operation(
             "Account Confirmation",

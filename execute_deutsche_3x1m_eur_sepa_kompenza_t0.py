@@ -6,7 +6,7 @@ Standard Bank Treasury 3x €1M EUR PACS.008/009 MX Transfers to KOMPENZA A.S. -
 Executes 3 PACS.008/009 MX Credit Transfers of €1,000,000.00 each from Standard Bank
 Treasury Account to KOMPENZA A.S. across three Slovak banks:
 1. KOMPENZA A.S. - Tatra Banka - €1,000,000.00
-2. KOMPENZA A.S. - Slovenská Sporiteľňa - €1,000,000.00  
+2. KOMPENZA A.S. - Slovenská Sporiteľňa - €1,000,000.00
 3. KOMPENZA A.S. - CSOB - €1,000,000.00
 
 Total Amount: €3,000,000.00
@@ -20,7 +20,7 @@ Features:
 - Last Mile Closing with fund release
 - Comprehensive Final Pack PDF per transfer (locked-in template)
 - All LICK authentication variants
-- All UV visibility modes  
+- All UV visibility modes
 - MX (ISO 20022) message format
 - MT103 and PACS.008 generation
 - Digital notarization by 4 signatories
@@ -586,8 +586,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR (UUID format with dashes - SEARCHABLE, VISIBLE, CLAIMABLE for receiver)"""
-    return str(uuid.uuid4()).upper()
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_trn(bank_code: str) -> str:
