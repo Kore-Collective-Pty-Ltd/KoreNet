@@ -529,6 +529,7 @@ def generate_kore_id(prefix: str = "TXN") -> str:
 
 
 def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

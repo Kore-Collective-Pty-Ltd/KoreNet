@@ -31,39 +31,39 @@ Author: Devin AI
 Date: 2026-01-12
 """
 
-import os
-import sys
-import json
+import base64
 import hashlib
 import hmac
-import uuid
-import base64
-import time
+import json
 import logging
-from datetime import datetime, timezone
-from pathlib import Path
-from typing import Dict, Any, Optional, List, Tuple
-from decimal import Decimal
-from dataclasses import dataclass, field, asdict
+import os
+import sys
+import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+from decimal import Decimal
 from enum import Enum
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 # PDF Generation
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch, mm
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
     from reportlab.platypus import (
+        HRFlowable,
+        PageBreak,
+        Paragraph,
         SimpleDocTemplate,
+        Spacer,
         Table,
         TableStyle,
-        Paragraph,
-        Spacer,
-        PageBreak,
-        HRFlowable,
     )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
     PDF_AVAILABLE = True
 except ImportError:
@@ -377,7 +377,7 @@ def generate_all_lick_signatures(data: Dict[str, Any]) -> Dict[str, str]:
 
 
 def generate_uetr() -> str:
-    """Generate UUID v4 UETR for SWIFT GPI tracking"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

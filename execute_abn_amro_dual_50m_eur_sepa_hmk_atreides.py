@@ -192,9 +192,9 @@ def generate_kore_id():
     return f"KORE-TXN-{uuid_part}-{uuid.uuid4().hex[:4].upper()}"
 
 
-def generate_uetr():
-    """Return locked production UETR (36 characters - UUID v4 format)"""
-    return PRODUCTION_UETR
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_trn(payment_id: str):
@@ -204,9 +204,7 @@ def generate_trn(payment_id: str):
 
 def generate_lick_signature(body_json: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
-    lick_key = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
     if not lick_key:
         raise RuntimeError(
             "Production enforcement: lick_key is required. "
@@ -221,9 +219,7 @@ def generate_lick_signature(body_json: str, timestamp: str) -> str:
 
 def generate_all_lick_signatures(body_str: str, timestamp: str) -> dict:
     """Generate all LICK signature variants"""
-    _lick_key = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
+    _lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
     if not _lick_key:
         raise RuntimeError(
             "Production enforcement: _lick_key is required. "

@@ -45,23 +45,23 @@ Author: Devin AI
 Date: 2026-01-11
 """
 
+import asyncio
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
+import threading
 import time
 import uuid
-import hmac
-import hashlib
-import logging
-import asyncio
-import threading
-from datetime import datetime, timezone
-from typing import Dict, List, Any, Optional, Tuple
-from dataclasses import dataclass, field, asdict
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from functools import wraps
-from enum import Enum
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+from enum import Enum
+from functools import wraps
+from typing import Any, Dict, List, Optional, Tuple
 
 # Third-party imports
 import requests
@@ -871,8 +871,8 @@ def generate_kore_id(entity_type: str = "02") -> str:
 
 
 def generate_uetr() -> str:
-    """Generate Unique End-to-End Transaction Reference (UUID v4)"""
-    return str(uuid.uuid4()).lower()
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_isin(country: str = "ZA") -> str:
@@ -2181,8 +2181,8 @@ class SovereignTreasuryOrchestrator:
         # Generate PDF (if reportlab available)
         try:
             from reportlab.lib.pagesizes import letter
-            from reportlab.pdfgen import canvas
             from reportlab.lib.units import inch
+            from reportlab.pdfgen import canvas
 
             pdf_filename = f"sovereign_treasury_certificate_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
             c = canvas.Canvas(pdf_filename, pagesize=letter)

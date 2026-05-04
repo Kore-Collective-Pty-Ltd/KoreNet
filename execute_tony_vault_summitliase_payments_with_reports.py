@@ -412,7 +412,7 @@ class SummitliasePaymentOrchestrator:
         return f"{timestamp}/{random_part[:8]}-{random_part[8:12]}-{random_part[12:16]}-{uuid.uuid4().hex[:12]}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR (Unique End-to-End Transaction Reference)."""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_gpi_tracker_id(self) -> str:

@@ -164,9 +164,10 @@ class ABNAmroPiraeusGPIMT103Settlement:
             )
             self.jwt_token = jwt_bearer
             # Get LICK key from environment
-            lick_key = os.getenv(
-                "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-            ) or os.environ["JWT_SECRET"]
+            lick_key = (
+                os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
+                or os.environ["JWT_SECRET"]
+            )
             if not lick_key:
                 pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
             if lick_key:
@@ -179,10 +180,7 @@ class ABNAmroPiraeusGPIMT103Settlement:
         # Priority 2: Use JWT_SECRET to generate token
         jwt_secret = os.environ["JWT_SECRET"]
         lick_key = (
-            os.getenv(
-                "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-            )
-            or jwt_secret
+            os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]) or jwt_secret
         )
         if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
@@ -321,8 +319,8 @@ class ABNAmroPiraeusGPIMT103Settlement:
         return f"KORE-TXN-{timestamp}/{random_part[:4]}-{random_part[4:8]}"
 
     def generate_uetr(self) -> str:
-        """Return locked production UETR (36 characters - UUID v4 format)"""
-        return self.PRODUCTION_UETR
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+        return str(uuid.uuid4())
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""

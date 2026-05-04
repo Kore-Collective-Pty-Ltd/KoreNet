@@ -220,9 +220,7 @@ class BarclaysUKLCMNTATruistGPIMT103Settlement:
         logger.info("Initializing authentication credentials...")
 
         # Try environment variables first
-        hmac_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
+        hmac_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
         if not hmac_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         jwt_secret = os.getenv("JWT_API_KEY")
@@ -341,7 +339,7 @@ class BarclaysUKLCMNTATruistGPIMT103Settlement:
         return f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR (Unique End-to-End Transaction Reference)"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_lick_signature(self, data: str, variant: str = "standard") -> str:

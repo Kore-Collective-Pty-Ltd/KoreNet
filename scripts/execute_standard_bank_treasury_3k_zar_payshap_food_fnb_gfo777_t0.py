@@ -2993,8 +2993,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR — 36-char continuous alphanumeric, no hyphens."""
-    return uuid.uuid4().hex + uuid.uuid4().hex[:4]
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_uetr_dashed() -> str:
