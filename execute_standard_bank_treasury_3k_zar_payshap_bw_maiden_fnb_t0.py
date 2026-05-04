@@ -212,9 +212,7 @@ KORENET_PROD_TOKEN = os.getenv(
 LICK_HMAC_SECRET = os.getenv(
     "LICK__HmacKey", os.getenv("KORE_LICK_HMAC_KEY", os.getenv("LICK_HMAC_SECRET"))
 )
-JWT_SECRET = os.getenv(
-    "KORENET_JWT_SECRET", os.environ["JWT_SECRET"]
-)
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.environ["JWT_SECRET"])
 
 if not KORENET_PROD_TOKEN or not LICK_HMAC_SECRET:
     _fetch_credentials_from_keyvault()
@@ -499,8 +497,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference)."""
-    return str(uuid.uuid4()).upper()
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_blockchain_hash(data: str) -> str:

@@ -987,8 +987,8 @@ def generate_kore_id(entity_type: str = "treasury") -> str:
 
 
 def generate_uetr() -> str:
-    """Generate Unique End-to-End Transaction Reference"""
-    return str(uuid.uuid4()).lower()
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_isin(country_code: str = "ZA") -> str:

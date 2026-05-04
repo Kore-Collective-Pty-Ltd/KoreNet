@@ -7,12 +7,13 @@ Enhanced behavioral analysis with downstream propagation tracking
 import datetime
 import uuid
 from pathlib import Path
-from typing import Dict, Any
-from reportlab.lib.pagesizes import A4
+from typing import Any, Dict
+
 from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 
 def setup_styles():
@@ -64,8 +65,8 @@ def generate_kore_id():
     return f"{date_prefix}{type_code}/{type_code}{sequence}-{random_part[:4]}-{random_part[4:8]}-{random_part[8:12]}-{checksum}{random_part[12:16]}"
 
 
-def generate_uetr():
-    """Generate UETR for SWIFT MT103 field 121"""
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

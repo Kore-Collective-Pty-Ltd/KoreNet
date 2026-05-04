@@ -85,9 +85,7 @@ logger = logging.getLogger(__name__)
 # Configuration
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
-    os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    ),
+    os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]),
 )
 if not LICK_HMAC_SECRET:
     LICK_HMAC_SECRET = os.environ["JWT_SECRET"]
@@ -363,6 +361,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -472,21 +471,19 @@ class NavyFederalCreditLineOrchestrator:
                         logger.warning(
                             "Azure Service Principal not available, using fallback"
                         )
-                        self.hmac_key_bytes = (
-                            os.environ["JWT_SECRET"] or ""
-                        ).encode("utf-8")
+                        self.hmac_key_bytes = (os.environ["JWT_SECRET"] or "").encode(
+                            "utf-8"
+                        )
 
                 except Exception as vault_error:
                     logger.warning(
                         f"Azure Key Vault access failed: {vault_error}, using fallback"
                     )
-                    self.hmac_key_bytes = (
-                        os.environ["JWT_SECRET"] or ""
-                    ).encode("utf-8")
+                    self.hmac_key_bytes = (os.environ["JWT_SECRET"] or "").encode(
+                        "utf-8"
+                    )
             else:
-                self.hmac_key_bytes = (
-                    os.environ["JWT_SECRET"] or ""
-                ).encode("utf-8")
+                self.hmac_key_bytes = (os.environ["JWT_SECRET"] or "").encode("utf-8")
 
             self.production_token = os.getenv(
                 "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
@@ -511,9 +508,7 @@ class NavyFederalCreditLineOrchestrator:
         """Generate LICK HMAC-SHA256 signature for specified variant"""
         try:
             if not self.hmac_key_bytes:
-                self.hmac_key_bytes = (
-                    os.environ["JWT_SECRET"] or ""
-                ).encode("utf-8")
+                self.hmac_key_bytes = (os.environ["JWT_SECRET"] or "").encode("utf-8")
 
             timestamp = self._get_synchronized_timestamp()
 

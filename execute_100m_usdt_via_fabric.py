@@ -39,8 +39,8 @@ def generate_kore_id():
     return f"KORE-TXN-{timestamp}-{unique_id}"
 
 
-def generate_uetr():
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -83,9 +83,7 @@ def get_lick_hmac_key():
         print(f"Warning: Could not fetch LICK key from Key Vault: {e}")
 
     # Fallback to environment variable
-    return os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
+    return os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
 
 
 def execute_fabric_transfer():

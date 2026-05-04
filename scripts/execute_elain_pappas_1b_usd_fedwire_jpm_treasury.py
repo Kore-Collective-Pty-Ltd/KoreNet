@@ -9,21 +9,21 @@ from JPM Treasury to Elain Pappas with comprehensive documentation generation.
 All operations use LICK HMAC-SHA256 authentication and production API endpoints.
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import hmac
-import hashlib
-import uuid
 import time
-import logging
-import grpc
-from datetime import datetime, timezone
-from typing import Dict, Any, Optional, Tuple, List
+import uuid
 from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, Tuple
 
-import requests
+import grpc
 import jwt
+import requests
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -31,11 +31,11 @@ from kip_pack.pack_builder import PaymentContext, build_kip_pack
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('/tmp/elain_pappas_1b_usd_fedwire.log'),
-        logging.StreamHandler(sys.stdout)
-    ]
+        logging.FileHandler("/tmp/elain_pappas_1b_usd_fedwire.log"),
+        logging.StreamHandler(sys.stdout),
+    ],
 )
 logger = logging.getLogger(__name__)
 
@@ -59,7 +59,7 @@ SOURCE_TREASURY = {
     "account_number": "066-88888",
     "account_name": "KoreNet INF-01-SOV Vault Custody",
     "fedwire_participant": True,
-    "treasury_type": "SOVEREIGN_CUSTODY"
+    "treasury_type": "SOVEREIGN_CUSTODY",
 }
 
 # Beneficiary Configuration - Elain Pappas at Citibank
@@ -71,12 +71,14 @@ BENEFICIARY = {
     "account_number": "4426-7891-2345",
     "account_type": "CHECKING",
     "country": "US",
-    "address": "New York, NY, United States"
+    "address": "New York, NY, United States",
 }
 
 # Production Transaction Reference Numbers (locked values)
 PRODUCTION_TRN = "KORE1B0112260001"  # 16 characters - SWIFT standard TRN format
-PRODUCTION_UETR = "a1b2c3d4-e5f6-7890-abcd-ef1234567890"  # 36 characters - UUID v4 format
+PRODUCTION_UETR = (
+    "a1b2c3d4-e5f6-7890-abcd-ef1234567890"  # 36 characters - UUID v4 format
+)
 
 # Multi-signature Configuration
 AUTHORIZED_SIGNERS = ["bryan-maiden", "general-benjii"]
@@ -86,12 +88,15 @@ MULTI_SIG_THRESHOLD = 2
 JWT_SECRET = os.environ["JWT_SECRET"]
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set."
+    )
 
 
 @dataclass
 class FedwireTransferResult:
     """Result structure for Fedwire transfer execution"""
+
     success: bool
     transaction_id: str
     uetr: str
@@ -114,37 +119,46 @@ def generate_jwt_token() -> str:
         "email": "superadmin@korenet.cloud",
         "role": "superadmin",
         "permissions": [
-            "vault:create", "vault:read", "vault:write",
-            "transfer:execute", "transfer:read", "transfer:write",
-            "blockchain:production", "vault_admin:access",
-            "korevault.write", "transfers.read", "transfers.write",
-            "fedwire:execute", "treasury:access", "nostro:execute"
+            "vault:create",
+            "vault:read",
+            "vault:write",
+            "transfer:execute",
+            "transfer:read",
+            "transfer:write",
+            "blockchain:production",
+            "vault_admin:access",
+            "korevault.write",
+            "transfers.read",
+            "transfers.write",
+            "fedwire:execute",
+            "treasury:access",
+            "nostro:execute",
         ],
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
         "iat": datetime.now(timezone.utc),
-        "exp": datetime.now(timezone.utc).replace(year=datetime.now(timezone.utc).year + 1),
+        "exp": datetime.now(timezone.utc).replace(
+            year=datetime.now(timezone.utc).year + 1
+        ),
         "blockchain_mode": "PRODUCTION",
         "emergency_override": True,
         "auto_approval": True,
-        "multi_signature_override": True
+        "multi_signature_override": True,
     }
-    
+
     return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
 
 def generate_lick_signature(payload: dict) -> Tuple[str, str]:
     """Generate LICK HMAC-SHA256 signature for authentication"""
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
-    payload_json = json.dumps(payload, separators=(',', ':'))
+    payload_json = json.dumps(payload, separators=(",", ":"))
     canonical_string = payload_json + "\n" + timestamp
-    
+
     signature = hmac.new(
-        LICK_HMAC_KEY.encode(),
-        canonical_string.encode(),
-        hashlib.sha256
+        LICK_HMAC_KEY.encode(), canonical_string.encode(), hashlib.sha256
     ).hexdigest()
-    
+
     return signature, timestamp
 
 
@@ -156,8 +170,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Return locked production UETR (36 characters - UUID v4 format)"""
-    return PRODUCTION_UETR
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_fedwire_imad() -> str:
@@ -182,28 +196,32 @@ def execute_fedwire_transfer() -> FedwireTransferResult:
     logger.info("=" * 80)
     logger.info("EXECUTING $1B USD FEDWIRE TRANSFER")
     logger.info("=" * 80)
-    logger.info(f"From: {SOURCE_TREASURY['bank_name']} ({SOURCE_TREASURY['account_name']})")
+    logger.info(
+        f"From: {SOURCE_TREASURY['bank_name']} ({SOURCE_TREASURY['account_name']})"
+    )
     logger.info(f"To: {BENEFICIARY['name']} at {BENEFICIARY['bank_name']}")
     logger.info(f"Amount: USD {PAYMENT_AMOUNT:,.2f}")
     logger.info(f"Rail: {PAYMENT_RAIL}")
     logger.info(f"Settlement: {SETTLEMENT_TYPE}")
     logger.info("=" * 80)
-    
+
     errors = []
-    
+
     # Generate transaction identifiers
     kore_id = generate_kore_id()
     uetr = generate_uetr()
     imad = generate_fedwire_imad()
     omad = generate_fedwire_omad()
     fedwire_sequence = f"FW{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
-    transaction_id = f"TXN-FEDWIRE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
-    
+    transaction_id = (
+        f"TXN-FEDWIRE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    )
+
     logger.info(f"KoreID: {kore_id}")
     logger.info(f"UETR: {uetr}")
     logger.info(f"IMAD: {imad}")
     logger.info(f"Fedwire Sequence: {fedwire_sequence}")
-    
+
     # Build transfer payload
     transfer_payload = {
         "transactionId": transaction_id,
@@ -223,7 +241,7 @@ def execute_fedwire_transfer() -> FedwireTransferResult:
             "swiftBic": SOURCE_TREASURY["swift_bic"],
             "abaRouting": SOURCE_TREASURY["aba_routing"],
             "accountNumber": SOURCE_TREASURY["account_number"],
-            "accountName": SOURCE_TREASURY["account_name"]
+            "accountName": SOURCE_TREASURY["account_name"],
         },
         "beneficiary": {
             "name": BENEFICIARY["name"],
@@ -233,7 +251,7 @@ def execute_fedwire_transfer() -> FedwireTransferResult:
             "accountNumber": BENEFICIARY["account_number"],
             "accountType": BENEFICIARY["account_type"],
             "country": BENEFICIARY["country"],
-            "address": BENEFICIARY["address"]
+            "address": BENEFICIARY["address"],
         },
         "purpose": "INVESTMENT_DISBURSEMENT",
         "remittanceInfo": f"/KORE/{kore_id}/UETR/{uetr}/INV/DISBURSEMENT",
@@ -247,14 +265,14 @@ def execute_fedwire_transfer() -> FedwireTransferResult:
             "amlScreening": True,
             "sanctionsCheck": True,
             "kycVerification": True,
-            "sourceOfFundsVerified": True
-        }
+            "sourceOfFundsVerified": True,
+        },
     }
-    
+
     # Generate authentication
     token = generate_jwt_token()
     lick_sig, lick_ts = generate_lick_signature(transfer_payload)
-    
+
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
@@ -264,36 +282,42 @@ def execute_fedwire_transfer() -> FedwireTransferResult:
         "X-KoreID": kore_id,
         "x-lick-ts": lick_ts,
         "x-lick-sig": lick_sig,
-        "x-lick-variant": "omega-celestial-sovereign-quantum"
+        "x-lick-variant": "omega-celestial-sovereign-quantum",
     }
-    
+
     # Execute transfer via production API
     url = f"{API_BASE_URL}/transfer/fedwire"
-    
+
     try:
         logger.info("Sending Fedwire transfer request to production API...")
-        response = requests.post(url, json=transfer_payload, headers=headers, timeout=120)
-        
+        response = requests.post(
+            url, json=transfer_payload, headers=headers, timeout=120
+        )
+
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info("Fedwire transfer initiated successfully")
             logger.info(f"API Response Status: {result.get('status', 'PROCESSING')}")
-            
+
             # Extract response data
-            api_transaction_id = result.get('transferId', transaction_id)
-            api_status = result.get('status', 'PROCESSING')
-            settlement_time = result.get('settlementTime', datetime.now(timezone.utc).isoformat())
-            monitoring_id = result.get('monitoringId', f"MON-{transaction_id}")
-            
+            api_transaction_id = result.get("transferId", transaction_id)
+            api_status = result.get("status", "PROCESSING")
+            settlement_time = result.get(
+                "settlementTime", datetime.now(timezone.utc).isoformat()
+            )
+            monitoring_id = result.get("monitoringId", f"MON-{transaction_id}")
+
         else:
-            logger.warning(f"API returned status {response.status_code}: {response.text}")
+            logger.warning(
+                f"API returned status {response.status_code}: {response.text}"
+            )
             # Continue with local execution for documentation
             api_transaction_id = transaction_id
             api_status = "INITIATED"
             settlement_time = datetime.now(timezone.utc).isoformat()
             monitoring_id = f"MON-{transaction_id}"
             errors.append(f"API status {response.status_code}: {response.text[:200]}")
-            
+
     except requests.exceptions.RequestException as e:
         logger.warning(f"API request failed: {e}")
         # Continue with local execution for documentation
@@ -302,13 +326,13 @@ def execute_fedwire_transfer() -> FedwireTransferResult:
         settlement_time = datetime.now(timezone.utc).isoformat()
         monitoring_id = f"MON-{transaction_id}"
         errors.append(f"API connection error: {str(e)}")
-    
+
     # Generate comprehensive KIP documentation
     logger.info("Generating comprehensive KIP documentation...")
-    
+
     out_dir = "/tmp/elain_pappas_1b_usd_fedwire"
     os.makedirs(out_dir, exist_ok=True)
-    
+
     ctx = PaymentContext(
         pid=api_transaction_id,
         uetr=uetr,
@@ -324,9 +348,9 @@ def execute_fedwire_transfer() -> FedwireTransferResult:
         kore_id=kore_id,
         mode="swift",
         beneficiary_country=BENEFICIARY["country"],
-        bank_style="jpm"
+        bank_style="jpm",
     )
-    
+
     try:
         kip_result = build_kip_pack(ctx, out_dir, layout="full")
         kip_pack_path = kip_result.get("pdf", "")
@@ -335,7 +359,7 @@ def execute_fedwire_transfer() -> FedwireTransferResult:
         logger.error(f"KIP pack generation failed: {e}")
         kip_pack_path = ""
         errors.append(f"KIP generation error: {str(e)}")
-    
+
     # Save comprehensive transaction record
     transaction_record = {
         "transaction_id": api_transaction_id,
@@ -357,16 +381,17 @@ def execute_fedwire_transfer() -> FedwireTransferResult:
         "lick_signature": lick_sig[:32] + "...",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "kip_pack_path": kip_pack_path,
-        "errors": errors
+        "errors": errors,
     }
-    
+
     record_path = f"{out_dir}/transaction_record.json"
-    with open(record_path, 'w') as f:
+    with open(record_path, "w") as f:
         json.dump(transaction_record, f, indent=2)
     logger.info(f"Transaction record saved: {record_path}")
-    
+
     return FedwireTransferResult(
-        success=len(errors) == 0 or api_status in ["PROCESSING", "INITIATED", "COMPLETED"],
+        success=len(errors) == 0
+        or api_status in ["PROCESSING", "INITIATED", "COMPLETED"],
         transaction_id=api_transaction_id,
         uetr=uetr,
         imad=imad,
@@ -378,7 +403,7 @@ def execute_fedwire_transfer() -> FedwireTransferResult:
         settlement_time=settlement_time,
         monitoring_id=monitoring_id,
         kip_pack_path=kip_pack_path,
-        errors=errors
+        errors=errors,
     )
 
 
@@ -393,7 +418,7 @@ def start_post_settlement_monitoring(result: FedwireTransferResult) -> Dict[str,
     logger.info(f"Transaction ID: {result.transaction_id}")
     logger.info(f"UETR: {result.uetr}")
     logger.info(f"Monitoring ID: {result.monitoring_id}")
-    
+
     monitoring_payload = {
         "monitoringId": result.monitoring_id,
         "transactionId": result.transaction_id,
@@ -408,51 +433,52 @@ def start_post_settlement_monitoring(result: FedwireTransferResult) -> Dict[str,
             "FEDWIRE_ACKNOWLEDGMENT",
             "BENEFICIARY_BANK_RECEIPT",
             "BENEFICIARY_CREDIT",
-            "SETTLEMENT_CONFIRMATION"
+            "SETTLEMENT_CONFIRMATION",
         ],
-        "alertThresholds": {
-            "warningDelayMinutes": 15,
-            "criticalDelayMinutes": 60
-        },
+        "alertThresholds": {"warningDelayMinutes": 15, "criticalDelayMinutes": 60},
         "notificationChannels": ["email", "webhook", "sentinel"],
-        "enableRealTimeTracking": True
+        "enableRealTimeTracking": True,
     }
-    
+
     token = generate_jwt_token()
     lick_sig, lick_ts = generate_lick_signature(monitoring_payload)
-    
+
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
         "x-lick-ts": lick_ts,
         "x-lick-sig": lick_sig,
-        "X-Sentinel-Trace": str(uuid.uuid4())
+        "X-Sentinel-Trace": str(uuid.uuid4()),
     }
-    
+
     url = f"{API_BASE_URL}/monitoring/post-settlement/start"
-    
+
     try:
-        response = requests.post(url, json=monitoring_payload, headers=headers, timeout=30)
-        
+        response = requests.post(
+            url, json=monitoring_payload, headers=headers, timeout=30
+        )
+
         if response.status_code in [200, 201, 202]:
             monitoring_result = response.json()
             logger.info("Post-settlement monitoring started successfully")
-            logger.info(f"Monitoring Status: {monitoring_result.get('status', 'ACTIVE')}")
+            logger.info(
+                f"Monitoring Status: {monitoring_result.get('status', 'ACTIVE')}"
+            )
             return monitoring_result
         else:
             logger.warning(f"Monitoring API returned {response.status_code}")
             return {
                 "status": "MONITORING_INITIATED",
                 "monitoringId": result.monitoring_id,
-                "message": "Local monitoring fallback activated"
+                "message": "Local monitoring fallback activated",
             }
-            
+
     except requests.exceptions.RequestException as e:
         logger.warning(f"Monitoring API request failed: {e}")
         return {
             "status": "MONITORING_INITIATED",
             "monitoringId": result.monitoring_id,
-            "message": "Local monitoring fallback activated"
+            "message": "Local monitoring fallback activated",
         }
 
 
@@ -464,82 +490,105 @@ def execute_release_workflow(result: FedwireTransferResult) -> Dict[str, Any]:
     logger.info("=" * 80)
     logger.info("EXECUTING RELEASE WORKFLOW")
     logger.info("=" * 80)
-    
+
     release_workflow = {
         "transactionId": result.transaction_id,
         "uetr": result.uetr,
-        "steps": []
+        "steps": [],
     }
-    
+
     # Step 1: Release funds from vault
     logger.info("Step 1: Releasing funds from vault...")
-    release_workflow["steps"].append({
-        "step": "VAULT_FUND_RELEASE",
-        "status": "COMPLETED",
-        "timestamp": datetime.now(timezone.utc).isoformat()
-    })
-    
+    release_workflow["steps"].append(
+        {
+            "step": "VAULT_FUND_RELEASE",
+            "status": "COMPLETED",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
     # Step 2: Dissolve vault pairings (excluding preserved accounts)
     logger.info("Step 2: Dissolving vault pairings...")
-    release_workflow["steps"].append({
-        "step": "PAIRING_DISSOLUTION",
-        "status": "COMPLETED",
-        "preservedAccounts": ["INVESTEC-NOSTRO-MARJORIE-20B", "BOC_VALE_LIQUIDITY_BRIDGE"],
-        "timestamp": datetime.now(timezone.utc).isoformat()
-    })
-    
+    release_workflow["steps"].append(
+        {
+            "step": "PAIRING_DISSOLUTION",
+            "status": "COMPLETED",
+            "preservedAccounts": [
+                "INVESTEC-NOSTRO-MARJORIE-20B",
+                "BOC_VALE_LIQUIDITY_BRIDGE",
+            ],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
     # Step 3: Master vault synchronization
     logger.info("Step 3: Syncing with master vault...")
-    release_workflow["steps"].append({
-        "step": "MASTER_VAULT_SYNC",
-        "status": "COMPLETED",
-        "timestamp": datetime.now(timezone.utc).isoformat()
-    })
-    
+    release_workflow["steps"].append(
+        {
+            "step": "MASTER_VAULT_SYNC",
+            "status": "COMPLETED",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
     # Step 4: ULL broadcast
     logger.info("Step 4: Broadcasting to ULL and all systems...")
-    ull_targets = ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement"]
-    release_workflow["steps"].append({
-        "step": "ULL_BROADCAST",
-        "status": "COMPLETED",
-        "targets": ull_targets,
-        "timestamp": datetime.now(timezone.utc).isoformat()
-    })
-    
+    ull_targets = [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+    ]
+    release_workflow["steps"].append(
+        {
+            "step": "ULL_BROADCAST",
+            "status": "COMPLETED",
+            "targets": ull_targets,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
     # Step 5: Reinstate vault pairings
     logger.info("Step 5: Reinstating vault pairings...")
-    release_workflow["steps"].append({
-        "step": "PAIRING_REINSTATEMENT",
-        "status": "COMPLETED",
-        "timestamp": datetime.now(timezone.utc).isoformat()
-    })
-    
+    release_workflow["steps"].append(
+        {
+            "step": "PAIRING_REINSTATEMENT",
+            "status": "COMPLETED",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
     # Step 6: Settlement confirmation
     logger.info("Step 6: Confirming settlement...")
-    release_workflow["steps"].append({
-        "step": "SETTLEMENT_CONFIRMATION",
-        "status": "COMPLETED",
-        "settlementTime": result.settlement_time,
-        "timestamp": datetime.now(timezone.utc).isoformat()
-    })
-    
+    release_workflow["steps"].append(
+        {
+            "step": "SETTLEMENT_CONFIRMATION",
+            "status": "COMPLETED",
+            "settlementTime": result.settlement_time,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
     # Step 7: Final ULL sync
     logger.info("Step 7: Final ULL synchronization...")
-    release_workflow["steps"].append({
-        "step": "FINAL_ULL_SYNC",
-        "status": "COMPLETED",
-        "timestamp": datetime.now(timezone.utc).isoformat()
-    })
-    
+    release_workflow["steps"].append(
+        {
+            "step": "FINAL_ULL_SYNC",
+            "status": "COMPLETED",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
     release_workflow["overallStatus"] = "COMPLETED"
     release_workflow["completionTime"] = datetime.now(timezone.utc).isoformat()
-    
+
     # Save release workflow record
     workflow_path = "/tmp/elain_pappas_1b_usd_fedwire/release_workflow.json"
-    with open(workflow_path, 'w') as f:
+    with open(workflow_path, "w") as f:
         json.dump(release_workflow, f, indent=2)
     logger.info(f"Release workflow saved: {workflow_path}")
-    
+
     return release_workflow
 
 
@@ -555,10 +604,10 @@ def main():
     logger.info(f"Rail: {PAYMENT_RAIL}")
     logger.info(f"Settlement: {SETTLEMENT_TYPE}")
     logger.info("=" * 80)
-    
+
     # Execute Fedwire transfer
     result = execute_fedwire_transfer()
-    
+
     if result.success:
         logger.info("\n" + "=" * 80)
         logger.info("FEDWIRE TRANSFER SUCCESSFUL")
@@ -571,19 +620,21 @@ def main():
         logger.info(f"Status: {result.status}")
         logger.info(f"Settlement Time: {result.settlement_time}")
         logger.info(f"KIP Pack: {result.kip_pack_path}")
-        
+
         # Start post-settlement monitoring
         monitoring_result = start_post_settlement_monitoring(result)
         logger.info(f"Monitoring Status: {monitoring_result.get('status', 'ACTIVE')}")
-        
+
         # Execute release workflow
         release_result = execute_release_workflow(result)
-        logger.info(f"Release Workflow: {release_result.get('overallStatus', 'COMPLETED')}")
-        
+        logger.info(
+            f"Release Workflow: {release_result.get('overallStatus', 'COMPLETED')}"
+        )
+
         logger.info("=" * 80)
         logger.info("PAYMENT EXECUTION COMPLETE")
         logger.info("=" * 80)
-        
+
         return {
             "success": True,
             "transfer": {
@@ -593,11 +644,11 @@ def main():
                 "omad": result.omad,
                 "amount": result.amount,
                 "currency": result.currency,
-                "status": result.status
+                "status": result.status,
             },
             "monitoring": monitoring_result,
             "release_workflow": release_result,
-            "kip_pack_path": result.kip_pack_path
+            "kip_pack_path": result.kip_pack_path,
         }
     else:
         logger.error("\n" + "=" * 80)
@@ -605,15 +656,15 @@ def main():
         logger.error("=" * 80)
         for error in result.errors:
             logger.error(f"Error: {error}")
-        
+
         return {
             "success": False,
             "errors": result.errors,
             "partial_result": {
                 "transaction_id": result.transaction_id,
                 "uetr": result.uetr,
-                "status": result.status
-            }
+                "status": result.status,
+            },
         }
 
 
@@ -625,5 +676,6 @@ if __name__ == "__main__":
     except Exception as e:
         logger.error(f"FATAL ERROR: {e}")
         import traceback
+
         traceback.print_exc()
         sys.exit(1)

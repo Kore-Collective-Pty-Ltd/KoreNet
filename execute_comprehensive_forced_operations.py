@@ -204,9 +204,7 @@ class ComprehensiveForcedOperationsOrchestrator:
 
         # Try environment variables first
         jwt_secret = os.environ["JWT_SECRET"]
-        lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
         if not lick_key:
             lick_key = os.environ["JWT_SECRET"]
 
@@ -311,6 +309,7 @@ class ComprehensiveForcedOperationsOrchestrator:
             "Production enforcement: JWT_SECRET env var is required. "
             "No fallback JWT generation allowed in production."
         )
+
     def generate_kore_id(self) -> str:
         """Generate KoreID following specification format"""
         date_part = datetime.now().strftime("%d%m%y") + "02"
@@ -322,7 +321,7 @@ class ComprehensiveForcedOperationsOrchestrator:
         return f"KORE-TXN-{date_part}/{parent_part}-{currency_part}-{network_part1}-{network_part2}-{sequence_part}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR (Unique End-to-End Transaction Reference)"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_trn(self) -> str:
