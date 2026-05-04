@@ -56,7 +56,7 @@ namespace KoreNet.API.Controllers
             {
                 var serviceRequest = new GlobalReleaseRequest
                 {
-                    TargetVaultId = request.TargetVaultId ?? "VAULT-TREASURY-001",
+                    TargetVaultId = request.TargetVaultId ?? "VAULT-TREASURY-001-KORE",
                     BeneficiaryAccountId = request.BeneficiaryAccountId ?? "BENEFICIARY-001",
                     Amount = request.Amount,
                     Currency = request.Currency ?? "USD",
@@ -96,8 +96,8 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation("API: Executing auto-configured global release");
                 var request = new GlobalReleaseRequest
                 {
-                    TargetVaultId = "VAULT-TREASURY-001",
-                    BeneficiaryAccountId = "BENEFICIARY-001",
+                    TargetVaultId = "VAULT-TREASURY-001-KORE",
+                    BeneficiaryAccountId = "BENEFICIARY-001-KORE",
                     Amount = 0,
                     Currency = "USD",
                     ForceRelease = true,
@@ -141,7 +141,7 @@ namespace KoreNet.API.Controllers
             {
                 var serviceRequest = new GlobalForceReleaseRequest
                 {
-                    TargetVaultIds = request.TargetVaultIds ?? new List<string> { "VAULT-TREASURY-001" },
+                    TargetVaultIds = request.TargetVaultIds ?? new List<string> { "VAULT-TREASURY-001-KORE" },
                     RequestedBy = request.RequestedBy ?? "API_REQUEST"
                 };
                 var result = await _orchestrator.ExecuteGlobalForceReleaseAsync(serviceRequest, ct);
@@ -300,7 +300,7 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-    
+
 
         /// <summary>
         /// Lick Authenticate.
@@ -380,7 +380,7 @@ namespace KoreNet.API.Controllers
         return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "GlobalRelease", timestamp = DateTime.UtcNow });
         }
 
-    
+
 
         /// <summary>
         /// Readiness.
