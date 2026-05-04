@@ -1,8 +1,8 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korecrm
+  repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 7.7.7
+  tag: 20260429-live1
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -151,3 +151,23 @@ env:
     value: 'true'
   - name: CRM_AUDIT_TRAIL_ENABLED
     value: 'true'
+  - name: POSTGRES_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: postgres-connection-string
+  - name: ConnectionStrings__FabricDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__FabricDb
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__FabricDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: postgres-connection-string

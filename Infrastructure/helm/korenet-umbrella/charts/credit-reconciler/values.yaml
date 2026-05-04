@@ -2,8 +2,8 @@ enabled: true
 fullnameOverride: credit-reconciler
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/credit-reconciler
-  tag: 77.7.7
+  repository: korenetsacr.azurecr.io/korenet-api
+  tag: 20260429-live1
   pullPolicy: Always
 serviceAccount:
   create: true
@@ -57,6 +57,21 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
+  - name: MicrosoftGraph__TenantId
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-tenant-id
+  - name: MicrosoftGraph__ClientId
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-id
+  - name: MicrosoftGraph__ClientSecret
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: azure-client-secret
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: ORCHESTRATION_LEVEL
@@ -282,6 +297,26 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: Azure__Storage__ConnectionString
+  - name: ConnectionStrings__LedgerFinalityDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__LedgerFinalityDb
+  - name: ConnectionStrings__FabricDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__FabricDb
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__FabricDb
+  - name: POSTGRES_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: postgres-connection-string
 creditReconciliation:
   enabled: true
   dualPosting: true

@@ -1,9 +1,8 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korevault-ledger
+  repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 77.7.7
-  digest: sha256:a64a0285bfcbc66bcc44a30c270d376a6f6f4635bfab1ec54015990cf7a7699d
+  tag: 20260429-live1
 imagePullSecrets:
 - name: acr-secret
 service:

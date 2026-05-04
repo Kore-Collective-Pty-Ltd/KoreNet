@@ -142,27 +142,26 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
 
     if (!string.IsNullOrEmpty(signature) && !string.IsNullOrEmpty(timestamp) && lickSigner != null)
     {
-        try
+        if (long.TryParse(timestamp, out var ts))
         {
-            var payload = $"GET:/health/lick:{timestamp}";
-            isAuthenticated = lickSigner.Verify(payload, signature);
+            isAuthenticated = lickSigner.Verify(string.Empty, ts, signature);
             authMessage = isAuthenticated ? "LICK authentication verified" : "LICK authentication failed";
 
             if (auditTrail != null)
             {
-                await auditTrail.RecordAsync(new AuditEvent
+                await auditTrail.LogAsync("LICK_AUTH", new
                 {
-                    EventType = "LICK_AUTH",
-                    Module = "KoreCRM",
-                    TraceId = traceId,
-                    Details = $"variant={lickVariant}, authenticated={isAuthenticated}",
-                    Timestamp = DateTime.UtcNow
+                    module = "KoreCRM",
+                    traceId,
+                    lickVariant,
+                    authenticated = isAuthenticated,
+                    timestamp = ts
                 });
             }
         }
-        catch (Exception ex)
+        else
         {
-            authMessage = $"LICK verification error: {ex.Message}";
+            authMessage = "Invalid timestamp format";
         }
     }
 

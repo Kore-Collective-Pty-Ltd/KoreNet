@@ -29,7 +29,7 @@ from typing import Any, Dict, List, Optional
 import asyncpg
 import msal
 import requests
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, render_template, request
 from flask_cors import CORS
 
 # ─────────────────────────── App Setup ──────────────────────────────────────
@@ -490,6 +490,14 @@ def _rows_to_list(rows) -> List[Dict]:
 
 def _err(msg: str, code: int = 400) -> tuple:
     return jsonify({"error": msg}), code
+
+
+# ─────────────────────────── Frontend ───────────────────────────────────────
+
+@app.route("/")
+@app.route("/<path:_>")
+def index(_=None):
+    return render_template("index.html")
 
 
 # ─────────────────────────── Health ─────────────────────────────────────────
