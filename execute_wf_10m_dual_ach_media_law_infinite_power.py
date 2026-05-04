@@ -73,9 +73,7 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
 if not LICK_HMAC_KEY:
     raise RuntimeError(
         "Production enforcement: LICK_HMAC_KEY is required. "
@@ -202,8 +200,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    # UETR must be 36 characters without hyphens
-    return str(uuid.uuid4()).replace("-", "").upper()[:36]
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_trn(prefix: str = "WF10M") -> str:

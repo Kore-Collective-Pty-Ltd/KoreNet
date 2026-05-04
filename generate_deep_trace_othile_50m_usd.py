@@ -4,24 +4,25 @@ KoreNet Deep Ledger Downstream Trace Generator for Othile Ltd 50M USD Payment
 Generate comprehensive traces at levels 3, 4, and 5 with UETR and bank references
 """
 
-import uuid
 import datetime
 import hashlib
 import json
 import os
-from typing import Dict, Any, List
+import uuid
+from typing import Any, Dict, List
+
+from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
 
 
 class DeepTraceOthileGenerator:
@@ -49,7 +50,7 @@ class DeepTraceOthileGenerator:
         self.trn = f"TRN-{self.payment_data['message_id'][-8:]}-{self.uetr[-8:]}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR (Unique End-to-End Transaction Reference)"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_pid_codes(self) -> Dict[str, str]:
