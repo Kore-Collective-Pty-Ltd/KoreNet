@@ -79,7 +79,7 @@ observability:
       grpc:
         enabled: true
 global:
-  imageTag: 77.7.7
+  imagetag: 20260429-live1
 env:
   - name: LICK__HmacKey
     valueFrom:
