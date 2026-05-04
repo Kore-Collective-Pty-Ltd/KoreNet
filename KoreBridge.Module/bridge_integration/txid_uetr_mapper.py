@@ -9,24 +9,9 @@ class TXIDUETRMapper:
         self.mapping_store = {}
         self.audit_log = []
 
-    def generate_uetr(self, txid: str) -> str:
-        """Generate UETR from TXID with deterministic mapping"""
-        hash_input = f"{txid}_{datetime.now(timezone.utc).isoformat()}"
-        uetr_base = hashlib.sha256(hash_input.encode()).hexdigest()[:32]
-        uetr = f"{uetr_base[:8]}-{uetr_base[8:12]}-{uetr_base[12:16]}-{uetr_base[16:20]}-{uetr_base[20:32]}"
-
-        mapping = {
-            "txid": txid,
-            "uetr": uetr,
-            "created_at": datetime.now(timezone.utc).isoformat(),
-            "status": "mapped",
-        }
-
-        self.mapping_store[txid] = mapping
-        self.mapping_store[uetr] = mapping
-        self.audit_log.append(mapping)
-
-        return uetr
+    def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+        return str(uuid.uuid4())
 
     def embed_in_iso20022(self, txid: str, uetr: str) -> Dict:
         """Embed TXID and UETR into ISO20022 pacs.008 structure"""

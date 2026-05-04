@@ -623,7 +623,7 @@ def execute_swift_uetr_tracking(
     }
 
     if not has_block3 or not has_uetr:
-        generated_uetr = uuid.uuid4().hex.upper()
+        generated_uetr = str(uuid.uuid4())
         result["generated_uetr"] = generated_uetr
         result["block3_content"] = f"{{3:{{108:{generated_uetr}}}}}"
         result["was_patched"] = True
@@ -826,7 +826,7 @@ def main():
 
     print("\n[Unified SWIFT Orchestration]")
     swift_orch_result = execute_unified_swift_orchestration(
-        uetr=uuid.uuid4().hex.upper(),
+        uetr=str(uuid.uuid4()),
         trn="TRN20260112001",
         amount=500000,
         currency="USD",

@@ -27,9 +27,7 @@ class BMaidenWiseAPIWorkflow:
     def __init__(self):
         self.user_email = os.getenv("KORENET_USER_EMAIL", "bryan@korechain.cloud")
         self.api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-        self.lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
+        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
         if not self.lick_key:
             self = os.environ["JWT_SECRET"]
         self.wise_api_token = os.getenv("WISE_API")
@@ -51,7 +49,7 @@ class BMaidenWiseAPIWorkflow:
         return f"KORE-TXN-WISE-{uuid.uuid4().hex[:8].upper()}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_lick_signature(self, data: str) -> str:

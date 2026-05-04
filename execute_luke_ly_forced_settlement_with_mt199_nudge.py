@@ -78,7 +78,7 @@ class LukeLyForcedSettlementExecutor:
         return f"KORE-TXN-{currency}-{timestamp}-{sequence}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR for SWIFT message"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def submit_to_production_rail(self, payload):

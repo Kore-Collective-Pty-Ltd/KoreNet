@@ -254,9 +254,8 @@ class BofATreasury24BSettlementWorkflow:
         return f"KORE-TXN-{self.timestamp.strftime('%Y%m%d')}-{unique_part}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR (36 characters, no hyphens)"""
-        base_uuid = str(uuid.uuid4()).replace("-", "")
-        return f"{base_uuid}0000"[:36]
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+        return str(uuid.uuid4())
 
     def generate_trn(self) -> str:
         """Generate Transaction Reference Number"""

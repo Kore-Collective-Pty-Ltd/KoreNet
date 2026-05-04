@@ -79,9 +79,7 @@ COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
 
 # LICK Protocol
-LICK_SECRET = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
+LICK_SECRET = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
 
 # Authorized Signatories (4 required)
 AUTHORIZED_SIGNATORIES = [
@@ -222,7 +220,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate SWIFT UETR"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
