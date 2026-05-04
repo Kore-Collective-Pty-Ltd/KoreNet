@@ -62,6 +62,7 @@ class EscrowReleaseWorkflow:
         return f"KORE-{datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M%S')}-ESC100K"
 
     def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:

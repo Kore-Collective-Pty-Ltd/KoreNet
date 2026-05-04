@@ -129,6 +129,7 @@ class ValeWise10MEURPaymentWorkflow:
         return f"{timestamp}/{unique_suffix}"
 
     def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_escrow_id(self) -> str:

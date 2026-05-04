@@ -5,12 +5,12 @@ Includes MT103, OTT, PACS.008, deep ledger traces, and compliance documentation
 """
 
 import datetime
-from datetime import timezone
 import hashlib
 import hmac
 import json
 import os
 import uuid
+from datetime import timezone
 from typing import Any, Dict, List
 
 import requests
@@ -112,8 +112,8 @@ class BarclaysConsolidatedDrawdownProcessor:
 
         return f"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}"
 
-    def generate_uetr(self):
-        """Generate UETR for SWIFT MT103 field 121"""
+    def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_ott_token(self, uetr, transaction_id):

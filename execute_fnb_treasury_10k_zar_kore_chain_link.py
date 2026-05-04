@@ -184,9 +184,7 @@ OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/FNB_Treasury_10K_ZAR_Kore_Chain_Link"
 
 def get_lick_headers(body_dict):
     """Generate LICK HMAC authentication headers"""
-    lick_secret = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
+    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
     if not lick_secret:
         lick_secret = os.environ["KORE_LICK_HMAC_KEY"]
 
@@ -276,8 +274,8 @@ def get_auth_headers(body_dict=None):
     return headers
 
 
-def generate_uetr():
-    """Generate a SWIFT UETR (Unique End-to-End Transaction Reference)"""
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
