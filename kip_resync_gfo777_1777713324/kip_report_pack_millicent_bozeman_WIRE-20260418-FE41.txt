@@ -1,0 +1,15 @@
+==============================================================================
+                               KIP REPORT PACK
+==============================================================================
+
+Resync mode:            omnifinal-mx
+Message format:         ISO_20022_pacs.008.001.08_MX
+Artefacts detected:     11
+Artefacts missing:      0
+Stages rebuilt:         7
+GL vs MSG vs ACK:       BALANCED
+Resync hash:            c4579b3bcdb267ae8d6038571ff39a10438b9654cfad99cc56c3c92cc30a7845
+ULL hubs anchored:      6
+Report pack ref:        KIP-REPORT-WIRE-20260418-FE41-1777713324
+
+==============================================================================
