@@ -111,7 +111,7 @@ FIVE_DAYS_AGO = TIMESTAMP - timedelta(days=5)
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-API_FALLBACK_IP = os.getenv("KORENET_API_FALLBACK_URL", "https://4.236.240.87")
+API_FALLBACK_IP = os.getenv("KORENET_API_FALLBACK_URL", "https://172.191.98.135")
 BANK_DOC_PATH = f"{API_BASE_URL}/api/bank-documentation"
 OPENBANKING_URL = f"{API_BASE_URL}/api/v1/openbanking"
 BANK_CONNECTOR_URL = os.getenv(
