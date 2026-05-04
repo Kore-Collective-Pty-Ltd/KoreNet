@@ -263,7 +263,7 @@ KORE_ID = (
     f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}01/"
     f"{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 )
-UETR = str(uuid.uuid4()).replace("-", "")
+UETR = str(uuid.uuid4()).lower()
 TRN = f"KC-BOA-RAYMOND-JORDAN-{EXECUTION_DATE}-{uuid.uuid4().hex[:6].upper()}"
 MSG_ID = (
     f"PACS008-BOA-RAYMOND-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-"
@@ -286,7 +286,10 @@ BLOCKCHAIN_ANCHOR = hashlib.sha256(
 ).hexdigest()
 
 INPUT_REF = f"{DATE_SHORT}{EXECUTION_TIME.replace(':', '')[:4]}BOFAUS3N{MSG_ID[:12]}"
-OUTPUT_REF = f"{DATE_SHORT}{EXECUTION_TIME.replace(':', '')[:4]}BOFAUS3N{MSG_ID[:12]}"
+OUTPUT_REF = (
+    f"{DATE_SHORT}{EXECUTION_TIME.replace(':', '')[2:6]}BOFAUS3N"
+    f"{uuid.uuid4().hex[:12].upper()}"
+)
 
 
 # =============================================================================
