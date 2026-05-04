@@ -70,9 +70,9 @@ def get_auth_headers():
     }
 
 
-def generate_uetr():
-    """Generate Unique End-to-End Transaction Reference"""
-    return f"{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:12].upper()}"
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_transaction_reference():

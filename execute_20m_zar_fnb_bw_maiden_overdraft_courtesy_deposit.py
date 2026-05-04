@@ -485,7 +485,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate SWIFT UETR"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

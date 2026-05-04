@@ -20,30 +20,31 @@ Author: Devin AI
 Date: 2025-12-07
 """
 
+import hashlib
+import json
 import os
 import sys
 import uuid
-import hashlib
-import json
 from datetime import datetime, timezone
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+from PIL import Image, ImageDraw, ImageFont
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 
 # PDF Generation
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
-from reportlab.lib import colors
 from reportlab.platypus import (
+    HRFlowable,
+    PageBreak,
+    Paragraph,
     SimpleDocTemplate,
+    Spacer,
     Table,
     TableStyle,
-    Paragraph,
-    Spacer,
-    PageBreak,
-    HRFlowable,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-from PIL import Image, ImageDraw, ImageFont
 
 # =============================================================================
 # KORE COLLECTIVE CONFIGURATION
@@ -51,7 +52,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
-COMPANY_ADDRESS = "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+COMPANY_ADDRESS = (
+    "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+)
 COMPANY_EMAIL = "bryan@korecollective.co.za"
 COMPANY_PHONE = "+27 73 8555959"
 
@@ -201,13 +204,16 @@ AUTHORIZED_SIGNATORIES = [
     },
 ]
 
-OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "docs", "payment_instructions", "absa_treasury")
+OUTPUT_DIR = os.path.join(
+    os.path.dirname(__file__), "docs", "payment_instructions", "absa_treasury"
+)
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 
 # =============================================================================
 # UTILITY FUNCTIONS
 # =============================================================================
+
 
 def generate_kore_id() -> str:
     """Generate KoreID following specification format"""
@@ -217,18 +223,22 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
 def generate_trn(prefix: str = "PAY") -> str:
     """Generate Transaction Reference Number"""
-    return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+    return (
+        f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+    )
 
 
 def generate_reference_number(prefix: str) -> str:
     """Generate reference number"""
-    return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    return (
+        f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    )
 
 
 def generate_blockchain_hash() -> str:
@@ -257,7 +267,7 @@ def format_swift_amount(amount: float, currency: str = "ZAR") -> str:
 def get_base_styles():
     """Get base paragraph styles"""
     styles = getSampleStyleSheet()
-    
+
     letterhead_style = ParagraphStyle(
         "Letterhead",
         parent=styles["Heading1"],
@@ -267,7 +277,7 @@ def get_base_styles():
         alignment=TA_CENTER,
         fontName="Helvetica-Bold",
     )
-    
+
     subtitle_style = ParagraphStyle(
         "Subtitle",
         parent=styles["Normal"],
@@ -276,7 +286,7 @@ def get_base_styles():
         alignment=TA_CENTER,
         spaceAfter=20,
     )
-    
+
     date_style = ParagraphStyle(
         "DateStyle",
         parent=styles["Normal"],
@@ -284,7 +294,7 @@ def get_base_styles():
         alignment=TA_RIGHT,
         spaceAfter=10,
     )
-    
+
     heading_style = ParagraphStyle(
         "LetterHeading",
         parent=styles["Heading2"],
@@ -295,7 +305,7 @@ def get_base_styles():
         fontName="Helvetica-Bold",
         alignment=TA_CENTER,
     )
-    
+
     subheading_style = ParagraphStyle(
         "SubHeading",
         parent=styles["Heading3"],
@@ -306,7 +316,7 @@ def get_base_styles():
         fontName="Helvetica-Bold",
         alignment=TA_LEFT,
     )
-    
+
     body_style = ParagraphStyle(
         "LetterBody",
         parent=styles["BodyText"],
@@ -315,7 +325,7 @@ def get_base_styles():
         alignment=TA_JUSTIFY,
         leading=14,
     )
-    
+
     small_style = ParagraphStyle(
         "SmallText",
         parent=styles["Normal"],
@@ -323,7 +333,7 @@ def get_base_styles():
         textColor=colors.grey,
         alignment=TA_CENTER,
     )
-    
+
     swift_style = ParagraphStyle(
         "SwiftMessage",
         parent=styles["Normal"],
@@ -333,7 +343,7 @@ def get_base_styles():
         alignment=TA_LEFT,
         leading=11,
     )
-    
+
     return {
         "styles": styles,
         "letterhead": letterhead_style,
@@ -352,8 +362,14 @@ def add_letterhead(story: List, styles: Dict):
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles["letterhead"]))
     story.append(Paragraph(f"Registration No: {COMPANY_REG_NO}", styles["subtitle"]))
     story.append(Paragraph(COMPANY_ADDRESS, styles["subtitle"]))
-    story.append(Paragraph(f"Email: {COMPANY_EMAIL} | Phone: {COMPANY_PHONE}", styles["subtitle"]))
-    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366")))
+    story.append(
+        Paragraph(
+            f"Email: {COMPANY_EMAIL} | Phone: {COMPANY_PHONE}", styles["subtitle"]
+        )
+    )
+    story.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366"))
+    )
     story.append(Spacer(1, 0.3 * inch))
 
 
@@ -362,7 +378,7 @@ def add_signature_block(story: List, styles: Dict):
     story.append(Spacer(1, 0.3 * inch))
     story.append(Paragraph("AUTHORIZED SIGNATURES", styles["subheading"]))
     story.append(Spacer(1, 0.2 * inch))
-    
+
     sig_data = []
     for i in range(0, len(AUTHORIZED_SIGNATORIES), 2):
         row = []
@@ -380,13 +396,17 @@ def add_signature_block(story: List, styles: Dict):
             else:
                 row.append("")
         sig_data.append(row)
-    
-    sig_table = Table(sig_data, colWidths=[85*mm, 85*mm])
-    sig_table.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("TOPPADDING", (0, 0), (-1, -1), 10),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
-    ]))
+
+    sig_table = Table(sig_data, colWidths=[85 * mm, 85 * mm])
+    sig_table.setStyle(
+        TableStyle(
+            [
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("TOPPADDING", (0, 0), (-1, -1), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+            ]
+        )
+    )
     story.append(sig_table)
 
 
@@ -395,9 +415,9 @@ def add_blockchain_anchoring(story: List, styles: Dict, doc_type: str, kore_id: 
     story.append(Spacer(1, 0.2 * inch))
     story.append(HRFlowable(width="100%", thickness=1, color=colors.grey))
     story.append(Spacer(1, 0.1 * inch))
-    
+
     blockchain_hash = generate_blockchain_hash()
-    
+
     anchor_text = f"""
     <b>BLOCKCHAIN ANCHORING & DIGITAL CERTIFICATION</b><br/><br/>
     Document Type: {doc_type}<br/>
@@ -413,7 +433,7 @@ def add_blockchain_anchoring(story: List, styles: Dict, doc_type: str, kore_id: 
 def add_compliance_footer(story: List, styles: Dict):
     """Add compliance and legal footer"""
     story.append(Spacer(1, 0.2 * inch))
-    
+
     footer_text = """
     <i>This document is digitally signed and blockchain-anchored for authenticity verification.
     It has been issued in compliance with international banking regulations including Basel III,
@@ -434,7 +454,7 @@ def generate_mt103_message(
     """Generate SWIFT MT103 message format"""
     amount = beneficiary["amount"]
     currency = beneficiary["currency"]
-    
+
     mt103 = f"""
 {'{'}1:F01{source['swiftCode']}XXXX0000000000{'}'}{'{'}2:I103{beneficiary['swiftCode']}XXXXN{'}'}{'{'}3:{'{'}108:{uetr}{'}'}{'}'}{'{'}4:
 :20:{trn}
@@ -455,7 +475,7 @@ def generate_mt103_message(
 {beneficiary['purpose']}
 :71A:OUR
 :72:/ACK/REQUEST ACKNOWLEDGMENT
--{'}'}{'{'}5:{'{'}MAC:00000000{'}'}{'{'}CHK:000000000000{'}'}{'}'} 
+-{'}'}{'{'}5:{'{'}MAC:00000000{'}'}{'{'}CHK:000000000000{'}'}{'}'}
 """
     return mt103.strip()
 
@@ -464,53 +484,60 @@ def generate_mt103_message(
 # PAYMENT INSTRUCTION DOCUMENT GENERATION
 # =============================================================================
 
+
 def generate_payment_instruction_document(beneficiary: Dict, payment_number: int):
     """Generate comprehensive payment instruction document"""
-    
-    beneficiary_name = beneficiary["accountName"].split(" ")[0] if " " in beneficiary["accountName"] else beneficiary["accountName"][:20]
+
+    beneficiary_name = (
+        beneficiary["accountName"].split(" ")[0]
+        if " " in beneficiary["accountName"]
+        else beneficiary["accountName"][:20]
+    )
     amount_str = format_currency(beneficiary["amount"], beneficiary["currency"])
-    
+
     print(f"\n{'=' * 80}")
     print(f"GENERATING: Payment Instruction #{payment_number}")
     print(f"Beneficiary: {beneficiary['accountName']}")
     print(f"Amount: {amount_str}")
     print("=" * 80)
-    
+
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     safe_name = beneficiary_name.replace(" ", "_").replace("/", "_")[:30]
-    output_filename = os.path.join(OUTPUT_DIR, f"Payment_Instruction_{payment_number}_{safe_name}_{timestamp}.pdf")
-    
+    output_filename = os.path.join(
+        OUTPUT_DIR, f"Payment_Instruction_{payment_number}_{safe_name}_{timestamp}.pdf"
+    )
+
     doc = SimpleDocTemplate(
         output_filename,
         pagesize=A4,
-        leftMargin=20*mm,
-        rightMargin=20*mm,
-        topMargin=20*mm,
-        bottomMargin=20*mm,
+        leftMargin=20 * mm,
+        rightMargin=20 * mm,
+        topMargin=20 * mm,
+        bottomMargin=20 * mm,
     )
-    
+
     story = []
     s = get_base_styles()
-    
+
     # Generate unique identifiers
     kore_id = generate_kore_id()
     uetr = generate_uetr()
     trn = generate_trn()
     ref_number = generate_reference_number("KC-PAY-INST")
     value_date = datetime.now().strftime("%y%m%d")
-    
+
     # =========================================================================
     # PAGE 1: PAYMENT INSTRUCTION LETTER
     # =========================================================================
-    
+
     # Letterhead
     add_letterhead(story, s)
-    
+
     # Date and Reference
     story.append(Paragraph(f"Date: {datetime.now().strftime('%B %d, %Y')}", s["date"]))
     story.append(Paragraph(f"Reference: {ref_number}", s["date"]))
     story.append(Spacer(1, 0.2 * inch))
-    
+
     # Addressee - Relationship Manager
     rm = ABSA_RELATIONSHIP_MANAGER
     addressee_text = f"""
@@ -524,41 +551,43 @@ def generate_payment_instruction_document(beneficiary: Dict, payment_number: int
     """
     story.append(Paragraph(addressee_text, s["body"]))
     story.append(Spacer(1, 0.2 * inch))
-    
+
     # CC - Business Support Executives
     cc_text = "<b>CC:</b><br/>"
     for exec in ABSA_BUSINESS_SUPPORT_EXECUTIVES:
         cc_text += f"{exec['fullName']} ({exec['title']}) - {exec['email']}<br/>"
     story.append(Paragraph(cc_text, s["body"]))
     story.append(Spacer(1, 0.2 * inch))
-    
+
     # Title
     story.append(Paragraph("PAYMENT INSTRUCTION", s["heading"]))
     story.append(Paragraph(f"Amount: {amount_str}", s["heading"]))
     story.append(Spacer(1, 0.2 * inch))
-    
+
     # Introduction
     intro_text = f"""
     Dear {rm['fullName']},<br/><br/>
-    
+
     We, <b>Kore Collective Pty Ltd</b> (Registration No: {COMPANY_REG_NO}), hereby authorize and instruct
     ABSA Bank Limited to execute the following payment from our Commercial Treasury Account.
     This payment instruction is issued under the authority of the undersigned authorized signatories
     and is digitally certified with blockchain anchoring for authenticity verification.<br/><br/>
-    
+
     <b>KoreID:</b> {kore_id}<br/>
     <b>UETR:</b> {uetr}<br/>
     <b>Transaction Reference:</b> {trn}
     """
     story.append(Paragraph(intro_text, s["body"]))
     story.append(Spacer(1, 0.2 * inch))
-    
+
     # =========================================================================
     # SECTION 1: SOURCE ACCOUNT DETAILS
     # =========================================================================
-    
-    story.append(Paragraph("SECTION 1: SOURCE ACCOUNT (ORDERING CUSTOMER)", s["subheading"]))
-    
+
+    story.append(
+        Paragraph("SECTION 1: SOURCE ACCOUNT (ORDERING CUSTOMER)", s["subheading"])
+    )
+
     source_details = [
         ["Field", "Details"],
         ["Account Name", SOURCE_ACCOUNT["accountName"]],
@@ -571,28 +600,32 @@ def generate_payment_instruction_document(beneficiary: Dict, payment_number: int
         ["Account Type", SOURCE_ACCOUNT["accountType"]],
         ["Currency", SOURCE_ACCOUNT["currency"]],
     ]
-    
-    source_table = Table(source_details, colWidths=[50*mm, 120*mm])
-    source_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+
+    source_table = Table(source_details, colWidths=[50 * mm, 120 * mm])
+    source_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     story.append(source_table)
     story.append(Spacer(1, 0.3 * inch))
-    
+
     # =========================================================================
     # SECTION 2: BENEFICIARY DETAILS
     # =========================================================================
-    
+
     story.append(Paragraph("SECTION 2: BENEFICIARY DETAILS", s["subheading"]))
-    
+
     beneficiary_details = [
         ["Field", "Details"],
         ["Account Name", beneficiary["accountName"]],
@@ -604,32 +637,39 @@ def generate_payment_instruction_document(beneficiary: Dict, payment_number: int
         ["Bank Address", beneficiary["bankAddress"]],
         ["Account Signatory", beneficiary.get("accountSignatory", "N/A")],
     ]
-    
-    beneficiary_table = Table(beneficiary_details, colWidths=[50*mm, 120*mm])
-    beneficiary_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+
+    beneficiary_table = Table(beneficiary_details, colWidths=[50 * mm, 120 * mm])
+    beneficiary_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     story.append(beneficiary_table)
     story.append(Spacer(1, 0.3 * inch))
-    
+
     # =========================================================================
     # SECTION 3: PAYMENT DETAILS
     # =========================================================================
-    
+
     story.append(Paragraph("SECTION 3: PAYMENT DETAILS", s["subheading"]))
-    
+
     payment_details = [
         ["Field", "Details"],
         ["Payment Amount", f"{beneficiary['currency']} {beneficiary['amount']:,.2f}"],
-        ["Amount in Words", amount_to_words(beneficiary["amount"], beneficiary["currency"])],
+        [
+            "Amount in Words",
+            amount_to_words(beneficiary["amount"], beneficiary["currency"]),
+        ],
         ["Currency", beneficiary["currency"]],
         ["Value Date", datetime.now().strftime("%Y-%m-%d")],
         ["Payment Reference", beneficiary["reference"]],
@@ -637,64 +677,76 @@ def generate_payment_instruction_document(beneficiary: Dict, payment_number: int
         ["Transfer Type", beneficiary["transferType"].upper()],
         ["Charges", "OUR (All charges to be borne by ordering customer)"],
     ]
-    
-    payment_table = Table(payment_details, colWidths=[50*mm, 120*mm])
-    payment_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-        ("BACKGROUND", (0, 1), (-1, 1), colors.HexColor("#FFFACD")),
-        ("BACKGROUND", (0, 2), (-1, 2), colors.HexColor("#FFFACD")),
-    ]))
+
+    payment_table = Table(payment_details, colWidths=[50 * mm, 120 * mm])
+    payment_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("BACKGROUND", (0, 1), (-1, 1), colors.HexColor("#FFFACD")),
+                ("BACKGROUND", (0, 2), (-1, 2), colors.HexColor("#FFFACD")),
+            ]
+        )
+    )
     story.append(payment_table)
     story.append(Spacer(1, 0.3 * inch))
-    
+
     # =========================================================================
     # SECTION 4: SWIFT MT103 MESSAGE
     # =========================================================================
-    
+
     story.append(PageBreak())
     add_letterhead(story, s)
-    
+
     story.append(Paragraph("SECTION 4: SWIFT MT103 MESSAGE FORMAT", s["subheading"]))
-    story.append(Paragraph(
-        "The following SWIFT MT103 message format should be used for this payment instruction:",
-        s["body"]
-    ))
+    story.append(
+        Paragraph(
+            "The following SWIFT MT103 message format should be used for this payment instruction:",
+            s["body"],
+        )
+    )
     story.append(Spacer(1, 0.1 * inch))
-    
-    mt103_message = generate_mt103_message(trn, uetr, kore_id, SOURCE_ACCOUNT, beneficiary, value_date)
-    
+
+    mt103_message = generate_mt103_message(
+        trn, uetr, kore_id, SOURCE_ACCOUNT, beneficiary, value_date
+    )
+
     # Display MT103 in a styled box
-    mt103_lines = mt103_message.split('\n')
+    mt103_lines = mt103_message.split("\n")
     mt103_data = [[line] for line in mt103_lines if line.strip()]
-    
-    mt103_table = Table(mt103_data, colWidths=[170*mm])
-    mt103_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F5F5F5")),
-        ("FONTNAME", (0, 0), (-1, -1), "Courier"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("LEFTPADDING", (0, 0), (-1, -1), 10),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 10),
-        ("TOPPADDING", (0, 0), (-1, -1), 2),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
-        ("BOX", (0, 0), (-1, -1), 1, colors.black),
-    ]))
+
+    mt103_table = Table(mt103_data, colWidths=[170 * mm])
+    mt103_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F5F5F5")),
+                ("FONTNAME", (0, 0), (-1, -1), "Courier"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("LEFTPADDING", (0, 0), (-1, -1), 10),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+                ("TOPPADDING", (0, 0), (-1, -1), 2),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+                ("BOX", (0, 0), (-1, -1), 1, colors.black),
+            ]
+        )
+    )
     story.append(mt103_table)
     story.append(Spacer(1, 0.3 * inch))
-    
+
     # =========================================================================
     # SECTION 5: TRANSACTION IDENTIFIERS
     # =========================================================================
-    
+
     story.append(Paragraph("SECTION 5: TRANSACTION IDENTIFIERS", s["subheading"]))
-    
+
     identifier_details = [
         ["Identifier Type", "Value"],
         ["KoreID", kore_id],
@@ -703,76 +755,80 @@ def generate_payment_instruction_document(beneficiary: Dict, payment_number: int
         ["Payment Instruction Reference", ref_number],
         ["Blockchain Anchor Hash", generate_blockchain_hash()[:32] + "..."],
     ]
-    
-    identifier_table = Table(identifier_details, colWidths=[80*mm, 90*mm])
-    identifier_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+
+    identifier_table = Table(identifier_details, colWidths=[80 * mm, 90 * mm])
+    identifier_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     story.append(identifier_table)
     story.append(Spacer(1, 0.3 * inch))
-    
+
     # =========================================================================
     # SECTION 6: COMPLIANCE & AUTHORIZATION
     # =========================================================================
-    
+
     story.append(Paragraph("SECTION 6: COMPLIANCE & AUTHORIZATION", s["subheading"]))
-    
+
     compliance_text = f"""
     This payment instruction has been prepared in compliance with:<br/><br/>
-    
+
     - South African Reserve Bank (SARB) Exchange Control Regulations<br/>
     - Financial Intelligence Centre Act (FICA) - AML/KYC Requirements<br/>
     - SWIFT gpi Standards for Payment Tracking<br/>
     - Basel III Capital Requirements<br/>
     - FATF Recommendations on Anti-Money Laundering<br/><br/>
-    
+
     <b>AML/KYC Status:</b> VERIFIED<br/>
     <b>Sanctions Screening:</b> CLEARED<br/>
     <b>Source of Funds:</b> Kore Collective Commercial Treasury - Verified Legitimate Business Operations<br/>
     <b>Purpose Verification:</b> {beneficiary['purpose']}<br/><br/>
-    
+
     We hereby authorize ABSA Bank Limited to debit our account and credit the beneficiary account
     as specified above. This instruction is irrevocable upon execution.
     """
     story.append(Paragraph(compliance_text, s["body"]))
     story.append(Spacer(1, 0.2 * inch))
-    
+
     # =========================================================================
     # SIGNATURES
     # =========================================================================
-    
+
     story.append(PageBreak())
     add_letterhead(story, s)
-    
+
     story.append(Paragraph("AUTHORIZATION & SIGNATURES", s["heading"]))
     story.append(Spacer(1, 0.2 * inch))
-    
+
     auth_text = f"""
     We, the undersigned authorized signatories of <b>Kore Collective Pty Ltd</b> (Registration No: {COMPANY_REG_NO}),
     hereby confirm and authorize this payment instruction for the amount of <b>{amount_str}</b>
     to be transferred to <b>{beneficiary['accountName']}</b>.<br/><br/>
-    
+
     This document has been digitally signed and blockchain-anchored for authenticity verification.
     """
     story.append(Paragraph(auth_text, s["body"]))
-    
+
     add_signature_block(story, s)
     add_blockchain_anchoring(story, s, "Payment Instruction", kore_id)
     add_compliance_footer(story, s)
-    
+
     # Build PDF
     doc.build(story)
-    
+
     print(f"\nPayment Instruction PDF generated: {output_filename}")
-    
+
     return {
         "filename": output_filename,
         "kore_id": kore_id,
@@ -788,10 +844,31 @@ def generate_payment_instruction_document(beneficiary: Dict, payment_number: int
 def amount_to_words(amount: float, currency: str = "ZAR") -> str:
     """Convert amount to words"""
     ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"]
-    teens = ["Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", 
-             "Sixteen", "Seventeen", "Eighteen", "Nineteen"]
-    tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"]
-    
+    teens = [
+        "Ten",
+        "Eleven",
+        "Twelve",
+        "Thirteen",
+        "Fourteen",
+        "Fifteen",
+        "Sixteen",
+        "Seventeen",
+        "Eighteen",
+        "Nineteen",
+    ]
+    tens = [
+        "",
+        "",
+        "Twenty",
+        "Thirty",
+        "Forty",
+        "Fifty",
+        "Sixty",
+        "Seventy",
+        "Eighty",
+        "Ninety",
+    ]
+
     if amount >= 1_000_000_000:
         billions = int(amount // 1_000_000_000)
         remainder = amount % 1_000_000_000
@@ -801,58 +878,64 @@ def amount_to_words(amount: float, currency: str = "ZAR") -> str:
             result = "Two Billion"
         else:
             result = f"{ones[billions]} Billion"
-        
+
         if remainder > 0:
             millions = int(remainder // 1_000_000)
             if millions > 0:
-                result += f" {ones[millions]} Hundred Million" if millions >= 100 else f" {ones[millions]} Million"
-        
+                result += (
+                    f" {ones[millions]} Hundred Million"
+                    if millions >= 100
+                    else f" {ones[millions]} Million"
+                )
+
         currency_name = "South African Rand" if currency == "ZAR" else currency
         return f"{result} {currency_name} Only"
-    
+
     return f"{currency} {amount:,.2f}"
 
 
 def generate_combined_payment_instruction():
     """Generate a combined payment instruction document for both payments"""
-    
+
     print("\n" + "=" * 80)
     print("GENERATING: Combined Payment Instruction Document")
     print("=" * 80)
-    
+
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    output_filename = os.path.join(OUTPUT_DIR, f"Combined_Payment_Instructions_ABSA_Treasury_{timestamp}.pdf")
-    
+    output_filename = os.path.join(
+        OUTPUT_DIR, f"Combined_Payment_Instructions_ABSA_Treasury_{timestamp}.pdf"
+    )
+
     doc = SimpleDocTemplate(
         output_filename,
         pagesize=A4,
-        leftMargin=20*mm,
-        rightMargin=20*mm,
-        topMargin=20*mm,
-        bottomMargin=20*mm,
+        leftMargin=20 * mm,
+        rightMargin=20 * mm,
+        topMargin=20 * mm,
+        bottomMargin=20 * mm,
     )
-    
+
     story = []
     s = get_base_styles()
-    
+
     # Generate unique identifiers for combined document
     combined_ref = generate_reference_number("KC-COMB-PAY")
-    
+
     # =========================================================================
     # COVER PAGE
     # =========================================================================
-    
+
     add_letterhead(story, s)
-    
+
     story.append(Spacer(1, 0.5 * inch))
     story.append(Paragraph("PAYMENT INSTRUCTIONS", s["heading"]))
     story.append(Paragraph("ABSA COMMERCIAL TREASURY", s["heading"]))
     story.append(Spacer(1, 0.3 * inch))
-    
+
     story.append(Paragraph(f"Date: {datetime.now().strftime('%B %d, %Y')}", s["date"]))
     story.append(Paragraph(f"Combined Reference: {combined_ref}", s["date"]))
     story.append(Spacer(1, 0.5 * inch))
-    
+
     # Summary Table
     summary_text = """
     <b>PAYMENT SUMMARY</b><br/><br/>
@@ -861,32 +944,41 @@ def generate_combined_payment_instruction():
     """
     story.append(Paragraph(summary_text, s["body"]))
     story.append(Spacer(1, 0.2 * inch))
-    
+
     summary_data = [
         ["#", "Beneficiary", "Amount", "Purpose"],
-        ["1", "Cornerstone FinServ Group (Pty) Limited", "ZAR 2,000,000,000.00", "DOA KC-CORNST-10B Vault Contract"],
+        [
+            "1",
+            "Cornerstone FinServ Group (Pty) Limited",
+            "ZAR 2,000,000,000.00",
+            "DOA KC-CORNST-10B Vault Contract",
+        ],
         ["2", "Dixon Attorneys Trust", "ZAR 1,000,000,000.00", "Legal Counsel Payment"],
         ["", "TOTAL", "ZAR 3,000,000,000.00", ""],
     ]
-    
-    summary_table = Table(summary_data, colWidths=[15*mm, 70*mm, 50*mm, 45*mm])
-    summary_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#FFFACD")),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("ALIGN", (2, 0), (2, -1), "RIGHT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+
+    summary_table = Table(summary_data, colWidths=[15 * mm, 70 * mm, 50 * mm, 45 * mm])
+    summary_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#FFFACD")),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("ALIGN", (2, 0), (2, -1), "RIGHT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     story.append(summary_table)
     story.append(Spacer(1, 0.5 * inch))
-    
+
     # Addressee
     rm = ABSA_RELATIONSHIP_MANAGER
     addressee_text = f"""
@@ -897,20 +989,22 @@ def generate_combined_payment_instruction():
     {rm['officeAddress']}<br/>
     Email: {rm['email']}<br/>
     Phone: {rm['phone']}<br/><br/>
-    
+
     <b>CC:</b><br/>
     """
     for exec in ABSA_BUSINESS_SUPPORT_EXECUTIVES:
-        addressee_text += f"- {exec['fullName']} ({exec['title']}) - {exec['email']}<br/>"
-    
+        addressee_text += (
+            f"- {exec['fullName']} ({exec['title']}) - {exec['email']}<br/>"
+        )
+
     story.append(Paragraph(addressee_text, s["body"]))
-    
+
     add_signature_block(story, s)
     add_compliance_footer(story, s)
-    
+
     # Build PDF
     doc.build(story)
-    
+
     print(f"\nCombined Payment Instructions PDF generated: {output_filename}")
     return output_filename
 
@@ -918,6 +1012,7 @@ def generate_combined_payment_instruction():
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
+
 
 def main():
     """Main execution function"""
@@ -931,20 +1026,20 @@ def main():
     print(f"Department: {ABSA_RELATIONSHIP_MANAGER['department']}")
     print(f"Email: {ABSA_RELATIONSHIP_MANAGER['email']}")
     print(f"Phone: {ABSA_RELATIONSHIP_MANAGER['phone']}")
-    
+
     results = []
-    
+
     # Generate Payment Instruction 1: Cornerstone FinServ Group - ZAR 2B
     result1 = generate_payment_instruction_document(CORNERSTONE_BENEFICIARY, 1)
     results.append(result1)
-    
+
     # Generate Payment Instruction 2: Dixon Attorneys Trust - ZAR 1B
     result2 = generate_payment_instruction_document(DIXON_BENEFICIARY, 2)
     results.append(result2)
-    
+
     # Generate Combined Document
     combined_file = generate_combined_payment_instruction()
-    
+
     # Save summary JSON
     summary = {
         "generationTimestamp": datetime.now(timezone.utc).isoformat(),
@@ -965,11 +1060,14 @@ def main():
         },
         "authorizedSignatories": [sig["name"] for sig in AUTHORIZED_SIGNATORIES],
     }
-    
-    summary_file = os.path.join(OUTPUT_DIR, f"payment_instructions_summary_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
+
+    summary_file = os.path.join(
+        OUTPUT_DIR,
+        f"payment_instructions_summary_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
+    )
     with open(summary_file, "w") as f:
         json.dump(summary, f, indent=2, default=str)
-    
+
     print("\n" + "=" * 80)
     print("GENERATION COMPLETE")
     print("=" * 80)
@@ -979,10 +1077,12 @@ def main():
         print(f"  - {result['filename']}")
     print(f"  - {combined_file}")
     print(f"  - {summary_file}")
-    print(f"\nTotal Payment Amount: ZAR 3,000,000,000.00 (Three Billion South African Rand)")
+    print(
+        f"\nTotal Payment Amount: ZAR 3,000,000,000.00 (Three Billion South African Rand)"
+    )
     print(f"\nPayment 1: ZAR 2,000,000,000.00 to Cornerstone FinServ Group")
     print(f"Payment 2: ZAR 1,000,000,000.00 to Dixon Attorneys Trust")
-    
+
     return summary
 
 

@@ -74,9 +74,7 @@ LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")
 
 # JWT Configuration (for generating tokens when needed)
 # JWT secret must be provided via environment variable - never hardcode secrets
-JWT_SECRET = os.getenv(
-    "KORENET_JWT_SECRET", os.environ["JWT_SECRET"]
-)
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.environ["JWT_SECRET"])
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -738,7 +736,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

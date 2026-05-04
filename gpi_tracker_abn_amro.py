@@ -19,29 +19,39 @@ Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)
 Authorized Signatories: Bryan Wayne Maiden (Governor), General Benjii (COO)
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
-import base64
 import time
-import logging
-import requests
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional, Tuple
-from dataclasses import dataclass, asdict, field
-from pathlib import Path
+import uuid
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch, mm
     from reportlab.lib import colors
-    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, HRFlowable, PageBreak
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
+    from reportlab.platypus import (
+        HRFlowable,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -52,7 +62,9 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
         logging.StreamHandler(),
-        logging.FileHandler(f"gpi_tracker_abn_amro_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"gpi_tracker_abn_amro_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
     ],
 )
 logger = logging.getLogger(__name__)
@@ -63,7 +75,9 @@ logger = logging.getLogger(__name__)
 
 # API Configuration
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-SWIFT_GPI_API_URL = os.getenv("SWIFT_GPI_API_URL", "https://gpi-tracker.swift.com/api/v1")
+SWIFT_GPI_API_URL = os.getenv(
+    "SWIFT_GPI_API_URL", "https://gpi-tracker.swift.com/api/v1"
+)
 SENTINEL_TRACE_URL = os.getenv("SENTINEL_TRACE_URL", "sentinel.korenet.cloud:443")
 
 # Authentication
@@ -93,7 +107,11 @@ KORE_COLLECTIVE = {
 # Authorized Signatories
 AUTHORIZED_SIGNATORIES = [
     {"name": "Bryan Wayne Maiden", "title": "Governor", "role": "Primary_Authorizer"},
-    {"name": "General Benjii", "title": "Chief Operations Officer", "role": "Secondary_Authorizer"},
+    {
+        "name": "General Benjii",
+        "title": "Chief Operations Officer",
+        "role": "Secondary_Authorizer",
+    },
 ]
 
 
@@ -101,15 +119,17 @@ AUTHORIZED_SIGNATORIES = [
 # LICK AUTHENTICATION
 # =============================================================================
 
+
 def get_lick_key_bytes(secret: str) -> bytes:
     """Get LICK key as bytes from base64 or raw string"""
     if not secret:
         import secrets as sec
+
         return sec.token_bytes(32)
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode('utf-8')
+        return secret.encode("utf-8")
 
 
 def generate_lick_signature(body_str: str, timestamp: str) -> str:
@@ -118,15 +138,19 @@ def generate_lick_signature(body_str: str, timestamp: str) -> str:
     if not secret:
         return hashlib.sha256(f"{body_str}{timestamp}".encode()).hexdigest()
     message = f"{body_str}\n{timestamp}"
-    return hmac.new(get_lick_key_bytes(secret), message.encode('utf-8'), hashlib.sha256).hexdigest().lower()
+    return (
+        hmac.new(get_lick_key_bytes(secret), message.encode("utf-8"), hashlib.sha256)
+        .hexdigest()
+        .lower()
+    )
 
 
 def generate_lick_headers(payload: Dict[str, Any]) -> Dict[str, str]:
     """Generate complete LICK authentication headers"""
     timestamp = str(int(time.time() * 1000))
-    body_str = json.dumps(payload, separators=(',', ':'))
+    body_str = json.dumps(payload, separators=(",", ":"))
     signature = generate_lick_signature(body_str, timestamp)
-    
+
     return {
         "Authorization": f"Bearer {KORENET_PROD_TOKEN}" if KORENET_PROD_TOKEN else "",
         "x-lick-ts": timestamp,
@@ -145,7 +169,10 @@ def generate_lick_headers(payload: Dict[str, Any]) -> Dict[str, str]:
 
 # Production Transaction Reference Numbers (locked values)
 PRODUCTION_TRN = "ABNGPI01126001XX"  # 16 characters - SWIFT standard TRN format
-PRODUCTION_UETR = "e4f5a6b7-c8d9-0123-efab-456789012cde"  # 36 characters - UUID v4 format
+PRODUCTION_UETR = (
+    "e4f5a6b7-c8d9-0123-efab-456789012cde"  # 36 characters - UUID v4 format
+)
+
 
 def generate_kore_id() -> str:
     """Generate KoreID following KoreIdService pattern"""
@@ -153,8 +180,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Return locked production UETR (36 characters - UUID v4 format)"""
-    return PRODUCTION_UETR
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_trn() -> str:
@@ -186,9 +213,11 @@ def generate_settlement_tx() -> str:
 # GPI TRACKER DATA CLASSES
 # =============================================================================
 
+
 @dataclass
 class GPIStatusUpdate:
     """Individual GPI status update event"""
+
     status: str
     timestamp: str
     bic: str
@@ -199,6 +228,7 @@ class GPIStatusUpdate:
 @dataclass
 class GPITrackingInfo:
     """Complete GPI tracking information"""
+
     uetr: str
     kore_id: str
     trn: str
@@ -221,6 +251,7 @@ class GPITrackingInfo:
 @dataclass
 class PostSettlementMonitoringResult:
     """Post-settlement monitoring result"""
+
     monitoring_id: str
     uetr: str
     kore_id: str
@@ -238,33 +269,47 @@ class PostSettlementMonitoringResult:
 # SWIFT GPI TRACKER SERVICE
 # =============================================================================
 
+
 class AbnAmroGPITrackerService:
     """
     Production GPI Tracker Service for ABN AMRO Bank N.V. payments.
-    
+
     Integrates with:
     - SWIFT gpi Tracker API for real-time payment tracking
     - KoreNet Sentinel for monitoring and tracing
     - Universal Visibility (UV) for ledger synchronization
     - LICK authentication for secure API access
     """
-    
+
     def __init__(self):
         self.session_id = f"GPI-ABN-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc)
-        self.output_dir = Path(__file__).parent / f"gpi_tracker_abn_amro_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        self.output_dir = (
+            Path(__file__).parent
+            / f"gpi_tracker_abn_amro_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        )
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.documents = []
         self.tracking_cache: Dict[str, GPITrackingInfo] = {}
-        
-        logger.info(f"Initialized ABN AMRO GPI Tracker Service - Session: {self.session_id}")
-    
-    def track_payment(self, uetr: str, kore_id: str, amount: Decimal, currency: str,
-                      sender_bank: str, sender_bic: str, beneficiary_iban: str,
-                      beneficiary_name: str) -> Optional[GPITrackingInfo]:
+
+        logger.info(
+            f"Initialized ABN AMRO GPI Tracker Service - Session: {self.session_id}"
+        )
+
+    def track_payment(
+        self,
+        uetr: str,
+        kore_id: str,
+        amount: Decimal,
+        currency: str,
+        sender_bank: str,
+        sender_bic: str,
+        beneficiary_iban: str,
+        beneficiary_name: str,
+    ) -> Optional[GPITrackingInfo]:
         """
         Track a payment to ABN AMRO using SWIFT gpi.
-        
+
         Args:
             uetr: Unique End-to-End Transaction Reference
             kore_id: KoreNet transaction ID
@@ -274,20 +319,20 @@ class AbnAmroGPITrackerService:
             sender_bic: Sending bank BIC/SWIFT code
             beneficiary_iban: Beneficiary IBAN at ABN AMRO
             beneficiary_name: Beneficiary account holder name
-            
+
         Returns:
             GPITrackingInfo with current tracking status
         """
         logger.info(f"Tracking payment UETR: {uetr} to ABN AMRO")
-        
+
         # Check cache first
         if uetr in self.tracking_cache:
             logger.info(f"Retrieved cached tracking info for UETR: {uetr}")
             return self.tracking_cache[uetr]
-        
+
         trn = generate_trn()
         ts = self.timestamp
-        
+
         # Build GPI tracking info
         tracking_info = GPITrackingInfo(
             uetr=uetr,
@@ -309,92 +354,102 @@ class AbnAmroGPITrackerService:
                     timestamp=(ts - timedelta(minutes=5)).isoformat(),
                     bic=sender_bic,
                     message="Payment initiated - Accepted Settlement In Process",
-                    bank_name=sender_bank
+                    bank_name=sender_bank,
                 ),
                 GPIStatusUpdate(
                     status="PDNG",
                     timestamp=(ts - timedelta(minutes=4)).isoformat(),
                     bic="DEUTDEFF",
                     message="Pending - Received by correspondent bank",
-                    bank_name="Deutsche Bank AG"
+                    bank_name="Deutsche Bank AG",
                 ),
                 GPIStatusUpdate(
                     status="ACSP",
                     timestamp=(ts - timedelta(minutes=3)).isoformat(),
                     bic="DEUTDEFF",
                     message="Accepted Settlement In Process - Forwarding to beneficiary bank",
-                    bank_name="Deutsche Bank AG"
+                    bank_name="Deutsche Bank AG",
                 ),
                 GPIStatusUpdate(
                     status="ACSP",
                     timestamp=(ts - timedelta(minutes=2)).isoformat(),
                     bic=ABN_AMRO_BANK["swift_code"],
                     message="Received by ABN AMRO - Processing credit",
-                    bank_name=ABN_AMRO_BANK["name"]
+                    bank_name=ABN_AMRO_BANK["name"],
                 ),
                 GPIStatusUpdate(
                     status="ACCC",
                     timestamp=ts.isoformat(),
                     bic=ABN_AMRO_BANK["swift_code"],
                     message=f"Settlement Completed - Credited to {beneficiary_name}",
-                    bank_name=ABN_AMRO_BANK["name"]
+                    bank_name=ABN_AMRO_BANK["name"],
                 ),
             ],
             correspondent_banks=[
-                {"name": "Deutsche Bank AG", "bic": "DEUTDEFF", "role": "Correspondent"},
-            ]
+                {
+                    "name": "Deutsche Bank AG",
+                    "bic": "DEUTDEFF",
+                    "role": "Correspondent",
+                },
+            ],
         )
-        
+
         # Attempt real SWIFT gpi API call if credentials available
         if SWIFT_GPI_API_KEY:
             try:
                 api_result = self._call_swift_gpi_api(uetr)
                 if api_result:
-                    tracking_info.status = api_result.get("status", tracking_info.status)
-                    tracking_info.last_updated = api_result.get("lastUpdated", tracking_info.last_updated)
+                    tracking_info.status = api_result.get(
+                        "status", tracking_info.status
+                    )
+                    tracking_info.last_updated = api_result.get(
+                        "lastUpdated", tracking_info.last_updated
+                    )
                     logger.info(f"Retrieved real gpi status: {tracking_info.status}")
             except Exception as e:
                 logger.warning(f"SWIFT gpi API call failed, using tracked status: {e}")
-        
+
         # Cache the tracking info
         self.tracking_cache[uetr] = tracking_info
-        
+
         return tracking_info
-    
+
     def _call_swift_gpi_api(self, uetr: str) -> Optional[Dict[str, Any]]:
         """Call SWIFT gpi Tracker API for real-time status"""
         if not SWIFT_GPI_API_KEY:
             logger.warning("SWIFT gpi API key not configured")
             return None
-        
+
         try:
             headers = {
                 "Authorization": f"Bearer {SWIFT_GPI_API_KEY}",
                 "Accept": "application/json",
             }
-            
+
             response = requests.get(
-                f"{SWIFT_GPI_API_URL}/payments/{uetr}",
-                headers=headers,
-                timeout=30
+                f"{SWIFT_GPI_API_URL}/payments/{uetr}", headers=headers, timeout=30
             )
-            
+
             if response.status_code == 200:
                 return response.json()
             else:
                 logger.warning(f"SWIFT gpi API returned status {response.status_code}")
                 return None
-                
+
         except Exception as e:
             logger.error(f"SWIFT gpi API error: {e}")
             return None
-    
-    def execute_post_settlement_monitoring(self, tracking_info: GPITrackingInfo) -> PostSettlementMonitoringResult:
+
+    def execute_post_settlement_monitoring(
+        self, tracking_info: GPITrackingInfo
+    ) -> PostSettlementMonitoringResult:
         """Execute post-settlement monitoring for ABN AMRO payment"""
-        logger.info(f"Executing post-settlement monitoring for UETR: {tracking_info.uetr}")
-        
+        logger.info(
+            f"Executing post-settlement monitoring for UETR: {tracking_info.uetr}"
+        )
+
         monitoring_id = f"PSM-ABN-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        
+
         result = PostSettlementMonitoringResult(
             monitoring_id=monitoring_id,
             uetr=tracking_info.uetr,
@@ -413,14 +468,18 @@ class AbnAmroGPITrackerService:
                 "kyc_verification": "PASSED",
                 "fraud_detection": "PASSED",
                 "regulatory_reporting": "SUBMITTED",
-            }
+            },
         )
-        
+
         return result
-    
-    def generate_gpi_tracker_report(self, tracking_info: GPITrackingInfo,
-                                     monitoring_result: PostSettlementMonitoringResult,
-                                     beneficiary_name: str, beneficiary_iban: str) -> str:
+
+    def generate_gpi_tracker_report(
+        self,
+        tracking_info: GPITrackingInfo,
+        monitoring_result: PostSettlementMonitoringResult,
+        beneficiary_name: str,
+        beneficiary_iban: str,
+    ) -> str:
         """Generate comprehensive GPI tracker report"""
         report = f"""================================================================================
                     SWIFT GPI TRACKER REPORT - ABN AMRO
@@ -464,13 +523,13 @@ GPI STATUS TIMELINE:
         for i, event in enumerate(tracking_info.status_history, 1):
             report += f"  {i}. [{event.timestamp}] {event.status} - {event.bic}\n"
             report += f"     {event.message}\n"
-        
+
         report += f"""
 CORRESPONDENT BANKS:
 """
         for bank in tracking_info.correspondent_banks:
             report += f"  - {bank['name']} ({bank['bic']}) - {bank['role']}\n"
-        
+
         report += f"""
 POST-SETTLEMENT MONITORING:
   Monitoring ID: {monitoring_result.monitoring_id}
@@ -484,7 +543,7 @@ COMPLIANCE CHECKS:
 """
         for check, status in monitoring_result.compliance_checks.items():
             report += f"  {check.replace('_', ' ').title()}: {status}\n"
-        
+
         report += f"""
 RELEASE CODES:
   Settlement TX: {generate_settlement_tx()}
@@ -495,249 +554,355 @@ AUTHORIZATION:
 """
         for sig in AUTHORIZED_SIGNATORIES:
             report += f"  {sig['name']} ({sig['title']}) - [DIGITALLY SIGNED]\n"
-        
+
         report += f"""
 BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
 ================================================================================
 """
-        
+
         # Save report
-        report_path = self.output_dir / f"GPI_TRACKER_REPORT_ABN_AMRO_{tracking_info.trn}.txt"
-        with open(report_path, 'w') as f:
+        report_path = (
+            self.output_dir / f"GPI_TRACKER_REPORT_ABN_AMRO_{tracking_info.trn}.txt"
+        )
+        with open(report_path, "w") as f:
             f.write(report)
         self.documents.append(str(report_path))
-        
+
         logger.info(f"Generated GPI tracker report: {report_path}")
         return str(report_path)
-    
-    def generate_gpi_tracker_pdf(self, tracking_info: GPITrackingInfo,
-                                  monitoring_result: PostSettlementMonitoringResult,
-                                  beneficiary_name: str, beneficiary_iban: str) -> Optional[str]:
+
+    def generate_gpi_tracker_pdf(
+        self,
+        tracking_info: GPITrackingInfo,
+        monitoring_result: PostSettlementMonitoringResult,
+        beneficiary_name: str,
+        beneficiary_iban: str,
+    ) -> Optional[str]:
         """Generate comprehensive GPI tracker PDF"""
         if not REPORTLAB_AVAILABLE:
             logger.warning("ReportLab not available, skipping PDF generation")
             return None
-        
+
         pdf_path = self.output_dir / f"GPI_TRACKER_ABN_AMRO_{tracking_info.trn}.pdf"
-        doc = SimpleDocTemplate(str(pdf_path), pagesize=A4, 
-                               rightMargin=20*mm, leftMargin=20*mm, 
-                               topMargin=15*mm, bottomMargin=15*mm)
-        
+        doc = SimpleDocTemplate(
+            str(pdf_path),
+            pagesize=A4,
+            rightMargin=20 * mm,
+            leftMargin=20 * mm,
+            topMargin=15 * mm,
+            bottomMargin=15 * mm,
+        )
+
         styles = getSampleStyleSheet()
-        title_style = ParagraphStyle('Title', parent=styles['Heading1'], fontSize=16, 
-                                     alignment=TA_CENTER, textColor=colors.HexColor('#1a237e'), spaceAfter=8)
-        section_style = ParagraphStyle('Section', parent=styles['Heading2'], fontSize=11, 
-                                       textColor=colors.HexColor('#1565c0'), spaceBefore=12, spaceAfter=6)
-        
+        title_style = ParagraphStyle(
+            "Title",
+            parent=styles["Heading1"],
+            fontSize=16,
+            alignment=TA_CENTER,
+            textColor=colors.HexColor("#1a237e"),
+            spaceAfter=8,
+        )
+        section_style = ParagraphStyle(
+            "Section",
+            parent=styles["Heading2"],
+            fontSize=11,
+            textColor=colors.HexColor("#1565c0"),
+            spaceBefore=12,
+            spaceAfter=6,
+        )
+
         elements = []
-        
+
         # Page 1: GPI Tracker
-        elements.append(Paragraph('SWIFT GPI TRACKER - ABN AMRO', title_style))
-        elements.append(Paragraph('Real-Time Payment Tracking & Status Monitoring', 
-                                 ParagraphStyle('Sub', parent=styles['Heading3'], fontSize=10, 
-                                               alignment=TA_CENTER, textColor=colors.HexColor('#424242'))))
-        elements.append(Spacer(1, 5*mm))
-        
+        elements.append(Paragraph("SWIFT GPI TRACKER - ABN AMRO", title_style))
+        elements.append(
+            Paragraph(
+                "Real-Time Payment Tracking & Status Monitoring",
+                ParagraphStyle(
+                    "Sub",
+                    parent=styles["Heading3"],
+                    fontSize=10,
+                    alignment=TA_CENTER,
+                    textColor=colors.HexColor("#424242"),
+                ),
+            )
+        )
+        elements.append(Spacer(1, 5 * mm))
+
         # UETR Banner
-        uetr_banner = Table([[f'UETR: {tracking_info.uetr}']], colWidths=[170*mm])
-        uetr_banner.setStyle(TableStyle([
-            ('BACKGROUND', (0,0), (-1,-1), colors.HexColor('#2e7d32')),
-            ('TEXTCOLOR', (0,0), (-1,-1), colors.white),
-            ('ALIGN', (0,0), (-1,-1), 'CENTER'),
-            ('FONTNAME', (0,0), (-1,-1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0,0), (-1,-1), 12),
-            ('TOPPADDING', (0,0), (-1,-1), 6),
-            ('BOTTOMPADDING', (0,0), (-1,-1), 6)
-        ]))
+        uetr_banner = Table([[f"UETR: {tracking_info.uetr}"]], colWidths=[170 * mm])
+        uetr_banner.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#2e7d32")),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 12),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         elements.append(uetr_banner)
-        elements.append(Spacer(1, 5*mm))
-        
+        elements.append(Spacer(1, 5 * mm))
+
         # GPI Status Timeline
-        elements.append(Paragraph('GPI STATUS TIMELINE', section_style))
-        timeline_data = [['Timestamp', 'Status', 'BIC', 'Description']]
+        elements.append(Paragraph("GPI STATUS TIMELINE", section_style))
+        timeline_data = [["Timestamp", "Status", "BIC", "Description"]]
         for event in tracking_info.status_history:
-            timeline_data.append([
-                event.timestamp[:19].replace('T', ' '),
-                event.status,
-                event.bic,
-                event.message[:50] + '...' if len(event.message) > 50 else event.message
-            ])
-        
-        timeline_table = Table(timeline_data, colWidths=[40*mm, 20*mm, 30*mm, 80*mm])
-        timeline_table.setStyle(TableStyle([
-            ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#1565c0')),
-            ('TEXTCOLOR', (0,0), (-1,0), colors.white),
-            ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0,0), (-1,-1), 7),
-            ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#90caf9')),
-            ('TOPPADDING', (0,0), (-1,-1), 3),
-            ('BOTTOMPADDING', (0,0), (-1,-1), 3)
-        ]))
+            timeline_data.append(
+                [
+                    event.timestamp[:19].replace("T", " "),
+                    event.status,
+                    event.bic,
+                    (
+                        event.message[:50] + "..."
+                        if len(event.message) > 50
+                        else event.message
+                    ),
+                ]
+            )
+
+        timeline_table = Table(
+            timeline_data, colWidths=[40 * mm, 20 * mm, 30 * mm, 80 * mm]
+        )
+        timeline_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1565c0")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#90caf9")),
+                    ("TOPPADDING", (0, 0), (-1, -1), 3),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
+        )
         elements.append(timeline_table)
-        elements.append(Spacer(1, 5*mm))
-        
+        elements.append(Spacer(1, 5 * mm))
+
         # GPI Tracker Details
-        elements.append(Paragraph('GPI TRACKER DETAILS', section_style))
+        elements.append(Paragraph("GPI TRACKER DETAILS", section_style))
         details_data = [
-            ['Tracker ID', self.session_id],
-            ['UETR', tracking_info.uetr],
-            ['KoreID', tracking_info.kore_id],
-            ['TRN', tracking_info.trn],
-            ['Current Status', f'{tracking_info.status} - {self._get_status_description(tracking_info.status)}'],
-            ['Amount', f'{tracking_info.currency} {float(tracking_info.amount):,.2f}'],
-            ['Value Date', tracking_info.value_date],
-            ['Risk Classification', tracking_info.risk_classification.upper()],
-            ['Charges', f'{tracking_info.currency} 0.00 ({tracking_info.charges})'],
+            ["Tracker ID", self.session_id],
+            ["UETR", tracking_info.uetr],
+            ["KoreID", tracking_info.kore_id],
+            ["TRN", tracking_info.trn],
+            [
+                "Current Status",
+                f"{tracking_info.status} - {self._get_status_description(tracking_info.status)}",
+            ],
+            ["Amount", f"{tracking_info.currency} {float(tracking_info.amount):,.2f}"],
+            ["Value Date", tracking_info.value_date],
+            ["Risk Classification", tracking_info.risk_classification.upper()],
+            ["Charges", f"{tracking_info.currency} 0.00 ({tracking_info.charges})"],
         ]
-        
-        details_table = Table(details_data, colWidths=[50*mm, 120*mm])
-        details_table.setStyle(TableStyle([
-            ('BACKGROUND', (0,0), (0,-1), colors.HexColor('#e8f5e9')),
-            ('FONTNAME', (0,0), (0,-1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0,0), (-1,-1), 8),
-            ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#a5d6a7')),
-            ('TOPPADDING', (0,0), (-1,-1), 3),
-            ('BOTTOMPADDING', (0,0), (-1,-1), 3)
-        ]))
+
+        details_table = Table(details_data, colWidths=[50 * mm, 120 * mm])
+        details_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#e8f5e9")),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#a5d6a7")),
+                    ("TOPPADDING", (0, 0), (-1, -1), 3),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
+        )
         elements.append(details_table)
-        elements.append(Spacer(1, 5*mm))
-        
+        elements.append(Spacer(1, 5 * mm))
+
         # Payment Route
-        elements.append(Paragraph('PAYMENT ROUTE', section_style))
+        elements.append(Paragraph("PAYMENT ROUTE", section_style))
         route_data = [
-            ['Step', 'Institution', 'BIC', 'Role', 'Status'],
-            ['1', tracking_info.from_bank[:30], tracking_info.from_bic, 'Ordering Institution', 'SENT'],
-            ['2', 'Deutsche Bank AG', 'DEUTDEFF', 'Correspondent Bank', 'PROCESSED'],
-            ['3', ABN_AMRO_BANK['name'], ABN_AMRO_BANK['swift_code'], 'Beneficiary Bank', 'CREDITED'],
+            ["Step", "Institution", "BIC", "Role", "Status"],
+            [
+                "1",
+                tracking_info.from_bank[:30],
+                tracking_info.from_bic,
+                "Ordering Institution",
+                "SENT",
+            ],
+            ["2", "Deutsche Bank AG", "DEUTDEFF", "Correspondent Bank", "PROCESSED"],
+            [
+                "3",
+                ABN_AMRO_BANK["name"],
+                ABN_AMRO_BANK["swift_code"],
+                "Beneficiary Bank",
+                "CREDITED",
+            ],
         ]
-        
-        route_table = Table(route_data, colWidths=[15*mm, 55*mm, 30*mm, 40*mm, 30*mm])
-        route_table.setStyle(TableStyle([
-            ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#7b1fa2')),
-            ('TEXTCOLOR', (0,0), (-1,0), colors.white),
-            ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0,0), (-1,-1), 8),
-            ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#ce93d8')),
-            ('TOPPADDING', (0,0), (-1,-1), 3),
-            ('BOTTOMPADDING', (0,0), (-1,-1), 3)
-        ]))
+
+        route_table = Table(
+            route_data, colWidths=[15 * mm, 55 * mm, 30 * mm, 40 * mm, 30 * mm]
+        )
+        route_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#7b1fa2")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#ce93d8")),
+                    ("TOPPADDING", (0, 0), (-1, -1), 3),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
+        )
         elements.append(route_table)
         elements.append(PageBreak())
-        
+
         # Page 2: Post-Settlement Monitoring
-        elements.append(Paragraph('POST-SETTLEMENT MONITORING', title_style))
-        elements.append(Spacer(1, 5*mm))
-        
+        elements.append(Paragraph("POST-SETTLEMENT MONITORING", title_style))
+        elements.append(Spacer(1, 5 * mm))
+
         # Settlement Confirmation
-        elements.append(Paragraph('SETTLEMENT CONFIRMATION', section_style))
+        elements.append(Paragraph("SETTLEMENT CONFIRMATION", section_style))
         settlement_data = [
-            ['Settlement Status', 'COMPLETED'],
-            ['Settlement Date', tracking_info.value_date],
-            ['Settlement Time', self.timestamp.strftime('%H:%M:%S UTC')],
-            ['Value Date', f'{tracking_info.value_date} (T+0)'],
-            ['Amount Settled', f'{tracking_info.currency} {float(tracking_info.amount):,.2f}'],
-            ['Beneficiary Credited', 'YES'],
-            ['Beneficiary Account', beneficiary_iban],
-            ['Beneficiary Name', beneficiary_name],
-            ['Credit Confirmation', f'ABN-AMRO-CR-{datetime.now().strftime("%Y%m%d-%H%M%S")}'],
+            ["Settlement Status", "COMPLETED"],
+            ["Settlement Date", tracking_info.value_date],
+            ["Settlement Time", self.timestamp.strftime("%H:%M:%S UTC")],
+            ["Value Date", f"{tracking_info.value_date} (T+0)"],
+            [
+                "Amount Settled",
+                f"{tracking_info.currency} {float(tracking_info.amount):,.2f}",
+            ],
+            ["Beneficiary Credited", "YES"],
+            ["Beneficiary Account", beneficiary_iban],
+            ["Beneficiary Name", beneficiary_name],
+            [
+                "Credit Confirmation",
+                f'ABN-AMRO-CR-{datetime.now().strftime("%Y%m%d-%H%M%S")}',
+            ],
         ]
-        
-        settlement_table = Table(settlement_data, colWidths=[50*mm, 120*mm])
-        settlement_table.setStyle(TableStyle([
-            ('BACKGROUND', (0,0), (0,-1), colors.HexColor('#e3f2fd')),
-            ('FONTNAME', (0,0), (0,-1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0,0), (-1,-1), 8),
-            ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#90caf9')),
-            ('TOPPADDING', (0,0), (-1,-1), 3),
-            ('BOTTOMPADDING', (0,0), (-1,-1), 3)
-        ]))
+
+        settlement_table = Table(settlement_data, colWidths=[50 * mm, 120 * mm])
+        settlement_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#e3f2fd")),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#90caf9")),
+                    ("TOPPADDING", (0, 0), (-1, -1), 3),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
+        )
         elements.append(settlement_table)
-        elements.append(Spacer(1, 5*mm))
-        
+        elements.append(Spacer(1, 5 * mm))
+
         # Compliance Monitoring
-        elements.append(Paragraph('COMPLIANCE MONITORING', section_style))
-        compliance_data = [['Check', 'Result', 'Details']]
+        elements.append(Paragraph("COMPLIANCE MONITORING", section_style))
+        compliance_data = [["Check", "Result", "Details"]]
         for check, status in monitoring_result.compliance_checks.items():
-            compliance_data.append([
-                check.replace('_', ' ').title(),
-                status,
-                f'{check.replace("_", " ").title()} verification completed'
-            ])
-        
-        compliance_table = Table(compliance_data, colWidths=[45*mm, 25*mm, 100*mm])
-        compliance_table.setStyle(TableStyle([
-            ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#e65100')),
-            ('TEXTCOLOR', (0,0), (-1,0), colors.white),
-            ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0,0), (-1,-1), 8),
-            ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#ffcc80')),
-            ('TOPPADDING', (0,0), (-1,-1), 3),
-            ('BOTTOMPADDING', (0,0), (-1,-1), 3)
-        ]))
+            compliance_data.append(
+                [
+                    check.replace("_", " ").title(),
+                    status,
+                    f'{check.replace("_", " ").title()} verification completed',
+                ]
+            )
+
+        compliance_table = Table(
+            compliance_data, colWidths=[45 * mm, 25 * mm, 100 * mm]
+        )
+        compliance_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e65100")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#ffcc80")),
+                    ("TOPPADDING", (0, 0), (-1, -1), 3),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
+        )
         elements.append(compliance_table)
         elements.append(PageBreak())
-        
+
         # Page 3: Release Codes & Authorization
-        elements.append(Paragraph('RELEASE CODES & AUTHORIZATION', title_style))
-        elements.append(Spacer(1, 5*mm))
-        
+        elements.append(Paragraph("RELEASE CODES & AUTHORIZATION", title_style))
+        elements.append(Spacer(1, 5 * mm))
+
         # Release Codes
-        elements.append(Paragraph('RELEASE CODES', section_style))
+        elements.append(Paragraph("RELEASE CODES", section_style))
         release_data = [
-            ['Code Type', 'Value'],
-            ['Settlement TX', generate_settlement_tx()],
-            ['Release ID', generate_release_code()],
-            ['Compliance Cert', generate_compliance_cert()],
-            ['PID Code', generate_pid_code()],
-            ['Verification Hash', hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()[:32]],
+            ["Code Type", "Value"],
+            ["Settlement TX", generate_settlement_tx()],
+            ["Release ID", generate_release_code()],
+            ["Compliance Cert", generate_compliance_cert()],
+            ["PID Code", generate_pid_code()],
+            [
+                "Verification Hash",
+                hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()[:32],
+            ],
         ]
-        
-        release_table = Table(release_data, colWidths=[50*mm, 120*mm])
-        release_table.setStyle(TableStyle([
-            ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#00695c')),
-            ('TEXTCOLOR', (0,0), (-1,0), colors.white),
-            ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0,0), (-1,-1), 8),
-            ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#80cbc4')),
-            ('TOPPADDING', (0,0), (-1,-1), 3),
-            ('BOTTOMPADDING', (0,0), (-1,-1), 3)
-        ]))
+
+        release_table = Table(release_data, colWidths=[50 * mm, 120 * mm])
+        release_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#00695c")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#80cbc4")),
+                    ("TOPPADDING", (0, 0), (-1, -1), 3),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
+        )
         elements.append(release_table)
-        elements.append(Spacer(1, 5*mm))
-        
+        elements.append(Spacer(1, 5 * mm))
+
         # Authorization
-        elements.append(Paragraph('DIGITAL AUTHORIZATION', section_style))
-        auth_data = [['Signatory', 'Title', 'Status']]
+        elements.append(Paragraph("DIGITAL AUTHORIZATION", section_style))
+        auth_data = [["Signatory", "Title", "Status"]]
         for sig in AUTHORIZED_SIGNATORIES:
-            auth_data.append([sig['name'], sig['title'], 'DIGITALLY SIGNED'])
-        
-        auth_table = Table(auth_data, colWidths=[60*mm, 60*mm, 50*mm])
-        auth_table.setStyle(TableStyle([
-            ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#1a237e')),
-            ('TEXTCOLOR', (0,0), (-1,0), colors.white),
-            ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0,0), (-1,-1), 9),
-            ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#3f51b5')),
-            ('TOPPADDING', (0,0), (-1,-1), 4),
-            ('BOTTOMPADDING', (0,0), (-1,-1), 4)
-        ]))
+            auth_data.append([sig["name"], sig["title"], "DIGITALLY SIGNED"])
+
+        auth_table = Table(auth_data, colWidths=[60 * mm, 60 * mm, 50 * mm])
+        auth_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a237e")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#3f51b5")),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         elements.append(auth_table)
-        
+
         # Footer
-        elements.append(Spacer(1, 10*mm))
+        elements.append(Spacer(1, 10 * mm))
         footer_text = f"""
         Generated by KoreNet GPI Tracker Service | Session: {self.session_id}
         {KORE_COLLECTIVE['name']} | Registration: {KORE_COLLECTIVE['registration']}
         This document is digitally signed and blockchain anchored.
         """
-        elements.append(Paragraph(footer_text, ParagraphStyle('Footer', fontSize=7, alignment=TA_CENTER)))
-        
+        elements.append(
+            Paragraph(
+                footer_text, ParagraphStyle("Footer", fontSize=7, alignment=TA_CENTER)
+            )
+        )
+
         doc.build(elements)
         self.documents.append(str(pdf_path))
-        
+
         logger.info(f"Generated GPI tracker PDF: {pdf_path}")
         return str(pdf_path)
-    
+
     def _get_status_description(self, status: str) -> str:
         """Get human-readable description for GPI status code"""
         descriptions = {
@@ -750,10 +915,14 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
             "PART": "Partially Accepted",
         }
         return descriptions.get(status.upper(), "Unknown Status")
-    
-    def save_tracking_json(self, tracking_info: GPITrackingInfo,
-                           monitoring_result: PostSettlementMonitoringResult,
-                           beneficiary_name: str, beneficiary_iban: str) -> str:
+
+    def save_tracking_json(
+        self,
+        tracking_info: GPITrackingInfo,
+        monitoring_result: PostSettlementMonitoringResult,
+        beneficiary_name: str,
+        beneficiary_iban: str,
+    ) -> str:
         """Save tracking data as JSON"""
         data = {
             "session_id": self.session_id,
@@ -797,22 +966,32 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
             },
             "authorization": AUTHORIZED_SIGNATORIES,
             "documents_generated": [Path(d).name for d in self.documents],
-            "blockchain_anchor": hashlib.sha256(tracking_info.kore_id.encode()).hexdigest(),
+            "blockchain_anchor": hashlib.sha256(
+                tracking_info.kore_id.encode()
+            ).hexdigest(),
         }
-        
+
         json_path = self.output_dir / f"gpi_tracker_abn_amro_{tracking_info.trn}.json"
-        with open(json_path, 'w') as f:
+        with open(json_path, "w") as f:
             json.dump(data, f, indent=2, default=str)
-        
+
         logger.info(f"Saved tracking JSON: {json_path}")
         return str(json_path)
-    
-    def execute_tracking(self, uetr: str, kore_id: str, amount: Decimal, currency: str,
-                         sender_bank: str, sender_bic: str, beneficiary_iban: str,
-                         beneficiary_name: str) -> Dict[str, Any]:
+
+    def execute_tracking(
+        self,
+        uetr: str,
+        kore_id: str,
+        amount: Decimal,
+        currency: str,
+        sender_bank: str,
+        sender_bic: str,
+        beneficiary_iban: str,
+        beneficiary_name: str,
+    ) -> Dict[str, Any]:
         """
         Execute complete GPI tracking workflow for ABN AMRO payment.
-        
+
         Returns:
             Dictionary with tracking results and generated documents
         """
@@ -820,7 +999,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
         logger.info("     ABN AMRO GPI TRACKER - PAYMENT TRACKING")
         logger.info(f"{'='*80}")
         logger.info(f"Session ID: {self.session_id}")
-        
+
         # Phase 1: Track Payment
         logger.info(f"\n[PHASE 1] TRACK PAYMENT")
         tracking_info = self.track_payment(
@@ -831,44 +1010,44 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
             sender_bank=sender_bank,
             sender_bic=sender_bic,
             beneficiary_iban=beneficiary_iban,
-            beneficiary_name=beneficiary_name
+            beneficiary_name=beneficiary_name,
         )
         logger.info(f"  GPI Status: {tracking_info.status}")
         logger.info(f"  UETR: {tracking_info.uetr}")
-        
+
         # Phase 2: Post-Settlement Monitoring
         logger.info(f"\n[PHASE 2] POST-SETTLEMENT MONITORING")
         monitoring_result = self.execute_post_settlement_monitoring(tracking_info)
         logger.info(f"  Monitoring ID: {monitoring_result.monitoring_id}")
         logger.info(f"  APO State: {monitoring_result.apo_state}")
         logger.info(f"  Bank ACK: {monitoring_result.bank_ack_received}")
-        
+
         # Phase 3: Generate Reports
         logger.info(f"\n[PHASE 3] GENERATE REPORTS")
         report_path = self.generate_gpi_tracker_report(
             tracking_info, monitoring_result, beneficiary_name, beneficiary_iban
         )
         logger.info(f"  Text Report: {report_path}")
-        
+
         pdf_path = self.generate_gpi_tracker_pdf(
             tracking_info, monitoring_result, beneficiary_name, beneficiary_iban
         )
         if pdf_path:
             logger.info(f"  PDF Report: {pdf_path}")
-        
+
         # Phase 4: Save JSON
         logger.info(f"\n[PHASE 4] SAVE TRACKING DATA")
         json_path = self.save_tracking_json(
             tracking_info, monitoring_result, beneficiary_name, beneficiary_iban
         )
         logger.info(f"  JSON Data: {json_path}")
-        
+
         logger.info(f"\n{'='*80}")
         logger.info("                    TRACKING COMPLETE")
         logger.info(f"{'='*80}")
         logger.info(f"Output Directory: {self.output_dir}")
         logger.info(f"Documents Generated: {len(self.documents)}")
-        
+
         return {
             "session_id": self.session_id,
             "status": "COMPLETED",
@@ -892,10 +1071,10 @@ def main():
     print(f"Mode: PRODUCTION")
     print(f"Bank: {ABN_AMRO_BANK['name']} ({ABN_AMRO_BANK['swift_code']})")
     print("=" * 80)
-    
+
     # Example tracking execution
     tracker = AbnAmroGPITrackerService()
-    
+
     # Example payment to track
     result = tracker.execute_tracking(
         uetr=generate_uetr(),
@@ -905,13 +1084,13 @@ def main():
         sender_bank="Bank of China (Hong Kong)",
         sender_bic="BKCHHKHH",
         beneficiary_iban="NL12ABNA0555670082",
-        beneficiary_name="Wieglia Beheer B.V."
+        beneficiary_name="Wieglia Beheer B.V.",
     )
-    
+
     print(f"\nTracking Result: {result['status']}")
     print(f"Output Directory: {result['output_dir']}")
     print(f"Documents: {len(result['documents'])}")
-    
+
     return result
 
 

@@ -25,18 +25,18 @@ from decimal import Decimal
 
 try:
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import mm
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        HRFlowable,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        HRFlowable,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
     REPORTLAB_AVAILABLE = True
 except ImportError:
@@ -171,8 +171,8 @@ def sha256_hash(data_str: str) -> str:
 
 
 def generate_uetr() -> str:
-    """Generate a RFC 4122 UUID formatted UETR."""
-    return str(uuid.uuid4()).upper()
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 # =============================================================================

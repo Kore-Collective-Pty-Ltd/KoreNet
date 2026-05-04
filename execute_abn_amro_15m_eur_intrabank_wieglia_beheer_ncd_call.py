@@ -732,8 +732,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Return locked production UETR (36 characters - UUID v4 format)"""
-    return PRODUCTION_UETR
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_trn() -> str:
