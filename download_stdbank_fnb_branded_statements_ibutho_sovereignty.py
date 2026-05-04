@@ -35,7 +35,7 @@ PDF FEATURES (per knowledge notes):
   - A4 page size with adequate header/footer space
   - Word wrap on all tables (no text overflow)
   - Sections do not cross page breaks (KeepTogether)
-  - Standard Bank branded identity (#003366) / FNB branded identity (#009A44)
+  - Standard Bank branded identity (#003366) / FNB branded identity (#5B9BD5)
   - Official bank header, branch, SWIFT, FSP, SARB regulated
   - Bank-issued stamp with verification seal
   - SHA-256 document integrity + blockchain anchor
@@ -333,8 +333,8 @@ FNB_ACCOUNTS = [
         "gfo777_leg": "LEG-2B-BW-MAIDEN",
         "gfo777_trn": "FNB-LEG-2B-BW-MAIDEN-20260430-831517A3",
         "gfo777_uetr": "bc7c9d144ac5424f90658caa65dadbb00591",
-        "gfo777_amount": "ZAR 25,000,000,000.00",
-        "gfo777_amount_words": "TWENTY-FIVE BILLION SOUTH AFRICAN RAND ONLY",
+        "gfo777_amount": "ZAR 50,000,000,000.00",
+        "gfo777_amount_words": "FIFTY BILLION SOUTH AFRICAN RAND ONLY",
         "gfo777_transfers": [
             {
                 "label": "4ONE7 MOVEMENT SOVEREIGN TRANSFER — LEG-2B-BW-MAIDEN (Tranche 1)",
@@ -368,8 +368,8 @@ FNB_ACCOUNTS = [
         "gfo777_leg": "LEG-2C-KORECHAIN",
         "gfo777_trn": "FNB-LEG-2C-KORECHAIN-20260430-3CC78AB2",
         "gfo777_uetr": "3d3b4dfd7cd84134b6d1bb904027b6e35a08",
-        "gfo777_amount": "ZAR 25,000,000,000.00",
-        "gfo777_amount_words": "TWENTY-FIVE BILLION SOUTH AFRICAN RAND ONLY",
+        "gfo777_amount": "ZAR 50,000,000,000.00",
+        "gfo777_amount_words": "FIFTY BILLION SOUTH AFRICAN RAND ONLY",
         "gfo777_transfers": [
             {
                 "label": "4ONE7 MOVEMENT SOVEREIGN TRANSFER — LEG-2C-KORECHAIN (Tranche 1)",
@@ -2502,7 +2502,7 @@ class BrandedStatementPDF:
                     ["Payment Rail:", "PACS.008 ISO 20022 MX"],
                     ["Settlement Status:", "SETTLED — FINAL"],
                     ["GFO Stage:", "GFO35 COMPLETED / GFO36 FINAL_AUDIT_SEAL"],
-                    ["Value Date:", "2026-04-28"],
+                    ["Value Date:", t.get("value_date", "2026-04-28")],
                     ["Purpose Code:", "SOVEREIGN_TREASURY_DISBURSEMENT"],
                     ["Role:", account.get("gfo35_role", "DESTINATION")],
                 ]
