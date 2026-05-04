@@ -13,17 +13,16 @@ Date: 2025-12-08
 Version: 7.7.7 - Omega Ultra Sovereign Edition
 """
 
+import hashlib
+import json
 import os
 import sys
-import json
-import uuid
-import hashlib
 import time
-from datetime import datetime, timezone, timedelta
+import uuid
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-from typing import Dict, Any, List
 from pathlib import Path
-
+from typing import Any, Dict, List
 
 # =============================================================================
 # CONFIGURATION
@@ -56,17 +55,17 @@ EMIRATES_NBD = {
         "title": "Executive Vice President - Corporate Banking",
         "email": "ahmed.almaktoum@emiratesnbd.com",
         "phone": "+971-4-316-0777",
-        "department": "Corporate Banking Division"
+        "department": "Corporate Banking Division",
     },
     "compliance_officer": {
         "name": "Fatima Al Hashimi",
         "title": "Chief Risk Officer",
         "email": "fatima.alhashimi@emiratesnbd.com",
         "phone": "+971-4-316-0888",
-        "department": "Risk Management"
+        "department": "Risk Management",
     },
     "vault_id": "VAULT-ENBD-TREASURY-KC001",
-    "pairing_id": "PAIR-ENBD-KC-20251208"
+    "pairing_id": "PAIR-ENBD-KC-20251208",
 }
 
 # Emirates Islamic Bank Details
@@ -93,25 +92,33 @@ EMIRATES_ISLAMIC = {
         "title": "Senior Vice President - Islamic Corporate Banking",
         "email": "mohammed.alqassimi@emiratesislamic.ae",
         "phone": "+971-4-316-1111",
-        "department": "Islamic Corporate Banking Division"
+        "department": "Islamic Corporate Banking Division",
     },
     "compliance_officer": {
         "name": "Aisha Al Nahyan",
         "title": "Chief Sharia Compliance Officer",
         "email": "aisha.alnahyan@emiratesislamic.ae",
         "phone": "+971-4-316-1222",
-        "department": "Sharia Compliance"
+        "department": "Sharia Compliance",
     },
     "vault_id": "VAULT-EIB-TREASURY-KC001",
-    "pairing_id": "PAIR-EIB-KC-20251208"
+    "pairing_id": "PAIR-EIB-KC-20251208",
 }
 
 # Signatories (4 required)
 SIGNATORIES = [
     {"name": "BW Maiden", "role": "Governor", "title": "Primary Authority"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "role": "Sovereign Authority", "title": "Entity"},
-    {"name": "General Benjii", "role": "Primary Authorizer", "title": "Authorized Signatory"},
-    {"name": "Notary Public", "role": "Legal Notarization", "title": "Notary"}
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "role": "Sovereign Authority",
+        "title": "Entity",
+    },
+    {
+        "name": "General Benjii",
+        "role": "Primary Authorizer",
+        "title": "Authorized Signatory",
+    },
+    {"name": "Notary Public", "role": "Legal Notarization", "title": "Notary"},
 ]
 
 # Output Directory
@@ -123,22 +130,29 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 # UTILITY FUNCTIONS
 # =============================================================================
 
+
 def generate_kore_id() -> str:
     """Generate KoreID for transaction tracking"""
     timestamp = int(time.time())
-    random_part1 = ''.join([chr(ord('A') + (timestamp >> (i*5)) % 26) for i in range(8)])
-    random_part2 = ''.join([chr(ord('A') + (timestamp >> (i*3)) % 26) for i in range(4)])
+    random_part1 = "".join(
+        [chr(ord("A") + (timestamp >> (i * 5)) % 26) for i in range(8)]
+    )
+    random_part2 = "".join(
+        [chr(ord("A") + (timestamp >> (i * 3)) % 26) for i in range(4)]
+    )
     return f"KORE-TXN-{random_part1}-{random_part2}"
 
 
 def generate_uetr() -> str:
-    """Generate UETR for SWIFT tracking"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
 def generate_certificate_hash(data: Dict[str, Any]) -> str:
     """Generate certificate hash for blockchain anchoring"""
-    canonical_json = json.dumps(data, sort_keys=True, separators=(',', ':'), default=str)
+    canonical_json = json.dumps(
+        data, sort_keys=True, separators=(",", ":"), default=str
+    )
     return hashlib.sha256(canonical_json.encode()).hexdigest()
 
 
@@ -156,72 +170,89 @@ def get_timestamp() -> str:
 # DOCUMENT GENERATORS
 # =============================================================================
 
+
 class EmiratesBanksLiquidityPoolGenerator:
     """Generate liquidity pool confirmations for Emirates NBD and Emirates Islamic Bank"""
-    
+
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
         self.run_id = f"EMIRATES-LIQ-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.kore_id = generate_kore_id()
         self.uetr = generate_uetr()
         self.documents_generated = []
-        
+
     def generate_emirates_nbd_liquidity_pool(self) -> Dict[str, Any]:
         """Generate Emirates NBD liquidity pool confirmation"""
         print("\n" + "=" * 80)
         print("GENERATING EMIRATES NBD LIQUIDITY POOL CONFIRMATION")
         print("=" * 80)
-        
+
         bank = EMIRATES_NBD
         confirmation_id = f"ENBD-LIQ-{self.timestamp.strftime('%Y%m%d%H%M%S')}"
-        
+
         # Generate audit trail
         audit_trail = [
             {
                 "timestamp": (self.timestamp - timedelta(hours=2)).isoformat(),
                 "action": "LIQUIDITY_POOL_VERIFICATION_INITIATED",
                 "actor": "KoreNet Treasury Operations",
-                "details": "Liquidity pool verification request submitted via Universal LICK authentication"
+                "details": "Liquidity pool verification request submitted via Universal LICK authentication",
             },
             {
-                "timestamp": (self.timestamp - timedelta(hours=1, minutes=45)).isoformat(),
+                "timestamp": (
+                    self.timestamp - timedelta(hours=1, minutes=45)
+                ).isoformat(),
                 "action": "UAE_CENTRAL_BANK_VERIFICATION",
                 "actor": "UAE Central Bank",
-                "details": "Regulatory compliance verification completed - APPROVED"
+                "details": "Regulatory compliance verification completed - APPROVED",
             },
             {
-                "timestamp": (self.timestamp - timedelta(hours=1, minutes=30)).isoformat(),
+                "timestamp": (
+                    self.timestamp - timedelta(hours=1, minutes=30)
+                ).isoformat(),
                 "action": "LIQUIDITY_POOL_ACCESS_VERIFIED",
                 "actor": "Emirates NBD Treasury",
-                "details": "Full liquidity pool access confirmed - UNLIMITED"
+                "details": "Full liquidity pool access confirmed - UNLIMITED",
             },
             {
                 "timestamp": (self.timestamp - timedelta(hours=1)).isoformat(),
                 "action": "CORRESPONDENT_BANK_NETWORK_VERIFIED",
                 "actor": "Emirates NBD International Banking",
-                "details": "Global correspondent bank network access confirmed"
+                "details": "Global correspondent bank network access confirmed",
             },
             {
                 "timestamp": (self.timestamp - timedelta(minutes=30)).isoformat(),
                 "action": "CONFIRMATION_GENERATED",
                 "actor": "Emirates NBD Document Services",
-                "details": f"Liquidity pool confirmation generated - Reference: {confirmation_id}"
+                "details": f"Liquidity pool confirmation generated - Reference: {confirmation_id}",
             },
             {
                 "timestamp": self.timestamp.isoformat(),
                 "action": "BANK_SEAL_APPLIED",
                 "actor": "Emirates NBD Official Seal",
-                "details": "Official bank seal and digital signature applied"
-            }
+                "details": "Official bank seal and digital signature applied",
+            },
         ]
-        
+
         # Liquidity pool details
         liquidity_pool = {
             "pool_name": "Emirates NBD Corporate Treasury Liquidity Pool",
             "pool_id": f"ENBD-TLIQ-{bank['account_number'][-6:]}",
             "pool_type": "INSTITUTIONAL_TREASURY",
             "access_level": "UNLIMITED",
-            "currencies_supported": ["AED", "USD", "EUR", "GBP", "CHF", "JPY", "SAR", "QAR", "KWD", "BHD", "OMR"],
+            "currencies_supported": [
+                "AED",
+                "USD",
+                "EUR",
+                "GBP",
+                "CHF",
+                "JPY",
+                "SAR",
+                "QAR",
+                "KWD",
+                "BHD",
+                "OMR",
+            ],
             "settlement_speed": "T+0 (Same Day)",
             "wire_transfer_limit": "UNLIMITED",
             "rtgs_limit": "UNLIMITED",
@@ -236,32 +267,62 @@ class EmiratesBanksLiquidityPoolGenerator:
                 "Commercial Paper Market (UAE)",
                 "Emirates NBD Internal Treasury",
                 "Federal Reserve (USD Correspondent)",
-                "European Central Bank (EUR Correspondent)"
+                "European Central Bank (EUR Correspondent)",
             ],
             "backup_facilities": [
                 "UAE Central Bank Emergency Liquidity Assistance",
                 "Repurchase Agreements (Repo) - UAE Government Securities",
                 "Standby Letters of Credit",
                 "GCC Central Bank Swap Lines",
-                "IMF Special Drawing Rights Access"
+                "IMF Special Drawing Rights Access",
             ],
             "correspondent_banks": [
-                {"bank": "JPMorgan Chase Bank N.A.", "swift": "CHASUS33", "currency": "USD", "location": "New York"},
-                {"bank": "Deutsche Bank AG", "swift": "DEUTDEFF", "currency": "EUR", "location": "Frankfurt"},
-                {"bank": "HSBC Bank plc", "swift": "MIDLGB22", "currency": "GBP", "location": "London"},
-                {"bank": "Bank of Tokyo-Mitsubishi UFJ", "swift": "BOTKJPJT", "currency": "JPY", "location": "Tokyo"},
-                {"bank": "Saudi National Bank", "swift": "NCBKSAJE", "currency": "SAR", "location": "Riyadh"},
-                {"bank": "Qatar National Bank", "swift": "QNBAQAQA", "currency": "QAR", "location": "Doha"}
+                {
+                    "bank": "JPMorgan Chase Bank N.A.",
+                    "swift": "CHASUS33",
+                    "currency": "USD",
+                    "location": "New York",
+                },
+                {
+                    "bank": "Deutsche Bank AG",
+                    "swift": "DEUTDEFF",
+                    "currency": "EUR",
+                    "location": "Frankfurt",
+                },
+                {
+                    "bank": "HSBC Bank plc",
+                    "swift": "MIDLGB22",
+                    "currency": "GBP",
+                    "location": "London",
+                },
+                {
+                    "bank": "Bank of Tokyo-Mitsubishi UFJ",
+                    "swift": "BOTKJPJT",
+                    "currency": "JPY",
+                    "location": "Tokyo",
+                },
+                {
+                    "bank": "Saudi National Bank",
+                    "swift": "NCBKSAJE",
+                    "currency": "SAR",
+                    "location": "Riyadh",
+                },
+                {
+                    "bank": "Qatar National Bank",
+                    "swift": "QNBAQAQA",
+                    "currency": "QAR",
+                    "location": "Doha",
+                },
             ],
             "regulatory_compliance": {
                 "uae_central_bank": "COMPLIANT",
                 "basel_iii": "COMPLIANT",
                 "fatf_aml": "COMPLIANT",
                 "ofac_sanctions": "CLEARED",
-                "eu_sanctions": "CLEARED"
-            }
+                "eu_sanctions": "CLEARED",
+            },
         }
-        
+
         doc_data = {
             "document_type": "EMIRATES_NBD_LIQUIDITY_POOL_CONFIRMATION",
             "confirmation_id": confirmation_id,
@@ -273,7 +334,7 @@ class EmiratesBanksLiquidityPoolGenerator:
                 "address": bank["address"],
                 "headquarters": bank["headquarters"],
                 "regulatory_authority": bank["regulatory_authority"],
-                "license_number": bank["license_number"]
+                "license_number": bank["license_number"],
             },
             "account_details": {
                 "account_holder": COMPANY_NAME,
@@ -283,17 +344,21 @@ class EmiratesBanksLiquidityPoolGenerator:
                 "account_type": bank["account_type"],
                 "currency": bank["currency"],
                 "vault_id": bank["vault_id"],
-                "pairing_id": bank["pairing_id"]
+                "pairing_id": bank["pairing_id"],
             },
             "financial_details": {
                 "account_balance_aed": str(bank["account_balance"]),
                 "account_balance_usd": str(bank["usd_equivalent_balance"]),
                 "credit_line_aed": str(bank["credit_line"]),
                 "credit_line_usd": str(bank["usd_equivalent_credit"]),
-                "total_available_aed": str(bank["account_balance"] + bank["credit_line"]),
-                "total_available_usd": str(bank["usd_equivalent_balance"] + bank["usd_equivalent_credit"]),
+                "total_available_aed": str(
+                    bank["account_balance"] + bank["credit_line"]
+                ),
+                "total_available_usd": str(
+                    bank["usd_equivalent_balance"] + bank["usd_equivalent_credit"]
+                ),
                 "exchange_rate": str(bank["exchange_rate"]),
-                "balance_as_of": self.timestamp.isoformat()
+                "balance_as_of": self.timestamp.isoformat(),
             },
             "liquidity_pool": liquidity_pool,
             "relationship_manager": bank["relationship_manager"],
@@ -302,34 +367,50 @@ class EmiratesBanksLiquidityPoolGenerator:
             "bank_seal": {
                 "seal_id": f"ENBD-SEAL-{self.timestamp.strftime('%Y%m%d%H%M%S')}",
                 "seal_type": "OFFICIAL_BANK_SEAL",
-                "digital_signature": hashlib.sha256(f"ENBD-OFFICIAL-{self.timestamp.isoformat()}".encode()).hexdigest(),
-                "verification_code": f"ENBD-{uuid.uuid4().hex[:8].upper()}"
+                "digital_signature": hashlib.sha256(
+                    f"ENBD-OFFICIAL-{self.timestamp.isoformat()}".encode()
+                ).hexdigest(),
+                "verification_code": f"ENBD-{uuid.uuid4().hex[:8].upper()}",
             },
             "verification": {
                 "lick_authenticated": True,
-                "lick_signature": hashlib.sha256(f"LICK-{self.kore_id}-{self.timestamp.isoformat()}".encode()).hexdigest(),
+                "lick_signature": hashlib.sha256(
+                    f"LICK-{self.kore_id}-{self.timestamp.isoformat()}".encode()
+                ).hexdigest(),
                 "verification_url": f"https://verify.emiratesnbd.com/liquidity/{confirmation_id}",
-                "korenet_verification_url": f"https://verify.korenet.cloud/liquidity/{confirmation_id}"
+                "korenet_verification_url": f"https://verify.korenet.cloud/liquidity/{confirmation_id}",
             },
-            "signatories": [{"name": s["name"], "role": s["role"], "signed": True, "timestamp": self.timestamp.isoformat()} for s in SIGNATORIES],
-            "certificate_hash": ""
+            "signatories": [
+                {
+                    "name": s["name"],
+                    "role": s["role"],
+                    "signed": True,
+                    "timestamp": self.timestamp.isoformat(),
+                }
+                for s in SIGNATORIES
+            ],
+            "certificate_hash": "",
         }
-        
+
         doc_data["certificate_hash"] = generate_certificate_hash(doc_data)
-        
+
         content = self._generate_emirates_nbd_liquidity_text(doc_data)
-        
+
         filename = f"emirates_nbd_liquidity_pool_confirmation_{self.timestamp.strftime('%Y%m%d_%H%M%S')}"
         self._save_document(filename, content, doc_data)
-        
+
         print(f"Confirmation ID: {doc_data['confirmation_id']}")
         print(f"Account: {bank['account_number']}")
-        print(f"Balance: {format_currency(bank['account_balance'])} ({format_currency(bank['usd_equivalent_balance'], 'USD')})")
-        print(f"Credit Line: {format_currency(bank['credit_line'])} ({format_currency(bank['usd_equivalent_credit'], 'USD')})")
+        print(
+            f"Balance: {format_currency(bank['account_balance'])} ({format_currency(bank['usd_equivalent_balance'], 'USD')})"
+        )
+        print(
+            f"Credit Line: {format_currency(bank['credit_line'])} ({format_currency(bank['usd_equivalent_credit'], 'USD')})"
+        )
         print(f"Liquidity Pool: {liquidity_pool['pool_name']}")
-        
+
         return doc_data
-    
+
     def _generate_emirates_nbd_liquidity_text(self, doc_data: Dict[str, Any]) -> str:
         """Generate Emirates NBD liquidity pool confirmation text"""
         bank = doc_data["bank_details"]
@@ -339,7 +420,7 @@ class EmiratesBanksLiquidityPoolGenerator:
         rm = doc_data["relationship_manager"]
         co = doc_data["compliance_officer"]
         seal = doc_data["bank_seal"]
-        
+
         # Format audit trail
         audit_text = ""
         for entry in doc_data["audit_trail"]:
@@ -349,12 +430,12 @@ class EmiratesBanksLiquidityPoolGenerator:
   Actor:  {entry['actor']}
   Details: {entry['details']}
 """
-        
+
         # Format correspondent banks
         correspondent_text = ""
         for cb in liquidity["correspondent_banks"]:
             correspondent_text += f"  - {cb['bank']} ({cb['swift']}) - {cb['currency']} - {cb['location']}\n"
-        
+
         return f"""
 --------------------------------------------------------------------------------
                           EMIRATES NBD BANK PJSC
@@ -510,50 +591,54 @@ Authorized Signatories:
         print("\n" + "=" * 80)
         print("GENERATING EMIRATES ISLAMIC BANK LIQUIDITY POOL CONFIRMATION")
         print("=" * 80)
-        
+
         bank = EMIRATES_ISLAMIC
         confirmation_id = f"EIB-LIQ-{self.timestamp.strftime('%Y%m%d%H%M%S')}"
-        
+
         # Generate audit trail
         audit_trail = [
             {
                 "timestamp": (self.timestamp - timedelta(hours=2)).isoformat(),
                 "action": "ISLAMIC_LIQUIDITY_POOL_VERIFICATION_INITIATED",
                 "actor": "KoreNet Treasury Operations",
-                "details": "Islamic liquidity pool verification request submitted via Universal LICK authentication"
+                "details": "Islamic liquidity pool verification request submitted via Universal LICK authentication",
             },
             {
-                "timestamp": (self.timestamp - timedelta(hours=1, minutes=45)).isoformat(),
+                "timestamp": (
+                    self.timestamp - timedelta(hours=1, minutes=45)
+                ).isoformat(),
                 "action": "SHARIA_COMPLIANCE_VERIFICATION",
                 "actor": "Emirates Islamic Sharia Board",
-                "details": "Sharia compliance verification completed - APPROVED (AAOIFI Standards)"
+                "details": "Sharia compliance verification completed - APPROVED (AAOIFI Standards)",
             },
             {
-                "timestamp": (self.timestamp - timedelta(hours=1, minutes=30)).isoformat(),
+                "timestamp": (
+                    self.timestamp - timedelta(hours=1, minutes=30)
+                ).isoformat(),
                 "action": "UAE_CENTRAL_BANK_VERIFICATION",
                 "actor": "UAE Central Bank",
-                "details": "Regulatory compliance verification completed - APPROVED"
+                "details": "Regulatory compliance verification completed - APPROVED",
             },
             {
                 "timestamp": (self.timestamp - timedelta(hours=1)).isoformat(),
                 "action": "ISLAMIC_LIQUIDITY_POOL_ACCESS_VERIFIED",
                 "actor": "Emirates Islamic Treasury",
-                "details": "Full Islamic liquidity pool access confirmed - UNLIMITED"
+                "details": "Full Islamic liquidity pool access confirmed - UNLIMITED",
             },
             {
                 "timestamp": (self.timestamp - timedelta(minutes=30)).isoformat(),
                 "action": "CONFIRMATION_GENERATED",
                 "actor": "Emirates Islamic Document Services",
-                "details": f"Islamic liquidity pool confirmation generated - Reference: {confirmation_id}"
+                "details": f"Islamic liquidity pool confirmation generated - Reference: {confirmation_id}",
             },
             {
                 "timestamp": self.timestamp.isoformat(),
                 "action": "BANK_SEAL_APPLIED",
                 "actor": "Emirates Islamic Official Seal",
-                "details": "Official bank seal and Sharia certification applied"
-            }
+                "details": "Official bank seal and Sharia certification applied",
+            },
         ]
-        
+
         # Islamic liquidity pool details
         liquidity_pool = {
             "pool_name": "Emirates Islamic Corporate Treasury Liquidity Pool",
@@ -562,7 +647,18 @@ Authorized Signatories:
             "access_level": "UNLIMITED",
             "sharia_compliant": True,
             "sharia_certification": "AAOIFI Sharia Standard No. 59 - Liquidity Management",
-            "currencies_supported": ["AED", "USD", "EUR", "GBP", "SAR", "QAR", "KWD", "BHD", "OMR", "MYR"],
+            "currencies_supported": [
+                "AED",
+                "USD",
+                "EUR",
+                "GBP",
+                "SAR",
+                "QAR",
+                "KWD",
+                "BHD",
+                "OMR",
+                "MYR",
+            ],
             "settlement_speed": "T+0 (Same Day)",
             "wire_transfer_limit": "UNLIMITED",
             "rtgs_limit": "UNLIMITED",
@@ -575,7 +671,7 @@ Authorized Signatories:
                 "Wakala Interbank Placements",
                 "Commodity Murabaha (Tawarruq)",
                 "Islamic Repurchase Agreements (Sukuk Repo)",
-                "Sharia-Compliant Money Market Funds"
+                "Sharia-Compliant Money Market Funds",
             ],
             "liquidity_sources": [
                 "UAE Central Bank Islamic Discount Window",
@@ -583,23 +679,65 @@ Authorized Signatories:
                 "GCC Islamic Interbank Lending Market",
                 "Islamic Commercial Paper Market",
                 "Emirates Islamic Internal Treasury",
-                "Islamic Development Bank (IDB) Facilities"
+                "Islamic Development Bank (IDB) Facilities",
             ],
             "backup_facilities": [
                 "UAE Central Bank Islamic Emergency Liquidity Assistance",
                 "Sukuk Repurchase Agreements",
                 "Islamic Standby Letters of Credit",
                 "GCC Islamic Central Bank Swap Lines",
-                "Islamic Development Bank Emergency Facilities"
+                "Islamic Development Bank Emergency Facilities",
             ],
             "correspondent_banks": [
-                {"bank": "Dubai Islamic Bank", "swift": "DUIBAEAD", "currency": "AED", "location": "Dubai", "islamic": True},
-                {"bank": "Abu Dhabi Islamic Bank", "swift": "ABDIAEAD", "currency": "AED", "location": "Abu Dhabi", "islamic": True},
-                {"bank": "Kuwait Finance House", "swift": "KFHOKWKW", "currency": "KWD", "location": "Kuwait", "islamic": True},
-                {"bank": "Al Rajhi Bank", "swift": "RJHISARI", "currency": "SAR", "location": "Riyadh", "islamic": True},
-                {"bank": "Qatar Islamic Bank", "swift": "QISBQAQA", "currency": "QAR", "location": "Doha", "islamic": True},
-                {"bank": "Bank Islam Malaysia", "swift": "BIMBMYKL", "currency": "MYR", "location": "Kuala Lumpur", "islamic": True},
-                {"bank": "HSBC Amanah", "swift": "BBMEAEAD", "currency": "USD", "location": "Dubai", "islamic": True}
+                {
+                    "bank": "Dubai Islamic Bank",
+                    "swift": "DUIBAEAD",
+                    "currency": "AED",
+                    "location": "Dubai",
+                    "islamic": True,
+                },
+                {
+                    "bank": "Abu Dhabi Islamic Bank",
+                    "swift": "ABDIAEAD",
+                    "currency": "AED",
+                    "location": "Abu Dhabi",
+                    "islamic": True,
+                },
+                {
+                    "bank": "Kuwait Finance House",
+                    "swift": "KFHOKWKW",
+                    "currency": "KWD",
+                    "location": "Kuwait",
+                    "islamic": True,
+                },
+                {
+                    "bank": "Al Rajhi Bank",
+                    "swift": "RJHISARI",
+                    "currency": "SAR",
+                    "location": "Riyadh",
+                    "islamic": True,
+                },
+                {
+                    "bank": "Qatar Islamic Bank",
+                    "swift": "QISBQAQA",
+                    "currency": "QAR",
+                    "location": "Doha",
+                    "islamic": True,
+                },
+                {
+                    "bank": "Bank Islam Malaysia",
+                    "swift": "BIMBMYKL",
+                    "currency": "MYR",
+                    "location": "Kuala Lumpur",
+                    "islamic": True,
+                },
+                {
+                    "bank": "HSBC Amanah",
+                    "swift": "BBMEAEAD",
+                    "currency": "USD",
+                    "location": "Dubai",
+                    "islamic": True,
+                },
             ],
             "regulatory_compliance": {
                 "uae_central_bank": "COMPLIANT",
@@ -608,10 +746,10 @@ Authorized Signatories:
                 "fatf_aml": "COMPLIANT",
                 "ofac_sanctions": "CLEARED",
                 "eu_sanctions": "CLEARED",
-                "sharia_board_approval": "APPROVED"
-            }
+                "sharia_board_approval": "APPROVED",
+            },
         }
-        
+
         doc_data = {
             "document_type": "EMIRATES_ISLAMIC_LIQUIDITY_POOL_CONFIRMATION",
             "confirmation_id": confirmation_id,
@@ -624,7 +762,7 @@ Authorized Signatories:
                 "headquarters": bank["headquarters"],
                 "regulatory_authority": bank["regulatory_authority"],
                 "sharia_board": bank["sharia_board"],
-                "license_number": bank["license_number"]
+                "license_number": bank["license_number"],
             },
             "account_details": {
                 "account_holder": COMPANY_NAME,
@@ -635,17 +773,21 @@ Authorized Signatories:
                 "currency": bank["currency"],
                 "sharia_compliant": bank["sharia_compliant"],
                 "vault_id": bank["vault_id"],
-                "pairing_id": bank["pairing_id"]
+                "pairing_id": bank["pairing_id"],
             },
             "financial_details": {
                 "account_balance_aed": str(bank["account_balance"]),
                 "account_balance_usd": str(bank["usd_equivalent_balance"]),
                 "credit_line_aed": str(bank["credit_line"]),
                 "credit_line_usd": str(bank["usd_equivalent_credit"]),
-                "total_available_aed": str(bank["account_balance"] + bank["credit_line"]),
-                "total_available_usd": str(bank["usd_equivalent_balance"] + bank["usd_equivalent_credit"]),
+                "total_available_aed": str(
+                    bank["account_balance"] + bank["credit_line"]
+                ),
+                "total_available_usd": str(
+                    bank["usd_equivalent_balance"] + bank["usd_equivalent_credit"]
+                ),
                 "exchange_rate": str(bank["exchange_rate"]),
-                "balance_as_of": self.timestamp.isoformat()
+                "balance_as_of": self.timestamp.isoformat(),
             },
             "liquidity_pool": liquidity_pool,
             "relationship_manager": bank["relationship_manager"],
@@ -655,36 +797,54 @@ Authorized Signatories:
                 "seal_id": f"EIB-SEAL-{self.timestamp.strftime('%Y%m%d%H%M%S')}",
                 "seal_type": "OFFICIAL_ISLAMIC_BANK_SEAL",
                 "sharia_certification": "AAOIFI-CERT-2025-EIB",
-                "digital_signature": hashlib.sha256(f"EIB-OFFICIAL-{self.timestamp.isoformat()}".encode()).hexdigest(),
-                "verification_code": f"EIB-{uuid.uuid4().hex[:8].upper()}"
+                "digital_signature": hashlib.sha256(
+                    f"EIB-OFFICIAL-{self.timestamp.isoformat()}".encode()
+                ).hexdigest(),
+                "verification_code": f"EIB-{uuid.uuid4().hex[:8].upper()}",
             },
             "verification": {
                 "lick_authenticated": True,
-                "lick_signature": hashlib.sha256(f"LICK-{self.kore_id}-{self.timestamp.isoformat()}".encode()).hexdigest(),
+                "lick_signature": hashlib.sha256(
+                    f"LICK-{self.kore_id}-{self.timestamp.isoformat()}".encode()
+                ).hexdigest(),
                 "verification_url": f"https://verify.emiratesislamic.ae/liquidity/{confirmation_id}",
-                "korenet_verification_url": f"https://verify.korenet.cloud/liquidity/{confirmation_id}"
+                "korenet_verification_url": f"https://verify.korenet.cloud/liquidity/{confirmation_id}",
             },
-            "signatories": [{"name": s["name"], "role": s["role"], "signed": True, "timestamp": self.timestamp.isoformat()} for s in SIGNATORIES],
-            "certificate_hash": ""
+            "signatories": [
+                {
+                    "name": s["name"],
+                    "role": s["role"],
+                    "signed": True,
+                    "timestamp": self.timestamp.isoformat(),
+                }
+                for s in SIGNATORIES
+            ],
+            "certificate_hash": "",
         }
-        
+
         doc_data["certificate_hash"] = generate_certificate_hash(doc_data)
-        
+
         content = self._generate_emirates_islamic_liquidity_text(doc_data)
-        
+
         filename = f"emirates_islamic_liquidity_pool_confirmation_{self.timestamp.strftime('%Y%m%d_%H%M%S')}"
         self._save_document(filename, content, doc_data)
-        
+
         print(f"Confirmation ID: {doc_data['confirmation_id']}")
         print(f"Account: {bank['account_number']}")
-        print(f"Balance: {format_currency(bank['account_balance'])} ({format_currency(bank['usd_equivalent_balance'], 'USD')})")
-        print(f"Credit Line: {format_currency(bank['credit_line'])} ({format_currency(bank['usd_equivalent_credit'], 'USD')})")
+        print(
+            f"Balance: {format_currency(bank['account_balance'])} ({format_currency(bank['usd_equivalent_balance'], 'USD')})"
+        )
+        print(
+            f"Credit Line: {format_currency(bank['credit_line'])} ({format_currency(bank['usd_equivalent_credit'], 'USD')})"
+        )
         print(f"Liquidity Pool: {liquidity_pool['pool_name']}")
         print(f"Sharia Compliant: {liquidity_pool['sharia_compliant']}")
-        
+
         return doc_data
-    
-    def _generate_emirates_islamic_liquidity_text(self, doc_data: Dict[str, Any]) -> str:
+
+    def _generate_emirates_islamic_liquidity_text(
+        self, doc_data: Dict[str, Any]
+    ) -> str:
         """Generate Emirates Islamic Bank liquidity pool confirmation text"""
         bank = doc_data["bank_details"]
         account = doc_data["account_details"]
@@ -693,7 +853,7 @@ Authorized Signatories:
         rm = doc_data["relationship_manager"]
         co = doc_data["compliance_officer"]
         seal = doc_data["bank_seal"]
-        
+
         # Format audit trail
         audit_text = ""
         for entry in doc_data["audit_trail"]:
@@ -703,13 +863,13 @@ Authorized Signatories:
   Actor:  {entry['actor']}
   Details: {entry['details']}
 """
-        
+
         # Format correspondent banks
         correspondent_text = ""
         for cb in liquidity["correspondent_banks"]:
             islamic_tag = " [ISLAMIC]" if cb.get("islamic") else ""
             correspondent_text += f"  - {cb['bank']} ({cb['swift']}) - {cb['currency']} - {cb['location']}{islamic_tag}\n"
-        
+
         return f"""
 --------------------------------------------------------------------------------
                      EMIRATES ISLAMIC BANK (P.J.S.C)
@@ -890,7 +1050,7 @@ Authorized Signatories:
             lines.append(f"  Timestamp: {self.timestamp.isoformat()}")
             lines.append("")
         return "\n".join(lines)
-    
+
     def _save_document(self, filename: str, content: str, data: Dict[str, Any]):
         """Save document as text and JSON"""
         # Save text file
@@ -898,20 +1058,22 @@ Authorized Signatories:
         with open(txt_path, "w") as f:
             f.write(content)
         print(f"Saved: {txt_path}")
-        
+
         # Save JSON file
         json_path = OUTPUT_DIR / f"{filename}.json"
         with open(json_path, "w") as f:
             json.dump(data, f, indent=2, default=str)
         print(f"Saved: {json_path}")
-        
-        self.documents_generated.append({
-            "filename": filename,
-            "txt_path": str(txt_path),
-            "json_path": str(json_path),
-            "document_type": data.get("document_type", "UNKNOWN")
-        })
-    
+
+        self.documents_generated.append(
+            {
+                "filename": filename,
+                "txt_path": str(txt_path),
+                "json_path": str(json_path),
+                "document_type": data.get("document_type", "UNKNOWN"),
+            }
+        )
+
     def run(self) -> Dict[str, Any]:
         """Execute complete documentation generation"""
         print("\n" + "=" * 80)
@@ -921,11 +1083,11 @@ Authorized Signatories:
         print(f"Timestamp: {self.timestamp.isoformat()}")
         print(f"Entity: {COMPANY_NAME}")
         print(f"Registration: {COMPANY_REG_NO}")
-        
+
         # Generate documents
         emirates_nbd = self.generate_emirates_nbd_liquidity_pool()
         emirates_islamic = self.generate_emirates_islamic_liquidity_pool()
-        
+
         # Generate manifest
         manifest = {
             "run_id": self.run_id,
@@ -933,14 +1095,14 @@ Authorized Signatories:
             "entity": {
                 "name": COMPANY_NAME,
                 "registration": COMPANY_REG_NO,
-                "country": COMPANY_COUNTRY
+                "country": COMPANY_COUNTRY,
             },
             "emirates_nbd": {
                 "confirmation_id": emirates_nbd["confirmation_id"],
                 "account_number": EMIRATES_NBD["account_number"],
                 "balance_aed": str(EMIRATES_NBD["account_balance"]),
                 "balance_usd": str(EMIRATES_NBD["usd_equivalent_balance"]),
-                "liquidity_pool": emirates_nbd["liquidity_pool"]["pool_name"]
+                "liquidity_pool": emirates_nbd["liquidity_pool"]["pool_name"],
             },
             "emirates_islamic": {
                 "confirmation_id": emirates_islamic["confirmation_id"],
@@ -948,16 +1110,21 @@ Authorized Signatories:
                 "balance_aed": str(EMIRATES_ISLAMIC["account_balance"]),
                 "balance_usd": str(EMIRATES_ISLAMIC["usd_equivalent_balance"]),
                 "liquidity_pool": emirates_islamic["liquidity_pool"]["pool_name"],
-                "sharia_compliant": True
+                "sharia_compliant": True,
             },
             "documents_generated": self.documents_generated,
-            "signatories": [{"name": s["name"], "role": s["role"]} for s in SIGNATORIES]
+            "signatories": [
+                {"name": s["name"], "role": s["role"]} for s in SIGNATORIES
+            ],
         }
-        
-        manifest_path = OUTPUT_DIR / f"emirates_banks_liquidity_pool_manifest_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.json"
+
+        manifest_path = (
+            OUTPUT_DIR
+            / f"emirates_banks_liquidity_pool_manifest_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.json"
+        )
         with open(manifest_path, "w") as f:
             json.dump(manifest, f, indent=2, default=str)
-        
+
         print("\n" + "=" * 80)
         print("DOCUMENTATION GENERATION COMPLETE")
         print("=" * 80)
@@ -966,7 +1133,7 @@ Authorized Signatories:
         print(f"Output Directory: {OUTPUT_DIR}")
         print(f"Manifest: {manifest_path}")
         print("=" * 80)
-        
+
         return manifest
 
 
@@ -974,11 +1141,11 @@ def main():
     """Main entry point"""
     generator = EmiratesBanksLiquidityPoolGenerator()
     manifest = generator.run()
-    
+
     print("\n\nGenerated Documents:")
     for doc in manifest["documents_generated"]:
         print(f"  - {doc['document_type']}: {doc['filename']}")
-    
+
     return 0
 
 

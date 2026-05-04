@@ -193,7 +193,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate full-length production UETR"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -968,7 +968,7 @@ ZAHEER SHEIKH 50K GBP WISE T+0
 :71A:OUR
 :72:/ACK/REQUEST ACKNOWLEDGMENT
 /INS/OMNIFINAL-MX T+0 SETTLEMENT
--{'}'}{'{'}5:{'{'}CHK:XXXXXXXXXXXXXX{'}'}{'}'} 
+-{'}'}{'{'}5:{'{'}CHK:XXXXXXXXXXXXXX{'}'}{'}'}
 """
 
     elements.append(Paragraph(mt103_content.replace("\n", "<br/>"), normal_style))

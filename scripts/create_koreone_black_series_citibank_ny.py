@@ -84,7 +84,7 @@ def generate_escrow_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate SWIFT UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

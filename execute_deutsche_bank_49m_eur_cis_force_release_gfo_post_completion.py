@@ -299,7 +299,8 @@ def get_timestamp():
     return datetime.now(timezone.utc)
 
 
-def generate_uetr():
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

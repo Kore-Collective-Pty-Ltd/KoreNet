@@ -78,8 +78,8 @@ class FifteenBillionUSDHSBCHKFoundationStar:
         hash_part = uuid.uuid4().hex[:4].upper()
         return f"KORE-TXN-{date_part}/{random_part}-{hash_part}"
 
-    def generate_uetr(self):
-        """Generate UETR"""
+    def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_lick_signature(self, data):

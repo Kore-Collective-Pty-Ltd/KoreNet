@@ -742,7 +742,7 @@ class XapoUMAJgcoit113TreasuryTransferExecutor:
         return f"KORE-TXN-{date_part}/{uuid_part}-{uuid.uuid4().hex[:4].upper()}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR (Unique End-to-End Transaction Reference)"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_trn(self) -> str:
