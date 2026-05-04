@@ -1,0 +1,28 @@
+{
+  "status": "Completed",
+  "koreId": "KORE-202605030223053611",
+  "artifacts": [
+    {
+      "artifactId": "00000000000000000000000000000000",
+      "type": "TamperLockCertJson",
+      "storageUri": "urn:korechain:tx:0xaec877f7a3452d7beb1bd3722dcbdb0649c66ad39e1dd11df870ddfc68b07ebb",
+      "hash": "0xf9e6a03cfcafb5c39775db413c287795589c2755f706423d012dc77f786069fc",
+      "koreId": "KORE-202605030223053611",
+      "createdAt": "2026-05-03T02:23:05.3625255+00:00"
+    }
+  ],
+  "events": [
+    "DESTINATION.CREDIT.POSTED",
+    "RECIPIENT.AVAILABLE.CONFIRMED",
+    "ANTI.TAMPER.LOCKED",
+    "REPORT.PACK.READY",
+    "WORKFLOW.DONE"
+  ],
+  "meta": {
+    "uetr": "e93436d9fe234dad86e0a54474807e7c9ad7",
+    "pid": "KORE-TXN-LEG-2A-DIXON-20260503_020843-9B98E8C2",
+    "koreId": "KORE-202605030223053611"
+  },
+  "pdfUri": "blob://korenetsastorage/postpaymentreport-e93436d9fe234dad86e0a54474807e7c9ad7-KORE-TXN-LEG-2A-DIXON-20260503_020843-9B98E8C2.pdf",
+  "filename": "postpaymentreport-e93436d9fe234dad86e0a54474807e7c9ad7-KORE-TXN-LEG-2A-DIXON-20260503_020843-9B98E8C2.pdf"
+}

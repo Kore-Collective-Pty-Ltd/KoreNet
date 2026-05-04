@@ -1,0 +1,16 @@
+{
+  "success": true,
+  "documentId": "POP-20260503022305-7EBB3F",
+  "documentType": "PROOF_OF_PAYMENT",
+  "branding": "FNB",
+  "registrationNumber": "2020/118214/07",
+  "transactionId": "FNB-LEG-2B-BW-MAIDEN-20260503-8DB730E6",
+  "amount": 25000000000,
+  "currency": "ZAR",
+  "beneficiary": "BW Maiden",
+  "beneficiaryAccount": "63143136273",
+  "paymentDate": "2026-05-03",
+  "referenceNumber": "REF-F1E1B0B3",
+  "status": "GENERATED",
+  "generatedAt": "2026-05-03T02:23:05.6170242Z"
+}

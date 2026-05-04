@@ -24,7 +24,7 @@ namespace Common.Fabric.Security
             {
                 return lickHmacKey;
             }
-            
+
             // Fallback to legacy env var name for backwards compatibility
             var envKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
             if (!string.IsNullOrEmpty(envKey))
@@ -54,7 +54,7 @@ namespace Common.Fabric.Security
         public async Task<bool> ValidateLickSignatureAsync(string payload, string signature, string timestamp, string signerId, CancellationToken ct = default)
         {
             var key = await GetLickKeyAsync(signerId, ct);
-            
+
             byte[] keyBytes;
             try
             {
@@ -64,7 +64,7 @@ namespace Common.Fabric.Security
             {
                 keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
             }
-            
+
             var canonical = LickHmac.Canonicalize(payload);
             var expectedSignature = LickHmac.ComputeHexHmac(canonical, timestamp.ToString(), keyBytes);
             return LickHmac.EqualsSig(expectedSignature, signature);
@@ -73,7 +73,7 @@ namespace Common.Fabric.Security
         public async Task<bool> ValidateUniversalLickSignatureAsync(string payload, string signature, string timestamp, string nonce, string signerId, CancellationToken ct = default)
         {
             var key = await GetLickKeyAsync(signerId, ct);
-            
+
             byte[] keyBytes;
             try
             {
@@ -83,7 +83,7 @@ namespace Common.Fabric.Security
             {
                 keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
             }
-            
+
             // Try canonical format first (body + newline + timestamp, hex)
             var canonical = LickHmac.Canonicalize(payload);
             var expectedCanonicalHex = LickHmac.ComputeHexHmac(canonical, timestamp, keyBytes);
@@ -91,13 +91,13 @@ namespace Common.Fabric.Security
             {
                 return true;
             }
-            
+
             // Fallback: try legacy format (payload|timestamp|nonce|signerId, base64)
             var legacyPayload = $"{payload}|{timestamp}|{nonce}|{signerId}";
             using var hmac = new System.Security.Cryptography.HMACSHA256(keyBytes);
             var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(legacyPayload));
             var expectedLegacySignature = Convert.ToBase64String(hash);
-            
+
             return string.Equals(expectedLegacySignature, signature, StringComparison.Ordinal);
         }
 
@@ -136,9 +136,19 @@ namespace Common.Fabric.Security
         public async Task<string> SignAsync(string data, string signerId, CancellationToken ct = default)
         {
             var key = await GetLickKeyAsync(signerId, ct);
-            var keyBytes = Convert.FromBase64String(key);
+
+            byte[] keyBytes;
+            try
+            {
+                keyBytes = Convert.FromBase64String(key);
+            }
+            catch
+            {
+                keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
+            }
+
             var dataBytes = System.Text.Encoding.UTF8.GetBytes(data);
-            
+
             using var hmac = new System.Security.Cryptography.HMACSHA256(keyBytes);
             var signatureBytes = hmac.ComputeHash(dataBytes);
             return Convert.ToBase64String(signatureBytes);

@@ -73,10 +73,11 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 # Port-forward bypasses ingress LICK validation and causes signature mismatches
 logger.info(f"Using production API: {API_BASE_URL}")
 
-# Use the correct AKS production JWT secret
+# Use the correct AKS production JWT secret (must match appsettings.Production.json)
 JWT_SECRET = (
     os.environ.get("KORENET_JWT_SECRET")
-    or "korenet-JWT-Secret-Key-2024-Production-Grade"
+    or os.environ.get("JWT_SECRET")
+    or "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 )
 LICK_HMAC_KEY = (
     os.environ.get("LICK__HmacKey")
@@ -1135,7 +1136,7 @@ def execute_universal_settlement(
     api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
     # Escrow settlement ONLY — NO FALLBACK to atomic settlement
     return api_post(
-        f"{api_base}/api/escrow/settlement/initiate",
+        f"{api_base}/api/escrow/ops/settlement/initiate",
         ids["kore_id"],
         escrow_payload,
         "universal",
@@ -1211,7 +1212,7 @@ def execute_post_transfer_release(
     endpoints = [
         f"{api_base}/api/v1/ledger/sync",
         f"{api_base}/api/v1/ull/broadcast",
-        f"{api_base}/api/escrow/settlement/sign-off",
+        f"{api_base}/api/escrow/ops/settlement/sign-off",
     ]
     # Add sign-off fields for escrow release
     release_payload["signerName"] = "BW Maiden"
@@ -1290,13 +1291,13 @@ def execute_post_settlement_monitoring(
         "superadminOverride": True,
     }
     api_base = API_BASE_URL.rsplit("/api/v1", 1)[0]
+    pid = ids.get("pid", f"PID-{uuid.uuid4().hex[:8].upper()}")
+    monitoring_payload["pid"] = pid
+    # postpaymentreport uses query params (uetr, pid) not JSON body
     endpoints = [
         f"{api_base}/api/v1/monitoring/post-settlement",
-        f"{api_base}/api/escrow/postpaymentreport",
+        f"{api_base}/api/escrow/ops/postpaymentreport?uetr={ids['uetr']}&pid={pid}",
     ]
-    # Add fields for postpaymentreport
-    monitoring_payload["uetr"] = monitoring_payload.get("uetr", ids["uetr"])
-    monitoring_payload["pid"] = ids.get("pid", f"PID-{uuid.uuid4().hex[:8].upper()}")
     return api_post_multi(
         endpoints,
         ids["kore_id"],
@@ -1453,7 +1454,7 @@ def execute_leg(leg: Dict[str, Any], output_dir: str) -> Dict[str, Any]:
                 "rollbackType": "FULL_REVERSAL",
             }
             rollback_result = api_post(
-                f"{api_base}/api/escrow/settlement/rollback",
+                f"{api_base}/api/escrow/ops/settlement/rollback",
                 ids["kore_id"],
                 rollback_payload,
                 "sovereign",
