@@ -568,12 +568,11 @@ def api_call_safe(
                     )
                 print(f"    API {method} {endpoint} -> {resp.status_code}")
                 try:
-                    return resp.json()
+                    result = resp.json()
                 except Exception:
-                    return {
-                        "status_code": resp.status_code,
-                        "text": resp.text[:500],
-                    }
+                    result = {"text": resp.text[:500]}
+                result["status_code"] = resp.status_code
+                return result
             except requests.exceptions.ConnectionError as e:
                 if attempt < max_retries:
                     print(
