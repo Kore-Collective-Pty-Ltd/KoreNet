@@ -446,40 +446,40 @@ namespace Common.Fabric.Services
             switch (vaultType)
             {
                 case GlobalForceVaultType.Standard:
-                    vaultIds.AddRange(new[] { "VAULT-STD-001", "VAULT-STD-002", "VAULT-STD-003" });
+                    vaultIds.AddRange(new[] { "VAULT-STD-001-KORE", "VAULT-STD-002-KORE", "VAULT-STD-003-KORE" });
                     break;
                 case GlobalForceVaultType.Institutional:
-                    vaultIds.AddRange(new[] { "VAULT-INST-FNB", "VAULT-INST-ABSA", "VAULT-INST-CAPITEC", "VAULT-INST-NEDBANK" });
+                    vaultIds.AddRange(new[] { "VAULT-INST-FNB-ZA", "VAULT-INST-ABSA-ZA", "VAULT-INST-CAPITEC-ZA", "VAULT-INST-NEDBANK-ZA" });
                     break;
                 case GlobalForceVaultType.Sovereign:
-                    vaultIds.AddRange(new[] { "VAULT-SOV-ZA", "VAULT-SOV-US", "VAULT-SOV-EU", "VAULT-SOV-GB" });
+                    vaultIds.AddRange(new[] { "VAULT-SOV-ZA-KORE", "VAULT-SOV-US-KORE", "VAULT-SOV-EU-KORE", "VAULT-SOV-GB-KORE" });
                     break;
                 case GlobalForceVaultType.Infinity:
-                    vaultIds.AddRange(new[] { "VAULT-INF-MASTER", "VAULT-INF-MIRROR" });
+                    vaultIds.AddRange(new[] { "VAULT-INF-MASTER-KORE", "VAULT-INF-MIRROR-KORE" });
                     break;
                 case GlobalForceVaultType.Exchange:
                     // VAULT-EX-LUNO is a legitimate exchange vault (see appsettings.json:1031-1036).
                     // The fabricated Luno association was in the threat detection patterns (now removed),
                     // not in this vault configuration.
-                    vaultIds.AddRange(new[] { "VAULT-EX-BINANCE", "VAULT-EX-OVEX", "VAULT-EX-LUNO" });
+                    vaultIds.AddRange(new[] { "VAULT-EX-BINANCE-KORE", "VAULT-EX-OVEX-KORE", "VAULT-EX-LUNO-KORE" });
                     break;
                 case GlobalForceVaultType.CryptoWallet:
-                    vaultIds.AddRange(new[] { "WALLET-BTC-001", "WALLET-ETH-001", "WALLET-USDT-001" });
+                    vaultIds.AddRange(new[] { "WALLET-BTC-001-KORE", "WALLET-ETH-001-KORE", "WALLET-USDT-001-KORE" });
                     break;
                 case GlobalForceVaultType.FiatWallet:
-                    vaultIds.AddRange(new[] { "WALLET-USD-001", "WALLET-EUR-001", "WALLET-ZAR-001" });
+                    vaultIds.AddRange(new[] { "WALLET-USD-001-KORE", "WALLET-EUR-001-KORE", "WALLET-ZAR-001-KORE" });
                     break;
                 case GlobalForceVaultType.Escrow:
-                    vaultIds.AddRange(new[] { "ESCROW-001", "ESCROW-002" });
+                    vaultIds.AddRange(new[] { "ESCROW-VAULT-001-KORE", "ESCROW-VAULT-002-KORE" });
                     break;
                 case GlobalForceVaultType.Nostro:
-                    vaultIds.AddRange(new[] { "NOSTRO-INVESTEC", "NOSTRO-ABSA", "NOSTRO-FNB" });
+                    vaultIds.AddRange(new[] { "NOSTRO-INVESTEC-ZA-KORE", "NOSTRO-ABSA-ZA-KORE", "NOSTRO-FNB-ZA-KORE" });
                     break;
                 case GlobalForceVaultType.Bridge:
-                    vaultIds.AddRange(new[] { "BRIDGE-BOC-VALE", "BRIDGE-CITIBANK" });
+                    vaultIds.AddRange(new[] { "BRIDGE-BOC-VALE-KORE", "BRIDGE-CITIBANK-US-KORE" });
                     break;
                 default:
-                    vaultIds.Add($"VAULT-{vaultType}-001");
+                    vaultIds.Add($"VAULT-{vaultType}-001-KORE");
                     break;
             }
 
@@ -504,7 +504,7 @@ namespace Common.Fabric.Services
                 "Amount: {Amount} {Currency}, Actor: {Actor}",
                 vaultId, vaultType, amount, currency, forceContext.Actor);
 
-            var transactionKoreId = $"GFR-TX-{Guid.NewGuid():N}";
+            var transactionKoreId = $"GFR-TX-{Guid.NewGuid():N}"[..32] + "-KORE";
             var transactionData = new VaultTransactionData
             {
                 TransactionKoreId = transactionKoreId,
