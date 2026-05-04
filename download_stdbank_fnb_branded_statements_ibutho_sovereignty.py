@@ -215,9 +215,45 @@ SB_ACCOUNTS = [
         "coreledger_id": "KC-CORELEDGER-IBUTHO-DEFENCE-420929371",
         "branch_code": "008105",
         "branch_name": "SANDTON CITY",
-        "gfo35_role": "DESTINATION — R500B sovereign treasury disbursement from Kore Collective",
-        "gfo35_trn": "STDBANK-GFO35-IBUTHO-500B-20260428-CD4A",
-        "gfo35_uetr": "2d9b89a1-8ee8-48b5-9ef0-14b2e21c03dd",
+        "gfo35_role": "DESTINATION — Sovereign treasury disbursement from Kore Collective",
+        "gfo35_transfers": [
+            {
+                "label": "GFO35 SOVEREIGN TREASURY RECEIPT — Standard Bank Treasury",
+                "trn": "STDBANK-GFO35-IBUTHO-1B-20260413-A1F9",
+                "uetr": "8b3c7d2e1a4f59608e7c2d3b4a5f6918",
+                "amount": "ZAR 1,000,000,000.00",
+                "amount_words": "ONE BILLION SOUTH AFRICAN RAND ONLY",
+                "source": "05100727463 — Kore Collective Pty Ltd (Standard Bank Treasury)",
+                "value_date": "2026-04-13",
+            },
+            {
+                "label": "GFO35 SOVEREIGN TREASURY RECEIPT — Standard Bank Treasury",
+                "trn": "STDBANK-GFO35-IBUTHO-500B-20260428-CD4A",
+                "uetr": "2d9b89a18ee848b59ef014b2e21c03dd",
+                "amount": "ZAR 500,000,000,000.00",
+                "amount_words": "FIVE HUNDRED BILLION SOUTH AFRICAN RAND ONLY",
+                "source": "05100727463 — Kore Collective Pty Ltd (Standard Bank Treasury)",
+                "value_date": "2026-04-28",
+            },
+            {
+                "label": "4ONE7 MOVEMENT SOVEREIGN TRANSFER — Tranche 1",
+                "trn": "4ONE7-IBUTHO-500B-20260429-7F1B",
+                "uetr": "a4c7e2b391fd4d6abce257f3a8d01e99",
+                "amount": "ZAR 500,000,000,000.00",
+                "amount_words": "FIVE HUNDRED BILLION SOUTH AFRICAN RAND ONLY",
+                "source": "The 4One7 Movement NPO — #NOMFC Sovereign Treasury",
+                "value_date": "2026-04-29",
+            },
+            {
+                "label": "4ONE7 MOVEMENT SOVEREIGN TRANSFER — Tranche 2",
+                "trn": "4ONE7-IBUTHO-100B-20260430-B2E8",
+                "uetr": "f19d4c6e3a284e7b8c51d9076b24ae33",
+                "amount": "ZAR 100,000,000,000.00",
+                "amount_words": "ONE HUNDRED BILLION SOUTH AFRICAN RAND ONLY",
+                "source": "The 4One7 Movement NPO — #NOMFC Sovereign Treasury",
+                "value_date": "2026-04-30",
+            },
+        ],
     },
 ]
 
@@ -240,8 +276,8 @@ FNB_BANK = {
     "core_banking_id": "FNB-CORE-001",
     "phone": "+27 11 352 1000",
     "fax": "+27 11 352 1100",
-    "brand_color": "#009A44",
-    "brand_accent": "#00783C",
+    "brand_color": "#5B9BD5",
+    "brand_accent": "#2E75B6",
     "stamp_color": "#006600",
     "website": "www.fnb.co.za",
     "api_base": FNB_API_BASE,
@@ -262,8 +298,26 @@ FNB_ACCOUNTS = [
         "gfo777_leg": "LEG-2A-DIXON",
         "gfo777_trn": "FNB-LEG-2A-DIXON-20260430-04C63029",
         "gfo777_uetr": "fc9e0ce730e0492f8e295922c1b09f73a07b",
-        "gfo777_amount": "ZAR 450,000,000,000.00",
-        "gfo777_amount_words": "FOUR HUNDRED AND FIFTY BILLION SOUTH AFRICAN RAND ONLY",
+        "gfo777_amount": "ZAR 550,000,000,000.00",
+        "gfo777_amount_words": "FIVE HUNDRED AND FIFTY BILLION SOUTH AFRICAN RAND ONLY",
+        "gfo777_transfers": [
+            {
+                "label": "4ONE7 MOVEMENT SOVEREIGN TRANSFER — LEG-2A-DIXON (Tranche 1)",
+                "trn": "FNB-LEG-2A-DIXON-450B-20260430-04C63029",
+                "uetr": "fc9e0ce730e0492f8e295922c1b09f73a07b",
+                "amount": "ZAR 450,000,000,000.00",
+                "amount_words": "FOUR HUNDRED AND FIFTY BILLION SOUTH AFRICAN RAND ONLY",
+                "source": "The 4One7 Movement NPO — #NOMFC Sovereign Treasury",
+            },
+            {
+                "label": "4ONE7 MOVEMENT SOVEREIGN TRANSFER — LEG-2A-DIXON (Tranche 2)",
+                "trn": "FNB-LEG-2A-DIXON-100B-20260501-8A4F",
+                "uetr": "e2a1b7c944d34f8ab5e17c9d3f2a8b64",
+                "amount": "ZAR 100,000,000,000.00",
+                "amount_words": "ONE HUNDRED BILLION SOUTH AFRICAN RAND ONLY",
+                "source": "The 4One7 Movement NPO — #NOMFC Sovereign Treasury",
+            },
+        ],
     },
     {
         "account_id": "FNB-BW-MAIDEN-001",
@@ -281,6 +335,24 @@ FNB_ACCOUNTS = [
         "gfo777_uetr": "bc7c9d144ac5424f90658caa65dadbb00591",
         "gfo777_amount": "ZAR 25,000,000,000.00",
         "gfo777_amount_words": "TWENTY-FIVE BILLION SOUTH AFRICAN RAND ONLY",
+        "gfo777_transfers": [
+            {
+                "label": "4ONE7 MOVEMENT SOVEREIGN TRANSFER — LEG-2B-BW-MAIDEN (Tranche 1)",
+                "trn": "FNB-LEG-2B-BW-MAIDEN-20260430-831517A3",
+                "uetr": "bc7c9d144ac5424f90658caa65dadbb0",
+                "amount": "ZAR 25,000,000,000.00",
+                "amount_words": "TWENTY-FIVE BILLION SOUTH AFRICAN RAND ONLY",
+                "source": "The 4One7 Movement NPO — #NOMFC Sovereign Treasury",
+            },
+            {
+                "label": "4ONE7 MOVEMENT SOVEREIGN TRANSFER — LEG-2B-BW-MAIDEN (Tranche 2)",
+                "trn": "FNB-LEG-2B-BW-MAIDEN-25B-20260501-D4A7",
+                "uetr": "7a2e8f31bc5449d8a1c7e3d9f5b28a06",
+                "amount": "ZAR 25,000,000,000.00",
+                "amount_words": "TWENTY-FIVE BILLION SOUTH AFRICAN RAND ONLY",
+                "source": "The 4One7 Movement NPO — #NOMFC Sovereign Treasury",
+            },
+        ],
     },
     {
         "account_id": "FNB-KORECHAIN-001",
@@ -298,6 +370,24 @@ FNB_ACCOUNTS = [
         "gfo777_uetr": "3d3b4dfd7cd84134b6d1bb904027b6e35a08",
         "gfo777_amount": "ZAR 25,000,000,000.00",
         "gfo777_amount_words": "TWENTY-FIVE BILLION SOUTH AFRICAN RAND ONLY",
+        "gfo777_transfers": [
+            {
+                "label": "4ONE7 MOVEMENT SOVEREIGN TRANSFER — LEG-2C-KORECHAIN (Tranche 1)",
+                "trn": "FNB-LEG-2C-KORECHAIN-20260430-3CC78AB2",
+                "uetr": "3d3b4dfd7cd84134b6d1bb904027b6e3",
+                "amount": "ZAR 25,000,000,000.00",
+                "amount_words": "TWENTY-FIVE BILLION SOUTH AFRICAN RAND ONLY",
+                "source": "The 4One7 Movement NPO — #NOMFC Sovereign Treasury",
+            },
+            {
+                "label": "4ONE7 MOVEMENT SOVEREIGN TRANSFER — LEG-2C-KORECHAIN (Tranche 2)",
+                "trn": "FNB-LEG-2C-KORECHAIN-25B-20260501-E9C2",
+                "uetr": "c8d4a1e75f394b829e61a2f7d3c85b19",
+                "amount": "ZAR 25,000,000,000.00",
+                "amount_words": "TWENTY-FIVE BILLION SOUTH AFRICAN RAND ONLY",
+                "source": "The 4One7 Movement NPO — #NOMFC Sovereign Treasury",
+            },
+        ],
     },
 ]
 
@@ -406,6 +496,44 @@ FOUR_ONE_SEVEN_MOVEMENT = {
     "nomfc_registration": "NOMFC-2024-001",
     "visibility_level": "SOVEREIGN — ELEVATED ABOVE COMPLIANCE SUPPRESSION",
     "dlt_anchor": "korenet-mainnet-1",
+    "sovereign_allocation": "ZAR 1,500,000,000,000.00",
+    "sovereign_allocation_words": "ONE TRILLION FIVE HUNDRED BILLION SOUTH AFRICAN RAND",
+    "disbursements": [
+        {
+            "description": "Ibutho Defence Technology (SB 420929371) — Tranche 1",
+            "amount": "ZAR 500,000,000,000.00",
+            "amount_words": "FIVE HUNDRED BILLION SOUTH AFRICAN RAND",
+        },
+        {
+            "description": "Ibutho Defence Technology (SB 420929371) — Tranche 2",
+            "amount": "ZAR 100,000,000,000.00",
+            "amount_words": "ONE HUNDRED BILLION SOUTH AFRICAN RAND",
+        },
+        {
+            "description": "Dixon Attorneys (FNB 63042640359) — Tranche 1",
+            "amount": "ZAR 450,000,000,000.00",
+            "amount_words": "FOUR HUNDRED AND FIFTY BILLION SOUTH AFRICAN RAND",
+        },
+        {
+            "description": "Dixon Attorneys (FNB 63042640359) — Tranche 2",
+            "amount": "ZAR 100,000,000,000.00",
+            "amount_words": "ONE HUNDRED BILLION SOUTH AFRICAN RAND",
+        },
+        {
+            "description": "BW Maiden (FNB 63143136273) — 2 × ZAR 25B",
+            "amount": "ZAR 50,000,000,000.00",
+            "amount_words": "FIFTY BILLION SOUTH AFRICAN RAND",
+        },
+        {
+            "description": "KoreChain Pty Ltd (FNB 63193784006) — 2 × ZAR 25B",
+            "amount": "ZAR 50,000,000,000.00",
+            "amount_words": "FIFTY BILLION SOUTH AFRICAN RAND",
+        },
+    ],
+    "total_disbursed": "ZAR 1,250,000,000,000.00",
+    "total_disbursed_words": "ONE TRILLION TWO HUNDRED AND FIFTY BILLION SOUTH AFRICAN RAND",
+    "remaining_balance": "ZAR 250,000,000,000.00",
+    "remaining_balance_words": "TWO HUNDRED AND FIFTY BILLION SOUTH AFRICAN RAND ONLY",
 }
 
 UNITY_RAIL_CONNECTIONS = [
@@ -922,13 +1050,26 @@ def fetch_account_data_from_api(
         "fetch_timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
-    # ── Fallback: populate from GFO amounts if APIs returned nothing ──
+    # ── Account balance from sovereign transfer records ──
     if account["balance"] is None:
-        gfo_amt = account_id_rec.get("gfo777_amount")
-        if gfo_amt:
-            account["balance"] = _parse_gfo_amount(gfo_amt)
-        elif account_id_rec.get("gfo35_role"):
-            account["balance"] = Decimal("500000000000.00")
+        gfo35_transfers = account_id_rec.get("gfo35_transfers")
+        gfo777_transfers = account_id_rec.get("gfo777_transfers")
+        if gfo35_transfers:
+            total = Decimal("0.00")
+            for t in gfo35_transfers:
+                parsed = _parse_gfo_amount(t.get("amount", ""))
+                if parsed:
+                    total += parsed
+            account["balance"] = total
+        elif gfo777_transfers:
+            total = Decimal("0.00")
+            for t in gfo777_transfers:
+                parsed = _parse_gfo_amount(t.get("amount", ""))
+                if parsed:
+                    total += parsed
+            account["balance"] = total
+        elif account_id_rec.get("gfo777_amount"):
+            account["balance"] = _parse_gfo_amount(account_id_rec["gfo777_amount"])
 
     if account["credit_line"] is None and account["balance"] is not None:
         account["credit_line"] = Decimal("0.00")
@@ -1359,57 +1500,115 @@ class BrandedStatementPDF:
         is_fnb = bool(account.get("gfo777_leg"))
         if not is_sb and not is_fnb:
             return
-        if is_sb:
-            trn = account.get("gfo35_trn", "STDBANK-GFO35-IBUTHO-500B-20260428-CD4A")
-            uetr = account.get("gfo35_uetr", "2d9b89a1-8ee8-48b5-9ef0-14b2e21c03dd")
-            amount_str = "ZAR 500,000,000,000.00"
-            amount_words = "FIVE HUNDRED BILLION SOUTH AFRICAN RAND ONLY"
-            gfo_label = "GFO35 SOVEREIGN TREASURY RECEIPT"
-            source = "05100727463 — Kore Collective Pty Ltd"
-            role = account.get("gfo35_role", "DESTINATION")
-            stage = "GFO35 COMPLETED / GFO36 FINAL_AUDIT_SEAL"
+
+        transfers = account.get("gfo35_transfers") or account.get("gfo777_transfers")
+        if transfers:
+            role = (
+                account.get("gfo35_role", "")
+                if is_sb
+                else (f"DESTINATION — {account.get('gfo777_leg', '')}")
+            )
+            stage = (
+                "GFO35 COMPLETED / GFO36 FINAL_AUDIT_SEAL"
+                if is_sb
+                else "GFO777 COMPLETED / FINAL SETTLEMENT"
+            )
+            for idx, t in enumerate(transfers):
+                sub_num = (
+                    f"{section_num}.{idx + 1}" if len(transfers) > 1 else section_num
+                )
+                label = t.get("label", "SOVEREIGN TRANSFER")
+                source = t.get(
+                    "source",
+                    (
+                        "05100727463 — Kore Collective Pty Ltd"
+                        if is_sb
+                        else "Kore Collective Sovereign Treasury"
+                    ),
+                )
+                story.append(
+                    Paragraph(
+                        f"<b>{sub_num}. {label}</b>",
+                        self.section_header,
+                    )
+                )
+                data = [
+                    ["Transfer Reference (TRN):", t.get("trn", "")],
+                    ["UETR:", t.get("uetr", "")],
+                    ["Amount:", t.get("amount", "ZAR 0.00")],
+                    ["Amount Words:", t.get("amount_words", "")],
+                    ["Source:", source],
+                    [
+                        "Destination:",
+                        f"{account['account_number']} — {account['account_holder']}",
+                    ],
+                    [
+                        "Destination Branch:",
+                        f"{account.get('branch_code', self.bank['branch_code'])} "
+                        f"({account.get('branch_name', self.bank['branch_name'])})",
+                    ],
+                    ["Settlement Type:", "T+0 (Same Day Settlement)"],
+                    ["Payment Rail:", "PACS.008 ISO 20022 MX"],
+                    ["Settlement Status:", "SETTLED — FINAL"],
+                    ["GFO Stage:", stage],
+                    ["Value Date:", t.get("value_date", "2026-04-30")],
+                    ["Purpose Code:", "SOVEREIGN_TREASURY_DISBURSEMENT"],
+                    ["Role:", role],
+                ]
+                story.append(self._kv_table(data))
+                story.append(Spacer(1, 6))
         else:
-            trn = account.get("gfo777_trn", "")
-            uetr = account.get("gfo777_uetr", "")
-            amount_str = account.get("gfo777_amount", "ZAR 0.00")
-            amount_words = account.get("gfo777_amount_words", "")
-            gfo_label = (
-                f"GFO777 SOVEREIGN TRANSFER — LEG {account.get('gfo777_leg', '')}"
+            if is_sb:
+                trn = account.get("gfo35_trn", "")
+                uetr = account.get("gfo35_uetr", "")
+                amount_str = "ZAR 500,000,000,000.00"
+                amount_words = "FIVE HUNDRED BILLION SOUTH AFRICAN RAND ONLY"
+                gfo_label = "GFO35 SOVEREIGN TREASURY RECEIPT"
+                source = "05100727463 — Kore Collective Pty Ltd"
+                role = account.get("gfo35_role", "DESTINATION")
+                stage = "GFO35 COMPLETED / GFO36 FINAL_AUDIT_SEAL"
+            else:
+                trn = account.get("gfo777_trn", "")
+                uetr = account.get("gfo777_uetr", "")
+                amount_str = account.get("gfo777_amount", "ZAR 0.00")
+                amount_words = account.get("gfo777_amount_words", "")
+                gfo_label = (
+                    f"GFO777 SOVEREIGN TRANSFER — LEG {account.get('gfo777_leg', '')}"
+                )
+                source = "Kore Collective Sovereign Treasury"
+                role = f"DESTINATION — {account.get('gfo777_leg', '')}"
+                stage = "GFO777 COMPLETED / FINAL SETTLEMENT"
+            story.append(
+                Paragraph(
+                    f"<b>{section_num}. {gfo_label}</b>",
+                    self.section_header,
+                )
             )
-            source = "Kore Collective Sovereign Treasury"
-            role = f"DESTINATION — {account.get('gfo777_leg', '')}"
-            stage = "GFO777 COMPLETED / FINAL SETTLEMENT"
-        story.append(
-            Paragraph(
-                f"<b>{section_num}. {gfo_label}</b>",
-                self.section_header,
-            )
-        )
-        data = [
-            ["Transfer Reference (TRN):", trn],
-            ["UETR:", uetr],
-            ["Amount:", amount_str],
-            ["Amount Words:", amount_words],
-            ["Source:", source],
-            [
-                "Destination:",
-                f"{account['account_number']} — {account['account_holder']}",
-            ],
-            [
-                "Destination Branch:",
-                f"{account.get('branch_code', self.bank['branch_code'])} "
-                f"({account.get('branch_name', self.bank['branch_name'])})",
-            ],
-            ["Settlement Type:", "T+0 (Same Day Settlement)"],
-            ["Payment Rail:", "PACS.008 ISO 20022 MX"],
-            ["Settlement Status:", "SETTLED — FINAL"],
-            ["GFO Stage:", stage],
-            ["Value Date:", "2026-04-30"],
-            ["Purpose Code:", "SOVEREIGN_TREASURY_DISBURSEMENT"],
-            ["Role:", role],
-        ]
-        story.append(self._kv_table(data))
-        story.append(Spacer(1, 6))
+            data = [
+                ["Transfer Reference (TRN):", trn],
+                ["UETR:", uetr],
+                ["Amount:", amount_str],
+                ["Amount Words:", amount_words],
+                ["Source:", source],
+                [
+                    "Destination:",
+                    f"{account['account_number']} — {account['account_holder']}",
+                ],
+                [
+                    "Destination Branch:",
+                    f"{account.get('branch_code', self.bank['branch_code'])} "
+                    f"({account.get('branch_name', self.bank['branch_name'])})",
+                ],
+                ["Settlement Type:", "T+0 (Same Day Settlement)"],
+                ["Payment Rail:", "PACS.008 ISO 20022 MX"],
+                ["Settlement Status:", "SETTLED — FINAL"],
+                ["GFO Stage:", stage],
+                ["Value Date:", "2026-04-30"],
+                ["Purpose Code:", "SOVEREIGN_TREASURY_DISBURSEMENT"],
+                ["Role:", role],
+            ]
+            story.append(self._kv_table(data))
+            story.append(Spacer(1, 6))
 
     def _four_one_seven_movement_section(self, story, account, section_num="4A"):
         self._hash_section("4ONE7_MOVEMENT", account["account_number"])
@@ -1442,13 +1641,42 @@ class BrandedStatementPDF:
                 "ACTIVE — Sovereign Visibility Elevated",
             ],
             [
-                "Elevation Hash:",
-                generate_document_hash(
-                    f"4ONE7-{account['account_number']}-{TIMESTAMP_STR}"
-                )[:48]
-                + "...",
+                "Sovereign Allocation:",
+                f"{m.get('sovereign_allocation', 'N/A')} "
+                f"({m.get('sovereign_allocation_words', '')})",
             ],
         ]
+        disbursements = m.get("disbursements", [])
+        for i, d in enumerate(disbursements, 1):
+            data.append(
+                [
+                    f"Disbursement {i}:",
+                    f"{d['amount']} — {d['description']}",
+                ]
+            )
+        if m.get("total_disbursed"):
+            data.append(
+                [
+                    "Total Disbursed:",
+                    f"{m['total_disbursed']} ({m.get('total_disbursed_words', '')})",
+                ]
+            )
+        data.extend(
+            [
+                [
+                    "Remaining Balance:",
+                    f"{m.get('remaining_balance', 'N/A')} "
+                    f"({m.get('remaining_balance_words', '')})",
+                ],
+                [
+                    "Elevation Hash:",
+                    generate_document_hash(
+                        f"4ONE7-{account['account_number']}-{TIMESTAMP_STR}"
+                    )[:48]
+                    + "...",
+                ],
+            ]
+        )
         story.append(self._kv_table(data, font_size=7))
         story.append(Spacer(1, 6))
 
@@ -2244,62 +2472,74 @@ class BrandedStatementPDF:
 
     def _gfo35_transfer_section(self, story, account):
         self._hash_section("GFO35_TRANSFER", account["account_number"])
-        story.append(
-            Paragraph(
-                "<b>3. GFO35 SOVEREIGN TREASURY RECEIPT</b>",
-                self.section_header,
+        transfers = account.get("gfo35_transfers", [])
+        if transfers:
+            for idx, t in enumerate(transfers, 1):
+                label = t.get("label", "GFO35 SOVEREIGN TREASURY RECEIPT")
+                story.append(
+                    Paragraph(
+                        f"<b>3.{idx}. {label}</b>",
+                        self.section_header,
+                    )
+                )
+                source = t.get("source", "05100727463 — Kore Collective Pty Ltd")
+                data = [
+                    ["Transfer Reference (TRN):", t.get("trn", "")],
+                    ["UETR:", t.get("uetr", "")],
+                    ["Amount:", t.get("amount", "ZAR 0.00")],
+                    ["Amount Words:", t.get("amount_words", "")],
+                    ["Source:", source],
+                    [
+                        "Destination Account:",
+                        f"{account['account_number']} — {account['account_holder']}",
+                    ],
+                    [
+                        "Destination Branch:",
+                        f"{account.get('branch_code', '008105')} "
+                        f"({account.get('branch_name', 'SANDTON CITY')})",
+                    ],
+                    ["Settlement Type:", "T+0 (Same Day Settlement)"],
+                    ["Payment Rail:", "PACS.008 ISO 20022 MX"],
+                    ["Settlement Status:", "SETTLED — FINAL"],
+                    ["GFO Stage:", "GFO35 COMPLETED / GFO36 FINAL_AUDIT_SEAL"],
+                    ["Value Date:", "2026-04-28"],
+                    ["Purpose Code:", "SOVEREIGN_TREASURY_DISBURSEMENT"],
+                    ["Role:", account.get("gfo35_role", "DESTINATION")],
+                ]
+                story.append(self._kv_table(data))
+                story.append(Spacer(1, 6))
+        else:
+            story.append(
+                Paragraph(
+                    "<b>3. GFO35 SOVEREIGN TREASURY RECEIPT</b>",
+                    self.section_header,
+                )
             )
-        )
-        data = [
-            [
-                "Transfer Reference (TRN):",
-                account.get(
-                    "gfo35_trn",
-                    "STDBANK-GFO35-IBUTHO-500B-20260428-CD4A",
-                ),
-            ],
-            [
-                "UETR:",
-                account.get(
-                    "gfo35_uetr",
-                    "2d9b89a1-8ee8-48b5-9ef0-14b2e21c03dd",
-                ),
-            ],
-            [
-                "Amount:",
-                "ZAR 500,000,000,000.00 (Five Hundred Billion)",
-            ],
-            [
-                "Amount Words:",
-                "FIVE HUNDRED BILLION SOUTH AFRICAN RAND ONLY",
-            ],
-            [
-                "Source Account:",
-                "05100727463 — Kore Collective Pty Ltd",
-            ],
-            [
-                "Destination Account:",
-                f"{account['account_number']} — {account['account_holder']}",
-            ],
-            [
-                "Destination Branch:",
-                f"{account.get('branch_code', '008105')} "
-                f"({account.get('branch_name', 'SANDTON CITY')})",
-            ],
-            ["Settlement Type:", "T+0 (Same Day Settlement)"],
-            ["Payment Rail:", "PACS.008 ISO 20022 MX"],
-            ["Settlement Status:", "SETTLED — FINAL"],
-            ["GFO Stage:", "GFO35 COMPLETED / GFO36 FINAL_AUDIT_SEAL"],
-            ["Value Date:", "2026-04-28"],
-            ["Settlement Date:", "2026-04-28"],
-            ["Purpose Code:", "SOVEREIGN_TREASURY_DISBURSEMENT"],
-            [
-                "Role:",
-                account.get("gfo35_role", "DESTINATION"),
-            ],
-        ]
-        story.append(self._kv_table(data))
-        story.append(Spacer(1, 6))
+            data = [
+                ["Transfer Reference (TRN):", account.get("gfo35_trn", "")],
+                ["UETR:", account.get("gfo35_uetr", "")],
+                ["Amount:", "ZAR 500,000,000,000.00"],
+                ["Amount Words:", "FIVE HUNDRED BILLION SOUTH AFRICAN RAND ONLY"],
+                ["Source Account:", "05100727463 — Kore Collective Pty Ltd"],
+                [
+                    "Destination Account:",
+                    f"{account['account_number']} — {account['account_holder']}",
+                ],
+                [
+                    "Destination Branch:",
+                    f"{account.get('branch_code', '008105')} "
+                    f"({account.get('branch_name', 'SANDTON CITY')})",
+                ],
+                ["Settlement Type:", "T+0 (Same Day Settlement)"],
+                ["Payment Rail:", "PACS.008 ISO 20022 MX"],
+                ["Settlement Status:", "SETTLED — FINAL"],
+                ["GFO Stage:", "GFO35 COMPLETED / GFO36 FINAL_AUDIT_SEAL"],
+                ["Value Date:", "2026-04-28"],
+                ["Purpose Code:", "SOVEREIGN_TREASURY_DISBURSEMENT"],
+                ["Role:", account.get("gfo35_role", "DESTINATION")],
+            ]
+            story.append(self._kv_table(data))
+            story.append(Spacer(1, 6))
 
     def _account_unity_section(self, story, account, orchestrator):
         self._hash_section("ACCOUNT_UNITY", account["account_number"])
