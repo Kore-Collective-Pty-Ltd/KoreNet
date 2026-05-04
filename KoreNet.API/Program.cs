@@ -2205,6 +2205,13 @@ app.Use(async (context, next) =>
             context.Request.Path.StartsWithSegments("/api/bank-documentation") ||
             context.Request.Path.StartsWithSegments("/api/open-banking") ||
             context.Request.Path.StartsWithSegments("/api/swift/v1/messages") ||
+            context.Request.Path.StartsWithSegments("/api/swift") ||
+            context.Request.Path.StartsWithSegments("/api/restrictions") ||
+            context.Request.Path.StartsWithSegments("/api/v1/restrictions") ||
+            context.Request.Path.StartsWithSegments("/api/nostro") ||
+            context.Request.Path.StartsWithSegments("/api/v1/treasury") ||
+            context.Request.Path.StartsWithSegments("/api/treasury") ||
+            context.Request.Path.StartsWithSegments("/api/credit-facilities") ||
             context.Request.Path.StartsWithSegments("/api/payments/v1") ||
             context.Request.Path.StartsWithSegments("/api/accounts/v1") ||
             context.Request.Path.StartsWithSegments("/api/v1/accounts"))
