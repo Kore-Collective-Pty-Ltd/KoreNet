@@ -93,9 +93,7 @@ WF_API_BASE_URL = "https://api.wellsfargo.com"
 WF_ACCOUNTS_ENDPOINT = f"{WF_API_BASE_URL}/accounts/v1"
 WF_ACH_API_URL = f"{WF_API_BASE_URL}/ach/v2/payments/direct-debits"
 
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
 BEARER_TOKEN = os.getenv(
     "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
 ) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
@@ -368,6 +366,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

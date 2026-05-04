@@ -26,9 +26,7 @@ class UrgentEmiratesRedirectionWorkflow:
     def __init__(self):
         self.api_base_url = "https://api.korenet.cloud"
         self.jwt_token = os.getenv("JWT_BEARER", "")
-        self.lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
+        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
         if not self.lick_key:
             self = os.environ["JWT_SECRET"]
         self.user_email = os.getenv("KORENET_USER_EMAIL", "bryan@korenet.cloud")
@@ -87,7 +85,7 @@ class UrgentEmiratesRedirectionWorkflow:
         return f"KORE-TXN-{timestamp}/{random_part[:4]}-{random_part[4:8]}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR for SWIFT tracking"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:

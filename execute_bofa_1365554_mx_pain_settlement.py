@@ -157,9 +157,7 @@ def fetch_lick_secret_from_keyvault() -> str:
 def get_lick_secret() -> str:
     """Get LICK HMAC secret from environment or Azure Key Vault"""
     lick_secret = (
-        os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
+        os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
         or os.getenv("LICK_SECRET")
         or os.getenv("LICK_HMAC_SECRET")
     )
@@ -421,7 +419,7 @@ def validate_compliance() -> ComplianceValidation:
 
 
 def generate_uetr() -> str:
-    """Generate SWIFT UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

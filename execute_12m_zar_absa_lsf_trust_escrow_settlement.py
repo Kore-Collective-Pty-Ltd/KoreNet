@@ -82,9 +82,7 @@ def get_auth_headers():
 def generate_lick_signature(payload: Dict[str, Any], timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature for authentication"""
     try:
-        lick_secret = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
+        lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
         if not lick_secret:
             lick_secret = os.environ["JWT_SECRET"]
 
@@ -134,8 +132,8 @@ def generate_transaction_reference():
     return f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
 
-def generate_uetr():
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

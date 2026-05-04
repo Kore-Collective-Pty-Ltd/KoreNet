@@ -413,9 +413,10 @@ class FNBTreasury20KBWMaidenExecutor:
         logger.info("Initializing authentication credentials...")
 
         jwt_secret = os.environ["JWT_SECRET"]
-        lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        ) or os.environ["JWT_SECRET"]
+        lick_key = (
+            os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
+            or os.environ["JWT_SECRET"]
+        )
         if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
@@ -465,12 +466,14 @@ class FNBTreasury20KBWMaidenExecutor:
             "Production enforcement: JWT_SECRET env var is required. "
             "No fallback JWT generation allowed in production."
         )
+
     def generate_kore_id(self) -> str:
         timestamp = datetime.now(timezone.utc).strftime("%d%m%y%S")
         random_part = uuid.uuid4().hex[:8].upper()
         return f"KORE-TXN-{random_part}-{int(time.time())}"
 
     def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_trn(self) -> str:
