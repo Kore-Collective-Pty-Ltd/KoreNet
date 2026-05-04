@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 20260503-lickfix
+  tag: 7.7.7-escrow-fix3
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -39,6 +39,9 @@ ingress:
     nginx.ingress.kubernetes.io/rate-limit-window: 1m
     nginx.ingress.kubernetes.io/enable-http2: 'true'
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '300'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '300'
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: '30'
   clientAuth:
     enabled: true
     verifyClient: optional
@@ -501,6 +504,7 @@ persistence:
   size: 10Gi
 sentinel:
   enabled: true
+  useEmptyDir: true
   storageSize: 1Gi
 metrics:
   enabled: true

@@ -12,14 +12,14 @@ namespace KoreNet.API.Controllers
     /// Escrow Settlement Controller - Uses LICK signature authentication (x-lick-sig, x-lick-ts headers)
     /// </summary>
     [ApiController]
-    [Route("api/escrow")]
-    public partial class EscrowSettlementController : ControllerBase
+    [Route("api/escrow/ops")]
+    public partial class EscrowSettlementOpsController : ControllerBase
     {
-        private readonly ILogger<EscrowSettlementController> _logger;
+        private readonly ILogger<EscrowSettlementOpsController> _logger;
         private readonly IEscrowSettlementService _escrowService;
 
-        public EscrowSettlementController(
-            ILogger<EscrowSettlementController> logger,
+        public EscrowSettlementOpsController(
+            ILogger<EscrowSettlementOpsController> logger,
             IEscrowSettlementService escrowService)
         {
             _logger = logger;
@@ -205,40 +205,7 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        /// <summary>
-        /// </summary>
-        [HttpGet("settlement/status")]
-        [AllowAnonymous]
-        [ProducesResponseType(typeof(EscrowSettlementResult), 200)]
-        [ProducesResponseType(404)]
-        public async Task<IActionResult> GetSettlementStatus(
-            [FromQuery] string escrowId,
-            CancellationToken ct = default)
-        {
-            try
-            {
-                _logger.LogInformation("Getting settlement status for escrow: {EscrowId}", LogSanitizer.Safe(escrowId, 100));
-
-                if (string.IsNullOrEmpty(escrowId))
-                {
-                    return BadRequest(new { error = "EscrowId is required" });
-                }
-
-                var result = await _escrowService.GetSettlementStatusAsync(escrowId, ct);
-
-                if (result == null)
-                {
-                    return NotFound(new { error = "Escrow settlement not found" });
-                }
-
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error getting settlement status for escrow: {EscrowId}", LogSanitizer.Safe(escrowId, 100));
-                return StatusCode(500, new { error = "An error occurred while retrieving settlement status", code = "STATUS_ERROR" });
-            }
-        }
+        // settlement/status moved to EscrowStatusController (lightweight, no heavy DI)
 
         /// <summary>
         /// </summary>
@@ -329,41 +296,7 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        /// <summary>
-        /// Health.
-        /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "EscrowSettlement", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
-
-        /// <summary>
-        /// Readiness.
-        /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("readiness")]
-        [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "EscrowSettlement", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
-
-        /// <summary>
-        /// Metrics.
-        /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("metrics")]
-        [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "EscrowSettlement", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        // health, readiness, metrics moved to EscrowStatusController (lightweight, no heavy DI)
 
         /// <summary>
         /// Lick Authenticate.
