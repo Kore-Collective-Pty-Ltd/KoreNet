@@ -43,13 +43,34 @@ T+0 settlement enabled, and fail-closed.
 
 ```
 vector-zulu/
-├── README.md                              # This file
+├── README.md                                        # This file
+├── CREDENTIALS.env                                  # Shell environment variable file (source this first)
+├── VECTOR_ZULU_CREDENTIALS_AND_INSTRUCTIONS.md      # Full credential reference
+├── RUNBOOK.md                                       # Operational procedures and error reference
 ├── config/
-│   └── bank-config.yaml                   # Tenant + vault configuration
+│   └── bank-config.yaml                             # Tenant + vault configuration
 ├── scripts/
-│   └── pair_vector_zulu_vault.py          # Vault creation and pairing
-├── docs/                                  # API docs and integration guides
-└── templates/                             # Certificate and compliance templates
+│   ├── pair_vector_zulu_vault.py                    # Vault creation and pairing
+│   ├── issue_vector_zulu_mtls_cert.ps1              # mTLS certificate issuance (KoreNet Issuing CA G1)
+│   └── provision_vector_zulu_secrets.ps1            # Client secret + JWT provisioning into Azure Key Vault
+├── tools/
+│   └── vz_mtls_client.py                            # CLI client — all VZ operations (mTLS + OAuth + LICK)
+├── certificates/
+│   ├── vector-zulu-client.crt                       # mTLS client certificate (4096-bit RSA, 1yr)
+│   ├── vector-zulu-client.key                       # Private key (keep secure, never log)
+│   ├── vector-zulu-client.pem                       # PEM bundle
+│   ├── vector-zulu-client.fullchain.pem             # Full chain PEM
+│   ├── vector-zulu-client.pfx                       # PKCS#12 for .NET / Windows consumers
+│   ├── vector-zulu-client.csr                       # Original CSR
+│   ├── korenet-issuing-ca.crt                       # KoreNet Issuing CA G1 certificate
+│   └── vector-zulu-client-mtls-metadata.json        # Certificate metadata and fingerprints
+├── docs/
+│   ├── integration-guide.md                         # Step-by-step integration guide (Python, C#, curl)
+│   └── api-reference.md                             # Full API endpoint reference
+├── templates/
+│   ├── csr-renewal.cnf                              # OpenSSL CSR config for annual certificate renewal
+│   └── compliance-attestation.md                    # Quarterly compliance attestation template
+└── vector.zip                                       # Delivery archive of all package files
 ```
 
 ## Quick Start
@@ -57,7 +78,11 @@ vector-zulu/
 ### 1. Set Environment Variables
 
 ```bash
-source /path/to/vector-zulu/CREDENTIALS.txt  # or export manually
+# Bash / Linux / macOS — retrieves live secrets from Azure Key Vault
+source CREDENTIALS.env
+
+# PowerShell (Windows) — run provisioning script to populate AKV then set vars:
+# pwsh -File scripts/provision_vector_zulu_secrets.ps1
 ```
 
 ### 2. Create and Pair Vaults
