@@ -73,9 +73,7 @@ FABRIC_DATA_HOST = os.getenv("FABRIC_DATA_HOST", "fabric.korenet.cloud")
 FABRIC_DATA_PORT = int(os.getenv("FABRIC_DATA_PORT", "443"))
 
 # LICK Authentication
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
 JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Output directory
@@ -90,7 +88,7 @@ def generate_koreid() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

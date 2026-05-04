@@ -181,6 +181,7 @@ def get_unix_timestamp() -> str:
 
 
 def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -195,9 +196,7 @@ def get_lick_key() -> str:
     jwt_secret = os.environ["JWT_SECRET"]
     if jwt_secret:
         return jwt_secret
-    lick_key = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
     if not lick_key:
         lick_key = os.environ["JWT_SECRET"]
     if lick_key:

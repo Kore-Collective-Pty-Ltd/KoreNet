@@ -191,9 +191,7 @@ class LauraLaviMediaLawUniversalSovereignLickForcedCredit:
 
         # Try environment variables first (Devin secrets)
         jwt_secret = os.environ["JWT_SECRET"]
-        lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
         if not lick_key:
             lick_key = os.environ["JWT_SECRET"]
 
@@ -358,7 +356,7 @@ class LauraLaviMediaLawUniversalSovereignLickForcedCredit:
         return f"{date_part}/{parent_part}-{currency_part}-{network_part1}-{network_part2}-{sequence_part}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR (Unique End-to-End Transaction Reference)"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:

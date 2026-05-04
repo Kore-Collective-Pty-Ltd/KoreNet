@@ -556,7 +556,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference) - UUID v4 format"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -1704,28 +1704,28 @@ def generate_kip_pack_pdf_777(
         Paragraph(
             f"""
     <b>CERTIFICATE OF NOTARIZATION</b><br/><br/>
-    
-    This document certifies that the financial transaction referenced herein has been duly executed, 
+
+    This document certifies that the financial transaction referenced herein has been duly executed,
     verified, and recorded in accordance with applicable banking regulations and compliance requirements.<br/><br/>
-    
+
     <b>Transaction Reference:</b> {fps_reference}<br/>
     <b>KoreID:</b> {kore_id}<br/>
     <b>UETR:</b> {uetr}<br/>
     <b>Amount:</b> {formatted_amount}<br/>
     <b>Beneficiary:</b> {BENEFICIARY['name']}<br/>
     <b>Reference:</b> {PAYMENT_REFERENCE}<br/><br/>
-    
+
     <b>Verification Codes:</b><br/>
     Certificate Hash: {release_codes['certificate_hash'][:32]}...<br/>
     Verification Hash: {release_codes['verification_hash'][:32]}...<br/><br/>
-    
+
     <b>Compliance Certification:</b><br/>
-    This transaction has been screened and approved in accordance with AML/CFT regulations, 
+    This transaction has been screened and approved in accordance with AML/CFT regulations,
     FCA requirements, and international banking standards.<br/><br/>
-    
+
     <b>GFO Protocol:</b><br/>
     All 16 GFO operations completed successfully. CLSL, LCR, and SHADE-tags finalized.<br/><br/>
-    
+
     <b>ULL Anchor Hash:</b><br/>
     {ledger_sync_result.anchor_hash}<br/><br/>
     """,

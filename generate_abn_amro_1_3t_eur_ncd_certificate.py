@@ -16,12 +16,12 @@ Date: 2026-03-06
 """
 
 import calendar
+import hashlib
+import json
 import os
 import sys
-import json
 import tempfile
 import uuid
-import hashlib
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -31,15 +31,20 @@ _PROJECT_ROOT = Path(__file__).parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import mm
 from reportlab.lib import colors
-from reportlab.platypus import (
-    SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer,
-    PageBreak, HRFlowable
-)
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import mm
+from reportlab.platypus import (
+    HRFlowable,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 # =============================================================================
 # CONFIGURATION
@@ -72,14 +77,32 @@ NCD_HOLDER_REG = "2020/118214/07"
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
-COMPANY_ADDRESS = "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa"
+COMPANY_ADDRESS = (
+    "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa"
+)
 
 # Authorized Signatories (4 signatories)
 AUTHORIZED_SIGNATORIES = [
-    {"name": "BW Maiden", "title": "Governor", "organization": "Kore Collective Pty Ltd"},
-    {"name": "General Benjii", "title": "Primary Authority", "organization": "Kore Collective Pty Ltd"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Institutional Authority", "organization": "Kore Society"},
-    {"name": "Notary Public", "title": "Legal Certification", "organization": "KoreNet Legal Services"},
+    {
+        "name": "BW Maiden",
+        "title": "Governor",
+        "organization": "Kore Collective Pty Ltd",
+    },
+    {
+        "name": "General Benjii",
+        "title": "Primary Authority",
+        "organization": "Kore Collective Pty Ltd",
+    },
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Institutional Authority",
+        "organization": "Kore Society",
+    },
+    {
+        "name": "Notary Public",
+        "title": "Legal Certification",
+        "organization": "KoreNet Legal Services",
+    },
 ]
 
 # Clearstream Configuration
@@ -98,6 +121,7 @@ OUTPUT_DIR = Path(__file__).parent / "abn_amro_1_3t_eur_ncd_pack"
 # ISIN & CUSIP GENERATION
 # =============================================================================
 
+
 def generate_isin(country_code: str, nsin: str) -> str:
     """Generate valid ISIN with Luhn check digit."""
     base = f"{country_code}{nsin}"
@@ -108,7 +132,7 @@ def generate_isin(country_code: str, nsin: str) -> str:
         if char.isdigit():
             numeric += char
         else:
-            numeric += str(ord(char) - ord('A') + 10)
+            numeric += str(ord(char) - ord("A") + 10)
 
     # Luhn algorithm
     total = 0
@@ -134,7 +158,7 @@ def generate_cusip(issuer_num: str, issue_num: str) -> str:
         if char.isdigit():
             val = int(char)
         else:
-            val = ord(char) - ord('A') + 10
+            val = ord(char) - ord("A") + 10
 
         if i % 2 == 1:
             val *= 2
@@ -144,9 +168,11 @@ def generate_cusip(issuer_num: str, issue_num: str) -> str:
     check_digit = (10 - (total % 10)) % 10
     return f"{base}{check_digit}"
 
+
 # =============================================================================
 # HELPER FUNCTIONS
 # =============================================================================
+
 
 def format_amount(amount: Decimal, currency: str) -> str:
     """Format amount with currency."""
@@ -170,10 +196,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR — 36 alphanumeric chars, no hyphens, per KoreNet spec."""
-    raw = str(uuid.uuid4()).replace("-", "").upper()  # 32 hex chars
-    suffix = uuid.uuid4().hex[:4].upper()  # 4 more to reach 36
-    return raw + suffix
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_ncd_id() -> str:
@@ -185,6 +209,7 @@ def generate_ncd_id() -> str:
 # PDF GENERATOR
 # =============================================================================
 
+
 def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
     """Generate NCD Long Form Certificate PDF for ABN AMRO 1.3T EUR."""
     timestamp_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
@@ -192,28 +217,43 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
     pdf_path = str(OUTPUT_DIR / pdf_filename)
 
     doc = SimpleDocTemplate(
-        pdf_path, pagesize=A4,
-        rightMargin=20 * mm, leftMargin=20 * mm,
-        topMargin=20 * mm, bottomMargin=20 * mm,
+        pdf_path,
+        pagesize=A4,
+        rightMargin=20 * mm,
+        leftMargin=20 * mm,
+        topMargin=20 * mm,
+        bottomMargin=20 * mm,
     )
 
     styles = getSampleStyleSheet()
     title_style = ParagraphStyle(
-        'Title_ABN', parent=styles['Heading1'], fontSize=16,
-        spaceAfter=12, alignment=TA_CENTER,
-        textColor=colors.HexColor('#004D40'),
+        "Title_ABN",
+        parent=styles["Heading1"],
+        fontSize=16,
+        spaceAfter=12,
+        alignment=TA_CENTER,
+        textColor=colors.HexColor("#004D40"),
     )
     heading_style = ParagraphStyle(
-        'Heading_ABN', parent=styles['Heading2'], fontSize=12,
-        spaceAfter=6, spaceBefore=12,
-        textColor=colors.HexColor('#004D40'),
+        "Heading_ABN",
+        parent=styles["Heading2"],
+        fontSize=12,
+        spaceAfter=6,
+        spaceBefore=12,
+        textColor=colors.HexColor("#004D40"),
     )
     normal_style = ParagraphStyle(
-        'Normal_ABN', parent=styles['Normal'], fontSize=9, spaceAfter=4,
+        "Normal_ABN",
+        parent=styles["Normal"],
+        fontSize=9,
+        spaceAfter=4,
     )
     small_style = ParagraphStyle(
-        'Small_ABN', parent=styles['Normal'], fontSize=7, spaceAfter=2,
-        textColor=colors.HexColor('#666666'),
+        "Small_ABN",
+        parent=styles["Normal"],
+        fontSize=7,
+        spaceAfter=2,
+        textColor=colors.HexColor("#666666"),
     )
 
     elements = []
@@ -226,18 +266,33 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
     # Kore Collective letterhead
     letterhead_data = [
         [Paragraph("<b>KORE COLLECTIVE PTY LTD</b>", title_style)],
-        [Paragraph("70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa", small_style)],
-        [Paragraph("Registration: 2020/118214/07 | KoreNet Registry Services", small_style)],
+        [
+            Paragraph(
+                "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa",
+                small_style,
+            )
+        ],
+        [
+            Paragraph(
+                "Registration: 2020/118214/07 | KoreNet Registry Services", small_style
+            )
+        ],
     ]
     letterhead_table = Table(letterhead_data, colWidths=[170 * mm])
-    letterhead_table.setStyle(TableStyle([
-        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
-    ]))
+    letterhead_table.setStyle(
+        TableStyle(
+            [
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+            ]
+        )
+    )
     elements.append(letterhead_table)
 
     elements.append(Spacer(1, 5 * mm))
-    elements.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor('#004D40')))
+    elements.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#004D40"))
+    )
     elements.append(Spacer(1, 10 * mm))
 
     elements.append(Paragraph(f"<b>{ABN_AMRO_CONFIG['bank_name']}</b>", title_style))
@@ -245,7 +300,11 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
     elements.append(Paragraph("NEGOTIABLE CERTIFICATE OF DEPOSIT", title_style))
     elements.append(Paragraph("Long Form Certificate", title_style))
     elements.append(Spacer(1, 3 * mm))
-    elements.append(Paragraph("Immediately Puttable by Holder | 5% Coupon | 5 Year Term", title_style))
+    elements.append(
+        Paragraph(
+            "Immediately Puttable by Holder | 5% Coupon | 5 Year Term", title_style
+        )
+    )
     elements.append(Spacer(1, 8 * mm))
 
     cover_data = [
@@ -266,28 +325,36 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
     ]
 
     cover_table = Table(cover_data, colWidths=[50 * mm, 110 * mm])
-    cover_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-        ('TOPPADDING', (0, 0), (-1, -1), 2),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#E0E0E0')),
-        ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#F5F5F5')),
-    ]))
+    cover_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("TOPPADDING", (0, 0), (-1, -1), 2),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#E0E0E0")),
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#F5F5F5")),
+            ]
+        )
+    )
     elements.append(cover_table)
 
     elements.append(Spacer(1, 10 * mm))
-    elements.append(Paragraph(
-        f"Listed on {CLEARSTREAM_CONFIG['depository_name']} | Globally Searchable ISIN and CUSIP",
-        normal_style,
-    ))
-    elements.append(Paragraph(
-        f"Issuer LEI: {ABN_AMRO_CONFIG['lei']} | SWIFT: {ABN_AMRO_CONFIG['swift_code']}",
-        normal_style,
-    ))
+    elements.append(
+        Paragraph(
+            f"Listed on {CLEARSTREAM_CONFIG['depository_name']} | Globally Searchable ISIN and CUSIP",
+            normal_style,
+        )
+    )
+    elements.append(
+        Paragraph(
+            f"Issuer LEI: {ABN_AMRO_CONFIG['lei']} | SWIFT: {ABN_AMRO_CONFIG['swift_code']}",
+            normal_style,
+        )
+    )
 
     elements.append(PageBreak())
 
@@ -295,7 +362,9 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
     # SECTION 1: CERTIFICATE DETAILS
     # =========================================================================
     elements.append(Paragraph("1. CERTIFICATE DETAILS", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#004D40')))
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#004D40"))
+    )
     elements.append(Spacer(1, 5 * mm))
 
     cert_text = f"""
@@ -330,7 +399,9 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
     # SECTION 2: HOLDER'S PUT RIGHT
     # =========================================================================
     elements.append(Paragraph("2. HOLDER'S PUT RIGHT", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#004D40')))
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#004D40"))
+    )
     elements.append(Spacer(1, 5 * mm))
 
     put_right_text = """
@@ -370,7 +441,9 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
     # SECTION 3: INTEREST AND PAYMENT
     # =========================================================================
     elements.append(Paragraph("3. INTEREST AND PAYMENT", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#004D40')))
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#004D40"))
+    )
     elements.append(Spacer(1, 5 * mm))
 
     interest_text = f"""
@@ -408,8 +481,12 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
     # =========================================================================
     # SECTION 4: ASSIGNMENT, TRANSFER, AND DRAWING RIGHTS
     # =========================================================================
-    elements.append(Paragraph("4. ASSIGNMENT, TRANSFER, AND DRAWING RIGHTS", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#004D40')))
+    elements.append(
+        Paragraph("4. ASSIGNMENT, TRANSFER, AND DRAWING RIGHTS", heading_style)
+    )
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#004D40"))
+    )
     elements.append(Spacer(1, 5 * mm))
 
     transfer_text = """
@@ -444,7 +521,9 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
     # SECTION 5: EVENTS OF DEFAULT
     # =========================================================================
     elements.append(Paragraph("5. EVENTS OF DEFAULT", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#004D40')))
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#004D40"))
+    )
     elements.append(Spacer(1, 5 * mm))
 
     default_text = """
@@ -477,7 +556,9 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
     # SECTION 6: REPRESENTATIONS AND WARRANTIES
     # =========================================================================
     elements.append(Paragraph("6. REPRESENTATIONS AND WARRANTIES", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#004D40')))
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#004D40"))
+    )
     elements.append(Spacer(1, 5 * mm))
 
     reps_text = f"""
@@ -512,7 +593,9 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
     # SECTION 7: CLEARSTREAM LISTING AND REGISTRATION
     # =========================================================================
     elements.append(Paragraph("7. CLEARSTREAM LISTING AND REGISTRATION", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#004D40')))
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#004D40"))
+    )
     elements.append(Spacer(1, 5 * mm))
 
     clearstream_text = f"""
@@ -544,7 +627,10 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
         ["ISIN", ncd_data["isin"]],
         ["CUSIP", ncd_data["cusip"]],
         ["Deposit Reference", ncd_data["clearstream_deposit_ref"]],
-        ["Security Description", f"{ABN_AMRO_CONFIG['bank_name']} NCD 5% {ncd_data['maturity_date']}"],
+        [
+            "Security Description",
+            f"{ABN_AMRO_CONFIG['bank_name']} NCD 5% {ncd_data['maturity_date']}",
+        ],
         ["Currency", NCD_CURRENCY],
         ["Nominal Amount", f"{NCD_PRINCIPAL:,.2f}"],
         ["Settlement System", CLEARSTREAM_CONFIG["settlement_system"]],
@@ -552,19 +638,23 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
     ]
 
     clr_table = Table(clr_data, colWidths=[60 * mm, 100 * mm])
-    clr_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#CCCCCC')),
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#004D40')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#F9F9F9')),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-        ('TOPPADDING', (0, 0), (-1, -1), 4),
-        ('WORDWRAP', (0, 0), (-1, -1), True),
-    ]))
+    clr_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CCCCCC")),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#004D40")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#F9F9F9")),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("WORDWRAP", (0, 0), (-1, -1), True),
+            ]
+        )
+    )
     elements.append(clr_table)
 
     elements.append(PageBreak())
@@ -573,7 +663,9 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
     # SECTION 8: GOVERNING LAW AND JURISDICTION
     # =========================================================================
     elements.append(Paragraph("8. GOVERNING LAW AND JURISDICTION", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#004D40')))
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#004D40"))
+    )
     elements.append(Spacer(1, 5 * mm))
 
     gov_text = """
@@ -601,7 +693,9 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
     # SECTION 9: MISCELLANEOUS
     # =========================================================================
     elements.append(Paragraph("9. MISCELLANEOUS", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#004D40')))
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#004D40"))
+    )
     elements.append(Spacer(1, 5 * mm))
 
     misc_text = """
@@ -632,7 +726,9 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
     # SECTION 10: VERIFICATION AND AUDIT TRAIL
     # =========================================================================
     elements.append(Paragraph("10. VERIFICATION AND AUDIT TRAIL", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#004D40')))
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#004D40"))
+    )
     elements.append(Spacer(1, 5 * mm))
 
     verification_text = f"""
@@ -659,49 +755,77 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
     # =========================================================================
     elements.append(Paragraph("SIGNATURE PAGE", title_style))
     elements.append(Spacer(1, 5 * mm))
-    elements.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor('#004D40')))
+    elements.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#004D40"))
+    )
     elements.append(Spacer(1, 10 * mm))
 
-    elements.append(Paragraph(
-        f"Executed and delivered on behalf of {ABN_AMRO_CONFIG['bank_name']} and {NCD_HOLDER}",
-        normal_style,
-    ))
+    elements.append(
+        Paragraph(
+            f"Executed and delivered on behalf of {ABN_AMRO_CONFIG['bank_name']} and {NCD_HOLDER}",
+            normal_style,
+        )
+    )
     elements.append(Spacer(1, 5 * mm))
 
     for signatory in AUTHORIZED_SIGNATORIES:
         sig_data = [
-            [Paragraph(f"<b>Name:</b> {signatory['name']}", normal_style),
-             Paragraph(f"<b>Title:</b> {signatory['title']}", normal_style)],
-            [Paragraph(f"<b>Organization:</b> {signatory['organization']}", normal_style),
-             Paragraph(f"<b>Date:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d')}", normal_style)],
-            [Paragraph("<b>Signature:</b> ________________________", normal_style),
-             Paragraph(f"<b>Digital Signature:</b> {hashlib.sha256((signatory['name'] + ncd_data['kore_id']).encode()).hexdigest()[:16].upper()}", small_style)],
+            [
+                Paragraph(f"<b>Name:</b> {signatory['name']}", normal_style),
+                Paragraph(f"<b>Title:</b> {signatory['title']}", normal_style),
+            ],
+            [
+                Paragraph(
+                    f"<b>Organization:</b> {signatory['organization']}", normal_style
+                ),
+                Paragraph(
+                    f"<b>Date:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d')}",
+                    normal_style,
+                ),
+            ],
+            [
+                Paragraph("<b>Signature:</b> ________________________", normal_style),
+                Paragraph(
+                    f"<b>Digital Signature:</b> {hashlib.sha256((signatory['name'] + ncd_data['kore_id']).encode()).hexdigest()[:16].upper()}",
+                    small_style,
+                ),
+            ],
         ]
         sig_table = Table(sig_data, colWidths=[85 * mm, 85 * mm])
-        sig_table.setStyle(TableStyle([
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#E0E0E0')),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-        ]))
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#E0E0E0")),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         elements.append(sig_table)
         elements.append(Spacer(1, 5 * mm))
 
     elements.append(Spacer(1, 10 * mm))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#004D40')))
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#004D40"))
+    )
     elements.append(Spacer(1, 3 * mm))
 
     # Digital notarization footer
-    elements.append(Paragraph(
-        "DIGITAL NOTARIZATION: This document has been digitally notarized by BW Maiden (Governor), "
-        "General Benjii (Primary Authority), Kore Society Sovereign DAO Cooperative (Institutional Authority), "
-        "and Notary Public (Legal Certification) on the KoreNet Registry System.",
-        small_style,
-    ))
-    elements.append(Paragraph(
-        f"Document Hash: {ncd_data['verification_hash']} | "
-        f"Anchor: {ncd_data['blockchain_anchor'][:32]}...",
-        small_style,
-    ))
+    elements.append(
+        Paragraph(
+            "DIGITAL NOTARIZATION: This document has been digitally notarized by BW Maiden (Governor), "
+            "General Benjii (Primary Authority), Kore Society Sovereign DAO Cooperative (Institutional Authority), "
+            "and Notary Public (Legal Certification) on the KoreNet Registry System.",
+            small_style,
+        )
+    )
+    elements.append(
+        Paragraph(
+            f"Document Hash: {ncd_data['verification_hash']} | "
+            f"Anchor: {ncd_data['blockchain_anchor'][:32]}...",
+            small_style,
+        )
+    )
 
     # Build PDF
     doc.build(elements)
@@ -711,6 +835,7 @@ def generate_ncd_certificate_pdf(ncd_data: dict) -> str:
 # =============================================================================
 # MAIN
 # =============================================================================
+
 
 def main():
     """Generate ABN AMRO 1.3T EUR NCD Long Form Certificate."""
@@ -724,7 +849,9 @@ def main():
     # Generate identifiers
     # ISIN: NL prefix for Netherlands, purely numeric NSIN for searchability
     # Use deterministic seed (hashlib, not hash()) so re-runs produce the same ISIN
-    _isin_seed = f"ABN-AMRO-NCD-1.3T-EUR-{NCD_HOLDER}-{NCD_TERM_YEARS}Y-{NCD_COUPON_RATE}PCT"
+    _isin_seed = (
+        f"ABN-AMRO-NCD-1.3T-EUR-{NCD_HOLDER}-{NCD_TERM_YEARS}Y-{NCD_COUPON_RATE}PCT"
+    )
     _isin_hash = int(hashlib.sha256(_isin_seed.encode()).hexdigest(), 16)
     nsin = str(_isin_hash % 10**9).zfill(9)
     isin = generate_isin("NL", nsin)
@@ -740,8 +867,12 @@ def main():
     ncd_id = generate_ncd_id()
     kore_id = generate_kore_id()
     uetr = generate_uetr()
-    transaction_ref = f"TRN-ABNAMRO-NCD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
-    clearstream_deposit_ref = f"CEDEL-{isin}-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    transaction_ref = (
+        f"TRN-ABNAMRO-NCD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    )
+    clearstream_deposit_ref = (
+        f"CEDEL-{isin}-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    )
     clearstream_registration_id = f"CLRSTRM-{uuid.uuid4().hex[:12].upper()}"
 
     # Dates
@@ -756,7 +887,9 @@ def main():
     maturity_date = f"{maturity_year}-{maturity_month:02d}-{maturity_day:02d}"
 
     # Verification hash and blockchain anchor
-    cert_payload = f"{isin}|{cusip}|{ncd_id}|{kore_id}|{uetr}|{NCD_PRINCIPAL}|{NCD_CURRENCY}"
+    cert_payload = (
+        f"{isin}|{cusip}|{ncd_id}|{kore_id}|{uetr}|{NCD_PRINCIPAL}|{NCD_CURRENCY}"
+    )
     verification_hash = hashlib.sha256(cert_payload.encode()).hexdigest()
     blockchain_anchor = hashlib.sha256(
         (verification_hash + transaction_ref).encode()
@@ -802,6 +935,7 @@ def main():
     print(f"\n[Step 2/3] Registering ISIN in KoreNet ISIN Registry...")
     try:
         from tools.isin_registry import ISINRegistry
+
         registry = ISINRegistry()
         registry.register_existing_isin(
             isin=isin,
@@ -850,10 +984,12 @@ def main():
         print(f"   Warning: ISIN registration validation error: {e}")
 
     # Also register in global registry (list-based structure under data["isins"])
-    global_registry_path = Path(__file__).parent / "registries" / "isin_registry_global.json"
+    global_registry_path = (
+        Path(__file__).parent / "registries" / "isin_registry_global.json"
+    )
     if global_registry_path.exists():
         try:
-            with open(global_registry_path, 'r') as f:
+            with open(global_registry_path, "r") as f:
                 global_registry = json.load(f)
 
             new_entry = {
@@ -886,15 +1022,20 @@ def main():
             }
 
             # Global registry uses list-based structure under "isins" key
-            if "isins" in global_registry and isinstance(global_registry["isins"], list):
+            if "isins" in global_registry and isinstance(
+                global_registry["isins"], list
+            ):
                 # Deduplicate: remove any existing entry with same ISIN before appending
                 global_registry["isins"] = [
-                    entry for entry in global_registry["isins"]
+                    entry
+                    for entry in global_registry["isins"]
                     if entry.get("isin") != isin
                 ]
                 global_registry["isins"].append(new_entry)
                 if "metadata" in global_registry:
-                    global_registry["metadata"]["total_isins"] = len(global_registry["isins"])
+                    global_registry["metadata"]["total_isins"] = len(
+                        global_registry["isins"]
+                    )
             else:
                 # Fallback: treat as flat dict if structure differs
                 global_registry[isin] = new_entry
@@ -904,7 +1045,7 @@ def main():
                 suffix=".tmp",
             )
             try:
-                with os.fdopen(tmp_fd, 'w') as f:
+                with os.fdopen(tmp_fd, "w") as f:
                     json.dump(global_registry, f, indent=2)
                 os.replace(tmp_path, str(global_registry_path))
             except Exception:
@@ -952,7 +1093,7 @@ def main():
     }
 
     summary_path = OUTPUT_DIR / "execution_summary.json"
-    with open(summary_path, 'w') as f:
+    with open(summary_path, "w") as f:
         json.dump(summary, f, indent=2)
     print(f"   Summary: {summary_path}")
 
