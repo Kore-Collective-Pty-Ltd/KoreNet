@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using KoreNet.API.Data;
+using KoreNet.API.Utilities;
 
 namespace KoreNet.API.Controllers
 {
@@ -69,7 +70,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error querying escrow settlement status for {EscrowId}", escrowId);
+                _logger.LogError(ex, "Error querying escrow settlement status for {EscrowId}", LogSanitizer.Safe(escrowId, 100));
                 return StatusCode(500, new { error = "An error occurred while retrieving settlement status", code = "STATUS_ERROR" });
             }
         }
@@ -152,7 +153,7 @@ namespace KoreNet.API.Controllers
                 {
                     ready = false,
                     service = "EscrowSettlement",
-                    error = ex.Message,
+                    error = "Database connectivity check failed",
                     timestamp = DateTime.UtcNow.ToString("O")
                 });
             }
