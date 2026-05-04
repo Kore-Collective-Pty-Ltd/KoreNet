@@ -474,8 +474,8 @@ class FNB60KGlobalInvestmentPartnersExecutor:
         return f"KORE-TXN-{timestamp}/{random_part[:4]}-{random_part[4:8]}"
 
     def generate_uetr(self) -> str:
-        raw_uuid = str(uuid.uuid4()).replace("-", "").lower()
-        return raw_uuid[:36]
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+        return str(uuid.uuid4())
 
     def generate_trn(self) -> str:
         return f"TRN-FNB-GIP-60K-{self.timestamp.strftime('%Y%m%d%H%M%S')}"

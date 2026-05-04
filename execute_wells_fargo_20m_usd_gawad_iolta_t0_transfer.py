@@ -287,9 +287,7 @@ class TransferResult:
 
 def get_lick_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or generate deterministic key"""
-    key_env = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
+    key_env = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
     if not key_env:
         key_env = os.environ["JWT_SECRET"]
     if key_env:
@@ -334,7 +332,7 @@ def generate_all_lick_signatures(data: Dict[str, Any]) -> Dict[str, str]:
 
 
 def generate_uetr() -> str:
-    """Generate UUID v4 UETR for SWIFT GPI tracking"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

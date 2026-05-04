@@ -326,8 +326,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    raw = uuid.uuid4().hex.upper()
-    return raw + uuid.uuid4().hex.upper()[:4]
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_trn() -> str:

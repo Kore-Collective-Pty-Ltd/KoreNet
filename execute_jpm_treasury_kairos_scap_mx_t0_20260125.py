@@ -228,9 +228,8 @@ class JPMTreasuryMXSettlementWorkflow:
         return f"KORE-TXN-{self.timestamp.strftime('%Y%m%d')}-{unique_part}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR (36 characters, no hyphens per KoreNet requirements)"""
-        raw_uuid = str(uuid.uuid4())
-        return raw_uuid.replace("-", "")[:36].ljust(36, "0")
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+        return str(uuid.uuid4())
 
     def generate_trn(self) -> str:
         """Generate Transaction Reference Number"""

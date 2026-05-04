@@ -4,12 +4,12 @@ Generate comprehensive KIP report with deep ledger trace level 4 for R10B FNB to
 Includes detailed fund location tracking and comprehensive trace analysis
 """
 
-import json
-import uuid
 import hashlib
+import json
 import os
-from datetime import datetime, timezone, timedelta
 import random
+import uuid
+from datetime import datetime, timedelta, timezone
 
 
 class R10BKipReportGenerator:
@@ -30,8 +30,8 @@ class R10BKipReportGenerator:
             "execution_timestamp": "2025-09-26T13:28:13.143940+00:00Z",
         }
 
-    def generate_uetr(self):
-        """Generate UETR for the R10B transfer"""
+    def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_level_4_deep_ledger_trace(self):

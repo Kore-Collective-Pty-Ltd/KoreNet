@@ -172,8 +172,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    # UETR must be 36 characters without hyphens
-    return str(uuid.uuid4()).replace("-", "").upper()[:36]
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_trn(prefix: str = "WF10M") -> str:

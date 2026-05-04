@@ -16,17 +16,18 @@ Transfer Details:
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
 import time
+import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
+
 import requests
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, Optional, List
-import logging
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -96,7 +97,7 @@ def generate_koreid() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -633,7 +634,7 @@ def generate_kip_pack(transfer_data: Dict[str, Any]) -> str:
     """Generate KIP documentation pack"""
     try:
         sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
-        from kip_pack.pack_builder import build_kip_pack, PaymentContext
+        from kip_pack.pack_builder import PaymentContext, build_kip_pack
 
         context = PaymentContext(
             uetr=transfer_data["uetr"],

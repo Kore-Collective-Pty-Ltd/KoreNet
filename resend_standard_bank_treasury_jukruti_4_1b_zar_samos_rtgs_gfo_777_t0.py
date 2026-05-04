@@ -211,8 +211,8 @@ OUTPUT_DIR = REPO_ROOT / (f"resend_jukruti_4_1b_zar_samos_rtgs_gfo_777_t0_{TIMES
 
 
 def generate_uetr() -> str:
-    """RFC 4122 v4 UUID — lowercase, 36 chars with hyphens (ISO 20022/SWIFT GPI)."""
-    return str(uuid.uuid4()).lower()
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_kore_id() -> str:
@@ -423,9 +423,7 @@ def build_pacs008_xml(dispatch: Dict[str, Any]) -> str:
         # element (e.g. IntrBkSttlmAmt -> {"Ccy": "ZAR", "value": "…"}).
         # Both "value" (sa_rail_connector) and "Value" (citibank scripts)
         # conventions are accepted.
-        value_key = next(
-            (k for k in data if k.lower() == "value"), None
-        )
+        value_key = next((k for k in data if k.lower() == "value"), None)
         has_value = value_key is not None
         for key, value in data.items():
             if key == value_key:
