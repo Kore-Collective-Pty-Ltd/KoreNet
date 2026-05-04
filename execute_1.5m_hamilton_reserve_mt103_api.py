@@ -86,10 +86,8 @@ class HamiltonReserve1Point5MTransfer:
         logger.info(f"   Payment ID: {self.payment_id}")
         logger.info(f"   UETR: {self.uetr}")
 
-    def generate_uetr(self):
-        """Generate unique end-to-end transaction reference"""
-        import uuid
-
+    def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_lick_signature(self, operation, data):

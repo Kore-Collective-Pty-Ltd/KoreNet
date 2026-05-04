@@ -64,13 +64,12 @@ def generate_hash(data: Any) -> str:
 
 
 def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
 def generate_lick_signature(body: str, timestamp: str) -> str:
-    secret = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
+    secret = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
     if not secret:
         secret = os.environ["JWT_SECRET"]
     canonical = body + "\n" + timestamp

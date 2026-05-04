@@ -80,9 +80,7 @@ OMNIVIEW_URL = os.getenv("OMNIVIEW_URL", "https://omniview.korenet.cloud")
 KORECHAIN_URL = os.getenv("KORECHAIN_URL", "https://chain.korenet.cloud")
 
 # LICK HMAC Key - from environment or Azure Key Vault
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
 JWT_SECRET = os.getenv("JWT_SECRET", "")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
@@ -544,7 +542,7 @@ def generate_kore_id(entity_type: str = "07") -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference)."""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

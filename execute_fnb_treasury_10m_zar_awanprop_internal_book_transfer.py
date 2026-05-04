@@ -54,9 +54,9 @@ import requests
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 JWT_SECRET = os.environ["JWT_SECRET"]
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-) or os.getenv("LICK_HMAC_SECRET")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]) or os.getenv(
+    "LICK_HMAC_SECRET"
+)
 if not LICK_HMAC_KEY:
     LICK_HMAC_KEY = os.environ["JWT_SECRET"]
 
@@ -127,8 +127,8 @@ OUTPUT_DIR = (
 )
 
 
-def generate_uetr():
-    """Generate a SWIFT UETR (Unique End-to-End Transaction Reference)"""
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

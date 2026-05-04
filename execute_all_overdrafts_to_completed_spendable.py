@@ -115,9 +115,7 @@ if not LICK_HMAC_SECRET:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
 # JWT Configuration
-JWT_SECRET = os.getenv(
-    "KORENET_JWT_SECRET", os.environ["JWT_SECRET"]
-)
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.environ["JWT_SECRET"])
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -539,7 +537,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -1188,11 +1186,11 @@ class OverdraftActivationWorkflow:
         notarization_text = f"""
         This document certifies that all overdraft accounts listed herein have been activated
         to COMPLETED SPENDABLE status on CoreLedger with full LICK authentication.
-        
+
         Authorized Signers: {', '.join(AUTHORIZED_SIGNERS)}
-        
+
         Document Hash: {hashlib.sha256(json.dumps(self.results).encode()).hexdigest()[:32]}
-        
+
         Generated: {datetime.now(timezone.utc).isoformat()}Z
         """
         story.append(Paragraph(notarization_text, normal_style))

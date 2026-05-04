@@ -176,8 +176,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
-    return str(uuid.uuid4()).lower()
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def build_auth_headers(payload: str = "") -> Dict[str, str]:

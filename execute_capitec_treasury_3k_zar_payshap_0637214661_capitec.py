@@ -450,12 +450,14 @@ class CapitecInfinityPayShap3kExecutor:
             "Production enforcement: JWT_SECRET env var is required. "
             "No fallback JWT generation allowed in production."
         )
+
     def generate_kore_id(self) -> str:
         ts = datetime.now(timezone.utc).strftime("%d%m%y%S")
         rand = uuid.uuid4().hex[:8].upper()
         return f"KORE-TXN-{ts}/{rand[:4]}-{rand[4:8]}"
 
     def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_payshap_reference(self) -> str:

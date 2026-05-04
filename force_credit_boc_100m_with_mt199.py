@@ -4,27 +4,28 @@ Force Credit Bank of China 100M USD Transfer with MT199 Nudge
 Execute force credit operation and generate MT199 nudge message
 """
 
+import datetime
+import json
 import os
 import sys
-import json
-import uuid
-import datetime
 import time
-import requests
+import uuid
 from pathlib import Path
-from typing import Dict, Any
-from reportlab.lib.pagesizes import A4
+from typing import Any, Dict
+
+import requests
 from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 
 
 class BankOfChinaForceCredit:
@@ -89,6 +90,7 @@ class BankOfChinaForceCredit:
         return f"{timestamp}/02140001-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:12]}"
 
     def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_reference(self) -> str:

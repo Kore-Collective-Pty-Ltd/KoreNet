@@ -85,9 +85,9 @@ def generate_kore_id():
     return f"KORE-TXN-FNB4M-{timestamp}-{uuid.uuid4().hex[:8].upper()}"
 
 
-def generate_uetr():
-    """Generate UETR for SWIFT tracking (32 chars, no hyphens)"""
-    return uuid.uuid4().hex.upper()
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def execute_fnb_4m_zar_payment():
