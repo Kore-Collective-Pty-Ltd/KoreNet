@@ -23,7 +23,6 @@ namespace KoreNet.API.Controllers
     /// Every action validates LICK before processing.
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
     public class GodmodeOrchestratorController : ControllerBase
     {
         private readonly ILickSigner _lickSigner;
