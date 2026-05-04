@@ -300,6 +300,7 @@ TRANSFER_1 = {
         "address": "Villa Park, Illinois, United States",
         "country": "US",
         "account_type": "Deposit Account",
+        "color": "#012169",
     },
     "bank_officer": {
         "name": "MR VILLANOVA",
@@ -388,6 +389,7 @@ TRANSFER_2 = {
         "account_type": "Business Current Account",
         "signatory": "Mr JJ Dumba",
         "company_reg": "2014/215965/07",
+        "color": "#AF1F24",
     },
     "bank_officer": None,
     "field_72": (
@@ -483,6 +485,7 @@ TRANSFER_3 = {
         "country": "US",
         "account_type": "IOLTA",
         "iolta_designation": True,
+        "color": "#012169",
     },
     "bank_officer": {
         "name": "MR VILLANOVA",
@@ -932,7 +935,7 @@ def retrieve_bank_statement(
             "POST", url, transfer, payload, timeout=API_TIMEOUT_STATEMENT
         )
         status = resp.get("status_code", 0)
-        if status and resp.get("status") != "UNREACHABLE":
+        if status and 200 <= status < 300 and resp.get("status") != "UNREACHABLE":
             print(f"    Statement ({side}): HTTP {status}")
             return resp
 
@@ -981,7 +984,7 @@ def retrieve_account_unified_view(
             "POST", url, transfer, payload, timeout=API_TIMEOUT_STATEMENT
         )
         status = resp.get("status_code", 0)
-        if status and resp.get("status") != "UNREACHABLE":
+        if status and 200 <= status < 300 and resp.get("status") != "UNREACHABLE":
             print(f"    Unified view ({side}): HTTP {status}")
             return resp
 
@@ -1022,8 +1025,10 @@ class BarcodeFlowable(Flowable):
         barcode.drawOn(self.canv, 0, 0)
 
 
-def _bank_color(transfer: Dict) -> colors.Color:
-    """Get sender bank brand color."""
+def _bank_color(transfer: Dict, bank_override: Optional[Dict] = None) -> colors.Color:
+    """Get bank brand color (uses override if provided, else sender)."""
+    if bank_override and "color" in bank_override:
+        return colors.HexColor(bank_override["color"])
     return colors.HexColor(transfer["source"]["color"])
 
 
@@ -1038,10 +1043,16 @@ def _build_pdf_doc(filepath: str) -> SimpleDocTemplate:
     )
 
 
-def _sender_header(elements: list, styles: dict, transfer: Dict, title: str) -> None:
-    """Add sender-branded header to PDF."""
-    bank = transfer["source"]
-    bank_c = _bank_color(transfer)
+def _sender_header(
+    elements: list,
+    styles: dict,
+    transfer: Dict,
+    title: str,
+    bank_override: Optional[Dict] = None,
+) -> None:
+    """Add bank-branded header to PDF (uses override if provided, else sender)."""
+    bank = bank_override if bank_override else transfer["source"]
+    bank_c = _bank_color(transfer, bank_override)
     header_style = ParagraphStyle(
         "BankHeader",
         parent=styles["Heading1"],
@@ -1082,9 +1093,14 @@ def _sender_header(elements: list, styles: dict, transfer: Dict, title: str) -> 
     elements.append(Spacer(1, 6 * mm))
 
 
-def _kv_table(elements: list, data: list, transfer: Dict) -> None:
+def _kv_table(
+    elements: list,
+    data: list,
+    transfer: Dict,
+    bank_override: Optional[Dict] = None,
+) -> None:
     """Render a styled key-value table."""
-    bank_c = _bank_color(transfer)
+    bank_c = _bank_color(transfer, bank_override)
     light_bg = colors.HexColor("#F0F4F8")
     table = Table(data, colWidths=[60 * mm, 120 * mm])
     table.setStyle(
@@ -1106,14 +1122,20 @@ def _kv_table(elements: list, data: list, transfer: Dict) -> None:
     elements.append(Spacer(1, 6 * mm))
 
 
-def _footer_block(elements: list, transfer: Dict) -> None:
+def _footer_block(
+    elements: list, transfer: Dict, bank_override: Optional[Dict] = None
+) -> None:
     """Add sovereign footer with verification info."""
     footer_style = ParagraphStyle(
         "Footer", fontSize=7, textColor=colors.gray, alignment=TA_CENTER
     )
     elements.append(Spacer(1, 10 * mm))
     sep = Table([[""] * 1], colWidths=[180 * mm])
-    sep.setStyle(TableStyle([("LINEABOVE", (0, 0), (-1, 0), 1, _bank_color(transfer))]))
+    sep.setStyle(
+        TableStyle(
+            [("LINEABOVE", (0, 0), (-1, 0), 1, _bank_color(transfer, bank_override))]
+        )
+    )
     elements.append(sep)
     elements.append(Spacer(1, 2 * mm))
     elements.append(
@@ -1148,13 +1170,18 @@ def _add_barcode(elements: list, reference: str) -> None:
         pass
 
 
-def _section(elements: list, title: str, transfer: Dict) -> ParagraphStyle:
+def _section(
+    elements: list,
+    title: str,
+    transfer: Dict,
+    bank_override: Optional[Dict] = None,
+) -> ParagraphStyle:
     """Add a section heading and return the style."""
     style = ParagraphStyle(
         f"Section_{uuid.uuid4().hex[:6]}",
         fontName="Helvetica-Bold",
         fontSize=11,
-        textColor=_bank_color(transfer),
+        textColor=_bank_color(transfer, bank_override),
         spaceBefore=8,
         spaceAfter=4,
     )
@@ -1839,15 +1866,28 @@ def generate_statement_pdf(
     doc = _build_pdf_doc(filepath)
     elements: list = []
 
+    # For RECEIVER-side statements, use the actual receiver bank branding
+    bank_ovr: Optional[Dict] = None
+    if side.upper() == "RECEIVER":
+        bene = transfer["beneficiary"]
+        bank_ovr = {
+            "bank": bank_name,
+            "swift": swift,
+            "address": bene.get("address", ""),
+            "reg": bene.get("company_reg", transfer["source"].get("reg", "N/A")),
+            "color": bene.get("color", transfer["source"]["color"]),
+        }
+
     _sender_header(
         elements,
         styles,
         transfer,
         f"BANK STATEMENT — {bank_name.upper()} — {side.upper()} ACCOUNT",
+        bank_override=bank_ovr,
     )
     _add_barcode(elements, f"STMT/{account_number[:20]}")
 
-    _section(elements, "Statement Details", transfer)
+    _section(elements, "Statement Details", transfer, bank_override=bank_ovr)
     _kv_table(
         elements,
         [
@@ -1866,9 +1906,10 @@ def generate_statement_pdf(
             ],
         ],
         transfer,
+        bank_override=bank_ovr,
     )
 
-    _section(elements, "API Response", transfer)
+    _section(elements, "API Response", transfer, bank_override=bank_ovr)
     api_status = api_response.get("status_code", "N/A")
     api_err = api_response.get("error", None)
     _kv_table(
@@ -1886,9 +1927,10 @@ def generate_statement_pdf(
             ],
         ],
         transfer,
+        bank_override=bank_ovr,
     )
 
-    _section(elements, "Sovereign Verification", transfer)
+    _section(elements, "Sovereign Verification", transfer, bank_override=bank_ovr)
     _kv_table(
         elements,
         [
@@ -1901,9 +1943,10 @@ def generate_statement_pdf(
             ],
         ],
         transfer,
+        bank_override=bank_ovr,
     )
 
-    _footer_block(elements, transfer)
+    _footer_block(elements, transfer, bank_override=bank_ovr)
     doc.build(elements)
     print(f"  Statement PDF ({side}) generated: {filename}")
     return filepath
@@ -1930,15 +1973,28 @@ def generate_unified_view_pdf(
     doc = _build_pdf_doc(filepath)
     elements: list = []
 
+    # For RECEIVER-side unified views, use the actual receiver bank branding
+    bank_ovr: Optional[Dict] = None
+    if side.upper() == "RECEIVER":
+        bene = transfer["beneficiary"]
+        bank_ovr = {
+            "bank": bank_name,
+            "swift": swift,
+            "address": bene.get("address", ""),
+            "reg": bene.get("company_reg", transfer["source"].get("reg", "N/A")),
+            "color": bene.get("color", transfer["source"]["color"]),
+        }
+
     _sender_header(
         elements,
         styles,
         transfer,
         f"ACCOUNT UNIFIED VIEW — {bank_name.upper()} — {side.upper()}",
+        bank_override=bank_ovr,
     )
     _add_barcode(elements, f"UVIEW/{account_number[:20]}")
 
-    _section(elements, "Account Overview", transfer)
+    _section(elements, "Account Overview", transfer, bank_override=bank_ovr)
     _kv_table(
         elements,
         [
@@ -1957,9 +2013,10 @@ def generate_unified_view_pdf(
             ],
         ],
         transfer,
+        bank_override=bank_ovr,
     )
 
-    _section(elements, "API Response", transfer)
+    _section(elements, "API Response", transfer, bank_override=bank_ovr)
     api_status = api_response.get("status_code", "N/A")
     api_err = api_response.get("error", None)
     _kv_table(
@@ -1977,9 +2034,10 @@ def generate_unified_view_pdf(
             ],
         ],
         transfer,
+        bank_override=bank_ovr,
     )
 
-    _section(elements, "Sovereign Verification", transfer)
+    _section(elements, "Sovereign Verification", transfer, bank_override=bank_ovr)
     _kv_table(
         elements,
         [
@@ -1992,9 +2050,10 @@ def generate_unified_view_pdf(
             ],
         ],
         transfer,
+        bank_override=bank_ovr,
     )
 
-    _footer_block(elements, transfer)
+    _footer_block(elements, transfer, bank_override=bank_ovr)
     doc.build(elements)
     print(f"  Unified view PDF ({side}) generated: {filename}")
     return filepath
