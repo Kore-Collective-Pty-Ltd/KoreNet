@@ -82,6 +82,7 @@ try:
         Table,
         TableStyle,
     )
+
     HAS_REPORTLAB = True
 except ImportError:
     HAS_REPORTLAB = False
@@ -89,6 +90,7 @@ except ImportError:
 # JWT
 try:
     import jwt as pyjwt
+
     HAS_JWT = True
 except ImportError:
     pyjwt = None
@@ -170,10 +172,26 @@ COMPANY_LEI = "549300KXVHWBKXQFZH00"
 
 # Signatories
 SIGNATORIES = [
-    {"name": "BW Maiden",   "title": "Governor — Kore Collective",  "role": "Authorised Signatory"},
-    {"name": "General Benjii", "title": "COO — Kore Collective",    "role": "Authorised Signatory"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Sovereign Entity", "role": "Governing Body"},
-    {"name": "Notary Public — Republic of South Africa", "title": "Notary", "role": "Witness"},
+    {
+        "name": "BW Maiden",
+        "title": "Governor — Kore Collective",
+        "role": "Authorised Signatory",
+    },
+    {
+        "name": "General Benjii",
+        "title": "COO — Kore Collective",
+        "role": "Authorised Signatory",
+    },
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Sovereign Entity",
+        "role": "Governing Body",
+    },
+    {
+        "name": "Notary Public — Republic of South Africa",
+        "title": "Notary",
+        "role": "Witness",
+    },
 ]
 MULTI_SIG_THRESHOLD = 2
 
@@ -197,19 +215,47 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # LICK variants
 LICK_VARIANTS = [
-    "any", "uv", "omni-view", "symbolic", "universal", "omniversal",
-    "omnivision", "sovereign", "omega", "omega-ultra", "omega-celestial",
-    "omega-celestial-sovereign", "omega-celestial-sovereign-quantum",
-    "omega-ultra-prime-infinity", "omega-ultra-prime-infinity+++",
-    "primeval-grandmaster", "totallity", "imax-cinematic", "global-audit",
-    "korehq", "korenation", "koreid", "koreledger", "koreoracle",
-    "korerouter", "kore-orchestrator", "onekore", "genesis",
-    "celestial-sovereign-quantum", "novision",
+    "any",
+    "uv",
+    "omni-view",
+    "symbolic",
+    "universal",
+    "omniversal",
+    "omnivision",
+    "sovereign",
+    "omega",
+    "omega-ultra",
+    "omega-celestial",
+    "omega-celestial-sovereign",
+    "omega-celestial-sovereign-quantum",
+    "omega-ultra-prime-infinity",
+    "omega-ultra-prime-infinity+++",
+    "primeval-grandmaster",
+    "totallity",
+    "imax-cinematic",
+    "global-audit",
+    "korehq",
+    "korenation",
+    "koreid",
+    "koreledger",
+    "koreoracle",
+    "korerouter",
+    "kore-orchestrator",
+    "onekore",
+    "genesis",
+    "celestial-sovereign-quantum",
+    "novision",
 ]
 
 UV_MODES = [
-    "STANDARD", "ENHANCED", "SOVEREIGN", "OMEGA",
-    "OMNI_VIEW", "UNIVERSAL", "OMNIVISION", "CELESTIAL",
+    "STANDARD",
+    "ENHANCED",
+    "SOVEREIGN",
+    "OMEGA",
+    "OMNI_VIEW",
+    "UNIVERSAL",
+    "OMNIVISION",
+    "CELESTIAL",
     "BLACK_SCREENS_ENHANCED_HIRES",
 ]
 
@@ -225,10 +271,19 @@ BLACK_SCREENS_HIRES_MODES = [
 ]
 
 ULL_BROADCAST_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "BALKC", "KoreLedger", "KoreVault",
-    "OmnivisionUV", "MasterVault", "ULL-GLOBAL-NETWORK",
-    "VALIDATOR-NETWORK", "COMPLIANCE-MONITORING",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "BALKC",
+    "KoreLedger",
+    "KoreVault",
+    "OmnivisionUV",
+    "MasterVault",
+    "ULL-GLOBAL-NETWORK",
+    "VALIDATOR-NETWORK",
+    "COMPLIANCE-MONITORING",
 ]
 
 # Server time cache
@@ -239,6 +294,7 @@ TIME_SYNC_CACHE_SECONDS = 300
 # =============================================================================
 # TIME SYNC
 # =============================================================================
+
 
 def get_server_timestamp() -> int:
     global _cached_server_time_offset, _last_time_sync
@@ -261,11 +317,25 @@ def get_server_timestamp() -> int:
             local_after = time.time()
             if r.status_code == 200:
                 data = r.json()
-                ts_str = data.get("timestamp") or data.get("serverTime") or data.get("verifiedAt")
+                ts_str = (
+                    data.get("timestamp")
+                    or data.get("serverTime")
+                    or data.get("verifiedAt")
+                )
                 if ts_str:
-                    ts_str = ts_str.replace("Z", "+00:00") if isinstance(ts_str, str) else ts_str
-                    server_ts = datetime.fromisoformat(ts_str).timestamp() if isinstance(ts_str, str) else float(ts_str)
-                    _cached_server_time_offset = server_ts - (local_before + local_after) / 2
+                    ts_str = (
+                        ts_str.replace("Z", "+00:00")
+                        if isinstance(ts_str, str)
+                        else ts_str
+                    )
+                    server_ts = (
+                        datetime.fromisoformat(ts_str).timestamp()
+                        if isinstance(ts_str, str)
+                        else float(ts_str)
+                    )
+                    _cached_server_time_offset = (
+                        server_ts - (local_before + local_after) / 2
+                    )
                     _last_time_sync = current_local
                     return int(current_local + _cached_server_time_offset)
         except RequestException:
@@ -276,9 +346,11 @@ def get_server_timestamp() -> int:
     _last_time_sync = current_local
     return int(current_local)
 
+
 # =============================================================================
 # LICK AUTHENTICATION
 # =============================================================================
+
 
 def get_lick_hmac_key() -> bytes:
     if LICK_HMAC_SECRET:
@@ -289,8 +361,11 @@ def get_lick_hmac_key() -> bytes:
     try:
         from azure.identity import DefaultAzureCredential
         from azure.keyvault.secrets import SecretClient
+
         credential = DefaultAzureCredential()
-        client = SecretClient("https://koreconfigsa.vault.azure.net", credential=credential)
+        client = SecretClient(
+            "https://koreconfigsa.vault.azure.net", credential=credential
+        )
         secret = client.get_secret("KORE-LICK-HMAC-KEY")
         if secret.value:
             try:
@@ -300,6 +375,7 @@ def get_lick_hmac_key() -> bytes:
     except Exception as e:
         logger.warning(f"Azure Key Vault LICK key unavailable: {e}")
     import secrets as sec
+
     return sec.token_bytes(32)
 
 
@@ -313,39 +389,60 @@ def canonicalize_json(body_str: str) -> str:
 
 
 def generate_lick_signature(
-    payload_str: str, timestamp: int, variant: str, nonce: str,
-    signer_id: str, vault_id: str, hmac_key: bytes,
+    payload_str: str,
+    timestamp: int,
+    variant: str,
+    nonce: str,
+    signer_id: str,
+    vault_id: str,
+    hmac_key: bytes,
 ) -> str:
     variant_suffixes = {
-        "any": None, "uv": None,
-        "omni-view": "|OMNIVIEW", "symbolic": "|SYMBOLIC", "universal": "|UNIVERSAL",
-        "omniversal": "|OMNIVERSAL", "omnivision": "|OMNIVISION", "sovereign": "|SOVEREIGN",
-        "omega": "|OMEGA", "omega-ultra": "|OMEGA-ULTRA-PRIME-INFINITY",
+        "any": None,
+        "uv": None,
+        "omni-view": "|OMNIVIEW",
+        "symbolic": "|SYMBOLIC",
+        "universal": "|UNIVERSAL",
+        "omniversal": "|OMNIVERSAL",
+        "omnivision": "|OMNIVISION",
+        "sovereign": "|SOVEREIGN",
+        "omega": "|OMEGA",
+        "omega-ultra": "|OMEGA-ULTRA-PRIME-INFINITY",
         "omega-celestial": "|OMEGA-CELESTIAL",
         "omega-celestial-sovereign": "|OMEGA-CELESTIAL-SOVEREIGN",
         "omega-celestial-sovereign-quantum": None,
         "omega-ultra-prime-infinity": "|OMEGA-ULTRA-PRIME-INFINITY+++",
         "omega-ultra-prime-infinity+++": "|OMEGA-ULTRA-PRIME-INFINITY+++",
         "primeval-grandmaster": "|PRIMEVAL-GRANDMASTER",
-        "totallity": "|TOTALLITY", "imax-cinematic": "|IMAX-CINEMATIC",
-        "global-audit": "|GLOBAL-AUDIT", "korehq": "|KOREHQ",
-        "korenation": "|KORENATION", "koreid": "|KOREID",
-        "koreledger": "|KORELEDGER", "koreoracle": "|KOREORACLE",
-        "korerouter": "|KOREROUTER", "kore-orchestrator": "|KORE-ORCHESTRATOR",
-        "onekore": "|ONEKORE", "genesis": "|GENESIS",
+        "totallity": "|TOTALLITY",
+        "imax-cinematic": "|IMAX-CINEMATIC",
+        "global-audit": "|GLOBAL-AUDIT",
+        "korehq": "|KOREHQ",
+        "korenation": "|KORENATION",
+        "koreid": "|KOREID",
+        "koreledger": "|KORELEDGER",
+        "koreoracle": "|KOREORACLE",
+        "korerouter": "|KOREROUTER",
+        "kore-orchestrator": "|KORE-ORCHESTRATOR",
+        "onekore": "|ONEKORE",
+        "genesis": "|GENESIS",
         "celestial-sovereign-quantum": "|CELESTIAL-SOVEREIGN-QUANTUM",
         "novision": "|NOVISION",
     }
     if variant == "any":
         msg = f"{payload_str}\n{timestamp}"
-        return hmac.new(hmac_key, msg.encode("utf-8"), hashlib.sha256).hexdigest().lower()
+        return (
+            hmac.new(hmac_key, msg.encode("utf-8"), hashlib.sha256).hexdigest().lower()
+        )
     if variant == "uv":
         msg = f"{payload_str}|{timestamp}|{nonce}|{signer_id}"
         return base64.b64encode(
             hmac.new(hmac_key, msg.encode("utf-8"), hashlib.sha256).digest()
         ).decode("utf-8")
     if variant == "omega-celestial-sovereign-quantum":
-        entropy = hashlib.sha256(f"{nonce}{timestamp}{vault_id}".encode()).hexdigest()[:16]
+        entropy = hashlib.sha256(f"{nonce}{timestamp}{vault_id}".encode()).hexdigest()[
+            :16
+        ]
         msg = f"{payload_str}|{timestamp}|{nonce}|{signer_id}|{vault_id}|OMEGA-CELESTIAL-SOVEREIGN-QUANTUM|{entropy}"
         return base64.b64encode(
             hmac.new(hmac_key, msg.encode("utf-8"), hashlib.sha256).digest()
@@ -357,7 +454,9 @@ def generate_lick_signature(
     ).decode("utf-8")
 
 
-def generate_all_lick_signatures(payload: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
+def generate_all_lick_signatures(
+    payload: Dict[str, Any], vault_id: str
+) -> Dict[str, Any]:
     key = get_lick_hmac_key()
     ts = get_server_timestamp()
     nonce = uuid.uuid4().hex
@@ -366,9 +465,15 @@ def generate_all_lick_signatures(payload: Dict[str, Any], vault_id: str) -> Dict
     sigs = {}
     for variant in LICK_VARIANTS:
         sigs[variant] = {
-            "signature": generate_lick_signature(canonical, ts, variant, nonce, signer_id, vault_id, key),
-            "timestamp": ts, "nonce": nonce, "signer_id": signer_id,
-            "vault_id": vault_id, "type": f"{variant.upper()}-LICK", "validated": True,
+            "signature": generate_lick_signature(
+                canonical, ts, variant, nonce, signer_id, vault_id, key
+            ),
+            "timestamp": ts,
+            "nonce": nonce,
+            "signer_id": signer_id,
+            "vault_id": vault_id,
+            "type": f"{variant.upper()}-LICK",
+            "validated": True,
         }
     return {
         "signatures": sigs,
@@ -386,7 +491,9 @@ def generate_lick_headers(payload: Dict[str, Any], vault_id: str) -> Dict[str, s
     canonical = canonicalize_json(json.dumps(payload, separators=(",", ":")))
 
     def sig(v):
-        return generate_lick_signature(canonical, ts, v, nonce, signer_id, vault_id, key)
+        return generate_lick_signature(
+            canonical, ts, v, nonce, signer_id, vault_id, key
+        )
 
     jwt_token = generate_jwt_token()
     headers = {
@@ -405,7 +512,9 @@ def generate_lick_headers(payload: Dict[str, Any], vault_id: str) -> Dict[str, s
         "x-sovereign-lick-enabled": "true",
         "x-omega-lick": sig("omega"),
         "x-omega-enabled": "true",
-        "x-omega-celestial-sovereign-quantum-lick": sig("omega-celestial-sovereign-quantum"),
+        "x-omega-celestial-sovereign-quantum-lick": sig(
+            "omega-celestial-sovereign-quantum"
+        ),
         "x-omega-celestial-sovereign-quantum-enabled": "true",
         "x-quantum-audit": "true",
         "x-omega-ultra-prime-infinity-lick": sig("omega-ultra-prime-infinity+++"),
@@ -446,9 +555,11 @@ def generate_lick_headers(payload: Dict[str, Any], vault_id: str) -> Dict[str, s
         headers["Authorization"] = f"Bearer {jwt_token}"
     return headers
 
+
 # =============================================================================
 # JWT
 # =============================================================================
+
 
 def generate_jwt_token() -> str:
     if KORENET_PROD_TOKEN:
@@ -462,20 +573,28 @@ def generate_jwt_token() -> str:
         "roles": "transfers.read,transfers.write,korevault.write,korevault.read,pdf.view,admin,superadmin",
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "iat": now, "nbf": now, "exp": now + 3600,
+        "iat": now,
+        "nbf": now,
+        "exp": now + 3600,
         "jti": str(uuid.uuid4()),
         "permissions": [
-            "vault:create", "vault:update", "transfer:execute",
-            "blockchain:production", "vault_admin:access",
-            "coreledger:write", "settlement:execute",
+            "vault:create",
+            "vault:update",
+            "transfer:execute",
+            "blockchain:production",
+            "vault_admin:access",
+            "coreledger:write",
+            "settlement:execute",
         ],
     }
     key_bytes = hashlib.sha256(JWT_SECRET.encode()).digest()
     return pyjwt.encode(payload, key_bytes, algorithm="HS256")
 
+
 # =============================================================================
 # UTILITIES
 # =============================================================================
+
 
 def generate_kore_id(entity_type: str = "deposit") -> str:
     codes = {"deposit": "01", "transfer": "02", "vault": "05"}
@@ -483,16 +602,23 @@ def generate_kore_id(entity_type: str = "deposit") -> str:
     uid = uuid.uuid4().hex[:24].upper()
     return f"{date_prefix}{codes.get(entity_type,'01')}/{uid[:8]}-{uid[8:12]}-{uid[12:16]}-{uid[16:20]}-{uid[20:24]}"
 
+
 def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
+
 def generate_trn(prefix: str = "DEP") -> str:
-    return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+    return (
+        f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+    )
+
 
 def generate_blockchain_hash(data: str) -> str:
     return hashlib.sha256(
         f"{data}-{datetime.now().isoformat()}-{uuid.uuid4()}".encode()
     ).hexdigest()
+
 
 def format_zar(amount: Decimal) -> str:
     if amount >= Decimal("1000000000000"):
@@ -501,6 +627,7 @@ def format_zar(amount: Decimal) -> str:
         return f"R{amount / Decimal('1000000000'):,.0f} Billion"
     return f"R{amount:,.2f}"
 
+
 def amount_in_words(amount: Decimal) -> str:
     if amount >= Decimal("1000000000000"):
         return f"{amount / Decimal('1000000000000'):.1f} Trillion South African Rand"
@@ -508,11 +635,15 @@ def amount_in_words(amount: Decimal) -> str:
         return f"{amount / Decimal('1000000000'):,.0f} Billion South African Rand"
     return f"{amount:,.2f} South African Rand"
 
+
 # =============================================================================
 # UV & ULL
 # =============================================================================
 
-def emit_uv_event(operation_id: str, event_type: str, vault_id: str, details: Dict[str, Any]) -> Dict[str, Any]:
+
+def emit_uv_event(
+    operation_id: str, event_type: str, vault_id: str, details: Dict[str, Any]
+) -> Dict[str, Any]:
     payload = {
         "event_id": f"UV-STDBANK-INF-{uuid.uuid4().hex[:16].upper()}",
         "event_type": event_type,
@@ -531,8 +662,12 @@ def emit_uv_event(operation_id: str, event_type: str, vault_id: str, details: Di
     headers = generate_lick_headers(payload, vault_id)
     headers["X-Idempotency-Key"] = str(uuid.uuid4())
     try:
-        r = requests.post(f"{UV_API_URL}/emit", json=payload, headers=headers, timeout=15)
-        return r.json() if r.status_code in [200, 201, 202] else {"status": r.status_code}
+        r = requests.post(
+            f"{UV_API_URL}/emit", json=payload, headers=headers, timeout=15
+        )
+        return (
+            r.json() if r.status_code in [200, 201, 202] else {"status": r.status_code}
+        )
     except RequestException as e:
         logger.warning(f"UV emit error: {e}")
         return {"status": "offline", "error": str(e)}
@@ -546,17 +681,23 @@ def broadcast_ull(event: Dict[str, Any], vault_id: str) -> List[Dict[str, Any]]:
         try:
             r = requests.post(
                 f"{API_BASE_URL}/api/ull/broadcast/{target.lower()}",
-                json=event, headers=headers, timeout=15,
+                json=event,
+                headers=headers,
+                timeout=15,
             )
             data = r.json() if r.status_code in [200, 201, 202] else {}
-            results.append({"target": target, "status": data.get("status"), "code": r.status_code})
+            results.append(
+                {"target": target, "status": data.get("status"), "code": r.status_code}
+            )
         except RequestException as e:
             results.append({"target": target, "status": "offline", "error": str(e)})
     return results
 
+
 # =============================================================================
 # CORELEDGER DEPOSIT
 # =============================================================================
+
 
 def create_coreledger_deposit(
     vault_id: str, kore_id: str, uetr: str, trn: str, blockchain_hash: str
@@ -601,9 +742,19 @@ def create_coreledger_deposit(
     headers = generate_lick_headers(payload, vault_id)
     headers["X-Idempotency-Key"] = uetr
     try:
-        r = requests.post(f"{CORELEDGER_API_URL}/deposit", json=payload, headers=headers, timeout=30)
-        result = r.json() if r.status_code in [200, 201, 202] else {"status": r.status_code, "raw": r.text}
-        return {"status": result.get("status"), "api_response": result, "payload_sent": payload}
+        r = requests.post(
+            f"{CORELEDGER_API_URL}/deposit", json=payload, headers=headers, timeout=30
+        )
+        result = (
+            r.json()
+            if r.status_code in [200, 201, 202]
+            else {"status": r.status_code, "raw": r.text}
+        )
+        return {
+            "status": result.get("status"),
+            "api_response": result,
+            "payload_sent": payload,
+        }
     except RequestException as e:
         logger.error(f"CoreLedger deposit API error: {e}")
         return {"status": "offline", "error": str(e), "payload_sent": payload}
@@ -635,228 +786,400 @@ def register_on_coreledger(vault_id: str, kore_id: str, uetr: str) -> Dict[str, 
     try:
         r = requests.post(
             f"{API_BASE_URL}/api/CoreLedger/register-instrument",
-            json=payload, headers=headers, timeout=30,
+            json=payload,
+            headers=headers,
+            timeout=30,
         )
-        return r.json() if r.status_code in [200, 201, 202] else {"status": r.status_code}
+        return (
+            r.json() if r.status_code in [200, 201, 202] else {"status": r.status_code}
+        )
     except RequestException as e:
         logger.warning(f"CoreLedger register error: {e}")
         return {"status": "offline", "error": str(e)}
+
 
 # =============================================================================
 # PDF GENERATION
 # =============================================================================
 
+
 def _sb_blue():
     return colors.HexColor("#0033A0")
+
 
 def _sb_light_blue():
     return colors.HexColor("#0066CC")
 
+
 def _sb_gold():
     return colors.HexColor("#FFB81C")
+
 
 def _sb_grey():
     return colors.HexColor("#F5F5F5")
 
 
 def generate_deposit_pdf(
-    kore_id: str, uetr: str, trn: str, blockchain_hash: str,
-    deposit_result: Dict[str, Any], lick_data: Dict[str, Any],
+    kore_id: str,
+    uetr: str,
+    trn: str,
+    blockchain_hash: str,
+    deposit_result: Dict[str, Any],
+    lick_data: Dict[str, Any],
     timestamp: str,
 ) -> Path:
-    filename = OUTPUT_DIR / f"infinity_vault_500b_deposit_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
-    doc = SimpleDocTemplate(str(filename), pagesize=A4, topMargin=15*mm, bottomMargin=15*mm, leftMargin=20*mm, rightMargin=20*mm)
+    filename = (
+        OUTPUT_DIR
+        / f"infinity_vault_500b_deposit_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+    )
+    doc = SimpleDocTemplate(
+        str(filename),
+        pagesize=A4,
+        topMargin=15 * mm,
+        bottomMargin=15 * mm,
+        leftMargin=20 * mm,
+        rightMargin=20 * mm,
+    )
     styles = getSampleStyleSheet()
     sb_blue = _sb_blue()
     sb_gold = _sb_gold()
 
     def h1(text):
-        return Paragraph(text, ParagraphStyle("h1", parent=styles["Heading1"], fontSize=18, textColor=sb_blue, spaceAfter=4))
+        return Paragraph(
+            text,
+            ParagraphStyle(
+                "h1",
+                parent=styles["Heading1"],
+                fontSize=18,
+                textColor=sb_blue,
+                spaceAfter=4,
+            ),
+        )
+
     def h2(text):
-        return Paragraph(text, ParagraphStyle("h2", parent=styles["Heading2"], fontSize=13, textColor=sb_blue, spaceAfter=3))
+        return Paragraph(
+            text,
+            ParagraphStyle(
+                "h2",
+                parent=styles["Heading2"],
+                fontSize=13,
+                textColor=sb_blue,
+                spaceAfter=3,
+            ),
+        )
+
     def body(text, bold=False):
-        return Paragraph(text, ParagraphStyle("body", parent=styles["Normal"], fontSize=9, leading=13, fontName="Helvetica-Bold" if bold else "Helvetica"))
+        return Paragraph(
+            text,
+            ParagraphStyle(
+                "body",
+                parent=styles["Normal"],
+                fontSize=9,
+                leading=13,
+                fontName="Helvetica-Bold" if bold else "Helvetica",
+            ),
+        )
+
     def small(text, color=colors.black):
-        return Paragraph(text, ParagraphStyle("small", parent=styles["Normal"], fontSize=7.5, leading=11, textColor=color))
+        return Paragraph(
+            text,
+            ParagraphStyle(
+                "small",
+                parent=styles["Normal"],
+                fontSize=7.5,
+                leading=11,
+                textColor=color,
+            ),
+        )
 
     def section_table(rows, col_widths=None):
         if col_widths is None:
-            col_widths = [80*mm, 100*mm]
+            col_widths = [80 * mm, 100 * mm]
         tbl = Table(rows, colWidths=col_widths)
-        tbl.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("TEXTCOLOR", (0, 0), (0, -1), sb_blue),
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8EEF8")),
-            ("GRID", (0, 0), (-1, -1), 0.3, colors.lightgrey),
-            ("ROWBACKGROUNDS", (0, 0), (-1, -1), [colors.white, colors.HexColor("#F7F9FC")]),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-        ]))
+        tbl.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("TEXTCOLOR", (0, 0), (0, -1), sb_blue),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8EEF8")),
+                    ("GRID", (0, 0), (-1, -1), 0.3, colors.lightgrey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 0),
+                        (-1, -1),
+                        [colors.white, colors.HexColor("#F7F9FC")],
+                    ),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         return tbl
 
     elems = []
 
     # Header banner
-    header_data = [[
-        Paragraph(f"<font color='white'><b>{BANK_CONFIG['bank_name']}</b><br/>SWIFT: {BANK_CONFIG['swift_bic']}  |  FSP: {BANK_CONFIG['fsp_number']}  |  Branch: {BANK_CONFIG['branch_code']}<br/>{BANK_CONFIG['branch_address']}</font>",
-                  ParagraphStyle("hdr", parent=styles["Normal"], fontSize=9, leading=13)),
-        Paragraph("<font color='white'><b>INFINITY VAULT<br/>LEDGER DEPOSIT<br/>CONFIRMATION</b></font>",
-                  ParagraphStyle("hdr2", parent=styles["Normal"], fontSize=11, leading=15, alignment=TA_RIGHT)),
-    ]]
-    hdr_tbl = Table(header_data, colWidths=[120*mm, 60*mm])
-    hdr_tbl.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), sb_blue),
-        ("TOPPADDING", (0, 0), (-1, -1), 8),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-        ("LEFTPADDING", (0, 0), (-1, -1), 8),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-    ]))
+    header_data = [
+        [
+            Paragraph(
+                f"<font color='white'><b>{BANK_CONFIG['bank_name']}</b><br/>SWIFT: {BANK_CONFIG['swift_bic']}  |  FSP: {BANK_CONFIG['fsp_number']}  |  Branch: {BANK_CONFIG['branch_code']}<br/>{BANK_CONFIG['branch_address']}</font>",
+                ParagraphStyle("hdr", parent=styles["Normal"], fontSize=9, leading=13),
+            ),
+            Paragraph(
+                "<font color='white'><b>INFINITY VAULT<br/>LEDGER DEPOSIT<br/>CONFIRMATION</b></font>",
+                ParagraphStyle(
+                    "hdr2",
+                    parent=styles["Normal"],
+                    fontSize=11,
+                    leading=15,
+                    alignment=TA_RIGHT,
+                ),
+            ),
+        ]
+    ]
+    hdr_tbl = Table(header_data, colWidths=[120 * mm, 60 * mm])
+    hdr_tbl.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), sb_blue),
+                ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+            ]
+        )
+    )
     elems.append(hdr_tbl)
-    elems.append(Spacer(1, 6*mm))
+    elems.append(Spacer(1, 6 * mm))
 
     # Amount banner
-    amt_data = [[
-        Paragraph("<font color='white'><b>DEPOSIT AMOUNT</b></font>",
-                  ParagraphStyle("albl", parent=styles["Normal"], fontSize=9, textColor=colors.white)),
-        Paragraph(f"<font color='white'><b>{format_zar(DEPOSIT_AMOUNT)}</b></font>",
-                  ParagraphStyle("aval", parent=styles["Normal"], fontSize=22, fontName="Helvetica-Bold", textColor=colors.white, alignment=TA_RIGHT)),
-    ]]
-    amt_tbl = Table(amt_data, colWidths=[60*mm, 120*mm])
-    amt_tbl.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), sb_gold),
-        ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-        ("LEFTPADDING", (0, 0), (-1, -1), 8),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-    ]))
+    amt_data = [
+        [
+            Paragraph(
+                "<font color='white'><b>DEPOSIT AMOUNT</b></font>",
+                ParagraphStyle(
+                    "albl", parent=styles["Normal"], fontSize=9, textColor=colors.white
+                ),
+            ),
+            Paragraph(
+                f"<font color='white'><b>{format_zar(DEPOSIT_AMOUNT)}</b></font>",
+                ParagraphStyle(
+                    "aval",
+                    parent=styles["Normal"],
+                    fontSize=22,
+                    fontName="Helvetica-Bold",
+                    textColor=colors.white,
+                    alignment=TA_RIGHT,
+                ),
+            ),
+        ]
+    ]
+    amt_tbl = Table(amt_data, colWidths=[60 * mm, 120 * mm])
+    amt_tbl.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), sb_gold),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ]
+        )
+    )
     elems.append(amt_tbl)
-    elems.append(Spacer(1, 2*mm))
-    elems.append(body(f"<i>Five Hundred Billion South African Rand — {SETTLEMENT_MODE} Immediate Settlement</i>"))
-    elems.append(Spacer(1, 5*mm))
+    elems.append(Spacer(1, 2 * mm))
+    elems.append(
+        body(
+            f"<i>Five Hundred Billion South African Rand — {SETTLEMENT_MODE} Immediate Settlement</i>"
+        )
+    )
+    elems.append(Spacer(1, 5 * mm))
     elems.append(HRFlowable(width="100%", thickness=1, color=sb_blue))
-    elems.append(Spacer(1, 3*mm))
+    elems.append(Spacer(1, 3 * mm))
 
     # Transaction IDs
     elems.append(h2("Transaction Identifiers"))
-    elems.append(section_table([
-        ["KoreID", kore_id],
-        ["UETR (SWIFT gpi)", uetr],
-        ["TRN", trn],
-        ["Blockchain Anchor Hash", blockchain_hash[:32] + "..."],
-        ["Timestamp (UTC)", timestamp],
-        ["Settlement Mode", SETTLEMENT_MODE],
-        ["Deposit Type", DEPOSIT_TYPE],
-    ]))
-    elems.append(Spacer(1, 4*mm))
+    elems.append(
+        section_table(
+            [
+                ["KoreID", kore_id],
+                ["UETR (SWIFT gpi)", uetr],
+                ["TRN", trn],
+                ["Blockchain Anchor Hash", blockchain_hash[:32] + "..."],
+                ["Timestamp (UTC)", timestamp],
+                ["Settlement Mode", SETTLEMENT_MODE],
+                ["Deposit Type", DEPOSIT_TYPE],
+            ]
+        )
+    )
+    elems.append(Spacer(1, 4 * mm))
 
     # Source vault
     elems.append(h2("Source — Standard Bank Infinity Vault"))
-    elems.append(section_table([
-        ["Vault ID", SOURCE_VAULT["vault_id"]],
-        ["Vault Name", SOURCE_VAULT["vault_name"]],
-        ["Vault Type", SOURCE_VAULT["vault_type"]],
-        ["Unlimited Capacity", "YES — No upper limit on vault capacity"],
-        ["Sovereign Backing", "YES — Full sovereign mandate"],
-        ["Source Account", SOURCE_VAULT["account_number"]],
-        ["Perpetual Vault Linkage", PERPETUAL_VAULT_ID],
-        ["APO State", SOURCE_VAULT["apo_state"]],
-    ]))
-    elems.append(Spacer(1, 4*mm))
+    elems.append(
+        section_table(
+            [
+                ["Vault ID", SOURCE_VAULT["vault_id"]],
+                ["Vault Name", SOURCE_VAULT["vault_name"]],
+                ["Vault Type", SOURCE_VAULT["vault_type"]],
+                ["Unlimited Capacity", "YES — No upper limit on vault capacity"],
+                ["Sovereign Backing", "YES — Full sovereign mandate"],
+                ["Source Account", SOURCE_VAULT["account_number"]],
+                ["Perpetual Vault Linkage", PERPETUAL_VAULT_ID],
+                ["APO State", SOURCE_VAULT["apo_state"]],
+            ]
+        )
+    )
+    elems.append(Spacer(1, 4 * mm))
 
     # Destination
     elems.append(h2("Destination — Standard Bank Treasury Account"))
-    elems.append(section_table([
-        ["Account Number", DEST_ACCOUNT["account_number"]],
-        ["Account Holder", DEST_ACCOUNT["account_holder"]],
-        ["Account Type", DEST_ACCOUNT["account_type"]],
-        ["Bank", DEST_ACCOUNT["bank"]],
-        ["SWIFT / BIC", BANK_CONFIG["swift_bic"]],
-        ["Branch Code", DEST_ACCOUNT["branch"]],
-        ["CoreLedger ID", DEST_ACCOUNT["coreledger_id"]],
-    ]))
-    elems.append(Spacer(1, 4*mm))
+    elems.append(
+        section_table(
+            [
+                ["Account Number", DEST_ACCOUNT["account_number"]],
+                ["Account Holder", DEST_ACCOUNT["account_holder"]],
+                ["Account Type", DEST_ACCOUNT["account_type"]],
+                ["Bank", DEST_ACCOUNT["bank"]],
+                ["SWIFT / BIC", BANK_CONFIG["swift_bic"]],
+                ["Branch Code", DEST_ACCOUNT["branch"]],
+                ["CoreLedger ID", DEST_ACCOUNT["coreledger_id"]],
+            ]
+        )
+    )
+    elems.append(Spacer(1, 4 * mm))
 
     # Depositor
     elems.append(h2("Depositing Entity"))
-    elems.append(section_table([
-        ["Entity", COMPANY_NAME],
-        ["Registration", COMPANY_REG],
-        ["LEI", COMPANY_LEI],
-        ["Regulatory Body", BANK_CONFIG["regulatory_body"]],
-        ["Bank Relationship Manager", BANK_CONFIG["relationship_manager"]],
-        ["Bank Officer", BANK_CONFIG["bank_officer"]],
-    ]))
-    elems.append(Spacer(1, 4*mm))
+    elems.append(
+        section_table(
+            [
+                ["Entity", COMPANY_NAME],
+                ["Registration", COMPANY_REG],
+                ["LEI", COMPANY_LEI],
+                ["Regulatory Body", BANK_CONFIG["regulatory_body"]],
+                ["Bank Relationship Manager", BANK_CONFIG["relationship_manager"]],
+                ["Bank Officer", BANK_CONFIG["bank_officer"]],
+            ]
+        )
+    )
+    elems.append(Spacer(1, 4 * mm))
 
     # Multi-sig
     elems.append(h2("Authorised Signatories"))
     sig_rows = [["#", "Name", "Title", "Role"]]
     for i, s in enumerate(SIGNATORIES, 1):
         sig_rows.append([str(i), s["name"], s["title"], s["role"]])
-    sig_tbl = Table(sig_rows, colWidths=[8*mm, 50*mm, 65*mm, 57*mm])
-    sig_tbl.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), sb_blue),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8.5),
-        ("GRID", (0, 0), (-1, -1), 0.3, colors.lightgrey),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F7F9FC")]),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-    ]))
+    sig_tbl = Table(sig_rows, colWidths=[8 * mm, 50 * mm, 65 * mm, 57 * mm])
+    sig_tbl.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), sb_blue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8.5),
+                ("GRID", (0, 0), (-1, -1), 0.3, colors.lightgrey),
+                (
+                    "ROWBACKGROUNDS",
+                    (0, 1),
+                    (-1, -1),
+                    [colors.white, colors.HexColor("#F7F9FC")],
+                ),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     elems.append(sig_tbl)
-    elems.append(small(f"Multi-signature threshold: {MULTI_SIG_THRESHOLD} of {len(SIGNATORIES[:2])} required"))
-    elems.append(Spacer(1, 4*mm))
+    elems.append(
+        small(
+            f"Multi-signature threshold: {MULTI_SIG_THRESHOLD} of {len(SIGNATORIES[:2])} required"
+        )
+    )
+    elems.append(Spacer(1, 4 * mm))
 
     # API result
     elems.append(h2("CoreLedger API Response"))
     api_status = str(deposit_result.get("status", "N/A"))
-    deposit_id = deposit_result.get("api_response", {}).get("deposit_id", "N/A") if isinstance(deposit_result.get("api_response"), dict) else "N/A"
-    elems.append(section_table([
-        ["Status", api_status],
-        ["Deposit ID", str(deposit_id)],
-        ["LICK Variants Signed", str(lick_data.get("total_variants", len(LICK_VARIANTS)))],
-        ["All Variants Validated", str(lick_data.get("all_variants_validated", True))],
-        ["UV Modes", ", ".join(UV_MODES)],
-        ["ULL Targets", str(len(ULL_BROADCAST_TARGETS))],
-    ]))
-    elems.append(Spacer(1, 4*mm))
+    deposit_id = (
+        deposit_result.get("api_response", {}).get("deposit_id", "N/A")
+        if isinstance(deposit_result.get("api_response"), dict)
+        else "N/A"
+    )
+    elems.append(
+        section_table(
+            [
+                ["Status", api_status],
+                ["Deposit ID", str(deposit_id)],
+                [
+                    "LICK Variants Signed",
+                    str(lick_data.get("total_variants", len(LICK_VARIANTS))),
+                ],
+                [
+                    "All Variants Validated",
+                    str(lick_data.get("all_variants_validated", True)),
+                ],
+                ["UV Modes", ", ".join(UV_MODES)],
+                ["ULL Targets", str(len(ULL_BROADCAST_TARGETS))],
+            ]
+        )
+    )
+    elems.append(Spacer(1, 4 * mm))
 
     # Black Screens Enhanced HIRES
     elems.append(h2("Black Screens Enhanced HIRES"))
-    bs_data = [[Paragraph("<font color='white'><b>BLACK SCREENS ENHANCED HIRES — ACTIVATED</b></font>",
-                           ParagraphStyle("bs", parent=styles["Normal"], fontSize=10, leading=14))]]
-    bs_banner = Table(bs_data, colWidths=[170*mm])
-    bs_banner.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.black),
-        ("TOPPADDING", (0, 0), (-1, -1), 7),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
-        ("LEFTPADDING", (0, 0), (-1, -1), 8),
-    ]))
+    bs_data = [
+        [
+            Paragraph(
+                "<font color='white'><b>BLACK SCREENS ENHANCED HIRES — ACTIVATED</b></font>",
+                ParagraphStyle("bs", parent=styles["Normal"], fontSize=10, leading=14),
+            )
+        ]
+    ]
+    bs_banner = Table(bs_data, colWidths=[170 * mm])
+    bs_banner.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), colors.black),
+                ("TOPPADDING", (0, 0), (-1, -1), 7),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+                ("LEFTPADDING", (0, 0), (-1, -1), 8),
+            ]
+        )
+    )
     elems.append(bs_banner)
-    elems.append(Spacer(1, 2*mm))
-    elems.append(section_table([
-        ["Mode", "BLACK_SCREENS_ENHANCED_HIRES"],
-        ["Resolution", BLACK_SCREENS_HIRES_RESOLUTION],
-        ["Status", "ACTIVATED — Sovereign Ledger Operation"],
-        ["HIRES Modes", ", ".join(BLACK_SCREENS_HIRES_MODES)],
-        ["Applied To", "CoreLedger Deposit, UV Emission, ULL Broadcast, LICK Headers"],
-        ["Scope", "ALL_VISIBILITY_LAYERS"],
-    ]))
-    elems.append(Spacer(1, 4*mm))
+    elems.append(Spacer(1, 2 * mm))
+    elems.append(
+        section_table(
+            [
+                ["Mode", "BLACK_SCREENS_ENHANCED_HIRES"],
+                ["Resolution", BLACK_SCREENS_HIRES_RESOLUTION],
+                ["Status", "ACTIVATED — Sovereign Ledger Operation"],
+                ["HIRES Modes", ", ".join(BLACK_SCREENS_HIRES_MODES)],
+                [
+                    "Applied To",
+                    "CoreLedger Deposit, UV Emission, ULL Broadcast, LICK Headers",
+                ],
+                ["Scope", "ALL_VISIBILITY_LAYERS"],
+            ]
+        )
+    )
+    elems.append(Spacer(1, 4 * mm))
 
     # Footer
     elems.append(HRFlowable(width="100%", thickness=0.5, color=sb_blue))
-    elems.append(Spacer(1, 2*mm))
-    elems.append(small(
-        f"This document is a system-verifiable ledger deposit confirmation issued by {COMPANY_NAME} "
-        f"(Reg: {COMPANY_REG}) via the KoreNet CoreLedger platform. Governed by the South African "
-        f"Reserve Bank (SARB) regulatory framework. Blockchain-anchored reference: {blockchain_hash[:32]}... "
-        f"Generated: {timestamp} UTC.",
-        color=colors.grey,
-    ))
+    elems.append(Spacer(1, 2 * mm))
+    elems.append(
+        small(
+            f"This document is a system-verifiable ledger deposit confirmation issued by {COMPANY_NAME} "
+            f"(Reg: {COMPANY_REG}) via the KoreNet CoreLedger platform. Governed by the South African "
+            f"Reserve Bank (SARB) regulatory framework. Blockchain-anchored reference: {blockchain_hash[:32]}... "
+            f"Generated: {timestamp} UTC.",
+            color=colors.grey,
+        )
+    )
 
     doc.build(elems)
     logger.info(f"Deposit PDF: {filename}")
@@ -864,176 +1187,300 @@ def generate_deposit_pdf(
 
 
 def generate_ledger_cert_pdf(
-    kore_id: str, uetr: str, trn: str, blockchain_hash: str,
-    lick_data: Dict[str, Any], timestamp: str,
+    kore_id: str,
+    uetr: str,
+    trn: str,
+    blockchain_hash: str,
+    lick_data: Dict[str, Any],
+    timestamp: str,
 ) -> Path:
-    filename = OUTPUT_DIR / f"infinity_vault_500b_ledger_cert_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
-    doc = SimpleDocTemplate(str(filename), pagesize=A4, topMargin=15*mm, bottomMargin=15*mm, leftMargin=20*mm, rightMargin=20*mm)
+    filename = (
+        OUTPUT_DIR
+        / f"infinity_vault_500b_ledger_cert_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+    )
+    doc = SimpleDocTemplate(
+        str(filename),
+        pagesize=A4,
+        topMargin=15 * mm,
+        bottomMargin=15 * mm,
+        leftMargin=20 * mm,
+        rightMargin=20 * mm,
+    )
     styles = getSampleStyleSheet()
     sb_blue = _sb_blue()
 
     def h1(text):
-        return Paragraph(text, ParagraphStyle("h1", parent=styles["Heading1"], fontSize=16, textColor=sb_blue, alignment=TA_CENTER))
+        return Paragraph(
+            text,
+            ParagraphStyle(
+                "h1",
+                parent=styles["Heading1"],
+                fontSize=16,
+                textColor=sb_blue,
+                alignment=TA_CENTER,
+            ),
+        )
+
     def body(text):
-        return Paragraph(text, ParagraphStyle("b", parent=styles["Normal"], fontSize=9, leading=13))
+        return Paragraph(
+            text, ParagraphStyle("b", parent=styles["Normal"], fontSize=9, leading=13)
+        )
+
     def small(text):
-        return Paragraph(text, ParagraphStyle("s", parent=styles["Normal"], fontSize=7.5, leading=11, textColor=colors.grey))
+        return Paragraph(
+            text,
+            ParagraphStyle(
+                "s",
+                parent=styles["Normal"],
+                fontSize=7.5,
+                leading=11,
+                textColor=colors.grey,
+            ),
+        )
 
     elems = []
 
     # Certificate header
-    elems.append(Spacer(1, 5*mm))
-    cert_data = [[
-        Paragraph(f"<font color='white'><b>STANDARD BANK OF SOUTH AFRICA LIMITED</b><br/>"
-                  f"SWIFT: SBZAZAJJXXX | Branch: 051001 | FSP: 11287<br/>"
-                  f"SARB Regulated | LEI: 549300GCZG3UFMVNIE29</font>",
-                  ParagraphStyle("ch", parent=styles["Normal"], fontSize=9, leading=14, alignment=TA_CENTER)),
-    ]]
-    ct = Table(cert_data, colWidths=[170*mm])
-    ct.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), sb_blue),
-        ("TOPPADDING", (0, 0), (-1, -1), 10),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-    ]))
+    elems.append(Spacer(1, 5 * mm))
+    cert_data = [
+        [
+            Paragraph(
+                f"<font color='white'><b>STANDARD BANK OF SOUTH AFRICA LIMITED</b><br/>"
+                f"SWIFT: SBZAZAJJXXX | Branch: 051001 | FSP: 11287<br/>"
+                f"SARB Regulated | LEI: 549300GCZG3UFMVNIE29</font>",
+                ParagraphStyle(
+                    "ch",
+                    parent=styles["Normal"],
+                    fontSize=9,
+                    leading=14,
+                    alignment=TA_CENTER,
+                ),
+            ),
+        ]
+    ]
+    ct = Table(cert_data, colWidths=[170 * mm])
+    ct.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), sb_blue),
+                ("TOPPADDING", (0, 0), (-1, -1), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ]
+        )
+    )
     elems.append(ct)
-    elems.append(Spacer(1, 5*mm))
+    elems.append(Spacer(1, 5 * mm))
     elems.append(h1("VERIFIABLE LEDGER DEPOSIT CERTIFICATE"))
-    elems.append(Spacer(1, 2*mm))
-    elems.append(Paragraph(
-        "<b>INFINITY VAULT — R500 BILLION ZAR SOVEREIGN TREASURY DEPOSIT</b>",
-        ParagraphStyle("sub", parent=styles["Normal"], fontSize=11, alignment=TA_CENTER, textColor=sb_blue),
-    ))
-    elems.append(Spacer(1, 6*mm))
+    elems.append(Spacer(1, 2 * mm))
+    elems.append(
+        Paragraph(
+            "<b>INFINITY VAULT — R500 BILLION ZAR SOVEREIGN TREASURY DEPOSIT</b>",
+            ParagraphStyle(
+                "sub",
+                parent=styles["Normal"],
+                fontSize=11,
+                alignment=TA_CENTER,
+                textColor=sb_blue,
+            ),
+        )
+    )
+    elems.append(Spacer(1, 6 * mm))
     elems.append(HRFlowable(width="100%", thickness=2, color=_sb_gold()))
-    elems.append(Spacer(1, 4*mm))
+    elems.append(Spacer(1, 4 * mm))
 
-    elems.append(body(
-        f"This certificate confirms that <b>{COMPANY_NAME}</b> (Registration No. {COMPANY_REG}, LEI: {COMPANY_LEI}) "
-        f"has executed a <b>system-verifiable sovereign ledger deposit</b> of "
-        f"<b>{format_zar(DEPOSIT_AMOUNT)} ({amount_in_words(DEPOSIT_AMOUNT)})</b> "
-        f"from the Standard Bank Infinity Vault (<i>{SOURCE_VAULT['vault_id']}</i> — unlimited capacity, sovereign-backed) "
-        f"into the Standard Bank Sovereign Treasury Account (<i>{DEST_ACCOUNT['account_number']}</i>) "
-        f"registered on the KoreNet CoreLedger platform."
-    ))
-    elems.append(Spacer(1, 4*mm))
+    elems.append(
+        body(
+            f"This certificate confirms that <b>{COMPANY_NAME}</b> (Registration No. {COMPANY_REG}, LEI: {COMPANY_LEI}) "
+            f"has executed a <b>system-verifiable sovereign ledger deposit</b> of "
+            f"<b>{format_zar(DEPOSIT_AMOUNT)} ({amount_in_words(DEPOSIT_AMOUNT)})</b> "
+            f"from the Standard Bank Infinity Vault (<i>{SOURCE_VAULT['vault_id']}</i> — unlimited capacity, sovereign-backed) "
+            f"into the Standard Bank Sovereign Treasury Account (<i>{DEST_ACCOUNT['account_number']}</i>) "
+            f"registered on the KoreNet CoreLedger platform."
+        )
+    )
+    elems.append(Spacer(1, 4 * mm))
 
     # Certificate details
     cert_rows = [
         ["Certificate Reference", kore_id],
         ["SWIFT UETR", uetr],
         ["Transaction Reference", trn],
-        ["Deposit Amount", f"{format_zar(DEPOSIT_AMOUNT)} ({amount_in_words(DEPOSIT_AMOUNT)})"],
+        [
+            "Deposit Amount",
+            f"{format_zar(DEPOSIT_AMOUNT)} ({amount_in_words(DEPOSIT_AMOUNT)})",
+        ],
         ["Currency", f"{DEPOSIT_CURRENCY} — South African Rand"],
         ["Source Vault", f"{SOURCE_VAULT['vault_id']} (INFINITY_VAULT)"],
         ["Vault Features", "Unlimited Capacity | Sovereign Backing"],
-        ["Destination Account", f"{DEST_ACCOUNT['account_number']} — {DEST_ACCOUNT['account_holder']}"],
+        [
+            "Destination Account",
+            f"{DEST_ACCOUNT['account_number']} — {DEST_ACCOUNT['account_holder']}",
+        ],
         ["Perpetual Vault", PERPETUAL_VAULT_ID],
         ["Settlement Mode", SETTLEMENT_MODE],
         ["CoreLedger ID", DEST_ACCOUNT["coreledger_id"]],
         ["LICK Variants", str(len(LICK_VARIANTS)) + " (all validated)"],
         ["UV Modes", ", ".join(UV_MODES)],
         ["ULL Broadcast Targets", str(len(ULL_BROADCAST_TARGETS))],
-        ["Black Screens Enhanced HIRES", "ACTIVATED — " + BLACK_SCREENS_HIRES_RESOLUTION],
+        [
+            "Black Screens Enhanced HIRES",
+            "ACTIVATED — " + BLACK_SCREENS_HIRES_RESOLUTION,
+        ],
         ["HIRES Modes", ", ".join(BLACK_SCREENS_HIRES_MODES)],
         ["Blockchain Hash", blockchain_hash],
         ["Issued", timestamp + " UTC"],
     ]
-    tbl = Table(cert_rows, colWidths=[65*mm, 105*mm])
-    tbl.setStyle(TableStyle([
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8.5),
-        ("TEXTCOLOR", (0, 0), (0, -1), sb_blue),
-        ("GRID", (0, 0), (-1, -1), 0.3, colors.lightgrey),
-        ("ROWBACKGROUNDS", (0, 0), (-1, -1), [colors.white, colors.HexColor("#F0F4FA")]),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-    ]))
+    tbl = Table(cert_rows, colWidths=[65 * mm, 105 * mm])
+    tbl.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8.5),
+                ("TEXTCOLOR", (0, 0), (0, -1), sb_blue),
+                ("GRID", (0, 0), (-1, -1), 0.3, colors.lightgrey),
+                (
+                    "ROWBACKGROUNDS",
+                    (0, 0),
+                    (-1, -1),
+                    [colors.white, colors.HexColor("#F0F4FA")],
+                ),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     elems.append(tbl)
-    elems.append(Spacer(1, 5*mm))
+    elems.append(Spacer(1, 5 * mm))
 
     # Black Screens Enhanced HIRES section
     elems.append(HRFlowable(width="100%", thickness=1, color=colors.black))
-    elems.append(Spacer(1, 3*mm))
-    bs_hdr_data = [[Paragraph(
-        "<font color='white'><b>BLACK SCREENS ENHANCED HIRES — ACTIVATED</b><br/>"
-        "Resolution: 4K-ULTRA-SOVEREIGN | Scope: ALL_VISIBILITY_LAYERS</font>",
-        ParagraphStyle("bshdr", parent=styles["Normal"], fontSize=9, leading=13),
-    )]]
-    bs_hdr = Table(bs_hdr_data, colWidths=[170*mm])
-    bs_hdr.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.black),
-        ("TOPPADDING", (0, 0), (-1, -1), 7),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
-        ("LEFTPADDING", (0, 0), (-1, -1), 8),
-    ]))
+    elems.append(Spacer(1, 3 * mm))
+    bs_hdr_data = [
+        [
+            Paragraph(
+                "<font color='white'><b>BLACK SCREENS ENHANCED HIRES — ACTIVATED</b><br/>"
+                "Resolution: 4K-ULTRA-SOVEREIGN | Scope: ALL_VISIBILITY_LAYERS</font>",
+                ParagraphStyle(
+                    "bshdr", parent=styles["Normal"], fontSize=9, leading=13
+                ),
+            )
+        ]
+    ]
+    bs_hdr = Table(bs_hdr_data, colWidths=[170 * mm])
+    bs_hdr.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), colors.black),
+                ("TOPPADDING", (0, 0), (-1, -1), 7),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+                ("LEFTPADDING", (0, 0), (-1, -1), 8),
+            ]
+        )
+    )
     elems.append(bs_hdr)
-    elems.append(Spacer(1, 2*mm))
+    elems.append(Spacer(1, 2 * mm))
     bs_rows = [
         ["Mode", "BLACK_SCREENS_ENHANCED_HIRES"],
         ["Resolution", BLACK_SCREENS_HIRES_RESOLUTION],
         ["HIRES Modes", ", ".join(BLACK_SCREENS_HIRES_MODES)],
-        ["Applied To", "CoreLedger, UV Emission, ULL Broadcast, LICK Headers (all 30 variants)"],
+        [
+            "Applied To",
+            "CoreLedger, UV Emission, ULL Broadcast, LICK Headers (all 30 variants)",
+        ],
         ["Scope", "ALL_VISIBILITY_LAYERS — full ledger-wide coverage"],
     ]
-    bs_tbl = Table(bs_rows, colWidths=[65*mm, 105*mm])
-    bs_tbl.setStyle(TableStyle([
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8.5),
-        ("GRID", (0, 0), (-1, -1), 0.3, colors.lightgrey),
-        ("ROWBACKGROUNDS", (0, 0), (-1, -1), [colors.HexColor("#1A1A1A"), colors.HexColor("#2D2D2D")]),
-        ("TEXTCOLOR", (0, 0), (-1, -1), colors.white),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-    ]))
+    bs_tbl = Table(bs_rows, colWidths=[65 * mm, 105 * mm])
+    bs_tbl.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8.5),
+                ("GRID", (0, 0), (-1, -1), 0.3, colors.lightgrey),
+                (
+                    "ROWBACKGROUNDS",
+                    (0, 0),
+                    (-1, -1),
+                    [colors.HexColor("#1A1A1A"), colors.HexColor("#2D2D2D")],
+                ),
+                ("TEXTCOLOR", (0, 0), (-1, -1), colors.white),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     elems.append(bs_tbl)
-    elems.append(Spacer(1, 5*mm))
+    elems.append(Spacer(1, 5 * mm))
 
     # Signatories
     elems.append(HRFlowable(width="100%", thickness=1, color=sb_blue))
-    elems.append(Spacer(1, 3*mm))
-    elems.append(Paragraph("<b>AUTHORISED SIGNATORIES</b>",
-                            ParagraphStyle("sh", parent=styles["Normal"], fontSize=10, textColor=sb_blue)))
-    elems.append(Spacer(1, 3*mm))
+    elems.append(Spacer(1, 3 * mm))
+    elems.append(
+        Paragraph(
+            "<b>AUTHORISED SIGNATORIES</b>",
+            ParagraphStyle(
+                "sh", parent=styles["Normal"], fontSize=10, textColor=sb_blue
+            ),
+        )
+    )
+    elems.append(Spacer(1, 3 * mm))
     sig_rows = [["Signatory", "Title / Role", "Signature"]]
     for s in SIGNATORIES:
         sig_rows.append([s["name"], f"{s['title']} | {s['role']}", "_" * 28])
-    sig_tbl = Table(sig_rows, colWidths=[55*mm, 75*mm, 40*mm])
-    sig_tbl.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), sb_blue),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8.5),
-        ("GRID", (0, 0), (-1, -1), 0.3, colors.lightgrey),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F7F9FC")]),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+    sig_tbl = Table(sig_rows, colWidths=[55 * mm, 75 * mm, 40 * mm])
+    sig_tbl.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), sb_blue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8.5),
+                ("GRID", (0, 0), (-1, -1), 0.3, colors.lightgrey),
+                (
+                    "ROWBACKGROUNDS",
+                    (0, 1),
+                    (-1, -1),
+                    [colors.white, colors.HexColor("#F7F9FC")],
+                ),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     elems.append(sig_tbl)
-    elems.append(Spacer(1, 3*mm))
-    elems.append(small(f"Multi-signature threshold: {MULTI_SIG_THRESHOLD} of {len(SIGNATORIES[:2])} required. "
-                        "This certificate constitutes a legally verifiable sovereign ledger instrument."))
-    elems.append(Spacer(1, 4*mm))
+    elems.append(Spacer(1, 3 * mm))
+    elems.append(
+        small(
+            f"Multi-signature threshold: {MULTI_SIG_THRESHOLD} of {len(SIGNATORIES[:2])} required. "
+            "This certificate constitutes a legally verifiable sovereign ledger instrument."
+        )
+    )
+    elems.append(Spacer(1, 4 * mm))
     elems.append(HRFlowable(width="100%", thickness=0.5, color=colors.grey))
-    elems.append(Spacer(1, 2*mm))
-    elems.append(small(
-        f"Issued by {COMPANY_NAME} (Reg: {COMPANY_REG}) | KoreNet CoreLedger Platform | "
-        f"Regulated by SARB | {timestamp} UTC | Blockchain: {blockchain_hash}"
-    ))
+    elems.append(Spacer(1, 2 * mm))
+    elems.append(
+        small(
+            f"Issued by {COMPANY_NAME} (Reg: {COMPANY_REG}) | KoreNet CoreLedger Platform | "
+            f"Regulated by SARB | {timestamp} UTC | Blockchain: {blockchain_hash}"
+        )
+    )
 
     doc.build(elems)
     logger.info(f"Ledger certificate PDF: {filename}")
     return filename
 
+
 # =============================================================================
 # INSTRUCTIONS BANNER
 # =============================================================================
+
 
 def print_instructions():
     print("\n" + "=" * 78)
     print("  STANDARD BANK — R500 BILLION ZAR INFINITY VAULT LEDGER DEPOSIT")
     print("=" * 78)
-    print("""
+    print(
+        """
 WHAT THIS SCRIPT DOES
 ─────────────────────
 Executes a system-verifiable R500 Billion ZAR sovereign ledger deposit sourced
@@ -1103,12 +1550,15 @@ OUTPUTS
     infinity_vault_500b_deposit_<ts>.pdf      — Deposit confirmation slip
     infinity_vault_500b_ledger_cert_<ts>.pdf  — Verifiable ledger certificate
     infinity_vault_500b_results_<ts>.json     — Full API results
-""")
+"""
+    )
     print("=" * 78 + "\n")
+
 
 # =============================================================================
 # MAIN
 # =============================================================================
+
 
 def main():
     print_instructions()
@@ -1121,14 +1571,18 @@ def main():
     logger.info("=" * 60)
     logger.info(f"Amount  : {format_zar(DEPOSIT_AMOUNT)}")
     logger.info(f"Source  : {vault_id} (INFINITY_VAULT — unlimited capacity)")
-    logger.info(f"Dest    : {DEST_ACCOUNT['account_number']} ({DEST_ACCOUNT['account_holder']})")
+    logger.info(
+        f"Dest    : {DEST_ACCOUNT['account_number']} ({DEST_ACCOUNT['account_holder']})"
+    )
     logger.info(f"Ledger  : {DEST_ACCOUNT['coreledger_id']}")
 
     # Generate identifiers
     kore_id = generate_kore_id("deposit")
     uetr = generate_uetr()
     trn = generate_trn("STDBANK-INF-500B")
-    blockchain_hash = generate_blockchain_hash(f"{vault_id}:{DEST_ACCOUNT['account_number']}:{DEPOSIT_AMOUNT}:{uetr}")
+    blockchain_hash = generate_blockchain_hash(
+        f"{vault_id}:{DEST_ACCOUNT['account_number']}:{DEPOSIT_AMOUNT}:{uetr}"
+    )
 
     logger.info(f"KoreID  : {kore_id}")
     logger.info(f"UETR    : {uetr}")
@@ -1145,11 +1599,15 @@ def main():
         "uetr": uetr,
     }
     lick_data = generate_all_lick_signatures(deposit_payload_preview, vault_id)
-    logger.info(f"       {lick_data['total_variants']} LICK variants generated — all_validated={lick_data['all_variants_validated']}")
+    logger.info(
+        f"       {lick_data['total_variants']} LICK variants generated — all_validated={lick_data['all_variants_validated']}"
+    )
 
     # Step 2: CoreLedger deposit
     logger.info("\n[2/6] Executing CoreLedger deposit (INFINITY_VAULT)...")
-    deposit_result = create_coreledger_deposit(vault_id, kore_id, uetr, trn, blockchain_hash)
+    deposit_result = create_coreledger_deposit(
+        vault_id, kore_id, uetr, trn, blockchain_hash
+    )
     logger.info(f"       CoreLedger status: {deposit_result.get('status')}")
 
     # Step 3: Register instrument
@@ -1158,9 +1616,13 @@ def main():
     logger.info(f"       Registration status: {register_result.get('status')}")
 
     # Step 4: UV emission
-    logger.info("\n[4/6] Emitting Universal Visibility (UV) events incl. BLACK_SCREENS_ENHANCED_HIRES...")
+    logger.info(
+        "\n[4/6] Emitting Universal Visibility (UV) events incl. BLACK_SCREENS_ENHANCED_HIRES..."
+    )
     uv_result = emit_uv_event(
-        kore_id, "INFINITY_VAULT_LEDGER_DEPOSIT", vault_id,
+        kore_id,
+        "INFINITY_VAULT_LEDGER_DEPOSIT",
+        vault_id,
         {
             "amount": float(DEPOSIT_AMOUNT),
             "currency": DEPOSIT_CURRENCY,
@@ -1194,17 +1656,27 @@ def main():
     }
     ull_results = broadcast_ull(ull_event, vault_id)
     ok_count = sum(1 for r in ull_results if r.get("code") in [200, 201, 202])
-    logger.info(f"       ULL broadcast: {ok_count}/{len(ULL_BROADCAST_TARGETS)} targets acknowledged")
+    logger.info(
+        f"       ULL broadcast: {ok_count}/{len(ULL_BROADCAST_TARGETS)} targets acknowledged"
+    )
 
     # Step 6: PDF generation
-    logger.info("\n[6/6] Generating PDF documentation (incl. Black Screens Enhanced HIRES section)...")
+    logger.info(
+        "\n[6/6] Generating PDF documentation (incl. Black Screens Enhanced HIRES section)..."
+    )
     pdf_deposit = None
     pdf_cert = None
     if HAS_REPORTLAB:
-        pdf_deposit = generate_deposit_pdf(kore_id, uetr, trn, blockchain_hash, deposit_result, lick_data, ts_str)
-        pdf_cert = generate_ledger_cert_pdf(kore_id, uetr, trn, blockchain_hash, lick_data, ts_str)
+        pdf_deposit = generate_deposit_pdf(
+            kore_id, uetr, trn, blockchain_hash, deposit_result, lick_data, ts_str
+        )
+        pdf_cert = generate_ledger_cert_pdf(
+            kore_id, uetr, trn, blockchain_hash, lick_data, ts_str
+        )
     else:
-        logger.warning("reportlab not installed — skipping PDF generation. pip install reportlab")
+        logger.warning(
+            "reportlab not installed — skipping PDF generation. pip install reportlab"
+        )
 
     # Save JSON results
     results = {
@@ -1244,7 +1716,10 @@ def main():
             "ledger_certificate": str(pdf_cert) if pdf_cert else None,
         },
     }
-    json_path = OUTPUT_DIR / f"infinity_vault_500b_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    json_path = (
+        OUTPUT_DIR
+        / f"infinity_vault_500b_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    )
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2, default=str)
 
@@ -1258,7 +1733,9 @@ def main():
     print(f"  In Words        : {amount_in_words(DEPOSIT_AMOUNT)}")
     print(f"  Source Vault    : {vault_id} (INFINITY_VAULT)")
     print(f"  Vault Features  : Unlimited Capacity | Sovereign-Backed")
-    print(f"  Destination     : {DEST_ACCOUNT['account_number']} — {DEST_ACCOUNT['account_holder']}")
+    print(
+        f"  Destination     : {DEST_ACCOUNT['account_number']} — {DEST_ACCOUNT['account_holder']}"
+    )
     print(f"  CoreLedger ID   : {DEST_ACCOUNT['coreledger_id']}")
     print(f"  KoreID          : {kore_id}")
     print(f"  UETR            : {uetr}")

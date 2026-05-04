@@ -69,11 +69,8 @@ _UETR_PATTERN = _re.compile(
 
 
 def generate_uetr() -> str:
-    """Generate a valid UETR in lowercase UUID v4 with dashes."""
-    uetr = str(uuid.uuid4()).lower()
-    if not _UETR_PATTERN.match(uetr):
-        raise ValueError(f"Invalid UETR format: {uetr}")
-    return uetr
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 # ---------------------------------------------------------------------------

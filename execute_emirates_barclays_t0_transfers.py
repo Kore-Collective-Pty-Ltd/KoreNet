@@ -20,8 +20,8 @@ JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 KORENET_API = "https://api.korenet.cloud"
 
 
-def generate_uetr():
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

@@ -136,9 +136,7 @@ OMNIVIEW_BASE_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.clou
 SENTINEL_URL = os.getenv("SENTINEL_URL", "https://sentinel.korenet.cloud")
 
 # LICK HMAC Key - from environment or Azure Key Vault
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
 JWT_SECRET = os.environ["JWT_SECRET"]
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
@@ -972,7 +970,7 @@ def generate_kore_id(entity_type: str = "ncd") -> str:
 
 
 def generate_uetr() -> str:
-    """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)."""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -1607,19 +1605,19 @@ class MultiBankNCDOrchestrator:
         <b>Issue Date:</b> {ncd_record["terms"]["issue_date"][:10]}<br/>
         <b>Maturity Date:</b> {ncd_record["terms"]["maturity_date"][:10]}<br/>
         <b>Principal Amount:</b> {format_amount(Decimal(str(ncd_record["terms"]["principal"])), ncd_record["terms"]["currency"])}<br/><br/>
-        
-        FOR VALUE RECEIVED, {ncd_record["bank"]["bank_name"]}, a company duly incorporated and existing under the laws of {ncd_record["bank"]["jurisdiction"]}, 
-        with its registered office at {ncd_record["bank"]["address"]} (the "Issuer"), hereby issues and promises to pay to the Beneficiary or to the Bearer 
-        of this Negotiable Certificate of Deposit (the "Certificate" or "NCD") the Principal Amount of {format_amount(Decimal(str(ncd_record["terms"]["principal"])), ncd_record["terms"]["currency"])} 
-        ({amount_in_words(Decimal(str(ncd_record["terms"]["principal"])), ncd_record["terms"]["currency"])}), in lawful currency, on the Maturity Date, 
+
+        FOR VALUE RECEIVED, {ncd_record["bank"]["bank_name"]}, a company duly incorporated and existing under the laws of {ncd_record["bank"]["jurisdiction"]},
+        with its registered office at {ncd_record["bank"]["address"]} (the "Issuer"), hereby issues and promises to pay to the Beneficiary or to the Bearer
+        of this Negotiable Certificate of Deposit (the "Certificate" or "NCD") the Principal Amount of {format_amount(Decimal(str(ncd_record["terms"]["principal"])), ncd_record["terms"]["currency"])}
+        ({amount_in_words(Decimal(str(ncd_record["terms"]["principal"])), ncd_record["terms"]["currency"])}), in lawful currency, on the Maturity Date,
         subject to the terms and conditions set forth herein.<br/><br/>
-        
-        The Issuer further covenants and agrees to pay interest on the outstanding Principal Amount at the fixed rate of {ncd_record["terms"]["interest_rate_percent"]}% per annum, 
+
+        The Issuer further covenants and agrees to pay interest on the outstanding Principal Amount at the fixed rate of {ncd_record["terms"]["interest_rate_percent"]}% per annum,
         such interest to accrue from and including the Issue Date and to be payable annually in arrears on each Interest Payment Date.<br/><br/>
-        
-        This Certificate constitutes a senior, unsecured, unsubordinated deposit obligation of the Issuer and shall at all times rank pari passu with all other 
+
+        This Certificate constitutes a senior, unsecured, unsubordinated deposit obligation of the Issuer and shall at all times rank pari passu with all other
         present and future unsecured and unsubordinated obligations of the Issuer.<br/><br/>
-        
+
         This Certificate is issued in negotiable form and may be transferred by delivery, or by such other method of transfer as may be recognised under applicable law or market practice.
         """
         elements.append(Paragraph(cert_text, normal_style))
@@ -1635,22 +1633,22 @@ class MultiBankNCDOrchestrator:
 
         call_right_text = f"""
         <b>2. Holder's Immediate Call Right</b><br/><br/>
-        
-        Notwithstanding any other provision of this Certificate, the Holder shall have the right, at any time and from time to time prior to the Maturity Date, 
+
+        Notwithstanding any other provision of this Certificate, the Holder shall have the right, at any time and from time to time prior to the Maturity Date,
         to demand immediate repayment of the full Principal Amount together with all accrued and unpaid interest thereon (the "Call Right").<br/><br/>
-        
-        Upon exercise of the Call Right by delivery of written notice to the Issuer (a "Call Notice"), the Issuer shall, within two (2) Business Days of receipt 
+
+        Upon exercise of the Call Right by delivery of written notice to the Issuer (a "Call Notice"), the Issuer shall, within two (2) Business Days of receipt
         of such Call Notice, pay to the Holder the full Principal Amount plus all accrued interest in immediately available funds to the account designated by the Holder.<br/><br/>
-        
+
         <b>3. Assignment, Transfer, and Drawing Rights</b><br/><br/>
-        
-        <b>3.1 Right to Assign and Transfer:</b> The Holder may, at any time and without the consent of the Issuer, assign, transfer, or otherwise dispose of all or 
+
+        <b>3.1 Right to Assign and Transfer:</b> The Holder may, at any time and without the consent of the Issuer, assign, transfer, or otherwise dispose of all or
         any part of its rights under this Certificate, including the Call Right, to any third party.<br/><br/>
-        
-        <b>3.2 Effect of Transfer:</b> Upon any such assignment or transfer, the transferee shall assume all rights of the Holder hereunder, including the Call Right, 
+
+        <b>3.2 Effect of Transfer:</b> Upon any such assignment or transfer, the transferee shall assume all rights of the Holder hereunder, including the Call Right,
         and shall be entitled to exercise such rights as if it were the original Holder.<br/><br/>
-        
-        <b>3.3 No Restrictions by Issuer:</b> The Issuer shall not impose any restrictions, conditions, or limitations on the Holder's right to assign, transfer, 
+
+        <b>3.3 No Restrictions by Issuer:</b> The Issuer shall not impose any restrictions, conditions, or limitations on the Holder's right to assign, transfer,
         or draw upon this Certificate, and any purported restriction shall be void and of no effect.
         """
         elements.append(Paragraph(call_right_text, normal_style))
@@ -1840,20 +1838,20 @@ class MultiBankNCDOrchestrator:
         Jurisdiction: {ncd_record["bank"]["jurisdiction"]}<br/>
         LEI: {ncd_record["bank"].get("lei", "N/A")}<br/>
         Regulatory Status: LICENSED AND REGULATED<br/><br/>
-        
+
         <b>Holder Compliance:</b><br/>
         Entity: {ENTITY_CONFIG["name"]}<br/>
         Registration: {ENTITY_CONFIG["registration_number"]}<br/>
         KYC Status: VERIFIED<br/>
         AML Status: CLEARED<br/><br/>
-        
+
         <b>Instrument Compliance:</b><br/>
         Basel III: COMPLIANT<br/>
         MiFID II: COMPLIANT<br/>
         FATF: COMPLIANT<br/>
         OFAC: CLEARED<br/>
         Sanctions Screening: PASSED<br/><br/>
-        
+
         <b>Source of Funds:</b><br/>
         Source: {SOURCE_TREASURY["bank_name"]} Treasury Account<br/>
         Account: {SOURCE_TREASURY["account_number"]}<br/>
@@ -1878,22 +1876,22 @@ class MultiBankNCDOrchestrator:
         UETR: {ncd_record["uetr"]}<br/>
         KoreID: {ncd_record["kore_id"]}<br/>
         Vault ID: {ncd_record["vault_id"]}<br/><br/>
-        
+
         <b>Settlement Path:</b><br/>
         1. Source: {SOURCE_TREASURY["bank_name"]} ({SOURCE_TREASURY["swift_code"]})<br/>
         2. Intermediary: KoreNet Settlement Engine<br/>
         3. Destination: {ncd_record["bank"]["bank_name"]} ({ncd_record["bank"]["swift_code"]})<br/><br/>
-        
+
         <b>Fund Location Instructions:</b><br/>
         The funds have been transferred to {ncd_record["bank"]["bank_name"]} balance sheet under their full control.<br/>
         The NCD certificate serves as proof of the deposit and the bank's obligation to repay.<br/><br/>
-        
+
         <b>To Locate Funds:</b><br/>
         1. Contact {ncd_record["bank"]["bank_name"]} Treasury Department<br/>
         2. Reference ISIN: {ncd_record["isin"]}<br/>
         3. Reference NCD ID: {ncd_record["ncd_id"]}<br/>
         4. Reference UETR: {ncd_record["uetr"]}<br/><br/>
-        
+
         <b>Downstream Visibility:</b><br/>
         - KoreNetwork: VISIBLE<br/>
         - KorePulse: MONITORED<br/>
@@ -1981,7 +1979,7 @@ class MultiBankNCDOrchestrator:
         <b>Generated by KoreNet Enterprise</b><br/>
         Version 7.7.7 - Omega Ultra Prime Infinity+++ Edition<br/>
         {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC<br/><br/>
-        
+
         This document is digitally signed and blockchain-anchored for immutability.<br/>
         All LICK authentication variants have been validated.<br/>
         T+0 Settlement - NO SIMULATION - PRODUCTION MODE

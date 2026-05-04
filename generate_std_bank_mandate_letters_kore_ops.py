@@ -26,28 +26,29 @@ Author: Devin AI
 Date: 2026-03-18
 """
 
-import os
-import uuid
 import hashlib
 import json
+import os
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 
 # PDF Generation
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
-from reportlab.lib import colors
 from reportlab.platypus import (
+    HRFlowable,
+    PageBreak,
+    Paragraph,
     SimpleDocTemplate,
+    Spacer,
     Table,
     TableStyle,
-    Paragraph,
-    Spacer,
-    PageBreak,
-    HRFlowable,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
 # =============================================================================
 # KORE COLLECTIVE CONFIGURATION
@@ -55,7 +56,9 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
-COMPANY_ADDRESS = "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+COMPANY_ADDRESS = (
+    "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+)
 COMPANY_EMAIL = "bryan@korecollective.co.za"
 COMPANY_PHONE = "+27 73 8555959"
 
@@ -93,11 +96,26 @@ KORE_OPS_1_STD = {
     "status": "ACTIVE",
     "jurisdiction": "ZA",
     "features": [
-        "INTERNET_BANKING", "TREASURY_MANAGEMENT", "LICK_AUTH", "UV_VISIBILITY",
-        "OMNIVISION", "QUANTUM_HANDSHAKE", "REAL_TIME_PAYMENTS", "PAYSHAP",
-        "SAMOS_RTGS", "PASA_EFT", "PASA_EFT_SAMEDAY", "CROSS_BORDER_SWIFT",
-        "DEBICHECK", "BULK_PAYMENTS", "LIQUIDITY_MANAGEMENT", "CASH_MANAGEMENT",
-        "TRADE_FINANCE", "FX_TRADING", "API_BANKING", "OPEN_BANKING",
+        "INTERNET_BANKING",
+        "TREASURY_MANAGEMENT",
+        "LICK_AUTH",
+        "UV_VISIBILITY",
+        "OMNIVISION",
+        "QUANTUM_HANDSHAKE",
+        "REAL_TIME_PAYMENTS",
+        "PAYSHAP",
+        "SAMOS_RTGS",
+        "PASA_EFT",
+        "PASA_EFT_SAMEDAY",
+        "CROSS_BORDER_SWIFT",
+        "DEBICHECK",
+        "BULK_PAYMENTS",
+        "LIQUIDITY_MANAGEMENT",
+        "CASH_MANAGEMENT",
+        "TRADE_FINANCE",
+        "FX_TRADING",
+        "API_BANKING",
+        "OPEN_BANKING",
     ],
 }
 
@@ -113,11 +131,26 @@ KORE_OPS_2_STD = {
     "status": "ACTIVE",
     "jurisdiction": "ZA",
     "features": [
-        "INTERNET_BANKING", "TREASURY_MANAGEMENT", "LICK_AUTH", "UV_VISIBILITY",
-        "OMNIVISION", "QUANTUM_HANDSHAKE", "REAL_TIME_PAYMENTS", "PAYSHAP",
-        "SAMOS_RTGS", "PASA_EFT", "PASA_EFT_SAMEDAY", "CROSS_BORDER_SWIFT",
-        "DEBICHECK", "BULK_PAYMENTS", "LIQUIDITY_MANAGEMENT", "CASH_MANAGEMENT",
-        "TRADE_FINANCE", "FX_TRADING", "API_BANKING", "OPEN_BANKING",
+        "INTERNET_BANKING",
+        "TREASURY_MANAGEMENT",
+        "LICK_AUTH",
+        "UV_VISIBILITY",
+        "OMNIVISION",
+        "QUANTUM_HANDSHAKE",
+        "REAL_TIME_PAYMENTS",
+        "PAYSHAP",
+        "SAMOS_RTGS",
+        "PASA_EFT",
+        "PASA_EFT_SAMEDAY",
+        "CROSS_BORDER_SWIFT",
+        "DEBICHECK",
+        "BULK_PAYMENTS",
+        "LIQUIDITY_MANAGEMENT",
+        "CASH_MANAGEMENT",
+        "TRADE_FINANCE",
+        "FX_TRADING",
+        "API_BANKING",
+        "OPEN_BANKING",
     ],
 }
 
@@ -200,23 +233,50 @@ AUTHORIZED_SIGNATORIES = [
 
 # LICK Authentication Variants
 LICK_VARIANTS = [
-    "any", "uv", "omni-view", "omega-celestial",
-    "omega-ultra-sovereign-universal", "omega-celestial-sovereign-quantum",
-    "omega-ultra-prime-infinity+++", "primeval-grandmaster", "genesis",
-    "celestial-sovereign-quantum", "totality-imax-global-audit-korenation-koreiso",
-    "transcendental", "passport", "symbolic", "world", "expert", "military",
+    "any",
+    "uv",
+    "omni-view",
+    "omega-celestial",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "omega-ultra-prime-infinity+++",
+    "primeval-grandmaster",
+    "genesis",
+    "celestial-sovereign-quantum",
+    "totality-imax-global-audit-korenation-koreiso",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world",
+    "expert",
+    "military",
 ]
 
 # UV Modes
 UV_MODES = [
-    "UNIVERSAL", "SOVEREIGN", "CELESTIAL", "OMNIVERSAL", "QUANTUM", "MILITARY",
+    "UNIVERSAL",
+    "SOVEREIGN",
+    "CELESTIAL",
+    "OMNIVERSAL",
+    "QUANTUM",
+    "MILITARY",
 ]
 
 # OmniVision Variants
 OMNIVISION_VARIANTS = [
-    "STANDARD", "DEEP_TRACE", "HUMMINGBIRD", "SNIFFSNIFF", "DOWNSTREAM",
-    "LEDGER_LEVEL_2", "LEDGER_LEVEL_3", "LEDGER_LEVEL_4", "LEDGER_LEVEL_5",
-    "DEEP_ROOT", "BEHAVIORAL", "CELESTIAL", "QUANTUM",
+    "STANDARD",
+    "DEEP_TRACE",
+    "HUMMINGBIRD",
+    "SNIFFSNIFF",
+    "DOWNSTREAM",
+    "LEDGER_LEVEL_2",
+    "LEDGER_LEVEL_3",
+    "LEDGER_LEVEL_4",
+    "LEDGER_LEVEL_5",
+    "DEEP_ROOT",
+    "BEHAVIORAL",
+    "CELESTIAL",
+    "QUANTUM",
 ]
 
 OUTPUT_DIR = os.path.join(
@@ -232,6 +292,7 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 # UTILITY FUNCTIONS
 # =============================================================================
 
+
 def generate_kore_id() -> str:
     """Generate KoreID following specification format"""
     date_part = datetime.now().strftime("%d%m%y") + "01"
@@ -240,18 +301,22 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
 def generate_trn(prefix: str = "PAY") -> str:
     """Generate Transaction Reference Number"""
-    return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+    return (
+        f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+    )
 
 
 def generate_reference_number(prefix: str) -> str:
     """Generate reference number"""
-    return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    return (
+        f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    )
 
 
 def generate_blockchain_hash() -> str:
@@ -268,12 +333,38 @@ def amount_to_words(amount: float, currency: str = "ZAR") -> str:
     elif amount >= 1_000_000:
         millions = int(amount // 1_000_000)
         ones = [
-            "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
-            "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen",
-            "Seventeen", "Eighteen", "Nineteen",
+            "",
+            "One",
+            "Two",
+            "Three",
+            "Four",
+            "Five",
+            "Six",
+            "Seven",
+            "Eight",
+            "Nine",
+            "Ten",
+            "Eleven",
+            "Twelve",
+            "Thirteen",
+            "Fourteen",
+            "Fifteen",
+            "Sixteen",
+            "Seventeen",
+            "Eighteen",
+            "Nineteen",
         ]
         tens = [
-            "", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety",
+            "",
+            "",
+            "Twenty",
+            "Thirty",
+            "Forty",
+            "Fifty",
+            "Sixty",
+            "Seventy",
+            "Eighty",
+            "Ninety",
         ]
 
         def _number_to_words(n: int) -> str:
@@ -287,7 +378,9 @@ def amount_to_words(amount: float, currency: str = "ZAR") -> str:
                 rest = _number_to_words(n % 100)
                 return ones[n // 100] + " Hundred" + (" " + rest if rest else "")
             rest = _number_to_words(n % 1000)
-            return _number_to_words(n // 1000) + " Thousand" + (" " + rest if rest else "")
+            return (
+                _number_to_words(n // 1000) + " Thousand" + (" " + rest if rest else "")
+            )
 
         result = _number_to_words(millions) + " Million"
         remainder = int(amount % 1_000_000)
@@ -300,6 +393,7 @@ def amount_to_words(amount: float, currency: str = "ZAR") -> str:
 # =============================================================================
 # PDF STYLES
 # =============================================================================
+
 
 def get_base_styles():
     """Get base paragraph styles"""
@@ -411,8 +505,14 @@ def add_letterhead(story: List, styles: Dict):
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles["letterhead"]))
     story.append(Paragraph(f"Registration No: {COMPANY_REG_NO}", styles["subtitle"]))
     story.append(Paragraph(COMPANY_ADDRESS, styles["subtitle"]))
-    story.append(Paragraph(f"Email: {COMPANY_EMAIL} | Phone: {COMPANY_PHONE}", styles["subtitle"]))
-    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366")))
+    story.append(
+        Paragraph(
+            f"Email: {COMPANY_EMAIL} | Phone: {COMPANY_PHONE}", styles["subtitle"]
+        )
+    )
+    story.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366"))
+    )
     story.append(Spacer(1, 0.3 * inch))
 
 
@@ -441,11 +541,15 @@ def add_signature_block(story: List, styles: Dict):
         sig_data.append(row)
 
     sig_table = Table(sig_data, colWidths=[85 * mm, 85 * mm])
-    sig_table.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("TOPPADDING", (0, 0), (-1, -1), 10),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
-    ]))
+    sig_table.setStyle(
+        TableStyle(
+            [
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("TOPPADDING", (0, 0), (-1, -1), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+            ]
+        )
+    )
     story.append(sig_table)
 
 
@@ -524,6 +628,7 @@ def generate_mt103_message(
 # =============================================================================
 # MANDATE LETTER GENERATION
 # =============================================================================
+
 
 def generate_mandate_letter(
     officer: Dict[str, Any],
@@ -611,17 +716,21 @@ def generate_mandate_letter(
 
     # Title
     story.append(Paragraph("MANDATE LETTER", s["heading"]))
-    story.append(Paragraph(
-        f"Account: {source_account['accountHolder']} ({account_number})",
-        s["heading"],
-    ))
+    story.append(
+        Paragraph(
+            f"Account: {source_account['accountHolder']} ({account_number})",
+            s["heading"],
+        )
+    )
     story.append(Spacer(1, 0.1 * inch))
 
     # URGENT NOTICE
-    story.append(Paragraph(
-        "IMMEDIATE CLEARANCE REQUIRED",
-        s["urgent"],
-    ))
+    story.append(
+        Paragraph(
+            "IMMEDIATE CLEARANCE REQUIRED",
+            s["urgent"],
+        )
+    )
     story.append(Spacer(1, 0.2 * inch))
 
     # Introduction
@@ -663,17 +772,21 @@ def generate_mandate_letter(
     ]
 
     account_table = Table(account_details, colWidths=[50 * mm, 120 * mm])
-    account_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+    account_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     story.append(account_table)
     story.append(Spacer(1, 0.2 * inch))
 
@@ -686,18 +799,22 @@ def generate_mandate_letter(
         feature_rows.append([feature, "ACTIVE"])
 
     feature_table = Table(feature_rows, colWidths=[120 * mm, 50 * mm])
-    feature_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#006633")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("ALIGN", (1, 0), (1, -1), "CENTER"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 3),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-    ]))
+    feature_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#006633")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("ALIGN", (1, 0), (1, -1), "CENTER"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 3),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     story.append(feature_table)
     story.append(Spacer(1, 0.2 * inch))
 
@@ -723,17 +840,21 @@ def generate_mandate_letter(
         officer_details.append(["Phone", officer["phone"]])
 
     officer_table = Table(officer_details, colWidths=[50 * mm, 120 * mm])
-    officer_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+    officer_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     story.append(officer_table)
     story.append(Spacer(1, 0.2 * inch))
 
@@ -758,10 +879,12 @@ def generate_mandate_letter(
     # =========================================================================
 
     story.append(Paragraph("SECTION 3: PAYMENT INSTRUCTION", s["subheading"]))
-    story.append(Paragraph(
-        "IMMEDIATE CLEARANCE REQUIRED",
-        s["urgent"],
-    ))
+    story.append(
+        Paragraph(
+            "IMMEDIATE CLEARANCE REQUIRED",
+            s["urgent"],
+        )
+    )
 
     payment_intro = f"""
     We hereby authorize and instruct Standard Bank of South Africa to execute the following
@@ -786,17 +909,21 @@ def generate_mandate_letter(
     ]
 
     source_table = Table(source_details, colWidths=[50 * mm, 120 * mm])
-    source_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+    source_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     story.append(source_table)
     story.append(Spacer(1, 0.2 * inch))
 
@@ -814,17 +941,21 @@ def generate_mandate_letter(
     ]
 
     beneficiary_table = Table(beneficiary_details, colWidths=[50 * mm, 120 * mm])
-    beneficiary_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+    beneficiary_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     story.append(beneficiary_table)
     story.append(Spacer(1, 0.2 * inch))
 
@@ -834,7 +965,10 @@ def generate_mandate_letter(
     payment_details = [
         ["Field", "Details"],
         ["Payment Amount", f"{BENEFICIARY['currency']} {BENEFICIARY['amount']:,.2f}"],
-        ["Amount in Words", amount_to_words(BENEFICIARY["amount"], BENEFICIARY["currency"])],
+        [
+            "Amount in Words",
+            amount_to_words(BENEFICIARY["amount"], BENEFICIARY["currency"]),
+        ],
         ["Currency", BENEFICIARY["currency"]],
         ["Value Date", datetime.now().strftime("%Y-%m-%d")],
         ["Payment Reference", BENEFICIARY["reference"]],
@@ -845,20 +979,24 @@ def generate_mandate_letter(
     ]
 
     payment_table = Table(payment_details, colWidths=[50 * mm, 120 * mm])
-    payment_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-        ("BACKGROUND", (0, 1), (-1, 1), colors.HexColor("#FFFACD")),
-        ("BACKGROUND", (0, 2), (-1, 2), colors.HexColor("#FFFACD")),
-        ("BACKGROUND", (0, 8), (-1, 8), colors.HexColor("#FFE0E0")),
-    ]))
+    payment_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("BACKGROUND", (0, 1), (-1, 1), colors.HexColor("#FFFACD")),
+                ("BACKGROUND", (0, 2), (-1, 2), colors.HexColor("#FFFACD")),
+                ("BACKGROUND", (0, 8), (-1, 8), colors.HexColor("#FFE0E0")),
+            ]
+        )
+    )
     story.append(payment_table)
     story.append(Spacer(1, 0.3 * inch))
 
@@ -870,28 +1008,36 @@ def generate_mandate_letter(
     add_letterhead(story, s)
 
     story.append(Paragraph("SECTION 4: SWIFT MT103 MESSAGE FORMAT", s["subheading"]))
-    story.append(Paragraph(
-        "The following SWIFT MT103 message format should be used for this payment instruction:",
-        s["body"],
-    ))
+    story.append(
+        Paragraph(
+            "The following SWIFT MT103 message format should be used for this payment instruction:",
+            s["body"],
+        )
+    )
     story.append(Spacer(1, 0.1 * inch))
 
-    mt103_message = generate_mt103_message(trn, uetr, kore_id, source_account, value_date)
+    mt103_message = generate_mt103_message(
+        trn, uetr, kore_id, source_account, value_date
+    )
 
-    mt103_lines = mt103_message.split('\n')
+    mt103_lines = mt103_message.split("\n")
     mt103_data = [[line] for line in mt103_lines if line.strip()]
 
     mt103_table = Table(mt103_data, colWidths=[170 * mm])
-    mt103_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F5F5F5")),
-        ("FONTNAME", (0, 0), (-1, -1), "Courier"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("LEFTPADDING", (0, 0), (-1, -1), 10),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 10),
-        ("TOPPADDING", (0, 0), (-1, -1), 2),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
-        ("BOX", (0, 0), (-1, -1), 1, colors.black),
-    ]))
+    mt103_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F5F5F5")),
+                ("FONTNAME", (0, 0), (-1, -1), "Courier"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("LEFTPADDING", (0, 0), (-1, -1), 10),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+                ("TOPPADDING", (0, 0), (-1, -1), 2),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+                ("BOX", (0, 0), (-1, -1), 1, colors.black),
+            ]
+        )
+    )
     story.append(mt103_table)
     story.append(Spacer(1, 0.3 * inch))
 
@@ -911,17 +1057,21 @@ def generate_mandate_letter(
     ]
 
     identifier_table = Table(identifier_details, colWidths=[80 * mm, 90 * mm])
-    identifier_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+    identifier_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     story.append(identifier_table)
     story.append(Spacer(1, 0.3 * inch))
 
@@ -929,7 +1079,9 @@ def generate_mandate_letter(
     # SECTION 6: COMPLIANCE & AUTHORIZATION
     # =========================================================================
 
-    story.append(Paragraph("SECTION 6: COMPLIANCE &amp; AUTHORIZATION", s["subheading"]))
+    story.append(
+        Paragraph("SECTION 6: COMPLIANCE &amp; AUTHORIZATION", s["subheading"])
+    )
 
     compliance_text = f"""
     This mandate letter and payment instruction has been prepared in compliance with:<br/><br/>
@@ -984,7 +1136,9 @@ def generate_mandate_letter(
     story.append(Paragraph(auth_text, s["body"]))
 
     add_signature_block(story, s)
-    add_blockchain_anchoring(story, s, "Mandate Letter with Payment Instruction", kore_id)
+    add_blockchain_anchoring(
+        story, s, "Mandate Letter with Payment Instruction", kore_id
+    )
     add_compliance_footer(story, s)
 
     # Build PDF
@@ -1016,6 +1170,7 @@ def generate_mandate_letter(
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
+
 
 def main():
     """Main execution function"""
@@ -1109,9 +1264,15 @@ def main():
     for result in results:
         print(f"  - {result['filename']}")
     print(f"  - {summary_file}")
-    print(f"\nMandate Letter 1: To {BANK_OFFICER_WOW_NONDABULA['name']} (Kore Operations 1 - {KORE_OPS_1_STD['accountNumber']})")
-    print(f"Mandate Letter 2: To {BANK_OFFICER_CHUMA_NTONGA['name']} (Kore Operations 2 - {KORE_OPS_2_STD['accountNumber']})")
-    print(f"\nPayment Instruction: ZAR 5,000,000.00 to BW Maiden FNB 63143136273 - IMMEDIATE CLEARANCE")
+    print(
+        f"\nMandate Letter 1: To {BANK_OFFICER_WOW_NONDABULA['name']} (Kore Operations 1 - {KORE_OPS_1_STD['accountNumber']})"
+    )
+    print(
+        f"Mandate Letter 2: To {BANK_OFFICER_CHUMA_NTONGA['name']} (Kore Operations 2 - {KORE_OPS_2_STD['accountNumber']})"
+    )
+    print(
+        f"\nPayment Instruction: ZAR 5,000,000.00 to BW Maiden FNB 63143136273 - IMMEDIATE CLEARANCE"
+    )
 
     return summary
 
