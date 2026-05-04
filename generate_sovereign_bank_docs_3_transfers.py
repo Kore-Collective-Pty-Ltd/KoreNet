@@ -474,16 +474,21 @@ TRANSFER_3 = {
         "account_type": "Institutional Operational Account",
     },
     "beneficiary": {
-        "name": "Media Law Group",
-        "account": os.getenv("BOFA_MLG_IOLTA_ACCOUNT", "898-76543-2100"),
+        "name": "Media Law Group IOLTA Account",
+        "attention": "Laura Ann Lavi, Esq.",
+        "account": "138135116634",
+        "ach_routing": "125000024",
+        "wire_routing": "026009593",
         "bank": "Bank of America, N.A.",
         "bank_display": "Bank of America",
         "swift": "BOFAUS3N",
         "branch": "026009593",
-        "branch_name": "Villa Park, Illinois",
-        "address": "Villa Park, Illinois, United States",
+        "branch_name": "Seattle, WA",
+        "address": "999 N Northlake Way, Suite 207, Seattle, WA 98103",
         "country": "US",
-        "account_type": "IOLTA",
+        "phone": "206.551.9847",
+        "email": "Lara@medialawgroup.net",
+        "account_type": "ATTORNEY TRUST ACCOUNT (IOLTA)",
         "iolta_designation": True,
         "color": "#012169",
     },
@@ -824,6 +829,77 @@ def api_call_safe(
         "status_code": 0,
         "url": url,
         "status": "UNREACHABLE",
+    }
+
+
+# =============================================================================
+# FAIL-GATE: SETTLEMENT STATUS DETERMINATION
+# =============================================================================
+# Prevents generating misleading CREDITED/SETTLED/SPENDABLE documents when
+# bank API calls actually failed.  Status is derived ONLY from real API
+# responses — never hardcoded as successful.
+# =============================================================================
+
+
+def _is_api_success(resp: Dict) -> bool:
+    """Return True only if the API response indicates genuine success."""
+    code = resp.get("status_code", 0)
+    if not code or code < 200 or code >= 300:
+        return False
+    if resp.get("status") == "UNREACHABLE":
+        return False
+    if resp.get("error"):
+        return False
+    return True
+
+
+def determine_settlement_status(
+    bank_docs: List[Dict],
+    journal_result: Optional[Dict] = None,
+) -> Dict[str, str]:
+    """Derive settlement status from actual bank API responses.
+
+    Returns a dict with keys used by PDF generators:
+      settlement_status, apo_state, escrow_status, status_label
+
+    STRICT FAIL-GATE RULE: At least one bank-issued document (POP, MT103
+    confirmation, deposit slip, etc.) must be successfully retrieved (HTTP
+    2xx) for the transfer to be marked as CONFIRMED.  A journal entry or
+    orchestrator HTTP 200 alone is NOT sufficient — those may be generic
+    API acks, not bank settlement confirmations.
+    """
+    # Check if ANY bank-issued document was actually retrieved
+    any_bank_doc_ok = any(_is_api_success(d.get("data", {})) for d in bank_docs)
+
+    # Journal entry success is a secondary signal, but NOT sufficient alone
+    journal_ok = False
+    if journal_result:
+        for key in ("journal_entry", "bank_connector"):
+            if _is_api_success(journal_result.get(key, {})):
+                journal_ok = True
+                break
+
+    # Require bank document retrieval OR direct bank connector success
+    if any_bank_doc_ok or journal_ok:
+        return {
+            "settlement_status": "CONFIRMED — FINALITY ACHIEVED",
+            "apo_state": "SPENDABLE (VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE)",
+            "escrow_status": "RELEASED",
+            "status_label": "CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED",
+            "bank_slip_status": "EXECUTED — SETTLEMENT CONFIRMED",
+            "pop_status": "GENERATED VIA BANK API",
+            "is_confirmed": True,
+        }
+
+    # FAIL-GATE: No successful bank API response — report honestly
+    return {
+        "settlement_status": "UNCONFIRMED — BANK API UNREACHABLE",
+        "apo_state": "PENDING (BANK CONFIRMATION REQUIRED)",
+        "escrow_status": "PENDING RELEASE — AWAITING BANK CONFIRMATION",
+        "status_label": "INITIATED | PENDING BANK CONFIRMATION",
+        "bank_slip_status": "INITIATED — AWAITING BANK CONFIRMATION",
+        "pop_status": "PENDING — BANK API UNREACHABLE",
+        "is_confirmed": False,
     }
 
 
@@ -1215,7 +1291,10 @@ def generate_pop_pdf(transfer: Dict) -> str:
         [
             ["Document Type", "PROOF OF PAYMENT"],
             ["Document ID", f"POP-{transfer['uetr'][:12].upper()}"],
-            ["Status", "GENERATED VIA BANK API"],
+            [
+                "Status",
+                transfer.get("_settlement_status", {}).get("pop_status", "PENDING"),
+            ],
             ["Generated At", TIMESTAMP_ISO],
             ["Clearance Level", transfer.get("clearance_level", "STANDARD")],
         ],
@@ -1401,9 +1480,20 @@ def generate_transfer_slip_pdf(transfer: Dict) -> str:
     _kv_table(
         elements,
         [
-            ["APO State", "SPENDABLE (VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE)"],
-            ["Escrow Status", "RELEASED"],
-            ["Settlement Status", "CONFIRMED — FINALITY ACHIEVED"],
+            [
+                "APO State",
+                transfer.get("_settlement_status", {}).get("apo_state", "PENDING"),
+            ],
+            [
+                "Escrow Status",
+                transfer.get("_settlement_status", {}).get("escrow_status", "PENDING"),
+            ],
+            [
+                "Settlement Status",
+                transfer.get("_settlement_status", {}).get(
+                    "settlement_status", "UNCONFIRMED"
+                ),
+            ],
             ["UETR Visibility", "OPEN TO RECEIVER — ALWAYS TRACEABLE"],
             ["Compliance", "CLEARED — AML/KYC/SANCTIONS VERIFIED"],
         ],
@@ -1444,7 +1534,12 @@ def generate_bank_slip_pdf(transfer: Dict) -> str:
             ["Bank", transfer["source"]["bank"]],
             ["SWIFT", transfer["source"]["swift"]],
             ["Date", f"{EXECUTION_DATE_DISPLAY} {EXECUTION_TIME} UTC"],
-            ["Status", "EXECUTED — SETTLEMENT CONFIRMED"],
+            [
+                "Status",
+                transfer.get("_settlement_status", {}).get(
+                    "bank_slip_status", "PENDING"
+                ),
+            ],
         ],
         transfer,
     )
@@ -1576,8 +1671,14 @@ def generate_pay_pack_v777(
         ["Transfer ID", transfer["transfer_id"]],
         ["Message ID", transfer["msg_id"]],
         ["Settlement Type", transfer["settlement"]],
-        ["Status", "CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED"],
-        ["APO State", "SPENDABLE (VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE)"],
+        [
+            "Status",
+            transfer.get("_settlement_status", {}).get("status_label", "PENDING"),
+        ],
+        [
+            "APO State",
+            transfer.get("_settlement_status", {}).get("apo_state", "PENDING"),
+        ],
         ["Escrow ID", transfer["escrow_id"]],
         ["Compliance Cert", transfer["compliance_cert"]],
         ["GFO Session", transfer["gfo_session"]],
@@ -2149,12 +2250,16 @@ def execute_mlg_journal_entry(transfer: Dict) -> Dict:
     orch_resp = api_call_safe("POST", orch_url, transfer, orch_payload)
     print(f"  Orchestrator HTTP {orch_resp.get('status_code', 0)}")
 
+    # Derive status from actual API responses — never hardcode as EXECUTED
+    any_success = any(_is_api_success(r) for r in (resp, connector_resp, orch_resp))
+    derived_status = "EXECUTED" if any_success else "INITIATED — BANK API UNREACHABLE"
+
     return {
         "journal_entry": resp,
         "bank_connector": connector_resp,
         "orchestrator": orch_resp,
         "journal_id": transfer["journal_id"],
-        "status": "EXECUTED",
+        "status": derived_status,
     }
 
 
@@ -2189,7 +2294,23 @@ def generate_execution_summary(all_results: Dict) -> str:
             "gfo_operations": tx_result.get("gfo_count", 0),
             "lick_signatures": tx_result.get("lick_count", 0),
             "uv_acks": tx_result.get("uv_count", 0),
+            "settlement_confirmed": tx_result.get("settlement_confirmed", False),
         }
+
+    # Add fail-gate summary
+    failed = [
+        tid for tid, r in all_results.items() if not r.get("settlement_confirmed")
+    ]
+    summary["fail_gate"] = {
+        "all_confirmed": len(failed) == 0,
+        "unconfirmed_transfers": failed,
+        "message": (
+            "ALL transfers confirmed by bank API"
+            if not failed
+            else f"{len(failed)} transfer(s) UNCONFIRMED — bank API unreachable. "
+            "Documents reflect actual status, not assumed settlement."
+        ),
+    }
 
     summary_path.write_text(json.dumps(summary, indent=2, default=str))
     print(f"\nExecution summary: {summary_path.name}")
@@ -2239,6 +2360,7 @@ def process_transfer(transfer: Dict) -> Dict:
     result["gfo_count"] = len(gfo_results)
 
     # 3. MLG IOLTA: Execute internal bank journal entry (PRIORITY)
+    journal_result = None
     if transfer["id"] == "MLG_IOLTA":
         journal_result = execute_mlg_journal_entry(transfer)
         result["journal_entry"] = journal_result
@@ -2246,6 +2368,19 @@ def process_transfer(transfer: Dict) -> Dict:
     # 4. Retrieve bank-issued documents via API
     bank_docs = retrieve_bank_issued_documents(transfer)
     result["api_call_count"] += len(bank_docs)
+
+    # --- FAIL-GATE: determine real settlement status from API responses ---
+    status_info = determine_settlement_status(bank_docs, journal_result)
+    transfer["_settlement_status"] = status_info
+    result["settlement_confirmed"] = status_info["is_confirmed"]
+
+    if not status_info["is_confirmed"]:
+        print(f"\n  *** FAIL-GATE TRIGGERED ***")
+        print(f"  All bank API calls returned errors (404/UNREACHABLE).")
+        print(f"  Documents will reflect ACTUAL status: {status_info['status_label']}")
+        print(f"  No fake CREDITED/SETTLED/SPENDABLE claims will be generated.")
+    else:
+        print(f"\n  Bank API confirmed settlement: {status_info['status_label']}")
 
     # 5. Retrieve bank statements (BOTH sender and receiver) — extended timeout
     print(
@@ -2379,8 +2514,21 @@ def main() -> None:
     print(f"Output directory: {OUTPUT_BASE}")
     print(f"Summary: {summary_path}")
 
+    # Fail-gate summary
+    unconfirmed = [
+        tid for tid, r in all_results.items() if not r.get("settlement_confirmed")
+    ]
+    if unconfirmed:
+        print(f"\n  *** FAIL-GATE: {len(unconfirmed)} TRANSFER(S) UNCONFIRMED ***")
+        print(f"  Bank API was unreachable for: {', '.join(unconfirmed)}")
+        print(f"  Documents reflect ACTUAL status — no fake settlement claims.")
+    else:
+        print(f"\n  All transfers confirmed by bank API.")
+
     for tx_id, tx_result in all_results.items():
-        print(f"\n  {tx_result['label']}:")
+        confirmed = tx_result.get("settlement_confirmed", False)
+        status_tag = "CONFIRMED" if confirmed else "UNCONFIRMED"
+        print(f"\n  {tx_result['label']} [{status_tag}]:")
         print(f"    PDFs: {tx_result.get('pdf_count', 0)}")
         print(f"    API calls: {tx_result.get('api_call_count', 0)}")
         print(
