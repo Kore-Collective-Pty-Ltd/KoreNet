@@ -85,6 +85,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 if (pageSize > 200) pageSize = 200;
+                if (pageSize < 1) pageSize = 50;
                 if (page < 0) page = 0;
                 var entities = await _dbContext.EscrowSettlements
                     .AsNoTracking()
@@ -149,6 +150,7 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Escrow readiness check failed");
                 return StatusCode(500, new
                 {
                     ready = false,
