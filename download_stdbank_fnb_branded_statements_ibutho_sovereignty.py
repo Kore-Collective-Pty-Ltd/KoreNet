@@ -43,11 +43,17 @@ PDF FEATURES (per knowledge notes):
 
 OUTPUT:
   docs/sovereign_statement_download_<ts>/
-    STDBANK_Branded_Statement_420929371_Ibutho_Defence_<ts>.pdf
-    STDBANK_AccountUnity_Statement_420929371_Ibutho_Defence_<ts>.pdf
-    FNB_Branded_Statement_63042640359_Dixon_Attorneys_<ts>.pdf
-    FNB_Branded_Statement_63143136273_BW_Maiden_<ts>.pdf
-    FNB_Branded_Statement_63193784006_KoreChain_Pty_Ltd_<ts>.pdf
+    SBZA_Branded_Statement_420929371_Ibutho_Defence_<ts>.pdf
+    SBZA_Stamped_Statement_420929371_Ibutho_Defence_<ts>.pdf
+    SBZA_AccountUnity_Statement_420929371_Ibutho_Defence_<ts>.pdf
+    SBZA_Unified_Statement_Ibutho_Defence_Technology_<ts>.pdf
+    FIRN_Branded_Statement_63042640359_Dixon_Attorneys_<ts>.pdf
+    FIRN_Stamped_Statement_63042640359_Dixon_Attorneys_<ts>.pdf
+    FIRN_Branded_Statement_63143136273_BW_Maiden_<ts>.pdf
+    FIRN_Stamped_Statement_63143136273_BW_Maiden_<ts>.pdf
+    FIRN_Branded_Statement_63193784006_KoreChain_Pty_Ltd_<ts>.pdf
+    FIRN_Stamped_Statement_63193784006_KoreChain_Pty_Ltd_<ts>.pdf
+    FIRN_Unified_Statement_FNB_Consolidated_<ts>.pdf
 
 NO SIMULATION — PRODUCTION MODE ONLY
 
@@ -2714,7 +2720,7 @@ def main():
         logger.info(f"  {i}. {p}")
     logger.info("")
     logger.info("  Standard Bank: 4 PDFs (Branded + Stamped + Unity + Unified)")
-    logger.info("  FNB: 8 PDFs (3x Branded + 3x Stamped + 1x Unified)")
+    logger.info("  FNB: 7 PDFs (3x Branded + 3x Stamped + 1x Unified)")
     logger.info("=" * 80)
 
     return all_pdfs
