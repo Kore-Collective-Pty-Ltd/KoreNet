@@ -88,15 +88,8 @@ except ImportError:
     print("FATAL: reportlab not installed. Run: pip install reportlab")
     sys.exit(1)
 
-try:
-    from pay_pack_v7_7_7_locked_template import (
-        FinalPackPDFGenerator,
-        generate_final_pack_for_transaction,
-    )
-
-    PAY_PACK_TEMPLATE_AVAILABLE = True
-except ImportError:
-    PAY_PACK_TEMPLATE_AVAILABLE = False
+# pay_pack_v7_7_7_locked_template available for future use but not imported
+# (Pay Pack v7.7.7 generated directly via reportlab in generate_pay_pack_v777)
 
 # =============================================================================
 # TIMESTAMPS
@@ -238,7 +231,7 @@ BOA_RJ_KORE_ID = (
     f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}01/"
     f"{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 )
-BOA_RJ_UETR = uuid.uuid4().hex  # 36-char no dashes per knowledge
+BOA_RJ_UETR = str(uuid.uuid4()).lower()  # 36-char standard UUID format
 BOA_RJ_TRN = f"KC-BOA-RAYMOND-JORDAN-{EXECUTION_DATE}-{uuid.uuid4().hex[:6].upper()}"
 BOA_RJ_MSG_ID = (
     f"PACS008-BOA-RJ-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-"
@@ -415,7 +408,7 @@ MLG_KORE_ID = (
     f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}02/"
     f"{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 )
-MLG_UETR = uuid.uuid4().hex
+MLG_UETR = str(uuid.uuid4()).lower()  # 36-char standard UUID format
 MLG_TRN = f"KC-BOA-MLG-IOLTA-{EXECUTION_DATE}-{uuid.uuid4().hex[:6].upper()}"
 MLG_MSG_ID = (
     f"PACS008-BOA-MLG-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-"
