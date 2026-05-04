@@ -1725,7 +1725,9 @@ def generate_branded_stamped_statement(
         print("    ReportLab not available — skipping PDF generation")
         return None
 
-    safe_holder = account_holder.replace(" ", "_")[:30]
+    safe_holder = (
+        account_holder.replace(" ", "_").replace("/", "_").replace("\\", "_")[:30]
+    )
     filename = (
         f"FIRN_Branded_Stamped_Statement_{account_number}_{safe_holder}"
         f"_{TIMESTAMP_STR}.pdf"
