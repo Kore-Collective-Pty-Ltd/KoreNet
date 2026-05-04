@@ -15,35 +15,35 @@ Settlement Rail: SARB SAMOS RTGS (T+0)
 Mode: PRODUCTION
 """
 
-import os
-import sys
-import json
-import time
-import hmac
-import hashlib
 import base64
-import uuid
-import subprocess
+import hashlib
+import hmac
+import json
 import logging
-import requests
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional, Tuple
-from pathlib import Path
+import os
+import subprocess
+import sys
+import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import inch
+import requests
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
 TIMESTAMP_STR = datetime.now().strftime("%Y%m%d_%H%M%S")
 SESSION_ID = f"SA-NONFNB-REEXEC-{TIMESTAMP_STR}-{uuid.uuid4().hex[:8].upper()}"
@@ -487,8 +487,8 @@ class SAPaymentReexecutor:
         else:
             try:
                 from azure.identity import (
-                    DefaultAzureCredential,
                     ClientSecretCredential,
+                    DefaultAzureCredential,
                 )
                 from azure.keyvault.secrets import SecretClient
 
@@ -617,6 +617,7 @@ class SAPaymentReexecutor:
         return f"KORE-TXN-{date_part}/{seq[:4].upper()}-{seq[4:8].upper()}"
 
     def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:

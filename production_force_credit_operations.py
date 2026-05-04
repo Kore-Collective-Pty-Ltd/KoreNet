@@ -96,7 +96,7 @@ class ProductionForceCredit:
         return f"{timestamp}/02140001-{random_part[:4]}-{random_part[4:8]}-{random_part[8:12]}-{random_part[12:16]}"
 
     def generate_uetr(self) -> str:
-        """Generate SWIFT UETR"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_transaction_reference(self, bank_prefix: str) -> str:

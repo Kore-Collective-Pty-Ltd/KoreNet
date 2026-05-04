@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """
 Generate Comprehensive PDF Documentation Package for 80M USD Wells Fargo Transfer
-Includes KIP report, SWIFT confirmation, deep ledger trace, deep root trace, OTT, SWIFT tracker, 
+Includes KIP report, SWIFT confirmation, deep ledger trace, deep root trace, OTT, SWIFT tracker,
 verifiable ledgers, PID UETR, Wells ref, KoreID, and from/to account details
 """
 
-import json
 import datetime
-import uuid
 import hashlib
+import json
 import os
+import uuid
+from typing import Any, Dict
+
 from fpdf import FPDF
-from typing import Dict, Any
 
 
 class WellsFargo80MDocumentationGenerator:
@@ -52,8 +53,8 @@ class WellsFargo80MDocumentationGenerator:
         )
 
     def generate_uetr(self) -> str:
-        """Generate UETR (Unique End-to-End Transaction Reference)"""
-        return f"{str(uuid.uuid4())}"
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+        return str(uuid.uuid4())
 
     def generate_pid_code(self, code_type: str) -> str:
         """Generate PID (Payment Identification) codes"""

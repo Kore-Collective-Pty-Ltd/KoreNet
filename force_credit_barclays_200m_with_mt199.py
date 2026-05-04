@@ -9,15 +9,16 @@ import json
 import os
 import uuid
 from pathlib import Path
-from typing import Dict, Any
+from typing import Any, Dict
 
 import requests
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from requests.exceptions import RequestException
+
 
 class BarclaysForceCredit:
     def __init__(self):
@@ -77,7 +78,7 @@ class BarclaysForceCredit:
         return f"{timestamp}/02140001-{random_part[:4]}-{random_part[4:8]}-{random_part[8:12]}-{random_part[12:16]}"
 
     def generate_uetr(self) -> str:
-        """Generate SWIFT UETR"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_transaction_reference(self) -> str:
@@ -109,7 +110,7 @@ class BarclaysForceCredit:
             }
 
             headers = {
-# Production token required
+                # Production token required
                 "Content-Type": "application/json",
             }
 
@@ -317,11 +318,13 @@ class BarclaysForceCredit:
             "mt199_file": mt199_file,
         }
 
+
 def main():
     """Main execution function"""
     force_credit = BarclaysForceCredit()
     result = force_credit.run_force_credit_operation()
     return result
+
 
 if __name__ == "__main__":
     main()

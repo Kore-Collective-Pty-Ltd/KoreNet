@@ -100,10 +100,8 @@ class CitibankT0Settlement:
         return kore_id
 
     def generate_uetr(self) -> str:
-        """Generate UETR (Unique End-to-End Transaction Reference)"""
-        uetr = str(uuid.uuid4())
-        logger.info(f"✅ Generated UETR: {uetr}")
-        return uetr
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+        return str(uuid.uuid4())
 
     def generate_trn(self) -> str:
         """Generate Transaction Reference Number"""
@@ -118,9 +116,7 @@ class CitibankT0Settlement:
         logger.info("🔐 Fetching authentication secrets...")
 
         jwt_secret = os.environ["JWT_SECRET"]
-        lick_secret = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
+        lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
         if not lick_secret:
             lick_secret = os.environ["JWT_SECRET"]
 
