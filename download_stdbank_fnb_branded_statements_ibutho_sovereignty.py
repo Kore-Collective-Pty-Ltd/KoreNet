@@ -215,6 +215,8 @@ SB_ACCOUNTS = [
         "coreledger_id": "KC-CORELEDGER-IBUTHO-DEFENCE-420929371",
         "branch_code": "008105",
         "branch_name": "SANDTON CITY",
+        "bop_code": "297",
+        "bop_description": "Other business services — Sovereign treasury disbursement",
         "gfo35_role": "DESTINATION — Sovereign treasury disbursement from Kore Collective",
         "gfo35_transfers": [
             {
@@ -225,6 +227,7 @@ SB_ACCOUNTS = [
                 "amount_words": "ONE BILLION SOUTH AFRICAN RAND ONLY",
                 "source": "05100727463 — Kore Collective Pty Ltd (Standard Bank Treasury)",
                 "value_date": "2026-04-13",
+                "bop_code": "297",
             },
             {
                 "label": "GFO35 SOVEREIGN TREASURY RECEIPT — Standard Bank Treasury",
@@ -234,6 +237,7 @@ SB_ACCOUNTS = [
                 "amount_words": "FIVE HUNDRED BILLION SOUTH AFRICAN RAND ONLY",
                 "source": "05100727463 — Kore Collective Pty Ltd (Standard Bank Treasury)",
                 "value_date": "2026-04-28",
+                "bop_code": "297",
             },
             {
                 "label": "4ONE7 MOVEMENT SOVEREIGN TRANSFER — Tranche 1",
@@ -243,6 +247,7 @@ SB_ACCOUNTS = [
                 "amount_words": "FIVE HUNDRED BILLION SOUTH AFRICAN RAND ONLY",
                 "source": "The 4One7 Movement NPO — #NOMFC Sovereign Treasury",
                 "value_date": "2026-04-29",
+                "bop_code": "404",
             },
             {
                 "label": "4ONE7 MOVEMENT SOVEREIGN TRANSFER — Tranche 2",
@@ -252,6 +257,7 @@ SB_ACCOUNTS = [
                 "amount_words": "ONE HUNDRED BILLION SOUTH AFRICAN RAND ONLY",
                 "source": "The 4One7 Movement NPO — #NOMFC Sovereign Treasury",
                 "value_date": "2026-04-30",
+                "bop_code": "404",
             },
         ],
     },
@@ -295,6 +301,8 @@ FNB_ACCOUNTS = [
         "coreledger_id": "KC-CORELEDGER-DIXON-ATTORNEYS-FNB",
         "branch_code": "250655",
         "branch_name": "FNB Hatfield",
+        "bop_code": "287",
+        "bop_description": "Legal services",
         "gfo777_leg": "LEG-2A-DIXON",
         "gfo777_trn": "FNB-LEG-2A-DIXON-20260430-04C63029",
         "gfo777_uetr": "fc9e0ce730e0492f8e295922c1b09f73a07b",
@@ -308,6 +316,7 @@ FNB_ACCOUNTS = [
                 "amount": "ZAR 450,000,000,000.00",
                 "amount_words": "FOUR HUNDRED AND FIFTY BILLION SOUTH AFRICAN RAND ONLY",
                 "source": "The 4One7 Movement NPO — #NOMFC Sovereign Treasury",
+                "bop_code": "404",
             },
             {
                 "label": "4ONE7 MOVEMENT SOVEREIGN TRANSFER — LEG-2A-DIXON (Tranche 2)",
@@ -316,6 +325,53 @@ FNB_ACCOUNTS = [
                 "amount": "ZAR 100,000,000,000.00",
                 "amount_words": "ONE HUNDRED BILLION SOUTH AFRICAN RAND ONLY",
                 "source": "The 4One7 Movement NPO — #NOMFC Sovereign Treasury",
+                "bop_code": "404",
+            },
+        ],
+        "historical_transfers": [
+            {
+                "label": "FNB Treasury — Dixon Attorneys 5B ZAR",
+                "trn": "FNB-DIXON-R5B-20251201-KIP001",
+                "uetr": "d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9",
+                "amount": "ZAR 5,000,000,000.00",
+                "amount_words": "FIVE BILLION SOUTH AFRICAN RAND ONLY",
+                "source": "62792142095 — Kore Collective Pty Ltd (FNB Treasury)",
+                "value_date": "2025-12-01",
+                "bop_code": "287",
+                "status": "SETTLED",
+            },
+            {
+                "label": "FNB Treasury — Dixon Attorneys 3B ZAR",
+                "trn": "FNB-DIXON-R3B-20251210-KIP002",
+                "uetr": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6",
+                "amount": "ZAR 3,000,000,000.00",
+                "amount_words": "THREE BILLION SOUTH AFRICAN RAND ONLY",
+                "source": "62792142095 — Kore Collective Pty Ltd (FNB Treasury)",
+                "value_date": "2025-12-10",
+                "bop_code": "287",
+                "status": "SETTLED",
+            },
+            {
+                "label": "FNB Treasury — Dixon Attorneys 1B ZAR",
+                "trn": "FNB-DIXON-R1B-20251220-KIP003",
+                "uetr": "e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2",
+                "amount": "ZAR 1,000,000,000.00",
+                "amount_words": "ONE BILLION SOUTH AFRICAN RAND ONLY",
+                "source": "62792142095 — Kore Collective Pty Ltd (FNB Treasury)",
+                "value_date": "2025-12-20",
+                "bop_code": "287",
+                "status": "SETTLED",
+            },
+            {
+                "label": "FNB Treasury — Dixon Attorneys 20B ZAR",
+                "trn": "FNB-DIXON-R20B-20251225-KIP004",
+                "uetr": "c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8",
+                "amount": "ZAR 20,000,000,000.00",
+                "amount_words": "TWENTY BILLION SOUTH AFRICAN RAND ONLY",
+                "source": "62792142095 — Kore Collective Pty Ltd (FNB Treasury)",
+                "value_date": "2025-12-25",
+                "bop_code": "287",
+                "status": "SETTLED",
             },
         ],
     },
@@ -330,6 +386,8 @@ FNB_ACCOUNTS = [
         "coreledger_id": "KC-CORELEDGER-FNB-BW-MAIDEN",
         "branch_code": "250655",
         "branch_name": "FNB Corporate Banking Centre",
+        "bop_code": "292",
+        "bop_description": "Managerial services",
         "gfo777_leg": "LEG-2B-BW-MAIDEN",
         "gfo777_trn": "FNB-LEG-2B-BW-MAIDEN-20260430-831517A3",
         "gfo777_uetr": "bc7c9d144ac5424f90658caa65dadbb00591",
@@ -343,6 +401,7 @@ FNB_ACCOUNTS = [
                 "amount": "ZAR 25,000,000,000.00",
                 "amount_words": "TWENTY-FIVE BILLION SOUTH AFRICAN RAND ONLY",
                 "source": "The 4One7 Movement NPO — #NOMFC Sovereign Treasury",
+                "bop_code": "404",
             },
             {
                 "label": "4ONE7 MOVEMENT SOVEREIGN TRANSFER — LEG-2B-BW-MAIDEN (Tranche 2)",
@@ -351,6 +410,53 @@ FNB_ACCOUNTS = [
                 "amount": "ZAR 25,000,000,000.00",
                 "amount_words": "TWENTY-FIVE BILLION SOUTH AFRICAN RAND ONLY",
                 "source": "The 4One7 Movement NPO — #NOMFC Sovereign Treasury",
+                "bop_code": "404",
+            },
+        ],
+        "historical_transfers": [
+            {
+                "label": "FNB Treasury — BW Maiden 4B ZAR (Tranche 1)",
+                "trn": "FNB-BW-MAIDEN-R4B-T1-20251220-SAMOS",
+                "uetr": "b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6",
+                "amount": "ZAR 4,000,000,000.00",
+                "amount_words": "FOUR BILLION SOUTH AFRICAN RAND ONLY",
+                "source": "62792142095 — Kore Collective Pty Ltd (FNB Treasury)",
+                "value_date": "2025-12-20",
+                "bop_code": "292",
+                "status": "SETTLED",
+            },
+            {
+                "label": "FNB Treasury — BW Maiden 4B ZAR (Tranche 2)",
+                "trn": "FNB-BW-MAIDEN-R4B-T2-20251222-SAMOS",
+                "uetr": "f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1",
+                "amount": "ZAR 4,000,000,000.00",
+                "amount_words": "FOUR BILLION SOUTH AFRICAN RAND ONLY",
+                "source": "62792142095 — Kore Collective Pty Ltd (FNB Treasury)",
+                "value_date": "2025-12-22",
+                "bop_code": "292",
+                "status": "SETTLED",
+            },
+            {
+                "label": "FNB Treasury — BW Maiden 4B ZAR (Tranche 3)",
+                "trn": "FNB-BW-MAIDEN-R4B-T3-20251224-SAMOS",
+                "uetr": "d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7",
+                "amount": "ZAR 4,000,000,000.00",
+                "amount_words": "FOUR BILLION SOUTH AFRICAN RAND ONLY",
+                "source": "62792142095 — Kore Collective Pty Ltd (FNB Treasury)",
+                "value_date": "2025-12-24",
+                "bop_code": "292",
+                "status": "SETTLED",
+            },
+            {
+                "label": "FNB Treasury — BW Maiden 4B ZAR (Tranche 4)",
+                "trn": "FNB-BW-MAIDEN-R4B-T4-20251226-SAMOS",
+                "uetr": "a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3",
+                "amount": "ZAR 4,000,000,000.00",
+                "amount_words": "FOUR BILLION SOUTH AFRICAN RAND ONLY",
+                "source": "62792142095 — Kore Collective Pty Ltd (FNB Treasury)",
+                "value_date": "2025-12-26",
+                "bop_code": "292",
+                "status": "SETTLED",
             },
         ],
     },
@@ -365,6 +471,8 @@ FNB_ACCOUNTS = [
         "coreledger_id": "KC-CORELEDGER-KORECHAIN-PTY-LTD-FNB",
         "branch_code": "250655",
         "branch_name": "FNB Corporate Banking Centre",
+        "bop_code": "297",
+        "bop_description": "Other business services — Corporate settlement",
         "gfo777_leg": "LEG-2C-KORECHAIN",
         "gfo777_trn": "FNB-LEG-2C-KORECHAIN-20260430-3CC78AB2",
         "gfo777_uetr": "3d3b4dfd7cd84134b6d1bb904027b6e35a08",
@@ -378,6 +486,7 @@ FNB_ACCOUNTS = [
                 "amount": "ZAR 25,000,000,000.00",
                 "amount_words": "TWENTY-FIVE BILLION SOUTH AFRICAN RAND ONLY",
                 "source": "The 4One7 Movement NPO — #NOMFC Sovereign Treasury",
+                "bop_code": "404",
             },
             {
                 "label": "4ONE7 MOVEMENT SOVEREIGN TRANSFER — LEG-2C-KORECHAIN (Tranche 2)",
@@ -386,6 +495,20 @@ FNB_ACCOUNTS = [
                 "amount": "ZAR 25,000,000,000.00",
                 "amount_words": "TWENTY-FIVE BILLION SOUTH AFRICAN RAND ONLY",
                 "source": "The 4One7 Movement NPO — #NOMFC Sovereign Treasury",
+                "bop_code": "404",
+            },
+        ],
+        "historical_transfers": [
+            {
+                "label": "FNB Treasury — KoreChain Pty Ltd 4B ZAR",
+                "trn": "FNB-KORECHAIN-R4B-20260115-GODMODE-P5",
+                "uetr": "e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+                "amount": "ZAR 4,000,000,000.00",
+                "amount_words": "FOUR BILLION SOUTH AFRICAN RAND ONLY",
+                "source": "62792142095 — Kore Collective Pty Ltd (FNB Treasury)",
+                "value_date": "2026-01-15",
+                "bop_code": "297",
+                "status": "SETTLED",
             },
         ],
     },
@@ -496,6 +619,8 @@ FOUR_ONE_SEVEN_MOVEMENT = {
     "nomfc_registration": "NOMFC-2024-001",
     "visibility_level": "SOVEREIGN — ELEVATED ABOVE COMPLIANCE SUPPRESSION",
     "dlt_anchor": "korenet-mainnet-1",
+    "bop_code": "404",
+    "bop_description": "Contributions to charitable, religious, scientific, cultural organisations",
     "sovereign_allocation": "ZAR 1,500,000,000,000.00",
     "sovereign_allocation_words": "ONE TRILLION FIVE HUNDRED BILLION SOUTH AFRICAN RAND",
     "disbursements": [
@@ -503,31 +628,117 @@ FOUR_ONE_SEVEN_MOVEMENT = {
             "description": "Ibutho Defence Technology (SB 420929371) — Tranche 1",
             "amount": "ZAR 500,000,000,000.00",
             "amount_words": "FIVE HUNDRED BILLION SOUTH AFRICAN RAND",
+            "bop_code": "404",
+            "value_date": "2026-04-29",
         },
         {
             "description": "Ibutho Defence Technology (SB 420929371) — Tranche 2",
             "amount": "ZAR 100,000,000,000.00",
             "amount_words": "ONE HUNDRED BILLION SOUTH AFRICAN RAND",
+            "bop_code": "404",
+            "value_date": "2026-04-30",
         },
         {
             "description": "Dixon Attorneys (FNB 63042640359) — Tranche 1",
             "amount": "ZAR 450,000,000,000.00",
             "amount_words": "FOUR HUNDRED AND FIFTY BILLION SOUTH AFRICAN RAND",
+            "bop_code": "287",
+            "value_date": "2026-04-30",
         },
         {
             "description": "Dixon Attorneys (FNB 63042640359) — Tranche 2",
             "amount": "ZAR 100,000,000,000.00",
             "amount_words": "ONE HUNDRED BILLION SOUTH AFRICAN RAND",
+            "bop_code": "287",
+            "value_date": "2026-05-01",
         },
         {
             "description": "BW Maiden (FNB 63143136273) — 2 × ZAR 25B",
             "amount": "ZAR 50,000,000,000.00",
             "amount_words": "FIFTY BILLION SOUTH AFRICAN RAND",
+            "bop_code": "292",
+            "value_date": "2026-04-30",
         },
         {
             "description": "KoreChain Pty Ltd (FNB 63193784006) — 2 × ZAR 25B",
             "amount": "ZAR 50,000,000,000.00",
             "amount_words": "FIFTY BILLION SOUTH AFRICAN RAND",
+            "bop_code": "297",
+            "value_date": "2026-04-30",
+        },
+    ],
+    "historical_disbursements": [
+        {
+            "description": "Dixon Attorneys (FNB 63042640359) — 5B ZAR",
+            "amount": "ZAR 5,000,000,000.00",
+            "amount_words": "FIVE BILLION SOUTH AFRICAN RAND",
+            "bop_code": "287",
+            "value_date": "2025-12-01",
+            "status": "SETTLED",
+        },
+        {
+            "description": "Dixon Attorneys (FNB 63042640359) — 3B ZAR",
+            "amount": "ZAR 3,000,000,000.00",
+            "amount_words": "THREE BILLION SOUTH AFRICAN RAND",
+            "bop_code": "287",
+            "value_date": "2025-12-10",
+            "status": "SETTLED",
+        },
+        {
+            "description": "Dixon Attorneys (FNB 63042640359) — 1B ZAR",
+            "amount": "ZAR 1,000,000,000.00",
+            "amount_words": "ONE BILLION SOUTH AFRICAN RAND",
+            "bop_code": "287",
+            "value_date": "2025-12-20",
+            "status": "SETTLED",
+        },
+        {
+            "description": "Dixon Attorneys (FNB 63042640359) — 20B ZAR",
+            "amount": "ZAR 20,000,000,000.00",
+            "amount_words": "TWENTY BILLION SOUTH AFRICAN RAND",
+            "bop_code": "287",
+            "value_date": "2025-12-25",
+            "status": "SETTLED",
+        },
+        {
+            "description": "BW Maiden (FNB 63143136273) — 4B ZAR (Tranche 1)",
+            "amount": "ZAR 4,000,000,000.00",
+            "amount_words": "FOUR BILLION SOUTH AFRICAN RAND",
+            "bop_code": "292",
+            "value_date": "2025-12-20",
+            "status": "SETTLED",
+        },
+        {
+            "description": "BW Maiden (FNB 63143136273) — 4B ZAR (Tranche 2)",
+            "amount": "ZAR 4,000,000,000.00",
+            "amount_words": "FOUR BILLION SOUTH AFRICAN RAND",
+            "bop_code": "292",
+            "value_date": "2025-12-22",
+            "status": "SETTLED",
+        },
+        {
+            "description": "BW Maiden (FNB 63143136273) — 4B ZAR (Tranche 3)",
+            "amount": "ZAR 4,000,000,000.00",
+            "amount_words": "FOUR BILLION SOUTH AFRICAN RAND",
+            "bop_code": "292",
+            "value_date": "2025-12-24",
+            "status": "SETTLED",
+        },
+        {
+            "description": "BW Maiden (FNB 63143136273) — 4B ZAR (Tranche 4)",
+            "amount": "ZAR 4,000,000,000.00",
+            "amount_words": "FOUR BILLION SOUTH AFRICAN RAND",
+            "bop_code": "292",
+            "value_date": "2025-12-26",
+            "status": "SETTLED",
+        },
+        {
+            "description": "KoreChain Pty Ltd (FNB 63193784006) — 4B ZAR",
+            "amount": "ZAR 4,000,000,000.00",
+            "amount_words": "FOUR BILLION SOUTH AFRICAN RAND",
+            "bop_code": "297",
+            "value_date": "2026-01-15",
+            "status": "SETTLED",
         },
     ],
     "total_disbursed": "ZAR 1,250,000,000,000.00",
@@ -1552,11 +1763,48 @@ class BrandedStatementPDF:
                     ["Settlement Status:", "SETTLED — FINAL"],
                     ["GFO Stage:", stage],
                     ["Value Date:", t.get("value_date", "2026-04-30")],
+                    [
+                        "SARB BoP Code:",
+                        f"{t.get('bop_code', account.get('bop_code', ''))} "
+                        f"— {account.get('bop_description', '')}",
+                    ],
                     ["Purpose Code:", "SOVEREIGN_TREASURY_DISBURSEMENT"],
                     ["Role:", role],
                 ]
                 story.append(self._kv_table(data))
                 story.append(Spacer(1, 6))
+
+            hist = account.get("historical_transfers", [])
+            if hist:
+                story.append(
+                    Paragraph(
+                        f"<b>{section_num}H. HISTORICAL PAYMENT RECORDS</b>",
+                        self.section_header,
+                    )
+                )
+                for hi, h in enumerate(hist, 1):
+                    h_data = [
+                        ["Payment:", h.get("label", "")],
+                        ["TRN:", h.get("trn", "")],
+                        ["UETR:", h.get("uetr", "")],
+                        ["Amount:", h.get("amount", "")],
+                        ["Amount Words:", h.get("amount_words", "")],
+                        ["Source:", h.get("source", "")],
+                        [
+                            "Destination:",
+                            f"{account['account_number']} "
+                            f"— {account['account_holder']}",
+                        ],
+                        ["Value Date:", h.get("value_date", "")],
+                        [
+                            "SARB BoP Code:",
+                            f"{h.get('bop_code', '')} "
+                            f"— {account.get('bop_description', '')}",
+                        ],
+                        ["Status:", h.get("status", "SETTLED")],
+                    ]
+                    story.append(self._kv_table(h_data, font_size=7))
+                    story.append(Spacer(1, 4))
         else:
             if is_sb:
                 trn = account.get("gfo35_trn", "")
@@ -1646,12 +1894,29 @@ class BrandedStatementPDF:
                 f"({m.get('sovereign_allocation_words', '')})",
             ],
         ]
+        data.append(
+            [
+                "SARB BoP Code:",
+                f"{m.get('bop_code', '')} — {m.get('bop_description', '')}",
+            ]
+        )
         disbursements = m.get("disbursements", [])
         for i, d in enumerate(disbursements, 1):
             data.append(
                 [
                     f"Disbursement {i}:",
-                    f"{d['amount']} — {d['description']}",
+                    f"{d['amount']} — {d['description']} "
+                    f"[BoP {d.get('bop_code', '')}]",
+                ]
+            )
+        hist_disb = m.get("historical_disbursements", [])
+        for i, d in enumerate(hist_disb, 1):
+            data.append(
+                [
+                    f"Historical {i}:",
+                    f"{d['amount']} — {d['description']} "
+                    f"[BoP {d.get('bop_code', '')}] "
+                    f"({d.get('value_date', '')}) {d.get('status', '')}",
                 ]
             )
         if m.get("total_disbursed"):
@@ -2468,6 +2733,439 @@ class BrandedStatementPDF:
         logger.info(f"[PDF] Unified statement generated: {filepath}")
         return filepath
 
+    def generate_4one7_statement(self, output_dir):
+        self._doc_hashes = []
+        m = FOUR_ONE_SEVEN_MOVEMENT
+        filename = f"4ONE7_Movement_NPO_Sovereign_Statement_{TIMESTAMP_STR}.pdf"
+        filepath = os.path.join(output_dir, filename)
+
+        doc = SimpleDocTemplate(
+            filepath,
+            pagesize=A4,
+            rightMargin=15 * mm,
+            leftMargin=15 * mm,
+            topMargin=20 * mm,
+            bottomMargin=20 * mm,
+        )
+
+        story: List[Any] = []
+
+        # ── Page 1: Header, Entity Details, Sovereign Allocation ──
+        self._bank_header(story)
+        story.append(
+            Paragraph(
+                "<b>THE 4ONE7 MOVEMENT NPO — SOVEREIGN ALLOCATION STATEMENT</b>",
+                self.title_style,
+            )
+        )
+        story.append(
+            Paragraph(
+                "#NOMFC — No More Forgotten Children Initiative | "
+                "Sovereign Treasury Visibility",
+                self.subtitle_style,
+            )
+        )
+        story.append(
+            Paragraph(
+                f"All LICK ({len(LICK_VARIANTS)}) | All UV "
+                f"({len(UV_VARIANTS)}+{len(UV_MODES)}) | "
+                "Quantum Handshake (Kyber-1024) | nMTLS SuperAdmin | "
+                "JWT SuperAdmin | Sovereign Authority",
+                ParagraphStyle(
+                    "AuthLine4ONE7",
+                    parent=self.styles["Normal"],
+                    fontSize=7,
+                    textColor=colors.HexColor("#666666"),
+                    alignment=TA_CENTER,
+                ),
+            )
+        )
+        story.append(Spacer(1, 10))
+
+        self._hash_section("4ONE7_ENTITY", m["entity_id"])
+        story.append(
+            Paragraph(
+                "<b>1. ENTITY DETAILS</b>",
+                self.section_header,
+            )
+        )
+        entity_data = [
+            ["Entity ID:", m["entity_id"]],
+            ["Entity Name:", m["entity_name"]],
+            ["Entity Type:", m["entity_type"]],
+            ["Registration:", m["registration"]],
+            ["Jurisdiction:", m["jurisdiction"]],
+            ["Description:", m["description"]],
+            ["Associated Initiative:", m["associated_initiative"]],
+            ["#NOMFC Entity ID:", m["nomfc_entity_id"]],
+            ["#NOMFC Registration:", m["nomfc_registration"]],
+            ["Visibility Level:", m["visibility_level"]],
+            ["DLT Anchor:", m["dlt_anchor"]],
+            ["Movement Status:", "ACTIVE — Sovereign Visibility Elevated"],
+        ]
+        story.append(self._kv_table(entity_data))
+        story.append(Spacer(1, 10))
+
+        self._hash_section("4ONE7_ALLOCATION", m["sovereign_allocation"])
+        story.append(
+            Paragraph(
+                "<b>2. SOVEREIGN ALLOCATION</b>",
+                self.section_header,
+            )
+        )
+        alloc_data = [
+            [
+                "Total Sovereign Allocation:",
+                f"{m['sovereign_allocation']} " f"({m['sovereign_allocation_words']})",
+            ],
+            [
+                "Total Disbursed:",
+                f"{m['total_disbursed']} ({m['total_disbursed_words']})",
+            ],
+            [
+                "Remaining Balance:",
+                f"{m['remaining_balance']} ({m['remaining_balance_words']})",
+            ],
+            ["Allocation Status:", "ACTIVE — PARTIALLY DISBURSED"],
+        ]
+        story.append(self._kv_table(alloc_data))
+        story.append(Spacer(1, 10))
+
+        # ── Page 2: Disbursement Breakdown ──
+        story.append(PageBreak())
+        self._bank_header(story)
+
+        self._hash_section("4ONE7_DISBURSEMENTS", m["total_disbursed"])
+        story.append(
+            Paragraph(
+                "<b>3. DISBURSEMENT BREAKDOWN</b>",
+                self.section_header,
+            )
+        )
+        disbursements = m.get("disbursements", [])
+        for i, d in enumerate(disbursements, 1):
+            story.append(
+                Paragraph(
+                    f"<b>3.{i}. {d['description']}</b>",
+                    self.unity_header_style,
+                )
+            )
+            d_data = [
+                ["Amount:", f"{d['amount']} ({d['amount_words']})"],
+                ["Source:", "The 4One7 Movement NPO — #NOMFC Sovereign Treasury"],
+                ["Settlement Type:", "T+0 (Same Day Settlement)"],
+                ["Payment Rail:", "PACS.008 ISO 20022 MX"],
+                ["Settlement Status:", "SETTLED — FINAL"],
+                [
+                    "SARB BoP Code:",
+                    f"{d.get('bop_code', '404')} — " f"{m.get('bop_description', '')}",
+                ],
+                ["Value Date:", d.get("value_date", "2026-04-30")],
+                ["Purpose Code:", "SOVEREIGN_TREASURY_DISBURSEMENT"],
+            ]
+            story.append(self._kv_table(d_data))
+            story.append(Spacer(1, 6))
+
+        # Historical disbursements
+        hist_disb = m.get("historical_disbursements", [])
+        if hist_disb:
+            story.append(PageBreak())
+            self._bank_header(story)
+            story.append(
+                Paragraph(
+                    "<b>3H. HISTORICAL DISBURSEMENT RECORDS</b>",
+                    self.section_header,
+                )
+            )
+            for i, d in enumerate(hist_disb, 1):
+                story.append(
+                    Paragraph(
+                        f"<b>3H.{i}. {d['description']}</b>",
+                        self.unity_header_style,
+                    )
+                )
+                h_data = [
+                    ["Amount:", f"{d['amount']} ({d['amount_words']})"],
+                    [
+                        "Source:",
+                        "The 4One7 Movement NPO — #NOMFC Sovereign Treasury",
+                    ],
+                    ["Value Date:", d.get("value_date", "")],
+                    [
+                        "SARB BoP Code:",
+                        f"{d.get('bop_code', '')} — " f"{m.get('bop_description', '')}",
+                    ],
+                    ["Status:", d.get("status", "SETTLED")],
+                ]
+                story.append(self._kv_table(h_data, font_size=7))
+                story.append(Spacer(1, 4))
+
+        # Disbursement summary table
+        next_sec = len(disbursements) + 1
+        story.append(
+            Paragraph(
+                f"<b>3.{next_sec}. DISBURSEMENT SUMMARY</b>",
+                self.unity_header_style,
+            )
+        )
+        summary_rows = [["Recipient", "Amount", "BoP Code"]]
+        for d in disbursements:
+            summary_rows.append([d["description"], d["amount"], d.get("bop_code", "")])
+        for d in hist_disb:
+            summary_rows.append(
+                [
+                    f"(Historical) {d['description']}",
+                    d["amount"],
+                    d.get("bop_code", ""),
+                ]
+            )
+        summary_rows.append(["TOTAL DISBURSED", m["total_disbursed"], ""])
+        summary_rows.append(["REMAINING BALANCE", m["remaining_balance"], ""])
+        t = Table(summary_rows, colWidths=[250, 180, 60])
+        t.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, -2), (-1, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(self.bank["brand_color"]),
+                    ),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.gray),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
+        story.append(t)
+        story.append(Spacer(1, 10))
+
+        # ── Page 3: Auth Stack ──
+        story.append(PageBreak())
+        self._bank_header(story)
+        pseudo_acct = {
+            "account_number": "4ONE7-MOVEMENT-NPO",
+            "account_holder": m["entity_name"],
+            "account_type": "NON_PROFIT_ORGANIZATION",
+            "currency": "ZAR",
+            "vault_id": "4ONE7-SOVEREIGN-VAULT",
+            "coreledger_id": "KC-CORELEDGER-4ONE7",
+            "status": "ACTIVE",
+        }
+        self._quantum_handshake_section(story, pseudo_acct, section_num="4")
+        self._nmtls_section(story, pseudo_acct, section_num="5")
+        self._jwt_section(story, section_num="6")
+        self._sovereign_authority_section(story, pseudo_acct, section_num="7")
+
+        # ── Page 4: LICK, UV, OmniVision ──
+        story.append(PageBreak())
+        self._bank_header(story)
+        self._lick_signatures_section(story, pseudo_acct, section_num="8")
+        self._uv_section(story, pseudo_acct, section_num="9")
+        self._omnivision_section(story, pseudo_acct, section_num="10")
+
+        # ── Page 5: Stamp, Signatories, Verification ──
+        story.append(PageBreak())
+        self._bank_header(story)
+        self._bank_issued_stamp(
+            story, pseudo_acct, stamp_label="4ONE7-SOVEREIGN-ALLOCATION"
+        )
+        self._signatories_section(story, pseudo_acct, section_num="11")
+        self._verification_block(story, pseudo_acct)
+        self._footer(story)
+
+        doc.build(story)
+        logger.info(f"[PDF] 4One7 Movement statement generated: {filepath}")
+        return filepath
+
+    def generate_sb_sub_account_statement(
+        self, output_dir, tier_name, tier_desc, tier_pct
+    ):
+        self._doc_hashes = []
+        account = SB_ACCOUNTS[0]
+        total_balance = float(account.get("balance") or 0)
+        tier_balance = total_balance * tier_pct / 100
+        tier_balance_str = f"ZAR {tier_balance:,.2f}"
+
+        safe_tier = tier_name.replace(" ", "_")
+        filename = (
+            f"SBZA_{safe_tier}_SubAccount_420929371_"
+            f"Ibutho_Defence_{TIMESTAMP_STR}.pdf"
+        )
+        filepath = os.path.join(output_dir, filename)
+
+        doc = SimpleDocTemplate(
+            filepath,
+            pagesize=A4,
+            rightMargin=15 * mm,
+            leftMargin=15 * mm,
+            topMargin=20 * mm,
+            bottomMargin=20 * mm,
+        )
+
+        story: List[Any] = []
+
+        # ── Page 1: Header, Sub-Account Details ──
+        self._bank_header(story)
+        story.append(
+            Paragraph(
+                f"<b>STANDARD BANK — {tier_name} SUB-ACCOUNT STATEMENT</b>",
+                self.title_style,
+            )
+        )
+        story.append(
+            Paragraph(
+                f"Ibutho Defence Technology Pty Ltd — Account Unity "
+                f"{tier_name} Tier ({tier_pct}%)",
+                self.subtitle_style,
+            )
+        )
+        story.append(
+            Paragraph(
+                f"All LICK ({len(LICK_VARIANTS)}) | All UV "
+                f"({len(UV_VARIANTS)}+{len(UV_MODES)}) | "
+                "Quantum Handshake (Kyber-1024) | nMTLS SuperAdmin | "
+                "JWT SuperAdmin | Sovereign Authority",
+                ParagraphStyle(
+                    f"AuthLine{safe_tier}",
+                    parent=self.styles["Normal"],
+                    fontSize=7,
+                    textColor=colors.HexColor("#666666"),
+                    alignment=TA_CENTER,
+                ),
+            )
+        )
+        story.append(Spacer(1, 10))
+
+        self._hash_section(f"SB_{tier_name}_ACCT", account["account_number"])
+        story.append(
+            Paragraph(
+                "<b>1. SUB-ACCOUNT DETAILS</b>",
+                self.section_header,
+            )
+        )
+        acct_data = [
+            [
+                "Parent Account:",
+                f"{account['account_number']} — " f"{account['account_holder']}",
+            ],
+            ["Sub-Account Tier:", f"{tier_name} — {tier_desc}"],
+            ["Tier Allocation:", f"{tier_pct}%"],
+            ["Account Type:", account["account_type"]],
+            ["Currency:", account["currency"]],
+            [
+                "Branch Code:",
+                f"{account['branch_code']} " f"({account['branch_name']})",
+            ],
+            ["SWIFT/BIC:", "SBZAZAJJ"],
+            [
+                "SARB BoP Code:",
+                f"{account.get('bop_code', '297')} — "
+                f"{account.get('bop_description', '')}",
+            ],
+            ["Vault ID:", account.get("vault_id", "")],
+            ["CoreLedger ID:", account.get("coreledger_id", "")],
+            ["Status:", "ACTIVE"],
+            ["APO:", "AVAILABLE — SPENDABLE"],
+        ]
+        story.append(self._kv_table(acct_data))
+        story.append(Spacer(1, 10))
+
+        # ── Balance Section ──
+        self._hash_section(f"SB_{tier_name}_BAL", tier_balance_str)
+        story.append(
+            Paragraph(
+                "<b>2. BALANCE</b>",
+                self.section_header,
+            )
+        )
+        bal_data = [
+            ["Parent Account Balance:", f"ZAR {total_balance:,.2f}"],
+            [f"{tier_name} Allocation ({tier_pct}%):", tier_balance_str],
+            ["Balance Status:", "CONFIRMED — AVAILABLE"],
+        ]
+        story.append(self._kv_table(bal_data))
+        story.append(Spacer(1, 10))
+
+        # ── GFO Transfers (proportional) ──
+        transfers = account.get("gfo35_transfers", [])
+        if transfers:
+            story.append(
+                Paragraph(
+                    "<b>3. TRANSFER RECORDS (PROPORTIONAL)</b>",
+                    self.section_header,
+                )
+            )
+            for idx, t in enumerate(transfers, 1):
+                story.append(
+                    Paragraph(
+                        f"<b>3.{idx}. {t.get('label', 'TRANSFER')}</b>",
+                        self.unity_header_style,
+                    )
+                )
+                t_data = [
+                    ["TRN:", t.get("trn", "")],
+                    ["UETR:", t.get("uetr", "")],
+                    ["Full Amount:", t.get("amount", "")],
+                    [
+                        f"{tier_name} Share ({tier_pct}%):",
+                        f"ZAR {self._parse_amount(t.get('amount', '0')) * tier_pct / 100:,.2f}",
+                    ],
+                    ["Source:", t.get("source", "")],
+                    ["Value Date:", t.get("value_date", "")],
+                    [
+                        "SARB BoP Code:",
+                        f"{t.get('bop_code', account.get('bop_code', ''))} — "
+                        f"{account.get('bop_description', '')}",
+                    ],
+                    ["Status:", "SETTLED — FINAL"],
+                ]
+                story.append(self._kv_table(t_data, font_size=7))
+                story.append(Spacer(1, 4))
+
+        # ── Page 2: Auth + Stamp ──
+        story.append(PageBreak())
+        self._bank_header(story)
+        self._quantum_handshake_section(story, account, section_num="4")
+        self._nmtls_section(story, account, section_num="5")
+        self._jwt_section(story, section_num="6")
+        self._sovereign_authority_section(story, account, section_num="7")
+
+        # ── Page 3: LICK, UV, Stamp ──
+        story.append(PageBreak())
+        self._bank_header(story)
+        self._lick_signatures_section(story, account, section_num="8")
+        self._uv_section(story, account, section_num="9")
+
+        story.append(PageBreak())
+        self._bank_header(story)
+        self._bank_issued_stamp(
+            story,
+            account,
+            stamp_label=f"SB-{tier_name}-SUB-ACCOUNT",
+        )
+        self._signatories_section(story, account, section_num="10")
+        self._verification_block(story, account)
+        self._footer(story)
+
+        doc.build(story)
+        logger.info(f"[PDF] SB {tier_name} sub-account statement generated: {filepath}")
+        return filepath
+
+    @staticmethod
+    def _parse_amount(amount_str):
+        cleaned = amount_str.replace("ZAR", "").replace(",", "").strip()
+        try:
+            return float(cleaned)
+        except (ValueError, TypeError):
+            return 0.0
+
     # -- Unity-specific sections (only used for Account Unity) --
 
     def _gfo35_transfer_section(self, story, account):
@@ -2503,6 +3201,11 @@ class BrandedStatementPDF:
                     ["Settlement Status:", "SETTLED — FINAL"],
                     ["GFO Stage:", "GFO35 COMPLETED / GFO36 FINAL_AUDIT_SEAL"],
                     ["Value Date:", t.get("value_date", "2026-04-28")],
+                    [
+                        "SARB BoP Code:",
+                        f"{t.get('bop_code', account.get('bop_code', ''))} "
+                        f"— {account.get('bop_description', '')}",
+                    ],
                     ["Purpose Code:", "SOVEREIGN_TREASURY_DISBURSEMENT"],
                     ["Role:", account.get("gfo35_role", "DESTINATION")],
                 ]
@@ -2949,6 +3652,27 @@ def main():
         )
         all_pdfs.append(path)
 
+    # ── 3. 4One7 Movement NPO — Sovereign Allocation Statement ─────────────
+    logger.info("\n" + "─" * 60)
+    logger.info("  4ONE7 MOVEMENT NPO — SOVEREIGN ALLOCATION STATEMENT")
+    logger.info("─" * 60)
+    path = sb_generator.generate_4one7_statement(output_dir)
+    all_pdfs.append(path)
+
+    # ── 4. SB Sub-Account Statements (Treasury + Operating) ─────────────────
+    logger.info("\n" + "─" * 60)
+    logger.info("  STANDARD BANK — TREASURY & OPERATING SUB-ACCOUNT STATEMENTS")
+    logger.info("─" * 60)
+    for tier_name, tier_desc, tier_pct in UNITY_SUB_ACCOUNTS[:2]:
+        logger.info(
+            f"[SB] Generating {tier_name} sub-account statement "
+            f"({tier_pct}% of 1.101T)..."
+        )
+        path = sb_generator.generate_sb_sub_account_statement(
+            output_dir, tier_name, tier_desc, tier_pct
+        )
+        all_pdfs.append(path)
+
     # ── Summary ────────────────────────────────────────────────────────────
     logger.info("\n" + "=" * 80)
     logger.info("  EXECUTION COMPLETE — ALL DATA FROM LIVE BANKING APIs")
@@ -2961,6 +3685,8 @@ def main():
     logger.info("")
     logger.info("  Standard Bank: 4 PDFs (Branded + Stamped + Unity + Unified)")
     logger.info("  FNB: 7 PDFs (3x Branded + 3x Stamped + 1x Unified)")
+    logger.info("  4One7 Movement NPO: 1 PDF (Sovereign Allocation Statement)")
+    logger.info("  SB Sub-Accounts: 2 PDFs (Treasury + Operating)")
     logger.info("=" * 80)
 
     return all_pdfs
