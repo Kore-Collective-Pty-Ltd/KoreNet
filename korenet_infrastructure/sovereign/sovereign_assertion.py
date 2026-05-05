@@ -1,4 +1,4 @@
-"""
+﻿"""
 KoreNet Sovereign Assertion Engine — v7.7.7
 ===========================================
 Absolute, irrevocable, multi-nation sovereignty assertion across all 54 African
@@ -55,7 +55,7 @@ except ImportError as _sa_import_err:
                 _b_sa.add(_D_sa(_pl_sa))
                 _c_sa.send_batch(_b_sa)
         except Exception:
-            pass
+            pass  # Absolute last-resort EH emit — cannot log further here
 
     def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
         logger.error(

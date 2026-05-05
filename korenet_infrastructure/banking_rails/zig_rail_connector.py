@@ -101,8 +101,28 @@ class ZIGRailConnector(BankingRailConnector):
         key = (
             os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
             or os.environ.get("KORE_LICK_HMAC_KEY")
-            or os.environ.get("LICK_HMAC_SECRET", "")
+            or os.environ.get("LICK_HMAC_SECRET")
         )
+        if not key:
+            logger.critical(
+                "FAIL-GATE [ZIG._lick_sign]: no LICK HMAC key in env "
+                "(UNIVERSAL_LICK_HMAC_KEY / KORE_LICK_HMAC_KEY / LICK_HMAC_SECRET unset). "
+                "Routing LICK_KEY_MISSING to Event Hub."
+            )
+            try:
+                _conn = os.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
+                _hub = os.environ.get("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
+                if _conn:
+                    from azure.eventhub import EventHubProducerClient as _EHP, EventData as _EHD  # type: ignore
+                    _pl = json.dumps({"event_type": "LICK_KEY_MISSING", "severity": "CRITICAL", "source": "zig_rail_connector._lick_sign"}).encode()
+                    with _EHP.from_connection_string(_conn, eventhub_name=_hub) as _ehc:
+                        _b = _ehc.create_batch(); _b.add(_EHD(_pl)); _ehc.send_batch(_b)
+            except Exception:
+                pass  # Absolute last-resort EH emit
+            raise RuntimeError(
+                "zig_rail_connector._lick_sign: LICK HMAC key not configured. "
+                "Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY."
+            )
         msg = json.dumps(payload, sort_keys=True, separators=(",", ":"))
         return hmac.new(key.encode(), msg.encode(), "sha256").hexdigest()
 

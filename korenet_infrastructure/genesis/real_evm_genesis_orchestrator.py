@@ -1,4 +1,4 @@
-"""
+﻿"""
 KoreChain EVM Real Genesis Orchestrator (chainId 7777)
 ======================================================
 
@@ -151,7 +151,7 @@ def _load_hmac_key(raw: str) -> bytes:
     try:
         return base64.b64decode(stripped, validate=True)
     except Exception:
-        pass
+        pass  # Decode cascade: base64 failed, fall through to utf-8
     return stripped.encode("utf-8")
 
 

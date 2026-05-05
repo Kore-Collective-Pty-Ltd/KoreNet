@@ -1,4 +1,4 @@
-"""
+﻿"""
 KoreNet MASS — Master Autonomous Sovereign System — v7.7.7
 ==========================================================
 MASS arms, coordinates, and perpetually runs the five autonomous sovereign
@@ -62,7 +62,7 @@ except ImportError as _mass_import_err:
                 _b_ms.add(_D_ms(_pl_ms))
                 _c_ms.send_batch(_b_ms)
         except Exception:
-            pass
+            pass  # Absolute last-resort EH emit — cannot log further here
 
     def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
         logger.error(
