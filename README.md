@@ -515,3 +515,110 @@ koredoctor scan --namespace-include 'kore-.*' --namespace-exclude 'kore-dev-.*'
 - `--allow-node-actions` — allow node cordon/uncordon
 
 See the full documentation for more details.
+
+---
+
+## Settlement Infrastructure (net10.0)
+
+New multi-rail settlement services added under `src/`.
+
+### Service Map
+
+| Service | Port | Purpose |
+|---|---|---|
+| `Liquidity.Oracle` | 5010 | Real-time liquidity snapshot (EVM, Nostro, Bridge, L2) |
+| `Liquidity.Reservations` | 5011 | Atomic Redis holds with idempotency by TxId |
+| `Settlement.RoutePlanner` | 5012 | Deterministic SHA-256 route selection with policy chain |
+| `Settlement.StateMachine` | 5013 | Created→Routed→Reserved→Executing→AwaitingFinality→Settled |
+| `Reconciliation.Engine` | 5014 | Ledger ingestion, matching, exception queue, sweep worker |
+| `Explorer.ApiGateway` | 5015 | Etherscan-compatible public explorer API (YARP) |
+| `Common.Eventing` | — | Shared: EventEnvelope, ErrorEvent, ServiceBus publisher, Teams alerts |
+
+### Quick Start (local)
+
+```powershell
+# 1. Start infrastructure
+cd infra ; docker compose up -d
+
+# 2. Set required env
+$env:SERVICEBUS_CONNECTION_STRING = "Endpoint=sb://..."
+
+# 3. Run services (each in separate terminal)
+dotnet run --project src/Liquidity.Oracle
+dotnet run --project src/Liquidity.Reservations
+dotnet run --project src/Settlement.RoutePlanner
+dotnet run --project src/Settlement.StateMachine
+dotnet run --project src/Reconciliation.Engine
+dotnet run --project src/Explorer.ApiGateway
+```
+
+### Run Tests
+
+```powershell
+dotnet test src/Settlement.RoutePlanner.Tests   # deterministic routing + policy tests
+dotnet test src/Liquidity.Reservations.Tests    # idempotency + TTL (needs Docker)
+dotnet test src/Common.Eventing.Tests           # no-silent-errors, error codes
+```
+
+### Key curl Examples
+
+**Plan a route:**
+```bash
+curl -X POST http://localhost:5012/route -H "Content-Type: application/json" \
+  -d '{"amount":10000,"asset":"USD","sourceNet":"NOSTRO","destNet":"EVM","riskTier":"STANDARD","deadlineUtc":"2099-01-01T00:00:00Z","settlementType":"FIAT_TO_CRYPTO","clientId":"c1","correlationId":"corr-1"}'
+```
+
+**Reserve liquidity (idempotent by txId):**
+```bash
+curl -X POST http://localhost:5011/reserve -H "Content-Type: application/json" \
+  -d '{"asset":"USD","net":"NOSTRO","amount":10000,"ttlSeconds":300,"txId":"tx-001","correlationId":"corr-1"}'
+```
+
+**Create settlement + transition:**
+```bash
+ID=$(curl -sX POST http://localhost:5013/settlements -H "Content-Type: application/json" \
+  -d '{"txIntentId":"i-1","routeDecisionId":"abc123def456789a","correlationId":"corr-1"}' | jq -r .id)
+curl -X POST http://localhost:5013/settlements/$ID/transition \
+  -H "Content-Type: application/json" -d '{"targetState":"Routed","reason":"route selected"}'
+```
+
+**Ingest ledger entry:**
+```bash
+curl -X POST http://localhost:5014/entries -H "Content-Type: application/json" \
+  -d '{"type":"BankStatement","asset":"USD","net":"NOSTRO","amount":10000,"settlementId":"SET-abc","correlationId":"corr-1","entryTimestamp":"2025-01-01T12:00:00Z"}'
+```
+
+**Explorer (Etherscan-compatible):**
+```bash
+curl "http://localhost:5015/api?module=account&action=txlist&address=0x123&apikey=dev-api-key"
+```
+
+### App Insights KQL
+
+```kql
+// Settlement failures by error code
+customEvents
+| where name == "settlement.state.changed"
+| where tostring(customDimensions.To) == "Failed"
+| summarize count() by tostring(customDimensions.FailureCode)
+| order by count_ desc
+
+// Reconciliation exceptions (hourly)
+customEvents | where name startswith "reconciliation."
+| summarize count() by bin(timestamp, 1h) | render timechart
+
+// Route planning P95 latency
+requests | where name == "POST /route"
+| summarize percentile(duration, 95) by bin(timestamp, 5m) | render timechart
+```
+
+### Azure Infra
+
+```powershell
+az deployment group create \
+  --resource-group korenet-rg \
+  --template-file infra/bicep/main.bicep \
+  --parameters environmentName=prod serviceBusSku=Premium
+```
+
+Provisions: Service Bus namespace + 5 error topics, App Insights + Log Analytics, Key Vault, Redis Cache, User-Assigned Managed Identity with Service Bus Sender + Receiver roles.

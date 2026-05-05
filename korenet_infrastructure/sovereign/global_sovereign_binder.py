@@ -62,15 +62,21 @@ try:
 except ImportError:
     python_barcode = None  # type: ignore[assignment]
 
-from korenet_infrastructure.sovereign.global_nations_registry import (
-    DEFAULT_GRANT_USD,
-    GRANT_OVERRIDES_EUR,
-    GRANT_OVERRIDES_USD,
-    KEY_INSTITUTIONS,
-    REGIONS,
-    get_all_nations,
-    get_nations_by_region,
+import importlib.util as _ilu
+import os as _os
+_reg_spec = _ilu.spec_from_file_location(
+    "global_nations_registry",
+    _os.path.join(_os.path.dirname(__file__), "global_nations_registry.py"),
 )
+_reg_mod = _ilu.module_from_spec(_reg_spec)
+_reg_spec.loader.exec_module(_reg_mod)
+DEFAULT_GRANT_USD = _reg_mod.DEFAULT_GRANT_USD
+GRANT_OVERRIDES_EUR = _reg_mod.GRANT_OVERRIDES_EUR
+GRANT_OVERRIDES_USD = _reg_mod.GRANT_OVERRIDES_USD
+KEY_INSTITUTIONS = _reg_mod.KEY_INSTITUTIONS
+REGIONS = _reg_mod.REGIONS
+get_all_nations = _reg_mod.get_all_nations
+get_nations_by_region = _reg_mod.get_nations_by_region
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -3657,6 +3663,1133 @@ def _build_founding_partner_proposal_pdf(
         s["footer"],
     ))
 
+    el.append(Paragraph(
+        f"Prepared by KoreNation · Kore Collective Pty Ltd · {date_str} · "
+        f"Vault {vault_id} · Seal: {seal[:32]}...",
+        s["footer"],
+    ))
+
+    doc.build(el)
+    return filepath
+
+
+# ---------------------------------------------------------------------------
+# Heads of State Briefing Pack
+# ---------------------------------------------------------------------------
+
+def _build_heads_of_state_briefing_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    treasury_acct: str,
+    tenant: str,
+    lick_vault: str,
+    uetr: str,
+    filepath: str,
+) -> str:
+    """Diplomatic Heads of State Briefing Pack — presidential/royal briefing."""
+    s = _atlas_styles()
+    doc = SimpleDocTemplate(
+        filepath, pagesize=A4,
+        rightMargin=2.5 * cm, leftMargin=2.5 * cm,
+        topMargin=2.5 * cm, bottomMargin=2.5 * cm,
+    )
+    el: list = []
+    country = nation["name"]
+    iso2 = nation["iso2"]
+    iso3 = nation["iso3"]
+    central_bank = nation["central_bank"]
+    currency = nation["currency"]
+    grant_usd = nation["grant_usd"]
+    grant_local = nation["grant_local"]
+    gdp = nation.get("gdp_usd", None)
+    gdp_str = f"${gdp / 1e9:,.1f}B USD" if gdp else "N/A"
+    population = nation.get("population", "N/A")
+    date_str = _utcnow_fmt()
+    seal = _seal_hash(f"HOS-{vault_id}-{iso2}-{_utcnow()}")
+    W = 455
+
+    # Header band
+    el.append(Table(
+        [[Paragraph("HEADS OF STATE BRIEFING PACK", s["caption"])],
+         [Paragraph("STRICTLY CONFIDENTIAL — FOR THE EYES OF THE HEAD OF STATE ONLY", s["caption"])]],
+        colWidths=[W],
+        style=TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), _ATLAS_NAVY),
+            ("TOPPADDING", (0, 0), (-1, -1), 10),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+            ("LEFTPADDING", (0, 0), (-1, -1), 16),
+        ])
+    ))
+    el.append(Spacer(1, 14))
+    el.append(_atlas_rule(_ATLAS_GOLD, 3))
+    el.append(Spacer(1, 8))
+    el.append(Paragraph(f"SOVEREIGN PARTNERSHIP BRIEF", s["display"]))
+    el.append(Paragraph(f"{country.upper()} — {iso3}", s["display_gold"]))
+    el.append(Spacer(1, 6))
+    el.append(_atlas_rule(_ATLAS_GOLD, 2))
+    el.append(Spacer(1, 10))
+
+    el.append(Paragraph("EXECUTIVE BRIEF TO THE HEAD OF STATE", s["section_gold"]))
+    el.append(Paragraph(
+        f"Your Excellency, this briefing has been prepared exclusively for the Head of State of "
+        f"<b>{country}</b> by KoreNation — Kore Collective Pty Ltd, a sovereign-grade financial "
+        f"infrastructure company. The purpose of this brief is to formally present the "
+        f"KoreNation Sovereign Development Grant and the strategic partnership opportunity "
+        f"available to <b>{country}</b> and its central banking authority, the "
+        f"<b>{central_bank}</b>.",
+        s["body"],
+    ))
+    el.append(Spacer(1, 10))
+
+    el.append(Paragraph("THE SOVEREIGN GRANT — HEADLINE FIGURES", s["section_gold"]))
+    el.append(_atlas_kpi_row(
+        [
+            (f"${grant_usd / 1e9:,.0f}B", "GRANT VALUE", "USD"),
+            (f"{currency} {grant_local / 1e9:,.0f}B", "LOCAL VALUE", currency),
+            (gdp_str, "GDP (REFERENCE)", "National Output"),
+            ("IMMEDIATE", "ACTIVATION", "No Preconditions"),
+        ],
+        [W / 4] * 4, s,
+    ))
+    el.append(Spacer(1, 10))
+
+    el.append(Paragraph("WHAT THIS MEANS FOR YOUR NATION", s["section_gold"]))
+    benefits = [
+        ("Sovereign Treasury Integration",
+         f"The {central_bank} will be integrated directly into the KoreNet global rail, "
+         "enabling real-time SWIFT, RTGS, PAPSS, Fedwire, and TARGET2 settlement at sovereign grade."),
+        ("Sovereign Development Grant",
+         f"A non-repayable sovereign development grant of ${grant_usd:,.0f} USD "
+         f"({currency} {grant_local:,.0f}) is pre-provisioned in your dedicated vault, "
+         "ready for immediate activation upon signature."),
+        ("Digital Infrastructure",
+         "Your nation receives a dedicated tenant on the KoreNet cloud — including mTLS certificates, "
+         "sovereign APIs, real-time ledger access, and a fully branded portal."),
+        ("Economic Sovereignty",
+         "Immutable transaction records, on-chain proof-of-payment, and sovereign-grade audit "
+         "trails ensure your nation's financial transactions are secure, transparent, and permanent."),
+        ("Global Network Access",
+         f"Membership in a {len(_ATLAS_NAVY.__class__.__name__) * 0 + 195}-nation sovereign network — "
+         "your treasury gains direct correspondent banking relationships across every major economy."),
+        ("Founding Partner Status",
+         "Early adoption confers Founding Partner status — priority access, lowest tier fees, "
+         "and permanent recognition in the KoreNation Sovereign Charter."),
+    ]
+    for title, body in benefits:
+        el.append(Paragraph(f"<b>{title}</b>", s["section"]))
+        el.append(Paragraph(body, s["body"]))
+
+    el.append(Spacer(1, 10))
+    el.append(Paragraph("STRATEGIC INTELLIGENCE SUMMARY", s["section_gold"]))
+    intel_data = [
+        ["Indicator", "Value", "Status"],
+        ["Vault ID", vault_id, "PRE-PROVISIONED"],
+        ["Treasury Account", treasury_acct, "FUNDED"],
+        ["Tenant ID", tenant, "ALLOCATED"],
+        ["Grant Currency", currency, "CONFIRMED"],
+        ["UETR Reference", uetr[:24] + "...", "REGISTERED"],
+        ["LICK Vault Signature", lick_vault[:24] + "...", "SEALED"],
+        ["Central Bank", central_bank, "IDENTIFIED"],
+        ["Activation Window", "OPEN", "NO EXPIRY"],
+    ]
+    el.append(_atlas_feature_table(intel_data, [165, 195, 95], s))
+    el.append(Spacer(1, 10))
+
+    el.append(Paragraph("POLITICAL AND ECONOMIC CONTEXT", s["section_gold"]))
+    _pop_str = f"{population:,}" if isinstance(population, int) else str(population)
+    el.append(Paragraph(
+        f"{country} presents a compelling case for Founding Partner status within the KoreNation "
+        f"Sovereign Network. With a national GDP of {gdp_str} and a population of {_pop_str}, "
+        f"the nation has both the institutional "
+        f"infrastructure and strategic importance to leverage KoreNation's global rail for maximum "
+        f"national benefit. The {central_bank} is identified as the primary integration partner.",
+        s["body"],
+    ))
+    el.append(Spacer(1, 8))
+    el.append(Paragraph(
+        "KoreNation's infrastructure is compliant with FATF recommendations, Basel III capital "
+        "requirements, SWIFT standards, and ISO 20022 messaging. All transactions are cryptographically "
+        "sealed using the LICK (Ledger Integrity & Cryptographic Key) protocol — ensuring that every "
+        "payment in or out of your vault carries an unforgeable sovereign signature.",
+        s["body"],
+    ))
+    el.append(Spacer(1, 10))
+
+    el.append(Paragraph("IMMEDIATE ACTION REQUIRED FROM YOUR OFFICE", s["section_gold"]))
+    action_data = [
+        ["Step", "Action", "Timeline"],
+        ["1", "Designate a Sovereign Treasury Representative to act as primary liaison", "Within 5 days"],
+        ["2", "Instruct the " + central_bank + " to initiate KoreNet integration review", "Within 10 days"],
+        ["3", "Execute the Sovereign Partnership Agreement (provided in this pack)", "Within 30 days"],
+        ["4", "Activate vault and confirm grant receipt", "Upon signature"],
+        ["5", "Complete 30-day institutional onboarding programme", "Days 1-30"],
+    ]
+    el.append(_atlas_feature_table(action_data, [25, 300, 130], s))
+    el.append(Spacer(1, 10))
+
+    el.append(Paragraph("CONTACT — DIRECT LINE TO THE CEO", s["section_gold"]))
+    el.append(Paragraph(
+        "Bryan Wayne Maiden — CEO, Kore Collective Pty Ltd / KoreNation\n"
+        "Email: bryan@korecollective.co.za\n"
+        "Phone: +27 73 855 5959 | +27 71 233 7311 (24/7 direct line)\n"
+        "Address: 70 Kruger St, President Park AH, Midrand, 1685, South Africa",
+        s["body"],
+    ))
+    el.append(Spacer(1, 10))
+    el.append(Paragraph(
+        f"\"The sovereignty of {country} is sacred. KoreNation exists to amplify it.\"",
+        s["pullquote"],
+    ))
+    el.append(_atlas_rule(_ATLAS_GOLD, 2))
+    el.append(Paragraph(
+        f"Prepared for the Head of State of {country} · KoreNation · {date_str} · Seal: {seal[:40]}",
+        s["footer"],
+    ))
+    doc.build(el)
+    return filepath
+
+
+# ---------------------------------------------------------------------------
+# Term Sheet
+# ---------------------------------------------------------------------------
+
+def _build_term_sheet_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    treasury_acct: str,
+    operating_acct: str,
+    reserve_acct: str,
+    tenant: str,
+    lick_vault: str,
+    lick_treasury: str,
+    uetr: str,
+    filepath: str,
+) -> str:
+    """Formal financial term sheet — sovereign grant and integration terms."""
+    s = _atlas_styles()
+    doc = SimpleDocTemplate(
+        filepath, pagesize=A4,
+        rightMargin=2 * cm, leftMargin=2 * cm,
+        topMargin=2 * cm, bottomMargin=2 * cm,
+    )
+    el: list = []
+    country = nation["name"]
+    iso2 = nation["iso2"]
+    iso3 = nation["iso3"]
+    central_bank = nation["central_bank"]
+    currency = nation["currency"]
+    grant_usd = nation["grant_usd"]
+    grant_local = nation["grant_local"]
+    date_str = _utcnow_fmt()
+    seal = _seal_hash(f"TERMSHEET-{vault_id}-{iso2}-{_utcnow()}")
+    W = 471
+
+    el.append(_atlas_rule(_ATLAS_GOLD, 3))
+    el.append(Spacer(1, 6))
+    el.append(Paragraph("TERM SHEET", s["display"]))
+    el.append(Paragraph("SOVEREIGN DEVELOPMENT GRANT & TREASURY INTEGRATION AGREEMENT", s["display_gold"]))
+    el.append(Spacer(1, 4))
+    el.append(_atlas_rule(_ATLAS_GOLD, 2))
+    el.append(Spacer(1, 8))
+
+    # Header summary table
+    header_data = [
+        ["PARTIES", ""],
+        ["Grantor", "Kore Collective Pty Ltd (KoreNation), 70 Kruger St, President Park AH, Midrand, 1685, South Africa"],
+        ["Recipient", f"Government of {country} / {central_bank} ({iso3})"],
+        ["DATE", ""],
+        ["Date of Issue", date_str],
+        ["Effective Date", "Upon execution of Founding Partner Agreement"],
+        ["Expiry of Offer", "This term sheet remains open — no expiry on the sovereign grant"],
+        ["GRANT TERMS", ""],
+        ["Grant Amount (USD)", f"${grant_usd:,.2f} USD"],
+        ["Grant Amount (Local)", f"{currency} {grant_local:,.2f}"],
+        ["Grant Type", "Non-repayable Sovereign Development Grant"],
+        ["Disbursement", "Pre-provisioned in dedicated sovereign vault — activated on signature"],
+        ["Vault ID", vault_id],
+        ["Treasury Account", treasury_acct],
+        ["Operating Account", operating_acct],
+        ["Reserve Account", reserve_acct],
+        ["UETR Reference", uetr],
+        ["LICK Vault Seal", lick_vault],
+        ["LICK Treasury Seal", lick_treasury],
+        ["INTEGRATION TERMS", ""],
+        ["Rail Access", "SWIFT MT/MX, RTGS, TARGET2, Fedwire, PAPSS, SEPA, CHAPS"],
+        ["API Protocol", "ISO 20022 · REST/gRPC · mTLS · JWT"],
+        ["Tenant ID", tenant],
+        ["Portal", f"https://{KORENET_DOMAIN}/tenant/{tenant}"],
+        ["Vault Portal", f"{VAULT_URL}/{vault_id}"],
+        ["Onboarding Period", "30 calendar days from signature"],
+        ["Go-Live SLA", "Full production activation within 30 days"],
+        ["FEES & CHARGES", ""],
+        ["Founding Partner Fee", "ZERO — fees waived for Founding Partner tier"],
+        ["Transaction Fees", "Tiered — see Schedule A (Pricing Annex)"],
+        ["Annual Maintenance", "Nil for first 3 years (Founding Partner benefit)"],
+        ["GOVERNANCE", ""],
+        ["Governing Law", "Republic of South Africa — Companies Act 71 of 2008"],
+        ["Dispute Resolution", "International arbitration — ICC Rules, seat: Johannesburg"],
+        ["Confidentiality", "This term sheet and all annexes are strictly confidential"],
+        ["KYC/AML", "Full FATF-compliant KYC/AML required prior to activation"],
+        ["SIGNATURES", ""],
+        ["Authorised Signatory (KoreNation)", "Bryan Wayne Maiden — CEO"],
+        ["Authorised Signatory (Recipient)", f"__________________ — {country} Designated Representative"],
+        ["Date of Execution", "__________________"],
+    ]
+    styled_rows = []
+    style_cmds = [("FONTSIZE", (0, 0), (-1, -1), 8), ("LEADING", (0, 0), (-1, -1), 11)]
+    section_rows = []
+    for i, row in enumerate(header_data):
+        if row[1] == "":
+            styled_rows.append([Paragraph(f"<b>{row[0]}</b>", s["section_gold"]), Paragraph("", s["body"])])
+            style_cmds += [
+                ("BACKGROUND", (0, i), (-1, i), _ATLAS_NAVY),
+                ("SPAN", (0, i), (1, i)),
+            ]
+            section_rows.append(i)
+        else:
+            styled_rows.append([Paragraph(row[0], s["caption"]), Paragraph(row[1], s["body"])])
+            if i % 2 == 0:
+                style_cmds.append(("BACKGROUND", (0, i), (-1, i), _ATLAS_PEARL))
+
+    style_cmds += [
+        ("INNERGRID", (0, 0), (-1, -1), 0.25, _ATLAS_GREY),
+        ("BOX", (0, 0), (-1, -1), 1.5, _ATLAS_GOLD),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+    ]
+    t = Table(styled_rows, colWidths=[155, W - 155])
+    t.setStyle(TableStyle(style_cmds))
+    el.append(t)
+    el.append(Spacer(1, 10))
+
+    el.append(Paragraph("NOTES", s["section_gold"]))
+    el.append(Paragraph(
+        "1. This Term Sheet is issued in good faith and represents the material commercial terms "
+        "of the proposed Sovereign Partnership. It is not legally binding until execution of the "
+        "Founding Partner Agreement (FPA). 2. All figures are indicative and subject to final "
+        "FPA execution. 3. This Term Sheet is confidential and may not be disclosed to third "
+        "parties without the prior written consent of KoreNation. 4. The grant is pre-provisioned "
+        "and will not be reallocated — it is reserved exclusively for the sovereign of "
+        f"{country}.",
+        s["body"],
+    ))
+    el.append(Spacer(1, 8))
+    el.append(_atlas_rule(_ATLAS_GOLD, 2))
+    el.append(Paragraph(
+        f"KoreNation Term Sheet · {country} ({iso3}) · {date_str} · Seal: {seal[:40]}",
+        s["footer"],
+    ))
+    doc.build(el)
+    return filepath
+
+
+# ---------------------------------------------------------------------------
+# Charter
+# ---------------------------------------------------------------------------
+
+def _build_charter_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    treasury_acct: str,
+    tenant: str,
+    lick_vault: str,
+    filepath: str,
+) -> str:
+    """Institutional Charter — KoreNation sovereign membership charter for this nation."""
+    s = _atlas_styles()
+    doc = SimpleDocTemplate(
+        filepath, pagesize=A4,
+        rightMargin=2.5 * cm, leftMargin=2.5 * cm,
+        topMargin=2.5 * cm, bottomMargin=2.5 * cm,
+    )
+    el: list = []
+    country = nation["name"]
+    iso2 = nation["iso2"]
+    iso3 = nation["iso3"]
+    central_bank = nation["central_bank"]
+    currency = nation["currency"]
+    grant_usd = nation["grant_usd"]
+    date_str = _utcnow_fmt()
+    seal = _seal_hash(f"CHARTER-{vault_id}-{iso2}-{_utcnow()}")
+    W = 455
+
+    el.append(_atlas_rule(_ATLAS_GOLD, 4))
+    el.append(Spacer(1, 10))
+    el.append(Paragraph("KORENATION", s["display"]))
+    el.append(Paragraph("SOVEREIGN MEMBERSHIP CHARTER", s["display_gold"]))
+    el.append(Paragraph(f"ISSUED TO: THE SOVEREIGN OF {country.upper()}", s["section_gold"]))
+    el.append(Spacer(1, 6))
+    el.append(_atlas_rule(_ATLAS_GOLD, 2))
+    el.append(Spacer(1, 12))
+
+    el.append(Paragraph("PREAMBLE", s["section_gold"]))
+    el.append(Paragraph(
+        f"WE, the founders and governors of KoreNation — a sovereign-grade global financial "
+        f"infrastructure network established by Kore Collective Pty Ltd — hereby issue this "
+        f"Charter to the Sovereign of <b>{country}</b>, its people, and its national institutions, "
+        f"as formal recognition of sovereign membership in the KoreNation Global Network.",
+        s["body"],
+    ))
+    el.append(Spacer(1, 8))
+
+    articles = [
+        ("ARTICLE I — SOVEREIGN RECOGNITION",
+         f"{country} ({iso3}) is hereby recognised as a Sovereign Member of the KoreNation Global "
+         f"Network. This Charter grants the Sovereign of {country} all rights, privileges, and "
+         f"protections accorded to Sovereign Members, including but not limited to: dedicated vault "
+         f"access, global rail integration, sovereign grant allocation, and Founding Partner status."),
+        ("ARTICLE II — THE SOVEREIGN GRANT",
+         f"A Sovereign Development Grant of <b>${grant_usd:,.0f} USD</b> has been pre-provisioned "
+         f"in Vault <b>{vault_id}</b> and Treasury Account <b>{treasury_acct}</b> in the name of "
+         f"the Sovereign of {country}. This grant is irrevocably allocated to {country} and shall "
+         f"not be reallocated without the express written consent of the authorised representative "
+         f"of {country}."),
+        ("ARTICLE III — TREASURY INTEGRATION",
+         f"The <b>{central_bank}</b> ({iso3}) is designated as the primary institutional integration "
+         f"partner for {country} within the KoreNation network. The {central_bank} shall be connected "
+         f"to the KoreNet global rail upon completion of the institutional onboarding programme, "
+         f"enabling real-time settlement across SWIFT, RTGS, PAPSS, Fedwire, and all major payment "
+         f"corridors relevant to {country}."),
+        ("ARTICLE IV — RIGHTS OF SOVEREIGN MEMBERS",
+         f"The Sovereign of {country} shall have the right to: (a) access all sovereign financial "
+         f"infrastructure provided by KoreNation; (b) submit treasury instructions via the KoreNet "
+         f"API and portal; (c) access immutable transaction records and sovereign audit trails; "
+         f"(d) participate in the KoreNation Sovereign Council; (e) receive priority support from "
+         f"the KoreNation operations team at all times."),
+        ("ARTICLE V — OBLIGATIONS OF SOVEREIGN MEMBERS",
+         f"The Sovereign of {country} agrees to: (a) designate a Sovereign Treasury Representative "
+         f"as primary liaison; (b) comply with applicable KYC/AML requirements; (c) maintain "
+         f"confidentiality of all credentials and access tokens; (d) notify KoreNation promptly of "
+         f"any change in authorised representatives; (e) use the KoreNet infrastructure in accordance "
+         f"with applicable laws and KoreNation governance policies."),
+        ("ARTICLE VI — SOVEREIGNTY AND NON-INTERFERENCE",
+         f"KoreNation shall at all times respect the sovereignty of {country}. Nothing in this "
+         f"Charter shall be construed as diminishing, limiting, or interfering with the sovereign "
+         f"authority of {country} over its own financial system, monetary policy, or national "
+         f"institutions. KoreNation operates as an infrastructure provider and does not exercise "
+         f"any regulatory or governmental authority over its member sovereigns."),
+        ("ARTICLE VII — LICK SEAL AND CRYPTOGRAPHIC INTEGRITY",
+         f"All transactions and records relating to the sovereign vault of {country} are sealed "
+         f"with the LICK (Ledger Integrity & Cryptographic Key) protocol. The vault seal for "
+         f"{country} is: <b>{lick_vault[:48]}...</b>. This seal is immutable and constitutes "
+         f"cryptographic proof of all sovereign vault operations."),
+        ("ARTICLE VIII — DURATION AND CONTINUITY",
+         f"This Charter shall remain in full force and effect indefinitely from the date of issue. "
+         f"Sovereign membership is perpetual and non-revocable except by mutual written agreement. "
+         f"The Sovereign of {country} may transfer or assign this Charter to successor institutions "
+         f"with the written consent of KoreNation."),
+        ("ARTICLE IX — GOVERNING LAW",
+         "This Charter shall be governed by and construed in accordance with the laws of the "
+         "Republic of South Africa. Any disputes arising under this Charter shall be resolved by "
+         "international arbitration under ICC Rules, with the seat of arbitration in Johannesburg, "
+         "South Africa."),
+        ("ARTICLE X — EXECUTION",
+         f"This Charter is executed on <b>{date_str}</b> by KoreNation — Kore Collective Pty Ltd — "
+         f"and shall take effect upon receipt by the designated representative of {country}. "
+         f"Charter Seal: <b>{seal[:48]}...</b>"),
+    ]
+    for title, body in articles:
+        el.append(Paragraph(title, s["section_gold"]))
+        el.append(Paragraph(body, s["body"]))
+        el.append(Spacer(1, 6))
+
+    el.append(Spacer(1, 10))
+    el.append(_atlas_rule(_ATLAS_GOLD, 2))
+    el.append(Spacer(1, 8))
+    el.append(Paragraph("EXECUTED BY AUTHORITY OF KORENATION", s["section_gold"]))
+    sig_data = [
+        ["Authorised Signatory", "Bryan Wayne Maiden"],
+        ["Title", "Chief Executive Officer — Kore Collective Pty Ltd / KoreNation"],
+        ["Date", date_str],
+        ["Charter Seal", seal],
+        ["Vault", vault_id],
+        ["Tenant", tenant],
+    ]
+    el.append(_atlas_feature_table(sig_data, [160, W - 160], s))
+    el.append(Spacer(1, 8))
+    el.append(Paragraph(
+        f"KoreNation Sovereign Membership Charter · {country} ({iso3}) · {date_str}",
+        s["footer"],
+    ))
+    doc.build(el)
+    return filepath
+
+
+# ---------------------------------------------------------------------------
+# Manifesto
+# ---------------------------------------------------------------------------
+
+def _build_manifesto_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    filepath: str,
+) -> str:
+    """KoreNation Manifesto — the mission, vision, and sovereign financial philosophy."""
+    s = _atlas_styles()
+    doc = SimpleDocTemplate(
+        filepath, pagesize=A4,
+        rightMargin=2.5 * cm, leftMargin=2.5 * cm,
+        topMargin=2.5 * cm, bottomMargin=2.5 * cm,
+    )
+    el: list = []
+    country = nation["name"]
+    iso3 = nation["iso3"]
+    date_str = _utcnow_fmt()
+    seal = _seal_hash(f"MANIFESTO-{vault_id}-{iso3}-{_utcnow()}")
+    W = 455
+
+    el.append(_atlas_rule(_ATLAS_GOLD, 4))
+    el.append(Spacer(1, 10))
+    el.append(Paragraph("THE KORENATION MANIFESTO", s["display"]))
+    el.append(Paragraph("A DECLARATION OF SOVEREIGN FINANCIAL FREEDOM", s["display_gold"]))
+    el.append(Spacer(1, 4))
+    el.append(Paragraph(f"Issued to the Sovereign of {country} · {date_str}", s["caption"]))
+    el.append(Spacer(1, 8))
+    el.append(_atlas_rule(_ATLAS_GOLD, 2))
+    el.append(Spacer(1, 12))
+
+    el.append(Paragraph(
+        "\"We believe that every nation on earth — regardless of size, wealth, or geography — "
+        "deserves access to sovereign-grade financial infrastructure. We believe that financial "
+        "freedom is not a privilege of the powerful. It is the birthright of every sovereign people.\"",
+        s["pullquote"],
+    ))
+    el.append(Spacer(1, 10))
+
+    sections = [
+        ("I. THE PROBLEM WE SOLVE",
+         "The global financial system was built by the powerful, for the powerful. Correspondent "
+         "banking relationships are gatekept by a handful of institutions. Settlement finality "
+         "takes days. Transaction costs are punitive for smaller economies. Sovereign nations "
+         "are dependent on foreign financial infrastructure they do not control and cannot audit. "
+         "Immutable proof of payment is absent. Cross-border settlement for Africa, Asia, and the "
+         "developing world is expensive, slow, and unreliable. This is not acceptable. This is what "
+         "KoreNation was built to fix."),
+        ("II. WHAT WE BUILD",
+         "KoreNation is a sovereign-grade global financial infrastructure network. We build "
+         "the rails that connect central banks, treasury institutions, and sovereign entities "
+         "directly — bypassing correspondent bank rent-seeking and replacing it with real-time, "
+         "ISO 20022-compliant, cryptographically sealed settlement. We build vault infrastructure "
+         "that is immutable, auditable, and sovereign-owned. We build APIs that give every central "
+         "bank on earth the same quality of treasury tooling previously available only to the G20. "
+         "We build the internet of sovereign money."),
+        ("III. OUR PRINCIPLES",
+         "1. SOVEREIGNTY FIRST — we amplify national sovereignty; we never diminish it. "
+         "2. TRANSPARENCY — every transaction is sealed, timestamped, and cryptographically "
+         "verifiable. 3. INCLUSION — 195 nations have equal access; no nation is too small. "
+         "4. SECURITY — LICK-signed, mTLS-encrypted, JWT-authenticated, zero-trust architecture. "
+         "5. PERMANENCE — blockchain-anchored records that cannot be altered, deleted, or denied. "
+         "6. FAIRNESS — Founding Partner pricing: zero fees for early adopters. "
+         "7. ACCOUNTABILITY — Bryan Wayne Maiden personally stands behind every commitment."),
+        ("IV. THE SOVEREIGN GRANT PROGRAMME",
+         "KoreNation has pre-provisioned a sovereign development grant for every nation on earth. "
+         "These grants are not conditional. They are not loans. They are not tied to political "
+         "alignment or donor preference. They are sovereign grants — freely given to sovereign "
+         "peoples. The act of providing these grants is itself a statement: that the financial "
+         "empowerment of nations is a moral imperative, not a commercial transaction."),
+        ("V. THE WORLD WE ARE BUILDING",
+         "We envision a world where a central bank in Windhoek settles directly with a central "
+         "bank in Helsinki — in real time, at zero cost, with cryptographic finality. A world where "
+         "a sovereign treasury in Suva has the same infrastructure as the Federal Reserve. A world "
+         "where sovereign money flows freely, fairly, and with full transparency. A world where "
+         "no nation is financially excluded. This is the KoreNation world. And it is already being built."),
+        ("VI. OUR COMMITMENT TO YOU",
+         f"To the Sovereign of {country}: we commit to you that your nation's vault is pre-provisioned, "
+         "your grant is sealed, your infrastructure is ready, and our team is standing by. We do not "
+         "make promises we cannot keep. The vault exists. The grant exists. The infrastructure exists. "
+         "The only thing that remains is your decision to activate it. We are ready when you are."),
+        ("VII. SIGNED IN PERPETUITY",
+         "This Manifesto is not a marketing document. It is a declaration of intent — immutably "
+         "recorded, cryptographically sealed, and permanently associated with this sovereign vault. "
+         "KoreNation stands by every word herein, today and in perpetuity."),
+    ]
+    for title, body in sections:
+        el.append(Paragraph(title, s["section_gold"]))
+        el.append(Paragraph(body, s["body"]))
+        el.append(Spacer(1, 8))
+
+    el.append(Spacer(1, 6))
+    el.append(Paragraph(
+        "\"The sovereignty of nations is sacred. The freedom of peoples is non-negotiable. "
+        "The future of finance belongs to all of us.\"",
+        s["pullquote"],
+    ))
+    el.append(Spacer(1, 10))
+    el.append(_atlas_rule(_ATLAS_GOLD, 2))
+    el.append(Paragraph("Bryan Wayne Maiden — CEO, Kore Collective Pty Ltd / KoreNation", s["body"]))
+    el.append(Paragraph(f"{date_str} · Vault {vault_id} · Manifesto Seal: {seal[:48]}...", s["footer"]))
+    doc.build(el)
+    return filepath
+
+
+# ---------------------------------------------------------------------------
+# Founding Statement
+# ---------------------------------------------------------------------------
+
+def _build_founding_statement_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    treasury_acct: str,
+    tenant: str,
+    lick_vault: str,
+    filepath: str,
+) -> str:
+    """Founding Statement — formal declaration of this nation's sovereign founding with KoreNation."""
+    s = _atlas_styles()
+    doc = SimpleDocTemplate(
+        filepath, pagesize=A4,
+        rightMargin=2.5 * cm, leftMargin=2.5 * cm,
+        topMargin=2.5 * cm, bottomMargin=2.5 * cm,
+    )
+    el: list = []
+    country = nation["name"]
+    iso2 = nation["iso2"]
+    iso3 = nation["iso3"]
+    central_bank = nation["central_bank"]
+    currency = nation["currency"]
+    grant_usd = nation["grant_usd"]
+    grant_local = nation["grant_local"]
+    date_str = _utcnow_fmt()
+    seal = _seal_hash(f"FOUNDING-STATEMENT-{vault_id}-{iso2}-{_utcnow()}")
+    W = 455
+
+    el.append(_atlas_rule(_ATLAS_GOLD, 4))
+    el.append(Spacer(1, 10))
+    el.append(Paragraph("FOUNDING STATEMENT", s["display"]))
+    el.append(Paragraph(f"KORENATION SOVEREIGN NETWORK — {country.upper()}", s["display_gold"]))
+    el.append(Spacer(1, 4))
+    el.append(_atlas_rule(_ATLAS_GOLD, 2))
+    el.append(Spacer(1, 12))
+
+    el.append(Paragraph(
+        f"ON THIS DAY, {date_str.upper()}, KORENATION — KORE COLLECTIVE PTY LTD — "
+        f"HEREBY MAKES THE FOLLOWING FOUNDING STATEMENT REGARDING THE SOVEREIGN MEMBERSHIP "
+        f"OF <b>{country.upper()}</b> IN THE KORENATION GLOBAL SOVEREIGN NETWORK.",
+        ParagraphStyle(
+            "formal_intro",
+            fontName="Helvetica-Bold",
+            fontSize=10,
+            textColor=_ATLAS_NAVY,
+            leading=16,
+            alignment=TA_CENTER,
+        ),
+    ))
+    el.append(Spacer(1, 14))
+
+    el.append(Paragraph("STATEMENT OF RECOGNITION", s["section_gold"]))
+    el.append(Paragraph(
+        f"KoreNation hereby formally recognises <b>{country}</b> ({iso3}) as a Founding Sovereign "
+        f"Member of the KoreNation Global Network. This recognition is permanent, unconditional, "
+        f"and irrevocable. The Sovereign of {country} joins a network of nations committed to "
+        f"the principles of financial sovereignty, transparent settlement, and economic empowerment "
+        f"for all peoples.",
+        s["body"],
+    ))
+    el.append(Spacer(1, 8))
+
+    el.append(Paragraph("STATEMENT OF GRANT", s["section_gold"]))
+    el.append(Paragraph(
+        f"KoreNation hereby declares that a Sovereign Development Grant of "
+        f"<b>${grant_usd:,.0f} USD ({currency} {grant_local:,.0f})</b> has been irrevocably "
+        f"allocated to the Sovereign of {country}. This grant is housed in sovereign vault "
+        f"<b>{vault_id}</b> and treasury account <b>{treasury_acct}</b>, sealed with "
+        f"LICK signature <b>{lick_vault[:48]}...</b>, and is available for activation upon "
+        f"execution of the Founding Partner Agreement.",
+        s["body"],
+    ))
+    el.append(Spacer(1, 8))
+
+    el.append(Paragraph("STATEMENT OF INFRASTRUCTURE", s["section_gold"]))
+    el.append(Paragraph(
+        f"KoreNation hereby declares that the following sovereign infrastructure has been "
+        f"provisioned for {country} — Tenant ID: <b>{tenant}</b>, dedicated sovereign vault, "
+        f"treasury and operating accounts, mTLS certificate, JWT token, API credentials, "
+        f"and full access to the KoreNet global rail across SWIFT, RTGS, PAPSS, and all "
+        f"major payment corridors. The <b>{central_bank}</b> is identified as the primary "
+        f"integration institution.",
+        s["body"],
+    ))
+    el.append(Spacer(1, 8))
+
+    el.append(Paragraph("STATEMENT OF COMMITMENT", s["section_gold"]))
+    el.append(Paragraph(
+        f"KoreNation makes the following commitments to the Sovereign of {country}: "
+        f"(1) The sovereign grant shall not be reallocated or forfeited without express consent. "
+        f"(2) The KoreNet infrastructure shall be maintained at sovereign-grade uptime (99.99% SLA). "
+        f"(3) All transaction records shall be immutably preserved and available for audit at all times. "
+        f"(4) KoreNation shall provide dedicated support, onboarding, and training to the "
+        f"designated sovereign representatives of {country}. "
+        f"(5) KoreNation shall respect the sovereignty of {country} in all matters.",
+        s["body"],
+    ))
+    el.append(Spacer(1, 8))
+
+    el.append(Paragraph("STATEMENT OF FOUNDING RECORD", s["section_gold"]))
+    record_data = [
+        ["Field", "Value"],
+        ["Country", f"{country} ({iso3})"],
+        ["Central Bank", central_bank],
+        ["Vault ID", vault_id],
+        ["Treasury Account", treasury_acct],
+        ["Tenant ID", tenant],
+        ["Grant (USD)", f"${grant_usd:,.2f}"],
+        ["Grant (Local)", f"{currency} {grant_local:,.2f}"],
+        ["LICK Seal", lick_vault[:48] + "..."],
+        ["Date of Statement", date_str],
+        ["Statement Seal", seal],
+    ]
+    el.append(_atlas_feature_table(record_data, [155, W - 155], s))
+    el.append(Spacer(1, 10))
+
+    el.append(Paragraph(
+        f"\"By this statement, KoreNation acknowledges the sovereign dignity of {country} "
+        "and pledges its full infrastructure, resources, and commitment to the financial "
+        "empowerment of its people.\"",
+        s["pullquote"],
+    ))
+    el.append(Spacer(1, 8))
+    el.append(_atlas_rule(_ATLAS_GOLD, 2))
+    el.append(Paragraph("Bryan Wayne Maiden — CEO, Kore Collective Pty Ltd / KoreNation", s["body"]))
+    el.append(Paragraph(f"Founding Statement · {country} · {date_str} · Seal: {seal[:48]}...", s["footer"]))
+    doc.build(el)
+    return filepath
+
+
+# ---------------------------------------------------------------------------
+# Country-Specific Coffee-Table Atlas Proposal
+# ---------------------------------------------------------------------------
+
+def _build_country_proposal_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    treasury_acct: str,
+    operating_acct: str,
+    reserve_acct: str,
+    tenant: str,
+    mtls_fp: str,
+    jwt_token: str,
+    lick_vault: str,
+    lick_treasury: str,
+    uetr: str,
+    filepath: str,
+) -> str:
+    """Coffee-table atlas quality country-specific sovereign proposal — tailored to nation."""
+    s = _atlas_styles()
+    doc = SimpleDocTemplate(
+        filepath, pagesize=A4,
+        rightMargin=1.5 * cm, leftMargin=1.5 * cm,
+        topMargin=1.5 * cm, bottomMargin=1.5 * cm,
+    )
+    el: list = []
+    country = nation["name"]
+    iso2 = nation["iso2"]
+    iso3 = nation["iso3"]
+    central_bank = nation["central_bank"]
+    currency = nation["currency"]
+    grant_usd = nation["grant_usd"]
+    grant_local = nation["grant_local"]
+    population = nation.get("population", "N/A")
+    gdp = nation.get("gdp_usd", None)
+    gdp_str = f"${gdp / 1e9:,.1f}B USD" if gdp else "N/A"
+    region = nation.get("region", "Global")
+    date_str = _utcnow_fmt()
+    seal = _seal_hash(f"PROPOSAL-{vault_id}-{iso2}-{_utcnow()}")
+    W = 508
+
+    # === COVER ===
+    el.append(Table(
+        [[Paragraph("KORENATION", s["display"])],
+         [Paragraph(f"SOVEREIGN PROPOSAL FOR {country.upper()}", s["display_gold"])],
+         [Spacer(1, 10)],
+         [_atlas_rule(_ATLAS_GOLD, 3)],
+         [Spacer(1, 6)],
+         [Paragraph(
+             f"A tailored sovereign financial partnership proposal prepared exclusively for "
+             f"<b>{country}</b> ({iso3}) · {region}",
+             s["body_light"],
+         )],
+         [Spacer(1, 10)],
+         [_atlas_kpi_row(
+             [
+                 (f"${grant_usd / 1e9:,.0f}B", "SOVEREIGN GRANT", "USD"),
+                 (f"{currency}", "CURRENCY", iso3),
+                 (gdp_str, "GDP", "Reference"),
+                 (f"{population:,}" if isinstance(population, int) else str(population), "POPULATION", "People"),
+             ],
+             [W / 4] * 4, s,
+         )],
+         [Spacer(1, 10)],
+         [_atlas_rule(_ATLAS_GOLD, 2)],
+         [Paragraph(f"STRICTLY CONFIDENTIAL · {date_str} · VAULT {vault_id}", s["caption"])],
+        ],
+        colWidths=[W],
+        style=TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), _ATLAS_NAVY),
+            ("TOPPADDING", (0, 0), (-1, -1), 12),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ("LEFTPADDING", (0, 0), (-1, -1), 20),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 20),
+        ])
+    ))
+    el.append(PageBreak())
+
+    # === SECTION 1: COUNTRY PROFILE ===
+    el.append(Paragraph(f"1. {country.upper()} — SOVEREIGN PROFILE", s["section_gold"]))
+    el.append(_atlas_rule(_ATLAS_GOLD))
+    profile_data = [
+        ["Country", country],
+        ["ISO Code", f"{iso2} / {iso3}"],
+        ["Central Bank", central_bank],
+        ["Currency", currency],
+        ["GDP", gdp_str],
+        ["Population", f"{population:,}" if isinstance(population, int) else str(population)],
+        ["Region", region],
+        ["Sovereign Grant (USD)", f"${grant_usd:,.2f}"],
+        ["Sovereign Grant (Local)", f"{currency} {grant_local:,.2f}"],
+        ["Vault ID", vault_id],
+        ["Tenant ID", tenant],
+    ]
+    el.append(_atlas_feature_table(profile_data, [180, W - 180], s))
+    el.append(Spacer(1, 10))
+
+    # === SECTION 2: STRATEGIC RATIONALE ===
+    el.append(Paragraph(f"2. STRATEGIC RATIONALE FOR {country.upper()}", s["section_gold"]))
+    el.append(_atlas_rule(_ATLAS_GOLD))
+    el.append(Paragraph(
+        f"This proposal has been prepared specifically for <b>{country}</b> based on a detailed "
+        f"analysis of the nation's economic profile, banking infrastructure, regional payment "
+        f"corridors, and strategic positioning within the {region} economic zone. KoreNation "
+        f"has identified {country} as a high-priority sovereign member whose participation in "
+        f"the KoreNet global rail will deliver significant economic benefit to its people and "
+        f"materially strengthen the stability of {region} cross-border settlement.",
+        s["body"],
+    ))
+    el.append(Spacer(1, 8))
+    el.append(Paragraph(
+        f"The <b>{central_bank}</b> is positioned as the central integration node for {country}. "
+        f"Upon activation, the {central_bank} will gain direct access to: real-time SWIFT MT/MX "
+        f"message processing, ISO 20022-compliant settlement, RTGS integration, PAPSS participation "
+        f"(where applicable), and all major global payment corridors. The sovereign grant of "
+        f"<b>${grant_usd:,.0f} USD</b> will be allocated to national development priorities as "
+        f"determined by the government of {country}.",
+        s["body"],
+    ))
+    el.append(Spacer(1, 10))
+
+    # === SECTION 3: WHAT WE OFFER ===
+    el.append(Paragraph("3. WHAT KORENATION OFFERS TO " + country.upper(), s["section_gold"]))
+    el.append(_atlas_rule(_ATLAS_GOLD))
+    offer_data = [
+        ["Offering", "Description", "Value"],
+        ["Sovereign Development Grant",
+         f"Non-repayable grant pre-provisioned in vault {vault_id}",
+         f"${grant_usd / 1e9:,.0f}B USD"],
+        ["Global Rail Access",
+         "SWIFT, RTGS, PAPSS, Fedwire, TARGET2, SEPA, CHAPS",
+         "FULL ACCESS"],
+        ["Dedicated Vault",
+         f"Sovereign vault {vault_id} — 99.99% SLA",
+         "IMMEDIATE"],
+        ["Treasury Accounts",
+         f"Treasury ({treasury_acct[:16]}...), Operating, Reserve",
+         "3 ACCOUNTS"],
+        ["mTLS Certificate",
+         f"Sovereign-grade TLS cert, fingerprint: {mtls_fp[:20]}...",
+         "ISSUED"],
+        ["JWT Authentication",
+         "Sovereign JWT token with 10-year validity",
+         "ISSUED"],
+        ["Portal Access",
+         f"Vault, Tenant, User, Swagger — full stack",
+         "IMMEDIATE"],
+        ["Onboarding Support",
+         "Dedicated 30-day onboarding with KoreNation ops team",
+         "INCLUDED"],
+        ["Founding Partner Status",
+         "Permanent tier — zero fees, priority access, recognition",
+         "LIFETIME"],
+        ["LICK Seal",
+         f"{lick_vault[:24]}...",
+         "IMMUTABLE"],
+    ]
+    el.append(_atlas_feature_table(offer_data, [160, 230, 118], s))
+    el.append(Spacer(1, 10))
+
+    # === SECTION 4: ECONOMIC IMPACT ===
+    el.append(Paragraph(f"4. ECONOMIC IMPACT FOR {country.upper()}", s["section_gold"]))
+    el.append(_atlas_rule(_ATLAS_GOLD))
+    impact_items = [
+        ("Sovereign Grant Injection",
+         f"A ${grant_usd:,.0f} USD ({currency} {grant_local:,.0f}) grant injection represents a "
+         f"direct boost to national development capacity without debt obligations."),
+        ("Reduced Correspondent Banking Costs",
+         "KoreNet eliminates correspondent bank mark-ups — reducing international payment costs "
+         "by an estimated 60-80% compared to traditional correspondent banking routes."),
+        ("Real-Time Settlement",
+         "Settlement finality in seconds rather than days — reducing counterparty risk and "
+         "freeing up working capital previously locked in settlement float."),
+        ("Financial Inclusion",
+         f"The KoreNet rail enables {country} to offer sovereign-backed payment services "
+         "to all citizens, including those in underserved communities, through a single "
+         "national infrastructure layer."),
+        ("Transparency and Anti-Corruption",
+         "Immutable, auditable transaction records at the sovereign level — permanently "
+         "reducing the risk of financial crime and increasing public trust in national institutions."),
+        ("Regional Leadership",
+         f"{country}'s participation in KoreNation establishes it as a regional leader in "
+         f"sovereign financial infrastructure — attracting institutional investment and "
+         f"strengthening its position in {region} economic diplomacy."),
+    ]
+    for title, body in impact_items:
+        el.append(Paragraph(f"<b>{title}</b>", s["section"]))
+        el.append(Paragraph(body, s["body"]))
+    el.append(Spacer(1, 10))
+
+    # === SECTION 5: IMPLEMENTATION ROADMAP ===
+    el.append(Paragraph(f"5. IMPLEMENTATION ROADMAP FOR {country.upper()}", s["section_gold"]))
+    el.append(_atlas_rule(_ATLAS_GOLD))
+    roadmap_data = [
+        ["Phase", "Timeline", "Deliverable", "Owner"],
+        ["Phase 1: Signature", "Day 0", "Execute Founding Partner Agreement", f"{country} + KoreNation"],
+        ["Phase 2: Onboarding", "Days 1-5", "Designate Treasury Rep · Submit KYC", f"{central_bank}"],
+        ["Phase 3: Credentials", "Days 3-7", "mTLS cert · JWT · API keys delivered", "KoreNation"],
+        ["Phase 4: Integration", "Days 7-20", "API integration · Portal access · Testing", "Joint"],
+        ["Phase 5: UAT", "Days 20-28", "User acceptance testing · Live test transactions", "Joint"],
+        ["Phase 6: Go-Live", "Day 30", "Full production activation · Grant live", "KoreNation"],
+        ["Phase 7: Steady State", "Day 31+", "24/7 ops support · Monthly reporting", "KoreNation"],
+    ]
+    el.append(_atlas_feature_table(roadmap_data, [85, 65, 210, 148], s))
+    el.append(Spacer(1, 10))
+
+    # === SECTION 6: VAULT & ACCOUNT DETAILS ===
+    el.append(Paragraph("6. VAULT AND ACCOUNT DETAILS", s["section_gold"]))
+    el.append(_atlas_rule(_ATLAS_GOLD))
+    el.append(_atlas_kpi_row(
+        [
+            (vault_id[:14] + "..", "VAULT ID", "Sovereign"),
+            (treasury_acct[:14] + "..", "TREASURY", "Account"),
+            (operating_acct[:14] + "..", "OPERATING", "Account"),
+            (reserve_acct[:14] + "..", "RESERVE", "Account"),
+        ],
+        [W / 4] * 4, s,
+    ))
+    el.append(Spacer(1, 8))
+    vault_data = [
+        ["Item", "Value"],
+        ["Vault ID", vault_id],
+        ["Treasury Account", treasury_acct],
+        ["Operating Account", operating_acct],
+        ["Reserve Account", reserve_acct],
+        ["Tenant ID", tenant],
+        ["mTLS Fingerprint", mtls_fp[:48] + "..."],
+        ["UETR Reference", uetr],
+        ["LICK Vault Seal", lick_vault],
+        ["LICK Treasury Seal", lick_treasury],
+        ["Vault Portal", f"{VAULT_URL}/{vault_id}"],
+        ["Tenant Portal", f"{TENANT_PORTAL}/{tenant}"],
+        ["API Docs", SWAGGER_URL],
+    ]
+    el.append(_atlas_feature_table(vault_data, [160, W - 160], s))
+    el.append(Spacer(1, 10))
+
+    # === CLOSING ===
+    el.append(Paragraph(
+        f"\"This proposal is a commitment — not a pitch. Your vault is ready. "
+        f"Your grant is sealed. Your infrastructure is live. We are waiting for you.\"",
+        s["pullquote"],
+    ))
+    el.append(_atlas_rule(_ATLAS_GOLD, 2))
+    el.append(Paragraph(
+        f"Bryan Wayne Maiden — CEO · Kore Collective Pty Ltd / KoreNation · "
+        f"{date_str} · Seal: {seal[:48]}...",
+        s["footer"],
+    ))
+    doc.build(el)
+    return filepath
+
+
+# ---------------------------------------------------------------------------
+# Complete Introduction Pack
+# ---------------------------------------------------------------------------
+
+def _build_intro_pack_pdf(
+    nation: Dict[str, Any],
+    vault_id: str,
+    treasury_acct: str,
+    tenant: str,
+    mtls_fp: str,
+    jwt_token: str,
+    filepath: str,
+) -> str:
+    """Complete Introduction & Onboarding Pack — the full KoreNation welcome for new sovereign members."""
+    s = _atlas_styles()
+    doc = SimpleDocTemplate(
+        filepath, pagesize=A4,
+        rightMargin=2 * cm, leftMargin=2 * cm,
+        topMargin=2 * cm, bottomMargin=2 * cm,
+    )
+    el: list = []
+    country = nation["name"]
+    iso2 = nation["iso2"]
+    iso3 = nation["iso3"]
+    central_bank = nation["central_bank"]
+    currency = nation["currency"]
+    grant_usd = nation["grant_usd"]
+    grant_local = nation["grant_local"]
+    date_str = _utcnow_fmt()
+    seal = _seal_hash(f"INTRO-{vault_id}-{iso2}-{_utcnow()}")
+    W = 471
+
+    el.append(_atlas_rule(_ATLAS_GOLD, 3))
+    el.append(Spacer(1, 8))
+    el.append(Paragraph("WELCOME TO KORENATION", s["display"]))
+    el.append(Paragraph(f"INTRODUCTION & ONBOARDING PACK — {country.upper()}", s["display_gold"]))
+    el.append(Spacer(1, 4))
+    el.append(_atlas_rule(_ATLAS_GOLD, 2))
+    el.append(Spacer(1, 10))
+
+    el.append(Paragraph(
+        f"Dear Sovereign Representative of {country},\n\n"
+        f"On behalf of the entire KoreNation team, we extend our warmest welcome. "
+        f"You are now part of a global sovereign financial network that spans every "
+        f"continent and kingdom on earth. Your nation's vault is active, your grant is sealed, "
+        f"and your infrastructure is ready. This pack will guide you through everything you "
+        f"need to know to make the most of your sovereign membership.",
+        s["body"],
+    ))
+    el.append(Spacer(1, 10))
+
+    el.append(Paragraph("WHAT IS KORENATION?", s["section_gold"]))
+    el.append(Paragraph(
+        "KoreNation is the world's first purpose-built sovereign financial infrastructure network. "
+        "We connect central banks, sovereign treasuries, and national institutions to the global "
+        "payment rail — providing real-time settlement, immutable transaction records, and "
+        "sovereign-grade security across all major payment corridors worldwide.",
+        s["body"],
+    ))
+    el.append(Spacer(1, 8))
+
+    el.append(Paragraph("YOUR SOVEREIGN MEMBERSHIP — AT A GLANCE", s["section_gold"]))
+    el.append(_atlas_kpi_row(
+        [
+            (f"${grant_usd / 1e9:,.0f}B", "YOUR GRANT", "USD"),
+            (f"{currency}", "CURRENCY", iso3),
+            (vault_id[:12] + "..", "VAULT ID", "Active"),
+            (tenant[:12] + "..", "TENANT ID", "Live"),
+        ],
+        [W / 4] * 4, s,
+    ))
+    el.append(Spacer(1, 8))
+
+    el.append(Paragraph("YOUR FIRST 30 DAYS", s["section_gold"]))
+    days = [
+        ("Day 1-3: Receive Your Credentials",
+         f"Your credentials pack (mTLS certificate, JWT token, API keys) will be delivered to your "
+         f"designated Sovereign Treasury Representative. Fingerprint: {mtls_fp[:32]}..."),
+        ("Day 3-7: Access Your Portals",
+         f"Login to your Vault Portal at {VAULT_URL}/{vault_id} and your Tenant Portal at "
+         f"{TENANT_PORTAL}/{tenant}. Explore the Swagger API docs at {SWAGGER_URL}."),
+        ("Day 7-14: Complete KYC/AML",
+         f"Submit identity verification and authority documents for all authorised signatories. "
+         f"Our compliance team will complete the review within 3 business days."),
+        ("Day 14-20: API Integration",
+         f"Work with your technical team and our integration specialists to connect your "
+         f"systems to the KoreNet API. Full SDK, documentation, and sandbox environment provided."),
+        ("Day 20-28: Test Transactions",
+         f"Run live test transactions through your vault to confirm end-to-end settlement. "
+         f"UETR references will be provided for each test payment."),
+        ("Day 30: Go Live",
+         f"Your vault is fully activated. The sovereign grant of ${grant_usd:,.0f} USD "
+         f"({currency} {grant_local:,.0f}) is confirmed in your treasury account {treasury_acct}."),
+    ]
+    for title, body in days:
+        el.append(Paragraph(f"<b>{title}</b>", s["section"]))
+        el.append(Paragraph(body, s["body"]))
+    el.append(Spacer(1, 10))
+
+    el.append(Paragraph("UNDERSTANDING YOUR PACK DOCUMENTS", s["section_gold"]))
+    docs_data = [
+        ["Document", "Purpose"],
+        ["Cover Letter", f"Formal introduction and welcome letter for {country}"],
+        ["Sovereign Binder", "Complete institutional reference document — all sections"],
+        ["Heads of State Briefing", "Presidential/Royal brief — summary for the Head of State"],
+        ["Term Sheet", "Commercial terms of the Sovereign Partnership Agreement"],
+        ["Charter", "Institutional charter — your sovereign membership rights"],
+        ["Manifesto", "KoreNation's declaration of sovereign financial freedom"],
+        ["Founding Statement", "Formal founding declaration for " + country],
+        ["Country Proposal", "Atlas-quality tailored proposal for " + country],
+        ["PACs008 Funds Confirmation", "ISO 20022 payment confirmation — proof of grant funding"],
+        ["Vault Certificate", "Sovereign vault certificate with credentials"],
+        ["Surety Bond", "KoreNation surety bond guaranteeing vault obligations"],
+        ["mTLS Certificate", "Sovereign-grade mutual TLS certificate for API access"],
+        ["Credentials & Portal Access", "Full credentials, tokens, and portal links"],
+        ["Swagger API Guide", "Developer guide to the KoreNet sovereign API"],
+        ["Nostro Reconciliation", "Treasury nostro account reconciliation statement"],
+        ["Portal Guide", "Step-by-step guide to your portals and vault"],
+        ["Vault Deposit Process", "How to deposit into and withdraw from your vault"],
+        ["Ops Runbooks", "Operational procedures for treasury and vault operations"],
+        ["Founding Partner Proposal", "Coffee-table atlas quality Founding Partner pitch"],
+        ["Intro Pack (this document)", "Complete onboarding guide — start here"],
+    ]
+    el.append(_atlas_feature_table(docs_data, [160, W - 160], s))
+    el.append(Spacer(1, 10))
+
+    el.append(Paragraph("KEY CONTACTS", s["section_gold"]))
+    contacts_data = [
+        ["Role", "Name / Details"],
+        ["CEO (Direct Line)", "Bryan Wayne Maiden — bryan@korecollective.co.za"],
+        ["Phone", "+27 73 855 5959 | +27 71 233 7311 (24/7)"],
+        ["Address", "70 Kruger St, President Park AH, Midrand, 1685, South Africa"],
+        ["Operations", "ops@korenation.korenet.cloud"],
+        ["Technical Support", "tech@korenation.korenet.cloud"],
+        ["Vault Portal", f"{VAULT_URL}/{vault_id}"],
+        ["Tenant Portal", f"{TENANT_PORTAL}/{tenant}"],
+        ["API Documentation", SWAGGER_URL],
+        ["Onboarding Portal", f"https://{KORENET_CLOUD}"],
+    ]
+    el.append(_atlas_feature_table(contacts_data, [160, W - 160], s))
+    el.append(Spacer(1, 10))
+
+    el.append(Paragraph("FREQUENTLY ASKED QUESTIONS", s["section_gold"]))
+    faqs = [
+        ("Is the sovereign grant really free?",
+         "Yes. The Sovereign Development Grant is non-repayable and unconditional. "
+         "It is not a loan. There are no hidden fees, no repayment obligations, and no strings attached."),
+        ("How long does activation take?",
+         "Full activation takes 30 days from signature. Your portal access is available immediately "
+         "upon receipt of credentials (Days 3-7)."),
+        ("What do I need to provide for KYC?",
+         "Government-issued identification and proof of authority for all authorised signatories. "
+         "Our compliance team will guide you through the process."),
+        ("Is my data secure?",
+         "All data is encrypted with mTLS, authenticated with JWT, and sealed with the LICK "
+         "cryptographic protocol. Your sovereign vault is zero-knowledge — only you and your "
+         "authorised representatives can access your data."),
+        ("What payment rails are available?",
+         "SWIFT MT/MX, RTGS, PAPSS, Fedwire, TARGET2, SEPA, CHAPS, and all major regional "
+         "payment corridors. New rails are added regularly."),
+        ("What is the LICK protocol?",
+         "LICK (Ledger Integrity & Cryptographic Key) is KoreNation's proprietary cryptographic "
+         "seal that ensures every vault operation is immutably recorded and cryptographically "
+         "verifiable. It is the backbone of sovereign-grade transaction integrity."),
+    ]
+    for q, a in faqs:
+        el.append(Paragraph(f"<b>Q: {q}</b>", s["section"]))
+        el.append(Paragraph(f"A: {a}", s["body"]))
+    el.append(Spacer(1, 10))
+
+    el.append(Paragraph(
+        f"\"Welcome to KoreNation, {country}. Your sovereignty is our mission. "
+        "Your financial freedom is our purpose. Let's build the future together.\"",
+        s["pullquote"],
+    ))
+    el.append(_atlas_rule(_ATLAS_GOLD, 2))
+    el.append(Paragraph(
+        f"KoreNation Introduction Pack · {country} ({iso3}) · {date_str} · Seal: {seal[:48]}...",
+        s["footer"],
+    ))
     doc.build(el)
     return filepath
 
@@ -3664,6 +4797,7 @@ def _build_founding_partner_proposal_pdf(
 # ---------------------------------------------------------------------------
 # Main generator class
 # ---------------------------------------------------------------------------
+
 
 
 class GlobalSovereignBinderGenerator:
@@ -3809,6 +4943,50 @@ class GlobalSovereignBinderGenerator:
             os.path.join(zip_staging, f"12_Founding_Partner_Proposal_{safe}.pdf"),
         )
 
+        # 13 — Heads of State Briefing Pack
+        _build_heads_of_state_briefing_pdf(
+            nation, vault_id, treasury_acct, tenant, lick_vault, uetr,
+            os.path.join(zip_staging, f"13_Heads_of_State_Briefing_{safe}.pdf"),
+        )
+
+        # 14 — Term Sheet
+        _build_term_sheet_pdf(
+            nation, vault_id, treasury_acct, operating_acct, reserve_acct,
+            tenant, lick_vault, lick_treasury, uetr,
+            os.path.join(zip_staging, f"14_Term_Sheet_{safe}.pdf"),
+        )
+
+        # 15 — Charter
+        _build_charter_pdf(
+            nation, vault_id, treasury_acct, tenant, lick_vault,
+            os.path.join(zip_staging, f"15_Charter_{safe}.pdf"),
+        )
+
+        # 16 — Manifesto
+        _build_manifesto_pdf(
+            nation, vault_id,
+            os.path.join(zip_staging, f"16_Manifesto_{safe}.pdf"),
+        )
+
+        # 17 — Founding Statement
+        _build_founding_statement_pdf(
+            nation, vault_id, treasury_acct, tenant, lick_vault,
+            os.path.join(zip_staging, f"17_Founding_Statement_{safe}.pdf"),
+        )
+
+        # 18 — Country Proposal (atlas/coffee-table quality, country-specific)
+        _build_country_proposal_pdf(
+            nation, vault_id, treasury_acct, operating_acct, reserve_acct,
+            tenant, mtls_fp, jwt_token, lick_vault, lick_treasury, uetr,
+            os.path.join(zip_staging, f"18_Country_Proposal_{safe}.pdf"),
+        )
+
+        # 19 — Complete Introduction Pack
+        _build_intro_pack_pdf(
+            nation, vault_id, treasury_acct, tenant, mtls_fp, jwt_token,
+            os.path.join(zip_staging, f"19_Intro_Pack_{safe}.pdf"),
+        )
+
         # Credentials JSON
         creds = _build_credential_json(
             nation,
@@ -3866,6 +5044,14 @@ Generated: {_utcnow()}
         with open(os.path.join(zip_staging, "README.md"), "w") as f:
             f.write(readme)
 
+        # Copy binder to country_dir so it's accessible outside the ZIP
+        binder_copy_path = os.path.join(
+            country_dir, f"01_Sovereign_Binder_{safe}.pdf"
+        )
+        import shutil as _shutil
+        if os.path.exists(binder_path):
+            _shutil.copy2(binder_path, binder_copy_path)
+
         # Create ZIP
         zip_name = f"KoreNation_Welcome_Pack_{safe}.zip"
         zip_path = os.path.join(country_dir, zip_name)
@@ -3886,6 +5072,7 @@ Generated: {_utcnow()}
             "iso2": iso2,
             "region": region,
             "cover_letter": cover_path,
+            "binder_copy": binder_copy_path if os.path.exists(binder_copy_path) else None,
             "welcome_pack_zip": zip_path,
             "grant_usd": nation["grant_usd"],
             "grant_local": nation["grant_local"],
@@ -3895,77 +5082,205 @@ Generated: {_utcnow()}
         }
 
     def generate_institution_pack(self, inst: Dict[str, Any]) -> Dict[str, Any]:
-        """Generate an institutional welcome pack for a key global institution."""
+        """Generate a full 19-document sovereign pack for a key global institution."""
         safe = self._safe_name(inst["name"])
         inst_dir = os.path.join(self.output_dir, "Key_Institutions", safe)
         os.makedirs(inst_dir, exist_ok=True)
 
-        styles = _get_styles()
-        pdf_path = os.path.join(inst_dir, f"KoreNation_Institutional_Pack_{safe}.pdf")
-        doc = SimpleDocTemplate(
-            pdf_path,
-            pagesize=A4,
-            rightMargin=2 * cm,
-            leftMargin=2 * cm,
-            topMargin=2 * cm,
-            bottomMargin=2 * cm,
-        )
-        elements: list = []
+        # Build a nation-compatible dict from institution fields so all
+        # existing _build_*_pdf functions work without modification
+        grant_usd = inst.get("grant_usd", 50_000_000_000.00)
+        currency = inst.get("currency", "USD")
+        fx_rate = inst.get("fx_rate", 1.0)
+        grant_local = grant_usd * fx_rate
 
-        _add_branded_header(
-            elements,
-            f"INSTITUTIONAL PARTNERSHIP PACK",
-            f"{inst['name']} ({inst.get('abbr', '')})",
-            styles,
+        nation = {
+            "name": inst["name"],
+            "iso2": inst.get("abbr", "INT")[:2].upper(),
+            "iso3": inst.get("abbr", "INT")[:3].upper(),
+            "central_bank": inst["name"],
+            "currency": currency,
+            "grant_usd": grant_usd,
+            "grant_local": grant_local,
+            "fx_rate": fx_rate,
+            "population": "N/A",
+            "gdp_usd": None,
+            "region": inst.get("type", "Global Institution"),
+        }
+
+        # Generate credentials
+        vault_id = _vault_id()
+        treasury_acct = _account_id()
+        operating_acct = _account_id()
+        reserve_acct = _account_id()
+        tenant = _tenant_id(nation["iso2"])
+        mtls_fp = _seal_hash(f"mTLS-{nation['iso2']}-{vault_id}-{_utcnow()}")
+        jwt_token = _jwt_placeholder(nation["iso2"], tenant)
+        lick_vault = _lick_sig(f"VAULT-{vault_id}-{nation['iso2']}-{grant_usd}")
+        lick_treasury = _lick_sig(f"TREASURY-{treasury_acct}-{nation['iso2']}-{grant_usd}")
+        uetr = (uuid.uuid4().hex + uuid.uuid4().hex[:4])[:36]
+
+        # 1. Cover letter (outside ZIP)
+        cover_path = os.path.join(inst_dir, f"COVER_LETTER_{safe.upper()}.pdf")
+        _build_cover_letter_pdf(nation, cover_path)
+
+        # 2. Build all 19 documents in staging
+        zip_staging = os.path.join(inst_dir, "_staging")
+        os.makedirs(zip_staging, exist_ok=True)
+
+        _build_sovereign_binder_pdf(
+            nation, vault_id, treasury_acct, operating_acct, reserve_acct,
+            tenant, mtls_fp, jwt_token, lick_vault, lick_treasury, uetr,
+            os.path.join(zip_staging, f"01_Institutional_Binder_{safe}.pdf"),
+        )
+        _build_pacs008_pdf(
+            nation, vault_id, treasury_acct, uetr, lick_vault,
+            os.path.join(zip_staging, f"02_PACs008_Funds_Confirmation_{safe}.pdf"),
+        )
+        _build_vault_certificate_pdf(
+            nation, vault_id, treasury_acct, operating_acct, reserve_acct,
+            tenant, lick_vault, lick_treasury,
+            os.path.join(zip_staging, f"03_Vault_Certificate_{safe}.pdf"),
+        )
+        _build_surety_bond_pdf(
+            nation, vault_id, lick_vault,
+            os.path.join(zip_staging, f"04_Surety_Bond_{safe}.pdf"),
+        )
+        _build_mtls_certificate_pdf(
+            nation, vault_id, tenant, mtls_fp,
+            os.path.join(zip_staging, f"05_mTLS_Certificate_{safe}.pdf"),
+        )
+        _build_credentials_access_pdf(
+            nation, vault_id, treasury_acct, operating_acct, reserve_acct,
+            tenant, mtls_fp, jwt_token, lick_vault, lick_treasury,
+            os.path.join(zip_staging, f"06_Credentials_Portal_Access_{safe}.pdf"),
+        )
+        _build_swagger_docs_pdf(
+            nation, vault_id, tenant,
+            os.path.join(zip_staging, f"07_Swagger_API_Guide_{safe}.pdf"),
+        )
+        _build_nostro_reconciliation_pdf(
+            nation, vault_id, treasury_acct, uetr, lick_treasury,
+            os.path.join(zip_staging, f"08_Nostro_Reconciliation_{safe}.pdf"),
+        )
+        _build_portal_guide_pdf(
+            nation, vault_id, tenant,
+            os.path.join(zip_staging, f"09_Portal_Guide_{safe}.pdf"),
+        )
+        _build_vault_deposit_process_pdf(
+            nation, vault_id, tenant,
+            os.path.join(zip_staging, f"10_Vault_Deposit_Process_{safe}.pdf"),
+        )
+        _build_ops_runbooks_pdf(
+            nation, vault_id, tenant, mtls_fp,
+            os.path.join(zip_staging, f"11_Ops_Runbooks_{safe}.pdf"),
+        )
+        _build_founding_partner_proposal_pdf(
+            nation, vault_id, treasury_acct, tenant, mtls_fp, jwt_token, lick_vault,
+            os.path.join(zip_staging, f"12_Founding_Partner_Proposal_{safe}.pdf"),
+        )
+        _build_heads_of_state_briefing_pdf(
+            nation, vault_id, treasury_acct, tenant, lick_vault, uetr,
+            os.path.join(zip_staging, f"13_Institutional_Leadership_Briefing_{safe}.pdf"),
+        )
+        _build_term_sheet_pdf(
+            nation, vault_id, treasury_acct, operating_acct, reserve_acct,
+            tenant, lick_vault, lick_treasury, uetr,
+            os.path.join(zip_staging, f"14_Term_Sheet_{safe}.pdf"),
+        )
+        _build_charter_pdf(
+            nation, vault_id, treasury_acct, tenant, lick_vault,
+            os.path.join(zip_staging, f"15_Charter_{safe}.pdf"),
+        )
+        _build_manifesto_pdf(
+            nation, vault_id,
+            os.path.join(zip_staging, f"16_Manifesto_{safe}.pdf"),
+        )
+        _build_founding_statement_pdf(
+            nation, vault_id, treasury_acct, tenant, lick_vault,
+            os.path.join(zip_staging, f"17_Founding_Statement_{safe}.pdf"),
+        )
+        _build_country_proposal_pdf(
+            nation, vault_id, treasury_acct, operating_acct, reserve_acct,
+            tenant, mtls_fp, jwt_token, lick_vault, lick_treasury, uetr,
+            os.path.join(zip_staging, f"18_Institutional_Proposal_{safe}.pdf"),
+        )
+        _build_intro_pack_pdf(
+            nation, vault_id, treasury_acct, tenant, mtls_fp, jwt_token,
+            os.path.join(zip_staging, f"19_Intro_Pack_{safe}.pdf"),
         )
 
-        inst_data = [
-            ["Field", "Value"],
-            ["Institution", inst["name"]],
-            ["Abbreviation", inst.get("abbr", "N/A")],
-            ["Headquarters", inst.get("hq", "N/A")],
-            ["Type", inst.get("type", "N/A")],
-            ["KoreNet Integration", "AVAILABLE"],
-            ["Rail Access", "SWIFT, RTGS, TARGET2, Fedwire, PAPSS"],
-            ["API Access", SWAGGER_URL],
-        ]
-        _add_table(elements, inst_data, col_widths=[130, 370])
+        # Copy binder for consolidated ZIP
+        binder_copy_path = os.path.join(inst_dir, f"01_Institutional_Binder_{safe}.pdf")
+        import shutil as _sh
+        src = os.path.join(zip_staging, f"01_Institutional_Binder_{safe}.pdf")
+        if os.path.exists(src):
+            _sh.copy2(src, binder_copy_path)
 
-        elements.append(
-            Paragraph(
-                f"KoreNation extends a formal invitation to <b>{inst['name']}</b> "
-                f"to join our sovereign financial infrastructure network. As a "
-                f"{inst.get('type', 'global')} institution, your participation "
-                f"strengthens the global settlement ecosystem and provides your "
-                f"stakeholders with access to sovereign-grade treasury services, "
-                f"real-time settlement, and immutable transaction records.",
-                styles["body"],
-            )
+        # Credentials JSON
+        creds = _build_credential_json(
+            nation, vault_id, treasury_acct, operating_acct, reserve_acct,
+            tenant, mtls_fp, jwt_token, lick_vault, lick_treasury, uetr,
         )
-        elements.append(Spacer(1, 8))
-        elements.append(
-            Paragraph(
-                "We invite you to access our infrastructure at "
-                f"https://{KORENET_DOMAIN} and contact our team to begin "
-                "institutional onboarding.",
-                styles["body"],
-            )
-        )
-        elements.append(Spacer(1, 12))
-        elements.append(Paragraph("Bryan Wayne Maiden", styles["body"]))
-        elements.append(
-            Paragraph("CEO, Kore Collective Pty Ltd | KoreNation", styles["small"])
-        )
+        with open(os.path.join(zip_staging, "credentials.json"), "w") as f:
+            json.dump(creds, f, indent=2)
 
-        seal = _seal_hash(f"INST-{inst.get('abbr', safe)}-{_utcnow()}")
-        _add_seal(elements, seal, styles)
+        qr_data = _make_qr_bytes(f"{VAULT_URL}/{vault_id}")
+        if qr_data:
+            with open(os.path.join(zip_staging, "vault_qr_code.png"), "wb") as f:
+                f.write(qr_data)
 
-        doc.build(elements)
+        readme = f"""# KoreNation Institutional Welcome Pack — {inst['name']} ({inst.get('abbr', '')})
+
+## Partnership Grant: ${grant_usd:,.0f} USD ({currency} {grant_local:,.0f})
+
+### Quick Start
+1. Visit https://{KORENET_CLOUD} to begin onboarding
+2. Install your mTLS certificate (see credentials.json)
+3. Access your vault at {VAULT_URL}/{vault_id}
+
+### Portals
+- Vault Portal: {VAULT_URL}/{vault_id}
+- Tenant Portal: {TENANT_PORTAL}/{tenant}
+- API Documentation: {SWAGGER_URL}
+
+### Institution
+- Name: {inst['name']}
+- Type: {inst.get('type', 'N/A')}
+- HQ: {inst.get('hq', 'N/A')}
+- Vault ID: {vault_id}
+- Tenant ID: {tenant}
+
+Generated: {_utcnow()}
+"""
+        with open(os.path.join(zip_staging, "README.md"), "w") as f:
+            f.write(readme)
+
+        # Create ZIP
+        zip_name = f"KoreNation_Institutional_Pack_{safe}.zip"
+        zip_path = os.path.join(inst_dir, zip_name)
+        with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+            for root, _dirs, files in os.walk(zip_staging):
+                for fname in files:
+                    fpath = os.path.join(root, fname)
+                    arcname = os.path.relpath(fpath, zip_staging)
+                    zf.write(fpath, arcname)
+
+        import shutil
+        shutil.rmtree(zip_staging, ignore_errors=True)
 
         return {
             "institution": inst["name"],
+            "abbr": inst.get("abbr", ""),
             "type": inst.get("type", ""),
-            "file": pdf_path,
+            "cover_letter": cover_path,
+            "binder_copy": binder_copy_path if os.path.exists(binder_copy_path) else None,
+            "welcome_pack_zip": zip_path,
+            "grant_usd": grant_usd,
+            "grant_local": grant_local,
+            "currency": currency,
+            "vault_id": vault_id,
+            "tenant_id": tenant,
         }
 
     def generate_all(self) -> Dict[str, Any]:
@@ -4001,6 +5316,8 @@ Generated: {_utcnow()}
                 inst_errors.append({"institution": inst["name"], "error": str(e)})
 
         # Master manifest
+        total_country_grant = sum(g["grant_usd"] for g in generated_countries)
+        total_inst_grant = sum(g.get("grant_usd", 0) for g in generated_institutions)
         manifest = {
             "title": "KoreNation Global Sovereign Binder — Master Manifest",
             "generated_at": _utcnow(),
@@ -4009,7 +5326,15 @@ Generated: {_utcnow()}
             "country_errors": len(country_errors),
             "institution_errors": len(inst_errors),
             "regions": {},
-            "institutions": [g["institution"] for g in generated_institutions],
+            "institutions": [
+                {
+                    "institution": g["institution"],
+                    "abbr": g.get("abbr", ""),
+                    "grant_usd": g.get("grant_usd", 0),
+                    "currency": g.get("currency", "USD"),
+                }
+                for g in generated_institutions
+            ],
             "grant_summary": {
                 "default_grant_usd": DEFAULT_GRANT_USD,
                 "overrides": {
@@ -4018,9 +5343,12 @@ Generated: {_utcnow()}
                     "NA": GRANT_OVERRIDES_USD.get("NA"),
                     "ZA_EUR": GRANT_OVERRIDES_EUR.get("ZA"),
                 },
-                "total_grant_usd": sum(g["grant_usd"] for g in generated_countries),
+                "total_country_grant_usd": total_country_grant,
+                "total_institution_grant_usd": total_inst_grant,
+                "total_grant_usd": total_country_grant + total_inst_grant,
             },
         }
+
         for g in generated_countries:
             region = g["region"]
             if region not in manifest["regions"]:
@@ -4041,6 +5369,40 @@ Generated: {_utcnow()}
         with open(manifest_path, "w") as f:
             json.dump(manifest, f, indent=2, default=str)
 
+        # Build consolidated ZIP: all cover letters + sovereign binders (countries + institutions)
+        consolidated_zip_path = os.path.join(
+            self.output_dir, "GLOBAL_COVER_LETTERS_AND_BINDERS.zip"
+        )
+        with zipfile.ZipFile(consolidated_zip_path, "w", zipfile.ZIP_DEFLATED) as czf:
+            for g in generated_countries:
+                region_safe = self._safe_name(g["region"])
+                country_safe = self._safe_name(g["country"])
+                arc_prefix = f"{region_safe}/{country_safe}"
+
+                # Cover letter
+                cl = g.get("cover_letter")
+                if cl and os.path.exists(cl):
+                    czf.write(cl, f"{arc_prefix}/COVER_LETTER_{country_safe.upper()}.pdf")
+
+                # Sovereign binder copy
+                bc = g.get("binder_copy")
+                if bc and os.path.exists(bc):
+                    czf.write(bc, f"{arc_prefix}/01_Sovereign_Binder_{country_safe}.pdf")
+
+            for g in generated_institutions:
+                inst_safe = self._safe_name(g["institution"])
+                arc_prefix = f"Key_Institutions/{inst_safe}"
+
+                # Cover letter
+                cl = g.get("cover_letter")
+                if cl and os.path.exists(cl):
+                    czf.write(cl, f"{arc_prefix}/COVER_LETTER_{inst_safe.upper()}.pdf")
+
+                # Institutional binder copy
+                bc = g.get("binder_copy")
+                if bc and os.path.exists(bc):
+                    czf.write(bc, f"{arc_prefix}/01_Institutional_Binder_{inst_safe}.pdf")
+
         self._generated = generated_countries
         self._errors = country_errors
 
@@ -4051,7 +5413,10 @@ Generated: {_utcnow()}
             "institution_errors": len(inst_errors),
             "error_details": country_errors + inst_errors,
             "manifest": manifest_path,
+            "consolidated_zip": consolidated_zip_path,
             "output_dir": self.output_dir,
-            "total_grant_usd": manifest["grant_summary"]["total_grant_usd"],
+            "total_country_grant_usd": total_country_grant,
+            "total_institution_grant_usd": total_inst_grant,
+            "total_grant_usd": total_country_grant + total_inst_grant,
             "generated_at": _utcnow(),
         }

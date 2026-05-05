@@ -1,4 +1,4 @@
-"""
+﻿"""
 KoreNet Master Infinity Omega Activator
 
 The supreme activation orchestrator — imports ALL sovereign systems and
@@ -72,7 +72,7 @@ except ImportError as _mioa_import_err:
                 _b_m.add(_D_m(_pl_m))
                 _c_m.send_batch(_b_m)
         except Exception:
-            pass
+            pass  # Absolute last-resort EH emit — cannot log further here
 
     def _eb_publish(topic: str, payload: dict) -> None:
         logger.error(

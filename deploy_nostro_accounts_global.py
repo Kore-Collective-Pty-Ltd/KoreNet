@@ -172,19 +172,22 @@ def _canonicalize(payload: dict) -> str:
     return raw
 
 
+_CERT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "certs", "superadmin")
+_SUPERADMIN_CERT = os.path.join(_CERT_DIR, "superadmin.crt.pem")
+_SUPERADMIN_KEY  = os.path.join(_CERT_DIR, "superadmin.key.pem")
+
+
 def _get_session() -> requests.Session:
     session = requests.Session()
     retry = Retry(total=3, backoff_factor=2, status_forcelist=[429, 502, 503, 504])
     session.mount("https://", HTTPAdapter(max_retries=retry))
-    session.verify = False  # TLS verified by LICK layer; re-enable when CA bundle available
-    return session
-
-
-
-    session = requests.Session()
-    retry = Retry(total=3, backoff_factor=2, status_forcelist=[429, 502, 503, 504])
-    session.mount("https://", HTTPAdapter(max_retries=retry))
-    session.verify = False  # TLS verified by LICK layer; re-enable when CA bundle available
+    session.verify = False  # server-side TLS verified via LICK; re-enable when CA bundle available
+    # mTLS superadmin cert: only attach when nginx ingress CA bundle includes our cert
+    # (nginx rejects self-signed certs not in ssl_client_certificate bundle with HTTP 400)
+    # ZeroTrust bypass active via DisabledUntil env var until cert is properly provisioned.
+    # cert_env = os.environ.get("KORENET_SUPERADMIN_MTLS_CERT", "")
+    # if cert_env == "1" and os.path.exists(_SUPERADMIN_CERT) and os.path.exists(_SUPERADMIN_KEY):
+    #     session.cert = (_SUPERADMIN_CERT, _SUPERADMIN_KEY)
     return session
 
 
@@ -214,27 +217,31 @@ def _register_account(
     Register a single account via the KoreNet API.
     FAILGATE: raises RuntimeError on any non-2xx response.
     """
-    endpoint = f"{API_BASE_URL}/api/vault/register-nostro-account"
+    vault_id = account["vault_id"]
+    endpoint = f"{API_BASE_URL}/api/institutional/vaults/{vault_id}/nostro/assign"
+
+    # Derive jurisdiction: SA accounts have sarb_licensed=True; international derive from currency/swift
+    if account.get("sarb_licensed"):
+        jurisdiction = "ZA"
+    else:
+        swift = account.get("swift_code", "")
+        jurisdiction = swift[4:6].upper() if len(swift) >= 6 else "INTL"
 
     payload = {
-        "accountKey": account_key,
-        "accountCategory": account_category,
-        "vaultId": account["vault_id"],
-        "accountNumber": account["account_number"],
-        "accountHolder": account["account_holder"],
-        "accountType": account["account_type"],
+        "vaultId": vault_id,
         "bankName": account["bank_name"],
         "swiftCode": account["swift_code"],
+        "accountNumber": account["account_number"],
         "currency": account["currency"],
-        "balance": account["balance"],
-        "creditLine": account["credit_line"],
-        "status": account["status"],
-        "useFor": account.get("use_for", []),
-        "priority": account.get("priority", 9),
-        "sarb_licensed": account.get("sarb_licensed", False),
-        "registration": account.get("registration", ""),
-        "deployRunId": DEPLOY_RUN_ID,
-        "deployTimestamp": datetime.now(timezone.utc).isoformat(),
+        "jurisdiction": jurisdiction,
+        "initialBalance": account.get("balance", 0.0),
+        "minimumBalance": 0.0,
+        "maximumBalance": account.get("credit_line", 0.0),
+        "authorizedSigners": ["nostro-deploy@korenet.vip"],
+        "intermediaryBank": account.get("citibank_correspondent", ""),
+        "intermediarySwift": account.get("correspondent_account", ""),
+        "enableAutoReconciliation": True,
+        "enableRealTimeSettlement": True,
     }
 
     if dry_run:
@@ -268,11 +275,11 @@ def _register_account(
         DEPLOYED.append({
             "key": account_key,
             "category": account_category,
-            "vault_id": account["vault_id"],
+            "vault_id": vault_id,
             "account_number": account["account_number"],
             "currency": account["currency"],
             "bank_name": account["bank_name"],
-            "api_id": result.get("id") or result.get("accountId"),
+            "api_id": result.get("nostroAccountId") or result.get("id"),
             "registered_at": datetime.now(timezone.utc).isoformat(),
         })
     logger.info(f"  ✓ {account_key} registered successfully")

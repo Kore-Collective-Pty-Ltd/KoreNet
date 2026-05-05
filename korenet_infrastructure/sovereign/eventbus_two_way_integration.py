@@ -1,4 +1,4 @@
-"""EventBus Two-Way Integration Hub — v7.7.7.
+﻿"""EventBus Two-Way Integration Hub — v7.7.7.
 
 Comprehensive two-way EventBus integration that wires ALL sovereign
 components bidirectionally:
@@ -90,7 +90,7 @@ except ImportError as _import_err:
                 _b0.add(_D0(_pl0))
                 _c0.send_batch(_b0)
         except Exception:
-            pass
+            pass  # Absolute last-resort EH emit — cannot log further here
 
     def _eb_publish(topic: str, payload: dict) -> None:
         logger.error(

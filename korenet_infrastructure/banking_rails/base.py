@@ -466,10 +466,28 @@ class BankingRailConnector(ABC):
         key = (
             _os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
             or _os.environ.get("KORE_LICK_HMAC_KEY")
-            or _os.environ.get("LICK_HMAC_SECRET", "")
+            or _os.environ.get("LICK_HMAC_SECRET")
         )
         if not key:
-            return ""
+            logger.critical(
+                "FAIL-GATE [BankingRailConnector._lick_sign]: no LICK HMAC key in env "
+                "(UNIVERSAL_LICK_HMAC_KEY / KORE_LICK_HMAC_KEY / LICK_HMAC_SECRET unset). "
+                "Routing LICK_KEY_MISSING to Event Hub."
+            )
+            try:
+                _conn = _os.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
+                _hub = _os.environ.get("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
+                if _conn:
+                    from azure.eventhub import EventHubProducerClient as _EHP, EventData as _EHD  # type: ignore
+                    _pl = _json.dumps({"event_type": "LICK_KEY_MISSING", "severity": "CRITICAL", "source": "BankingRailConnector._lick_sign", "bank": self._bank_name}).encode()
+                    with _EHP.from_connection_string(_conn, eventhub_name=_hub) as _ehc:
+                        _b = _ehc.create_batch(); _b.add(_EHD(_pl)); _ehc.send_batch(_b)
+            except Exception:
+                pass  # Absolute last-resort EH emit
+            raise RuntimeError(
+                f"BankingRailConnector._lick_sign ({self._bank_name}): LICK HMAC key not configured. "
+                "Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY."
+            )
         sorted_body = _json.dumps(payload, sort_keys=True, separators=(",", ":"))
         return _hmac.new(key.encode(), sorted_body.encode(), "sha256").hexdigest()
 
