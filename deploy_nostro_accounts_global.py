@@ -48,12 +48,25 @@ from urllib3.util.retry import Retry
 # ---------------------------------------------------------------------------
 try:
     from nostro_settlement_routing import (
+        ALL_ACCOUNTS_GLOBAL,
         ALL_INTERNATIONAL_NOSTRO,
+        ALL_INTERNATIONAL_VOSTRO,
+        ALL_CORRESPONDENT_ACCOUNTS,
+        ALL_TREASURY_SUBACCOUNTS,
+        ALL_OPERATIONAL_ACCOUNTS,
+        ALL_SETTLEMENT_ACCOUNTS,
+        ALL_RAIL_TOGGLES,
         ALL_SA_ACCOUNTS,
+        CORRESPONDENT_ACCOUNTS,
         INTERNATIONAL_NOSTRO_ACCOUNTS,
+        INTERNATIONAL_VOSTRO_ACCOUNTS,
+        OPERATIONAL_ACCOUNTS,
+        RAIL_TOGGLES,
         SA_NOSTRO_ACCOUNTS,
         SA_VOSTRO_ACCOUNTS,
+        SETTLEMENT_ACCOUNTS,
         SETTLEMENT_ROUTING,
+        TREASURY_SUBACCOUNTS,
     )
 except RuntimeError as e:
     print(f"\nFAILGATE TRIGGERED AT IMPORT: {e}\n", file=sys.stderr)
@@ -202,6 +215,31 @@ _abort_event = threading.Event()  # set on first failure; workers check before s
 
 
 # ---------------------------------------------------------------------------
+# Jurisdiction mapping: SWIFT country code → KoreNet supported jurisdiction
+# Supported: SARB, FATF, BASEL_III, OFAC, FCA, MAS, FINMA, BIS
+# ---------------------------------------------------------------------------
+_SWIFT_JURISDICTION_MAP: dict[str, str] = {
+    "ZA": "SARB",   # South Africa - SARB regulated
+    "US": "OFAC",   # United States - OFAC/Treasury
+    "GB": "FCA",    # United Kingdom - FCA regulated
+    "DE": "FATF",   # Germany - FATF member
+    "NL": "FATF",   # Netherlands - FATF member
+    "FR": "FATF",   # France - FATF member
+    "BE": "FATF",   # Belgium - FATF member
+    "ES": "FATF",   # Spain - FATF member
+    "IT": "FATF",   # Italy - FATF member
+    "AU": "FATF",   # Australia - FATF member
+    "HK": "FATF",   # Hong Kong - FATF member
+    "JP": "FATF",   # Japan - FATF member
+    "PH": "FATF",   # Philippines - FATF member
+    "SG": "MAS",    # Singapore - MAS regulated
+    "CH": "FINMA",  # Switzerland - FINMA regulated
+    "LI": "FINMA",  # Liechtenstein - FINMA aligned
+    "LU": "FATF",   # Luxembourg - FATF member
+}
+
+
+# ---------------------------------------------------------------------------
 # Core registration functions
 # ---------------------------------------------------------------------------
 
@@ -220,12 +258,15 @@ def _register_account(
     vault_id = account["vault_id"]
     endpoint = f"{API_BASE_URL}/api/institutional/vaults/{vault_id}/nostro/assign"
 
-    # Derive jurisdiction: SA accounts have sarb_licensed=True; international derive from currency/swift
+    # Derive jurisdiction: map SWIFT country code to KoreNet supported jurisdiction value.
+    # SA accounts have sarb_licensed=True → always SARB.
+    # International: extract country from SWIFT chars 4-5, map to supported jurisdiction code.
+    swift = account.get("swift_code", "")
+    swift_country = swift[4:6].upper() if len(swift) >= 6 else ""
     if account.get("sarb_licensed"):
-        jurisdiction = "ZA"
+        jurisdiction = "SARB"
     else:
-        swift = account.get("swift_code", "")
-        jurisdiction = swift[4:6].upper() if len(swift) >= 6 else "INTL"
+        jurisdiction = _SWIFT_JURISDICTION_MAP.get(swift_country, "FATF")
 
     payload = {
         "vaultId": vault_id,
@@ -238,8 +279,8 @@ def _register_account(
         "minimumBalance": 0.0,
         "maximumBalance": account.get("credit_line", 0.0),
         "authorizedSigners": ["nostro-deploy@korenet.vip"],
-        "intermediaryBank": account.get("citibank_correspondent", ""),
-        "intermediarySwift": account.get("correspondent_account", ""),
+        "intermediaryBank": account.get("bank_name", ""),
+        "intermediarySwift": account.get("citibank_correspondent", ""),
         "enableAutoReconciliation": True,
         "enableRealTimeSettlement": True,
     }
@@ -264,6 +305,27 @@ def _register_account(
 
     if resp.status_code not in (200, 201, 204):
         body = resp.text[:500]
+        # Idempotent skip: vault already has a nostro account assigned (HTTP 500 from service throw)
+        already_assigned = (
+            resp.status_code == 500
+            and any(phrase in body for phrase in ["already has a Nostro account", "already has a nostro account", "already has Nostro"])
+        )
+        if already_assigned:
+            logger.info(f"  → {account_key} already assigned — skipping (idempotent)")
+            with _state_lock:
+                DEPLOYED.append({
+                    "key": account_key,
+                    "category": account_category,
+                    "vault_id": vault_id,
+                    "account_number": account["account_number"],
+                    "currency": account["currency"],
+                    "bank_name": account["bank_name"],
+                    "api_id": None,
+                    "registered_at": datetime.now(timezone.utc).isoformat(),
+                    "skipped": True,
+                    "skip_reason": "already_assigned",
+                })
+            return
         _abort_event.set()
         raise RuntimeError(
             f"FAILGATE: Registration failed for {account_key} | "
@@ -391,11 +453,7 @@ def deploy_all(dry_run: bool = False, verbose: bool = False, workers: int = 1) -
             sys.exit(1)
     logger.info("  ✓ Environment variables present")
 
-    total_accounts = (
-        len(SA_NOSTRO_ACCOUNTS)
-        + len(SA_VOSTRO_ACCOUNTS)
-        + len(INTERNATIONAL_NOSTRO_ACCOUNTS)
-    )
+    total_accounts = len(ALL_ACCOUNTS_GLOBAL)
     logger.info(f"  ✓ Routing table validated: {len(SETTLEMENT_ROUTING)} routes, "
                 f"{total_accounts} accounts")
 
@@ -410,16 +468,26 @@ def deploy_all(dry_run: bool = False, verbose: bool = False, workers: int = 1) -
 
     # ── build unified account list ────────────────────────────────────────────
     all_accounts: List[tuple] = (
-        [(k, v, "SA_NOSTRO") for k, v in SA_NOSTRO_ACCOUNTS.items()]
-        + [(k, v, "SA_VOSTRO") for k, v in SA_VOSTRO_ACCOUNTS.items()]
+        [(k, v, "SA_NOSTRO")              for k, v in SA_NOSTRO_ACCOUNTS.items()]
+        + [(k, v, "SA_VOSTRO")            for k, v in SA_VOSTRO_ACCOUNTS.items()]
+        + [(k, v, "INTL_VOSTRO")          for k, v in INTERNATIONAL_VOSTRO_ACCOUNTS.items()]
         + [(k, v, "INTERNATIONAL_NOSTRO") for k, v in INTERNATIONAL_NOSTRO_ACCOUNTS.items()]
+        + [(k, v, "CORRESPONDENT")        for k, v in CORRESPONDENT_ACCOUNTS.items()]
+        + [(k, v, "TREASURY_SUB")         for k, v in TREASURY_SUBACCOUNTS.items()]
+        + [(k, v, "OPERATIONAL")          for k, v in OPERATIONAL_ACCOUNTS.items()]
+        + [(k, v, "SETTLEMENT")           for k, v in SETTLEMENT_ACCOUNTS.items()]
     )
 
     logger.info(
         f"\n[2-4/5] Deploying {total_accounts} accounts "
         f"(SA Nostro: {len(SA_NOSTRO_ACCOUNTS)}, "
         f"SA Vostro: {len(SA_VOSTRO_ACCOUNTS)}, "
-        f"Intl: {len(INTERNATIONAL_NOSTRO_ACCOUNTS)}) "
+        f"Intl Vostro: {len(INTERNATIONAL_VOSTRO_ACCOUNTS)}, "
+        f"Intl Nostro: {len(INTERNATIONAL_NOSTRO_ACCOUNTS)}, "
+        f"Correspondent: {len(CORRESPONDENT_ACCOUNTS)}, "
+        f"Treasury Sub: {len(TREASURY_SUBACCOUNTS)}, "
+        f"Operational: {len(OPERATIONAL_ACCOUNTS)}, "
+        f"Settlement: {len(SETTLEMENT_ACCOUNTS)}) "
         f"with {workers} worker{'s' if workers != 1 else ''} ..."
     )
 
@@ -440,11 +508,17 @@ def deploy_all(dry_run: bool = False, verbose: bool = False, workers: int = 1) -
     logger.info(f"  Mode:              {'DRY-RUN' if dry_run else 'LIVE PRODUCTION'}")
     logger.info(f"  Accounts deployed: {len(DEPLOYED)}")
     logger.info(f"  Routing routes:    {len(SETTLEMENT_ROUTING)}")
-    logger.info(f"    SA Nostro:       {len(SA_NOSTRO_ACCOUNTS)}")
-    logger.info(f"    SA Vostro:       {len(SA_VOSTRO_ACCOUNTS)}")
-    logger.info(f"    Intl Nostro:     {len(INTERNATIONAL_NOSTRO_ACCOUNTS)}")
-    logger.info(f"    Workers:         {workers}")
-    logger.info(f"    Currencies:      ZAR, USD, EUR, GBP, CHF, AUD, HKD, CNY, PHP")
+    logger.info(f"    SA Nostro:        {len(SA_NOSTRO_ACCOUNTS)}")
+    logger.info(f"    SA Vostro:        {len(SA_VOSTRO_ACCOUNTS)}")
+    logger.info(f"    Intl Vostro:      {len(INTERNATIONAL_VOSTRO_ACCOUNTS)}")
+    logger.info(f"    Intl Nostro:      {len(INTERNATIONAL_NOSTRO_ACCOUNTS)}")
+    logger.info(f"    Correspondent:    {len(CORRESPONDENT_ACCOUNTS)}")
+    logger.info(f"    Treasury Sub:     {len(TREASURY_SUBACCOUNTS)}")
+    logger.info(f"    Operational:      {len(OPERATIONAL_ACCOUNTS)}")
+    logger.info(f"    Settlement:       {len(SETTLEMENT_ACCOUNTS)}")
+    logger.info(f"    Rail Toggles:     {len(RAIL_TOGGLES)} flags")
+    logger.info(f"    Workers:          {workers}")
+    logger.info(f"    Currencies:       ZAR, USD, EUR, GBP, CHF, AUD, HKD, CNY, PHP")
     logger.info("=" * 70)
 
     # ── persist deployment manifest ───────────────────────────────────────────
@@ -455,11 +529,23 @@ def deploy_all(dry_run: bool = False, verbose: bool = False, workers: int = 1) -
         "deployed_at": datetime.now(timezone.utc).isoformat(),
         "total_accounts": len(DEPLOYED),
         "total_routes": len(SETTLEMENT_ROUTING),
+        "rail_toggles": len(RAIL_TOGGLES),
+        "account_categories": {
+            "sa_nostro": len(SA_NOSTRO_ACCOUNTS),
+            "sa_vostro": len(SA_VOSTRO_ACCOUNTS),
+            "intl_vostro": len(INTERNATIONAL_VOSTRO_ACCOUNTS),
+            "intl_nostro": len(INTERNATIONAL_NOSTRO_ACCOUNTS),
+            "correspondent": len(CORRESPONDENT_ACCOUNTS),
+            "treasury_sub": len(TREASURY_SUBACCOUNTS),
+            "operational": len(OPERATIONAL_ACCOUNTS),
+            "settlement": len(SETTLEMENT_ACCOUNTS),
+        },
         "accounts": DEPLOYED,
         "routing_table": {
             f"{ccy}/{corridor}": key
             for (ccy, corridor), key in SETTLEMENT_ROUTING.items()
         },
+        "rail_toggles_detail": RAIL_TOGGLES,
     }
     with open(manifest_file, "w") as f:
         json.dump(manifest, f, indent=2)
