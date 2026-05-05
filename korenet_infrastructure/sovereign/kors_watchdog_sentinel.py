@@ -1,4 +1,4 @@
-"""Full Autonomy KORS Watchdog Sentinel — v7.7.7.
+﻿"""Full Autonomy KORS Watchdog Sentinel — v7.7.7.
 
 Unified watchdog that monitors ALL autonomous systems (GBCC, KORS, Sentinel)
 and enforces compliance, settlement finality, and sovereignty.
@@ -17,9 +17,18 @@ VERSION = "7.7.7"
 
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
-except ImportError:
+except ImportError as _eb_import_err:
+    logger.critical(
+        "FAIL-GATE [kors_watchdog_sentinel]: event_bus_singleton import failed -- "
+        "events will NOT be published. Error: %s",
+        _eb_import_err,
+    )
+
     def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
-        pass
+        logger.error(
+            "FAIL-GATE [kors_watchdog_sentinel]: _eb_publish dropped topic=%s (event_bus_singleton unavailable)",
+            topic,
+        )
 KILL_SWITCH_CODE = "WATCHDOG-KILL-OVERRIDE-SUPREME"
 
 MONITORED_SYSTEMS = [

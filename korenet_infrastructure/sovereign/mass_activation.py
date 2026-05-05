@@ -34,9 +34,44 @@ from typing import Any, Dict, List, Optional
 logger = logging.getLogger("KoreNet.MASSActivation")
 
 try:
-    from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
-except ImportError:
+    from korenet_infrastructure.middleware.event_bus_singleton import (
+        _publish as _eb_publish,
+        _emergency_eh_publish as _eh_emergency,
+    )
+except ImportError as _mass_import_err:
+    logger.critical(
+        "FAIL-GATE [mass_activation]: event_bus_singleton import failed — "
+        "MASS events will NOT be published. Error: %s",
+        _mass_import_err,
+    )
+    import json as _json_mass
+    import os as _os_mass
+    _conn_mass = _os_mass.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
+    _hub_mass = _os_mass.environ.get("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
+    if _conn_mass:
+        try:
+            from azure.eventhub import EventHubProducerClient as _P_ms, EventData as _D_ms  # type: ignore
+            _pl_ms = _json_mass.dumps({
+                "event_type": "MASS_IMPORT_FAILURE",
+                "severity": "CRITICAL",
+                "error": str(_mass_import_err),
+                "source": "mass_activation",
+            }).encode()
+            with _P_ms.from_connection_string(_conn_mass, eventhub_name=_hub_mass) as _c_ms:
+                _b_ms = _c_ms.create_batch()
+                _b_ms.add(_D_ms(_pl_ms))
+                _c_ms.send_batch(_b_ms)
+        except Exception:
+            pass
+
     def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        logger.error(
+            "FAIL-GATE [mass_activation]: _eb_publish dropped topic=%s "
+            "(event_bus_singleton unavailable)",
+            topic,
+        )
+
+    def _eh_emergency(event_type: str, details: dict) -> None:  # type: ignore[misc]
         pass
 
 VERSION = "7.7.7"
@@ -68,12 +103,24 @@ def _seal(*parts: str) -> str:
 
 
 def _lick_sign(payload: Dict[str, Any]) -> str:
+    key = None
     for var in ("UNIVERSAL_LICK_HMAC_KEY", "KORE_LICK_HMAC_KEY", "LICK_HMAC_SECRET"):
         key = os.environ.get(var)
         if key:
             break
-    else:
-        key = "mass-lick-fallback-key"
+    if not key:
+        logger.critical(
+            "FAIL-GATE [mass_activation._lick_sign]: no LICK HMAC key in env — "
+            "routing LICK_KEY_MISSING to Event Hub."
+        )
+        _eh_emergency("LICK_KEY_MISSING", {
+            "source": "mass_activation._lick_sign",
+            "error": "no LICK HMAC key in env — check UNIVERSAL_LICK_HMAC_KEY / KORE_LICK_HMAC_KEY",
+        })
+        raise RuntimeError(
+            "mass_activation._lick_sign: LICK HMAC key not configured. "
+            "Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY."
+        )
     body = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     return hmac.new(key.encode(), body.encode(), hashlib.sha256).hexdigest()
 
@@ -93,8 +140,8 @@ def _http_post(url: str, payload: Dict[str, Any], timeout: int = 15) -> Dict[str
         import requests as _req
         r = _req.post(url, json=payload, headers=headers, timeout=timeout)
         return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
-    except Exception:
-        pass
+    except Exception as _req_exc:
+        logger.warning("_http_post requests failed for %s: %s — trying urllib", url, _req_exc)
 
     try:
         import urllib.request as _ur

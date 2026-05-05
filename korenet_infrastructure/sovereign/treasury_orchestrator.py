@@ -1,4 +1,4 @@
-"""
+﻿"""
 KoreNet Treasury Orchestrator — Sovereign Treasury Position Management
 
 Manages KoreNet's sovereign treasury positions:
@@ -43,9 +43,18 @@ TREASURY_CURRENCIES = ["ZAR", "USD", "EUR", "GBP", "CHF", "ZWG", "AUD", "SGD", "
 
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
-except ImportError:
-    def _eb_publish(topic: str, payload: dict) -> None:
-        pass
+except ImportError as _eb_import_err:
+    logger.critical(
+        "FAIL-GATE [treasury_orchestrator]: event_bus_singleton import failed -- "
+        "events will NOT be published. Error: %s",
+        _eb_import_err,
+    )
+
+    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        logger.error(
+            "FAIL-GATE [treasury_orchestrator]: _eb_publish dropped topic=%s (event_bus_singleton unavailable)",
+            topic,
+        )
 
 
 @dataclass

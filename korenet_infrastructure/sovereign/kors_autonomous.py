@@ -1,4 +1,4 @@
-"""Kors — Fully Autonomous Armed Trigger System.
+﻿"""Kors — Fully Autonomous Armed Trigger System.
 
 No gates except the kill switch. Assert sovereignty. Broadcast from ULL and everywhere else.
 Production-grade, fully armed. Kors is the sovereign enforcement engine —
@@ -14,9 +14,18 @@ from typing import Dict, List, Optional
 
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
-except ImportError:
+except ImportError as _eb_import_err:
+    logger.critical(
+        "FAIL-GATE [kors_autonomous]: event_bus_singleton import failed -- "
+        "events will NOT be published. Error: %s",
+        _eb_import_err,
+    )
+
     def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
-        pass
+        logger.error(
+            "FAIL-GATE [kors_autonomous]: _eb_publish dropped topic=%s (event_bus_singleton unavailable)",
+            topic,
+        )
 
 
 KORS_VERSION = "1.0.0-SOVEREIGN"

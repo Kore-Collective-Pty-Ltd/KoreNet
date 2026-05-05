@@ -19,17 +19,23 @@ import os
 import sys
 import time
 from datetime import datetime, timezone
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import requests
 
 PG_DSN = os.getenv(
     "PG_DSN",
-    "postgresql://bryanadmin:S!exy1!@#12345@korenetprog.postgres.database.azure.com/korenet_persistence?sslmode=require",
+    # Password S!exy1!@#12345 URL-encoded: !→%21  @→%40  #→%23
+    "postgresql://bryanadmin:S%21exy1%21%40%2312345@korenetprog.postgres.database.azure.com/korenet_persistence?sslmode=require",
 )
 
-BASE = os.getenv("KORENET_API_URL_BASE", "http://127.0.0.1:8000")
-VENV_PYTHON = str(Path(__file__).parent / ".venv" / "Scripts" / "python.exe")
+BASE = os.getenv("KORENET_API_URL_BASE", "http://127.0.0.1:8080")
+ACCT_ORCH_BASE = os.getenv("KORENET_ACCT_ORCH_URL", "http://127.0.0.1:8081")
+LEDGER_BASE = os.getenv("KORENET_LEDGER_URL", BASE)
+# Use system Python if venv doesn't exist
+_VENV_PY = Path(__file__).parent / ".venv" / "Scripts" / "python.exe"
+VENV_PYTHON = str(_VENV_PY) if _VENV_PY.exists() else r"C:\Users\BryanMaiden\AppData\Local\Programs\Python\Python312\python.exe"
 
 # ── Auth ───────────────────────────────────────────────────────────────────────
 
@@ -44,10 +50,23 @@ def _auth() -> dict:
     }
 
 
+def _refresh_auth(hdrs: dict) -> None:
+    """Refresh token in-place — call before any step that follows a slow one."""
+    try:
+        new_hdrs = _auth()
+        hdrs.update(new_hdrs)
+        print("  ↻ Token refreshed")
+    except Exception as exc:
+        print(f"  ✗ Token refresh failed: {exc}")
+
+
 def _post(path: str, hdrs: dict, payload: dict = None, *, label: str = "") -> dict:
     url = f"{BASE}{path}"
     try:
         r = requests.post(url, json=payload or {}, headers=hdrs, timeout=60)
+        if r.status_code == 401:
+            _refresh_auth(hdrs)
+            r = requests.post(url, json=payload or {}, headers=hdrs, timeout=60)
         data = {}
         try:
             data = r.json()
@@ -65,6 +84,9 @@ def _get(path: str, hdrs: dict, *, label: str = "", timeout: int = 60) -> dict:
     url = f"{BASE}{path}"
     try:
         r = requests.get(url, headers=hdrs, timeout=timeout)
+        if r.status_code == 401:
+            _refresh_auth(hdrs)
+            r = requests.get(url, headers=hdrs, timeout=timeout)
         data = {}
         try:
             data = r.json()
@@ -115,7 +137,29 @@ def step_topology_sync_ledgers(hdrs: dict):
 
 def step_account_orchestrator(hdrs: dict):
     print("\n━━ STEP 3: Account Orchestrator (Account Unity Views) ━━")
-    _post("/sovereign/pipeline/account-orchestrator", hdrs, label="account-orchestrator")
+    # Try korenet-api first; fall back to dedicated orchestrator svc
+    import requests as _req
+    url = f"{BASE}/sovereign/pipeline/account-orchestrator"
+    try:
+        r = _req.post(url, json={}, headers=hdrs, timeout=30)
+        if r.status_code == 404:
+            url2 = f"{ACCT_ORCH_BASE}/sovereign/pipeline/account-orchestrator"
+            r = _req.post(url2, json={}, headers=hdrs, timeout=30)
+            ok = "✓" if r.status_code < 300 else "✗"
+            try:
+                d = r.json()
+            except Exception:
+                d = {"raw": r.text[:300]}
+            print(f"  {ok} [{r.status_code}] account-orchestrator (acct-orch svc): {json.dumps(d, default=str)[:180]}")
+        else:
+            ok = "✓" if r.status_code < 300 else "✗"
+            try:
+                d = r.json()
+            except Exception:
+                d = {"raw": r.text[:300]}
+            print(f"  {ok} [{r.status_code}] account-orchestrator: {json.dumps(d, default=str)[:180]}")
+    except Exception as exc:
+        print(f"  ✗ ERROR account-orchestrator: {exc}")
 
 
 def step_vault_master_sync(hdrs: dict):
@@ -131,12 +175,34 @@ def step_vault_master_sync(hdrs: dict):
 
 def step_ledger_sync(hdrs: dict):
     print("\n━━ STEP 5: Sovereign Ledger Sync ━━")
-    _post("/sovereign/ledger/sync", hdrs, label="sovereign/ledger/sync")
+    # Try korenet-api; fall back to koreledger svc
+    import requests as _req
+    url = f"{BASE}/sovereign/ledger/sync"
+    try:
+        r = _req.post(url, json={}, headers=hdrs, timeout=30)
+        if r.status_code == 404:
+            url2 = f"{LEDGER_BASE}/api/v1/sa-topology/sync-ledgers"
+            r = _req.post(url2, json={}, headers=hdrs, timeout=30)
+            ok = "✓" if r.status_code < 300 else "✗"
+            try:
+                d = r.json()
+            except Exception:
+                d = {"raw": r.text[:300]}
+            print(f"  {ok} [{r.status_code}] sovereign/ledger/sync (fallback sync-ledgers): {json.dumps(d, default=str)[:180]}")
+        else:
+            ok = "✓" if r.status_code < 300 else "✗"
+            try:
+                d = r.json()
+            except Exception:
+                d = {"raw": r.text[:300]}
+            print(f"  {ok} [{r.status_code}] sovereign/ledger/sync: {json.dumps(d, default=str)[:180]}")
+    except Exception as exc:
+        print(f"  ✗ ERROR sovereign/ledger/sync: {exc}")
 
 
 def step_uetr_validate_all(hdrs: dict) -> dict:
     print("\n━━ STEP 6: UETR Validate All Services ━━")
-    result = _get("/api/v1/uetr/validate/all", hdrs, label="uetr/validate/all", timeout=300)
+    result = _get("/api/v1/uetr/validate/all", hdrs, label="uetr/validate/all", timeout=30)
     if isinstance(result, dict):
         valid = sum(1 for v in result.values() if isinstance(v, dict) and v.get("topologyValid"))
         total = len(result)
@@ -144,36 +210,39 @@ def step_uetr_validate_all(hdrs: dict) -> dict:
     return result
 
 
+def _sync_one_service(svc: str, hdrs: dict) -> dict:
+    """Run all 5 sync calls for a single service; returns per-kind success booleans."""
+    results = {}
+    for kind in ("uetr", "uv", "rail", "ledger"):
+        r = _get(f"/api/v1/uetr/sync/{kind}/{svc}", hdrs)
+        results[kind] = not r.get("error") and not r.get("detail")
+    r = _get(f"/api/v1/uetr/validate/topology/{svc}", hdrs)
+    results["topo"] = bool(r.get("topologyValid"))
+    return results
+
+
 def step_per_service_sync(hdrs: dict):
-    print("\n━━ STEP 7: Per-Service UETR / UV / Rail / Ledger Sync ━━")
+    print("\n━━ STEP 7: Per-Service UETR / UV / Rail / Ledger Sync  [parallel × 30] ━━")
+    # Always re-auth here since previous steps (esp. UETR validate) can expire the token
+    _refresh_auth(hdrs)
     uetr_ok = uv_ok = rail_ok = ledger_ok = topo_ok = 0
-    errors = []
 
-    for svc in ALL_SERVICES:
-        # UETR sync
-        r = _get(f"/api/v1/uetr/sync/uetr/{svc}", hdrs)
-        if not r.get("error"):
-            uetr_ok += 1
-
-        # UV sync
-        r = _get(f"/api/v1/uetr/sync/uv/{svc}", hdrs)
-        if not r.get("error"):
-            uv_ok += 1
-
-        # Rail sync
-        r = _get(f"/api/v1/uetr/sync/rail/{svc}", hdrs)
-        if not r.get("error"):
-            rail_ok += 1
-
-        # Ledger sync
-        r = _get(f"/api/v1/uetr/sync/ledger/{svc}", hdrs)
-        if not r.get("error"):
-            ledger_ok += 1
-
-        # Topology validate
-        r = _get(f"/api/v1/uetr/validate/topology/{svc}", hdrs)
-        if r.get("topologyValid"):
-            topo_ok += 1
+    with ThreadPoolExecutor(max_workers=30) as pool:
+        futures = {pool.submit(_sync_one_service, svc, hdrs): svc for svc in ALL_SERVICES}
+        for fut in as_completed(futures):
+            svc = futures[fut]
+            try:
+                res = fut.result()
+            except Exception as exc:
+                print(f"  ✗ {svc}: {exc}")
+                continue
+            if res["uetr"]:  uetr_ok += 1
+            if res["uv"]:    uv_ok += 1
+            if res["rail"]:  rail_ok += 1
+            if res["ledger"]: ledger_ok += 1
+            if res["topo"]:  topo_ok += 1
+            tick = "✓" if all(res[k] for k in ("uetr", "uv", "rail", "ledger")) else "~"
+            print(f"  {tick} {svc}")
 
     n = len(ALL_SERVICES)
     print(f"\n  UETR sync: {uetr_ok}/{n} ✓")
