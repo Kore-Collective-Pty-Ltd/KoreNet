@@ -1,0 +1,14 @@
+DEPOSIT SLIP — Bank Windhoek Limited
+============================================================
+Date: 2026-04-30 10:54:55 UTC
+Deposit Reference: MX-20260430-SBZAZAJJ-BWLINANX-1BZAR
+UETR: f1168b8d-8ed5-4d47-b506-dffcabac805e
+Account Holder: Bank Windhoek Limited
+Account Number: BWL-NOSTRO-ZAR-8003400567
+Bank: Bank Windhoek Limited (BWLINANX)
+Amount Deposited: ZAR 1,000,000,000.00
+Source: Standard Bank of South Africa (SBZAZAJJ)
+Settlement: T+0 OmniFinal-MX
+Purpose Code: SOVEREIGN_GRANT
+Reference: Kore Collective
+Status: DISPATCHED
