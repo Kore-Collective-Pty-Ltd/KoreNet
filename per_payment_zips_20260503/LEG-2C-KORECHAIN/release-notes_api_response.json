@@ -1,0 +1,22 @@
+{
+  "success": true,
+  "documentId": "RN-20260503022308-1890B9",
+  "documentType": "RELEASE_NOTES",
+  "branding": "FNB",
+  "registrationNumber": "2020/118214/07",
+  "transactionId": "FNB-LEG-2C-KORECHAIN-20260503-FDE924AF",
+  "releaseCode": "KESF-20260503-CADB06F4",
+  "certificateHash": "0xa67f6be413dd40d48a0233a870140eee",
+  "complianceCertNumber": "CC-20260503-D6732704",
+  "digitalNotarization": {
+    "notaries": [
+      "Bryan Maiden",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative",
+      "Notary Public"
+    ],
+    "timestamp": "2026-05-03T02:23:08.1129529Z"
+  },
+  "status": "GENERATED",
+  "generatedAt": "2026-05-03T02:23:08.1129550Z"
+}

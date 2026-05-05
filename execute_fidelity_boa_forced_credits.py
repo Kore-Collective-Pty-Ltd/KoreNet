@@ -168,9 +168,7 @@ class ForcedCreditExecutor:
         """Initialize LICK HMAC key and JWT token"""
         logger.info("Initializing UV/LICK credentials...")
 
-        hmac_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
+        hmac_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
         if not hmac_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         if hmac_key:
@@ -232,8 +230,8 @@ class ForcedCreditExecutor:
         """Generate KoreID"""
         return f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 
-    def generate_uetr(self):
-        """Generate UETR"""
+    def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def create_escrow_smart_contract(self, transfer, kore_id, uetr):

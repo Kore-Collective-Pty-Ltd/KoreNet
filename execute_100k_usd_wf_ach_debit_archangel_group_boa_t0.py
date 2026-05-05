@@ -126,9 +126,9 @@ MULTI_SIG_THRESHOLD = 2
 
 # LICK Authentication Configuration
 JWT_SECRET = os.environ["JWT_SECRET"]
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-) or os.getenv("LICK_HMAC_SECRET")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]) or os.getenv(
+    "LICK_HMAC_SECRET"
+)
 if not LICK_HMAC_KEY:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
@@ -834,6 +834,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

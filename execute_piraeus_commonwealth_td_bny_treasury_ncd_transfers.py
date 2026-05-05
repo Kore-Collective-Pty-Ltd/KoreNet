@@ -444,7 +444,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -1512,9 +1512,7 @@ def main():
     # Initialize HMAC key
     jwt_secret = (
         os.getenv("JWT_SECRET", "")
-        or os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
+        or os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
         or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
     )
     if not jwt_secret:

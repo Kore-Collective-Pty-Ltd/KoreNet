@@ -1,3 +1,4 @@
+{{- if and .Values.sentinel.enabled (not .Values.sentinel.useEmptyDir) }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -10,4 +11,4 @@ spec:
   resources:
     requests:
       storage: {{ .Values.sentinel.storageSize | default "1Gi" }}
-
+{{- end }}

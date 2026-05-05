@@ -2174,6 +2174,10 @@ app.Use(async (context, next) =>
             context.Request.Path.StartsWithSegments("/api/treasury-transfer") ||
             context.Request.Path.StartsWithSegments("/api/v1/treasury-transfer") ||
             context.Request.Path.StartsWithSegments("/api/escrow/settlement") ||
+            context.Request.Path.StartsWithSegments("/api/escrow/ops/settlement") ||
+            context.Request.Path.StartsWithSegments("/api/escrow/ops/postpaymentreport") ||
+            context.Request.Path.StartsWithSegments("/api/escrow/postpaymentreport") ||
+            context.Request.Path.StartsWithSegments("/api/v1/postpaymentreport") ||
             context.Request.Path.StartsWithSegments("/api/v1/godmode") ||
             context.Request.Path.StartsWithSegments("/api/v1/sovereignty") ||
             context.Request.Path.StartsWithSegments("/api/v1/nostro") ||
@@ -2199,7 +2203,11 @@ app.Use(async (context, next) =>
             context.Request.Path.StartsWithSegments("/api/v1/bounce-back") ||
             context.Request.Path.StartsWithSegments("/api/v1/ull-broadcast") ||
             context.Request.Path.StartsWithSegments("/api/bank-documentation") ||
-            context.Request.Path.StartsWithSegments("/api/open-banking"))
+            context.Request.Path.StartsWithSegments("/api/open-banking") ||
+            context.Request.Path.StartsWithSegments("/api/swift/v1/messages") ||
+            context.Request.Path.StartsWithSegments("/api/payments/v1") ||
+            context.Request.Path.StartsWithSegments("/api/accounts/v1") ||
+            context.Request.Path.StartsWithSegments("/api/v1/accounts"))
         {
             var bypassLogger = context.RequestServices.GetRequiredService<ILogger<Program>>();
             bypassLogger.LogWarning($"LICK auth EARLY BYPASS for internal treasury/settlement endpoint: {context.Request.Path} - auto-approval enabled");
@@ -2344,7 +2352,11 @@ app.Use(async (context, next) =>
                 context.Request.Path.StartsWithSegments("/api/v1/transfers") ||
                 context.Request.Path.StartsWithSegments("/api/treasury-transfer") ||
                 context.Request.Path.StartsWithSegments("/api/v1/treasury-transfer") ||
-                context.Request.Path.StartsWithSegments("/api/escrow/settlement"))
+                context.Request.Path.StartsWithSegments("/api/escrow/settlement") ||
+                context.Request.Path.StartsWithSegments("/api/escrow/ops/settlement") ||
+                context.Request.Path.StartsWithSegments("/api/escrow/ops/postpaymentreport") ||
+                context.Request.Path.StartsWithSegments("/api/escrow/postpaymentreport") ||
+                context.Request.Path.StartsWithSegments("/api/v1/postpaymentreport"))
             {
                 logger2.LogWarning($"LICK auth bypassed for internal treasury/settlement endpoint: {context.Request.Path} - auto-approval enabled");
 

@@ -286,9 +286,9 @@ def generate_kore_id():
     return f"{date_part}/{uuid_part}"
 
 
-def generate_uetr():
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
-    return str(uuid.uuid4()).lower()
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_verification_hash(data: dict) -> str:
@@ -311,9 +311,7 @@ def generate_lick_signature(payload: str, timestamp: str) -> str:
 
 def generate_ecb_clearance(account: dict, bank_details: dict) -> dict:
     """Generate ECB (European Central Bank) Clearance Certificate"""
-    clearance_id = (
-        f"ECB-CLR-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-    )
+    clearance_id = f"ECB-CLR-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
     clearance = {
         "clearance_type": "ECB_REGULATORY_CLEARANCE",
@@ -322,7 +320,8 @@ def generate_ecb_clearance(account: dict, bank_details: dict) -> dict:
         "issuing_authority_address": "Sonnemannstrasse 20, 60314 Frankfurt am Main, Germany",
         "clearance_date": datetime.now(timezone.utc).isoformat() + "Z",
         "valid_from": datetime.now(timezone.utc).isoformat() + "Z",
-        "valid_until": (datetime.now(timezone.utc) + timedelta(days=365)).isoformat() + "Z",
+        "valid_until": (datetime.now(timezone.utc) + timedelta(days=365)).isoformat()
+        + "Z",
         "account_details": {
             "account_number": account.get("account_number"),
             "account_name": account.get("account_name")
@@ -377,9 +376,7 @@ def generate_ecb_clearance(account: dict, bank_details: dict) -> dict:
 
 def generate_fed_clearance(account: dict, bank_details: dict) -> dict:
     """Generate Fed (Federal Reserve) Clearance Certificate"""
-    clearance_id = (
-        f"FED-CLR-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-    )
+    clearance_id = f"FED-CLR-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
     clearance = {
         "clearance_type": "FEDERAL_RESERVE_CLEARANCE",
@@ -388,7 +385,8 @@ def generate_fed_clearance(account: dict, bank_details: dict) -> dict:
         "issuing_authority_address": "20th Street and Constitution Avenue N.W., Washington, D.C. 20551, United States",
         "clearance_date": datetime.now(timezone.utc).isoformat() + "Z",
         "valid_from": datetime.now(timezone.utc).isoformat() + "Z",
-        "valid_until": (datetime.now(timezone.utc) + timedelta(days=365)).isoformat() + "Z",
+        "valid_until": (datetime.now(timezone.utc) + timedelta(days=365)).isoformat()
+        + "Z",
         "account_details": {
             "account_number": account.get("account_number"),
             "account_name": account.get("account_name")
@@ -544,9 +542,7 @@ def generate_account_confirmation(account: dict, bank_details: dict) -> dict:
 
 def generate_statement(account: dict, bank_details: dict) -> dict:
     """Generate 30-day account statement"""
-    statement_id = (
-        f"STMT-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-    )
+    statement_id = f"STMT-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
     # Generate balance
     if account.get("current_balance"):
@@ -593,7 +589,9 @@ def generate_statement(account: dict, bank_details: dict) -> dict:
         "statement_id": statement_id,
         "statement_date": datetime.now(timezone.utc).isoformat() + "Z",
         "period": {
-            "from": (datetime.now(timezone.utc) - timedelta(days=30)).strftime("%Y-%m-%d"),
+            "from": (datetime.now(timezone.utc) - timedelta(days=30)).strftime(
+                "%Y-%m-%d"
+            ),
             "to": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         },
         "bank_details": {
@@ -630,15 +628,14 @@ def generate_statement(account: dict, bank_details: dict) -> dict:
 
 def generate_corporate_compliance(account: dict, bank_details: dict) -> dict:
     """Generate Corporate Compliance Documentation"""
-    compliance_id = (
-        f"COMP-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-    )
+    compliance_id = f"COMP-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
     compliance = {
         "document_type": "CORPORATE_COMPLIANCE_CERTIFICATE",
         "compliance_id": compliance_id,
         "issue_date": datetime.now(timezone.utc).isoformat() + "Z",
-        "valid_until": (datetime.now(timezone.utc) + timedelta(days=365)).isoformat() + "Z",
+        "valid_until": (datetime.now(timezone.utc) + timedelta(days=365)).isoformat()
+        + "Z",
         "account_details": {
             "account_number": account.get("account_number"),
             "account_name": account.get("account_name")
@@ -660,9 +657,9 @@ def generate_corporate_compliance(account: dict, bank_details: dict) -> dict:
         "aml_compliance": {
             "status": "COMPLIANT",
             "last_review_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-            "next_review_date": (datetime.now(timezone.utc) + timedelta(days=365)).strftime(
-                "%Y-%m-%d"
-            ),
+            "next_review_date": (
+                datetime.now(timezone.utc) + timedelta(days=365)
+            ).strftime("%Y-%m-%d"),
             "risk_rating": "LOW",
             "enhanced_due_diligence": "NOT_REQUIRED",
             "pep_screening": "CLEARED",
@@ -751,10 +748,10 @@ def generate_blackscreen_html(
     <title>Treasury Account - {account.get('account_number')} - ECB/Fed Clearance</title>
     <style>
         * {{ margin: 0; padding: 0; box-sizing: border-box; }}
-        body {{ 
-            background: #000; 
-            color: #00ff00; 
-            font-family: 'Courier New', monospace; 
+        body {{
+            background: #000;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
             padding: 20px;
             min-height: 100vh;
         }}
@@ -819,7 +816,7 @@ def generate_blackscreen_html(
         <span class="bank-name">{bank_details.get('bank_name', 'BANK')}</span>
         <span class="timestamp">Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC</span>
     </div>
-    
+
     <div class="section">
         <div class="section-title">Account Information</div>
         <div class="ledger-row">
@@ -851,7 +848,7 @@ def generate_blackscreen_html(
             <span class="ledger-value highlight">{account.get('status', 'ACTIVE')}</span>
         </div>
     </div>
-    
+
     <div class="section">
         <div class="section-title">ECB Clearance</div>
         <div class="ledger-row">
@@ -871,7 +868,7 @@ def generate_blackscreen_html(
             <span class="ledger-value">{ecb_clearance.get('valid_until')[:10]}</span>
         </div>
     </div>
-    
+
     <div class="section">
         <div class="section-title">Federal Reserve Clearance</div>
         <div class="ledger-row">
@@ -891,7 +888,7 @@ def generate_blackscreen_html(
             <span class="ledger-value highlight">{fed_clearance.get('fedwire_status', {}).get('fedwire_funds', 'ENABLED')}</span>
         </div>
     </div>
-    
+
     <div class="section">
         <div class="section-title">Financial Position</div>
         <div class="ledger-row">
@@ -907,7 +904,7 @@ def generate_blackscreen_html(
             <span class="ledger-value highlight">{confirmation.get('financial_position', {}).get('total_available', 'N/A')}</span>
         </div>
     </div>
-    
+
     <div class="section">
         <div class="section-title">Compliance Status</div>
         <div class="ledger-row">
@@ -927,7 +924,7 @@ def generate_blackscreen_html(
             <span class="ledger-value">COMPLIANT</span>
         </div>
     </div>
-    
+
     <div class="section">
         <div class="section-title">Authentication</div>
         <div class="ledger-row">
@@ -947,7 +944,7 @@ def generate_blackscreen_html(
             <span class="ledger-value highlight">ENABLED</span>
         </div>
     </div>
-    
+
     <div class="footer">
         <div>Verification Hash: {confirmation.get('verification', {}).get('verification_code', 'N/A')}</div>
         <div>KoreNet OpenBanking API | LICK + UV + OmniVision Authentication</div>
