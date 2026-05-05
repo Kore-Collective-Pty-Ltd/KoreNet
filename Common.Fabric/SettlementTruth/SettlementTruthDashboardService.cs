@@ -30,9 +30,9 @@ namespace Common.Fabric.SettlementTruth
     /// - Treasury bypass activations
     /// 
     /// Views:
-    /// - Board (high-level risk & exposure)
-    /// - Treasury (liquidity & availability)
-    /// - Legal/Compliance (incidents & notices)
+    /// - Board (high-level risk &amp; exposure)
+    /// - Treasury (liquidity &amp; availability)
+    /// - Legal/Compliance (incidents &amp; notices)
     /// 
     /// Updates are event-driven, not batch.
     /// </summary>

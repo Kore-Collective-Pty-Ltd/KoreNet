@@ -285,8 +285,8 @@ class BlueGreenExecutor:
                         strategy="BLUE_GREEN",
                         metadata={"executor": "BlueGreenExecutor", "execution_id": execution.execution_id},
                     )
-                except Exception:
-                    pass
+                except Exception as _cicd_exc:
+                    logger.warning("CICD deploy recording failed (non-fatal): %s", _cicd_exc)
 
         except Exception as exc:
             execution.stage = DeployStage.FAILED
@@ -346,8 +346,8 @@ class BlueGreenExecutor:
             if self._cicd_manager:
                 try:
                     self._cicd_manager.rollback(original.environment, reason=reason or "Manual rollback")
-                except Exception:
-                    pass
+                except Exception as _cicd_exc:
+                    logger.warning("CICD rollback recording failed (non-fatal): %s", _cicd_exc)
 
         except Exception as exc:
             rollback_exec.stage = DeployStage.FAILED

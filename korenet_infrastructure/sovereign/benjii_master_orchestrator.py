@@ -58,6 +58,9 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 IS_REAL_IMPLEMENTATION = True
 
+import logging as _logging_top
+logger = _logging_top.getLogger(__name__)
+
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
 except ImportError as _eb_import_err:
@@ -192,12 +195,32 @@ def _lick_sign(payload: Dict[str, Any]) -> str:
     key = (
         os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
         or os.environ.get("KORE_LICK_HMAC_KEY")
-        or os.environ.get("LICK_HMAC_SECRET", "")
+        or os.environ.get("LICK_HMAC_SECRET")
     )
+    if not key:
+        import logging as _logging
+        _logging.getLogger("KoreNet.Sovereign.LickSign").critical(
+            "FAIL-GATE [_lick_sign benjii_master_orchestrator]: no LICK HMAC key in env "
+            "(UNIVERSAL_LICK_HMAC_KEY / KORE_LICK_HMAC_KEY / LICK_HMAC_SECRET unset). "
+            "Routing LICK_KEY_MISSING to Event Hub."
+        )
+        try:
+            import json as _j_lick
+            _conn = os.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
+            _hub = os.environ.get("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
+            if _conn:
+                from azure.eventhub import EventHubProducerClient as _EHP, EventData as _EHD  # type: ignore
+                _pl = _j_lick.dumps({"event_type": "LICK_KEY_MISSING", "severity": "CRITICAL", "source": "benjii_master_orchestrator._lick_sign"}).encode()
+                with _EHP.from_connection_string(_conn, eventhub_name=_hub) as _ehc:
+                    _b = _ehc.create_batch(); _b.add(_EHD(_pl)); _ehc.send_batch(_b)
+        except Exception:
+            pass  # Absolute last-resort EH emit
+        raise RuntimeError(
+            "benjii_master_orchestrator._lick_sign: LICK HMAC key not configured. "
+            "Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY."
+        )
     raw = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-    return _hmac.new(key.encode(), raw.encode(), hashlib.sha256).hexdigest() if key else hashlib.sha256(raw.encode()).hexdigest()
-
-
+    return _hmac.new(key.encode(), raw.encode(), hashlib.sha256).hexdigest()
 def _utcnow() -> str:
     return datetime.now(timezone.utc).isoformat()
 

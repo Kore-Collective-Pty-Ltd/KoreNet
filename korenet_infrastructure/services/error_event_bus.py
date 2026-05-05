@@ -387,7 +387,7 @@ class AzureServiceBusErrorEventBus:
                 try:
                     obj.close()
                 except Exception:
-                    pass
+                    pass  # Best-effort cleanup on shutdown; nothing actionable
         self._sender = self._client = None
         self._async_sender = self._async_client = None
 

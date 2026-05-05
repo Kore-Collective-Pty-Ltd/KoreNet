@@ -5065,8 +5065,8 @@ def create_app(
                             "channels": ["payments", "alerts", "fx", "repair"],
                         }
                     )
-        except Exception:
-            pass
+        except Exception as _ws_exc:
+            logger.debug("WebSocket connection closed: %s", _ws_exc)
         finally:
             if ws in _ws_clients:
                 _ws_clients.remove(ws)
@@ -5128,8 +5128,8 @@ def create_app(
                         try:
                             message = _json.loads(raw_message["data"])
                             await _broadcast_ws_local(message)
-                        except Exception:
-                            pass
+                        except Exception as _msg_exc:
+                            logger.warning("Redis subscriber message handling failed: %s", _msg_exc)
             except Exception as _sub_err:
                 logger.warning(
                     "Redis subscriber error (retrying in %.1fs): %s",
@@ -5143,7 +5143,7 @@ def create_app(
                     try:
                         await pubsub.close()
                     except Exception:
-                        pass
+                        pass  # Best-effort cleanup; nothing actionable if close fails
 
     @app.on_event("startup")
     async def _start_redis_subscriber() -> None:
