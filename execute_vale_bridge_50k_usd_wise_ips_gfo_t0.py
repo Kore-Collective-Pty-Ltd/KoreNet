@@ -135,8 +135,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR — valid UUID4, lowercase with hyphens, 36 chars, immutable."""
-    return str(uuid.uuid4())  # e.g. 550e8400-e29b-41d4-a716-446655440000
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 # ═══════════════════════════════════════════════════════════════════════════

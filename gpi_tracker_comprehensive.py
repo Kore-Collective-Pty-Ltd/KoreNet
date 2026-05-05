@@ -9,14 +9,14 @@ Operator: Bryan Maiden
 Generated: 2025-10-19T06:00:00Z
 """
 
+import base64
+import hashlib
+import hmac
 import json
 import os
 import sys
-from datetime import datetime, timezone
-import hashlib
-import hmac
-import base64
 import uuid
+from datetime import datetime, timezone
 
 LICK_KEY_B64 = "anhFOWQ0amtjYmx4MURIZ1EzbXlXT3pHU0lndmlrbjFjQi84TnB1UmFuZz0="
 LICK_SECRET = base64.b64decode(LICK_KEY_B64)
@@ -29,8 +29,8 @@ def generate_lick_signature(payload_dict, timestamp):
     return signature
 
 
-def generate_uetr():
-    """Generate UETR (Unique End-to-End Transaction Reference) for SWIFT gpi"""
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

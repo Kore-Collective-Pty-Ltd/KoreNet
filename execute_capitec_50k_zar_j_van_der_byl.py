@@ -82,8 +82,8 @@ def generate_kore_id():
     return f"KORE-TXN-CAPITEC50K-{timestamp}-{uuid.uuid4().hex[:8].upper()}"
 
 
-def generate_uetr():
-    """Generate UETR for SWIFT tracking"""
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

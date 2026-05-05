@@ -106,6 +106,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -133,9 +134,7 @@ def generate_pid() -> str:
 
 def generate_lick_signature(payload: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
-    secret = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
+    secret = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
     if not secret:
         secret = os.environ["JWT_SECRET"]
     message = f"{payload}{timestamp}"

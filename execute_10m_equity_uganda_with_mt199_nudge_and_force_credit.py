@@ -187,8 +187,8 @@ class EquityUganda10MExecutor:
 
         return f"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}"
 
-    def generate_uetr(self):
-        """Generate UETR for SWIFT MT103 field 121"""
+    def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_mt103_message(self, kore_id, uetr):

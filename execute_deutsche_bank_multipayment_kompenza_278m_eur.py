@@ -272,8 +272,8 @@ def generate_kore_id():
     return f"{date_part}/{uuid_part}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:12]}"
 
 
-def generate_uetr():
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -288,9 +288,7 @@ def generate_lick_signature(body_json: str, timestamp: str) -> str:
 
     Retrieve from Azure Key Vault (koreconfigsa) before executing payments.
     """
-    lick_key = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
     if not lick_key:
         lick_key = os.environ["JWT_SECRET"]
 

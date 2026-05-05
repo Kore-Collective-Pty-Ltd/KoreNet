@@ -196,7 +196,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate a Unique End-to-End Transaction Reference (ISO 20022)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -225,9 +225,7 @@ def get_unix_timestamp() -> str:
 def get_lick_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or Azure Key Vault"""
     # First try environment variable
-    env_key = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
+    env_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
     if not env_key:
         env_key = os.environ["JWT_SECRET"]
     if env_key:

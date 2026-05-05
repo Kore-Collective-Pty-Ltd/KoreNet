@@ -173,7 +173,7 @@ class NBBSovereignVaultOrchestrator:
         return f"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def create_qr_code(self, data: str) -> str:
@@ -375,17 +375,17 @@ class NBBSovereignVaultOrchestrator:
         cert_text = f"""
         This is to certify that the National Bank of Belgium has established
         a sovereign treasury vault with the following specifications:
-        
+
         <b>Vault Amount:</b> EUR {VAULT_CONFIG['vault_amount']:,.2f}<br/>
         <b>Vault ID:</b> {self.vault_id}<br/>
         <b>KoreID:</b> {self.kore_id}<br/>
         <b>Security Level:</b> {VAULT_CONFIG['security_level']}<br/>
         <b>Regulatory Compliance:</b> {VAULT_CONFIG['regulatory_compliance']}<br/>
         <b>Issue Date:</b> {self.timestamp.strftime("%Y-%m-%d")}<br/>
-        
+
         This vault is established under the sovereign authority of the
         National Bank of Belgium and is recognized by the European Central Bank.
-        
+
         <b>Authorized Signatory:</b><br/>
         Pierre Wunsch<br/>
         Governor, National Bank of Belgium

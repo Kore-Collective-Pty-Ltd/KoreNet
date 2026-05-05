@@ -1,0 +1,33 @@
+{
+  "success": true,
+  "documentId": "MT103-20260503022306-6534A1",
+  "documentType": "MT103_CONFIRMATION",
+  "branding": "FNB",
+  "registrationNumber": "2020/118214/07",
+  "swiftFields": {
+    "field20": "",
+    "field23B": "CRED",
+    "field32A": {
+      "date": "260503",
+      "currency": "ZAR",
+      "amount": 25000000000
+    },
+    "field50K": "",
+    "field52A": "",
+    "field57A": "",
+    "field59": {
+      "account": "63143136273",
+      "name": "BW Maiden"
+    },
+    "field70": "KORE-TXN-LEG-2B-BW-MAIDEN-20260503_020843-8DB730E6",
+    "field71A": "OUR",
+    "field72": "/ACK/REQUEST"
+  },
+  "block3": {
+    "tag108": "0a2a76faa52448e4ad42032483345bd339a7"
+  },
+  "barcodeGenerated": true,
+  "riskClassification": "domestic",
+  "status": "GENERATED",
+  "generatedAt": "2026-05-03T02:23:06.3635764Z"
+}

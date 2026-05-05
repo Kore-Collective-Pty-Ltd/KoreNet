@@ -36,36 +36,37 @@ Author: GitHub Copilot
 Date: 2026-03-26
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import uuid
-import hmac
-import hashlib
-import json
 import time
-import base64
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
 from decimal import Decimal
 from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from reportlab.graphics.barcode.code128 import Code128
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 # PDF Generation
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
-from reportlab.lib import colors
 from reportlab.platypus import (
+    Flowable,
+    HRFlowable,
+    PageBreak,
+    Paragraph,
     SimpleDocTemplate,
+    Spacer,
     Table,
     TableStyle,
-    Paragraph,
-    Spacer,
-    PageBreak,
-    HRFlowable,
-    Flowable,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from reportlab.graphics.barcode.code128 import Code128
 
 # =============================================================================
 # CONFIGURATION - PRODUCTION ONLY
@@ -377,7 +378,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR - lowercase UUID with hyphens (ISO 20022 / SWIFT gpi format)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
