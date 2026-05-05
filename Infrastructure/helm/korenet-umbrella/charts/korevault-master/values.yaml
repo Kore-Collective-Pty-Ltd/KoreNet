@@ -5,10 +5,12 @@ image:
   tag: 20260429-live1
 nameOverride: ''
 fullnameOverride: ''
+imagePullSecrets:
+- name: acr-secret
 service:
   type: ClusterIP
   port: 80
-  targetPort: 80
+  targetPort: 8080
 ingress:
   enabled: true
   className: nginx
@@ -25,10 +27,15 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
+  - host: vault.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: korenetcloud
     hosts:
     - korevault.korenet.cloud
+    - vault.korenet.cloud
   backend:
     service:
       name: '{{ include "korevault-master.fullname" . }}'
