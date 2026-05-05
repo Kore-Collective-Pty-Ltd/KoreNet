@@ -17,13 +17,53 @@ Environment vars (from koreconfigsa via fcmo_env.sh):
 
 from __future__ import annotations
 
+import json as _json
 import logging
+import os as _os
 import threading
 from typing import Any, Dict, Optional
 
 logger = logging.getLogger("korenet.event_bus_singleton")
 
 VERSION = "7.7.7"
+
+# ---------------------------------------------------------------------------
+# Emergency direct Event Hub publisher — bypasses the Service Bus singleton.
+# Used on init failure, publish failure, or ImportError in dependent modules.
+# Requires KORENET_EVENTHUB_CONNECTION_STRING env var. Never raises.
+# ---------------------------------------------------------------------------
+try:
+    from azure.eventhub import EventHubProducerClient as _EHProducer  # type: ignore
+    from azure.eventhub import EventData as _EHData  # type: ignore
+    _EH_SDK_AVAILABLE = True
+except ImportError:
+    _EH_SDK_AVAILABLE = False
+
+
+def _emergency_eh_publish(event_type: str, details: Dict) -> None:
+    """Last-resort direct Event Hub publish when the Service Bus singleton is down.
+
+    Routes to korenet-infrastructure-errors hub (override via
+    KORENET_EVENTHUB_ERROR_HUB env var). Never raises.
+    """
+    conn = _os.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
+    hub = _os.environ.get("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
+    if not conn or not _EH_SDK_AVAILABLE:
+        return
+    try:
+        payload = _json.dumps(
+            {"event_type": event_type, "severity": "CRITICAL",
+             "sovereign_version": VERSION, **details},
+            default=str,
+        ).encode()
+        client = _EHProducer.from_connection_string(conn, eventhub_name=hub)
+        with client:
+            batch = client.create_batch()
+            batch.add(_EHData(payload))
+            client.send_batch(batch)
+    except Exception:
+        pass  # absolute last resort — logger has already captured the error
+
 
 # ---------------------------------------------------------------------------
 # Process-wide singletons
@@ -67,6 +107,11 @@ def _init() -> None:
         logger.error(
             "Event bus singleton init failed: %s — operating in degraded mode", exc
         )
+        _emergency_eh_publish("EVENT_BUS_INIT_FAILURE", {
+            "error": str(exc),
+            "error_type": type(exc).__name__,
+            "source": "event_bus_singleton._init",
+        })
         _initialized = True  # mark as attempted, avoid infinite retry
 
 
@@ -99,9 +144,15 @@ def _publish(topic: str, payload: Dict) -> None:
         if bus is not None:
             bus.publish(topic, payload)
     except Exception as exc:
-        logger.debug(
-            "_publish fire-and-forget suppressed error topic=%s: %s", topic, exc
+        logger.error(
+            "_publish failed topic=%s: %s — routing error to Event Hub", topic, exc
         )
+        _emergency_eh_publish("EVENT_BUS_PUBLISH_FAILURE", {
+            "topic": topic,
+            "error": str(exc),
+            "error_type": type(exc).__name__,
+            "source": "event_bus_singleton._publish",
+        })
 
 
 def publish_compliance(event_type: str, details: Dict, severity: str = "INFO") -> None:

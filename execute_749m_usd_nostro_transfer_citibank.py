@@ -119,11 +119,14 @@ def execute_749m_usd_nostro_transfer(auth_token):
         "idempotency_key": f"NOSTRO-749M-USD-{int(time.time())}",
     }
 
+    # SOURCE: Investec Nostro Account (Kore Collective ZAR cross-border nostro)
+    # Citibank is the USD *correspondent* for this nostro, NOT the source.
     transfer_payload = {
-        "sourceAccountId": "CITIBANK-INSTITUTIONAL-VAULT",
-        "sourceAccountName": "CITIBANK INSTITUTIONAL VAULT",
-        "sourceBankName": "CITIBANK N.A.",
-        "sourceSwiftCode": "CITIUS33",
+        "sourceAccountId": "50023258486",
+        "sourceAccountName": "KORE COLLECTIVE PTY LTD - INVESTEC NOSTRO",
+        "sourceBankName": "Investec Bank Limited",
+        "sourceSwiftCode": "IVESZAJJXXX",
+        "sourceVaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
         "destinationAccountId": "3200708998",
         "destinationAccountName": "EMPRESA TEJEDA MONTILLA, SRL",
         "destinationBankName": "CITIBANK F.S.B",
@@ -138,7 +141,7 @@ def execute_749m_usd_nostro_transfer(auth_token):
         },
         "amount": 749000000.00,
         "currency": "USD",
-        "transferType": "nostro_to_correspondent",
+        "transferType": "nostro_crossborder_outbound",
         "priority": "IMMEDIATE",
         "settlementMode": "T0_REAL_TIME",
         "flashSettle": True,

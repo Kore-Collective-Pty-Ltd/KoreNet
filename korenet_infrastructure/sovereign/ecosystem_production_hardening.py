@@ -22,17 +22,25 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+logger = logging.getLogger("korenet.ecosystem_hardening")
+
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import (
         _publish as _eb_publish,
     )
-except ImportError:
+except ImportError as _eco_import_err:
+    logger.critical(
+        "FAIL-GATE [ecosystem_production_hardening]: event_bus_singleton import failed -- "
+        "events will NOT be published. Error: %s",
+        _eco_import_err,
+    )
 
-    def _eb_publish(topic: str, payload: dict) -> None:
-        pass
-
-
-logger = logging.getLogger("korenet.ecosystem_hardening")
+    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        logger.error(
+            "FAIL-GATE [ecosystem_production_hardening]: _eb_publish dropped topic=%s "
+            "(event_bus_singleton unavailable)",
+            topic,
+        )
 
 VERSION = "7.7.7"
 

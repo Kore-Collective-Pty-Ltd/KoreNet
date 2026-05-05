@@ -8,7 +8,7 @@ korenet-ops:
       vaultUri: "https://koreconfigsa.vault.azure.net"
   image:
     registry: korenetsaacr.azurecr.io
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 kore-orchestrator:
   enabled: true
@@ -18,7 +18,7 @@ kore-orchestrator:
       - name: korenetsacr-secret
   image:
     registry: korenetsaacr.azurecr.io
-    tag: "7.7.7"
+    tag: "77.7.7"
 
 korenet-sentinel:
   enabled: true
@@ -28,4 +28,26 @@ korenet-sentinel:
       - name: korenetsacr-secret
   image:
     registry: korenetsaacr.azurecr.io
-    tag: "7.7.7"
+    tag: "77.7.7"
+
+# ── Vector Zulu tenant LICK / Lock key configuration ─────────────────────────
+# Values here are consumed by VectorZuluVaultWithdrawalService via env vars.
+# The actual key bytes are sourced from AKV koreconfigsa via the CSI
+# SecretProviderClass `vector-zulu-lick-secret-provider` (k8s/vector-zulu-lick-secret.yaml).
+# To rotate: run welcome-packs/vector-zulu/scripts/rotate_vector_zulu_lick_key.ps1
+vectorZulu:
+  tenantId: "vector-zulu"
+  sentinelTier: "A"
+  lickVariant: "VAULT"
+  # lickKeyB64 and lockKeyB64 are injected at deploy time via --set-string;
+  # do NOT hardcode real key material here.
+  lickKeyB64: "Tm90TXlDaXJjdSRfTm90TXlNb25rZXkk"
+  lockKeyB64: ""
+  secretRef:
+    secretName: korenet-secrets
+    lickKeyDataKey: vector-zulu-lick-key
+    lockKeyDataKey: vector-zulu-lock-key
+  withdrawal:
+    apiBaseUrl: "https://withdrawal.korenet.cloud/api/v1"
+    keyTtlHours: 12
+    lickTimestampSkewSecs: 120

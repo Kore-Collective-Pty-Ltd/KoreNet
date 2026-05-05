@@ -494,8 +494,8 @@ class QuestEngine:
         while not self.kill_switch_active:
             try:
                 self.activate(activated_by="QUEST_PERPETUAL_DAEMON")
-            except Exception:
-                pass
+            except Exception as _loop_exc:
+                logger.error("QuestEngine._perpetual_loop: activate() raised — %s", _loop_exc)
             time.sleep(PERPETUAL_INTERVAL)
 
     def start_perpetual(self) -> None:

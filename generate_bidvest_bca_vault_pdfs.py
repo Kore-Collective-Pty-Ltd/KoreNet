@@ -2959,6 +2959,1377 @@ def build_charter_section(bank_key, bank_config, st):
     return story
 
 
+# --- Vault Certification Pack Builders ----------------------------------------
+
+
+def build_vault_establishment_certificate_section(bank_key, bank_config, st):
+    """Section 12: Sovereign Perpetual Vault Establishment Certificate."""
+    story = []
+    cert_num = f"CERT-VAULT-{bank_key}-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}"
+    cert_hash = gen_cert_hash(f"vault-est-{bank_key}-{bank_config['vault_id']}-{TS_STR}")
+    currency = bank_config["surety_currency"]
+    capacity = bank_config["surety_amount_local"]
+
+    if os.path.exists(CREST_PATH):
+        crest_img_h = 28 * mm
+        story.append(Image(CREST_PATH, width=crest_img_h * (519 / 567), height=crest_img_h))
+        story.append(Spacer(1, 4))
+
+    story.append(Paragraph("SOVEREIGN PERPETUAL VAULT ESTABLISHMENT CERTIFICATE", st["Title"]))
+    story.append(Paragraph("Kore Nation Vault Certification Pack — Certificate I", st["Subtitle"]))
+    story.append(HRFlowable(width="100%", thickness=3, color=KORE_GOLD, spaceAfter=8))
+
+    cert_data = [
+        ["Certificate Number:", cert_num],
+        ["Issue Date:", TS_DATE],
+        ["Vault ID:", bank_config["vault_id"]],
+        ["Vault Name:", f"{bank_config['short_name']} Sovereign Perpetual Vault"],
+        ["Vault Type:", "Sovereign Perpetual — Central Bank Grade"],
+        ["Capacity:", fmt_amount(capacity, currency)],
+        ["Jurisdiction:", bank_config["country"]],
+        ["Regulatory Authority:", bank_config["regulatory_authority"]],
+        ["Vault Location:", bank_config["vault_location"]],
+        ["Access Portal:", bank_config["vault_access_portal"]],
+        ["Status:", "ACTIVE — SEALED"],
+        ["Created:", TS_DISPLAY],
+    ]
+    story.append(_section(
+        Paragraph("VAULT DETAILS", st["H2"]),
+        _make_table(cert_data),
+        Spacer(1, 6),
+    ))
+
+    escrow_data = [
+        ["Escrow ID:", bank_config["escrows"][0]["escrow_id"]],
+        ["Escrow Type:", "Full Grant — Sovereign Hold"],
+        ["Escrow Amount:", fmt_amount(capacity, currency)],
+        ["Release Condition:", "Four-Signatory Authorization Required"],
+        ["Beneficiary:", bank_config["escrows"][0]["beneficiary"]],
+    ]
+    story.append(_section(
+        Paragraph("ESCROW CONFIGURATION", st["H2"]),
+        _make_table(escrow_data),
+        Spacer(1, 6),
+    ))
+
+    features_data = [
+        ["Multi-Sig Threshold:", "4 of 4 Authorized Signatories"],
+        ["Immediate Settlement (T+0):", "ENABLED"],
+        ["Sovereign Mode:", "ACTIVE"],
+        ["LICK Authentication:", "ENFORCED — Fail-Closed"],
+        ["Sentinel Monitoring:", "ARMED"],
+        ["GBCC Integration:", "ACTIVE"],
+        ["Cross-Border Settlement:", "ENABLED"],
+        ["Drawdown Management:", "ENABLED"],
+        ["Infinity Features:", "ENABLED"],
+    ]
+    story.append(_section(
+        Paragraph("VAULT FEATURES", st["H2"]),
+        _make_table(features_data),
+        Spacer(1, 6),
+    ))
+
+    auth_data = [
+        ["Signatory 1:", "BW Maiden  |  Governor"],
+        ["Signatory 2:", "Kore Society Sovereign DAO Cooperative"],
+        ["Signatory 3:", "General Benjii  |  Chief Security Officer"],
+        ["Signatory 4:", "Notary Public"],
+        ["Certificate Hash:", cert_hash],
+        ["Date:", TS_DATE],
+    ]
+    story.append(_section(
+        Paragraph("AUTHORIZATION", st["H2"]),
+        _make_table(auth_data),
+    ))
+    return story
+
+
+def build_settlement_authorization_certificate_section(bank_key, bank_config, st):
+    """Section 13: Settlement Authorization Certificate."""
+    story = []
+    cert_num = f"CERT-SETTLE-{bank_key}-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}"
+    settlement_id = f"KESF-{bank_key}-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}"
+    cert_hash = gen_cert_hash(f"settlement-{bank_key}-{settlement_id}-{TS_STR}")
+    currency = bank_config["surety_currency"]
+    amount = bank_config["surety_amount_local"]
+
+    if os.path.exists(CREST_PATH):
+        crest_img_h = 28 * mm
+        story.append(Image(CREST_PATH, width=crest_img_h * (519 / 567), height=crest_img_h))
+        story.append(Spacer(1, 4))
+
+    story.append(Paragraph("SETTLEMENT AUTHORIZATION CERTIFICATE", st["Title"]))
+    story.append(Paragraph("Kore Nation Vault Certification Pack — Certificate II", st["Subtitle"]))
+    story.append(HRFlowable(width="100%", thickness=3, color=KORE_GOLD, spaceAfter=8))
+
+    story.append(Paragraph(
+        "This certificate confirms that settlement infrastructure for the sovereign grant has been "
+        "authorized and provisioned under the Kore Nation settlement framework.",
+        st["Body"],
+    ))
+    story.append(Spacer(1, 6))
+
+    settle_data = [
+        ["Certificate Number:", cert_num],
+        ["Settlement Transaction ID:", settlement_id],
+        ["Settlement Mode:", "Sovereign Mode — T+0 Flash Settlement"],
+        ["Settlement Method:", "CLRG (Clearing)"],
+        ["Settlement Amount:", fmt_amount(amount, currency)],
+        ["USD Equivalent:", fmt_amount(bank_config["surety_amount_usd_equiv"], "USD")],
+        ["Settlement Date:", TS_DATE],
+        ["Value Date:", TS_DATE],
+        ["Finality:", "T+0 — Immediate Irrevocable"],
+    ]
+    story.append(_section(
+        Paragraph("SETTLEMENT PARAMETERS", st["H2"]),
+        _make_table(settle_data),
+        Spacer(1, 6),
+    ))
+
+    parties_data = [
+        ["Debtor (Grantor):", "Kore Nation Sovereign Treasury"],
+        ["Debtor SWIFT:", "KORENATNXXX"],
+        ["Debtor Account:", "KORE-SOVEREIGN-TREASURY-GENESIS-07"],
+        ["Creditor (Grantee):", bank_config["bank_name"]],
+        ["Creditor SWIFT:", bank_config["swift_code"]],
+        ["Creditor Account:", bank_config["paired_accounts"][0]["account_number"]],
+        ["Creditor Address:", bank_config["bank_address"]],
+    ]
+    story.append(_section(
+        Paragraph("SETTLEMENT PARTIES", st["H2"]),
+        _make_table(parties_data),
+        Spacer(1, 6),
+    ))
+
+    rails_data = [
+        ["Primary Rail:", "KoreNet Sovereign Settlement Network"],
+        ["Backup Rail:", "RTGS / SWIFT GPI"],
+        ["DLT Rail:", "KoreChain (ChainID 7777) — Block 07 Genesis"],
+        ["Message Standard:", "ISO 20022 PACS.008.001.09"],
+        ["Charge Bearer:", "SLEV (Service Level)"],
+    ]
+    story.append(_section(
+        Paragraph("SETTLEMENT RAILS", st["H2"]),
+        _make_table(rails_data),
+        Spacer(1, 6),
+    ))
+
+    auth_data = [
+        ["Signatory 1:", "BW Maiden  |  Governor"],
+        ["Signatory 2:", "Kore Society Sovereign DAO Cooperative"],
+        ["Signatory 3:", "General Benjii  |  Chief Security Officer"],
+        ["Signatory 4:", "Notary Public"],
+        ["Certificate Hash:", cert_hash],
+        ["Date:", TS_DATE],
+    ]
+    story.append(_section(
+        Paragraph("AUTHORIZATION", st["H2"]),
+        _make_table(auth_data),
+    ))
+    return story
+
+
+def build_compliance_regulatory_certificate_section(bank_key, bank_config, st):
+    """Section 14: Compliance & Regulatory Certificate."""
+    story = []
+    cert_num = f"CC-{bank_key}-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}"
+    cert_hash = gen_cert_hash(f"compliance-{bank_key}-{cert_num}-{TS_STR}")
+
+    if os.path.exists(CREST_PATH):
+        crest_img_h = 28 * mm
+        story.append(Image(CREST_PATH, width=crest_img_h * (519 / 567), height=crest_img_h))
+        story.append(Spacer(1, 4))
+
+    story.append(Paragraph("COMPLIANCE & REGULATORY CERTIFICATE", st["Title"]))
+    story.append(Paragraph("Kore Nation Vault Certification Pack — Certificate III", st["Subtitle"]))
+    story.append(HRFlowable(width="100%", thickness=3, color=KORE_GOLD, spaceAfter=8))
+
+    story.append(Paragraph(
+        "This certificate confirms that all compliance and regulatory requirements have been satisfied "
+        "for the sovereign grant issuance under the Kore Nation compliance framework.",
+        st["Body"],
+    ))
+    story.append(Spacer(1, 6))
+
+    kyc_data = [
+        ["Certificate Number:", cert_num],
+        ["KYC Status:", "VERIFIED — Sovereign Entity (Central Bank)"],
+        ["AML Status:", "CLEARED — No Adverse Findings"],
+        ["Sanctions Screening:", "PASSED — OFAC / EU / UN Sanctions Lists"],
+        ["PEP Screening:", "N/A — Sovereign Entity Exemption"],
+        ["Source of Funds:", "Block 07 Genesis — KoreChain Sovereign Reserve"],
+        ["Risk Rating:", "LOW — Central Bank Counterparty"],
+        ["Compliance Authority:", bank_config["compliance_authority"]],
+        ["Regulatory Authority:", bank_config["regulatory_authority"]],
+    ]
+    story.append(_section(
+        Paragraph("KYC / AML VERIFICATION", st["H2"]),
+        _make_table(kyc_data),
+        Spacer(1, 6),
+    ))
+
+    monitoring_data = [
+        ["Chainalysis Integration:", "ACTIVE — Real-time screening"],
+        ["Elliptic Integration:", "ACTIVE — Transaction monitoring"],
+        ["Sentinel AI:", "ARMED — Risk monitoring & enforcement"],
+        ["GBCC Controller:", "ACTIVE — Global compliance gating"],
+        ["Hummingbird:", "ACTIVE — Behavioral analysis (L1–L6)"],
+        ["SniffSniff:", "ACTIVE — Pattern detection (L1–L6)"],
+        ["Monitoring Refresh:", "Every 15 seconds"],
+        ["Approval Tier:", "Tier 5 — Sovereign (Unlimited)"],
+    ]
+    story.append(_section(
+        Paragraph("MONITORING & ENFORCEMENT", st["H2"]),
+        _make_table(monitoring_data),
+        Spacer(1, 6),
+    ))
+
+    auth_data = [
+        ["Signatory 1:", "BW Maiden  |  Governor"],
+        ["Signatory 2:", "Kore Society Sovereign DAO Cooperative"],
+        ["Signatory 3:", "General Benjii  |  Chief Security Officer"],
+        ["Signatory 4:", "Notary Public"],
+        ["Certificate Hash:", cert_hash],
+        ["Date:", TS_DATE],
+    ]
+    story.append(_section(
+        Paragraph("AUTHORIZATION", st["H2"]),
+        _make_table(auth_data),
+    ))
+    return story
+
+
+def build_custody_safekeeping_certificate_section(bank_key, bank_config, st):
+    """Section 15: Custody & Safekeeping Certificate."""
+    story = []
+    cert_num = f"CERT-CUSTODY-{bank_key}-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}"
+    cert_hash = gen_cert_hash(f"custody-{bank_key}-{bank_config['vault_id']}-{TS_STR}")
+    currency = bank_config["surety_currency"]
+    amount = bank_config["surety_amount_local"]
+
+    if os.path.exists(CREST_PATH):
+        crest_img_h = 28 * mm
+        story.append(Image(CREST_PATH, width=crest_img_h * (519 / 567), height=crest_img_h))
+        story.append(Spacer(1, 4))
+
+    story.append(Paragraph("CUSTODY & SAFEKEEPING CERTIFICATE", st["Title"]))
+    story.append(Paragraph("Kore Nation Vault Certification Pack — Certificate IV", st["Subtitle"]))
+    story.append(HRFlowable(width="100%", thickness=3, color=KORE_GOLD, spaceAfter=8))
+
+    story.append(Paragraph(
+        "This certificate confirms custodial arrangements for the sovereign grant assets held in the "
+        "Sovereign Perpetual Vault under the Kore Nation custodial framework.",
+        st["Body"],
+    ))
+    story.append(Spacer(1, 6))
+
+    custody_data = [
+        ["Certificate Number:", cert_num],
+        ["Custodian:", "Kore Nation Sovereign Treasury"],
+        ["Sub-Custodian:", bank_config["bank_name"]],
+        ["Vault ID:", bank_config["vault_id"]],
+        ["Assets Under Custody:", fmt_amount(amount, currency)],
+        ["USD Equivalent:", fmt_amount(bank_config["surety_amount_usd_equiv"], "USD")],
+        ["Asset Type:", "Sovereign Grant — Fiat + DLT Tokens"],
+        ["Custody Mode:", "Segregated — Dedicated Vault"],
+        ["Settlement Account:", bank_config["paired_accounts"][0]["account_number"]],
+        ["Deposit Insurance:", "Sovereign Entity — Full Sovereign Guarantee"],
+    ]
+    story.append(_section(
+        Paragraph("CUSTODIAL DETAILS", st["H2"]),
+        _make_table(custody_data),
+        Spacer(1, 6),
+    ))
+
+    wallet_rows = [["Wallet ID", "Type", "Status"]]
+    for w in bank_config.get("paired_wallets", []):
+        wallet_rows.append([w["wallet_id"], w["type"], w["status"]])
+    story.append(_section(
+        Paragraph("DLT TOKEN CUSTODY", st["H2"]),
+        _make_multi_col_table(wallet_rows, [65 * mm, 60 * mm, 50 * mm]),
+        Spacer(1, 6),
+    ))
+
+    procedures = [
+        ["No commingling:", "All assets held in segregated accounts"],
+        ["Multi-sig:", "Required for all movements"],
+        ["Reconciliation:", "Real-time balance reconciliation every 15 seconds"],
+        ["Audit:", "Quarterly independent audit by Kore Nation Compliance"],
+        ["Insurance:", "Kore Nation Sovereign Guarantee"],
+        ["Disaster Recovery:", "Multi-region (RTO < 15 min, RPO: Zero data loss)"],
+    ]
+    story.append(_section(
+        Paragraph("SAFEKEEPING PROCEDURES", st["H2"]),
+        _make_table(procedures),
+        Spacer(1, 6),
+    ))
+
+    auth_data = [
+        ["Signatory 1:", "BW Maiden  |  Governor"],
+        ["Signatory 2:", "Kore Society Sovereign DAO Cooperative"],
+        ["Signatory 3:", "General Benjii  |  Chief Security Officer"],
+        ["Signatory 4:", "Notary Public"],
+        ["Certificate Hash:", cert_hash],
+        ["Date:", TS_DATE],
+    ]
+    story.append(_section(
+        Paragraph("AUTHORIZATION", st["H2"]),
+        _make_table(auth_data),
+    ))
+    return story
+
+
+def build_authorization_multisig_certificate_section(bank_key, bank_config, st):
+    """Section 16: Authorization & Multi-Signatory Certificate."""
+    story = []
+    cert_num = f"CERT-AUTH-{bank_key}-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}"
+    cert_hash = gen_cert_hash(f"auth-multisig-{bank_key}-{TS_STR}")
+    currency = bank_config["surety_currency"]
+    amount = bank_config["surety_amount_local"]
+
+    signatories = [
+        {"name": "BW Maiden", "role": "Governor", "status": "AUTHORIZED"},
+        {"name": "Kore Society Sovereign DAO Cooperative", "role": "Sovereign Authority", "status": "AUTHORIZED"},
+        {"name": "General Benjii", "role": "Chief Security Officer", "status": "AUTHORIZED"},
+        {"name": "Notary Public", "role": "Legal Notarization", "status": "AUTHORIZED"},
+    ]
+
+    if os.path.exists(CREST_PATH):
+        crest_img_h = 28 * mm
+        story.append(Image(CREST_PATH, width=crest_img_h * (519 / 567), height=crest_img_h))
+        story.append(Spacer(1, 4))
+
+    story.append(Paragraph("AUTHORIZATION & MULTI-SIGNATORY CERTIFICATE", st["Title"]))
+    story.append(Paragraph("Kore Nation Vault Certification Pack — Certificate V", st["Subtitle"]))
+    story.append(HRFlowable(width="100%", thickness=3, color=KORE_GOLD, spaceAfter=8))
+
+    auth_details = [
+        ["Certificate Number:", cert_num],
+        ["Authorization Type:", "Sovereign Grant — Central Bank Partner"],
+        ["Authorized Amount:", fmt_amount(amount, currency)],
+        ["USD Equivalent:", fmt_amount(bank_config["surety_amount_usd_equiv"], "USD")],
+        ["Authorization Date:", TS_DATE],
+        ["Effective Date:", TS_DATE],
+        ["Expiry:", "Perpetual — No Expiry"],
+        ["Required Threshold:", f"{len(signatories)} of {len(signatories)} Signatories"],
+    ]
+    story.append(_section(
+        Paragraph("AUTHORIZATION DETAILS", st["H2"]),
+        _make_table(auth_details),
+        Spacer(1, 6),
+    ))
+
+    sig_rows = [["#", "Name", "Role", "Status", "Sig Hash"]]
+    for i, sig in enumerate(signatories, 1):
+        sig_hash = hashlib.sha256(
+            f"{sig['name']}:{bank_key}:{TIMESTAMP.isoformat()}".encode()
+        ).hexdigest()[:16]
+        sig_rows.append([str(i), sig["name"], sig["role"], sig["status"], sig_hash])
+    story.append(_section(
+        Paragraph("SIGNATORY AUTHORIZATION", st["H2"]),
+        _make_multi_col_table(sig_rows, [8 * mm, 52 * mm, 42 * mm, 25 * mm, 48 * mm]),
+        Spacer(1, 6),
+    ))
+
+    gov_data = [
+        ["Governing Entity:", "Kore Society Sovereign DAO Cooperative"],
+        ["Sovereign Authority:", "Kore Nation"],
+        ["Governance Model:", "Multi-Signatory DAO — Sovereign Override"],
+        ["Override Authority:", "BW Maiden Governor / General Benjii"],
+        ["Certificate Hash:", cert_hash],
+    ]
+    story.append(_section(
+        Paragraph("GOVERNANCE FRAMEWORK", st["H2"]),
+        _make_table(gov_data),
+    ))
+    return story
+
+
+def build_blockchain_anchor_certificate_section(bank_key, bank_config, st):
+    """Section 17: Blockchain Anchor & DLT Integration Certificate."""
+    story = []
+    cert_num = f"CERT-ANCHOR-{bank_key}-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}"
+    anchor_hash = gen_cert_hash(f"anchor-{bank_key}-{bank_config['vault_id']}-{TS_STR}")
+    genesis_hash = gen_cert_hash(f"genesis-block07-{bank_key}-{TS_STR}")
+    merkle_root = gen_cert_hash(f"merkle-{anchor_hash}-{genesis_hash}")
+
+    if os.path.exists(CREST_PATH):
+        crest_img_h = 28 * mm
+        story.append(Image(CREST_PATH, width=crest_img_h * (519 / 567), height=crest_img_h))
+        story.append(Spacer(1, 4))
+
+    story.append(Paragraph("BLOCKCHAIN ANCHOR & DLT INTEGRATION CERTIFICATE", st["Title"]))
+    story.append(Paragraph("Kore Nation Vault Certification Pack — Certificate VI", st["Subtitle"]))
+    story.append(HRFlowable(width="100%", thickness=3, color=KORE_GOLD, spaceAfter=8))
+
+    story.append(Paragraph(
+        "This certificate confirms that the sovereign grant transaction has been cryptographically "
+        "anchored on KoreChain and integrated with the Universal Ledger Layer (ULL).",
+        st["Body"],
+    ))
+    story.append(Spacer(1, 6))
+
+    anchor_data = [
+        ["Certificate Number:", cert_num],
+        ["Chain:", "KoreChain (ChainID 7777)"],
+        ["Block Reference:", "Block 07 Genesis"],
+        ["Anchor Hash:", anchor_hash],
+        ["Genesis Block Hash:", genesis_hash],
+        ["Merkle Root:", merkle_root],
+        ["Consensus:", "Sovereign Proof-of-Authority (SPoA)"],
+        ["Finality:", "Immediate — Single Block Confirmation"],
+    ]
+    story.append(_section(
+        Paragraph("BLOCKCHAIN ANCHORING", st["H2"]),
+        _make_table(anchor_data),
+        Spacer(1, 6),
+    ))
+
+    wallet_anchor_rows = [["Wallet ID", "Type", "Anchor Hash", "Status"]]
+    for w in bank_config.get("paired_wallets", []):
+        w_hash = gen_cert_hash(f"wallet-anchor-{w['wallet_id']}-{TS_STR}")[:16]
+        wallet_anchor_rows.append([w["wallet_id"], w["type"], w_hash, "ANCHORED"])
+    story.append(_section(
+        Paragraph("WALLET ANCHORING", st["H2"]),
+        _make_multi_col_table(wallet_anchor_rows, [48 * mm, 40 * mm, 52 * mm, 35 * mm]),
+        Spacer(1, 6),
+    ))
+
+    ull_data = [
+        ["ULL Status:", "SYNCHRONIZED"],
+        ["CoreLedger State:", "POSTED → SETTLED"],
+        ["KoreLedger State:", "SYNCED → ANCHORED → VERIFIED"],
+        ["Broadcast Targets:", "All KoreNet Nodes + Bank Tenant"],
+        ["Replication Factor:", "4x Multi-Region"],
+        ["Integrity:", "SHA-256 Hash Chain — Immutable"],
+        ["Tamper Detection:", "Sentinel AI — Real-time monitoring"],
+        ["Fail Mode:", "Fail-closed on any validation failure"],
+    ]
+    story.append(_section(
+        Paragraph("ULL INTEGRATION", st["H2"]),
+        _make_table(ull_data),
+        Spacer(1, 6),
+    ))
+
+    auth_data = [
+        ["Signatory 1:", "BW Maiden  |  Governor"],
+        ["Signatory 2:", "Kore Society Sovereign DAO Cooperative"],
+        ["Signatory 3:", "General Benjii  |  Chief Security Officer"],
+        ["Signatory 4:", "Notary Public"],
+        ["Date:", TS_DATE],
+    ]
+    story.append(_section(
+        Paragraph("AUTHORIZATION", st["H2"]),
+        _make_table(auth_data),
+    ))
+    return story
+
+
+def build_kip_integration_certificate_section(bank_key, bank_config, st):
+    """Section 18: KoreNet Integration Pack (KIP) Certificate — Master Binder."""
+    story = []
+    cert_num = f"CERT-KIP-{bank_key}-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}"
+    kip_hash = gen_cert_hash(f"kip-{bank_key}-{bank_config['vault_id']}-{TS_STR}")
+
+    if os.path.exists(CREST_PATH):
+        crest_img_h = 28 * mm
+        story.append(Image(CREST_PATH, width=crest_img_h * (519 / 567), height=crest_img_h))
+        story.append(Spacer(1, 4))
+
+    story.append(Paragraph("KORENET INTEGRATION PACK (KIP) CERTIFICATE", st["Title"]))
+    story.append(Paragraph("Kore Nation Vault Certification Pack — Certificate VII (Master Binder)", st["Subtitle"]))
+    story.append(HRFlowable(width="100%", thickness=3, color=KORE_GOLD, spaceAfter=8))
+
+    story.append(Paragraph(
+        "This certificate confirms the complete KoreNet Integration Pack for this central bank sovereign "
+        "grant, binding all legal, financial, and technical artifacts into a single certified package.",
+        st["Body"],
+    ))
+    story.append(Spacer(1, 6))
+
+    kip_contents = [
+        ["#", "Document", "Description"],
+        ["1", "Callable Surety Bond Certificate", "Sovereign surety in local currency"],
+        ["2", "Bank Issued Certificate", "Bank-level grant acknowledgement"],
+        ["3", "KoreNation Certificate", "Branded certificate with crest and seal"],
+        ["4", "Vault Summary", "Vault location, capacity and access details"],
+        ["5", "Basic Ops Handbook", "Operational procedures and APO states"],
+        ["6", "Black Screen", "CoreLedger terminal transfer confirmation"],
+        ["7", "PACS.008.001.09", "ISO 20022 customer copy with barcode"],
+        ["8", "Sovereign Grant Certificate", "15% cost-of-capital grant document"],
+        ["9", "Invitation Letter", "Kore Nation onboarding invitation"],
+        ["10", "Kore Nation Manifesto", "Branded and sealed manifesto"],
+        ["11", "Kore Nation Charter", "Membership charter"],
+        ["12", "Vault Establishment Certificate", "Cert Pack I — Vault provisioning"],
+        ["13", "Settlement Authorization Certificate", "Cert Pack II — T+0 settlement auth"],
+        ["14", "Compliance & Regulatory Certificate", "Cert Pack III — KYC/AML clearance"],
+        ["15", "Custody & Safekeeping Certificate", "Cert Pack IV — Asset custody"],
+        ["16", "Authorization & Multi-Sig Certificate", "Cert Pack V — 4-of-4 authorization"],
+        ["17", "Blockchain Anchor Certificate", "Cert Pack VI — KoreChain DLT anchor"],
+        ["18", "KIP Integration Certificate", "Cert Pack VII — This master binder"],
+        ["19", "Vault Operational Instructions", "Location guide + access procedures"],
+        ["20", "Bank Version / Local Bank ID", "Local bank identifier card"],
+        ["21", "Treasury Ops Handbook", "Treasury operations procedures"],
+        ["22", "Ops & Treasury Runbook", "Step-by-step operational runbook"],
+        ["23", "Founding Partner Cover Letter", "M0/M1 allocation, joining steps & benefits"],
+    ]
+    story.append(_section(
+        Paragraph("KIP PACKAGE CONTENTS (23 SECTIONS)", st["H2"]),
+        _make_multi_col_table(kip_contents, [10 * mm, 70 * mm, 95 * mm]),
+        Spacer(1, 6),
+    ))
+
+    binding_data = [
+        ["Certificate Number:", cert_num],
+        ["KIP Reference:", f"KIP-{bank_key}-{TS_STR}"],
+        ["KIP Hash:", kip_hash],
+        ["Legal Binding:", "Sovereign Binder Framework — Enforceable"],
+        ["Governing Law:", "International Sovereign Agreement"],
+        ["Dispute Resolution:", "Kore Nation Sovereign Council"],
+        ["Vault ID:", bank_config["vault_id"]],
+        ["Bank:", bank_config["bank_name"]],
+        ["Country:", bank_config["country"]],
+        ["SWIFT:", bank_config["swift_code"]],
+        ["Issue Date:", TS_DATE],
+    ]
+    story.append(_section(
+        Paragraph("KIP BINDING DETAILS", st["H2"]),
+        _make_table(binding_data),
+        Spacer(1, 6),
+    ))
+
+    status_data = [
+        ["KoreNet Status:", "INTEGRATED — Full Tenant Provisioned"],
+        ["KoreChain Status:", "ANCHORED — Block 07 Genesis"],
+        ["KoreVault Status:", "ACTIVE — Sovereign Perpetual Vault"],
+        ["KorePulse Status:", "MONITORING — Real-time Telemetry"],
+        ["Sentinel Status:", "ARMED — Risk Enforcement Active"],
+        ["GBCC Status:", "ACTIVE — Compliance Gating Active"],
+        ["KORS Status:", "ACTIVE — Orchestration Armed"],
+    ]
+    story.append(_section(
+        Paragraph("INTEGRATION STATUS", st["H2"]),
+        _make_table(status_data),
+        Spacer(1, 6),
+    ))
+
+    if os.path.exists(SEAL_PATH):
+        seal_img_h = 25 * mm
+        story.append(Image(SEAL_PATH, width=seal_img_h * (469 / 496), height=seal_img_h))
+        story.append(Spacer(1, 4))
+
+    auth_data = [
+        ["Signatory 1:", "BW Maiden  |  Governor"],
+        ["Signatory 2:", "Kore Society Sovereign DAO Cooperative"],
+        ["Signatory 3:", "General Benjii  |  Chief Security Officer"],
+        ["Signatory 4:", "Notary Public"],
+        ["KIP Hash:", kip_hash],
+        ["Date:", TS_DATE],
+    ]
+    story.append(_section(
+        Paragraph("MASTER AUTHORIZATION & SEAL", st["H2"]),
+        _make_table(auth_data),
+    ))
+    return story
+
+
+def build_vault_operational_instructions_section(bank_key, bank_config, st):
+    """Section 19: Vault Operational Instructions — how to locate, access, and operate the vault."""
+    story = []
+    currency = bank_config["surety_currency"]
+
+    if os.path.exists(CREST_PATH):
+        crest_img_h = 28 * mm
+        story.append(Image(CREST_PATH, width=crest_img_h * (519 / 567), height=crest_img_h))
+        story.append(Spacer(1, 4))
+
+    story.append(Paragraph("VAULT OPERATIONAL INSTRUCTIONS", st["Title"]))
+    story.append(Paragraph(f"{bank_config['bank_name']}  |  Location, Access & Operational Guide", st["Subtitle"]))
+    story.append(HRFlowable(width="100%", thickness=3, color=KORE_GOLD, spaceAfter=8))
+
+    # Where to find the vault
+    locate_data = [
+        ["Vault ID:", bank_config["vault_id"]],
+        ["Physical Location:", bank_config["vault_location"]],
+        ["Bank:", bank_config["bank_name"]],
+        ["Bank Address:", bank_config["bank_address"]],
+        ["SWIFT/BIC:", bank_config["swift_code"]],
+        ["Account Number:", bank_config["account_number"]],
+        ["Country:", bank_config["country"]],
+        ["Regulatory Authority:", bank_config["regulatory_authority"]],
+        ["Compliance Authority:", bank_config["compliance_authority"]],
+    ]
+    story.append(_section(
+        Paragraph("1. HOW TO LOCATE THE VAULT", st["H2"]),
+        Paragraph(
+            "The sovereign vault is physically anchored at the central bank premises and accessible "
+            "digitally via the KoreNet infrastructure. Use the identifiers below to locate and "
+            "reference the vault in any correspondence, API call, or settlement instruction.",
+            st["Body"],
+        ),
+        Spacer(1, 4),
+        _make_table(locate_data),
+        Spacer(1, 6),
+    ))
+
+    # Digital access points
+    access_data = [
+        ["KoreNet Dashboard:", "https://dashboard.korenet.cloud/vaults"],
+        ["Vault Direct URL:", bank_config["vault_access_portal"]],
+        ["Omnivision Monitor:", "https://omnivision.korenet.cloud/vault-status"],
+        ["CoreLedger View:", f"https://coreledger.korenet.cloud/vault/{bank_config['vault_id']}"],
+        ["REST API Endpoint:", f"https://api.korenet.cloud/v1/vaults/{bank_config['vault_id']}"],
+        ["Settlement API:", "https://api.korenet.cloud/v1/settlement/sovereign"],
+        ["Token API:", "https://api.korenet.cloud/v1/tokens/genesis"],
+        ["Oversight API:", f"https://api.korenet.cloud/v1/oversight/{bank_key.lower()}"],
+    ]
+    story.append(_section(
+        Paragraph("2. DIGITAL ACCESS POINTS", st["H2"]),
+        _make_table(access_data),
+        Spacer(1, 6),
+    ))
+
+    # Authentication steps
+    auth_steps = [
+        ("Step 1 — Obtain LICK Token",
+         "POST /api/v1/auth/lick with your KoreID credentials. Include the returned "
+         "LICK token as Authorization: Bearer <token> on all subsequent requests."),
+        ("Step 2 — Activate UV Mode",
+         "GET /api/v1/uv/activate/{vault_id}?mode=UV-READ|UV-WRITE|UV-ADMIN. "
+         "UV-READ for monitoring, UV-WRITE for transactions, UV-ADMIN for configuration."),
+        ("Step 3 — Verify Vault Status",
+         f"GET /v1/vaults/{bank_config['vault_id']} — confirm status=ACTIVE, "
+         "balance matches expected position, escrow intact."),
+        ("Step 4 — Multi-Sig Authorization",
+         "High-value operations require 4-of-4 signatory approval via "
+         "POST /v1/vaults/{vault_id}/authorize with all signatory tokens present."),
+        ("Step 5 — Execute Operation",
+         "Submit the signed operation payload. All transactions are written to "
+         "CoreLedger and anchored on KoreChain within one block (~3 seconds)."),
+    ]
+    auth_elems = [Paragraph("3. AUTHENTICATION & ACCESS PROCEDURE", st["H2"])]
+    for title, body in auth_steps:
+        auth_elems.append(Paragraph(f"<b>{title}</b>", st["Body"]))
+        auth_elems.append(Paragraph(f"  {body}", st["Body"]))
+        auth_elems.append(Spacer(1, 3))
+    story.append(KeepTogether(auth_elems))
+    story.append(Spacer(1, 6))
+
+    # APO state machine
+    apo_data = [
+        ["State", "Meaning", "Next Action"],
+        ["VISIBLE", "Asset registered on ledger — not yet usable", "Await DEPENDABLE confirmation"],
+        ["DEPENDABLE", "Asset verified — eligible as collateral", "Await AVAILABLE clearance"],
+        ["AVAILABLE", "Asset cleared — ready for settlement", "Initiate transfer or drawdown"],
+        ["SPENDABLE", "Asset fully released — spendable by holder", "Execute payment / withdrawal"],
+    ]
+    story.append(_section(
+        Paragraph("4. APO STATE MACHINE (ASSET PIPELINE ORCHESTRATION)", st["H2"]),
+        _make_multi_col_table(apo_data, [30 * mm, 65 * mm, 80 * mm]),
+        Spacer(1, 6),
+    ))
+
+    # Emergency procedures
+    emerg_data = [
+        ["Level", "Trigger", "Action"],
+        ["L1 — Alert", "Sentinel flags anomaly", "Auto-investigation; no manual action needed"],
+        ["L2 — Hold", "GBCC compliance hold", "Manual review within 4 hours; escalate to compliance"],
+        ["L3 — Freeze", "Suspicious activity confirmed", "POST /v1/vaults/{id}/freeze — 4-of-4 to unfreeze"],
+        ["L4 — Lockdown", "Sovereign security event", "Full isolation; escalate to Governor + Bank Head"],
+    ]
+    story.append(_section(
+        Paragraph("5. EMERGENCY PROCEDURES", st["H2"]),
+        _make_multi_col_table(emerg_data, [20 * mm, 50 * mm, 105 * mm]),
+    ))
+    return story
+
+
+def build_bank_version_local_id_section(bank_key, bank_config, st):
+    """Section 20: Bank Version with Local Bank ID — the bank's own identifier card for the vault."""
+    story = []
+    currency = bank_config["surety_currency"]
+    local_id = f"{bank_config['swift_code']}-{bank_config['branch_code']}-KORENET-VAULT"
+    account_ref = bank_config["account_number"]
+    grant_local = bank_config.get("grant_amount_local", bank_config["surety_amount_local"])
+
+    if os.path.exists(CREST_PATH):
+        crest_img_h = 28 * mm
+        story.append(Image(CREST_PATH, width=crest_img_h * (519 / 567), height=crest_img_h))
+        story.append(Spacer(1, 4))
+
+    story.append(Paragraph("BANK VERSION — LOCAL BANK IDENTIFIER CARD", st["Title"]))
+    story.append(Paragraph(f"{bank_config['bank_name']}  |  Local Reference Document", st["Subtitle"]))
+    story.append(HRFlowable(width="100%", thickness=3, color=KORE_GOLD, spaceAfter=8))
+
+    story.append(Paragraph(
+        "This document serves as the bank-side reference card for the sovereign vault. "
+        "It contains all locally relevant identifiers for use in internal banking systems, "
+        "SWIFT messaging, treasury management platforms, and regulatory filings.",
+        st["Body"],
+    ))
+    story.append(Spacer(1, 6))
+
+    id_data = [
+        ["Local Bank ID:", local_id],
+        ["Bank Name:", bank_config["bank_name"]],
+        ["Short Name:", bank_config["short_name"]],
+        ["SWIFT BIC:", bank_config["swift_code"]],
+        ["Branch Code:", bank_config["branch_code"]],
+        ["Branch Name:", bank_config["branch_name"]],
+        ["Account Number:", account_ref],
+        ["Account Type:", "Sovereign Perpetual Vault — Central Bank Grade"],
+        ["Currency:", currency],
+        ["Country Code:", bank_config["country_code"]],
+        ["Vault ID (KoreNet):", bank_config["vault_id"]],
+        ["Vault Capacity:", fmt_amount(grant_local, currency)],
+        ["Regulatory Authority:", bank_config["regulatory_authority"]],
+        ["Compliance Authority:", bank_config["compliance_authority"]],
+        ["Bank Address:", bank_config["bank_address"]],
+        ["Vault Location:", bank_config["vault_location"]],
+    ]
+    story.append(_section(
+        Paragraph("LOCAL BANK IDENTIFIERS", st["H2"]),
+        _make_table(id_data),
+        Spacer(1, 6),
+    ))
+
+    # Paired accounts in local banking format
+    acct_rows = [["Account Number", "Type", "SWIFT", "Status"]]
+    for pa in bank_config.get("paired_accounts", []):
+        acct_rows.append([pa["account_number"], pa["type"], pa["swift"], pa["status"]])
+    story.append(_section(
+        Paragraph("PAIRED ACCOUNTS (LOCAL FORMAT)", st["H2"]),
+        _make_multi_col_table(acct_rows, [40 * mm, 45 * mm, 35 * mm, 30 * mm]),
+        Spacer(1, 6),
+    ))
+
+    # Wallet IDs
+    wallet_rows = [["Wallet ID", "Type", "Status"]]
+    for w in bank_config.get("paired_wallets", []):
+        wallet_rows.append([w["wallet_id"], w["type"], w["status"]])
+    story.append(_section(
+        Paragraph("PAIRED WALLETS (LOCAL FORMAT)", st["H2"]),
+        _make_multi_col_table(wallet_rows, [65 * mm, 60 * mm, 50 * mm]),
+        Spacer(1, 6),
+    ))
+
+    # SWIFT MT reference block
+    swift_data = [
+        ["MT103 Field 52A:", bank_config["swift_code"]],
+        ["MT103 Field 56A:", "KORENATNXXX"],
+        ["MT103 Field 57A:", bank_config["swift_code"]],
+        ["MT103 Field 59:", f"/{account_ref}\n{bank_config['bank_name']}\n{bank_config['bank_address']}"],
+        ["MT103 Field 70:", f"SOVEREIGN GRANT {bank_config['vault_id']}"],
+        ["PACS.008 DbtrAgt:", bank_config["swift_code"]],
+        ["PACS.008 CdtrAgt:", "KORENATNXXX"],
+        ["PACS.008 UETR:", f"Auto-generated per ISO 20022"],
+    ]
+    story.append(_section(
+        Paragraph("SWIFT REFERENCE BLOCK", st["H2"]),
+        _make_table(swift_data),
+    ))
+    return story
+
+
+def build_treasury_ops_handbook_section(bank_key, bank_config, st):
+    """Section 21: Treasury Operations Handbook — full treasury procedures for the vault."""
+    story = []
+    currency = bank_config["surety_currency"]
+    vault_capacity = bank_config.get("grant_amount_local", bank_config["surety_amount_local"])
+    usd_equiv = bank_config["surety_amount_usd_equiv"]
+
+    if os.path.exists(CREST_PATH):
+        crest_img_h = 28 * mm
+        story.append(Image(CREST_PATH, width=crest_img_h * (519 / 567), height=crest_img_h))
+        story.append(Spacer(1, 4))
+
+    story.append(Paragraph("TREASURY OPERATIONS HANDBOOK", st["Title"]))
+    story.append(Paragraph(f"{bank_config['bank_name']}  |  Sovereign Vault Treasury Procedures", st["Subtitle"]))
+    story.append(HRFlowable(width="100%", thickness=3, color=KORE_GOLD, spaceAfter=8))
+
+    toc = [
+        "1. Treasury Overview & Vault Financials",
+        "2. Liquidity Management",
+        "3. Drawdown Procedures",
+        "4. Nostro / Vostro Account Management",
+        "5. FX & Cross-Currency Settlement",
+        "6. Escrow & Collateral Management",
+        "7. Token Treasury (M0 / M1)",
+        "8. Reporting & Reconciliation",
+        "9. Compliance & Regulatory Obligations",
+        "10. Contact Directory",
+    ]
+    toc_elems = [Paragraph("TABLE OF CONTENTS", st["H2"])]
+    for item in toc:
+        toc_elems.append(Paragraph(item, st["Body"]))
+    story.append(KeepTogether(toc_elems))
+    story.append(Spacer(1, 8))
+
+    # Section 1
+    overview_data = [
+        ["Vault ID:", bank_config["vault_id"]],
+        ["Vault Capacity:", fmt_amount(vault_capacity, currency)],
+        ["USD Equivalent:", fmt_amount(usd_equiv, "USD")],
+        ["Vault Type:", "Sovereign Perpetual — Unlimited Draw"],
+        ["Settlement Mode:", "T+0 Flash Settlement"],
+        ["Daily Limit:", "UNLIMITED"],
+        ["Transaction Limit:", "UNLIMITED"],
+        ["Multi-Sig Threshold:", "4 of 4 Signatories"],
+        ["Escrow ID:", bank_config["escrows"][0]["escrow_id"]],
+        ["Escrow Amount:", fmt_amount(vault_capacity, currency)],
+    ]
+    story.append(_section(
+        Paragraph("1. TREASURY OVERVIEW & VAULT FINANCIALS", st["H2"]),
+        _make_table(overview_data),
+        Spacer(1, 6),
+    ))
+
+    # Section 2
+    vault_id_liq = bank_config["vault_id"]
+    reg_auth = bank_config["regulatory_authority"]
+    liq_steps = [
+        f"Monitor real-time liquidity position via Omnivision: GET /v1/vaults/{vault_id_liq}/liquidity",
+        "Set target liquidity bands: POST /v1/treasury/liquidity-bands with min/max thresholds",
+        "Trigger automated sweep if balance falls below floor: auto-drawdown from escrow",
+        "Review end-of-day liquidity report: GET /v1/reports/liquidity/daily",
+        f"Submit intraday liquidity return to {reg_auth} as required",
+    ]
+    liq_elems = [Paragraph("2. LIQUIDITY MANAGEMENT", st["H2"])]
+    for i, s in enumerate(liq_steps, 1):
+        liq_elems.append(Paragraph(f"  {i}. {s}", st["Body"]))
+    liq_elems.append(Spacer(1, 6))
+    story.append(KeepTogether(liq_elems))
+
+    # Section 3
+    drawdown_steps = [
+        "Initiate drawdown request: POST /v1/vaults/{vault_id}/drawdown with amount and purpose",
+        "System validates escrow availability and APO state (must be AVAILABLE or SPENDABLE)",
+        "4-of-4 multi-sig approval required for drawdown > 1% of vault capacity",
+        "Funds released to designated settlement account via T+0 Flash Settlement rail",
+        "CoreLedger updated and KoreChain anchored within one block",
+        "Confirmation notification sent to all signatories and compliance officer",
+    ]
+    dd_elems = [Paragraph("3. DRAWDOWN PROCEDURES", st["H2"])]
+    for i, s in enumerate(drawdown_steps, 1):
+        dd_elems.append(Paragraph(f"  {i}. {s}", st["Body"]))
+    dd_elems.append(Spacer(1, 6))
+    story.append(KeepTogether(dd_elems))
+
+    # Section 4 — Nostro/Vostro
+    nv_data = [
+        ["Nostro (Kore Nation at Bank):", f"NOSTRO-{bank_key}-{currency}-{TIMESTAMP.strftime('%Y%m%d')}"],
+        ["Vostro (Bank at Kore Nation):", f"VOSTRO-{bank_key}-{currency}-{TIMESTAMP.strftime('%Y%m%d')}"],
+        ["Nostro Bank:", bank_config["bank_name"]],
+        ["Nostro SWIFT:", bank_config["swift_code"]],
+        ["Vostro Bank:", "Kore Nation Sovereign Treasury"],
+        ["Vostro SWIFT:", "KORENATNXXX"],
+        ["Reconciliation Frequency:", "Real-time + EOD batch"],
+        ["Statement Format:", "MT950 / camt.053"],
+    ]
+    story.append(_section(
+        Paragraph("4. NOSTRO / VOSTRO ACCOUNT MANAGEMENT", st["H2"]),
+        _make_table(nv_data),
+        Spacer(1, 6),
+    ))
+
+    # Section 5 — FX
+    fx_data = [
+        ["Base Currency:", currency],
+        ["Settlement Currency:", "USD (primary) / local (secondary)"],
+        ["FX Rate Source:", "KoreExchange — real-time mid-market rate"],
+        ["FX API:", "GET /v1/fx/rate?from=USD&to=" + currency],
+        ["FX Conversion:", "POST /v1/fx/convert with amount, from, to, vault_id"],
+        ["Slippage Tolerance:", "±0.5% (configurable per tenant)"],
+        ["Cross-Currency Rails:", "SWIFT GPI / KoreNet Sovereign Rail"],
+    ]
+    story.append(_section(
+        Paragraph("5. FX & CROSS-CURRENCY SETTLEMENT", st["H2"]),
+        _make_table(fx_data),
+        Spacer(1, 6),
+    ))
+
+    # Section 6 — Escrow
+    esc_data = [
+        ["Escrow ID:", bank_config["escrows"][0]["escrow_id"]],
+        ["Escrow Type:", bank_config["escrows"][0]["type"]],
+        ["Escrow Amount:", fmt_amount(vault_capacity, currency)],
+        ["Collateral Type:", "Sovereign Grant — Fiat + DLT Tokens"],
+        ["Release Condition:", "4-of-4 Signatory Authorization"],
+        ["Lock API:", "POST /v1/escrow/{escrow_id}/lock"],
+        ["Release API:", "POST /v1/escrow/{escrow_id}/release (multi-sig required)"],
+        ["Smart Contract:", "KoreChain Escrow Contract — ChainID 7777"],
+    ]
+    story.append(_section(
+        Paragraph("6. ESCROW & COLLATERAL MANAGEMENT", st["H2"]),
+        _make_table(esc_data),
+        Spacer(1, 6),
+    ))
+
+    # Section 7 — Token Treasury
+    token_data = [
+        ["M0 Token:", "KoreSovereign (KSOV) — Sovereign Reserve / Base Money"],
+        ["M0 Chain:", "KoreChain ChainID 7777"],
+        ["M0 Purpose:", "Reserve backing; non-transferable without sovereign approval"],
+        ["M1 Token:", "KoreStable (KUSD) — Settlement Token / Narrow Money"],
+        ["M1 Chain:", "KoreChain ChainID 7777"],
+        ["M1 Purpose:", "T+0 settlement liquidity; 1:1 backed by M0 reserve"],
+        ["Mint API:", "POST /v1/tokens/mint (sovereign approval required)"],
+        ["Burn API:", "POST /v1/tokens/burn (sovereign approval required)"],
+        ["Transfer API:", "POST /v1/tokens/transfer (multi-sig required)"],
+        ["Balance API:", f"GET /v1/tokens/balance?vault={bank_config['vault_id']}"],
+    ]
+    story.append(_section(
+        Paragraph("7. TOKEN TREASURY (M0 / M1)", st["H2"]),
+        _make_table(token_data),
+        Spacer(1, 6),
+    ))
+
+    # Section 8 — Reporting
+    report_data = [
+        ["Daily Position Report:", "GET /v1/reports/position/daily?vault_id={id}"],
+        ["Transaction Ledger:", "GET /v1/reports/ledger?vault_id={id}&date={date}"],
+        ["Reconciliation Report:", "GET /v1/reports/reconciliation?vault_id={id}"],
+        ["AML Report:", "GET /v1/compliance/aml-report?vault_id={id}"],
+        ["Regulatory Return:", "GET /v1/compliance/regulatory-return?jurisdiction={cc}"],
+        ["Frequency:", "Daily (automated) + Real-time on request"],
+        ["Format:", "JSON / CSV / PDF"],
+        ["Archive Retention:", "7 years (regulatory minimum)"],
+    ]
+    story.append(_section(
+        Paragraph("8. REPORTING & RECONCILIATION", st["H2"]),
+        _make_table(report_data),
+        Spacer(1, 6),
+    ))
+
+    # Section 9 — Compliance
+    comp_items = [
+        f"Submit AML/CFT returns to {bank_config['compliance_authority']} per local schedule",
+        f"File regulatory reports with {bank_config['regulatory_authority']} as required",
+        "Conduct quarterly independent audit; share results with Kore Nation compliance",
+        "Screen all counterparties against OFAC, EU, UN, UK HMT sanctions lists before transfer",
+        "Report Suspicious Activity (SAR) via POST /v1/compliance/sar within 24 hours of detection",
+        "Maintain KYC/EDD records for all signatories — refresh annually or on material change",
+    ]
+    comp_elems = [Paragraph("9. COMPLIANCE & REGULATORY OBLIGATIONS", st["H2"])]
+    for item in comp_items:
+        comp_elems.append(Paragraph(f"  - {item}", st["Body"]))
+    comp_elems.append(Spacer(1, 6))
+    story.append(KeepTogether(comp_elems))
+
+    # Section 10 — Contacts
+    rm = bank_config["relationship_manager"]
+    bo = bank_config["bank_officer"]
+    co = bank_config["compliance_officer"]
+    contacts = [
+        ["Role", "Name", "Phone", "Email"],
+        ["Kore Governor", SINGLE_POINT_OF_CONTACT["name"], "+27 73 855 5959", SINGLE_POINT_OF_CONTACT["email"]],
+        ["Relationship Mgr", rm["name"], rm["phone"], rm["email"]],
+        ["Treasury Mgr", bo["name"], bo["phone"], bo["email"]],
+        ["Compliance", co["name"], co["phone"], co["email"]],
+        ["Treasury Ops 24/7", "KoreNet Ops Centre", "+27 800 KORENET", "treasury@korenet.cloud"],
+        ["Emergency", "Incident Response", "+27 800 KORENET", "security@korenet.cloud"],
+    ]
+    story.append(_section(
+        Paragraph("10. CONTACT DIRECTORY", st["H2"]),
+        _make_multi_col_table(contacts, [35 * mm, 40 * mm, 32 * mm, 68 * mm]),
+    ))
+    return story
+
+
+def build_ops_runbook_section(bank_key, bank_config, st):
+    """Section 22: Ops & Treasury Runbook — step-by-step procedures for all key operations."""
+    story = []
+    currency = bank_config["surety_currency"]
+    vault_id = bank_config["vault_id"]
+
+    if os.path.exists(CREST_PATH):
+        crest_img_h = 28 * mm
+        story.append(Image(CREST_PATH, width=crest_img_h * (519 / 567), height=crest_img_h))
+        story.append(Spacer(1, 4))
+
+    story.append(Paragraph("OPS & TREASURY RUNBOOK", st["Title"]))
+    story.append(Paragraph(f"{bank_config['bank_name']}  |  Operational Procedures Reference", st["Subtitle"]))
+    story.append(HRFlowable(width="100%", thickness=3, color=KORE_GOLD, spaceAfter=8))
+
+    # Runbook entries: (title, steps[])
+    runbooks = [
+        (
+            "RB-01 — MORNING OPENING PROCEDURE",
+            [
+                "Log in to Omnivision dashboard (https://omnivision.korenet.cloud)",
+                f"Verify vault balance: GET /v1/vaults/{vault_id} — confirm status=ACTIVE",
+                "Review overnight transaction log: GET /v1/ledger?vault_id={vault_id}&since=yesterday",
+                "Check Sentinel alert queue: GET /v1/sentinel/alerts?vault_id={vault_id}",
+                "Verify escrow positions intact: GET /v1/escrow/{escrow_id}/status",
+                "Confirm LICK token health: GET /v1/lick/status",
+                "Submit morning attestation to compliance officer",
+            ],
+        ),
+        (
+            "RB-02 — OUTBOUND PAYMENT PROCEDURE",
+            [
+                "Obtain LICK auth token: POST /api/v1/auth/lick",
+                "Validate recipient against sanctions list: POST /v1/compliance/screen",
+                "Prepare PACS.008.001.09 XML payload with correct UETR, amount, and account details",
+                "Submit payment: POST /v1/vaults/{vault_id}/transfers with signed payload",
+                "Collect 4-of-4 multi-sig approvals from authorized signatories",
+                "Monitor settlement status: GET /v1/transfers/{uetr}/status (expect SETTLED within 3s)",
+                "Verify CoreLedger debit and KoreChain anchor",
+                "Archive transaction records for 7-year retention",
+            ],
+        ),
+        (
+            "RB-03 — INBOUND PAYMENT PROCEDURE",
+            [
+                "Inbound STP auto-processes via KoreNet SWIFT gateway",
+                "Verify LICK signature on incoming message: GET /v1/lick/verify?msg_id={id}",
+                "Confirm credited amount matches PACS.008 IntrBkSttlmAmt field",
+                "Check CoreLedger credit posting: GET /v1/ledger/entry/{uetr}",
+                "Run AML check on sender: POST /v1/compliance/aml-screen",
+                "Notify treasury team and update position report",
+            ],
+        ),
+        (
+            "RB-04 — VAULT DRAWDOWN PROCEDURE",
+            [
+                "Confirm APO state = AVAILABLE or SPENDABLE: GET /v1/vaults/{vault_id}/apo",
+                "Request drawdown: POST /v1/vaults/{vault_id}/drawdown {amount, currency, purpose}",
+                "Obtain 4-of-4 signatory approvals",
+                "Monitor release: GET /v1/drawdown/{drawdown_id}/status",
+                "Confirm funds credited to designated settlement account",
+                "Update escrow balance and reconcile",
+            ],
+        ),
+        (
+            "RB-05 — EOD CLOSE & RECONCILIATION PROCEDURE",
+            [
+                "Run end-of-day reconciliation: POST /v1/reconciliation/execute?vault_id={vault_id}",
+                "Download daily position report: GET /v1/reports/position/daily",
+                "Verify nostro/vostro balances match expected positions",
+                "Check token balances (M0/M1): GET /v1/tokens/balance?vault_id={vault_id}",
+                "Submit daily compliance attestation: POST /v1/compliance/attestation",
+                "Archive reports to secure document store",
+                "Set Sentinel to overnight monitoring mode: POST /v1/sentinel/mode {mode: overnight}",
+            ],
+        ),
+        (
+            "RB-06 — VAULT FREEZE / EMERGENCY STOP",
+            [
+                "Trigger vault freeze immediately: POST /v1/vaults/{vault_id}/freeze",
+                "Notify all 4 signatories and compliance officer within 15 minutes",
+                "Escalate to Kore Nation Governor: bryan@korenet.cloud / +27 73 855 5959",
+                f"Notify {bank_config['regulatory_authority']} per local regulatory obligations",
+                "Document incident in Sentinel audit log: POST /v1/sentinel/incident",
+                "Commence internal investigation; do NOT unfreeze without 4-of-4 approval",
+                "Unfreeze only after investigation complete: POST /v1/vaults/{vault_id}/unfreeze (4-of-4)",
+            ],
+        ),
+        (
+            "RB-07 — M0 / M1 TOKEN OPERATION",
+            [
+                "Check token balances: GET /v1/tokens/balance?vault_id={vault_id}",
+                "Mint M1 tokens against M0 reserve (1:1): POST /v1/tokens/mint {type:M1, amount, vault_id} — sovereign approval required",
+                "Transfer M1 for settlement: POST /v1/tokens/transfer {from, to, amount} — multi-sig required",
+                "Burn M1 post-settlement: POST /v1/tokens/burn {amount, vault_id} — sovereign approval required",
+                "Verify all token ops anchored on KoreChain: GET /v1/tokens/anchor/{tx_hash}",
+            ],
+        ),
+    ]
+
+    for rb_title, rb_steps in runbooks:
+        rb_elems = [Paragraph(rb_title, st["H2"])]
+        for i, step in enumerate(rb_steps, 1):
+            rb_elems.append(Paragraph(f"  {i}. {step}", st["Body"]))
+        rb_elems.append(Spacer(1, 6))
+        story.append(KeepTogether(rb_elems))
+
+    # Quick reference card
+    qr_data = [
+        ["Action", "Endpoint", "Method"],
+        ["Auth / LICK", "/api/v1/auth/lick", "POST"],
+        ["Vault Status", f"/v1/vaults/{vault_id}", "GET"],
+        ["Transfer", f"/v1/vaults/{vault_id}/transfers", "POST"],
+        ["Drawdown", f"/v1/vaults/{vault_id}/drawdown", "POST"],
+        ["Freeze", f"/v1/vaults/{vault_id}/freeze", "POST"],
+        ["APO State", f"/v1/vaults/{vault_id}/apo", "GET"],
+        ["Token Balance", f"/v1/tokens/balance?vault_id={vault_id}", "GET"],
+        ["Mint M1", "/v1/tokens/mint", "POST"],
+        ["Reconcile", "/v1/reconciliation/execute", "POST"],
+        ["Alerts", f"/v1/sentinel/alerts?vault_id={vault_id}", "GET"],
+    ]
+    story.append(_section(
+        Paragraph("QUICK REFERENCE — API ENDPOINTS", st["H2"]),
+        _make_multi_col_table(qr_data, [40 * mm, 100 * mm, 35 * mm]),
+    ))
+    return story
+
+
+def build_founding_partner_cover_letter_section(bank_key, bank_config, st):
+    """Section 23: Founding Partner Cover Letter — M0/M1 token allocation, joining steps, benefits."""
+    story = []
+    country = bank_config["country"]
+    country_code = bank_config["country_code"].lower()
+    currency = bank_config["surety_currency"]
+    grant_usd = bank_config.get("grant_amount_usd", bank_config["surety_amount_usd_equiv"])
+    grant_local = bank_config.get("grant_amount_local", bank_config["surety_amount_local"])
+    onboarding_url = f"https://onboarding.korenation.korenet.cloud/{country_code}/founding-partner"
+    m0_contract = f"0x{gen_cert_hash('m0-' + bank_key + '-' + TS_STR)[:40]}"
+    m1_contract = f"0x{gen_cert_hash('m1-' + bank_key + '-' + TS_STR)[:40]}"
+    m0_allocation = grant_usd * 1.0          # 1:1 USD equivalent in KSOV
+    m1_allocation = grant_usd * 0.80         # 80% of grant as initial M1 settlement liquidity
+    founding_ref = f"FP-{bank_key}-{TIMESTAMP.strftime('%Y%m%d')}-{gen_uuid_short()}"
+
+    if os.path.exists(CREST_PATH):
+        crest_img_h = 30 * mm
+        story.append(Image(CREST_PATH, width=crest_img_h * (519 / 567), height=crest_img_h))
+        story.append(Spacer(1, 4))
+
+    story.append(Paragraph("KORE NATION", st["Title"]))
+    story.append(Paragraph("Office of the Governor  |  Founding Partner Offer", st["Subtitle"]))
+    story.append(HRFlowable(width="100%", thickness=3, color=KORE_GOLD, spaceAfter=10))
+
+    story.append(Paragraph(TS_DATE, st["Body"]))
+    story.append(Spacer(1, 6))
+    story.append(Paragraph(f"<b>To: The Governor, {bank_config['bank_name']}</b>", st["Body"]))
+    story.append(Paragraph(f"<b>Address: {bank_config['bank_address']}</b>", st["Body"]))
+    story.append(Spacer(1, 8))
+    story.append(Paragraph(
+        f"RE: EXCLUSIVE FOUNDING PARTNER OFFER — KORE NATION SOVEREIGN FINANCIAL NETWORK  |  "
+        f"M0 &amp; M1 TOKEN ALLOCATION  |  Ref: {founding_ref}",
+        st["H2"],
+    ))
+    story.append(Spacer(1, 8))
+    story.append(Paragraph(f"Dear Governor and Distinguished Officials of {country},", st["Body"]))
+    story.append(Spacer(1, 6))
+    story.append(Paragraph(
+        f"On behalf of Kore Nation and Kore Collective Pty Ltd, it is my profound honour to extend "
+        f"this exclusive <b>Founding Partner Offer</b> to <b>{bank_config['bank_name']}</b> and the "
+        f"sovereign nation of <b>{country}</b>.",
+        st["Body"],
+    ))
+    story.append(Spacer(1, 6))
+    story.append(Paragraph(
+        "Kore Nation is building the world's first truly sovereign, quantum-resistant, ISO 20022-native "
+        "financial settlement network — designed by central bankers, for central banks. We are currently "
+        "accepting a limited cohort of <b>Founding Partner</b> central banks who will shape the "
+        "governance, architecture, and future of this network.",
+        st["Body"],
+    ))
+    story.append(Spacer(1, 10))
+
+    # M0 / M1 Token explanation
+    story.append(Paragraph("M0 &amp; M1 TOKEN ALLOCATION — WHAT IT MEANS FOR YOUR NATION", st["H2"]))
+    story.append(HRFlowable(width="100%", thickness=1, color=KORE_GOLD, spaceAfter=6))
+    story.append(Paragraph(
+        "As part of your sovereign grant and Founding Partner status, Kore Nation will allocate "
+        "dedicated M0 and M1 digital tokens on KoreChain (ChainID 7777), cryptographically bound "
+        "to your vault and nation.",
+        st["Body"],
+    ))
+    story.append(Spacer(1, 6))
+
+    m0_table = [
+        ["Token:", "KoreSovereign (KSOV)"],
+        ["Type:", "M0 — Base Money / Sovereign Reserve"],
+        ["Analogy:", "Equivalent to your nation's monetary base (M0) — the bedrock reserve"],
+        ["Allocation:", fmt_amount(m0_allocation, "USD") + " equivalent in KSOV"],
+        ["Chain:", "KoreChain (ChainID 7777)"],
+        ["Contract:", m0_contract],
+        ["Genesis Block:", "Block 07 — Sovereign Anchor"],
+        ["Transferability:", "Non-transferable without 4-of-4 sovereign approval"],
+        ["Purpose:", "Reserve backing for all M1 settlement tokens; sovereign collateral"],
+        ["Backing:", "1:1 backed by the sovereign grant vault capacity"],
+    ]
+    story.append(_section(
+        Paragraph("M0 — KoreSovereign (KSOV): Your Sovereign Reserve Token", st["H3"]),
+        _make_table(m0_table),
+        Spacer(1, 6),
+    ))
+
+    m1_table = [
+        ["Token:", "KoreStable (KUSD)"],
+        ["Type:", "M1 — Narrow Money / Settlement Token"],
+        ["Analogy:", "Equivalent to narrow money supply (M1) — liquid, spendable, circulating"],
+        ["Allocation:", fmt_amount(m1_allocation, "USD") + " equivalent in KUSD (80% of grant)"],
+        ["Chain:", "KoreChain (ChainID 7777)"],
+        ["Contract:", m1_contract],
+        ["Genesis Block:", "Block 07 — Settlement Anchor"],
+        ["Transferability:", "Freely transferable between KoreNet participants (multi-sig)"],
+        ["Purpose:", "T+0 cross-border settlement, intraday liquidity, FX conversion"],
+        ["Backing:", "1:1 backed by M0 KSOV reserve (always fully collateralised)"],
+    ]
+    story.append(_section(
+        Paragraph("M1 — KoreStable (KUSD): Your Settlement Liquidity Token", st["H3"]),
+        _make_table(m1_table),
+        Spacer(1, 6),
+    ))
+
+    story.append(Paragraph(
+        "<b>In plain terms:</b> Your M0 KSOV tokens are the sovereign bedrock — they sit in your "
+        "vault as permanent reserve collateral and cannot be spent without full sovereign authorisation. "
+        "Your M1 KUSD tokens are the working capital of the network — they move freely between "
+        f"KoreNet member nations for T+0 settlement, giving {country} instant, frictionless access "
+        "to a 125+ nation liquidity pool.",
+        st["Body"],
+    ))
+    story.append(Spacer(1, 10))
+
+    # Founding Partner Offer
+    story.append(Paragraph("THE FOUNDING PARTNER OFFER", st["H2"]))
+    story.append(HRFlowable(width="100%", thickness=1, color=KORE_GOLD, spaceAfter=6))
+    story.append(Paragraph(
+        f"We are inviting {bank_config['bank_name']} to join Kore Nation as a <b>Founding Partner</b> — "
+        "one of a limited group of central banks that will receive permanent, elevated status within "
+        "the Kore Nation governance framework and settlement network.",
+        st["Body"],
+    ))
+    story.append(Spacer(1, 6))
+
+    fp_ref_data = [
+        ["Founding Partner Reference:", founding_ref],
+        ["Offer Valid Until:", "90 days from issue date"],
+        ["Founding Partner Cohort:", "Limited — max 25 central banks globally"],
+        ["Designation:", f"Founding Partner — {bank_config['short_name']} / {country}"],
+        ["Governance Tier:", "Tier 0 — Sovereign Council Voting Member"],
+    ]
+    story.append(_section(
+        Paragraph("OFFER REFERENCE", st["H3"]),
+        _make_table(fp_ref_data),
+        Spacer(1, 6),
+    ))
+
+    # Benefits
+    benefits = [
+        ("Permanent Founding Partner Designation",
+         f"Permanent 'Founding Partner' status for {bank_config['bank_name']} in all Kore Nation "
+         "records, governance documents, and public communications — in perpetuity."),
+        ("Sovereign Council Seat & Voting Rights",
+         "Voting seat on the Kore Nation Sovereign Council with direct influence over network "
+         "governance, protocol upgrades, fee structures, and new member admissions."),
+        ("Priority M0 / M1 Token Allocation",
+         f"First-tranche M0 allocation of {fmt_amount(m0_allocation, 'USD')} in KSOV and M1 "
+         f"allocation of {fmt_amount(m1_allocation, 'USD')} in KUSD from the Block 07 Genesis — "
+         "before the network opens to general partners."),
+        ("Preferential Settlement Rates",
+         "Zero network fees on all intra-KoreNet settlements for the first 5 years. After year 5, "
+         "founding partner rate locked at 50% discount to standard rates in perpetuity."),
+        ("T+0 Flash Settlement Access",
+         "Immediate access to T+0 sovereign-grade settlement across all 125+ KoreNet member nations "
+         "with no correspondent banking intermediaries or cut-off times."),
+        ("Full Tenant Provisioning",
+         f"Dedicated KoreNet tenant for {bank_config['bank_name']} with full oversight over all "
+         "domestic banking institutions connected to the network."),
+        ("Direct KoreChain Integration",
+         "Direct node access to KoreChain (ChainID 7777) for real-time ledger verification, "
+         "smart contract execution, and immutable audit trail."),
+        ("Quantum-Resistant Security",
+         "Post-quantum cryptographic infrastructure (Kyber-1024 + Dilithium-5) protecting all "
+         "vault operations and settlement flows against future quantum threats."),
+        ("Dedicated Relationship Management",
+         "Named senior relationship manager and a 24/7 dedicated support line for all "
+         "operational, technical, and compliance matters."),
+        ("Co-Branding & Network Recognition",
+         f"{bank_config['short_name']} recognised as a founding institution on the Kore Nation "
+         "public network map, annual report, and all partner communications."),
+    ]
+    ben_elems = [Paragraph("FOUNDING PARTNER BENEFITS", st["H2"])]
+    ben_elems.append(HRFlowable(width="100%", thickness=1, color=KORE_GOLD, spaceAfter=6))
+    for title, desc in benefits:
+        ben_elems.append(Paragraph(f"<b>• {title}</b>", st["Body"]))
+        ben_elems.append(Paragraph(f"  {desc}", st["Body"]))
+        ben_elems.append(Spacer(1, 3))
+    story.append(KeepTogether(ben_elems))
+    story.append(Spacer(1, 10))
+
+    # Steps to become a founding partner
+    story.append(Paragraph("HOW TO BECOME A FOUNDING PARTNER — 6 STEPS", st["H2"]))
+    story.append(HRFlowable(width="100%", thickness=1, color=KORE_GOLD, spaceAfter=6))
+    fp_steps = [
+        (
+            "Step 1 — Express Interest (Day 1)",
+            f"Email the Kore Nation Governor at <b>bryan@korenet.cloud</b> or visit "
+            f"<b>{onboarding_url}</b> to formally express your institution's interest in "
+            "Founding Partner status. Include your institution name, SWIFT BIC, and the "
+            "name and contact of your designated liaison.",
+        ),
+        (
+            "Step 2 — Receive Founding Partner Term Sheet (Days 2–5)",
+            "Kore Nation will issue a bespoke Founding Partner Term Sheet within 5 business days, "
+            "setting out the specific token allocations, settlement volumes, governance rights, and "
+            "fee arrangements for your institution. No legal obligation at this stage.",
+        ),
+        (
+            "Step 3 — Due Diligence & Documentation (Days 5–15)",
+            "Submit the required institutional documentation: (a) Authorisation letter from Governor "
+            "or equivalent, (b) Certified copy of central bank charter/enabling legislation, "
+            "(c) AML/CFT policy summary, (d) KYC/EDD pack for up to 4 designated signatories. "
+            "Kore Nation will simultaneously provide full technical and legal due diligence materials.",
+        ),
+        (
+            "Step 4 — Sign Founding Partner Agreement (Days 15–30)",
+            "Execute the Founding Partner Agreement — a binding sovereign-level agreement covering: "
+            "M0/M1 token allocation, vault capacity, cost of capital (15%), governance rights, "
+            "settlement commitments, and exit provisions. Notarised by all 4 Kore Nation signatories "
+            "and your institution's authorised representative.",
+        ),
+        (
+            "Step 5 — Vault Activation & Token Minting (Days 30–35)",
+            "Upon signing, your Sovereign Perpetual Vault is activated and your M0 KSOV and M1 KUSD "
+            "token allocations are minted from the Block 07 Genesis anchor on KoreChain. "
+            "You receive secure dashboard access, API credentials, and your dedicated LICK auth setup. "
+            "A full technical onboarding session is conducted with your treasury and IT teams.",
+        ),
+        (
+            "Step 6 — Go Live & Founding Partner Inauguration (Day 35+)",
+            f"Your institution goes live as a Kore Nation Founding Partner. {bank_config['short_name']} "
+            "joins the Sovereign Council, receives its Founding Partner certificate and crest, and "
+            "commences full T+0 sovereign settlement operations across 125+ member nations. "
+            "Your founding status is permanently recorded on KoreChain.",
+        ),
+    ]
+    for step_title, step_body in fp_steps:
+        step_elems = [
+            Paragraph(f"<b>{step_title}</b>", st["Body"]),
+            Paragraph(f"  {step_body}", st["Body"]),
+            Spacer(1, 4),
+        ]
+        story.append(KeepTogether(step_elems))
+
+    story.append(Spacer(1, 6))
+    story.append(Paragraph(
+        f'<b><font color="#003DA5" size="12">{onboarding_url}</font></b>',
+        st["BodyCenter"],
+    ))
+    story.append(Paragraph(
+        "For direct enquiries: <b>founding@korenation.korenet.cloud</b>  |  "
+        "<b>+27 73 855 5959</b> (Governor direct line)",
+        st["BodyCenter"],
+    ))
+    story.append(Spacer(1, 8))
+
+    story.append(Paragraph(
+        f"We look forward to welcoming {bank_config['short_name']} as a cornerstone of the "
+        "Kore Nation sovereign financial network — building the infrastructure that will serve "
+        "your nation for generations to come.",
+        st["Body"],
+    ))
+    story.append(Spacer(1, 8))
+    story.append(Paragraph("Yours sincerely,", st["Body"]))
+    story.append(Spacer(1, 14))
+    story.append(Paragraph("<b>Bryan Wayne Maiden</b>", st["Body"]))
+    story.append(Paragraph("Governor &amp; Primary Signatory", st["Body"]))
+    story.append(Paragraph("Kore Nation  |  Kore Collective Pty Ltd  |  Reg: 2020/118214/07", st["Body"]))
+    story.append(Paragraph("70 Kruger St, President Park AH, Midrand 1685, South Africa", st["Body"]))
+    story.append(Paragraph("Email: bryan@korenet.cloud  |  Phone: +27 73 855 5959", st["Body"]))
+    story.append(Spacer(1, 8))
+
+    if os.path.exists(SEAL_PATH):
+        seal_img_h = 28 * mm
+        story.append(Image(SEAL_PATH, width=seal_img_h * (469 / 496), height=seal_img_h))
+
+    return story
+
+
 # --- Consolidated PDF Builder -------------------------------------------------
 
 
@@ -3032,6 +4403,55 @@ def generate_consolidated_vault_pdf(
 
         # Section 11: Kore Nation Charter
         story.extend(build_charter_section(bank_key, bank_config, st))
+        story.append(PageBreak())
+
+        # --- Vault Certification Pack (Sections 12–18) -----------------------
+        # Section 12: Vault Establishment Certificate
+        story.extend(build_vault_establishment_certificate_section(bank_key, bank_config, st))
+        story.append(PageBreak())
+
+        # Section 13: Settlement Authorization Certificate
+        story.extend(build_settlement_authorization_certificate_section(bank_key, bank_config, st))
+        story.append(PageBreak())
+
+        # Section 14: Compliance & Regulatory Certificate
+        story.extend(build_compliance_regulatory_certificate_section(bank_key, bank_config, st))
+        story.append(PageBreak())
+
+        # Section 15: Custody & Safekeeping Certificate
+        story.extend(build_custody_safekeeping_certificate_section(bank_key, bank_config, st))
+        story.append(PageBreak())
+
+        # Section 16: Authorization & Multi-Signatory Certificate
+        story.extend(build_authorization_multisig_certificate_section(bank_key, bank_config, st))
+        story.append(PageBreak())
+
+        # Section 17: Blockchain Anchor & DLT Integration Certificate
+        story.extend(build_blockchain_anchor_certificate_section(bank_key, bank_config, st))
+        story.append(PageBreak())
+
+        # Section 18: KIP Integration Certificate (Master Binder)
+        story.extend(build_kip_integration_certificate_section(bank_key, bank_config, st))
+        story.append(PageBreak())
+
+        # Section 19: Vault Operational Instructions & Location Guide
+        story.extend(build_vault_operational_instructions_section(bank_key, bank_config, st))
+        story.append(PageBreak())
+
+        # Section 20: Bank Version with Local Bank ID
+        story.extend(build_bank_version_local_id_section(bank_key, bank_config, st))
+        story.append(PageBreak())
+
+        # Section 21: Treasury Ops Handbook
+        story.extend(build_treasury_ops_handbook_section(bank_key, bank_config, st))
+        story.append(PageBreak())
+
+        # Section 22: Ops & Treasury Runbook
+        story.extend(build_ops_runbook_section(bank_key, bank_config, st))
+        story.append(PageBreak())
+
+        # Section 23: Founding Partner Cover Letter
+        story.extend(build_founding_partner_cover_letter_section(bank_key, bank_config, st))
 
     doc.build(story, onFirstPage=on_page, onLaterPages=on_page)
     print(f"  Consolidated PDF: {filename}")

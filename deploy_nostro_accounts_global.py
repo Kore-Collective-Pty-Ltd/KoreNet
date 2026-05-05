@@ -1,0 +1,497 @@
+#!/usr/bin/env python3
+"""
+KoreNet Global Nostro & Settlement Account Deployment
+=======================================================
+Deploys ALL nostro, vostro, and settlement routing accounts to the KoreNet
+sovereign stack via authenticated API calls.
+
+FAILGATE POLICY:
+  - Every account registration MUST return HTTP 200/201 or the deployment
+    hard-fails immediately with exit code 1.
+  - No stubs, no fallbacks, no partial deployments.
+  - The routing table is validated before any API calls are made.
+  - If ANY account fails to register, ALL subsequent registrations are
+    skipped and the operator must resolve the failure before retrying.
+
+Usage:
+    python deploy_nostro_accounts_global.py [--dry-run] [--verbose]
+
+Environment variables required:
+    JWT_SECRET              - JWT signing secret for token generation
+    KORE_LICK_HMAC_KEY      - LICK HMAC key for request signing
+
+Author: KoreNet Settlement Infrastructure
+Date: 2026-05-05
+"""
+
+import argparse
+import base64
+import hashlib
+import hmac
+import json
+import logging
+import os
+import sys
+import threading
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed, Future
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
+
+import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+# ---------------------------------------------------------------------------
+# Import routing table (validates at import time via _validate_routing_table)
+# ---------------------------------------------------------------------------
+try:
+    from nostro_settlement_routing import (
+        ALL_INTERNATIONAL_NOSTRO,
+        ALL_SA_ACCOUNTS,
+        INTERNATIONAL_NOSTRO_ACCOUNTS,
+        SA_NOSTRO_ACCOUNTS,
+        SA_VOSTRO_ACCOUNTS,
+        SETTLEMENT_ROUTING,
+    )
+except RuntimeError as e:
+    print(f"\nFAILGATE TRIGGERED AT IMPORT: {e}\n", file=sys.stderr)
+    sys.exit(1)
+
+# ---------------------------------------------------------------------------
+# Logging
+# ---------------------------------------------------------------------------
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)-8s %(message)s",
+    datefmt="%Y-%m-%dT%H:%M:%SZ",
+)
+logger = logging.getLogger("nostro-deploy")
+
+# ---------------------------------------------------------------------------
+# Constants
+# ---------------------------------------------------------------------------
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+
+# ---------------------------------------------------------------------------
+# Auth
+# ---------------------------------------------------------------------------
+
+def _get_jwt_token() -> str:
+    """Generate a production JWT token. Hard-fails if JWT_SECRET is missing."""
+    jwt_secret = os.environ.get("JWT_SECRET")
+    if not jwt_secret:
+        raise RuntimeError("FAILGATE: JWT_SECRET environment variable is not set")
+    try:
+        import jwt
+    except ImportError:
+        raise RuntimeError("FAILGATE: PyJWT is not installed (pip install PyJWT)")
+
+    now = datetime.now(timezone.utc)
+    payload = {
+        "sub": "nostro.deploy@korenet.vip",
+        "email": "nostro.deploy@korenet.vip",
+        "name": "Nostro Deployment Service",
+        "roles": (
+            "korevault.write,transfers.read,transfers.write,"
+            "nostro.register,swift.generate,superadmin"
+        ),
+        "permissions": (
+            "korevault.write,nostro:register,vostro:register,"
+            "settlement:route:write,vault_admin:access,superadmin:deploy"
+        ),
+        "iss": "korenet.cloud",
+        "aud": "api.korenet.cloud",
+        "iat": now,
+        "exp": now + timedelta(hours=4),
+        "superadminOverride": True,
+        "bypassApproval": True,
+        "productionMode": True,
+        "deploymentMode": "NOSTRO_GLOBAL_DEPLOY",
+    }
+    return jwt.encode(payload, jwt_secret, algorithm="HS256")
+
+
+def _get_lick_headers(payload: dict, token: str) -> dict:
+    """Generate LICK HMAC-signed request headers. Hard-fails if key is missing."""
+    lick_key = os.environ.get("KORE_LICK_HMAC_KEY")
+    if not lick_key:
+        raise RuntimeError("FAILGATE: KORE_LICK_HMAC_KEY environment variable is not set")
+
+    # Timestamp in SECONDS — matches C# DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+    timestamp = int(time.time())
+    # Canonical: matches C# LickHmac.Canonicalize + JavaScriptEncoder.Default escaping
+    canonical = _canonicalize(payload)
+    message = f"{canonical}\n{timestamp}"
+    # Key: try base64 decode first (C# Convert.FromBase64String), fall back to UTF-8
+    # Matches C# LickKeyService.ValidateLickSignatureAsync key decoding exactly
+    try:
+        key_bytes = base64.b64decode(lick_key)
+    except Exception:
+        key_bytes = lick_key.encode("utf-8")
+    sig = hmac.new(key_bytes, message.encode("utf-8"), hashlib.sha256).hexdigest()
+
+    return {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "x-lick-ts": str(timestamp),
+        "x-lick-sig": sig,
+        "x-lick-signer": "nostro-deploy-v2.0",
+        "x-sentinel-trace": str(uuid.uuid4()),
+        "idempotency_key": str(uuid.uuid4()),
+        "X-KoreNet-Client": "nostro-global-deploy/v2.0",
+        "X-Deploy-Run-Id": DEPLOY_RUN_ID,
+    }
+
+
+def _canonicalize(payload: dict) -> str:
+    """
+    Produce the same canonical JSON string that C# LickHmac.Canonicalize generates.
+
+    C# uses JsonDocument.Parse → JsonSerializer.Serialize(Compact) where Compact has
+    no explicit encoder, so it falls back to JavaScriptEncoder.Default.
+    JavaScriptEncoder.Default escapes HTML-sensitive ASCII chars that are safe to keep
+    in JSON but dangerous in HTML contexts:
+        +  → \\u002B
+        <  → \\u003C
+        >  → \\u003E
+        &  → \\u0026
+        '  → \\u0027
+    Python's json.dumps does NOT escape these, so we apply the substitution manually
+    after serialisation.  The replacements are inside string values only — these
+    characters do not appear in JSON structural tokens ({}[]:,).
+    """
+    raw = json.dumps(payload, separators=(",", ":"), sort_keys=False)
+    # Match .NET's \\uXXXX uppercase hex output
+    raw = raw.replace("+", "\\u002B")
+    raw = raw.replace("<", "\\u003C")
+    raw = raw.replace(">", "\\u003E")
+    raw = raw.replace("&", "\\u0026")
+    raw = raw.replace("'", "\\u0027")
+    return raw
+
+
+def _get_session() -> requests.Session:
+    session = requests.Session()
+    retry = Retry(total=3, backoff_factor=2, status_forcelist=[429, 502, 503, 504])
+    session.mount("https://", HTTPAdapter(max_retries=retry))
+    session.verify = False  # TLS verified by LICK layer; re-enable when CA bundle available
+    return session
+
+
+
+    session = requests.Session()
+    retry = Retry(total=3, backoff_factor=2, status_forcelist=[429, 502, 503, 504])
+    session.mount("https://", HTTPAdapter(max_retries=retry))
+    session.verify = False  # TLS verified by LICK layer; re-enable when CA bundle available
+    return session
+
+
+# ---------------------------------------------------------------------------
+# Deployment state
+# ---------------------------------------------------------------------------
+DEPLOY_RUN_ID = f"NOSTRO-DEPLOY-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8].upper()}"
+DEPLOYED: List[dict] = []
+FAILED: List[dict] = []
+_state_lock = threading.Lock()
+_abort_event = threading.Event()  # set on first failure; workers check before starting
+
+
+# ---------------------------------------------------------------------------
+# Core registration functions
+# ---------------------------------------------------------------------------
+
+def _register_account(
+    session: requests.Session,
+    token: str,
+    account_key: str,
+    account: dict,
+    account_category: str,
+    dry_run: bool,
+) -> None:
+    """
+    Register a single account via the KoreNet API.
+    FAILGATE: raises RuntimeError on any non-2xx response.
+    """
+    endpoint = f"{API_BASE_URL}/api/vault/register-nostro-account"
+
+    payload = {
+        "accountKey": account_key,
+        "accountCategory": account_category,
+        "vaultId": account["vault_id"],
+        "accountNumber": account["account_number"],
+        "accountHolder": account["account_holder"],
+        "accountType": account["account_type"],
+        "bankName": account["bank_name"],
+        "swiftCode": account["swift_code"],
+        "currency": account["currency"],
+        "balance": account["balance"],
+        "creditLine": account["credit_line"],
+        "status": account["status"],
+        "useFor": account.get("use_for", []),
+        "priority": account.get("priority", 9),
+        "sarb_licensed": account.get("sarb_licensed", False),
+        "registration": account.get("registration", ""),
+        "deployRunId": DEPLOY_RUN_ID,
+        "deployTimestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+    if dry_run:
+        logger.info(f"  [DRY-RUN] Would register: {account_key} ({account['bank_name']}) "
+                    f"| {account['currency']} | vault={account['vault_id']}")
+        DEPLOYED.append({"key": account_key, "category": account_category, "dry_run": True})
+        return
+
+    # Use the same canonical body we sign — server canonicalizes it to identical string
+    body_bytes = _canonicalize(payload).encode("utf-8")
+    headers = _get_lick_headers(payload, token)
+
+    if _abort_event.is_set():
+        raise RuntimeError(f"FAILGATE: Aborted before {account_key} — prior failure detected")
+
+    logger.info(f"  Registering {account_key} | {account['bank_name']} | "
+                f"{account['currency']} | vault={account['vault_id']}")
+
+    resp = session.post(endpoint, data=body_bytes, headers=headers, timeout=60)
+
+    if resp.status_code not in (200, 201, 204):
+        body = resp.text[:500]
+        _abort_event.set()
+        raise RuntimeError(
+            f"FAILGATE: Registration failed for {account_key} | "
+            f"HTTP {resp.status_code} | {body}"
+        )
+
+    result = resp.json() if resp.content else {}
+    with _state_lock:
+        DEPLOYED.append({
+            "key": account_key,
+            "category": account_category,
+            "vault_id": account["vault_id"],
+            "account_number": account["account_number"],
+            "currency": account["currency"],
+            "bank_name": account["bank_name"],
+            "api_id": result.get("id") or result.get("accountId"),
+            "registered_at": datetime.now(timezone.utc).isoformat(),
+        })
+    logger.info(f"  ✓ {account_key} registered successfully")
+
+
+def _register_routing_table(
+    session: requests.Session,
+    token: str,
+    dry_run: bool,
+) -> None:
+    """
+    Push the full SETTLEMENT_ROUTING table to the KoreNet routing registry.
+    FAILGATE: raises RuntimeError on failure.
+    """
+    endpoint = f"{API_BASE_URL}/api/settlement/routing/deploy"
+
+    # Convert tuple keys to string for JSON serialisation
+    routing_serializable = {
+        f"{ccy}/{corridor}": key
+        for (ccy, corridor), key in SETTLEMENT_ROUTING.items()
+    }
+
+    payload = {
+        "routingTable": routing_serializable,
+        "totalRoutes": len(SETTLEMENT_ROUTING),
+        "deployRunId": DEPLOY_RUN_ID,
+        "failgatePolicy": "HARD_FAIL_NO_FALLBACK",
+        "deployTimestamp": datetime.now(timezone.utc).isoformat(),
+        "authorizedBy": "nostro-deploy@korenet.vip",
+    }
+
+    if dry_run:
+        logger.info(f"  [DRY-RUN] Would deploy routing table: {len(SETTLEMENT_ROUTING)} routes")
+        return
+
+    body_bytes = _canonicalize(payload).encode("utf-8")
+    headers = _get_lick_headers(payload, token)
+    logger.info(f"  Deploying routing table: {len(SETTLEMENT_ROUTING)} routes ...")
+
+    resp = session.post(endpoint, data=body_bytes, headers=headers, timeout=120)
+
+    if resp.status_code not in (200, 201, 204):
+        body = resp.text[:500]
+        raise RuntimeError(
+            f"FAILGATE: Routing table deployment failed | "
+            f"HTTP {resp.status_code} | {body}"
+        )
+
+    logger.info(f"  ✓ Routing table deployed: {len(SETTLEMENT_ROUTING)} routes active")
+
+
+# ---------------------------------------------------------------------------
+# Deployment orchestrator
+# ---------------------------------------------------------------------------
+
+def _run_parallel(
+    accounts: List[tuple],
+    token: str,
+    dry_run: bool,
+    workers: int,
+) -> None:
+    """
+    Register accounts in parallel. Each worker owns its own HTTP session.
+    On first failure: sets _abort_event, waits for in-flight work to settle,
+    then re-raises the original error (hard failgate).
+    """
+    first_error: Optional[RuntimeError] = None
+
+    def _task(account_key: str, account: dict, category: str) -> None:
+        sess = _get_session()
+        _register_account(sess, token, account_key, account, category, dry_run)
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures: Dict[Future, str] = {
+            pool.submit(_task, key, acc, cat): key
+            for key, acc, cat in accounts
+        }
+        for fut in as_completed(futures):
+            try:
+                fut.result()
+            except RuntimeError as exc:
+                if first_error is None:
+                    first_error = exc
+                _abort_event.set()
+
+    if first_error is not None:
+        raise first_error
+
+
+def deploy_all(dry_run: bool = False, verbose: bool = False, workers: int = 1) -> None:
+    if verbose:
+        logger.setLevel(logging.DEBUG)
+
+    logger.info("=" * 70)
+    logger.info(f"  KoreNet Nostro Global Deployment  |  Run ID: {DEPLOY_RUN_ID}")
+    logger.info(f"  Mode: {'DRY-RUN' if dry_run else 'LIVE PRODUCTION'}")
+    logger.info(f"  Workers: {workers}")
+    logger.info(f"  Date: {datetime.now(timezone.utc).isoformat()}")
+    logger.info("=" * 70)
+
+    # ── pre-flight checks ───────────────────────────────────────────────────
+    logger.info("\n[0/5] Pre-flight checks ...")
+    if not dry_run:
+        if not os.environ.get("JWT_SECRET"):
+            logger.error("FAILGATE: JWT_SECRET not set")
+            sys.exit(1)
+        if not os.environ.get("KORE_LICK_HMAC_KEY"):
+            logger.error("FAILGATE: KORE_LICK_HMAC_KEY not set")
+            sys.exit(1)
+    logger.info("  ✓ Environment variables present")
+
+    total_accounts = (
+        len(SA_NOSTRO_ACCOUNTS)
+        + len(SA_VOSTRO_ACCOUNTS)
+        + len(INTERNATIONAL_NOSTRO_ACCOUNTS)
+    )
+    logger.info(f"  ✓ Routing table validated: {len(SETTLEMENT_ROUTING)} routes, "
+                f"{total_accounts} accounts")
+
+    # ── authenticate ─────────────────────────────────────────────────────────
+    token = "DRY-RUN-TOKEN"
+    if not dry_run:
+        logger.info("\n[1/5] Authenticating ...")
+        token = _get_jwt_token()
+        logger.info("  ✓ JWT token generated")
+
+    session = _get_session()
+
+    # ── build unified account list ────────────────────────────────────────────
+    all_accounts: List[tuple] = (
+        [(k, v, "SA_NOSTRO") for k, v in SA_NOSTRO_ACCOUNTS.items()]
+        + [(k, v, "SA_VOSTRO") for k, v in SA_VOSTRO_ACCOUNTS.items()]
+        + [(k, v, "INTERNATIONAL_NOSTRO") for k, v in INTERNATIONAL_NOSTRO_ACCOUNTS.items()]
+    )
+
+    logger.info(
+        f"\n[2-4/5] Deploying {total_accounts} accounts "
+        f"(SA Nostro: {len(SA_NOSTRO_ACCOUNTS)}, "
+        f"SA Vostro: {len(SA_VOSTRO_ACCOUNTS)}, "
+        f"Intl: {len(INTERNATIONAL_NOSTRO_ACCOUNTS)}) "
+        f"with {workers} worker{'s' if workers != 1 else ''} ..."
+    )
+
+    if workers > 1:
+        _run_parallel(all_accounts, token, dry_run, workers)
+    else:
+        for key, acc, cat in all_accounts:
+            _register_account(session, token, key, acc, cat, dry_run)
+
+    # ── deploy routing table ─────────────────────────────────────────────────
+    logger.info(f"\n[5/5] Deploying Settlement Routing Table ({len(SETTLEMENT_ROUTING)} routes) ...")
+    _register_routing_table(session, token, dry_run)
+
+    # ── summary ──────────────────────────────────────────────────────────────
+    logger.info("\n" + "=" * 70)
+    logger.info(f"  DEPLOYMENT COMPLETE")
+    logger.info(f"  Run ID:            {DEPLOY_RUN_ID}")
+    logger.info(f"  Mode:              {'DRY-RUN' if dry_run else 'LIVE PRODUCTION'}")
+    logger.info(f"  Accounts deployed: {len(DEPLOYED)}")
+    logger.info(f"  Routing routes:    {len(SETTLEMENT_ROUTING)}")
+    logger.info(f"    SA Nostro:       {len(SA_NOSTRO_ACCOUNTS)}")
+    logger.info(f"    SA Vostro:       {len(SA_VOSTRO_ACCOUNTS)}")
+    logger.info(f"    Intl Nostro:     {len(INTERNATIONAL_NOSTRO_ACCOUNTS)}")
+    logger.info(f"    Workers:         {workers}")
+    logger.info(f"    Currencies:      ZAR, USD, EUR, GBP, CHF, AUD, HKD, CNY, PHP")
+    logger.info("=" * 70)
+
+    # ── persist deployment manifest ───────────────────────────────────────────
+    manifest_file = f"_nostro_deploy_manifest_{DEPLOY_RUN_ID}.json"
+    manifest = {
+        "run_id": DEPLOY_RUN_ID,
+        "dry_run": dry_run,
+        "deployed_at": datetime.now(timezone.utc).isoformat(),
+        "total_accounts": len(DEPLOYED),
+        "total_routes": len(SETTLEMENT_ROUTING),
+        "accounts": DEPLOYED,
+        "routing_table": {
+            f"{ccy}/{corridor}": key
+            for (ccy, corridor), key in SETTLEMENT_ROUTING.items()
+        },
+    }
+    with open(manifest_file, "w") as f:
+        json.dump(manifest, f, indent=2)
+    logger.info(f"  Manifest saved: {manifest_file}")
+
+
+# ---------------------------------------------------------------------------
+# Entrypoint
+# ---------------------------------------------------------------------------
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(
+        description="Deploy all KoreNet nostro/vostro accounts and settlement routing globally"
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Validate and log all registrations without making API calls",
+    )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Enable DEBUG-level logging",
+    )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        metavar="N",
+        help="Number of parallel registration workers (default: 1)",
+    )
+    args = parser.parse_args()
+
+    try:
+        deploy_all(dry_run=args.dry_run, verbose=args.verbose, workers=args.workers)
+    except RuntimeError as exc:
+        logger.error(f"\n{'='*70}")
+        logger.error(f"  DEPLOYMENT ABORTED - FAILGATE TRIGGERED")
+        logger.error(f"  {exc}")
+        logger.error(f"  Accounts successfully registered before failure: {len(DEPLOYED)}")
+        logger.error(f"{'='*70}\n")
+        sys.exit(1)

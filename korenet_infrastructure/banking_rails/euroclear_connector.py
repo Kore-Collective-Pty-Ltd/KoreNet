@@ -1,4 +1,4 @@
-"""
+﻿"""
 KoreNet Euroclear Connector — International Central Securities Depository (ICSD)
 
 Implements connectivity to Euroclear Bank (Brussels):
@@ -54,9 +54,18 @@ EUROCLEAR_API_BASE = os.environ.get(
 
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
-except ImportError:
-    def _eb_publish(topic: str, payload: dict) -> None:
-        pass
+except ImportError as _eb_import_err:
+    logger.critical(
+        "FAIL-GATE [euroclear_connector]: event_bus_singleton import failed -- "
+        "events will NOT be published. Error: %s",
+        _eb_import_err,
+    )
+
+    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        logger.error(
+            "FAIL-GATE [euroclear_connector]: _eb_publish dropped topic=%s (event_bus_singleton unavailable)",
+            topic,
+        )
 
 
 class EuroclearConnector(BankingRailConnector):
@@ -114,8 +123,8 @@ class EuroclearConnector(BankingRailConnector):
             except Exception:
                 body = {"raw": resp.text}
             return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
-        except Exception:
-            pass
+        except Exception as _req_exc:
+            logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
         try:
             import urllib.request, urllib.parse
             data = urllib.parse.urlencode(form_data).encode()
@@ -144,8 +153,8 @@ class EuroclearConnector(BankingRailConnector):
             except Exception:
                 body = {"raw": resp.text}
             return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
-        except Exception:
-            pass
+        except Exception as _req_exc:
+            logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
         try:
             import urllib.request
             data = json.dumps(payload).encode()
@@ -172,8 +181,8 @@ class EuroclearConnector(BankingRailConnector):
             except Exception:
                 body = {"raw": resp.text}
             return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
-        except Exception:
-            pass
+        except Exception as _req_exc:
+            logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
         try:
             import urllib.request
             req = urllib.request.Request(url, headers=headers, method="GET")

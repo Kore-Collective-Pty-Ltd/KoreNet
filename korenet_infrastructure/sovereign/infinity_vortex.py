@@ -1,4 +1,4 @@
-"""
+﻿"""
 KoreNet Infinity Vortex — Sovereign Infinite-Channel Engine
 
 Channels the infinite payment flow through the KoreNet sovereign vortex:
@@ -42,9 +42,18 @@ VORTEX_API_URL = os.environ.get(
 
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
-except ImportError:
-    def _eb_publish(topic: str, payload: dict) -> None:
-        pass
+except ImportError as _eb_import_err:
+    logger.critical(
+        "FAIL-GATE [infinity_vortex]: event_bus_singleton import failed -- "
+        "events will NOT be published. Error: %s",
+        _eb_import_err,
+    )
+
+    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        logger.error(
+            "FAIL-GATE [infinity_vortex]: _eb_publish dropped topic=%s (event_bus_singleton unavailable)",
+            topic,
+        )
 
 try:
     from korenet_infrastructure.engines.infinity_engine import InfinityEngine
