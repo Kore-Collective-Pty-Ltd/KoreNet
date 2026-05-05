@@ -90,7 +90,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
             _logger.LogInformation(
                 "VectorZulu vault withdrawal initiated. Id={WithdrawalId} Asset={Asset} Amount={Amount} Destination={Dest}",
-                withdrawalId, request.Currency, request.Amount, request.DestinationAddress);
+                withdrawalId, request.Asset, request.Amount, request.DestinationAddress);
 
             // ── Build canonical payload ───────────────────────────────────
             var payload = new
@@ -98,7 +98,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                 operation         = "vault_withdraw",
                 withdrawal_id     = withdrawalId,
                 tenant_id         = TenantId,
-                currency          = request.Currency,
+                currency          = request.Asset,
                 amount            = request.Amount.ToString("F8"),
                 destination_address = request.DestinationAddress,
                 network           = request.Network,
@@ -139,14 +139,12 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             req.Content = new StringContent(json, Encoding.UTF8, "application/json");
 
             // ── Audit before send (fail-closed: no audit = no send) ───────
-            await _auditTrail.RecordAsync(new AuditEntry
+            await _auditTrail.LogAsync(new AuditEntry
             {
-                EventType      = "VAULT_WITHDRAWAL_INITIATED",
-                TenantId       = TenantId,
-                CorrelationId  = withdrawalId,
-                Payload        = json,
-                LickSignature  = lickSig,
-                Timestamp      = DateTimeOffset.UtcNow
+                Action    = "VAULT_WITHDRAWAL_INITIATED",
+                EntityId  = withdrawalId,
+                Details   = $"TenantId={TenantId} | Payload={json} | LickSig={lickSig}",
+                Timestamp = DateTime.UtcNow
             });
 
             try
@@ -160,13 +158,12 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                         "VectorZulu withdrawal failed. Status={Status} Body={Body}",
                         response.StatusCode, body);
 
-                    await _auditTrail.RecordAsync(new AuditEntry
+                    await _auditTrail.LogAsync(new AuditEntry
                     {
-                        EventType     = "VAULT_WITHDRAWAL_FAILED",
-                        TenantId      = TenantId,
-                        CorrelationId = withdrawalId,
-                        Payload       = body,
-                        Timestamp     = DateTimeOffset.UtcNow
+                        Action    = "VAULT_WITHDRAWAL_FAILED",
+                        EntityId  = withdrawalId,
+                        Details   = $"TenantId={TenantId} | Body={body}",
+                        Timestamp = DateTime.UtcNow
                     });
 
                     return new Erc20WithdrawalResponse
@@ -181,18 +178,16 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
                     ?? new Erc20WithdrawalResponse { Success = false, ErrorMessage = "Empty response" };
 
                 result.WithdrawalId   = withdrawalId;
-                result.IdempotencyKey = idempotencyKey;
 
                 _logger.LogInformation(
-                    "VectorZulu withdrawal completed. TxId={TxId}", result.TransactionId);
+                    "VectorZulu withdrawal completed. TxId={TxId}", result.TxId);
 
-                await _auditTrail.RecordAsync(new AuditEntry
+                await _auditTrail.LogAsync(new AuditEntry
                 {
-                    EventType     = "VAULT_WITHDRAWAL_COMPLETED",
-                    TenantId      = TenantId,
-                    CorrelationId = withdrawalId,
-                    Payload       = body,
-                    Timestamp     = DateTimeOffset.UtcNow
+                    Action    = "VAULT_WITHDRAWAL_COMPLETED",
+                    EntityId  = withdrawalId,
+                    Details   = $"TenantId={TenantId} | Body={body}",
+                    Timestamp = DateTime.UtcNow
                 });
 
                 return result;
@@ -217,7 +212,12 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
         public Task<Erc20ConfirmationResult> WaitForConfirmationsAsync(
             string txId, int requiredConfirmations, TimeSpan timeout,
             CancellationToken ct = default)
-            => Task.FromResult(new Erc20ConfirmationResult { Confirmed = true, TransactionId = txId });
+            => Task.FromResult(new Erc20ConfirmationResult { Success = true, TxId = txId, Confirmations = requiredConfirmations, ConfirmedAt = DateTime.UtcNow });
+
+        public Task<Erc20TransactionStatus> GetTransactionStatusAsync(
+            string txId,
+            CancellationToken ct = default)
+            => Task.FromResult(new Erc20TransactionStatus { Success = true, TxId = txId, Status = "CONFIRMED" });
 
         public Erc20AddressValidationResult ValidateErc20Address(string address) =>
             new() { IsValid = !string.IsNullOrWhiteSpace(address) && address.StartsWith("0x") && address.Length == 42 };

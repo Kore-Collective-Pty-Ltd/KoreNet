@@ -9,13 +9,18 @@ Full pipeline:
 """
 import json
 import glob
+import io
 import os
 import sys
 import datetime
 import requests
 import time
 
-BASE = "http://127.0.0.1:8000"
+# Force UTF-8 stdout so Unicode symbols (→, ✓, ✗) don't crash on Windows cp1252
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
+BASE = os.getenv("KORENET_API_URL_BASE", "http://127.0.0.1:8080")
 TODAY = datetime.date.today().isoformat()         # 2026-04-24
 NOW   = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
@@ -156,7 +161,7 @@ for fpath in sorted(json_files):
     if key and key not in all_payments:
         all_payments[key] = p
 
-print(f"  Parsed {len(json_files)} files → {len(all_payments)} unique payments ({skipped} skipped/non-payment)")
+print(f"  Parsed {len(json_files)} files -> {len(all_payments)} unique payments ({skipped} skipped/non-payment)")
 
 payments_list = list(all_payments.values())
 

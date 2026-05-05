@@ -238,14 +238,14 @@ class RedisRateBackend:
                     try:
                         self._redis.zadd(window_key, {str(now): now})
                         self._redis.expire(window_key, 120)
-                    except Exception:
-                        pass
+                    except Exception as _zadd_exc:
+                        logger.warning("Redis sliding window zadd failed: %s", _zadd_exc)
 
                 window_count = 0
                 try:
                     window_count = self._redis.zcount(window_key, now - 60, "+inf")
-                except Exception:
-                    pass
+                except Exception as _zcount_exc:
+                    logger.debug("Redis window count read failed: %s", _zcount_exc)
 
                 return RateBucketState(
                     allowed=allowed,
@@ -348,8 +348,8 @@ class RedisRateBackend:
                     total_rejected=int(result[3]),
                     backend="redis",
                 )
-            except Exception:
-                pass
+            except Exception as _stat_exc:
+                logger.debug("Redis status script failed, falling through to memory: %s", _stat_exc)
 
         # In-memory fallback
         with self._lock:
@@ -388,8 +388,8 @@ class RedisRateBackend:
                 all_keys = keys + window_keys
                 if all_keys:
                     count = self._redis.delete(*all_keys)
-            except Exception:
-                pass
+            except Exception as _del_exc:
+                logger.warning("Redis rate limit reset failed for pattern %s: %s", pattern, _del_exc)
 
         # Also clean memory fallback
         with self._lock:

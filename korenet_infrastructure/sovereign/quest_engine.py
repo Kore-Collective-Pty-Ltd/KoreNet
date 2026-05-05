@@ -124,14 +124,37 @@ SOVEREIGN_TECHNOLOGY_NODES = [
 
 
 def _lick_sign(payload: Dict[str, Any]) -> str:
+def _lick_sign(payload: Dict[str, Any]) -> str:
     import hmac as _hmac
     key = (
         os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
         or os.environ.get("KORE_LICK_HMAC_KEY")
-        or os.environ.get("LICK_HMAC_SECRET", "")
+        or os.environ.get("LICK_HMAC_SECRET")
     )
+    if not key:
+        import logging as _logging
+        _logging.getLogger("KoreNet.Sovereign.LickSign").critical(
+            "FAIL-GATE [_lick_sign quest_engine]: no LICK HMAC key in env "
+            "(UNIVERSAL_LICK_HMAC_KEY / KORE_LICK_HMAC_KEY / LICK_HMAC_SECRET unset). "
+            "Routing LICK_KEY_MISSING to Event Hub."
+        )
+        try:
+            import json as _j_lick
+            _conn = os.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
+            _hub = os.environ.get("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
+            if _conn:
+                from azure.eventhub import EventHubProducerClient as _EHP, EventData as _EHD  # type: ignore
+                _pl = _j_lick.dumps({"event_type": "LICK_KEY_MISSING", "severity": "CRITICAL", "source": "quest_engine._lick_sign"}).encode()
+                with _EHP.from_connection_string(_conn, eventhub_name=_hub) as _ehc:
+                    _b = _ehc.create_batch(); _b.add(_EHD(_pl)); _ehc.send_batch(_b)
+        except Exception:
+            pass  # Absolute last-resort EH emit
+        raise RuntimeError(
+            "quest_engine._lick_sign: LICK HMAC key not configured. "
+            "Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY."
+        )
     raw = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-    return _hmac.new(key.encode(), raw.encode(), hashlib.sha256).hexdigest() if key else hashlib.sha256(raw.encode()).hexdigest()
+    return _hmac.new(key.encode(), raw.encode(), hashlib.sha256).hexdigest()
 
 
 def _utcnow() -> str:
