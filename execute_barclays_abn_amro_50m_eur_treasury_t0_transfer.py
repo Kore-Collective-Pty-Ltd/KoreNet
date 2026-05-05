@@ -72,9 +72,7 @@ except ImportError:
 # Configuration
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
-    os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    ),
+    os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]),
 )
 if not LICK_HMAC_SECRET:
     LICK_HMAC_SECRET = os.environ["JWT_SECRET"]
@@ -182,8 +180,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Return locked production UETR (36 characters - UUID v4 format)"""
-    return PRODUCTION_UETR
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_trn() -> str:

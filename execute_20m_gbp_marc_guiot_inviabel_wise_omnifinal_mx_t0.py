@@ -296,7 +296,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate full-length production UETR"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -1479,12 +1479,12 @@ def generate_comprehensive_pdf(
 
     wire_instructions = """
     As per CIS document wire instructions:
-    
-    "CLEAN, CLEARED, OF NON-CRIMINAL ORIGIN, LIEN FREE AND UNENCUMBERED FUNDS AND EARNED 
-    FROM FINANCIAL MANAGEMENT CONSULTING FEES. THEY ARE PAYABLE IN CASH IMMEDIATELY UPON 
-    RECEIPT BY BENEFICIARY'S BANK: SAME DAY TRANSFER AND IMMEDIATE CREDIT - CURRENCY GBP. 
+
+    "CLEAN, CLEARED, OF NON-CRIMINAL ORIGIN, LIEN FREE AND UNENCUMBERED FUNDS AND EARNED
+    FROM FINANCIAL MANAGEMENT CONSULTING FEES. THEY ARE PAYABLE IN CASH IMMEDIATELY UPON
+    RECEIPT BY BENEFICIARY'S BANK: SAME DAY TRANSFER AND IMMEDIATE CREDIT - CURRENCY GBP.
     ALL TRANSFERS SHALL INCLUDE THE REFERENCE NO: VB/FSLAVA/MCL/20000000GBP/"
-    
+
     COMPLIANCE STATUS: FULLY COMPLIANT
     """
     elements.append(Paragraph(wire_instructions, small_style))
@@ -1608,7 +1608,7 @@ MARC GUIOT INVIABEL 20M GBP T+0
 :72:/ACK/REQUEST ACKNOWLEDGMENT
 /INS/OMNIFINAL-MX T+0 SETTLEMENT
 /BNF/CLEAN CLEARED NON-CRIMINAL ORIGIN
--{'}'}{'{'}5:{'{'}CHK:XXXXXXXXXXXXXX{'}'}{'}'} 
+-{'}'}{'{'}5:{'{'}CHK:XXXXXXXXXXXXXX{'}'}{'}'}
 """
 
     elements.append(Paragraph(mt103_content.replace("\n", "<br/>"), normal_style))
@@ -1897,7 +1897,7 @@ def generate_release_notes_pdf(
 
     regulatory_text = """
     This fund release has been executed in full compliance with:
-    
+
     - Swiss Anti-Money Laundering Act (AMLA)
     - Swiss Financial Market Supervisory Authority (FINMA) regulations
     - Financial Action Task Force (FATF) recommendations
@@ -1908,7 +1908,7 @@ def generate_release_notes_pdf(
     - Basel III capital requirements
     - OFAC sanctions compliance
     - KYC/AML verification standards
-    
+
     All personal data has been processed in accordance with applicable data protection laws.
     """
     elements.append(Paragraph(regulatory_text, small_style))
@@ -1918,19 +1918,19 @@ def generate_release_notes_pdf(
     elements.append(Paragraph("BANK OFFICER CERTIFICATION", header_style))
 
     certification_text = f"""
-    I hereby certify that the above fund release has been executed in accordance with all 
-    applicable banking regulations and internal compliance procedures. The funds have been 
+    I hereby certify that the above fund release has been executed in accordance with all
+    applicable banking regulations and internal compliance procedures. The funds have been
     verified as clean, cleared, of non-criminal origin, lien free and unencumbered.
-    
+
     Release authorized by:
-    
+
     _______________________________          _______________________________
     BW Maiden                                General Benjii
     Governor                                 Primary Authority
     Kore Collective Pty Ltd                  Kore Collective Pty Ltd
-    
+
     Date: {datetime.now(timezone.utc).strftime("%Y-%m-%d")}
-    
+
     Digital Notarization ID: {transfer_data['certificate_hash'][:32]}
     """
     elements.append(Paragraph(certification_text, normal_style))

@@ -36,8 +36,8 @@ def generate_kore_id(prefix="TXN"):
     return f"{date_prefix}{type_code}/{currency_code}-{guid}"
 
 
-def generate_uetr():
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

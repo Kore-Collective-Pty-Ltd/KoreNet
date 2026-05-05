@@ -113,14 +113,13 @@ class CapitecRollbackToFNBWorkflow:
         return f"KORE-{timestamp}-ROLLBACK-{payment_ref[:8].upper()}"
 
     def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC signature"""
         try:
-            lick_key = os.getenv(
-                "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-            )
+            lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
             if not lick_key:
                 logger.warning("LICK key not found, using fallback")
                 raise RuntimeError(

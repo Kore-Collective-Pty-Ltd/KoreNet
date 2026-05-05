@@ -68,9 +68,7 @@ KORENET_PROD_TOKEN = os.getenv(
     "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
 )
 LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")
-JWT_SECRET = os.getenv(
-    "KORENET_JWT_SECRET", os.environ["JWT_SECRET"]
-)
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.environ["JWT_SECRET"])
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -162,6 +160,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -203,9 +202,7 @@ def get_lick_auth_headers(body_str: str) -> Dict[str, str]:
     timestamp = str(int(time.time()))
     secret = (
         os.getenv("LICK_HMAC_SECRET")
-        or os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
+        or os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
         or JWT_SECRET
     )
 
