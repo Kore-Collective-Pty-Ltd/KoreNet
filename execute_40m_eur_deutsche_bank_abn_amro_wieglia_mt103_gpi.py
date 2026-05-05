@@ -109,9 +109,7 @@ def get_auth_token() -> str:
 
 
 def get_lick_hmac_key() -> bytes:
-    lick_key = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
     if not lick_key:
         lick_key = os.getenv("LICK_SECRET")
     if not lick_key:
@@ -172,6 +170,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

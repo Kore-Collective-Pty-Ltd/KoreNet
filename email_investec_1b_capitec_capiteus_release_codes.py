@@ -57,7 +57,9 @@ KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 if KORENET_API_URL.startswith("http://") and os.getenv("ENVIRONMENT") != "development":
     raise RuntimeError("KORENET_API_URL must use HTTPS outside development")
 if "localhost" in KORENET_API_URL.lower() and os.getenv("ENVIRONMENT") != "development":
-    raise RuntimeError("localhost KoreNet API endpoints are forbidden outside development")
+    raise RuntimeError(
+        "localhost KoreNet API endpoints are forbidden outside development"
+    )
 
 INVESTEC_OPENBANKING_URL = f"{KORENET_API_URL}/api/investec/openbanking"
 INVESTEC_API_BASE = "https://openapi.investec.com"
@@ -457,6 +459,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

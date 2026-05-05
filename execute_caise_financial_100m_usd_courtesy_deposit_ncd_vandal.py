@@ -644,7 +644,7 @@ def generate_kore_id(prefix: str = "ncd") -> str:
 
 
 def generate_uetr() -> str:
-    """Generate a SWIFT UETR (Unique End-to-End Transaction Reference)."""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

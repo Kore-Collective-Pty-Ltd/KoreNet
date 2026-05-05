@@ -121,7 +121,8 @@ class FinalPackPDFGenerator:
         return f"KORE-TXN-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
     def generate_uetr(self) -> str:
-        return uuid.uuid4().hex + "0000"
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+        return str(uuid.uuid4())
 
     def generate_trn(self) -> str:
         return f"TRN{self.timestamp.strftime('%y%m%d')}{uuid.uuid4().hex[:6].upper()}"

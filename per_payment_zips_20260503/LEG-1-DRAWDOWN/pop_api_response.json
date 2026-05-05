@@ -1,0 +1,16 @@
+{
+  "success": true,
+  "documentId": "POP-20260503022301-8607FD",
+  "documentType": "PROOF_OF_PAYMENT",
+  "branding": "FNB",
+  "registrationNumber": "2020/118214/07",
+  "transactionId": "FNB-LEG-1-DRAWDOWN-20260503-A356FCF1",
+  "amount": 1500000000000,
+  "currency": "ZAR",
+  "beneficiary": "The 4One7 Movement NPC (NOMFC Foundation)",
+  "beneficiaryAccount": "62841123456",
+  "paymentDate": "2026-05-03",
+  "referenceNumber": "REF-C89613B6",
+  "status": "GENERATED",
+  "generatedAt": "2026-05-03T02:23:01.5890465Z"
+}

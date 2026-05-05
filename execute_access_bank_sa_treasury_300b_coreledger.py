@@ -81,15 +81,11 @@ KORENET_PROD_TOKEN = os.getenv(
 )
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
-    os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    ),
+    os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]),
 )
 if not LICK_HMAC_SECRET:
     LICK_HMAC_SECRET = os.environ["JWT_SECRET"]
-JWT_SECRET = os.getenv(
-    "KORENET_JWT_SECRET", os.environ["JWT_SECRET"]
-)
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.environ["JWT_SECRET"])
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -349,7 +345,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate SWIFT gpi UETR"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

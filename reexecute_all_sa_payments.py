@@ -771,6 +771,7 @@ class SAPaymentReexecutor:
         return f"KORE-TXN-{date_part}/{seq[:4].upper()}-{seq[4:8].upper()}"
 
     def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:

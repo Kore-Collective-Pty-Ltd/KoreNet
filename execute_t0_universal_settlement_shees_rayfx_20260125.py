@@ -284,7 +284,7 @@ class T0UniversalSettlementWorkflow:
         return f"KORE-TXN-{date_part}-{unique_part}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR (Unique End-to-End Transaction Reference)"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_trn(self, payment: Dict[str, Any]) -> str:

@@ -85,8 +85,8 @@ def generate_kore_id():
     return f"KORE-TXN-{timestamp}-{random_part}-{checksum}"
 
 
-def generate_uetr():
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
