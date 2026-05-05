@@ -1,4 +1,4 @@
-"""
+﻿"""
 KoreNet KoreID Service — Sovereign Identity Layer
 
 Manages sovereign identity operations:
@@ -41,9 +41,18 @@ KOREID_API_URL = os.environ.get(
 
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
-except ImportError:
-    def _eb_publish(topic: str, payload: dict) -> None:
-        pass
+except ImportError as _eb_import_err:
+    logger.critical(
+        "FAIL-GATE [koreid_service]: event_bus_singleton import failed -- "
+        "events will NOT be published. Error: %s",
+        _eb_import_err,
+    )
+
+    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        logger.error(
+            "FAIL-GATE [koreid_service]: _eb_publish dropped topic=%s (event_bus_singleton unavailable)",
+            topic,
+        )
 
 
 @dataclass
@@ -242,9 +251,18 @@ KOREID_API_URL = os.environ.get(
 
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
-except ImportError:
-    def _eb_publish(topic: str, payload: dict) -> None:
-        pass
+except ImportError as _eb_import_err:
+    logger.critical(
+        "FAIL-GATE [koreid_service]: event_bus_singleton import failed -- "
+        "events will NOT be published. Error: %s",
+        _eb_import_err,
+    )
+
+    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        logger.error(
+            "FAIL-GATE [koreid_service]: _eb_publish dropped topic=%s (event_bus_singleton unavailable)",
+            topic,
+        )
 
 
 @dataclass

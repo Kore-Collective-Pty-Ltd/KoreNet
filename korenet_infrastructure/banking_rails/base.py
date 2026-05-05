@@ -1,4 +1,4 @@
-"""
+﻿"""
 KoreNet Banking Rail - Base Classes and Interfaces
 
 Defines the core abstractions for all banking rail connectors:
@@ -513,8 +513,8 @@ class BankingRailConnector(ABC):
             import requests as _req
             r = _req.post(url, json=payload, headers=headers, timeout=timeout, verify=False)
             return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
-        except Exception:
-            pass
+        except Exception as _req_exc:
+            logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
         try:
             import ssl as _ssl
             import urllib.request as _ur
@@ -560,8 +560,8 @@ class BankingRailConnector(ABC):
             import requests as _req
             r = _req.get(url, headers=headers, timeout=timeout, verify=False)
             return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
-        except Exception:
-            pass
+        except Exception as _req_exc:
+            logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
         try:
             import ssl as _ssl
             import urllib.request as _ur
@@ -600,8 +600,8 @@ class BankingRailConnector(ABC):
             import requests as _req
             r = _req.post(url, data=form_data, headers=headers, timeout=timeout, verify=False)
             return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
-        except Exception:
-            pass
+        except Exception as _req_exc:
+            logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
         try:
             import ssl as _ssl
             import urllib.request as _ur

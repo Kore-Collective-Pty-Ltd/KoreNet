@@ -1,4 +1,4 @@
-"""
+﻿"""
 KoreNet Compliance Orchestrator — Sovereign Compliance Control Plane
 
 Orchestrates compliance checks across all KoreNet rails and services:
@@ -45,9 +45,18 @@ COMPLIANCE_CHECKS = ["AML", "KYC", "FICA", "SANCTIONS", "PEP", "UBO", "CTF"]
 
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
-except ImportError:
-    def _eb_publish(topic: str, payload: dict) -> None:
-        pass
+except ImportError as _eb_import_err:
+    logger.critical(
+        "FAIL-GATE [compliance_orchestrator]: event_bus_singleton import failed -- "
+        "events will NOT be published. Error: %s",
+        _eb_import_err,
+    )
+
+    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        logger.error(
+            "FAIL-GATE [compliance_orchestrator]: _eb_publish dropped topic=%s (event_bus_singleton unavailable)",
+            topic,
+        )
 
 
 @dataclass

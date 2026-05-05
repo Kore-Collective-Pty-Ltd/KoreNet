@@ -1,4 +1,4 @@
-"""Apex Sovereign Orchestrator — v7.7.7.
+﻿"""Apex Sovereign Orchestrator — v7.7.7.
 
 The highest-tier sovereign command layer in KoreNet.  Sits above Benjii,
 GodMode, MASS, QUEST and every other orchestrator.  Commands ALL systems,
@@ -64,9 +64,18 @@ IS_REAL_IMPLEMENTATION = True
 
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
-except ImportError:
+except ImportError as _eb_import_err:
+    logger.critical(
+        "FAIL-GATE [apex_sovereign_orchestrator]: event_bus_singleton import failed -- "
+        "events will NOT be published. Error: %s",
+        _eb_import_err,
+    )
+
     def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
-        pass
+        logger.error(
+            "FAIL-GATE [apex_sovereign_orchestrator]: _eb_publish dropped topic=%s (event_bus_singleton unavailable)",
+            topic,
+        )
 
 try:
     import requests as _req

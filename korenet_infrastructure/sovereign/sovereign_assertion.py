@@ -27,9 +27,44 @@ from typing import Any, Dict, List, Optional
 logger = logging.getLogger("KoreNet.SovereignAssertion")
 
 try:
-    from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
-except ImportError:
+    from korenet_infrastructure.middleware.event_bus_singleton import (
+        _publish as _eb_publish,
+        _emergency_eh_publish as _eh_emergency,
+    )
+except ImportError as _sa_import_err:
+    import json as _json_sa
+    import os as _os_sa
+    logger.critical(
+        "FAIL-GATE [sovereign_assertion]: event_bus_singleton import failed — "
+        "sovereignty events will NOT be published. Error: %s",
+        _sa_import_err,
+    )
+    _conn_sa = _os_sa.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
+    _hub_sa = _os_sa.environ.get("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
+    if _conn_sa:
+        try:
+            from azure.eventhub import EventHubProducerClient as _P_sa, EventData as _D_sa  # type: ignore
+            _pl_sa = _json_sa.dumps({
+                "event_type": "SOVEREIGN_ASSERTION_IMPORT_FAILURE",
+                "severity": "CRITICAL",
+                "error": str(_sa_import_err),
+                "source": "sovereign_assertion",
+            }).encode()
+            with _P_sa.from_connection_string(_conn_sa, eventhub_name=_hub_sa) as _c_sa:
+                _b_sa = _c_sa.create_batch()
+                _b_sa.add(_D_sa(_pl_sa))
+                _c_sa.send_batch(_b_sa)
+        except Exception:
+            pass
+
     def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        logger.error(
+            "FAIL-GATE [sovereign_assertion]: _eb_publish dropped topic=%s "
+            "(event_bus_singleton unavailable)",
+            topic,
+        )
+
+    def _eh_emergency(event_type: str, details: dict) -> None:  # type: ignore[misc]
         pass
 
 VERSION = "7.7.7"
@@ -90,7 +125,19 @@ def _lick_sign(payload: Dict[str, Any]) -> str:
         if key:
             break
     if not key:
-        key = "sovereign-lick-fallback-key"
+        logger.critical(
+            "FAIL-GATE [sovereign_assertion._lick_sign]: no LICK HMAC key found in env "
+            "(UNIVERSAL_LICK_HMAC_KEY / KORE_LICK_HMAC_KEY / LICK_HMAC_SECRET unset). "
+            "Routing LICK_KEY_MISSING to Event Hub."
+        )
+        _eh_emergency("LICK_KEY_MISSING", {
+            "source": "sovereign_assertion._lick_sign",
+            "error": "no LICK HMAC key in env — check UNIVERSAL_LICK_HMAC_KEY / KORE_LICK_HMAC_KEY",
+        })
+        raise RuntimeError(
+            "sovereign_assertion._lick_sign: LICK HMAC key not configured. "
+            "Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY."
+        )
     body = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     return hmac.new(key.encode(), body.encode(), hashlib.sha256).hexdigest()
 
@@ -110,8 +157,8 @@ def _http_post(url: str, payload: Dict[str, Any], timeout: int = 15) -> Dict[str
         import requests as _req
         resp = _req.post(url, json=payload, headers=headers, timeout=timeout)
         return {"status_code": resp.status_code, "ok": resp.ok, "body": resp.text}
-    except Exception:
-        pass
+    except Exception as _req_exc:
+        logger.warning("_http_post requests failed for %s: %s — trying urllib", url, _req_exc)
 
     try:
         import urllib.request as _ur
@@ -120,6 +167,14 @@ def _http_post(url: str, payload: Dict[str, Any], timeout: int = 15) -> Dict[str
         with _ur.urlopen(req, timeout=timeout) as r:
             return {"status_code": r.status, "ok": r.status < 400, "body": r.read().decode()}
     except Exception as exc:
+        logger.error("_http_post urllib fallback also failed for %s: %s", url, exc)
+        _eb_publish("korenet-infrastructure-errors", {
+            "event_type": "SOVEREIGN_HTTP_POST_FAILED",
+            "severity": "ERROR",
+            "url": url,
+            "error": str(exc),
+            "source": "sovereign_assertion._http_post",
+        })
         return {"status_code": 0, "ok": False, "body": str(exc)}
 
 

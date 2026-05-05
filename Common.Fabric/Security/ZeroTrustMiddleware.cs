@@ -134,7 +134,14 @@ namespace Common.Fabric.Security
             }
 
             // Allow requests from trusted cluster CIDRs (AKS internal pod/node traffic)
+            // Also check X-Real-IP / X-Forwarded-For set by nginx ingress for external clients
             var clientIp = context.Connection.RemoteIpAddress;
+            var realIpHeader = context.Request.Headers["X-Real-IP"].FirstOrDefault()
+                            ?? context.Request.Headers["X-Forwarded-For"].FirstOrDefault()?.Split(',')[0].Trim();
+            if (!string.IsNullOrEmpty(realIpHeader) && IPAddress.TryParse(realIpHeader, out var forwardedIp))
+            {
+                clientIp = forwardedIp;
+            }
             if (clientIp != null && IsInTrustedCidr(clientIp))
             {
                 await _security.LogSecurityEventAsync(
@@ -275,7 +282,14 @@ namespace Common.Fabric.Security
             }
 
             // Allow requests from trusted cluster CIDRs (AKS internal pod/node traffic)
+            // Also check X-Real-IP / X-Forwarded-For set by nginx ingress for external clients
             var clientIp = context.Connection.RemoteIpAddress;
+            var realIpHeader = context.Request.Headers["X-Real-IP"].FirstOrDefault()
+                            ?? context.Request.Headers["X-Forwarded-For"].FirstOrDefault()?.Split(',')[0].Trim();
+            if (!string.IsNullOrEmpty(realIpHeader) && IPAddress.TryParse(realIpHeader, out var forwardedIp))
+            {
+                clientIp = forwardedIp;
+            }
             if (clientIp != null && IsInTrustedCidr(clientIp))
             {
                 return true;

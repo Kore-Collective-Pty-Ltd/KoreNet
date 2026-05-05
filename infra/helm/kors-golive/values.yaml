@@ -60,6 +60,26 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: lick-hmac-key
+  - name: VECTOR_ZULU_LICK_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: vector-zulu-lick-key
+  - name: VECTOR_ZULU_LOCK_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: vector-zulu-lock-key
+  - name: VectorZulu__LickKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: vector-zulu-lick-key
+  - name: VectorZulu__LockKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: vector-zulu-lock-key
   - name: KORE_ORCHESTRATOR_URL
     value: "http://korenet-orchestrator:8080"
   - name: KORE_SENTINEL_URL

@@ -1,4 +1,4 @@
-"""
+﻿"""
 KoreNet Omega777 Global Mesh — Supreme Global Settlement Mesh
 
 The Omega777 Global Mesh coordinates sovereign settlement directives
@@ -61,9 +61,18 @@ OMEGA777_MESH_NODES = [
 
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
-except ImportError:
-    def _eb_publish(topic: str, payload: dict) -> None:
-        pass
+except ImportError as _eb_import_err:
+    logger.critical(
+        "FAIL-GATE [omega777_global_mesh]: event_bus_singleton import failed -- "
+        "events will NOT be published. Error: %s",
+        _eb_import_err,
+    )
+
+    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        logger.error(
+            "FAIL-GATE [omega777_global_mesh]: _eb_publish dropped topic=%s (event_bus_singleton unavailable)",
+            topic,
+        )
 
 
 @dataclass

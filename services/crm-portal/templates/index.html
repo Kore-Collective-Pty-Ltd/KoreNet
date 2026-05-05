@@ -429,11 +429,11 @@ async function renderContacts() {
       </tr></thead>
       <tbody>
         ${rows.length ? rows.map(r => `<tr>
-          <td>${r.full_name||''}</td>
+          <td>${r.name||''}</td>
           <td>${r.email||''}</td>
           <td>${r.phone||''}</td>
           <td>${r.company||''}</td>
-          <td><span class="badge badge-blue">${r.contact_type||'individual'}</span></td>
+          <td><span class="badge badge-blue">${r.contact_type||'INDIVIDUAL'}</span></td>
           <td>${r.beneficiary_id ? `<span class="tag">${r.beneficiary_id}</span>` : '<span class="text-muted">—</span>'}</td>
           <td class="text-muted">${fmtDate(r.created_at)}</td>
         </tr>`).join('') : '<tr><td colspan="7"><div class="empty"><i class="fa-solid fa-address-book"></i><p>No contacts yet</p></div></td></tr>'}
@@ -456,21 +456,45 @@ function newContact() {
   </div>`, async () => {
     const name = v('f-name'); if(!name) throw new Error('Full name required');
     await api('/contacts', {method:'POST', body:JSON.stringify({
-      full_name:name, email:v('f-email'), phone:v('f-phone'),
+      name:name, email:v('f-email'), phone:v('f-phone'),
       company:v('f-company'), contact_type:v('f-type'),
-      beneficiary_id:v('f-ben')||null, notes:v('f-notes')
+      notes:v('f-notes')
     })});
     toast('Contact created', 'success');
   });
 }
 
 // ═══════════════════════ BENEFICIARIES ═══════════════════════
+function _benTypeIcon(t) {
+  const m = {COMPANY:'fa-building',CORPORATE:'fa-building',INSTITUTION:'fa-landmark',
+             GOVERNMENT:'fa-flag',INDIVIDUAL:'fa-user',TRUST:'fa-handshake',
+             PARTNERSHIP:'fa-people-group',CRYPTO_WALLET:'fa-wallet',
+             BANK_PROFILE:'fa-building-columns',NOSTRO_ACCOUNT:'fa-circle-nodes',
+             LEDGER_ACCOUNT:'fa-book'};
+  return m[t] || 'fa-user';
+}
+function _benTypeBadge(t) {
+  const m = {COMPANY:'badge-blue',CORPORATE:'badge-blue',INSTITUTION:'badge-purple',
+             GOVERNMENT:'badge-orange',INDIVIDUAL:'badge-teal',TRUST:'badge-gray',
+             CRYPTO_WALLET:'badge-yellow'};
+  return m[t] || 'badge-gray';
+}
 async function renderBeneficiaries() {
-  const data = await api('/beneficiaries?limit=200');
+  const data = await api('/beneficiaries?limit=500');
   const rows = data.beneficiaries || [];
   document.getElementById('content').innerHTML = `
-  <div class="filter-bar">
-    <input type="text" placeholder="Search beneficiaries..." oninput="filterTable('tbl-ben',this.value)"/>
+  <div class="filter-bar" style="gap:8px">
+    <input type="text" placeholder="Search name, reg no, BIC, email…" oninput="filterTable('tbl-ben',this.value)" style="flex:1;min-width:200px"/>
+    <select onchange="filterBenTable(this.value)" style="max-width:160px">
+      <option value="">All Types</option>
+      <option value="COMPANY">Company</option>
+      <option value="INDIVIDUAL">Individual</option>
+      <option value="INSTITUTION">Institution</option>
+      <option value="GOVERNMENT">Government</option>
+      <option value="TRUST">Trust</option>
+      <option value="BANK_PROFILE">Bank Profile</option>
+      <option value="NOSTRO_ACCOUNT">Nostro Account</option>
+    </select>
   </div>
   <div class="card">
     <div class="card-header">
@@ -480,45 +504,251 @@ async function renderBeneficiaries() {
     <div style="overflow-x:auto">
     <table id="tbl-ben">
       <thead><tr>
-        <th>BEN ID</th><th>Legal Name</th><th>Country</th><th>Currency</th><th>Type</th><th>Jurisdiction</th><th>Verified</th>
+        <th>BEN ID</th>
+        <th>Name / Legal Name</th>
+        <th>Reg No / ID</th>
+        <th>BIC / SWIFT</th>
+        <th>Account No</th>
+        <th>Bank</th>
+        <th>Country</th>
+        <th>Ccy</th>
+        <th>Type</th>
+        <th>Contact</th>
+        <th>Status</th>
+        <th></th>
       </tr></thead>
       <tbody>
-        ${rows.length ? rows.map(r => `<tr>
-          <td><span class="tag">${r.ben_id}</span></td>
-          <td><strong>${r.legal_name}</strong></td>
-          <td>${r.country_code||''}</td>
+        ${rows.length ? rows.map(r => `<tr data-bentype="${r.beneficiary_type||''}">
+          <td><span class="tag" style="font-size:10px">${r.beneficiary_id||''}</span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px">
+              <i class="fa-solid ${_benTypeIcon(r.beneficiary_type)}" style="color:var(--accent);font-size:12px"></i>
+              <div>
+                <strong>${r.name||''}</strong>
+                ${r.legal_name && r.legal_name!==r.name ? `<div style="font-size:10px;color:var(--text-muted)">${r.legal_name}</div>` : ''}
+                ${r.trading_name ? `<div style="font-size:10px;color:var(--text-muted)">DBA: ${r.trading_name}</div>` : ''}
+              </div>
+            </div>
+          </td>
+          <td>
+            ${r.registration_number ? `<code style="font-size:11px;background:var(--bg-alt);padding:1px 4px;border-radius:3px">${r.registration_number}</code>` : ''}
+            ${r.id_number ? `<code style="font-size:11px">${r.id_number}</code>` : ''}
+            ${r.lei_code ? `<div style="font-size:10px;color:var(--text-muted)">LEI: ${r.lei_code}</div>` : ''}
+            ${r.vat_number ? `<div style="font-size:10px;color:var(--text-muted)">VAT: ${r.vat_number}</div>` : ''}
+          </td>
+          <td><code style="font-size:11px">${r.bic||'—'}</code></td>
+          <td><code style="font-size:11px">${r.account_number||''}</code></td>
+          <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.bank_name||''}</td>
+          <td>${r.country||''}</td>
           <td>${r.currency||''}</td>
-          <td><span class="badge badge-purple">${r.entity_type||'individual'}</span></td>
-          <td>${r.jurisdiction||''}</td>
-          <td>${r.verified ? '<span class="badge badge-green">Yes</span>' : '<span class="badge badge-gray">No</span>'}</td>
-        </tr>`).join('') : '<tr><td colspan="7"><div class="empty"><i class="fa-solid fa-users"></i><p>No beneficiaries yet</p></div></td></tr>'}
+          <td><span class="badge ${_benTypeBadge(r.beneficiary_type)}"><i class="fa-solid ${_benTypeIcon(r.beneficiary_type)}" style="font-size:9px"></i> ${r.beneficiary_type||'INDIVIDUAL'}</span></td>
+          <td style="font-size:11px">
+            ${r.contact_person ? `<div>${r.contact_person}</div>` : ''}
+            ${r.email||r.contact_person_email ? `<div style="color:var(--text-muted)">${r.email||r.contact_person_email}</div>` : ''}
+            ${r.phone ? `<div style="color:var(--text-muted)">${r.phone}</div>` : ''}
+          </td>
+          <td><span class="badge ${r.status==='ACTIVE'?'badge-green':'badge-gray'}">${r.status||''}</span></td>
+          <td><button class="topbar-btn" style="padding:2px 8px;font-size:11px" onclick="viewBeneficiary('${r.beneficiary_id}')"><i class="fa-solid fa-eye"></i></button></td>
+        </tr>`).join('') : '<tr><td colspan="12"><div class="empty"><i class="fa-solid fa-users"></i><p>No beneficiaries yet</p></div></td></tr>'}
       </tbody>
     </table></div>
   </div>`;
 }
+function filterBenTable(typeVal) {
+  const rows = document.querySelectorAll('#tbl-ben tbody tr');
+  rows.forEach(r => {
+    const t = r.getAttribute('data-bentype') || '';
+    r.style.display = (!typeVal || t===typeVal) ? '' : 'none';
+  });
+}
+async function viewBeneficiary(benId) {
+  const r = await api(`/beneficiaries/${benId}`);
+  const isCompany = ['COMPANY','CORPORATE','INSTITUTION','GOVERNMENT','TRUST','PARTNERSHIP','BANK_PROFILE','NOSTRO_ACCOUNT'].includes(r.beneficiary_type);
+  openModal(`Beneficiary — ${r.name}`, `
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px">
+    <div>
+      <div class="form-group"><label>BEN ID</label><code>${r.beneficiary_id}</code></div>
+      <div class="form-group"><label>Type</label><span class="badge ${_benTypeBadge(r.beneficiary_type)}">${r.beneficiary_type}</span></div>
+      <div class="form-group"><label>Status</label><span class="badge ${r.status==='ACTIVE'?'badge-green':'badge-gray'}">${r.status}</span></div>
+      <div class="form-group"><label>Country</label>${r.country||'—'}</div>
+      <div class="form-group"><label>Currency</label>${r.currency||'—'}</div>
+    </div>
+    <div>
+      ${isCompany ? `
+      <div class="form-group"><label>Legal Name</label><strong>${r.legal_name||r.name}</strong></div>
+      <div class="form-group"><label>Trading Name</label>${r.trading_name||'—'}</div>
+      <div class="form-group"><label>Reg Number</label><code style="background:#eef;padding:2px 6px;border-radius:4px">${r.registration_number||'—'}</code></div>
+      <div class="form-group"><label>VAT Number</label>${r.vat_number||'—'}</div>
+      <div class="form-group"><label>LEI</label><code>${r.lei_code||'—'}</code></div>
+      <div class="form-group"><label>Company Type</label>${r.company_type||'—'}</div>
+      <div class="form-group"><label>Incorporated</label>${r.incorporation_country||''} ${r.incorporation_date||''}</div>
+      ` : `
+      <div class="form-group"><label>First Name</label>${r.first_name||'—'}</div>
+      <div class="form-group"><label>Last Name</label>${r.last_name||'—'}</div>
+      <div class="form-group"><label>ID Number</label><code>${r.id_number||'—'}</code></div>
+      <div class="form-group"><label>ID Type</label>${r.id_type||'—'}</div>
+      <div class="form-group"><label>Nationality</label>${r.nationality||'—'}</div>
+      `}
+    </div>
+  </div>
+  <hr style="margin:12px 0;border-color:var(--border)"/>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px">
+    <div>
+      <strong>Banking</strong>
+      <div class="form-group"><label>Account No</label><code>${r.account_number||'—'}</code></div>
+      <div class="form-group"><label>BIC / SWIFT</label><code>${r.bic||'—'}</code></div>
+      <div class="form-group"><label>Bank</label>${r.bank_name||'—'}</div>
+      <div class="form-group"><label>Branch Code</label>${r.branch_code||'—'}</div>
+    </div>
+    <div>
+      <strong>Contact</strong>
+      <div class="form-group"><label>Email</label>${r.email||'—'}</div>
+      <div class="form-group"><label>Phone</label>${r.phone||'—'}</div>
+      <div class="form-group"><label>Contact Person</label>${r.contact_person||'—'}</div>
+      <div class="form-group"><label>Contact Email</label>${r.contact_person_email||'—'}</div>
+      <div class="form-group"><label>Contact Phone</label>${r.contact_person_phone||'—'}</div>
+      <div class="form-group"><label>Website</label>${r.website ? `<a href="${r.website}" target="_blank">${r.website}</a>` : '—'}</div>
+    </div>
+  </div>
+  ${r.registered_address ? `<div class="form-group"><label>Registered Address</label>${r.registered_address}, ${r.registered_city||''} ${r.registered_postcode||''}, ${r.registered_country||''}</div>` : ''}
+  ${(r.accounts||[]).length ? `<hr style="margin:12px 0;border-color:var(--border)"/><strong>Linked Accounts (${r.accounts.length})</strong><div style="margin-top:8px">${r.accounts.map(a=>`<div style="display:flex;gap:8px;font-size:12px;padding:4px 0;border-bottom:1px solid var(--border)"><code>${a.account_number}</code><span>${a.iban||''}</span><code>${a.bic||''}</code><span class="badge badge-blue">${a.account_type}</span><span class="badge ${a.status==='ACTIVE'?'badge-green':'badge-gray'}">${a.status}</span></div>`).join('')}</div>` : ''}
+  `, null, {width:'700px'});
+}
 function newBeneficiary() {
   openModal('New Beneficiary', `
   <div class="form-grid">
-    <div class="form-group full"><label>Legal Name *</label><input id="f-lname" placeholder="Acme Holdings Ltd"/></div>
-    <div class="form-group"><label>Country Code</label><input id="f-cc" placeholder="ZA" maxlength="2"/></div>
-    <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="USD" maxlength="3"/></div>
-    <div class="form-group"><label>Entity Type</label>
-      <select id="f-etype"><option value="individual">Individual</option><option value="corporate">Corporate</option><option value="institution">Institution</option><option value="government">Government</option></select>
+    <div class="form-group full" style="margin-bottom:4px">
+      <label>Entity Type *</label>
+      <select id="f-etype" onchange="toggleBenFields(this.value)">
+        <option value="INDIVIDUAL">Individual</option>
+        <option value="COMPANY">Company</option>
+        <option value="CORPORATE">Corporate</option>
+        <option value="INSTITUTION">Institution</option>
+        <option value="GOVERNMENT">Government</option>
+        <option value="TRUST">Trust</option>
+        <option value="PARTNERSHIP">Partnership</option>
+      </select>
     </div>
-    <div class="form-group"><label>Jurisdiction</label><input id="f-jur" placeholder="South Africa"/></div>
-    <div class="form-group"><label>Tax ID</label><input id="f-tax" placeholder="9999/999/99/9"/></div>
-    <div class="form-group"><label>LEI</label><input id="f-lei" placeholder="LEI code"/></div>
-    <div class="form-group"><label>SWIFT BIC</label><input id="f-bic" placeholder="ABSAZAJJ"/></div>
-    <div class="form-group full"><label>Address</label><textarea id="f-addr" placeholder="Street address..."></textarea></div>
+    <div class="form-group full"><label>Display Name *</label><input id="f-lname" placeholder="Acme Holdings Ltd or Full Name"/></div>
+
+    <!-- Company fields -->
+    <div id="sec-company" style="display:contents">
+      <div class="form-group full"><label>Legal / Registered Name</label><input id="f-legalname" placeholder="Full legal name as registered"/></div>
+      <div class="form-group"><label>Trading / DBA Name</label><input id="f-tradename" placeholder="Trading name (if different)"/></div>
+      <div class="form-group"><label>Company Registration No</label><input id="f-regno" placeholder="e.g. 09475253"/></div>
+      <div class="form-group"><label>VAT Number</label><input id="f-vat" placeholder="VAT / GST registration"/></div>
+      <div class="form-group"><label>LEI Code (20 chars)</label><input id="f-lei" placeholder="Legal Entity Identifier" maxlength="20"/></div>
+      <div class="form-group"><label>Company Type</label>
+        <select id="f-cotype"><option value="">—</option><option value="Ltd">Ltd</option><option value="PLC">PLC</option><option value="LLC">LLC</option><option value="PTY">PTY</option><option value="Inc">Inc</option><option value="GmbH">GmbH</option><option value="SA">SA</option><option value="NV">NV</option><option value="BV">BV</option><option value="AG">AG</option></select>
+      </div>
+      <div class="form-group"><label>Incorporation Country</label><input id="f-inccountry" placeholder="GB" maxlength="2"/></div>
+      <div class="form-group"><label>Incorporation Date</label><input id="f-incdate" type="date"/></div>
+      <div class="form-group full"><label>Registered Address</label><input id="f-regaddr" placeholder="345 Park Avenue, London"/></div>
+      <div class="form-group"><label>City</label><input id="f-regcity" placeholder="London"/></div>
+      <div class="form-group"><label>Postcode</label><input id="f-regpost" placeholder="EC2A 2LB"/></div>
+      <div class="form-group"><label>Registered Country</label><input id="f-regcountry" placeholder="GB" maxlength="2"/></div>
+      <div class="form-group"><label>Contact Person</label><input id="f-cpname" placeholder="John Smith"/></div>
+      <div class="form-group"><label>Contact Role</label><input id="f-cprole" placeholder="Director / CFO"/></div>
+      <div class="form-group"><label>Contact Email</label><input id="f-cpemail" type="email" placeholder="john@company.com"/></div>
+      <div class="form-group"><label>Contact Phone</label><input id="f-cpphone" placeholder="+44 20 7000 0000"/></div>
+      <div class="form-group"><label>Website</label><input id="f-web" placeholder="https://www.company.com"/></div>
+    </div>
+
+    <!-- Individual fields -->
+    <div id="sec-individual" style="display:none;contents:none">
+      <div class="form-group"><label>First Name</label><input id="f-fname" placeholder="John"/></div>
+      <div class="form-group"><label>Last Name</label><input id="f-surname" placeholder="Smith"/></div>
+      <div class="form-group"><label>ID Number</label><input id="f-idnum" placeholder="National ID / Passport"/></div>
+      <div class="form-group"><label>ID Type</label>
+        <select id="f-idtype"><option value="NATIONAL_ID">National ID</option><option value="PASSPORT">Passport</option><option value="DRIVERS_LICENSE">Driver's License</option></select>
+      </div>
+      <div class="form-group"><label>Date of Birth</label><input id="f-dob" type="date"/></div>
+      <div class="form-group"><label>Nationality</label><input id="f-nat" placeholder="ZA" maxlength="2"/></div>
+    </div>
+
+    <!-- Banking (always shown) -->
+    <div style="display:contents">
+      <div class="form-group full" style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px"><label style="font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em">Banking Details</label></div>
+      <div class="form-group"><label>Account Number *</label><input id="f-acct" placeholder="1234567890"/></div>
+      <div class="form-group"><label>BIC / SWIFT</label><input id="f-bic" placeholder="ABSAZAJJ" oninput="validateBicField(this)"/></div>
+      <div id="bic-err" style="display:none;color:#e53;font-size:11px;grid-column:1/-1;margin-top:-8px"></div>
+      <div class="form-group"><label>Bank Name</label><input id="f-bank" placeholder="ABSA Bank"/></div>
+      <div class="form-group"><label>Branch Code</label><input id="f-branch" placeholder="632005"/></div>
+      <div class="form-group"><label>Country Code</label><input id="f-cc" placeholder="ZA" maxlength="2"/></div>
+      <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
+      <div class="form-group"><label>Email</label><input id="f-email" type="email" placeholder="contact@company.com"/></div>
+      <div class="form-group"><label>Phone</label><input id="f-phone" placeholder="+27 11 123 4567"/></div>
+      <div class="form-group"><label>Reference</label><input id="f-ref" placeholder="REF-001"/></div>
+      <div class="form-group"><label>Tenant ID</label><input id="f-tid" placeholder="tenant-id"/></div>
+    </div>
   </div>`, async () => {
-    const name = v('f-lname'); if(!name) throw new Error('Legal name required');
+    const name = v('f-lname'); if(!name) throw new Error('Name required');
+    const acct = v('f-acct'); if(!acct) throw new Error('Account number required');
+    const bic  = (v('f-bic')||'').trim().toUpperCase();
+    if(bic) {
+      const bicErr = validateBicClient(bic);
+      if(bicErr) throw new Error(bicErr);
+    }
+    const etype = v('f-etype') || 'INDIVIDUAL';
+    const isCompany = !['INDIVIDUAL'].includes(etype);
     await api('/beneficiaries', {method:'POST', body:JSON.stringify({
-      legal_name:name, country_code:v('f-cc'), currency:v('f-cur'),
-      entity_type:v('f-etype'), jurisdiction:v('f-jur'),
-      tax_id:v('f-tax'), lei:v('f-lei'), swift_bic:v('f-bic'), address:v('f-addr')
+      name, account_number:acct, bic,
+      bank_name:v('f-bank'), branch_code:v('f-branch'),
+      country:(v('f-cc')||'ZA').toUpperCase(), currency:(v('f-cur')||'ZAR').toUpperCase(),
+      beneficiary_type:etype, email:v('f-email'), phone:v('f-phone'),
+      reference:v('f-ref'), tenant_id:v('f-tid'),
+      // company
+      legal_name:v('f-legalname'), trading_name:v('f-tradename'),
+      registration_number:v('f-regno'), vat_number:v('f-vat'),
+      lei_code:(v('f-lei')||'').toUpperCase()||null,
+      company_type:v('f-cotype'),
+      incorporation_country:(v('f-inccountry')||'').toUpperCase()||null,
+      incorporation_date:v('f-incdate')||null,
+      registered_address:v('f-regaddr'), registered_city:v('f-regcity'),
+      registered_postcode:v('f-regpost'), registered_country:(v('f-regcountry')||'').toUpperCase()||null,
+      contact_person:v('f-cpname'), contact_person_role:v('f-cprole'),
+      contact_person_email:v('f-cpemail'), contact_person_phone:v('f-cpphone'),
+      website:v('f-web'),
+      // individual
+      first_name:v('f-fname'), last_name:v('f-surname'),
+      id_number:v('f-idnum'), id_type:v('f-idtype'),
+      date_of_birth:v('f-dob')||null, nationality:(v('f-nat')||'').toUpperCase()||null,
     })});
     toast('Beneficiary created', 'success');
+    await renderBeneficiaries();
   });
+  // init toggle
+  toggleBenFields(document.getElementById('f-etype').value);
+}
+function toggleBenFields(etype) {
+  const isInd = etype === 'INDIVIDUAL';
+  const sc = document.getElementById('sec-company');
+  const si = document.getElementById('sec-individual');
+  if(!sc || !si) return;
+  if(isInd) {
+    sc.style.display='none'; sc.style.contents='none';
+    si.style.display='contents'; si.style.removeProperty('contents');
+  } else {
+    sc.style.display='contents'; sc.style.removeProperty('contents');
+    si.style.display='none'; si.style.contents='none';
+  }
+}
+function validateBicClient(bic) {
+  if(!bic) return null;
+  if(!/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(bic))
+    return `BIC '${bic}' invalid — must be 4 letters + 2 country + 2 alphanum + optional 3 branch`;
+  return null;
+}
+function validateBicField(input) {
+  const bic = (input.value||'').trim().toUpperCase();
+  const err = document.getElementById('bic-err');
+  const msg = validateBicClient(bic);
+  if(msg && bic.length >= 8) {
+    err.textContent = msg; err.style.display='block';
+    input.style.borderColor='#e53';
+  } else {
+    err.style.display='none'; input.style.borderColor='';
+  }
 }
 
 // ═══════════════════════ ACCOUNTS ═══════════════════════
@@ -595,16 +825,18 @@ async function renderBanks() {
     <div style="overflow-x:auto">
     <table id="tbl-banks">
       <thead><tr>
-        <th>Bank Name</th><th>BIC/SWIFT</th><th>Country</th><th>Currency</th><th>Region</th><th>Correspondent</th>
+        <th>Bank Name</th><th>Short Name</th><th>BIC/SWIFT</th><th>Country</th><th>Region</th><th>Tier</th><th>Type</th><th>Status</th>
       </tr></thead>
       <tbody>
         ${rows.map(r => `<tr>
-          <td><strong>${r.bank_name}</strong></td>
+          <td><strong>${r.name||''}</strong></td>
+          <td>${r.short_name||''}</td>
           <td><code style="font-size:11px">${r.swift_bic||''}</code></td>
-          <td>${r.country_code||''}</td>
-          <td>${r.currency||''}</td>
+          <td>${r.country||''}</td>
           <td>${r.region||''}</td>
-          <td>${r.correspondent_bank||''}</td>
+          <td><span class="badge badge-gray">${r.tier||''}</span></td>
+          <td><span class="badge badge-blue">${r.entity_type||''}</span></td>
+          <td><span class="badge ${r.status==='ACTIVE'?'badge-green':'badge-gray'}">${r.status||''}</span></td>
         </tr>`).join('')}
       </tbody>
     </table></div>
@@ -614,16 +846,16 @@ function newBank() {
   openModal('New Bank Entity', `
   <div class="form-grid">
     <div class="form-group full"><label>Bank Name *</label><input id="f-bname" placeholder="First National Bank"/></div>
+    <div class="form-group"><label>Short Name</label><input id="f-sname" placeholder="FNB"/></div>
     <div class="form-group"><label>SWIFT BIC</label><input id="f-bic" placeholder="FIRNZAJJ"/></div>
     <div class="form-group"><label>Country Code</label><input id="f-cc" placeholder="ZA" maxlength="2"/></div>
-    <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
-    <div class="form-group"><label>Region</label><input id="f-reg" placeholder="Africa"/></div>
-    <div class="form-group"><label>Correspondent Bank</label><input id="f-corr" placeholder="JPMorgan Chase"/></div>
+    <div class="form-group"><label>Region</label><input id="f-reg" placeholder="SOUTH_AFRICA"/></div>
+    <div class="form-group"><label>Tier</label><select id="f-tier"><option value="TIER_1">Tier 1</option><option value="TIER_2">Tier 2</option><option value="TIER_3">Tier 3</option><option value="TIER_4">Tier 4</option></select></div>
   </div>`, async () => {
     const name = v('f-bname'); if(!name) throw new Error('Bank name required');
     await api('/banks', {method:'POST', body:JSON.stringify({
-      bank_name:name, swift_bic:v('f-bic'), country_code:v('f-cc'),
-      currency:v('f-cur'), region:v('f-reg'), correspondent_bank:v('f-corr')
+      name:name, swift_bic:v('f-bic'), country:v('f-cc'),
+      region:v('f-reg'), short_name:v('f-sname'), entity_type:'BANK'
     })});
     toast('Bank created', 'success');
   });
@@ -641,14 +873,14 @@ async function renderInstitutions() {
     </div>
     <div style="overflow-x:auto">
     <table>
-      <thead><tr><th>Name</th><th>Type</th><th>Country</th><th>Regulator</th><th>License</th></tr></thead>
+      <thead><tr><th>Name</th><th>Type</th><th>Country</th><th>BIC</th><th>Region</th></tr></thead>
       <tbody>
         ${rows.map(r => `<tr>
-          <td><strong>${r.institution_name}</strong></td>
+          <td><strong>${r.name||''}</strong></td>
           <td><span class="badge badge-blue">${r.institution_type||''}</span></td>
-          <td>${r.country_code||''}</td>
-          <td>${r.regulator||''}</td>
-          <td>${r.license_number||''}</td>
+          <td>${r.country||''}</td>
+          <td><code style="font-size:11px">${r.bic||''}</code></td>
+          <td>${r.region||''}</td>
         </tr>`).join('')}
       </tbody>
     </table></div>
@@ -659,17 +891,17 @@ function newInstitution() {
   <div class="form-grid">
     <div class="form-group full"><label>Institution Name *</label><input id="f-iname" placeholder="Reserve Bank of South Africa"/></div>
     <div class="form-group"><label>Type</label>
-      <select id="f-itype"><option value="central_bank">Central Bank</option><option value="commercial_bank">Commercial Bank</option><option value="investment_bank">Investment Bank</option><option value="regulator">Regulator</option><option value="clearing_house">Clearing House</option></select>
+      <select id="f-itype"><option value="CENTRAL_BANK">Central Bank</option><option value="COMMERCIAL_BANK">Commercial Bank</option><option value="INVESTMENT_BANK">Investment Bank</option><option value="REGULATOR">Regulator</option><option value="CLEARING_HOUSE">Clearing House</option><option value="CSD">CSD</option><option value="EXCHANGE">Exchange</option></select>
     </div>
     <div class="form-group"><label>Country Code</label><input id="f-cc" placeholder="ZA" maxlength="2"/></div>
-    <div class="form-group"><label>Regulator</label><input id="f-reg" placeholder="SARB"/></div>
-    <div class="form-group"><label>License Number</label><input id="f-lic" placeholder="LIC-001"/></div>
-    <div class="form-group"><label>LEI</label><input id="f-lei" placeholder="LEI code"/></div>
+    <div class="form-group"><label>Region</label><input id="f-reg" placeholder="SOUTH_AFRICA"/></div>
+    <div class="form-group"><label>BIC</label><input id="f-bic" placeholder="SARBZAJJ"/></div>
+    <div class="form-group"><label>Website</label><input id="f-web" placeholder="https://www.sarb.co.za"/></div>
   </div>`, async () => {
     const name = v('f-iname'); if(!name) throw new Error('Name required');
     await api('/institutions', {method:'POST', body:JSON.stringify({
-      institution_name:name, institution_type:v('f-itype'), country_code:v('f-cc'),
-      regulator:v('f-reg'), license_number:v('f-lic'), lei:v('f-lei')
+      name:name, institution_type:v('f-itype'), country:v('f-cc'),
+      region:v('f-reg'), bic:v('f-bic'), website:v('f-web')
     })});
     toast('Institution created', 'success');
   });
@@ -690,17 +922,18 @@ async function renderCorridors() {
     </div>
     <div style="overflow-x:auto">
     <table id="tbl-corr">
-      <thead><tr><th>Corridor</th><th>Origin</th><th>Destination</th><th>Currency</th><th>Rail</th><th>SLA (hrs)</th><th>Active</th></tr></thead>
+      <thead><tr><th>Corridor ID</th><th>Source Region</th><th>Destination Region</th><th>Source Bank</th><th>Dest Bank</th><th>Currencies</th><th>Settlement</th><th>Status</th></tr></thead>
       <tbody>
         ${rows.length ? rows.map(r => `<tr>
-          <td><strong>${r.corridor_name||''}</strong></td>
-          <td>${r.origin_country||''}</td>
-          <td>${r.destination_country||''}</td>
-          <td>${r.currency_pair||''}</td>
-          <td><span class="badge badge-blue">${r.payment_rail||''}</span></td>
-          <td>${r.sla_hours||''}</td>
-          <td>${r.is_active ? '<span class="badge badge-green">Yes</span>' : '<span class="badge badge-gray">No</span>'}</td>
-        </tr>`).join('') : '<tr><td colspan="7"><div class="empty"><i class="fa-solid fa-route"></i><p>No corridors yet</p></div></td></tr>'}
+          <td><code style="font-size:11px">${r.corridor_id||''}</code></td>
+          <td>${r.source_region||''}</td>
+          <td>${r.dest_region||''}</td>
+          <td>${r.source_bank_name||''}</td>
+          <td>${r.dest_bank_name||''}</td>
+          <td>${(r.currency_pairs||[]).join(', ')||''}</td>
+          <td><span class="badge badge-blue">${r.settlement_type||''}</span></td>
+          <td><span class="badge ${r.corridor_status==='LIVE'?'badge-green':'badge-gray'}">${r.corridor_status||''}</span></td>
+        </tr>`).join('') : '<tr><td colspan="8"><div class="empty"><i class="fa-solid fa-route"></i><p>No corridors yet</p></div></td></tr>'}
       </tbody>
     </table></div>
   </div>`;
@@ -708,21 +941,24 @@ async function renderCorridors() {
 function newCorridor() {
   openModal('New Corridor', `
   <div class="form-grid">
-    <div class="form-group full"><label>Corridor Name *</label><input id="f-cname" placeholder="ZA-USD-Swift"/></div>
-    <div class="form-group"><label>Origin Country</label><input id="f-orig" placeholder="ZA" maxlength="2"/></div>
-    <div class="form-group"><label>Destination Country</label><input id="f-dest" placeholder="US" maxlength="2"/></div>
-    <div class="form-group"><label>Currency Pair</label><input id="f-cp" placeholder="ZAR/USD"/></div>
-    <div class="form-group"><label>Payment Rail</label>
-      <select id="f-rail"><option value="SWIFT">SWIFT</option><option value="SEPA">SEPA</option><option value="RTGS">RTGS</option><option value="ACH">ACH</option><option value="CHAPS">CHAPS</option><option value="FPS">FPS</option></select>
+    <div class="form-group"><label>Source Region *</label><input id="f-orig" placeholder="SOUTH_AFRICA"/></div>
+    <div class="form-group"><label>Destination Region *</label><input id="f-dest" placeholder="NORTH_AMERICA"/></div>
+    <div class="form-group"><label>Currency Pairs (comma-sep)</label><input id="f-cp" placeholder="ZAR/USD,ZAR/EUR"/></div>
+    <div class="form-group"><label>Settlement Type</label>
+      <select id="f-stype"><option value="RTGS">RTGS</option><option value="SWIFT">SWIFT</option><option value="SEPA">SEPA</option><option value="ACH">ACH</option><option value="NET">NET</option></select>
     </div>
-    <div class="form-group"><label>SLA (hours)</label><input id="f-sla" type="number" placeholder="24"/></div>
-    <div class="form-group"><label>Correspondent Chain</label><input id="f-chain" placeholder="via JPMorgan NY"/></div>
+    <div class="form-group"><label>Status</label>
+      <select id="f-stat"><option value="LIVE">Live</option><option value="SUSPENDED">Suspended</option><option value="TEST">Test</option></select>
+    </div>
+    <div class="form-group"><label>Cut-off Time</label><input id="f-cutoff" placeholder="16:00 UTC"/></div>
   </div>`, async () => {
-    const name = v('f-cname'); if(!name) throw new Error('Corridor name required');
+    const orig = v('f-orig'); if(!orig) throw new Error('Source region required');
+    const dest = v('f-dest'); if(!dest) throw new Error('Destination region required');
+    const cpairs = v('f-cp').split(',').map(s=>s.trim()).filter(Boolean);
     await api('/corridors', {method:'POST', body:JSON.stringify({
-      corridor_name:name, origin_country:v('f-orig'), destination_country:v('f-dest'),
-      currency_pair:v('f-cp'), payment_rail:v('f-rail'),
-      sla_hours:parseInt(v('f-sla'))||null, correspondent_chain:v('f-chain')
+      source_region:orig, dest_region:dest,
+      currency_pairs:cpairs, settlement_type:v('f-stype'),
+      corridor_status:v('f-stat'), cut_off_time:v('f-cutoff')||null
     })});
     toast('Corridor created', 'success');
   });
@@ -743,18 +979,19 @@ async function renderInstruments() {
     </div>
     <div style="overflow-x:auto">
     <table id="tbl-ins">
-      <thead><tr><th>Ref</th><th>Type</th><th>Beneficiary</th><th>Amount</th><th>Currency</th><th>Corridor</th><th>Status</th><th>Date</th></tr></thead>
+      <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Issuer</th><th>Face Value</th><th>CCY</th><th>ISIN</th><th>Maturity</th><th>Status</th></tr></thead>
       <tbody>
         ${rows.length ? rows.map(r => `<tr>
-          <td><code style="font-size:11px">${r.reference||''}</code></td>
+          <td><code style="font-size:11px">${r.instrument_id||''}</code></td>
+          <td><strong>${r.name||''}</strong></td>
           <td><span class="badge badge-purple">${r.instrument_type||''}</span></td>
-          <td><span class="tag">${r.beneficiary_id}</span></td>
-          <td>${fmtNum(r.amount)}</td>
+          <td>${r.issuer_name||''}</td>
+          <td>${fmtNum(r.face_value)}</td>
           <td>${r.currency||''}</td>
-          <td>${r.corridor_id||''}</td>
+          <td><code style="font-size:11px">${r.isin||''}</code></td>
+          <td class="text-muted">${fmtDate(r.maturity_date)}</td>
           <td><span class="badge ${statusBadge(r.status)}">${r.status||''}</span></td>
-          <td class="text-muted">${fmtDate(r.value_date)}</td>
-        </tr>`).join('') : '<tr><td colspan="8"><div class="empty"><i class="fa-solid fa-file-invoice-dollar"></i><p>No instruments yet</p></div></td></tr>'}
+        </tr>`).join('') : '<tr><td colspan="9"><div class="empty"><i class="fa-solid fa-file-invoice-dollar"></i><p>No instruments yet</p></div></td></tr>'}
       </tbody>
     </table></div>
   </div>`;
@@ -762,23 +999,25 @@ async function renderInstruments() {
 function newInstrument() {
   openModal('New Instrument', `
   <div class="form-grid">
+    <div class="form-group full"><label>Name *</label><input id="f-iname" placeholder="RSA 8.875% 2035 Bond"/></div>
     <div class="form-group"><label>Beneficiary ID *</label><input id="f-benid" placeholder="BEN-..."/></div>
-    <div class="form-group"><label>Instrument Type</label>
-      <select id="f-itype"><option value="wire_transfer">Wire Transfer</option><option value="letter_of_credit">Letter of Credit</option><option value="bank_guarantee">Bank Guarantee</option><option value="bond">Bond</option><option value="derivative">Derivative</option></select>
+    <div class="form-group"><label>Instrument Type *</label>
+      <select id="f-itype"><option value="BOND">Bond</option><option value="FX_FORWARD">FX Forward</option><option value="LETTER_OF_CREDIT">Letter of Credit</option><option value="BANK_GUARANTEE">Bank Guarantee</option><option value="DERIVATIVE">Derivative</option><option value="EQUITY">Equity</option></select>
     </div>
-    <div class="form-grid" style="grid-column:1/-1;padding:0">
-      <div class="form-group"><label>Amount *</label><input id="f-amt" type="number" step="0.01" placeholder="10000.00"/></div>
-      <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="USD" maxlength="3"/></div>
+    <div class="form-group"><label>Face Value</label><input id="f-fval" type="number" step="0.01" placeholder="1000000.00"/></div>
+    <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
+    <div class="form-group"><label>ISIN</label><input id="f-isin" placeholder="ZAG000109012"/></div>
+    <div class="form-group"><label>Maturity Date</label><input id="f-mat" type="date"/></div>
+    <div class="form-group"><label>Status</label>
+      <select id="f-stat"><option value="ACTIVE">Active</option><option value="MATURED">Matured</option><option value="CANCELLED">Cancelled</option></select>
     </div>
-    <div class="form-group"><label>Corridor ID</label><input id="f-corrid" placeholder="corridor uuid"/></div>
-    <div class="form-group"><label>Value Date</label><input id="f-vdate" type="date"/></div>
-    <div class="form-group full"><label>Notes</label><textarea id="f-notes" placeholder="Notes..."></textarea></div>
   </div>`, async () => {
+    const iname = v('f-iname'); if(!iname) throw new Error('Name required');
     const benid = v('f-benid'); if(!benid) throw new Error('Beneficiary ID required');
     await api('/instruments', {method:'POST', body:JSON.stringify({
-      beneficiary_id:benid, instrument_type:v('f-itype'),
-      amount:parseFloat(v('f-amt'))||0, currency:v('f-cur'),
-      corridor_id:v('f-corrid')||null, value_date:v('f-vdate')||null, notes:v('f-notes')
+      name:iname, instrument_type:v('f-itype'), beneficiary_id:benid,
+      face_value:parseFloat(v('f-fval'))||null, currency:v('f-cur'),
+      isin:v('f-isin')||null, maturity_date:v('f-mat')||null, status:v('f-stat')
     })});
     toast('Instrument created', 'success');
   });
@@ -799,16 +1038,16 @@ async function renderPayments() {
     </div>
     <div style="overflow-x:auto">
     <table id="tbl-pay">
-      <thead><tr><th>Ref</th><th>Beneficiary</th><th>Amount</th><th>CCY</th><th>Rail</th><th>Status</th><th>Date</th></tr></thead>
+      <thead><tr><th>Ref</th><th>Beneficiary</th><th>Amount</th><th>CCY</th><th>Type</th><th>Status</th><th>Value Date</th></tr></thead>
       <tbody>
         ${rows.length ? rows.map(r => `<tr>
           <td><code style="font-size:11px">${r.payment_ref||''}</code></td>
-          <td><span class="tag">${r.beneficiary_id}</span></td>
+          <td>${r.beneficiary_name ? `<span class="tag">${r.beneficiary_name}</span>` : ''}</td>
           <td><strong>${fmtNum(r.amount)}</strong></td>
           <td>${r.currency||''}</td>
-          <td><span class="badge badge-blue">${r.payment_rail||''}</span></td>
-          <td><span class="badge ${statusBadge(r.status)}">${r.status||''}</span></td>
-          <td class="text-muted">${fmtDate(r.payment_date)}</td>
+          <td><span class="badge badge-blue">${r.payment_type||''}</span></td>
+          <td><span class="badge ${statusBadge((r.status||'').toLowerCase())}">${r.status||''}</span></td>
+          <td class="text-muted">${fmtDate(r.value_date)}</td>
         </tr>`).join('') : '<tr><td colspan="7"><div class="empty"><i class="fa-solid fa-money-bill-transfer"></i><p>No payments yet</p></div></td></tr>'}
       </tbody>
     </table></div>
@@ -829,9 +1068,9 @@ function newPayment() {
   </div>`, async () => {
     const benid = v('f-benid'); if(!benid) throw new Error('Beneficiary ID required');
     await api('/payments', {method:'POST', body:JSON.stringify({
-      beneficiary_id:benid, debit_account_id:v('f-dacct')||null,
+      beneficiary_id:benid,
       amount:parseFloat(v('f-amt'))||0, currency:v('f-cur'),
-      payment_rail:v('f-rail'), payment_date:v('f-pdate')||null, purpose:v('f-purp')
+      payment_type:v('f-rail'), value_date:v('f-pdate')||null, narrative:v('f-purp')
     })});
     toast('Payment created', 'success');
   });
@@ -856,12 +1095,12 @@ async function renderPipeline() {
   });
   const cols = Object.values(byStage).map(({stage,deals}) => `
     <div class="pipeline-col">
-      <div class="pipeline-col-header">${stage.stage_name} <span class="badge badge-gray">${deals.length}</span></div>
+      <div class="pipeline-col-header">${stage.name||stage.stage_name||'?'} <span class="badge badge-gray">${deals.length}</span></div>
       ${deals.map(d => `
         <div class="pipeline-card">
-          <div class="deal-name">${d.deal_name}</div>
-          <div class="deal-val">${d.currency||''} ${fmtNum(d.deal_value)}</div>
-          <div class="deal-ben">${d.beneficiary_id ? `BEN: ${d.beneficiary_id}` : d.contact_id||''}</div>
+          <div class="deal-name">${d.title||d.deal_name||''}</div>
+          <div class="deal-val">${d.currency||''} ${fmtNum(d.value||d.deal_value)}</div>
+          <div class="deal-ben">${d.beneficiary_name ? `BEN: ${d.beneficiary_name}` : d.contact_name||''}</div>
         </div>`).join('')}
     </div>`).join('');
   document.getElementById('content').innerHTML = `
@@ -882,10 +1121,13 @@ function newDeal() {
     <div class="form-group full"><label>Notes</label><textarea id="f-notes" placeholder="Deal notes..."></textarea></div>
   </div>`, async () => {
     const name = v('f-dname'); if(!name) throw new Error('Deal name required');
+    // Get first pipeline stage
+    let stageId = '';
+    try { const sd = await api('/pipelines/stages'); stageId = (sd.stages||sd.data||[])[0]?.id||''; } catch(_){}
     await api('/pipelines/deals', {method:'POST', body:JSON.stringify({
-      deal_name:name, beneficiary_id:v('f-benid')||null, contact_id:v('f-cid')||null,
-      deal_value:parseFloat(v('f-dval'))||null, currency:v('f-cur'),
-      expected_close_date:v('f-close')||null, notes:v('f-notes')
+      title:name, beneficiary_id:v('f-benid')||null, contact_id:v('f-cid')||null,
+      value:parseFloat(v('f-dval'))||null, currency:v('f-cur'),
+      stage_id:stageId, expected_close:v('f-close')||null, notes:v('f-notes')
     })});
     toast('Deal created', 'success');
   });
@@ -912,17 +1154,18 @@ async function renderRevenue() {
     </div>
     <div style="overflow-x:auto">
     <table>
-      <thead><tr><th>Beneficiary</th><th>Type</th><th>Amount</th><th>Currency</th><th>Fee</th><th>Commission</th><th>Date</th></tr></thead>
+      <thead><tr><th>Ref</th><th>Beneficiary</th><th>Deal</th><th>Type</th><th>Amount</th><th>CCY</th><th>Status</th><th>Date</th></tr></thead>
       <tbody>
         ${recs.length ? recs.map(r => `<tr>
-          <td><span class="tag">${r.beneficiary_id}</span></td>
+          <td><code style="font-size:11px">${r.revenue_ref||''}</code></td>
+          <td>${r.beneficiary_name||''}</td>
+          <td class="text-muted">${r.deal_title||''}</td>
           <td><span class="badge badge-blue">${r.revenue_type||''}</span></td>
           <td><strong>${fmtNum(r.amount)}</strong></td>
           <td>${r.currency||''}</td>
-          <td>${fmtNum(r.fee_amount)}</td>
-          <td>${fmtNum(r.commission)}</td>
-          <td class="text-muted">${fmtDate(r.record_date)}</td>
-        </tr>`).join('') : '<tr><td colspan="7"><div class="empty"><p>No revenue records</p></div></td></tr>'}
+          <td><span class="badge ${r.status==='RECOGNIZED'?'badge-green':'badge-yellow'}">${r.status||''}</span></td>
+          <td class="text-muted">${fmtDate(r.recognition_date||r.created_at)}</td>
+        </tr>`).join('') : '<tr><td colspan="8"><div class="empty"><p>No revenue records</p></div></td></tr>'}
       </tbody>
     </table></div>
   </div>`;
@@ -932,20 +1175,18 @@ function newRevenue() {
   <div class="form-grid">
     <div class="form-group"><label>Beneficiary ID *</label><input id="f-benid" placeholder="BEN-..."/></div>
     <div class="form-group"><label>Type</label>
-      <select id="f-rtype"><option value="transaction_fee">Transaction Fee</option><option value="commission">Commission</option><option value="fx_spread">FX Spread</option><option value="service_fee">Service Fee</option></select>
+      <select id="f-rtype"><option value="FEE">Fee</option><option value="COMMISSION">Commission</option><option value="FX_SPREAD">FX Spread</option><option value="SERVICE_FEE">Service Fee</option><option value="INTEREST">Interest</option></select>
     </div>
     <div class="form-group"><label>Amount *</label><input id="f-amt" type="number" step="0.01" placeholder="500.00"/></div>
-    <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="USD" maxlength="3"/></div>
-    <div class="form-group"><label>Fee Amount</label><input id="f-fee" type="number" step="0.01" placeholder="25.00"/></div>
-    <div class="form-group"><label>Commission</label><input id="f-comm" type="number" step="0.01" placeholder="10.00"/></div>
-    <div class="form-group"><label>Record Date</label><input id="f-rdate" type="date"/></div>
+    <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
+    <div class="form-group"><label>Recognition Date</label><input id="f-rdate" type="date"/></div>
+    <div class="form-group full"><label>Notes</label><textarea id="f-notes" placeholder="Notes..."></textarea></div>
   </div>`, async () => {
     const benid = v('f-benid'); if(!benid) throw new Error('Beneficiary ID required');
     await api('/revenue', {method:'POST', body:JSON.stringify({
       beneficiary_id:benid, revenue_type:v('f-rtype'),
-      amount:parseFloat(v('f-amt'))||0, currency:v('f-cur'),
-      fee_amount:parseFloat(v('f-fee'))||null, commission:parseFloat(v('f-comm'))||null,
-      record_date:v('f-rdate')||null
+      amount:parseFloat(v('f-amt'))||0, currency:v('f-cur')||'ZAR',
+      recognition_date:v('f-rdate')||null, notes:v('f-notes')||null
     })});
     toast('Revenue record created', 'success');
   });
@@ -963,18 +1204,19 @@ async function renderEssl() {
     </div>
     <div style="overflow-x:auto">
     <table>
-      <thead><tr><th>Reference</th><th>Beneficiary</th><th>Security</th><th>ISIN</th><th>Face Value</th><th>CCY</th><th>Phase</th><th>Settlement</th></tr></thead>
+      <thead><tr><th>Reference</th><th>Beneficiary</th><th>Instrument</th><th>Stage</th><th>Type</th><th>Amount</th><th>CCY</th><th>Settlement Date</th><th>Status</th></tr></thead>
       <tbody>
         ${rows.length ? rows.map(r => `<tr>
           <td><code style="font-size:11px">${r.essl_ref||''}</code></td>
-          <td><span class="tag">${r.beneficiary_id}</span></td>
-          <td>${r.security_name||''}</td>
-          <td>${r.isin||''}</td>
-          <td>${fmtNum(r.face_value)}</td>
+          <td>${r.beneficiary_name||''}</td>
+          <td>${r.instrument_name||''}</td>
+          <td><span class="badge badge-purple">${r.lifecycle_stage||''}</span></td>
+          <td><span class="badge badge-blue">${r.settlement_type||''}</span></td>
+          <td>${fmtNum(r.amount)}</td>
           <td>${r.currency||''}</td>
-          <td><span class="badge badge-purple">${r.settlement_phase||''}</span></td>
           <td class="text-muted">${fmtDate(r.settlement_date)}</td>
-        </tr>`).join('') : '<tr><td colspan="8"><div class="empty"><i class="fa-solid fa-shield-halved"></i><p>No ESSL records yet</p></div></td></tr>'}
+          <td><span class="badge ${r.status==='SETTLED'?'badge-green':r.status==='PENDING'?'badge-yellow':'badge-red'}">${r.status||''}</span></td>
+        </tr>`).join('') : '<tr><td colspan="9"><div class="empty"><i class="fa-solid fa-shield-halved"></i><p>No ESSL records yet</p></div></td></tr>'}
       </tbody>
     </table></div>
   </div>`;
@@ -983,21 +1225,27 @@ function newEssl() {
   openModal('New ESSL Record', `
   <div class="form-grid">
     <div class="form-group"><label>Beneficiary ID *</label><input id="f-benid" placeholder="BEN-..."/></div>
-    <div class="form-group"><label>Security Name</label><input id="f-sname" placeholder="RSA 8.875% 2035"/></div>
-    <div class="form-group"><label>ISIN</label><input id="f-isin" placeholder="ZAG000109012"/></div>
-    <div class="form-group"><label>Face Value</label><input id="f-fval" type="number" step="0.01" placeholder="1000000"/></div>
-    <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
-    <div class="form-group"><label>Settlement Phase</label>
-      <select id="f-phase"><option value="pre_settlement">Pre-Settlement</option><option value="settlement">Settlement</option><option value="post_settlement">Post-Settlement</option><option value="failed">Failed</option></select>
+    <div class="form-group"><label>Instrument ID</label><input id="f-insid" placeholder="instrument uuid"/></div>
+    <div class="form-group"><label>Lifecycle Stage</label>
+      <select id="f-stage"><option value="INITIATED">Initiated</option><option value="MATCHED">Matched</option><option value="CONFIRMED">Confirmed</option><option value="SETTLED">Settled</option><option value="FAILED">Failed</option></select>
     </div>
+    <div class="form-group"><label>Settlement Type</label>
+      <select id="f-stype"><option value="DVP">DVP</option><option value="FOP">FOP</option><option value="RVP">RVP</option></select>
+    </div>
+    <div class="form-group"><label>Amount</label><input id="f-amt" type="number" step="0.01" placeholder="1000000"/></div>
+    <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
+    <div class="form-group"><label>Trade Date</label><input id="f-tdate" type="date"/></div>
     <div class="form-group"><label>Settlement Date</label><input id="f-sdate" type="date"/></div>
-    <div class="form-group"><label>Custodian</label><input id="f-cust" placeholder="Strate"/></div>
+    <div class="form-group"><label>Counterparty BIC</label><input id="f-cbic" placeholder="SBZAZAJJ"/></div>
+    <div class="form-group"><label>CSD Reference</label><input id="f-cref" placeholder="STRATE-REF"/></div>
   </div>`, async () => {
     const benid = v('f-benid'); if(!benid) throw new Error('Beneficiary ID required');
     await api('/essl', {method:'POST', body:JSON.stringify({
-      beneficiary_id:benid, security_name:v('f-sname'), isin:v('f-isin'),
-      face_value:parseFloat(v('f-fval'))||null, currency:v('f-cur'),
-      settlement_phase:v('f-phase'), settlement_date:v('f-sdate')||null, custodian:v('f-cust')
+      beneficiary_id:benid, instrument_id:v('f-insid')||null,
+      lifecycle_stage:v('f-stage'), settlement_type:v('f-stype'),
+      amount:parseFloat(v('f-amt'))||null, currency:v('f-cur')||'ZAR',
+      trade_date:v('f-tdate')||null, settlement_date:v('f-sdate')||null,
+      counterparty_bic:v('f-cbic')||null, csd_reference:v('f-cref')||null
     })});
     toast('ESSL record created', 'success');
   });
@@ -1008,13 +1256,16 @@ async function renderLiquidity() {
   const [sumData, posData] = await Promise.all([
     api('/liquidity/summary'), api('/liquidity?limit=200')
   ]);
-  const positions = posData.positions || [];
-  const summary = sumData.summary || {};
+  const positions = posData.data || posData.positions || [];
+  const summaryRows = Array.isArray(sumData) ? sumData : (sumData.summary ? [sumData.summary] : []);
+  const totNostro = positions.reduce((a,r)=>a+(r.nostro_balance||0),0);
+  const totVostro = positions.reduce((a,r)=>a+(r.vostro_balance||0),0);
+  const totAvail = positions.reduce((a,r)=>a+(r.available_credit||0),0);
   document.getElementById('content').innerHTML = `
   <div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
-    ${kpi('Total Available', fmtNum(summary.total_available), 'fa-droplet', '')}
-    ${kpi('Total Required', fmtNum(summary.total_required), 'fa-arrow-right-from-bracket', '')}
-    ${kpi('Net Position', fmtNum(summary.net_position), 'fa-scale-balanced', '')}
+    ${kpi('Nostro Balance', fmtNum(totNostro), 'fa-droplet', '')}
+    ${kpi('Vostro Balance', fmtNum(totVostro), 'fa-droplet', '')}
+    ${kpi('Available Credit', fmtNum(totAvail), 'fa-scale-balanced', '')}
     ${kpi('Positions', positions.length, 'fa-list', '')}
   </div>
   <div class="card">
@@ -1024,17 +1275,18 @@ async function renderLiquidity() {
     </div>
     <div style="overflow-x:auto">
     <table>
-      <thead><tr><th>Account</th><th>Currency</th><th>Available</th><th>Required</th><th>Threshold</th><th>Status</th><th>Date</th></tr></thead>
+      <thead><tr><th>Ref</th><th>Bank</th><th>Currency</th><th>Nostro</th><th>Vostro</th><th>Credit</th><th>Utilisation</th><th>Type</th></tr></thead>
       <tbody>
         ${positions.length ? positions.map(r => `<tr>
-          <td><code style="font-size:11px">${r.account_id||''}</code></td>
+          <td><code style="font-size:11px">${r.position_ref||''}</code></td>
+          <td>${r.bank_name||''}</td>
           <td>${r.currency||''}</td>
-          <td><strong class="text-accent">${fmtNum(r.available_balance)}</strong></td>
-          <td>${fmtNum(r.required_balance)}</td>
-          <td>${fmtNum(r.alert_threshold)}</td>
-          <td><span class="badge ${r.status==='healthy'?'badge-green':r.status==='warning'?'badge-yellow':'badge-red'}">${r.status||''}</span></td>
-          <td class="text-muted">${fmtDate(r.position_date)}</td>
-        </tr>`).join('') : '<tr><td colspan="7"><div class="empty"><i class="fa-solid fa-droplet"></i><p>No positions yet</p></div></td></tr>'}
+          <td><strong class="text-accent">${fmtNum(r.nostro_balance)}</strong></td>
+          <td>${fmtNum(r.vostro_balance)}</td>
+          <td>${fmtNum(r.available_credit)}</td>
+          <td>${r.utilization_pct!=null?r.utilization_pct.toFixed(1)+'%':''}</td>
+          <td><span class="badge badge-blue">${r.position_type||''}</span></td>
+        </tr>`).join('') : '<tr><td colspan="8"><div class="empty"><i class="fa-solid fa-droplet"></i><p>No positions yet</p></div></td></tr>'}
       </tbody>
     </table></div>
   </div>`;
@@ -1042,20 +1294,27 @@ async function renderLiquidity() {
 function newLiquidity() {
   openModal('New Liquidity Position', `
   <div class="form-grid">
-    <div class="form-group"><label>Account ID *</label><input id="f-acctid" placeholder="account uuid"/></div>
-    <div class="form-group"><label>Currency *</label><input id="f-cur" placeholder="USD" maxlength="3"/></div>
-    <div class="form-group"><label>Available Balance *</label><input id="f-avail" type="number" step="0.01" placeholder="1000000"/></div>
-    <div class="form-group"><label>Required Balance</label><input id="f-req" type="number" step="0.01" placeholder="500000"/></div>
-    <div class="form-group"><label>Alert Threshold</label><input id="f-thresh" type="number" step="0.01" placeholder="200000"/></div>
-    <div class="form-group"><label>Position Date</label><input id="f-pdate" type="date"/></div>
+    <div class="form-group"><label>Currency *</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
+    <div class="form-group"><label>Bank Entity ID</label><input id="f-bankid" placeholder="bank entity uuid"/></div>
+    <div class="form-group"><label>Position Type</label>
+      <select id="f-ptype"><option value="NOSTRO">Nostro</option><option value="VOSTRO">Vostro</option><option value="MIRROR">Mirror</option></select>
+    </div>
+    <div class="form-group"><label>Nostro Balance</label><input id="f-nostro" type="number" step="0.01" placeholder="1000000"/></div>
+    <div class="form-group"><label>Vostro Balance</label><input id="f-vostro" type="number" step="0.01" placeholder="500000"/></div>
+    <div class="form-group"><label>Available Credit</label><input id="f-avail" type="number" step="0.01" placeholder="200000"/></div>
+    <div class="form-group"><label>Intraday Limit</label><input id="f-intra" type="number" step="0.01" placeholder="5000000"/></div>
+    <div class="form-group"><label>Utilisation %</label><input id="f-util" type="number" step="0.1" placeholder="45.5"/></div>
   </div>`, async () => {
-    const acctid = v('f-acctid'); if(!acctid) throw new Error('Account ID required');
+    const cur = v('f-cur'); if(!cur) throw new Error('Currency required');
     await api('/liquidity', {method:'POST', body:JSON.stringify({
-      account_id:acctid, currency:v('f-cur'),
-      available_balance:parseFloat(v('f-avail'))||0,
-      required_balance:parseFloat(v('f-req'))||null,
-      alert_threshold:parseFloat(v('f-thresh'))||null,
-      position_date:v('f-pdate')||null
+      currency:cur,
+      bank_entity_id:v('f-bankid')||null,
+      position_type:v('f-ptype'),
+      nostro_balance:parseFloat(v('f-nostro'))||0,
+      vostro_balance:parseFloat(v('f-vostro'))||0,
+      available_credit:parseFloat(v('f-avail'))||0,
+      intraday_limit:parseFloat(v('f-intra'))||0,
+      utilization_pct:parseFloat(v('f-util'))||0
     })});
     toast('Liquidity position created', 'success');
   });
@@ -1080,11 +1339,11 @@ async function renderUsers() {
         ${rows.length ? rows.map(r => `<tr>
           <td><strong>${r.display_name||''}</strong></td>
           <td>${r.email||''}</td>
-          <td class="text-muted text-sm">${r.user_principal_name||''}</td>
+          <td class="text-muted text-sm">${r.m365_user_id||''}</td>
           <td>${r.department||''}</td>
           <td>${r.job_title||''}</td>
-          <td>${r.is_active ? '<span class="badge badge-green">Yes</span>' : '<span class="badge badge-gray">No</span>'}</td>
-          <td class="text-muted text-sm">${fmtDate(r.last_sync_at)}</td>
+          <td>${r.account_enabled ? '<span class="badge badge-green">Yes</span>' : '<span class="badge badge-gray">No</span>'}</td>
+          <td class="text-muted text-sm">${fmtDate(r.synced_at)}</td>
         </tr>`).join('') : '<tr><td colspan="7"><div class="empty"><i class="fa-solid fa-user-tie"></i><p>No users — sync from M365</p></div></td></tr>'}
       </tbody>
     </table></div>

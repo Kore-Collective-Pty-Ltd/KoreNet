@@ -1,4 +1,4 @@
-"""SovereignQuantumGlobalSystemLauncher — master launcher that activates all sovereign
+﻿"""SovereignQuantumGlobalSystemLauncher — master launcher that activates all sovereign
 production systems, quantum handshake nodes, regions, and KoreNation systems in a
 single LICK-attested composite execution.
 
@@ -39,9 +39,18 @@ from korenet_infrastructure.sovereign.quantum_sovereign_launcher import (
 
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
-except ImportError:
-    def _eb_publish(topic: str, payload: dict) -> None:
-        pass
+except ImportError as _eb_import_err:
+    logger.critical(
+        "FAIL-GATE [sovereign_quantum_global_system_launcher]: event_bus_singleton import failed -- "
+        "events will NOT be published. Error: %s",
+        _eb_import_err,
+    )
+
+    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        logger.error(
+            "FAIL-GATE [sovereign_quantum_global_system_launcher]: _eb_publish dropped topic=%s (event_bus_singleton unavailable)",
+            topic,
+        )
 
 
 GLOBAL_STATUS_ACTIVATED = "SOVEREIGN_QUANTUM_GLOBAL_ACTIVATED"
