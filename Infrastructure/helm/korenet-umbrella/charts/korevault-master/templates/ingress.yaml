@@ -38,7 +38,7 @@ spec:
         {{- range .hosts }}
         - {{ . | quote }}
         {{- end }}
-      secretName: wildcardcloudcert
+      secretName: {{ .secretName | default "korenetcloud" }}
     {{- end }}
   {{- end }}
   rules:
