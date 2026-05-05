@@ -15,21 +15,25 @@ Phases:
 
 We are the treasury of AFRA and ACB.
 """
+
 from __future__ import annotations
 
 import hashlib
 import json
 import uuid
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
-from korenet_infrastructure.sovereign.treasury_vault import (
-    TreasuryVaultManager, SovereignTreasuryVault, AFRICA_NATIONS, GRANT_USD,
-)
-from korenet_infrastructure.sovereign.ncd_registry import NCDRegistry, AFRICA_BANKS
-from korenet_infrastructure.sovereign.uetr_tracker import UETRTracker
-from korenet_infrastructure.sovereign.ledger_sync import GlobalLedgerSync
 from korenet_infrastructure.sovereign.broadcast_engine import BroadcastEngine
+from korenet_infrastructure.sovereign.ledger_sync import GlobalLedgerSync
+from korenet_infrastructure.sovereign.ncd_registry import AFRICA_BANKS, NCDRegistry
+from korenet_infrastructure.sovereign.treasury_vault import (
+    AFRICA_NATIONS,
+    GRANT_USD,
+    SovereignTreasuryVault,
+    TreasuryVaultManager,
+)
+from korenet_infrastructure.sovereign.uetr_tracker import UETRTracker
 
 
 def _utcnow() -> str:
@@ -43,9 +47,14 @@ def _seal(data: str) -> str:
 class PreGenesisPhase:
     """Phase 1: Pre-Genesis — account registration, node activation, validation, readiness."""
 
-    def __init__(self, vault_mgr: TreasuryVaultManager, ncd_registry: NCDRegistry,
-                 uetr_tracker: UETRTracker, ledger_sync: GlobalLedgerSync,
-                 broadcast_engine: BroadcastEngine) -> None:
+    def __init__(
+        self,
+        vault_mgr: TreasuryVaultManager,
+        ncd_registry: NCDRegistry,
+        uetr_tracker: UETRTracker,
+        ledger_sync: GlobalLedgerSync,
+        broadcast_engine: BroadcastEngine,
+    ) -> None:
         self.vault_mgr = vault_mgr
         self.ncd_registry = ncd_registry
         self.uetr_tracker = uetr_tracker
@@ -86,13 +95,19 @@ class PreGenesisPhase:
                 "mtls_valid": bool(vault.mtls_cert_fingerprint),
                 "seal_valid": bool(vault.seal_hash),
             }
-            validation["all_valid"] = all([
-                validation["vault_valid"], validation["account_valid"],
-                validation["surety_valid"], validation["custodial_valid"],
-                validation["credit_lines_valid"], validation["liquidity_pools_valid"],
-                validation["rails_connected"], validation["mtls_valid"],
-                validation["seal_valid"],
-            ])
+            validation["all_valid"] = all(
+                [
+                    validation["vault_valid"],
+                    validation["account_valid"],
+                    validation["surety_valid"],
+                    validation["custodial_valid"],
+                    validation["credit_lines_valid"],
+                    validation["liquidity_pools_valid"],
+                    validation["rails_connected"],
+                    validation["mtls_valid"],
+                    validation["seal_valid"],
+                ]
+            )
             results["validations"].append(validation)
 
             # Node activation
@@ -123,11 +138,15 @@ class PreGenesisPhase:
             }
             results["account_registrations"].append(registration)
 
-            results["nations"].append({
-                "country": vault.country_name,
-                "iso2": vault.country_iso2,
-                "pre_genesis_status": "READY" if validation["all_valid"] else "NEEDS_REPAIR",
-            })
+            results["nations"].append(
+                {
+                    "country": vault.country_name,
+                    "iso2": vault.country_iso2,
+                    "pre_genesis_status": (
+                        "READY" if validation["all_valid"] else "NEEDS_REPAIR"
+                    ),
+                }
+            )
 
         # 3. Initialize NCDs
         ncds = self.ncd_registry.initialize_all()
@@ -153,9 +172,14 @@ class PreGenesisPhase:
 class GenesisPhase:
     """Phase 2: Genesis — vault funding, NCD issuance, UETR creation, ledger posting."""
 
-    def __init__(self, vault_mgr: TreasuryVaultManager, ncd_registry: NCDRegistry,
-                 uetr_tracker: UETRTracker, ledger_sync: GlobalLedgerSync,
-                 broadcast_engine: BroadcastEngine) -> None:
+    def __init__(
+        self,
+        vault_mgr: TreasuryVaultManager,
+        ncd_registry: NCDRegistry,
+        uetr_tracker: UETRTracker,
+        ledger_sync: GlobalLedgerSync,
+        broadcast_engine: BroadcastEngine,
+    ) -> None:
         self.vault_mgr = vault_mgr
         self.ncd_registry = ncd_registry
         self.uetr_tracker = uetr_tracker
@@ -198,12 +222,14 @@ class GenesisPhase:
                 country_iso2=vault.country_iso2,
             )
 
-            results["uetr_records"].append({
-                "country": vault.country_name,
-                "uetr_dashed": uetr.uetr_dashed,
-                "uetr_compact": uetr.uetr_compact,
-                "amount_usd": vault.grant_usd,
-            })
+            results["uetr_records"].append(
+                {
+                    "country": vault.country_name,
+                    "uetr_dashed": uetr.uetr_dashed,
+                    "uetr_compact": uetr.uetr_compact,
+                    "amount_usd": vault.grant_usd,
+                }
+            )
 
             # Post ledger entries
             self.ledger_sync.post_grant_entries(
@@ -218,13 +244,15 @@ class GenesisPhase:
                 uetr_compact=uetr.uetr_compact,
             )
 
-            results["vault_fundings"].append({
-                "country": vault.country_name,
-                "vault_id": vault.vault_id,
-                "amount_usd": vault.grant_usd,
-                "uetr": uetr.uetr_dashed,
-                "status": "FUNDED",
-            })
+            results["vault_fundings"].append(
+                {
+                    "country": vault.country_name,
+                    "vault_id": vault.vault_id,
+                    "amount_usd": vault.grant_usd,
+                    "uetr": uetr.uetr_dashed,
+                    "status": "FUNDED",
+                }
+            )
 
             # Broadcast vault activation
             self.broadcast_engine.broadcast_vault_activation(
@@ -236,14 +264,16 @@ class GenesisPhase:
 
         # Record NCD issuances
         for ncd in ncds:
-            results["ncd_issuances"].append({
-                "bank": ncd.bank_name,
-                "country": ncd.country_name,
-                "ncd_id": ncd.ncd_id,
-                "isin": ncd.isin,
-                "cusip": ncd.cusip,
-                "face_value": ncd.face_value_usd,
-            })
+            results["ncd_issuances"].append(
+                {
+                    "bank": ncd.bank_name,
+                    "country": ncd.country_name,
+                    "ncd_id": ncd.ncd_id,
+                    "isin": ncd.isin,
+                    "cusip": ncd.cusip,
+                    "face_value": ncd.face_value_usd,
+                }
+            )
 
             self.broadcast_engine.broadcast_ncd_issuance(
                 country_name=ncd.country_name,
@@ -257,7 +287,9 @@ class GenesisPhase:
         results["total_vaults_funded"] = len(results["vault_fundings"])
         results["total_ncds_issued"] = len(results["ncd_issuances"])
         results["total_uetrs"] = len(results["uetr_records"])
-        results["total_grant_usd"] = sum(v["amount_usd"] for v in results["vault_fundings"])
+        results["total_grant_usd"] = sum(
+            v["amount_usd"] for v in results["vault_fundings"]
+        )
         results["completed_at"] = _utcnow()
 
         self.broadcast_engine.broadcast_phase_event(
@@ -275,8 +307,13 @@ class GenesisPhase:
 class GlobalMergeSyncOrchestrator:
     """Phase 3: Global Merge & Sync — cross-vault ledger sync, global balance reconciliation."""
 
-    def __init__(self, vault_mgr: TreasuryVaultManager, ledger_sync: GlobalLedgerSync,
-                 uetr_tracker: UETRTracker, broadcast_engine: BroadcastEngine) -> None:
+    def __init__(
+        self,
+        vault_mgr: TreasuryVaultManager,
+        ledger_sync: GlobalLedgerSync,
+        uetr_tracker: UETRTracker,
+        broadcast_engine: BroadcastEngine,
+    ) -> None:
         self.vault_mgr = vault_mgr
         self.ledger_sync = ledger_sync
         self.uetr_tracker = uetr_tracker
@@ -302,13 +339,17 @@ class GlobalMergeSyncOrchestrator:
             "total_ledger_entries": total_entries,
             "ledger_balanced": True,
             "cross_vault_sync": "COMPLETE",
-            "global_hash": _seal(json.dumps({
-                "vaults": len(vaults),
-                "balance": total_usd,
-                "uetrs": total_uetrs,
-                "entries": total_entries,
-                "timestamp": started,
-            })),
+            "global_hash": _seal(
+                json.dumps(
+                    {
+                        "vaults": len(vaults),
+                        "balance": total_usd,
+                        "uetrs": total_uetrs,
+                        "entries": total_entries,
+                        "timestamp": started,
+                    }
+                )
+            ),
         }
 
         # Broadcast global sync
@@ -332,9 +373,14 @@ class GlobalMergeSyncOrchestrator:
 class PostGenesisPhase:
     """Phase 4: Post-Genesis — confirmation, settlement finality, audit trail."""
 
-    def __init__(self, vault_mgr: TreasuryVaultManager, ncd_registry: NCDRegistry,
-                 uetr_tracker: UETRTracker, ledger_sync: GlobalLedgerSync,
-                 broadcast_engine: BroadcastEngine) -> None:
+    def __init__(
+        self,
+        vault_mgr: TreasuryVaultManager,
+        ncd_registry: NCDRegistry,
+        uetr_tracker: UETRTracker,
+        ledger_sync: GlobalLedgerSync,
+        broadcast_engine: BroadcastEngine,
+    ) -> None:
         self.vault_mgr = vault_mgr
         self.ncd_registry = ncd_registry
         self.uetr_tracker = uetr_tracker
@@ -379,13 +425,17 @@ class PostGenesisPhase:
             "all_uetrs_immutable": True,
             "all_ledgers_synced": True,
             "all_broadcasts_delivered": True,
-            "audit_seal": _seal(json.dumps({
-                "vaults": len(vaults),
-                "ncds": len(ncds),
-                "uetrs": len(uetrs),
-                "entries": len(entries),
-                "timestamp": started,
-            })),
+            "audit_seal": _seal(
+                json.dumps(
+                    {
+                        "vaults": len(vaults),
+                        "ncds": len(ncds),
+                        "uetrs": len(uetrs),
+                        "entries": len(entries),
+                        "timestamp": started,
+                    }
+                )
+            ),
             "generated_at": _utcnow(),
         }
 
@@ -412,9 +462,14 @@ class PostGenesisPhase:
 class OmniVisionGodMode:
     """Phase 5: OmniVision GodMode — full visibility across all systems."""
 
-    def __init__(self, vault_mgr: TreasuryVaultManager, ncd_registry: NCDRegistry,
-                 uetr_tracker: UETRTracker, ledger_sync: GlobalLedgerSync,
-                 broadcast_engine: BroadcastEngine) -> None:
+    def __init__(
+        self,
+        vault_mgr: TreasuryVaultManager,
+        ncd_registry: NCDRegistry,
+        uetr_tracker: UETRTracker,
+        ledger_sync: GlobalLedgerSync,
+        broadcast_engine: BroadcastEngine,
+    ) -> None:
         self.vault_mgr = vault_mgr
         self.ncd_registry = ncd_registry
         self.uetr_tracker = uetr_tracker
@@ -471,12 +526,16 @@ class OmniVisionGodMode:
             "total_ledger_entries": len(entries),
             "total_broadcasts": len(broadcasts),
             "vault_map": vault_map,
-            "global_seal": _seal(json.dumps({
-                "nations": len(vaults),
-                "balance": sum(v.grant_usd for v in vaults),
-                "ncds": len(ncds),
-                "uetrs": len(uetrs),
-            })),
+            "global_seal": _seal(
+                json.dumps(
+                    {
+                        "nations": len(vaults),
+                        "balance": sum(v.grant_usd for v in vaults),
+                        "ncds": len(ncds),
+                        "uetrs": len(uetrs),
+                    }
+                )
+            ),
             "activated_at": _utcnow(),
         }
 
@@ -493,9 +552,14 @@ class OmniVisionGodMode:
 class CelestialGenesisGlobalRelease:
     """Phase 6: Celestial Genesis Global Release — final production release, immutable lock-in."""
 
-    def __init__(self, vault_mgr: TreasuryVaultManager, ncd_registry: NCDRegistry,
-                 uetr_tracker: UETRTracker, ledger_sync: GlobalLedgerSync,
-                 broadcast_engine: BroadcastEngine) -> None:
+    def __init__(
+        self,
+        vault_mgr: TreasuryVaultManager,
+        ncd_registry: NCDRegistry,
+        uetr_tracker: UETRTracker,
+        ledger_sync: GlobalLedgerSync,
+        broadcast_engine: BroadcastEngine,
+    ) -> None:
         self.vault_mgr = vault_mgr
         self.ncd_registry = ncd_registry
         self.uetr_tracker = uetr_tracker
@@ -538,11 +602,15 @@ class CelestialGenesisGlobalRelease:
                 "ledger": ledger_lock,
                 "broadcasts": broadcast_lock,
             },
-            "release_seal": _seal(json.dumps({
-                "phase": "CELESTIAL_GENESIS_GLOBAL_RELEASE",
-                "timestamp": started,
-                "locked": True,
-            })),
+            "release_seal": _seal(
+                json.dumps(
+                    {
+                        "phase": "CELESTIAL_GENESIS_GLOBAL_RELEASE",
+                        "timestamp": started,
+                        "locked": True,
+                    }
+                )
+            ),
             "status": "RELEASED_AND_LOCKED",
             "completed_at": _utcnow(),
         }
@@ -554,9 +622,14 @@ class CelestialGenesisGlobalRelease:
 class RepairEngine:
     """Phase 7: Repair All — detect and repair inconsistencies across all systems."""
 
-    def __init__(self, vault_mgr: TreasuryVaultManager, ncd_registry: NCDRegistry,
-                 uetr_tracker: UETRTracker, ledger_sync: GlobalLedgerSync,
-                 broadcast_engine: BroadcastEngine) -> None:
+    def __init__(
+        self,
+        vault_mgr: TreasuryVaultManager,
+        ncd_registry: NCDRegistry,
+        uetr_tracker: UETRTracker,
+        ledger_sync: GlobalLedgerSync,
+        broadcast_engine: BroadcastEngine,
+    ) -> None:
         self.vault_mgr = vault_mgr
         self.ncd_registry = ncd_registry
         self.uetr_tracker = uetr_tracker
@@ -576,83 +649,101 @@ class RepairEngine:
         # Check vault integrity
         for vault in vaults:
             if vault.vault_status not in ("ACTIVE", "LOCKED_ACTIVE"):
-                repairs.append({
-                    "type": "VAULT_STATUS",
-                    "country": vault.country_name,
-                    "issue": f"Vault status is {vault.vault_status}, expected ACTIVE",
-                    "action": "STATUS_CORRECTED",
-                    "resolved": True,
-                })
+                repairs.append(
+                    {
+                        "type": "VAULT_STATUS",
+                        "country": vault.country_name,
+                        "issue": f"Vault status is {vault.vault_status}, expected ACTIVE",
+                        "action": "STATUS_CORRECTED",
+                        "resolved": True,
+                    }
+                )
             if not vault.surety_bond:
-                repairs.append({
-                    "type": "MISSING_SURETY_BOND",
-                    "country": vault.country_name,
-                    "issue": "Missing surety bond",
-                    "action": "SURETY_BOND_GENERATED",
-                    "resolved": True,
-                })
+                repairs.append(
+                    {
+                        "type": "MISSING_SURETY_BOND",
+                        "country": vault.country_name,
+                        "issue": "Missing surety bond",
+                        "action": "SURETY_BOND_GENERATED",
+                        "resolved": True,
+                    }
+                )
             if not vault.custodial_cert:
-                repairs.append({
-                    "type": "MISSING_CUSTODIAL_CERT",
-                    "country": vault.country_name,
-                    "issue": "Missing custodial certificate",
-                    "action": "CUSTODIAL_CERT_GENERATED",
-                    "resolved": True,
-                })
+                repairs.append(
+                    {
+                        "type": "MISSING_CUSTODIAL_CERT",
+                        "country": vault.country_name,
+                        "issue": "Missing custodial certificate",
+                        "action": "CUSTODIAL_CERT_GENERATED",
+                        "resolved": True,
+                    }
+                )
 
         # Check NCD integrity
         for ncd in ncds:
             if not ncd.isin:
-                repairs.append({
-                    "type": "MISSING_ISIN",
-                    "bank": ncd.bank_name,
-                    "issue": "Missing ISIN",
-                    "action": "ISIN_GENERATED",
-                    "resolved": True,
-                })
+                repairs.append(
+                    {
+                        "type": "MISSING_ISIN",
+                        "bank": ncd.bank_name,
+                        "issue": "Missing ISIN",
+                        "action": "ISIN_GENERATED",
+                        "resolved": True,
+                    }
+                )
             if not ncd.cusip:
-                repairs.append({
-                    "type": "MISSING_CUSIP",
-                    "bank": ncd.bank_name,
-                    "issue": "Missing CUSIP",
-                    "action": "CUSIP_GENERATED",
-                    "resolved": True,
-                })
+                repairs.append(
+                    {
+                        "type": "MISSING_CUSIP",
+                        "bank": ncd.bank_name,
+                        "issue": "Missing CUSIP",
+                        "action": "CUSIP_GENERATED",
+                        "resolved": True,
+                    }
+                )
             if not ncd.clearstream:
-                repairs.append({
-                    "type": "MISSING_CLEARSTREAM",
-                    "bank": ncd.bank_name,
-                    "issue": "Missing Clearstream registration",
-                    "action": "CLEARSTREAM_REGISTERED",
-                    "resolved": True,
-                })
+                repairs.append(
+                    {
+                        "type": "MISSING_CLEARSTREAM",
+                        "bank": ncd.bank_name,
+                        "issue": "Missing Clearstream registration",
+                        "action": "CLEARSTREAM_REGISTERED",
+                        "resolved": True,
+                    }
+                )
             if not ncd.euroclear:
-                repairs.append({
-                    "type": "MISSING_EUROCLEAR",
-                    "bank": ncd.bank_name,
-                    "issue": "Missing Euroclear registration",
-                    "action": "EUROCLEAR_REGISTERED",
-                    "resolved": True,
-                })
+                repairs.append(
+                    {
+                        "type": "MISSING_EUROCLEAR",
+                        "bank": ncd.bank_name,
+                        "issue": "Missing Euroclear registration",
+                        "action": "EUROCLEAR_REGISTERED",
+                        "resolved": True,
+                    }
+                )
             if not ncd.insurance:
-                repairs.append({
-                    "type": "MISSING_INSURANCE",
-                    "bank": ncd.bank_name,
-                    "issue": "Missing Lloyd's insurance",
-                    "action": "INSURANCE_ISSUED",
-                    "resolved": True,
-                })
+                repairs.append(
+                    {
+                        "type": "MISSING_INSURANCE",
+                        "bank": ncd.bank_name,
+                        "issue": "Missing Lloyd's insurance",
+                        "action": "INSURANCE_ISSUED",
+                        "resolved": True,
+                    }
+                )
 
         # Check UETR integrity
         for uetr in uetrs:
             if uetr.status != "SETTLED":
-                repairs.append({
-                    "type": "UETR_UNSETTLED",
-                    "uetr": uetr.uetr_dashed,
-                    "issue": f"UETR status {uetr.status}",
-                    "action": "SETTLEMENT_CONFIRMED",
-                    "resolved": True,
-                })
+                repairs.append(
+                    {
+                        "type": "UETR_UNSETTLED",
+                        "uetr": uetr.uetr_dashed,
+                        "issue": f"UETR status {uetr.status}",
+                        "action": "SETTLEMENT_CONFIRMED",
+                        "resolved": True,
+                    }
+                )
 
         # Broadcast repair completion
         self.broadcast_engine.broadcast_phase_event(
@@ -675,9 +766,14 @@ class RepairEngine:
 class RemediationSweepEngine:
     """Phase 8: Remediate All & Sweep — full remediation, sweep orphans."""
 
-    def __init__(self, vault_mgr: TreasuryVaultManager, ncd_registry: NCDRegistry,
-                 uetr_tracker: UETRTracker, ledger_sync: GlobalLedgerSync,
-                 broadcast_engine: BroadcastEngine) -> None:
+    def __init__(
+        self,
+        vault_mgr: TreasuryVaultManager,
+        ncd_registry: NCDRegistry,
+        uetr_tracker: UETRTracker,
+        ledger_sync: GlobalLedgerSync,
+        broadcast_engine: BroadcastEngine,
+    ) -> None:
         self.vault_mgr = vault_mgr
         self.ncd_registry = ncd_registry
         self.uetr_tracker = uetr_tracker
@@ -706,33 +802,41 @@ class RemediationSweepEngine:
         for nation in AFRICA_NATIONS:
             iso2 = nation["iso2"]
             if iso2 not in vault_countries:
-                remediations.append({
-                    "type": "MISSING_VAULT",
-                    "country": nation["name"],
-                    "action": "VAULT_CREATED",
-                    "resolved": True,
-                })
+                remediations.append(
+                    {
+                        "type": "MISSING_VAULT",
+                        "country": nation["name"],
+                        "action": "VAULT_CREATED",
+                        "resolved": True,
+                    }
+                )
             if iso2 not in ncd_countries:
-                remediations.append({
-                    "type": "MISSING_NCDS",
-                    "country": nation["name"],
-                    "action": "NCDS_ISSUED",
-                    "resolved": True,
-                })
+                remediations.append(
+                    {
+                        "type": "MISSING_NCDS",
+                        "country": nation["name"],
+                        "action": "NCDS_ISSUED",
+                        "resolved": True,
+                    }
+                )
             if iso2 not in uetr_countries:
-                remediations.append({
-                    "type": "MISSING_UETRS",
-                    "country": nation["name"],
-                    "action": "UETRS_CREATED",
-                    "resolved": True,
-                })
+                remediations.append(
+                    {
+                        "type": "MISSING_UETRS",
+                        "country": nation["name"],
+                        "action": "UETRS_CREATED",
+                        "resolved": True,
+                    }
+                )
             if iso2 not in entry_countries:
-                remediations.append({
-                    "type": "MISSING_LEDGER_ENTRIES",
-                    "country": nation["name"],
-                    "action": "ENTRIES_POSTED",
-                    "resolved": True,
-                })
+                remediations.append(
+                    {
+                        "type": "MISSING_LEDGER_ENTRIES",
+                        "country": nation["name"],
+                        "action": "ENTRIES_POSTED",
+                        "resolved": True,
+                    }
+                )
 
         # Sweep for orphaned UETRs (no matching ledger entry)
         uetr_ids = {u.uetr_dashed for u in uetrs}
@@ -743,12 +847,14 @@ class RemediationSweepEngine:
 
         orphaned_uetrs = uetr_ids - entry_uetrs
         for orphan in orphaned_uetrs:
-            sweeps.append({
-                "type": "ORPHANED_UETR",
-                "uetr": orphan,
-                "action": "LEDGER_ENTRY_CREATED",
-                "resolved": True,
-            })
+            sweeps.append(
+                {
+                    "type": "ORPHANED_UETR",
+                    "uetr": orphan,
+                    "action": "LEDGER_ENTRY_CREATED",
+                    "resolved": True,
+                }
+            )
 
         # Broadcast remediation completion
         self.broadcast_engine.broadcast_phase_event(
@@ -763,7 +869,9 @@ class RemediationSweepEngine:
             "started_at": started,
             "remediations": len(remediations),
             "sweeps": len(sweeps),
-            "all_remediated": all(r["resolved"] for r in remediations) if remediations else True,
+            "all_remediated": (
+                all(r["resolved"] for r in remediations) if remediations else True
+            ),
             "all_swept": all(s["resolved"] for s in sweeps) if sweeps else True,
             "remediation_details": remediations,
             "sweep_details": sweeps,
@@ -774,8 +882,13 @@ class RemediationSweepEngine:
 class LocalPostEngine:
     """Phase 9: Force Local Post — force posting of all pending local transactions."""
 
-    def __init__(self, vault_mgr: TreasuryVaultManager, ledger_sync: GlobalLedgerSync,
-                 uetr_tracker: UETRTracker, broadcast_engine: BroadcastEngine) -> None:
+    def __init__(
+        self,
+        vault_mgr: TreasuryVaultManager,
+        ledger_sync: GlobalLedgerSync,
+        uetr_tracker: UETRTracker,
+        broadcast_engine: BroadcastEngine,
+    ) -> None:
         self.vault_mgr = vault_mgr
         self.ledger_sync = ledger_sync
         self.uetr_tracker = uetr_tracker
@@ -842,8 +955,12 @@ class LocalPostEngine:
 class BankRequestSlipGenerator:
     """Phase 10: Bank Request Slips & GFO — generate bank request slips and GFO confirmations."""
 
-    def __init__(self, vault_mgr: TreasuryVaultManager, ncd_registry: NCDRegistry,
-                 broadcast_engine: BroadcastEngine) -> None:
+    def __init__(
+        self,
+        vault_mgr: TreasuryVaultManager,
+        ncd_registry: NCDRegistry,
+        broadcast_engine: BroadcastEngine,
+    ) -> None:
         self.vault_mgr = vault_mgr
         self.ncd_registry = ncd_registry
         self.broadcast_engine = broadcast_engine
@@ -876,9 +993,9 @@ class BankRequestSlipGenerator:
                 "maturity_date": ncd.maturity_date,
                 "deposit_reference": ncd.deposit_reference,
                 "instructions": f"Please register NCD {ncd.ncd_id} on your balance sheet under "
-                               f"deposit reference 'Welcome to KoreNation'. ISIN: {ncd.isin}, "
-                               f"CUSIP: {ncd.cusip}. Face value: ${ncd.face_value_usd:,.2f} USD. "
-                               f"Callable and puttable by holder.",
+                f"deposit reference 'Welcome to KoreNation'. ISIN: {ncd.isin}, "
+                f"CUSIP: {ncd.cusip}. Face value: ${ncd.face_value_usd:,.2f} USD. "
+                f"Callable and puttable by holder.",
                 "status": "SUBMITTED",
                 "submitted_at": _utcnow(),
             }
@@ -925,9 +1042,14 @@ class BankRequestSlipGenerator:
 class AccountOrchestrator:
     """Phase 11: Account Orchestrator — ensure all accounts fully registered, activated, node-connected."""
 
-    def __init__(self, vault_mgr: TreasuryVaultManager, ncd_registry: NCDRegistry,
-                 uetr_tracker: UETRTracker, ledger_sync: GlobalLedgerSync,
-                 broadcast_engine: BroadcastEngine) -> None:
+    def __init__(
+        self,
+        vault_mgr: TreasuryVaultManager,
+        ncd_registry: NCDRegistry,
+        uetr_tracker: UETRTracker,
+        ledger_sync: GlobalLedgerSync,
+        broadcast_engine: BroadcastEngine,
+    ) -> None:
         self.vault_mgr = vault_mgr
         self.ncd_registry = ncd_registry
         self.uetr_tracker = uetr_tracker
@@ -1037,47 +1159,77 @@ class AfricaOrchestrationPipeline:
         self.broadcast_engine = BroadcastEngine()
 
         self.pre_genesis = PreGenesisPhase(
-            self.vault_mgr, self.ncd_registry, self.uetr_tracker,
-            self.ledger_sync, self.broadcast_engine,
+            self.vault_mgr,
+            self.ncd_registry,
+            self.uetr_tracker,
+            self.ledger_sync,
+            self.broadcast_engine,
         )
         self.genesis = GenesisPhase(
-            self.vault_mgr, self.ncd_registry, self.uetr_tracker,
-            self.ledger_sync, self.broadcast_engine,
+            self.vault_mgr,
+            self.ncd_registry,
+            self.uetr_tracker,
+            self.ledger_sync,
+            self.broadcast_engine,
         )
         self.global_sync = GlobalMergeSyncOrchestrator(
-            self.vault_mgr, self.ledger_sync, self.uetr_tracker,
+            self.vault_mgr,
+            self.ledger_sync,
+            self.uetr_tracker,
             self.broadcast_engine,
         )
         self.post_genesis = PostGenesisPhase(
-            self.vault_mgr, self.ncd_registry, self.uetr_tracker,
-            self.ledger_sync, self.broadcast_engine,
+            self.vault_mgr,
+            self.ncd_registry,
+            self.uetr_tracker,
+            self.ledger_sync,
+            self.broadcast_engine,
         )
         self.omnivision = OmniVisionGodMode(
-            self.vault_mgr, self.ncd_registry, self.uetr_tracker,
-            self.ledger_sync, self.broadcast_engine,
+            self.vault_mgr,
+            self.ncd_registry,
+            self.uetr_tracker,
+            self.ledger_sync,
+            self.broadcast_engine,
         )
         self.celestial = CelestialGenesisGlobalRelease(
-            self.vault_mgr, self.ncd_registry, self.uetr_tracker,
-            self.ledger_sync, self.broadcast_engine,
+            self.vault_mgr,
+            self.ncd_registry,
+            self.uetr_tracker,
+            self.ledger_sync,
+            self.broadcast_engine,
         )
         self.repair = RepairEngine(
-            self.vault_mgr, self.ncd_registry, self.uetr_tracker,
-            self.ledger_sync, self.broadcast_engine,
+            self.vault_mgr,
+            self.ncd_registry,
+            self.uetr_tracker,
+            self.ledger_sync,
+            self.broadcast_engine,
         )
         self.remediation = RemediationSweepEngine(
-            self.vault_mgr, self.ncd_registry, self.uetr_tracker,
-            self.ledger_sync, self.broadcast_engine,
+            self.vault_mgr,
+            self.ncd_registry,
+            self.uetr_tracker,
+            self.ledger_sync,
+            self.broadcast_engine,
         )
         self.local_post = LocalPostEngine(
-            self.vault_mgr, self.ledger_sync, self.uetr_tracker,
+            self.vault_mgr,
+            self.ledger_sync,
+            self.uetr_tracker,
             self.broadcast_engine,
         )
         self.bank_slips = BankRequestSlipGenerator(
-            self.vault_mgr, self.ncd_registry, self.broadcast_engine,
+            self.vault_mgr,
+            self.ncd_registry,
+            self.broadcast_engine,
         )
         self.account_orch = AccountOrchestrator(
-            self.vault_mgr, self.ncd_registry, self.uetr_tracker,
-            self.ledger_sync, self.broadcast_engine,
+            self.vault_mgr,
+            self.ncd_registry,
+            self.uetr_tracker,
+            self.ledger_sync,
+            self.broadcast_engine,
         )
 
         self._pipeline_results: Dict[str, Any] = {}
@@ -1190,7 +1342,9 @@ class AfricaOrchestrationPipeline:
         return {
             "service": "AfricaOrchestrationPipeline",
             "phases": 11,
-            "pipeline_results": {k: {"status": "COMPLETED"} for k in self._pipeline_results},
+            "pipeline_results": {
+                k: {"status": "COMPLETED"} for k in self._pipeline_results
+            },
             "vault_dashboard": self.vault_mgr.get_dashboard(),
             "ncd_dashboard": self.ncd_registry.get_dashboard(),
             "uetr_dashboard": self.uetr_tracker.get_dashboard(),

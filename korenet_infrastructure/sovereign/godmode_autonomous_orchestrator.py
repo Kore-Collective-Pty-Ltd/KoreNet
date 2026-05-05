@@ -100,6 +100,10 @@ class GodModeAutonomousOrchestrator:
     ) -> None:
         self._env = dict(env if env is not None else os.environ)
         if isinstance(hmac_key, (bytes, bytearray)):
+            if not hmac_key:
+                raise SovereignEvidenceError(
+                    "LICK HMAC key bytes are empty (fail-closed)."
+                )
             self._hmac_key = bytes(hmac_key)
         elif hmac_key:
             self._hmac_key = resolve_lick_hmac_key(hmac_key)
