@@ -1,4 +1,4 @@
-"""
+﻿"""
 Genesias-07 Sovereign Genesis Activation Sequence — KoreNet v7.7.7
 ====================================================================
 Activation Sequence 07 (AS-07): the terminal, full-sovereign bootstrap
@@ -49,9 +49,18 @@ from korenet_infrastructure.sovereign._evidence import (
 
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
-except ImportError:
-    def _eb_publish(topic: str, payload: dict) -> None:  # noqa: D401
-        pass
+except ImportError as _eb_import_err:
+    logger.critical(
+        "FAIL-GATE [genesias07_orchestrator]: event_bus_singleton import failed -- "
+        "events will NOT be published. Error: %s",
+        _eb_import_err,
+    )
+
+    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        logger.error(
+            "FAIL-GATE [genesias07_orchestrator]: _eb_publish dropped topic=%s (event_bus_singleton unavailable)",
+            topic,
+        )
 
 # ── module identity ────────────────────────────────────────────────────────────
 IS_REAL_IMPLEMENTATION: bool = True

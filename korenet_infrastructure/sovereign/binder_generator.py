@@ -1308,8 +1308,8 @@ class SovereignBinderGenerator:
             try:
                 elements.append(Image(self.logo_path, width=2 * inch, height=1.2 * inch))
                 elements.append(Spacer(1, 10))
-            except Exception:
-                pass
+            except Exception as _img_exc:
+                logger.warning("PDF logo image load failed (%s): %s", self.logo_path, _img_exc)
         for para in KORENATION_LETTER.split("\n\n"):
             elements.append(Paragraph(para.replace("\n", "<br/>"), styles["body"]))
             elements.append(Spacer(1, 6))

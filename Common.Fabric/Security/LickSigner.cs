@@ -1,6 +1,8 @@
 using System;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading.Tasks;
+using Common.Fabric.Messaging;
 using Microsoft.Extensions.Configuration;
 
 namespace Common.Fabric.Security
@@ -9,9 +11,11 @@ namespace Common.Fabric.Security
     {
         readonly byte[] _key;
         readonly int _skewSecs;
+        readonly IKoreEventHubPublisher? _eventHub;
 
-        public LickSigner(IConfiguration cfg)
+        public LickSigner(IConfiguration cfg, IKoreEventHubPublisher? eventHub = null)
         {
+            _eventHub = eventHub;
             // LICK__HmacKey env var maps to cfg["LICK:HmacKey"] via .NET config normalisation
             var secret = cfg["LICK:HmacKey"] ?? cfg["KORE_LICK_HMAC_KEY"] ?? cfg["Lick:HmacKey"] ?? string.Empty;
             try
@@ -41,9 +45,33 @@ namespace Common.Fabric.Security
         public bool Verify(string body, long ts, string hexSignature)
         {
             var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            if (Math.Abs(now - ts) > _skewSecs) return false;
+            if (Math.Abs(now - ts) > _skewSecs)
+            {
+                _ = EmitLickErrorAsync("LICK_TIMESTAMP_SKEW",
+                    $"ts={ts} now={now} delta={Math.Abs(now - ts)}s skewLimit={_skewSecs}s");
+                return false;
+            }
             var expected = Sign(body, ts);
-            return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(hexSignature ?? ""));
+            var valid = CryptographicOperations.FixedTimeEquals(
+                Encoding.UTF8.GetBytes(expected),
+                Encoding.UTF8.GetBytes(hexSignature ?? ""));
+            if (!valid)
+                _ = EmitLickErrorAsync("LICK_SIGNATURE_INVALID", "HMAC mismatch on verification");
+            return valid;
+        }
+
+        private Task EmitLickErrorAsync(string errorType, string detail)
+        {
+            if (_eventHub is null || !_eventHub.IsEnabled) return Task.CompletedTask;
+            var payload = System.Text.Json.JsonSerializer.Serialize(new
+            {
+                event_type = errorType,
+                severity = "CRITICAL",
+                detail,
+                source = "LickSigner",
+                timestamp = DateTimeOffset.UtcNow.ToString("O"),
+            });
+            return _eventHub.SendAsync("security-events", errorType, payload);
         }
     }
 }

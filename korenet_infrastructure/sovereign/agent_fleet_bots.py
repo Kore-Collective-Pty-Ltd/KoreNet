@@ -18,13 +18,48 @@ try:
         publish_agent,
         publish_bot,
     )
-except ImportError:
+except ImportError as _import_err:
+    import json as _json_fb
+    import os as _os_fb
+
+    logger.critical(
+        "FAIL-GATE [agent_fleet_bots]: event_bus_singleton import failed — "
+        "agent and bot events will not be published. "
+        "Install korenet_infrastructure and set SERVICE_BUS_CONNECTION_STRING. "
+        "Error: %s",
+        _import_err,
+    )
+    _conn_fb = _os_fb.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
+    _hub_fb = _os_fb.environ.get("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
+    if _conn_fb:
+        try:
+            from azure.eventhub import EventHubProducerClient as _P0, EventData as _D0  # type: ignore
+            _pl0 = _json_fb.dumps({
+                "event_type": "AGENT_FLEET_IMPORT_FAILURE",
+                "severity": "CRITICAL",
+                "error": str(_import_err),
+                "source": "agent_fleet_bots",
+            }).encode()
+            with _P0.from_connection_string(_conn_fb, eventhub_name=_hub_fb) as _c0:
+                _b0 = _c0.create_batch()
+                _b0.add(_D0(_pl0))
+                _c0.send_batch(_b0)
+        except Exception:
+            pass
 
     def publish_agent(event_type: str, details: dict, severity: str = "INFO") -> None:
-        pass
+        logger.error(
+            "FAIL-GATE [agent_fleet_bots]: publish_agent dropped event_type=%s "
+            "(event_bus_singleton unavailable)",
+            event_type,
+        )
 
     def publish_bot(event_type: str, details: dict, severity: str = "INFO") -> None:
-        pass
+        logger.error(
+            "FAIL-GATE [agent_fleet_bots]: publish_bot dropped event_type=%s "
+            "(event_bus_singleton unavailable)",
+            event_type,
+        )
 
 
 logger = logging.getLogger("korenet.agent_fleet_bots")

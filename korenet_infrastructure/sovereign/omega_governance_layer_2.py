@@ -1,4 +1,4 @@
-"""
+﻿"""
 KoreNet Omega Governance Layer 2 — Cross-Rail Risk Arbitration
 
 Layer 2 of the Omega Governance stack handles:
@@ -50,9 +50,18 @@ RISK_RAILS = [
 
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
-except ImportError:
-    def _eb_publish(topic: str, payload: dict) -> None:
-        pass
+except ImportError as _eb_import_err:
+    logger.critical(
+        "FAIL-GATE [omega_governance_layer_2]: event_bus_singleton import failed -- "
+        "events will NOT be published. Error: %s",
+        _eb_import_err,
+    )
+
+    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        logger.error(
+            "FAIL-GATE [omega_governance_layer_2]: _eb_publish dropped topic=%s (event_bus_singleton unavailable)",
+            topic,
+        )
 
 
 @dataclass

@@ -274,13 +274,13 @@ def _add_branded_header(
     if logo_path and os.path.exists(logo_path):
         try:
             logo_img = Image(logo_path, width=1.0 * inch, height=1.0 * inch)
-        except Exception:
-            pass
+        except Exception as _img_exc:
+            logger.warning("PDF logo image load failed (%s): %s", logo_path, _img_exc)
     if seal_path and os.path.exists(seal_path):
         try:
             seal_img = Image(seal_path, width=1.0 * inch, height=1.0 * inch)
-        except Exception:
-            pass
+        except Exception as _img_exc:
+            logger.warning("PDF seal image load failed (%s): %s", seal_path, _img_exc)
 
     if logo_img or seal_img:
         left = logo_img or Paragraph("", styles["body"])

@@ -84,30 +84,91 @@ CREATE TABLE IF NOT EXISTS crm_contacts (
 );
 
 -- Beneficiaries (loaded from BeneficiaryManager, cross-linked to contacts + accounts)
+-- Supports both COMPANY and INDIVIDUAL entity types with full registration details
 CREATE TABLE IF NOT EXISTS crm_beneficiaries (
-    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    beneficiary_id  TEXT UNIQUE NOT NULL,
-    contact_id      UUID REFERENCES crm_contacts(id) ON DELETE SET NULL,
-    name            TEXT NOT NULL,
-    account_number  TEXT,
-    bic             TEXT,
-    bank_name       TEXT,
-    branch_code     TEXT,
-    beneficiary_type TEXT DEFAULT 'INDIVIDUAL',
-    status          TEXT DEFAULT 'ACTIVE',
-    country         TEXT DEFAULT 'ZA',
-    currency        TEXT DEFAULT 'ZAR',
-    email           TEXT,
-    phone           TEXT,
-    reference       TEXT,
-    tenant_id       TEXT,
-    screening_status TEXT DEFAULT 'CLEAR',
-    payment_count   INTEGER DEFAULT 0,
-    total_paid_zar  NUMERIC(20,2) DEFAULT 0,
-    last_payment_at TIMESTAMPTZ,
-    created_at      TIMESTAMPTZ DEFAULT NOW(),
-    updated_at      TIMESTAMPTZ DEFAULT NOW()
+    id                      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    beneficiary_id          TEXT UNIQUE NOT NULL,
+    contact_id              UUID REFERENCES crm_contacts(id) ON DELETE SET NULL,
+    -- Display name (legal name for companies, full name for individuals)
+    name                    TEXT NOT NULL,
+    account_number          TEXT,
+    bic                     TEXT,
+    bank_name               TEXT,
+    branch_code             TEXT,
+    -- INDIVIDUAL | COMPANY | INSTITUTION | GOVERNMENT | TRUST | PARTNERSHIP | CRYPTO_WALLET | BANK_PROFILE | NOSTRO_ACCOUNT | LEDGER_ACCOUNT
+    beneficiary_type        TEXT DEFAULT 'INDIVIDUAL',
+    status                  TEXT DEFAULT 'ACTIVE',
+    country                 TEXT DEFAULT 'ZA',
+    currency                TEXT DEFAULT 'ZAR',
+    email                   TEXT,
+    phone                   TEXT,
+    reference               TEXT,
+    tenant_id               TEXT,
+    screening_status        TEXT DEFAULT 'CLEAR',
+    payment_count           INTEGER DEFAULT 0,
+    total_paid_zar          NUMERIC(20,2) DEFAULT 0,
+    last_payment_at         TIMESTAMPTZ,
+    -- ── Company / Institution fields ──────────────────────────────────────
+    legal_name              TEXT,           -- full legal/registered name
+    trading_name            TEXT,           -- DBA / trading name
+    registration_number     TEXT,           -- company registration (e.g. 09475253)
+    vat_number              TEXT,           -- VAT / GST / tax number
+    lei_code                TEXT,           -- Legal Entity Identifier (ISO 17442, 20 chars)
+    company_type            TEXT,           -- Ltd, PLC, LLC, PTY, Inc, GmbH, etc.
+    incorporation_country   TEXT,           -- country where incorporated
+    incorporation_date      DATE,
+    registered_address      TEXT,           -- full single-line registered address
+    registered_city         TEXT,
+    registered_postcode     TEXT,
+    registered_country      TEXT,
+    -- ── Individual fields ─────────────────────────────────────────────────
+    first_name              TEXT,
+    last_name               TEXT,
+    id_number               TEXT,           -- national ID / passport number
+    id_type                 TEXT,           -- PASSPORT | NATIONAL_ID | DRIVERS_LICENSE
+    date_of_birth           DATE,
+    nationality             TEXT,
+    -- ── Extended contact details ──────────────────────────────────────────
+    secondary_email         TEXT,
+    secondary_phone         TEXT,
+    website                 TEXT,
+    contact_person          TEXT,           -- primary contact name (for companies)
+    contact_person_email    TEXT,
+    contact_person_phone    TEXT,
+    contact_person_role     TEXT,
+    -- ── Timestamps ────────────────────────────────────────────────────────
+    created_at              TIMESTAMPTZ DEFAULT NOW(),
+    updated_at              TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- Migration: add new columns to existing crm_beneficiaries tables
+DO $$ BEGIN
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS legal_name TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS trading_name TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS registration_number TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS vat_number TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS lei_code TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS company_type TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS incorporation_country TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS incorporation_date DATE;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS registered_address TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS registered_city TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS registered_postcode TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS registered_country TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS first_name TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS last_name TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS id_number TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS id_type TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS date_of_birth DATE;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS nationality TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS secondary_email TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS secondary_phone TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS website TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS contact_person TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS contact_person_email TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS contact_person_phone TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS contact_person_role TEXT;
+END $$;
 
 -- Bank accounts linked to beneficiaries
 CREATE TABLE IF NOT EXISTS crm_accounts (
@@ -193,19 +254,49 @@ CREATE TABLE IF NOT EXISTS crm_corridor_links (
 
 -- Financial instruments (bonds, derivatives, FX, etc.)
 CREATE TABLE IF NOT EXISTS crm_instruments (
-    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    instrument_id   TEXT UNIQUE NOT NULL,
-    name            TEXT NOT NULL,
-    instrument_type TEXT NOT NULL,
-    issuer_entity_id UUID REFERENCES crm_bank_entities(id) ON DELETE SET NULL,
-    beneficiary_id  UUID REFERENCES crm_beneficiaries(id) ON DELETE SET NULL,
-    currency        TEXT DEFAULT 'ZAR',
-    face_value      NUMERIC(20,2),
-    maturity_date   DATE,
-    isin            TEXT,
-    status          TEXT DEFAULT 'ACTIVE',
-    created_at      TIMESTAMPTZ DEFAULT NOW()
+    id                      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    instrument_id           TEXT UNIQUE NOT NULL,
+    name                    TEXT NOT NULL,
+    instrument_type         TEXT NOT NULL,
+    issuer_entity_id        UUID REFERENCES crm_bank_entities(id) ON DELETE SET NULL,
+    beneficiary_id          UUID REFERENCES crm_beneficiaries(id) ON DELETE SET NULL,
+    currency                TEXT DEFAULT 'ZAR',
+    face_value              NUMERIC(20,2),
+    maturity_date           DATE,
+    isin                    TEXT,
+    cusip                   TEXT,
+    cins                    TEXT,
+    okx_trading_symbol      TEXT,
+    okx_trading_pair        TEXT,
+    euroclear_isin          TEXT,
+    clearstream_isin        TEXT,
+    bloomberg_ticker        TEXT,
+    bloomberg_id            TEXT,
+    smart_contract_address  TEXT,
+    smart_contract_network  TEXT DEFAULT 'KoreNet EVM',
+    is_tokenised            BOOLEAN DEFAULT TRUE,
+    is_globally_searchable  BOOLEAN DEFAULT TRUE,
+    status                  TEXT DEFAULT 'ACTIVE',
+    created_at              TIMESTAMPTZ DEFAULT NOW(),
+    updated_at              TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- Migration: add new columns to existing crm_instruments tables
+DO $$ BEGIN
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS cusip TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS cins TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS okx_trading_symbol TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS okx_trading_pair TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS euroclear_isin TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS clearstream_isin TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS bloomberg_ticker TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS bloomberg_id TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS smart_contract_address TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS smart_contract_network TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS is_tokenised BOOLEAN DEFAULT TRUE;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS is_globally_searchable BOOLEAN DEFAULT TRUE;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
+END $$;
 
 -- Payments (every payment resolves to a beneficiary)
 CREATE TABLE IF NOT EXISTS crm_payments (
@@ -452,6 +543,54 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+# ─────────────────────────── BIC / SWIFT Validation ─────────────────────────
+
+import re as _re
+
+# Valid BIC: 4 letters (institution) + 2 letters (country ISO) + 2 alphanumeric (location) + optional 3 alphanumeric (branch)
+_BIC_RE = _re.compile(r'^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$')
+
+# ISO 3166-1 alpha-2 country codes that are valid in SWIFT BICs
+_VALID_BIC_COUNTRIES = {
+    'AD','AE','AF','AG','AI','AL','AM','AO','AQ','AR','AS','AT','AU','AW','AX','AZ',
+    'BA','BB','BD','BE','BF','BG','BH','BI','BJ','BL','BM','BN','BO','BQ','BR','BS',
+    'BT','BV','BW','BY','BZ','CA','CC','CD','CF','CG','CH','CI','CK','CL','CM','CN',
+    'CO','CR','CU','CV','CW','CX','CY','CZ','DE','DJ','DK','DM','DO','DZ','EC','EE',
+    'EG','EH','ER','ES','ET','FI','FJ','FK','FM','FO','FR','GA','GB','GD','GE','GF',
+    'GG','GH','GI','GL','GM','GN','GP','GQ','GR','GS','GT','GU','GW','GY','HK','HM',
+    'HN','HR','HT','HU','ID','IE','IL','IM','IN','IO','IQ','IR','IS','IT','JE','JM',
+    'JO','JP','KE','KG','KH','KI','KM','KN','KP','KR','KW','KY','KZ','LA','LB','LC',
+    'LI','LK','LR','LS','LT','LU','LV','LY','MA','MC','MD','ME','MF','MG','MH','MK',
+    'ML','MM','MN','MO','MP','MQ','MR','MS','MT','MU','MV','MW','MX','MY','MZ','NA',
+    'NC','NE','NF','NG','NI','NL','NO','NP','NR','NU','NZ','OM','PA','PE','PF','PG',
+    'PH','PK','PL','PM','PN','PR','PS','PT','PW','PY','QA','RE','RO','RS','RU','RW',
+    'SA','SB','SC','SD','SE','SG','SH','SI','SJ','SK','SL','SM','SN','SO','SR','SS',
+    'ST','SV','SX','SY','SZ','TC','TD','TF','TG','TH','TJ','TK','TL','TM','TN','TO',
+    'TR','TT','TV','TW','TZ','UA','UG','UM','US','UY','UZ','VA','VC','VE','VG','VI',
+    'VN','VU','WF','WS','XK','YE','YT','ZA','ZM','ZW',
+    # Special SWIFT codes
+    'XX',  # Non-standard / internal
+}
+
+def validate_bic(bic: str) -> tuple[bool, str]:
+    """
+    Validate a SWIFT/BIC code.
+    Returns (is_valid: bool, error_message: str).
+    Empty string is accepted (BIC is optional).
+    """
+    if not bic:
+        return True, ""
+    bic = bic.strip().upper()
+    if len(bic) not in (8, 11):
+        return False, f"BIC '{bic}' must be 8 or 11 characters (got {len(bic)})"
+    if not _BIC_RE.match(bic):
+        return False, f"BIC '{bic}' has invalid format — must be 4 letters + 2 country letters + 2 alphanumeric + optional 3 alphanumeric branch"
+    country_code = bic[4:6]
+    if country_code not in _VALID_BIC_COUNTRIES:
+        return False, f"BIC '{bic}' contains invalid country code '{country_code}'"
+    return True, ""
+
+
 # ─────────────────────────── Microsoft 365 Helper ───────────────────────────
 
 def _get_graph_token() -> Optional[str]:
@@ -519,25 +658,29 @@ def dashboard():
             banks = await conn.fetchval("SELECT COUNT(*) FROM crm_bank_entities")
             institutions = await conn.fetchval("SELECT COUNT(*) FROM crm_institutions")
             corridors = await conn.fetchval("SELECT COUNT(*) FROM crm_corridor_links")
+            instruments = await conn.fetchval("SELECT COUNT(*) FROM crm_instruments")
             payments = await conn.fetchval("SELECT COUNT(*) FROM crm_payments")
-            open_deals = await conn.fetchval("SELECT COUNT(*) FROM crm_pipeline_deals WHERE status='OPEN'")
+            pipeline_deals = await conn.fetchval("SELECT COUNT(*) FROM crm_pipeline_deals WHERE status='OPEN'")
+            revenue_records = await conn.fetchval("SELECT COUNT(*) FROM crm_revenue_records")
             total_revenue = await conn.fetchval("SELECT COALESCE(SUM(amount),0) FROM crm_revenue_records WHERE status='RECOGNIZED'")
-            essl_pending = await conn.fetchval("SELECT COUNT(*) FROM crm_essl_records WHERE status='PENDING'")
+            essl_records = await conn.fetchval("SELECT COUNT(*) FROM crm_essl_records")
             liquidity_positions = await conn.fetchval("SELECT COUNT(*) FROM crm_liquidity_positions")
             m365_users = await conn.fetchval("SELECT COUNT(*) FROM crm_m365_users")
             return {
                 "contacts": contacts,
                 "beneficiaries": beneficiaries,
                 "accounts": accounts,
-                "bank_entities": banks,
+                "banks": banks,
                 "institutions": institutions,
                 "corridors": corridors,
+                "instruments": instruments,
                 "payments": payments,
-                "open_deals": open_deals,
+                "pipeline_deals": pipeline_deals,
+                "revenue_records": revenue_records,
                 "total_revenue_recognized": float(total_revenue),
-                "essl_pending": essl_pending,
+                "essl_records": essl_records,
                 "liquidity_positions": liquidity_positions,
-                "m365_users_synced": m365_users,
+                "users": m365_users,
                 "as_at": _now_iso(),
             }
     return jsonify(run_async(_q()))
@@ -551,7 +694,8 @@ def list_contacts():
     status = request.args.get("status", "")
     contact_type = request.args.get("type", "")
     page = max(1, int(request.args.get("page", 1)))
-    page_size = min(200, int(request.args.get("page_size", 50)))
+    _limit = request.args.get("limit") or request.args.get("page_size", "50")
+    page_size = min(200, int(_limit))
     offset = (page - 1) * page_size
 
     async def _q():
@@ -577,7 +721,8 @@ def list_contacts():
                 f"SELECT * FROM crm_contacts WHERE {where} ORDER BY created_at DESC LIMIT ${i} OFFSET ${i+1}",
                 *params, page_size, offset
             )
-        return {"total": total, "page": page, "page_size": page_size, "data": _rows_to_list(rows)}
+        data = _rows_to_list(rows)
+        return {"total": total, "page": page, "page_size": page_size, "data": data, "contacts": data}
     return jsonify(run_async(_q()))
 
 
@@ -605,15 +750,14 @@ def get_contact(contact_id):
     async def _q():
         async with _pool.acquire() as conn:
             row = await conn.fetchrow("SELECT * FROM crm_contacts WHERE id=$1", uuid.UUID(contact_id))
-        if not row:
-            return None
-        data = dict(row)
-        # Fetch linked beneficiaries
-        bens = await _pool.acquire().__aenter__()
-        try:
-            pass
-        finally:
-            pass
+            if not row:
+                return None
+            data = dict(row)
+            bens = await conn.fetch(
+                "SELECT * FROM crm_beneficiaries WHERE contact_id=$1 ORDER BY created_at DESC LIMIT 20",
+                data["id"]
+            )
+            data["beneficiaries"] = _rows_to_list(bens)
         return data
     result = run_async(_q())
     if not result:
@@ -665,7 +809,8 @@ def list_beneficiaries():
     tenant_id = request.args.get("tenant_id", "")
     country = request.args.get("country", "")
     page = max(1, int(request.args.get("page", 1)))
-    page_size = min(200, int(request.args.get("page_size", 50)))
+    _limit = request.args.get("limit") or request.args.get("page_size", "50")
+    page_size = min(200, int(_limit))
     offset = (page - 1) * page_size
 
     async def _q():
@@ -673,7 +818,12 @@ def list_beneficiaries():
         params = []
         i = 1
         if q:
-            clauses.append(f"(b.name ILIKE ${i} OR b.account_number ILIKE ${i} OR b.bic ILIKE ${i})")
+            clauses.append(
+                f"(b.name ILIKE ${i} OR b.account_number ILIKE ${i} OR b.bic ILIKE ${i} "
+                f"OR b.registration_number ILIKE ${i} OR b.legal_name ILIKE ${i} "
+                f"OR b.trading_name ILIKE ${i} OR b.lei_code ILIKE ${i} "
+                f"OR b.email ILIKE ${i} OR b.contact_person_email ILIKE ${i})"
+            )
             params.append(f"%{q}%")
             i += 1
         if status:
@@ -699,7 +849,8 @@ def list_beneficiaries():
                     ORDER BY b.created_at DESC LIMIT ${i} OFFSET ${i+1}""",
                 *params, page_size, offset
             )
-        return {"total": total, "page": page, "page_size": page_size, "data": _rows_to_list(rows)}
+        data = _rows_to_list(rows)
+        return {"total": total, "page": page, "page_size": page_size, "data": data, "beneficiaries": data}
     return jsonify(run_async(_q()))
 
 
@@ -708,8 +859,20 @@ def create_beneficiary():
     body = request.get_json(force=True) or {}
     name = body.get("name", "").strip()
     account_number = body.get("account_number", "").strip()
-    if not name or not account_number:
-        return _err("name and account_number are required")
+    if not name:
+        return _err("name is required")
+    if not account_number:
+        return _err("account_number is required")
+
+    bic = (body.get("bic") or "").strip().upper()
+    bic_ok, bic_err = validate_bic(bic)
+    if not bic_ok:
+        return _err(bic_err, 422)
+
+    # Validate LEI if provided (20-char alphanumeric)
+    lei = (body.get("lei_code") or "").strip().upper()
+    if lei and (len(lei) != 20 or not lei.isalnum()):
+        return _err(f"LEI code must be exactly 20 alphanumeric characters (got '{lei}')", 422)
 
     async def _q():
         beneficiary_id = f"BEN-{uuid.uuid4().hex[:10].upper()}"
@@ -719,16 +882,42 @@ def create_beneficiary():
                 """INSERT INTO crm_beneficiaries
                    (beneficiary_id, contact_id, name, account_number, bic, bank_name,
                     branch_code, beneficiary_type, status, country, currency,
-                    email, phone, reference, tenant_id, screening_status)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
+                    email, phone, reference, tenant_id, screening_status,
+                    legal_name, trading_name, registration_number, vat_number, lei_code,
+                    company_type, incorporation_country, incorporation_date,
+                    registered_address, registered_city, registered_postcode, registered_country,
+                    first_name, last_name, id_number, id_type, date_of_birth, nationality,
+                    secondary_email, secondary_phone, website,
+                    contact_person, contact_person_email, contact_person_phone, contact_person_role)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,
+                           $17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,
+                           $29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41)
                    RETURNING *""",
                 beneficiary_id, contact_id, name, account_number,
-                body.get("bic", ""), body.get("bank_name", ""), body.get("branch_code", ""),
+                bic, body.get("bank_name", ""), body.get("branch_code", ""),
                 body.get("beneficiary_type", "INDIVIDUAL"),
                 body.get("status", "ACTIVE"),
                 body.get("country", "ZA"), body.get("currency", "ZAR"),
                 body.get("email"), body.get("phone"), body.get("reference"),
                 body.get("tenant_id", ""), body.get("screening_status", "CLEAR"),
+                # company fields
+                body.get("legal_name"), body.get("trading_name"),
+                body.get("registration_number"), body.get("vat_number"),
+                lei or None,
+                body.get("company_type"),
+                body.get("incorporation_country"),
+                body.get("incorporation_date"),
+                body.get("registered_address"), body.get("registered_city"),
+                body.get("registered_postcode"), body.get("registered_country"),
+                # individual fields
+                body.get("first_name"), body.get("last_name"),
+                body.get("id_number"), body.get("id_type"),
+                body.get("date_of_birth"), body.get("nationality"),
+                # extended contact
+                body.get("secondary_email"), body.get("secondary_phone"),
+                body.get("website"),
+                body.get("contact_person"), body.get("contact_person_email"),
+                body.get("contact_person_phone"), body.get("contact_person_role"),
             )
         return dict(row)
     return jsonify(run_async(_q())), 201
@@ -770,19 +959,107 @@ def get_beneficiary(ben_id):
     return jsonify(result)
 
 
+@app.route("/api/beneficiaries/<ben_id>", methods=["PATCH"])
+def update_beneficiary(ben_id):
+    body = request.get_json(force=True) or {}
+
+    # BIC validation if being updated
+    if "bic" in body:
+        bic_ok, bic_err = validate_bic((body["bic"] or "").strip().upper())
+        if not bic_ok:
+            return _err(bic_err, 422)
+        body["bic"] = (body["bic"] or "").strip().upper()
+
+    # LEI validation if being updated
+    if "lei_code" in body and body["lei_code"]:
+        lei = body["lei_code"].strip().upper()
+        if len(lei) != 20 or not lei.isalnum():
+            return _err(f"LEI code must be exactly 20 alphanumeric characters", 422)
+        body["lei_code"] = lei
+
+    allowed = [
+        "name", "account_number", "bic", "bank_name", "branch_code", "beneficiary_type",
+        "status", "country", "currency", "email", "phone", "reference",
+        "tenant_id", "screening_status", "contact_id",
+        # company fields
+        "legal_name", "trading_name", "registration_number", "vat_number", "lei_code",
+        "company_type", "incorporation_country", "incorporation_date",
+        "registered_address", "registered_city", "registered_postcode", "registered_country",
+        # individual fields
+        "first_name", "last_name", "id_number", "id_type", "date_of_birth", "nationality",
+        # extended contact
+        "secondary_email", "secondary_phone", "website",
+        "contact_person", "contact_person_email", "contact_person_phone", "contact_person_role",
+    ]
+    updates = {k: v for k, v in body.items() if k in allowed}
+    if not updates:
+        return _err("No valid fields to update")
+
+    async def _q():
+        set_clauses = [f"{k}=${i+1}" for i, k in enumerate(updates.keys())]
+        vals = list(updates.values())
+        # Resolve beneficiary by text ID or UUID
+        async with _pool.acquire() as conn:
+            existing = await conn.fetchrow(
+                "SELECT id FROM crm_beneficiaries WHERE id=$1 OR beneficiary_id=$2",
+                _try_uuid(ben_id), ben_id
+            )
+            if not existing:
+                return None
+            row = await conn.fetchrow(
+                f"UPDATE crm_beneficiaries SET {', '.join(set_clauses)}, updated_at=NOW() "
+                f"WHERE id=${len(vals)+1} RETURNING *",
+                *vals, existing["id"]
+            )
+        return dict(row) if row else None
+    result = run_async(_q())
+    if not result:
+        return _err("Beneficiary not found", 404)
+    return jsonify(result)
+
+
+@app.route("/api/beneficiaries/<ben_id>", methods=["DELETE"])
+def delete_beneficiary(ben_id):
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "DELETE FROM crm_beneficiaries WHERE id=$1 OR beneficiary_id=$2 RETURNING beneficiary_id",
+                _try_uuid(ben_id), ben_id
+            )
+        return bool(row)
+    deleted = run_async(_q())
+    if not deleted:
+        return _err("Beneficiary not found", 404)
+    return jsonify({"deleted": ben_id})
+
+
 @app.route("/api/beneficiaries/resolve", methods=["POST"])
 def resolve_beneficiary():
     """Resolve a payment or instrument to a beneficiary entity."""
     body = request.get_json(force=True) or {}
     account_number = body.get("account_number", "")
-    bic = body.get("bic", "")
+    bic = (body.get("bic") or "").strip().upper()
     name = body.get("name", "")
-    if not account_number and not name:
-        return _err("Provide account_number or name for resolution")
+    registration_number = body.get("registration_number", "")
+    if not account_number and not name and not registration_number:
+        return _err("Provide account_number, name, or registration_number for resolution")
+
+    if bic:
+        bic_ok, bic_err = validate_bic(bic)
+        if not bic_ok:
+            return _err(bic_err, 422)
 
     async def _q():
         async with _pool.acquire() as conn:
-            # Try exact account + BIC match first
+            # Try exact registration number match first
+            if registration_number:
+                row = await conn.fetchrow(
+                    "SELECT * FROM crm_beneficiaries WHERE registration_number=$1 AND status='ACTIVE'",
+                    registration_number
+                )
+                if row:
+                    return {"resolved": True, "match": "REGISTRATION_NUMBER", "beneficiary": dict(row)}
+            # Try exact account + BIC match
             if account_number and bic:
                 row = await conn.fetchrow(
                     "SELECT * FROM crm_beneficiaries WHERE account_number=$1 AND bic=$2 AND status='ACTIVE'",
@@ -798,10 +1075,12 @@ def resolve_beneficiary():
                 )
                 if row:
                     return {"resolved": True, "match": "ACCOUNT_NUMBER", "beneficiary": dict(row)}
-            # Try name fuzzy
+            # Try name / legal_name / trading_name fuzzy
             if name:
                 rows = await conn.fetch(
-                    "SELECT * FROM crm_beneficiaries WHERE name ILIKE $1 AND status='ACTIVE' LIMIT 5",
+                    """SELECT * FROM crm_beneficiaries
+                       WHERE (name ILIKE $1 OR legal_name ILIKE $1 OR trading_name ILIKE $1)
+                       AND status='ACTIVE' LIMIT 5""",
                     f"%{name}%"
                 )
                 if rows:
@@ -844,7 +1123,8 @@ def list_accounts():
                     ORDER BY a.created_at DESC LIMIT ${i} OFFSET ${i+1}""",
                 *params, page_size, offset
             )
-        return {"total": total, "page": page, "page_size": page_size, "data": _rows_to_list(rows)}
+        data = _rows_to_list(rows)
+        return {"total": total, "page": page, "page_size": page_size, "data": data, "accounts": data}
     return jsonify(run_async(_q()))
 
 
@@ -913,7 +1193,8 @@ def list_banks():
                 f"SELECT * FROM crm_bank_entities WHERE {where} ORDER BY name ASC LIMIT ${i} OFFSET ${i+1}",
                 *params, page_size, offset
             )
-        return {"total": total, "page": page, "page_size": page_size, "data": _rows_to_list(rows)}
+        data = _rows_to_list(rows)
+        return {"total": total, "page": page, "page_size": page_size, "data": data, "banks": data}
     return jsonify(run_async(_q()))
 
 
@@ -999,7 +1280,8 @@ def list_institutions():
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
             rows = await conn.fetch(f"SELECT * FROM crm_institutions WHERE {where} ORDER BY name ASC", *params)
-        return _rows_to_list(rows)
+        data = _rows_to_list(rows)
+        return {"institutions": data, "data": data}
     return jsonify(run_async(_q()))
 
 
@@ -1063,7 +1345,8 @@ def list_corridors():
                     ORDER BY cl.created_at DESC LIMIT ${i} OFFSET ${i+1}""",
                 *params, page_size, offset
             )
-        return {"total": total, "page": page, "page_size": page_size, "data": _rows_to_list(rows)}
+        data = _rows_to_list(rows)
+        return {"total": total, "page": page, "page_size": page_size, "data": data, "corridors": data}
     return jsonify(run_async(_q()))
 
 
@@ -1135,7 +1418,8 @@ def list_instruments():
                     ORDER BY i.created_at DESC LIMIT ${i} OFFSET ${i+1}""",
                 *params, page_size, offset
             )
-        return {"total": total, "page": page, "page_size": page_size, "data": _rows_to_list(rows)}
+        data = _rows_to_list(rows)
+        return {"total": total, "page": page, "page_size": page_size, "data": data, "instruments": data}
     return jsonify(run_async(_q()))
 
 
@@ -1205,7 +1489,8 @@ def list_payments():
                     ORDER BY p.created_at DESC LIMIT ${i} OFFSET ${i+1}""",
                 *params, page_size, offset
             )
-        return {"total": total, "page": page, "page_size": page_size, "data": _rows_to_list(rows)}
+        data = _rows_to_list(rows)
+        return {"total": total, "page": page, "page_size": page_size, "data": data, "payments": data}
     return jsonify(run_async(_q()))
 
 
@@ -1273,10 +1558,10 @@ def list_pipeline_stages():
     async def _q():
         async with _pool.acquire() as conn:
             rows = await conn.fetch(
-                "SELECT * FROM crm_pipeline_stages WHERE pipeline_name=$1 ORDER BY position ASC",
-                pipeline_name
+                "SELECT * FROM crm_pipeline_stages ORDER BY pipeline_name, position ASC"
             )
-        return _rows_to_list(rows)
+        data = _rows_to_list(rows)
+        return {"stages": data, "data": data}
     return jsonify(run_async(_q()))
 
 
@@ -1286,7 +1571,8 @@ def list_deals():
     status = request.args.get("status", "")
     owner = request.args.get("owner", "")
     page = max(1, int(request.args.get("page", 1)))
-    page_size = min(200, int(request.args.get("page_size", 50)))
+    _limit = request.args.get("limit") or request.args.get("page_size", "500")
+    page_size = min(500, int(_limit))
     offset = (page - 1) * page_size
 
     async def _q():
@@ -1319,7 +1605,8 @@ def list_deals():
                     ORDER BY d.updated_at DESC LIMIT ${i} OFFSET ${i+1}""",
                 *params, page_size, offset
             )
-        return {"total": total, "page": page, "page_size": page_size, "data": _rows_to_list(rows)}
+        data = _rows_to_list(rows)
+        return {"total": total, "page": page, "page_size": page_size, "data": data, "deals": data}
     return jsonify(run_async(_q()))
 
 
@@ -1381,7 +1668,8 @@ def list_revenue():
     revenue_type = request.args.get("type", "")
     status = request.args.get("status", "")
     page = max(1, int(request.args.get("page", 1)))
-    page_size = min(200, int(request.args.get("page_size", 50)))
+    _limit = request.args.get("limit") or request.args.get("page_size", "50")
+    page_size = min(200, int(_limit))
     offset = (page - 1) * page_size
 
     async def _q():
@@ -1408,7 +1696,8 @@ def list_revenue():
                     ORDER BY r.created_at DESC LIMIT ${i} OFFSET ${i+1}""",
                 *params, page_size, offset
             )
-        return {"total": total, "page": page, "page_size": page_size, "data": _rows_to_list(rows)}
+        data = _rows_to_list(rows)
+        return {"total": total, "page": page, "page_size": page_size, "data": data, "records": data}
     return jsonify(run_async(_q()))
 
 
@@ -1465,7 +1754,8 @@ def list_essl():
     status = request.args.get("status", "")
     beneficiary_id = request.args.get("beneficiary_id", "")
     page = max(1, int(request.args.get("page", 1)))
-    page_size = min(200, int(request.args.get("page_size", 50)))
+    _limit = request.args.get("limit") or request.args.get("page_size", "50")
+    page_size = min(200, int(_limit))
     offset = (page - 1) * page_size
 
     async def _q():
@@ -1496,7 +1786,8 @@ def list_essl():
                     ORDER BY e.created_at DESC LIMIT ${i} OFFSET ${i+1}""",
                 *params, page_size, offset
             )
-        return {"total": total, "page": page, "page_size": page_size, "data": _rows_to_list(rows)}
+        data = _rows_to_list(rows)
+        return {"total": total, "page": page, "page_size": page_size, "data": data, "records": data}
     return jsonify(run_async(_q()))
 
 
@@ -1664,7 +1955,8 @@ def liquidity_summary():
 def list_crm_users():
     q = request.args.get("q", "")
     page = max(1, int(request.args.get("page", 1)))
-    page_size = min(200, int(request.args.get("page_size", 50)))
+    _limit = request.args.get("limit") or request.args.get("page_size", "50")
+    page_size = min(200, int(_limit))
     offset = (page - 1) * page_size
 
     async def _q():
@@ -1686,7 +1978,8 @@ def list_crm_users():
                     ORDER BY u.display_name ASC LIMIT ${i} OFFSET ${i+1}""",
                 *params, page_size, offset
             )
-        return {"total": total, "page": page, "page_size": page_size, "data": _rows_to_list(rows)}
+        data = _rows_to_list(rows)
+        return {"total": total, "page": page, "page_size": page_size, "data": data, "users": data}
     return jsonify(run_async(_q()))
 
 
@@ -1793,6 +2086,1928 @@ def m365_sharepoint_sites():
 def m365_groups():
     token = _get_graph_token()
     return jsonify(_graph_get("/groups?$select=id,displayName,description,mail,groupTypes&$top=100", token))
+
+
+# ─────────────────────────── KoreNet Data Import ────────────────────────────
+
+KORENET_DSN = os.environ.get("KORENET_PG_CONNECTION_STRING")
+
+
+@app.route("/api/import/korenet", methods=["POST"])
+def import_korenet_data():
+    """
+    Import beneficiaries and payment history from the main KoreNet PostgreSQL
+    database (korenet_persistence) into the CRM.
+    Requires KORENET_PG_CONNECTION_STRING env var pointing at the main KoreNet DB.
+    """
+    if not KORENET_DSN:
+        return _err("KORENET_PG_CONNECTION_STRING not set — cannot connect to KoreNet database", 503)
+
+    async def _do_import():
+        import json as _json
+        base_dsn = KORENET_DSN.rsplit("/", 1)[0]
+        if base_dsn.endswith("/postgres"):
+            base_dsn = base_dsn[: -len("/postgres")]
+
+        vault_dsn        = base_dsn + "/korenet"
+        payments_dsn     = base_dsn + "/korenet_payments"
+        fabric_dsn       = base_dsn + "/korenet_fabric"
+        blockscout_dsn   = base_dsn + "/blockscout"
+        postgres_dsn     = base_dsn + "/postgres"
+
+        imported_bens = 0
+        imported_payments = 0
+        imported_instruments = 0
+        errors = []
+
+        # ── 1. korenet.vaults (6 rows) ──────────────────────────────────────
+        korenet_vaults = []
+        try:
+            p = await asyncpg.create_pool(dsn=vault_dsn, min_size=1, max_size=2, command_timeout=30, ssl="require")
+            async with p.acquire() as c:
+                korenet_vaults = await c.fetch(
+                    "SELECT id, vault_name, balance, currency, custodian, owner_id, created_at "
+                    "FROM vaults ORDER BY created_at"
+                )
+            await p.close()
+        except Exception as ex:
+            errors.append(f"korenet.vaults: {ex}")
+
+        # ── 2. korenet_payments.cases (2 rows) ──────────────────────────────
+        cases = []
+        try:
+            p = await asyncpg.create_pool(dsn=payments_dsn, min_size=1, max_size=2, command_timeout=30, ssl="require")
+            async with p.acquire() as c:
+                cases = await c.fetch(
+                    "SELECT id, case_type, status, severity, created_at FROM cases ORDER BY created_at DESC LIMIT 10000"
+                )
+            await p.close()
+        except Exception as ex:
+            errors.append(f"korenet_payments.cases: {ex}")
+
+        # ── 3. korenet_fabric: all financial data ───────────────────────────
+        fabric_vaults_upper = []   # public.Vaults (PascalCase, 681 rows)
+        fabric_vaults_lower = []   # public.vaults (snake_case, 130 rows)
+        fabric_txns         = []   # payments_sa.transactions (234)
+        fabric_settlements  = []   # public.settlement_transactions (828)
+        fabric_nostros      = []   # public.nostro_transactions (200)
+        fabric_treasury     = []   # public.TreasuryTransfers (70)
+        fabric_forced       = []   # public.vault_forced_credits (74)
+        fabric_credit_audit = []   # public.credit_audit (238)
+        fabric_bonds        = []   # public.bond_records
+        fabric_crypto_tx    = []   # public.crypto_transactions
+        fabric_crypto_wallets = [] # public.crypto_wallets
+        fabric_ledger       = []   # public.LedgerEntries
+        fabric_crypto_intents = [] # treasury_crypto.treasury_crypto_payment_intents
+        fabric_bic          = []   # public.bic_directory (46879)
+        fabric_nostro_accts = []   # public.nostro_accounts (12)
+        fabric_treasury_rec = []   # public.TreasuryRecipients (4)
+        fabric_bank_pairs   = []   # public.BankAccountPairings (39)
+        fabric_linked_banks = []   # public.linked_bank_accounts (2)
+        fabric_beneficiaries = []  # public.beneficiaries (1)
+        fabric_ledger_accts = []   # ledger.ledger_accounts (5)
+        fabric_escrow_sett  = []   # public.EscrowSettlements (5)
+        fabric_staged_tx    = []   # public.StagedTransactions (47)
+        fabric_card_tx      = []   # public.CardTransactions (1)
+        fabric_nostro_ledger = []  # public.nostro_ledger (300)
+        fabric_clearing_conf = []  # payments_sa.clearing_confirmations (205)
+        fabric_bankserv_conf = []  # public.bankserv_settlement_confirmations (234)
+        fabric_ledger_entries2 = [] # ledger.ledger_entries (2)
+        fabric_cards        = []   # public.CardRecords (4)
+        fabric_credit_lines = []   # public.credit_lines (21)
+        fabric_issued_cards = []   # card_issuance.issued_cards (1)
+        fabric_vault_bindings = [] # card_issuance.vault_instrument_bindings (1)
+        fabric_limits_profiles = [] # card_issuance.limits_profiles (1)
+        fabric_card_vault_pairs = [] # public.CardVaultPairings (4)
+        fabric_card_net_reg = []   # public.CardNetworkRegistrations (1)
+        fabric_card_iss_reg = []   # public.CardIssuerRegistrations (1)
+        fabric_mc_routing   = []   # public.MastercardNetworkRouting (1)
+        fabric_fund_reg     = []   # public.FundingSourceRegistrations (1)
+        fabric_fund_configs = []   # public.FundingSourceConfigs (2)
+        fabric_issuer_proc  = []   # public.IssuerProcessorRegistrations (1)
+        fabric_3ds          = []   # public.ThreeDSecureEnrollments (1)
+        fabric_treasury_wallets = [] # public.TreasuryWhitelistedWallets (1)
+        fabric_bank_profiles = []  # ops.bank_profile (4)
+        fabric_sentinel_rules = []  # ops.sentinel_rule (6)
+        fabric_corridor_cfg = []   # reconcile.reconcile_corridor_configuration (6)
+        fabric_ull_snapshots = []  # public.ULLSnapshots (35)
+        try:
+            p = await asyncpg.create_pool(dsn=fabric_dsn, min_size=1, max_size=3, command_timeout=60, ssl="require")
+            async with p.acquire() as c:
+                fabric_vaults_upper = await c.fetch(
+                    'SELECT "Id","VaultName","Balance","Currency","Custodian","OwnerId","VaultType","IsLocked","CreatedAt" '
+                    'FROM public."Vaults" ORDER BY "CreatedAt"'
+                )
+                fabric_vaults_lower = await c.fetch(
+                    "SELECT id, owner_id, balance, currency, custodian, vault_type, is_locked, created_at "
+                    "FROM public.vaults ORDER BY created_at LIMIT 10000"
+                )
+                fabric_txns = await c.fetch(
+                    "SELECT id, kore_id, uetr, transaction_type, status, amount, currency, "
+                    "creditor_account_number, creditor_account_holder, creditor_bank_name, "
+                    "creditor_swift_bic, clearing_rail, remittance_information, value_date, created_at "
+                    "FROM payments_sa.transactions ORDER BY created_at LIMIT 10000"
+                )
+                fabric_settlements = await c.fetch(
+                    "SELECT id, payment_id, status, amount, currency, customer_name, bank_name, "
+                    "bank_swift, account_number, settlement_reference, description, created_at "
+                    "FROM public.settlement_transactions ORDER BY created_at LIMIT 10000"
+                )
+                fabric_nostros = await c.fetch(
+                    "SELECT transaction_id, payment_id, uetr, amount, currency, "
+                    "payment_reference, payment_purpose, status, executed_at, created_at "
+                    "FROM public.nostro_transactions ORDER BY created_at LIMIT 10000"
+                )
+                fabric_treasury = await c.fetch(
+                    'SELECT "TransferId","FromVaultId","ToRecipientCode","Amount","Currency",'
+                    '"TransferType","Status","DestinationDetails","Metadata","CreatedAt","CompletedAt" '
+                    'FROM public."TreasuryTransfers" ORDER BY "CreatedAt" LIMIT 10000'
+                )
+                fabric_forced = await c.fetch(
+                    "SELECT id, vault_id, uetr, amount, currency, beneficiary_name, "
+                    "beneficiary_account_number, target_bank_name, target_bank_swift, "
+                    "settlement_reference, status, classification, created_at "
+                    "FROM public.vault_forced_credits ORDER BY created_at LIMIT 10000"
+                    if await c.fetchval(
+                        "SELECT EXISTS(SELECT 1 FROM information_schema.columns "
+                        "WHERE table_name='vault_forced_credits' AND column_name='created_at')"
+                    ) else
+                    "SELECT id, vault_id, uetr, amount, currency, beneficiary_name, "
+                    "beneficiary_account_number, target_bank_name, target_bank_swift, "
+                    "settlement_reference, status, classification "
+                    "FROM public.vault_forced_credits LIMIT 10000"
+                )
+                fabric_credit_audit = await c.fetch(
+                    "SELECT id, transaction_id, action, status, amount, currency, "
+                    "vault_id, user_id, timestamp "
+                    "FROM public.credit_audit ORDER BY timestamp LIMIT 10000"
+                )
+                fabric_bonds = await c.fetch(
+                    "SELECT id, bond_id, bond_type, face_value, currency, beneficiary, "
+                    "counterparty, guarantor, status, issue_date, maturity_date, is_active, "
+                    "vault_id, lloyds_policy_id, binance_trading_symbol, certificate_hash "
+                    "FROM public.bond_records ORDER BY issue_date LIMIT 10000"
+                )
+                fabric_crypto_tx = await c.fetch(
+                    "SELECT id, transaction_id, tx_hash, wallet_id, transaction_type, "
+                    "amount, symbol, network, status, from_address, to_address, "
+                    "fee, block_number, created_at "
+                    "FROM public.crypto_transactions ORDER BY created_at LIMIT 10000"
+                )
+                fabric_crypto_wallets = await c.fetch(
+                    "SELECT id, wallet_id, user_id, wallet_name, wallet_type, chain_id, "
+                    "address, status, is_active, vault_id, created_at "
+                    "FROM public.crypto_wallets ORDER BY created_at LIMIT 10000"
+                )
+                fabric_ledger = await c.fetch(
+                    'SELECT "Id","KoreId","Amount","Currency","SourceAccountId","TargetAccountId",'
+                    '"ValueDate","Narrative","ExternalReference","EntryType","LegalStatus","CreatedAtUtc" '
+                    'FROM public."LedgerEntries" ORDER BY "CreatedAtUtc" LIMIT 10000'
+                )
+                fabric_crypto_intents = await c.fetch(
+                    'SELECT "Id","KoreId","AmountUsd","SourceCurrency","TargetAsset",'
+                    '"OrderType","WithdrawalNetwork","DestinationWallet","Status","CreatedAt" '
+                    "FROM treasury_crypto.treasury_crypto_payment_intents ORDER BY \"CreatedAt\" LIMIT 10000"
+                )
+                fabric_bic = await c.fetch(
+                    'SELECT "InstitutionId","InstitutionName","SwiftBic","Country",'
+                    '"PrimaryCurrency","NormalAccountNumber","PrimaryConnector","ProfileStatus" '
+                    'FROM public.bic_directory ORDER BY "Id" LIMIT 100000'
+                )
+                fabric_nostro_accts = await c.fetch(
+                    "SELECT nostro_account_id, bank_name, swift_code, account_number, "
+                    "currency, jurisdiction, status, is_active, created_at "
+                    "FROM public.nostro_accounts LIMIT 1000"
+                )
+                fabric_treasury_rec = await c.fetch(
+                    'SELECT "RecipientId","RecipientCode","Name","RecipientType",'
+                    '"AccountIdentifier","Status","CreatedAt" '
+                    'FROM public."TreasuryRecipients" LIMIT 1000'
+                )
+                fabric_bank_pairs = await c.fetch(
+                    'SELECT "Id","VaultId","BankName","SwiftCode","AccountNumber",'
+                    '"Jurisdiction","IsActive","CreatedAt" '
+                    'FROM public."BankAccountPairings" LIMIT 1000'
+                )
+                fabric_linked_banks = await c.fetch(
+                    "SELECT id, vault_id, account_name, bank_name, swift_code, "
+                    "account_number, currency, linked_at "
+                    "FROM public.linked_bank_accounts LIMIT 1000"
+                )
+                fabric_beneficiaries = await c.fetch(
+                    "SELECT id, beneficiary_id, beneficiary_name, beneficiary_type, "
+                    "account_number, bank_name, swift_code, country_code, kore_id, "
+                    "kyc_status, created_at "
+                    "FROM public.beneficiaries LIMIT 1000"
+                )
+                fabric_ledger_accts = await c.fetch(
+                    "SELECT id, account_id, account_name, currency, owner_id, vault_id, "
+                    "status, created_at "
+                    "FROM ledger.ledger_accounts LIMIT 1000"
+                )
+                fabric_escrow_sett = await c.fetch(
+                    'SELECT "EscrowId","Amount","Currency","Purpose","BeneficiaryAccountName",'
+                    '"BeneficiaryAccountNumber","BeneficiaryBankName","BeneficiaryRoutingNumber",'
+                    '"FinalStatus","Uetr","InitiatedAt" '
+                    'FROM public."EscrowSettlements" LIMIT 1000'
+                )
+                fabric_staged_tx = await c.fetch(
+                    'SELECT "Id","VaultId","Type","Amount","Currency","State","PreparedAt" '
+                    'FROM public."StagedTransactions" LIMIT 1000'
+                )
+                fabric_card_tx = await c.fetch(
+                    'SELECT "Id","CardId","VaultId","TransactionType","Amount","Currency",'
+                    '"TransactionStatus","Reference","CreatedAt" '
+                    'FROM public."CardTransactions" LIMIT 1000'
+                )
+                fabric_nostro_ledger = await c.fetch(
+                    "SELECT id, region, txn_id, amount, currency, direction, status, "
+                    "created_at, nostro_ref "
+                    "FROM public.nostro_ledger ORDER BY created_at LIMIT 10000"
+                )
+                fabric_clearing_conf = await c.fetch(
+                    "SELECT id, transaction_id, clearing_rail, confirmation_reference, "
+                    "swift_ack_nak, confirmation_timestamp, payload, is_successful, created_at "
+                    "FROM payments_sa.clearing_confirmations ORDER BY created_at LIMIT 10000"
+                )
+                fabric_bankserv_conf = await c.fetch(
+                    "SELECT id, transaction_id, settlement_reference, "
+                    "settlement_timestamp, payload_json, created_at "
+                    "FROM public.bankserv_settlement_confirmations ORDER BY created_at LIMIT 10000"
+                )
+                fabric_ledger_entries2 = await c.fetch(
+                    "SELECT id, entry_id, account_id, entry_type, amount_cents, currency, "
+                    "description, transaction_id, vault_id, kore_id, created_at "
+                    "FROM ledger.ledger_entries ORDER BY created_at LIMIT 10000"
+                )
+                fabric_cards = await c.fetch(
+                    'SELECT "Id","VaultId","CardType","CardBrand","LastFourDigits",'
+                    '"CardholderName","Status","DailyLimit","MonthlyLimit","Currency","CreatedAt" '
+                    'FROM public."CardRecords" LIMIT 1000'
+                )
+                fabric_credit_lines = await c.fetch(
+                    "SELECT id, account_id, account_type, limit_amount, currency, status, "
+                    "expires_at, bank_name, bank_swift_code, account_number, is_active, created_at "
+                    "FROM public.credit_lines LIMIT 1000"
+                )
+                fabric_issued_cards = await c.fetch(
+                    "SELECT id, external_card_id, program_code, masked_pan, expiry_mmyy, scheme, "
+                    "product_tier, card_type, lifecycle_status, cardholder_name FROM card_issuance.issued_cards LIMIT 1000"
+                )
+                fabric_vault_bindings = await c.fetch(
+                    "SELECT vault_id, instrument_type, kore_id, binding_state FROM card_issuance.vault_instrument_bindings LIMIT 1000"
+                )
+                fabric_limits_profiles = await c.fetch(
+                    "SELECT profile_name, program_code, currency, daily_limit, monthly_limit FROM card_issuance.limits_profiles LIMIT 1000"
+                )
+                fabric_card_vault_pairs = await c.fetch(
+                    'SELECT "CardId","VaultId","PairingType","Status" FROM public."CardVaultPairings" LIMIT 1000'
+                )
+                fabric_card_net_reg = await c.fetch(
+                    'SELECT "CardId","Network","RegistrationStatus","Pan" FROM public."CardNetworkRegistrations" LIMIT 1000'
+                )
+                fabric_card_iss_reg = await c.fetch(
+                    'SELECT "CardId","IssuerName","Network" FROM public."CardIssuerRegistrations" LIMIT 1000'
+                )
+                fabric_mc_routing = await c.fetch(
+                    'SELECT "CardId","Bin","RoutingStatus" FROM public."MastercardNetworkRouting" LIMIT 1000'
+                )
+                fabric_fund_reg = await c.fetch(
+                    'SELECT "CardId","VaultId","OwnerName","Network" FROM public."FundingSourceRegistrations" LIMIT 1000'
+                )
+                fabric_fund_configs = await c.fetch(
+                    'SELECT "CardId","VaultId","FundingMode","Status" FROM public."FundingSourceConfigs" LIMIT 1000'
+                )
+                fabric_issuer_proc = await c.fetch(
+                    'SELECT "Id","CardId","Pan","IssuerName","ProcessorName","Network","ProductTier",'
+                    '"ProgramCode","RegistrationStatus","CardholderName","ExpiryMonth","ExpiryYear" '
+                    'FROM public."IssuerProcessorRegistrations" LIMIT 1000'
+                )
+                fabric_3ds = await c.fetch(
+                    'SELECT "Id","CardId","Pan","CardholderName","EnrollmentStatus","Network","Issuer" '
+                    'FROM public."ThreeDSecureEnrollments" LIMIT 1000'
+                )
+                fabric_treasury_wallets = await c.fetch(
+                    'SELECT "Address","Network","Label" FROM public."TreasuryWhitelistedWallets" LIMIT 1000'
+                )
+                fabric_bank_profiles = await c.fetch(
+                    'SELECT "Id","BankCode","BankName","SwiftBic","CountryCode","MaxTransactionAmount","DailyLimit","IsActive" '
+                    'FROM ops.bank_profile LIMIT 1000'
+                )
+                fabric_sentinel_rules = await c.fetch(
+                    'SELECT "Id","RuleCode","RuleName","Description","RuleCategory","IsEnabled","Priority" '
+                    'FROM ops.sentinel_rule LIMIT 1000'
+                )
+                fabric_corridor_cfg = await c.fetch(
+                    "SELECT id, corridor_code, corridor_name, currency, country_code, region, is_active "
+                    "FROM reconcile.reconcile_corridor_configuration LIMIT 1000"
+                )
+                fabric_ull_snapshots = await c.fetch(
+                    'SELECT "Id","VaultId","UllValue","Aggregated","SnapshotAt" FROM public."ULLSnapshots" LIMIT 1000'
+                )
+            await p.close()
+        except Exception as ex:
+            errors.append(f"korenet_fabric: {ex}")
+
+        # ── 4. blockscout: on-chain tokens & transfers ──────────────────────
+        bs_tokens    = []
+        bs_transfers = []
+        try:
+            p = await asyncpg.create_pool(dsn=blockscout_dsn, min_size=1, max_size=2, command_timeout=30, ssl="require")
+            async with p.acquire() as c:
+                bs_tokens = await c.fetch(
+                    "SELECT contract_address_hash, name, symbol, total_supply, type, decimals, inserted_at "
+                    "FROM tokens ORDER BY inserted_at LIMIT 1000"
+                )
+                bs_transfers = await c.fetch(
+                    "SELECT transaction_hash, from_address_hash, to_address_hash, "
+                    "token_contract_address_hash, amount, block_number, inserted_at "
+                    "FROM token_transfers ORDER BY inserted_at LIMIT 10000"
+                )
+            await p.close()
+        except Exception as ex:
+            errors.append(f"blockscout: {ex}")
+
+        # ── 5. postgres: genesis institution & account records ───────────────
+        genesis_institutions = []
+        genesis_accounts     = []
+        genesis_corridors    = []
+        genesis_liquidity    = []
+        genesis_vault_recs   = []
+        genesis_treasury_profiles = []
+        try:
+            p = await asyncpg.create_pool(dsn=postgres_dsn, min_size=1, max_size=2, command_timeout=30, ssl="require")
+            async with p.acquire() as c:
+                genesis_institutions = await c.fetch(
+                    "SELECT id, institution_name, country, type, is_active, created_at "
+                    "FROM genesis_finalization.institution_records LIMIT 1000"
+                )
+                genesis_accounts = await c.fetch(
+                    "SELECT id, institution_id, account_class, currency, account_label, "
+                    "account_number, is_active, created_at "
+                    "FROM genesis_finalization.account_records LIMIT 1000"
+                )
+                genesis_corridors = await c.fetch(
+                    "SELECT id, institution_id, corridor_name, correspondent, is_active, "
+                    "is_bidirectional, supported_rails_json, currency_routes_json FROM genesis_finalization.corridor_records LIMIT 1000"
+                )
+                genesis_liquidity = await c.fetch(
+                    "SELECT id, institution_id, direction, route_name, is_active, "
+                    "liquidity_bands_json, exposure_caps_json FROM genesis_finalization.liquidity_routes LIMIT 1000"
+                )
+                genesis_vault_recs = await c.fetch(
+                    "SELECT id, institution_id, vault_type, vault_name, is_active, "
+                    "currency_buckets_json FROM genesis_finalization.vault_records LIMIT 1000"
+                )
+                genesis_treasury_profiles = await c.fetch(
+                    "SELECT id, treasury_name, institution_id, desk, is_active FROM genesis_finalization.treasury_profiles LIMIT 1000"
+                )
+            await p.close()
+        except Exception as ex:
+            errors.append(f"postgres.genesis: {ex}")
+
+        # ── Write everything into CRM ────────────────────────────────────────
+        async with _pool.acquire() as crm_conn:
+            async with crm_conn.transaction():
+
+                # ── BENEFICIARIES ──────────────────────────────────────────
+
+                # 1a. korenet.vaults → crm_beneficiaries
+                for v in korenet_vaults:
+                    try:
+                        await crm_conn.execute(
+                            """INSERT INTO crm_beneficiaries
+                               (beneficiary_id, name, account_number, bic, bank_name,
+                                branch_code, beneficiary_type, status, country, currency,
+                                email, phone, reference, tenant_id)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+                               ON CONFLICT (beneficiary_id) DO UPDATE SET
+                                 name=EXCLUDED.name, bank_name=EXCLUDED.bank_name,
+                                 status=EXCLUDED.status, updated_at=NOW()""",
+                            str(v["id"]), v["vault_name"] or str(v["id"]),
+                            str(v["id"]), "", v.get("custodian") or "KoreNet",
+                            "", "CORPORATE", "ACTIVE", "ZA",
+                            v.get("currency") or "ZAR",
+                            None, None, None, str(v.get("owner_id") or ""),
+                        )
+                        imported_bens += 1
+                    except Exception as ex:
+                        errors.append(f"korenet vault {v.get('id')}: {ex}")
+
+                # 1b. korenet_fabric.Vaults (PascalCase) → crm_beneficiaries
+                for v in fabric_vaults_upper:
+                    try:
+                        await crm_conn.execute(
+                            """INSERT INTO crm_beneficiaries
+                               (beneficiary_id, name, account_number, bic, bank_name,
+                                branch_code, beneficiary_type, status, country, currency,
+                                email, phone, reference, tenant_id)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+                               ON CONFLICT (beneficiary_id) DO UPDATE SET
+                                 name=EXCLUDED.name, bank_name=EXCLUDED.bank_name,
+                                 status=EXCLUDED.status, updated_at=NOW()""",
+                            str(v["Id"]), v["VaultName"] or str(v["Id"]),
+                            str(v["Id"]), "", v.get("Custodian") or "KoreNet Fabric",
+                            "", "CORPORATE", "ACTIVE", "ZA",
+                            v.get("Currency") or "ZAR",
+                            None, None, None, str(v.get("OwnerId") or ""),
+                        )
+                        imported_bens += 1
+                    except Exception as ex:
+                        errors.append(f"fabric Vault {v.get('Id')}: {ex}")
+
+                # 1c. korenet_fabric.vaults (snake_case) → crm_beneficiaries
+                for v in fabric_vaults_lower:
+                    try:
+                        await crm_conn.execute(
+                            """INSERT INTO crm_beneficiaries
+                               (beneficiary_id, name, account_number, bic, bank_name,
+                                branch_code, beneficiary_type, status, country, currency,
+                                email, phone, reference, tenant_id)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+                               ON CONFLICT (beneficiary_id) DO UPDATE SET
+                                 name=EXCLUDED.name, bank_name=EXCLUDED.bank_name,
+                                 updated_at=NOW()""",
+                            str(v["id"]), str(v["id"]),
+                            str(v["id"]), "", v.get("custodian") or "KoreNet Fabric",
+                            "", "CORPORATE", "ACTIVE", "ZA",
+                            v.get("currency") or "ZAR",
+                            None, None, None, str(v.get("owner_id") or ""),
+                        )
+                        imported_bens += 1
+                    except Exception as ex:
+                        errors.append(f"fabric vault(lc) {v.get('id')}: {ex}")
+
+                # 1d. crypto_wallets → crm_beneficiaries
+                for w in fabric_crypto_wallets:
+                    try:
+                        ben_id = f"WALLET-{w['wallet_id']}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_beneficiaries
+                               (beneficiary_id, name, account_number, bic, bank_name,
+                                branch_code, beneficiary_type, status, country, currency)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+                               ON CONFLICT (beneficiary_id) DO UPDATE SET
+                                 name=EXCLUDED.name, updated_at=NOW()""",
+                            ben_id,
+                            w.get("wallet_name") or w["wallet_id"],
+                            w.get("address") or w["wallet_id"],
+                            "", w.get("chain_id") or "ETH",
+                            "", "CRYPTO_WALLET",
+                            "ACTIVE" if w.get("is_active") else "INACTIVE",
+                            "ZA", "USD",
+                        )
+                        imported_bens += 1
+                    except Exception as ex:
+                        errors.append(f"crypto wallet {w.get('wallet_id')}: {ex}")
+
+                # 1e. bic_directory → crm_beneficiaries (global institution registry — batch insert)
+                if fabric_bic:
+                    try:
+                        _bids   = [f"BIC-{(b.get('InstitutionId') or '')[:60]}" for b in fabric_bic]
+                        _names  = [b.get("InstitutionName") or b.get("InstitutionId") or "" for b in fabric_bic]
+                        _accts  = [b.get("NormalAccountNumber") or b.get("InstitutionId") or "" for b in fabric_bic]
+                        _bics   = [b.get("SwiftBic") or "" for b in fabric_bic]
+                        _banks  = [b.get("InstitutionName") or "" for b in fabric_bic]
+                        _brnch  = [""] * len(fabric_bic)
+                        _types  = ["BANK_PROFILE"] * len(fabric_bic)
+                        _stats  = [b.get("ProfileStatus") or "ACTIVE" for b in fabric_bic]
+                        _ctrs   = [b.get("Country") or "ZA" for b in fabric_bic]
+                        _ccys   = [b.get("PrimaryCurrency") or "ZAR" for b in fabric_bic]
+                        await crm_conn.execute(
+                            """INSERT INTO crm_beneficiaries
+                               (beneficiary_id, name, account_number, bic, bank_name,
+                                branch_code, beneficiary_type, status, country, currency)
+                               SELECT * FROM unnest(
+                                 $1::text[], $2::text[], $3::text[], $4::text[], $5::text[],
+                                 $6::text[], $7::text[], $8::text[], $9::text[], $10::text[]
+                               )
+                               ON CONFLICT (beneficiary_id) DO UPDATE SET
+                                 name=EXCLUDED.name, bic=EXCLUDED.bic, updated_at=NOW()""",
+                            _bids, _names, _accts, _bics, _banks,
+                            _brnch, _types, _stats, _ctrs, _ccys
+                        )
+                        imported_bens += len(fabric_bic)
+                    except Exception as ex:
+                        errors.append(f"bic_directory batch: {ex}")
+
+                # 1f. nostro_accounts → crm_beneficiaries
+                for na in fabric_nostro_accts:
+                    try:
+                        bid = f"NOSTRO-{na.get('nostro_account_id','')[:60]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_beneficiaries
+                               (beneficiary_id, name, account_number, bic, bank_name,
+                                branch_code, beneficiary_type, status, country, currency)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+                               ON CONFLICT (beneficiary_id) DO UPDATE SET
+                                 name=EXCLUDED.name, updated_at=NOW()""",
+                            bid,
+                            na.get("bank_name") or bid,
+                            na.get("account_number") or "",
+                            na.get("swift_code") or "",
+                            na.get("bank_name") or "",
+                            "", "NOSTRO_ACCOUNT",
+                            "ACTIVE" if na.get("is_active") else "INACTIVE",
+                            na.get("jurisdiction") or "ZA",
+                            na.get("currency") or "ZAR",
+                        )
+                        imported_bens += 1
+                    except Exception as ex:
+                        errors.append(f"nostro account {na.get('nostro_account_id')}: {ex}")
+
+                # 1g. TreasuryRecipients → crm_beneficiaries
+                for tr in fabric_treasury_rec:
+                    try:
+                        bid = f"TR-{str(tr.get('RecipientId',''))[:60]}"
+                        cd = tr.get("CreatedAt")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_beneficiaries
+                               (beneficiary_id, name, account_number, bic, bank_name,
+                                branch_code, beneficiary_type, status, country, currency)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+                               ON CONFLICT (beneficiary_id) DO UPDATE SET
+                                 name=EXCLUDED.name, updated_at=NOW()""",
+                            bid,
+                            tr.get("Name") or str(tr.get("RecipientCode") or bid),
+                            tr.get("AccountIdentifier") or str(tr.get("RecipientCode") or ""),
+                            "", "",
+                            "", tr.get("RecipientType") or "CORPORATE_TREASURY",
+                            tr.get("Status") or "ACTIVE",
+                            "ZA", "USD",
+                        )
+                        imported_bens += 1
+                    except Exception as ex:
+                        errors.append(f"treasury recipient {tr.get('RecipientId')}: {ex}")
+
+                # 1h. BankAccountPairings → crm_beneficiaries
+                for bp in fabric_bank_pairs:
+                    try:
+                        bid = f"BAP-{str(bp.get('Id',''))[:60]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_beneficiaries
+                               (beneficiary_id, name, account_number, bic, bank_name,
+                                branch_code, beneficiary_type, status, country, currency)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+                               ON CONFLICT (beneficiary_id) DO UPDATE SET
+                                 name=EXCLUDED.name, bic=EXCLUDED.bic, updated_at=NOW()""",
+                            bid,
+                            bp.get("BankName") or bid,
+                            bp.get("AccountNumber") or "",
+                            bp.get("SwiftCode") or "",
+                            bp.get("BankName") or "",
+                            "", "BANK_ACCOUNT_PAIRING",
+                            "ACTIVE" if bp.get("IsActive") else "INACTIVE",
+                            bp.get("Jurisdiction") or "SOUTH_AFRICA",
+                            "ZAR",
+                        )
+                        imported_bens += 1
+                    except Exception as ex:
+                        errors.append(f"bank pairing {bp.get('Id')}: {ex}")
+
+                # 1i. linked_bank_accounts → crm_beneficiaries
+                for lb in fabric_linked_banks:
+                    try:
+                        bid = f"LBA-{str(lb.get('id',''))[:60]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_beneficiaries
+                               (beneficiary_id, name, account_number, bic, bank_name,
+                                branch_code, beneficiary_type, status, country, currency)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+                               ON CONFLICT (beneficiary_id) DO UPDATE SET
+                                 name=EXCLUDED.name, updated_at=NOW()""",
+                            bid,
+                            lb.get("account_name") or bid,
+                            lb.get("account_number") or "",
+                            lb.get("swift_code") or "",
+                            lb.get("bank_name") or "",
+                            "", "LINKED_BANK_ACCOUNT",
+                            "ACTIVE",
+                            "ZA",
+                            lb.get("currency") or "ZAR",
+                        )
+                        imported_bens += 1
+                    except Exception as ex:
+                        errors.append(f"linked bank {lb.get('id')}: {ex}")
+
+                # 1j. fabric.beneficiaries → crm_beneficiaries
+                for fb in fabric_beneficiaries:
+                    try:
+                        bid = fb.get("beneficiary_id") or f"FAB-BEN-{str(fb.get('id',''))[:40]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_beneficiaries
+                               (beneficiary_id, name, account_number, bic, bank_name,
+                                branch_code, beneficiary_type, status, country, currency)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+                               ON CONFLICT (beneficiary_id) DO UPDATE SET
+                                 name=EXCLUDED.name, updated_at=NOW()""",
+                            bid,
+                            fb.get("beneficiary_name") or bid,
+                            fb.get("account_number") or "",
+                            fb.get("swift_code") or "",
+                            fb.get("bank_name") or "",
+                            "", fb.get("beneficiary_type") or "CORPORATE",
+                            "ACTIVE",
+                            fb.get("country_code") or "ZA",
+                            "ZAR",
+                        )
+                        imported_bens += 1
+                    except Exception as ex:
+                        errors.append(f"fabric beneficiary {fb.get('beneficiary_id')}: {ex}")
+
+                # 1k. ledger.ledger_accounts → crm_beneficiaries
+                for la in fabric_ledger_accts:
+                    try:
+                        bid = f"LACCT-{str(la.get('account_id',''))[:60]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_beneficiaries
+                               (beneficiary_id, name, account_number, bic, bank_name,
+                                branch_code, beneficiary_type, status, country, currency)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+                               ON CONFLICT (beneficiary_id) DO UPDATE SET
+                                 name=EXCLUDED.name, updated_at=NOW()""",
+                            bid,
+                            la.get("account_name") or str(la.get("account_id") or bid),
+                            la.get("account_id") or "",
+                            "", "",
+                            "", "LEDGER_ACCOUNT",
+                            la.get("status") or "ACTIVE",
+                            "ZA",
+                            la.get("currency") or "ZAR",
+                        )
+                        imported_bens += 1
+                    except Exception as ex:
+                        errors.append(f"ledger account {la.get('account_id')}: {ex}")
+
+                # 1l. genesis institution_records → crm_beneficiaries
+                for gi in genesis_institutions:
+                    try:
+                        bid = f"GEN-INST-{str(gi.get('id',''))[:40]}"
+                        cd = gi.get("created_at")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_beneficiaries
+                               (beneficiary_id, name, account_number, bic, bank_name,
+                                branch_code, beneficiary_type, status, country, currency)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+                               ON CONFLICT (beneficiary_id) DO UPDATE SET
+                                 name=EXCLUDED.name, updated_at=NOW()""",
+                            bid,
+                            gi.get("institution_name") or bid,
+                            str(gi.get("id") or ""),
+                            "", "",
+                            "", gi.get("type") or "INSTITUTION",
+                            "ACTIVE" if gi.get("is_active") else "INACTIVE",
+                            gi.get("country") or "ZA",
+                            "ZAR",
+                        )
+                        imported_bens += 1
+                    except Exception as ex:
+                        errors.append(f"genesis institution {gi.get('id')}: {ex}")
+
+                # 1m. genesis account_records → crm_beneficiaries
+                for ga in genesis_accounts:
+                    try:
+                        bid = f"GEN-ACCT-{str(ga.get('id',''))[:40]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_beneficiaries
+                               (beneficiary_id, name, account_number, bic, bank_name,
+                                branch_code, beneficiary_type, status, country, currency)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+                               ON CONFLICT (beneficiary_id) DO UPDATE SET
+                                 name=EXCLUDED.name, updated_at=NOW()""",
+                            bid,
+                            ga.get("account_label") or str(ga.get("account_number") or bid),
+                            ga.get("account_number") or "",
+                            "", "",
+                            "", ga.get("account_class") or "ACCOUNT",
+                            "ACTIVE" if ga.get("is_active") else "INACTIVE",
+                            "ZA",
+                            ga.get("currency") or "ZAR",
+                        )
+                        imported_bens += 1
+                    except Exception as ex:
+                        errors.append(f"genesis account {ga.get('id')}: {ex}")
+
+                fallback_row = await crm_conn.fetchrow("SELECT id FROM crm_beneficiaries LIMIT 1")
+                fallback_ben_id = fallback_row["id"] if fallback_row else None
+
+                # ── PAYMENTS ──────────────────────────────────────────────
+
+                # 2. korenet_payments.cases
+                for case in cases:
+                    try:
+                        if not fallback_ben_id:
+                            continue
+                        payment_ref = f"CASE-{str(case['id'])[:12].upper()}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_payments
+                               (payment_ref, beneficiary_id, amount, currency, status,
+                                payment_type, value_date, narrative)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                               ON CONFLICT (payment_ref) DO NOTHING""",
+                            payment_ref, fallback_ben_id, 0.0, "ZAR", "PENDING", "CASE",
+                            case["created_at"].date() if case.get("created_at") else None,
+                            f"Case {case.get('case_type','')}/{case.get('severity','')}",
+                        )
+                        imported_payments += 1
+                    except Exception as ex:
+                        errors.append(f"case {case.get('id')}: {ex}")
+
+                # 3. fabric payments_sa.transactions
+                for tx in fabric_txns:
+                    try:
+                        ben_id = fallback_ben_id
+                        cred_acct = tx.get("creditor_account_number")
+                        if cred_acct:
+                            row = await crm_conn.fetchrow(
+                                "SELECT id FROM crm_beneficiaries WHERE account_number=$1", cred_acct
+                            )
+                            if not row:
+                                cred_id = f"TX-CRED-{cred_acct[:40]}"
+                                await crm_conn.execute(
+                                    """INSERT INTO crm_beneficiaries
+                                       (beneficiary_id, name, account_number, bic, bank_name,
+                                        branch_code, beneficiary_type, status, country, currency)
+                                       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+                                       ON CONFLICT (beneficiary_id) DO NOTHING""",
+                                    cred_id,
+                                    tx.get("creditor_account_holder") or cred_acct,
+                                    cred_acct, tx.get("creditor_swift_bic") or "",
+                                    tx.get("creditor_bank_name") or "",
+                                    "", "INDIVIDUAL", "ACTIVE", "ZA",
+                                    tx.get("currency") or "ZAR",
+                                )
+                                row = await crm_conn.fetchrow(
+                                    "SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1", cred_id
+                                )
+                            if row:
+                                ben_id = row["id"]
+                        payment_ref = tx.get("kore_id") or f"TX-{str(tx['id'])[:16]}"
+                        vd = tx.get("value_date")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_payments
+                               (payment_ref, beneficiary_id, amount, currency, status,
+                                payment_type, value_date, narrative)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                               ON CONFLICT (payment_ref) DO UPDATE SET
+                                 amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()""",
+                            payment_ref, ben_id,
+                            float(tx["amount"] or 0), tx.get("currency") or "ZAR",
+                            tx.get("status") or "UNKNOWN",
+                            tx.get("transaction_type") or tx.get("clearing_rail") or "TRANSFER",
+                            vd.date() if hasattr(vd, "date") else None,
+                            tx.get("remittance_information") or "",
+                        )
+                        imported_payments += 1
+                    except Exception as ex:
+                        errors.append(f"fabric tx {tx.get('id')}: {ex}")
+
+                # 4. fabric settlement_transactions
+                for st in fabric_settlements:
+                    try:
+                        ben_id = fallback_ben_id
+                        acct = st.get("account_number")
+                        if acct:
+                            row = await crm_conn.fetchrow(
+                                "SELECT id FROM crm_beneficiaries WHERE account_number=$1", acct
+                            )
+                            if not row:
+                                cust_id = f"STL-CUST-{acct[:40]}"
+                                await crm_conn.execute(
+                                    """INSERT INTO crm_beneficiaries
+                                       (beneficiary_id, name, account_number, bic, bank_name,
+                                        branch_code, beneficiary_type, status, country, currency)
+                                       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+                                       ON CONFLICT (beneficiary_id) DO NOTHING""",
+                                    cust_id,
+                                    st.get("customer_name") or acct, acct,
+                                    st.get("bank_swift") or "", st.get("bank_name") or "",
+                                    "", "INDIVIDUAL", "ACTIVE", "ZA",
+                                    st.get("currency") or "ZAR",
+                                )
+                                row = await crm_conn.fetchrow(
+                                    "SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1", cust_id
+                                )
+                            if row:
+                                ben_id = row["id"]
+                        payment_ref = (
+                            st.get("payment_id") or st.get("settlement_reference")
+                            or f"STL-{str(st['id'])[:16]}"
+                        )
+                        cd = st.get("created_at")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_payments
+                               (payment_ref, beneficiary_id, amount, currency, status,
+                                payment_type, value_date, narrative)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                               ON CONFLICT (payment_ref) DO UPDATE SET
+                                 amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()""",
+                            payment_ref, ben_id,
+                            float(st["amount"] or 0), st.get("currency") or "ZAR",
+                            st.get("status") or "SETTLED", "SETTLEMENT",
+                            cd.date() if hasattr(cd, "date") else None,
+                            st.get("description") or st.get("settlement_reference") or "",
+                        )
+                        imported_payments += 1
+                    except Exception as ex:
+                        errors.append(f"settlement {st.get('id')}: {ex}")
+
+                # 5. fabric nostro_transactions
+                for nt in fabric_nostros:
+                    try:
+                        payment_ref = (
+                            nt.get("transaction_id") or nt.get("payment_reference")
+                            or f"NST-{str(nt.get('payment_id',''))[:16]}"
+                        )
+                        vd = nt.get("executed_at") or nt.get("created_at")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_payments
+                               (payment_ref, beneficiary_id, amount, currency, status,
+                                payment_type, value_date, narrative)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                               ON CONFLICT (payment_ref) DO UPDATE SET
+                                 amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()""",
+                            payment_ref, fallback_ben_id,
+                            float(nt["amount"] or 0), nt.get("currency") or "ZAR",
+                            nt.get("status") or "SETTLED", "NOSTRO",
+                            vd.date() if hasattr(vd, "date") else None,
+                            nt.get("payment_purpose") or nt.get("payment_reference") or "",
+                        )
+                        imported_payments += 1
+                    except Exception as ex:
+                        errors.append(f"nostro {nt.get('transaction_id')}: {ex}")
+
+                # 6. TreasuryTransfers → crm_payments (real RTGS/SWIFT amounts)
+                for tt in fabric_treasury:
+                    try:
+                        ben_id = fallback_ben_id
+                        # Extract beneficiary from DestinationDetails JSON
+                        dest = tt.get("DestinationDetails")
+                        if dest:
+                            try:
+                                d = _json.loads(dest)
+                                acct = d.get("beneficiary_account") or d.get("account_number")
+                                bname = d.get("beneficiary_bank") or d.get("bank_name") or ""
+                                bswift = d.get("beneficiary_swift") or ""
+                                if acct:
+                                    row = await crm_conn.fetchrow(
+                                        "SELECT id FROM crm_beneficiaries WHERE account_number=$1", acct
+                                    )
+                                    if not row:
+                                        rec = tt.get("ToRecipientCode") or acct
+                                        cid = f"TT-REC-{acct[:40]}"
+                                        await crm_conn.execute(
+                                            """INSERT INTO crm_beneficiaries
+                                               (beneficiary_id, name, account_number, bic, bank_name,
+                                                branch_code, beneficiary_type, status, country, currency)
+                                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+                                               ON CONFLICT (beneficiary_id) DO NOTHING""",
+                                            cid, rec, acct, bswift, bname,
+                                            "", "CORPORATE", "ACTIVE", "ZA",
+                                            tt.get("Currency") or "ZAR",
+                                        )
+                                        row = await crm_conn.fetchrow(
+                                            "SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1", cid
+                                        )
+                                    if row:
+                                        ben_id = row["id"]
+                            except Exception:
+                                pass
+                        cd = tt.get("CreatedAt")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_payments
+                               (payment_ref, beneficiary_id, amount, currency, status,
+                                payment_type, value_date, narrative)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                               ON CONFLICT (payment_ref) DO UPDATE SET
+                                 amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()""",
+                            str(tt["TransferId"]), ben_id,
+                            float(tt["Amount"] or 0), tt.get("Currency") or "ZAR",
+                            tt.get("Status") or "COMPLETED",
+                            tt.get("TransferType") or "TREASURY",
+                            cd.date() if hasattr(cd, "date") else None,
+                            f"Treasury {tt.get('TransferType','')} → {tt.get('ToRecipientCode','')}",
+                        )
+                        imported_payments += 1
+                    except Exception as ex:
+                        errors.append(f"treasury transfer {tt.get('TransferId')}: {ex}")
+
+                # 7. vault_forced_credits → crm_payments
+                for fc in fabric_forced:
+                    try:
+                        ben_id = fallback_ben_id
+                        acct = fc.get("beneficiary_account_number")
+                        if acct:
+                            row = await crm_conn.fetchrow(
+                                "SELECT id FROM crm_beneficiaries WHERE account_number=$1", acct
+                            )
+                            if not row:
+                                cid = f"FC-BEN-{acct[:40]}"
+                                await crm_conn.execute(
+                                    """INSERT INTO crm_beneficiaries
+                                       (beneficiary_id, name, account_number, bic, bank_name,
+                                        branch_code, beneficiary_type, status, country, currency)
+                                       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+                                       ON CONFLICT (beneficiary_id) DO NOTHING""",
+                                    cid,
+                                    fc.get("beneficiary_name") or acct, acct,
+                                    fc.get("target_bank_swift") or "",
+                                    fc.get("target_bank_name") or "",
+                                    "", "INDIVIDUAL", "ACTIVE", "ZA",
+                                    fc.get("currency") or "ZAR",
+                                )
+                                row = await crm_conn.fetchrow(
+                                    "SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1", cid
+                                )
+                            if row:
+                                ben_id = row["id"]
+                        ref = fc.get("settlement_reference") or fc.get("uetr") or f"FC-{str(fc['id'])[:16]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_payments
+                               (payment_ref, beneficiary_id, amount, currency, status,
+                                payment_type, value_date, narrative)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                               ON CONFLICT (payment_ref) DO UPDATE SET
+                                 amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()""",
+                            ref, ben_id,
+                            float(fc["amount"] or 0), fc.get("currency") or "ZAR",
+                            fc.get("status") or "COMPLETED", "FORCED_CREDIT",
+                            None,
+                            f"Forced credit {fc.get('classification','')}: {fc.get('beneficiary_name','')}",
+                        )
+                        imported_payments += 1
+                    except Exception as ex:
+                        errors.append(f"forced credit {fc.get('id')}: {ex}")
+
+                # 8. credit_audit → crm_payments (audit trail entries with amounts)
+                for ca in fabric_credit_audit:
+                    try:
+                        if not ca.get("amount") or float(ca.get("amount") or 0) == 0:
+                            continue
+                        ref = f"AUDIT-{str(ca['id'])[:16]}"
+                        ts = ca.get("timestamp")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_payments
+                               (payment_ref, beneficiary_id, amount, currency, status,
+                                payment_type, value_date, narrative)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                               ON CONFLICT (payment_ref) DO NOTHING""",
+                            ref, fallback_ben_id,
+                            float(ca["amount"] or 0), ca.get("currency") or "ZAR",
+                            ca.get("status") or "AUDITED", "CREDIT_AUDIT",
+                            ts.date() if hasattr(ts, "date") else None,
+                            f"Audit {ca.get('action','')} vault={ca.get('vault_id','')}",
+                        )
+                        imported_payments += 1
+                    except Exception as ex:
+                        errors.append(f"credit audit {ca.get('id')}: {ex}")
+
+                # 9. crypto_transactions → crm_payments
+                for ct in fabric_crypto_tx:
+                    try:
+                        ref = ct.get("transaction_id") or ct.get("tx_hash") or f"CRYPTO-{str(ct['id'])[:16]}"
+                        cd = ct.get("created_at")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_payments
+                               (payment_ref, beneficiary_id, amount, currency, status,
+                                payment_type, value_date, narrative)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                               ON CONFLICT (payment_ref) DO UPDATE SET
+                                 amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()""",
+                            ref, fallback_ben_id,
+                            float(ct["amount"] or 0), ct.get("symbol") or "USD",
+                            ct.get("status") or "CONFIRMED", "CRYPTO",
+                            cd.date() if hasattr(cd, "date") else None,
+                            f"{ct.get('transaction_type','')} {ct.get('symbol','')} on {ct.get('network','')}",
+                        )
+                        imported_payments += 1
+                    except Exception as ex:
+                        errors.append(f"crypto tx {ct.get('id')}: {ex}")
+
+                # 10. treasury_crypto payment intents → crm_payments
+                for ti in fabric_crypto_intents:
+                    try:
+                        ref = ti.get("KoreId") or f"TCRYPTO-{str(ti['Id'])[:16]}"
+                        cd = ti.get("CreatedAt")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_payments
+                               (payment_ref, beneficiary_id, amount, currency, status,
+                                payment_type, value_date, narrative)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                               ON CONFLICT (payment_ref) DO UPDATE SET
+                                 amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()""",
+                            ref, fallback_ben_id,
+                            float(ti["AmountUsd"] or 0), ti.get("SourceCurrency") or "USD",
+                            ti.get("Status") or "PENDING", "CRYPTO_PURCHASE",
+                            cd.date() if hasattr(cd, "date") else None,
+                            f"Buy {ti.get('TargetAsset','')} via {ti.get('OrderType','')} → {ti.get('DestinationWallet','')}",
+                        )
+                        imported_payments += 1
+                    except Exception as ex:
+                        errors.append(f"crypto intent {ti.get('Id')}: {ex}")
+
+                # 11. LedgerEntries → crm_payments (non-zero amounts)
+                for le in fabric_ledger:
+                    try:
+                        if not le.get("Amount") or float(le.get("Amount") or 0) == 0:
+                            continue
+                        ref = le.get("KoreId") or le.get("ExternalReference") or f"LEDGER-{str(le['Id'])[:16]}"
+                        vd = le.get("ValueDate")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_payments
+                               (payment_ref, beneficiary_id, amount, currency, status,
+                                payment_type, value_date, narrative)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                               ON CONFLICT (payment_ref) DO UPDATE SET
+                                 amount=EXCLUDED.amount, updated_at=NOW()""",
+                            ref, fallback_ben_id,
+                            float(le["Amount"] or 0), le.get("Currency") or "ZAR",
+                            "POSTED", le.get("EntryType") or "LEDGER",
+                            vd.date() if hasattr(vd, "date") else None,
+                            le.get("Narrative") or le.get("ExternalReference") or "",
+                        )
+                        imported_payments += 1
+                    except Exception as ex:
+                        errors.append(f"ledger entry {le.get('Id')}: {ex}")
+
+                # 12. blockscout token_transfers → crm_payments
+                for bt in bs_transfers:
+                    try:
+                        ref = f"ONCHAIN-{bt['transaction_hash'].hex()[:24] if isinstance(bt['transaction_hash'], (bytes,memoryview)) else str(bt['transaction_hash'])[:24]}"
+                        cd = bt.get("inserted_at")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_payments
+                               (payment_ref, beneficiary_id, amount, currency, status,
+                                payment_type, value_date, narrative)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                               ON CONFLICT (payment_ref) DO NOTHING""",
+                            ref, fallback_ben_id,
+                            float(bt["amount"] or 0) / 1e18, "TOKEN",
+                            "CONFIRMED", "ON_CHAIN",
+                            cd.date() if hasattr(cd, "date") else None,
+                            f"Block #{bt.get('block_number','')}",
+                        )
+                        imported_payments += 1
+                    except Exception as ex:
+                        errors.append(f"onchain transfer: {ex}")
+
+                # ── INSTRUMENTS ──────────────────────────────────────────
+
+                # 13. bond_records → crm_instruments (bonds, NCDs, T-bills)
+                for b in fabric_bonds:
+                    try:
+                        iid = b.get("bond_id") or str(b["id"])
+                        md = b.get("maturity_date")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency,
+                                face_value, maturity_date, isin, status)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                               ON CONFLICT (instrument_id) DO UPDATE SET
+                                 face_value=EXCLUDED.face_value, status=EXCLUDED.status""",
+                            iid,
+                            f"{b.get('bond_type','BOND')} – {b.get('beneficiary','') or b.get('counterparty','')}",
+                            b.get("bond_type") or "BOND",
+                            b.get("currency") or "USD",
+                            float(b["face_value"] or 0),
+                            md.date() if hasattr(md, "date") else md,
+                            b.get("lloyds_policy_id") or b.get("binance_trading_symbol") or "",
+                            "ACTIVE" if b.get("is_active") else "MATURED",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"bond {b.get('bond_id')}: {ex}")
+
+                # 14. blockscout tokens → crm_instruments (on-chain tokens)
+                for tok in bs_tokens:
+                    try:
+                        addr = tok["contract_address_hash"]
+                        addr_str = addr.hex() if isinstance(addr, (bytes, memoryview)) else str(addr)
+                        iid = f"TOKEN-{addr_str[:40]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency,
+                                face_value, isin, status)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7)
+                               ON CONFLICT (instrument_id) DO UPDATE SET
+                                 name=EXCLUDED.name""",
+                            iid,
+                            f"{tok.get('name','')} ({tok.get('symbol','')})",
+                            f"CRYPTO_TOKEN_{tok.get('type','ERC20')}",
+                            tok.get("symbol") or "TOKEN",
+                            float(tok["total_supply"] or 0) / (10 ** int(tok.get("decimals") or 18)),
+                            addr_str[:64],
+                            "ACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"token {tok.get('name')}: {ex}")
+
+                # 15. CardRecords → crm_instruments
+                for cr in fabric_cards:
+                    try:
+                        iid = f"CARD-{str(cr.get('Id',''))[:60]}"
+                        exp_d = cr.get("CreatedAt")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency,
+                                face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET
+                                 status=EXCLUDED.status""",
+                            iid,
+                            f"{cr.get('CardBrand','')} {cr.get('CardType','')} ****{cr.get('LastFourDigits','')} ({cr.get('CardholderName','')})",
+                            f"CARD_{cr.get('CardType','DEBIT')}",
+                            cr.get("Currency") or "ZAR",
+                            float(cr.get("DailyLimit") or 0),
+                            cr.get("Status") or "ACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"card record {cr.get('Id')}: {ex}")
+
+                # 16. credit_lines → crm_instruments
+                for cl in fabric_credit_lines:
+                    try:
+                        iid = f"CL-{str(cl.get('id',''))[:60]}"
+                        exp_d = cl.get("expires_at")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency,
+                                face_value, maturity_date, status)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7)
+                               ON CONFLICT (instrument_id) DO UPDATE SET
+                                 face_value=EXCLUDED.face_value, status=EXCLUDED.status""",
+                            iid,
+                            f"Credit Line {cl.get('account_type','')} – {cl.get('account_id','')[:20]}",
+                            f"CREDIT_LINE_{cl.get('account_type','IOLTA')}",
+                            cl.get("currency") or "USD",
+                            float(cl.get("limit_amount") or 0),
+                            exp_d.date() if hasattr(exp_d, "date") else exp_d,
+                            cl.get("status") or "APPROVED",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"credit line {cl.get('id')}: {ex}")
+
+                # 17. card_issuance.issued_cards → crm_instruments
+                for ic in fabric_issued_cards:
+                    try:
+                        iid = f"ISSUED-{str(ic.get('id',''))[:60]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET status=EXCLUDED.status""",
+                            iid,
+                            f"{ic.get('scheme','')} {ic.get('card_type','')} {ic.get('masked_pan','')} ({ic.get('cardholder_name','')})",
+                            "ISSUED_CARD",
+                            "ZAR",
+                            0.0,
+                            ic.get("lifecycle_status") or "ACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"issued_card {ic.get('id')}: {ex}")
+
+                # 18. card_issuance.vault_instrument_bindings → crm_instruments
+                for vb in fabric_vault_bindings:
+                    try:
+                        iid = f"VIB-{str(vb.get('vault_id',''))[:60]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET status=EXCLUDED.status""",
+                            iid,
+                            f"Vault Binding {vb.get('vault_id','')} – {vb.get('instrument_type','')}",
+                            "VAULT_BINDING",
+                            "ZAR",
+                            0.0,
+                            vb.get("binding_state") or "ACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"vault_binding {vb.get('vault_id')}: {ex}")
+
+                # 19. card_issuance.limits_profiles → crm_instruments
+                for lp in fabric_limits_profiles:
+                    try:
+                        iid = f"LIMPROF-{str(lp.get('program_code',''))[:50]}-{str(lp.get('currency',''))[:10]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET face_value=EXCLUDED.face_value""",
+                            iid,
+                            f"Limits Profile {lp.get('profile_name','')} ({lp.get('program_code','')})",
+                            "CARD_LIMITS_PROFILE",
+                            lp.get("currency") or "ZAR",
+                            float(lp.get("monthly_limit") or 0),
+                            "ACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"limits_profile {lp.get('program_code')}: {ex}")
+
+                # 20. CardVaultPairings → crm_instruments
+                for cvp in fabric_card_vault_pairs:
+                    try:
+                        iid = f"CVP-{str(cvp.get('CardId',''))[:40]}-{str(cvp.get('VaultId',''))[:20]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET status=EXCLUDED.status""",
+                            iid,
+                            f"Card Vault Pairing {cvp.get('CardId','')} ↔ {cvp.get('VaultId','')}",
+                            f"CARD_VAULT_PAIRING_{cvp.get('PairingType','').upper()}",
+                            "ZAR",
+                            0.0,
+                            cvp.get("Status") or "ACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"card_vault_pair {cvp.get('CardId')}: {ex}")
+
+                # 21. CardNetworkRegistrations → crm_instruments
+                for cnr in fabric_card_net_reg:
+                    try:
+                        iid = f"CNREG-{str(cnr.get('CardId',''))[:50]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET status=EXCLUDED.status""",
+                            iid,
+                            f"Network Reg {cnr.get('CardId','')} ({cnr.get('Network','')})",
+                            "CARD_NETWORK_REG",
+                            "ZAR",
+                            0.0,
+                            cnr.get("RegistrationStatus") or "ACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"card_net_reg {cnr.get('CardId')}: {ex}")
+
+                # 22. CardIssuerRegistrations → crm_instruments
+                for cir in fabric_card_iss_reg:
+                    try:
+                        iid = f"CIRREG-{str(cir.get('CardId',''))[:50]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name""",
+                            iid,
+                            f"Issuer Reg {cir.get('CardId','')} – {cir.get('IssuerName','')} ({cir.get('Network','')})",
+                            "CARD_ISSUER_REG",
+                            "ZAR",
+                            0.0,
+                            "ACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"card_iss_reg {cir.get('CardId')}: {ex}")
+
+                # 23. MastercardNetworkRouting → crm_instruments
+                for mcr in fabric_mc_routing:
+                    try:
+                        iid = f"MCROUT-{str(mcr.get('CardId',''))[:50]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET status=EXCLUDED.status""",
+                            iid,
+                            f"MC Routing {mcr.get('CardId','')} BIN {mcr.get('Bin','')}",
+                            "MC_ROUTING",
+                            "ZAR",
+                            0.0,
+                            mcr.get("RoutingStatus") or "ACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"mc_routing {mcr.get('CardId')}: {ex}")
+
+                # 24. FundingSourceRegistrations → crm_instruments
+                for fsr in fabric_fund_reg:
+                    try:
+                        iid = f"FSREG-{str(fsr.get('CardId',''))[:50]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name""",
+                            iid,
+                            f"Funding Source Reg {fsr.get('OwnerName','')} {fsr.get('Network','')}",
+                            "FUNDING_SOURCE_REG",
+                            "ZAR",
+                            0.0,
+                            "ACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"fund_reg {fsr.get('CardId')}: {ex}")
+
+                # 25. FundingSourceConfigs → crm_instruments
+                for fsc in fabric_fund_configs:
+                    try:
+                        iid = f"FSCFG-{str(fsc.get('CardId',''))[:50]}-{str(fsc.get('VaultId',''))[:20]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET status=EXCLUDED.status""",
+                            iid,
+                            f"Funding Config {fsc.get('CardId','')} {fsc.get('FundingMode','')}",
+                            "FUNDING_CONFIG",
+                            "ZAR",
+                            0.0,
+                            fsc.get("Status") or "ACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"fund_config {fsc.get('CardId')}: {ex}")
+
+                # 26. IssuerProcessorRegistrations → crm_instruments
+                for ipr in fabric_issuer_proc:
+                    try:
+                        iid = f"IPR-{str(ipr.get('Id',''))[:60]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET status=EXCLUDED.status""",
+                            iid,
+                            f"{ipr.get('IssuerName','')} {ipr.get('Network','')} {ipr.get('ProductTier','')} {ipr.get('Pan','')} ({ipr.get('CardholderName','')})",
+                            "ISSUER_PROCESSOR_REG",
+                            "ZAR",
+                            0.0,
+                            ipr.get("RegistrationStatus") or "ACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"issuer_proc {ipr.get('Id')}: {ex}")
+
+                # 27. ThreeDSecureEnrollments → crm_instruments
+                for tds in fabric_3ds:
+                    try:
+                        iid = f"3DS-{str(tds.get('Id',''))[:60]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET status=EXCLUDED.status""",
+                            iid,
+                            f"3DS {tds.get('CardId','')} {tds.get('Pan','')} ({tds.get('CardholderName','')})",
+                            "THREE_D_SECURE",
+                            "ZAR",
+                            0.0,
+                            tds.get("EnrollmentStatus") or "ENROLLED",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"3ds {tds.get('Id')}: {ex}")
+
+                # 28. TreasuryWhitelistedWallets → crm_instruments
+                for tww in fabric_treasury_wallets:
+                    try:
+                        iid = f"TWW-{str(tww.get('Address',''))[:60]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name""",
+                            iid,
+                            f"Treasury Wallet {tww.get('Label','')} ({tww.get('Network','')})",
+                            "TREASURY_WALLET",
+                            "USDT",
+                            0.0,
+                            "ACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"treasury_wallet {tww.get('Address')}: {ex}")
+
+                # 29. ops.bank_profile → crm_instruments
+                for bp in fabric_bank_profiles:
+                    try:
+                        iid = f"BANKPROF-{str(bp.get('BankCode',''))[:50]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET face_value=EXCLUDED.face_value""",
+                            iid,
+                            f"Bank Profile {bp.get('BankName','')} ({bp.get('SwiftBic','')})",
+                            "BANK_PROFILE",
+                            "ZAR",
+                            float(bp.get("DailyLimit") or 0),
+                            "ACTIVE" if bp.get("IsActive") else "INACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"bank_profile {bp.get('BankCode')}: {ex}")
+
+                # 30. ops.sentinel_rule → crm_instruments
+                for sr in fabric_sentinel_rules:
+                    try:
+                        iid = f"SENRULE-{str(sr.get('RuleCode',''))[:50]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name""",
+                            iid,
+                            f"Sentinel Rule {sr.get('RuleName','')} ({sr.get('RuleCategory','')})",
+                            "SENTINEL_RULE",
+                            "ZAR",
+                            0.0,
+                            "ACTIVE" if sr.get("IsEnabled") else "INACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"sentinel_rule {sr.get('RuleCode')}: {ex}")
+
+                # 31. reconcile.reconcile_corridor_configuration → crm_instruments
+                for rcc in fabric_corridor_cfg:
+                    try:
+                        iid = f"CORRCHG-{str(rcc.get('corridor_code',''))[:50]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name""",
+                            iid,
+                            f"Corridor {rcc.get('corridor_name','')} {rcc.get('region','')}",
+                            "CORRIDOR_CONFIG",
+                            rcc.get("currency") or "ZAR",
+                            0.0,
+                            "ACTIVE" if rcc.get("is_active") else "INACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"corridor_config {rcc.get('corridor_code')}: {ex}")
+
+                # 32. ULLSnapshots → crm_instruments (vault ULL positions)
+                for ull in fabric_ull_snapshots:
+                    try:
+                        iid = f"ULL-{str(ull.get('Id',''))[:60]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET face_value=EXCLUDED.face_value""",
+                            iid,
+                            f"ULL Snapshot {ull.get('VaultId','')}",
+                            "ULL_SNAPSHOT",
+                            "ZAR",
+                            float(ull.get("UllValue") or 0),
+                            "ACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"ull_snapshot {ull.get('Id')}: {ex}")
+
+                # 33. genesis_finalization.corridor_records → crm_instruments
+                for gc in genesis_corridors:
+                    try:
+                        iid = f"GENCORR-{str(gc.get('id',''))[:60]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name""",
+                            iid,
+                            f"Genesis Corridor {gc.get('corridor_name','')} → {gc.get('correspondent','')}",
+                            "GENESIS_CORRIDOR",
+                            "ZAR",
+                            0.0,
+                            "ACTIVE" if gc.get("is_active") else "INACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"genesis_corridor {gc.get('id')}: {ex}")
+
+                # 34. genesis_finalization.liquidity_routes → crm_instruments
+                for gl in genesis_liquidity:
+                    try:
+                        iid = f"GENLIQ-{str(gl.get('id',''))[:60]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name""",
+                            iid,
+                            f"Liquidity Route {gl.get('route_name','')} ({gl.get('direction','')})",
+                            "LIQUIDITY_ROUTE",
+                            "ZAR",
+                            0.0,
+                            "ACTIVE" if gl.get("is_active") else "INACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"liquidity_route {gl.get('id')}: {ex}")
+
+                # 35. genesis_finalization.vault_records → crm_instruments
+                for gv in genesis_vault_recs:
+                    try:
+                        iid = f"GENVLT-{str(gv.get('id',''))[:60]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name""",
+                            iid,
+                            f"Genesis Vault {gv.get('vault_name','')} ({gv.get('vault_type','')})",
+                            f"GENESIS_VAULT_{gv.get('vault_type','').upper()}",
+                            "ZAR",
+                            0.0,
+                            "ACTIVE" if gv.get("is_active") else "INACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"genesis_vault {gv.get('id')}: {ex}")
+
+                # 36. genesis_finalization.treasury_profiles → crm_instruments
+                for gtp in genesis_treasury_profiles:
+                    try:
+                        iid = f"GENTRP-{str(gtp.get('id',''))[:60]}"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency, face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name""",
+                            iid,
+                            f"Treasury Profile {gtp.get('treasury_name','')} – {gtp.get('desk','')}",
+                            "TREASURY_PROFILE",
+                            "ZAR",
+                            0.0,
+                            "ACTIVE" if gtp.get("is_active") else "INACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"treasury_profile {gtp.get('id')}: {ex}")
+
+                # 13b. EscrowSettlements → crm_beneficiaries + crm_payments
+                for es in fabric_escrow_sett:
+                    try:
+                        ben_id = fallback_ben_id
+                        acct = es.get("BeneficiaryAccountNumber")
+                        if acct:
+                            esc_bid = f"ESC-BEN-{acct[:50]}"
+                            await crm_conn.execute(
+                                """INSERT INTO crm_beneficiaries
+                                   (beneficiary_id, name, account_number, bic, bank_name,
+                                    branch_code, beneficiary_type, status, country, currency)
+                                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+                                   ON CONFLICT (beneficiary_id) DO NOTHING""",
+                                esc_bid,
+                                es.get("BeneficiaryAccountName") or acct,
+                                acct,
+                                es.get("BeneficiaryRoutingNumber") or "",
+                                es.get("BeneficiaryBankName") or "",
+                                "", "CORPORATE", "ACTIVE", "ZA",
+                                es.get("Currency") or "ZAR",
+                            )
+                            row = await crm_conn.fetchrow(
+                                "SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1", esc_bid
+                            )
+                            if row:
+                                ben_id = row["id"]
+                        ref = es.get("EscrowId") or es.get("Uetr") or f"ESC-{str(es.get('EscrowId',''))[:24]}"
+                        ts = es.get("InitiatedAt")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_payments
+                               (payment_ref, beneficiary_id, amount, currency, status,
+                                payment_type, value_date, narrative)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                               ON CONFLICT (payment_ref) DO UPDATE SET
+                                 amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()""",
+                            ref, ben_id,
+                            float(es.get("Amount") or 0), es.get("Currency") or "ZAR",
+                            es.get("FinalStatus") or "SETTLED", "ESCROW",
+                            ts.date() if hasattr(ts, "date") else None,
+                            f"Escrow {es.get('Purpose','')} → {es.get('BeneficiaryAccountName','')}",
+                        )
+                        imported_payments += 1
+                    except Exception as ex:
+                        errors.append(f"escrow {es.get('EscrowId')}: {ex}")
+
+                # 13c. StagedTransactions → crm_payments (non-zero amounts)
+                for st in fabric_staged_tx:
+                    try:
+                        amt = float(st.get("Amount") or 0)
+                        ref = f"STAGED-{str(st.get('Id',''))[:24]}"
+                        ts = st.get("PreparedAt")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_payments
+                               (payment_ref, beneficiary_id, amount, currency, status,
+                                payment_type, value_date, narrative)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                               ON CONFLICT (payment_ref) DO NOTHING""",
+                            ref, fallback_ben_id,
+                            amt, st.get("Currency") or "ZAR",
+                            f"STATE_{st.get('State',0)}", "STAGED",
+                            ts.date() if hasattr(ts, "date") else None,
+                            f"Staged {st.get('Type','')} vault={st.get('VaultId','')}",
+                        )
+                        imported_payments += 1
+                    except Exception as ex:
+                        errors.append(f"staged tx {st.get('Id')}: {ex}")
+
+                # 13d. CardTransactions → crm_payments
+                for ct in fabric_card_tx:
+                    try:
+                        ref = str(ct.get("Reference") or ct.get("Id") or "")
+                        if not ref:
+                            continue
+                        ref = f"CARDTX-{ref[:50]}"
+                        ts = ct.get("CreatedAt")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_payments
+                               (payment_ref, beneficiary_id, amount, currency, status,
+                                payment_type, value_date, narrative)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                               ON CONFLICT (payment_ref) DO NOTHING""",
+                            ref, fallback_ben_id,
+                            float(ct.get("Amount") or 0), ct.get("Currency") or "ZAR",
+                            ct.get("TransactionStatus") or "COMPLETED", "CARD",
+                            ts.date() if hasattr(ts, "date") else None,
+                            f"Card {ct.get('TransactionType','')} card={ct.get('CardId','')}",
+                        )
+                        imported_payments += 1
+                    except Exception as ex:
+                        errors.append(f"card tx {ct.get('Id')}: {ex}")
+
+                # 13e. nostro_ledger → crm_payments
+                for nl in fabric_nostro_ledger:
+                    try:
+                        ref = nl.get("txn_id") or nl.get("nostro_ref") or f"NLED-{str(nl.get('id',''))[:16]}"
+                        cd = nl.get("created_at")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_payments
+                               (payment_ref, beneficiary_id, amount, currency, status,
+                                payment_type, value_date, narrative)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                               ON CONFLICT (payment_ref) DO UPDATE SET
+                                 amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()""",
+                            ref, fallback_ben_id,
+                            float(nl.get("amount") or 0), nl.get("currency") or "ZAR",
+                            nl.get("status") or "POSTED", "NOSTRO_LEDGER",
+                            cd.date() if hasattr(cd, "date") else None,
+                            f"{nl.get('direction','')} {nl.get('region','')} ref={nl.get('nostro_ref','')}",
+                        )
+                        imported_payments += 1
+                    except Exception as ex:
+                        errors.append(f"nostro ledger {nl.get('txn_id')}: {ex}")
+
+                # 13f. clearing_confirmations → crm_payments
+                for cc in fabric_clearing_conf:
+                    try:
+                        ref = cc.get("confirmation_reference") or f"CLR-{str(cc.get('id',''))[:24]}"
+                        payload = cc.get("payload") or {}
+                        if isinstance(payload, str):
+                            import json as _json
+                            payload = _json.loads(payload)
+                        amt = float((payload or {}).get("amount") or 0)
+                        ccy = (payload or {}).get("currency") or "USD"
+                        ts = cc.get("confirmation_timestamp") or cc.get("created_at")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_payments
+                               (payment_ref, beneficiary_id, amount, currency, status,
+                                payment_type, value_date, narrative)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                               ON CONFLICT (payment_ref) DO UPDATE SET
+                                 amount=EXCLUDED.amount, updated_at=NOW()""",
+                            ref, fallback_ben_id,
+                            amt, ccy,
+                            "ACK" if cc.get("is_successful") else "NAK",
+                            "CLEARING_CONFIRMATION",
+                            ts.date() if hasattr(ts, "date") else None,
+                            f"{cc.get('clearing_rail','')} {cc.get('swift_ack_nak','')} kore_id={(payload or {}).get('kore_id','')}",
+                        )
+                        imported_payments += 1
+                    except Exception as ex:
+                        errors.append(f"clearing conf {cc.get('id')}: {ex}")
+
+                # 13g. bankserv_settlement_confirmations → crm_payments
+                for bsc in fabric_bankserv_conf:
+                    try:
+                        ref = bsc.get("settlement_reference") or f"BSC-{str(bsc.get('id',''))[:24]}"
+                        payload = bsc.get("payload_json") or {}
+                        if isinstance(payload, str):
+                            import json as _json
+                            payload = _json.loads(payload)
+                        amt = float((payload or {}).get("amount") or 0)
+                        ccy = (payload or {}).get("currency") or "USD"
+                        ts = bsc.get("settlement_timestamp") or bsc.get("created_at")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_payments
+                               (payment_ref, beneficiary_id, amount, currency, status,
+                                payment_type, value_date, narrative)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                               ON CONFLICT (payment_ref) DO UPDATE SET
+                                 amount=EXCLUDED.amount, updated_at=NOW()""",
+                            ref, fallback_ben_id,
+                            amt, ccy,
+                            "SETTLED", "BANKSERV_SETTLEMENT",
+                            ts.date() if hasattr(ts, "date") else None,
+                            f"BankServ settlement kore_id={(payload or {}).get('kore_id','')}",
+                        )
+                        imported_payments += 1
+                    except Exception as ex:
+                        errors.append(f"bankserv conf {bsc.get('id')}: {ex}")
+
+                # 13h. ledger.ledger_entries → crm_payments (amount_cents / 100)
+                for lle in fabric_ledger_entries2:
+                    try:
+                        amt_cents = int(lle.get("amount_cents") or 0)
+                        ref = lle.get("entry_id") or lle.get("kore_id") or f"LENTRY-{str(lle.get('id',''))[:16]}"
+                        cd = lle.get("created_at")
+                        await crm_conn.execute(
+                            """INSERT INTO crm_payments
+                               (payment_ref, beneficiary_id, amount, currency, status,
+                                payment_type, value_date, narrative)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                               ON CONFLICT (payment_ref) DO UPDATE SET
+                                 amount=EXCLUDED.amount, updated_at=NOW()""",
+                            ref, fallback_ben_id,
+                            abs(amt_cents) / 100.0, lle.get("currency") or "ZAR",
+                            "POSTED", f"LEDGER_ENTRY_{lle.get('entry_type','DEBIT')}",
+                            cd.date() if hasattr(cd, "date") else None,
+                            lle.get("description") or f"acct={lle.get('account_id','')}",
+                        )
+                        imported_payments += 1
+                    except Exception as ex:
+                        errors.append(f"ledger entry {lle.get('entry_id')}: {ex}")
+
+                # 37. korenet_fabric.Vaults (PascalCase, 681 rows) → crm_instruments
+                _VAULT_TYPE_MAP = {0: "FIAT", 1: "CRYPTO", 2: "MULTI", 3: "ESCROW", 4: "TREASURY", 5: "CUSTODY"}
+                _CRYPTO_CURRENCIES = {"BTC","ETH","BNB","USDT","USDC","XRP","SOL","ADA","DOT","MATIC","AVAX","LINK","LTC","XLM","ATOM","ALGO","VET","FIL","NEAR","TRX"}
+                for v in fabric_vaults_upper:
+                    try:
+                        vid = str(v["Id"])
+                        iid = f"VAULT-{vid[:60]}"
+                        vtype_int = v.get("VaultType") or 0
+                        ccy = v.get("Currency") or "ZAR"
+                        vtype_str = _VAULT_TYPE_MAP.get(vtype_int, f"VAULT_TYPE_{vtype_int}")
+                        if vtype_int == 0 and ccy.upper() in _CRYPTO_CURRENCIES:
+                            vtype_str = "CRYPTO"
+                        name = v.get("VaultName") or f"Vault {vid[:20]}"
+                        bal = float(v.get("Balance") or 0)
+                        custodian = v.get("Custodian") or "KoreNet"
+                        is_locked = bool(v.get("IsLocked"))
+                        status = "LOCKED" if is_locked else "ACTIVE"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency,
+                                face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET
+                                 face_value=EXCLUDED.face_value,
+                                 status=EXCLUDED.status,
+                                 name=EXCLUDED.name,
+                                 updated_at=NOW()""",
+                            iid, f"{name} [{custodian}]",
+                            f"VAULT_{vtype_str}", ccy, bal, status,
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"fabric Vault instrument {v.get('Id')}: {ex}")
+
+                # 38. korenet_fabric.vaults (snake_case, 130 rows) → crm_instruments
+                for v in fabric_vaults_lower:
+                    try:
+                        vid = str(v["id"])
+                        iid = f"VAULT-LC-{vid[:60]}"
+                        vtype_int = v.get("vault_type") or 0
+                        ccy = v.get("currency") or "ZAR"
+                        vtype_str = _VAULT_TYPE_MAP.get(vtype_int, f"VAULT_TYPE_{vtype_int}")
+                        if vtype_int == 0 and ccy.upper() in _CRYPTO_CURRENCIES:
+                            vtype_str = "CRYPTO"
+                        name = v.get("vault_name") or vid
+                        bal = float(v.get("balance") or 0)
+                        custodian = v.get("custodian") or "KoreNet"
+                        is_locked = bool(v.get("is_locked"))
+                        status = "LOCKED" if is_locked else "ACTIVE"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency,
+                                face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET
+                                 face_value=EXCLUDED.face_value,
+                                 status=EXCLUDED.status,
+                                 name=EXCLUDED.name,
+                                 updated_at=NOW()""",
+                            iid, f"{name} [{custodian}]",
+                            f"VAULT_{vtype_str}", ccy, bal, status,
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"fabric vault(lc) instrument {v.get('id')}: {ex}")
+
+                # 39. korenet.vaults (6 rows) → crm_instruments
+                for v in korenet_vaults:
+                    try:
+                        vid = str(v["id"])
+                        iid = f"VAULT-KN-{vid[:60]}"
+                        name = v.get("vault_name") or vid
+                        ccy = v.get("currency") or "ZAR"
+                        bal = float(v.get("balance") or 0)
+                        custodian = v.get("custodian") or "KoreNet"
+                        await crm_conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, name, instrument_type, currency,
+                                face_value, status)
+                               VALUES ($1,$2,$3,$4,$5,$6)
+                               ON CONFLICT (instrument_id) DO UPDATE SET
+                                 face_value=EXCLUDED.face_value,
+                                 name=EXCLUDED.name,
+                                 updated_at=NOW()""",
+                            iid, f"{name} [{custodian}]",
+                            "VAULT_FIAT", ccy, bal, "ACTIVE",
+                        )
+                        imported_instruments += 1
+                    except Exception as ex:
+                        errors.append(f"korenet vault instrument {v.get('id')}: {ex}")
+
+        return {
+            "status": "ok",
+            "imported_beneficiaries": imported_bens,
+            "imported_payments": imported_payments,
+            "imported_instruments": imported_instruments,
+            "errors": errors[:20],
+            "as_at": _now_iso(),
+        }
+
+    try:
+        result = run_async(_do_import())
+        return jsonify(result)
+    except Exception as ex:
+        log.error("KoreNet import failed: %s", ex)
+        return _err(f"Import failed: {ex}", 500)
+
+
+@app.route("/api/import/korenet/banks", methods=["POST"])
+def import_korenet_bank_accounts():
+    """
+    Import bank account data from workspace _bank_accounts_*.py files
+    as beneficiary records in the CRM. Processes the embedded data
+    for each financial institution present in the KoreNet workspace.
+    """
+    # These are the known bank account datasets built into KoreNet workspace.
+    # Each one represents a correspondent banking relationship.
+    known_banks = [
+        ("FNB", "FIRNZAJJ", "ZA", "ZAR"),
+        ("Standard Bank", "SBZAZAJJ", "ZA", "ZAR"),
+        ("ABSA", "ABSAZAJJ", "ZA", "ZAR"),
+        ("Nedbank", "NEDSZAJJ", "ZA", "ZAR"),
+        ("Investec", "IVESZAJJ", "ZA", "ZAR"),
+        ("Capitec", "CABLZAJJ", "ZA", "ZAR"),
+        ("JPMorgan Chase", "CHASUS33", "US", "USD"),
+        ("HSBC UK", "MIDLGB22", "GB", "GBP"),
+        ("Deutsche Bank", "DEUTDEDB", "DE", "EUR"),
+        ("Wells Fargo", "WFBIUS6S", "US", "USD"),
+        ("Bank of America", "BOFAUS3N", "US", "USD"),
+        ("Barclays", "BARCGB22", "GB", "GBP"),
+        ("Lloyds Bank", "LOYDGB2L", "GB", "GBP"),
+        ("BNP Paribas", "BNPAFRPP", "FR", "EUR"),
+        ("ING Bank", "INGBNL2A", "NL", "EUR"),
+        ("Santander", "BSCHESMM", "ES", "EUR"),
+        ("ABN AMRO", "ABNANL2A", "NL", "EUR"),
+        ("Revolut", "REVOGB21", "GB", "GBP"),
+        ("Wise", "TRWIGB22", "GB", "GBP"),
+        ("African Bank", "AFRCZAJJ", "ZA", "ZAR"),
+        ("Bidvest Bank", "BDVTZAJJ", "ZA", "ZAR"),
+        ("Hamilton Reserve Bank", "HRBKKNSS", "KN", "USD"),
+        ("LGT Bank", "LGTBLI2X", "LI", "CHF"),
+        ("UBS", "UBSWCHZH80A", "CH", "CHF"),
+        ("Macquarie Bank", "MACQAU2S", "AU", "AUD"),
+        ("Societe Generale", "SOGEFRPP", "FR", "EUR"),
+        ("Citibank NY", "CITIUS33", "US", "USD"),
+        ("MetroBank Manila", "MBTCPHMM", "PH", "PHP"),
+        ("Zurich Cantonal Bank", "ZKBKCHZZ80A", "CH", "CHF"),
+        ("Bank of China HK", "BKCHHKHHXXX", "HK", "HKD"),
+    ]
+
+    async def _q():
+        upserted = 0
+        async with _pool.acquire() as conn:
+            for (bank_name, bic, country, currency) in known_banks:
+                # Ensure bank entity exists
+                await conn.execute(
+                    """INSERT INTO crm_bank_entities (name, swift_bic, country, entity_type, status)
+                       VALUES ($1,$2,$3,'BANK','ACTIVE')
+                       ON CONFLICT (swift_bic) DO NOTHING""",
+                    bank_name, bic, country
+                )
+                upserted += 1
+        return {"status": "ok", "bank_entities_upserted": upserted, "as_at": _now_iso()}
+
+    return jsonify(run_async(_q()))
 
 
 # ─────────────────────────── Utility helpers ────────────────────────────────

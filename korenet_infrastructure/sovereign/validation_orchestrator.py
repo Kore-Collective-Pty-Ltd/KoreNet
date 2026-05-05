@@ -1,4 +1,4 @@
-"""
+﻿"""
 KoreNet Validation Orchestrator — Sovereign Payment Data Validation
 
 Validates payment data structures across all KoreNet rails:
@@ -49,9 +49,18 @@ IBAN_MAX_LEN = 34
 
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
-except ImportError:
-    def _eb_publish(topic: str, payload: dict) -> None:
-        pass
+except ImportError as _eb_import_err:
+    logger.critical(
+        "FAIL-GATE [validation_orchestrator]: event_bus_singleton import failed -- "
+        "events will NOT be published. Error: %s",
+        _eb_import_err,
+    )
+
+    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
+        logger.error(
+            "FAIL-GATE [validation_orchestrator]: _eb_publish dropped topic=%s (event_bus_singleton unavailable)",
+            topic,
+        )
 
 
 @dataclass
