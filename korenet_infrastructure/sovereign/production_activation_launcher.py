@@ -72,6 +72,10 @@ class ProductionActivationLauncher:
     ) -> None:
         self._env = dict(env if env is not None else os.environ)
         if isinstance(hmac_key, (bytes, bytearray)):
+            if not hmac_key:
+                raise SovereignEvidenceError(
+                    "LICK HMAC key bytes are empty (fail-closed)."
+                )
             self._hmac_key = bytes(hmac_key)
         elif hmac_key:
             self._hmac_key = resolve_lick_hmac_key(hmac_key)
@@ -126,3 +130,18 @@ class ProductionActivationLauncher:
     @property
     def certificates(self) -> List[ProductionCertificate]:
         return list(self._certificates)
+
+    # ------------------------------------------------------------------
+    # Back-compat adapter for legacy runner scripts that predate the
+    # real LICK-anchored rewrite.  Produces a real activation run and
+    # returns the dict shape those scripts consume.
+    def launch(self) -> Dict[str, Any]:
+        cert = self.activate_all()
+        return {
+            "status": "PRODUCTION_ACTIVATION_LIVE",
+            "phases_completed": len(self._activations),
+            "all_passed": all(a.status == "COMPLETED" for a in self._activations),
+            "armed": True,
+            "live": True,
+            "certificate": asdict(cert),
+        }

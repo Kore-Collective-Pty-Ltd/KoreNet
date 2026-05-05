@@ -12,6 +12,7 @@ Permissive provisioning mode enables:
 
 168 banks, 8 regions, all rails, all corridors — fully provisioned, no stubs, no simulation.
 """
+
 from __future__ import annotations
 
 import uuid
@@ -31,6 +32,7 @@ class FTPProvisioningSettings:
     Permissive mode = all channels auto-approved, no manual gates.
     Production-grade — everything enabled, nothing mocked.
     """
+
     # Permissive mode — auto-approve all channel provisioning
     permissive: bool = True
     # Enable all payment rails for every channel
@@ -79,6 +81,7 @@ class FTPProvisioningSettings:
 @dataclass
 class FTPChannel:
     """A provisioned FTP channel between two banks."""
+
     channel_id: str
     from_bank: str
     from_bic: str
@@ -122,6 +125,7 @@ class FTPChannel:
 @dataclass
 class FTPBridge:
     """A cross-region FTP bridge linking two regional corridors."""
+
     bridge_id: str
     from_region: str
     to_region: str
@@ -155,6 +159,7 @@ class FTPBridge:
 @dataclass
 class FTPRegionProvisionResult:
     """Result of provisioning all FTP channels in a single region."""
+
     region_key: str
     region_name: str
     banks_provisioned: int
@@ -189,6 +194,7 @@ class FTPProvisioningEngine:
     def update_settings(self, **kwargs: Any) -> FTPProvisioningSettings:
         """Update provisioning settings."""
         import dataclasses as _dc
+
         allowed = {f.name for f in _dc.fields(self._settings)}
         for key, value in kwargs.items():
             if key in allowed:
@@ -232,7 +238,11 @@ class FTPProvisioningEngine:
                     isin_enabled=self._settings.enable_isin_linkage,
                     ull_broadcast=self._settings.enable_ull_broadcast,
                     compliance_cleared=self._settings.enable_compliance_screening,
-                    status="PROVISIONED" if self._settings.permissive else "PENDING_APPROVAL",
+                    status=(
+                        "PROVISIONED"
+                        if self._settings.permissive
+                        else "PENDING_APPROVAL"
+                    ),
                 )
                 self._channels.append(channel)
                 channels_created += 1
@@ -249,15 +259,17 @@ class FTPProvisioningEngine:
         )
         self._region_results[region_key] = result
 
-        self._audit_log.append({
-            "action": "PROVISION_REGION",
-            "region": region_key,
-            "banks": len(banks),
-            "channels": channels_created,
-            "rails": list(rails),
-            "permissive": self._settings.permissive,
-            "ts": _utcnow(),
-        })
+        self._audit_log.append(
+            {
+                "action": "PROVISION_REGION",
+                "region": region_key,
+                "banks": len(banks),
+                "channels": channels_created,
+                "rails": list(rails),
+                "permissive": self._settings.permissive,
+                "ts": _utcnow(),
+            }
+        )
 
         return {
             "region": config["name"],
@@ -289,14 +301,16 @@ class FTPProvisioningEngine:
             total_banks += result["banks_provisioned"]
             total_channels += result["channels_created"]
 
-        self._audit_log.append({
-            "action": "PROVISION_ALL_REGIONS",
-            "regions": len(region_results),
-            "total_banks": total_banks,
-            "total_channels": total_channels,
-            "permissive": self._settings.permissive,
-            "ts": _utcnow(),
-        })
+        self._audit_log.append(
+            {
+                "action": "PROVISION_ALL_REGIONS",
+                "regions": len(region_results),
+                "total_banks": total_banks,
+                "total_channels": total_channels,
+                "permissive": self._settings.permissive,
+                "ts": _utcnow(),
+            }
+        )
 
         return {
             "provisioning_id": f"FTPPROV-{uuid.uuid4().hex[:12].upper()}",
@@ -348,11 +362,13 @@ class FTPProvisioningEngine:
                 self._bridges.append(bridge)
                 bridges_created += 1
 
-        self._audit_log.append({
-            "action": "PROVISION_CROSS_REGION_BRIDGES",
-            "bridges_created": bridges_created,
-            "ts": _utcnow(),
-        })
+        self._audit_log.append(
+            {
+                "action": "PROVISION_CROSS_REGION_BRIDGES",
+                "bridges_created": bridges_created,
+                "ts": _utcnow(),
+            }
+        )
 
         return {
             "bridges_created": bridges_created,
@@ -372,13 +388,15 @@ class FTPProvisioningEngine:
         regions_result = self.provision_all_regions()
         bridges_result = self.provision_cross_region_bridges()
 
-        self._audit_log.append({
-            "action": "FULL_FTP_PROVISIONING",
-            "total_channels": len(self._channels),
-            "total_bridges": len(self._bridges),
-            "permissive": self._settings.permissive,
-            "ts": _utcnow(),
-        })
+        self._audit_log.append(
+            {
+                "action": "FULL_FTP_PROVISIONING",
+                "total_channels": len(self._channels),
+                "total_bridges": len(self._bridges),
+                "permissive": self._settings.permissive,
+                "ts": _utcnow(),
+            }
+        )
 
         return {
             "provisioning_id": f"FTPFULL-{uuid.uuid4().hex[:12].upper()}",
