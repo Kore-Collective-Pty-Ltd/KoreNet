@@ -90,8 +90,8 @@ def generate_transfer_id():
     return f"FNB-ZAR-{timestamp}-{unique_id}"
 
 
-def generate_uetr():
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

@@ -285,9 +285,9 @@ PRODUCTION_UETR = (
 )
 
 
-def generate_uetr():
-    """Return locked production UETR (36 characters - UUID v4 format)"""
-    return PRODUCTION_UETR
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def calculate_interest_payments():

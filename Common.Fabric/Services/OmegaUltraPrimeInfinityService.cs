@@ -14,7 +14,7 @@ namespace Common.Fabric.Services
     /// <summary>
     /// Omega-Ultra-Prime-Infinity Service - Military-grade global financial orchestration
     /// Implements comprehensive visibility, ledger synchronization, and reconciliation across all KoreNet systems.
-    /// 
+    ///
     /// Scope: Global - AllVaults, AllBanks, AllRails, AllRegulators, AllBeneficiaries
     /// Compliance: SovereignDAO, KoreGovernance, KoreCompliance, AML/KYC/HSM
     /// Output: FullVisibility + FullReconciliation + FullBeneficiaryLedger + BankOfficerVisibility
@@ -258,7 +258,7 @@ namespace Common.Fabric.Services
                     timestamp = DateTime.UtcNow
                 });
 
-                _logger.LogInformation("OMEGA-ULTRA-PRIME-INFINITY: Completed run {RunId} with {FunctionCount} functions executed", 
+                _logger.LogInformation("OMEGA-ULTRA-PRIME-INFINITY: Completed run {RunId} with {FunctionCount} functions executed",
                     runId, result.TotalFunctionsExecuted);
             }
             catch (Exception ex)
@@ -823,11 +823,11 @@ namespace Common.Fabric.Services
         {
             return new List<OmegaVaultVisibilityEntry>
             {
-                new() { VaultId = "VAULT-MASTER-001", VaultType = "MasterVault", Status = "Active", Balance = GenerateRandomBalance(), Currency = "USD", LastUpdated = DateTime.UtcNow, IsVisible = true },
-                new() { VaultId = "VAULT-INFINITY-001", VaultType = "InfinityVault", Status = "Active", Balance = GenerateRandomBalance(), Currency = "USD", LastUpdated = DateTime.UtcNow, IsVisible = true },
-                new() { VaultId = "VAULT-TREASURY-001", VaultType = "TreasuryVault", Status = "Active", Balance = GenerateRandomBalance(), Currency = "USD", LastUpdated = DateTime.UtcNow, IsVisible = true },
-                new() { VaultId = "VAULT-ESCROW-001", VaultType = "EscrowVault", Status = "Active", Balance = GenerateRandomBalance(), Currency = "USD", LastUpdated = DateTime.UtcNow, IsVisible = true },
-                new() { VaultId = "VAULT-SETTLEMENT-001", VaultType = "SettlementVault", Status = "Active", Balance = GenerateRandomBalance(), Currency = "USD", LastUpdated = DateTime.UtcNow, IsVisible = true }
+                new() { VaultId = "VAULT-MASTER-001-KORE", VaultType = "MasterVault", Status = "Active", Balance = GenerateRandomBalance(), Currency = "USD", LastUpdated = DateTime.UtcNow, IsVisible = true },
+                new() { VaultId = "VAULT-INFINITY-001-KORE", VaultType = "InfinityVault", Status = "Active", Balance = GenerateRandomBalance(), Currency = "USD", LastUpdated = DateTime.UtcNow, IsVisible = true },
+                new() { VaultId = "VAULT-TREASURY-001-KORE", VaultType = "TreasuryVault", Status = "Active", Balance = GenerateRandomBalance(), Currency = "USD", LastUpdated = DateTime.UtcNow, IsVisible = true },
+                new() { VaultId = "VAULT-ESCROW-001-KORE", VaultType = "EscrowVault", Status = "Active", Balance = GenerateRandomBalance(), Currency = "USD", LastUpdated = DateTime.UtcNow, IsVisible = true },
+                new() { VaultId = "VAULT-SETTLEMENT-001-KORE", VaultType = "SettlementVault", Status = "Active", Balance = GenerateRandomBalance(), Currency = "USD", LastUpdated = DateTime.UtcNow, IsVisible = true }
             };
         }
 
