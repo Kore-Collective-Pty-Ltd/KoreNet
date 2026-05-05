@@ -298,8 +298,11 @@ class _BaseSovereignPersona:
         while not self.kill_switch_active:
             try:
                 self.execute()
-            except Exception:
-                pass
+            except Exception as _loop_exc:
+                logger.error(
+                    "SovereignPersonaFleet._perpetual_loop: execute() raised an exception: %s",
+                    _loop_exc,
+                )
             time.sleep(self.PERPETUAL_INTERVAL)
 
     def start_perpetual(self) -> None:

@@ -63,13 +63,48 @@ try:
         publish_toggle,
         publish_vault,
     )
-except ImportError:
+except ImportError as _import_err:
+    import json as _json_fb
+    import os as _os_fb
+    from datetime import datetime as _dt_fb, timezone as _tz_fb
+
+    logger.critical(
+        "FAIL-GATE [eventbus_two_way_integration]: event_bus_singleton import failed — "
+        "all two-way publish functions will emit errors. Error: %s",
+        _import_err,
+    )
+    _conn_fb = _os_fb.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
+    _hub_fb = _os_fb.environ.get("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
+    if _conn_fb:
+        try:
+            from azure.eventhub import EventHubProducerClient as _P0, EventData as _D0  # type: ignore
+            _pl0 = _json_fb.dumps({
+                "event_type": "TWO_WAY_BUS_IMPORT_FAILURE",
+                "severity": "CRITICAL",
+                "error": str(_import_err),
+                "source": "eventbus_two_way_integration",
+                "timestamp": _dt_fb.now(_tz_fb.utc).isoformat(),
+            }).encode()
+            with _P0.from_connection_string(_conn_fb, eventhub_name=_hub_fb) as _c0:
+                _b0 = _c0.create_batch()
+                _b0.add(_D0(_pl0))
+                _c0.send_batch(_b0)
+        except Exception:
+            pass
 
     def _eb_publish(topic: str, payload: dict) -> None:
-        pass
+        logger.error(
+            "FAIL-GATE [eventbus_two_way_integration]: _eb_publish called but "
+            "event_bus_singleton is unavailable — topic=%s dropped.",
+            topic,
+        )
 
     def _noop_publish(event_type: str, details: dict, severity: str = "INFO") -> None:
-        pass
+        logger.error(
+            "FAIL-GATE [eventbus_two_way_integration]: publish called but "
+            "event_bus_singleton is unavailable — event_type=%s dropped.",
+            event_type,
+        )
 
     publish_account = _noop_publish
     publish_agent = _noop_publish
@@ -96,7 +131,11 @@ except ImportError:
         new_state: str = "",
         commanded_by: str = "SOVEREIGN",
     ) -> None:
-        pass
+        logger.error(
+            "FAIL-GATE [eventbus_two_way_integration]: publish_arming_transition called but "
+            "event_bus_singleton is unavailable — system=%s dropped.",
+            system,
+        )
 
 
 def _utcnow() -> str:

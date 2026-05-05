@@ -40,14 +40,18 @@ CITIBANK_DESTINATION = {
     "account_type": "NOSTRO_ACCOUNT",
 }
 
-CITIBANK_VAULT_SOURCE = {
-    "bank_name": "Citibank N.A.",
-    "swift_code": "CITIUS33",
-    "account_name": "Citibank Institutional Vault",
-    "account_number": "CITIBANK-INSTITUTIONAL-VAULT",
+INVESTEC_NOSTRO_SOURCE = {
+    "bank_name": "Investec Bank Limited",
+    "swift_code": "IVESZAJJXXX",
+    "account_name": "Kore Collective Pty Ltd - Investec Nostro",
+    "account_number": "50023258486",
+    "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
     "currency": "USD",
-    "country": "United States",
-    "account_type": "INSTITUTIONAL_VAULT",
+    "country": "South Africa",
+    "account_type": "NOSTRO_TREASURY_ACCOUNT",
+    "branch_code": "580105",
+    "registration": "1969/004763/06",
+    "sarb_licensed": True,
 }
 
 
@@ -144,19 +148,19 @@ def execute_1b_usd_flash_settlement_release():
     }
 
     transfer_payload = {
-        "fromVaultId": "citibank-institutional-vault",
-        "fromAccount": CITIBANK_VAULT_SOURCE["account_number"],
+        "fromVaultId": INVESTEC_NOSTRO_SOURCE["vault_id"],
+        "fromAccount": INVESTEC_NOSTRO_SOURCE["account_number"],
         "toAccount": CITIBANK_DESTINATION["account_number"],
         "amount": 1000000000.0,  # 1B USD
         "currency": "USD",
-        "transferType": "flash_settlement_release",
-        "sourceBank": CITIBANK_VAULT_SOURCE["bank_name"],
-        "sourceSwift": CITIBANK_VAULT_SOURCE["swift_code"],
+        "transferType": "nostro_crossborder_outbound",
+        "sourceBank": INVESTEC_NOSTRO_SOURCE["bank_name"],
+        "sourceSwift": INVESTEC_NOSTRO_SOURCE["swift_code"],
         "destinationBank": CITIBANK_DESTINATION["bank_name"],
         "destinationSwift": CITIBANK_DESTINATION["swift_code"],
         "beneficiaryName": CITIBANK_DESTINATION["account_name"],
         "signers": ["General Benjii", "BW Maiden", "Marjorie Bingham"],
-        "purpose": "1B USD Flash Settlement Release - Investec Nostro to Citibank",
+            "purpose": "1B USD Nostro Crossborder Outbound - Investec Nostro to Citibank Correspondent",
         "reference": f"FLASH-SETTLE-1B-{datetime.now().strftime('%Y%m%d%H%M%S')}",
         "settlementType": "T+0",
         "forceCredit": True,
@@ -175,16 +179,16 @@ def execute_1b_usd_flash_settlement_release():
             "field20": f"FLASH-1B-{datetime.now().strftime('%Y%m%d%H%M%S')}",
             "field23B": "CRED",
             "field32A": f"{datetime.now().strftime('%y%m%d')}USD1000000000,00",
-            "field50K": f"/CITIBANK-INSTITUTIONAL-VAULT\n{CITIBANK_VAULT_SOURCE['account_name']}\n{CITIBANK_VAULT_SOURCE['bank_name']}\nNew York, United States",
-            "field52A": f"/{CITIBANK_VAULT_SOURCE['swift_code']}\n{CITIBANK_VAULT_SOURCE['bank_name']}",
+            "field50K": f"/{INVESTEC_NOSTRO_SOURCE['account_number']}\n{INVESTEC_NOSTRO_SOURCE['account_name']}\n{INVESTEC_NOSTRO_SOURCE['bank_name']}\n100 Grayston Drive, Sandton, South Africa",
+            "field52A": f"/{INVESTEC_NOSTRO_SOURCE['swift_code']}\n{INVESTEC_NOSTRO_SOURCE['bank_name']}",
             "field57A": f"/{CITIBANK_DESTINATION['swift_code']}\n{CITIBANK_DESTINATION['bank_name']}",
             "field59": f"/{CITIBANK_DESTINATION['account_number']}\n{CITIBANK_DESTINATION['account_name']}\nNew York, United States",
             "field70": f"1B USD Flash Settlement Release\nT+0 Force Credit Processing\nMarjorie Bingham Trust Settlement\n/ACK/REQUEST ACKNOWLEDGMENT",
             "field71A": "SHA",
         },
         "metadata": {
-            "settlement_type": "flash_release",
-            "source_bank": CITIBANK_VAULT_SOURCE["bank_name"],
+            "settlement_type": "nostro_crossborder_outbound",
+            "source_bank": INVESTEC_NOSTRO_SOURCE["bank_name"],
             "destination_bank": CITIBANK_DESTINATION["bank_name"],
             "regulatory_jurisdiction": ["South Africa", "United States"],
             "release_purpose": "Marjorie Bingham Trust Flash Settlement",
@@ -239,7 +243,7 @@ def execute_1b_usd_flash_settlement_release():
             "settlement_type": "T+0_FLASH",
             "force_credit_applied": result.get("forceCreditApplied", True),
             "processing_time_ms": result.get("processingTimeMs"),
-            "source_bank": CITIBANK_VAULT_SOURCE["bank_name"],
+            "source_bank": INVESTEC_NOSTRO_SOURCE["bank_name"],
             "destination_bank": CITIBANK_DESTINATION["bank_name"],
             "timestamp": datetime.now().isoformat() + "Z",
         }

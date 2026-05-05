@@ -44,9 +44,44 @@ KILL_SWITCH_CODE = "MASTER-INFINITY-OMEGA-KILL-OVERRIDE-OMEGA"
 CONCURRENT_WORKERS = 50
 
 try:
-    from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
-except ImportError:
+    from korenet_infrastructure.middleware.event_bus_singleton import (
+        _publish as _eb_publish,
+        _emergency_eh_publish as _eh_emergency,
+    )
+except ImportError as _mioa_import_err:
+    logger.critical(
+        "FAIL-GATE [master_infinity_omega_activator]: event_bus_singleton import failed — "
+        "activation events will NOT be published. Error: %s",
+        _mioa_import_err,
+    )
+    import json as _json_mioa
+    import os as _os_mioa
+    _conn_mioa = _os_mioa.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
+    _hub_mioa = _os_mioa.environ.get("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
+    if _conn_mioa:
+        try:
+            from azure.eventhub import EventHubProducerClient as _P_m, EventData as _D_m  # type: ignore
+            _pl_m = _json_mioa.dumps({
+                "event_type": "MASTER_ACTIVATOR_IMPORT_FAILURE",
+                "severity": "CRITICAL",
+                "error": str(_mioa_import_err),
+                "source": "master_infinity_omega_activator",
+            }).encode()
+            with _P_m.from_connection_string(_conn_mioa, eventhub_name=_hub_mioa) as _c_m:
+                _b_m = _c_m.create_batch()
+                _b_m.add(_D_m(_pl_m))
+                _c_m.send_batch(_b_m)
+        except Exception:
+            pass
+
     def _eb_publish(topic: str, payload: dict) -> None:
+        logger.error(
+            "FAIL-GATE [master_infinity_omega_activator]: _eb_publish dropped topic=%s "
+            "(event_bus_singleton unavailable)",
+            topic,
+        )
+
+    def _eh_emergency(event_type: str, details: dict) -> None:  # type: ignore[misc]
         pass
 
 
@@ -79,6 +114,14 @@ def _safe_activate(name: str, fn: Callable) -> SystemActivationResult:
         return SystemActivationResult(system=name, activated=True, error=None)
     except Exception as exc:
         logger.error("MasterInfinityOmegaActivator: %s FAILED — %s", name, exc)
+        _eb_publish("korenet-infrastructure-errors", {
+            "event_type": "SOVEREIGN_SYSTEM_ACTIVATION_FAILED",
+            "severity": "ERROR",
+            "system": name,
+            "error": str(exc),
+            "error_type": type(exc).__name__,
+            "source": "master_infinity_omega_activator._safe_activate",
+        })
         return SystemActivationResult(system=name, activated=False, error=str(exc))
 
 
@@ -113,147 +156,147 @@ class MasterInfinityOmegaActivator:
             from korenet_infrastructure.sovereign.omega_governance_layer_1 import OmegaGovernanceLayer1
             l1 = OmegaGovernanceLayer1(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["OmegaGovernanceLayer1"] = l1.activate
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module OmegaGovernanceLayer1 unavailable: %s", e)
 
         try:
             from korenet_infrastructure.sovereign.omega_governance_layer_2 import OmegaGovernanceLayer2
             l2 = OmegaGovernanceLayer2(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["OmegaGovernanceLayer2"] = l2.activate
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module OmegaGovernanceLayer2 unavailable: %s", e)
 
         try:
             from korenet_infrastructure.sovereign.omega_governance_layer_3 import OmegaGovernanceLayer3
             l3 = OmegaGovernanceLayer3(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["OmegaGovernanceLayer3"] = l3.activate
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module OmegaGovernanceLayer3 unavailable: %s", e)
 
         # --- Compliance / Validation / Licensing / Treasury ---
         try:
             from korenet_infrastructure.sovereign.compliance_orchestrator import ComplianceOrchestrator
             comp = ComplianceOrchestrator(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["ComplianceOrchestrator"] = lambda: comp.run_full_compliance("BOOT-CHECK")
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module ComplianceOrchestrator unavailable: %s", e)
 
         try:
             from korenet_infrastructure.sovereign.licensing_orchestrator import LicensingOrchestrator
             lic = LicensingOrchestrator(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["LicensingOrchestrator"] = lic.bootstrap_all_rails
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module LicensingOrchestrator unavailable: %s", e)
 
         try:
             from korenet_infrastructure.sovereign.treasury_orchestrator import TreasuryOrchestrator
             treas = TreasuryOrchestrator(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["TreasuryOrchestrator"] = treas.take_snapshot
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module TreasuryOrchestrator unavailable: %s", e)
 
         # --- Vault ---
         try:
             from korenet_infrastructure.sovereign.master_vault_sync import MasterVaultSync
             mvs = MasterVaultSync(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["MasterVaultSync"] = mvs.sync_all_nodes
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module MasterVaultSync unavailable: %s", e)
 
         try:
             from korenet_infrastructure.sovereign.vault_orchestrator import VaultOrchestrator
             vo = VaultOrchestrator(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["VaultOrchestrator"] = vo.audit
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module VaultOrchestrator unavailable: %s", e)
 
         # --- Identity / Routing / Oracle / Now / Orchestrator ---
         try:
             from korenet_infrastructure.sovereign.koreid_service import KoreIDService
             kid = KoreIDService(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["KoreIDService"] = lambda: kid.issue_identity("BOOT-ENTITY", "SOVEREIGN_NODE")
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module KoreIDService unavailable: %s", e)
 
         try:
             from korenet_infrastructure.sovereign.kore_router import KoreRouter
             kr = KoreRouter(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["KoreRouter"] = lambda: kr.route_payment("BOOT-PAY", "SBZAZAJJXXX", "FIRNZAJJXXX", 1.0, "ZAR")
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module KoreRouter unavailable: %s", e)
 
         try:
             from korenet_infrastructure.sovereign.kore_oracle import KoreOracle
             oracle = KoreOracle(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["KoreOracle"] = lambda: oracle.publish_data_point("ZAR_USD", 0.054, "ZAR", "BOOT")
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module KoreOracle unavailable: %s", e)
 
         try:
             from korenet_infrastructure.sovereign.kore_now import KoreNow
             now = KoreNow(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["KoreNow"] = lambda: now.publish("BOOT", {"status": "OK"}, "system-boot")
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module KoreNow unavailable: %s", e)
 
         try:
             from korenet_infrastructure.sovereign.kore_orchestrator import KoreOrchestrator
             ko = KoreOrchestrator(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["KoreOrchestrator"] = lambda: ko.orchestrate_payment("BOOT-PAY", "SAMOS_RTGS")
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module KoreOrchestrator unavailable: %s", e)
 
         # --- ISO / KoreNext ---
         try:
             from korenet_infrastructure.sovereign.koreiso_superpak import KoreISOSuperPak
             iso = KoreISOSuperPak(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["KoreISOSuperPak"] = iso.activate_superpak
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module KoreISOSuperPak unavailable: %s", e)
 
         try:
             from korenet_infrastructure.sovereign.korenext import KoreNext
             kn = KoreNext(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["KoreNext"] = kn.activate_korenext
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module KoreNext unavailable: %s", e)
 
         # --- Mesh / Satellite ---
         try:
             from korenet_infrastructure.sovereign.satellite_network import SatelliteNetwork
             sat = SatelliteNetwork(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["SatelliteNetwork"] = sat.bootstrap_orbital_mesh
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module SatelliteNetwork unavailable: %s", e)
 
         try:
             from korenet_infrastructure.sovereign.infinity_vortex import InfinityVortex
             vortex = InfinityVortex(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["InfinityVortex"] = lambda: vortex.activate_vortex("MASTER-BOOT")
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module InfinityVortex unavailable: %s", e)
 
         try:
             from korenet_infrastructure.sovereign.omega777_global_mesh import Omega777GlobalMesh
             o777 = Omega777GlobalMesh(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["Omega777GlobalMesh"] = o777.activate_global_mesh
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module Omega777GlobalMesh unavailable: %s", e)
 
         try:
             from korenet_infrastructure.sovereign.global_infinity_mesh import GlobalInfinityMesh
             gim = GlobalInfinityMesh(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["GlobalInfinityMesh"] = gim.activate_mesh
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module GlobalInfinityMesh unavailable: %s", e)
 
         # --- Apex Orchestrator ---
         try:
             from korenet_infrastructure.sovereign.apex_sovereign_orchestrator import ApexSovereignOrchestrator
             apex = ApexSovereignOrchestrator(hmac_key=self._hmac_key, evidence_root=self._evidence_root)
             tasks["ApexSovereignOrchestrator"] = lambda: apex.activate()
-        except ImportError:
-            pass
+        except ImportError as e:
+            logger.warning("Optional sovereign module ApexSovereignOrchestrator unavailable: %s", e)
 
         return tasks
 
