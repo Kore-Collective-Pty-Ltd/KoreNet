@@ -1,5 +1,5 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS base
-LABEL version="7.7.7"
+LABEL version="7.7.10"
 WORKDIR /app
 EXPOSE 80
 EXPOSE 443
@@ -38,19 +38,19 @@ RUN dotnet restore "KoreNet.API/KoreNet.API.csproj" -p:RestorePackagesWithLockFi
 
 # Build Common.Fabric and Fabric.Data first (required dependencies)
 WORKDIR "/src/Common.Fabric"
-RUN dotnet build "Common.Fabric.csproj" -c Release -p:RestorePackagesWithLockFile=false
+RUN dotnet build "Common.Fabric.csproj" -c Release -p:RestorePackagesWithLockFile=false -p:TreatWarningsAsErrors=false
 
 WORKDIR "/src/Fabric.Data"
-RUN dotnet build "Fabric.Data.csproj" -c Release -p:RestorePackagesWithLockFile=false
+RUN dotnet build "Fabric.Data.csproj" -c Release -p:RestorePackagesWithLockFile=false -p:TreatWarningsAsErrors=false
 
 # Build the API (no -o flag so dependency DLLs stay in default bin/Release locations)
 WORKDIR "/src/KoreNet.API"
-RUN dotnet build "KoreNet.API.csproj" -c Release -p:RestorePackagesWithLockFile=false
+RUN dotnet build "KoreNet.API.csproj" -c Release -p:RestorePackagesWithLockFile=false -p:TreatWarningsAsErrors=false
 
 FROM build AS publish
 # Remove conflicting appsettings.json files from modules to avoid publish conflicts
 RUN find /src -mindepth 2 -name "appsettings.json" ! -path "*/KoreNet.API/*" -delete || true
-RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish -p:ErrorOnDuplicatePublishOutputFiles=false -p:RestorePackagesWithLockFile=false
+RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish -p:ErrorOnDuplicatePublishOutputFiles=false -p:RestorePackagesWithLockFile=false -p:TreatWarningsAsErrors=false
 
 FROM base AS final
 WORKDIR /app

@@ -14,20 +14,23 @@ Executes in order:
 """
 
 import asyncio
+import copy
+import io
 import json
 import os
 import sys
+import threading
 import time
-from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
 
+# Use keyword format so psycopg2 never needs to URL-parse the password
 PG_DSN = os.getenv(
     "PG_DSN",
-    # Password S!exy1!@#12345 URL-encoded: !→%21  @→%40  #→%23
-    "postgresql://bryanadmin:S%21exy1%21%40%2312345@korenetprog.postgres.database.azure.com/korenet_persistence?sslmode=require",
+    "host=korenetprog.postgres.database.azure.com user=bryanadmin password='S!exy!@#12345' dbname=korenet_persistence sslmode=require",
 )
 
 BASE = os.getenv("KORENET_API_URL_BASE", "http://127.0.0.1:8080")
@@ -38,6 +41,10 @@ _VENV_PY = Path(__file__).parent / ".venv" / "Scripts" / "python.exe"
 VENV_PYTHON = str(_VENV_PY) if _VENV_PY.exists() else r"C:\Users\BryanMaiden\AppData\Local\Programs\Python\Python312\python.exe"
 
 # ── Auth ───────────────────────────────────────────────────────────────────────
+
+_auth_lock = threading.Lock()
+_current_token: dict = {}
+
 
 def _auth() -> dict:
     body = {"username": "admin", "password": os.getenv("KORENET_ADMIN_PASSWORD", "korenet-admin")}
@@ -51,13 +58,15 @@ def _auth() -> dict:
 
 
 def _refresh_auth(hdrs: dict) -> None:
-    """Refresh token in-place — call before any step that follows a slow one."""
-    try:
-        new_hdrs = _auth()
-        hdrs.update(new_hdrs)
-        print("  ↻ Token refreshed")
-    except Exception as exc:
-        print(f"  ✗ Token refresh failed: {exc}")
+    """Refresh token — thread-safe: only one caller hits the auth endpoint at a time."""
+    with _auth_lock:
+        try:
+            new_hdrs = _auth()
+            _current_token.update(new_hdrs)
+            hdrs.update(new_hdrs)
+            print("  ↻ Token refreshed")
+        except Exception as exc:
+            print(f"  ✗ Token refresh failed: {exc}")
 
 
 def _post(path: str, hdrs: dict, payload: dict = None, *, label: str = "") -> dict:
@@ -210,39 +219,60 @@ def step_uetr_validate_all(hdrs: dict) -> dict:
     return result
 
 
-def _sync_one_service(svc: str, hdrs: dict) -> dict:
-    """Run all 5 sync calls for a single service; returns per-kind success booleans."""
+def _sync_one_service(svc: str, tok_hdrs: dict) -> dict:
+    """Run all 5 sync calls for a single service using a pre-assigned token.
+    The token was obtained serially before this worker was spawned — no concurrent auth."""
     results = {}
     for kind in ("uetr", "uv", "rail", "ledger"):
-        r = _get(f"/api/v1/uetr/sync/{kind}/{svc}", hdrs)
+        r = _get_no_retry(f"/api/v1/uetr/sync/{kind}/{svc}", tok_hdrs)
         results[kind] = not r.get("error") and not r.get("detail")
-    r = _get(f"/api/v1/uetr/validate/topology/{svc}", hdrs)
+    r = _get_no_retry(f"/api/v1/uetr/validate/topology/{svc}", tok_hdrs)
     results["topo"] = bool(r.get("topologyValid"))
     return results
 
 
+def _get_no_retry(path: str, hdrs: dict, *, timeout: int = 60) -> dict:
+    """GET without 401-retry — used inside worker threads that own their own token."""
+    url = f"{BASE}{path}"
+    try:
+        r = requests.get(url, headers=hdrs, timeout=timeout)
+        data = {}
+        try:
+            data = r.json()
+        except Exception:
+            data = {"raw": r.text[:500]}
+        ok = "✓" if r.status_code < 300 else "✗"
+        print(f"  {ok} [{r.status_code}] {path}: {_short(data)}")
+        return data
+    except Exception as exc:
+        print(f"  ✗ ERROR {path}: {exc}")
+        return {"error": str(exc)}
+
+
 def step_per_service_sync(hdrs: dict):
-    print("\n━━ STEP 7: Per-Service UETR / UV / Rail / Ledger Sync  [parallel × 30] ━━")
-    # Always re-auth here since previous steps (esp. UETR validate) can expire the token
+    # Server enforces max 1 concurrent request per token — must run serially.
+    print("\n━━ STEP 7: Per-Service UETR / UV / Rail / Ledger Sync  [serial, 59 svc] ━━")
     _refresh_auth(hdrs)
     uetr_ok = uv_ok = rail_ok = ledger_ok = topo_ok = 0
 
-    with ThreadPoolExecutor(max_workers=30) as pool:
-        futures = {pool.submit(_sync_one_service, svc, hdrs): svc for svc in ALL_SERVICES}
-        for fut in as_completed(futures):
-            svc = futures[fut]
-            try:
-                res = fut.result()
-            except Exception as exc:
-                print(f"  ✗ {svc}: {exc}")
-                continue
-            if res["uetr"]:  uetr_ok += 1
-            if res["uv"]:    uv_ok += 1
-            if res["rail"]:  rail_ok += 1
-            if res["ledger"]: ledger_ok += 1
-            if res["topo"]:  topo_ok += 1
-            tick = "✓" if all(res[k] for k in ("uetr", "uv", "rail", "ledger")) else "~"
-            print(f"  {tick} {svc}")
+    for svc in ALL_SERVICES:
+        r_uetr   = _get(f"/api/v1/uetr/sync/uetr/{svc}",          hdrs)
+        r_uv     = _get(f"/api/v1/uetr/sync/uv/{svc}",            hdrs)
+        r_rail   = _get(f"/api/v1/uetr/sync/rail/{svc}",          hdrs)
+        r_ledger = _get(f"/api/v1/uetr/sync/ledger/{svc}",        hdrs)
+        r_topo   = _get(f"/api/v1/uetr/validate/topology/{svc}",  hdrs)
+        ok_uetr   = not r_uetr.get("error")   and not r_uetr.get("detail")
+        ok_uv     = not r_uv.get("error")     and not r_uv.get("detail")
+        ok_rail   = not r_rail.get("error")   and not r_rail.get("detail")
+        ok_ledger = not r_ledger.get("error") and not r_ledger.get("detail")
+        ok_topo   = bool(r_topo.get("topologyValid"))
+        if ok_uetr:   uetr_ok += 1
+        if ok_uv:     uv_ok += 1
+        if ok_rail:   rail_ok += 1
+        if ok_ledger: ledger_ok += 1
+        if ok_topo:   topo_ok += 1
+        tick = "✓" if (ok_uetr and ok_uv and ok_rail and ok_ledger) else "~"
+        print(f"  {tick} {svc}")
 
     n = len(ALL_SERVICES)
     print(f"\n  UETR sync: {uetr_ok}/{n} ✓")

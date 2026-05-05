@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
 
+logger = logging.getLogger(__name__)
+
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import (
         publish_agent,
@@ -45,7 +47,7 @@ except ImportError as _import_err:
                 _b0.add(_D0(_pl0))
                 _c0.send_batch(_b0)
         except Exception:
-            pass
+            pass  # Absolute last-resort EH emit — cannot log further here
 
     def publish_agent(event_type: str, details: dict, severity: str = "INFO") -> None:
         logger.error(

@@ -1,4 +1,4 @@
-"""
+﻿"""
 KoreNet Global Banking Automaton (GBA) Orchestrator — v7.7.7
 =============================================================
 The Global Banking Automaton wires together ALL correspondent bank rails
@@ -63,7 +63,7 @@ except ImportError as _gba_import_err:
                 _b_gba.add(_D_gba(_pl_gba))
                 _c_gba.send_batch(_b_gba)
         except Exception:
-            pass
+            pass  # Absolute last-resort EH emit — cannot log further here
 
     def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
         logger.error(

@@ -26,16 +26,16 @@ namespace Common.Fabric.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IUniversalLickService _lickService;
         private readonly IUniversalSettlementService _settlementService;
-        private readonly ISTP1LayerService _stp1Service;
-        private readonly IIPFSIALayerService _ipfsIaService;
+        private readonly ISTP1LayerService? _stp1Service;
+        private readonly IIPFSIALayerService? _ipfsIaService;
 
         public UniversalPaymentGatewayService(
             ILogger<UniversalPaymentGatewayService> logger,
             IAuditTrail auditTrail,
             IUniversalLickService lickService,
             IUniversalSettlementService settlementService,
-            ISTP1LayerService stp1Service = null,
-            IIPFSIALayerService ipfsIaService = null)
+            ISTP1LayerService? stp1Service = null,
+            IIPFSIALayerService? ipfsIaService = null)
         {
             _logger = logger;
             _auditTrail = auditTrail;
