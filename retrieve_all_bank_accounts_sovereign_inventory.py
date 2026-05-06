@@ -1070,7 +1070,7 @@ SUPPORTED_BANKS: Dict[str, Dict[str, Any]] = {
         "bank_officer": "Jennifer Lee",
         "accounts": [
             {
-                "number": "10958274",
+                "number": "633180463858",
                 "name": "Citibank Nostro USD",
                 "type": "NOSTRO",
                 "currency": "USD",
@@ -1088,7 +1088,7 @@ SUPPORTED_BANKS: Dict[str, Dict[str, Any]] = {
                 "branch": "021000089",
             },
             {
-                "number": "10973456",
+                "number": "626293906819",
                 "name": "Citibank Settlement CHIPS",
                 "type": "SETTLEMENT",
                 "currency": "USD",
@@ -1097,7 +1097,7 @@ SUPPORTED_BANKS: Dict[str, Dict[str, Any]] = {
                 "branch": "021000089",
             },
             {
-                "number": "10984567",
+                "number": "589682125140",
                 "name": "Citibank Correspondent EUR",
                 "type": "CORRESPONDENT",
                 "currency": "EUR",
@@ -1106,7 +1106,7 @@ SUPPORTED_BANKS: Dict[str, Dict[str, Any]] = {
                 "branch": "021000089",
             },
             {
-                "number": "10995678",
+                "number": "425344419714",
                 "name": "Citibank Vostro",
                 "type": "VOSTRO",
                 "currency": "USD",
@@ -1115,7 +1115,7 @@ SUPPORTED_BANKS: Dict[str, Dict[str, Any]] = {
                 "branch": "021000089",
             },
             {
-                "number": "11006789",
+                "number": "270675932555",
                 "name": "Citibank Operational",
                 "type": "OPERATIONAL",
                 "currency": "USD",
