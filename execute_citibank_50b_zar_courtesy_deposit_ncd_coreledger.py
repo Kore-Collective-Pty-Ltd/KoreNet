@@ -7,7 +7,7 @@ Production script to execute a 50 Billion ZAR treasury transfer from Citibank
 Treasury onto Citibank's balance sheet as a courtesy deposit, in return for
 a Negotiable Certificate of Deposit (NCD) with 5% coupon for 5 years.
 
-Source Account: 081256294945 (CoreLedger)
+Source Account: 233832985000 (CoreLedger)
 Destination: Citibank Balance Sheet (Courtesy Deposit)
 NCD Terms: 5% per annum, 5 years, annual interest payment
 
@@ -129,7 +129,7 @@ NCD_PAYMENT_FREQUENCY = "ANNUAL"
 
 # Source Account (CoreLedger)
 SOURCE_ACCOUNT = {
-    "accountNumber": "081256294945",
+    "accountNumber": "233832985000",
     "accountName": "Citibank Treasury - Kore Collective",
     "accountType": "TREASURY_ACCOUNT",
     "coreledgerId": "KC-CORELEDGER-CITIBANK-TREASURY",
