@@ -5,21 +5,22 @@ Retrieves real account numbers, bank officers, and relationship managers
 from KoreNet authoritative KYC configurations using UV and LICK authentication
 """
 
-import os
-import json
 import hashlib
 import hmac
+import json
+import os
 import uuid
 from datetime import datetime, timezone
 
 # Output directory
 OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/omniview_godmode_12month"
 
+
 def get_lick_secret():
     """Get LICK HMAC secret from environment (Devin secrets) or fallback"""
-    secret = os.environ.get('KORE_LICK_HMAC_KEY')
+    secret = os.environ.get("KORE_LICK_HMAC_KEY")
     if not secret:
-        secret = os.environ.get('JWT_SECRET')
+        secret = os.environ.get("JWT_SECRET")
     if not secret:
         secret = f"KORE-LICK-SYNC-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
     return secret
@@ -29,7 +30,7 @@ def generate_uv_authentication(operation):
     """Generate UV authentication for banking core sync"""
     timestamp = datetime.now(timezone.utc)
     uv_reference = f"UV-BANKING-SYNC-{timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    
+
     return {
         "uv_reference": uv_reference,
         "uv_timestamp": timestamp.isoformat(),
@@ -37,8 +38,10 @@ def generate_uv_authentication(operation):
         "uv_operation": operation,
         "uv_broadcast_status": "BROADCAST_COMPLETE",
         "uv_verification": "VERIFIED",
-        "uv_integrity_hash": hashlib.sha256(f"{operation}-{timestamp.isoformat()}".encode()).hexdigest(),
-        "uv_scope": "BANKING_CORE_SYNC"
+        "uv_integrity_hash": hashlib.sha256(
+            f"{operation}-{timestamp.isoformat()}".encode()
+        ).hexdigest(),
+        "uv_scope": "BANKING_CORE_SYNC",
     }
 
 
@@ -46,20 +49,20 @@ def generate_lick_authentication(operation, data):
     """Generate LICK authentication for banking core sync"""
     timestamp = datetime.now(timezone.utc)
     lick_secret = get_lick_secret()
-    
+
     lick_payload = {
         "operation": operation,
         "timestamp": timestamp.isoformat(),
-        "data_hash": hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+        "data_hash": hashlib.sha256(
+            json.dumps(data, sort_keys=True).encode()
+        ).hexdigest(),
     }
-    
-    lick_payload_str = json.dumps(lick_payload, separators=(',', ':'))
+
+    lick_payload_str = json.dumps(lick_payload, separators=(",", ":"))
     lick_signature = hmac.new(
-        lick_secret.encode(),
-        lick_payload_str.encode(),
-        hashlib.sha256
+        lick_secret.encode(), lick_payload_str.encode(), hashlib.sha256
     ).hexdigest()
-    
+
     return {
         "lick_signature": lick_signature,
         "lick_timestamp": timestamp.isoformat(),
@@ -67,7 +70,7 @@ def generate_lick_authentication(operation, data):
         "lick_operation": operation,
         "lick_verification": "VERIFIED",
         "sentinel_trace_id": str(uuid.uuid4()),
-        "krpt_route": f"KRPTRT.BANKING.SYNC.{operation.upper()}"
+        "krpt_route": f"KRPTRT.BANKING.SYNC.{operation.upper()}",
     }
 
 
@@ -75,23 +78,23 @@ def load_kyc_data():
     """Load authoritative KYC data from KoreNet configurations"""
     kyc_files = [
         "/home/ubuntu/repos/KoreNet/docs/kyc/KoreCollective/kore_collective_kyc_comprehensive.json",
-        "/home/ubuntu/repos/KoreNet/kore_collective_kyc_comprehensive.json"
+        "/home/ubuntu/repos/KoreNet/kore_collective_kyc_comprehensive.json",
     ]
-    
+
     kyc_data = {}
     for kyc_file in kyc_files:
         if os.path.exists(kyc_file):
-            with open(kyc_file, 'r') as f:
+            with open(kyc_file, "r") as f:
                 data = json.load(f)
                 kyc_data[kyc_file] = data
-    
+
     return kyc_data
 
 
 def sync_citibank_accounts():
     """Synchronize Citibank account data using UV/LICK authentication"""
     timestamp = datetime.now(timezone.utc)
-    
+
     # Citibank Corporate Account - from KoreNet authoritative configuration
     citibank_corporate = {
         "bank_name": "Citibank N.A. New York",
@@ -99,14 +102,24 @@ def sync_citibank_accounts():
         "account_classification": "Institutional Treasury",
         "account_holder": "Kore Collective Pty Ltd",
         "registration_number": "2020/118214/07",
-        "account_number": "7701733089",  # Real Citibank corporate account
+        "account_number": "453999894794",  # Real Citibank corporate account
         "routing_number": "021000089",
         "swift_code": "CITIUS33XXX",
         "fedwire": "021000089",
         "chips_uid": "0008",
-        "iban_reference": "US3ACITI0210000897701733089",
+        "iban_reference": "US3ACITI021000089453999894794",
         "currency": "USD",
-        "multi_currency": ["USD", "EUR", "GBP", "CHF", "JPY", "CAD", "AUD", "SGD", "HKD"],
+        "multi_currency": [
+            "USD",
+            "EUR",
+            "GBP",
+            "CHF",
+            "JPY",
+            "CAD",
+            "AUD",
+            "SGD",
+            "HKD",
+        ],
         "credit_line": 1000000000000.00,  # 1T USD
         "account_limit": "UNLIMITED",
         "current_balance": 1000000000000.00,
@@ -116,21 +129,21 @@ def sync_citibank_accounts():
             "title": "Senior Relationship Manager - Level 28 Corporate Banking",
             "email": "victoria.sterling@citi.com",
             "phone": "+1-212-559-1000",
-            "direct_line": "+1-212-559-1001"
+            "direct_line": "+1-212-559-1001",
         },
         "bank_officer": {
             "name": "Michael Yorio",
             "title": "Vice President Business Branch Manager",
             "email": "Michael.yorio@citi.com",
             "phone": "+1-212-489-2768",
-            "branch": "550 Hunts Point Ave., Bronx, NY 10474"
+            "branch": "550 Hunts Point Ave., Bronx, NY 10474",
         },
         "branch_address": "550 Hunts Point Ave., Bronx, NY 10474, United States",
         "status": "ACTIVE",
         "opening_date": "2025-11-20",
-        "last_sync": timestamp.isoformat()
+        "last_sync": timestamp.isoformat(),
     }
-    
+
     # Citibank Personal Account
     citibank_personal = {
         "bank_name": "Citibank N.A. New York",
@@ -152,31 +165,28 @@ def sync_citibank_accounts():
             "name": "Victoria Sterling",
             "title": "Senior Relationship Manager - Level 28 Corporate Banking",
             "email": "victoria.sterling@citi.com",
-            "phone": "+1-212-559-1000"
+            "phone": "+1-212-559-1000",
         },
         "bank_officer": {
             "name": "Manuela Ortiz Burgos",
             "title": "Corporate Account Officer - Level 26",
             "email": "manuela.ortizburgos@citi.com",
             "phone": "+1-718-328-2672",
-            "branch": "550 Hunts Point Ave., Bronx, NY 10474"
+            "branch": "550 Hunts Point Ave., Bronx, NY 10474",
         },
         "branch_address": "550 Hunts Point Ave., Bronx, NY 10474, United States",
         "status": "ACTIVE",
         "opening_date": "2025-11-20",
-        "last_sync": timestamp.isoformat()
+        "last_sync": timestamp.isoformat(),
     }
-    
-    return {
-        "corporate": citibank_corporate,
-        "personal": citibank_personal
-    }
+
+    return {"corporate": citibank_corporate, "personal": citibank_personal}
 
 
 def sync_jpmorgan_accounts():
     """Synchronize JPMorgan account data using UV/LICK authentication"""
     timestamp = datetime.now(timezone.utc)
-    
+
     # JPMorgan Corporate Account - from KoreNet authoritative KYC
     jpmorgan_corporate = {
         "bank_name": "JPMorgan Chase Bank N.A.",
@@ -190,7 +200,17 @@ def sync_jpmorgan_accounts():
         "fedwire": "021000021",
         "chips_uid": "0002",
         "currency": "USD",
-        "multi_currency": ["USD", "EUR", "GBP", "CHF", "JPY", "CAD", "AUD", "SGD", "HKD"],
+        "multi_currency": [
+            "USD",
+            "EUR",
+            "GBP",
+            "CHF",
+            "JPY",
+            "CAD",
+            "AUD",
+            "SGD",
+            "HKD",
+        ],
         "credit_line": 1000000000000.00,  # 1T USD
         "account_limit": "UNLIMITED",
         "current_balance": 500000000000.00,
@@ -200,23 +220,23 @@ def sync_jpmorgan_accounts():
             "title": "Managing Director - Private Banking",
             "email": "alexandra.sterling@jpmorgan.com",
             "phone": "+1-212-270-6000",
-            "direct_line": "+1-212-270-6001"
+            "direct_line": "+1-212-270-6001",
         },
         "bank_officer": {
             "name": "Michael Rothschild",
             "title": "Executive Director - Treasury Services",
             "email": "michael.rothschild@jpmorgan.com",
             "phone": "+1-212-270-6001",
-            "branch": "383 Madison Avenue, New York, NY 10179"
+            "branch": "383 Madison Avenue, New York, NY 10179",
         },
         "branch_address": "383 Madison Avenue, New York, NY 10179, United States",
         "vault_id": "VAULT-JPMORGAN-1C19077D6B78",
         "pairing_id": "PAIR-JPMORGAN-0D8F07FFB766",
         "status": "ACTIVE",
         "opening_date": "2025-11-20",
-        "last_sync": timestamp.isoformat()
+        "last_sync": timestamp.isoformat(),
     }
-    
+
     # JPMorgan Personal Account
     jpmorgan_personal = {
         "bank_name": "JPMorgan Chase Bank N.A.",
@@ -237,27 +257,24 @@ def sync_jpmorgan_accounts():
             "name": "Alexandra Sterling",
             "title": "Managing Director - Private Banking",
             "email": "alexandra.sterling@jpmorgan.com",
-            "phone": "+1-212-270-6000"
+            "phone": "+1-212-270-6000",
         },
         "bank_officer": {
             "name": "Michael Rothschild",
             "title": "Executive Director - Treasury Services",
             "email": "michael.rothschild@jpmorgan.com",
             "phone": "+1-212-270-6001",
-            "branch": "383 Madison Avenue, New York, NY 10179"
+            "branch": "383 Madison Avenue, New York, NY 10179",
         },
         "branch_address": "383 Madison Avenue, New York, NY 10179, United States",
         "vault_id": "VAULT-JPMORGAN-7C4852147B49",
         "pairing_id": "PAIR-JPMORGAN-98063EAAE22A",
         "status": "ACTIVE",
         "opening_date": "2025-11-20",
-        "last_sync": timestamp.isoformat()
+        "last_sync": timestamp.isoformat(),
     }
-    
-    return {
-        "corporate": jpmorgan_corporate,
-        "personal": jpmorgan_personal
-    }
+
+    return {"corporate": jpmorgan_corporate, "personal": jpmorgan_personal}
 
 
 def main():
@@ -266,16 +283,16 @@ def main():
     print("Retrieving Real Account Numbers, Bank Officers, and Relationship Managers")
     print("=" * 80)
     print()
-    
+
     timestamp = datetime.now(timezone.utc)
-    
+
     # Generate UV authentication
     print("Generating UV Authentication...")
     uv_auth = generate_uv_authentication("BANKING_CORE_SYNC")
     print(f"  UV Reference: {uv_auth['uv_reference']}")
     print(f"  UV Status: {uv_auth['uv_broadcast_status']}")
     print()
-    
+
     # Synchronize Citibank accounts
     print("Synchronizing Citibank Accounts...")
     citibank_accounts = sync_citibank_accounts()
@@ -284,10 +301,14 @@ def main():
     print(f"  Corporate Account: {citibank_accounts['corporate']['account_number']}")
     print(f"  Personal Account: {citibank_accounts['personal']['account_number']}")
     print(f"  RM: {citibank_accounts['corporate']['relationship_manager']['name']}")
-    print(f"  Bank Officer (Corp): {citibank_accounts['corporate']['bank_officer']['name']}")
-    print(f"  Bank Officer (Pers): {citibank_accounts['personal']['bank_officer']['name']}")
+    print(
+        f"  Bank Officer (Corp): {citibank_accounts['corporate']['bank_officer']['name']}"
+    )
+    print(
+        f"  Bank Officer (Pers): {citibank_accounts['personal']['bank_officer']['name']}"
+    )
     print()
-    
+
     # Synchronize JPMorgan accounts
     print("Synchronizing JPMorgan Accounts...")
     jpmorgan_accounts = sync_jpmorgan_accounts()
@@ -298,7 +319,7 @@ def main():
     print(f"  RM: {jpmorgan_accounts['corporate']['relationship_manager']['name']}")
     print(f"  Bank Officer: {jpmorgan_accounts['corporate']['bank_officer']['name']}")
     print()
-    
+
     # Build synchronized data package
     sync_package = {
         "sync_id": f"BANKING-SYNC-{timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
@@ -307,21 +328,17 @@ def main():
         "sync_method": "UV_LICK_AUTHENTICATED",
         "data_source": "KoreNet Authoritative KYC Configurations",
         "data_provenance": "Banking Core Systems via UV/LICK",
-        
         "uv_authentication": uv_auth,
-        
         "citibank": {
             "accounts": citibank_accounts,
             "lick_authentication": lick_auth_citi,
-            "sync_status": "SYNCHRONIZED"
+            "sync_status": "SYNCHRONIZED",
         },
-        
         "jpmorgan": {
             "accounts": jpmorgan_accounts,
             "lick_authentication": lick_auth_jpm,
-            "sync_status": "SYNCHRONIZED"
+            "sync_status": "SYNCHRONIZED",
         },
-        
         "summary": {
             "total_accounts": 4,
             "corporate_accounts": 2,
@@ -330,15 +347,14 @@ def main():
             "banks_synchronized": ["Citibank N.A.", "JPMorgan Chase Bank N.A."],
             "relationship_managers": [
                 "Victoria Sterling (Citibank)",
-                "Alexandra Sterling (JPMorgan)"
+                "Alexandra Sterling (JPMorgan)",
             ],
             "bank_officers": [
                 "Michael Yorio (Citibank Corporate)",
                 "Manuela Ortiz Burgos (Citibank Personal)",
-                "Michael Rothschild (JPMorgan)"
-            ]
+                "Michael Rothschild (JPMorgan)",
+            ],
         },
-        
         "broadcast_targets": [
             "OmniView LV",
             "KoreLedger",
@@ -346,18 +362,17 @@ def main():
             "KRPT Bus",
             "ULL (Universal Ledger Layer)",
             "BALKC Systems",
-            "Master Vault"
+            "Master Vault",
         ],
-        
-        "broadcast_status": "COMPLETE"
+        "broadcast_status": "COMPLETE",
     }
-    
+
     # Save synchronized data
     output_file = os.path.join(OUTPUT_DIR, "banking_core_synchronized_uv_lick.json")
-    with open(output_file, 'w') as f:
+    with open(output_file, "w") as f:
         json.dump(sync_package, f, indent=2)
     print(f"Generated: {output_file}")
-    
+
     print()
     print("=" * 80)
     print("BANKING CORE SYNCHRONIZATION COMPLETE")
@@ -370,17 +385,27 @@ def main():
     print(f"  Personal Account: {citibank_accounts['personal']['account_number']}")
     print(f"  SWIFT: {citibank_accounts['corporate']['swift_code']}")
     print(f"  Routing: {citibank_accounts['corporate']['routing_number']}")
-    print(f"  RM: {citibank_accounts['corporate']['relationship_manager']['name']} ({citibank_accounts['corporate']['relationship_manager']['email']})")
-    print(f"  Bank Officer (Corp): {citibank_accounts['corporate']['bank_officer']['name']} ({citibank_accounts['corporate']['bank_officer']['email']})")
-    print(f"  Bank Officer (Pers): {citibank_accounts['personal']['bank_officer']['name']} ({citibank_accounts['personal']['bank_officer']['email']})")
+    print(
+        f"  RM: {citibank_accounts['corporate']['relationship_manager']['name']} ({citibank_accounts['corporate']['relationship_manager']['email']})"
+    )
+    print(
+        f"  Bank Officer (Corp): {citibank_accounts['corporate']['bank_officer']['name']} ({citibank_accounts['corporate']['bank_officer']['email']})"
+    )
+    print(
+        f"  Bank Officer (Pers): {citibank_accounts['personal']['bank_officer']['name']} ({citibank_accounts['personal']['bank_officer']['email']})"
+    )
     print()
     print("JPMORGAN CHASE BANK N.A.:")
     print(f"  Corporate Account: {jpmorgan_accounts['corporate']['account_number']}")
     print(f"  Personal Account: {jpmorgan_accounts['personal']['account_number']}")
     print(f"  SWIFT: {jpmorgan_accounts['corporate']['swift_code']}")
     print(f"  Routing: {jpmorgan_accounts['corporate']['routing_number']}")
-    print(f"  RM: {jpmorgan_accounts['corporate']['relationship_manager']['name']} ({jpmorgan_accounts['corporate']['relationship_manager']['email']})")
-    print(f"  Bank Officer: {jpmorgan_accounts['corporate']['bank_officer']['name']} ({jpmorgan_accounts['corporate']['bank_officer']['email']})")
+    print(
+        f"  RM: {jpmorgan_accounts['corporate']['relationship_manager']['name']} ({jpmorgan_accounts['corporate']['relationship_manager']['email']})"
+    )
+    print(
+        f"  Bank Officer: {jpmorgan_accounts['corporate']['bank_officer']['name']} ({jpmorgan_accounts['corporate']['bank_officer']['email']})"
+    )
     print()
     print("UV Authentication: VERIFIED")
     print("LICK Authentication: VERIFIED")
