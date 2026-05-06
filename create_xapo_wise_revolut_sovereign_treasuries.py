@@ -13,15 +13,15 @@ Creates sovereign treasuries with:
 Entity: Kore Collective Pty Ltd
 Registration: 2020/118214/07
 Sole Signatory: Bryan Wayne Maiden
-Account Opener: Quyen Cong Huynh (1% stake, no signing power)
+Account Opener: Manuel Portes Medina (1% stake, no signing power)
 """
 
-import json
 import hashlib
-import uuid
+import json
 import os
+import uuid
 from datetime import datetime, timedelta, timezone
-from typing import Dict, List, Any
+from typing import Any, Dict, List
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
@@ -59,20 +59,17 @@ PRIMARY_CONTACT = {
 
 # Account Opener (1% stake, no signing power)
 ACCOUNT_OPENER = {
-    "name": "Quyen Cong Huynh",
+    "name": "Manuel Portes Medina",
     "role": "Account Opener",
     "stake_percentage": 1,
     "signing_authority": False,
-    "passport": "513093737",
-    "email": "h.quyen@proton.me",
-    "phone": "+1 4256284600",
-    "address": {
-        "street": "8806 Points Drive NE",
-        "city": "Yarrow Point",
-        "state": "WA",
-        "postal_code": "98004",
-        "country": "USA",
-    },
+    "passport": "RD7132962",
+    "email": "manuel.portes@proton.me",
+    "phone": "+1 8095551964",
+    "passport_country": "DOM",
+    "nationality": "Dominican Republic",
+    "date_of_birth": "1964-02-19",
+    "passport_expiry": "2028-09-21",
     "permissions": [
         "ACCOUNT_VIEW",
         "ACCOUNT_MANAGEMENT",
