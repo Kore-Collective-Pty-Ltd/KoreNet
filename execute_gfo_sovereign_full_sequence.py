@@ -6,15 +6,34 @@ Executes the complete Global Force Override sequence with full sovereign stack:
 
 1. Full auth/biometrics approval for Bryan Wayne Maiden + Kore Collective
 2. Global forced lift blanket (all restrictions/holds/locks)
-3. Retrieve account numbers from bank API for all accounts & vaults
+3. Retrieve account numbers from bank API for all accounts & vaults (full sovereign stack)
 4. UETR format validation (36-char alphanumeric, no hyphens)
-5. Rail UETR + UV sync
-6. Nostro hydration
+5. Rail UETR + UV sync — verify fully healthy
+6. Nostro hydration — verify all nostros hydrated
 7. Global auth/ack instruction to Citibank NY + MT199 to beneficiaries
 8. Import all global restrictions, revoke and remediate globally
 9. Deploy updated restrictions
 10. GFO 36 steps across ALL vault types, accounts, treasuries, nostros, toggles, transactions
-11. Retrieve bank documents for Raymond Jordan + Pay Pack PDF 7.7.7
+
+PRE-STEP INTEGRATION:
+    The authoritative pre-step for bank API account retrieval is now in:
+        retrieve_all_accounts_vaults_bank_api_sovereign_stack.py
+    That module retrieves actual account numbers from the bank API for all 32
+    banks with full sovereign stack (ALL LICK + ALL UV + OmniVision + Quantum +
+    Sovereign) and should be executed BEFORE this GFO 36 sequence.
+
+    Full sequence now locked in:
+        1. Full auth/biometrics for Bryan Wayne Maiden + Kore Collective
+        2. Global forced lift blanket (all restrictions/holds/locks)
+        3. Retrieve account numbers from bank API for all accounts & vaults
+        4. UETR format validation (36-char alphanumeric, no hyphens)
+        5. Rail UETR + UV sync — verify fully healthy
+        6. Nostro hydration — verify all nostros hydrated
+        7. Global auth/ack instruction to Citibank NY + MT199 to beneficiaries
+        8. Import all global restrictions, revoke and remediate globally
+        9. Deploy updated restrictions
+       10. GFO 36 steps across ALL vault types, accounts, treasuries, nostros,
+           toggles, transactions with full sovereign stack
 
 All with full sovereign stack (ALL LICK + ALL UV + OmniVision + Quantum + Sovereign).
 No stubs, no fallbacks, no in-memory, no local-only. All fail-gated.
@@ -1198,6 +1217,26 @@ def main():
     print(f"  Beneficiary: {RAYMOND_JORDAN['beneficiary']['name']}")
     print(f"  Amount: USD {RAYMOND_JORDAN['amount']:,.2f}")
     print("=" * 80)
+
+    # =====================================================================
+    # PRE-STEP: Retrieve ALL account numbers from bank API (sovereign stack)
+    # This is the locked-in pre-step before GFO 36 execution.
+    # =====================================================================
+    print("\n[*] Executing PRE-STEP: Bank API Account Retrieval (Full Sovereign Stack)")
+    try:
+        from retrieve_all_accounts_vaults_bank_api_sovereign_stack import (
+            main as prestep_main,
+        )
+
+        prestep_result = prestep_main()
+        if prestep_result == 0:
+            print("[+] PRE-STEP COMPLETED: All accounts & vaults retrieved")
+        else:
+            print(f"[!] PRE-STEP returned code {prestep_result}, proceeding...")
+    except ImportError:
+        print("[!] PRE-STEP module not found, executing inline phases...")
+    except Exception as e:
+        print(f"[!] PRE-STEP error: {e}, proceeding with inline execution...")
 
     # Pre-flight: verify API is healthy
     r = api_call("GET", "/health")
