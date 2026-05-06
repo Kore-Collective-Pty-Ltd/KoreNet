@@ -245,6 +245,7 @@ def _create_branding_overlay_page(
     ncd_id,
     page_num,
     total_pages,
+    instrument_short_label="NCD",
 ):
     """Create a single-page ReportLab PDF with Pay Pack v7.7.7 branding overlay."""
     buf = BytesIO()
@@ -263,7 +264,7 @@ def _create_branding_overlay_page(
     c.drawString(
         0.5 * rl_inch,
         h - 0.48 * rl_inch,
-        f"NCD ISSUANCE | SWIFT: {swift_code} | {jurisdiction}",
+        f"{instrument_short_label} ISSUANCE | SWIFT: {swift_code} | {jurisdiction}",
     )
 
     c.setFont("Helvetica-Bold", 8)
@@ -314,7 +315,7 @@ def _create_branding_overlay_page(
     c.drawString(
         0.3 * rl_inch,
         footer_y + 0.06 * rl_inch,
-        f"KoreID: {kore_id_ref} | UETR: {uetr} | NCD: {ncd_id}",
+        f"KoreID: {kore_id_ref} | UETR: {uetr} | {instrument_short_label}: {ncd_id}",
     )
     c.drawRightString(w - 0.3 * rl_inch, footer_y + 0.06 * rl_inch, f"Page {page_num}")
 
@@ -354,6 +355,7 @@ def apply_branding_overlay_portal(
     issue_date,
     uetr,
     ncd_id,
+    instrument_short_label="NCD",
 ):
     """Apply Pay Pack v7.7.7 branding overlay to every page."""
     reader = BrandPdfReader(input_pdf_path)
@@ -374,6 +376,7 @@ def apply_branding_overlay_portal(
             ncd_id,
             idx + 1,
             total,
+            instrument_short_label=instrument_short_label,
         )
         overlay_reader = BrandPdfReader(overlay_buf)
         page.merge_page(overlay_reader.pages[0])
@@ -467,6 +470,27 @@ def generate_ncd_pack(params):
         "PROMISSORY_BOND": "Promissory Bond",
         "TREASURY_BILL": "Treasury Bill",
     }.get(instrument_type, "Negotiable Certificate of Deposit")
+    instrument_short_label = {
+        "NCD": "NCD",
+        "SOVEREIGN_SURETY": "Sovereign_Surety",
+        "CORPORATE_SURETY": "Corporate_Surety",
+        "PROMISSORY_BOND": "Promissory_Bond",
+        "TREASURY_BILL": "Treasury_Bill",
+    }.get(instrument_type, "NCD")
+    instrument_id_label = {
+        "NCD": "NCD ID",
+        "SOVEREIGN_SURETY": "Bond ID",
+        "CORPORATE_SURETY": "Bond ID",
+        "PROMISSORY_BOND": "Bond ID",
+        "TREASURY_BILL": "T-Bill ID",
+    }.get(instrument_type, "Instrument ID")
+    instrument_generic_name = {
+        "NCD": "Certificate of Deposit",
+        "SOVEREIGN_SURETY": "Surety Bond",
+        "CORPORATE_SURETY": "Surety Bond",
+        "PROMISSORY_BOND": "Promissory Bond",
+        "TREASURY_BILL": "Treasury Bill",
+    }.get(instrument_type, "Financial Instrument")
     delivery_method = params.get("delivery_method", "SWIFT")
     cins = params.get("cins", "").strip().upper()
     include_bloomberg = params.get("include_bloomberg", False)
@@ -484,9 +508,7 @@ def generate_ncd_pack(params):
     uetr = str(uuid.uuid4())
     trn = f"{swift_code[:4]}-{now.strftime('%Y%m%d')}"[:16]
     kore_id_ref = f"KORE-TXN-{swift_code[:4]}-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    instrument_kore_id = (
-        f"KORE-NCD-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
-    )
+    instrument_kore_id = f"KORE-{_instr_prefix}-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
     escrow_id = f"KESF-{swift_code[:4]}-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
 
     semi_annual_interest = (amount * coupon_rate / Decimal("100") / 2).quantize(
@@ -553,13 +575,15 @@ def generate_ncd_pack(params):
     if long_form:
         doc = create_document()
         add_title(doc, bank_name.upper(), size=16)
-        add_title(doc, "NEGOTIABLE CERTIFICATE OF DEPOSIT", size=14)
+        add_title(doc, instrument_type_label.upper(), size=14)
         add_title(doc, "Long Form Certificate", size=12)
         add_title(doc, f"{currency} {float(amount):,.2f}", size=16)
         add_body_text(doc, f"({amount_words})")
         doc.add_paragraph()
-        add_key_value(doc, "Document Type", "NCD Long Form Certificate")
-        add_key_value(doc, "NCD ID", ncd_id)
+        add_key_value(
+            doc, "Document Type", f"{instrument_short_label} Long Form Certificate"
+        )
+        add_key_value(doc, instrument_id_label, ncd_id)
         add_key_value(doc, "ISIN", isin)
         add_key_value(doc, "CUSIP", cusip)
         add_key_value(doc, "Instrument KoreID", instrument_kore_id)
@@ -570,7 +594,7 @@ def generate_ncd_pack(params):
 
         add_section_header(doc, "1. CERTIFICATE DETAILS")
         add_key_value(doc, "Issuer", bank_name)
-        add_key_value(doc, "NCD Number", ncd_id)
+        add_key_value(doc, f"{instrument_short_label} Number", ncd_id)
         add_key_value(doc, "ISIN", isin)
         add_key_value(doc, "CUSIP", cusip)
         add_key_value(doc, "Principal Amount", f"{currency} {float(amount):,.2f}")
@@ -590,7 +614,7 @@ def generate_ncd_pack(params):
             add_section_header(doc, "2. HOLDER'S IMMEDIATE CALL RIGHT")
             add_body_text(
                 doc,
-                "The Holder of this Certificate of Deposit has the unconditional and irrevocable right to demand immediate repayment of the full Principal Amount together with all accrued and unpaid interest at any time prior to the Maturity Date.",
+                f"The Holder of this {instrument_generic_name} has the unconditional and irrevocable right to demand immediate repayment of the full Principal Amount together with all accrued and unpaid interest at any time prior to the Maturity Date.",
             )
             add_body_text(
                 doc,
@@ -602,7 +626,7 @@ def generate_ncd_pack(params):
             add_section_header(doc, "3. HOLDER'S IMMEDIATE PUT RIGHT")
             add_body_text(
                 doc,
-                "The Holder has the unconditional right to put (sell back) this Certificate of Deposit to the Issuer at any time prior to the Maturity Date at the full Principal Amount plus all accrued interest.",
+                f"The Holder has the unconditional right to put (sell back) this {instrument_generic_name} to the Issuer at any time prior to the Maturity Date at the full Principal Amount plus all accrued interest.",
             )
             doc.add_paragraph()
 
@@ -620,30 +644,30 @@ def generate_ncd_pack(params):
         add_section_header(doc, "5. GOVERNING LAW")
         add_body_text(
             doc,
-            "This Certificate of Deposit shall be governed by and construed in accordance with the laws of England and Wales.",
+            f"This {instrument_generic_name} shall be governed by and construed in accordance with the laws of England and Wales.",
         )
         doc.add_paragraph()
 
         add_section_header(doc, "6. SIGNATURE PAGE")
         add_body_text(
             doc,
-            "IN WITNESS WHEREOF, the Issuer has caused this Certificate of Deposit to be duly executed by its authorized signatories.",
+            f"IN WITNESS WHEREOF, the Issuer has caused this {instrument_generic_name} to be duly executed by its authorized signatories.",
         )
         add_signatory_table(doc, now)
         add_release_codes(doc, ncd_id, now)
         add_stamp_paragraph(doc, now)
 
-        fname = f"NCD_Long_Form_Certificate_{ts}.docx"
+        fname = f"{instrument_short_label}_Long_Form_Certificate_{ts}.docx"
         fpath = os.path.join(output_dir, fname)
         doc.save(fpath)
         convert_docx_to_pdf(fpath, output_dir)
         generated_files.append(fname)
-        manifest["documents"].append("NCD Long Form Certificate")
+        manifest["documents"].append(f"{instrument_short_label} Long Form Certificate")
 
     # 2. Ownership Certificate
     doc = create_document()
     add_title(doc, "CERTIFICATE OF OWNERSHIP", size=16)
-    add_title(doc, "Negotiable Certificate of Deposit", size=12)
+    add_title(doc, instrument_type_label, size=12)
     add_title(doc, bank_name, size=12)
     add_stamp_paragraph(doc, now)
     doc.add_page_break()
@@ -657,7 +681,7 @@ def generate_ncd_pack(params):
     add_key_value(doc, "Owner Name", beneficiary_name or "Kore Collective Pty Ltd")
     add_key_value(doc, "Registration Number", KORE_COLLECTIVE_REG)
     add_section_header(doc, "3. INSTRUMENT DETAILS")
-    add_key_value(doc, "NCD ID", ncd_id)
+    add_key_value(doc, instrument_id_label, ncd_id)
     add_key_value(doc, "ISIN", isin)
     add_key_value(doc, "CUSIP", cusip)
     add_key_value(doc, "Issuer", bank_name)
@@ -679,7 +703,7 @@ def generate_ncd_pack(params):
     add_release_codes(doc, ncd_id, now)
     add_stamp_paragraph(doc, now)
 
-    fname = f"NCD_Ownership_Certificate_{ts}.docx"
+    fname = f"{instrument_short_label}_Ownership_Certificate_{ts}.docx"
     fpath = os.path.join(output_dir, fname)
     doc.save(fpath)
     convert_docx_to_pdf(fpath, output_dir)
@@ -722,7 +746,7 @@ def generate_ncd_pack(params):
         SubElement(cdtr, "Nm").text = beneficiary_name or "Kore Collective Pty Ltd"
         rmt = SubElement(cdt_trf, "RmtInf")
         SubElement(rmt, "Ustrd").text = (
-            f"NCD Issuance {ncd_id} ISIN {isin} {kore_id_ref}"
+            f"{instrument_type_label} Issuance {ncd_id} ISIN {isin} {kore_id_ref}"
         )
 
         xml_str = xml_pretty(tostring(root, encoding="unicode")).toprettyxml(
@@ -803,7 +827,7 @@ def generate_ncd_pack(params):
             f":57A:ABORFRPPXXX",
             f":59:/{beneficiary_name or 'Kore Collective Pty Ltd'}",
             f"  {beneficiary_account_number or ''}",
-            f":70:NCD ISSUANCE {ncd_id}",
+            f":70:{instrument_short_label} ISSUANCE {ncd_id}",
             f"  ISIN {isin}",
             f"  {kore_id_ref}",
             ":71A:SHA",
@@ -850,7 +874,10 @@ def generate_ncd_pack(params):
         if beneficiary_account_type:
             add_key_value(doc, "Account Type", beneficiary_account_type)
         add_section_header(doc, "REMITTANCE")
-        add_body_text(doc, f"NCD ISSUANCE {ncd_id} ISIN {isin} {kore_id_ref}")
+        add_body_text(
+            doc,
+            f"{instrument_type_label.upper()} ISSUANCE {ncd_id} ISIN {isin} {kore_id_ref}",
+        )
         add_section_header(doc, "TRANSACTION BARCODE (Code 128)")
         if os.path.exists(barcode_png):
             p = doc.add_paragraph()
@@ -879,13 +906,17 @@ def generate_ncd_pack(params):
     add_section_header(doc, "1. BALANCE SHEET TREATMENT")
     add_body_text(
         doc,
-        f"The NCD with principal amount {currency} {float(amount):,.2f} is recorded as follows:",
+        f"The {instrument_type_label} with principal amount {currency} {float(amount):,.2f} is recorded as follows:",
     )
     add_key_value(
-        doc, "ASSET (Holder)", f"NCD Receivable -- {currency} {float(amount):,.2f}"
+        doc,
+        "ASSET (Holder)",
+        f"{instrument_short_label} Receivable -- {currency} {float(amount):,.2f}",
     )
     add_key_value(
-        doc, "LIABILITY (Issuer)", f"NCD Payable -- {currency} {float(amount):,.2f}"
+        doc,
+        "LIABILITY (Issuer)",
+        f"{instrument_short_label} Payable -- {currency} {float(amount):,.2f}",
     )
     add_section_header(doc, "2. FUND LOCATION")
     add_body_text(doc, f"Funds are held at {bank_name} Treasury, SWIFT: {swift_code}")
@@ -938,7 +969,7 @@ def generate_ncd_pack(params):
     draw.line([(20, y), (1380, y)], fill=(0, 100, 0), width=1)
     y += 20
     lines = [
-        f"NCD ID:           {ncd_id}",
+        f"{instrument_id_label + ':':<18}{ncd_id}",
         f"ISIN:             {isin}",
         f"CUSIP:            {cusip}",
         f"UETR:             {uetr}",
@@ -1014,7 +1045,7 @@ def generate_ncd_pack(params):
         add_key_value(doc, "Principal", f"{currency} {float(amount):,.2f}")
         add_key_value(doc, "Issue Date", issue_date)
         add_key_value(doc, "Maturity Date", maturity_date)
-        add_key_value(doc, "NCD ID", ncd_id)
+        add_key_value(doc, instrument_id_label, ncd_id)
         if cins:
             add_key_value(doc, "CINS", cins)
         add_key_value(doc, "Delivery Method", delivery_method)
@@ -1224,7 +1255,7 @@ def generate_ncd_pack(params):
         doc.add_page_break()
         add_section_header(doc, "TOKENISATION DETAILS")
         add_key_value(doc, "Instrument", instrument_type_label)
-        add_key_value(doc, "NCD ID", ncd_id)
+        add_key_value(doc, instrument_id_label, ncd_id)
         add_key_value(doc, "ISIN", isin)
         if cins:
             add_key_value(doc, "CINS", cins)
@@ -1265,8 +1296,8 @@ def generate_ncd_pack(params):
     # Merge all PDFs into branded full pack (in logical document order)
     merger = BrandPdfWriter()
     pdf_merge_order = [
-        f"NCD_Long_Form_Certificate_{ts}.pdf",
-        f"NCD_Ownership_Certificate_{ts}.pdf",
+        f"{instrument_short_label}_Long_Form_Certificate_{ts}.pdf",
+        f"{instrument_short_label}_Ownership_Certificate_{ts}.pdf",
         f"PACS008_Customer_Copy_{ts}.pdf",
         f"MT103_Customer_Copy_{ts}.pdf",
         f"Balance_Sheet_Location_Guide_{ts}.pdf",
@@ -1287,12 +1318,16 @@ def generate_ncd_pack(params):
                     merger.add_page(pg)
             except Exception as e:
                 print(f"Warning: failed to read {fn} for merge: {e}")
-    merged_unbranded = os.path.join(output_dir, f"NCD_Pack_{ncd_id}_unbranded.pdf")
+    merged_unbranded = os.path.join(
+        output_dir, f"{instrument_short_label}_Pack_{ncd_id}_unbranded.pdf"
+    )
     with open(merged_unbranded, "wb") as f:
         merger.write(f)
 
     # Apply branding overlay
-    branded_pdf = os.path.join(output_dir, f"NCD_Pack_{ncd_id}_Full_Pack.pdf")
+    branded_pdf = os.path.join(
+        output_dir, f"{instrument_short_label}_Pack_{ncd_id}_Full_Pack.pdf"
+    )
     apply_branding_overlay_portal(
         merged_unbranded,
         branded_pdf,
@@ -1303,11 +1338,12 @@ def generate_ncd_pack(params):
         issue_date,
         uetr,
         ncd_id,
+        instrument_short_label=instrument_short_label,
     )
-    generated_files.append(f"NCD_Pack_{ncd_id}_Full_Pack.pdf")
+    generated_files.append(f"{instrument_short_label}_Pack_{ncd_id}_Full_Pack.pdf")
 
     # Create ZIP archive
-    zip_fname = f"NCD_Pack_{ncd_id}_{ts}.zip"
+    zip_fname = f"{instrument_short_label}_Pack_{ncd_id}_{ts}.zip"
     manifest["zip_filename"] = zip_fname
     zip_path = os.path.join(output_dir, zip_fname)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -1663,6 +1699,10 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
         <label class="checkbox-item"><input type="checkbox" name="include_pacs" checked> Official PACS008.009 with Barcode</label>
         <label class="checkbox-item"><input type="checkbox" name="include_mt103" checked> Official MT103 with Barcode</label>
       </div>
+      <div class="checkbox-row" style="margin-top:8px;padding-top:8px;border-top:1px solid #30363d">
+        <label class="checkbox-item"><input type="checkbox" name="retain_isin" checked> Retain Existing ISIN (keep current ISIN on reissue)</label>
+        <label class="checkbox-item"><input type="checkbox" name="change_isin"> Change ISIN (generate new ISIN on reissue)</label>
+      </div>
     </div>
 
     <div class="form-section">
@@ -1706,6 +1746,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
     <div class="btn-row">
       <button type="submit" class="btn btn-primary" id="submitBtn">GENERATE NCD PACK</button>
       <button type="reset" class="btn btn-secondary">RESET FORM</button>
+      <button type="button" class="btn btn-secondary" style="border-color:#d29922;color:#d29922" onclick="document.getElementById('ncdForm').reset();">CANCEL</button>
     </div>
   </form>
 
@@ -1752,7 +1793,7 @@ async function submitNCD(e) {
   // Handle checkboxes (they only appear in FormData if checked)
   ['callable','puttable','long_form','include_isin','include_clearstream','include_euroclear',
    'include_binance','include_bloomberg','include_pacs','include_mt103','transmit_intrabank',
-   'immediate_put','register_okx','tokenise_beneficiary'].forEach(cb => {
+   'immediate_put','register_okx','tokenise_beneficiary','retain_isin','change_isin'].forEach(cb => {
     data[cb] = form.querySelector('[name="'+cb+'"]').checked;
   });
   data.amount = parseFloat(data.amount);
@@ -1908,6 +1949,9 @@ function renderRegistry(instruments) {
       var depositBadge = m.deposit_status === 'FUNDED'
         ? '<br><span style="background:#0d2b0d;color:#3fb950;font-size:9px;padding:1px 6px;border-radius:3px;font-weight:700">&#9679; FUNDED</span>'
         : (m.deposit_status === 'PARTIAL' ? '<br><span style="background:#2b2200;color:#f0a000;font-size:9px;padding:1px 6px;border-radius:3px;font-weight:700">&#9679; PARTIAL</span>' : '');
+      var cancelBadge = m.status === 'CANCELLED'
+        ? '<br><span style="background:#2b1500;color:#f85149;font-size:9px;padding:1px 6px;border-radius:3px;font-weight:700">&#10006; CANCELLED</span>'
+        : '';
       var txBadge = m.transmission_status === 'DELIVERED'
         ? '<br><span style="background:#0d1f3b;color:#58a6ff;font-size:9px;padding:1px 6px;border-radius:3px;font-weight:700">&#9992; DELIVERED</span>'
         : (m.transmission_status === 'SENT' ? '<br><span style="background:#0d1f2b;color:#7eb8f7;font-size:9px;padding:1px 6px;border-radius:3px;font-weight:700">&#9992; SENT</span>' : '');
@@ -1923,7 +1967,7 @@ function renderRegistry(instruments) {
         + '<td class="mono gold">' + escHtml(m.ncd_id||'-') + uetStr + '</td>'
         + '<td class="mono">' + escHtml(m.isin||'-') + exchStr + '</td>'
         + '<td class="mono">' + escHtml(m.cusip||'-') + cinsStr + '</td>'
-        + '<td>' + escHtml(m.bank_name||'-') + escrowBadge + txBadge + '</td>'
+        + '<td>' + escHtml(m.bank_name||'-') + escrowBadge + txBadge + cancelBadge + '</td>'
         + '<td style="white-space:nowrap">' + escHtml(m.currency||'') + ' ' + amt + depositBadge + '</td>'
         + '<td style="white-space:nowrap">' + escHtml(m.issue_date||'-') + '</td>'
         + '<td><span class="delivery-badge">' + escHtml(del) + '</span></td>'
@@ -1934,6 +1978,7 @@ function renderRegistry(instruments) {
         + ' <button class="act-btn" style="border-color:#58a6ff;color:#58a6ff" onclick="openReissueModal(\\'' + eid + '\\')">&#8634; Exchanges</button>'
         + ' <button class="act-btn" style="border-color:#3fb950;color:#3fb950" onclick="openDepositModal(\\'' + eid + '\\')">&#36; Deposit</button>'
         + ' <button class="act-btn" style="border-color:#58a6ff;color:#58a6ff" onclick="openTransmitModal(\\'' + eid + '\\')">&#9992; Send</button>'
+        + ' <button class="act-btn" style="border-color:#d29922;color:#d29922" onclick="openCancelModal(\\'' + eid + '\\')">&#10006; Cancel</button>'
         + ' <button class="act-btn" style="border-color:#f85149;color:#f85149" onclick="deleteInstrument(\\'' + eid + '\\')">&#128465;</button>'
         + '</div></td></tr>';
     });
@@ -2017,6 +2062,56 @@ async function deleteInstrument(encodedId) {
     }
   } catch(err) {
     alert('Delete failed: ' + err.message);
+  }
+}
+// ISIN checkbox mutual exclusion
+document.addEventListener('change', function(e) {
+  if (e.target.name === 'retain_isin' && e.target.checked) {
+    var chg = document.querySelector('[name="change_isin"]');
+    if (chg) chg.checked = false;
+  }
+  if (e.target.name === 'change_isin' && e.target.checked) {
+    var ret = document.querySelector('[name="retain_isin"]');
+    if (ret) ret.checked = false;
+  }
+});
+var _cancelNcdId = null;
+function openCancelModal(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  _cancelNcdId = ncdId;
+  var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  if (!m) { alert('Instrument not found in local cache. Please refresh the registry.'); return; }
+  document.getElementById('cancel-ncd-label').textContent = ncdId + (m.bank_name ? '  \u2014  ' + m.bank_name : '');
+  document.getElementById('cancel-isin-label').textContent = m.isin || 'N/A';
+  document.getElementById('cancel-retain-isin').checked = true;
+  document.getElementById('cancel-change-isin').checked = false;
+  document.getElementById('cancel-reason').value = '';
+  document.getElementById('cancel-modal').style.display = 'block';
+}
+function closeCancelModal() {
+  document.getElementById('cancel-modal').style.display = 'none';
+  _cancelNcdId = null;
+}
+async function confirmCancelInstrument() {
+  if (!_cancelNcdId) return;
+  var retainIsin = document.getElementById('cancel-retain-isin').checked;
+  var changeIsin = document.getElementById('cancel-change-isin').checked;
+  var reason = document.getElementById('cancel-reason').value.trim();
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(_cancelNcdId) + '/cancel', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ retain_isin: retainIsin, change_isin: changeIsin, reason: reason })
+    });
+    var result = await resp.json();
+    if (result.success) {
+      closeCancelModal();
+      loadRegistry();
+    } else {
+      alert('Cancel failed: ' + (result.error || 'Unknown error'));
+    }
+  } catch(err) {
+    alert('Cancel failed: ' + err.message);
   }
 }
 var _reissueNcdId = null;
@@ -2331,6 +2426,34 @@ async function saveTransmit() {
     </div>
   </div>
 </div>
+<div id="cancel-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1001;overflow-y:auto">
+  <div style="background:#161b22;border:1px solid #30363d;border-radius:10px;max-width:480px;margin:80px auto;padding:28px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 style="color:#d29922;font-size:16px;letter-spacing:1px">&#10006; CANCEL INSTRUMENT</h3>
+      <button onclick="closeCancelModal()" style="background:none;border:none;color:#8b949e;font-size:24px;cursor:pointer;line-height:1">&times;</button>
+    </div>
+    <p style="color:#8b949e;font-size:12px;margin:0 0 10px">Instrument: <span id="cancel-ncd-label" style="color:#e6edf3;font-family:monospace"></span></p>
+    <p style="color:#8b949e;font-size:12px;margin:0 0 20px">Current ISIN: <span id="cancel-isin-label" style="color:#ffd700;font-family:monospace"></span></p>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:20px">
+      <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+        <input type="checkbox" id="cancel-retain-isin" checked style="width:16px;height:16px;accent-color:#3fb950" onchange="if(this.checked) document.getElementById('cancel-change-isin').checked=false;">
+        <span style="color:#e6edf3;font-size:13px">Retain ISIN (keep existing ISIN after cancellation)</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+        <input type="checkbox" id="cancel-change-isin" style="width:16px;height:16px;accent-color:#d29922" onchange="if(this.checked) document.getElementById('cancel-retain-isin').checked=false;">
+        <span style="color:#e6edf3;font-size:13px">Change ISIN (release current ISIN and generate new one)</span>
+      </label>
+    </div>
+    <div style="margin-bottom:20px">
+      <label style="color:#8b949e;font-size:12px;display:block;margin-bottom:6px">Cancellation Reason (optional)</label>
+      <textarea id="cancel-reason" rows="3" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:10px;font-size:13px;resize:vertical" placeholder="Enter reason for cancellation..."></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" style="background:#d29922;border-color:#d29922" onclick="confirmCancelInstrument()">CONFIRM CANCELLATION</button>
+      <button class="btn btn-secondary" onclick="closeCancelModal()">CLOSE</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>"""
 
@@ -2490,6 +2613,42 @@ def api_delete_instrument(ncd_id):
             return jsonify({"success": False, "error": "Instrument not found"}), 404
         _save_registry(instruments)
     _publish_event("INSTRUMENT_DELETED", {"ncd_id": ncd_id})
+    return jsonify({"success": True})
+
+
+@app.route("/api/instruments/<path:ncd_id>/cancel", methods=["POST"])
+def api_cancel_instrument(ncd_id):
+    """Cancel an instrument and optionally change its ISIN."""
+    data = request.get_json() or {}
+    retain_isin = data.get("retain_isin", True)
+    change_isin = data.get("change_isin", False)
+    reason = data.get("reason", "")
+    with _registry_lock:
+        instruments = _load_registry()
+        found = False
+        for inst in instruments:
+            if inst.get("ncd_id") == ncd_id:
+                found = True
+                inst["status"] = "CANCELLED"
+                inst["cancel_reason"] = reason
+                inst["cancelled_at"] = datetime.now(timezone.utc).isoformat()
+                if change_isin and not retain_isin:
+                    country = (inst.get("isin") or "FR")[:2]
+                    inst["previous_isin"] = inst.get("isin")
+                    inst["isin"] = generate_isin(country)
+                break
+        if not found:
+            return jsonify({"success": False, "error": "Instrument not found"}), 404
+        _save_registry(instruments)
+    _publish_event(
+        "INSTRUMENT_CANCELLED",
+        {
+            "ncd_id": ncd_id,
+            "retain_isin": retain_isin,
+            "change_isin": change_isin,
+            "reason": reason,
+        },
+    )
     return jsonify({"success": True})
 
 
