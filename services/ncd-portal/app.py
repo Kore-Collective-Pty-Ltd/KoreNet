@@ -246,6 +246,7 @@ def _create_branding_overlay_page(
     page_num,
     total_pages,
     instrument_short_label="NCD",
+    instrument_display_label="NCD",
 ):
     """Create a single-page ReportLab PDF with Pay Pack v7.7.7 branding overlay."""
     buf = BytesIO()
@@ -264,7 +265,7 @@ def _create_branding_overlay_page(
     c.drawString(
         0.5 * rl_inch,
         h - 0.48 * rl_inch,
-        f"{instrument_short_label} ISSUANCE | SWIFT: {swift_code} | {jurisdiction}",
+        f"{instrument_display_label} ISSUANCE | SWIFT: {swift_code} | {jurisdiction}",
     )
 
     c.setFont("Helvetica-Bold", 8)
@@ -315,7 +316,7 @@ def _create_branding_overlay_page(
     c.drawString(
         0.3 * rl_inch,
         footer_y + 0.06 * rl_inch,
-        f"KoreID: {kore_id_ref} | UETR: {uetr} | {instrument_short_label}: {ncd_id}",
+        f"KoreID: {kore_id_ref} | UETR: {uetr} | {instrument_display_label}: {ncd_id}",
     )
     c.drawRightString(w - 0.3 * rl_inch, footer_y + 0.06 * rl_inch, f"Page {page_num}")
 
@@ -356,6 +357,7 @@ def apply_branding_overlay_portal(
     uetr,
     ncd_id,
     instrument_short_label="NCD",
+    instrument_display_label="NCD",
 ):
     """Apply Pay Pack v7.7.7 branding overlay to every page."""
     reader = BrandPdfReader(input_pdf_path)
@@ -377,6 +379,7 @@ def apply_branding_overlay_portal(
             idx + 1,
             total,
             instrument_short_label=instrument_short_label,
+            instrument_display_label=instrument_display_label,
         )
         overlay_reader = BrandPdfReader(overlay_buf)
         page.merge_page(overlay_reader.pages[0])
@@ -477,6 +480,7 @@ def generate_ncd_pack(params):
         "PROMISSORY_BOND": "Promissory_Bond",
         "TREASURY_BILL": "Treasury_Bill",
     }.get(instrument_type, "NCD")
+    instrument_display_label = instrument_short_label.replace("_", " ")
     instrument_id_label = {
         "NCD": "NCD ID",
         "SOVEREIGN_SURETY": "Bond ID",
@@ -581,7 +585,7 @@ def generate_ncd_pack(params):
         add_body_text(doc, f"({amount_words})")
         doc.add_paragraph()
         add_key_value(
-            doc, "Document Type", f"{instrument_short_label} Long Form Certificate"
+            doc, "Document Type", f"{instrument_display_label} Long Form Certificate"
         )
         add_key_value(doc, instrument_id_label, ncd_id)
         add_key_value(doc, "ISIN", isin)
@@ -594,7 +598,7 @@ def generate_ncd_pack(params):
 
         add_section_header(doc, "1. CERTIFICATE DETAILS")
         add_key_value(doc, "Issuer", bank_name)
-        add_key_value(doc, f"{instrument_short_label} Number", ncd_id)
+        add_key_value(doc, f"{instrument_display_label} Number", ncd_id)
         add_key_value(doc, "ISIN", isin)
         add_key_value(doc, "CUSIP", cusip)
         add_key_value(doc, "Principal Amount", f"{currency} {float(amount):,.2f}")
@@ -662,7 +666,9 @@ def generate_ncd_pack(params):
         doc.save(fpath)
         convert_docx_to_pdf(fpath, output_dir)
         generated_files.append(fname)
-        manifest["documents"].append(f"{instrument_short_label} Long Form Certificate")
+        manifest["documents"].append(
+            f"{instrument_display_label} Long Form Certificate"
+        )
 
     # 2. Ownership Certificate
     doc = create_document()
@@ -827,7 +833,7 @@ def generate_ncd_pack(params):
             f":57A:ABORFRPPXXX",
             f":59:/{beneficiary_name or 'Kore Collective Pty Ltd'}",
             f"  {beneficiary_account_number or ''}",
-            f":70:{instrument_short_label} ISSUANCE {ncd_id}",
+            f":70:{instrument_display_label} ISSUANCE {ncd_id}",
             f"  ISIN {isin}",
             f"  {kore_id_ref}",
             ":71A:SHA",
@@ -911,12 +917,12 @@ def generate_ncd_pack(params):
     add_key_value(
         doc,
         "ASSET (Holder)",
-        f"{instrument_short_label} Receivable -- {currency} {float(amount):,.2f}",
+        f"{instrument_display_label} Receivable -- {currency} {float(amount):,.2f}",
     )
     add_key_value(
         doc,
         "LIABILITY (Issuer)",
-        f"{instrument_short_label} Payable -- {currency} {float(amount):,.2f}",
+        f"{instrument_display_label} Payable -- {currency} {float(amount):,.2f}",
     )
     add_section_header(doc, "2. FUND LOCATION")
     add_body_text(doc, f"Funds are held at {bank_name} Treasury, SWIFT: {swift_code}")
@@ -1339,6 +1345,7 @@ def generate_ncd_pack(params):
         uetr,
         ncd_id,
         instrument_short_label=instrument_short_label,
+        instrument_display_label=instrument_display_label,
     )
     generated_files.append(f"{instrument_short_label}_Pack_{ncd_id}_Full_Pack.pdf")
 
