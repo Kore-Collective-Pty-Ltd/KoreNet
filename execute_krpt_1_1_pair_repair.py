@@ -235,7 +235,7 @@ class KRPT11PairRepairExecutor:
             },
             {
                 "pair_id": "NV-CITIBANK-STANDARD-USD",
-                "nostro_account_id": "CITIBANK-NOSTRO-10958274",
+                "nostro_account_id": "CITIBANK-NOSTRO-633180463858",
                 "nostro_bank": "Citibank",
                 "nostro_swift": "CITIUS33",
                 "nostro_currency": "USD",
