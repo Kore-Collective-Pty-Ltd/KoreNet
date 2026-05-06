@@ -411,11 +411,10 @@ def generate_cusip(issuer_prefix):
     return cusip8 + str(check)
 
 
-def generate_isin(country_code="FR"):
-    nsin = "".join([str(uuid.uuid4().int % 10) for _ in range(9)])
-    base = country_code + nsin
+def _isin_check_digit(country_and_nsin: str) -> int:
+    """Compute ISIN check digit using the Luhn double-add-double algorithm."""
     digits = ""
-    for ch in base:
+    for ch in country_and_nsin:
         if ch.isdigit():
             digits += ch
         else:
@@ -428,8 +427,42 @@ def generate_isin(country_code="FR"):
             if n > 9:
                 n -= 9
         total += n
-    check = (10 - (total % 10)) % 10
-    return country_code + nsin + str(check)
+    return (10 - (total % 10)) % 10
+
+
+def validate_isin(isin: str) -> bool:
+    """Validate an ISIN: 12 chars, 2-letter country, valid Luhn check digit."""
+    if not isin or len(isin) != 12:
+        return False
+    if not isin[:2].isalpha():
+        return False
+    expected = _isin_check_digit(isin[:11])
+    try:
+        return int(isin[11]) == expected
+    except ValueError:
+        return False
+
+
+def _isin_is_unique(isin: str) -> bool:
+    """Check that *isin* is not already used by any instrument in the registry."""
+    instruments = _load_registry()
+    for inst in instruments:
+        if inst.get("isin") == isin and inst.get("status") != "CANCELLED":
+            return False
+    return True
+
+
+def generate_isin(country_code="FR"):
+    """Generate a valid, unique 12-character ISIN (ISO 6166)."""
+    for _attempt in range(50):
+        nsin = "".join([str(uuid.uuid4().int % 10) for _ in range(9)])
+        base = country_code + nsin
+        check = _isin_check_digit(base)
+        candidate = country_code + nsin + str(check)
+        if _isin_is_unique(candidate):
+            return candidate
+    # Extremely unlikely fallback — return the last candidate anyway
+    return candidate
 
 
 # ---------------------------------------------------------------------------
@@ -503,6 +536,8 @@ def generate_ncd_pack(params):
     okx_account_id = params.get("okx_account_id", "")
     register_okx = params.get("register_okx", False)
     tokenise_beneficiary = params.get("tokenise_beneficiary", False)
+    settle_standard_bank = params.get("settle_standard_bank", False)
+    bond_token_wallet = params.get("bond_token_wallet", "").strip()
 
     # Derived values
     issue_date = now.strftime("%Y-%m-%d")
@@ -564,6 +599,8 @@ def generate_ncd_pack(params):
         "okx_account_id": okx_account_id,
         "register_okx": register_okx,
         "tokenise_beneficiary": tokenise_beneficiary,
+        "settle_standard_bank": settle_standard_bank,
+        "bond_token_wallet": bond_token_wallet,
         "escrow_id": escrow_id,
         "pack_created_at": time.time(),
         "verification_url": f"{_PORTAL_BASE_URL}/registry/{ncd_id}",
@@ -1691,6 +1728,12 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
         </div>
         <div id="cinsFieldWrapper"><label>CINS Number <span style="color:#ffd700;font-size:10px;text-transform:none;letter-spacing:0">(Non-USA/CA instruments)</span></label><input type="text" name="cins" id="cinsInput" placeholder="e.g. A12345678" maxlength="9"></div>
       </div>
+      <div class="form-row" style="margin-top:8px">
+        <div><label>Bond Token Wallet Address</label><input type="text" name="bond_token_wallet" placeholder="e.g. 0x1234...abcd or bc1q..." style="font-family:monospace"></div>
+      </div>
+      <div class="checkbox-row" style="margin-top:8px;padding-top:8px;border-top:1px solid #30363d">
+        <label class="checkbox-item"><input type="checkbox" name="settle_standard_bank"> Settle from Standard Bank Balance Sheet</label>
+      </div>
     </div>
 
     <div class="form-section">
@@ -1800,7 +1843,7 @@ async function submitNCD(e) {
   // Handle checkboxes (they only appear in FormData if checked)
   ['callable','puttable','long_form','include_isin','include_clearstream','include_euroclear',
    'include_binance','include_bloomberg','include_pacs','include_mt103','transmit_intrabank',
-   'immediate_put','register_okx','tokenise_beneficiary','retain_isin','change_isin'].forEach(cb => {
+   'immediate_put','register_okx','tokenise_beneficiary','retain_isin','change_isin','settle_standard_bank'].forEach(cb => {
     data[cb] = form.querySelector('[name="'+cb+'"]').checked;
   });
   data.amount = parseFloat(data.amount);
@@ -1910,6 +1953,8 @@ function matchesSearch(m, q) {
   if ((m.register_okx || m.okx_account_id) && 'okx'.indexOf(q) >= 0) return true;
   if ((m.binance_account_id||'').toLowerCase().indexOf(q) >= 0) return true;
   if ((m.okx_account_id||'').toLowerCase().indexOf(q) >= 0) return true;
+  if ((m.bond_token_wallet||'').toLowerCase().indexOf(q) >= 0) return true;
+  if (m.settle_standard_bank && 'standard bank'.indexOf(q) >= 0) return true;
   return false;
 }
 function filterRegistry(query) {
@@ -1969,15 +2014,17 @@ function renderRegistry(instruments) {
       if (m.include_bloomberg) exchBadges += '<span style="background:#3b2a00;color:#f0a000;font-size:9px;padding:1px 4px;border-radius:3px;margin-right:2px">BB</span>';
       if (m.include_binance) exchBadges += '<span style="background:#2b2500;color:#f0b90b;font-size:9px;padding:1px 4px;border-radius:3px;margin-right:2px">BNB</span>';
       if (m.register_okx || m.okx_account_id) exchBadges += '<span style="background:#1a1a2e;color:#a78bfa;font-size:9px;padding:1px 4px;border-radius:3px;margin-right:2px">OKX</span>';
+      var walletBadge = m.bond_token_wallet ? '<br><span style="color:#a78bfa;font-size:9px" title="' + escHtml(m.bond_token_wallet) + '">&#128279; ' + escHtml(m.bond_token_wallet.length > 16 ? m.bond_token_wallet.slice(0,8) + '...' + m.bond_token_wallet.slice(-6) : m.bond_token_wallet) + '</span>' : '';
+      var settleBadge = m.settle_standard_bank ? '<br><span style="background:#1a2b1a;color:#3fb950;font-size:9px;padding:1px 6px;border-radius:3px;font-weight:700">&#127974; STD BANK</span>' : '';
       var exchStr = exchBadges ? '<br>' + exchBadges : '';
       html += '<tr>'
         + '<td class="mono gold">' + escHtml(m.ncd_id||'-') + uetStr + '</td>'
-        + '<td class="mono">' + escHtml(m.isin||'-') + exchStr + '</td>'
+        + '<td class="mono">' + escHtml(m.isin||'-') + exchStr + walletBadge + '</td>'
         + '<td class="mono">' + escHtml(m.cusip||'-') + cinsStr + '</td>'
         + '<td>' + escHtml(m.bank_name||'-') + escrowBadge + txBadge + cancelBadge + '</td>'
         + '<td style="white-space:nowrap">' + escHtml(m.currency||'') + ' ' + amt + depositBadge + '</td>'
         + '<td style="white-space:nowrap">' + escHtml(m.issue_date||'-') + '</td>'
-        + '<td><span class="delivery-badge">' + escHtml(del) + '</span></td>'
+        + '<td><span class="delivery-badge">' + escHtml(del) + '</span>' + settleBadge + '</td>'
         + '<td style="white-space:nowrap"><div style="display:flex;gap:6px;flex-wrap:wrap">'
         + dlBtn
         + verifyBtn
@@ -2009,7 +2056,7 @@ function openEditModal(encodedId) {
     ['beneficiary_account_name','Account Name','text'],['beneficiary_account_number','Account Number','text'],
     ['beneficiary_account_type','Account Type','text'],['binance_account_id','Binance Account ID','text'],
     ['binance_email','Binance Email','email'],['okx_account_id','OKX Account ID','text'],
-    ['notes','Notes','text'],
+    ['notes','Notes','text'],['bond_token_wallet','Bond Token Wallet','text'],
   ];
   var html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">';
   fields.forEach(function(f, i) {
@@ -2595,6 +2642,8 @@ def api_update_instrument(ncd_id):
         "transmission_method",
         "transmission_date",
         "transmission_recipient",
+        "settle_standard_bank",
+        "bond_token_wallet",
     }
     with _registry_lock:
         instruments = _load_registry()
@@ -2731,6 +2780,7 @@ def api_search():
                 or q in (inst.get("beneficiary_name") or "").lower()
                 or q in (inst.get("binance_account_id") or "").lower()
                 or q in (inst.get("okx_account_id") or "").lower()
+                or q in (inst.get("bond_token_wallet") or "").lower()
             )
         if match:
             results.append(inst)
