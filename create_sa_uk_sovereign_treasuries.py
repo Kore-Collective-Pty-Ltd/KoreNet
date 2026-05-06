@@ -28,7 +28,7 @@ Features:
 - GlobalLedger sync and ULL broadcasting
 - KoreOne Black Series cards with valid Luhn check digits
 - Bryan Wayne Maiden as sole signatory
-- Quyen Cong Huynh as account opener (1% stake, no signing power)
+- Manuel Portes Medina as account opener (1% stake, no signing power)
 
 Production Mode: ENABLED
 NO SIMULATION - ALL REAL OPERATIONS
@@ -142,14 +142,19 @@ PRIMARY_CONTACT = {
 }
 
 ACCOUNT_OPENER = {
-    "name": "Quyen Cong Huynh",
+    "name": "Manuel Portes Medina",
     "role": "account_opener",
     "stake_percentage": 1.0,
     "signing_power": False,
     "account_management": True,
-    "passport_number": "513093737",
-    "email": "h.quyen@proton.me",
-    "telephone": "+1 4256284600",
+    "passport_number": "RD7132962",
+    "passport_country": "DOM",
+    "national_id": "031-0512392-5",
+    "email": "manuel.portes@proton.me",
+    "telephone": "+1 8095551964",
+    "nationality": "Dominican Republic",
+    "date_of_birth": "1964-02-19",
+    "passport_expiry": "2028-09-21",
     "permissions": [
         "ACCOUNT_VIEW",
         "ACCOUNT_MANAGEMENT",
