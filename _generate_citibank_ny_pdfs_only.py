@@ -31,29 +31,6 @@ ENTITY_ACCOUNT_MAP = {
     "BWM": BRYAN_MAIDEN_ACCOUNTS,
 }
 
-# Map suffix keys to the config categories and ordering
-SUFFIX_CATEGORY_MAP = {
-    "treasury": [
-        ("TREASURY", "Sovereign Treasury Account"),
-        ("CORRESPONDING", "Corresponding Account"),
-        ("SETTLEMENT", "Settlement Account"),
-        ("NOSTRO", "Nostro Account (USD)"),
-        ("VOSTRO", "Vostro Account (USD)"),
-    ],
-    "operational": [
-        ("OPERATIONAL", "Operational Account"),
-        ("POSTING", "Posting Account"),
-        ("SUSPENSE", "Suspense Account"),
-        ("ESCROW", "Escrow Facility"),
-    ],
-    "corporate": [
-        ("CORPORATE", "Corporate Account"),
-    ],
-    "personal": [
-        ("PERSONAL", "Personal Account"),
-    ],
-}
-
 print("=" * 80)
 print("GENERATING CITIBANK N.A. NEW YORK — ACCOUNT CONFIRMATION PDFs")
 print("With REAL Account Numbers from Bank Config")
