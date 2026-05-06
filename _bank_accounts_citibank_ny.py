@@ -103,7 +103,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
     "treasury": [
         {
             "account_id": "CITI-KORE-TREASURY-USD",
-            "account_number": "CITI-SPV-45B-USD-001",
+            "account_number": "233832985000",
             "account_holder": "Kore Collective Pty Ltd",
             "account_type": "Sovereign Treasury Account",
             "category": "TREASURY",
@@ -118,7 +118,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
         },
         {
             "account_id": "CITI-KORE-CORRESPONDING-USD",
-            "account_number": "CITI-KORE-CORR-USD-001",
+            "account_number": "589682125140",
             "account_holder": "Kore Collective Pty Ltd — Corresponding",
             "account_type": "Corresponding Account",
             "category": "TREASURY",
@@ -133,7 +133,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
         },
         {
             "account_id": "CITI-KORE-SETTLEMENT-USD",
-            "account_number": "CITI-KORE-SETT-USD-001",
+            "account_number": "386823417238",
             "account_holder": "Kore Collective Pty Ltd — Settlement",
             "account_type": "Settlement Account",
             "category": "TREASURY",
@@ -148,7 +148,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
         },
         {
             "account_id": "CITI-KORE-NOSTRO-USD",
-            "account_number": "CITI-KORE-NOSTRO-USD-001",
+            "account_number": "633180463858",
             "account_holder": "Kore Collective Pty Ltd — Nostro (USD)",
             "account_type": "Nostro Account (USD)",
             "category": "TREASURY",
@@ -163,7 +163,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
         },
         {
             "account_id": "CITI-KORE-NOSTRO-EUR",
-            "account_number": "CITI-EUR-NOSTRO-001",
+            "account_number": "270675932555",
             "account_holder": "Kore Collective Pty Ltd — Nostro (EUR)",
             "account_type": "Nostro Account (EUR)",
             "category": "TREASURY",
@@ -178,7 +178,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
         },
         {
             "account_id": "CITI-KORE-VOSTRO-USD",
-            "account_number": "CITI-KORE-VOSTRO-USD-001",
+            "account_number": "425344419714",
             "account_holder": "Kore Collective Pty Ltd — Vostro (USD)",
             "account_type": "Vostro Account (USD)",
             "category": "TREASURY",
@@ -195,7 +195,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
     "operational": [
         {
             "account_id": "CITI-KORE-OPERATIONAL-USD",
-            "account_number": "CITI-KORE-OPS-USD-001",
+            "account_number": "418767302989",
             "account_holder": "Kore Collective Pty Ltd — Operational",
             "account_type": "Operational Account",
             "category": "OPERATIONAL",
@@ -210,7 +210,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
         },
         {
             "account_id": "CITI-KORE-POSTING-USD",
-            "account_number": "CITI-KORE-POST-USD-001",
+            "account_number": "328697178697",
             "account_holder": "Kore Collective Pty Ltd — Posting",
             "account_type": "Posting Account",
             "category": "OPERATIONAL",
@@ -225,7 +225,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
         },
         {
             "account_id": "CITI-KORE-SUSPENSE-USD",
-            "account_number": "CITI-KORE-SUSP-USD-001",
+            "account_number": "626293906819",
             "account_holder": "Kore Collective Pty Ltd — Suspense",
             "account_type": "Suspense Account",
             "category": "OPERATIONAL",
@@ -240,7 +240,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
         },
         {
             "account_id": "CITI-KORE-ESCROW-USD",
-            "account_number": "ESC-CITI-001-20260418",
+            "account_number": "262749517074",
             "account_holder": "Kore Collective Pty Ltd — Sovereign Escrow",
             "account_type": "Escrow Facility",
             "category": "OPERATIONAL",
@@ -257,7 +257,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
     "corporate": [
         {
             "account_id": "CITI-KORE-CORPORATE-USD",
-            "account_number": "CITI-KORE-CORP-USD-001",
+            "account_number": "453999894794",
             "account_holder": "Kore Collective Pty Ltd",
             "account_type": "Corporate Account",
             "category": "CORPORATE",
@@ -272,7 +272,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
     "personal": [
         {
             "account_id": "CITI-KORE-PERSONAL-MAIDEN",
-            "account_number": "CITI-KORE-PERS-USD-001",
+            "account_number": "494895538072",
             "account_holder": "Bryan Wayne Maiden",
             "account_type": "Personal Account",
             "category": "PERSONAL",
@@ -303,7 +303,7 @@ NEM_ACCOUNTS = {
     "treasury": [
         {
             "account_id": "CITI-NEM-TREASURY-USD",
-            "account_number": "CITI-NEM-TREAS-USD-001",
+            "account_number": "85225139380",
             "account_holder": "Nature Environmental Management and Solutions Private Limited",
             "account_type": "Sovereign Treasury Account",
             "category": "TREASURY",
@@ -318,7 +318,7 @@ NEM_ACCOUNTS = {
         },
         {
             "account_id": "CITI-NEM-CORRESPONDING-USD",
-            "account_number": "CITI-NEM-CORR-USD-001",
+            "account_number": "85225248491",
             "account_holder": "NEMSL — Corresponding",
             "account_type": "Corresponding Account",
             "category": "TREASURY",
@@ -333,7 +333,7 @@ NEM_ACCOUNTS = {
         },
         {
             "account_id": "CITI-NEM-SETTLEMENT-USD",
-            "account_number": "CITI-NEM-SETT-USD-001",
+            "account_number": "85225357602",
             "account_holder": "NEMSL — Settlement",
             "account_type": "Settlement Account",
             "category": "TREASURY",
@@ -348,7 +348,7 @@ NEM_ACCOUNTS = {
         },
         {
             "account_id": "CITI-NEM-NOSTRO-USD",
-            "account_number": "CITI-NEM-NOSTRO-USD-001",
+            "account_number": "85225466713",
             "account_holder": "NEMSL — Nostro (USD)",
             "account_type": "Nostro Account (USD)",
             "category": "TREASURY",
@@ -363,7 +363,7 @@ NEM_ACCOUNTS = {
         },
         {
             "account_id": "CITI-NEM-VOSTRO-USD",
-            "account_number": "CITI-NEM-VOSTRO-USD-001",
+            "account_number": "85225575824",
             "account_holder": "NEMSL — Vostro (USD)",
             "account_type": "Vostro Account (USD)",
             "category": "TREASURY",
@@ -380,7 +380,7 @@ NEM_ACCOUNTS = {
     "operational": [
         {
             "account_id": "CITI-NEM-OPERATIONAL-USD",
-            "account_number": "CITI-NEM-OPS-USD-001",
+            "account_number": "85225684935",
             "account_holder": "NEMSL — Operational",
             "account_type": "Operational Account",
             "category": "OPERATIONAL",
@@ -395,7 +395,7 @@ NEM_ACCOUNTS = {
         },
         {
             "account_id": "CITI-NEM-POSTING-USD",
-            "account_number": "CITI-NEM-POST-USD-001",
+            "account_number": "85225794046",
             "account_holder": "NEMSL — Posting",
             "account_type": "Posting Account",
             "category": "OPERATIONAL",
@@ -410,7 +410,7 @@ NEM_ACCOUNTS = {
         },
         {
             "account_id": "CITI-NEM-SUSPENSE-USD",
-            "account_number": "CITI-NEM-SUSP-USD-001",
+            "account_number": "85225803157",
             "account_holder": "NEMSL — Suspense",
             "account_type": "Suspense Account",
             "category": "OPERATIONAL",
@@ -427,7 +427,7 @@ NEM_ACCOUNTS = {
     "corporate": [
         {
             "account_id": "CITI-NEM-CORPORATE-USD",
-            "account_number": "CITI-NEM-CORP-USD-001",
+            "account_number": "8522591268",
             "account_holder": "Nature Environmental Management and Solutions Private Limited",
             "account_type": "Corporate Account",
             "category": "CORPORATE",
@@ -442,7 +442,7 @@ NEM_ACCOUNTS = {
     "personal": [
         {
             "account_id": "CITI-NEM-PERSONAL-NISAR",
-            "account_number": "CITI-NEM-PERS-USD-001",
+            "account_number": "8522502379",
             "account_holder": "Nisar Ahmad Abdulrehman Manchekar",
             "account_type": "Personal Account",
             "category": "PERSONAL",
@@ -472,7 +472,7 @@ BRYAN_MAIDEN_ACCOUNTS = {
     "treasury": [
         {
             "account_id": "CITI-BWM-TREASURY-USD",
-            "account_number": "CITI-BWM-TREAS-USD-001",
+            "account_number": "4521770165",
             "account_holder": "Bryan Wayne Maiden",
             "account_type": "Sovereign Treasury Account",
             "category": "TREASURY",
@@ -487,7 +487,7 @@ BRYAN_MAIDEN_ACCOUNTS = {
         },
         {
             "account_id": "CITI-BWM-CORRESPONDING-USD",
-            "account_number": "CITI-BWM-CORR-USD-001",
+            "account_number": "4521661254",
             "account_holder": "Bryan Wayne Maiden — Corresponding",
             "account_type": "Corresponding Account",
             "category": "TREASURY",
@@ -502,7 +502,7 @@ BRYAN_MAIDEN_ACCOUNTS = {
         },
         {
             "account_id": "CITI-BWM-SETTLEMENT-USD",
-            "account_number": "CITI-BWM-SETT-USD-001",
+            "account_number": "4521552343",
             "account_holder": "Bryan Wayne Maiden — Settlement",
             "account_type": "Settlement Account",
             "category": "TREASURY",
@@ -517,7 +517,7 @@ BRYAN_MAIDEN_ACCOUNTS = {
         },
         {
             "account_id": "CITI-BWM-NOSTRO-USD",
-            "account_number": "CITI-BWM-NOSTRO-USD-001",
+            "account_number": "4521443432",
             "account_holder": "Bryan Wayne Maiden — Nostro (USD)",
             "account_type": "Nostro Account (USD)",
             "category": "TREASURY",
@@ -532,7 +532,7 @@ BRYAN_MAIDEN_ACCOUNTS = {
         },
         {
             "account_id": "CITI-BWM-VOSTRO-USD",
-            "account_number": "CITI-BWM-VOSTRO-USD-001",
+            "account_number": "4521334521",
             "account_holder": "Bryan Wayne Maiden — Vostro (USD)",
             "account_type": "Vostro Account (USD)",
             "category": "TREASURY",
@@ -549,7 +549,7 @@ BRYAN_MAIDEN_ACCOUNTS = {
     "operational": [
         {
             "account_id": "CITI-BWM-OPERATIONAL-USD",
-            "account_number": "CITI-BWM-OPS-USD-001",
+            "account_number": "4521225610",
             "account_holder": "Bryan Wayne Maiden — Operational",
             "account_type": "Operational Account",
             "category": "OPERATIONAL",
@@ -564,7 +564,7 @@ BRYAN_MAIDEN_ACCOUNTS = {
         },
         {
             "account_id": "CITI-BWM-POSTING-USD",
-            "account_number": "CITI-BWM-POST-USD-001",
+            "account_number": "4521116709",
             "account_holder": "Bryan Wayne Maiden — Posting",
             "account_type": "Posting Account",
             "category": "OPERATIONAL",
@@ -579,7 +579,7 @@ BRYAN_MAIDEN_ACCOUNTS = {
         },
         {
             "account_id": "CITI-BWM-SUSPENSE-USD",
-            "account_number": "CITI-BWM-SUSP-USD-001",
+            "account_number": "4521007898",
             "account_holder": "Bryan Wayne Maiden — Suspense",
             "account_type": "Suspense Account",
             "category": "OPERATIONAL",
@@ -596,7 +596,7 @@ BRYAN_MAIDEN_ACCOUNTS = {
     "corporate": [
         {
             "account_id": "CITI-BWM-CORPORATE-USD",
-            "account_number": "CITI-BWM-CORP-USD-001",
+            "account_number": "4521998087",
             "account_holder": "Bryan Wayne Maiden",
             "account_type": "Corporate Account",
             "category": "CORPORATE",
@@ -611,7 +611,7 @@ BRYAN_MAIDEN_ACCOUNTS = {
     "personal": [
         {
             "account_id": "CITI-BWM-PERSONAL-USD",
-            "account_number": "CITI-BWM-PERS-USD-001",
+            "account_number": "4521889076",
             "account_holder": "Bryan Wayne Maiden",
             "account_type": "Personal Account",
             "category": "PERSONAL",
