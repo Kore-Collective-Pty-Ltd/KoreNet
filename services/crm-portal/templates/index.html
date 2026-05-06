@@ -281,6 +281,9 @@ async function api(path, opts={}) {
   }
 }
 
+// ═══════════════════════ HTML ESCAPE ═══════════════════════
+function escAttr(s) { return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
 // ═══════════════════════ TOAST ═══════════════════════
 function toast(msg, type='info') {
   const c = document.getElementById('toast-container');
@@ -991,7 +994,7 @@ async function renderInstruments() {
           <td><code style="font-size:11px">${r.isin||''}</code></td>
           <td class="text-muted">${fmtDate(r.maturity_date)}</td>
           <td><span class="badge ${statusBadge(r.status)}">${r.status||''}</span></td>
-          <td>${r.status !== 'CANCELLED' ? `<button class="topbar-btn" style="font-size:11px;padding:3px 10px;border-color:#d29922;color:#d29922" onclick="cancelInstrument('${r.instrument_id}','${(r.name||'').replace(/'/g,"\\'")}')"><i class="fa-solid fa-ban"></i> Cancel</button>` : '<span class="badge badge-red" style="font-size:10px">CANCELLED</span>'}</td>
+          <td>${r.status !== 'CANCELLED' ? `<button class="topbar-btn" style="font-size:11px;padding:3px 10px;border-color:#d29922;color:#d29922" onclick="cancelInstrument('${escAttr(r.instrument_id)}','${escAttr(r.name||'')}')"><i class="fa-solid fa-ban"></i> Cancel</button>` : '<span class="badge badge-red" style="font-size:10px">CANCELLED</span>'}</td>
         </tr>`).join('') : '<tr><td colspan="10"><div class="empty"><i class="fa-solid fa-file-invoice-dollar"></i><p>No instruments yet</p></div></td></tr>'}
       </tbody>
     </table></div>

@@ -1948,7 +1948,7 @@ def cancel_instrument(instrument_id):
     async def _q():
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
-                """UPDATE crm_instruments SET status='CANCELLED'
+                """UPDATE crm_instruments SET status='CANCELLED', updated_at=NOW()
                    WHERE instrument_id=$1 RETURNING *""",
                 instrument_id,
             )
