@@ -103,7 +103,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
     "treasury": [
         {
             "account_id": "CITI-KORE-TREASURY-USD",
-            "account_number": "081256294945",
+            "account_number": "233832985000",
             "account_holder": "Kore Collective Pty Ltd",
             "account_type": "Sovereign Treasury Account",
             "category": "TREASURY",
@@ -118,7 +118,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
         },
         {
             "account_id": "CITI-KORE-CORRESPONDING-USD",
-            "account_number": "10984567",
+            "account_number": "589682125140",
             "account_holder": "Kore Collective Pty Ltd — Corresponding",
             "account_type": "Corresponding Account",
             "category": "TREASURY",
@@ -133,7 +133,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
         },
         {
             "account_id": "CITI-KORE-SETTLEMENT-USD",
-            "account_number": "126056630478",
+            "account_number": "386823417238",
             "account_holder": "Kore Collective Pty Ltd — Settlement",
             "account_type": "Settlement Account",
             "category": "TREASURY",
@@ -148,7 +148,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
         },
         {
             "account_id": "CITI-KORE-NOSTRO-USD",
-            "account_number": "10958274",
+            "account_number": "633180463858",
             "account_holder": "Kore Collective Pty Ltd — Nostro (USD)",
             "account_type": "Nostro Account (USD)",
             "category": "TREASURY",
@@ -163,7 +163,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
         },
         {
             "account_id": "CITI-KORE-NOSTRO-EUR",
-            "account_number": "11006789",
+            "account_number": "270675932555",
             "account_holder": "Kore Collective Pty Ltd — Nostro (EUR)",
             "account_type": "Nostro Account (EUR)",
             "category": "TREASURY",
@@ -178,7 +178,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
         },
         {
             "account_id": "CITI-KORE-VOSTRO-USD",
-            "account_number": "10995678",
+            "account_number": "425344419714",
             "account_holder": "Kore Collective Pty Ltd — Vostro (USD)",
             "account_type": "Vostro Account (USD)",
             "category": "TREASURY",
@@ -195,7 +195,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
     "operational": [
         {
             "account_id": "CITI-KORE-OPERATIONAL-USD",
-            "account_number": "634537772750",
+            "account_number": "418767302989",
             "account_holder": "Kore Collective Pty Ltd — Operational",
             "account_type": "Operational Account",
             "category": "OPERATIONAL",
@@ -210,7 +210,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
         },
         {
             "account_id": "CITI-KORE-POSTING-USD",
-            "account_number": "334497447724",
+            "account_number": "328697178697",
             "account_holder": "Kore Collective Pty Ltd — Posting",
             "account_type": "Posting Account",
             "category": "OPERATIONAL",
@@ -225,7 +225,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
         },
         {
             "account_id": "CITI-KORE-SUSPENSE-USD",
-            "account_number": "10973456",
+            "account_number": "626293906819",
             "account_holder": "Kore Collective Pty Ltd — Suspense",
             "account_type": "Suspense Account",
             "category": "OPERATIONAL",
@@ -240,7 +240,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
         },
         {
             "account_id": "CITI-KORE-ESCROW-USD",
-            "account_number": "494649263853",
+            "account_number": "262749517074",
             "account_holder": "Kore Collective Pty Ltd — Sovereign Escrow",
             "account_type": "Escrow Facility",
             "category": "OPERATIONAL",
@@ -257,7 +257,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
     "corporate": [
         {
             "account_id": "CITI-KORE-CORPORATE-USD",
-            "account_number": "7701733089",
+            "account_number": "453999894794",
             "account_holder": "Kore Collective Pty Ltd",
             "account_type": "Corporate Account",
             "category": "CORPORATE",
@@ -272,7 +272,7 @@ KORE_COLLECTIVE_ACCOUNTS = {
     "personal": [
         {
             "account_id": "CITI-KORE-PERSONAL-MAIDEN",
-            "account_number": "215168265539",
+            "account_number": "494895538072",
             "account_holder": "Bryan Wayne Maiden",
             "account_type": "Personal Account",
             "category": "PERSONAL",

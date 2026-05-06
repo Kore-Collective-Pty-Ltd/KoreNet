@@ -113,12 +113,12 @@ CITI_CONFIG = {
         "email": "michael.n.berkowitz@citigroup.com",
     },
     "accounts": {
-        "OPERATING": "634537772750",
-        "TREASURY": "081256294945",
-        "SETTLEMENT": "126056630478",
-        "ESCROW": "494649263853",
-        "PERSONAL": "215168265539",
-        "OPS_SUB": "334497447724",
+        "OPERATING": "418767302989",
+        "TREASURY": "233832985000",
+        "SETTLEMENT": "386823417238",
+        "ESCROW": "262749517074",
+        "PERSONAL": "494895538072",
+        "OPS_SUB": "328697178697",
     },
 }
 
