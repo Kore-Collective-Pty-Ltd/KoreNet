@@ -30,8 +30,8 @@ TREASURY_ACCOUNTS = [
         "liquidity_pool_capacity": "180000000000.00",
         "vault_id": "CITIBANK-SOVEREIGN-PERPETUAL-20251203",
         "status": "ACTIVE",
-        "relationship_manager": "Robert Chen",
-        "bank_officer": "Patricia Miller",
+        "relationship_manager": "Michael Berkowitz",
+        "bank_officer": "Michael Berkowitz",
         "apo_state": "SPENDABLE",
     },
     {
@@ -48,8 +48,8 @@ TREASURY_ACCOUNTS = [
         "liquidity_pool_capacity": "50000000000.00",
         "vault_id": "CITIBANK-SOVEREIGN-PERPETUAL-20251203",
         "status": "ACTIVE",
-        "relationship_manager": "Robert Chen",
-        "bank_officer": "Patricia Miller",
+        "relationship_manager": "Michael Berkowitz",
+        "bank_officer": "Michael Berkowitz",
         "apo_state": "SPENDABLE",
     },
 ]
@@ -69,8 +69,8 @@ OPERATIONAL_ACCOUNTS = [
         "liquidity_pool_capacity": "180000000000.00",
         "vault_id": "CITIBANK-SOVEREIGN-PERPETUAL-20251203",
         "status": "ACTIVE",
-        "relationship_manager": "Robert Chen",
-        "bank_officer": "Patricia Miller",
+        "relationship_manager": "Michael Berkowitz",
+        "bank_officer": "Michael Berkowitz",
         "apo_state": "SPENDABLE",
     },
 ]
