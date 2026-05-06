@@ -9,27 +9,28 @@ Generates Treasury account confirmations for Citibank and JPMorgan with:
 - 4-signatory digital notarization
 """
 
-import os
-import json
 import hashlib
+import hmac
+import json
+import os
 import secrets
 import uuid
-import hmac
 from datetime import datetime, timezone
+
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import letter
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm, inch
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch, mm
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    HRFlowable,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    HRFlowable,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY, TA_RIGHT
 
 # Output directory
 OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/omniview_godmode_12month"
@@ -90,7 +91,7 @@ BANK_ACCOUNTS = {
     "citibank_corporate": {
         "bank_name": "Citibank N.A.",
         "bank_full_name": "Citibank N.A. New York - Treasury Services Division",
-        "account_number": "7701733089",  # From execute_citibank_ny_corporate_account_comprehensive.py pattern
+        "account_number": "453999894794",  # From execute_citibank_ny_corporate_account_comprehensive.py pattern
         "swift_code": "CITIUS33XXX",
         "routing_number": "021000089",
         "aba_number": "021000089",
