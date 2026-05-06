@@ -1498,16 +1498,45 @@ def execute_gfo_36_protocol() -> List[Dict[str, Any]]:
                 "operationCode": op_code,
                 "operationDescription": op_desc,
             }
-            r = session.post(
-                f"{api_url}/{op_num}",
-                json=payload,
-                timeout=15,
-            )
-            api_status = r.status_code
-            try:
-                api_response = r.json()
-            except ValueError:
-                api_response = r.text[:200]
+            gfo_backoff = API_INITIAL_BACKOFF
+            last_gfo_error = None
+            for gfo_attempt in range(1, API_MAX_RETRIES + 1):
+                try:
+                    r = session.post(
+                        f"{api_url}/{op_num}",
+                        json=payload,
+                        timeout=15,
+                    )
+                    api_status = r.status_code
+                    try:
+                        api_response = r.json()
+                    except ValueError:
+                        api_response = r.text[:200]
+                    last_gfo_error = None
+                    break
+                except (
+                    requests.exceptions.ConnectionError,
+                    requests.exceptions.ReadTimeout,
+                ) as exc:
+                    last_gfo_error = exc
+                    if gfo_attempt < API_MAX_RETRIES:
+                        print(
+                            f"  [{op_num:03d}/{total_ops}] {op_code} -> RETRY"
+                            f" {gfo_attempt}/{API_MAX_RETRIES}"
+                            f" (backoff {gfo_backoff:.1f}s)"
+                            f" [{type(exc).__name__}]"
+                        )
+                        time.sleep(gfo_backoff)
+                        gfo_backoff = min(gfo_backoff * 2, 30.0)
+                except requests.exceptions.RequestException as exc:
+                    last_gfo_error = exc
+                    break
+
+            if last_gfo_error is not None:
+                raise requests.exceptions.ConnectionError(
+                    f"GFO operation {op_num} ({op_code}) failed after"
+                    f" {API_MAX_RETRIES} retries: {last_gfo_error}"
+                )
 
             elapsed_ms = round((time.time() - op_start) * 1000, 2)
             results.append(
