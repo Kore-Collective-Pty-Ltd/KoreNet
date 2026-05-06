@@ -21,7 +21,7 @@ Each treasury includes sub-accounts:
 - Personal Account
 
 Bank Officer & Relationship Manager: Michael Berkowitz (all accounts)
-Account Opener: Quyen Cong Huynh (1 % stake, no signing power)
+Account Opener: Manuel Portes Medina (1 % stake, no signing power)
 
 Full Sovereign Stack:
 - All LICK authentication variants (27)
@@ -171,34 +171,27 @@ MICHAEL_BERKOWITZ = {
 }
 
 # =============================================================================
-# ACCOUNT OPENER — Quyen Cong Huynh (1 % stake, no signing power)
+# ACCOUNT OPENER — Manuel Portes Medina (1 % stake, no signing power)
 # =============================================================================
 
 ACCOUNT_OPENER = {
-    "name": "Quyen Cong Huynh",
+    "name": "Manuel Portes Medina",
     "role": "account_opener",
     "stake_percentage": 1.0,
     "signing_power": False,
     "account_management": True,
-    "passport_number": "513093737",
-    "passport_country": "USA",
-    "drivers_license": "WDL5B5BC943B",
-    "ssn_last4": "2319",
-    "email": "h.quyen@proton.me",
-    "telephone": "+1 4256284600",
-    "date_of_birth": "1972-05-18",
-    "place_of_birth": "Vietnam",
-    "nationality": "United States of America",
+    "passport_number": "RD7132962",
+    "passport_country": "DOM",
+    "national_id": "031-0512392-5",
+    "email": "manuel.portes@proton.me",
+    "telephone": "+1 8095551964",
+    "date_of_birth": "1964-02-19",
+    "place_of_birth": "Ramon Santana, RD",
+    "nationality": "Dominican Republic",
     "sex": "M",
-    "address": {
-        "street": "8806 Points Drive NE",
-        "city": "Yarrow Point",
-        "state": "WA",
-        "postal_code": "98004-1614",
-        "country": "USA",
-    },
-    "drivers_license_expiry": "2033-05-18",
-    "drivers_license_issued": "2025-05-15",
+    "passport_issued": "2022-09-21",
+    "passport_expiry": "2028-09-21",
+    "issuing_authority": "Santiago",
     "permissions": [
         "ACCOUNT_VIEW",
         "ACCOUNT_MANAGEMENT",
