@@ -141,7 +141,7 @@ CITIBANK_BANK = {
 CITIBANK_TREASURY_ACCOUNTS = [
     {
         "account_id": "CITI-TREASURY-USD-MAIN",
-        "account_number": "CITI-SPV-45B-USD-001",
+        "account_number": "081256294945",
         "account_holder": "Kore Collective Pty Ltd",
         "account_type": "Sovereign Treasury Account",
         "category": "TREASURY",
@@ -159,7 +159,7 @@ CITIBANK_TREASURY_ACCOUNTS = [
     },
     {
         "account_id": "CITI-TREASURY-EUR-RESERVE",
-        "account_number": "CITI-EUR-NOSTRO-001",
+        "account_number": "11006789",
         "account_holder": "Kore Collective Pty Ltd - EUR Nostro",
         "account_type": "Nostro (EUR Correspondent)",
         "category": "TREASURY",
@@ -180,7 +180,7 @@ CITIBANK_TREASURY_ACCOUNTS = [
 CITIBANK_OPERATIONAL_ACCOUNTS = [
     {
         "account_id": "CITI-OPS-ESCROW-001",
-        "account_number": "ESC-CITI-001-20260418",
+        "account_number": "494649263853",
         "account_holder": "Kore Collective Pty Ltd - Sovereign Escrow",
         "account_type": "Escrow Facility",
         "category": "OPERATIONAL",
@@ -213,9 +213,9 @@ CITIBANK_VAULT_ACCOUNTS = [
         "authorized_signers": ["Bryan Wayne Maiden", "General Benjii"],
         "multi_sig_threshold": 2,
         "linked_accounts": [
-            "CITI-SPV-45B-USD-001",
-            "CITI-EUR-NOSTRO-001",
-            "ESC-CITI-001-20260418",
+            "081256294945",
+            "11006789",
+            "494649263853",
         ],
     },
 ]
