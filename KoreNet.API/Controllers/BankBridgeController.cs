@@ -335,7 +335,7 @@ namespace KoreNet.API.Controllers
                 transactionRef = request.TransactionRef,
                 amount = request.Amount,
                 currency = request.Currency ?? "CHF",
-                amountInWords = "FIVE HUNDRED MILLION SWISS FRANCS ONLY",
+                amountInWords = request.AmountInWords ?? "FIVE HUNDRED MILLION SWISS FRANCS ONLY",
                 valueDate = request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
                 senderName = request.SenderName ?? "KORE COLLECTIVE (PTY) LTD",
                 beneficiaryName = request.BeneficiaryName,
@@ -560,7 +560,7 @@ namespace KoreNet.API.Controllers
                 originalMessageType = "MT103",
                 senderBic = request.SenderBic ?? "ABORMETROBANK",
                 receiverBic = request.ReceiverBic ?? "MBTCPHMMXXX",
-                networkReference = $"NACK-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                networkReference = $"ACK-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 ackTimestamp = DateTime.UtcNow.ToString("O"),
                 deliveryStatus = "DELIVERED",
                 reasonCode = "000",
@@ -636,5 +636,6 @@ namespace KoreNet.API.Controllers
         public string SettlementType { get; set; }
         public string BalanceBefore { get; set; }
         public string BalanceAfter { get; set; }
+        public string AmountInWords { get; set; }
     }
 }
