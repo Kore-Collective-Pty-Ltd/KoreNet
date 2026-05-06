@@ -14,6 +14,7 @@ Full CRM module at crm.korenet.cloud with:
      Instruments / Payments → Beneficiary resolution
  - PostgreSQL (korenet_crm) via asyncpg — hard fail if unavailable
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -548,29 +549,264 @@ def _now_iso() -> str:
 import re as _re
 
 # Valid BIC: 4 letters (institution) + 2 letters (country ISO) + 2 alphanumeric (location) + optional 3 alphanumeric (branch)
-_BIC_RE = _re.compile(r'^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$')
+_BIC_RE = _re.compile(r"^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$")
 
 # ISO 3166-1 alpha-2 country codes that are valid in SWIFT BICs
 _VALID_BIC_COUNTRIES = {
-    'AD','AE','AF','AG','AI','AL','AM','AO','AQ','AR','AS','AT','AU','AW','AX','AZ',
-    'BA','BB','BD','BE','BF','BG','BH','BI','BJ','BL','BM','BN','BO','BQ','BR','BS',
-    'BT','BV','BW','BY','BZ','CA','CC','CD','CF','CG','CH','CI','CK','CL','CM','CN',
-    'CO','CR','CU','CV','CW','CX','CY','CZ','DE','DJ','DK','DM','DO','DZ','EC','EE',
-    'EG','EH','ER','ES','ET','FI','FJ','FK','FM','FO','FR','GA','GB','GD','GE','GF',
-    'GG','GH','GI','GL','GM','GN','GP','GQ','GR','GS','GT','GU','GW','GY','HK','HM',
-    'HN','HR','HT','HU','ID','IE','IL','IM','IN','IO','IQ','IR','IS','IT','JE','JM',
-    'JO','JP','KE','KG','KH','KI','KM','KN','KP','KR','KW','KY','KZ','LA','LB','LC',
-    'LI','LK','LR','LS','LT','LU','LV','LY','MA','MC','MD','ME','MF','MG','MH','MK',
-    'ML','MM','MN','MO','MP','MQ','MR','MS','MT','MU','MV','MW','MX','MY','MZ','NA',
-    'NC','NE','NF','NG','NI','NL','NO','NP','NR','NU','NZ','OM','PA','PE','PF','PG',
-    'PH','PK','PL','PM','PN','PR','PS','PT','PW','PY','QA','RE','RO','RS','RU','RW',
-    'SA','SB','SC','SD','SE','SG','SH','SI','SJ','SK','SL','SM','SN','SO','SR','SS',
-    'ST','SV','SX','SY','SZ','TC','TD','TF','TG','TH','TJ','TK','TL','TM','TN','TO',
-    'TR','TT','TV','TW','TZ','UA','UG','UM','US','UY','UZ','VA','VC','VE','VG','VI',
-    'VN','VU','WF','WS','XK','YE','YT','ZA','ZM','ZW',
+    "AD",
+    "AE",
+    "AF",
+    "AG",
+    "AI",
+    "AL",
+    "AM",
+    "AO",
+    "AQ",
+    "AR",
+    "AS",
+    "AT",
+    "AU",
+    "AW",
+    "AX",
+    "AZ",
+    "BA",
+    "BB",
+    "BD",
+    "BE",
+    "BF",
+    "BG",
+    "BH",
+    "BI",
+    "BJ",
+    "BL",
+    "BM",
+    "BN",
+    "BO",
+    "BQ",
+    "BR",
+    "BS",
+    "BT",
+    "BV",
+    "BW",
+    "BY",
+    "BZ",
+    "CA",
+    "CC",
+    "CD",
+    "CF",
+    "CG",
+    "CH",
+    "CI",
+    "CK",
+    "CL",
+    "CM",
+    "CN",
+    "CO",
+    "CR",
+    "CU",
+    "CV",
+    "CW",
+    "CX",
+    "CY",
+    "CZ",
+    "DE",
+    "DJ",
+    "DK",
+    "DM",
+    "DO",
+    "DZ",
+    "EC",
+    "EE",
+    "EG",
+    "EH",
+    "ER",
+    "ES",
+    "ET",
+    "FI",
+    "FJ",
+    "FK",
+    "FM",
+    "FO",
+    "FR",
+    "GA",
+    "GB",
+    "GD",
+    "GE",
+    "GF",
+    "GG",
+    "GH",
+    "GI",
+    "GL",
+    "GM",
+    "GN",
+    "GP",
+    "GQ",
+    "GR",
+    "GS",
+    "GT",
+    "GU",
+    "GW",
+    "GY",
+    "HK",
+    "HM",
+    "HN",
+    "HR",
+    "HT",
+    "HU",
+    "ID",
+    "IE",
+    "IL",
+    "IM",
+    "IN",
+    "IO",
+    "IQ",
+    "IR",
+    "IS",
+    "IT",
+    "JE",
+    "JM",
+    "JO",
+    "JP",
+    "KE",
+    "KG",
+    "KH",
+    "KI",
+    "KM",
+    "KN",
+    "KP",
+    "KR",
+    "KW",
+    "KY",
+    "KZ",
+    "LA",
+    "LB",
+    "LC",
+    "LI",
+    "LK",
+    "LR",
+    "LS",
+    "LT",
+    "LU",
+    "LV",
+    "LY",
+    "MA",
+    "MC",
+    "MD",
+    "ME",
+    "MF",
+    "MG",
+    "MH",
+    "MK",
+    "ML",
+    "MM",
+    "MN",
+    "MO",
+    "MP",
+    "MQ",
+    "MR",
+    "MS",
+    "MT",
+    "MU",
+    "MV",
+    "MW",
+    "MX",
+    "MY",
+    "MZ",
+    "NA",
+    "NC",
+    "NE",
+    "NF",
+    "NG",
+    "NI",
+    "NL",
+    "NO",
+    "NP",
+    "NR",
+    "NU",
+    "NZ",
+    "OM",
+    "PA",
+    "PE",
+    "PF",
+    "PG",
+    "PH",
+    "PK",
+    "PL",
+    "PM",
+    "PN",
+    "PR",
+    "PS",
+    "PT",
+    "PW",
+    "PY",
+    "QA",
+    "RE",
+    "RO",
+    "RS",
+    "RU",
+    "RW",
+    "SA",
+    "SB",
+    "SC",
+    "SD",
+    "SE",
+    "SG",
+    "SH",
+    "SI",
+    "SJ",
+    "SK",
+    "SL",
+    "SM",
+    "SN",
+    "SO",
+    "SR",
+    "SS",
+    "ST",
+    "SV",
+    "SX",
+    "SY",
+    "SZ",
+    "TC",
+    "TD",
+    "TF",
+    "TG",
+    "TH",
+    "TJ",
+    "TK",
+    "TL",
+    "TM",
+    "TN",
+    "TO",
+    "TR",
+    "TT",
+    "TV",
+    "TW",
+    "TZ",
+    "UA",
+    "UG",
+    "UM",
+    "US",
+    "UY",
+    "UZ",
+    "VA",
+    "VC",
+    "VE",
+    "VG",
+    "VI",
+    "VN",
+    "VU",
+    "WF",
+    "WS",
+    "XK",
+    "YE",
+    "YT",
+    "ZA",
+    "ZM",
+    "ZW",
     # Special SWIFT codes
-    'XX',  # Non-standard / internal
+    "XX",  # Non-standard / internal
 }
+
 
 def validate_bic(bic: str) -> tuple[bool, str]:
     """
@@ -584,7 +820,10 @@ def validate_bic(bic: str) -> tuple[bool, str]:
     if len(bic) not in (8, 11):
         return False, f"BIC '{bic}' must be 8 or 11 characters (got {len(bic)})"
     if not _BIC_RE.match(bic):
-        return False, f"BIC '{bic}' has invalid format — must be 4 letters + 2 country letters + 2 alphanumeric + optional 3 alphanumeric branch"
+        return (
+            False,
+            f"BIC '{bic}' has invalid format — must be 4 letters + 2 country letters + 2 alphanumeric + optional 3 alphanumeric branch",
+        )
     country_code = bic[4:6]
     if country_code not in _VALID_BIC_COUNTRIES:
         return False, f"BIC '{bic}' contains invalid country code '{country_code}'"
@@ -592,6 +831,7 @@ def validate_bic(bic: str) -> tuple[bool, str]:
 
 
 # ─────────────────────────── Microsoft 365 Helper ───────────────────────────
+
 
 def _get_graph_token() -> Optional[str]:
     if not (M365_TENANT_ID and M365_CLIENT_ID and M365_CLIENT_SECRET):
@@ -603,17 +843,24 @@ def _get_graph_token() -> Optional[str]:
         authority=authority,
         client_credential=M365_CLIENT_SECRET,
     )
-    result = ca.acquire_token_for_client(scopes=["https://graph.microsoft.com/.default"])
+    result = ca.acquire_token_for_client(
+        scopes=["https://graph.microsoft.com/.default"]
+    )
     if "access_token" in result:
         return result["access_token"]
-    log.error("M365 token acquisition failed: %s", result.get("error_description", "unknown"))
+    log.error(
+        "M365 token acquisition failed: %s", result.get("error_description", "unknown")
+    )
     return None
 
 
 def _graph_get(path: str, token: Optional[str] = None) -> Dict[str, Any]:
     t = token or _get_graph_token()
     if not t:
-        return {"error": "no_token", "message": "M365 credentials not configured or token failed"}
+        return {
+            "error": "no_token",
+            "message": "M365 credentials not configured or token failed",
+        }
     url = f"{GRAPH_BASE}{path}"
     resp = requests.get(url, headers={"Authorization": f"Bearer {t}"}, timeout=20)
     if resp.ok:
@@ -622,6 +869,7 @@ def _graph_get(path: str, token: Optional[str] = None) -> Dict[str, Any]:
 
 
 # ─────────────────────────── Route Helpers ──────────────────────────────────
+
 
 def _rows_to_list(rows) -> List[Dict]:
     return [dict(r) for r in rows] if rows else []
@@ -633,6 +881,7 @@ def _err(msg: str, code: int = 400) -> tuple:
 
 # ─────────────────────────── Frontend ───────────────────────────────────────
 
+
 @app.route("/")
 @app.route("/<path:_>")
 def index(_=None):
@@ -641,6 +890,7 @@ def index(_=None):
 
 # ─────────────────────────── Health ─────────────────────────────────────────
 
+
 @app.route("/health")
 def health():
     return jsonify({"status": "healthy", "service": "crm-portal", "db": "korenet_crm"})
@@ -648,23 +898,34 @@ def health():
 
 # ─────────────────────────── Dashboard ──────────────────────────────────────
 
+
 @app.route("/api/dashboard")
 def dashboard():
     async def _q():
         async with _pool.acquire() as conn:
             contacts = await conn.fetchval("SELECT COUNT(*) FROM crm_contacts")
-            beneficiaries = await conn.fetchval("SELECT COUNT(*) FROM crm_beneficiaries")
+            beneficiaries = await conn.fetchval(
+                "SELECT COUNT(*) FROM crm_beneficiaries"
+            )
             accounts = await conn.fetchval("SELECT COUNT(*) FROM crm_accounts")
             banks = await conn.fetchval("SELECT COUNT(*) FROM crm_bank_entities")
             institutions = await conn.fetchval("SELECT COUNT(*) FROM crm_institutions")
             corridors = await conn.fetchval("SELECT COUNT(*) FROM crm_corridor_links")
             instruments = await conn.fetchval("SELECT COUNT(*) FROM crm_instruments")
             payments = await conn.fetchval("SELECT COUNT(*) FROM crm_payments")
-            pipeline_deals = await conn.fetchval("SELECT COUNT(*) FROM crm_pipeline_deals WHERE status='OPEN'")
-            revenue_records = await conn.fetchval("SELECT COUNT(*) FROM crm_revenue_records")
-            total_revenue = await conn.fetchval("SELECT COALESCE(SUM(amount),0) FROM crm_revenue_records WHERE status='RECOGNIZED'")
+            pipeline_deals = await conn.fetchval(
+                "SELECT COUNT(*) FROM crm_pipeline_deals WHERE status='OPEN'"
+            )
+            revenue_records = await conn.fetchval(
+                "SELECT COUNT(*) FROM crm_revenue_records"
+            )
+            total_revenue = await conn.fetchval(
+                "SELECT COALESCE(SUM(amount),0) FROM crm_revenue_records WHERE status='RECOGNIZED'"
+            )
             essl_records = await conn.fetchval("SELECT COUNT(*) FROM crm_essl_records")
-            liquidity_positions = await conn.fetchval("SELECT COUNT(*) FROM crm_liquidity_positions")
+            liquidity_positions = await conn.fetchval(
+                "SELECT COUNT(*) FROM crm_liquidity_positions"
+            )
             m365_users = await conn.fetchval("SELECT COUNT(*) FROM crm_m365_users")
             return {
                 "contacts": contacts,
@@ -683,10 +944,12 @@ def dashboard():
                 "users": m365_users,
                 "as_at": _now_iso(),
             }
+
     return jsonify(run_async(_q()))
 
 
 # ─────────────────────────── Contacts ───────────────────────────────────────
+
 
 @app.route("/api/contacts", methods=["GET"])
 def list_contacts():
@@ -703,7 +966,9 @@ def list_contacts():
         params = []
         i = 1
         if q:
-            clauses.append(f"(name ILIKE ${i} OR email ILIKE ${i} OR company ILIKE ${i})")
+            clauses.append(
+                f"(name ILIKE ${i} OR email ILIKE ${i} OR company ILIKE ${i})"
+            )
             params.append(f"%{q}%")
             i += 1
         if status:
@@ -716,13 +981,24 @@ def list_contacts():
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
-            total = await conn.fetchval(f"SELECT COUNT(*) FROM crm_contacts WHERE {where}", *params)
+            total = await conn.fetchval(
+                f"SELECT COUNT(*) FROM crm_contacts WHERE {where}", *params
+            )
             rows = await conn.fetch(
                 f"SELECT * FROM crm_contacts WHERE {where} ORDER BY created_at DESC LIMIT ${i} OFFSET ${i+1}",
-                *params, page_size, offset
+                *params,
+                page_size,
+                offset,
             )
         data = _rows_to_list(rows)
-        return {"total": total, "page": page, "page_size": page_size, "data": data, "contacts": data}
+        return {
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "data": data,
+            "contacts": data,
+        }
+
     return jsonify(run_async(_q()))
 
 
@@ -738,10 +1014,16 @@ def create_contact():
             row = await conn.fetchrow(
                 """INSERT INTO crm_contacts (name, email, phone, company, contact_type, m365_user_id, notes)
                    VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *""",
-                name, body.get("email"), body.get("phone"), body.get("company"),
-                body.get("contact_type", "INDIVIDUAL"), body.get("m365_user_id"), body.get("notes"),
+                name,
+                body.get("email"),
+                body.get("phone"),
+                body.get("company"),
+                body.get("contact_type", "INDIVIDUAL"),
+                body.get("m365_user_id"),
+                body.get("notes"),
             )
         return dict(row)
+
     return jsonify(run_async(_q())), 201
 
 
@@ -749,16 +1031,19 @@ def create_contact():
 def get_contact(contact_id):
     async def _q():
         async with _pool.acquire() as conn:
-            row = await conn.fetchrow("SELECT * FROM crm_contacts WHERE id=$1", uuid.UUID(contact_id))
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_contacts WHERE id=$1", uuid.UUID(contact_id)
+            )
             if not row:
                 return None
             data = dict(row)
             bens = await conn.fetch(
                 "SELECT * FROM crm_beneficiaries WHERE contact_id=$1 ORDER BY created_at DESC LIMIT 20",
-                data["id"]
+                data["id"],
             )
             data["beneficiaries"] = _rows_to_list(bens)
         return data
+
     result = run_async(_q())
     if not result:
         return _err("Contact not found", 404)
@@ -768,7 +1053,16 @@ def get_contact(contact_id):
 @app.route("/api/contacts/<contact_id>", methods=["PATCH"])
 def update_contact(contact_id):
     body = request.get_json(force=True) or {}
-    allowed = ["name", "email", "phone", "company", "contact_type", "m365_user_id", "notes", "status"]
+    allowed = [
+        "name",
+        "email",
+        "phone",
+        "company",
+        "contact_type",
+        "m365_user_id",
+        "notes",
+        "status",
+    ]
     updates = {k: v for k, v in body.items() if k in allowed}
     if not updates:
         return _err("No valid fields to update")
@@ -779,9 +1073,10 @@ def update_contact(contact_id):
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
                 f"UPDATE crm_contacts SET {', '.join(set_clauses)}, updated_at=NOW() WHERE id=${len(params)} RETURNING *",
-                *params
+                *params,
             )
         return dict(row) if row else None
+
     result = run_async(_q())
     if not result:
         return _err("Contact not found", 404)
@@ -792,8 +1087,12 @@ def update_contact(contact_id):
 def delete_contact(contact_id):
     async def _q():
         async with _pool.acquire() as conn:
-            row = await conn.fetchrow("DELETE FROM crm_contacts WHERE id=$1 RETURNING id", uuid.UUID(contact_id))
+            row = await conn.fetchrow(
+                "DELETE FROM crm_contacts WHERE id=$1 RETURNING id",
+                uuid.UUID(contact_id),
+            )
         return bool(row)
+
     deleted = run_async(_q())
     if not deleted:
         return _err("Contact not found", 404)
@@ -801,6 +1100,7 @@ def delete_contact(contact_id):
 
 
 # ─────────────────────────── Beneficiaries ──────────────────────────────────
+
 
 @app.route("/api/beneficiaries", methods=["GET"])
 def list_beneficiaries():
@@ -840,17 +1140,28 @@ def list_beneficiaries():
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
-            total = await conn.fetchval(f"SELECT COUNT(*) FROM crm_beneficiaries b WHERE {where}", *params)
+            total = await conn.fetchval(
+                f"SELECT COUNT(*) FROM crm_beneficiaries b WHERE {where}", *params
+            )
             rows = await conn.fetch(
                 f"""SELECT b.*, c.name AS contact_name, c.email AS contact_email
                     FROM crm_beneficiaries b
                     LEFT JOIN crm_contacts c ON c.id = b.contact_id
                     WHERE {where}
                     ORDER BY b.created_at DESC LIMIT ${i} OFFSET ${i+1}""",
-                *params, page_size, offset
+                *params,
+                page_size,
+                offset,
             )
         data = _rows_to_list(rows)
-        return {"total": total, "page": page, "page_size": page_size, "data": data, "beneficiaries": data}
+        return {
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "data": data,
+            "beneficiaries": data,
+        }
+
     return jsonify(run_async(_q()))
 
 
@@ -872,7 +1183,9 @@ def create_beneficiary():
     # Validate LEI if provided (20-char alphanumeric)
     lei = (body.get("lei_code") or "").strip().upper()
     if lei and (len(lei) != 20 or not lei.isalnum()):
-        return _err(f"LEI code must be exactly 20 alphanumeric characters (got '{lei}')", 422)
+        return _err(
+            f"LEI code must be exactly 20 alphanumeric characters (got '{lei}')", 422
+        )
 
     async def _q():
         beneficiary_id = f"BEN-{uuid.uuid4().hex[:10].upper()}"
@@ -893,33 +1206,53 @@ def create_beneficiary():
                            $17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,
                            $29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41)
                    RETURNING *""",
-                beneficiary_id, contact_id, name, account_number,
-                bic, body.get("bank_name", ""), body.get("branch_code", ""),
+                beneficiary_id,
+                contact_id,
+                name,
+                account_number,
+                bic,
+                body.get("bank_name", ""),
+                body.get("branch_code", ""),
                 body.get("beneficiary_type", "INDIVIDUAL"),
                 body.get("status", "ACTIVE"),
-                body.get("country", "ZA"), body.get("currency", "ZAR"),
-                body.get("email"), body.get("phone"), body.get("reference"),
-                body.get("tenant_id", ""), body.get("screening_status", "CLEAR"),
+                body.get("country", "ZA"),
+                body.get("currency", "ZAR"),
+                body.get("email"),
+                body.get("phone"),
+                body.get("reference"),
+                body.get("tenant_id", ""),
+                body.get("screening_status", "CLEAR"),
                 # company fields
-                body.get("legal_name"), body.get("trading_name"),
-                body.get("registration_number"), body.get("vat_number"),
+                body.get("legal_name"),
+                body.get("trading_name"),
+                body.get("registration_number"),
+                body.get("vat_number"),
                 lei or None,
                 body.get("company_type"),
                 body.get("incorporation_country"),
                 body.get("incorporation_date"),
-                body.get("registered_address"), body.get("registered_city"),
-                body.get("registered_postcode"), body.get("registered_country"),
+                body.get("registered_address"),
+                body.get("registered_city"),
+                body.get("registered_postcode"),
+                body.get("registered_country"),
                 # individual fields
-                body.get("first_name"), body.get("last_name"),
-                body.get("id_number"), body.get("id_type"),
-                body.get("date_of_birth"), body.get("nationality"),
+                body.get("first_name"),
+                body.get("last_name"),
+                body.get("id_number"),
+                body.get("id_type"),
+                body.get("date_of_birth"),
+                body.get("nationality"),
                 # extended contact
-                body.get("secondary_email"), body.get("secondary_phone"),
+                body.get("secondary_email"),
+                body.get("secondary_phone"),
                 body.get("website"),
-                body.get("contact_person"), body.get("contact_person_email"),
-                body.get("contact_person_phone"), body.get("contact_person_role"),
+                body.get("contact_person"),
+                body.get("contact_person_email"),
+                body.get("contact_person_phone"),
+                body.get("contact_person_role"),
             )
         return dict(row)
+
     return jsonify(run_async(_q())), 201
 
 
@@ -932,7 +1265,8 @@ def get_beneficiary(ben_id):
                    FROM crm_beneficiaries b
                    LEFT JOIN crm_contacts c ON c.id = b.contact_id
                    WHERE b.id=$1 OR b.beneficiary_id=$2""",
-                _try_uuid(ben_id), ben_id
+                _try_uuid(ben_id),
+                ben_id,
             )
             if not row:
                 return None
@@ -943,16 +1277,17 @@ def get_beneficiary(ben_id):
                    FROM crm_accounts a
                    LEFT JOIN crm_bank_entities be ON be.id = a.bank_entity_id
                    WHERE a.beneficiary_id=$1""",
-                data["id"]
+                data["id"],
             )
             data["accounts"] = _rows_to_list(accounts)
             # Recent payments
             payments = await conn.fetch(
                 "SELECT * FROM crm_payments WHERE beneficiary_id=$1 ORDER BY created_at DESC LIMIT 10",
-                data["id"]
+                data["id"],
             )
             data["recent_payments"] = _rows_to_list(payments)
         return data
+
     result = run_async(_q())
     if not result:
         return _err("Beneficiary not found", 404)
@@ -978,18 +1313,49 @@ def update_beneficiary(ben_id):
         body["lei_code"] = lei
 
     allowed = [
-        "name", "account_number", "bic", "bank_name", "branch_code", "beneficiary_type",
-        "status", "country", "currency", "email", "phone", "reference",
-        "tenant_id", "screening_status", "contact_id",
+        "name",
+        "account_number",
+        "bic",
+        "bank_name",
+        "branch_code",
+        "beneficiary_type",
+        "status",
+        "country",
+        "currency",
+        "email",
+        "phone",
+        "reference",
+        "tenant_id",
+        "screening_status",
+        "contact_id",
         # company fields
-        "legal_name", "trading_name", "registration_number", "vat_number", "lei_code",
-        "company_type", "incorporation_country", "incorporation_date",
-        "registered_address", "registered_city", "registered_postcode", "registered_country",
+        "legal_name",
+        "trading_name",
+        "registration_number",
+        "vat_number",
+        "lei_code",
+        "company_type",
+        "incorporation_country",
+        "incorporation_date",
+        "registered_address",
+        "registered_city",
+        "registered_postcode",
+        "registered_country",
         # individual fields
-        "first_name", "last_name", "id_number", "id_type", "date_of_birth", "nationality",
+        "first_name",
+        "last_name",
+        "id_number",
+        "id_type",
+        "date_of_birth",
+        "nationality",
         # extended contact
-        "secondary_email", "secondary_phone", "website",
-        "contact_person", "contact_person_email", "contact_person_phone", "contact_person_role",
+        "secondary_email",
+        "secondary_phone",
+        "website",
+        "contact_person",
+        "contact_person_email",
+        "contact_person_phone",
+        "contact_person_role",
     ]
     updates = {k: v for k, v in body.items() if k in allowed}
     if not updates:
@@ -1002,16 +1368,19 @@ def update_beneficiary(ben_id):
         async with _pool.acquire() as conn:
             existing = await conn.fetchrow(
                 "SELECT id FROM crm_beneficiaries WHERE id=$1 OR beneficiary_id=$2",
-                _try_uuid(ben_id), ben_id
+                _try_uuid(ben_id),
+                ben_id,
             )
             if not existing:
                 return None
             row = await conn.fetchrow(
                 f"UPDATE crm_beneficiaries SET {', '.join(set_clauses)}, updated_at=NOW() "
                 f"WHERE id=${len(vals)+1} RETURNING *",
-                *vals, existing["id"]
+                *vals,
+                existing["id"],
             )
         return dict(row) if row else None
+
     result = run_async(_q())
     if not result:
         return _err("Beneficiary not found", 404)
@@ -1024,9 +1393,11 @@ def delete_beneficiary(ben_id):
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
                 "DELETE FROM crm_beneficiaries WHERE id=$1 OR beneficiary_id=$2 RETURNING beneficiary_id",
-                _try_uuid(ben_id), ben_id
+                _try_uuid(ben_id),
+                ben_id,
             )
         return bool(row)
+
     deleted = run_async(_q())
     if not deleted:
         return _err("Beneficiary not found", 404)
@@ -1042,7 +1413,9 @@ def resolve_beneficiary():
     name = body.get("name", "")
     registration_number = body.get("registration_number", "")
     if not account_number and not name and not registration_number:
-        return _err("Provide account_number, name, or registration_number for resolution")
+        return _err(
+            "Provide account_number, name, or registration_number for resolution"
+        )
 
     if bic:
         bic_ok, bic_err = validate_bic(bic)
@@ -1055,41 +1428,60 @@ def resolve_beneficiary():
             if registration_number:
                 row = await conn.fetchrow(
                     "SELECT * FROM crm_beneficiaries WHERE registration_number=$1 AND status='ACTIVE'",
-                    registration_number
+                    registration_number,
                 )
                 if row:
-                    return {"resolved": True, "match": "REGISTRATION_NUMBER", "beneficiary": dict(row)}
+                    return {
+                        "resolved": True,
+                        "match": "REGISTRATION_NUMBER",
+                        "beneficiary": dict(row),
+                    }
             # Try exact account + BIC match
             if account_number and bic:
                 row = await conn.fetchrow(
                     "SELECT * FROM crm_beneficiaries WHERE account_number=$1 AND bic=$2 AND status='ACTIVE'",
-                    account_number, bic
+                    account_number,
+                    bic,
                 )
                 if row:
-                    return {"resolved": True, "match": "EXACT_ACCOUNT_BIC", "beneficiary": dict(row)}
+                    return {
+                        "resolved": True,
+                        "match": "EXACT_ACCOUNT_BIC",
+                        "beneficiary": dict(row),
+                    }
             # Try account_number only
             if account_number:
                 row = await conn.fetchrow(
                     "SELECT * FROM crm_beneficiaries WHERE account_number=$1 AND status='ACTIVE'",
-                    account_number
+                    account_number,
                 )
                 if row:
-                    return {"resolved": True, "match": "ACCOUNT_NUMBER", "beneficiary": dict(row)}
+                    return {
+                        "resolved": True,
+                        "match": "ACCOUNT_NUMBER",
+                        "beneficiary": dict(row),
+                    }
             # Try name / legal_name / trading_name fuzzy
             if name:
                 rows = await conn.fetch(
                     """SELECT * FROM crm_beneficiaries
                        WHERE (name ILIKE $1 OR legal_name ILIKE $1 OR trading_name ILIKE $1)
                        AND status='ACTIVE' LIMIT 5""",
-                    f"%{name}%"
+                    f"%{name}%",
                 )
                 if rows:
-                    return {"resolved": True, "match": "NAME_FUZZY", "candidates": _rows_to_list(rows)}
+                    return {
+                        "resolved": True,
+                        "match": "NAME_FUZZY",
+                        "candidates": _rows_to_list(rows),
+                    }
         return {"resolved": False, "match": None, "beneficiary": None}
+
     return jsonify(run_async(_q()))
 
 
 # ─────────────────────────── Accounts ───────────────────────────────────────
+
 
 @app.route("/api/accounts", methods=["GET"])
 def list_accounts():
@@ -1113,7 +1505,9 @@ def list_accounts():
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
-            total = await conn.fetchval(f"SELECT COUNT(*) FROM crm_accounts a WHERE {where}", *params)
+            total = await conn.fetchval(
+                f"SELECT COUNT(*) FROM crm_accounts a WHERE {where}", *params
+            )
             rows = await conn.fetch(
                 f"""SELECT a.*, b.name AS beneficiary_name, be.name AS bank_name, be.swift_bic
                     FROM crm_accounts a
@@ -1121,10 +1515,19 @@ def list_accounts():
                     LEFT JOIN crm_bank_entities be ON be.id=a.bank_entity_id
                     WHERE {where}
                     ORDER BY a.created_at DESC LIMIT ${i} OFFSET ${i+1}""",
-                *params, page_size, offset
+                *params,
+                page_size,
+                offset,
             )
         data = _rows_to_list(rows)
-        return {"total": total, "page": page, "page_size": page_size, "data": data, "accounts": data}
+        return {
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "data": data,
+            "accounts": data,
+        }
+
     return jsonify(run_async(_q()))
 
 
@@ -1143,18 +1546,27 @@ def create_account():
                    (beneficiary_id, account_number, account_type, currency, bank_entity_id,
                     iban, bic, routing_number, is_primary)
                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *""",
-                _try_uuid(beneficiary_id), account_number,
+                _try_uuid(beneficiary_id),
+                account_number,
                 body.get("account_type", "CURRENT"),
                 body.get("currency", "ZAR"),
-                _try_uuid(body.get("bank_entity_id")) if body.get("bank_entity_id") else None,
-                body.get("iban"), body.get("bic"), body.get("routing_number"),
+                (
+                    _try_uuid(body.get("bank_entity_id"))
+                    if body.get("bank_entity_id")
+                    else None
+                ),
+                body.get("iban"),
+                body.get("bic"),
+                body.get("routing_number"),
                 body.get("is_primary", False),
             )
         return dict(row)
+
     return jsonify(run_async(_q())), 201
 
 
 # ─────────────────────────── Bank Entities ──────────────────────────────────
+
 
 @app.route("/api/banks", methods=["GET"])
 def list_banks():
@@ -1171,7 +1583,9 @@ def list_banks():
         params = []
         i = 1
         if q:
-            clauses.append(f"(name ILIKE ${i} OR swift_bic ILIKE ${i} OR short_name ILIKE ${i})")
+            clauses.append(
+                f"(name ILIKE ${i} OR swift_bic ILIKE ${i} OR short_name ILIKE ${i})"
+            )
             params.append(f"%{q}%")
             i += 1
         if country:
@@ -1188,13 +1602,24 @@ def list_banks():
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
-            total = await conn.fetchval(f"SELECT COUNT(*) FROM crm_bank_entities WHERE {where}", *params)
+            total = await conn.fetchval(
+                f"SELECT COUNT(*) FROM crm_bank_entities WHERE {where}", *params
+            )
             rows = await conn.fetch(
                 f"SELECT * FROM crm_bank_entities WHERE {where} ORDER BY name ASC LIMIT ${i} OFFSET ${i+1}",
-                *params, page_size, offset
+                *params,
+                page_size,
+                offset,
             )
         data = _rows_to_list(rows)
-        return {"total": total, "page": page, "page_size": page_size, "data": data, "banks": data}
+        return {
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "data": data,
+            "banks": data,
+        }
+
     return jsonify(run_async(_q()))
 
 
@@ -1204,24 +1629,27 @@ def get_bank(bank_id):
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
                 "SELECT * FROM crm_bank_entities WHERE id=$1 OR swift_bic=$2",
-                _try_uuid(bank_id), bank_id
+                _try_uuid(bank_id),
+                bank_id,
             )
             if not row:
                 return None
             data = dict(row)
             # Linked beneficiaries count
             data["beneficiary_count"] = await conn.fetchval(
-                """SELECT COUNT(*) FROM crm_beneficiaries WHERE bic=$1""", data.get("swift_bic", "")
+                """SELECT COUNT(*) FROM crm_beneficiaries WHERE bic=$1""",
+                data.get("swift_bic", ""),
             )
             # Linked corridors
             corridors = await conn.fetch(
                 """SELECT * FROM crm_corridor_links
                    WHERE source_bank_id=$1 OR dest_bank_id=$1
                    ORDER BY created_at DESC LIMIT 20""",
-                data["id"]
+                data["id"],
             )
             data["corridors"] = _rows_to_list(corridors)
         return data
+
     result = run_async(_q())
     if not result:
         return _err("Bank entity not found", 404)
@@ -1242,18 +1670,27 @@ def create_bank():
                    (name, short_name, swift_bic, country, region, tier, license_number,
                     regulatory_body, entity_type, rails, contact_email, contact_phone, website)
                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *""",
-                name, body.get("short_name"), body.get("swift_bic"),
-                body.get("country"), body.get("region"), body.get("tier"),
-                body.get("license_number"), body.get("regulatory_body"),
+                name,
+                body.get("short_name"),
+                body.get("swift_bic"),
+                body.get("country"),
+                body.get("region"),
+                body.get("tier"),
+                body.get("license_number"),
+                body.get("regulatory_body"),
                 body.get("entity_type", "BANK"),
                 body.get("rails", []),
-                body.get("contact_email"), body.get("contact_phone"), body.get("website"),
+                body.get("contact_email"),
+                body.get("contact_phone"),
+                body.get("website"),
             )
         return dict(row)
+
     return jsonify(run_async(_q())), 201
 
 
 # ─────────────────────────── Institutions ───────────────────────────────────
+
 
 @app.route("/api/institutions", methods=["GET"])
 def list_institutions():
@@ -1279,9 +1716,13 @@ def list_institutions():
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
-            rows = await conn.fetch(f"SELECT * FROM crm_institutions WHERE {where} ORDER BY name ASC", *params)
+            rows = await conn.fetch(
+                f"SELECT * FROM crm_institutions WHERE {where} ORDER BY name ASC",
+                *params,
+            )
         data = _rows_to_list(rows)
         return {"institutions": data, "data": data}
+
     return jsonify(run_async(_q()))
 
 
@@ -1297,15 +1738,21 @@ def create_institution():
             row = await conn.fetchrow(
                 """INSERT INTO crm_institutions (name, institution_type, country, region, website, contact_email, bic)
                    VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *""",
-                name, body.get("institution_type", "CENTRAL_BANK"),
-                body.get("country"), body.get("region"),
-                body.get("website"), body.get("contact_email"), body.get("bic"),
+                name,
+                body.get("institution_type", "CENTRAL_BANK"),
+                body.get("country"),
+                body.get("region"),
+                body.get("website"),
+                body.get("contact_email"),
+                body.get("bic"),
             )
         return dict(row)
+
     return jsonify(run_async(_q())), 201
 
 
 # ─────────────────────────── Topology Corridors ─────────────────────────────
+
 
 @app.route("/api/corridors", methods=["GET"])
 def list_corridors():
@@ -1334,7 +1781,9 @@ def list_corridors():
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
-            total = await conn.fetchval(f"SELECT COUNT(*) FROM crm_corridor_links WHERE {where}", *params)
+            total = await conn.fetchval(
+                f"SELECT COUNT(*) FROM crm_corridor_links WHERE {where}", *params
+            )
             rows = await conn.fetch(
                 f"""SELECT cl.*, sb.name AS source_bank_name, sb.swift_bic AS source_bic,
                            db.name AS dest_bank_name, db.swift_bic AS dest_bic
@@ -1343,10 +1792,19 @@ def list_corridors():
                     LEFT JOIN crm_bank_entities db ON db.id=cl.dest_bank_id
                     WHERE {where}
                     ORDER BY cl.created_at DESC LIMIT ${i} OFFSET ${i+1}""",
-                *params, page_size, offset
+                *params,
+                page_size,
+                offset,
             )
         data = _rows_to_list(rows)
-        return {"total": total, "page": page, "page_size": page_size, "data": data, "corridors": data}
+        return {
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "data": data,
+            "corridors": data,
+        }
+
     return jsonify(run_async(_q()))
 
 
@@ -1366,9 +1824,19 @@ def create_corridor():
                    (corridor_id, source_region, dest_region, source_bank_id, dest_bank_id,
                     correspondent_chain, corridor_status, currency_pairs, settlement_type, cut_off_time)
                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *""",
-                corridor_id, source_region, dest_region,
-                _try_uuid(body.get("source_bank_id")) if body.get("source_bank_id") else None,
-                _try_uuid(body.get("dest_bank_id")) if body.get("dest_bank_id") else None,
+                corridor_id,
+                source_region,
+                dest_region,
+                (
+                    _try_uuid(body.get("source_bank_id"))
+                    if body.get("source_bank_id")
+                    else None
+                ),
+                (
+                    _try_uuid(body.get("dest_bank_id"))
+                    if body.get("dest_bank_id")
+                    else None
+                ),
                 json.dumps(body.get("correspondent_chain", [])),
                 body.get("corridor_status", "LIVE"),
                 body.get("currency_pairs", []),
@@ -1376,10 +1844,12 @@ def create_corridor():
                 body.get("cut_off_time"),
             )
         return dict(row)
+
     return jsonify(run_async(_q())), 201
 
 
 # ─────────────────────────── Instruments ────────────────────────────────────
+
 
 @app.route("/api/instruments", methods=["GET"])
 def list_instruments():
@@ -1408,7 +1878,9 @@ def list_instruments():
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
-            total = await conn.fetchval(f"SELECT COUNT(*) FROM crm_instruments i WHERE {where}", *params)
+            total = await conn.fetchval(
+                f"SELECT COUNT(*) FROM crm_instruments i WHERE {where}", *params
+            )
             rows = await conn.fetch(
                 f"""SELECT i.*, be.name AS issuer_name, b.name AS beneficiary_name
                     FROM crm_instruments i
@@ -1416,10 +1888,19 @@ def list_instruments():
                     LEFT JOIN crm_beneficiaries b ON b.id=i.beneficiary_id
                     WHERE {where}
                     ORDER BY i.created_at DESC LIMIT ${i} OFFSET ${i+1}""",
-                *params, page_size, offset
+                *params,
+                page_size,
+                offset,
             )
         data = _rows_to_list(rows)
-        return {"total": total, "page": page, "page_size": page_size, "data": data, "instruments": data}
+        return {
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "data": data,
+            "instruments": data,
+        }
+
     return jsonify(run_async(_q()))
 
 
@@ -1440,18 +1921,49 @@ def create_instrument():
                    (instrument_id, name, instrument_type, issuer_entity_id, beneficiary_id,
                     currency, face_value, maturity_date, isin, status)
                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *""",
-                instrument_id, name, instrument_type,
-                _try_uuid(body.get("issuer_entity_id")) if body.get("issuer_entity_id") else None,
+                instrument_id,
+                name,
+                instrument_type,
+                (
+                    _try_uuid(body.get("issuer_entity_id"))
+                    if body.get("issuer_entity_id")
+                    else None
+                ),
                 _try_uuid(beneficiary_id),
-                body.get("currency", "ZAR"), body.get("face_value"),
-                body.get("maturity_date"), body.get("isin"),
+                body.get("currency", "ZAR"),
+                body.get("face_value"),
+                body.get("maturity_date"),
+                body.get("isin"),
                 body.get("status", "ACTIVE"),
             )
         return dict(row)
+
     return jsonify(run_async(_q())), 201
 
 
+@app.route("/api/instruments/<instrument_id>/cancel", methods=["POST"])
+def cancel_instrument(instrument_id):
+    """Cancel an instrument by setting its status to CANCELLED."""
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """UPDATE crm_instruments SET status='CANCELLED'
+                   WHERE instrument_id=$1 RETURNING *""",
+                instrument_id,
+            )
+        if not row:
+            return None
+        return dict(row)
+
+    result = run_async(_q())
+    if result is None:
+        return _err("Instrument not found", 404)
+    return jsonify(result)
+
+
 # ─────────────────────────── Payments ───────────────────────────────────────
+
 
 @app.route("/api/payments", methods=["GET"])
 def list_payments():
@@ -1480,17 +1992,28 @@ def list_payments():
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
-            total = await conn.fetchval(f"SELECT COUNT(*) FROM crm_payments p WHERE {where}", *params)
+            total = await conn.fetchval(
+                f"SELECT COUNT(*) FROM crm_payments p WHERE {where}", *params
+            )
             rows = await conn.fetch(
                 f"""SELECT p.*, b.name AS beneficiary_name, b.account_number
                     FROM crm_payments p
                     LEFT JOIN crm_beneficiaries b ON b.id=p.beneficiary_id
                     WHERE {where}
                     ORDER BY p.created_at DESC LIMIT ${i} OFFSET ${i+1}""",
-                *params, page_size, offset
+                *params,
+                page_size,
+                offset,
             )
         data = _rows_to_list(rows)
-        return {"total": total, "page": page, "page_size": page_size, "data": data, "payments": data}
+        return {
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "data": data,
+            "payments": data,
+        }
+
     return jsonify(run_async(_q()))
 
 
@@ -1501,7 +2024,9 @@ def create_payment():
     beneficiary_id = body.get("beneficiary_id", "").strip()
     amount = body.get("amount")
     if not beneficiary_id:
-        return _err("beneficiary_id is required — every payment must resolve to a beneficiary")
+        return _err(
+            "beneficiary_id is required — every payment must resolve to a beneficiary"
+        )
     if amount is None:
         return _err("amount is required")
     try:
@@ -1515,7 +2040,10 @@ def create_payment():
         payment_ref = f"PAY-{uuid.uuid4().hex[:10].upper()}"
         async with _pool.acquire() as conn:
             # Verify beneficiary exists
-            ben = await conn.fetchrow("SELECT id FROM crm_beneficiaries WHERE id=$1", _try_uuid(beneficiary_id))
+            ben = await conn.fetchrow(
+                "SELECT id FROM crm_beneficiaries WHERE id=$1",
+                _try_uuid(beneficiary_id),
+            )
             if not ben:
                 raise ValueError(f"Beneficiary {beneficiary_id} not found")
             row = await conn.fetchrow(
@@ -1523,13 +2051,20 @@ def create_payment():
                    (payment_ref, beneficiary_id, instrument_id, corridor_id, amount, currency,
                     status, payment_type, value_date, settlement_date, narrative)
                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *""",
-                payment_ref, _try_uuid(beneficiary_id),
-                _try_uuid(body.get("instrument_id")) if body.get("instrument_id") else None,
+                payment_ref,
+                _try_uuid(beneficiary_id),
+                (
+                    _try_uuid(body.get("instrument_id"))
+                    if body.get("instrument_id")
+                    else None
+                ),
                 _try_uuid(body.get("corridor_id")) if body.get("corridor_id") else None,
-                amount, body.get("currency", "ZAR"),
+                amount,
+                body.get("currency", "ZAR"),
                 body.get("status", "PENDING"),
                 body.get("payment_type", "EFT"),
-                body.get("value_date"), body.get("settlement_date"),
+                body.get("value_date"),
+                body.get("settlement_date"),
                 body.get("narrative"),
             )
             # Update beneficiary stats
@@ -1539,9 +2074,11 @@ def create_payment():
                        total_paid_zar = total_paid_zar + $1,
                        last_payment_at = NOW(), updated_at = NOW()
                    WHERE id = $2""",
-                amount, _try_uuid(beneficiary_id)
+                amount,
+                _try_uuid(beneficiary_id),
             )
         return dict(row)
+
     try:
         result = run_async(_q())
         return jsonify(result), 201
@@ -1550,6 +2087,7 @@ def create_payment():
 
 
 # ─────────────────────────── Pipelines ──────────────────────────────────────
+
 
 @app.route("/api/pipelines/stages", methods=["GET"])
 def list_pipeline_stages():
@@ -1562,6 +2100,7 @@ def list_pipeline_stages():
             )
         data = _rows_to_list(rows)
         return {"stages": data, "data": data}
+
     return jsonify(run_async(_q()))
 
 
@@ -1593,7 +2132,9 @@ def list_deals():
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
-            total = await conn.fetchval(f"SELECT COUNT(*) FROM crm_pipeline_deals d WHERE {where}", *params)
+            total = await conn.fetchval(
+                f"SELECT COUNT(*) FROM crm_pipeline_deals d WHERE {where}", *params
+            )
             rows = await conn.fetch(
                 f"""SELECT d.*, s.name AS stage_name, s.stage_type,
                            c.name AS contact_name, b.name AS beneficiary_name
@@ -1603,10 +2144,19 @@ def list_deals():
                     LEFT JOIN crm_beneficiaries b ON b.id=d.beneficiary_id
                     WHERE {where}
                     ORDER BY d.updated_at DESC LIMIT ${i} OFFSET ${i+1}""",
-                *params, page_size, offset
+                *params,
+                page_size,
+                offset,
             )
         data = _rows_to_list(rows)
-        return {"total": total, "page": page, "page_size": page_size, "data": data, "deals": data}
+        return {
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "data": data,
+            "deals": data,
+        }
+
     return jsonify(run_async(_q()))
 
 
@@ -1626,22 +2176,41 @@ def create_deal():
                    (deal_ref, title, contact_id, beneficiary_id, stage_id, value, currency,
                     probability, expected_close, owner_m365_id, status, notes)
                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *""",
-                deal_ref, title,
+                deal_ref,
+                title,
                 _try_uuid(body.get("contact_id")) if body.get("contact_id") else None,
-                _try_uuid(body.get("beneficiary_id")) if body.get("beneficiary_id") else None,
+                (
+                    _try_uuid(body.get("beneficiary_id"))
+                    if body.get("beneficiary_id")
+                    else None
+                ),
                 _try_uuid(stage_id),
-                body.get("value", 0), body.get("currency", "ZAR"),
-                body.get("probability", 0), body.get("expected_close"),
-                body.get("owner_m365_id"), body.get("status", "OPEN"), body.get("notes"),
+                body.get("value", 0),
+                body.get("currency", "ZAR"),
+                body.get("probability", 0),
+                body.get("expected_close"),
+                body.get("owner_m365_id"),
+                body.get("status", "OPEN"),
+                body.get("notes"),
             )
         return dict(row)
+
     return jsonify(run_async(_q())), 201
 
 
 @app.route("/api/pipelines/deals/<deal_id>", methods=["PATCH"])
 def update_deal(deal_id):
     body = request.get_json(force=True) or {}
-    allowed = ["title", "stage_id", "value", "probability", "expected_close", "status", "notes", "owner_m365_id"]
+    allowed = [
+        "title",
+        "stage_id",
+        "value",
+        "probability",
+        "expected_close",
+        "status",
+        "notes",
+        "owner_m365_id",
+    ]
     updates = {k: v for k, v in body.items() if k in allowed}
     if not updates:
         return _err("No valid fields to update")
@@ -1652,9 +2221,10 @@ def update_deal(deal_id):
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
                 f"UPDATE crm_pipeline_deals SET {', '.join(set_clauses)}, updated_at=NOW() WHERE id=${len(params)} RETURNING *",
-                *params
+                *params,
             )
         return dict(row) if row else None
+
     result = run_async(_q())
     if not result:
         return _err("Deal not found", 404)
@@ -1662,6 +2232,7 @@ def update_deal(deal_id):
 
 
 # ─────────────────────────── Revenue ────────────────────────────────────────
+
 
 @app.route("/api/revenue", methods=["GET"])
 def list_revenue():
@@ -1686,7 +2257,9 @@ def list_revenue():
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
-            total = await conn.fetchval(f"SELECT COUNT(*) FROM crm_revenue_records r WHERE {where}", *params)
+            total = await conn.fetchval(
+                f"SELECT COUNT(*) FROM crm_revenue_records r WHERE {where}", *params
+            )
             rows = await conn.fetch(
                 f"""SELECT r.*, b.name AS beneficiary_name, d.title AS deal_title
                     FROM crm_revenue_records r
@@ -1694,10 +2267,19 @@ def list_revenue():
                     LEFT JOIN crm_pipeline_deals d ON d.id=r.deal_id
                     WHERE {where}
                     ORDER BY r.created_at DESC LIMIT ${i} OFFSET ${i+1}""",
-                *params, page_size, offset
+                *params,
+                page_size,
+                offset,
             )
         data = _rows_to_list(rows)
-        return {"total": total, "page": page, "page_size": page_size, "data": data, "records": data}
+        return {
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "data": data,
+            "records": data,
+        }
+
     return jsonify(run_async(_q()))
 
 
@@ -1721,13 +2303,17 @@ def create_revenue():
                 _try_uuid(body.get("deal_id")) if body.get("deal_id") else None,
                 _try_uuid(body.get("contact_id")) if body.get("contact_id") else None,
                 _try_uuid(beneficiary_id),
-                float(amount), body.get("currency", "ZAR"),
+                float(amount),
+                body.get("currency", "ZAR"),
                 body.get("revenue_type", "FEE"),
-                body.get("period_start"), body.get("period_end"),
-                body.get("recognition_date"), body.get("status", "RECOGNIZED"),
+                body.get("period_start"),
+                body.get("period_end"),
+                body.get("recognition_date"),
+                body.get("status", "RECOGNIZED"),
                 body.get("notes"),
             )
         return dict(row)
+
     return jsonify(run_async(_q())), 201
 
 
@@ -1743,10 +2329,12 @@ def revenue_summary():
                    ORDER BY total_amount DESC"""
             )
         return _rows_to_list(rows)
+
     return jsonify(run_async(_q()))
 
 
 # ─────────────────────────── ESSL ───────────────────────────────────────────
+
 
 @app.route("/api/essl", methods=["GET"])
 def list_essl():
@@ -1776,7 +2364,9 @@ def list_essl():
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
-            total = await conn.fetchval(f"SELECT COUNT(*) FROM crm_essl_records e WHERE {where}", *params)
+            total = await conn.fetchval(
+                f"SELECT COUNT(*) FROM crm_essl_records e WHERE {where}", *params
+            )
             rows = await conn.fetch(
                 f"""SELECT e.*, b.name AS beneficiary_name, ins.name AS instrument_name
                     FROM crm_essl_records e
@@ -1784,10 +2374,19 @@ def list_essl():
                     LEFT JOIN crm_instruments ins ON ins.id=e.instrument_id
                     WHERE {where}
                     ORDER BY e.created_at DESC LIMIT ${i} OFFSET ${i+1}""",
-                *params, page_size, offset
+                *params,
+                page_size,
+                offset,
             )
         data = _rows_to_list(rows)
-        return {"total": total, "page": page, "page_size": page_size, "data": data, "records": data}
+        return {
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "data": data,
+            "records": data,
+        }
+
     return jsonify(run_async(_q()))
 
 
@@ -1797,12 +2396,17 @@ def create_essl():
     beneficiary_id = body.get("beneficiary_id", "").strip()
     settlement_type = body.get("settlement_type", "DVP").strip()
     if not beneficiary_id:
-        return _err("beneficiary_id is required — ESSL records must resolve to a beneficiary")
+        return _err(
+            "beneficiary_id is required — ESSL records must resolve to a beneficiary"
+        )
 
     async def _q():
         essl_ref = f"ESSL-{uuid.uuid4().hex[:8].upper()}"
         async with _pool.acquire() as conn:
-            ben = await conn.fetchrow("SELECT id FROM crm_beneficiaries WHERE id=$1", _try_uuid(beneficiary_id))
+            ben = await conn.fetchrow(
+                "SELECT id FROM crm_beneficiaries WHERE id=$1",
+                _try_uuid(beneficiary_id),
+            )
             if not ben:
                 raise ValueError(f"Beneficiary {beneficiary_id} not found")
             row = await conn.fetchrow(
@@ -1812,17 +2416,25 @@ def create_essl():
                     counterparty_bic, csd_reference, status)
                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *""",
                 essl_ref,
-                _try_uuid(body.get("instrument_id")) if body.get("instrument_id") else None,
+                (
+                    _try_uuid(body.get("instrument_id"))
+                    if body.get("instrument_id")
+                    else None
+                ),
                 _try_uuid(beneficiary_id),
                 _try_uuid(body.get("corridor_id")) if body.get("corridor_id") else None,
                 body.get("lifecycle_stage", "INITIATED"),
                 settlement_type,
-                body.get("trade_date"), body.get("settlement_date"),
-                body.get("amount"), body.get("currency", "ZAR"),
-                body.get("counterparty_bic"), body.get("csd_reference"),
+                body.get("trade_date"),
+                body.get("settlement_date"),
+                body.get("amount"),
+                body.get("currency", "ZAR"),
+                body.get("counterparty_bic"),
+                body.get("csd_reference"),
                 body.get("status", "PENDING"),
             )
         return dict(row)
+
     try:
         return jsonify(run_async(_q())), 201
     except ValueError as e:
@@ -1843,9 +2455,10 @@ def update_essl(essl_id):
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
                 f"UPDATE crm_essl_records SET {', '.join(set_clauses)}, updated_at=NOW() WHERE id=${len(params)} RETURNING *",
-                *params
+                *params,
             )
         return dict(row) if row else None
+
     result = run_async(_q())
     if not result:
         return _err("ESSL record not found", 404)
@@ -1853,6 +2466,7 @@ def update_essl(essl_id):
 
 
 # ─────────────────────────── Liquidity Positions ────────────────────────────
+
 
 @app.route("/api/liquidity", methods=["GET"])
 def list_liquidity():
@@ -1886,7 +2500,10 @@ def list_liquidity():
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
-            total = await conn.fetchval(f"SELECT COUNT(*) FROM crm_liquidity_positions lp WHERE {where}", *params)
+            total = await conn.fetchval(
+                f"SELECT COUNT(*) FROM crm_liquidity_positions lp WHERE {where}",
+                *params,
+            )
             rows = await conn.fetch(
                 f"""SELECT lp.*, be.name AS bank_name, be.swift_bic,
                            b.name AS beneficiary_name
@@ -1895,9 +2512,17 @@ def list_liquidity():
                     LEFT JOIN crm_beneficiaries b ON b.id=lp.beneficiary_id
                     WHERE {where}
                     ORDER BY lp.as_at DESC LIMIT ${i} OFFSET ${i+1}""",
-                *params, page_size, offset
+                *params,
+                page_size,
+                offset,
             )
-        return {"total": total, "page": page, "page_size": page_size, "data": _rows_to_list(rows)}
+        return {
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "data": _rows_to_list(rows),
+        }
+
     return jsonify(run_async(_q()))
 
 
@@ -1918,15 +2543,27 @@ def create_liquidity_position():
                     utilization_pct, position_type)
                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *""",
                 position_ref,
-                _try_uuid(body.get("bank_entity_id")) if body.get("bank_entity_id") else None,
+                (
+                    _try_uuid(body.get("bank_entity_id"))
+                    if body.get("bank_entity_id")
+                    else None
+                ),
                 _try_uuid(body.get("corridor_id")) if body.get("corridor_id") else None,
-                _try_uuid(body.get("beneficiary_id")) if body.get("beneficiary_id") else None,
+                (
+                    _try_uuid(body.get("beneficiary_id"))
+                    if body.get("beneficiary_id")
+                    else None
+                ),
                 currency,
-                body.get("nostro_balance", 0), body.get("vostro_balance", 0),
-                body.get("available_credit", 0), body.get("intraday_limit", 0),
-                body.get("utilization_pct", 0), body.get("position_type", "NOSTRO"),
+                body.get("nostro_balance", 0),
+                body.get("vostro_balance", 0),
+                body.get("available_credit", 0),
+                body.get("intraday_limit", 0),
+                body.get("utilization_pct", 0),
+                body.get("position_type", "NOSTRO"),
             )
         return dict(row)
+
     return jsonify(run_async(_q())), 201
 
 
@@ -1946,10 +2583,12 @@ def liquidity_summary():
                    ORDER BY currency, position_type"""
             )
         return _rows_to_list(rows)
+
     return jsonify(run_async(_q()))
 
 
 # ─────────────────────────── Users ──────────────────────────────────────────
+
 
 @app.route("/api/users", methods=["GET"])
 def list_crm_users():
@@ -1964,22 +2603,35 @@ def list_crm_users():
         params = []
         i = 1
         if q:
-            clauses.append(f"(display_name ILIKE ${i} OR email ILIKE ${i} OR job_title ILIKE ${i})")
+            clauses.append(
+                f"(display_name ILIKE ${i} OR email ILIKE ${i} OR job_title ILIKE ${i})"
+            )
             params.append(f"%{q}%")
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
-            total = await conn.fetchval(f"SELECT COUNT(*) FROM crm_m365_users WHERE {where}", *params)
+            total = await conn.fetchval(
+                f"SELECT COUNT(*) FROM crm_m365_users WHERE {where}", *params
+            )
             rows = await conn.fetch(
                 f"""SELECT u.*, c.name AS contact_name
                     FROM crm_m365_users u
                     LEFT JOIN crm_contacts c ON c.id=u.contact_id
                     WHERE {where}
                     ORDER BY u.display_name ASC LIMIT ${i} OFFSET ${i+1}""",
-                *params, page_size, offset
+                *params,
+                page_size,
+                offset,
             )
         data = _rows_to_list(rows)
-        return {"total": total, "page": page, "page_size": page_size, "data": data, "users": data}
+        return {
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "data": data,
+            "users": data,
+        }
+
     return jsonify(run_async(_q()))
 
 
@@ -2007,22 +2659,38 @@ def sync_m365_users():
                            office_location=EXCLUDED.office_location,
                            account_enabled=EXCLUDED.account_enabled,
                            synced_at=NOW()""",
-                    m365_id, u.get("displayName"), u.get("mail") or u.get("userPrincipalName"),
-                    u.get("jobTitle"), u.get("department"), u.get("officeLocation"),
+                    m365_id,
+                    u.get("displayName"),
+                    u.get("mail") or u.get("userPrincipalName"),
+                    u.get("jobTitle"),
+                    u.get("department"),
+                    u.get("officeLocation"),
                     u.get("accountEnabled", True),
                 )
                 synced += 1
             await conn.execute(
                 """INSERT INTO crm_m365_sync_log (sync_type, status, records_synced, started_at, finished_at)
                    VALUES ('USERS', 'OK', $1, $2, NOW())""",
-                synced, started_at
+                synced,
+                started_at,
             )
         return synced
 
     token = _get_graph_token()
-    graph_result = _graph_get("/users?$select=id,displayName,mail,userPrincipalName,jobTitle,department,officeLocation,accountEnabled&$top=999", token)
+    graph_result = _graph_get(
+        "/users?$select=id,displayName,mail,userPrincipalName,jobTitle,department,officeLocation,accountEnabled&$top=999",
+        token,
+    )
     if "error" in graph_result:
-        return jsonify({"status": "error", "message": graph_result.get("message", "Graph API failed")}), 502
+        return (
+            jsonify(
+                {
+                    "status": "error",
+                    "message": graph_result.get("message", "Graph API failed"),
+                }
+            ),
+            502,
+        )
     users = graph_result.get("value", [])
     synced_count = run_async(_q(users))
     return jsonify({"status": "ok", "synced": synced_count, "as_at": _now_iso()})
@@ -2030,11 +2698,15 @@ def sync_m365_users():
 
 # ─────────────────────────── Microsoft 365 ──────────────────────────────────
 
+
 @app.route("/api/m365/users", methods=["GET"])
 def m365_users():
     token = _get_graph_token()
     top = min(999, int(request.args.get("top", 100)))
-    data = _graph_get(f"/users?$select=id,displayName,mail,userPrincipalName,jobTitle,department&$top={top}", token)
+    data = _graph_get(
+        f"/users?$select=id,displayName,mail,userPrincipalName,jobTitle,department&$top={top}",
+        token,
+    )
     return jsonify(data)
 
 
@@ -2059,21 +2731,33 @@ def m365_team_channels(team_id):
 @app.route("/api/m365/me/calendar", methods=["GET"])
 def m365_calendar():
     token = _get_graph_token()
-    return jsonify(_graph_get("/users?$select=id,displayName,mail&$top=1", token))  # Calendar via delegated; app uses shared mailbox
+    return jsonify(
+        _graph_get("/users?$select=id,displayName,mail&$top=1", token)
+    )  # Calendar via delegated; app uses shared mailbox
 
 
 @app.route("/api/m365/calendar/<user_id>/events", methods=["GET"])
 def m365_user_calendar(user_id):
     token = _get_graph_token()
     top = min(50, int(request.args.get("top", 20)))
-    return jsonify(_graph_get(f"/users/{user_id}/events?$top={top}&$select=id,subject,start,end,organizer,attendees", token))
+    return jsonify(
+        _graph_get(
+            f"/users/{user_id}/events?$top={top}&$select=id,subject,start,end,organizer,attendees",
+            token,
+        )
+    )
 
 
 @app.route("/api/m365/mail/<user_id>/messages", methods=["GET"])
 def m365_mail(user_id):
     token = _get_graph_token()
     top = min(50, int(request.args.get("top", 20)))
-    return jsonify(_graph_get(f"/users/{user_id}/messages?$top={top}&$select=id,subject,from,receivedDateTime,isRead", token))
+    return jsonify(
+        _graph_get(
+            f"/users/{user_id}/messages?$top={top}&$select=id,subject,from,receivedDateTime,isRead",
+            token,
+        )
+    )
 
 
 @app.route("/api/m365/sharepoint/sites", methods=["GET"])
@@ -2085,7 +2769,11 @@ def m365_sharepoint_sites():
 @app.route("/api/m365/groups", methods=["GET"])
 def m365_groups():
     token = _get_graph_token()
-    return jsonify(_graph_get("/groups?$select=id,displayName,description,mail,groupTypes&$top=100", token))
+    return jsonify(
+        _graph_get(
+            "/groups?$select=id,displayName,description,mail,groupTypes&$top=100", token
+        )
+    )
 
 
 # ─────────────────────────── KoreNet Data Import ────────────────────────────
@@ -2101,19 +2789,23 @@ def import_korenet_data():
     Requires KORENET_PG_CONNECTION_STRING env var pointing at the main KoreNet DB.
     """
     if not KORENET_DSN:
-        return _err("KORENET_PG_CONNECTION_STRING not set — cannot connect to KoreNet database", 503)
+        return _err(
+            "KORENET_PG_CONNECTION_STRING not set — cannot connect to KoreNet database",
+            503,
+        )
 
     async def _do_import():
         import json as _json
+
         base_dsn = KORENET_DSN.rsplit("/", 1)[0]
         if base_dsn.endswith("/postgres"):
             base_dsn = base_dsn[: -len("/postgres")]
 
-        vault_dsn        = base_dsn + "/korenet"
-        payments_dsn     = base_dsn + "/korenet_payments"
-        fabric_dsn       = base_dsn + "/korenet_fabric"
-        blockscout_dsn   = base_dsn + "/blockscout"
-        postgres_dsn     = base_dsn + "/postgres"
+        vault_dsn = base_dsn + "/korenet"
+        payments_dsn = base_dsn + "/korenet_payments"
+        fabric_dsn = base_dsn + "/korenet_fabric"
+        blockscout_dsn = base_dsn + "/blockscout"
+        postgres_dsn = base_dsn + "/postgres"
 
         imported_bens = 0
         imported_payments = 0
@@ -2123,7 +2815,9 @@ def import_korenet_data():
         # ── 1. korenet.vaults (6 rows) ──────────────────────────────────────
         korenet_vaults = []
         try:
-            p = await asyncpg.create_pool(dsn=vault_dsn, min_size=1, max_size=2, command_timeout=30, ssl="require")
+            p = await asyncpg.create_pool(
+                dsn=vault_dsn, min_size=1, max_size=2, command_timeout=30, ssl="require"
+            )
             async with p.acquire() as c:
                 korenet_vaults = await c.fetch(
                     "SELECT id, vault_name, balance, currency, custodian, owner_id, created_at "
@@ -2136,7 +2830,13 @@ def import_korenet_data():
         # ── 2. korenet_payments.cases (2 rows) ──────────────────────────────
         cases = []
         try:
-            p = await asyncpg.create_pool(dsn=payments_dsn, min_size=1, max_size=2, command_timeout=30, ssl="require")
+            p = await asyncpg.create_pool(
+                dsn=payments_dsn,
+                min_size=1,
+                max_size=2,
+                command_timeout=30,
+                ssl="require",
+            )
             async with p.acquire() as c:
                 cases = await c.fetch(
                     "SELECT id, case_type, status, severity, created_at FROM cases ORDER BY created_at DESC LIMIT 10000"
@@ -2146,53 +2846,59 @@ def import_korenet_data():
             errors.append(f"korenet_payments.cases: {ex}")
 
         # ── 3. korenet_fabric: all financial data ───────────────────────────
-        fabric_vaults_upper = []   # public.Vaults (PascalCase, 681 rows)
-        fabric_vaults_lower = []   # public.vaults (snake_case, 130 rows)
-        fabric_txns         = []   # payments_sa.transactions (234)
-        fabric_settlements  = []   # public.settlement_transactions (828)
-        fabric_nostros      = []   # public.nostro_transactions (200)
-        fabric_treasury     = []   # public.TreasuryTransfers (70)
-        fabric_forced       = []   # public.vault_forced_credits (74)
-        fabric_credit_audit = []   # public.credit_audit (238)
-        fabric_bonds        = []   # public.bond_records
-        fabric_crypto_tx    = []   # public.crypto_transactions
-        fabric_crypto_wallets = [] # public.crypto_wallets
-        fabric_ledger       = []   # public.LedgerEntries
-        fabric_crypto_intents = [] # treasury_crypto.treasury_crypto_payment_intents
-        fabric_bic          = []   # public.bic_directory (46879)
-        fabric_nostro_accts = []   # public.nostro_accounts (12)
-        fabric_treasury_rec = []   # public.TreasuryRecipients (4)
-        fabric_bank_pairs   = []   # public.BankAccountPairings (39)
-        fabric_linked_banks = []   # public.linked_bank_accounts (2)
+        fabric_vaults_upper = []  # public.Vaults (PascalCase, 681 rows)
+        fabric_vaults_lower = []  # public.vaults (snake_case, 130 rows)
+        fabric_txns = []  # payments_sa.transactions (234)
+        fabric_settlements = []  # public.settlement_transactions (828)
+        fabric_nostros = []  # public.nostro_transactions (200)
+        fabric_treasury = []  # public.TreasuryTransfers (70)
+        fabric_forced = []  # public.vault_forced_credits (74)
+        fabric_credit_audit = []  # public.credit_audit (238)
+        fabric_bonds = []  # public.bond_records
+        fabric_crypto_tx = []  # public.crypto_transactions
+        fabric_crypto_wallets = []  # public.crypto_wallets
+        fabric_ledger = []  # public.LedgerEntries
+        fabric_crypto_intents = []  # treasury_crypto.treasury_crypto_payment_intents
+        fabric_bic = []  # public.bic_directory (46879)
+        fabric_nostro_accts = []  # public.nostro_accounts (12)
+        fabric_treasury_rec = []  # public.TreasuryRecipients (4)
+        fabric_bank_pairs = []  # public.BankAccountPairings (39)
+        fabric_linked_banks = []  # public.linked_bank_accounts (2)
         fabric_beneficiaries = []  # public.beneficiaries (1)
-        fabric_ledger_accts = []   # ledger.ledger_accounts (5)
-        fabric_escrow_sett  = []   # public.EscrowSettlements (5)
-        fabric_staged_tx    = []   # public.StagedTransactions (47)
-        fabric_card_tx      = []   # public.CardTransactions (1)
+        fabric_ledger_accts = []  # ledger.ledger_accounts (5)
+        fabric_escrow_sett = []  # public.EscrowSettlements (5)
+        fabric_staged_tx = []  # public.StagedTransactions (47)
+        fabric_card_tx = []  # public.CardTransactions (1)
         fabric_nostro_ledger = []  # public.nostro_ledger (300)
         fabric_clearing_conf = []  # payments_sa.clearing_confirmations (205)
         fabric_bankserv_conf = []  # public.bankserv_settlement_confirmations (234)
-        fabric_ledger_entries2 = [] # ledger.ledger_entries (2)
-        fabric_cards        = []   # public.CardRecords (4)
-        fabric_credit_lines = []   # public.credit_lines (21)
-        fabric_issued_cards = []   # card_issuance.issued_cards (1)
-        fabric_vault_bindings = [] # card_issuance.vault_instrument_bindings (1)
-        fabric_limits_profiles = [] # card_issuance.limits_profiles (1)
-        fabric_card_vault_pairs = [] # public.CardVaultPairings (4)
-        fabric_card_net_reg = []   # public.CardNetworkRegistrations (1)
-        fabric_card_iss_reg = []   # public.CardIssuerRegistrations (1)
-        fabric_mc_routing   = []   # public.MastercardNetworkRouting (1)
-        fabric_fund_reg     = []   # public.FundingSourceRegistrations (1)
-        fabric_fund_configs = []   # public.FundingSourceConfigs (2)
-        fabric_issuer_proc  = []   # public.IssuerProcessorRegistrations (1)
-        fabric_3ds          = []   # public.ThreeDSecureEnrollments (1)
-        fabric_treasury_wallets = [] # public.TreasuryWhitelistedWallets (1)
+        fabric_ledger_entries2 = []  # ledger.ledger_entries (2)
+        fabric_cards = []  # public.CardRecords (4)
+        fabric_credit_lines = []  # public.credit_lines (21)
+        fabric_issued_cards = []  # card_issuance.issued_cards (1)
+        fabric_vault_bindings = []  # card_issuance.vault_instrument_bindings (1)
+        fabric_limits_profiles = []  # card_issuance.limits_profiles (1)
+        fabric_card_vault_pairs = []  # public.CardVaultPairings (4)
+        fabric_card_net_reg = []  # public.CardNetworkRegistrations (1)
+        fabric_card_iss_reg = []  # public.CardIssuerRegistrations (1)
+        fabric_mc_routing = []  # public.MastercardNetworkRouting (1)
+        fabric_fund_reg = []  # public.FundingSourceRegistrations (1)
+        fabric_fund_configs = []  # public.FundingSourceConfigs (2)
+        fabric_issuer_proc = []  # public.IssuerProcessorRegistrations (1)
+        fabric_3ds = []  # public.ThreeDSecureEnrollments (1)
+        fabric_treasury_wallets = []  # public.TreasuryWhitelistedWallets (1)
         fabric_bank_profiles = []  # ops.bank_profile (4)
         fabric_sentinel_rules = []  # ops.sentinel_rule (6)
-        fabric_corridor_cfg = []   # reconcile.reconcile_corridor_configuration (6)
+        fabric_corridor_cfg = []  # reconcile.reconcile_corridor_configuration (6)
         fabric_ull_snapshots = []  # public.ULLSnapshots (35)
         try:
-            p = await asyncpg.create_pool(dsn=fabric_dsn, min_size=1, max_size=3, command_timeout=60, ssl="require")
+            p = await asyncpg.create_pool(
+                dsn=fabric_dsn,
+                min_size=1,
+                max_size=3,
+                command_timeout=60,
+                ssl="require",
+            )
             async with p.acquire() as c:
                 fabric_vaults_upper = await c.fetch(
                     'SELECT "Id","VaultName","Balance","Currency","Custodian","OwnerId","VaultType","IsLocked","CreatedAt" '
@@ -2231,8 +2937,8 @@ def import_korenet_data():
                     if await c.fetchval(
                         "SELECT EXISTS(SELECT 1 FROM information_schema.columns "
                         "WHERE table_name='vault_forced_credits' AND column_name='created_at')"
-                    ) else
-                    "SELECT id, vault_id, uetr, amount, currency, beneficiary_name, "
+                    )
+                    else "SELECT id, vault_id, uetr, amount, currency, beneficiary_name, "
                     "beneficiary_account_number, target_bank_name, target_bank_swift, "
                     "settlement_reference, status, classification "
                     "FROM public.vault_forced_credits LIMIT 10000"
@@ -2267,7 +2973,7 @@ def import_korenet_data():
                 fabric_crypto_intents = await c.fetch(
                     'SELECT "Id","KoreId","AmountUsd","SourceCurrency","TargetAsset",'
                     '"OrderType","WithdrawalNetwork","DestinationWallet","Status","CreatedAt" '
-                    "FROM treasury_crypto.treasury_crypto_payment_intents ORDER BY \"CreatedAt\" LIMIT 10000"
+                    'FROM treasury_crypto.treasury_crypto_payment_intents ORDER BY "CreatedAt" LIMIT 10000'
                 )
                 fabric_bic = await c.fetch(
                     'SELECT "InstitutionId","InstitutionName","SwiftBic","Country",'
@@ -2392,11 +3098,11 @@ def import_korenet_data():
                 )
                 fabric_bank_profiles = await c.fetch(
                     'SELECT "Id","BankCode","BankName","SwiftBic","CountryCode","MaxTransactionAmount","DailyLimit","IsActive" '
-                    'FROM ops.bank_profile LIMIT 1000'
+                    "FROM ops.bank_profile LIMIT 1000"
                 )
                 fabric_sentinel_rules = await c.fetch(
                     'SELECT "Id","RuleCode","RuleName","Description","RuleCategory","IsEnabled","Priority" '
-                    'FROM ops.sentinel_rule LIMIT 1000'
+                    "FROM ops.sentinel_rule LIMIT 1000"
                 )
                 fabric_corridor_cfg = await c.fetch(
                     "SELECT id, corridor_code, corridor_name, currency, country_code, region, is_active "
@@ -2410,10 +3116,16 @@ def import_korenet_data():
             errors.append(f"korenet_fabric: {ex}")
 
         # ── 4. blockscout: on-chain tokens & transfers ──────────────────────
-        bs_tokens    = []
+        bs_tokens = []
         bs_transfers = []
         try:
-            p = await asyncpg.create_pool(dsn=blockscout_dsn, min_size=1, max_size=2, command_timeout=30, ssl="require")
+            p = await asyncpg.create_pool(
+                dsn=blockscout_dsn,
+                min_size=1,
+                max_size=2,
+                command_timeout=30,
+                ssl="require",
+            )
             async with p.acquire() as c:
                 bs_tokens = await c.fetch(
                     "SELECT contract_address_hash, name, symbol, total_supply, type, decimals, inserted_at "
@@ -2430,13 +3142,19 @@ def import_korenet_data():
 
         # ── 5. postgres: genesis institution & account records ───────────────
         genesis_institutions = []
-        genesis_accounts     = []
-        genesis_corridors    = []
-        genesis_liquidity    = []
-        genesis_vault_recs   = []
+        genesis_accounts = []
+        genesis_corridors = []
+        genesis_liquidity = []
+        genesis_vault_recs = []
         genesis_treasury_profiles = []
         try:
-            p = await asyncpg.create_pool(dsn=postgres_dsn, min_size=1, max_size=2, command_timeout=30, ssl="require")
+            p = await asyncpg.create_pool(
+                dsn=postgres_dsn,
+                min_size=1,
+                max_size=2,
+                command_timeout=30,
+                ssl="require",
+            )
             async with p.acquire() as c:
                 genesis_institutions = await c.fetch(
                     "SELECT id, institution_name, country, type, is_active, created_at "
@@ -2484,11 +3202,20 @@ def import_korenet_data():
                                ON CONFLICT (beneficiary_id) DO UPDATE SET
                                  name=EXCLUDED.name, bank_name=EXCLUDED.bank_name,
                                  status=EXCLUDED.status, updated_at=NOW()""",
-                            str(v["id"]), v["vault_name"] or str(v["id"]),
-                            str(v["id"]), "", v.get("custodian") or "KoreNet",
-                            "", "CORPORATE", "ACTIVE", "ZA",
+                            str(v["id"]),
+                            v["vault_name"] or str(v["id"]),
+                            str(v["id"]),
+                            "",
+                            v.get("custodian") or "KoreNet",
+                            "",
+                            "CORPORATE",
+                            "ACTIVE",
+                            "ZA",
                             v.get("currency") or "ZAR",
-                            None, None, None, str(v.get("owner_id") or ""),
+                            None,
+                            None,
+                            None,
+                            str(v.get("owner_id") or ""),
                         )
                         imported_bens += 1
                     except Exception as ex:
@@ -2506,11 +3233,20 @@ def import_korenet_data():
                                ON CONFLICT (beneficiary_id) DO UPDATE SET
                                  name=EXCLUDED.name, bank_name=EXCLUDED.bank_name,
                                  status=EXCLUDED.status, updated_at=NOW()""",
-                            str(v["Id"]), v["VaultName"] or str(v["Id"]),
-                            str(v["Id"]), "", v.get("Custodian") or "KoreNet Fabric",
-                            "", "CORPORATE", "ACTIVE", "ZA",
+                            str(v["Id"]),
+                            v["VaultName"] or str(v["Id"]),
+                            str(v["Id"]),
+                            "",
+                            v.get("Custodian") or "KoreNet Fabric",
+                            "",
+                            "CORPORATE",
+                            "ACTIVE",
+                            "ZA",
                             v.get("Currency") or "ZAR",
-                            None, None, None, str(v.get("OwnerId") or ""),
+                            None,
+                            None,
+                            None,
+                            str(v.get("OwnerId") or ""),
                         )
                         imported_bens += 1
                     except Exception as ex:
@@ -2528,11 +3264,20 @@ def import_korenet_data():
                                ON CONFLICT (beneficiary_id) DO UPDATE SET
                                  name=EXCLUDED.name, bank_name=EXCLUDED.bank_name,
                                  updated_at=NOW()""",
-                            str(v["id"]), str(v["id"]),
-                            str(v["id"]), "", v.get("custodian") or "KoreNet Fabric",
-                            "", "CORPORATE", "ACTIVE", "ZA",
+                            str(v["id"]),
+                            str(v["id"]),
+                            str(v["id"]),
+                            "",
+                            v.get("custodian") or "KoreNet Fabric",
+                            "",
+                            "CORPORATE",
+                            "ACTIVE",
+                            "ZA",
                             v.get("currency") or "ZAR",
-                            None, None, None, str(v.get("owner_id") or ""),
+                            None,
+                            None,
+                            None,
+                            str(v.get("owner_id") or ""),
                         )
                         imported_bens += 1
                     except Exception as ex:
@@ -2552,10 +3297,13 @@ def import_korenet_data():
                             ben_id,
                             w.get("wallet_name") or w["wallet_id"],
                             w.get("address") or w["wallet_id"],
-                            "", w.get("chain_id") or "ETH",
-                            "", "CRYPTO_WALLET",
+                            "",
+                            w.get("chain_id") or "ETH",
+                            "",
+                            "CRYPTO_WALLET",
                             "ACTIVE" if w.get("is_active") else "INACTIVE",
-                            "ZA", "USD",
+                            "ZA",
+                            "USD",
                         )
                         imported_bens += 1
                     except Exception as ex:
@@ -2564,16 +3312,27 @@ def import_korenet_data():
                 # 1e. bic_directory → crm_beneficiaries (global institution registry — batch insert)
                 if fabric_bic:
                     try:
-                        _bids   = [f"BIC-{(b.get('InstitutionId') or '')[:60]}" for b in fabric_bic]
-                        _names  = [b.get("InstitutionName") or b.get("InstitutionId") or "" for b in fabric_bic]
-                        _accts  = [b.get("NormalAccountNumber") or b.get("InstitutionId") or "" for b in fabric_bic]
-                        _bics   = [b.get("SwiftBic") or "" for b in fabric_bic]
-                        _banks  = [b.get("InstitutionName") or "" for b in fabric_bic]
-                        _brnch  = [""] * len(fabric_bic)
-                        _types  = ["BANK_PROFILE"] * len(fabric_bic)
-                        _stats  = [b.get("ProfileStatus") or "ACTIVE" for b in fabric_bic]
-                        _ctrs   = [b.get("Country") or "ZA" for b in fabric_bic]
-                        _ccys   = [b.get("PrimaryCurrency") or "ZAR" for b in fabric_bic]
+                        _bids = [
+                            f"BIC-{(b.get('InstitutionId') or '')[:60]}"
+                            for b in fabric_bic
+                        ]
+                        _names = [
+                            b.get("InstitutionName") or b.get("InstitutionId") or ""
+                            for b in fabric_bic
+                        ]
+                        _accts = [
+                            b.get("NormalAccountNumber") or b.get("InstitutionId") or ""
+                            for b in fabric_bic
+                        ]
+                        _bics = [b.get("SwiftBic") or "" for b in fabric_bic]
+                        _banks = [b.get("InstitutionName") or "" for b in fabric_bic]
+                        _brnch = [""] * len(fabric_bic)
+                        _types = ["BANK_PROFILE"] * len(fabric_bic)
+                        _stats = [
+                            b.get("ProfileStatus") or "ACTIVE" for b in fabric_bic
+                        ]
+                        _ctrs = [b.get("Country") or "ZA" for b in fabric_bic]
+                        _ccys = [b.get("PrimaryCurrency") or "ZAR" for b in fabric_bic]
                         await crm_conn.execute(
                             """INSERT INTO crm_beneficiaries
                                (beneficiary_id, name, account_number, bic, bank_name,
@@ -2584,8 +3343,16 @@ def import_korenet_data():
                                )
                                ON CONFLICT (beneficiary_id) DO UPDATE SET
                                  name=EXCLUDED.name, bic=EXCLUDED.bic, updated_at=NOW()""",
-                            _bids, _names, _accts, _bics, _banks,
-                            _brnch, _types, _stats, _ctrs, _ccys
+                            _bids,
+                            _names,
+                            _accts,
+                            _bics,
+                            _banks,
+                            _brnch,
+                            _types,
+                            _stats,
+                            _ctrs,
+                            _ccys,
                         )
                         imported_bens += len(fabric_bic)
                     except Exception as ex:
@@ -2607,14 +3374,17 @@ def import_korenet_data():
                             na.get("account_number") or "",
                             na.get("swift_code") or "",
                             na.get("bank_name") or "",
-                            "", "NOSTRO_ACCOUNT",
+                            "",
+                            "NOSTRO_ACCOUNT",
                             "ACTIVE" if na.get("is_active") else "INACTIVE",
                             na.get("jurisdiction") or "ZA",
                             na.get("currency") or "ZAR",
                         )
                         imported_bens += 1
                     except Exception as ex:
-                        errors.append(f"nostro account {na.get('nostro_account_id')}: {ex}")
+                        errors.append(
+                            f"nostro account {na.get('nostro_account_id')}: {ex}"
+                        )
 
                 # 1g. TreasuryRecipients → crm_beneficiaries
                 for tr in fabric_treasury_rec:
@@ -2630,15 +3400,21 @@ def import_korenet_data():
                                  name=EXCLUDED.name, updated_at=NOW()""",
                             bid,
                             tr.get("Name") or str(tr.get("RecipientCode") or bid),
-                            tr.get("AccountIdentifier") or str(tr.get("RecipientCode") or ""),
-                            "", "",
-                            "", tr.get("RecipientType") or "CORPORATE_TREASURY",
+                            tr.get("AccountIdentifier")
+                            or str(tr.get("RecipientCode") or ""),
+                            "",
+                            "",
+                            "",
+                            tr.get("RecipientType") or "CORPORATE_TREASURY",
                             tr.get("Status") or "ACTIVE",
-                            "ZA", "USD",
+                            "ZA",
+                            "USD",
                         )
                         imported_bens += 1
                     except Exception as ex:
-                        errors.append(f"treasury recipient {tr.get('RecipientId')}: {ex}")
+                        errors.append(
+                            f"treasury recipient {tr.get('RecipientId')}: {ex}"
+                        )
 
                 # 1h. BankAccountPairings → crm_beneficiaries
                 for bp in fabric_bank_pairs:
@@ -2656,7 +3432,8 @@ def import_korenet_data():
                             bp.get("AccountNumber") or "",
                             bp.get("SwiftCode") or "",
                             bp.get("BankName") or "",
-                            "", "BANK_ACCOUNT_PAIRING",
+                            "",
+                            "BANK_ACCOUNT_PAIRING",
                             "ACTIVE" if bp.get("IsActive") else "INACTIVE",
                             bp.get("Jurisdiction") or "SOUTH_AFRICA",
                             "ZAR",
@@ -2681,7 +3458,8 @@ def import_korenet_data():
                             lb.get("account_number") or "",
                             lb.get("swift_code") or "",
                             lb.get("bank_name") or "",
-                            "", "LINKED_BANK_ACCOUNT",
+                            "",
+                            "LINKED_BANK_ACCOUNT",
                             "ACTIVE",
                             "ZA",
                             lb.get("currency") or "ZAR",
@@ -2693,7 +3471,10 @@ def import_korenet_data():
                 # 1j. fabric.beneficiaries → crm_beneficiaries
                 for fb in fabric_beneficiaries:
                     try:
-                        bid = fb.get("beneficiary_id") or f"FAB-BEN-{str(fb.get('id',''))[:40]}"
+                        bid = (
+                            fb.get("beneficiary_id")
+                            or f"FAB-BEN-{str(fb.get('id',''))[:40]}"
+                        )
                         await crm_conn.execute(
                             """INSERT INTO crm_beneficiaries
                                (beneficiary_id, name, account_number, bic, bank_name,
@@ -2706,14 +3487,17 @@ def import_korenet_data():
                             fb.get("account_number") or "",
                             fb.get("swift_code") or "",
                             fb.get("bank_name") or "",
-                            "", fb.get("beneficiary_type") or "CORPORATE",
+                            "",
+                            fb.get("beneficiary_type") or "CORPORATE",
                             "ACTIVE",
                             fb.get("country_code") or "ZA",
                             "ZAR",
                         )
                         imported_bens += 1
                     except Exception as ex:
-                        errors.append(f"fabric beneficiary {fb.get('beneficiary_id')}: {ex}")
+                        errors.append(
+                            f"fabric beneficiary {fb.get('beneficiary_id')}: {ex}"
+                        )
 
                 # 1k. ledger.ledger_accounts → crm_beneficiaries
                 for la in fabric_ledger_accts:
@@ -2729,8 +3513,10 @@ def import_korenet_data():
                             bid,
                             la.get("account_name") or str(la.get("account_id") or bid),
                             la.get("account_id") or "",
-                            "", "",
-                            "", "LEDGER_ACCOUNT",
+                            "",
+                            "",
+                            "",
+                            "LEDGER_ACCOUNT",
                             la.get("status") or "ACTIVE",
                             "ZA",
                             la.get("currency") or "ZAR",
@@ -2754,8 +3540,10 @@ def import_korenet_data():
                             bid,
                             gi.get("institution_name") or bid,
                             str(gi.get("id") or ""),
-                            "", "",
-                            "", gi.get("type") or "INSTITUTION",
+                            "",
+                            "",
+                            "",
+                            gi.get("type") or "INSTITUTION",
                             "ACTIVE" if gi.get("is_active") else "INACTIVE",
                             gi.get("country") or "ZA",
                             "ZAR",
@@ -2776,10 +3564,13 @@ def import_korenet_data():
                                ON CONFLICT (beneficiary_id) DO UPDATE SET
                                  name=EXCLUDED.name, updated_at=NOW()""",
                             bid,
-                            ga.get("account_label") or str(ga.get("account_number") or bid),
+                            ga.get("account_label")
+                            or str(ga.get("account_number") or bid),
                             ga.get("account_number") or "",
-                            "", "",
-                            "", ga.get("account_class") or "ACCOUNT",
+                            "",
+                            "",
+                            "",
+                            ga.get("account_class") or "ACCOUNT",
                             "ACTIVE" if ga.get("is_active") else "INACTIVE",
                             "ZA",
                             ga.get("currency") or "ZAR",
@@ -2788,7 +3579,9 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"genesis account {ga.get('id')}: {ex}")
 
-                fallback_row = await crm_conn.fetchrow("SELECT id FROM crm_beneficiaries LIMIT 1")
+                fallback_row = await crm_conn.fetchrow(
+                    "SELECT id FROM crm_beneficiaries LIMIT 1"
+                )
                 fallback_ben_id = fallback_row["id"] if fallback_row else None
 
                 # ── PAYMENTS ──────────────────────────────────────────────
@@ -2805,8 +3598,17 @@ def import_korenet_data():
                                 payment_type, value_date, narrative)
                                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
                                ON CONFLICT (payment_ref) DO NOTHING""",
-                            payment_ref, fallback_ben_id, 0.0, "ZAR", "PENDING", "CASE",
-                            case["created_at"].date() if case.get("created_at") else None,
+                            payment_ref,
+                            fallback_ben_id,
+                            0.0,
+                            "ZAR",
+                            "PENDING",
+                            "CASE",
+                            (
+                                case["created_at"].date()
+                                if case.get("created_at")
+                                else None
+                            ),
                             f"Case {case.get('case_type','')}/{case.get('severity','')}",
                         )
                         imported_payments += 1
@@ -2820,7 +3622,8 @@ def import_korenet_data():
                         cred_acct = tx.get("creditor_account_number")
                         if cred_acct:
                             row = await crm_conn.fetchrow(
-                                "SELECT id FROM crm_beneficiaries WHERE account_number=$1", cred_acct
+                                "SELECT id FROM crm_beneficiaries WHERE account_number=$1",
+                                cred_acct,
                             )
                             if not row:
                                 cred_id = f"TX-CRED-{cred_acct[:40]}"
@@ -2832,13 +3635,18 @@ def import_korenet_data():
                                        ON CONFLICT (beneficiary_id) DO NOTHING""",
                                     cred_id,
                                     tx.get("creditor_account_holder") or cred_acct,
-                                    cred_acct, tx.get("creditor_swift_bic") or "",
+                                    cred_acct,
+                                    tx.get("creditor_swift_bic") or "",
                                     tx.get("creditor_bank_name") or "",
-                                    "", "INDIVIDUAL", "ACTIVE", "ZA",
+                                    "",
+                                    "INDIVIDUAL",
+                                    "ACTIVE",
+                                    "ZA",
                                     tx.get("currency") or "ZAR",
                                 )
                                 row = await crm_conn.fetchrow(
-                                    "SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1", cred_id
+                                    "SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1",
+                                    cred_id,
                                 )
                             if row:
                                 ben_id = row["id"]
@@ -2851,10 +3659,14 @@ def import_korenet_data():
                                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
                                ON CONFLICT (payment_ref) DO UPDATE SET
                                  amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()""",
-                            payment_ref, ben_id,
-                            float(tx["amount"] or 0), tx.get("currency") or "ZAR",
+                            payment_ref,
+                            ben_id,
+                            float(tx["amount"] or 0),
+                            tx.get("currency") or "ZAR",
                             tx.get("status") or "UNKNOWN",
-                            tx.get("transaction_type") or tx.get("clearing_rail") or "TRANSFER",
+                            tx.get("transaction_type")
+                            or tx.get("clearing_rail")
+                            or "TRANSFER",
                             vd.date() if hasattr(vd, "date") else None,
                             tx.get("remittance_information") or "",
                         )
@@ -2869,7 +3681,8 @@ def import_korenet_data():
                         acct = st.get("account_number")
                         if acct:
                             row = await crm_conn.fetchrow(
-                                "SELECT id FROM crm_beneficiaries WHERE account_number=$1", acct
+                                "SELECT id FROM crm_beneficiaries WHERE account_number=$1",
+                                acct,
                             )
                             if not row:
                                 cust_id = f"STL-CUST-{acct[:40]}"
@@ -2880,18 +3693,25 @@ def import_korenet_data():
                                        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
                                        ON CONFLICT (beneficiary_id) DO NOTHING""",
                                     cust_id,
-                                    st.get("customer_name") or acct, acct,
-                                    st.get("bank_swift") or "", st.get("bank_name") or "",
-                                    "", "INDIVIDUAL", "ACTIVE", "ZA",
+                                    st.get("customer_name") or acct,
+                                    acct,
+                                    st.get("bank_swift") or "",
+                                    st.get("bank_name") or "",
+                                    "",
+                                    "INDIVIDUAL",
+                                    "ACTIVE",
+                                    "ZA",
                                     st.get("currency") or "ZAR",
                                 )
                                 row = await crm_conn.fetchrow(
-                                    "SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1", cust_id
+                                    "SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1",
+                                    cust_id,
                                 )
                             if row:
                                 ben_id = row["id"]
                         payment_ref = (
-                            st.get("payment_id") or st.get("settlement_reference")
+                            st.get("payment_id")
+                            or st.get("settlement_reference")
                             or f"STL-{str(st['id'])[:16]}"
                         )
                         cd = st.get("created_at")
@@ -2902,11 +3722,16 @@ def import_korenet_data():
                                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
                                ON CONFLICT (payment_ref) DO UPDATE SET
                                  amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()""",
-                            payment_ref, ben_id,
-                            float(st["amount"] or 0), st.get("currency") or "ZAR",
-                            st.get("status") or "SETTLED", "SETTLEMENT",
+                            payment_ref,
+                            ben_id,
+                            float(st["amount"] or 0),
+                            st.get("currency") or "ZAR",
+                            st.get("status") or "SETTLED",
+                            "SETTLEMENT",
                             cd.date() if hasattr(cd, "date") else None,
-                            st.get("description") or st.get("settlement_reference") or "",
+                            st.get("description")
+                            or st.get("settlement_reference")
+                            or "",
                         )
                         imported_payments += 1
                     except Exception as ex:
@@ -2916,7 +3741,8 @@ def import_korenet_data():
                 for nt in fabric_nostros:
                     try:
                         payment_ref = (
-                            nt.get("transaction_id") or nt.get("payment_reference")
+                            nt.get("transaction_id")
+                            or nt.get("payment_reference")
                             or f"NST-{str(nt.get('payment_id',''))[:16]}"
                         )
                         vd = nt.get("executed_at") or nt.get("created_at")
@@ -2927,11 +3753,16 @@ def import_korenet_data():
                                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
                                ON CONFLICT (payment_ref) DO UPDATE SET
                                  amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()""",
-                            payment_ref, fallback_ben_id,
-                            float(nt["amount"] or 0), nt.get("currency") or "ZAR",
-                            nt.get("status") or "SETTLED", "NOSTRO",
+                            payment_ref,
+                            fallback_ben_id,
+                            float(nt["amount"] or 0),
+                            nt.get("currency") or "ZAR",
+                            nt.get("status") or "SETTLED",
+                            "NOSTRO",
                             vd.date() if hasattr(vd, "date") else None,
-                            nt.get("payment_purpose") or nt.get("payment_reference") or "",
+                            nt.get("payment_purpose")
+                            or nt.get("payment_reference")
+                            or "",
                         )
                         imported_payments += 1
                     except Exception as ex:
@@ -2946,12 +3777,19 @@ def import_korenet_data():
                         if dest:
                             try:
                                 d = _json.loads(dest)
-                                acct = d.get("beneficiary_account") or d.get("account_number")
-                                bname = d.get("beneficiary_bank") or d.get("bank_name") or ""
+                                acct = d.get("beneficiary_account") or d.get(
+                                    "account_number"
+                                )
+                                bname = (
+                                    d.get("beneficiary_bank")
+                                    or d.get("bank_name")
+                                    or ""
+                                )
                                 bswift = d.get("beneficiary_swift") or ""
                                 if acct:
                                     row = await crm_conn.fetchrow(
-                                        "SELECT id FROM crm_beneficiaries WHERE account_number=$1", acct
+                                        "SELECT id FROM crm_beneficiaries WHERE account_number=$1",
+                                        acct,
                                     )
                                     if not row:
                                         rec = tt.get("ToRecipientCode") or acct
@@ -2962,12 +3800,20 @@ def import_korenet_data():
                                                 branch_code, beneficiary_type, status, country, currency)
                                                VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
                                                ON CONFLICT (beneficiary_id) DO NOTHING""",
-                                            cid, rec, acct, bswift, bname,
-                                            "", "CORPORATE", "ACTIVE", "ZA",
+                                            cid,
+                                            rec,
+                                            acct,
+                                            bswift,
+                                            bname,
+                                            "",
+                                            "CORPORATE",
+                                            "ACTIVE",
+                                            "ZA",
                                             tt.get("Currency") or "ZAR",
                                         )
                                         row = await crm_conn.fetchrow(
-                                            "SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1", cid
+                                            "SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1",
+                                            cid,
                                         )
                                     if row:
                                         ben_id = row["id"]
@@ -2981,8 +3827,10 @@ def import_korenet_data():
                                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
                                ON CONFLICT (payment_ref) DO UPDATE SET
                                  amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()""",
-                            str(tt["TransferId"]), ben_id,
-                            float(tt["Amount"] or 0), tt.get("Currency") or "ZAR",
+                            str(tt["TransferId"]),
+                            ben_id,
+                            float(tt["Amount"] or 0),
+                            tt.get("Currency") or "ZAR",
                             tt.get("Status") or "COMPLETED",
                             tt.get("TransferType") or "TREASURY",
                             cd.date() if hasattr(cd, "date") else None,
@@ -2999,7 +3847,8 @@ def import_korenet_data():
                         acct = fc.get("beneficiary_account_number")
                         if acct:
                             row = await crm_conn.fetchrow(
-                                "SELECT id FROM crm_beneficiaries WHERE account_number=$1", acct
+                                "SELECT id FROM crm_beneficiaries WHERE account_number=$1",
+                                acct,
                             )
                             if not row:
                                 cid = f"FC-BEN-{acct[:40]}"
@@ -3010,18 +3859,27 @@ def import_korenet_data():
                                        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
                                        ON CONFLICT (beneficiary_id) DO NOTHING""",
                                     cid,
-                                    fc.get("beneficiary_name") or acct, acct,
+                                    fc.get("beneficiary_name") or acct,
+                                    acct,
                                     fc.get("target_bank_swift") or "",
                                     fc.get("target_bank_name") or "",
-                                    "", "INDIVIDUAL", "ACTIVE", "ZA",
+                                    "",
+                                    "INDIVIDUAL",
+                                    "ACTIVE",
+                                    "ZA",
                                     fc.get("currency") or "ZAR",
                                 )
                                 row = await crm_conn.fetchrow(
-                                    "SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1", cid
+                                    "SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1",
+                                    cid,
                                 )
                             if row:
                                 ben_id = row["id"]
-                        ref = fc.get("settlement_reference") or fc.get("uetr") or f"FC-{str(fc['id'])[:16]}"
+                        ref = (
+                            fc.get("settlement_reference")
+                            or fc.get("uetr")
+                            or f"FC-{str(fc['id'])[:16]}"
+                        )
                         await crm_conn.execute(
                             """INSERT INTO crm_payments
                                (payment_ref, beneficiary_id, amount, currency, status,
@@ -3029,9 +3887,12 @@ def import_korenet_data():
                                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
                                ON CONFLICT (payment_ref) DO UPDATE SET
                                  amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()""",
-                            ref, ben_id,
-                            float(fc["amount"] or 0), fc.get("currency") or "ZAR",
-                            fc.get("status") or "COMPLETED", "FORCED_CREDIT",
+                            ref,
+                            ben_id,
+                            float(fc["amount"] or 0),
+                            fc.get("currency") or "ZAR",
+                            fc.get("status") or "COMPLETED",
+                            "FORCED_CREDIT",
                             None,
                             f"Forced credit {fc.get('classification','')}: {fc.get('beneficiary_name','')}",
                         )
@@ -3052,9 +3913,12 @@ def import_korenet_data():
                                 payment_type, value_date, narrative)
                                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
                                ON CONFLICT (payment_ref) DO NOTHING""",
-                            ref, fallback_ben_id,
-                            float(ca["amount"] or 0), ca.get("currency") or "ZAR",
-                            ca.get("status") or "AUDITED", "CREDIT_AUDIT",
+                            ref,
+                            fallback_ben_id,
+                            float(ca["amount"] or 0),
+                            ca.get("currency") or "ZAR",
+                            ca.get("status") or "AUDITED",
+                            "CREDIT_AUDIT",
                             ts.date() if hasattr(ts, "date") else None,
                             f"Audit {ca.get('action','')} vault={ca.get('vault_id','')}",
                         )
@@ -3065,7 +3929,11 @@ def import_korenet_data():
                 # 9. crypto_transactions → crm_payments
                 for ct in fabric_crypto_tx:
                     try:
-                        ref = ct.get("transaction_id") or ct.get("tx_hash") or f"CRYPTO-{str(ct['id'])[:16]}"
+                        ref = (
+                            ct.get("transaction_id")
+                            or ct.get("tx_hash")
+                            or f"CRYPTO-{str(ct['id'])[:16]}"
+                        )
                         cd = ct.get("created_at")
                         await crm_conn.execute(
                             """INSERT INTO crm_payments
@@ -3074,9 +3942,12 @@ def import_korenet_data():
                                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
                                ON CONFLICT (payment_ref) DO UPDATE SET
                                  amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()""",
-                            ref, fallback_ben_id,
-                            float(ct["amount"] or 0), ct.get("symbol") or "USD",
-                            ct.get("status") or "CONFIRMED", "CRYPTO",
+                            ref,
+                            fallback_ben_id,
+                            float(ct["amount"] or 0),
+                            ct.get("symbol") or "USD",
+                            ct.get("status") or "CONFIRMED",
+                            "CRYPTO",
                             cd.date() if hasattr(cd, "date") else None,
                             f"{ct.get('transaction_type','')} {ct.get('symbol','')} on {ct.get('network','')}",
                         )
@@ -3096,9 +3967,12 @@ def import_korenet_data():
                                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
                                ON CONFLICT (payment_ref) DO UPDATE SET
                                  amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()""",
-                            ref, fallback_ben_id,
-                            float(ti["AmountUsd"] or 0), ti.get("SourceCurrency") or "USD",
-                            ti.get("Status") or "PENDING", "CRYPTO_PURCHASE",
+                            ref,
+                            fallback_ben_id,
+                            float(ti["AmountUsd"] or 0),
+                            ti.get("SourceCurrency") or "USD",
+                            ti.get("Status") or "PENDING",
+                            "CRYPTO_PURCHASE",
                             cd.date() if hasattr(cd, "date") else None,
                             f"Buy {ti.get('TargetAsset','')} via {ti.get('OrderType','')} → {ti.get('DestinationWallet','')}",
                         )
@@ -3111,7 +3985,11 @@ def import_korenet_data():
                     try:
                         if not le.get("Amount") or float(le.get("Amount") or 0) == 0:
                             continue
-                        ref = le.get("KoreId") or le.get("ExternalReference") or f"LEDGER-{str(le['Id'])[:16]}"
+                        ref = (
+                            le.get("KoreId")
+                            or le.get("ExternalReference")
+                            or f"LEDGER-{str(le['Id'])[:16]}"
+                        )
                         vd = le.get("ValueDate")
                         await crm_conn.execute(
                             """INSERT INTO crm_payments
@@ -3120,9 +3998,12 @@ def import_korenet_data():
                                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
                                ON CONFLICT (payment_ref) DO UPDATE SET
                                  amount=EXCLUDED.amount, updated_at=NOW()""",
-                            ref, fallback_ben_id,
-                            float(le["Amount"] or 0), le.get("Currency") or "ZAR",
-                            "POSTED", le.get("EntryType") or "LEDGER",
+                            ref,
+                            fallback_ben_id,
+                            float(le["Amount"] or 0),
+                            le.get("Currency") or "ZAR",
+                            "POSTED",
+                            le.get("EntryType") or "LEDGER",
                             vd.date() if hasattr(vd, "date") else None,
                             le.get("Narrative") or le.get("ExternalReference") or "",
                         )
@@ -3141,9 +4022,12 @@ def import_korenet_data():
                                 payment_type, value_date, narrative)
                                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
                                ON CONFLICT (payment_ref) DO NOTHING""",
-                            ref, fallback_ben_id,
-                            float(bt["amount"] or 0) / 1e18, "TOKEN",
-                            "CONFIRMED", "ON_CHAIN",
+                            ref,
+                            fallback_ben_id,
+                            float(bt["amount"] or 0) / 1e18,
+                            "TOKEN",
+                            "CONFIRMED",
+                            "ON_CHAIN",
                             cd.date() if hasattr(cd, "date") else None,
                             f"Block #{bt.get('block_number','')}",
                         )
@@ -3171,7 +4055,9 @@ def import_korenet_data():
                             b.get("currency") or "USD",
                             float(b["face_value"] or 0),
                             md.date() if hasattr(md, "date") else md,
-                            b.get("lloyds_policy_id") or b.get("binance_trading_symbol") or "",
+                            b.get("lloyds_policy_id")
+                            or b.get("binance_trading_symbol")
+                            or "",
                             "ACTIVE" if b.get("is_active") else "MATURED",
                         )
                         imported_instruments += 1
@@ -3182,7 +4068,11 @@ def import_korenet_data():
                 for tok in bs_tokens:
                     try:
                         addr = tok["contract_address_hash"]
-                        addr_str = addr.hex() if isinstance(addr, (bytes, memoryview)) else str(addr)
+                        addr_str = (
+                            addr.hex()
+                            if isinstance(addr, (bytes, memoryview))
+                            else str(addr)
+                        )
                         iid = f"TOKEN-{addr_str[:40]}"
                         await crm_conn.execute(
                             """INSERT INTO crm_instruments
@@ -3195,7 +4085,8 @@ def import_korenet_data():
                             f"{tok.get('name','')} ({tok.get('symbol','')})",
                             f"CRYPTO_TOKEN_{tok.get('type','ERC20')}",
                             tok.get("symbol") or "TOKEN",
-                            float(tok["total_supply"] or 0) / (10 ** int(tok.get("decimals") or 18)),
+                            float(tok["total_supply"] or 0)
+                            / (10 ** int(tok.get("decimals") or 18)),
                             addr_str[:64],
                             "ACTIVE",
                         )
@@ -3548,7 +4439,9 @@ def import_korenet_data():
                         )
                         imported_instruments += 1
                     except Exception as ex:
-                        errors.append(f"corridor_config {rcc.get('corridor_code')}: {ex}")
+                        errors.append(
+                            f"corridor_config {rcc.get('corridor_code')}: {ex}"
+                        )
 
                 # 32. ULLSnapshots → crm_instruments (vault ULL positions)
                 for ull in fabric_ull_snapshots:
@@ -3668,15 +4561,23 @@ def import_korenet_data():
                                 acct,
                                 es.get("BeneficiaryRoutingNumber") or "",
                                 es.get("BeneficiaryBankName") or "",
-                                "", "CORPORATE", "ACTIVE", "ZA",
+                                "",
+                                "CORPORATE",
+                                "ACTIVE",
+                                "ZA",
                                 es.get("Currency") or "ZAR",
                             )
                             row = await crm_conn.fetchrow(
-                                "SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1", esc_bid
+                                "SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1",
+                                esc_bid,
                             )
                             if row:
                                 ben_id = row["id"]
-                        ref = es.get("EscrowId") or es.get("Uetr") or f"ESC-{str(es.get('EscrowId',''))[:24]}"
+                        ref = (
+                            es.get("EscrowId")
+                            or es.get("Uetr")
+                            or f"ESC-{str(es.get('EscrowId',''))[:24]}"
+                        )
                         ts = es.get("InitiatedAt")
                         await crm_conn.execute(
                             """INSERT INTO crm_payments
@@ -3685,9 +4586,12 @@ def import_korenet_data():
                                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
                                ON CONFLICT (payment_ref) DO UPDATE SET
                                  amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()""",
-                            ref, ben_id,
-                            float(es.get("Amount") or 0), es.get("Currency") or "ZAR",
-                            es.get("FinalStatus") or "SETTLED", "ESCROW",
+                            ref,
+                            ben_id,
+                            float(es.get("Amount") or 0),
+                            es.get("Currency") or "ZAR",
+                            es.get("FinalStatus") or "SETTLED",
+                            "ESCROW",
                             ts.date() if hasattr(ts, "date") else None,
                             f"Escrow {es.get('Purpose','')} → {es.get('BeneficiaryAccountName','')}",
                         )
@@ -3707,9 +4611,12 @@ def import_korenet_data():
                                 payment_type, value_date, narrative)
                                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
                                ON CONFLICT (payment_ref) DO NOTHING""",
-                            ref, fallback_ben_id,
-                            amt, st.get("Currency") or "ZAR",
-                            f"STATE_{st.get('State',0)}", "STAGED",
+                            ref,
+                            fallback_ben_id,
+                            amt,
+                            st.get("Currency") or "ZAR",
+                            f"STATE_{st.get('State',0)}",
+                            "STAGED",
                             ts.date() if hasattr(ts, "date") else None,
                             f"Staged {st.get('Type','')} vault={st.get('VaultId','')}",
                         )
@@ -3731,9 +4638,12 @@ def import_korenet_data():
                                 payment_type, value_date, narrative)
                                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
                                ON CONFLICT (payment_ref) DO NOTHING""",
-                            ref, fallback_ben_id,
-                            float(ct.get("Amount") or 0), ct.get("Currency") or "ZAR",
-                            ct.get("TransactionStatus") or "COMPLETED", "CARD",
+                            ref,
+                            fallback_ben_id,
+                            float(ct.get("Amount") or 0),
+                            ct.get("Currency") or "ZAR",
+                            ct.get("TransactionStatus") or "COMPLETED",
+                            "CARD",
                             ts.date() if hasattr(ts, "date") else None,
                             f"Card {ct.get('TransactionType','')} card={ct.get('CardId','')}",
                         )
@@ -3744,7 +4654,11 @@ def import_korenet_data():
                 # 13e. nostro_ledger → crm_payments
                 for nl in fabric_nostro_ledger:
                     try:
-                        ref = nl.get("txn_id") or nl.get("nostro_ref") or f"NLED-{str(nl.get('id',''))[:16]}"
+                        ref = (
+                            nl.get("txn_id")
+                            or nl.get("nostro_ref")
+                            or f"NLED-{str(nl.get('id',''))[:16]}"
+                        )
                         cd = nl.get("created_at")
                         await crm_conn.execute(
                             """INSERT INTO crm_payments
@@ -3753,9 +4667,12 @@ def import_korenet_data():
                                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
                                ON CONFLICT (payment_ref) DO UPDATE SET
                                  amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()""",
-                            ref, fallback_ben_id,
-                            float(nl.get("amount") or 0), nl.get("currency") or "ZAR",
-                            nl.get("status") or "POSTED", "NOSTRO_LEDGER",
+                            ref,
+                            fallback_ben_id,
+                            float(nl.get("amount") or 0),
+                            nl.get("currency") or "ZAR",
+                            nl.get("status") or "POSTED",
+                            "NOSTRO_LEDGER",
                             cd.date() if hasattr(cd, "date") else None,
                             f"{nl.get('direction','')} {nl.get('region','')} ref={nl.get('nostro_ref','')}",
                         )
@@ -3766,10 +4683,14 @@ def import_korenet_data():
                 # 13f. clearing_confirmations → crm_payments
                 for cc in fabric_clearing_conf:
                     try:
-                        ref = cc.get("confirmation_reference") or f"CLR-{str(cc.get('id',''))[:24]}"
+                        ref = (
+                            cc.get("confirmation_reference")
+                            or f"CLR-{str(cc.get('id',''))[:24]}"
+                        )
                         payload = cc.get("payload") or {}
                         if isinstance(payload, str):
                             import json as _json
+
                             payload = _json.loads(payload)
                         amt = float((payload or {}).get("amount") or 0)
                         ccy = (payload or {}).get("currency") or "USD"
@@ -3781,8 +4702,10 @@ def import_korenet_data():
                                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
                                ON CONFLICT (payment_ref) DO UPDATE SET
                                  amount=EXCLUDED.amount, updated_at=NOW()""",
-                            ref, fallback_ben_id,
-                            amt, ccy,
+                            ref,
+                            fallback_ben_id,
+                            amt,
+                            ccy,
                             "ACK" if cc.get("is_successful") else "NAK",
                             "CLEARING_CONFIRMATION",
                             ts.date() if hasattr(ts, "date") else None,
@@ -3795,10 +4718,14 @@ def import_korenet_data():
                 # 13g. bankserv_settlement_confirmations → crm_payments
                 for bsc in fabric_bankserv_conf:
                     try:
-                        ref = bsc.get("settlement_reference") or f"BSC-{str(bsc.get('id',''))[:24]}"
+                        ref = (
+                            bsc.get("settlement_reference")
+                            or f"BSC-{str(bsc.get('id',''))[:24]}"
+                        )
                         payload = bsc.get("payload_json") or {}
                         if isinstance(payload, str):
                             import json as _json
+
                             payload = _json.loads(payload)
                         amt = float((payload or {}).get("amount") or 0)
                         ccy = (payload or {}).get("currency") or "USD"
@@ -3810,9 +4737,12 @@ def import_korenet_data():
                                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
                                ON CONFLICT (payment_ref) DO UPDATE SET
                                  amount=EXCLUDED.amount, updated_at=NOW()""",
-                            ref, fallback_ben_id,
-                            amt, ccy,
-                            "SETTLED", "BANKSERV_SETTLEMENT",
+                            ref,
+                            fallback_ben_id,
+                            amt,
+                            ccy,
+                            "SETTLED",
+                            "BANKSERV_SETTLEMENT",
                             ts.date() if hasattr(ts, "date") else None,
                             f"BankServ settlement kore_id={(payload or {}).get('kore_id','')}",
                         )
@@ -3824,7 +4754,11 @@ def import_korenet_data():
                 for lle in fabric_ledger_entries2:
                     try:
                         amt_cents = int(lle.get("amount_cents") or 0)
-                        ref = lle.get("entry_id") or lle.get("kore_id") or f"LENTRY-{str(lle.get('id',''))[:16]}"
+                        ref = (
+                            lle.get("entry_id")
+                            or lle.get("kore_id")
+                            or f"LENTRY-{str(lle.get('id',''))[:16]}"
+                        )
                         cd = lle.get("created_at")
                         await crm_conn.execute(
                             """INSERT INTO crm_payments
@@ -3833,26 +4767,60 @@ def import_korenet_data():
                                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
                                ON CONFLICT (payment_ref) DO UPDATE SET
                                  amount=EXCLUDED.amount, updated_at=NOW()""",
-                            ref, fallback_ben_id,
-                            abs(amt_cents) / 100.0, lle.get("currency") or "ZAR",
-                            "POSTED", f"LEDGER_ENTRY_{lle.get('entry_type','DEBIT')}",
+                            ref,
+                            fallback_ben_id,
+                            abs(amt_cents) / 100.0,
+                            lle.get("currency") or "ZAR",
+                            "POSTED",
+                            f"LEDGER_ENTRY_{lle.get('entry_type','DEBIT')}",
                             cd.date() if hasattr(cd, "date") else None,
-                            lle.get("description") or f"acct={lle.get('account_id','')}",
+                            lle.get("description")
+                            or f"acct={lle.get('account_id','')}",
                         )
                         imported_payments += 1
                     except Exception as ex:
                         errors.append(f"ledger entry {lle.get('entry_id')}: {ex}")
 
                 # 37. korenet_fabric.Vaults (PascalCase, 681 rows) → crm_instruments
-                _VAULT_TYPE_MAP = {0: "FIAT", 1: "CRYPTO", 2: "MULTI", 3: "ESCROW", 4: "TREASURY", 5: "CUSTODY"}
-                _CRYPTO_CURRENCIES = {"BTC","ETH","BNB","USDT","USDC","XRP","SOL","ADA","DOT","MATIC","AVAX","LINK","LTC","XLM","ATOM","ALGO","VET","FIL","NEAR","TRX"}
+                _VAULT_TYPE_MAP = {
+                    0: "FIAT",
+                    1: "CRYPTO",
+                    2: "MULTI",
+                    3: "ESCROW",
+                    4: "TREASURY",
+                    5: "CUSTODY",
+                }
+                _CRYPTO_CURRENCIES = {
+                    "BTC",
+                    "ETH",
+                    "BNB",
+                    "USDT",
+                    "USDC",
+                    "XRP",
+                    "SOL",
+                    "ADA",
+                    "DOT",
+                    "MATIC",
+                    "AVAX",
+                    "LINK",
+                    "LTC",
+                    "XLM",
+                    "ATOM",
+                    "ALGO",
+                    "VET",
+                    "FIL",
+                    "NEAR",
+                    "TRX",
+                }
                 for v in fabric_vaults_upper:
                     try:
                         vid = str(v["Id"])
                         iid = f"VAULT-{vid[:60]}"
                         vtype_int = v.get("VaultType") or 0
                         ccy = v.get("Currency") or "ZAR"
-                        vtype_str = _VAULT_TYPE_MAP.get(vtype_int, f"VAULT_TYPE_{vtype_int}")
+                        vtype_str = _VAULT_TYPE_MAP.get(
+                            vtype_int, f"VAULT_TYPE_{vtype_int}"
+                        )
                         if vtype_int == 0 and ccy.upper() in _CRYPTO_CURRENCIES:
                             vtype_str = "CRYPTO"
                         name = v.get("VaultName") or f"Vault {vid[:20]}"
@@ -3870,8 +4838,12 @@ def import_korenet_data():
                                  status=EXCLUDED.status,
                                  name=EXCLUDED.name,
                                  updated_at=NOW()""",
-                            iid, f"{name} [{custodian}]",
-                            f"VAULT_{vtype_str}", ccy, bal, status,
+                            iid,
+                            f"{name} [{custodian}]",
+                            f"VAULT_{vtype_str}",
+                            ccy,
+                            bal,
+                            status,
                         )
                         imported_instruments += 1
                     except Exception as ex:
@@ -3884,7 +4856,9 @@ def import_korenet_data():
                         iid = f"VAULT-LC-{vid[:60]}"
                         vtype_int = v.get("vault_type") or 0
                         ccy = v.get("currency") or "ZAR"
-                        vtype_str = _VAULT_TYPE_MAP.get(vtype_int, f"VAULT_TYPE_{vtype_int}")
+                        vtype_str = _VAULT_TYPE_MAP.get(
+                            vtype_int, f"VAULT_TYPE_{vtype_int}"
+                        )
                         if vtype_int == 0 and ccy.upper() in _CRYPTO_CURRENCIES:
                             vtype_str = "CRYPTO"
                         name = v.get("vault_name") or vid
@@ -3902,12 +4876,18 @@ def import_korenet_data():
                                  status=EXCLUDED.status,
                                  name=EXCLUDED.name,
                                  updated_at=NOW()""",
-                            iid, f"{name} [{custodian}]",
-                            f"VAULT_{vtype_str}", ccy, bal, status,
+                            iid,
+                            f"{name} [{custodian}]",
+                            f"VAULT_{vtype_str}",
+                            ccy,
+                            bal,
+                            status,
                         )
                         imported_instruments += 1
                     except Exception as ex:
-                        errors.append(f"fabric vault(lc) instrument {v.get('id')}: {ex}")
+                        errors.append(
+                            f"fabric vault(lc) instrument {v.get('id')}: {ex}"
+                        )
 
                 # 39. korenet.vaults (6 rows) → crm_instruments
                 for v in korenet_vaults:
@@ -3927,8 +4907,12 @@ def import_korenet_data():
                                  face_value=EXCLUDED.face_value,
                                  name=EXCLUDED.name,
                                  updated_at=NOW()""",
-                            iid, f"{name} [{custodian}]",
-                            "VAULT_FIAT", ccy, bal, "ACTIVE",
+                            iid,
+                            f"{name} [{custodian}]",
+                            "VAULT_FIAT",
+                            ccy,
+                            bal,
+                            "ACTIVE",
                         )
                         imported_instruments += 1
                     except Exception as ex:
@@ -3996,13 +4980,15 @@ def import_korenet_bank_accounts():
     async def _q():
         upserted = 0
         async with _pool.acquire() as conn:
-            for (bank_name, bic, country, currency) in known_banks:
+            for bank_name, bic, country, currency in known_banks:
                 # Ensure bank entity exists
                 await conn.execute(
                     """INSERT INTO crm_bank_entities (name, swift_bic, country, entity_type, status)
                        VALUES ($1,$2,$3,'BANK','ACTIVE')
                        ON CONFLICT (swift_bic) DO NOTHING""",
-                    bank_name, bic, country
+                    bank_name,
+                    bic,
+                    country,
                 )
                 upserted += 1
         return {"status": "ok", "bank_entities_upserted": upserted, "as_at": _now_iso()}
@@ -4011,6 +4997,7 @@ def import_korenet_bank_accounts():
 
 
 # ─────────────────────────── Utility helpers ────────────────────────────────
+
 
 def _try_uuid(val: Any) -> Optional[uuid.UUID]:
     """Safely convert a value to UUID, returning None if invalid."""
@@ -4031,6 +5018,7 @@ def handle_exception(e):
 
 
 # ─────────────────────────── Startup ────────────────────────────────────────
+
 
 def _startup():
     global _pool
