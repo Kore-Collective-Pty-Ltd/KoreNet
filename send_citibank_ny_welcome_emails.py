@@ -142,7 +142,7 @@ def find_pod():
     )
     for line in result.stdout.strip().split("\n"):
         parts = line.split()
-        if len(parts) >= 2 and "Running" in parts[1]:
+        if len(parts) >= 3 and parts[2] == "Running":
             POD_NAME = parts[0]
             return POD_NAME
     # Fallback: find any bank-onboarding pod
@@ -548,7 +548,7 @@ def generate_welcome_email_html(entity):
     <h2 class="section-title">Account Opener</h2>
     <p><strong>{ACCOUNT_OPENER['name']}</strong><br/>
     Email: {ACCOUNT_OPENER['email']} | Phone: {ACCOUNT_OPENER['telephone']}<br/>
-    Stake: {ACCOUNT_OPENER['stake_percentage']}% | Signing Power: No</p>
+    Stake: {ACCOUNT_OPENER['stake_percentage']}% | Signing Power: {'Yes' if ACCOUNT_OPENER['signing_power'] else 'No'}</p>
 
     <h2 class="section-title">Authentication &amp; Verification</h2>
     <p>All {len(ALL_LICK_VARIANTS)} LICK variants and {len(ALL_UV_VARIANTS)} UV variants
@@ -767,6 +767,7 @@ def main():
     # Step 3: Send via Graph API
     print("\n[3/4] Sending welcome emails via Microsoft Graph API...")
     access_token = get_graph_access_token()
+    fail_gate(access_token is not None, "Graph API access token acquisition failed")
 
     send_results = []
     if access_token:
@@ -780,14 +781,12 @@ def main():
                 cc_emails=[BANK_OFFICER["email"]],
             )
             send_results.append(result)
-            status = (
-                "SENT"
-                if result["success"]
-                else f"FAILED ({result.get('status')}: {result.get('message', '')[:100]})"
+            fail_gate(
+                result["success"],
+                f"Graph API email send failed for {ed['code']}: "
+                f"{result.get('status')} {result.get('message', '')[:200]}",
             )
-            print(f"  [{ed['code']}] {status}")
-    else:
-        print("  [!] No Graph API token — emails saved as text files only")
+            print(f"  [{ed['code']}] SENT")
 
     # Step 4: Summary
     print("\n[4/4] SUMMARY")
