@@ -48,7 +48,7 @@ SA_NOSTRO_ACCOUNTS = {
         "registration": "1969/004763/06",
         "sarb_licensed": True,
         "citibank_correspondent": "CITIUS33",
-        "correspondent_account": "081256294945",
+        "correspondent_account": "233832985000",
         "use_for": ["ZAR_CROSSBORDER", "ZAR_SEPA", "ZAR_SWIFT_OUTBOUND"],
         "priority": 1,
     },
@@ -1238,7 +1238,7 @@ INTERNATIONAL_NOSTRO_ACCOUNTS = {
     # ── USD ──────────────────────────────────────────────────────────────────
     "CITIBANK_USD_NOSTRO": {
         "vault_id": "CITIBANK-SOVEREIGN-PERPETUAL-20251203",
-        "account_number": "081256294945",
+        "account_number": "233832985000",
         "account_holder": "Kore Collective Pty Ltd",
         "account_type": "Sovereign Treasury Account",
         "bank_name": "Citibank, N.A.",
@@ -1528,7 +1528,7 @@ INTERNATIONAL_NOSTRO_ACCOUNTS = {
     },
     "CITIBANK_EUR_NOSTRO": {
         "vault_id": "CITIBANK-SOVEREIGN-PERPETUAL-20251203",
-        "account_number": "11006789",
+        "account_number": "270675932555",
         "account_holder": "Kore Collective Pty Ltd - EUR Nostro",
         "account_type": "Nostro (EUR Correspondent)",
         "bank_name": "Citibank, N.A.",
