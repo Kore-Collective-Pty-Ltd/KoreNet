@@ -340,7 +340,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IBlackscreenValidationService, K
 // Universal Abstraction Layer (UAL) - Unified facade to all KoreNet Universal services
 // Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalAbstractionLayer, global::Common.Fabric.Services.UniversalAbstractionLayerService>();
-builder.Services.AddScoped<KoreNet.API.Services.IUALIntegrationService, KoreNet.API.Services.UALIntegrationService>();
+// builder.Services.AddScoped<KoreNet.API.Services.IUALIntegrationService, KoreNet.API.Services.UALIntegrationService>(); // UALIntegrationService excluded (uses IKipResyncOrchestrator from excluded file)
 
 // Sentinel Ledger Finality Services - Version 7.7.7
 // Irreversible Ledger Finality Enforcement System
