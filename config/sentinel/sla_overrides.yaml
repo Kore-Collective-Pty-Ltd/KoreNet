@@ -26,3 +26,10 @@ banks:
     tier2_hours: 72
     tier3_hours: 120
     tier4_hours: 168
+  - swift_bic_prefix: "BNIN"
+    bank_name: "Bank Negara Indonesia (BNI)"
+    tier0_hours: 24
+    tier1_hours: 48
+    tier2_hours: 72
+    tier3_hours: 120
+    tier4_hours: 168

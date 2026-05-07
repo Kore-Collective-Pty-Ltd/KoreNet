@@ -311,6 +311,15 @@ builder.Services.AddScoped<AtomicSettlement.Module.Services.IAtomicSettlementSer
 builder.Services.AddScoped<KoreNet.API.Services.IAtomicSettlementService, KoreNet.API.Services.AtomicSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBankDocumentRetrievalService, KoreNet.API.Services.BankDocumentRetrievalService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRealTimeSettlementService, KoreNet.API.Services.RealTimeSettlementService>();
+builder.Services.AddHttpClient("SettlementGateway", client =>
+{
+    var gatewayUrl = builder.Configuration["SETTLEMENT_GATEWAY_URL"]
+                  ?? builder.Configuration["KORENET_SETTLEMENT_URL"]
+                  ?? "https://settlement.korenet.internal";
+    client.BaseAddress = new Uri(gatewayUrl.TrimEnd('/'));
+    client.Timeout = TimeSpan.FromSeconds(30);
+    client.DefaultRequestHeaders.Add("X-KoreNet-Service", "RealTimeSettlementService");
+});
 builder.Services.AddScoped<global::Common.Fabric.Services.IValidationPipelineService, global::Common.Fabric.Services.ValidationPipelineService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IMonitoringEventService, global::Common.Fabric.Services.MonitoringEventService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IKorePassportService, global::Common.Fabric.Services.KorePassportService>();
@@ -441,12 +450,36 @@ if (!string.IsNullOrWhiteSpace(dbCs))
 
 var redisCs = builder.Configuration.GetConnectionString("Redis");
 if (!string.IsNullOrWhiteSpace(redisCs))
+{
     hc.AddRedis(redisCs, name: "redis");
+}
+
+// Register IDistributedCache backed by Redis (if configured) or in-memory as a safe fallback.
+if (!string.IsNullOrWhiteSpace(redisCs))
+{
+    builder.Services.AddStackExchangeRedisCache(opts =>
+    {
+        opts.Configuration = redisCs;
+        opts.InstanceName  = "korenet:";
+    });
+}
+else
+{
+    builder.Services.AddDistributedMemoryCache();
+}
 
 // RabbitMQ health check disabled - migrated to Azure Service Bus/Event Hub
 // var rabbitCs = builder.Configuration.GetConnectionString("RabbitMQ");
 // if (!string.IsNullOrWhiteSpace(rabbitCs))
 //     hc.AddRabbitMQ(rabbitCs, name: "rabbitmq");
+
+// Generic named client used by TransactionProcessorService to poll bank status APIs.
+// Per-bank base URLs are resolved from BANK_STATUS_API_<BANKNAME> configuration keys at runtime.
+builder.Services.AddHttpClient("BankStatusApi", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(15);
+    client.DefaultRequestHeaders.Add("X-KoreNet-Service", "TransactionProcessorService");
+});
 
 builder.Services.Configure<BankingOptions>(
     builder.Configuration.GetSection(BankingOptions.SectionName));
@@ -474,7 +507,8 @@ builder.Services.AddBankingLayers();
 // + OmegaMonitoringService background service + SentinelEscalationHandler
 var serviceBusCs = builder.Configuration.GetConnectionString("ServiceBus")
     ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
-    ?? "Endpoint=sb://korenet-prod.servicebus.windows.net/;SharedAccessKeyName=governance;SharedAccessKey=placeholder";
+    ?? throw new InvalidOperationException(
+        "ServiceBus connection string is required. Set ConnectionStrings__ServiceBus or AZURE_SERVICEBUS_CONNECTION_STRING.");
 builder.Services.AddOmegaEngine(serviceBusCs);
 
 // Transaction gate (SettlementReleaseGate + TransactionContextBuilder)
@@ -808,7 +842,7 @@ builder.Services.AddRailSyncModule();
             builder.Services.AddScoped<KoreNet.API.Services.ITreasuryExtendedService, KoreNet.API.Services.TreasuryExtendedService>();
             builder.Services.AddScoped<KoreNet.API.Services.ITwoPhaseTransactionService, KoreNet.API.Services.TwoPhaseTransactionService>();
             builder.Services.AddScoped<KoreNet.API.Services.IUllService, KoreNet.API.Services.UllService>();
-            builder.Services.AddScoped<KoreNet.API.Services.IValidationService, KoreNet.API.Services.ValidationServiceStub>();
+            builder.Services.AddScoped<KoreNet.API.Services.IValidationService, KoreNet.API.Services.AdvancedValidationService>();
             builder.Services.AddScoped<KoreNet.API.Services.IValidatorService, KoreNet.API.Services.ValidatorService>();
             builder.Services.AddScoped<KoreNet.API.Services.IVerifyService, KoreNet.API.Services.VerifyService>();
             builder.Services.AddScoped<KoreNet.API.Services.IWorkflowsService, KoreNet.API.Services.WorkflowsService>();
@@ -1157,6 +1191,14 @@ builder.Services.AddScoped<KoreNet.API.Services.IPdfGenerationService, KoreNet.A
 
 // Orchestration and Integration Services
 builder.Services.AddHttpClient("OrchestrationEngine");
+builder.Services.AddHttpClient("watchdog", client =>
+{
+    client.BaseAddress = new Uri(
+        builder.Configuration["Watchdog:BaseUrl"]
+        ?? Environment.GetEnvironmentVariable("WATCHDOG_API_ENDPOINT")
+        ?? "http://korenet-watchdog.default.svc.cluster.local:8080");
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
 builder.Services.AddScoped<KoreNet.API.Orchestration.Interfaces.IOrchestrationEngine, KoreNet.API.Orchestration.Services.OrchestrationEngine>();
 builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IBenjiiAdapter, KoreNet.API.Orchestration.Adapters.BenjiiAdapter>();
 builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.ISentinelPersonaAdapter, KoreNet.API.Orchestration.Adapters.SentinelPersonaAdapter>();
@@ -1194,6 +1236,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IEscrowSettlementService, KoreNe
 builder.Services.AddScoped<KoreNet.API.Services.INotificationService, KoreNet.API.Services.NotificationService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IEscrowSmartContractService, global::Common.Fabric.Services.EscrowSmartContractService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalSettlementService, global::Common.Fabric.Services.UniversalSettlementService>();
+builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IUniversalSettlementService, KoreNet.API.Services.CorePlatform.UniversalSettlementService>();
 
 // STP/1 Layer Service - Straight-Through Processing for automated end-to-end payment processing
 builder.Services.AddScoped<global::Common.Fabric.Services.ISTP1LayerService, global::Common.Fabric.Services.STP1LayerService>();
@@ -2094,6 +2137,8 @@ app.UseSwaggerUI(c =>
 });
 
 app.UseHttpsRedirection();
+
+app.UseMiddleware<KoreNet.API.Middleware.SecurityHeadersMiddleware>();
 
 app.UseStaticFiles(new StaticFileOptions
 {

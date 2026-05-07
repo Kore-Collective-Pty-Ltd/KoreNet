@@ -11,6 +11,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1")]
+    [Authorize]
     public partial class CryptoWithdrawalController : ControllerBase
     {
         private readonly ILogger<CryptoWithdrawalController> _logger;
@@ -65,17 +66,6 @@ namespace KoreNet.API.Controllers
                 if (request.Amount <= 0)
                 {
                     return BadRequest(new { error = "Amount must be greater than 0" });
-                }
-
-                // var hasAccess = await _koreIdService.VerifyVaultAccessAsync(
-                //     request.VaultId,
-                //     request.Operator ?? "system"
-                // );
-                var hasAccess = true;
-
-                if (!hasAccess && !request.SuperadminOverride)
-                {
-                    return Unauthorized(new { error = "No access to vault" });
                 }
 
                 var result = await _vaultWithdrawalService.WithdrawCryptoAsync(
