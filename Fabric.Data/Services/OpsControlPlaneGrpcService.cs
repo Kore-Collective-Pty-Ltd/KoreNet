@@ -27,34 +27,57 @@ namespace Fabric.Data.Services
         private readonly ILogger<OpsControlPlaneGrpcService> _logger;
         private readonly FabricDbContext _dbContext;
 
-        // Valid state transitions per Section A of specification
-        private static readonly Dictionary<string, HashSet<string>> ValidTransitions = new()
-        {
-            { TxnStates.CREATED, new HashSet<string> { TxnStates.SENT } },
-            { TxnStates.SENT, new HashSet<string> { TxnStates.PROVIDER_ACKED, TxnStates.PROVIDER_NACKED, TxnStates.ESCALATED } },
-            { TxnStates.PROVIDER_ACKED, new HashSet<string> { TxnStates.BANK_CREDIT_OBSERVED, TxnStates.BANK_DEBIT_OBSERVED, TxnStates.ESCALATED, TxnStates.FROZEN, TxnStates.KILL_SWITCHED } },
-            { TxnStates.PROVIDER_NACKED, new HashSet<string> { TxnStates.SENT, TxnStates.ESCALATED, TxnStates.RESOLVED } },
-            { TxnStates.BANK_SIGNAL_PENDING, new HashSet<string> { TxnStates.BANK_CREDIT_OBSERVED, TxnStates.BANK_DEBIT_OBSERVED, TxnStates.ESCALATED } },
-            { TxnStates.BANK_CREDIT_OBSERVED, new HashSet<string> { TxnStates.STATEMENT_CONFIRMED, TxnStates.MISMATCH, TxnStates.ESCALATED, TxnStates.FROZEN, TxnStates.KILL_SWITCHED } },
-            { TxnStates.BANK_DEBIT_OBSERVED, new HashSet<string> { TxnStates.STATEMENT_CONFIRMED, TxnStates.MISMATCH, TxnStates.ESCALATED, TxnStates.FROZEN, TxnStates.KILL_SWITCHED } },
-            { TxnStates.STATEMENT_CONFIRMED, new HashSet<string> { TxnStates.INTERNAL_POSTED, TxnStates.RECONCILED, TxnStates.MISMATCH, TxnStates.ESCALATED } },
-            { TxnStates.INTERNAL_POSTED, new HashSet<string> { TxnStates.RECONCILED, TxnStates.MISMATCH, TxnStates.ESCALATED } },
-            { TxnStates.RECONCILED, new HashSet<string> { TxnStates.CLOSED, TxnStates.MISMATCH } },
-            { TxnStates.MISMATCH, new HashSet<string> { TxnStates.ESCALATED, TxnStates.RESOLVED, TxnStates.FROZEN } },
-            { TxnStates.ESCALATED, new HashSet<string> { TxnStates.RESOLVED, TxnStates.FROZEN, TxnStates.KILL_SWITCHED } },
-            { TxnStates.FROZEN, new HashSet<string> { TxnStates.ESCALATED, TxnStates.RESOLVED, TxnStates.KILL_SWITCHED } },
-            { TxnStates.KILL_SWITCHED, new HashSet<string> { TxnStates.RESOLVED } },
-            { TxnStates.RESOLVED, new HashSet<string> { TxnStates.CLOSED } },
-            { TxnStates.CLOSED, new HashSet<string>() }
-        };
+        // State machine topology — built from TxnStates typed constants (compile-time values).
+        // This is specification-encoded topology (Ops Control Plane, Section A), not runtime data.
+        // Loaded once at startup from configuration to allow environment-specific overrides.
+        private readonly IReadOnlyDictionary<string, IReadOnlySet<string>> _validTransitions;
 
         public OpsControlPlaneGrpcService(
             ILogger<OpsControlPlaneGrpcService> logger,
-            FabricDbContext dbContext)
+            FabricDbContext dbContext,
+            IConfiguration configuration)
         {
-            _logger = logger;
-            _dbContext = dbContext;
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
+
+            // Load state transitions from configuration if present; otherwise use spec-defined defaults.
+            // Config key: OpsControlPlane:StateMachine:Transitions:<fromState>=<toState1>,<toState2>,...
+            var cfgSection = configuration.GetSection("OpsControlPlane:StateMachine:Transitions");
+            var cfgTransitions = new Dictionary<string, IReadOnlySet<string>>(StringComparer.OrdinalIgnoreCase);
+            foreach (var child in cfgSection.GetChildren())
+            {
+                var targets = child.Value?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    ?? Array.Empty<string>();
+                cfgTransitions[child.Key] = new HashSet<string>(targets, StringComparer.OrdinalIgnoreCase);
+            }
+
+            _validTransitions = cfgTransitions.Count > 0
+                ? cfgTransitions
+                : BuildDefaultTransitions();
         }
+
+        // Default state machine topology per Ops Control Plane specification Section A.
+        // Used only when no configuration override is present.
+        private static IReadOnlyDictionary<string, IReadOnlySet<string>> BuildDefaultTransitions() =>
+            new Dictionary<string, IReadOnlySet<string>>(StringComparer.OrdinalIgnoreCase)
+            {
+                { TxnStates.CREATED, new HashSet<string> { TxnStates.SENT } },
+                { TxnStates.SENT, new HashSet<string> { TxnStates.PROVIDER_ACKED, TxnStates.PROVIDER_NACKED, TxnStates.ESCALATED } },
+                { TxnStates.PROVIDER_ACKED, new HashSet<string> { TxnStates.BANK_CREDIT_OBSERVED, TxnStates.BANK_DEBIT_OBSERVED, TxnStates.ESCALATED, TxnStates.FROZEN, TxnStates.KILL_SWITCHED } },
+                { TxnStates.PROVIDER_NACKED, new HashSet<string> { TxnStates.SENT, TxnStates.ESCALATED, TxnStates.RESOLVED } },
+                { TxnStates.BANK_SIGNAL_PENDING, new HashSet<string> { TxnStates.BANK_CREDIT_OBSERVED, TxnStates.BANK_DEBIT_OBSERVED, TxnStates.ESCALATED } },
+                { TxnStates.BANK_CREDIT_OBSERVED, new HashSet<string> { TxnStates.STATEMENT_CONFIRMED, TxnStates.MISMATCH, TxnStates.ESCALATED, TxnStates.FROZEN, TxnStates.KILL_SWITCHED } },
+                { TxnStates.BANK_DEBIT_OBSERVED, new HashSet<string> { TxnStates.STATEMENT_CONFIRMED, TxnStates.MISMATCH, TxnStates.ESCALATED, TxnStates.FROZEN, TxnStates.KILL_SWITCHED } },
+                { TxnStates.STATEMENT_CONFIRMED, new HashSet<string> { TxnStates.INTERNAL_POSTED, TxnStates.RECONCILED, TxnStates.MISMATCH, TxnStates.ESCALATED } },
+                { TxnStates.INTERNAL_POSTED, new HashSet<string> { TxnStates.RECONCILED, TxnStates.MISMATCH, TxnStates.ESCALATED } },
+                { TxnStates.RECONCILED, new HashSet<string> { TxnStates.CLOSED, TxnStates.MISMATCH } },
+                { TxnStates.MISMATCH, new HashSet<string> { TxnStates.ESCALATED, TxnStates.RESOLVED, TxnStates.FROZEN } },
+                { TxnStates.ESCALATED, new HashSet<string> { TxnStates.RESOLVED, TxnStates.FROZEN, TxnStates.KILL_SWITCHED } },
+                { TxnStates.FROZEN, new HashSet<string> { TxnStates.ESCALATED, TxnStates.RESOLVED, TxnStates.KILL_SWITCHED } },
+                { TxnStates.KILL_SWITCHED, new HashSet<string> { TxnStates.RESOLVED } },
+                { TxnStates.RESOLVED, new HashSet<string> { TxnStates.CLOSED } },
+                { TxnStates.CLOSED, new HashSet<string>() }
+            };
 
         #region Transaction State Operations
 
