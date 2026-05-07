@@ -23,6 +23,7 @@ namespace Fabric.Data.Services
         private readonly PayLockXClient _paylockxClient;
         private readonly IKoreIdService _koreIdService;
         private readonly IKoreGuidRegistryService _koreGuidRegistryService;
+        private readonly NostroGrpcService _nostroService;
 
         public VaultGrpcService(
             IVaultRepository vaultRepository,
@@ -30,6 +31,7 @@ namespace Fabric.Data.Services
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
             IKoreGuidRegistryService koreGuidRegistryService,
+            NostroGrpcService nostroService,
             ILogger<VaultGrpcService> logger = null)
         {
             _vaultRepository = vaultRepository;
@@ -37,6 +39,7 @@ namespace Fabric.Data.Services
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
             _koreGuidRegistryService = koreGuidRegistryService;
+            _nostroService = nostroService;
             _logger = logger;
             _paylockxClient = new PayLockXClient(null, auditTrail);
         }
@@ -757,5 +760,20 @@ namespace Fabric.Data.Services
                 });
             }
         }
+
+        public override Task<ValidateNostroAccountResponse> ValidateNostroAccount(ValidateNostroAccountRequest request, ServerCallContext context)
+            => _nostroService.ValidateNostroAccount(request, context);
+
+        public override Task<AssignNostroAccountResponse> AssignNostroAccount(AssignNostroAccountRequest request, ServerCallContext context)
+            => _nostroService.AssignNostroAccount(request, context);
+
+        public override Task<GetNostroAccountStatusResponse> GetNostroAccountStatus(GetNostroAccountStatusRequest request, ServerCallContext context)
+            => _nostroService.GetNostroAccountStatus(request, context);
+
+        public override Task<ExecuteNostroFundingDepositResponse> ExecuteNostroFundingDeposit(ExecuteNostroFundingDepositRequest request, ServerCallContext context)
+            => _nostroService.ExecuteNostroFundingDeposit(request, context);
+
+        public override Task<ActivatePaymentAuthorizationResponse> ActivatePaymentAuthorization(ActivatePaymentAuthorizationRequest request, ServerCallContext context)
+            => _nostroService.ActivatePaymentAuthorization(request, context);
     }
 }

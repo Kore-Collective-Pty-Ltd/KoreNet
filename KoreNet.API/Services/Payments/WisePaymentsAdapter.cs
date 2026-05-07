@@ -23,7 +23,6 @@ namespace KoreNet.API.Services.Payments
         {
             if (request.Method == PaymentMethod.WiseGbp)
             {
-                // var wiseReq = new KoreNet.API.Models.WiseBeneficiaryRequest
                 var wiseReq = new WiseBusinessTransferRequest
                 {
                     Amount = (decimal)request.Amount,

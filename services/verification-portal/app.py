@@ -3149,6 +3149,17 @@ def cross_level_orchestration():
         return jsonify({"success": False, "error": str(e)}), 500
 
 
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if response.content_type and response.content_type.startswith("text/html"):
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)
 

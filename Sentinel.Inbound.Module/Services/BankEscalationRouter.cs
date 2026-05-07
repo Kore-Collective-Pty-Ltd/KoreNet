@@ -35,6 +35,7 @@ namespace Sentinel.Inbound.Module.Services;
 ///   - BnpParibasPrimaryName / BnpParibasPrimaryEmail
 ///   - UbsPrimaryName / UbsPrimaryEmail
 ///   - IngPrimaryName / IngPrimaryEmail
+///   - BniPrimaryName / BniPrimaryEmail (Mr. Abu Santosa, Director of Treasury and International Banking)
 /// </summary>
 public interface IBankEscalationRouter
 {
@@ -227,6 +228,14 @@ public class BankEscalationRouter : IBankEscalationRouter
                 BankBrand = BankBrand.Citi,
                 PrimaryName = config.Routing.CitiPrimaryName,
                 PrimaryEmail = config.Routing.CitiPrimaryEmail,
+                DefaultOpsEmail = config.Routing.DefaultOpsEmail,
+                DefaultComplianceEmail = config.Routing.DefaultComplianceEmail
+            },
+            "BNI" => new RoutingTarget
+            {
+                BankBrand = BankBrand.Bni,
+                PrimaryName = config.Routing.BniPrimaryName,
+                PrimaryEmail = config.Routing.BniPrimaryEmail,
                 DefaultOpsEmail = config.Routing.DefaultOpsEmail,
                 DefaultComplianceEmail = config.Routing.DefaultComplianceEmail
             },

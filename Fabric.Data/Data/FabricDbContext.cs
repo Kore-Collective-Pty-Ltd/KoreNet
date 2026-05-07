@@ -50,7 +50,9 @@ namespace Fabric.Data.Data
 
         public DbSet<TreasuryRecipient> TreasuryRecipients { get; set; }
         public DbSet<TreasuryReservation> TreasuryReservations { get; set; }
+        public DbSet<VaultBalance> VaultBalances { get; set; }
         public DbSet<TreasuryTransfer> TreasuryTransfers { get; set; }
+        public DbSet<BlackscreenAttestationRecord> BlackscreenAttestations { get; set; }
 
         public DbSet<CardRecord> CardRecords { get; set; }
         public DbSet<CardVaultPairing> CardVaultPairings { get; set; }
@@ -388,6 +390,42 @@ namespace Fabric.Data.Data
             model.Entity<VaultRecord>()
                 .Property(e => e.IntegrationTags)
                 .HasColumnType("text[]");
+
+            // ── VaultBalance ──────────────────────────────────────────────────────
+            model.Entity<VaultBalance>(b =>
+            {
+                b.HasKey(v => v.VaultId);
+                b.Property(v => v.VaultId).HasMaxLength(50);
+                b.Property(v => v.Currency).HasMaxLength(10).IsRequired();
+                b.Property(v => v.AvailableBalance).HasColumnType("decimal(18,2)").IsRequired();
+                b.Property(v => v.ReservedBalance).HasColumnType("decimal(18,2)").IsRequired();
+                b.ToTable(t => t.HasCheckConstraint(
+                    "CK_VaultBalances_NonNegative",
+                    "\"AvailableBalance\" >= 0 AND \"ReservedBalance\" >= 0"));
+            });
+
+            // ── TreasuryReservation indexes ────────────────────────────────────────
+            model.Entity<TreasuryReservation>(b =>
+            {
+                b.HasIndex(r => r.IdempotencyKey).IsUnique()
+                    .HasDatabaseName("IX_TreasuryReservations_IdempotencyKey");
+                b.HasIndex(r => new { r.VaultId, r.Status, r.ExpiresAt })
+                    .HasDatabaseName("IX_TreasuryReservations_VaultId_Status_ExpiresAt");
+                b.HasIndex(r => new { r.VaultId, r.CreatedAt })
+                    .HasDatabaseName("IX_TreasuryReservations_VaultId_CreatedAt");
+            });
+
+            // ── BlackscreenAttestations indexes ───────────────────────────────────
+            model.Entity<BlackscreenAttestationRecord>(b =>
+            {
+                b.HasIndex(a => a.KoreId)
+                    .HasDatabaseName("IX_BlackscreenAttestations_KoreId");
+                b.HasIndex(a => a.Uetr)
+                    .HasDatabaseName("IX_BlackscreenAttestations_Uetr");
+                b.HasIndex(a => a.RegisteredAt)
+                    .HasDatabaseName("IX_BlackscreenAttestations_RegisteredAt");
+            });
+
 
             model.Entity<BankAccountPairing>()
                 .HasKey(b => b.Id);

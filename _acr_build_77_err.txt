@@ -1,0 +1,21 @@
+WARNING: Packing source code into tar to upload...
+WARNING: Excluding '.copilot/deploy-staging/adminportal/AdminPortal/.gitignore' based on default ignore rules
+WARNING: Excluding '.git' based on default ignore rules
+WARNING: Excluding '.gitignore' based on default ignore rules
+WARNING: Excluding 'AdminPortal/.gitignore' based on default ignore rules
+WARNING: Excluding 'BitcoinService.Module/.gitignore' based on default ignore rules
+WARNING: Excluding 'CryptoHostService.Module/.gitignore' based on default ignore rules
+WARNING: Excluding 'frontend/.gitignore' based on default ignore rules
+WARNING: Excluding 'Infrastructure/config/.gitignore' based on default ignore rules
+WARNING: Excluding 'Infrastructure/helm/korenet-umbrella/.gitignore' based on default ignore rules
+WARNING: Excluding 'Infrastructure/korechain-anchoring/.gitignore' based on default ignore rules
+WARNING: Excluding 'Infrastructure/terraform/.gitignore' based on default ignore rules
+WARNING: Excluding 'korenet_portal/.gitignore' based on default ignore rules
+WARNING: Excluding 'PaymentReconciliation.Module/.gitignore' based on default ignore rules
+WARNING: Excluding 'Scripts/.gitignore' based on default ignore rules
+WARNING: Excluding 'Sentinel/Mobile/.gitignore' based on default ignore rules
+WARNING: Excluding 'universal_lick/.gitignore' based on default ignore rules
+WARNING: Uploading archived source code from 'C:\Users\BRYANM~1\AppData\Local\Temp\build_archive_02f5f07ac0074178b67e9fd21647ba3c.tar.gz'...
+WARNING: Sending context (86.804 MiB) to registry: korenetsacr...
+WARNING: Queued a build with ID: df1a9
+WARNING: Waiting for an agent...

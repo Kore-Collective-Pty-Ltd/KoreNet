@@ -542,7 +542,6 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "AccountNumber and RoutingNumber are required" });
                 if (request.RoutingNumber != "121000248")
                     return BadRequest(new { success = false, error = "Invalid Wells Fargo routing number. Expected: 121000248" });
-                var result = true; // Account validation is done inline
                 return Ok(new { success = true, accountNumber = request.AccountNumber[..4] + "****", routingNumber = request.RoutingNumber, bank = "Wells Fargo Bank, N.A.", swift = "WFBIUS6SXXX", accountValid = result, apoState = "SPENDABLE", validatedAt = DateTime.UtcNow.ToString("O") });
             }
             catch (Exception ex)
@@ -569,7 +568,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation("Returning Wells Fargo ACH payment: {PaymentId}", request.PaymentId);
                 if (string.IsNullOrWhiteSpace(request.PaymentId))
                     return BadRequest(new { success = false, error = "PaymentId is required" });
-                var result = true; // Return payment processed inline
                 return Ok(new { success = true, paymentId = request.PaymentId, returnId = $"WF-RTN-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}", returnReasonCode = request.ReturnReasonCode ?? "R01", status = "RETURNED", returnedAt = DateTime.UtcNow.ToString("O") });
             }
             catch (Exception ex)

@@ -45,6 +45,12 @@ VENV_PYTHON = str(_VENV_PY) if _VENV_PY.exists() else r"C:\Users\BryanMaiden\App
 _auth_lock = threading.Lock()
 _current_token: dict = {}
 
+# .NET API auth — used specifically for /sovereign/... endpoints
+_net_auth_lock = threading.Lock()
+_net_current_token: dict = {}
+_NET_AUTH_EMAIL = os.getenv("KORENET_NET_AUTH_EMAIL", "bryan@korenet.cloud")
+_NET_AUTH_PASSWORD = os.getenv("KORENET_NET_AUTH_PASSWORD", "KoreOne2024!")
+
 
 def _auth() -> dict:
     body = {"username": "admin", "password": os.getenv("KORENET_ADMIN_PASSWORD", "korenet-admin")}
@@ -57,8 +63,20 @@ def _auth() -> dict:
     }
 
 
+def _auth_net() -> dict:
+    """Authenticate against the .NET API (used for /sovereign/... endpoints)."""
+    body = {"email": _NET_AUTH_EMAIL, "password": _NET_AUTH_PASSWORD}
+    r = requests.post(f"{BASE}/api/Auth/login", json=body, timeout=15)
+    r.raise_for_status()
+    token = r.json()["token"]
+    return {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+    }
+
+
 def _refresh_auth(hdrs: dict) -> None:
-    """Refresh token — thread-safe: only one caller hits the auth endpoint at a time."""
+    """Refresh FastAPI token — thread-safe: only one caller hits the auth endpoint at a time."""
     with _auth_lock:
         try:
             new_hdrs = _auth()
@@ -67,6 +85,18 @@ def _refresh_auth(hdrs: dict) -> None:
             print("  ↻ Token refreshed")
         except Exception as exc:
             print(f"  ✗ Token refresh failed: {exc}")
+
+
+def _refresh_net_auth(hdrs: dict) -> None:
+    """Refresh .NET API token — used for /sovereign/... endpoints."""
+    with _net_auth_lock:
+        try:
+            new_hdrs = _auth_net()
+            _net_current_token.update(new_hdrs)
+            hdrs.update(new_hdrs)
+            print("  ↻ .NET token refreshed")
+        except Exception as exc:
+            print(f"  ✗ .NET token refresh failed: {exc}")
 
 
 def _post(path: str, hdrs: dict, payload: dict = None, *, label: str = "") -> dict:
@@ -114,6 +144,48 @@ def _short(d: dict) -> str:
     return s[:180] + "…" if len(s) > 180 else s
 
 
+def _post_net(path: str, hdrs: dict, payload: dict = None, *, label: str = "") -> dict:
+    """`_post` variant that refreshes .NET JWT on 401 instead of FastAPI JWT."""
+    url = f"{BASE}{path}"
+    try:
+        r = requests.post(url, json=payload or {}, headers=hdrs, timeout=60)
+        if r.status_code == 401:
+            _refresh_net_auth(hdrs)
+            r = requests.post(url, json=payload or {}, headers=hdrs, timeout=60)
+        data = {}
+        try:
+            data = r.json()
+        except Exception:
+            data = {"raw": r.text[:500]}
+        ok = "✓" if r.status_code < 300 else "✗"
+        print(f"  {ok} [{r.status_code}] {label or path}: {_short(data)}")
+        return data
+    except Exception as exc:
+        print(f"  ✗ ERROR {label or path}: {exc}")
+        return {"error": str(exc)}
+
+
+def _get_net(path: str, hdrs: dict, *, label: str = "", timeout: int = 60) -> dict:
+    """`_get` variant that refreshes .NET JWT on 401 instead of FastAPI JWT."""
+    url = f"{BASE}{path}"
+    try:
+        r = requests.get(url, headers=hdrs, timeout=timeout)
+        if r.status_code == 401:
+            _refresh_net_auth(hdrs)
+            r = requests.get(url, headers=hdrs, timeout=timeout)
+        data = {}
+        try:
+            data = r.json()
+        except Exception:
+            data = {"raw": r.text[:500]}
+        ok = "✓" if r.status_code < 300 else "✗"
+        print(f"  {ok} [{r.status_code}] {label or path}: {_short(data)}")
+        return data
+    except Exception as exc:
+        print(f"  ✗ ERROR {label or path}: {exc}")
+        return {"error": str(exc)}
+
+
 # ── Services for per-service sync ─────────────────────────────────────────────
 
 ALL_SERVICES = [
@@ -144,31 +216,9 @@ def step_topology_sync_ledgers(hdrs: dict):
     _post("/api/v1/sa-topology/sync-ledgers", hdrs, label="topology/sync-ledgers")
 
 
-def step_account_orchestrator(hdrs: dict):
+def step_account_orchestrator(net_hdrs: dict):
     print("\n━━ STEP 3: Account Orchestrator (Account Unity Views) ━━")
-    # Try korenet-api first; fall back to dedicated orchestrator svc
-    import requests as _req
-    url = f"{BASE}/sovereign/pipeline/account-orchestrator"
-    try:
-        r = _req.post(url, json={}, headers=hdrs, timeout=30)
-        if r.status_code == 404:
-            url2 = f"{ACCT_ORCH_BASE}/sovereign/pipeline/account-orchestrator"
-            r = _req.post(url2, json={}, headers=hdrs, timeout=30)
-            ok = "✓" if r.status_code < 300 else "✗"
-            try:
-                d = r.json()
-            except Exception:
-                d = {"raw": r.text[:300]}
-            print(f"  {ok} [{r.status_code}] account-orchestrator (acct-orch svc): {json.dumps(d, default=str)[:180]}")
-        else:
-            ok = "✓" if r.status_code < 300 else "✗"
-            try:
-                d = r.json()
-            except Exception:
-                d = {"raw": r.text[:300]}
-            print(f"  {ok} [{r.status_code}] account-orchestrator: {json.dumps(d, default=str)[:180]}")
-    except Exception as exc:
-        print(f"  ✗ ERROR account-orchestrator: {exc}")
+    _post_net("/sovereign/pipeline/account-orchestrator", net_hdrs, label="account-orchestrator")
 
 
 def step_vault_master_sync(hdrs: dict):
@@ -182,31 +232,9 @@ def step_vault_master_sync(hdrs: dict):
     _post("/api/v1/vault/master-sync", hdrs, payload, label="vault/master-sync")
 
 
-def step_ledger_sync(hdrs: dict):
+def step_ledger_sync(net_hdrs: dict):
     print("\n━━ STEP 5: Sovereign Ledger Sync ━━")
-    # Try korenet-api; fall back to koreledger svc
-    import requests as _req
-    url = f"{BASE}/sovereign/ledger/sync"
-    try:
-        r = _req.post(url, json={}, headers=hdrs, timeout=30)
-        if r.status_code == 404:
-            url2 = f"{LEDGER_BASE}/api/v1/sa-topology/sync-ledgers"
-            r = _req.post(url2, json={}, headers=hdrs, timeout=30)
-            ok = "✓" if r.status_code < 300 else "✗"
-            try:
-                d = r.json()
-            except Exception:
-                d = {"raw": r.text[:300]}
-            print(f"  {ok} [{r.status_code}] sovereign/ledger/sync (fallback sync-ledgers): {json.dumps(d, default=str)[:180]}")
-        else:
-            ok = "✓" if r.status_code < 300 else "✗"
-            try:
-                d = r.json()
-            except Exception:
-                d = {"raw": r.text[:300]}
-            print(f"  {ok} [{r.status_code}] sovereign/ledger/sync: {json.dumps(d, default=str)[:180]}")
-    except Exception as exc:
-        print(f"  ✗ ERROR sovereign/ledger/sync: {exc}")
+    _post_net("/sovereign/ledger/sync", net_hdrs, label="sovereign/ledger/sync")
 
 
 def step_uetr_validate_all(hdrs: dict) -> dict:
@@ -282,9 +310,9 @@ def step_per_service_sync(hdrs: dict):
     print(f"  Topology valid: {topo_ok}/{n} ✓")
 
 
-def step_sovereign_uetr_dashboard(hdrs: dict):
+def step_sovereign_uetr_dashboard(net_hdrs: dict):
     print("\n━━ STEP 7b: Sovereign UETR Dashboard ━━")
-    _get("/sovereign/uetr-dashboard", hdrs, label="sovereign/uetr-dashboard")
+    _get_net("/sovereign/uetr-dashboard", net_hdrs, label="sovereign/uetr-dashboard")
 
 
 def step_seed_sync_ledgers():
@@ -418,20 +446,27 @@ def main():
     print(f"  Base URL: {BASE}")
     print(f"{'='*70}")
 
-    # Auth
-    print("\n[AUTH] Logging in…")
+    # Auth — FastAPI JWT (for /api/v1/... endpoints)
+    print("\n[AUTH] Logging in (FastAPI)…")
     hdrs = _auth()
-    print("  ✓ Auth OK")
+    _current_token.update(hdrs)
+    print("  ✓ FastAPI Auth OK")
+
+    # .NET Auth — for /sovereign/... endpoints
+    print("[AUTH] Logging in (.NET API)…")
+    net_hdrs = _auth_net()
+    _net_current_token.update(net_hdrs)
+    print("  ✓ .NET Auth OK")
 
     # Execute all steps
     step_topology_hydrate(hdrs)
     step_topology_sync_ledgers(hdrs)
-    step_account_orchestrator(hdrs)
+    step_account_orchestrator(net_hdrs)
     step_vault_master_sync(hdrs)
-    step_ledger_sync(hdrs)
+    step_ledger_sync(net_hdrs)
     step_uetr_validate_all(hdrs)
     step_per_service_sync(hdrs)
-    step_sovereign_uetr_dashboard(hdrs)
+    step_sovereign_uetr_dashboard(net_hdrs)
     step_seed_sync_ledgers()
     # Re-validate after seeding
     step_uetr_validate_all(hdrs)
