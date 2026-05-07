@@ -403,31 +403,28 @@ def get_lick_key_bytes() -> bytes:
         return secret.encode("utf-8")
 
 
-def generate_lick_signature(payload: str, variant: str) -> str:
-    """Generate LICK HMAC-SHA256 signature for a given variant."""
-    key_bytes = get_lick_key_bytes()
-    timestamp = int(time.time())
-    nonce = uuid.uuid4().hex
-    message = f"{payload}|{timestamp}|{nonce}|{variant}"
-    sig = hmac.new(key_bytes, message.encode(), hashlib.sha256).hexdigest()
-    return sig
+_server_time_offset: Optional[int] = None
 
 
 def _get_server_time() -> int:
-    """Fetch server time for LICK signature sync. Fall back to local."""
-    try:
-        resp = requests.get(f"{API_BASE_URL}/api/health", timeout=5, verify=True)
-        if resp.status_code == 200:
-            data = resp.json()
-            ts_str = data.get("timestamp", "")
-            if ts_str:
-                from datetime import datetime as _dt
+    """Return server-synced timestamp. Caches the offset on first call."""
+    global _server_time_offset  # noqa: PLW0603
+    if _server_time_offset is None:
+        try:
+            resp = requests.get(f"{API_BASE_URL}/api/health", timeout=5, verify=True)
+            if resp.status_code == 200:
+                data = resp.json()
+                ts_str = data.get("timestamp", "")
+                if ts_str:
+                    from datetime import datetime as _dt
 
-                dt = _dt.fromisoformat(ts_str.replace("Z", "+00:00"))
-                return int(dt.timestamp())
-    except Exception:
-        pass
-    return int(time.time())
+                    dt = _dt.fromisoformat(ts_str.replace("Z", "+00:00"))
+                    _server_time_offset = int(dt.timestamp()) - int(time.time())
+        except Exception:
+            pass
+        if _server_time_offset is None:
+            _server_time_offset = 0
+    return int(time.time()) + _server_time_offset
 
 
 def build_sovereign_headers(
@@ -547,7 +544,11 @@ def api_call(
             resp = requests.get(url, headers=headers, timeout=timeout, verify=True)
         else:
             resp = requests.post(
-                url, headers=headers, json=payload or {}, timeout=timeout, verify=True
+                url,
+                headers=headers,
+                data=body_str or "{}",
+                timeout=timeout,
+                verify=True,
             )
         status_code = resp.status_code
         try:
