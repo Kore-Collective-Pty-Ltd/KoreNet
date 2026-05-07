@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using global::Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services.NationOnboarding
@@ -9,19 +10,22 @@ namespace KoreNet.API.Services.NationOnboarding
     public class NationOnboardingTelemetryService : INationOnboardingTelemetryService
     {
         private readonly ILogger<NationOnboardingTelemetryService> _logger;
-        private static readonly ConcurrentDictionary<string, int> MetricsCounters = new();
-        private static readonly ConcurrentBag<TelemetryEvent> RecentEvents = new();
+        private readonly IAuditTrail _auditTrail;
+        private readonly ConcurrentDictionary<string, int> _metricsCounters = new();
+        private readonly ConcurrentBag<TelemetryEvent> _recentEvents = new();
+        private const int MaxRecentEvents = 500;
 
-        public NationOnboardingTelemetryService(ILogger<NationOnboardingTelemetryService> logger)
+        public NationOnboardingTelemetryService(ILogger<NationOnboardingTelemetryService> logger, IAuditTrail auditTrail)
         {
             _logger = logger;
+            _auditTrail = auditTrail;
         }
 
         public void RecordSubmission(string applicationId, string entityType, string jurisdiction)
         {
             IncrementCounter($"submissions.{entityType}");
             IncrementCounter($"submissions.jurisdiction.{jurisdiction}");
-            RecentEvents.Add(new TelemetryEvent
+            _recentEvents.Add(new TelemetryEvent
             {
                 EventType = "submission",
                 ApplicationId = applicationId,
@@ -29,6 +33,7 @@ namespace KoreNet.API.Services.NationOnboarding
                 Detail = $"New {entityType} application from {jurisdiction}",
                 OccurredAt = DateTime.UtcNow
             });
+            _ = _auditTrail.LogAsync("NationOnboarding:Submission", new { applicationId, entityType, jurisdiction });
             _logger.LogInformation("Nation onboarding submission: {ApplicationId} ({EntityType}) from {Jurisdiction}",
                 applicationId, entityType, jurisdiction);
         }
@@ -37,7 +42,7 @@ namespace KoreNet.API.Services.NationOnboarding
         {
             IncrementCounter($"validations.{result}");
             if (riskScore >= 70) IncrementCounter("validations.high_risk");
-            RecentEvents.Add(new TelemetryEvent
+            _recentEvents.Add(new TelemetryEvent
             {
                 EventType = "validation",
                 ApplicationId = applicationId,
@@ -51,7 +56,7 @@ namespace KoreNet.API.Services.NationOnboarding
         public void RecordUpload(string applicationId, string contentType, long fileSize)
         {
             IncrementCounter("uploads.total");
-            RecentEvents.Add(new TelemetryEvent
+            _recentEvents.Add(new TelemetryEvent
             {
                 EventType = "upload",
                 ApplicationId = applicationId,
@@ -63,7 +68,7 @@ namespace KoreNet.API.Services.NationOnboarding
         public void RecordStateTransition(string applicationId, string fromState, string toState)
         {
             IncrementCounter($"transitions.{fromState}_to_{toState}");
-            RecentEvents.Add(new TelemetryEvent
+            _recentEvents.Add(new TelemetryEvent
             {
                 EventType = "state_transition",
                 ApplicationId = applicationId,
@@ -77,7 +82,7 @@ namespace KoreNet.API.Services.NationOnboarding
         public void RecordReview(string applicationId, string reviewerId, string action)
         {
             IncrementCounter($"reviews.{action}");
-            RecentEvents.Add(new TelemetryEvent
+            _recentEvents.Add(new TelemetryEvent
             {
                 EventType = "review",
                 ApplicationId = applicationId,
@@ -89,7 +94,7 @@ namespace KoreNet.API.Services.NationOnboarding
         public void RecordProvisioningEvent(string tenantId, string eventType)
         {
             IncrementCounter($"provisioning.{eventType}");
-            RecentEvents.Add(new TelemetryEvent
+            _recentEvents.Add(new TelemetryEvent
             {
                 EventType = "provisioning",
                 ApplicationId = tenantId,
@@ -101,7 +106,7 @@ namespace KoreNet.API.Services.NationOnboarding
         public void RecordSecurityEvent(string tenantId, string eventType, string severity)
         {
             IncrementCounter($"security.{severity}.{eventType}");
-            RecentEvents.Add(new TelemetryEvent
+            _recentEvents.Add(new TelemetryEvent
             {
                 EventType = "security",
                 ApplicationId = tenantId,
@@ -110,6 +115,7 @@ namespace KoreNet.API.Services.NationOnboarding
             });
             if (severity == "critical" || severity == "high")
             {
+                _ = _auditTrail.LogAsync($"NationOnboarding:SecurityEvent:{severity}", new { tenantId, eventType, severity });
                 _logger.LogWarning("Security event [{Severity}] for tenant {TenantId}: {EventType}",
                     severity, tenantId, eventType);
             }
@@ -118,7 +124,7 @@ namespace KoreNet.API.Services.NationOnboarding
         public void RecordComplianceCheck(string tenantId, string policyPack, string result)
         {
             IncrementCounter($"compliance.{policyPack}.{result}");
-            RecentEvents.Add(new TelemetryEvent
+            _recentEvents.Add(new TelemetryEvent
             {
                 EventType = "compliance",
                 ApplicationId = tenantId,
@@ -130,17 +136,17 @@ namespace KoreNet.API.Services.NationOnboarding
         public Task<object> GetMetricsAsync()
         {
             var metrics = new Dictionary<string, object>();
-            foreach (var kvp in MetricsCounters)
+            foreach (var kvp in _metricsCounters)
             {
                 metrics[kvp.Key] = kvp.Value;
             }
-            metrics["recent_events_count"] = RecentEvents.Count;
+            metrics["recent_events_count"] = _recentEvents.Count;
             return Task.FromResult<object>(metrics);
         }
 
-        private static void IncrementCounter(string key)
+        private void IncrementCounter(string key)
         {
-            MetricsCounters.AddOrUpdate(key, 1, (_, v) => v + 1);
+            _metricsCounters.AddOrUpdate(key, 1, (_, v) => v + 1);
         }
 
         private class TelemetryEvent

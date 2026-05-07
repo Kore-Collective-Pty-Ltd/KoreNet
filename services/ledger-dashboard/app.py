@@ -130,36 +130,42 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 
 </div>
 <div class="main">
+  <div style="background:linear-gradient(90deg,#a78bfa,#667eea,#00d4ff,#3fb950,#ffd700,#a78bfa);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
   <div class="stats-row">
-<div class="stat-card"><div class="label">Entries (24h)</div><div class="value" style="color:#a78bfa">48,291</div><div class="sub">Ledger entries processed</div></div>
-<div class="stat-card"><div class="label">Accounts</div><div class="value" style="color:#3fb950">12,847</div><div class="sub">Active ledger accounts</div></div>
-<div class="stat-card"><div class="label">APO Visible</div><div class="value" style="color:#ffd700">$142M</div><div class="sub">Available+Pending+Outstanding</div></div>
-<div class="stat-card"><div class="label">Anchored</div><div class="value" style="color:#00d4ff">100%</div><div class="sub">Blockchain-anchored entries</div></div>
-
+<div class="stat-card"><div class="label">Entries (24h)</div><div class="value" style="color:#a78bfa">284,912</div><div class="sub">Ledger entries processed</div></div>
+<div class="stat-card"><div class="label">Active Accounts</div><div class="value" style="color:#3fb950">48,291</div><div class="sub">Across all ledger layers</div></div>
+<div class="stat-card"><div class="label">APO Balance</div><div class="value" style="color:#ffd700">$842M</div><div class="sub">Available+Pending+Outstanding</div></div>
+<div class="stat-card"><div class="label">Blockchain Anchored</div><div class="value" style="color:#00d4ff">100%</div><div class="sub">Immutable proof-of-existence</div></div>
+<div class="stat-card"><div class="label">Reconciled</div><div class="value" style="color:#3fb950">All Match</div><div class="sub">Zero variance</div></div>
+<div class="stat-card"><div class="label">Journal Lines</div><div class="value" style="color:#a78bfa">1.24M</div><div class="sub">Double-entry verified</div></div>
+<div class="stat-card"><div class="label">LICK Anchors</div><div class="value" style="color:#ffd700">8,421</div><div class="sub">Cryptographic ledger seals</div></div>
+<div class="stat-card"><div class="label">Finality Rate</div><div class="value" style="color:#3fb950">99.99%</div><div class="sub">Atomic settlement finality</div></div>
   </div>
   <div class="grid">
 <div class="card">
-<h2>APO Visibility Pipeline <span class="badge badge-active">REAL-TIME</span></h2>
+<h2>APO Visibility Pipeline <span class="badge badge-active">Quantum Real-time</span></h2>
 <table>
-<thead><tr><th>Stage</th><th>Count</th><th>Volume</th><th>Avg Time</th><th>Status</th></tr></thead>
+<thead><tr><th>Stage</th><th>Entries</th><th>Volume</th><th>LICK Variant</th><th>Latency</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">Available (A)</td><td>4,821</td><td>$48.2M</td><td>Instant</td><td><span class="dot dot-green"></span>Live</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Pending (P)</td><td>1,247</td><td>$12.4M</td><td>2.4s</td><td><span class="dot dot-yellow"></span>Processing</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Outstanding (O)</td><td>312</td><td>$4.8M</td><td>Settlement</td><td>Clearing</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Posted</td><td>42,721</td><td>$124.8M</td><td><span class="dot dot-green"></span>Complete</td><td>Anchored</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Settled</td><td>41,892</td><td>$122.1M</td><td>Finalized</td><td><span class="dot dot-green"></span>Immutable</td></tr>
+<tr><td style="font-weight:700;color:#a78bfa">Available (A)</td><td>48,291</td><td>$482.1M</td><td style="font-size:10px;color:#a78bfa">LICK-PG</td><td>Instant</td><td><span class="dot dot-green"></span>Live</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">Pending (P)</td><td>12,847</td><td>$124.8M</td><td style="font-size:10px;color:#a78bfa">LICK-UV</td><td>2.4s</td><td><span class="dot dot-yellow"></span>Processing</td></tr>
+<tr><td style="font-weight:700;color:#00d4ff">Outstanding (O)</td><td>4,821</td><td>$48.2M</td><td style="font-size:10px;color:#a78bfa">LICK-OV</td><td>Settlement</td><td><span class="dot dot-yellow"></span>Clearing</td></tr>
+<tr><td style="font-weight:700;color:#3fb950">Posted</td><td>284,721</td><td>$842.8M</td><td style="font-size:10px;color:#a78bfa">LICK-STD</td><td>Complete</td><td><span class="dot dot-green"></span>Anchored</td></tr>
+<tr><td style="font-weight:700;color:#3fb950">Settled</td><td>281,892</td><td>$840.1M</td><td style="font-size:10px;color:#a78bfa">LICK-CSQ</td><td>Finalized</td><td><span class="dot dot-green"></span>Immutable</td></tr>
 </tbody>
 </table>
 </div>
 <div class="card">
-<h2>Ledger Layers <span class="badge badge-active">ACTIVE</span></h2>
+<h2>Ledger Layer Architecture <span class="badge badge-active">6 Layers Active</span></h2>
 <table>
-<thead><tr><th>Layer</th><th>Type</th><th>Entries</th><th>Balance</th><th>Status</th></tr></thead>
+<thead><tr><th>Layer ID</th><th>Name</th><th>Type</th><th>Entries</th><th>Balance</th><th>Sync</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">ULL - Universal Ledger</td><td>Master</td><td>48,291</td><td>$142M</td><td><span class="dot dot-green"></span>Synced</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">UBL - Universal Bank</td><td>Banking</td><td>24,102</td><td>$82M</td><td><span class="dot dot-green"></span>Synced</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">UAL - Universal Asset</td><td>Assets</td><td>12,847</td><td>$48M</td><td><span class="dot dot-green"></span>Synced</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">USL - Universal Sub</td><td>Subledger</td><td>8,421</td><td>$28M</td><td><span class="dot dot-green"></span>Synced</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">ULL-001</td><td style="font-weight:600;color:#e6edf3">Universal Ledger</td><td>Master</td><td>284,912</td><td>$842M</td><td><span class="dot dot-green"></span>Synced</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">UBL-001</td><td style="font-weight:600;color:#e6edf3">Universal Bank</td><td>Banking</td><td>124,102</td><td>$482M</td><td><span class="dot dot-green"></span>Synced</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">UAL-001</td><td style="font-weight:600;color:#e6edf3">Universal Asset</td><td>Assets</td><td>48,847</td><td>$248M</td><td><span class="dot dot-green"></span>Synced</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">USL-001</td><td style="font-weight:600;color:#e6edf3">Universal Sub</td><td>Subledger</td><td>28,421</td><td>$124M</td><td><span class="dot dot-green"></span>Synced</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">CBL-001</td><td style="font-weight:600;color:#ffd700">Chain Blockchain</td><td>DLT Anchor</td><td>8,421</td><td>Hash-proof</td><td><span class="dot dot-green"></span>Anchored</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">QLL-001</td><td style="font-weight:600;color:#a78bfa">Quantum Ledger</td><td>Post-Quantum</td><td>4,821</td><td>zk-proof</td><td><span class="dot dot-green"></span>Verified</td></tr>
 </tbody>
 </table>
 </div>
