@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -8,6 +7,7 @@ using KoreNet.API.Messaging;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -30,16 +30,18 @@ namespace KoreNet.API.Controllers
     {
         private readonly ILogger<BankProxyController> _logger;
         private readonly IServiceScopeFactory _scopeFactory;
-
-        // Track processed activation IDs to prevent duplicate overdraft aggregation on retries
-        private static readonly ConcurrentDictionary<string, string> ProcessedActivations = new();
+        private readonly IDistributedCache _cache;
+        private static readonly DistributedCacheEntryOptions ActivationTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(7) };
 
         public BankProxyController(
             ILogger<BankProxyController> logger,
-            IServiceScopeFactory scopeFactory)
+            IServiceScopeFactory scopeFactory,
+            IDistributedCache cache)
         {
             _logger = logger;
             _scopeFactory = scopeFactory;
+            _cache = cache;
         }
 
         /// <summary>
@@ -70,27 +72,31 @@ namespace KoreNet.API.Controllers
 
             // Idempotency check: if this activation_id was already processed, return cached reference
             var dedupeKey = !string.IsNullOrEmpty(idempotencyKey) ? idempotencyKey : activationId;
-            if (!string.IsNullOrEmpty(dedupeKey) && ProcessedActivations.TryGetValue(dedupeKey, out var cachedRef))
+            if (!string.IsNullOrEmpty(dedupeKey))
             {
-                _logger.LogInformation(
-                    "[BANK-PROXY] Duplicate activation detected for {DedupeKey} — returning cached reference {CachedRef}",
-                    dedupeKey, cachedRef);
-
-                return Ok(new
+                var cachedRef = await _cache.GetStringAsync($"bankproxy:activation:{dedupeKey}");
+                if (cachedRef != null)
                 {
+                    _logger.LogInformation(
+                        "[BANK-PROXY] Duplicate activation detected for {DedupeKey} — returning cached reference {CachedRef}",
+                        dedupeKey, cachedRef);
+
+                    return Ok(new
+                    {
                     success = true,
-                    overdraftId = cachedRef,
-                    reference = cachedRef,
-                    status = "ACTIVATED",
-                    account_number = accountNumber,
-                    swift_code = swiftCode,
-                    overdraft_limit = overdraftLimit,
-                    currency,
-                    channel = "KORENET_BANK_PROXY",
-                    activated_at = DateTime.UtcNow.ToString("O"),
-                    message = $"Duplicate activation — returning cached result for {swiftCode}",
-                    idempotent = true
-                });
+                        overdraftId = cachedRef,
+                        reference = cachedRef,
+                        status = "ACTIVATED",
+                        account_number = accountNumber,
+                        swift_code = swiftCode,
+                        overdraft_limit = overdraftLimit,
+                        currency,
+                        channel = "KORENET_BANK_PROXY",
+                        activated_at = DateTime.UtcNow.ToString("O"),
+                        message = $"Duplicate activation — returning cached result for {swiftCode}",
+                        idempotent = true
+                    });
+                }
             }
 
             try
@@ -119,7 +125,10 @@ namespace KoreNet.API.Controllers
 
                     // Record this activation as processed for idempotency
                     if (!string.IsNullOrEmpty(dedupeKey))
-                        ProcessedActivations.TryAdd(dedupeKey, bankReference);
+                        await _cache.SetStringAsync(
+                            $"bankproxy:activation:{dedupeKey}",
+                            bankReference,
+                            ActivationTtl);
                 }
                 else
                 {
