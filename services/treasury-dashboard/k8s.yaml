@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: treasury-dashboard
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: treasury-dashboard
+  template:
+    metadata:
+      labels:
+        app: treasury-dashboard
+    spec:
+      containers:
+      - name: treasury-dashboard
+        image: korenetsacr.azurecr.io/treasury-dashboard:latest
+        ports:
+        - containerPort: 8080
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "250m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: treasury-dashboard
+  namespace: default
+spec:
+  selector:
+    app: treasury-dashboard
+  ports:
+  - port: 80
+    targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: treasury-dashboard
+  namespace: default
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  tls:
+  - hosts:
+    - treasury.korenet.cloud
+    secretName: treasury-dashboard-tls
+  rules:
+  - host: treasury.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: treasury-dashboard
+            port:
+              number: 80
