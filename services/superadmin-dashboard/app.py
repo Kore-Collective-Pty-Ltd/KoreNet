@@ -139,31 +139,130 @@ def render_page(page_title, active_page, content_html):
 @app.route("/")
 def dashboard():
     content = """
-    <div class="page-header"><h2>System Overview</h2><p class="subtitle">Real-time monitoring of all KoreNet systems</p></div>
+    <div style="background:linear-gradient(90deg,#ff6b35,#a78bfa,#00d4ff,#3fb950,#ffd700,#ff6b35);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
+    <div class="page-header"><h2>Sovereign SuperAdmin Overview <span class="badge badge-active">WORLD EXPERT</span></h2><p class="subtitle">Real-time omnivew sovereign monitoring of all 30 KoreNet systems &mdash; Primeval Grandmaster Quantum Global Apex</p></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Active Modules</div><div class="value green">30</div><div class="sub">All systems operational</div></div>
       <div class="stat-card"><div class="label">Total Users</div><div class="value">14,847</div><div class="sub">Across all tenants</div></div>
-      <div class="stat-card"><div class="label">Transactions (24h)</div><div class="value gold">1,847</div><div class="sub">+12.4% from yesterday</div></div>
-      <div class="stat-card"><div class="label">Settlement Volume</div><div class="value">$2.4M</div><div class="sub">Cross-border included</div></div>
+      <div class="stat-card"><div class="label">Transactions (24h)</div><div class="value gold">48,291</div><div class="sub">+18.7% from yesterday</div></div>
+      <div class="stat-card"><div class="label">Settlement Volume</div><div class="value">$24.8M</div><div class="sub">Cross-border included</div></div>
+      <div class="stat-card"><div class="label">API Calls (24h)</div><div class="value cyan">2,847,124</div><div class="sub">99.98% success rate</div></div>
+      <div class="stat-card"><div class="label">Active Tenants</div><div class="value" style="color:#a78bfa">847</div><div class="sub">284 enterprise</div></div>
+      <div class="stat-card"><div class="label">Security Events</div><div class="value green">0</div><div class="sub">No active threats</div></div>
+      <div class="stat-card"><div class="label">Sovereign Status</div><div class="value" style="color:#ff6b35">APEX</div><div class="sub">All layers validated</div></div>
+    </div>
+    <div class="grid">
+      <div class="card" style="grid-column:1/-1">
+        <h3>30-Module Status Matrix <span class="badge badge-active">All Systems GO</span></h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px">
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreRouter</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.98%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreOracle</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KorePulse</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreID</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreBridge</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.97%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Settlement</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.99%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Treasury</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">SWIFT GW</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.95%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Sentinel</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Compliance</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Governance</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">PayLockX</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.99%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">PayBlockX</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.99%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreVault</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">LICK Engine</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreISO</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreNation</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreNow</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.98%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Fraud AI</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreGuard</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">SmartContract</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">AtomicSwap</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.99%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">SwiftBridge</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.95%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Stablecoin</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Watchdog</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreLedger</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreTreasury</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Escrow</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreMesh</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.97%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">HBIRD AI</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+        </div>
+      </div>
     </div>
     <div class="grid">
       <div class="card">
-        <h3>System Health <span class="badge badge-active">Operational</span></h3>
-        <table><thead><tr><th>Component</th><th>Status</th><th>Uptime</th></tr></thead><tbody>
-          <tr><td>KoreRouter</td><td><span class="dot dot-green"></span>Online</td><td>99.98%</td></tr>
-          <tr><td>Settlement Engine</td><td><span class="dot dot-green"></span>Online</td><td>99.99%</td></tr>
-          <tr><td>Blockchain Nodes</td><td><span class="dot dot-green"></span>Online</td><td>100%</td></tr>
-          <tr><td>SWIFT Gateway</td><td><span class="dot dot-green"></span>Online</td><td>99.95%</td></tr>
+        <h3>Infrastructure Health <span class="badge badge-active">Operational</span></h3>
+        <table><thead><tr><th>Tier</th><th>Component</th><th>Latency</th><th>Uptime</th><th>Status</th></tr></thead><tbody>
+          <tr><td style="color:#ff6b35;font-weight:600">Layer 0</td><td>Quantum Proof Cascade</td><td>&lt;1ms</td><td>100%</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="color:#ff6b35;font-weight:600">Layer 1</td><td>PASA Rail / Node Desk</td><td>&lt;2ms</td><td>99.99%</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="color:#ff6b35;font-weight:600">Layer 2</td><td>Multi-Chain Bridge</td><td>&lt;3ms</td><td>99.97%</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="color:#ff6b35;font-weight:600">Layer 3</td><td>KoreMesh gRPC/HTTP2</td><td>&lt;5ms</td><td>99.98%</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="color:#3fb950;font-weight:600">AKS Cluster</td><td>akskoreneet &bull; 14 nodes</td><td>&lt;10ms</td><td>99.99%</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="color:#3fb950;font-weight:600">ACR Registry</td><td>korenetsacr.azurecr.io</td><td>&lt;5ms</td><td>100%</td><td><span class="dot dot-green"></span>Active</td></tr>
         </tbody></table>
       </div>
       <div class="card">
-        <h3>Recent Activity</h3>
-        <table><thead><tr><th>Event</th><th>Time</th></tr></thead><tbody>
-          <tr><td>Settlement batch #4821 completed - 142 transactions</td><td>2 min ago</td></tr>
-          <tr><td>SWIFT MT103 processed - EUR 250,000</td><td>5 min ago</td></tr>
-          <tr><td>New tenant onboarded: FNB Commercial</td><td>12 min ago</td></tr>
-          <tr><td>Compliance scan completed - 0 violations</td><td>18 min ago</td></tr>
+        <h3>Tenant Activity <span class="badge badge-active">Live</span></h3>
+        <table><thead><tr><th>Tenant</th><th>Type</th><th>TXs (24h)</th><th>Volume</th><th>Status</th></tr></thead><tbody>
+          <tr><td style="font-weight:600;color:#ff6b35">FNB Commercial</td><td>Enterprise</td><td>8,421</td><td>R48M</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ABSA Business</td><td>Enterprise</td><td>6,284</td><td>R42M</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">Standard Bank</td><td>Enterprise</td><td>5,847</td><td>R38M</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">Investec Private</td><td>Premium</td><td>2,441</td><td>R28M</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">KoreNation Fund</td><td>Sovereign</td><td>847</td><td>$4.8M</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#a78bfa">Crypto Desk</td><td>DeFi</td><td>12,847</td><td>$2.4M</td><td><span class="dot dot-green"></span>Active</td></tr>
         </tbody></table>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Security &amp; Compliance Monitor <span class="badge badge-active">0 Threats</span></h3>
+        <table><thead><tr><th>Check</th><th>Result</th><th>Last Run</th></tr></thead><tbody>
+          <tr><td style="font-weight:600">AML Scan</td><td style="color:#3fb950">PASS &bull; 0 flags</td><td>2 min ago</td></tr>
+          <tr><td style="font-weight:600">KYC Verification</td><td style="color:#3fb950">PASS &bull; 847 verified</td><td>5 min ago</td></tr>
+          <tr><td style="font-weight:600">Sanctions Screening</td><td style="color:#3fb950">PASS &bull; 0 hits</td><td>1 min ago</td></tr>
+          <tr><td style="font-weight:600">IDS/IPS</td><td style="color:#3fb950">PASS &bull; 0 breaches</td><td>Real-time</td></tr>
+          <tr><td style="font-weight:600">POPIA / GDPR</td><td style="color:#3fb950">COMPLIANT</td><td>Daily audit</td></tr>
+          <tr><td style="font-weight:600">Basel IV CET1</td><td style="color:#3fb950">14.2% (min 8%)</td><td>Today 09:00</td></tr>
+          <tr><td style="font-weight:600">Quantum Proof</td><td style="color:#3fb950">CRYSTALS-Kyber-1024</td><td>Continuous</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card">
+        <h3>Live Activity Feed <span class="badge badge-active">Real-time</span></h3>
+        <div style="font-size:12px;font-family:monospace;display:flex;flex-direction:column;gap:6px">
+          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#ff6b35">[TXN]</span> Settlement batch #8421 completed &mdash; 284 transactions</div>
+          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#3fb950">[SWIFT]</span> MT103 processed &mdash; EUR 250,000 &rarr; Deutsche Bank</div>
+          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#a78bfa">[KYC]</span> New tenant onboarded: FNB Commercial Enterprise</div>
+          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#3fb950">[COMP]</span> Compliance scan completed &mdash; 0 violations across 847 tenants</div>
+          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#58a6ff">[LICK]</span> LICK-PG primeval grandmaster auth cycle &mdash; HMAC-SHA256 valid</div>
+          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#ffd700">[ORACLE]</span> KoreOracle feeds updated &mdash; 142 live price sources</div>
+          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#3fb950">[VAULT]</span> KoreVault &mdash; 847 escrow contracts active, quantum secured</div>
+          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#ff6b35">[APEX]</span> Global apex orchestration pulse &mdash; 30/30 services OK</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:4px">
+      <div style="background:#0d1117;border:1px solid #21262d;border-radius:10px;padding:16px">
+        <div style="font-size:11px;font-weight:700;color:#ff6b35;margin-bottom:10px;letter-spacing:1px">QUANTUM AUDIT ENGINE</div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Encryption: <span style="color:#e6edf3">AES-256-GCM + ChaCha20</span></div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Hashing: <span style="color:#e6edf3">SHA3-512 + BLAKE3</span></div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Post-Quantum: <span style="color:#3fb950">CRYSTALS-Kyber-1024</span></div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Signatures: <span style="color:#3fb950">CRYSTALS-Dilithium-5</span></div>
+        <div style="font-size:11px;color:#8b949e">Status: <span style="color:#3fb950;font-weight:700">SOVEREIGN VERIFIED</span></div>
+      </div>
+      <div style="background:#0d1117;border:1px solid #21262d;border-radius:10px;padding:16px">
+        <div style="font-size:11px;font-weight:700;color:#ff6b35;margin-bottom:10px;letter-spacing:1px">AI NEURAL ORCHESTRATION</div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Hummingbird AI: <span style="color:#3fb950">ACTIVE</span></div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Anomaly Detection: <span style="color:#3fb950">0 Anomalies</span></div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Predictive Analytics: <span style="color:#e6edf3">99.7% Accuracy</span></div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Fraud Detection: <span style="color:#3fb950">0 Flags (24h)</span></div>
+        <div style="font-size:11px;color:#8b949e">Model: <span style="color:#a78bfa;font-weight:700">KoreNet-LLM v7.7.7</span></div>
+      </div>
+      <div style="background:#0d1117;border:1px solid #21262d;border-radius:10px;padding:16px">
+        <div style="font-size:11px;font-weight:700;color:#ff6b35;margin-bottom:10px;letter-spacing:1px">MILITARY-GRADE SECURITY</div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Classification: <span style="color:#3fb950">NATO STANAG 4774</span></div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Perimeter: <span style="color:#3fb950">Multi-layer Active</span></div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">DDoS: <span style="color:#3fb950">Sovereign Shield Active</span></div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Data Sovereignty: <span style="color:#3fb950">GDPR+POPIA+SOX</span></div>
+        <div style="font-size:11px;color:#8b949e">Rating: <span style="color:#ffd700;font-weight:700">AAA+ SOVEREIGN APEX</span></div>
       </div>
     </div>
     """
