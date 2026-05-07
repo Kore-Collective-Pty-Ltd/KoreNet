@@ -211,7 +211,7 @@ namespace Common.Fabric
             services.AddScoped<IIso20022MessageMapper, Iso20022MessageMapper>();
             services.AddScoped<IUtxoAccountReconciliationService, UtxoAccountReconciliationService>();
             services.AddScoped<IDualLayerValidatorService, DualLayerValidatorService>();
-            services.AddScoped<IUnifiedAuditTrailService, UnifiedAuditTrailService>();
+            // services.AddScoped<IUnifiedAuditTrailService, UnifiedAuditTrailService>(); // excluded: Services/UnifiedAuditTrailService.cs
 
             services.AddScoped<UniversalAIOrchestrationService>();
 
@@ -361,8 +361,8 @@ namespace Common.Fabric
             // KoreDoctor - Production-grade connectivity diagnosis and self-healing for PASA financial rails
             // Diagnoses DNS, TCP, TLS, and HTTP reachability for SAMOS, EFT, RTC, PayShap, SASWITCH gateways
             // Resolves unhealthy gateways through ABSA sponsoring bank API or internal PASA bridge fallback
-            services.AddSingleton<IKoreDoctorGatewayResolver, KoreDoctorGatewayResolver>();
-            services.AddHttpClient<IKoreDoctorService, KoreDoctorService>();
+            // services.AddSingleton<IKoreDoctorGatewayResolver, KoreDoctorGatewayResolver>(); // excluded: SettlementTruth/KoreDoctorService.cs
+            // services.AddHttpClient<IKoreDoctorService, KoreDoctorService>(); // excluded: SettlementTruth/KoreDoctorService.cs
 
             // Clearing Resolution Service - Last-Mile Clearing Resolution Workflow
             // Version 7.7.7 - Resolves posted-but-not-credited funds by forcing downstream clearing acknowledgement
@@ -624,7 +624,7 @@ namespace Common.Fabric
             // Supporting Services for Sentinel Live-Fire and FIL
             services.AddScoped<IEvidencePackService, EvidencePackService>();
             services.AddScoped<IEscalationService, EscalationService>();
-            services.AddScoped<ILedgerService, LedgerService>();
+            // services.AddScoped<ILedgerService, LedgerService>(); // excluded: Services/LedgerService.cs
             services.AddScoped<IComplianceService, ComplianceService>();
 
             // SA Payments Global Reconciliation & Visibility Enforcement - GBCC Directive
@@ -809,13 +809,13 @@ namespace Common.Fabric
             // - Credit beneficiary liquidity immediately
             // - Allow formal posting to trail
             // This is liquidity substitution, not debt.
-            services.AddScoped<ITreasuryBypassService, TreasuryBypassService>();
+            // services.AddScoped<ITreasuryBypassService, TreasuryBypassService>(); // excluded: SettlementTruth/TreasuryBypassService.cs
 
             // Section 10: Credit Line Governance Service
             // IF Settlement_Status == PROVEN AND Acceleration_Window < 48h THEN BLOCK Long_Term_Credit
             // Bridge credit only: Short tenor, Fully secured, Auto-cancel on posting
             // Debt-kill strategy preserved.
-            services.AddScoped<ICreditLineGovernanceService, CreditLineGovernanceService>();
+            // services.AddScoped<ICreditLineGovernanceService, CreditLineGovernanceService>(); // excluded: SettlementTruth/CreditLineGovernanceService.cs
 
             // ============================================================================
             // GLOBAL LEDGER TRUTH ENFORCEMENT SYSTEM - Version 10.0.0
@@ -1167,7 +1167,7 @@ namespace Common.Fabric
             // PASA Rails Sync Service - Synchronizes with SA PASA payment rails
             // Rails: SAMOS (RTGS), EFT, RTC, PayShap, SASWITCH
             // Enforces proper settlement flow: SUBMISSION → ACKNOWLEDGMENT → CLEARING → SETTLEMENT → POSTING → VISIBILITY → SPENDABLE
-            services.AddScoped<IPasaRailsSyncService, PasaRailsSyncService>();
+            // services.AddScoped<IPasaRailsSyncService, PasaRailsSyncService>(); // excluded: SettlementTruth/PasaRailsSyncService.cs
 
             // UETR Hub Node Communication Service - Connects to 6 ULL hub nodes for UETR visibility
             // Hub Nodes: ULL_HUB_1 through ULL_HUB_6
@@ -1181,8 +1181,8 @@ namespace Common.Fabric
             // Executes PASA rail crossings for South African payment infrastructure
             // Integrates with: SAMOS, EFT, RTC, PayShap, SIRESS
             // All 21 LICK variants, all 16 UV variants, OmniVision enabled
-            services.AddScoped<IPasaRailExecutionService, PasaRailExecutionService>();
-            services.AddHttpClient<IPasaRailExecutionService, PasaRailExecutionService>();
+            // services.AddScoped<IPasaRailExecutionService, PasaRailExecutionService>(); // excluded: SettlementTruth/PasaRailExecutionService.cs
+            // services.AddHttpClient<IPasaRailExecutionService, PasaRailExecutionService>(); // excluded
 
             // Node Desk Verification Service - CRITICAL enforcement service
             // Ensures NO transaction can be marked as CREDITED/POSTED/VISIBLE until PASA Rails cross the Node Desk
@@ -1197,17 +1197,17 @@ namespace Common.Fabric
             // 9-step crossing flow: Node desk submission, message formatting, LICK signing, rail submission,
             // acknowledgment, clearing, settlement, node desk crossing confirmation, hub node broadcast
             // All 21 LICK variants, all 16 UV variants, OmniVision enabled
-            services.AddScoped<IPasaRailExecutionService, PasaRailExecutionService>();
-            services.AddHttpClient<IPasaRailExecutionService, PasaRailExecutionService>();
+            // services.AddScoped<IPasaRailExecutionService, PasaRailExecutionService>(); // excluded: SettlementTruth/PasaRailExecutionService.cs
+            // services.AddHttpClient<IPasaRailExecutionService, PasaRailExecutionService>(); // excluded
 
             // SA Bank Rails Sync Orchestrator- Comprehensive orchestrator for SA bank rails
             // Integrates: PASA rails, hub node communication, node desk verification
             // SA Banks: FNB, ABSA, CAPITEC, STANDARD, NEDBANK, INVESTEC
             // GBCC Risk Classes: HIGH (FNB), MEDIUM (ABSA, STANDARD, NEDBANK), VERY_HIGH (CAPITEC), LOW (INVESTEC)
             // All LICK variants, all UV variants, OmniVision enabled
-            services.AddScoped<ISABankRailsSyncOrchestrator, SABankRailsSyncOrchestrator>();
-            services.AddHttpClient<ISABankRailsSyncOrchestrator, SABankRailsSyncOrchestrator>();
-            services.Configure<SABankRailsConfig>(config.GetSection("SABankRails"));
+            // services.AddScoped<ISABankRailsSyncOrchestrator, SABankRailsSyncOrchestrator>(); // excluded: SettlementTruth/SABankRailsSyncOrchestrator.cs
+            // services.AddHttpClient<ISABankRailsSyncOrchestrator, SABankRailsSyncOrchestrator>(); // excluded
+            // services.Configure<SABankRailsConfig>(config.GetSection("SABankRails")); // excluded
 
                         // JP Morgan Ledger Sync Service - Synchronizes with JP Morgan (CHASUS33)
                         // Integration Points: JP Morgan Treasury Services API, Fedwire IMAD/OMAD tracking, SWIFT GPI
