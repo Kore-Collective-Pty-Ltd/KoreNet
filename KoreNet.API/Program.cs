@@ -1128,6 +1128,17 @@ builder.Services.AddScoped<IUnifiedMobileOrchestrationService, UnifiedMobileOrch
 builder.Services.AddScoped<IKoreRouterIntegrationService, KoreRouterIntegrationService>();
 builder.Services.AddScoped<IKoreOracleIntegrationService, KoreOracleIntegrationService>();
 builder.Services.AddScoped<IKoreNationIntegrationService, KoreNationIntegrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationVerificationEngine, KoreNet.API.Services.NationOnboarding.NationVerificationEngine>();
+builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationSecureUploadService, KoreNet.API.Services.NationOnboarding.NationSecureUploadService>();
+builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationOnboardingSecurityService, KoreNet.API.Services.NationOnboarding.NationOnboardingSecurityService>();
+builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationOnboardingTelemetryService, KoreNet.API.Services.NationOnboarding.NationOnboardingTelemetryService>();
+builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationProvisioningOrchestrator, KoreNet.API.Services.NationOnboarding.NationProvisioningOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationIamService, KoreNet.API.Services.NationOnboarding.NationIamService>();
+builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationCredentialService, KoreNet.API.Services.NationOnboarding.NationCredentialService>();
+builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationModuleService, KoreNet.API.Services.NationOnboarding.NationModuleService>();
+builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationReportingService, KoreNet.API.Services.NationOnboarding.NationReportingService>();
+builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationWorkflowOrchestrator, KoreNet.API.Services.NationOnboarding.NationWorkflowOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationSovereignPolicyEngine, KoreNet.API.Services.NationOnboarding.NationSovereignPolicyEngine>();
 builder.Services.AddScoped<IKoreNowIntegrationService, KoreNowIntegrationService>();
 builder.Services.AddScoped<IGlobalPassportValidationService, GlobalPassportValidationService>();
 builder.Services.AddScoped<ISymbolicUniversalService, SymbolicUniversalService>();
