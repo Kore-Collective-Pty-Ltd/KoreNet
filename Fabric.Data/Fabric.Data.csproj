@@ -42,8 +42,6 @@
       <Protobuf Include="Protos/muntaha_deposit_rail.proto" GrpcServices="Both" />
     </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
-    <ProjectReference Include="../KoreCardGateway.Module/KoreCardGateway.Module.csproj" />
     <ProjectReference Include="../RailSync.Module/RailSync.Module.csproj" />
   </ItemGroup>
   <ItemGroup>
