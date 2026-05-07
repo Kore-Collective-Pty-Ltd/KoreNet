@@ -14,6 +14,9 @@ using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
+using Fabric.Data.Data;
+using Fabric.Data.Entities;
 
 namespace Common.Fabric.SettlementTruth
 {
@@ -34,6 +37,7 @@ namespace Common.Fabric.SettlementTruth
         private readonly IUniversalVisibilityService _universalVisibilityService;
         private readonly IKoreDoctorGatewayResolver _gatewayResolver;
         private readonly HttpClient _httpClient;
+        private readonly FabricDbContext _db;
 
         private static readonly string[] AllLickVariants = new[]
         {
@@ -135,8 +139,6 @@ namespace Common.Fabric.SettlementTruth
             }
         };
 
-        private static readonly ConcurrentDictionary<string, PasaBridgeSubmissionState> _submissions = new();
-
         public PasaBridgeService(
             ILogger<PasaBridgeService> logger,
             IAuditTrail auditTrail,
@@ -144,7 +146,8 @@ namespace Common.Fabric.SettlementTruth
             IUniversalLickService universalLickService,
             IUniversalVisibilityService universalVisibilityService,
             IKoreDoctorGatewayResolver gatewayResolver,
-            HttpClient httpClient)
+            HttpClient httpClient,
+            FabricDbContext db)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -153,6 +156,7 @@ namespace Common.Fabric.SettlementTruth
             _universalVisibilityService = universalVisibilityService;
             _gatewayResolver = gatewayResolver;
             _httpClient = httpClient;
+            _db = db;
         }
 
         public async Task<PasaBridgeSubmissionResult> SubmitToRailAsync(
@@ -187,7 +191,6 @@ namespace Common.Fabric.SettlementTruth
                 CreatedAt = DateTime.UtcNow,
                 Steps = new List<PasaBridgeStep>()
             };
-            _submissions[submissionId] = state;
 
             var lickAuth = await AuthenticateWithAllLickVariants(request, submissionId, ct);
             state.Steps.Add(new PasaBridgeStep
@@ -301,6 +304,25 @@ namespace Common.Fabric.SettlementTruth
             sw.Stop();
             state.DurationMs = sw.ElapsedMilliseconds;
 
+            // Persist submission state
+            _db.PasaBridgeSubmissionStates.Add(new PasaBridgeSubmissionStateEntity
+            {
+                SubmissionId = state.SubmissionId,
+                KoreId = state.KoreId,
+                Uetr = state.Uetr,
+                Rail = state.Rail,
+                Amount = state.Amount,
+                Currency = state.Currency,
+                Status = state.Status,
+                RailReference = state.RailReference,
+                ErrorMessage = state.ErrorMessage,
+                CreatedAt = state.CreatedAt,
+                CompletedAt = state.CompletedAt,
+                DurationMs = state.DurationMs,
+                StepsJson = JsonSerializer.Serialize(state.Steps)
+            });
+            await _db.SaveChangesAsync(ct);
+
             await _auditTrail.LogAsync("PasaBridgeSubmission", new
             {
                 submissionId,
@@ -338,7 +360,10 @@ namespace Common.Fabric.SettlementTruth
         public async Task<PasaBridgeStatusResult> GetSubmissionStatusAsync(
             string submissionId, CancellationToken ct = default)
         {
-            if (!_submissions.TryGetValue(submissionId, out var state))
+            var entity = await _db.PasaBridgeSubmissionStates.AsNoTracking()
+                .FirstOrDefaultAsync(e => e.SubmissionId == submissionId, ct);
+
+            if (entity == null)
             {
                 return new PasaBridgeStatusResult
                 {
@@ -349,21 +374,23 @@ namespace Common.Fabric.SettlementTruth
 
             await _auditTrail.LogAsync("PasaBridgeStatusQuery", new { submissionId });
 
+            var steps = JsonSerializer.Deserialize<List<PasaBridgeStep>>(entity.StepsJson) ?? new List<PasaBridgeStep>();
+
             return new PasaBridgeStatusResult
             {
                 Found = true,
                 SubmissionId = submissionId,
-                KoreId = state.KoreId,
-                Uetr = state.Uetr,
-                Rail = state.Rail,
-                Amount = state.Amount,
-                Currency = state.Currency,
-                Status = state.Status,
-                RailReference = state.RailReference,
-                Steps = state.Steps,
-                CreatedAt = state.CreatedAt,
-                CompletedAt = state.CompletedAt,
-                DurationMs = state.DurationMs
+                KoreId = entity.KoreId,
+                Uetr = entity.Uetr,
+                Rail = entity.Rail,
+                Amount = entity.Amount,
+                Currency = entity.Currency,
+                Status = entity.Status,
+                RailReference = entity.RailReference,
+                Steps = steps,
+                CreatedAt = entity.CreatedAt,
+                CompletedAt = entity.CompletedAt,
+                DurationMs = entity.DurationMs
             };
         }
 
@@ -421,8 +448,8 @@ namespace Common.Fabric.SettlementTruth
                 : result.HealthyRails > 0 ? "DEGRADED" : "CRITICAL";
             result.ActiveLickVariants = AllLickVariants.ToList();
             result.ActiveUvVariants = AllUvVariants.ToList();
-            result.TotalSubmissions = _submissions.Count;
-            result.SuccessfulSubmissions = _submissions.Values.Count(s => s.Status == "COMPLETED");
+            result.TotalSubmissions = await _db.PasaBridgeSubmissionStates.AsNoTracking().CountAsync(ct);
+            result.SuccessfulSubmissions = await _db.PasaBridgeSubmissionStates.AsNoTracking().CountAsync(s => s.Status == "COMPLETED", ct);
 
             await _auditTrail.LogAsync("PasaBridgeHealthCheck", new
             {
@@ -436,17 +463,18 @@ namespace Common.Fabric.SettlementTruth
 
         public PasaBridgeState GetBridgeState()
         {
+            var allSubmissions = _db.PasaBridgeSubmissionStates.AsNoTracking().ToList();
             return new PasaBridgeState
             {
                 ActiveLickVariants = AllLickVariants.ToList(),
                 ActiveUvVariants = AllUvVariants.ToList(),
                 ConfiguredRails = RailConfigs.Keys.ToList(),
                 GatewayResolverState = _gatewayResolver.GetCurrentState(),
-                TotalSubmissions = _submissions.Count,
-                SuccessfulSubmissions = _submissions.Values.Count(s => s.Status == "COMPLETED"),
-                FailedSubmissions = _submissions.Values.Count(s => s.Status == "FAILED"),
-                PendingSubmissions = _submissions.Values.Count(s => s.Status != "COMPLETED" && s.Status != "FAILED"),
-                RecentSubmissions = _submissions.Values
+                TotalSubmissions = allSubmissions.Count,
+                SuccessfulSubmissions = allSubmissions.Count(s => s.Status == "COMPLETED"),
+                FailedSubmissions = allSubmissions.Count(s => s.Status == "FAILED"),
+                PendingSubmissions = allSubmissions.Count(s => s.Status != "COMPLETED" && s.Status != "FAILED"),
+                RecentSubmissions = allSubmissions
                     .OrderByDescending(s => s.CreatedAt)
                     .Take(10)
                     .Select(s => new PasaBridgeSubmissionSummary

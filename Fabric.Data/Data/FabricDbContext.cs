@@ -356,12 +356,57 @@ namespace Fabric.Data.Data
         // SA Payments Global Reconciliation& Visibility Enforcement - GBCC Directive (Version 7.7.7)
         public DbSet<Entities.SAReconciliation.SAReconciliationRunEntity> SAReconciliationRuns { get; set; }
 
+        // Treasury Transfer Orchestrator EF entities (Version 7.7.7)
+        public DbSet<TreasuryTransferInstructionEntity> TreasuryTransferInstructions { get; set; }
+        public DbSet<TreasuryTransferEventEntity> TreasuryTransferEvents { get; set; }
+        public DbSet<TreasuryTransferAuditArtifactEntity> TreasuryTransferAuditArtifacts { get; set; }
+
+        // Dead Man Switch persistent storage (Version 7.7.7)
+        public DbSet<DeadManSwitchConfigEntity> DeadManSwitchConfigs { get; set; }
+        public DbSet<DeadManSwitchCheckInEntity> DeadManSwitchCheckIns { get; set; }
+
+        // S.A.T.O.S.H.I. Settlement Engine persistent storage (Version 7.7.7)
+        public DbSet<SatoshiSettlementTransactionEntity> SatoshiSettlementTransactions { get; set; }
+        public DbSet<SatoshiSettlementEventEntity> SatoshiSettlementEvents { get; set; }
+        public DbSet<SatoshiIdempotencyCacheEntity> SatoshiIdempotencyCache { get; set; }
+
+        // KoreNation Genesis Orchestrator persistent storage (Version 7.7.7)
+        public DbSet<KoreNationGenesisContextEntity> KoreNationGenesisContexts { get; set; }
+        public DbSet<KoreNationGenesisTransitionEntity> KoreNationGenesisTransitions { get; set; }
+        public DbSet<KoreNationGenesisParticipantEntity> KoreNationGenesisParticipants { get; set; }
+        public DbSet<KoreNationGenesisIdempotencyCacheEntity> KoreNationGenesisIdempotencyCache { get; set; }
+
         // Unified Onboarding Orchestrator - Cross-entity onboarding, negotiation, and governance (Version 7.7.7)
         public DbSet<OnboardingCaseEntity> OnboardingCases { get; set; }
         public DbSet<OnboardingStateEventEntity> OnboardingStateEvents { get; set; }
         public DbSet<OnboardingArtifactEntity> OnboardingArtifacts { get; set; }
         public DbSet<OnboardingApprovalEntity> OnboardingApprovals { get; set; }
         public DbSet<OnboardingTaskEntity> OnboardingTasks { get; set; }
+
+        // KoreNet Connectivity Core persistent storage (Version 7.7.7)
+        public DbSet<KoreNetNodeEntity> KoreNetNodes { get; set; }
+        public DbSet<KoreNetSessionEntity> KoreNetSessions { get; set; }
+        public DbSet<KoreNetCorridorEntity> KoreNetCorridors { get; set; }
+        public DbSet<KoreNetConnectivityIdempotencyCacheEntity> KoreNetConnectivityIdempotencyCache { get; set; }
+
+        // Unified Audit Trail persistent storage (Version 7.7.7)
+        public DbSet<UnifiedAuditEntryEntity> UnifiedAuditEntries { get; set; }
+
+        // Ledger Service persistent storage (Version 7.7.7)
+        public DbSet<LedgerEntryEntity> LedgerEntries { get; set; }
+        public DbSet<LedgerFrozenKoreIdEntity> LedgerFrozenKoreIds { get; set; }
+
+        // SettlementTruth service state persistence (Version 7.7.7)
+        public DbSet<TreasuryBypassRequestEntity> TreasuryBypassRequests { get; set; }
+        public DbSet<TreasuryBypassResultEntity> TreasuryBypassResults { get; set; }
+        public DbSet<PasaRailSyncStateEntity> PasaRailSyncStates { get; set; }
+        public DbSet<PasaRailCrossingStateEntity> PasaRailCrossingStates { get; set; }
+        public DbSet<PasaBridgeSubmissionStateEntity> PasaBridgeSubmissionStates { get; set; }
+        public DbSet<CreditLineGovernanceRuleEntity> CreditLineGovernanceRules { get; set; }
+        public DbSet<BridgeCreditApprovalEntity> BridgeCreditApprovals { get; set; }
+        public DbSet<SettlementProvenTimeEntity> SettlementProvenTimes { get; set; }
+        public DbSet<AfricanRailCrossingStateEntity> AfricanRailCrossingStates { get; set; }
+        public DbSet<GatewayOverrideEntity> GatewayOverrides { get; set; }
 
         protected override void OnModelCreating(ModelBuilder model)
         {

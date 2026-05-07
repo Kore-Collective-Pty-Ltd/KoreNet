@@ -2,8 +2,10 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
@@ -20,7 +22,42 @@ namespace KoreNet.API.Services
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILiquidityPoolRegistry _poolRegistry;
         private readonly ConcurrentDictionary<string, CreditAllocationResult> _allocations;
-        private readonly ConcurrentDictionary<string, SemaphoreSlim> _overdraftLocks = new(StringComparer.OrdinalIgnoreCase);
+        private readonly IDistributedCache _cache;
+        private static readonly DistributedCacheEntryOptions AllocTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(30) };
+        private static string AllocKey(string id) => $"credit:alloc:{id}";
+        private const string AllocIndexKey = "credit:alloc:index";
+
+        private async Task<CreditAllocationResult> GetAllocAsync(string id)
+        {
+            var raw = await _cache.GetStringAsync(AllocKey(id));
+            return raw != null ? JsonSerializer.Deserialize<CreditAllocationResult>(raw) : null;
+        }
+        private async Task SaveAllocAsync(CreditAllocationResult a)
+        {
+            await _cache.SetStringAsync(AllocKey(a.AllocationId), JsonSerializer.Serialize(a), AllocTtl);
+            var idx = await GetIndexAsync();
+            idx.Add(a.AllocationId);
+            await _cache.SetStringAsync(AllocIndexKey, JsonSerializer.Serialize(idx), AllocTtl);
+        }
+        private async Task<HashSet<string>> GetIndexAsync()
+        {
+            var raw = await _cache.GetStringAsync(AllocIndexKey);
+            return raw != null ? JsonSerializer.Deserialize<HashSet<string>>(raw) ?? new() : new();
+        }
+        private async Task<List<CreditAllocationResult>> GetAllAllocsAsync()
+        {
+            var ids = await GetIndexAsync();
+            var results = new List<CreditAllocationResult>();
+            foreach (var id in ids)
+            {
+                var a = await GetAllocAsync(id);
+                if (a != null) results.Add(a);
+            }
+            return results;
+        }
+        private static readonly SemaphoreSlim[] _overdraftStripes =
+            Enumerable.Range(0, 16).Select(_ => new SemaphoreSlim(1, 1)).ToArray();
 
         private static readonly Dictionary<string, string> BankToPoolMapping = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -187,12 +224,13 @@ namespace KoreNet.API.Services
         public CreditAllocationService(
             ILogger<CreditAllocationService> logger,
             IServiceScopeFactory scopeFactory,
-            ILiquidityPoolRegistry poolRegistry)
+            ILiquidityPoolRegistry poolRegistry,
+            IDistributedCache cache)
         {
             _logger = logger;
             _scopeFactory = scopeFactory;
             _poolRegistry = poolRegistry;
-            _allocations = new ConcurrentDictionary<string, CreditAllocationResult>();
+            _cache = cache;
         }
 
         public async Task<CreditAllocationResult> AllocateAsync(CreditAllocationRequest request, CancellationToken ct = default)
@@ -386,12 +424,12 @@ namespace KoreNet.API.Services
             var overdraftPersisted = false;
             if (request.EnableOverdraft && !string.IsNullOrEmpty(request.SwiftCode))
             {
-                var semaphore = _overdraftLocks.GetOrAdd(request.SwiftCode.ToUpperInvariant(), _ => new SemaphoreSlim(1, 1));
+                var semaphore = _overdraftStripes[Math.Abs(StringComparer.OrdinalIgnoreCase.GetHashCode(request.SwiftCode)) % _overdraftStripes.Length];
                 await semaphore.WaitAsync(ct);
                 try
                 {
                     // Sum all active overdraft allocations for this SWIFT code (including the one just added)
-                    var totalOverdraft = _allocations.Values
+                    var totalOverdraft = (await GetAllAllocsAsync())
                         .Where(a => a.Status == "ALLOCATED"
                             && a.OverdraftEnabled
                             && a.Metadata != null
@@ -486,7 +524,7 @@ namespace KoreNet.API.Services
                 result.Metadata["channelRefreshed"] = bankActivationResult.ChannelRefreshed;
             }
 
-            _allocations.TryAdd(allocationId, result);
+            await SaveAllocAsync(result);
 
             await AuditLogAsync("CreditAllocationCompleted", new
             {
@@ -519,29 +557,27 @@ namespace KoreNet.API.Services
             return result;
         }
 
-        public Task<CreditAllocationResult> GetAllocationAsync(string allocationId, CancellationToken ct = default)
+        public async Task<CreditAllocationResult> GetAllocationAsync(string allocationId, CancellationToken ct = default)
         {
-            _allocations.TryGetValue(allocationId, out var result);
-            return Task.FromResult(result ?? new CreditAllocationResult
+            return await GetAllocAsync(allocationId) ?? new CreditAllocationResult
             {
                 Success = false,
                 AllocationId = allocationId,
                 Status = "NOT_FOUND",
                 Error = $"Allocation {allocationId} not found"
-            }); // Production: sync result wrapped
+            };
         }
 
-        public Task<IEnumerable<CreditAllocationResult>> GetAllocationsByAccountAsync(string accountNumber, CancellationToken ct = default)
+        public async Task<IEnumerable<CreditAllocationResult>> GetAllocationsByAccountAsync(string accountNumber, CancellationToken ct = default)
         {
-            var results = _allocations.Values
-                .Where(a => a.AccountNumber == accountNumber)
-                .ToList();
-            return Task.FromResult(results.AsEnumerable());
+            var all = await GetAllAllocsAsync();
+            return all.Where(a => a.AccountNumber == accountNumber);
         }
 
         public async Task<bool> RevokeAllocationAsync(string allocationId, CancellationToken ct = default)
         {
-            if (!_allocations.TryGetValue(allocationId, out var allocation))
+            var allocation = await GetAllocAsync(allocationId);
+            if (allocation == null)
             {
                 _logger.LogWarning("Allocation {AllocationId} not found for revocation", allocationId);
                 return false;
@@ -559,6 +595,7 @@ namespace KoreNet.API.Services
                 // CancellationToken fires during WaitAsync — safe because LINQ queries
                 // filter on Status == "ALLOCATED", so the revoked allocation is excluded
                 allocation.Status = "REVOKED";
+                await SaveAllocAsync(allocation);
 
                 // Recompute overdraft from remaining active allocations for this SWIFT code
                 if (allocation.OverdraftEnabled
@@ -567,11 +604,11 @@ namespace KoreNet.API.Services
                     && swiftCodeObj is string swiftCode
                     && !string.IsNullOrEmpty(swiftCode))
                 {
-                    var semaphore = _overdraftLocks.GetOrAdd(swiftCode.ToUpperInvariant(), _ => new SemaphoreSlim(1, 1));
+                    var semaphore = _overdraftStripes[Math.Abs(StringComparer.OrdinalIgnoreCase.GetHashCode(swiftCode)) % _overdraftStripes.Length];
                     await semaphore.WaitAsync(ct);
                     try
                     {
-                        var remainingOverdraft = _allocations.Values
+                        var remainingOverdraft = (await GetAllAllocsAsync())
                             .Where(a => a.Status == "ALLOCATED"
                                 && a.OverdraftEnabled
                                 && a.Metadata != null

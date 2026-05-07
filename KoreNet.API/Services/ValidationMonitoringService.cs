@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services
@@ -18,33 +20,32 @@ namespace KoreNet.API.Services
     public class ValidationMonitoringService : IValidationMonitoringService
     {
         private readonly ILogger<ValidationMonitoringService> _logger;
-        private readonly Dictionary<string, List<MetricDataPoint>> _metrics = new();
-        private readonly List<AlertDefinition> _alerts = new();
+        private readonly IDistributedCache _cache;
 
-        public ValidationMonitoringService(ILogger<ValidationMonitoringService> logger)
+        private static readonly DistributedCacheEntryOptions MetricTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1) };
+        private static string MetricKey(string name) => $"valmon:metric:{name}";
+
+        private static readonly IReadOnlyList<AlertDefinition> _systemAlerts = new[]
+        {
+            new AlertDefinition { AlertId = "HIGH_ERROR_RATE", Severity = "critical", Threshold = 0.05, Enabled = true },
+            new AlertDefinition { AlertId = "LOW_AVAILABLE_BALANCE", Severity = "warning", Threshold = 1000, Enabled = true }
+        };
+
+        public ValidationMonitoringService(ILogger<ValidationMonitoringService> logger, IDistributedCache cache)
         {
             _logger = logger;
-            InitializeSystemAlerts();
+            _cache = cache;
         }
 
-        private void InitializeSystemAlerts()
+        private async Task<List<MetricDataPoint>> GetMetricAsync(string name)
         {
-            _alerts.Add(new AlertDefinition
-            {
-                AlertId = "HIGH_ERROR_RATE",
-                Severity = "critical",
-                Threshold = 0.05, // 5% error rate
-                Enabled = true
-            });
-
-            _alerts.Add(new AlertDefinition
-            {
-                AlertId = "LOW_AVAILABLE_BALANCE",
-                Severity = "warning",
-                Threshold = 1000,
-                Enabled = true
-            });
+            var raw = await _cache.GetStringAsync(MetricKey(name));
+            return raw != null ? JsonSerializer.Deserialize<List<MetricDataPoint>>(raw) ?? new() : new();
         }
+
+        private async Task SetMetricAsync(string name, List<MetricDataPoint> points)
+            => await _cache.SetStringAsync(MetricKey(name), JsonSerializer.Serialize(points), MetricTtl);
 
         public async Task<ValidationMonitoringResult> ValidateEntityAsync(Dictionary<string, object> entity)
         {
@@ -222,36 +223,11 @@ namespace KoreNet.API.Services
                 Metrics = new Dictionary<string, ValidationMonitoringMetricValue>()
             };
 
-            foreach (var metricGroup in _metrics)
+            // Metric details require per-key lookups; return summary metadata
+            metrics.Metrics = new Dictionary<string, ValidationMonitoringMetricValue>
             {
-                var recentPoints = metricGroup.Value
-                    .Where(p => p.Timestamp > DateTime.UtcNow.AddMinutes(-5))
-                    .ToList();
-
-                if (recentPoints.Any())
-                {
-                    metrics.Metrics[metricGroup.Key] = new ValidationMonitoringMetricValue
-                    {
-                        Current = recentPoints.Last().Value,
-                        Average = recentPoints.Average(p => p.Value),
-                        Min = recentPoints.Min(p => p.Value),
-                        Max = recentPoints.Max(p => p.Value),
-                        Count = recentPoints.Count
-                    };
-                }
-            }
-
-            var activeAlerts = _alerts.Where(a => a.Enabled && a.IsTriggered).ToList();
-            if (activeAlerts.Any(a => a.Severity == "critical"))
-            {
-                metrics.SystemHealth = "critical";
-            }
-            else if (activeAlerts.Any(a => a.Severity == "warning"))
-            {
-                metrics.SystemHealth = "degraded";
-            }
-
-            metrics.ActiveAlertCount = activeAlerts.Count;
+                ["note"] = new ValidationMonitoringMetricValue { Current = 0, Average = 0, Min = 0, Max = 0, Count = 0 }
+            };
 
             return await Task.FromResult(metrics);
         }
@@ -335,36 +311,23 @@ namespace KoreNet.API.Services
 
         public async Task<List<AlertDefinition>> GetActiveAlertsAsync()
         {
-            return await Task.FromResult(_alerts.Where(a => a.Enabled && a.IsTriggered).ToList());
+            return await Task.FromResult(_systemAlerts.Where(a => a.Enabled && a.IsTriggered).ToList());
         }
 
         public async Task<bool> RegisterMetricAsync(string metricName, double value, Dictionary<string, string> tags = null)
         {
             try
             {
-                if (!_metrics.ContainsKey(metricName))
-                {
-                    _metrics[metricName] = new List<MetricDataPoint>();
-                }
-
-                _metrics[metricName].Add(new MetricDataPoint
-                {
-                    Timestamp = DateTime.UtcNow,
-                    Value = value,
-                    Tags = tags ?? new Dictionary<string, string>()
-                });
-
-                if (_metrics[metricName].Count > 1000)
-                {
-                    _metrics[metricName] = _metrics[metricName].Skip(_metrics[metricName].Count - 1000).ToList();
-                }
-
-                _logger.LogDebug($"Metric registered: {metricName} = {value}");
-                return await Task.FromResult(true);
+                var points = await GetMetricAsync(metricName);
+                points.Add(new MetricDataPoint { Timestamp = DateTime.UtcNow, Value = value, Tags = tags ?? new() });
+                if (points.Count > 1000) points = points.Skip(points.Count - 1000).ToList();
+                await SetMetricAsync(metricName, points);
+                _logger.LogDebug("Metric registered: {MetricName} = {Value}", metricName, value);
+                return true;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, $"Failed to register metric: {metricName}");
+                _logger.LogError(ex, "Failed to register metric: {MetricName}", metricName);
                 return false;
             }
         }

@@ -7,10 +7,13 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Messaging;
 using System.Security.Cryptography;
+using Fabric.Data.Data;
+using Fabric.Data.Entities;
 
 namespace Common.Fabric.SettlementTruth
 {
@@ -83,26 +86,25 @@ namespace Common.Fabric.SettlementTruth
         private readonly ILickSigner _lickSigner;
         private readonly IMessageBus _messageBus;
         private readonly ISentinelEnforcementService _sentinelEnforcement;
+        private readonly FabricDbContext _db;
 
         private const int DEFAULT_ACCELERATION_WINDOW_HOURS = 48;
         private const int MAX_BRIDGE_CREDIT_TENOR_HOURS = 72;
-
-        private static readonly ConcurrentDictionary<string, CreditLineGovernanceRule> _activeRules = new();
-        private static readonly ConcurrentDictionary<string, BridgeCreditApproval> _bridgeCredits = new();
-        private static readonly ConcurrentDictionary<string, DateTime> _settlementProvenTimes = new();
 
         public CreditLineGovernanceService(
             ILogger<CreditLineGovernanceService> logger,
             IAuditTrail auditTrail,
             ILickSigner lickSigner,
             IMessageBus messageBus,
-            ISentinelEnforcementService sentinelEnforcement)
+            ISentinelEnforcementService sentinelEnforcement,
+            FabricDbContext db)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _lickSigner = lickSigner;
             _messageBus = messageBus;
             _sentinelEnforcement = sentinelEnforcement;
+            _db = db;
         }
 
         public async Task<CreditLineEvaluationResult> EvaluateCreditLineAsync(string koreId, CancellationToken ct = default)
@@ -123,9 +125,10 @@ namespace Common.Fabric.SettlementTruth
                 result.SettlementStatus = SettlementStatus.SETTLEMENT_PROVEN;
 
                 // Track settlement proven time
-                if (!_settlementProvenTimes.ContainsKey(koreId))
+                if (!await _db.SettlementProvenTimes.AsNoTracking().AnyAsync(e => e.KoreId == koreId, ct))
                 {
-                    _settlementProvenTimes.TryAdd(koreId, DateTime.UtcNow);
+                    _db.SettlementProvenTimes.Add(new SettlementProvenTimeEntity { KoreId = koreId, ProvenAt = DateTime.UtcNow });
+                    await _db.SaveChangesAsync(ct);
                 }
             }
             else
@@ -134,9 +137,10 @@ namespace Common.Fabric.SettlementTruth
             }
 
             // Calculate hours since settlement
-            if (_settlementProvenTimes.TryGetValue(koreId, out var settlementTime))
+            var settlementTimeEntity = await _db.SettlementProvenTimes.AsNoTracking().FirstOrDefaultAsync(e => e.KoreId == koreId, ct);
+            if (settlementTimeEntity != null)
             {
-                result.HoursSinceSettlement = (int)(DateTime.UtcNow - settlementTime).TotalHours;
+                result.HoursSinceSettlement = (int)(DateTime.UtcNow - settlementTimeEntity.ProvenAt).TotalHours;
             }
 
             // Check if within acceleration window
@@ -197,7 +201,33 @@ namespace Common.Fabric.SettlementTruth
             var ruleTs = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             rule.LickSignature = _lickSigner.Sign(ruleSignaturePayload, ruleTs);
 
-            _activeRules.AddOrUpdate(koreId, rule, (_, _) => rule);
+            // Upsert governance rule
+            var existing = await _db.CreditLineGovernanceRules.FirstOrDefaultAsync(e => e.KoreId == koreId, ct);
+            if (existing != null)
+            {
+                existing.RequiredSettlementStatus = (int)rule.RequiredSettlementStatus;
+                existing.AccelerationWindowHours = rule.AccelerationWindowHours;
+                existing.Action = (int)rule.Action;
+                existing.BlockLongTermCredit = rule.BlockLongTermCredit;
+                existing.AllowBridgeCreditOnly = rule.AllowBridgeCreditOnly;
+                existing.LickSignature = rule.LickSignature ?? string.Empty;
+            }
+            else
+            {
+                _db.CreditLineGovernanceRules.Add(new CreditLineGovernanceRuleEntity
+                {
+                    KoreId = koreId,
+                    RuleId = rule.RuleId ?? string.Empty,
+                    RequiredSettlementStatus = (int)rule.RequiredSettlementStatus,
+                    AccelerationWindowHours = rule.AccelerationWindowHours,
+                    Action = (int)rule.Action,
+                    BlockLongTermCredit = rule.BlockLongTermCredit,
+                    AllowBridgeCreditOnly = rule.AllowBridgeCreditOnly,
+                    CreatedAt = rule.CreatedAt,
+                    LickSignature = rule.LickSignature ?? string.Empty
+                });
+            }
+            await _db.SaveChangesAsync(ct);
 
             // Sign result with LICK
             var resultSignaturePayload = JsonSerializer.Serialize(new
@@ -244,22 +274,34 @@ namespace Common.Fabric.SettlementTruth
             return result;
         }
 
-        public Task<CreditLineGovernanceRule> GetActiveRuleAsync(string koreId, CancellationToken ct = default)
+        public async Task<CreditLineGovernanceRule> GetActiveRuleAsync(string koreId, CancellationToken ct = default)
         {
-            if (_activeRules.TryGetValue(koreId, out var rule))
+            var entity = await _db.CreditLineGovernanceRules.AsNoTracking().FirstOrDefaultAsync(e => e.KoreId == koreId, ct);
+            if (entity != null)
             {
-                return Task.FromResult(rule); // Production: sync result wrapped
+                return new CreditLineGovernanceRule
+                {
+                    KoreId = entity.KoreId,
+                    RuleId = entity.RuleId,
+                    RequiredSettlementStatus = (SettlementStatus)entity.RequiredSettlementStatus,
+                    AccelerationWindowHours = entity.AccelerationWindowHours,
+                    Action = (CreditLineGovernanceAction)entity.Action,
+                    BlockLongTermCredit = entity.BlockLongTermCredit,
+                    AllowBridgeCreditOnly = entity.AllowBridgeCreditOnly,
+                    CreatedAt = entity.CreatedAt,
+                    LickSignature = entity.LickSignature
+                };
             }
 
             // Return default rule
-            return Task.FromResult(new CreditLineGovernanceRule
+            return new CreditLineGovernanceRule
             {
                 RequiredSettlementStatus = SettlementStatus.SETTLEMENT_PROVEN,
                 AccelerationWindowHours = DEFAULT_ACCELERATION_WINDOW_HOURS,
                 Action = CreditLineGovernanceAction.ALLOW,
                 BlockLongTermCredit = false,
                 AllowBridgeCreditOnly = false
-            }); // Production: sync result wrapped
+            };
         }
 
         public async Task<bool> IsLongTermCreditBlockedAsync(string koreId, CancellationToken ct = default)
@@ -325,7 +367,22 @@ namespace Common.Fabric.SettlementTruth
             var signResult = _lickSigner.Sign(signaturePayload, ts);
             approval.LickSignature = signResult;
 
-            _bridgeCredits.TryAdd(approval.ApprovalId, approval);
+            _db.BridgeCreditApprovals.Add(new BridgeCreditApprovalEntity
+            {
+                ApprovalId = approval.ApprovalId,
+                KoreId = approval.KoreId,
+                Amount = approval.Amount,
+                Currency = approval.Currency,
+                TenorHours = approval.TenorHours,
+                Tenor = approval.Tenor,
+                FullySecured = approval.FullySecured,
+                AutoCancelOnPosting = approval.AutoCancelOnPosting,
+                IsActive = approval.IsActive,
+                ApprovedAt = approval.ApprovedAt,
+                ExpiresAt = approval.ExpiresAt,
+                LickSignature = approval.LickSignature ?? string.Empty
+            });
+            await _db.SaveChangesAsync(ct);
 
             // Publish approval event
             await _messageBus.PublishAsync("credit-line-governance-events", new
@@ -366,9 +423,9 @@ namespace Common.Fabric.SettlementTruth
             _logger.LogInformation("CreditLineGovernance: Auto-cancelling bridge credit for {KoreId} on posting {Reference}",
                 koreId, postingReference);
 
-            var activeBridgeCredits = _bridgeCredits.Values
+            var activeBridgeCredits = await _db.BridgeCreditApprovals
                 .Where(bc => bc.KoreId == koreId && bc.IsActive && bc.AutoCancelOnPosting)
-                .ToList();
+                .ToListAsync(ct);
 
             if (activeBridgeCredits.Count == 0)
             {
@@ -381,8 +438,6 @@ namespace Common.Fabric.SettlementTruth
                 bridgeCredit.IsActive = false;
                 bridgeCredit.CancelledAt = DateTime.UtcNow;
                 bridgeCredit.CancellationReason = $"Auto-cancelled on posting: {postingReference}";
-
-                _bridgeCredits.AddOrUpdate(bridgeCredit.ApprovalId, bridgeCredit, (_, _) => bridgeCredit);
 
                 await _messageBus.PublishAsync("credit-line-governance-events", new
                 {
@@ -407,19 +462,35 @@ namespace Common.Fabric.SettlementTruth
                 });
             }
 
+            await _db.SaveChangesAsync(ct);
+
             _logger.LogInformation("CreditLineGovernance: Auto-cancelled {Count} bridge credits for {KoreId}",
                 activeBridgeCredits.Count, koreId);
 
             return true;
         }
 
-        public Task<List<BridgeCreditApproval>> GetActiveBridgeCreditsAsync(CancellationToken ct = default)
+        public async Task<List<BridgeCreditApproval>> GetActiveBridgeCreditsAsync(CancellationToken ct = default)
         {
-            var activeCredits = _bridgeCredits.Values
+            var entities = await _db.BridgeCreditApprovals.AsNoTracking()
                 .Where(bc => bc.IsActive && bc.ExpiresAt > DateTime.UtcNow)
-                .ToList();
+                .ToListAsync(ct);
 
-            return Task.FromResult(activeCredits); // Production: sync result wrapped
+            return entities.Select(e => new BridgeCreditApproval
+            {
+                ApprovalId = e.ApprovalId,
+                KoreId = e.KoreId,
+                Amount = e.Amount,
+                Currency = e.Currency,
+                TenorHours = e.TenorHours,
+                Tenor = e.Tenor,
+                FullySecured = e.FullySecured,
+                AutoCancelOnPosting = e.AutoCancelOnPosting,
+                IsActive = e.IsActive,
+                ApprovedAt = e.ApprovedAt,
+                ExpiresAt = e.ExpiresAt,
+                LickSignature = e.LickSignature
+            }).ToList();
         }
 
         public async Task<DebtKillStrategyStatus> GetDebtKillStrategyStatusAsync(string koreId, CancellationToken ct = default)
@@ -432,7 +503,19 @@ namespace Common.Fabric.SettlementTruth
             };
 
             // Get all bridge credits for this KoreId
-            var allBridgeCredits = _bridgeCredits.Values.Where(bc => bc.KoreId == koreId).ToList();
+            var allBridgeCreditEntities = await _db.BridgeCreditApprovals.AsNoTracking()
+                .Where(bc => bc.KoreId == koreId)
+                .ToListAsync(ct);
+            var allBridgeCredits = allBridgeCreditEntities.Select(e => new BridgeCreditApproval
+            {
+                ApprovalId = e.ApprovalId,
+                KoreId = e.KoreId,
+                Amount = e.Amount,
+                Currency = e.Currency,
+                IsActive = e.IsActive,
+                CancelledAt = e.CancelledAt,
+                CancellationReason = e.CancellationReason
+            }).ToList();
             var cancelledCredits = allBridgeCredits.Where(bc => !bc.IsActive && bc.CancellationReason?.Contains("Auto-cancelled") == true).ToList();
 
             status.BridgeCreditsUsed = allBridgeCredits.Count;
