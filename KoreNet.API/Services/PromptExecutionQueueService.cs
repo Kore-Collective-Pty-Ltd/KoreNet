@@ -116,6 +116,9 @@ namespace KoreNet.API.Services
                 EnqueuedAt = request.EnqueuedAt
             };
 
+            return Task.FromResult(request.ExecutionId);
+        }
+
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             _logger.LogInformation("PromptExecutionQueueService started");

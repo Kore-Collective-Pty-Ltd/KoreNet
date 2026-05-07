@@ -206,6 +206,7 @@ namespace KoreNet.API.Services
                 recentEntries = recentEntries.Skip(recentEntries.Count - MaxEntriesPerBucket).ToList();
             await _cache.SetStringAsync(recentKey, JsonSerializer.Serialize(recentEntries), LogTtlOptions);
         }
+    }
 
     public class SsoAuditLogEntry
     {
