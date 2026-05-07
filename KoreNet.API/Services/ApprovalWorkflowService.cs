@@ -299,7 +299,11 @@ namespace KoreNet.API.Services
             if (json != null)
                 rule = JsonSerializer.Deserialize<ApprovalRule>(json, _jsonOpts);
             else if (DefaultRules.TryGetValue(ruleId, out var defaultRule))
-                rule = defaultRule with { IsActive = false }; // clone default as inactive
+            {
+                // ApprovalRule is a class, not a record — clone via serialization then set IsActive = false
+                rule = JsonSerializer.Deserialize<ApprovalRule>(JsonSerializer.Serialize(defaultRule, _jsonOpts), _jsonOpts);
+                if (rule != null) rule.IsActive = false;
+            }
 
             if (rule == null) return false;
 
