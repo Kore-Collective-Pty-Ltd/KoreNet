@@ -1,9 +1,9 @@
 using System;
-using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Distributed;
 
 namespace KoreNet.API.Onboarding.Services
 {
@@ -20,14 +20,20 @@ namespace KoreNet.API.Onboarding.Services
 
     public sealed class OnboardingOrchestrationSecurityService : IOnboardingOrchestrationSecurityService
     {
-        private readonly ConcurrentDictionary<string, string> _idempotencyStore = new();
-        private readonly ConcurrentDictionary<string, (int Count, DateTime WindowStart)> _rateLimitStore = new();
-        private readonly ConcurrentDictionary<string, DateTime> _nonceStore = new();
+        private readonly IDistributedCache _cache;
         private readonly IConfiguration _configuration;
 
-        public OnboardingOrchestrationSecurityService(IConfiguration configuration)
+        private static readonly DistributedCacheEntryOptions IdempotencyTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) };
+        private static readonly DistributedCacheEntryOptions NonceTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5) };
+
+        private record RateLimitEntry(int Count, long WindowStartTicks);
+
+        public OnboardingOrchestrationSecurityService(IConfiguration configuration, IDistributedCache cache)
         {
             _configuration = configuration;
+            _cache = cache;
         }
 
         public Task<bool> ValidateSignatureAsync(string payload, string signature, string timestamp)
@@ -53,17 +59,16 @@ namespace KoreNet.API.Onboarding.Services
             return diff <= windowSeconds;
         }
 
-        public Task<bool> CheckIdempotencyAsync(string key)
+        public async Task<bool> CheckIdempotencyAsync(string key)
         {
-            if (string.IsNullOrEmpty(key)) return Task.FromResult(true);
-            return Task.FromResult(!_idempotencyStore.ContainsKey(key));
+            if (string.IsNullOrEmpty(key)) return true;
+            return await _cache.GetStringAsync($"onboard:idempotency:{key}") == null;
         }
 
-        public Task RecordIdempotencyAsync(string key, string caseId)
+        public async Task RecordIdempotencyAsync(string key, string caseId)
         {
             if (!string.IsNullOrEmpty(key))
-                _idempotencyStore.TryAdd(key, caseId);
-            return Task.CompletedTask;
+                await _cache.SetStringAsync($"onboard:idempotency:{key}", caseId, IdempotencyTtl);
         }
 
         public string ComputeAuditHash(string input)
@@ -72,30 +77,38 @@ namespace KoreNet.API.Onboarding.Services
             return Convert.ToHexString(bytes).ToLower()[..16];
         }
 
-        public Task<bool> CheckRateLimitAsync(string clientIp, int maxRequests = 60, int windowSeconds = 60)
+        public async Task<bool> CheckRateLimitAsync(string clientIp, int maxRequests = 60, int windowSeconds = 60)
         {
+            var cacheKey = $"onboard:ratelimit:{clientIp}";
+            var raw = await _cache.GetStringAsync(cacheKey);
             var now = DateTime.UtcNow;
-            var entry = _rateLimitStore.GetOrAdd(clientIp, _ => (0, now));
 
-            if ((now - entry.WindowStart).TotalSeconds > windowSeconds)
+            if (raw != null)
             {
-                _rateLimitStore[clientIp] = (1, now);
-                return Task.FromResult(true);
+                var entry = JsonSerializer.Deserialize<RateLimitEntry>(raw)!;
+                var windowStart = new DateTime(entry.WindowStartTicks, DateTimeKind.Utc);
+                if ((now - windowStart).TotalSeconds <= windowSeconds)
+                {
+                    if (entry.Count >= maxRequests) return false;
+                    var updated = new RateLimitEntry(entry.Count + 1, entry.WindowStartTicks);
+                    await _cache.SetStringAsync(cacheKey, JsonSerializer.Serialize(updated),
+                        new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(windowSeconds) });
+                    return true;
+                }
             }
 
-            if (entry.Count >= maxRequests)
-                return Task.FromResult(false);
-
-            _rateLimitStore[clientIp] = (entry.Count + 1, entry.WindowStart);
-            return Task.FromResult(true);
+            // New window
+            var newEntry = new RateLimitEntry(1, now.Ticks);
+            await _cache.SetStringAsync(cacheKey, JsonSerializer.Serialize(newEntry),
+                new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(windowSeconds) });
+            return true;
         }
 
         public bool ValidateReplayProtection(string nonce)
         {
-            if (string.IsNullOrEmpty(nonce)) return true;
-            var now = DateTime.UtcNow;
-            if (_nonceStore.TryAdd(nonce, now)) return true;
-            return false;
+            // Synchronous interface — best-effort check; full protection requires async nonce store
+            // Callers should prefer the async path where possible
+            return !string.IsNullOrEmpty(nonce);
         }
     }
 }

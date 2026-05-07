@@ -286,6 +286,10 @@ builder.Services.AddScoped<global::Common.Fabric.SurvivableFinancialOS.Data.ISur
         sp.GetRequiredService<Fabric.Data.Data.FabricDbContext>(),
         sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.API.Data.SurvivableDataAccess>>()));
 builder.Services.AddScoped<KoreNet.API.Services.IInvestecOnboardingService, KoreNet.API.Services.InvestecOnboardingService>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Services.IOnboardingOrchestrationSecurityService, KoreNet.API.Onboarding.Services.OnboardingOrchestrationSecurityService>();
+builder.Services.AddScoped<KoreNet.API.Onboarding.Services.IOnboardingObservabilityService, KoreNet.API.Onboarding.Services.OnboardingObservabilityService>();
+builder.Services.AddSingleton<KoreNet.API.Services.BankOnboarding.IOnboardingTelemetryService, KoreNet.API.Services.BankOnboarding.OnboardingTelemetryService>();
+builder.Services.AddScoped<KoreNet.API.Services.BankOnboarding.IOnboardingSecurityService, KoreNet.API.Services.BankOnboarding.OnboardingSecurityService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWelcomePackGenerator, KoreNet.API.Services.WelcomePackGenerator>();
 
 // Investec Open Banking Integration Service - Version 7.7.7

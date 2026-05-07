@@ -2782,6 +2782,34 @@
 			"isBackground": false
 		},
 		{
+			"label": "acr-build-ncd-portal-holder-cis",
+			"type": "shell",
+			"command": "az",
+			"args": [
+				"acr",
+				"build",
+				"--registry",
+				"korenetsacr",
+				"--image",
+				"korenet/controlcenter:20260507-ncd-holder-cis",
+				"--file",
+				"services/ncd-portal/Dockerfile",
+				"services/ncd-portal"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "rollout-ncd-portal-holder-cis",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"kubectl -n default set image deployment/ncd-portal ncd-portal=korenetsacr.azurecr.io/korenet/controlcenter:20260507-ncd-holder-cis; kubectl -n default rollout status deployment/ncd-portal --timeout=300s; kubectl -n default get deployment ncd-portal -o wide; kubectl -n default get pods -l app=ncd-portal -o wide"
+			],
+			"isBackground": false
+		},
+		{
 			"label": "acr-build-crm-portal",
 			"type": "shell",
 			"command": "az",
