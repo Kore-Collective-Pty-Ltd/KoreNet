@@ -58,7 +58,11 @@
                       Services/UnifiedAuditTrailService.cs;
                       Genesis/GenesisGrpcServices.cs;
                       Services/KoreDnaIdentityGrpcService.cs;
-                      Services/SovereignAssetRegistryGrpcService.cs" />
+                      Services/SovereignAssetRegistryGrpcService.cs;
+                      Services/AlphaOmegaMirrorSyncGrpcService.cs;
+                      ALIE/AlieV1GrpcServices.cs;
+                      SettlementTruth/AfricanBankRailsSyncOrchestrator.cs;
+                      SettlementTruth/SABankRailsSyncOrchestrator.cs" />
   </ItemGroup>
   <ItemGroup>
 <PackageReference Include="Grpc.Core" Version="2.*" />
@@ -78,7 +82,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../KoreNet.Common/KoreNet.Common.csproj" />
-    <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
   </ItemGroup>
 
 </Project>
