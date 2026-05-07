@@ -30,8 +30,15 @@
     <Compile Remove="Controllers/SettlementAuthorityController.cs" />
     <!-- TreasuryBypass: ITreasuryBypassService excluded from Common.Fabric (circular dep) -->
     <Compile Remove="Controllers/TreasuryBypassController.cs" />
-    <!-- ComplianceDigest: KoreVault.Master.Services not in any compiled assembly -->
+    <!-- ComplianceDigest: IComplianceDigestService/ComplianceDigestResult defined in excluded service file -->
     <Compile Remove="Services/ComplianceDigestService.cs" />
+    <Compile Remove="Controllers/ComplianceDigestController.cs" />
+    <!-- Test files: exclude ALL test files from production build (test deps not for production) -->
+    <Compile Remove="Tests/TestWebApplicationFactory.cs" />
+    <Compile Remove="Tests/TreasuryReservationServiceTests.cs" />
+    <Compile Remove="Tests/KoreIdControllerTests.cs" />
+    <Compile Remove="Tests/KoreNowGlobalPatchIntegrationTest.cs" />
+    <Compile Remove="Tests/OrchestrationIntegrationTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.2" />
