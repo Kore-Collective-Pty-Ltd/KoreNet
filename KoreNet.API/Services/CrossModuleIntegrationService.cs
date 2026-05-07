@@ -69,7 +69,7 @@ namespace KoreNet.API.Services
             {
                 try
                 {
-                    var module = _registeredModules.Find(m => m.ModuleName == moduleName);
+                    var module = _registeredModules.FirstOrDefault(m => m.ModuleName == moduleName);
                     if (module == null || !module.Enabled)
                     {
                         coordinations.Add(new ModuleCoordination
@@ -138,7 +138,7 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Notifying module {ModuleName} of event {EventType}", moduleName, eventType);
 
-            var module = _registeredModules.Find(m => m.ModuleName == moduleName);
+            var module = _registeredModules.FirstOrDefault(m => m.ModuleName == moduleName);
             if (module == null || !module.Enabled)
             {
                 return false;
@@ -183,7 +183,7 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Checking health of module {ModuleName}", moduleName);
 
-            var module = _registeredModules.Find(m => m.ModuleName == moduleName);
+            var module = _registeredModules.FirstOrDefault(m => m.ModuleName == moduleName);
             if (module == null)
             {
                 return new ModuleHealthStatus
@@ -322,7 +322,7 @@ namespace KoreNet.API.Services
 
         public async Task<Dictionary<string, object>> GetModuleStatusAsync(string moduleName, CancellationToken ct = default)
         {
-            var module = _registeredModules.Find(m => m.ModuleName == moduleName);
+            var module = _registeredModules.FirstOrDefault(m => m.ModuleName == moduleName);
             
             return await Task.FromResult(new Dictionary<string, object>
             {

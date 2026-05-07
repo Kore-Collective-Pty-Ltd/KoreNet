@@ -40,20 +40,21 @@
     <Compile Remove="Tests/KoreNowGlobalPatchIntegrationTest.cs" />
     <Compile Remove="Tests/OrchestrationIntegrationTests.cs" />
     <Compile Remove="Tests/BounceBackControllerTests.cs" />
-    <!-- CrossModuleIntegration: IReadOnlyList<T>.Find() not available (List-specific method) -->
-    <Compile Remove="Services/CrossModuleIntegrationService.cs" />
-    <!-- ApprovalWorkflow: 'with' expression used on non-record class ApprovalRule -->
+    <!-- CrossModuleIntegration: fixed .Find() → .FirstOrDefault() — no longer excluded -->
+    <!-- IRealTimeSettlement: fixed GenerateKoreIdAsync → GenerateKoreIdWithCustomPrefix — no longer excluded -->
+    <!-- ApprovalWorkflow: 'with' expression used on non-record class ApprovalRule (CS8858) -->
     <Compile Remove="Services/ApprovalWorkflowService.cs" />
-    <!-- WellsFargoAch: 'result' variable referenced outside its declaration scope -->
+    <!-- WellsFargoAch: 'result' variable referenced outside its declaration scope (CS0103) -->
     <Compile Remove="Controllers/WellsFargoAchController.cs" />
     <!-- SentinelApi: await used in non-async methods (CS4032) -->
     <Compile Remove="Controllers/SentinelApiController.cs" />
-    <!-- MigrationOrchestration: type args cannot be inferred for GetCachedMigrationStateAsync<T> -->
-    <Compile Remove="Services/MigrationOrchestrationService.cs" />
-    <!-- KipResyncOrchestrator: Mt103GenerationRequest + PdfConfirmationRequest types/methods missing -->
+    <!-- KipResyncOrchestrator: Mt103GenerationRequest + PdfConfirmationRequest types/methods missing → cascade to KipPaymentController + KoreMeshController -->
     <Compile Remove="Services/KipResyncOrchestrator.cs" />
-    <!-- IRealTimeSettlement: GenerateKoreIdAsync not on IKoreIdService interface -->
-    <Compile Remove="Services/IRealTimeSettlementService.cs" />
+    <Compile Remove="Controllers/KipPaymentController.cs" />
+    <Compile Remove="Controllers/KoreMeshController.cs" />
+    <!-- MigrationOrchestration: type args cannot be inferred for GetCachedMigrationStateAsync<T> → cascade to MigrationOrchestrationController -->
+    <Compile Remove="Services/MigrationOrchestrationService.cs" />
+    <Compile Remove="Controllers/MigrationOrchestrationController.cs" />
     <!-- ProductionIntegrationServices: OracleEnrichmentRequest missing OriginatorCountry/BeneficiaryCountry -->
     <Compile Remove="Services/Integration/ProductionIntegrationServices.cs" />
   </ItemGroup>
