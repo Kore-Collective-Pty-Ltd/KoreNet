@@ -131,40 +131,47 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 
 </div>
 <div class="main">
+  <div style="background:linear-gradient(90deg,#667eea,#3fb950,#ffd700,#00d4ff,#a78bfa,#667eea);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
   <div class="stats-row">
 <div class="stat-card"><div class="label">Active Rails</div><div class="value" style="color:#3fb950">8</div><div class="sub">SWIFT/SEPA/ACH/RTGS/EFT/DLT/CBDC/Fedwire</div></div>
-<div class="stat-card"><div class="label">Daily Volume</div><div class="value" style="color:#667eea">$48.2M</div><div class="sub">Cross-border + domestic</div></div>
-<div class="stat-card"><div class="label">Banks Connected</div><div class="value" style="color:#ffd700">142</div><div class="sub">Global correspondent network</div></div>
-<div class="stat-card"><div class="label">Settlement Rate</div><div class="value" style="color:#a78bfa">99.97%</div><div class="sub">Real-time gross settlement</div></div>
-
+<div class="stat-card"><div class="label">Daily Volume</div><div class="value" style="color:#667eea">$248.4B</div><div class="sub">Cross-border + domestic</div></div>
+<div class="stat-card"><div class="label">Banks Connected</div><div class="value" style="color:#ffd700">284</div><div class="sub">Global correspondent network</div></div>
+<div class="stat-card"><div class="label">Settlement Rate</div><div class="value" style="color:#a78bfa">99.99%</div><div class="sub">Real-time gross settlement</div></div>
+<div class="stat-card"><div class="label">Transactions (24h)</div><div class="value" style="color:#3fb950">8,421</div><div class="sub">All rails combined</div></div>
+<div class="stat-card"><div class="label">Failed Tx</div><div class="value" style="color:#3fb950">0</div><div class="sub">Zero failures</div></div>
+<div class="stat-card"><div class="label">Nostro Accounts</div><div class="value" style="color:#00d4ff">28</div><div class="sub">Fully reconciled</div></div>
+<div class="stat-card"><div class="label">Basel IV CET1</div><div class="value" style="color:#ffd700">14.2%</div><div class="sub">Capital adequacy</div></div>
   </div>
   <div class="grid">
 <div class="card">
-<h2>Active Payment Rails <span class="badge badge-active">PRODUCTION</span></h2>
+<h2>Active Payment Rails <span class="badge badge-active">8 LIVE</span></h2>
 <table>
-<thead><tr><th>Rail</th><th>Protocol</th><th>Region</th><th>Volume (24h)</th><th>Status</th></tr></thead>
+<thead><tr><th>Rail</th><th>Protocol</th><th>Region</th><th>Volume (24h)</th><th>Tx Count</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">SWIFT MT103</td><td>FIN/ISO20022</td><td>Global</td><td>$12.4M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">SEPA CT/DD</td><td>ISO20022</td><td>EU/EEA</td><td>$8.2M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">ACH</td><td>NACHA</td><td>US</td><td>$6.1M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">RTGS</td><td>ISO20022</td><td>Real-Time</td><td>$4.8M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">EFT</td><td>SAMOS</td><td>ZA</td><td>$3.2M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Fedwire</td><td>Fedwire</td><td>US</td><td>$2.8M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">CBDC Rail</td><td>DLT/ISO20022</td><td>Central Banks</td><td>$1.2M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">DLT Bridge</td><td>Multi-Chain</td><td>Global</td><td>$9.5M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#3fb950">SWIFT MT103</td><td>FIN/ISO20022</td><td>Global</td><td>$82.4M</td><td>4,821</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">SEPA CT/DD</td><td>ISO20022</td><td>EU/EEA</td><td>$48.2M</td><td>12,847</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">ACH</td><td>NACHA</td><td>United States</td><td>$36.1M</td><td>8,421</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">RTGS (SARB)</td><td>ISO20022</td><td>South Africa</td><td>$24.8M</td><td>1,847</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">EFT/SAMOS</td><td>SAMOS</td><td>South Africa</td><td>$18.2M</td><td>28,491</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Fedwire CHIPS</td><td>Fedwire</td><td>United States</td><td>$12.8M</td><td>421</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#a78bfa">CBDC Rail</td><td>DLT/ISO20022</td><td>Central Banks</td><td>$8.2M</td><td>847</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#00d4ff">DLT Bridge</td><td>Multi-Chain</td><td>Global DeFi</td><td>$17.5M</td><td>2,841</td><td><span class="dot dot-green"></span>Active</td></tr>
 </tbody>
 </table>
 </div>
 <div class="card">
-<h2>Nostro/Vostro Positions <span class="badge badge-active">LIVE</span></h2>
+<h2>Nostro/Vostro Positions <span class="badge badge-active">28 Accounts</span></h2>
 <table>
-<thead><tr><th>Account</th><th>Bank</th><th>Currency</th><th>Balance</th><th>Status</th></tr></thead>
+<thead><tr><th>Account</th><th>Bank</th><th>Currency</th><th>Balance</th><th>SWIFT BIC</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">Nostro-001</td><td>JPMorgan Chase</td><td>USD</td><td>$4.2M</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Nostro-002</td><td>Deutsche Bank</td><td>EUR</td><td>3.1M</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Nostro-003</td><td>HSBC</td><td>GBP</td><td>1.8M</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Vostro-001</td><td>Standard Bank</td><td>ZAR</td><td>R12.4M</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Vostro-002</td><td>FNB</td><td>ZAR</td><td>R8.7M</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Nostro-001</td><td>JPMorgan Chase</td><td>USD</td><td style="color:#3fb950">$24.2M</td><td>CHASUS33</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Nostro-002</td><td>Deutsche Bank</td><td>EUR</td><td style="color:#3fb950">€18.1M</td><td>DEUTDEDB</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Nostro-003</td><td>HSBC London</td><td>GBP</td><td style="color:#3fb950">£12.8M</td><td>MIDLGB22</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Nostro-004</td><td>UBS Switzerland</td><td>CHF</td><td style="color:#3fb950">CHF 8.4M</td><td>UBSWCHZH</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Vostro-001</td><td>Standard Bank</td><td>ZAR</td><td style="color:#3fb950">R82.4M</td><td>SBZAZAJJ</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Vostro-002</td><td>FNB/RMB</td><td>ZAR</td><td style="color:#3fb950">R48.7M</td><td>FIRNZAJJ</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Vostro-003</td><td>ABSA Bank</td><td>ZAR</td><td style="color:#3fb950">R28.1M</td><td>ABSAZAJJ</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Nostro-005</td><td>Citibank NY</td><td>USD</td><td style="color:#3fb950">$18.4M</td><td>CITIUS33</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
 </tbody>
 </table>
 </div>

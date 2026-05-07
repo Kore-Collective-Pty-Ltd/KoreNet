@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 
@@ -21,8 +23,12 @@ namespace KoreNet.API.Services
     {
         private readonly ILogger<MigrationValidationService> _logger;
         private readonly IAuditTrail _auditTrail;
+        private readonly IDistributedCache _cache;
+        private const string RulesCacheKey = "migration:validation:rules";
+        private static readonly DistributedCacheEntryOptions RulesTtl = new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(365) };
+        private static readonly JsonSerializerOptions _jsonOpts = new() { PropertyNameCaseInsensitive = true };
 
-        private static readonly List<MigrationValidationRule> _validationRules = new()
+        private static readonly List<MigrationValidationRule> DefaultRules = new()
         {
             new MigrationValidationRule { Name = "EMAIL_FORMAT", Type = "FORMAT", Severity = "ERROR", Pattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$" },
             new MigrationValidationRule { Name = "USER_TYPE_VALID", Type = "ENUM", Severity = "ERROR", AllowedValues = new List<string> { "standard", "premium", "enterprise" } },
@@ -34,10 +40,12 @@ namespace KoreNet.API.Services
 
         public MigrationValidationService(
             ILogger<MigrationValidationService> logger,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            IDistributedCache cache)
         {
             _logger = logger;
             _auditTrail = auditTrail;
+            _cache = cache;
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
@@ -247,12 +255,16 @@ namespace KoreNet.API.Services
 
         public async Task<List<MigrationValidationRule>> GetValidationRulesAsync(CancellationToken ct = default)
         {
-            return _validationRules;
+            var json = await _cache.GetStringAsync(RulesCacheKey);
+            if (json == null) return new List<MigrationValidationRule>(DefaultRules);
+            return JsonSerializer.Deserialize<List<MigrationValidationRule>>(json, _jsonOpts) ?? new List<MigrationValidationRule>(DefaultRules);
         }
 
         public async Task<bool> AddValidationRuleAsync(MigrationValidationRule rule, CancellationToken ct = default)
         {
-            _validationRules.Add(rule);
+            var rules = await GetValidationRulesAsync(ct);
+            rules.Add(rule);
+            await _cache.SetStringAsync(RulesCacheKey, JsonSerializer.Serialize(rules), RulesTtl);
             return true;
         }
     }
