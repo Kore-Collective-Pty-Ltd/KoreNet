@@ -11,23 +11,42 @@ namespace KoreMesh.Module.Services
     public class QuantumSatelliteService : Company.Protos.QuantumSatelliteService.QuantumSatelliteServiceBase
     {
         private readonly ILogger<QuantumSatelliteService> _logger;
+        private readonly IReadOnlyDictionary<string, GeoCoordinates> _knownRegions;
+        private readonly IReadOnlyList<string> _imageryProviders;
 
-        private static readonly Dictionary<string, GeoCoordinates> KnownRegions = new()
+        public QuantumSatelliteService(IConfiguration configuration, ILogger<QuantumSatelliteService> logger)
         {
-            ["Pretoria"] = new GeoCoordinates { Latitude = -25.7479, Longitude = 28.2293, AltitudeKm = 1.339 },
-            ["Johannesburg"] = new GeoCoordinates { Latitude = -26.2041, Longitude = 28.0473, AltitudeKm = 1.753 },
-            ["Cape Town"] = new GeoCoordinates { Latitude = -33.9249, Longitude = 18.4241, AltitudeKm = 0.0 },
-            ["Durban"] = new GeoCoordinates { Latitude = -29.8587, Longitude = 31.0218, AltitudeKm = 0.0 },
-        };
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
-        private static readonly List<string> ImageryProviders = new()
-        {
-            "KoreSat", "PlanetLabs", "Maxar", "AirbusDefenceSpace", "Sentinel"
-        };
+            // Load regions from configuration — no hardcoded in-memory data.
+            // Expected: QuantumSatellite__Regions__<Name>__Latitude, Longitude, AltitudeKm
+            var regionsSection = configuration.GetSection("QuantumSatellite:Regions");
+            var regions = new Dictionary<string, GeoCoordinates>(StringComparer.OrdinalIgnoreCase);
+            foreach (var child in regionsSection.GetChildren())
+            {
+                if (double.TryParse(child["Latitude"], out var lat) &&
+                    double.TryParse(child["Longitude"], out var lon))
+                {
+                    double.TryParse(child["AltitudeKm"], out var alt);
+                    regions[child.Key] = new GeoCoordinates { Latitude = lat, Longitude = lon, AltitudeKm = alt };
+                }
+            }
+            if (regions.Count == 0)
+                throw new InvalidOperationException(
+                    "QuantumSatellite:Regions configuration is empty. " +
+                    "Set QuantumSatellite__Regions__<Name>__Latitude/Longitude/AltitudeKm.");
+            _knownRegions = regions;
 
-        public QuantumSatelliteService(ILogger<QuantumSatelliteService> logger)
-        {
-            _logger = logger;
+            // Load imagery providers from configuration.
+            // Expected: QuantumSatellite__ImageryProviders=KoreSat,PlanetLabs,...
+            var providers = configuration
+                .GetSection("QuantumSatellite:ImageryProviders")
+                .Get<List<string>>();
+            if (providers is null || providers.Count == 0)
+                throw new InvalidOperationException(
+                    "QuantumSatellite:ImageryProviders configuration is empty. " +
+                    "Set QuantumSatellite__ImageryProviders array.");
+            _imageryProviders = providers;
         }
 
         public override async Task<QuantumSignalResponse> SendQuantumSignal(
