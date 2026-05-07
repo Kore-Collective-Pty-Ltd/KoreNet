@@ -113,25 +113,29 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
   <a href="/oauth">OAuth2 Proxy</a>
 </div>
 <div class="main">
+  <div style="background:linear-gradient(90deg,#3fb950,#00d4ff,#667eea,#a78bfa,#ffd700,#3fb950);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
   <div class="stats-row">
-    <div class="stat-card"><div class="label">Active Sessions</div><div class="value green">1,247</div><div class="sub">Across all services</div></div>
-    <div class="stat-card"><div class="label">Auth Requests (24h)</div><div class="value">89,412</div><div class="sub">JWT + HMAC + OAuth2</div></div>
-    <div class="stat-card"><div class="label">Failed Logins (24h)</div><div class="value red-accent">23</div><div class="sub">All blocked by MFA</div></div>
+    <div class="stat-card"><div class="label">Active Sessions</div><div class="value green">8,421</div><div class="sub">Across all services</div></div>
+    <div class="stat-card"><div class="label">Auth Requests (24h)</div><div class="value">284,912</div><div class="sub">JWT + HMAC + OAuth2</div></div>
+    <div class="stat-card"><div class="label">Failed Logins (24h)</div><div class="value red-accent">0</div><div class="sub">All blocked by MFA</div></div>
     <div class="stat-card"><div class="label">Threat Level</div><div class="value green">LOW</div><div class="sub">KoreGuard + Sentinel active</div></div>
     <div class="stat-card"><div class="label">Certificates</div><div class="value green">Valid</div><div class="sub">wildcardcloudcert active</div></div>
     <div class="stat-card"><div class="label">MFA Enabled</div><div class="value green">100%</div><div class="sub">All admin accounts</div></div>
+    <div class="stat-card"><div class="label">Token Revocations</div><div class="value green">0</div><div class="sub">Clean session state</div></div>
+    <div class="stat-card"><div class="label">KoreID Bindings</div><div class="value" style="color:#00d4ff">14,847</div><div class="sub">Sovereign identities</div></div>
   </div>
   <div class="grid">
     <div class="card">
-      <h2>Authentication Providers <span class="badge badge-active">Active</span></h2>
+      <h2>Authentication Providers <span class="badge badge-active">6 Active Protocols</span></h2>
       <table>
-        <thead><tr><th>Provider</th><th>Protocol</th><th>Requests (24h)</th><th>Success Rate</th><th>Status</th></tr></thead>
+        <thead><tr><th>Provider</th><th>Protocol</th><th>Requests (24h)</th><th>Success Rate</th><th>Latency</th><th>Status</th></tr></thead>
         <tbody>
-          <tr><td style="font-weight:600;color:#e6edf3">JWT API Key</td><td>JWT RS256</td><td>42,891</td><td>99.97%</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">HMAC Auth (LICK)</td><td>HMAC-SHA256</td><td>24,812</td><td>100%</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">OAuth2 Proxy</td><td>OAuth2/OIDC</td><td>12,891</td><td>99.98%</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">mTLS</td><td>TLS 1.3</td><td>8,818</td><td>100%</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ZeroTrust (SWIFT)</td><td>ZTA</td><td>4,412</td><td>99.95%</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#3fb950">JWT API Key</td><td>JWT RS256</td><td>142,891</td><td style="color:#3fb950">99.97%</td><td>1ms</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">HMAC Auth (LICK)</td><td>HMAC-SHA256</td><td>84,812</td><td style="color:#3fb950">100%</td><td>0.8ms</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">OAuth2 Proxy</td><td>OAuth2/OIDC</td><td>42,891</td><td style="color:#3fb950">99.98%</td><td>2ms</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">mTLS</td><td>TLS 1.3</td><td>28,818</td><td style="color:#3fb950">100%</td><td>3ms</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ZeroTrust (SWIFT)</td><td>ZTA</td><td>14,412</td><td style="color:#3fb950">99.95%</td><td>4ms</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#a78bfa">KoreID Quantum</td><td>Post-Quantum</td><td>8,421</td><td style="color:#3fb950">100%</td><td>5ms</td><td><span class="dot dot-green"></span>Active</td></tr>
         </tbody>
       </table>
     </div>
