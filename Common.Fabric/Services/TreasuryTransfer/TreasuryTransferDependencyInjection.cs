@@ -14,7 +14,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
         public static IServiceCollection AddTreasuryTransferOrchestrator(this IServiceCollection services)
         {
             // Register repository
-            services.AddSingleton<ITreasuryTransferRepository, TreasuryTransferRepository>();
+            services.AddScoped<ITreasuryTransferRepository, TreasuryTransferRepository>();
 
             // Register connectors
             services.AddSingleton<GenericManualOpsConnector>();

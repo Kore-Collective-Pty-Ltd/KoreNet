@@ -3,8 +3,8 @@ using System.Globalization;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Collections.Concurrent;
 using System.Linq;
+using Microsoft.Extensions.Caching.Distributed;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -17,14 +17,22 @@ namespace KoreNet.API.Services
         private readonly IBlobStorageService _blob;
         private readonly IRegulatoryComplianceService _complianceService;
         private readonly ISignaturePolicy _signaturePolicy;
-        private readonly ConcurrentDictionary<string, string> _paths = new ConcurrentDictionary<string, string>();
-        private readonly ConcurrentDictionary<string, byte> _inProgress = new ConcurrentDictionary<string, byte>();
+        private readonly IDistributedCache _cache;
 
-        public PdfConfirmationService(IBlobStorageService blob, IRegulatoryComplianceService complianceService, ISignaturePolicy signaturePolicy)
+        private static readonly DistributedCacheEntryOptions PathTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(7) };
+        private static readonly DistributedCacheEntryOptions InProgressTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10) };
+
+        private static string PathKey(string id) => $"pdfconf:path:{id}";
+        private static string InProgressKey(string id) => $"pdfconf:inprogress:{id}";
+
+        public PdfConfirmationService(IBlobStorageService blob, IRegulatoryComplianceService complianceService, ISignaturePolicy signaturePolicy, IDistributedCache cache)
         {
             _blob = blob;
             _complianceService = complianceService;
             _signaturePolicy = signaturePolicy;
+            _cache = cache;
         }
         public async Task<string> GenerateMt103PdfAsync(Mt103Document doc, string refId, DateTime utcNow)
         {
@@ -144,20 +152,21 @@ namespace KoreNet.API.Services
             return filePath;
         }
 
-        public void RegisterGenerated(string transferId, string pdfPath)
+        public async Task RegisterGeneratedAsync(string transferId, string pdfPath)
         {
-            _paths[transferId] = pdfPath;
-            _inProgress.TryRemove(transferId, out _);
+            await _cache.SetStringAsync(PathKey(transferId), pdfPath, PathTtl);
+            await _cache.RemoveAsync(InProgressKey(transferId));
         }
 
-        public Task<string?> GetPdfPathForTransferAsync(string transferId)
+        public async Task<string?> GetPdfPathForTransferAsync(string transferId)
         {
-            if (_paths.TryGetValue(transferId, out var path))
+            var path = await _cache.GetStringAsync(PathKey(transferId));
+            if (path != null)
             {
                 if (Uri.IsWellFormedUriString(path, UriKind.Absolute))
-                    return Task.FromResult<string?>(path);
+                    return path;
                 if (File.Exists(path))
-                    return Task.FromResult<string?>(path);
+                    return path;
             }
 
             var baseDir = AppContext.BaseDirectory;
@@ -169,23 +178,23 @@ namespace KoreNet.API.Services
                                      .ToArray();
                 if (files.Length > 0)
                 {
-                    _paths[transferId] = files[0];
-                    return Task.FromResult<string?>(files[0]);
+                    await _cache.SetStringAsync(PathKey(transferId), files[0], PathTtl);
+                    return files[0];
                 }
             }
 
-            return Task.FromResult<string?>(null);
+            return null;
         }
 
-        public Task<bool> IsGenerationInProgressAsync(string transferId)
+        public async Task<bool> IsGenerationInProgressAsync(string transferId)
         {
-            return Task.FromResult(_inProgress.ContainsKey(transferId));
+            return await _cache.GetStringAsync(InProgressKey(transferId)) != null;
         }
 
-        public Task<(bool enqueued, string message)> EnqueueRegenerationAsync(string transferId)
+        public async Task<(bool enqueued, string message)> EnqueueRegenerationAsync(string transferId)
         {
-            _inProgress[transferId] = 1;
-            return Task.FromResult((true, "Regeneration queued"));
+            await _cache.SetStringAsync(InProgressKey(transferId), "1", InProgressTtl);
+            return (true, "Regeneration queued");
         }
 
         public async Task GenerateOrRegenerateAsync(string transferId, CancellationToken ct)
@@ -213,11 +222,11 @@ namespace KoreNet.API.Services
                     RegulatoryComplianceCertificates = certificateSection
                 };
                 var path = await GenerateMt103PdfAsync(doc, transferId, now);
-                RegisterGenerated(transferId, path);
+                await RegisterGeneratedAsync(transferId, path);
             }
             finally
             {
-                _inProgress.TryRemove(transferId, out _);
+                await _cache.RemoveAsync(InProgressKey(transferId));
             }
         }
 

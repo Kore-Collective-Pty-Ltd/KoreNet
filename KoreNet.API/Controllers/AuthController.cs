@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -19,18 +20,23 @@ namespace KoreNet.API.Controllers
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
         private readonly ILogger<AuthController> _logger;
-        private static readonly Dictionary<string, ActivationTokenData> _activationTokens = new();
+        private readonly IDistributedCache _cache;
+
+        private static readonly DistributedCacheEntryOptions TokenTtlOptions =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(30) };
 
         public AuthController(
             IConfiguration configuration,
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
-            ILogger<AuthController> logger)
+            ILogger<AuthController> logger,
+            IDistributedCache cache)
         {
             _configuration = configuration;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
             _logger = logger;
+            _cache = cache;
         }
 
         /// <summary>
@@ -163,7 +169,7 @@ namespace KoreNet.API.Controllers
                 }
 
                 var tokenId = principal.FindFirst("jti")?.Value;
-                if (!string.IsNullOrEmpty(tokenId) && _activationTokens.TryGetValue(tokenId, out var existingToken) && existingToken.IsUsed)
+                if (!string.IsNullOrEmpty(tokenId) && await _cache.GetStringAsync($"auth:activation:used:{tokenId}") != null)
                 {
                     return BadRequest(new { success = false, error = "Token has already been used" });
                 }
@@ -242,7 +248,7 @@ namespace KoreNet.API.Controllers
                 }
 
                 var tokenId = principal.FindFirst("jti")?.Value;
-                if (!string.IsNullOrEmpty(tokenId) && _activationTokens.TryGetValue(tokenId, out var existingToken) && existingToken.IsUsed)
+                if (!string.IsNullOrEmpty(tokenId) && await _cache.GetStringAsync($"auth:activation:used:{tokenId}") != null)
                 {
                     return BadRequest(new { success = false, error = "Token has already been used" });
                 }
@@ -270,17 +276,7 @@ namespace KoreNet.API.Controllers
 
                 if (!string.IsNullOrEmpty(tokenId))
                 {
-                    _activationTokens[tokenId] = new ActivationTokenData
-                {
-                    TokenId = tokenId,
-                    UserId = userId,
-                    Email = email,
-                    Purpose = "activate_user",
-                    CreatedAt = DateTime.UtcNow,
-                    ExpiresAt = validatedToken.ValidTo,
-                    IsUsed = true,
-                    UsedAt = DateTime.UtcNow
-                };
+                    await _cache.SetStringAsync($"auth:activation:used:{tokenId}", "1", TokenTtlOptions);
                 }
 
                 _logger.LogInformation("Activation completed for {Email}", email);

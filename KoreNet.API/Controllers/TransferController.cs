@@ -3313,7 +3313,7 @@ namespace KoreNet.API.Controllers
                 var lloydsMd = await certificateService.GenerateLWDixonFormatCertificateAsync(
                     bondId, 2000000000m, "USD", beneficiaryName, bankName, accountNumber, routing, swift);
                 var cache = HttpContext.RequestServices.GetRequiredService<IVerificationCacheService>();
-                var meta = cache.GetMetaByBondId(bondId);
+                var meta = await cache.GetMetaByBondIdAsync(bondId);
                 string koreId = meta?.KoreId ?? _koreIdService.GenerateEntityKoreId();
                 var qr = meta?.QrDataUri;
 
@@ -3414,7 +3414,7 @@ namespace KoreNet.API.Controllers
                     issueDate, maturityDate, interestRate, governingLaw, presentment);
 
                 var cache = HttpContext.RequestServices.GetRequiredService<IVerificationCacheService>();
-                var meta = cache.GetMetaByBondId(bondId);
+                var meta = await cache.GetMetaByBondIdAsync(bondId);
                 string koreId = meta?.KoreId ?? _koreIdService.GenerateEntityKoreId();
                 var qr = meta?.QrDataUri;
 
