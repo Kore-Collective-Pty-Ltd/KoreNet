@@ -147,7 +147,7 @@ class NostroInfinityUpgrade:
                 "swift": "CITIUS33",
                 "currency": "USD",
                 "type": "NOSTRO",
-                "account": "10958274",
+                "account": "633180463858",
             },
             {
                 "bank": "HSBC Hong Kong",
