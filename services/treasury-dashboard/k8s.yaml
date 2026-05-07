@@ -44,14 +44,16 @@ metadata:
   name: treasury-dashboard
   namespace: default
   annotations:
-    kubernetes.io/ingress.class: nginx
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
 spec:
+  ingressClassName: nginx
   tls:
   - hosts:
     - treasury.korenet.cloud
-    secretName: treasury-dashboard-tls
+    secretName: wildcard-korenet-cloud-tls
   rules:
   - host: treasury.korenet.cloud
     http:
