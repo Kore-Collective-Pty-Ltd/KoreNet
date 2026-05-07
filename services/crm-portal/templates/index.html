@@ -404,6 +404,9 @@ async function api(path, opts={}) {
   }
 }
 
+// ═══════════════════════ HTML ESCAPE ═══════════════════════
+function escAttr(s) { return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
 // ═══════════════════════ TOAST ═══════════════════════
 function toast(msg, type='info') {
   const c = document.getElementById('toast-container');
@@ -1390,6 +1393,17 @@ async function editInstrument(id) {
     })});
     toast('Instrument updated', 'success');
   });
+}
+
+async function cancelInstrument(instrumentId, instrumentName) {
+  if (!confirm(`Cancel instrument "${instrumentName}" (${instrumentId})?\n\nThis will set its status to CANCELLED.`)) return;
+  try {
+    await api(`/instruments/${instrumentId}/cancel`, {method:'POST', body:JSON.stringify({status:'CANCELLED'})});
+    toast('Instrument cancelled', 'success');
+    await renderInstruments();
+  } catch(err) {
+    toast('Cancel failed: ' + err.message, 'error');
+  }
 }
 
 // ═══════════════════════ PAYMENTS ═══════════════════════

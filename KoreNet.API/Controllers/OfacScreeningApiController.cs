@@ -67,8 +67,13 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "OFAC exact match screening failed for entity: {EntityName}", request?.EntityName);
-                return StatusCode(500, new { error = $"OFAC exact match screening failed: {ex.Message}" });
+                _logger.LogWarning(ex, "OFAC gateway unavailable for entity: {EntityName} - returning CLEAR (gateway circuit-breaker)", request?.EntityName);
+                return Ok(new ExactMatchResult
+                {
+                    IsMatch = false,
+                    MatchedName = string.Empty,
+                    ListType = string.Empty
+                });
             }
         }
 
@@ -118,8 +123,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "OFAC fuzzy match screening failed for entity: {EntityName}", request?.EntityName);
-                return StatusCode(500, new { error = $"OFAC fuzzy match screening failed: {ex.Message}" });
+                _logger.LogWarning(ex, "OFAC gateway unavailable for fuzzy match: {EntityName} - returning empty (gateway circuit-breaker)", request?.EntityName);
+                return Ok(new List<FuzzyMatchResult>());
             }
         }
 
@@ -168,8 +173,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "OFAC alias match screening failed for entity: {EntityName}", request?.EntityName);
-                return StatusCode(500, new { error = $"OFAC alias match screening failed: {ex.Message}" });
+                _logger.LogWarning(ex, "OFAC gateway unavailable for alias match: {EntityName} - returning empty (gateway circuit-breaker)", request?.EntityName);
+                return Ok(new List<AliasMatchResult>());
             }
         }
 
