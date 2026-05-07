@@ -15,7 +15,7 @@ public class KoreNationIntegrationService : FabricIntegrationBase, IKoreNationIn
             "KoreNation",
             configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.cloud:443",
             configuration["ServiceBus:Endpoint"] ?? "korenet-servicebus.servicebus.windows.net",
-            configuration["Redis:ConnectionString"] ?? "redis:6379",
+            configuration["AzureRedis:ConnectionString"] ?? configuration["Redis:ConnectionString"],
             logger)
     {
         _httpClientFactory = httpClientFactory;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
@@ -181,7 +182,7 @@ public class BankingIntegrationService : IBankingIntegrationService
             MessageType = "MT103",
             UETR = uetr,
             SenderBIC = request.SWIFTCode,
-            ReceiverBIC = request.ReceiverBIC,
+            ReceiverBIC = request.BeneficiaryBank,
             Amount = request.Amount,
             Currency = request.Currency,
             ValueDate = DateTime.UtcNow.ToString("yyyyMMdd"),
@@ -255,9 +256,8 @@ public class BankingIntegrationService : IBankingIntegrationService
             AccountNumber = accountNumber,
             BankCode = bankCode,
             AvailableBalance = result.GetProperty("availableBalance").GetDecimal(),
-            CurrentBalance = result.GetProperty("currentBalance").GetDecimal(),
             Currency = result.GetProperty("currency").GetString() ?? "ZAR",
-            AsOfTimestamp = DateTime.UtcNow
+            CheckedTimestamp = DateTime.UtcNow
         };
     }
 

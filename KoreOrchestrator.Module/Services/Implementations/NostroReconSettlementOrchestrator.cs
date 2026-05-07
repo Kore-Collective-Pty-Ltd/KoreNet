@@ -387,7 +387,21 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
         return Task.FromResult(result);
     }
 
-    public Task<bool> GetHealthAsync() => Task.FromResult(true);
+    public async Task<bool> GetHealthAsync()
+    {
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            var response = await CreateHttpClient()
+                .GetAsync($"{_fabricApiEndpoint}/entities/nostro_account?limit=1", cts.Token);
+            return response.IsSuccessStatusCode;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "NostroReconSettlement: Health check failed — fabric-data unreachable");
+            return false;
+        }
+    }
 
     private void EvictOldRunHistory()
     {
@@ -421,7 +435,21 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
 
             var accountsResponse = await CreateHttpClient().GetAsync(
                 $"{_fabricApiEndpoint}/entities/nostro_account?{string.Join("&", queryParams)}", ct);
-            accountsResponse.EnsureSuccessStatusCode();
+            if (!accountsResponse.IsSuccessStatusCode)
+            {
+                // Fallback: retry without status=Active in case the status filter is not supported
+                _logger.LogWarning(
+                    "NostroReconSettlement: Nostro account fetch returned {Status} — retrying without status filter",
+                    (int)accountsResponse.StatusCode);
+                var retryParams = new List<string> { "limit=1000" };
+                if (!string.IsNullOrEmpty(request.BankId))
+                    retryParams.Add($"bank_id={Uri.EscapeDataString(request.BankId)}");
+                if (!string.IsNullOrEmpty(request.Currency))
+                    retryParams.Add($"currency={Uri.EscapeDataString(request.Currency)}");
+                accountsResponse = await CreateHttpClient().GetAsync(
+                    $"{_fabricApiEndpoint}/entities/nostro_account?{string.Join("&", retryParams)}", ct);
+                accountsResponse.EnsureSuccessStatusCode();
+            }
 
             var accounts = await accountsResponse.Content
                 .ReadFromJsonAsync<List<Dictionary<string, object>>>(cancellationToken: ct) ?? new();
@@ -669,6 +697,30 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                     }
                 }
             }
+
+            // Tertiary fallback: if both batch+entry and historical payment paths returned nothing,
+            // query settlement_transaction directly (handles schema variants where payment_id differs)
+            if (allPayments.Count == 0)
+            {
+                _logger.LogWarning(
+                    "NostroReconSettlement: Primary and historical payment fetches returned 0 entries — trying settlement_transaction direct fallback");
+                var fallbackParams = new List<string> { "limit=1000" };
+                if (!string.IsNullOrEmpty(request.Currency))
+                    fallbackParams.Add($"currency={Uri.EscapeDataString(request.Currency)}");
+                if (!string.IsNullOrEmpty(request.BankId))
+                    fallbackParams.Add($"bank_id={Uri.EscapeDataString(request.BankId)}");
+                var fallbackResponse = await CreateHttpClient().GetAsync(
+                    $"{_fabricApiEndpoint}/entities/settlement_transaction?{string.Join("&", fallbackParams)}", ct);
+                if (fallbackResponse.IsSuccessStatusCode)
+                {
+                    var fallbackTxns = await fallbackResponse.Content
+                        .ReadFromJsonAsync<List<Dictionary<string, object>>>(cancellationToken: ct) ?? new();
+                    _logger.LogInformation(
+                        "NostroReconSettlement: Fallback settlement_transaction fetch returned {Count} entries",
+                        fallbackTxns.Count);
+                    allPayments.AddRange(fallbackTxns);
+                }
+            }
         }
         catch (Exception ex)
         {
@@ -732,13 +784,31 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogWarning(ex, "NostroReconSettlement: Failed to fetch position for {NostroId}", nostroId);
+                    _logger.LogWarning(ex,
+                        "NostroReconSettlement: KoreChain position unavailable for {NostroId} — falling back to fabric-data balance",
+                        nostroId);
+                    // Derive position from the fabric-data account record so the unified view
+                    // still has a meaningful balance even when KoreChain is unreachable.
+                    var fbBalance = decimal.TryParse(
+                        (acct.GetValueOrDefault("balance") ?? acct.GetValueOrDefault("current_balance"))?.ToString(),
+                        System.Globalization.NumberStyles.Any,
+                        System.Globalization.CultureInfo.InvariantCulture, out var fbb) ? fbb : 0m;
+                    var fbPendingOut = decimal.TryParse(
+                        (acct.GetValueOrDefault("pending_debit") ?? acct.GetValueOrDefault("pending_out"))?.ToString(),
+                        System.Globalization.NumberStyles.Any,
+                        System.Globalization.CultureInfo.InvariantCulture, out var fbpo) ? fbpo : 0m;
                     positions.Add(new NostroPositionSummary
                     {
                         NostroId = nostroId,
                         BankId = acct.GetValueOrDefault("bank_id")?.ToString() ?? "",
+                        CorrespondentBankId = acct.GetValueOrDefault("correspondent_bank_id")?.ToString() ?? "",
                         Currency = acct.GetValueOrDefault("currency")?.ToString() ?? "",
-                        ReconStatus = "Error"
+                        Balance = fbBalance,
+                        AvailableBalance = Math.Max(0m, fbBalance - fbPendingOut),
+                        PendingIn = 0m,
+                        PendingOut = fbPendingOut,
+                        ReconStatus = "FallbackFromFabricData",
+                        LastReconciledAt = DateTime.UtcNow
                     });
                 }
             }

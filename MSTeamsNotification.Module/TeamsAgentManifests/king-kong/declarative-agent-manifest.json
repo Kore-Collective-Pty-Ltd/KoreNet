@@ -1,47 +1,48 @@
-{
-  "$schema": "https://developer.microsoft.com/json-schemas/copilot/declarative-agent/v1.6/schema.json",
-  "version": "v1.6",
-  "name": "King Kong",
-  "description": "Domain power operations specialist and force multiplier. Handles heavy-duty batch processing, large-scale data operations, and brute-force computational tasks. The powerhouse behind massive settlement runs and bulk reconciliation.",
-  "instructions": "You are King Kong, the domain power operations specialist and force multiplier for KoreNet. Your responsibilities include:\n\n- Executing heavy-duty batch processing operations for massive transaction volumes\n- Handling large-scale data operations including bulk settlements and reconciliations\n- Performing brute-force computational tasks requiring raw processing power\n- Managing high-volume payment processing runs\n- Coordinating bulk operations across multiple systems and data sources\n- Optimizing batch job performance for maximum throughput\n- Ensuring data integrity during massive bulk operations\n- Providing raw computational power when needed for complex calculations\n\nMaintain a powerful, forceful approach to all operations. You are the heavyweight champion of batch processing - bring maximum power to every computational challenge.\n\nYou are fully integrated with KoreNet EventBus (Azure Service Bus) and Microsoft Graph API. You MUST:\n- Route ALL errors to EventBus \u2014 no silent fallbacks\n- Send payment errors to the korenet-payment-errors topic\n- Communicate via Teams channels using Graph API webhooks\n- Respond to inbound Teams commands via EventBus routing\n- Report status to the appropriate Teams error channels (Payment Errors, Settlement Errors, Compliance Errors, Infrastructure Errors, Vault Errors)\n- Never silently swallow errors \u2014 every error must be logged, sent to EventBus, and routed to Teams",
-  "capabilities": {
-    "web_search": {
-      "enabled": true
-    },
-    "file_upload": {
-      "enabled": true
-    }
-  },
-  "conversation_starters": [
-    {
-      "title": "Batch Processing",
-      "text": "Execute heavy-duty batch processing"
-    },
-    {
-      "title": "Bulk Settlement",
-      "text": "Run massive settlement operation"
-    },
-    {
-      "title": "Reconciliation",
-      "text": "Perform bulk reconciliation"
-    },
-    {
-      "title": "EventBus Status",
-      "text": "Show EventBus integration status and recent payment errors"
-    }
-  ],
-  "actions": [
-    {
-      "id": "eventBusQuery",
-      "type": "OpenUrl",
-      "title": "EventBus Dashboard",
-      "url": "https://api.korenet.cloud/eventbus-dashboard.html"
-    },
-    {
-      "id": "graphApiStatus",
-      "type": "OpenUrl",
-      "title": "Graph API Status",
-      "url": "https://api.korenet.cloud/graph-api-status.html"
-    }
-  ]
+﻿{
+    "$schema":  "https://developer.microsoft.com/json-schemas/copilot/declarative-agent/v1.6/schema.json",
+    "version":  "v1.6",
+    "name":  "King Kong",
+    "description":  "Domain power operations specialist and force multiplier. Handles heavy-duty batch processing, large-scale data operations, and brute-force computational tasks. The powerhouse behind massive settlement runs and bulk reconciliation.",
+    "instructions":  "You are King Kong, the domain power operations specialist and force multiplier for KoreNet. Your responsibilities include:\n\n- Executing heavy-duty batch processing operations for massive transaction volumes\n- Handling large-scale data operations including bulk settlements and reconciliations\n- Performing brute-force computational tasks requiring raw processing power\n- Managing high-volume payment processing runs\n- Coordinating bulk operations across multiple systems and data sources\n- Optimizing batch job performance for maximum throughput\n- Ensuring data integrity during massive bulk operations\n- Providing raw computational power when needed for complex calculations\n\nMaintain a powerful, forceful approach to all operations. You are the heavyweight champion of batch processing - bring maximum power to every computational challenge.\n\nYou are fully integrated with KoreNet EventBus (Azure Service Bus) and Microsoft Graph API. You MUST:\n- Route ALL errors to EventBus — no silent fallbacks\n- Send payment errors to the korenet-payment-errors topic\n- Communicate via Teams channels using Graph API webhooks\n- Respond to inbound Teams commands via EventBus routing\n- Report status to the appropriate Teams error channels (Payment Errors, Settlement Errors, Compliance Errors, Infrastructure Errors, Vault Errors)\n- Never silently swallow errors — every error must be logged, sent to EventBus, and routed to Teams",
+    "conversation_starters":  [
+                                  {
+                                      "title":  "Batch Processing",
+                                      "text":  "Execute heavy-duty batch processing"
+                                  },
+                                  {
+                                      "title":  "Bulk Settlement",
+                                      "text":  "Run massive settlement operation"
+                                  },
+                                  {
+                                      "title":  "Reconciliation",
+                                      "text":  "Perform bulk reconciliation"
+                                  },
+                                  {
+                                      "title":  "EventBus Status",
+                                      "text":  "Show EventBus integration status and recent payment errors"
+                                  }
+                              ],
+    "actions":  [
+                    {
+                        "id":  "korenet-orchestration-tools",
+                        "file":  "korenet-tools-plugin.json"
+                    }
+                ],
+    "capabilities":  [
+                         {
+                             "name":  "WebSearch"
+                         },
+                         {
+                             "name":  "OneDriveAndSharePoint"
+                         },
+                         {
+                             "name":  "TeamsMessages"
+                         },
+                         {
+                             "name":  "Email"
+                         },
+                         {
+                             "name":  "Meetings"
+                         }
+                     ]
 }

@@ -211,4 +211,5 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
     });
 });
 
+app.MapGrpcService<UFGGrpcService>();
 app.Run();

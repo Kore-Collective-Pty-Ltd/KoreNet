@@ -30,16 +30,44 @@ def login():
                       json={"username":"admin","password":"korenet-admin"})
     r.raise_for_status()
     tok = r.json()["access_token"]
-    print(f"[AUTH] token acquired (len={len(tok)})")
+    print(f"[AUTH] FastAPI token acquired (len={len(tok)})")
+    return tok
+
+def login_net():
+    """Acquire .NET API token for /sovereign/... endpoints."""
+    r = requests.post(f"{BASE}/api/Auth/login",
+                      json={"email": os.getenv("KORENET_NET_AUTH_EMAIL", "bryan@korenet.cloud"),
+                            "password": os.getenv("KORENET_NET_AUTH_PASSWORD", "KoreOne2024!")})
+    r.raise_for_status()
+    tok = r.json()["token"]
+    print(f"[AUTH] .NET token acquired (len={len(tok)})")
     return tok
 
 TOKEN = login()
 H = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
 
+NET_TOKEN = login_net()
+H_NET = {"Authorization": f"Bearer {NET_TOKEN}", "Content-Type": "application/json"}
+
 def call(method, path, **kw):
     url = BASE + path
     fn  = getattr(requests, method)
     r   = fn(url, headers=H, **kw)
+    try:
+        body = r.json()
+    except Exception:
+        body = {"raw": r.text[:500]}
+    status = "OK" if r.ok else f"ERR {r.status_code}"
+    print(f"  [{status}] {method.upper()} {path}")
+    if not r.ok:
+        print(f"         body: {json.dumps(body)[:300]}")
+    return body, r.ok
+
+def call_net(method, path, **kw):
+    """Variant using .NET API token — for /sovereign/... endpoints."""
+    url = BASE + path
+    fn  = getattr(requests, method)
+    r   = fn(url, headers=H_NET, **kw)
     try:
         body = r.json()
     except Exception:
@@ -199,7 +227,7 @@ sovereign_steps = [
 ]
 for path, label in sovereign_steps:
     print(f"  → {label}")
-    res, ok = call("post", path)
+    res, ok = call_net("post", path)
     if ok:
         summary = (res.get("status") or res.get("message") or res.get("result") or str(res)[:120])
         print(f"    result: {summary}")
@@ -214,14 +242,18 @@ auto_fail = 0
 
 for idx, p in enumerate(payments_list):
     payload = {k: v for k, v in p.items() if not k.startswith("_")}
-    res, ok = call("post", "/api/v1/autonomous/execute", json=payload)
-    if ok:
-        auto_ok += 1
-        exec_id = (res.get("execution_id") or res.get("id") or res.get("kore_id") or "")
-        stage   = (res.get("stage") or res.get("status") or "")
-        print(f"    [{idx+1}/{len(payments_list)}] {payload['reference'][:50]} → exec_id={exec_id} stage={stage}")
-    else:
+    try:
+        res, ok = call("post", "/api/v1/autonomous/execute", json=payload, timeout=30)
+        if ok:
+            auto_ok += 1
+            exec_id = (res.get("execution_id") or res.get("id") or res.get("kore_id") or "")
+            stage   = (res.get("stage") or res.get("status") or "")
+            print(f"    [{idx+1}/{len(payments_list)}] {payload['reference'][:50]} → exec_id={exec_id} stage={stage}")
+        else:
+            auto_fail += 1
+    except Exception as e:
         auto_fail += 1
+        print(f"    [{idx+1}/{len(payments_list)}] TIMEOUT/ERR: {e!s:.120}")
     time.sleep(0.08)
 
 print(f"\n  Autonomous: {auto_ok} OK / {auto_fail} FAIL")

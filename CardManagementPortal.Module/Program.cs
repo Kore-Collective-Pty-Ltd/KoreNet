@@ -339,6 +339,7 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
+app.UseMiddleware<CardManagementPortal.Module.Middleware.SecurityHeadersMiddleware>();
 app.UseCors("CardPortalPolicy");
 
 // URL rewriting for clean URLs - must run before static files

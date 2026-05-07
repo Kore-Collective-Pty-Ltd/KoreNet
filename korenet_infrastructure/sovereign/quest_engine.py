@@ -124,7 +124,6 @@ SOVEREIGN_TECHNOLOGY_NODES = [
 
 
 def _lick_sign(payload: Dict[str, Any]) -> str:
-def _lick_sign(payload: Dict[str, Any]) -> str:
     import hmac as _hmac
     key = (
         os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
