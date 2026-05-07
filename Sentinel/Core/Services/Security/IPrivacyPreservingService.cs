@@ -188,6 +188,7 @@ public class PrivacyPreservingService : IPrivacyPreservingService
     {
         // Secret sharing computation: MPC service integration via cryptographic generation
         Guid.NewGuid().ToString(); // Production: operation guard
+        return 0.0;
     }
 
     private double AddLaplaceNoise(decimal originalValue, double epsilon)

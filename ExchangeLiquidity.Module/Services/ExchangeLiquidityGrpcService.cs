@@ -20,299 +20,429 @@ public class ExchangeLiquidityGrpcService : Protos.ExchangeLiquidityService.Exch
     public override async Task<GetKrakenBalanceResponse> GetKrakenBalance(
         GetKrakenBalanceRequest request, ServerCallContext context)
     {
-        var result = await _service.GetKrakenBalanceAsync(request.Asset, context.CancellationToken);
-        return new GetKrakenBalanceResponse
+        try
         {
-            Success = result.Success,
-            Asset = result.Asset,
-            AvailableBalance = result.AvailableBalance.ToString(),
-            LockedBalance = result.LockedBalance.ToString(),
-            TotalBalance = result.TotalBalance.ToString(),
-            Timestamp = result.Timestamp.Ticks,
-            ErrorMessage = result.ErrorMessage ?? ""
-        };
+
+            var result = await _service.GetKrakenBalanceAsync(request.Asset, context.CancellationToken);
+            return new GetKrakenBalanceResponse
+            {
+                Success = result.Success,
+                Asset = result.Asset,
+                AvailableBalance = result.AvailableBalance.ToString(),
+                LockedBalance = result.LockedBalance.ToString(),
+                TotalBalance = result.TotalBalance.ToString(),
+                Timestamp = result.Timestamp.Ticks,
+                ErrorMessage = result.ErrorMessage ?? ""
+            };
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "GetKrakenBalance failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"GetKrakenBalance failed: {ex.Message}"));
+        }
     }
 
     public override async Task<WithdrawFromKrakenResponse> WithdrawFromKraken(
         WithdrawFromKrakenRequest request, ServerCallContext context)
     {
-        var result = await _service.WithdrawFromKrakenAsync(
-            new Services.WithdrawRequest(
-                request.Asset, decimal.Parse(request.Amount),
-                request.DestinationAddress, request.Network,
-                request.LickSignature, request.LickTimestamp),
-            context.CancellationToken);
-
-        return new WithdrawFromKrakenResponse
+        try
         {
-            Success = result.Success,
-            WithdrawalId = result.WithdrawalId ?? "",
-            TxHash = result.TxHash ?? "",
-            AmountWithdrawn = result.AmountWithdrawn.ToString(),
-            Fee = result.Fee.ToString(),
-            Status = result.Status,
-            ErrorMessage = result.ErrorMessage ?? ""
-        };
+
+            var result = await _service.WithdrawFromKrakenAsync(
+                new Services.WithdrawRequest(
+                    request.Asset, decimal.Parse(request.Amount),
+                    request.DestinationAddress, request.Network,
+                    request.LickSignature, request.LickTimestamp),
+                context.CancellationToken);
+
+            return new WithdrawFromKrakenResponse
+            {
+                Success = result.Success,
+                WithdrawalId = result.WithdrawalId ?? "",
+                TxHash = result.TxHash ?? "",
+                AmountWithdrawn = result.AmountWithdrawn.ToString(),
+                Fee = result.Fee.ToString(),
+                Status = result.Status,
+                ErrorMessage = result.ErrorMessage ?? ""
+            };
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "WithdrawFromKraken failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"WithdrawFromKraken failed: {ex.Message}"));
+        }
     }
 
     public override async Task<GetKrakenLedgerResponse> GetKrakenLedger(
         GetKrakenLedgerRequest request, ServerCallContext context)
     {
-        var result = await _service.GetKrakenLedgerAsync(
-            request.Asset, request.LedgerType, request.Limit, context.CancellationToken);
-
-        var response = new GetKrakenLedgerResponse
+        try
         {
-            Success = result.Success,
-            TotalCount = result.TotalCount,
-            ErrorMessage = result.ErrorMessage ?? ""
-        };
 
-        foreach (var entry in result.Entries)
-        {
-            response.Entries.Add(new KrakenLedgerEntry
+            var result = await _service.GetKrakenLedgerAsync(
+                request.Asset, request.LedgerType, request.Limit, context.CancellationToken);
+
+            var response = new GetKrakenLedgerResponse
             {
-                EntryId = entry.EntryId,
-                Asset = entry.Asset,
-                Amount = entry.Amount.ToString(),
-                Fee = entry.Fee.ToString(),
-                Balance = entry.Balance.ToString(),
-                EntryType = entry.EntryType,
-                Timestamp = entry.Timestamp.Ticks
-            });
-        }
+                Success = result.Success,
+                TotalCount = result.TotalCount,
+                ErrorMessage = result.ErrorMessage ?? ""
+            };
 
-        return response;
+            foreach (var entry in result.Entries)
+            {
+                response.Entries.Add(new KrakenLedgerEntry
+                {
+                    EntryId = entry.EntryId,
+                    Asset = entry.Asset,
+                    Amount = entry.Amount.ToString(),
+                    Fee = entry.Fee.ToString(),
+                    Balance = entry.Balance.ToString(),
+                    EntryType = entry.EntryType,
+                    Timestamp = entry.Timestamp.Ticks
+                });
+            }
+
+            return response;
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "GetKrakenLedger failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"GetKrakenLedger failed: {ex.Message}"));
+        }
     }
 
     public override async Task<GetBybitBalanceResponse> GetBybitBalance(
         GetBybitBalanceRequest request, ServerCallContext context)
     {
-        var result = await _service.GetBybitBalanceAsync(request.Coin, request.AccountType, context.CancellationToken);
-        return new GetBybitBalanceResponse
+        try
         {
-            Success = result.Success,
-            Coin = result.Asset,
-            AvailableBalance = result.AvailableBalance.ToString(),
-            WalletBalance = result.TotalBalance.ToString(),
-            UnrealizedPnl = "0",
-            Timestamp = result.Timestamp.Ticks,
-            ErrorMessage = result.ErrorMessage ?? ""
-        };
+
+            var result = await _service.GetBybitBalanceAsync(request.Coin, request.AccountType, context.CancellationToken);
+            return new GetBybitBalanceResponse
+            {
+                Success = result.Success,
+                Coin = result.Asset,
+                AvailableBalance = result.AvailableBalance.ToString(),
+                WalletBalance = result.TotalBalance.ToString(),
+                UnrealizedPnl = "0",
+                Timestamp = result.Timestamp.Ticks,
+                ErrorMessage = result.ErrorMessage ?? ""
+            };
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "GetBybitBalance failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"GetBybitBalance failed: {ex.Message}"));
+        }
     }
 
     public override async Task<PlaceBybitOrderResponse> PlaceBybitOrder(
         PlaceBybitOrderRequest request, ServerCallContext context)
     {
-        var result = await _service.PlaceBybitOrderAsync(
-            new Services.PlaceOrderRequest(
-                request.Symbol, request.Side, request.OrderType,
-                decimal.Parse(request.Quantity),
-                string.IsNullOrEmpty(request.Price) ? 0 : decimal.Parse(request.Price),
-                request.TimeInForce, request.LickSignature, request.LickTimestamp),
-            context.CancellationToken);
-
-        return new PlaceBybitOrderResponse
+        try
         {
-            Success = result.Success,
-            OrderId = result.OrderId ?? "",
-            OrderLinkId = result.OrderLinkId ?? "",
-            Status = result.Status,
-            FilledQuantity = result.FilledQuantity.ToString(),
-            AveragePrice = result.AveragePrice.ToString(),
-            ErrorMessage = result.ErrorMessage ?? ""
-        };
+
+            var result = await _service.PlaceBybitOrderAsync(
+                new Services.PlaceOrderRequest(
+                    request.Symbol, request.Side, request.OrderType,
+                    decimal.Parse(request.Quantity),
+                    string.IsNullOrEmpty(request.Price) ? 0 : decimal.Parse(request.Price),
+                    request.TimeInForce, request.LickSignature, request.LickTimestamp),
+                context.CancellationToken);
+
+            return new PlaceBybitOrderResponse
+            {
+                Success = result.Success,
+                OrderId = result.OrderId ?? "",
+                OrderLinkId = result.OrderLinkId ?? "",
+                Status = result.Status,
+                FilledQuantity = result.FilledQuantity.ToString(),
+                AveragePrice = result.AveragePrice.ToString(),
+                ErrorMessage = result.ErrorMessage ?? ""
+            };
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "PlaceBybitOrder failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"PlaceBybitOrder failed: {ex.Message}"));
+        }
     }
 
     public override async Task<GetBybitOrderStatusResponse> GetBybitOrderStatus(
         GetBybitOrderStatusRequest request, ServerCallContext context)
     {
-        var result = await _service.GetBybitOrderStatusAsync(
-            request.OrderId, request.Symbol, context.CancellationToken);
-
-        return new GetBybitOrderStatusResponse
+        try
         {
-            Success = result.Success,
-            OrderId = result.OrderId ?? "",
-            Status = result.Status,
-            FilledQuantity = result.FilledQuantity.ToString(),
-            RemainingQuantity = result.RemainingQuantity.ToString(),
-            AveragePrice = result.AveragePrice.ToString(),
-            UpdatedAt = result.UpdatedAt.Ticks,
-            ErrorMessage = result.ErrorMessage ?? ""
-        };
+
+            var result = await _service.GetBybitOrderStatusAsync(
+                request.OrderId, request.Symbol, context.CancellationToken);
+
+            return new GetBybitOrderStatusResponse
+            {
+                Success = result.Success,
+                OrderId = result.OrderId ?? "",
+                Status = result.Status,
+                FilledQuantity = result.FilledQuantity.ToString(),
+                RemainingQuantity = result.RemainingQuantity.ToString(),
+                AveragePrice = result.AveragePrice.ToString(),
+                UpdatedAt = result.UpdatedAt.Ticks,
+                ErrorMessage = result.ErrorMessage ?? ""
+            };
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "GetBybitOrderStatus failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"GetBybitOrderStatus failed: {ex.Message}"));
+        }
     }
 
     public override async Task<Protos.TokenizeLiquidityResponse> TokenizeLiquidity(
         Protos.TokenizeLiquidityRequest request, ServerCallContext context)
     {
-        var result = await _service.TokenizeLiquidityAsync(
-            new Services.TokenizeLiquidityRequest(
-                request.SourceAsset, decimal.Parse(request.Amount),
-                request.TokenName, request.VaultId,
-                request.LickSignature, request.LickTimestamp),
-            context.CancellationToken);
-
-        return new Protos.TokenizeLiquidityResponse
+        try
         {
-            Success = result.Success,
-            TokenId = result.TokenId ?? "",
-            TokenAddress = result.TokenAddress ?? "",
-            AmountTokenized = result.AmountTokenized.ToString(),
-            TxHash = result.TxHash ?? "",
-            ErrorMessage = result.ErrorMessage ?? ""
-        };
+
+            var result = await _service.TokenizeLiquidityAsync(
+                new Services.TokenizeLiquidityRequest(
+                    request.SourceAsset, decimal.Parse(request.Amount),
+                    request.TokenName, request.VaultId,
+                    request.LickSignature, request.LickTimestamp),
+                context.CancellationToken);
+
+            return new Protos.TokenizeLiquidityResponse
+            {
+                Success = result.Success,
+                TokenId = result.TokenId ?? "",
+                TokenAddress = result.TokenAddress ?? "",
+                AmountTokenized = result.AmountTokenized.ToString(),
+                TxHash = result.TxHash ?? "",
+                ErrorMessage = result.ErrorMessage ?? ""
+            };
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "TokenizeLiquidity failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"TokenizeLiquidity failed: {ex.Message}"));
+        }
     }
 
     public override async Task<SwapTokenizedLiquidityResponse> SwapTokenizedLiquidity(
         SwapTokenizedLiquidityRequest request, ServerCallContext context)
     {
-        var result = await _service.SwapTokenizedLiquidityAsync(
-            new Services.SwapTokenizedRequest(
-                request.SourceTokenId, request.SourceAsset, request.TargetAsset,
-                decimal.Parse(request.Amount),
-                decimal.Parse(request.SlippageTolerance),
-                request.LickSignature, request.LickTimestamp),
-            context.CancellationToken);
-
-        return new SwapTokenizedLiquidityResponse
+        try
         {
-            Success = result.Success,
-            SwapId = result.SwapId ?? "",
-            AmountIn = result.AmountIn.ToString(),
-            AmountOut = result.AmountOut.ToString(),
-            EffectiveRate = result.EffectiveRate.ToString(),
-            TxHash = result.TxHash ?? "",
-            ErrorMessage = result.ErrorMessage ?? ""
-        };
+
+            var result = await _service.SwapTokenizedLiquidityAsync(
+                new Services.SwapTokenizedRequest(
+                    request.SourceTokenId, request.SourceAsset, request.TargetAsset,
+                    decimal.Parse(request.Amount),
+                    decimal.Parse(request.SlippageTolerance),
+                    request.LickSignature, request.LickTimestamp),
+                context.CancellationToken);
+
+            return new SwapTokenizedLiquidityResponse
+            {
+                Success = result.Success,
+                SwapId = result.SwapId ?? "",
+                AmountIn = result.AmountIn.ToString(),
+                AmountOut = result.AmountOut.ToString(),
+                EffectiveRate = result.EffectiveRate.ToString(),
+                TxHash = result.TxHash ?? "",
+                ErrorMessage = result.ErrorMessage ?? ""
+            };
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "SwapTokenizedLiquidity failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"SwapTokenizedLiquidity failed: {ex.Message}"));
+        }
     }
 
     public override async Task<ConvertTokenizedWalletResponse> ConvertTokenizedWallet(
         ConvertTokenizedWalletRequest request, ServerCallContext context)
     {
-        var result = await _service.ConvertTokenizedWalletAsync(
-            new Services.ConvertWalletRequest(
-                request.WalletId, request.SourceCoin, request.TargetCoin,
-                decimal.Parse(request.Amount),
-                request.LickSignature, request.LickTimestamp),
-            context.CancellationToken);
-
-        return new ConvertTokenizedWalletResponse
+        try
         {
-            Success = result.Success,
-            ConversionId = result.ConversionId ?? "",
-            AmountConverted = result.AmountConverted.ToString(),
-            TargetAmount = result.TargetAmount.ToString(),
-            EffectiveRate = result.EffectiveRate.ToString(),
-            TxHash = result.TxHash ?? "",
-            ErrorMessage = result.ErrorMessage ?? ""
-        };
+
+            var result = await _service.ConvertTokenizedWalletAsync(
+                new Services.ConvertWalletRequest(
+                    request.WalletId, request.SourceCoin, request.TargetCoin,
+                    decimal.Parse(request.Amount),
+                    request.LickSignature, request.LickTimestamp),
+                context.CancellationToken);
+
+            return new ConvertTokenizedWalletResponse
+            {
+                Success = result.Success,
+                ConversionId = result.ConversionId ?? "",
+                AmountConverted = result.AmountConverted.ToString(),
+                TargetAmount = result.TargetAmount.ToString(),
+                EffectiveRate = result.EffectiveRate.ToString(),
+                TxHash = result.TxHash ?? "",
+                ErrorMessage = result.ErrorMessage ?? ""
+            };
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "ConvertTokenizedWallet failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"ConvertTokenizedWallet failed: {ex.Message}"));
+        }
     }
 
     public override async Task<FulfillUsdtOrderResponse> FulfillUsdtOrder(
         FulfillUsdtOrderRequest request, ServerCallContext context)
     {
-        var result = await _service.FulfillUsdtOrderAsync(
-            new Services.FulfillUsdtRequest(
-                request.OrderId, decimal.Parse(request.Amount),
-                request.DestinationAddress, request.Network,
-                request.SourceExchange, request.LickSignature, request.LickTimestamp),
-            context.CancellationToken);
-
-        return new FulfillUsdtOrderResponse
+        try
         {
-            Success = result.Success,
-            FulfillmentId = result.FulfillmentId ?? "",
-            AmountFulfilled = result.AmountFulfilled.ToString(),
-            TxHash = result.TxHash ?? "",
-            SourceExchange = result.SourceExchange,
-            Fee = result.Fee.ToString(),
-            Status = result.Status,
-            ErrorMessage = result.ErrorMessage ?? ""
-        };
+
+            var result = await _service.FulfillUsdtOrderAsync(
+                new Services.FulfillUsdtRequest(
+                    request.OrderId, decimal.Parse(request.Amount),
+                    request.DestinationAddress, request.Network,
+                    request.SourceExchange, request.LickSignature, request.LickTimestamp),
+                context.CancellationToken);
+
+            return new FulfillUsdtOrderResponse
+            {
+                Success = result.Success,
+                FulfillmentId = result.FulfillmentId ?? "",
+                AmountFulfilled = result.AmountFulfilled.ToString(),
+                TxHash = result.TxHash ?? "",
+                SourceExchange = result.SourceExchange,
+                Fee = result.Fee.ToString(),
+                Status = result.Status,
+                ErrorMessage = result.ErrorMessage ?? ""
+            };
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "FulfillUsdtOrder failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"FulfillUsdtOrder failed: {ex.Message}"));
+        }
     }
 
     public override async Task<FulfillBtcOrderResponse> FulfillBtcOrder(
         FulfillBtcOrderRequest request, ServerCallContext context)
     {
-        var result = await _service.FulfillBtcOrderAsync(
-            new Services.FulfillBtcRequest(
-                request.OrderId, decimal.Parse(request.Amount),
-                request.DestinationAddress, request.SourceExchange,
-                request.Priority, request.LickSignature, request.LickTimestamp),
-            context.CancellationToken);
-
-        return new FulfillBtcOrderResponse
+        try
         {
-            Success = result.Success,
-            FulfillmentId = result.FulfillmentId ?? "",
-            AmountFulfilled = result.AmountFulfilled.ToString(),
-            TxHash = result.TxHash ?? "",
-            SourceExchange = result.SourceExchange,
-            Fee = result.Fee.ToString(),
-            ConfirmationsRequired = result.ConfirmationsRequired?.ToString() ?? "6",
-            Status = result.Status,
-            ErrorMessage = result.ErrorMessage ?? ""
-        };
+
+            var result = await _service.FulfillBtcOrderAsync(
+                new Services.FulfillBtcRequest(
+                    request.OrderId, decimal.Parse(request.Amount),
+                    request.DestinationAddress, request.SourceExchange,
+                    request.Priority, request.LickSignature, request.LickTimestamp),
+                context.CancellationToken);
+
+            return new FulfillBtcOrderResponse
+            {
+                Success = result.Success,
+                FulfillmentId = result.FulfillmentId ?? "",
+                AmountFulfilled = result.AmountFulfilled.ToString(),
+                TxHash = result.TxHash ?? "",
+                SourceExchange = result.SourceExchange,
+                Fee = result.Fee.ToString(),
+                ConfirmationsRequired = result.ConfirmationsRequired?.ToString() ?? "6",
+                Status = result.Status,
+                ErrorMessage = result.ErrorMessage ?? ""
+            };
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "FulfillBtcOrder failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"FulfillBtcOrder failed: {ex.Message}"));
+        }
     }
 
     public override async Task<GetExchangeRatesResponse> GetExchangeRates(
         GetExchangeRatesRequest request, ServerCallContext context)
     {
-        var result = await _service.GetExchangeRatesAsync(
-            request.BaseAsset, request.QuoteAsset,
-            request.Exchanges.ToList(), context.CancellationToken);
-
-        var response = new GetExchangeRatesResponse
+        try
         {
-            Success = result.Success,
-            BestBid = result.BestBid.ToString(),
-            BestAsk = result.BestAsk.ToString(),
-            BestExchange = result.BestExchange,
-            Timestamp = result.Timestamp.Ticks
-        };
 
-        foreach (var rate in result.Rates)
-        {
-            response.Rates.Add(new Protos.ExchangeRate
+            var result = await _service.GetExchangeRatesAsync(
+                request.BaseAsset, request.QuoteAsset,
+                request.Exchanges.ToList(), context.CancellationToken);
+
+            var response = new GetExchangeRatesResponse
             {
-                Exchange = rate.Exchange,
-                Bid = rate.Bid.ToString(),
-                Ask = rate.Ask.ToString(),
-                Last = rate.Last.ToString(),
-                Volume24H = rate.Volume24h.ToString(),
-                Timestamp = rate.Timestamp.Ticks
-            });
-        }
+                Success = result.Success,
+                BestBid = result.BestBid.ToString(),
+                BestAsk = result.BestAsk.ToString(),
+                BestExchange = result.BestExchange,
+                Timestamp = result.Timestamp.Ticks
+            };
 
-        return response;
+            foreach (var rate in result.Rates)
+            {
+                response.Rates.Add(new Protos.ExchangeRate
+                {
+                    Exchange = rate.Exchange,
+                    Bid = rate.Bid.ToString(),
+                    Ask = rate.Ask.ToString(),
+                    Last = rate.Last.ToString(),
+                    Volume24H = rate.Volume24h.ToString(),
+                    Timestamp = rate.Timestamp.Ticks
+                });
+            }
+
+            return response;
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "GetExchangeRates failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"GetExchangeRates failed: {ex.Message}"));
+        }
     }
 
     public override async Task<GetLiquidityStatusResponse> GetLiquidityStatus(
         GetLiquidityStatusRequest request, ServerCallContext context)
     {
-        var result = await _service.GetLiquidityStatusAsync(request.Asset, context.CancellationToken);
-
-        var response = new GetLiquidityStatusResponse
+        try
         {
-            Success = result.Success,
-            Asset = result.Asset,
-            TotalAvailable = result.TotalAvailable.ToString(),
-            TokenizedLiquidity = result.TokenizedLiquidity.ToString(),
-            Timestamp = result.Timestamp.Ticks
-        };
 
-        foreach (var bal in result.ExchangeBalances)
-        {
-            response.ExchangeBalances.Add(new Protos.ExchangeBalance
+            var result = await _service.GetLiquidityStatusAsync(request.Asset, context.CancellationToken);
+
+            var response = new GetLiquidityStatusResponse
             {
-                Exchange = bal.Exchange,
-                Available = bal.Available.ToString(),
-                Locked = bal.Locked.ToString()
-            });
-        }
+                Success = result.Success,
+                Asset = result.Asset,
+                TotalAvailable = result.TotalAvailable.ToString(),
+                TokenizedLiquidity = result.TokenizedLiquidity.ToString(),
+                Timestamp = result.Timestamp.Ticks
+            };
 
-        return response;
+            foreach (var bal in result.ExchangeBalances)
+            {
+                response.ExchangeBalances.Add(new Protos.ExchangeBalance
+                {
+                    Exchange = bal.Exchange,
+                    Available = bal.Available.ToString(),
+                    Locked = bal.Locked.ToString()
+                });
+            }
+
+            return response;
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "GetLiquidityStatus failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"GetLiquidityStatus failed: {ex.Message}"));
+        }
     }
 
     public override Task<HealthResponse> GetHealthStatus(HealthRequest request, ServerCallContext context)

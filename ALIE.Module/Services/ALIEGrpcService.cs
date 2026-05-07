@@ -40,179 +40,259 @@ public sealed class ALIEGrpcService : ALIEGrpc.ALIEGrpcBase
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)
     {
-        var health = await _alie.GetHealthAsync(context.CancellationToken);
-        return new HealthResponse
+        try
         {
-            IsHealthy = health.IsHealthy,
-            Version = health.Version,
-            Module = health.Module,
-            Timestamp = health.Timestamp.ToString("O"),
-            ActiveSignals = health.ActiveSignals,
-            ActiveForecasts = health.ActiveForecasts,
-            ActiveInterventions = health.ActiveInterventions,
-            ActiveStrategies = health.ActiveStrategies,
-            MonitoredAssets = health.MonitoredAssets,
-            MonitoredRails = health.MonitoredRails
-        };
+
+            var health = await _alie.GetHealthAsync(context.CancellationToken);
+            return new HealthResponse
+            {
+                IsHealthy = health.IsHealthy,
+                Version = health.Version,
+                Module = health.Module,
+                Timestamp = health.Timestamp.ToString("O"),
+                ActiveSignals = health.ActiveSignals,
+                ActiveForecasts = health.ActiveForecasts,
+                ActiveInterventions = health.ActiveInterventions,
+                ActiveStrategies = health.ActiveStrategies,
+                MonitoredAssets = health.MonitoredAssets,
+                MonitoredRails = health.MonitoredRails
+            };
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "GetHealth failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"GetHealth failed: {ex.Message}"));
+        }
     }
 
     public override async Task<SystemIndexResponse> GetSystemIndex(SystemIndexRequest request, ServerCallContext context)
     {
-        var index = await _alie.GetSystemIndexAsync(context.CancellationToken);
-        var response = new SystemIndexResponse
+        try
         {
-            IndexId = index.IndexId,
-            GlobalLiquidityScore = (double)index.GlobalLiquidityScore,
-            SystemicRiskIndex = (double)index.SystemicRiskIndex,
-            CongestionIndex = (double)index.CongestionIndex,
-            StabilityIndex = (double)index.StabilityIndex,
-            TotalAssetsMonitored = index.TotalAssetsMonitored,
-            AssetsAtRisk = index.AssetsAtRisk,
-            ActiveInterventions = index.ActiveInterventions
-        };
-        foreach (var kv in index.RegionalIndices)
-            response.RegionalIndices[kv.Key] = (double)kv.Value;
-        return response;
+
+            var index = await _alie.GetSystemIndexAsync(context.CancellationToken);
+            var response = new SystemIndexResponse
+            {
+                IndexId = index.IndexId,
+                GlobalLiquidityScore = (double)index.GlobalLiquidityScore,
+                SystemicRiskIndex = (double)index.SystemicRiskIndex,
+                CongestionIndex = (double)index.CongestionIndex,
+                StabilityIndex = (double)index.StabilityIndex,
+                TotalAssetsMonitored = index.TotalAssetsMonitored,
+                AssetsAtRisk = index.AssetsAtRisk,
+                ActiveInterventions = index.ActiveInterventions
+            };
+            foreach (var kv in index.RegionalIndices)
+                response.RegionalIndices[kv.Key] = (double)kv.Value;
+            return response;
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "GetSystemIndex failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"GetSystemIndex failed: {ex.Message}"));
+        }
     }
 
     public override async Task<IngestSignalResponse> IngestSignal(IngestSignalRequest request, ServerCallContext context)
     {
-        if (!Enum.TryParse<SignalType>(request.SignalType, true, out var signalType))
+        try
         {
-            return new IngestSignalResponse { Success = false, Message = $"Unknown signal type: {request.SignalType}" };
+
+            if (!Enum.TryParse<SignalType>(request.SignalType, true, out var signalType))
+            {
+                return new IngestSignalResponse { Success = false, Message = $"Unknown signal type: {request.SignalType}" };
+            }
+
+            var signal = new LiquiditySignal
+            {
+                AssetId = request.AssetId,
+                Type = signalType,
+                Value = (decimal)request.Value,
+                Unit = request.Unit,
+                Source = request.Source,
+                Metadata = new Dictionary<string, string>(request.Metadata)
+            };
+
+            await _telemetry.IngestSignalAsync(signal, context.CancellationToken);
+
+            return new IngestSignalResponse
+            {
+                Success = true,
+                SignalId = signal.SignalId,
+                Message = "Signal ingested successfully"
+            };
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "IngestSignal failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"IngestSignal failed: {ex.Message}"));
         }
-
-        var signal = new LiquiditySignal
-        {
-            AssetId = request.AssetId,
-            Type = signalType,
-            Value = (decimal)request.Value,
-            Unit = request.Unit,
-            Source = request.Source,
-            Metadata = new Dictionary<string, string>(request.Metadata)
-        };
-
-        await _telemetry.IngestSignalAsync(signal, context.CancellationToken);
-
-        return new IngestSignalResponse
-        {
-            Success = true,
-            SignalId = signal.SignalId,
-            Message = "Signal ingested successfully"
-        };
     }
 
     public override async Task<AssetScoresResponse> GetAssetScores(AssetScoresRequest request, ServerCallContext context)
     {
-        var score = await _predictive.CalculateScoresAsync(request.AssetId, context.CancellationToken);
-        var response = new AssetScoresResponse
+        try
         {
-            ScoreId = score.ScoreId,
-            AssetId = score.AssetId,
-            LiquidityHealth = (double)score.LiquidityHealth,
-            Stability = (double)score.Stability,
-            Resilience = (double)score.Resilience,
-            FlowEfficiency = (double)score.FlowEfficiency,
-            SystemicRisk = (double)score.SystemicRisk,
-            OverallScore = (double)score.OverallScore,
-            ModelVersion = score.ModelVersion
-        };
-        foreach (var kv in score.ComponentScores)
-            response.ComponentScores[kv.Key] = (double)kv.Value;
-        return response;
+
+            var score = await _predictive.CalculateScoresAsync(request.AssetId, context.CancellationToken);
+            var response = new AssetScoresResponse
+            {
+                ScoreId = score.ScoreId,
+                AssetId = score.AssetId,
+                LiquidityHealth = (double)score.LiquidityHealth,
+                Stability = (double)score.Stability,
+                Resilience = (double)score.Resilience,
+                FlowEfficiency = (double)score.FlowEfficiency,
+                SystemicRisk = (double)score.SystemicRisk,
+                OverallScore = (double)score.OverallScore,
+                ModelVersion = score.ModelVersion
+            };
+            foreach (var kv in score.ComponentScores)
+                response.ComponentScores[kv.Key] = (double)kv.Value;
+            return response;
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "GetAssetScores failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"GetAssetScores failed: {ex.Message}"));
+        }
     }
 
     public override async Task<ForecastResponse> GetForecast(ForecastRequest request, ServerCallContext context)
     {
-        if (!Enum.TryParse<ForecastType>(request.ForecastType, true, out var forecastType))
-            forecastType = ForecastType.Shortage;
-
-        var forecast = await _predictive.GenerateForecastAsync(
-            request.AssetId, forecastType, TimeSpan.FromHours(request.HorizonHours), context.CancellationToken);
-
-        return new ForecastResponse
+        try
         {
-            ForecastId = forecast.ForecastId,
-            AssetId = forecast.AssetId,
-            ForecastType = forecast.Type.ToString(),
-            PredictedValue = (double)forecast.PredictedValue,
-            ConfidenceScore = (double)forecast.ConfidenceScore,
-            LowerBound = (double)forecast.LowerBound,
-            UpperBound = (double)forecast.UpperBound,
-            Explanation = forecast.Explanation,
-            ModelVersion = forecast.ModelVersion
-        };
+
+            if (!Enum.TryParse<ForecastType>(request.ForecastType, true, out var forecastType))
+                forecastType = ForecastType.Shortage;
+
+            var forecast = await _predictive.GenerateForecastAsync(
+                request.AssetId, forecastType, TimeSpan.FromHours(request.HorizonHours), context.CancellationToken);
+
+            return new ForecastResponse
+            {
+                ForecastId = forecast.ForecastId,
+                AssetId = forecast.AssetId,
+                ForecastType = forecast.Type.ToString(),
+                PredictedValue = (double)forecast.PredictedValue,
+                ConfidenceScore = (double)forecast.ConfidenceScore,
+                LowerBound = (double)forecast.LowerBound,
+                UpperBound = (double)forecast.UpperBound,
+                Explanation = forecast.Explanation,
+                ModelVersion = forecast.ModelVersion
+            };
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "GetForecast failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"GetForecast failed: {ex.Message}"));
+        }
     }
 
     public override async Task<OptimizeRoutingResponse> OptimizeRouting(OptimizeRoutingRequest request, ServerCallContext context)
     {
-        if (!Enum.TryParse<OptimizationTarget>(request.OptimizationTarget, true, out var target))
-            target = OptimizationTarget.Balanced;
-
-        var result = await _optimization.OptimizeRoutingAsync(
-            request.AssetId, (decimal)request.Amount, target, context.CancellationToken);
-
-        var response = new OptimizeRoutingResponse
+        try
         {
-            OptimizationId = result.OptimizationId,
-            RecommendedRailId = result.RecommendedRailId,
-            ExpectedCost = (double)result.ExpectedCost,
-            ExpectedLatency = (double)result.ExpectedLatency,
-            StabilityScore = (double)result.StabilityScore,
-            UtilizationScore = (double)result.UtilizationScore,
-            SystemicRiskScore = (double)result.SystemicRiskScore
-        };
 
-        foreach (var step in result.RoutingPlan)
-        {
-            response.RoutingPlan.Add(new RoutingStepProto
+            if (!Enum.TryParse<OptimizationTarget>(request.OptimizationTarget, true, out var target))
+                target = OptimizationTarget.Balanced;
+
+            var result = await _optimization.OptimizeRoutingAsync(
+                request.AssetId, (decimal)request.Amount, target, context.CancellationToken);
+
+            var response = new OptimizeRoutingResponse
             {
-                Order = step.Order,
-                FromEntity = step.FromEntity,
-                ToEntity = step.ToEntity,
-                RailId = step.RailId,
-                Amount = (double)step.Amount,
-                Currency = step.Currency,
-                EstimatedLatency = (double)step.EstimatedLatency,
-                EstimatedCost = (double)step.EstimatedCost
-            });
-        }
+                OptimizationId = result.OptimizationId,
+                RecommendedRailId = result.RecommendedRailId,
+                ExpectedCost = (double)result.ExpectedCost,
+                ExpectedLatency = (double)result.ExpectedLatency,
+                StabilityScore = (double)result.StabilityScore,
+                UtilizationScore = (double)result.UtilizationScore,
+                SystemicRiskScore = (double)result.SystemicRiskScore
+            };
 
-        return response;
+            foreach (var step in result.RoutingPlan)
+            {
+                response.RoutingPlan.Add(new RoutingStepProto
+                {
+                    Order = step.Order,
+                    FromEntity = step.FromEntity,
+                    ToEntity = step.ToEntity,
+                    RailId = step.RailId,
+                    Amount = (double)step.Amount,
+                    Currency = step.Currency,
+                    EstimatedLatency = (double)step.EstimatedLatency,
+                    EstimatedCost = (double)step.EstimatedCost
+                });
+            }
+
+            return response;
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "OptimizeRouting failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"OptimizeRouting failed: {ex.Message}"));
+        }
     }
 
     public override async Task<ProposeInterventionResponse> ProposeIntervention(ProposeInterventionRequest request, ServerCallContext context)
     {
-        if (!Enum.TryParse<DecisionType>(request.DecisionType, true, out var decisionType))
-            decisionType = DecisionType.AlertOps;
-
-        var decision = await _intervention.ProposeInterventionAsync(
-            request.AssetId, decisionType, request.Rationale, context.CancellationToken);
-
-        return new ProposeInterventionResponse
+        try
         {
-            DecisionId = decision.DecisionId,
-            Status = decision.Status.ToString(),
-            PolicyApproved = decision.PolicyApproved,
-            RiskApproved = decision.RiskApproved,
-            ConstraintValidated = decision.ConstraintValidated,
-            Signature = decision.Signature
-        };
+
+            if (!Enum.TryParse<DecisionType>(request.DecisionType, true, out var decisionType))
+                decisionType = DecisionType.AlertOps;
+
+            var decision = await _intervention.ProposeInterventionAsync(
+                request.AssetId, decisionType, request.Rationale, context.CancellationToken);
+
+            return new ProposeInterventionResponse
+            {
+                DecisionId = decision.DecisionId,
+                Status = decision.Status.ToString(),
+                PolicyApproved = decision.PolicyApproved,
+                RiskApproved = decision.RiskApproved,
+                ConstraintValidated = decision.ConstraintValidated,
+                Signature = decision.Signature
+            };
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "ProposeIntervention failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"ProposeIntervention failed: {ex.Message}"));
+        }
     }
 
     public override async Task<ExecuteInterventionResponse> ExecuteIntervention(ExecuteInterventionRequest request, ServerCallContext context)
     {
-        var action = await _intervention.ExecuteInterventionAsync(request.DecisionId, context.CancellationToken);
-
-        return new ExecuteInterventionResponse
+        try
         {
-            ActionId = action.ActionId,
-            Status = action.Status.ToString(),
-            IsReversible = action.IsReversible,
-            RollbackPlan = action.RollbackPlan,
-            ExecutionSignature = action.ExecutionSignature,
-            AuditTraceId = action.AuditTraceId
-        };
+
+            var action = await _intervention.ExecuteInterventionAsync(request.DecisionId, context.CancellationToken);
+
+            return new ExecuteInterventionResponse
+            {
+                ActionId = action.ActionId,
+                Status = action.Status.ToString(),
+                IsReversible = action.IsReversible,
+                RollbackPlan = action.RollbackPlan,
+                ExecutionSignature = action.ExecutionSignature,
+                AuditTraceId = action.AuditTraceId
+            };
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "ExecuteIntervention failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"ExecuteIntervention failed: {ex.Message}"));
+        }
     }
 
     public override async Task<RollbackActionResponse> RollbackAction(RollbackActionRequest request, ServerCallContext context)
@@ -240,166 +320,246 @@ public sealed class ALIEGrpcService : ALIEGrpc.ALIEGrpcBase
 
     public override async Task<RailMetricsResponse> GetRailMetrics(RailMetricsRequest request, ServerCallContext context)
     {
-        var response = new RailMetricsResponse();
-
-        if (!string.IsNullOrEmpty(request.RailId))
+        try
         {
-            var metrics = await _railIntelligence.EvaluateRailAsync(request.RailId, context.CancellationToken);
-            response.Rails.Add(MapRailMetrics(metrics));
-        }
-        else
-        {
-            var allMetrics = await _railIntelligence.GetAllRailMetricsAsync(context.CancellationToken);
-            foreach (var m in allMetrics)
-                response.Rails.Add(MapRailMetrics(m));
-        }
 
-        return response;
+            var response = new RailMetricsResponse();
+
+            if (!string.IsNullOrEmpty(request.RailId))
+            {
+                var metrics = await _railIntelligence.EvaluateRailAsync(request.RailId, context.CancellationToken);
+                response.Rails.Add(MapRailMetrics(metrics));
+            }
+            else
+            {
+                var allMetrics = await _railIntelligence.GetAllRailMetricsAsync(context.CancellationToken);
+                foreach (var m in allMetrics)
+                    response.Rails.Add(MapRailMetrics(m));
+            }
+
+            return response;
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "GetRailMetrics failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"GetRailMetrics failed: {ex.Message}"));
+        }
     }
 
     public override async Task<SelectRailResponse> SelectOptimalRail(SelectRailRequest request, ServerCallContext context)
     {
-        var railId = await _railIntelligence.SelectOptimalRailAsync(
-            request.SourceEntity, request.TargetEntity, (decimal)request.Amount, request.Currency,
-            context.CancellationToken);
+        try
+        {
 
-        return new SelectRailResponse { SelectedRailId = railId };
+            var railId = await _railIntelligence.SelectOptimalRailAsync(
+                request.SourceEntity, request.TargetEntity, (decimal)request.Amount, request.Currency,
+                context.CancellationToken);
+
+            return new SelectRailResponse { SelectedRailId = railId };
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "SelectOptimalRail failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"SelectOptimalRail failed: {ex.Message}"));
+        }
     }
 
     public override async Task<DashboardResponse> GetDashboard(DashboardRequest request, ServerCallContext context)
     {
-        var snapshot = await _alie.GetDashboardAsync(context.CancellationToken);
-        var response = new DashboardResponse
+        try
         {
-            SnapshotId = snapshot.SnapshotId,
-            Timestamp = snapshot.Timestamp.ToString("O")
-        };
 
-        if (snapshot.SystemIndex != null)
-        {
-            response.SystemIndex = new SystemIndexResponse
+            var snapshot = await _alie.GetDashboardAsync(context.CancellationToken);
+            var response = new DashboardResponse
             {
-                IndexId = snapshot.SystemIndex.IndexId,
-                GlobalLiquidityScore = (double)snapshot.SystemIndex.GlobalLiquidityScore,
-                SystemicRiskIndex = (double)snapshot.SystemIndex.SystemicRiskIndex,
-                CongestionIndex = (double)snapshot.SystemIndex.CongestionIndex,
-                StabilityIndex = (double)snapshot.SystemIndex.StabilityIndex
+                SnapshotId = snapshot.SnapshotId,
+                Timestamp = snapshot.Timestamp.ToString("O")
             };
-        }
 
-        foreach (var entry in snapshot.AssetHeatmap)
-        {
-            response.Heatmap.Add(new AssetHeatmapProto
+            if (snapshot.SystemIndex != null)
             {
-                AssetId = entry.AssetId,
-                AssetName = entry.AssetName,
-                LiquidityHealth = (double)entry.LiquidityHealth,
-                Stability = (double)entry.Stability,
-                SystemicRisk = (double)entry.SystemicRisk,
-                HeatLevel = entry.HeatLevel
-            });
-        }
+                response.SystemIndex = new SystemIndexResponse
+                {
+                    IndexId = snapshot.SystemIndex.IndexId,
+                    GlobalLiquidityScore = (double)snapshot.SystemIndex.GlobalLiquidityScore,
+                    SystemicRiskIndex = (double)snapshot.SystemIndex.SystemicRiskIndex,
+                    CongestionIndex = (double)snapshot.SystemIndex.CongestionIndex,
+                    StabilityIndex = (double)snapshot.SystemIndex.StabilityIndex
+                };
+            }
 
-        foreach (var rail in snapshot.RailEfficiency)
-            response.RailEfficiency.Add(MapRailMetrics(rail));
-
-        foreach (var point in snapshot.RiskSurface)
-        {
-            response.RiskSurface.Add(new RiskSurfaceProto
+            foreach (var entry in snapshot.AssetHeatmap)
             {
-                AssetId = point.AssetId,
-                ProbabilityOfDefault = (double)point.ProbabilityOfDefault,
-                LossGivenDefault = (double)point.LossGivenDefault,
-                ExposureAtDefault = (double)point.ExposureAtDefault,
-                ContagionProbability = (double)point.ContagionProbability
-            });
-        }
+                response.Heatmap.Add(new AssetHeatmapProto
+                {
+                    AssetId = entry.AssetId,
+                    AssetName = entry.AssetName,
+                    LiquidityHealth = (double)entry.LiquidityHealth,
+                    Stability = (double)entry.Stability,
+                    SystemicRisk = (double)entry.SystemicRisk,
+                    HeatLevel = entry.HeatLevel
+                });
+            }
 
-        return response;
+            foreach (var rail in snapshot.RailEfficiency)
+                response.RailEfficiency.Add(MapRailMetrics(rail));
+
+            foreach (var point in snapshot.RiskSurface)
+            {
+                response.RiskSurface.Add(new RiskSurfaceProto
+                {
+                    AssetId = point.AssetId,
+                    ProbabilityOfDefault = (double)point.ProbabilityOfDefault,
+                    LossGivenDefault = (double)point.LossGivenDefault,
+                    ExposureAtDefault = (double)point.ExposureAtDefault,
+                    ContagionProbability = (double)point.ContagionProbability
+                });
+            }
+
+            return response;
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "GetDashboard failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"GetDashboard failed: {ex.Message}"));
+        }
     }
 
     public override async Task<GenerateReportResponse> GenerateReport(GenerateReportRequest request, ServerCallContext context)
     {
-        if (!Enum.TryParse<ReportType>(request.ReportType, true, out var reportType))
-            reportType = ReportType.DailyLiquidity;
-
-        DateTime? periodStart = string.IsNullOrEmpty(request.PeriodStart) ? null : DateTime.Parse(request.PeriodStart);
-        DateTime? periodEnd = string.IsNullOrEmpty(request.PeriodEnd) ? null : DateTime.Parse(request.PeriodEnd);
-
-        var report = await _reporting.GenerateReportAsync(reportType, periodStart, periodEnd, context.CancellationToken);
-
-        var response = new GenerateReportResponse
+        try
         {
-            ReportId = report.ReportId,
-            ReportType = report.Type.ToString(),
-            Narrative = report.Narrative,
-            GeneratedAt = report.GeneratedAt.ToString("O")
-        };
 
-        foreach (var kv in report.SummaryMetrics)
-            response.SummaryMetrics[kv.Key] = (double)kv.Value;
+            if (!Enum.TryParse<ReportType>(request.ReportType, true, out var reportType))
+                reportType = ReportType.DailyLiquidity;
 
-        return response;
+            DateTime? periodStart = string.IsNullOrEmpty(request.PeriodStart) ? null : DateTime.Parse(request.PeriodStart);
+            DateTime? periodEnd = string.IsNullOrEmpty(request.PeriodEnd) ? null : DateTime.Parse(request.PeriodEnd);
+
+            var report = await _reporting.GenerateReportAsync(reportType, periodStart, periodEnd, context.CancellationToken);
+
+            var response = new GenerateReportResponse
+            {
+                ReportId = report.ReportId,
+                ReportType = report.Type.ToString(),
+                Narrative = report.Narrative,
+                GeneratedAt = report.GeneratedAt.ToString("O")
+            };
+
+            foreach (var kv in report.SummaryMetrics)
+                response.SummaryMetrics[kv.Key] = (double)kv.Value;
+
+            return response;
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "GenerateReport failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"GenerateReport failed: {ex.Message}"));
+        }
     }
 
     public override async Task<RoutingComplianceResponse> ValidateRoutingCompliance(RoutingComplianceRequest request, ServerCallContext context)
     {
-        var isCompliant = await _sovereign.ValidateRoutingComplianceAsync(
-            request.SourceJurisdiction, request.TargetJurisdiction,
-            request.AssetId, (decimal)request.Amount, context.CancellationToken);
+        try
+        {
 
-        var restrictions = await _sovereign.GetRestrictionsAsync(request.TargetJurisdiction, context.CancellationToken);
+            var isCompliant = await _sovereign.ValidateRoutingComplianceAsync(
+                request.SourceJurisdiction, request.TargetJurisdiction,
+                request.AssetId, (decimal)request.Amount, context.CancellationToken);
 
-        var response = new RoutingComplianceResponse { IsCompliant = isCompliant };
-        response.Restrictions.AddRange(restrictions);
-        return response;
+            var restrictions = await _sovereign.GetRestrictionsAsync(request.TargetJurisdiction, context.CancellationToken);
+
+            var response = new RoutingComplianceResponse { IsCompliant = isCompliant };
+            response.Restrictions.AddRange(restrictions);
+            return response;
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "ValidateRoutingCompliance failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"ValidateRoutingCompliance failed: {ex.Message}"));
+        }
     }
 
     public override async Task<StrategyResponse> CreateStrategy(CreateStrategyRequest request, ServerCallContext context)
     {
-        if (!Enum.TryParse<StrategyType>(request.StrategyType, true, out var strategyType))
-            strategyType = StrategyType.ConcentrationReduction;
-
-        var strategy = await _strategy.CreateStrategyAsync(new LiquidityStrategy
+        try
         {
-            Name = request.Name,
-            Type = strategyType,
-            Description = request.Description,
-            Parameters = request.Parameters.ToDictionary(kv => kv.Key, kv => (decimal)kv.Value),
-            Thresholds = request.Thresholds.ToDictionary(kv => kv.Key, kv => (decimal)kv.Value),
-            TargetAssets = request.TargetAssets.ToList()
-        }, context.CancellationToken);
 
-        return MapStrategy(strategy);
+            if (!Enum.TryParse<StrategyType>(request.StrategyType, true, out var strategyType))
+                strategyType = StrategyType.ConcentrationReduction;
+
+            var strategy = await _strategy.CreateStrategyAsync(new LiquidityStrategy
+            {
+                Name = request.Name,
+                Type = strategyType,
+                Description = request.Description,
+                Parameters = request.Parameters.ToDictionary(kv => kv.Key, kv => (decimal)kv.Value),
+                Thresholds = request.Thresholds.ToDictionary(kv => kv.Key, kv => (decimal)kv.Value),
+                TargetAssets = request.TargetAssets.ToList()
+            }, context.CancellationToken);
+
+            return MapStrategy(strategy);
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "CreateStrategy failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"CreateStrategy failed: {ex.Message}"));
+        }
     }
 
     public override async Task<StrategyResponse> ActivateStrategy(ActivateStrategyRequest request, ServerCallContext context)
     {
-        var strategy = await _strategy.ActivateStrategyAsync(request.StrategyId, context.CancellationToken);
-        return MapStrategy(strategy);
+        try
+        {
+
+            var strategy = await _strategy.ActivateStrategyAsync(request.StrategyId, context.CancellationToken);
+            return MapStrategy(strategy);
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "ActivateStrategy failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"ActivateStrategy failed: {ex.Message}"));
+        }
     }
 
     public override async Task<TestStrategyResponse> TestStrategy(TestStrategyRequest request, ServerCallContext context)
     {
-        var scenarioParams = request.ScenarioParams.ToDictionary(kv => kv.Key, kv => (decimal)kv.Value);
-        var results = await _strategy.TestStrategyAsync(request.StrategyId, scenarioParams, context.CancellationToken);
-
-        var response = new TestStrategyResponse();
-        foreach (var result in results)
+        try
         {
-            var proto = new TestResultProto
-            {
-                TestId = result.TestId,
-                ScenarioName = result.ScenarioName,
-                Passed = result.Passed,
-                PerformanceScore = (double)result.PerformanceScore
-            };
-            foreach (var kv in result.Metrics)
-                proto.Metrics[kv.Key] = (double)kv.Value;
-            response.Results.Add(proto);
-        }
 
-        return response;
+            var scenarioParams = request.ScenarioParams.ToDictionary(kv => kv.Key, kv => (decimal)kv.Value);
+            var results = await _strategy.TestStrategyAsync(request.StrategyId, scenarioParams, context.CancellationToken);
+
+            var response = new TestStrategyResponse();
+            foreach (var result in results)
+            {
+                var proto = new TestResultProto
+                {
+                    TestId = result.TestId,
+                    ScenarioName = result.ScenarioName,
+                    Passed = result.Passed,
+                    PerformanceScore = (double)result.PerformanceScore
+                };
+                foreach (var kv in result.Metrics)
+                    proto.Metrics[kv.Key] = (double)kv.Value;
+                response.Results.Add(proto);
+            }
+
+            return response;
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "TestStrategy failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"TestStrategy failed: {ex.Message}"));
+        }
     }
 
     public override async Task<AnalysisCycleResponse> RunAnalysisCycle(AnalysisCycleRequest request, ServerCallContext context)

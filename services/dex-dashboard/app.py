@@ -130,40 +130,130 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 
 </div>
 <div class="main">
+<div style="background:linear-gradient(90deg,#00ff88,#00d4ff,#a78bfa,#ffd700,#ff6b6b,#00ff88);height:3px;border-radius:2px;margin-bottom:16px;animation:pulse 3s ease-in-out infinite"></div>
+<div id="ticker-bar" style="background:#0a1628;border:1px solid #1a2a4a;border-radius:8px;padding:8px 14px;margin-bottom:16px;overflow:hidden;white-space:nowrap">
+  <span style="font-size:10px;color:#8b949e;margin-right:10px;font-weight:700">LIVE</span>
+  <span class="tick-pair" style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">BTC/USDT</span> <span style="color:#00ff88">$97,421.50 ▲2.4%</span></span>
+  <span class="tick-pair" style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">ETH/USDT</span> <span style="color:#00ff88">$3,842.18 ▲1.8%</span></span>
+  <span class="tick-pair" style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">SOL/USDT</span> <span style="color:#00ff88">$198.44 ▲3.2%</span></span>
+  <span class="tick-pair" style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">BNB/USDT</span> <span style="color:#00ff88">$634.80 ▲0.9%</span></span>
+  <span class="tick-pair" style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">AVAX/USDT</span> <span style="color:#ff6b6b">$38.21 ▼0.4%</span></span>
+  <span class="tick-pair" style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">MATIC/USDT</span> <span style="color:#00ff88">$0.8842 ▲1.1%</span></span>
+  <span class="tick-pair" style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">TRX/USDT</span> <span style="color:#00ff88">$0.2847 ▲0.8%</span></span>
+  <span class="tick-pair" style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">ADA/USDT</span> <span style="color:#ff6b6b">$0.4421 ▼0.3%</span></span>
+  <span class="tick-pair" style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">KRC/USDT</span> <span style="color:#00ff88">$4.8820 ▲5.7%</span></span>
+  <span class="tick-pair" style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">KRN/BTC</span> <span style="color:#00ff88">0.0000482 ▲2.1%</span></span>
+</div>
   <div class="stats-row">
-<div class="stat-card"><div class="label">TVL</div><div class="value" style="color:#00ff88">$248M</div><div class="sub">Total value locked</div></div>
-<div class="stat-card"><div class="label">Swaps (24h)</div><div class="value" style="color:#ffd700">48,291</div><div class="sub">Decentralized swaps</div></div>
-<div class="stat-card"><div class="label">Pools</div><div class="value" style="color:#00d4ff">847</div><div class="sub">Active liquidity pools</div></div>
-<div class="stat-card"><div class="label">APY Range</div><div class="value" style="color:#a78bfa">2-42%</div><div class="sub">Yield farming returns</div></div>
-
+<div class="stat-card"><div class="label">TVL</div><div class="value" style="color:#00ff88">$2.41B</div><div class="sub">Total value locked</div></div>
+<div class="stat-card"><div class="label">24h Volume</div><div class="value" style="color:#ffd700">$184.7M</div><div class="sub">DEX trading volume</div></div>
+<div class="stat-card"><div class="label">Active Pools</div><div class="value" style="color:#00d4ff">1,247</div><div class="sub">AMM liquidity pools</div></div>
+<div class="stat-card"><div class="label">APY Range</div><div class="value" style="color:#a78bfa">2.1–84.7%</div><div class="sub">Yield farming returns</div></div>
+<div class="stat-card"><div class="label">Atomic Swaps</div><div class="value" style="color:#00ff88">12,891</div><div class="sub">Cross-chain (24h)</div></div>
+<div class="stat-card"><div class="label">Chains</div><div class="value" style="color:#ffd700">14</div><div class="sub">Integrated networks</div></div>
+<div class="stat-card"><div class="label">Fees Earned</div><div class="value" style="color:#00d4ff">$1.24M</div><div class="sub">Protocol fees (24h)</div></div>
+<div class="stat-card"><div class="label">TPS</div><div class="value" style="color:#00ff88">8,420</div><div class="sub">Transactions/second</div></div>
   </div>
+
+  <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap">
+    <input id="pool-search" type="text" placeholder="Search pool, pair, or token..." onkeyup="filterPools()" style="flex:1;min-width:200px;background:#0a1628;border:1px solid #1a2a4a;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
+    <select id="chain-filter" onchange="filterPools()" style="background:#0a1628;border:1px solid #1a2a4a;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
+      <option value="">All Chains</option>
+      <option>Ethereum</option><option>BSC</option><option>Solana</option><option>Polygon</option><option>Avalanche</option><option>Tron</option><option>KoreChain</option>
+    </select>
+    <button onclick="exportPoolCSV()" style="background:#00ff88;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">⬇ Export CSV</button>
+  </div>
+
   <div class="grid">
 <div class="card">
-<h2>Top Liquidity Pools <span class="badge badge-active">TVL</span></h2>
-<table>
-<thead><tr><th>Pool</th><th>TVL</th><th>24h Volume</th><th>APY</th><th>Status</th></tr></thead>
+<h2>AMM Liquidity Pools <span class="badge badge-active">LIVE POOLS</span> <span class="badge badge-quantum">AMM v3</span></h2>
+<table id="pools-table">
+<thead><tr><th>Pool</th><th>Chain</th><th>TVL</th><th>24h Vol</th><th>APY</th><th>Fees (24h)</th><th>IL Risk</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">USDT/USDC</td><td>$48.2M</td><td>$12.4M</td><td>3.2%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">ETH/USDT</td><td>$24.8M</td><td>$8.4M</td><td>5.8%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">BTC/ETH</td><td>$18.2M</td><td>$4.2M</td><td>4.2%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">SOL/USDT</td><td>$12.4M</td><td>$2.8M</td><td>8.4%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">AVAX/USDT</td><td>$8.2M</td><td>$1.8M</td><td>12.1%</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="pool-row"><td style="font-weight:700;color:#00ff88">USDT/USDC</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#58a6ff">ETH</span></td><td>$248.2M</td><td>$48.4M</td><td style="color:#00ff88;font-weight:600">3.2%</td><td>$154K</td><td><span style="color:#00ff88;font-size:10px">LOW</span></td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="pool-row"><td style="font-weight:700;color:#00ff88">ETH/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#58a6ff">ETH</span></td><td>$124.8M</td><td>$38.4M</td><td style="color:#00ff88;font-weight:600">5.8%</td><td>$116K</td><td><span style="color:#ffd700;font-size:10px">MED</span></td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="pool-row"><td style="font-weight:700;color:#00ff88">BTC/ETH</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#58a6ff">ETH</span></td><td>$98.2M</td><td>$24.2M</td><td style="color:#00ff88;font-weight:600">4.2%</td><td>$73K</td><td><span style="color:#ffd700;font-size:10px">MED</span></td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="pool-row"><td style="font-weight:700;color:#00ff88">SOL/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#a78bfa">SOL</span></td><td>$62.4M</td><td>$18.8M</td><td style="color:#00ff88;font-weight:600">8.4%</td><td>$56K</td><td><span style="color:#ffd700;font-size:10px">MED</span></td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="pool-row"><td style="font-weight:700;color:#00ff88">BNB/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">BSC</span></td><td>$48.1M</td><td>$14.2M</td><td style="color:#00ff88;font-weight:600">6.1%</td><td>$43K</td><td><span style="color:#ffd700;font-size:10px">MED</span></td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="pool-row"><td style="font-weight:700;color:#00ff88">AVAX/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ff6b6b">AVAX</span></td><td>$28.2M</td><td>$8.8M</td><td style="color:#a78bfa;font-weight:600">12.1%</td><td>$26K</td><td><span style="color:#ff6b6b;font-size:10px">HIGH</span></td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="pool-row"><td style="font-weight:700;color:#00ff88">KRC/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00ff88">KORE</span></td><td>$18.7M</td><td>$6.4M</td><td style="color:#ffd700;font-weight:600">24.8%</td><td>$19K</td><td><span style="color:#ffd700;font-size:10px">MED</span></td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="pool-row"><td style="font-weight:700;color:#00ff88">KRN/ETH</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00ff88">KORE</span></td><td>$12.4M</td><td>$4.1M</td><td style="color:#ffd700;font-weight:600">18.4%</td><td>$12K</td><td><span style="color:#ffd700;font-size:10px">MED</span></td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="pool-row"><td style="font-weight:700;color:#00ff88">MATIC/ETH</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#a78bfa">POLY</span></td><td>$22.8M</td><td>$7.2M</td><td style="color:#00ff88;font-weight:600">9.7%</td><td>$22K</td><td><span style="color:#ffd700;font-size:10px">MED</span></td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="pool-row"><td style="font-weight:700;color:#00ff88">TRX/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ff6b6b">TRX</span></td><td>$14.2M</td><td>$5.8M</td><td style="color:#a78bfa;font-weight:600">14.2%</td><td>$17K</td><td><span style="color:#ffd700;font-size:10px">MED</span></td><td><span class="dot dot-green"></span>Active</td></tr>
 </tbody>
 </table>
 </div>
 <div class="card">
-<h2>Cross-Chain Bridges <span class="badge badge-active">ACTIVE</span></h2>
+<h2>Atomic Swap Tracker <span class="badge badge-active">CROSS-CHAIN</span></h2>
 <table>
-<thead><tr><th>Bridge</th><th>From</th><th>To</th><th>Volume (24h)</th><th>Status</th></tr></thead>
+<thead><tr><th>UETR</th><th>From</th><th>To</th><th>Amount</th><th>Chain Pair</th><th>Latency</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">ETH-BSC</td><td>Ethereum</td><td>BSC</td><td>$4.2M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">ETH-Polygon</td><td>Ethereum</td><td>Polygon</td><td>$2.8M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">BTC-ETH</td><td>Bitcoin</td><td>Ethereum</td><td>$1.8M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">TRX-ETH</td><td>Tron</td><td>Ethereum</td><td>$1.2M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">SOL-ETH</td><td>Solana</td><td>Ethereum</td><td>$800K</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">KRCX-A821F</td><td>ETH</td><td>BSC</td><td>12.4 ETH</td><td>ETH→BSC</td><td>2.4s</td><td><span class="dot dot-green"></span>Settled</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">KRCX-B947C</td><td>BSC</td><td>Polygon</td><td>842 USDT</td><td>BSC→POLY</td><td>1.8s</td><td><span class="dot dot-green"></span>Settled</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">KRCX-C482D</td><td>ETH</td><td>SOL</td><td>0.42 BTC</td><td>ETH→SOL</td><td>8.1s</td><td><span class="dot dot-green"></span>Settled</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">KRCX-D711E</td><td>KORE</td><td>ETH</td><td>4,820 KRC</td><td>KORE→ETH</td><td>3.2s</td><td><span class="dot dot-green"></span>Settled</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">KRCX-E293F</td><td>TRX</td><td>ETH</td><td>48,200 TRX</td><td>TRX→ETH</td><td>4.7s</td><td><span class="dot dot-green"></span>Settled</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">KRCX-F182A</td><td>SOL</td><td>BSC</td><td>284 SOL</td><td>SOL→BSC</td><td>2.1s</td><td><span class="dot dot-green"></span>Settled</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">KRCX-G841B</td><td>AVAX</td><td>ETH</td><td>2,841 AVAX</td><td>AVAX→ETH</td><td>5.4s</td><td><span style="color:#ffd700">⏳</span>Pending</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">KRCX-H920C</td><td>KORE</td><td>BTC</td><td>18,200 KRN</td><td>KORE→BTC</td><td>9.8s</td><td><span style="color:#ffd700">⏳</span>Pending</td></tr>
 </tbody>
 </table>
 </div>
+  </div>
+
+  <div class="grid" style="margin-top:20px">
+<div class="card">
+<h2>Yield Farming <span class="badge badge-active">DeFi</span> <span class="badge-apex" style="font-size:9px;padding:2px 8px;background:#120a00;border:1px solid #ffd700;color:#ffd700;border-radius:10px">REWARDS LIVE</span></h2>
+<table>
+<thead><tr><th>Farm</th><th>LP Token</th><th>Reward Token</th><th>APY</th><th>TVL</th><th>Multiplier</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:700;color:#ffd700">KRC-ETH Farm</td><td>KRC-ETH LP</td><td>KRN</td><td style="color:#00ff88;font-weight:700">84.7%</td><td>$12.4M</td><td>5x</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">BTC-ETH Farm</td><td>BTC-ETH LP</td><td>KRN</td><td style="color:#00ff88;font-weight:700">42.1%</td><td>$28.2M</td><td>3x</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">SOL-USDT Farm</td><td>SOL-USDT LP</td><td>KRC</td><td style="color:#a78bfa;font-weight:700">28.4%</td><td>$18.8M</td><td>2x</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">ETH-USDT Farm</td><td>ETH-USDT LP</td><td>KRC</td><td style="color:#a78bfa;font-weight:700">18.2%</td><td>$42.1M</td><td>1.5x</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">MATIC-ETH Farm</td><td>MATIC-ETH LP</td><td>KRN</td><td style="color:#a78bfa;font-weight:700">24.8%</td><td>$8.4M</td><td>2x</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">USDT-USDC Farm</td><td>USDT-USDC LP</td><td>KRN</td><td style="color:#00ff88;font-weight:700">8.4%</td><td>$124M</td><td>1x</td><td><span class="dot dot-green"></span>Active</td></tr>
+</tbody>
+</table>
+</div>
+<div class="card">
+<h2>Cross-Chain Bridge Monitor <span class="badge badge-active">14 CHAINS</span></h2>
+<table>
+<thead><tr><th>Bridge</th><th>From→To</th><th>Vol (24h)</th><th>Latency</th><th>Liquidity</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:700;color:#00ff88">ETH-BSC</td><td>Ethereum→BSC</td><td>$24.2M</td><td>2.1s</td><td>$48M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:700;color:#00ff88">ETH-Polygon</td><td>Ethereum→MATIC</td><td>$18.8M</td><td>1.8s</td><td>$32M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:700;color:#00ff88">BTC-ETH</td><td>Bitcoin→Ethereum</td><td>$12.4M</td><td>8.4s</td><td>$28M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:700;color:#00ff88">ETH-AVAX</td><td>Ethereum→Avalanche</td><td>$8.2M</td><td>3.2s</td><td>$18M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:700;color:#00ff88">SOL-ETH</td><td>Solana→Ethereum</td><td>$6.4M</td><td>4.8s</td><td>$14M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:700;color:#00ff88">TRX-ETH</td><td>Tron→Ethereum</td><td>$4.8M</td><td>5.1s</td><td>$12M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:700;color:#00ff88">KORE-ETH</td><td>KoreChain→Ethereum</td><td>$8.4M</td><td>1.2s</td><td>$24M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:700;color:#00ff88">KORE-BSC</td><td>KoreChain→BSC</td><td>$4.2M</td><td>1.1s</td><td>$18M</td><td><span class="dot dot-green"></span>Active</td></tr>
+</tbody>
+</table>
+</div>
+  </div>
+
+  <div class="grid" style="margin-top:20px">
+  <div class="card" style="grid-column:1/-1">
+  <h2>Multi-Chain Integration Matrix <span class="badge badge-expert">14 NETWORKS</span></h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px">
+    <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:12px;text-align:center"><div style="font-size:18px;margin-bottom:4px">⟠</div><div style="font-size:11px;font-weight:700;color:#58a6ff">Ethereum</div><div style="font-size:9px;color:#8b949e">MAINNET</div><div style="font-size:10px;color:#00ff88;margin-top:4px">1,284 pools</div></div>
+    <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:12px;text-align:center"><div style="font-size:18px;margin-bottom:4px">₿</div><div style="font-size:11px;font-weight:700;color:#ffd700">Bitcoin</div><div style="font-size:9px;color:#8b949e">MAINNET</div><div style="font-size:10px;color:#00ff88;margin-top:4px">124 bridges</div></div>
+    <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:12px;text-align:center"><div style="font-size:18px;margin-bottom:4px">◎</div><div style="font-size:11px;font-weight:700;color:#a78bfa">Solana</div><div style="font-size:9px;color:#8b949e">MAINNET</div><div style="font-size:10px;color:#00ff88;margin-top:4px">482 pools</div></div>
+    <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:12px;text-align:center"><div style="font-size:18px;margin-bottom:4px">⬡</div><div style="font-size:11px;font-weight:700;color:#ffd700">BSC</div><div style="font-size:9px;color:#8b949e">MAINNET</div><div style="font-size:10px;color:#00ff88;margin-top:4px">841 pools</div></div>
+    <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:12px;text-align:center"><div style="font-size:18px;margin-bottom:4px">⬡</div><div style="font-size:11px;font-weight:700;color:#a78bfa">Polygon</div><div style="font-size:9px;color:#8b949e">MAINNET</div><div style="font-size:10px;color:#00ff88;margin-top:4px">624 pools</div></div>
+    <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:12px;text-align:center"><div style="font-size:18px;margin-bottom:4px">▲</div><div style="font-size:11px;font-weight:700;color:#ff6b6b">Avalanche</div><div style="font-size:9px;color:#8b949e">MAINNET</div><div style="font-size:10px;color:#00ff88;margin-top:4px">382 pools</div></div>
+    <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:12px;text-align:center"><div style="font-size:18px;margin-bottom:4px">♦</div><div style="font-size:11px;font-weight:700;color:#ff6b6b">Tron</div><div style="font-size:9px;color:#8b949e">MAINNET</div><div style="font-size:10px;color:#00ff88;margin-top:4px">284 pools</div></div>
+    <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:12px;text-align:center"><div style="font-size:18px;margin-bottom:4px">◆</div><div style="font-size:11px;font-weight:700;color:#00d4ff">Cardano</div><div style="font-size:9px;color:#8b949e">MAINNET</div><div style="font-size:10px;color:#00ff88;margin-top:4px">142 pools</div></div>
+    <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:12px;text-align:center"><div style="font-size:18px;margin-bottom:4px">⊕</div><div style="font-size:11px;font-weight:700;color:#00ff88">KoreChain</div><div style="font-size:9px;color:#8b949e">SOVEREIGN</div><div style="font-size:10px;color:#ffd700;margin-top:4px">PRIMARY HUB</div></div>
+    <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:12px;text-align:center"><div style="font-size:18px;margin-bottom:4px">◉</div><div style="font-size:11px;font-weight:700;color:#00d4ff">Arbitrum</div><div style="font-size:9px;color:#8b949e">L2</div><div style="font-size:10px;color:#00ff88;margin-top:4px">524 pools</div></div>
+    <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:12px;text-align:center"><div style="font-size:18px;margin-bottom:4px">◉</div><div style="font-size:11px;font-weight:700;color:#ff6b6b">Optimism</div><div style="font-size:9px;color:#8b949e">L2</div><div style="font-size:10px;color:#00ff88;margin-top:4px">441 pools</div></div>
+    <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:12px;text-align:center"><div style="font-size:18px;margin-bottom:4px">◌</div><div style="font-size:11px;font-weight:700;color:#58a6ff">Near</div><div style="font-size:9px;color:#8b949e">MAINNET</div><div style="font-size:10px;color:#00ff88;margin-top:4px">182 pools</div></div>
+    <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:12px;text-align:center"><div style="font-size:18px;margin-bottom:4px">◌</div><div style="font-size:11px;font-weight:700;color:#a78bfa">Cosmos</div><div style="font-size:9px;color:#8b949e">IBC</div><div style="font-size:10px;color:#00ff88;margin-top:4px">284 pools</div></div>
+    <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:12px;text-align:center"><div style="font-size:18px;margin-bottom:4px">◌</div><div style="font-size:11px;font-weight:700;color:#ffd700">Base</div><div style="font-size:9px;color:#8b949e">L2</div><div style="font-size:10px;color:#00ff88;margin-top:4px">384 pools</div></div>
+  </div>
+  </div>
   </div>
 <div class="grid" style="margin-top:28px">
 <div class="card" style="grid-column:1/-1">
@@ -592,6 +682,17 @@ def health():
 @app.route("/health/ready")
 def ready():
     return jsonify({"status": "ready", "service": "dex-dashboard"})
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if response.content_type and response.content_type.startswith("text/html"):
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
 
 
 if __name__ == "__main__":

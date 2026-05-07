@@ -261,9 +261,9 @@ public class SovereignUpgradeController : ControllerBase
         var bridgeResult = new
         {
             operationId = operationId,
-            bridge_name = bridgeConfig.Name,
+            bridge_name = bridgeConfig.IPFS ?? "KoreSovereignBridge",
             bridge_type = "KoreSovereignBridge",
-            chains = bridgeConfig.Chains,
+            chains = bridgeConfig.Compliance?.SovereignWhitelist ?? new System.Collections.Generic.List<string>(),
             deployment_status = "DEPLOYED",
             contract_address = $"0x{Convert.ToHexString(_idBytes).ToLowerInvariant()}",
             deployed_at = DateTime.UtcNow

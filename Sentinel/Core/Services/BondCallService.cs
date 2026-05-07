@@ -75,7 +75,7 @@ public class BondCallService : IBondCallService
         catch (Exception ex)
         {
             _logger.LogWarning("Service integration pending; returning default.");
-            return new List<Bond();
+            return new List<Bond>();
         }
     }
 
