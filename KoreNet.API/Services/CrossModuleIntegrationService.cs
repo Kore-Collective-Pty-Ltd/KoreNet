@@ -29,7 +29,7 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IWebhookManagementService _webhookService;
 
-        private static readonly List<ModuleIntegration> _registeredModules = new()
+        private static readonly IReadOnlyList<ModuleIntegration> _registeredModules = new List<ModuleIntegration>
         {
             new ModuleIntegration { ModuleName = "KoreVault", Endpoint = "https://vault.korenet.cloud/api/v1", Enabled = true },
             new ModuleIntegration { ModuleName = "KoreChain", Endpoint = "https://blockchain.korenet.cloud/api/v1", Enabled = true },
@@ -234,7 +234,7 @@ namespace KoreNet.API.Services
 
         public async Task<List<ModuleIntegration>> GetRegisteredModulesAsync(CancellationToken ct = default)
         {
-            return _registeredModules;
+            return _registeredModules.ToList();
         }
 
         public async Task<bool> SyncModulesAsync(List<string> moduleNames, CancellationToken ct = default)

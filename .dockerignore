@@ -118,6 +118,12 @@
 !DeadManSwitch.Module/**
 !Sentinel.ForceClear/
 !Sentinel.ForceClear/**
+!KoreNation.Genesis.Module/
+!KoreNation.Genesis.Module/**
+!SATOSHI.Settlement.Core/
+!SATOSHI.Settlement.Core/**
+!KoreNet.Connectivity.Core/
+!KoreNet.Connectivity.Core/**
 !Sentinel.ForceClear.Service/
 !Sentinel.ForceClear.Service/**
 !Sentinel.ForceClear.Engine/

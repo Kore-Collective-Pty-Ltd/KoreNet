@@ -15,6 +15,11 @@ using Orchestration = Sentinel.Core.Services.Orchestration;
 using Monitoring = Sentinel.Core.Services.Monitoring;
 using Validation = Sentinel.Core.Services.Validation;
 using Deployment = Sentinel.Core.Services.Deployment;
+using OmniView = Sentinel.Core.Services.OmniView;
+using WorldExpert = Sentinel.Core.Services.WorldExpert;
+using Sovereign = Sentinel.Core.Services.Sovereign;
+using Omega = Sentinel.Core.Services.Omega;
+using Infinity = Sentinel.Core.Services.Infinity;
 
 namespace Sentinel.Core.Extensions;
 
@@ -174,6 +179,42 @@ public static class DependencyInjectionExtensions
         services.AddScoped<Integration.IEventStreamingService, Integration.EventStreamingService>();
         services.AddScoped<Integration.IServiceMeshService, Integration.ServiceMeshService>();
         services.AddScoped<Deployment.IDeploymentService, Deployment.DeploymentService>();
+
+        // OmniView + GlobalAudit
+        services.AddScoped<OmniView.IUniversalOmniViewService, OmniView.UniversalOmniViewService>();
+        services.AddHttpClient<OmniView.UniversalOmniViewService>();
+        services.AddScoped<OmniView.IGlobalAuditService, OmniView.GlobalAuditService>();
+        services.AddHttpClient<OmniView.GlobalAuditService>();
+
+        // WorldExpert + Fleet
+        services.AddScoped<WorldExpert.IWorldExpertGrandmasterService, WorldExpert.WorldExpertGrandmasterService>();
+        services.AddHttpClient<WorldExpert.WorldExpertGrandmasterService>();
+        services.AddScoped<WorldExpert.IGrandmasterFleetService, WorldExpert.GrandmasterFleetService>();
+        services.AddHttpClient<WorldExpert.GrandmasterFleetService>();
+
+        // Quantum Passport + Sovereign Symbolic Engine
+        services.AddScoped<Sovereign.IQuantumPassportService, Sovereign.QuantumPassportService>();
+        services.AddHttpClient<Sovereign.QuantumPassportService>();
+        services.AddScoped<Sovereign.ISovereignSymbolicEngine, Sovereign.SovereignSymbolicEngine>();
+        services.AddHttpClient<Sovereign.SovereignSymbolicEngine>();
+
+        // Omega Orchestrator + Infinity Engine + Prime + Ultra
+        services.AddScoped<Omega.IOmegaOrchestratorService, Omega.OmegaOrchestratorService>();
+        services.AddHttpClient<Omega.OmegaOrchestratorService>();
+        services.AddScoped<Omega.IInfinityExecutionEngine, Omega.InfinityExecutionEngine>();
+        services.AddHttpClient<Omega.InfinityExecutionEngine>();
+        services.AddScoped<Omega.IPrimeSovereignAuthorityService, Omega.PrimeSovereignAuthorityService>();
+        services.AddHttpClient<Omega.PrimeSovereignAuthorityService>();
+        services.AddScoped<Omega.IUltraExecutionService, Omega.UltraExecutionService>();
+        services.AddHttpClient<Omega.UltraExecutionService>();
+
+        // Infinity Ledger + Oracle + Router
+        services.AddScoped<Infinity.IInfinityLedgerService, Infinity.InfinityLedgerService>();
+        services.AddHttpClient<Infinity.InfinityLedgerService>();
+        services.AddScoped<Infinity.IUniversalOracleNetworkService, Infinity.UniversalOracleNetworkService>();
+        services.AddHttpClient<Infinity.UniversalOracleNetworkService>();
+        services.AddScoped<Infinity.IInfinityPaymentRouterService, Infinity.InfinityPaymentRouterService>();
+        services.AddHttpClient<Infinity.InfinityPaymentRouterService>();
 
         return services;
     }

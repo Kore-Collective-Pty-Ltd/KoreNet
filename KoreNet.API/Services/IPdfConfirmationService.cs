@@ -11,7 +11,7 @@ namespace KoreNet.API.Services
         Task<bool> IsGenerationInProgressAsync(string transferId);
         Task<(bool enqueued, string message)> EnqueueRegenerationAsync(string transferId);
         Task GenerateOrRegenerateAsync(string transferId, CancellationToken ct);
-        void RegisterGenerated(string transferId, string pdfPath);
+        Task RegisterGeneratedAsync(string transferId, string pdfPath);
         Task<string> GenerateComprehensiveEscrowPackAsync(string escrowId, string uetr, string koreId, decimal amount, string currency, string beneficiaryName, string beneficiaryAccount, string mt103Message, CancellationToken ct = default);
     }
 }
