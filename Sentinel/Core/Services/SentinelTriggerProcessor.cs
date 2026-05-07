@@ -530,7 +530,7 @@ public class SentinelTriggerProcessor
     {
         if (!payload.TryGetProperty("seriesId", out var seriesIdEl) || string.IsNullOrEmpty(seriesIdEl.GetString()))
             return ProcessResult.Failed("anomaly_detection requires payload.seriesId");
-        var data = new TimeSeriesData { SeriesId = seriesIdEl.GetString()! };
+        var data = new TimeSeriesData { MetricName = seriesIdEl.GetString()! };
         var result = await _anomalyDetection.DetectAnomaliesAsync(data);
         return ProcessResult.Success(result);
     }
@@ -539,7 +539,7 @@ public class SentinelTriggerProcessor
     {
         if (!payload.TryGetProperty("transactionId", out var txIdEl) || string.IsNullOrEmpty(txIdEl.GetString()))
             return ProcessResult.Failed("fraud_detection requires payload.transactionId");
-        var tx = new TransactionData { TransactionId = txIdEl.GetString()! };
+        var tx = new Sentinel.Core.Services.Advanced.AI.TransactionData { TransactionId = txIdEl.GetString()! };
         var result = await _anomalyDetection.DetectFraudAsync(tx);
         return ProcessResult.Success(result);
     }
@@ -559,7 +559,7 @@ public class SentinelTriggerProcessor
         if (!payload.TryGetProperty("seriesId", out var seriesIdEl) || string.IsNullOrEmpty(seriesIdEl.GetString()))
             return ProcessResult.Failed("trend_prediction requires payload.seriesId");
         var periods = payload.TryGetProperty("forecastPeriods", out var periodsEl) ? periodsEl.GetInt32() : 30;
-        var data = new TimeSeriesData { SeriesId = seriesIdEl.GetString()! };
+        var data = new TimeSeriesData { MetricName = seriesIdEl.GetString()! };
         var result = await _anomalyDetection.PredictTrendAsync(data, periods);
         return ProcessResult.Success(result);
     }
@@ -568,7 +568,7 @@ public class SentinelTriggerProcessor
     {
         if (!payload.TryGetProperty("seriesId", out var seriesIdEl) || string.IsNullOrEmpty(seriesIdEl.GetString()))
             return ProcessResult.Failed("model_training requires payload.seriesId");
-        var trainingData = new List<TimeSeriesData> { new TimeSeriesData { SeriesId = seriesIdEl.GetString()! } };
+        var trainingData = new List<TimeSeriesData> { new TimeSeriesData { MetricName = seriesIdEl.GetString()! } };
         await _anomalyDetection.TrainModelAsync(trainingData);
         return ProcessResult.Success(new { status = "training_initiated", seriesId = seriesIdEl.GetString() });
     }
@@ -628,7 +628,7 @@ public class SentinelTriggerProcessor
     {
         if (!payload.TryGetProperty("entityId", out var entityEl) || string.IsNullOrEmpty(entityEl.GetString()))
             return ProcessResult.Failed("liquidity_optimize requires payload.entityId");
-        var request = new LiquidityRequest { EntityId = entityEl.GetString()! };
+        var request = new LiquidityRequest { AccountId = entityEl.GetString()! };
         var result = await _expertAI.OptimizeLiquidityAsync(request);
         return ProcessResult.Success(result);
     }
@@ -637,7 +637,7 @@ public class SentinelTriggerProcessor
     {
         if (!payload.TryGetProperty("subjectId", out var subjectEl) || string.IsNullOrEmpty(subjectEl.GetString()))
             return ProcessResult.Failed("risk_assessment requires payload.subjectId");
-        var request = new RiskAssessmentRequest { SubjectId = subjectEl.GetString()! };
+        var request = new RiskAssessmentRequest { EntityId = subjectEl.GetString()! };
         var result = await _expertAI.PerformAdvancedRiskAssessmentAsync(request);
         return ProcessResult.Success(result);
     }
@@ -654,7 +654,7 @@ public class SentinelTriggerProcessor
     {
         if (!payload.TryGetProperty("contextId", out var ctxEl) || string.IsNullOrEmpty(ctxEl.GetString()))
             return ProcessResult.Failed("intelligent_decision requires payload.contextId");
-        var context = new DecisionContext { ContextId = ctxEl.GetString()! };
+        var context = new DecisionContext { DecisionType = ctxEl.GetString()! };
         var result = await _expertAI.MakeIntelligentDecisionAsync(context);
         return ProcessResult.Success(result);
     }
@@ -669,7 +669,7 @@ public class SentinelTriggerProcessor
             return ProcessResult.Failed("crosschain_bridge requires payload.sourceChain");
         if (!payload.TryGetProperty("targetChain", out var tgtEl) || string.IsNullOrEmpty(tgtEl.GetString()))
             return ProcessResult.Failed("crosschain_bridge requires payload.targetChain");
-        var request = new BridgeRequest { SourceChain = srcEl.GetString()!, TargetChain = tgtEl.GetString()! };
+        var request = new BridgeRequest { SourceChain = srcEl.GetString()!, DestinationChain = tgtEl.GetString()! };
         var result = await _multiChain.ExecuteCrossChainBridgeAsync(request);
         return ProcessResult.Success(result);
     }
@@ -691,7 +691,7 @@ public class SentinelTriggerProcessor
             return ProcessResult.Failed("blockchain_anchor requires payload.documentHash");
         if (!payload.TryGetProperty("chain", out var chainEl) || string.IsNullOrEmpty(chainEl.GetString()))
             return ProcessResult.Failed("blockchain_anchor requires payload.chain");
-        var request = new AnchoringRequest { DocumentHash = hashEl.GetString()!, Chain = chainEl.GetString()! };
+        var request = new AnchoringRequest { DataHash = hashEl.GetString()!, TargetChains = new List<string> { chainEl.GetString()! } };
         var result = await _multiChain.AnchorToBlockchainAsync(request);
         return ProcessResult.Success(result);
     }
@@ -702,7 +702,7 @@ public class SentinelTriggerProcessor
             return ProcessResult.Failed("smart_contract_deploy requires payload.contractName");
         if (!payload.TryGetProperty("chain", out var chainEl) || string.IsNullOrEmpty(chainEl.GetString()))
             return ProcessResult.Failed("smart_contract_deploy requires payload.chain");
-        var request = new SmartContractRequest { ContractName = nameEl.GetString()!, Chain = chainEl.GetString()! };
+        var request = new SmartContractRequest { ChainId = chainEl.GetString()!, ABI = nameEl.GetString()! };
         var result = await _multiChain.DeploySmartContractAsync(request);
         return ProcessResult.Success(result);
     }
@@ -711,7 +711,7 @@ public class SentinelTriggerProcessor
     {
         if (!payload.TryGetProperty("transactionId", out var txEl) || string.IsNullOrEmpty(txEl.GetString()))
             return ProcessResult.Failed("multisig_execute requires payload.transactionId");
-        var request = new MultiSigRequest { TransactionId = txEl.GetString()! };
+        var request = new MultiSigRequest { FunctionName = txEl.GetString()! };
         var result = await _multiChain.ExecuteMultiSigTransactionAsync(request);
         return ProcessResult.Success(result);
     }
@@ -720,7 +720,7 @@ public class SentinelTriggerProcessor
     {
         if (!payload.TryGetProperty("oracleId", out var oracleEl) || string.IsNullOrEmpty(oracleEl.GetString()))
             return ProcessResult.Failed("oracle_fetch requires payload.oracleId");
-        var request = new OracleRequest { OracleId = oracleEl.GetString()! };
+        var request = new OracleRequest { DataSource = oracleEl.GetString()! };
         var result = await _blockchainOracle.FetchOracleDataAsync(request);
         return ProcessResult.Success(result);
     }
@@ -769,7 +769,7 @@ public class SentinelTriggerProcessor
     {
         if (!payload.TryGetProperty("bankingSystem", out var bankEl) || string.IsNullOrEmpty(bankEl.GetString()))
             return ProcessResult.Failed("banking_core_integrate requires payload.bankingSystem");
-        var request = new BankingCoreRequest { BankingSystem = bankEl.GetString()! };
+        var request = new BankingCoreRequest { CoreSystem = bankEl.GetString()! };
         var result = await _enterpriseIntegration.IntegrateWithBankingCoreAsync(request);
         return ProcessResult.Success(result);
     }
@@ -806,7 +806,7 @@ public class SentinelTriggerProcessor
     {
         if (!payload.TryGetProperty("reportType", out var reportEl) || string.IsNullOrEmpty(reportEl.GetString()))
             return ProcessResult.Failed("compliance_report requires payload.reportType");
-        var request = new ComplianceReportRequest { ReportType = reportEl.GetString()! };
+        var request = new ComplianceReportRequest { ComplianceFrameworks = new List<string> { reportEl.GetString()! } };
         var result = await _enterpriseGovernance.GenerateComplianceReportAsync(request);
         return ProcessResult.Success(result);
     }
@@ -815,7 +815,7 @@ public class SentinelTriggerProcessor
     {
         if (!payload.TryGetProperty("dataClassification", out var classEl) || string.IsNullOrEmpty(classEl.GetString()))
             return ProcessResult.Failed("data_retention requires payload.dataClassification");
-        var request = new DataRetentionRequest { DataClassification = classEl.GetString()! };
+        var request = new DataRetentionRequest { DataType = classEl.GetString()! };
         var result = await _enterpriseGovernance.ManageDataRetentionAsync(request);
         return ProcessResult.Success(result);
     }
@@ -828,7 +828,7 @@ public class SentinelTriggerProcessor
     {
         if (!payload.TryGetProperty("paymentId", out var pidEl) || string.IsNullOrEmpty(pidEl.GetString()))
             return ProcessResult.Failed("quantum_payment requires payload.paymentId");
-        var request = new QuantumPaymentRequest { PaymentId = pidEl.GetString()! };
+        var request = new Sentinel.Core.Services.Expert.QuantumFinance.QuantumPaymentRequest { PaymentId = pidEl.GetString()! };
         var result = await _questFinancial.ProcessQuantumSecuredPaymentAsync(request);
         return ProcessResult.Success(result);
     }
@@ -837,7 +837,7 @@ public class SentinelTriggerProcessor
     {
         if (!payload.TryGetProperty("settlementId", out var sidEl) || string.IsNullOrEmpty(sidEl.GetString()))
             return ProcessResult.Failed("multi_rail_settlement requires payload.settlementId");
-        var request = new SettlementRequest { SettlementId = sidEl.GetString()! };
+        var request = new SettlementRequest { TransactionId = sidEl.GetString()! };
         var result = await _questFinancial.ExecuteMultiRailSettlementAsync(request);
         return ProcessResult.Success(result);
     }
@@ -846,7 +846,7 @@ public class SentinelTriggerProcessor
     {
         if (!payload.TryGetProperty("transferId", out var tidEl) || string.IsNullOrEmpty(tidEl.GetString()))
             return ProcessResult.Failed("kore_bridge_transfer requires payload.transferId");
-        var request = new CrossChainTransferRequest { TransferId = tidEl.GetString()! };
+        var request = new Sentinel.Core.Services.Expert.QuantumFinance.CrossChainTransferRequest { TransferId = tidEl.GetString()! };
         var result = await _questFinancial.ExecuteCrossChainTransferAsync(request);
         return ProcessResult.Success(result);
     }
@@ -855,7 +855,7 @@ public class SentinelTriggerProcessor
     {
         if (!payload.TryGetProperty("entityId", out var entityEl) || string.IsNullOrEmpty(entityEl.GetString()))
             return ProcessResult.Failed("compliance_check requires payload.entityId");
-        var request = new ComplianceRequest { EntityId = entityEl.GetString()! };
+        var request = new ComplianceRequest { UserId = entityEl.GetString()! };
         var result = await _questFinancial.PerformAdvancedComplianceCheckAsync(request);
         return ProcessResult.Success(result);
     }
@@ -873,7 +873,7 @@ public class SentinelTriggerProcessor
     {
         if (!payload.TryGetProperty("ledgerId", out var ledgerEl) || string.IsNullOrEmpty(ledgerEl.GetString()))
             return ProcessResult.Failed("ledger_sync requires payload.ledgerId");
-        var request = new LedgerSyncRequest { LedgerId = ledgerEl.GetString()! };
+        var request = new LedgerSyncRequest { TransactionId = ledgerEl.GetString()! };
         var result = await _universalLedger.SyncToUniversalLedgerAsync(ledgerEl.GetString()!, request);
         return ProcessResult.Success(result);
     }
@@ -1004,7 +1004,7 @@ public class SentinelTriggerProcessor
         var rawData = payload.TryGetProperty("content", out var contentEl)
             ? System.Text.Encoding.UTF8.GetBytes(contentEl.GetRawText())
             : Array.Empty<byte>();
-        await _dataLake.IngestDataAsync(datasetEl.GetString()!, rawData, DataFormat.Json);
+        await _dataLake.IngestDataAsync(datasetEl.GetString()!, rawData, DataFormat.JSON);
         return ProcessResult.Success(new { status = "ingested", datasetId = datasetEl.GetString() });
     }
 
@@ -1032,7 +1032,7 @@ public class SentinelTriggerProcessor
     {
         if (!payload.TryGetProperty("query", out var queryEl) || string.IsNullOrEmpty(queryEl.GetString()))
             return ProcessResult.Failed("log_analyze requires payload.query");
-        var logQuery = new LogQuery { QueryText = queryEl.GetString()! };
+        var logQuery = new LogQuery { Query = queryEl.GetString()! };
         var result = await _observability.AnalyzeLogsAsync(logQuery);
         return ProcessResult.Success(result);
     }
@@ -1045,7 +1045,7 @@ public class SentinelTriggerProcessor
     {
         if (!payload.TryGetProperty("region", out var regionEl) || string.IsNullOrEmpty(regionEl.GetString()))
             return ProcessResult.Failed("region_deploy requires payload.region");
-        var config = new DeploymentConfig { Region = regionEl.GetString()! };
+        var config = new DeploymentConfig { ApplicationId = regionEl.GetString()! };
         var result = await _multiRegion.DeployToRegionAsync(regionEl.GetString()!, config);
         return ProcessResult.Success(result);
     }
@@ -1077,7 +1077,7 @@ public class SentinelTriggerProcessor
             return ProcessResult.Failed("auto_scale requires payload.resourceId");
         if (!payload.TryGetProperty("action", out var actionEl) || string.IsNullOrEmpty(actionEl.GetString()))
             return ProcessResult.Failed("auto_scale requires payload.action");
-        var action = new ScalingAction { ActionType = actionEl.GetString()! };
+        var action = new ScalingAction { Direction = actionEl.GetString()!.ToLower() == "down" ? ScalingDirection.Down : ScalingDirection.Up };
         var result = await _autoScaling.ScaleResourceAsync(resEl.GetString()!, action);
         return ProcessResult.Success(result);
     }
@@ -1144,7 +1144,7 @@ public class SentinelTriggerProcessor
             Id = Guid.NewGuid(),
             Type = "sovereign_operation",
             Payload = payload,
-            CreatedAt = DateTime.UtcNow
+            Timestamp = DateTime.UtcNow
         });
         return ProcessResult.Success(result);
     }
@@ -1156,7 +1156,7 @@ public class SentinelTriggerProcessor
             Id = Guid.NewGuid(),
             Type = "sovereign_upgrade",
             Payload = payload,
-            CreatedAt = DateTime.UtcNow
+            Timestamp = DateTime.UtcNow
         });
         return ProcessResult.Success(result);
     }
