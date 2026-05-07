@@ -488,9 +488,9 @@ public class MASSController : ControllerBase
     {
         try
         {
-            if (string.IsNullOrEmpty(request.TargetVersion))
+            if (string.IsNullOrEmpty(request.Metadata?.Version))
                 return BadRequest(new { error = "TargetVersion is required" });
-            if (request.MultisigApprovals == null || request.MultisigApprovals.Count < 2)
+            if (request.Execution?.Requires?.Multisig == null || request.Execution.Requires.Multisig.Count < 2)
                 return BadRequest(new { error = "At least 2 multisig approvals required for sovereign upgrade" });
 
             var result = await _massService.ExecuteSovereignUpgradeAsync(request);

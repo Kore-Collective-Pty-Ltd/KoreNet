@@ -1364,6 +1364,7 @@ public class MASSOrchestrationService
 public class SovereignOperationRequest
 {
     public string RequesterId { get; set; }
+    public string AuthorizedBy { get; set; }
     public string AuthorityLevel { get; set; }
     public string OperationType { get; set; }
     public List<string> RequiredSigners { get; set; }
