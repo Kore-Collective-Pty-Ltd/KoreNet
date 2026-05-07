@@ -92,33 +92,6 @@ namespace KoreNet.API.Services
             return results;
         }
 
-        private const int MaxRetries = 3;
-        private const int RetryDelaySeconds = 5;
-
-        public PromptExecutionQueueService(
-            ILogger<PromptExecutionQueueService> logger,
-            IAuditTrail auditTrail)
-        {
-            _logger = logger;
-            _auditTrail = auditTrail;
-        }
-
-        public Task<string> EnqueuePromptAsync(PromptExecutionRequest request, CancellationToken ct = default)
-        {
-            request.ExecutionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            request.EnqueuedAt = DateTime.UtcNow;
-
-            _queue.Enqueue(request);
-            _results[request.ExecutionId] = new PromptExecutionResult
-            {
-                ExecutionId = request.ExecutionId,
-                Status = "QUEUED",
-                EnqueuedAt = request.EnqueuedAt
-            };
-
-            return Task.FromResult(request.ExecutionId);
-        }
-
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             _logger.LogInformation("PromptExecutionQueueService started");
