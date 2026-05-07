@@ -257,7 +257,7 @@ SA_VOSTRO_ACCOUNTS = {
 INTERNATIONAL_VOSTRO_ACCOUNTS = {
     # ── USD vostros (mirror of correspondent USD lines) ──────────────────────
     "CITIBANK_USD_VOSTRO": {
-        "vault_id": "CITIBANK-VOSTRO-USD-20260506",
+        "vault_id": "CITIBANK-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "CITI-VOSTRO-USD-001",
         "account_holder": "KoreNet / Kore Collective — USD Vostro Mirror",
         "account_type": "Vostro (USD Correspondent Mirror)",
@@ -272,7 +272,7 @@ INTERNATIONAL_VOSTRO_ACCOUNTS = {
         "priority": 1,
     },
     "JPM_USD_VOSTRO": {
-        "vault_id": "JPMORGAN-VOSTRO-USD-20260506",
+        "vault_id": "JPMORGAN-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "JPM-VOSTRO-USD-001",
         "account_holder": "KoreNet / Kore Collective — USD Vostro Mirror",
         "account_type": "Vostro (USD Correspondent Mirror)",
@@ -287,7 +287,7 @@ INTERNATIONAL_VOSTRO_ACCOUNTS = {
         "priority": 2,
     },
     "BOA_USD_VOSTRO": {
-        "vault_id": "BOA-VOSTRO-USD-20260506",
+        "vault_id": "BOA-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "BOA-VOSTRO-USD-001",
         "account_holder": "KoreNet / Kore Collective — USD Vostro Mirror",
         "account_type": "Vostro (USD Correspondent Mirror)",
@@ -302,7 +302,7 @@ INTERNATIONAL_VOSTRO_ACCOUNTS = {
         "priority": 2,
     },
     "HSBC_USD_VOSTRO": {
-        "vault_id": "HSBC-VOSTRO-USD-20260506",
+        "vault_id": "HSBC-UK-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "HSBC-VOSTRO-USD-001",
         "account_holder": "KoreNet / Kore Collective — USD Vostro Mirror",
         "account_type": "Vostro (USD Correspondent Mirror)",
@@ -318,7 +318,7 @@ INTERNATIONAL_VOSTRO_ACCOUNTS = {
     },
     # ── EUR vostros ───────────────────────────────────────────────────────────
     "DEUTSCHE_EUR_VOSTRO": {
-        "vault_id": "DEUTSCHE-VOSTRO-EUR-20260506",
+        "vault_id": "DEUTSCHE-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "DB-VOSTRO-EUR-001",
         "account_holder": "KoreNet / Kore Collective — EUR Vostro Mirror",
         "account_type": "Vostro (EUR Correspondent Mirror)",
@@ -333,7 +333,7 @@ INTERNATIONAL_VOSTRO_ACCOUNTS = {
         "priority": 1,
     },
     "ABN_EUR_VOSTRO": {
-        "vault_id": "ABN-AMRO-VOSTRO-EUR-20260506",
+        "vault_id": "ABN-AMRO-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "ABN-VOSTRO-EUR-001",
         "account_holder": "KoreNet / Kore Collective — EUR Vostro Mirror",
         "account_type": "Vostro (EUR Correspondent Mirror)",
@@ -348,7 +348,7 @@ INTERNATIONAL_VOSTRO_ACCOUNTS = {
         "priority": 2,
     },
     "SANT_EUR_VOSTRO": {
-        "vault_id": "SANTANDER-VOSTRO-EUR-20260506",
+        "vault_id": "SANTANDER-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "SANT-VOSTRO-EUR-001",
         "account_holder": "KoreNet / Kore Collective — EUR Vostro Mirror",
         "account_type": "Vostro (EUR Correspondent Mirror)",
@@ -364,7 +364,7 @@ INTERNATIONAL_VOSTRO_ACCOUNTS = {
     },
     # ── GBP vostros ───────────────────────────────────────────────────────────
     "HSBC_GBP_VOSTRO": {
-        "vault_id": "HSBC-VOSTRO-GBP-20260506",
+        "vault_id": "HSBC-UK-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "HSBC-VOSTRO-GBP-001",
         "account_holder": "KoreNet / Kore Collective — GBP Vostro Mirror",
         "account_type": "Vostro (GBP Correspondent Mirror)",
@@ -380,7 +380,7 @@ INTERNATIONAL_VOSTRO_ACCOUNTS = {
         "priority": 1,
     },
     "LLOYDS_GBP_VOSTRO": {
-        "vault_id": "LLOYDS-VOSTRO-GBP-20260506",
+        "vault_id": "LLOYDS-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "LLOYDS-VOSTRO-GBP-001",
         "account_holder": "KoreNet / Kore Collective — GBP Vostro Mirror",
         "account_type": "Vostro (GBP Correspondent Mirror)",
@@ -397,7 +397,7 @@ INTERNATIONAL_VOSTRO_ACCOUNTS = {
     },
     # ── CHF vostros ───────────────────────────────────────────────────────────
     "UBS_CHF_VOSTRO": {
-        "vault_id": "UBS-VOSTRO-CHF-20260506",
+        "vault_id": "UBS-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "UBS-VOSTRO-CHF-001",
         "account_holder": "KoreNet / Kore Collective — CHF Vostro Mirror",
         "account_type": "Vostro (CHF Correspondent Mirror)",
@@ -413,7 +413,7 @@ INTERNATIONAL_VOSTRO_ACCOUNTS = {
     },
     # ── AUD vostros ───────────────────────────────────────────────────────────
     "MACQ_AUD_VOSTRO": {
-        "vault_id": "MACQUARIE-VOSTRO-AUD-20260506",
+        "vault_id": "MACQUARIE-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "MACQ-VOSTRO-AUD-001",
         "account_holder": "KoreNet / Kore Collective — AUD Vostro Mirror",
         "account_type": "Vostro (AUD Correspondent Mirror)",
@@ -430,7 +430,7 @@ INTERNATIONAL_VOSTRO_ACCOUNTS = {
     },
     # ── HKD vostros ───────────────────────────────────────────────────────────
     "BOCHK_HKD_VOSTRO": {
-        "vault_id": "BOCHK-VOSTRO-HKD-20260506",
+        "vault_id": "BOCHK-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "BOCHK-VOSTRO-HKD-001",
         "account_holder": "KoreNet / Kore Collective — HKD Vostro Mirror",
         "account_type": "Vostro (HKD Correspondent Mirror)",
@@ -446,7 +446,7 @@ INTERNATIONAL_VOSTRO_ACCOUNTS = {
     },
     # ── CNY vostros ───────────────────────────────────────────────────────────
     "BOCHK_CNY_VOSTRO": {
-        "vault_id": "BOCHK-VOSTRO-CNY-20260506",
+        "vault_id": "BOCHK-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "BOCHK-VOSTRO-CNY-001",
         "account_holder": "KoreNet / Kore Collective — CNY Vostro Mirror",
         "account_type": "Vostro (CNY Correspondent Mirror)",
@@ -462,7 +462,7 @@ INTERNATIONAL_VOSTRO_ACCOUNTS = {
     },
     # ── PHP vostros ───────────────────────────────────────────────────────────
     "METRO_PHP_VOSTRO": {
-        "vault_id": "METROBANK-VOSTRO-PHP-20260506",
+        "vault_id": "METROBANK-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "METRO-VOSTRO-PHP-001",
         "account_holder": "KoreNet / Kore Collective — PHP Vostro Mirror",
         "account_type": "Vostro (PHP Correspondent Mirror)",
@@ -485,7 +485,7 @@ INTERNATIONAL_VOSTRO_ACCOUNTS = {
 # ---------------------------------------------------------------------------
 CORRESPONDENT_ACCOUNTS = {
     "CITI_CORR_USD": {
-        "vault_id": "CITIBANK-CORR-USD-HUB-20260506",
+        "vault_id": "CITIBANK-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "CITI-CORR-HUB-USD-001",
         "account_holder": "Kore Collective Pty Ltd — Correspondent Hub",
         "account_type": "Correspondent Bank Account (MT202 Hub)",
@@ -498,7 +498,7 @@ CORRESPONDENT_ACCOUNTS = {
         "use_for": ["USD_MT202_COVER", "USD_CORRESPONDENT_HUB"],
     },
     "JPM_CORR_USD": {
-        "vault_id": "JPMORGAN-CORR-USD-HUB-20260506",
+        "vault_id": "JPMORGAN-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "JPM-CORR-HUB-USD-001",
         "account_holder": "Kore Collective Pty Ltd — Correspondent Hub",
         "account_type": "Correspondent Bank Account (MT202 Hub)",
@@ -511,7 +511,7 @@ CORRESPONDENT_ACCOUNTS = {
         "use_for": ["USD_MT202_COVER", "USD_FEDWIRE_CORRESPONDENT"],
     },
     "DEUTSCHE_CORR_EUR": {
-        "vault_id": "DEUTSCHE-CORR-EUR-HUB-20260506",
+        "vault_id": "DEUTSCHE-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "DB-CORR-HUB-EUR-001",
         "account_holder": "Kore Collective Pty Ltd — Correspondent Hub",
         "account_type": "Correspondent Bank Account (MT202 Hub)",
@@ -524,7 +524,7 @@ CORRESPONDENT_ACCOUNTS = {
         "use_for": ["EUR_MT202_COVER", "EUR_TARGET2_CORRESPONDENT"],
     },
     "HSBC_CORR_GBP": {
-        "vault_id": "HSBC-CORR-GBP-HUB-20260506",
+        "vault_id": "HSBC-UK-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "HSBC-CORR-HUB-GBP-001",
         "account_holder": "Kore Collective Pty Ltd — Correspondent Hub",
         "account_type": "Correspondent Bank Account (MT202 Hub)",
@@ -537,7 +537,7 @@ CORRESPONDENT_ACCOUNTS = {
         "use_for": ["GBP_MT202_COVER", "GBP_CHAPS_CORRESPONDENT"],
     },
     "UBS_CORR_CHF": {
-        "vault_id": "UBS-CORR-CHF-HUB-20260506",
+        "vault_id": "UBS-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "UBS-CORR-HUB-CHF-001",
         "account_holder": "Kore Collective Pty Ltd — Correspondent Hub",
         "account_type": "Correspondent Bank Account (MT202 Hub)",
@@ -550,7 +550,7 @@ CORRESPONDENT_ACCOUNTS = {
         "use_for": ["CHF_MT202_COVER", "CHF_SIC_CORRESPONDENT"],
     },
     "MACQ_CORR_AUD": {
-        "vault_id": "MACQUARIE-CORR-AUD-HUB-20260506",
+        "vault_id": "MACQUARIE-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "MACQ-CORR-HUB-AUD-001",
         "account_holder": "Kore Collective Pty Ltd — Correspondent Hub",
         "account_type": "Correspondent Bank Account (MT202 Hub)",
@@ -563,7 +563,7 @@ CORRESPONDENT_ACCOUNTS = {
         "use_for": ["AUD_MT202_COVER", "AUD_RITS_CORRESPONDENT"],
     },
     "BOCHK_CORR_HKD": {
-        "vault_id": "BOCHK-CORR-HKD-HUB-20260506",
+        "vault_id": "BOCHK-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "BOCHK-CORR-HUB-HKD-001",
         "account_holder": "Kore Collective Pty Ltd — Correspondent Hub",
         "account_type": "Correspondent Bank Account (MT202 Hub)",
@@ -576,7 +576,7 @@ CORRESPONDENT_ACCOUNTS = {
         "use_for": ["HKD_MT202_COVER", "HKD_RTGS_CORRESPONDENT"],
     },
     "BOCHK_CORR_CNY": {
-        "vault_id": "BOCHK-CORR-CNY-HUB-20260506",
+        "vault_id": "BOCHK-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "BOCHK-CORR-HUB-CNY-001",
         "account_holder": "Kore Collective Pty Ltd — Correspondent Hub",
         "account_type": "Correspondent Bank Account (MT202 Hub)",
@@ -589,7 +589,7 @@ CORRESPONDENT_ACCOUNTS = {
         "use_for": ["CNY_MT202_COVER", "CNY_CIPS_CORRESPONDENT"],
     },
     "METRO_CORR_PHP": {
-        "vault_id": "METROBANK-CORR-PHP-HUB-20260506",
+        "vault_id": "METROBANK-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "METRO-CORR-HUB-PHP-001",
         "account_holder": "Kore Collective Pty Ltd — Correspondent Hub",
         "account_type": "Correspondent Bank Account (MT202 Hub)",
@@ -602,7 +602,7 @@ CORRESPONDENT_ACCOUNTS = {
         "use_for": ["PHP_MT202_COVER", "PHP_PCHC_CORRESPONDENT"],
     },
     "INVESTEC_CORR_ZAR": {
-        "vault_id": "INVESTEC-CORR-ZAR-HUB-20260506",
+        "vault_id": "INVESTEC-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "INVS-CORR-HUB-ZAR-001",
         "account_holder": "Kore Collective Pty Ltd — Correspondent Hub",
         "account_type": "Correspondent Bank Account (MT202 Hub)",
@@ -764,7 +764,7 @@ TREASURY_SUBACCOUNTS = {
 OPERATIONAL_ACCOUNTS = {
     # ── USD ops ───────────────────────────────────────────────────────────────
     "OPS_USD_PRIMARY": {
-        "vault_id": "BOA-OPS-USD-20260506",
+        "vault_id": "BOA-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "BOA-OPS-USD-001",
         "account_holder": "Kore Collective Pty Ltd — USD Operations",
         "account_type": "Operational Account",
@@ -775,7 +775,7 @@ OPERATIONAL_ACCOUNTS = {
         "use_for": ["USD_OPERATIONS", "USD_VENDOR_PAYMENTS", "USD_FEES"],
     },
     "OPS_USD_SECONDARY": {
-        "vault_id": "WF-OPS-USD-20260506",
+        "vault_id": "WELLS-FARGO-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "WF-OPS-USD-001",
         "account_holder": "Kore Collective Pty Ltd — USD Operations Secondary",
         "account_type": "Operational Account",
@@ -787,7 +787,7 @@ OPERATIONAL_ACCOUNTS = {
     },
     # ── EUR ops ───────────────────────────────────────────────────────────────
     "OPS_EUR_PRIMARY": {
-        "vault_id": "ABN-OPS-EUR-20260506",
+        "vault_id": "ABN-AMRO-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "ABN-OPS-EUR-001",
         "account_holder": "Kore Collective Pty Ltd — EUR Operations",
         "account_type": "Operational Account",
@@ -797,7 +797,7 @@ OPERATIONAL_ACCOUNTS = {
         "use_for": ["EUR_OPERATIONS", "EUR_VENDOR_PAYMENTS", "EUR_SEPA_OPS"],
     },
     "OPS_EUR_SECONDARY": {
-        "vault_id": "ING-OPS-EUR-20260506",
+        "vault_id": "ING-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "ING-OPS-EUR-001",
         "account_holder": "Kore Collective Pty Ltd — EUR Operations Secondary",
         "account_type": "Operational Account",
@@ -808,7 +808,7 @@ OPERATIONAL_ACCOUNTS = {
     },
     # ── GBP ops ───────────────────────────────────────────────────────────────
     "OPS_GBP_PRIMARY": {
-        "vault_id": "LLOYDS-OPS-GBP-20260506",
+        "vault_id": "LLOYDS-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "LLOYDS-OPS-GBP-001",
         "account_holder": "Kore Collective Pty Ltd — GBP Operations",
         "account_type": "Operational Account",
@@ -819,7 +819,7 @@ OPERATIONAL_ACCOUNTS = {
         "use_for": ["GBP_OPERATIONS", "GBP_FASTER_PAYMENTS_OPS"],
     },
     "OPS_GBP_SECONDARY": {
-        "vault_id": "REVOLUT-OPS-GBP-20260506",
+        "vault_id": "REVOLUT-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "REVO-OPS-GBP-001",
         "account_holder": "Kore Collective Pty Ltd — GBP Operations Secondary",
         "account_type": "Operational Account",
@@ -830,7 +830,7 @@ OPERATIONAL_ACCOUNTS = {
     },
     # ── CHF ops ───────────────────────────────────────────────────────────────
     "OPS_CHF_PRIMARY": {
-        "vault_id": "ZKB-OPS-CHF-20260506",
+        "vault_id": "ZKB-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "ZKB-OPS-CHF-001",
         "account_holder": "Kore Collective Pty Ltd — CHF Operations",
         "account_type": "Operational Account",
@@ -841,7 +841,7 @@ OPERATIONAL_ACCOUNTS = {
     },
     # ── AUD ops ───────────────────────────────────────────────────────────────
     "OPS_AUD_PRIMARY": {
-        "vault_id": "MACQUARIE-OPS-AUD-20260506",
+        "vault_id": "MACQUARIE-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "MACQ-OPS-AUD-001",
         "account_holder": "Kore Collective Pty Ltd — AUD Operations",
         "account_type": "Operational Account",
@@ -853,7 +853,7 @@ OPERATIONAL_ACCOUNTS = {
     },
     # ── HKD ops ───────────────────────────────────────────────────────────────
     "OPS_HKD_PRIMARY": {
-        "vault_id": "BOCHK-OPS-HKD-20260506",
+        "vault_id": "BOCHK-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "BOCHK-OPS-HKD-001",
         "account_holder": "Kore Collective Pty Ltd — HKD Operations",
         "account_type": "Operational Account",
@@ -864,7 +864,7 @@ OPERATIONAL_ACCOUNTS = {
     },
     # ── PHP ops ───────────────────────────────────────────────────────────────
     "OPS_PHP_PRIMARY": {
-        "vault_id": "METROBANK-OPS-PHP-20260506",
+        "vault_id": "METROBANK-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "METRO-OPS-PHP-001",
         "account_holder": "Kore Collective Pty Ltd — PHP Operations",
         "account_type": "Operational Account",
@@ -875,7 +875,7 @@ OPERATIONAL_ACCOUNTS = {
     },
     # ── ZAR ops ───────────────────────────────────────────────────────────────
     "OPS_ZAR_PRIMARY": {
-        "vault_id": "FNB-OPS-ZAR-20260506",
+        "vault_id": "FNB-ZAR-VAULT-SOVEREIGN-001",
         "account_number": "FNB-OPS-ZAR-001",
         "account_holder": "Kore Collective Pty Ltd — ZAR Operations",
         "account_type": "Operational Account",
@@ -887,7 +887,7 @@ OPERATIONAL_ACCOUNTS = {
         "use_for": ["ZAR_OPERATIONS", "ZAR_EFT_OPS", "ZAR_VENDOR_PAYMENTS"],
     },
     "OPS_ZAR_SECONDARY": {
-        "vault_id": "CAPITEC-OPS-ZAR-20260506",
+        "vault_id": "CAPITEC-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "CAP-OPS-ZAR-001",
         "account_holder": "Kore Collective Pty Ltd — ZAR Operations Secondary",
         "account_type": "Operational Account",
@@ -901,13 +901,215 @@ OPERATIONAL_ACCOUNTS = {
 }
 
 # ---------------------------------------------------------------------------
+# SUSPENSE ACCOUNTS
+# GL transit-holding accounts — funds parked here during transaction
+# verification, compliance screening, or reconciliation pending clearance.
+# One primary suspense account per currency, held at the primary clearing bank.
+# ---------------------------------------------------------------------------
+SUSPENSE_ACCOUNTS = {
+    "SUSPENSE_USD": {
+        "vault_id": "CITIBANK-SOVEREIGN-PERPETUAL-20251203",
+        "account_number": "CITI-SUSPENSE-USD-001",
+        "account_holder": "Kore Collective Pty Ltd — USD Suspense GL",
+        "account_type": "Suspense (GL Transit Holding)",
+        "bank_name": "Citibank, N.A.", "swift_code": "CITIUS33",
+        "currency": "USD", "balance": 0.00, "credit_line": 50_000_000_000.00,
+        "status": "ACTIVE",
+        "use_for": ["USD_SUSPENSE_HOLD", "USD_GL_TRANSIT", "USD_COMPLIANCE_SCREEN"],
+    },
+    "SUSPENSE_EUR": {
+        "vault_id": "DEUTSCHE-SOVEREIGN-PERPETUAL-20251203",
+        "account_number": "DB-SUSPENSE-EUR-001",
+        "account_holder": "Kore Collective Pty Ltd — EUR Suspense GL",
+        "account_type": "Suspense (GL Transit Holding)",
+        "bank_name": "Deutsche Bank AG", "swift_code": "DEUTDEFF",
+        "currency": "EUR", "balance": 0.00, "credit_line": 50_000_000_000.00,
+        "status": "ACTIVE",
+        "use_for": ["EUR_SUSPENSE_HOLD", "EUR_GL_TRANSIT", "EUR_COMPLIANCE_SCREEN"],
+    },
+    "SUSPENSE_GBP": {
+        "vault_id": "HSBC-UK-SOVEREIGN-PERPETUAL-20251203",
+        "account_number": "HSBC-SUSPENSE-GBP-001",
+        "account_holder": "Kore Collective Pty Ltd — GBP Suspense GL",
+        "account_type": "Suspense (GL Transit Holding)",
+        "bank_name": "HSBC UK Bank PLC", "swift_code": "HBUKGB4B",
+        "currency": "GBP", "balance": 0.00, "credit_line": 20_000_000_000.00,
+        "status": "ACTIVE",
+        "use_for": ["GBP_SUSPENSE_HOLD", "GBP_GL_TRANSIT", "GBP_COMPLIANCE_SCREEN"],
+    },
+    "SUSPENSE_CHF": {
+        "vault_id": "UBS-SOVEREIGN-PERPETUAL-20251203",
+        "account_number": "UBS-SUSPENSE-CHF-001",
+        "account_holder": "Kore Collective Pty Ltd — CHF Suspense GL",
+        "account_type": "Suspense (GL Transit Holding)",
+        "bank_name": "UBS AG", "swift_code": "UBSWCHZH",
+        "currency": "CHF", "balance": 0.00, "credit_line": 10_000_000_000.00,
+        "status": "ACTIVE",
+        "use_for": ["CHF_SUSPENSE_HOLD", "CHF_GL_TRANSIT"],
+    },
+    "SUSPENSE_AUD": {
+        "vault_id": "MACQUARIE-SOVEREIGN-PERPETUAL-20251203",
+        "account_number": "MACQ-SUSPENSE-AUD-001",
+        "account_holder": "Kore Collective Pty Ltd — AUD Suspense GL",
+        "account_type": "Suspense (GL Transit Holding)",
+        "bank_name": "Macquarie Bank Limited", "swift_code": "MACQAU2S",
+        "currency": "AUD", "balance": 0.00, "credit_line": 5_000_000_000.00,
+        "status": "ACTIVE",
+        "use_for": ["AUD_SUSPENSE_HOLD", "AUD_GL_TRANSIT"],
+    },
+    "SUSPENSE_HKD": {
+        "vault_id": "BOCHK-SOVEREIGN-PERPETUAL-20251203",
+        "account_number": "BOCHK-SUSPENSE-HKD-001",
+        "account_holder": "Kore Collective Pty Ltd — HKD Suspense GL",
+        "account_type": "Suspense (GL Transit Holding)",
+        "bank_name": "Bank of China (Hong Kong) Limited", "swift_code": "BKCHHKHH",
+        "currency": "HKD", "balance": 0.00, "credit_line": 20_000_000_000.00,
+        "status": "ACTIVE",
+        "use_for": ["HKD_SUSPENSE_HOLD", "HKD_GL_TRANSIT"],
+    },
+    "SUSPENSE_CNY": {
+        "vault_id": "BOCHK-SOVEREIGN-PERPETUAL-20251203",
+        "account_number": "BOCHK-SUSPENSE-CNY-001",
+        "account_holder": "Kore Collective Pty Ltd — CNY Suspense GL",
+        "account_type": "Suspense (GL Transit Holding)",
+        "bank_name": "Bank of China (Hong Kong) Limited", "swift_code": "BKCHHKHH",
+        "currency": "CNY", "balance": 0.00, "credit_line": 20_000_000_000.00,
+        "status": "ACTIVE",
+        "use_for": ["CNY_SUSPENSE_HOLD", "CNY_GL_TRANSIT", "CNY_CIPS_SCREEN"],
+    },
+    "SUSPENSE_PHP": {
+        "vault_id": "METROBANK-SOVEREIGN-PERPETUAL-20251203",
+        "account_number": "METRO-SUSPENSE-PHP-001",
+        "account_holder": "Kore Collective Pty Ltd — PHP Suspense GL",
+        "account_type": "Suspense (GL Transit Holding)",
+        "bank_name": "Metropolitan Bank & Trust Company", "swift_code": "MBTCPHMM",
+        "currency": "PHP", "balance": 0.00, "credit_line": 5_000_000_000.00,
+        "status": "ACTIVE",
+        "use_for": ["PHP_SUSPENSE_HOLD", "PHP_GL_TRANSIT"],
+    },
+    "SUSPENSE_ZAR": {
+        "vault_id": "ABSA-SOVEREIGN-PERPETUAL-20251203",
+        "account_number": "ABSA-SUSPENSE-ZAR-001",
+        "account_holder": "Kore Collective Pty Ltd — ZAR Suspense GL",
+        "account_type": "Suspense (GL Transit Holding)",
+        "bank_name": "Absa Bank Limited", "swift_code": "ABSAZAJJ",
+        "branch_code": "632005",
+        "currency": "ZAR", "balance": 0.00, "credit_line": 10_000_000_000.00,
+        "status": "ACTIVE",
+        "sarb_licensed": True,
+        "use_for": ["ZAR_SUSPENSE_HOLD", "ZAR_GL_TRANSIT", "ZAR_SARB_SCREEN"],
+    },
+}
+
+# ---------------------------------------------------------------------------
+# POSTING QUEUE ACCOUNTS
+# Outbound settlement queue accounts — batched/queued transactions pending
+# rail confirmation are held here before final ledger posting.
+# One per currency, held at the primary settlement bank for that currency.
+# ---------------------------------------------------------------------------
+POSTING_QUEUE_ACCOUNTS = {
+    "POSTQ_USD": {
+        "vault_id": "CITIBANK-SOVEREIGN-PERPETUAL-20251203",
+        "account_number": "CITI-POSTQ-USD-001",
+        "account_holder": "Kore Collective Pty Ltd — USD Posting Queue",
+        "account_type": "Posting Queue (Outbound Settlement Queue)",
+        "bank_name": "Citibank, N.A.", "swift_code": "CITIUS33",
+        "currency": "USD", "balance": 0.00, "credit_line": 50_000_000_000.00,
+        "status": "ACTIVE",
+        "use_for": ["USD_POSTING_QUEUE", "USD_BATCH_SETTLE", "USD_SWIFT_QUEUE"],
+    },
+    "POSTQ_EUR": {
+        "vault_id": "DEUTSCHE-SOVEREIGN-PERPETUAL-20251203",
+        "account_number": "DB-POSTQ-EUR-001",
+        "account_holder": "Kore Collective Pty Ltd — EUR Posting Queue",
+        "account_type": "Posting Queue (Outbound Settlement Queue)",
+        "bank_name": "Deutsche Bank AG", "swift_code": "DEUTDEFF",
+        "currency": "EUR", "balance": 0.00, "credit_line": 50_000_000_000.00,
+        "status": "ACTIVE",
+        "use_for": ["EUR_POSTING_QUEUE", "EUR_TARGET2_QUEUE", "EUR_SEPA_QUEUE"],
+    },
+    "POSTQ_GBP": {
+        "vault_id": "HSBC-UK-SOVEREIGN-PERPETUAL-20251203",
+        "account_number": "HSBC-POSTQ-GBP-001",
+        "account_holder": "Kore Collective Pty Ltd — GBP Posting Queue",
+        "account_type": "Posting Queue (Outbound Settlement Queue)",
+        "bank_name": "HSBC UK Bank PLC", "swift_code": "HBUKGB4B",
+        "currency": "GBP", "balance": 0.00, "credit_line": 20_000_000_000.00,
+        "status": "ACTIVE",
+        "use_for": ["GBP_POSTING_QUEUE", "GBP_CHAPS_QUEUE", "GBP_FPS_QUEUE"],
+    },
+    "POSTQ_CHF": {
+        "vault_id": "UBS-SOVEREIGN-PERPETUAL-20251203",
+        "account_number": "UBS-POSTQ-CHF-001",
+        "account_holder": "Kore Collective Pty Ltd — CHF Posting Queue",
+        "account_type": "Posting Queue (Outbound Settlement Queue)",
+        "bank_name": "UBS AG", "swift_code": "UBSWCHZH",
+        "currency": "CHF", "balance": 0.00, "credit_line": 10_000_000_000.00,
+        "status": "ACTIVE",
+        "use_for": ["CHF_POSTING_QUEUE", "CHF_SIC_QUEUE"],
+    },
+    "POSTQ_AUD": {
+        "vault_id": "MACQUARIE-SOVEREIGN-PERPETUAL-20251203",
+        "account_number": "MACQ-POSTQ-AUD-001",
+        "account_holder": "Kore Collective Pty Ltd — AUD Posting Queue",
+        "account_type": "Posting Queue (Outbound Settlement Queue)",
+        "bank_name": "Macquarie Bank Limited", "swift_code": "MACQAU2S",
+        "currency": "AUD", "balance": 0.00, "credit_line": 5_000_000_000.00,
+        "status": "ACTIVE",
+        "use_for": ["AUD_POSTING_QUEUE", "AUD_RITS_QUEUE"],
+    },
+    "POSTQ_HKD": {
+        "vault_id": "BOCHK-SOVEREIGN-PERPETUAL-20251203",
+        "account_number": "BOCHK-POSTQ-HKD-001",
+        "account_holder": "Kore Collective Pty Ltd — HKD Posting Queue",
+        "account_type": "Posting Queue (Outbound Settlement Queue)",
+        "bank_name": "Bank of China (Hong Kong) Limited", "swift_code": "BKCHHKHH",
+        "currency": "HKD", "balance": 0.00, "credit_line": 20_000_000_000.00,
+        "status": "ACTIVE",
+        "use_for": ["HKD_POSTING_QUEUE", "HKD_RTGS_QUEUE"],
+    },
+    "POSTQ_CNY": {
+        "vault_id": "BOCHK-SOVEREIGN-PERPETUAL-20251203",
+        "account_number": "BOCHK-POSTQ-CNY-001",
+        "account_holder": "Kore Collective Pty Ltd — CNY Posting Queue",
+        "account_type": "Posting Queue (Outbound Settlement Queue)",
+        "bank_name": "Bank of China (Hong Kong) Limited", "swift_code": "BKCHHKHH",
+        "currency": "CNY", "balance": 0.00, "credit_line": 20_000_000_000.00,
+        "status": "ACTIVE",
+        "use_for": ["CNY_POSTING_QUEUE", "CNY_CIPS_QUEUE"],
+    },
+    "POSTQ_PHP": {
+        "vault_id": "METROBANK-SOVEREIGN-PERPETUAL-20251203",
+        "account_number": "METRO-POSTQ-PHP-001",
+        "account_holder": "Kore Collective Pty Ltd — PHP Posting Queue",
+        "account_type": "Posting Queue (Outbound Settlement Queue)",
+        "bank_name": "Metropolitan Bank & Trust Company", "swift_code": "MBTCPHMM",
+        "currency": "PHP", "balance": 0.00, "credit_line": 5_000_000_000.00,
+        "status": "ACTIVE",
+        "use_for": ["PHP_POSTING_QUEUE", "PHP_PCHC_QUEUE"],
+    },
+    "POSTQ_ZAR": {
+        "vault_id": "STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203",
+        "account_number": "STDB-POSTQ-ZAR-001",
+        "account_holder": "Kore Collective Pty Ltd — ZAR Posting Queue",
+        "account_type": "Posting Queue (Outbound Settlement Queue)",
+        "bank_name": "Standard Bank of South Africa Limited", "swift_code": "SBZAZAJJ",
+        "branch_code": "051001",
+        "currency": "ZAR", "balance": 0.00, "credit_line": 10_000_000_000.00,
+        "status": "ACTIVE",
+        "sarb_licensed": True,
+        "use_for": ["ZAR_POSTING_QUEUE", "ZAR_RTGS_QUEUE", "ZAR_EFT_QUEUE"],
+    },
+}
+
+# ---------------------------------------------------------------------------
 # SETTLEMENT ACCOUNTS
 # Dedicated final-settlement accounts per clearing rail — used exclusively
 # for the final leg of interbank / CLS / RTGS / RITS / SIC payments.
 # ---------------------------------------------------------------------------
 SETTLEMENT_ACCOUNTS = {
     "SETTLE_USD_FEDWIRE": {
-        "vault_id": "CITI-SETTLE-USD-FEDWIRE-20260506",
+        "vault_id": "CITIBANK-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "CITI-SETTLE-FEDWIRE-001",
         "account_holder": "Kore Collective Pty Ltd — USD Fedwire Settlement",
         "account_type": "Settlement Account / Fedwire",
@@ -918,7 +1120,7 @@ SETTLEMENT_ACCOUNTS = {
         "use_for": ["USD_FEDWIRE_FINAL_SETTLEMENT"],
     },
     "SETTLE_USD_ACH": {
-        "vault_id": "BOA-SETTLE-USD-ACH-20260506",
+        "vault_id": "BOA-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "BOA-SETTLE-ACH-001",
         "account_holder": "Kore Collective Pty Ltd — USD ACH Settlement",
         "account_type": "Settlement Account / ACH",
@@ -929,7 +1131,7 @@ SETTLEMENT_ACCOUNTS = {
         "use_for": ["USD_ACH_FINAL_SETTLEMENT"],
     },
     "SETTLE_EUR_TARGET2": {
-        "vault_id": "DEUTSCHE-SETTLE-EUR-TARGET2-20260506",
+        "vault_id": "DEUTSCHE-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "DB-SETTLE-TARGET2-001",
         "account_holder": "Kore Collective Pty Ltd — EUR TARGET2 Settlement",
         "account_type": "Settlement Account / TARGET2",
@@ -939,7 +1141,7 @@ SETTLEMENT_ACCOUNTS = {
         "use_for": ["EUR_TARGET2_FINAL_SETTLEMENT"],
     },
     "SETTLE_EUR_SEPA": {
-        "vault_id": "ABN-SETTLE-EUR-SEPA-20260506",
+        "vault_id": "ABN-AMRO-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "ABN-SETTLE-SEPA-001",
         "account_holder": "Kore Collective Pty Ltd — EUR SEPA Settlement",
         "account_type": "Settlement Account / SEPA",
@@ -949,7 +1151,7 @@ SETTLEMENT_ACCOUNTS = {
         "use_for": ["EUR_SEPA_FINAL_SETTLEMENT"],
     },
     "SETTLE_GBP_CHAPS": {
-        "vault_id": "HSBC-SETTLE-GBP-CHAPS-20260506",
+        "vault_id": "HSBC-UK-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "HSBC-SETTLE-CHAPS-001",
         "account_holder": "Kore Collective Pty Ltd — GBP CHAPS Settlement",
         "account_type": "Settlement Account / CHAPS",
@@ -960,7 +1162,7 @@ SETTLEMENT_ACCOUNTS = {
         "use_for": ["GBP_CHAPS_FINAL_SETTLEMENT"],
     },
     "SETTLE_GBP_FPS": {
-        "vault_id": "LLOYDS-SETTLE-GBP-FPS-20260506",
+        "vault_id": "LLOYDS-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "LLOYDS-SETTLE-FPS-001",
         "account_holder": "Kore Collective Pty Ltd — GBP Faster Payments Settlement",
         "account_type": "Settlement Account / Faster Payments",
@@ -971,7 +1173,7 @@ SETTLEMENT_ACCOUNTS = {
         "use_for": ["GBP_FPS_FINAL_SETTLEMENT"],
     },
     "SETTLE_CHF_SIC": {
-        "vault_id": "UBS-SETTLE-CHF-SIC-20260506",
+        "vault_id": "UBS-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "UBS-SETTLE-SIC-001",
         "account_holder": "Kore Collective Pty Ltd — CHF SIC Settlement",
         "account_type": "Settlement Account / SIC",
@@ -981,7 +1183,7 @@ SETTLEMENT_ACCOUNTS = {
         "use_for": ["CHF_SIC_FINAL_SETTLEMENT"],
     },
     "SETTLE_AUD_RITS": {
-        "vault_id": "MACQUARIE-SETTLE-AUD-RITS-20260506",
+        "vault_id": "MACQUARIE-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "MACQ-SETTLE-RITS-001",
         "account_holder": "Kore Collective Pty Ltd — AUD RITS Settlement",
         "account_type": "Settlement Account / RITS",
@@ -992,7 +1194,7 @@ SETTLEMENT_ACCOUNTS = {
         "use_for": ["AUD_RITS_FINAL_SETTLEMENT"],
     },
     "SETTLE_HKD_RTGS": {
-        "vault_id": "BOCHK-SETTLE-HKD-RTGS-20260506",
+        "vault_id": "BOCHK-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "BOCHK-SETTLE-RTGS-001",
         "account_holder": "Kore Collective Pty Ltd — HKD RTGS Settlement",
         "account_type": "Settlement Account / HKD RTGS",
@@ -1002,7 +1204,7 @@ SETTLEMENT_ACCOUNTS = {
         "use_for": ["HKD_RTGS_FINAL_SETTLEMENT"],
     },
     "SETTLE_CNY_CIPS": {
-        "vault_id": "BOCHK-SETTLE-CNY-CIPS-20260506",
+        "vault_id": "BOCHK-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "BOCHK-SETTLE-CIPS-001",
         "account_holder": "Kore Collective Pty Ltd — CNY CIPS Settlement",
         "account_type": "Settlement Account / CIPS",
@@ -1012,7 +1214,7 @@ SETTLEMENT_ACCOUNTS = {
         "use_for": ["CNY_CIPS_FINAL_SETTLEMENT"],
     },
     "SETTLE_PHP_PCHC": {
-        "vault_id": "METROBANK-SETTLE-PHP-PCHC-20260506",
+        "vault_id": "METROBANK-SOVEREIGN-PERPETUAL-20251203",
         "account_number": "METRO-SETTLE-PCHC-001",
         "account_holder": "Kore Collective Pty Ltd — PHP PCHC Settlement",
         "account_type": "Settlement Account / PCHC",
@@ -1953,6 +2155,26 @@ SETTLEMENT_ROUTING = {
     ("ZAR", "RESERVE"):        "STDBANK_ZAR_TREASURY_RESERVE",
     ("ZAR", "LIQUIDITY"):      "FNB_ZAR_TREASURY_LIQUIDITY",
     ("ZAR", "COLLATERAL"):     "ABSA_ZAR_TREASURY_COLLATERAL",
+    # ── Suspense GL transit routes ───────────────────────────────────────────
+    ("USD", "SUSPENSE"):        "SUSPENSE_USD",
+    ("EUR", "SUSPENSE"):        "SUSPENSE_EUR",
+    ("GBP", "SUSPENSE"):        "SUSPENSE_GBP",
+    ("CHF", "SUSPENSE"):        "SUSPENSE_CHF",
+    ("AUD", "SUSPENSE"):        "SUSPENSE_AUD",
+    ("HKD", "SUSPENSE"):        "SUSPENSE_HKD",
+    ("CNY", "SUSPENSE"):        "SUSPENSE_CNY",
+    ("PHP", "SUSPENSE"):        "SUSPENSE_PHP",
+    ("ZAR", "SUSPENSE"):        "SUSPENSE_ZAR",
+    # ── Posting queue outbound routes ────────────────────────────────────────
+    ("USD", "POSTING_QUEUE"):   "POSTQ_USD",
+    ("EUR", "POSTING_QUEUE"):   "POSTQ_EUR",
+    ("GBP", "POSTING_QUEUE"):   "POSTQ_GBP",
+    ("CHF", "POSTING_QUEUE"):   "POSTQ_CHF",
+    ("AUD", "POSTING_QUEUE"):   "POSTQ_AUD",
+    ("HKD", "POSTING_QUEUE"):   "POSTQ_HKD",
+    ("CNY", "POSTING_QUEUE"):   "POSTQ_CNY",
+    ("PHP", "POSTING_QUEUE"):   "POSTQ_PHP",
+    ("ZAR", "POSTING_QUEUE"):   "POSTQ_ZAR",
 }
 
 # ---------------------------------------------------------------------------
@@ -1973,6 +2195,8 @@ def _validate_routing_table() -> None:
         **TREASURY_SUBACCOUNTS,
         **OPERATIONAL_ACCOUNTS,
         **SETTLEMENT_ACCOUNTS,
+        **SUSPENSE_ACCOUNTS,
+        **POSTING_QUEUE_ACCOUNTS,
     }
     errors = []
     for (ccy, corridor), key in SETTLEMENT_ROUTING.items():
@@ -2017,6 +2241,8 @@ def get_settlement_source(currency: str, corridor: str) -> dict:
         or TREASURY_SUBACCOUNTS.get(routing_key)
         or OPERATIONAL_ACCOUNTS.get(routing_key)
         or SETTLEMENT_ACCOUNTS.get(routing_key)
+        or SUSPENSE_ACCOUNTS.get(routing_key)
+        or POSTING_QUEUE_ACCOUNTS.get(routing_key)
     )
     if not account:
         raise ValueError(f"Routing key {routing_key} not found in any account table.")
@@ -2055,6 +2281,8 @@ ALL_CORRESPONDENT_ACCOUNTS = CORRESPONDENT_ACCOUNTS
 ALL_TREASURY_SUBACCOUNTS = TREASURY_SUBACCOUNTS
 ALL_OPERATIONAL_ACCOUNTS = OPERATIONAL_ACCOUNTS
 ALL_SETTLEMENT_ACCOUNTS = SETTLEMENT_ACCOUNTS
+ALL_SUSPENSE_ACCOUNTS = SUSPENSE_ACCOUNTS
+ALL_POSTING_QUEUE_ACCOUNTS = POSTING_QUEUE_ACCOUNTS
 ALL_RAIL_TOGGLES = RAIL_TOGGLES
 
 # Flat register of every account across all tables
@@ -2067,6 +2295,8 @@ ALL_ACCOUNTS_GLOBAL = {
     **TREASURY_SUBACCOUNTS,
     **OPERATIONAL_ACCOUNTS,
     **SETTLEMENT_ACCOUNTS,
+    **SUSPENSE_ACCOUNTS,
+    **POSTING_QUEUE_ACCOUNTS,
 }
 
 

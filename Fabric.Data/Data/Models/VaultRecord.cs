@@ -26,7 +26,7 @@ namespace Fabric.Data.Data.Models
         public string[] IntegrationTags { get; set; } = Array.Empty<string>();
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime LastModified { get; set; } = DateTime.UtcNow;
-        public string AuditTrail { get; set; } = string.Empty;
+        public string? AuditTrail { get; set; }
         public bool IsLocked { get; set; } = false;
         public string Currency { get; set; } = "EUR";
         public string VaultName { get; set; } = string.Empty;

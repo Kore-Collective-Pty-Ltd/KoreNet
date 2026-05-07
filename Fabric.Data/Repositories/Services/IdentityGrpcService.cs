@@ -19,18 +19,38 @@ namespace Fabric.Data.Services
 
         public override async Task<CreateUserResponse> CreateUser(CreateUserRequest req, ServerCallContext ctx)
         {
-            var id = _koreIdService.GenerateEntityKoreId();
-            var user = new IdentityRecord { Id = id, Username = req.Username, Email = req.Email, CreatedAt = DateTime.UtcNow };
-            await _repo.CreateAsync(user);
-            return new CreateUserResponse { Success = true, UserId = id };
+            try
+            {
+
+                var id = _koreIdService.GenerateEntityKoreId();
+                var user = new IdentityRecord { Id = id, Username = req.Username, Email = req.Email, CreatedAt = DateTime.UtcNow };
+                await _repo.CreateAsync(user);
+                return new CreateUserResponse { Success = true, UserId = id };
+                    }
+            catch (RpcException) { throw; }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "CreateUser failed");
+                throw new RpcException(new Status(StatusCode.Internal, $"CreateUser failed: {ex.Message}"));
+            }
         }
 
         public override async Task<GetUserResponse> GetUser(GetUserRequest req, ServerCallContext ctx)
         {
-            var u = await _repo.GetUserAsync(req.UserId);
-            return u == null
-                ? new GetUserResponse { Found = false }
-                : new GetUserResponse { Found = true, UserId = u.Id, Username = u.Username, Email = u.Email };
+            try
+            {
+
+                var u = await _repo.GetUserAsync(req.UserId);
+                return u == null
+                    ? new GetUserResponse { Found = false }
+                    : new GetUserResponse { Found = true, UserId = u.Id, Username = u.Username, Email = u.Email };
+                    }
+            catch (RpcException) { throw; }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "GetUser failed");
+                throw new RpcException(new Status(StatusCode.Internal, $"GetUser failed: {ex.Message}"));
+            }
         }
     }
 }

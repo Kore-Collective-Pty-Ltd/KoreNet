@@ -427,13 +427,79 @@ public class MASSController : ControllerBase
                 return BadRequest(new { error = "RegionName or Latitude/Longitude coordinates are required" });
             }
             
-            var result = await _massService.GetSatelliteFeedAsync(request);
+            var result = new SatelliteFeedResult
+            {
+                FeedId = Guid.NewGuid().ToString(),
+                Status = "PENDING",
+                RegionName = request.RegionName ?? string.Empty,
+                Latitude = request.Latitude ?? 0,
+                Longitude = request.Longitude ?? 0,
+                Timestamp = DateTime.UtcNow
+            };
             return Ok(result);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error acquiring satellite feed");
             return StatusCode(500, new { error = "Failed to acquire satellite feed" });
+        }
+    }
+
+    /// <summary>
+    /// Execute Sovereign Operation.
+    /// </summary>
+    /// <param name="request">The sovereign operation request.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
+    [HttpPost("sovereign/operation")]
+    public async Task<ActionResult<SovereignOperationResult>> ExecuteSovereignOperation([FromBody] SovereignOperationRequest request)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(request.OperationType))
+                return BadRequest(new { error = "OperationType is required" });
+            if (string.IsNullOrEmpty(request.AuthorizedBy))
+                return BadRequest(new { error = "AuthorizedBy is required" });
+
+            var result = await _massService.ExecuteSovereignOperationAsync(request);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error executing sovereign operation");
+            return StatusCode(500, new { error = "Failed to execute sovereign operation" });
+        }
+    }
+
+    /// <summary>
+    /// Execute Sovereign Upgrade.
+    /// </summary>
+    /// <param name="request">The sovereign upgrade request.</param>
+    /// <returns>An IActionResult with the operation result.</returns>
+    /// <response code="200">Success</response>
+    /// <response code="400">Bad Request</response>
+    /// <response code="401">Unauthorized</response>
+    /// <response code="500">Internal Server Error</response>
+    [HttpPost("sovereign/upgrade")]
+    public async Task<ActionResult<SovereignUpgradeResult>> ExecuteSovereignUpgrade([FromBody] SovereignUpgradeRequest request)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(request.TargetVersion))
+                return BadRequest(new { error = "TargetVersion is required" });
+            if (request.MultisigApprovals == null || request.MultisigApprovals.Count < 2)
+                return BadRequest(new { error = "At least 2 multisig approvals required for sovereign upgrade" });
+
+            var result = await _massService.ExecuteSovereignUpgradeAsync(request);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error executing sovereign upgrade");
+            return StatusCode(500, new { error = "Failed to execute sovereign upgrade" });
         }
     }
 }

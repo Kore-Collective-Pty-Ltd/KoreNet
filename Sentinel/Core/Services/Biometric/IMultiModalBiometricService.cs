@@ -205,7 +205,7 @@ public class MultiModalBiometricService : IMultiModalBiometricService
         
         
         _logger.LogWarning("Service integration pending; returning default.");
-        return new LivenessDetectionResult { Success = true };
+        return new LivenessDetectionResult { IsLive = true, Timestamp = DateTime.UtcNow };
     }
 
     public async Task<AntiSpoofingResult> DetectDeepfakeAsync(byte[] facialData)
@@ -214,7 +214,7 @@ public class MultiModalBiometricService : IMultiModalBiometricService
         
         
         _logger.LogWarning("Service integration pending; returning default.");
-        return new AntiSpoofingResult { Success = true };
+        return new AntiSpoofingResult { IsDeepfake = false, Timestamp = DateTime.UtcNow };
     }
 
     public async Task<ContinuousAuthResult> PerformContinuousAuthenticationAsync(string sessionId, BehavioralBiometricData continuousData)

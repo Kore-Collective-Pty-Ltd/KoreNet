@@ -71,6 +71,7 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
 app.MapGrpcReflectionService();
+app.MapGrpcService<KoreQuantumGrpcService>();
 
 
 // Omega-Celestial-Sovereign Quantum Health Endpoints

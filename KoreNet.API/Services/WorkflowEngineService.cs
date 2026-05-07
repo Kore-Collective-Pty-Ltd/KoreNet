@@ -159,7 +159,11 @@ namespace KoreNet.API.Services
 
                 using (WorkflowStepDuration.WithLabels(execution.WorkflowType, step.StepName).NewTimer())
                 {
-                    await Task.Delay(TimeSpan.FromSeconds(step.EstimatedDurationSeconds));
+                    // Dispatch the step to the message bus so domain services execute it.
+                    // Steps with a StepType are routed to the appropriate handler topic;
+                    // the handler is expected to publish a "korenet.workflow.step.completed"
+                    // event when done.  For synchronous/inline step types, execute inline.
+                    await DispatchStepAsync(workflowId, execution, step);
 
                     execution.CompletedSteps.Add(stepId);
                     execution.CurrentStep = GetNextStep(execution, step);
@@ -238,6 +242,83 @@ namespace KoreNet.API.Services
                     WorkflowsExecuted.WithLabels(execution.WorkflowType, "failed").Inc();
 
                     await _notificationService.NotifyWorkflowStatusAsync(workflowId, "FAILED");
+                }
+            }
+        }
+
+        /// <summary>
+        /// Dispatches a workflow step to the appropriate execution path based on its <see cref="WorkflowStepDefinition.StepType"/>.
+        ///
+        /// <list type="bullet">
+        /// <item><term>NOTIFY</term><description>Sends a notification via the notification service.</description></item>
+        /// <item><term>PUBLISH_EVENT</term><description>Publishes a domain event on the message bus.</description></item>
+        /// <item><term>AUDIT</term><description>Writes an audit-trail entry.</description></item>
+        /// <item><term>WAIT</term><description>Waits for an external signal via the message bus (fire-and-check pattern).</description></item>
+        /// <item><term>(other)</term><description>Publishes a generic step-dispatch event for external handlers.</description></item>
+        /// </list>
+        /// </summary>
+        private async Task DispatchStepAsync(
+            string workflowId,
+            WorkflowEngineExecution execution,
+            WorkflowStepDefinition step)
+        {
+            var stepContext = new
+            {
+                workflowId,
+                workflowType = execution.WorkflowType,
+                stepId       = step.StepId,
+                stepName     = step.StepName,
+                stepType     = step.StepType,
+                parameters   = step.Parameters ?? new System.Collections.Generic.Dictionary<string, object>(),
+                context      = execution.Context,
+                timestamp    = DateTime.UtcNow,
+            };
+
+            switch ((step.StepType ?? string.Empty).ToUpperInvariant())
+            {
+                case "NOTIFY":
+                {
+                    var statusMsg = step.Parameters?.TryGetValue("status", out var s) == true
+                        ? s?.ToString() ?? "STEP_EXECUTING"
+                        : "STEP_EXECUTING";
+                    await _notificationService.NotifyWorkflowStatusAsync(workflowId, statusMsg);
+                    break;
+                }
+
+                case "AUDIT":
+                {
+                    await _auditTrail.LogAsync($"Workflow:Step:{step.StepName}", stepContext);
+                    break;
+                }
+
+                case "PUBLISH_EVENT":
+                {
+                    var topic = step.Parameters?.TryGetValue("topic", out var t) == true
+                        ? t?.ToString() ?? $"korenet.workflow.{execution.WorkflowType.ToLowerInvariant()}"
+                        : $"korenet.workflow.{execution.WorkflowType.ToLowerInvariant()}";
+                    await _messageBus.PublishAsync(topic, stepContext);
+                    break;
+                }
+
+                case "WAIT":
+                {
+                    // Fire a "waiting" event — external services must publish
+                    // "korenet.workflow.step.completed" with the workflowId to proceed.
+                    await _messageBus.PublishAsync("korenet.workflow.step.waiting", stepContext);
+                    // Audit the wait entry so operators can observe stuck workflows.
+                    await _auditTrail.LogAsync("Workflow:Step:Waiting", stepContext);
+                    break;
+                }
+
+                default:
+                {
+                    // Generic dispatch: publish to the step-type-specific topic.
+                    // External micro-services subscribed to this topic carry out the work.
+                    var dispatchTopic = $"korenet.workflow.step.{(step.StepType ?? "generic").ToLowerInvariant()}";
+                    await _messageBus.PublishAsync(dispatchTopic, stepContext);
+                    // Audit every dispatched step for observability.
+                    await _auditTrail.LogAsync("Workflow:Step:Dispatched", stepContext);
+                    break;
                 }
             }
         }

@@ -31,6 +31,7 @@ namespace KoreNet.API.Controllers
             ["nostro_account"] = "nostro_accounts",
             ["nostro_transaction"] = "nostro_transactions",
             ["nostro_ledger"] = "nostro_ledger",
+            ["nostro_ledger_entry"] = "nostro_ledger",
             ["nostro_payment_authorization"] = "nostro_payment_authorizations",
             ["nostro_audit_log"] = "nostro_audit_logs",
             ["settlement_batch"] = "settlement_transactions",
@@ -50,6 +51,7 @@ namespace KoreNet.API.Controllers
             ["nostro_account"] = "nostro_account_id",
             ["nostro_transaction"] = "transaction_id",
             ["nostro_ledger"] = "id",
+            ["nostro_ledger_entry"] = "id",
             ["nostro_payment_authorization"] = "authorization_id",
             ["nostro_audit_log"] = "id",
             ["settlement_batch"] = "id",
@@ -83,7 +85,8 @@ namespace KoreNet.API.Controllers
             [FromQuery] string? currency = null,
             [FromQuery] string? bank_id = null,
             [FromQuery] string? batch_id = null,
-            [FromQuery] string? from = null)
+            [FromQuery] string? from = null,
+            [FromQuery] string? nostro_account_id = null)
         {
             if (!EntityTableMap.TryGetValue(entityType, out var tableName))
             {
@@ -100,12 +103,14 @@ namespace KoreNet.API.Controllers
             // Columns available for filtering per entity type
             var hasStatus = entityType is not ("settlement_position" or "transaction" or "vault");
             var hasCurrency = entityType is "nostro_account" or "nostro_transaction" or "nostro_ledger"
+                or "nostro_ledger_entry"
                 or "settlement_batch" or "settlement_entry" or "settlement_transaction" or "payment" or "card_transaction";
             var hasBankName = entityType is "nostro_account" or "settlement_batch" or "settlement_entry"
                 or "settlement_transaction" or "payment";
             var hasSettlementRef = entityType is "settlement_batch" or "settlement_entry"
                 or "settlement_transaction" or "payment";
             var hasCreatedAt = entityType is not ("settlement_position" or "transaction" or "vault");
+            var hasNostroAccountId = entityType is "nostro_transaction" or "nostro_ledger" or "nostro_ledger_entry";
 
             try
             {
@@ -139,6 +144,11 @@ namespace KoreNet.API.Controllers
                 {
                     conditions.Add("created_at >= @from_date");
                     parameters.Add("from_date", fromDate);
+                }
+                if (!string.IsNullOrEmpty(nostro_account_id) && hasNostroAccountId)
+                {
+                    conditions.Add("nostro_account_id = @nostro_account_id");
+                    parameters.Add("nostro_account_id", nostro_account_id);
                 }
 
                 parameters.Add("limit", limit);
@@ -368,6 +378,11 @@ namespace KoreNet.API.Controllers
                 mapped["bank_id"] = mapped.GetValueOrDefault("bank_name");
                 mapped["balance"] = mapped.GetValueOrDefault("current_balance");
                 mapped["correspondent_bank_id"] = mapped.GetValueOrDefault("intermediary_bank");
+                // Expose recon summary fields used by FetchNostroReconStatusAsync
+                mapped["recon_status"] = mapped.GetValueOrDefault("recon_status") ?? "Unknown";
+                mapped["matched"] = mapped.GetValueOrDefault("matched_count") ?? mapped.GetValueOrDefault("matched") ?? 0;
+                mapped["unmatched"] = mapped.GetValueOrDefault("unmatched_count") ?? mapped.GetValueOrDefault("unmatched") ?? 0;
+                mapped["exceptions"] = mapped.GetValueOrDefault("exception_count") ?? mapped.GetValueOrDefault("exceptions") ?? 0;
             }
             else if (entityType == "payment" || entityType == "settlement_entry" || entityType == "settlement_batch")
             {
@@ -375,6 +390,21 @@ namespace KoreNet.API.Controllers
                 mapped["batch_id"] = mapped.GetValueOrDefault("settlement_reference");
                 mapped["entity_id"] = mapped.GetValueOrDefault("id");
                 mapped["current_state"] = mapped.GetValueOrDefault("status");
+            }
+            else if (entityType == "nostro_transaction")
+            {
+                // Normalise reconciliation status field name
+                mapped["reconciliation_status"] = mapped.GetValueOrDefault("reconciliation_status")
+                    ?? mapped.GetValueOrDefault("recon_status")
+                    ?? mapped.GetValueOrDefault("status")
+                    ?? "Unmatched";
+            }
+            else if (entityType == "nostro_ledger" || entityType == "nostro_ledger_entry")
+            {
+                // Ledger entries: expose status used by fallback reconciliation loop
+                mapped["status"] = mapped.GetValueOrDefault("status")
+                    ?? mapped.GetValueOrDefault("entry_status")
+                    ?? "Unposted";
             }
 
             return mapped;

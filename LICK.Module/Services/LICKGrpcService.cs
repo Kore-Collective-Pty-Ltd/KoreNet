@@ -78,10 +78,11 @@ public class LICKGrpcService : LICKService.LICKServiceBase
                 ErrorMessage = result.ErrorMessage ?? string.Empty
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error generating LICK signature for signer {SignerId}", request.SignerId);
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -219,10 +220,11 @@ public class LICKGrpcService : LICKService.LICKServiceBase
                 ErrorMessage = result.ErrorMessage ?? string.Empty
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error generating escrow signature for {EscrowId}", request.EscrowId);
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -301,10 +303,11 @@ public class LICKGrpcService : LICKService.LICKServiceBase
                 ErrorMessage = result.ErrorMessage ?? string.Empty
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error rotating LICK keys for domain {KeyDomain}", request.KeyDomain);
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -379,10 +382,11 @@ public class LICKGrpcService : LICKService.LICKServiceBase
 
             return response;
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error generating four-signatory notarization for document {DocumentId}", request.DocumentId);
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
