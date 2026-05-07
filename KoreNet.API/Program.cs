@@ -1154,11 +1154,11 @@ builder.Services.AddScoped<IKorePulseIntegrationService, KorePulseIntegrationSer
 builder.Services.AddScoped<ITreasuryIntegrationService, TreasuryIntegrationService>();
 builder.Services.AddScoped<IReportPackGenerationService, ReportPackGenerationService>();
 
-builder.Services.Configure<KoreCardGateway.Module.Configuration.CardNetworkOptions>(
-    builder.Configuration.GetSection("CardNetworks"));
+// builder.Services.Configure<KoreCardGateway.Module.Configuration.CardNetworkOptions>(
+//     builder.Configuration.GetSection("CardNetworks")); // KoreCardGateway namespace excluded from compilation (Controllers/VisaDirectCardFundingController.cs excluded)
 
-builder.Services.AddScoped<KoreCardGateway.Module.Services.ICardNetworkService, KoreCardGateway.Module.Services.Production.VisaDirectService>();
-builder.Services.AddScoped<KoreCardGateway.Module.Services.ICardNetworkLickAuthenticationService, KoreCardGateway.Module.Services.CardNetworkLickAuthenticationService>();
+// builder.Services.AddScoped<KoreCardGateway.Module.Services.ICardNetworkService, KoreCardGateway.Module.Services.Production.VisaDirectService>(); // KoreCardGateway excluded
+// builder.Services.AddScoped<KoreCardGateway.Module.Services.ICardNetworkLickAuthenticationService, KoreCardGateway.Module.Services.CardNetworkLickAuthenticationService>(); // KoreCardGateway excluded
 builder.Services.AddScoped<KoreRouter.Module.Services.IKoreRouterService, KoreRouter.Module.Services.KoreRouterService>();
 builder.Services.AddScoped<KoreLedger.Module.Services.IKoreLedgerService, KoreLedger.Module.Services.KoreLedgerService>();
 
