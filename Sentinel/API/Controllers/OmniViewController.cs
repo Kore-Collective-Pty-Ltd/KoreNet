@@ -230,25 +230,6 @@ public class OmniViewController : ControllerBase
         var result = await _globalAudit.ArchiveAuditRecordsAsync(req, ct);
         return Ok(result);
     }
-}
-
-public class AuditProofRangeRequest
-{
-    public DateTime From { get; set; }
-    public DateTime To { get; set; }
-}
-
-public class CrossBorderAuditRequest
-{
-    public string[] Jurisdictions { get; set; } = Array.Empty<string>();
-    public DateTime From { get; set; }
-    public DateTime To { get; set; }
-}
-
-public class AuditAlertBody
-{
-    public string AlertType { get; set; } = string.Empty;
-}
 
     [HttpGet("fleet-status")]
     public async Task<IActionResult> GetFleetStatus(CancellationToken ct = default)
@@ -361,6 +342,24 @@ public class AuditAlertBody
         var result = await _globalAudit.GenerateAuditProofPackageAsync(req.EntityId, req.AuditIds, ct);
         return Ok(result);
     }
+}
+
+public class AuditProofRangeRequest
+{
+    public DateTime From { get; set; }
+    public DateTime To { get; set; }
+}
+
+public class CrossBorderAuditRequest
+{
+    public string[] Jurisdictions { get; set; } = Array.Empty<string>();
+    public DateTime From { get; set; }
+    public DateTime To { get; set; }
+}
+
+public class AuditAlertBody
+{
+    public string AlertType { get; set; } = string.Empty;
 }
 
 public class SymbolicAuditRequest
