@@ -393,7 +393,8 @@ builder.Services.AddSingleton<global::Common.Fabric.Consensus.IConsensusService,
 builder.Services.AddSingleton<IULLLiquidityService, ULLLiquidityService>();
 builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregationService>();
 
-builder.Services.AddScoped<IULLRepository, ULLRepository>();
+// NOTE: ULLRepository excluded from Fabric.Data.dll (uses Common.Fabric.KoreChain → circular dep)
+// builder.Services.AddScoped<IULLRepository, ULLRepository>();
 builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
 builder.Services.AddScoped<ISettlementTransactionRepository, SettlementTransactionRepository>();
 builder.Services.AddScoped<IVaultForcedCreditRepository, VaultForcedCreditRepository>();
@@ -1596,7 +1597,8 @@ builder.Services.AddScoped<global::Common.Fabric.Compliance.IOfacScreeningServic
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IUccFilingVerificationService, KoreNet.API.Services.Compliance.UccFilingVerificationService>();
 builder.Services.AddScoped<global::Common.Fabric.Validators.IAzureGlobalValidatorNetwork, global::Common.Fabric.Validators.AzureGlobalValidatorNetwork>();
 builder.Services.AddScoped<global::Common.Fabric.CBDC.ICBDCIntegrationService, global::Common.Fabric.CBDC.CBDCIntegrationService>();
-builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
+// NOTE: ULLRepository excluded from Fabric.Data.dll (uses Common.Fabric.KoreChain → circular dep)
+// builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
 
 builder.Services.AddScoped<global::Common.Fabric.Services.IFrontlinersDisasterResilienceService, global::Common.Fabric.Services.FrontlinersDisasterResilienceService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IElectronicSovereignCloudsService, global::Common.Fabric.Services.ElectronicSovereignCloudsService>();
