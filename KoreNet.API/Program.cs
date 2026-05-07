@@ -1187,7 +1187,7 @@ builder.Services.AddSingleton<IVerificationCacheService, VerificationCacheServic
 builder.Services.AddSingleton<IBrandAssets, BrandAssets>();
 builder.Services.AddSingleton<ICertificateGuidesBuilder, CertificateGuidesBuilder>();
 builder.Services.AddScoped<IBondPdfRenderer, BondPdfRenderer>();
-// builder.Services.AddScoped<KoreNet.API.Services.IApprovalWorkflowService, KoreNet.API.Services.ApprovalWorkflowService>(); // ApprovalWorkflowService excluded ('with' on non-record type)
+builder.Services.AddScoped<KoreNet.API.Services.IApprovalWorkflowService, KoreNet.API.Services.ApprovalWorkflowService>(); // fixed: 'with' on class replaced with JSON clone
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
