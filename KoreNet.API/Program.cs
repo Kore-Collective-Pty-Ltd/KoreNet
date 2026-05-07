@@ -261,8 +261,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IIbanParcelService, KoreNet.API.
 builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator, global::Common.Fabric.Services.GlobalPaymentEscrowOrchestrator>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalLickService, global::Common.Fabric.Services.UniversalLickService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalVisibilityService, global::Common.Fabric.Services.UniversalVisibilityService>();
-builder.Services.AddSingleton<global::Common.Fabric.SettlementTruth.IKoreDoctorGatewayResolver, global::Common.Fabric.SettlementTruth.KoreDoctorGatewayResolver>();
-builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.IPasaBridgeService, global::Common.Fabric.SettlementTruth.PasaBridgeService>();
+// builder.Services.AddSingleton<global::Common.Fabric.SettlementTruth.IKoreDoctorGatewayResolver, global::Common.Fabric.SettlementTruth.KoreDoctorGatewayResolver>(); // KoreDoctorService.cs excluded from Common.Fabric (circular dep)
+// builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.IPasaBridgeService, global::Common.Fabric.SettlementTruth.PasaBridgeService>(); // PasaBridgeService.cs excluded from Common.Fabric (circular dep)
 builder.Services.AddScoped<global::Common.Fabric.Services.ICISVerificationService, global::Common.Fabric.Services.CISVerificationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryReservationService, KoreNet.API.Services.TreasuryReservationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryTransferService, KoreNet.API.Services.TreasuryTransferService>();

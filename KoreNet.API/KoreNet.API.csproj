@@ -10,6 +10,28 @@
   <ItemGroup>
     <Compile Remove="Handlers/MorrisonHandler.cs" />
     <Compile Remove="Controllers/MorrisonController.cs" />
+    <!-- Test files: excluded from production build (Moq + missing test-only deps) -->
+    <Compile Remove="Tests/TestWebApplicationFactory.cs" />
+    <Compile Remove="Tests/TreasuryReservationServiceTests.cs" />
+    <!-- CardIssuance: Fabric.Data.Services.CardIssuance excluded from Fabric.Data compilation -->
+    <Compile Remove="Controllers/CardIssuance/CardIssuanceController.cs" />
+    <Compile Remove="Controllers/CardIssuance/CardStockController.cs" />
+    <Compile Remove="Controllers/CardIssuance/VaultBindingController.cs" />
+    <Compile Remove="Controllers/CardIssuance/VirtualCardController.cs" />
+    <!-- VisaDirectCardFunding: KoreCardGateway namespace does not exist in any compiled assembly -->
+    <Compile Remove="Controllers/VisaDirectCardFundingController.cs" />
+    <!-- KoreDoctor: IKoreDoctorService excluded from Common.Fabric (circular dep) -->
+    <Compile Remove="Controllers/KoreDoctorController.cs" />
+    <!-- KRPTCleanup: IKRPTCleanupService not in any compiled assembly -->
+    <Compile Remove="Controllers/KRPTCleanupController.cs" />
+    <!-- PasaBridge: IPasaBridgeService excluded from Common.Fabric (circular dep) -->
+    <Compile Remove="Controllers/PasaBridgeController.cs" />
+    <!-- SettlementAuthority: Fabric.Data.Services.SettlementAuthority excluded from Fabric.Data (circular dep) -->
+    <Compile Remove="Controllers/SettlementAuthorityController.cs" />
+    <!-- TreasuryBypass: ITreasuryBypassService excluded from Common.Fabric (circular dep) -->
+    <Compile Remove="Controllers/TreasuryBypassController.cs" />
+    <!-- ComplianceDigest: KoreVault.Master.Services not in any compiled assembly -->
+    <Compile Remove="Services/ComplianceDigestService.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.2" />
