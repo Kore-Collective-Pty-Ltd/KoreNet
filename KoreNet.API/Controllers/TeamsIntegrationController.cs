@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using KoreNet.Shared.Teams.DTOs;
 using KoreNet.Shared.Teams.Interfaces;
@@ -28,6 +29,7 @@ public class TeamsIntegrationController : ControllerBase
     private readonly ITeamsMessageComposer _messageComposer;
     private readonly IAdaptiveCardFactory _cardFactory;
     private readonly ICaseStateMachine _stateMachine;
+    private readonly IConfiguration _configuration;
 
     public TeamsIntegrationController(
         ILogger<TeamsIntegrationController> logger,
@@ -41,7 +43,8 @@ public class TeamsIntegrationController : ControllerBase
         ITeamsClient teamsClient,
         ITeamsMessageComposer messageComposer,
         IAdaptiveCardFactory cardFactory,
-        ICaseStateMachine stateMachine)
+        ICaseStateMachine stateMachine,
+        IConfiguration configuration)
     {
         _logger = logger;
         _caseService = caseService;
@@ -55,6 +58,7 @@ public class TeamsIntegrationController : ControllerBase
         _messageComposer = messageComposer;
         _cardFactory = cardFactory;
         _stateMachine = stateMachine;
+        _configuration = configuration;
     }
 
     /// <summary>
@@ -756,7 +760,27 @@ public class TeamsIntegrationController : ControllerBase
                 $"Note: {command.EscalationNote ?? "N/A"}\n" +
                 $"Escalated by: {command.ActorDisplayName}";
 
-            // In production, post to the bank-specific channel
+            // Post escalation message to bank-specific Teams channel
+            var teamId = _configuration["Teams:TeamId"];
+            var bankKey = command.BankTarget.ToUpperInvariant().Replace(" ", "");
+            var channelId = _configuration[$"Teams:ChannelRouting:BankChannels:{bankKey}"]
+                         ?? _configuration["Teams:ChannelRouting:BankEscalationsChannelId"];
+
+            if (!string.IsNullOrEmpty(teamId) && !string.IsNullOrEmpty(channelId))
+            {
+                await _teamsClient.PostMessageAsync(
+                    teamId,
+                    channelId,
+                    escalationMessage,
+                    importance: "high",
+                    cancellationToken: HttpContext.RequestAborted);
+            }
+            else
+            {
+                _logger.LogWarning("Teams escalation channel not configured for bank {Bank} — message not posted (Teams:TeamId or Teams:ChannelRouting:BankChannels:{BankKey} missing)",
+                    command.BankTarget, bankKey);
+            }
+
             _logger.LogInformation("Escalation posted to channel {Channel} for bank {Bank}",
                 bankChannel, command.BankTarget);
 
