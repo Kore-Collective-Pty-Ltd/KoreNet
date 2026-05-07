@@ -1,11 +1,12 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Caching.Distributed;
 using global::Common.Fabric.Messaging;
 using global::Common.Fabric.Audit;
 using Prometheus;
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Services
@@ -40,19 +41,45 @@ namespace KoreNet.API.Services
         private readonly ILogger<WebSocketIntegrationService> _logger;
         private readonly IMessageBus _messageBus;
         private readonly IAuditTrail _auditTrail;
+        private readonly IDistributedCache _cache;
 
-        private readonly ConcurrentDictionary<string, ClientSubscription> _clients = new();
-        private readonly ConcurrentDictionary<string, List<WebSocketMessage>> _messageHistory = new();
+        private static readonly DistributedCacheEntryOptions ClientTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(2) };
+        private static readonly DistributedCacheEntryOptions HistoryTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1) };
+
+        private static string ClientKey(string clientId) => $"ws:client:{clientId}";
+        private static string HistoryKey(string eventType) => $"ws:history:{eventType}";
 
         public WebSocketIntegrationService(
             ILogger<WebSocketIntegrationService> logger,
             IMessageBus messageBus,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            IDistributedCache cache)
         {
             _logger = logger;
             _messageBus = messageBus;
             _auditTrail = auditTrail;
+            _cache = cache;
         }
+
+        private async Task<ClientSubscription?> GetClientAsync(string clientId)
+        {
+            var raw = await _cache.GetStringAsync(ClientKey(clientId));
+            return raw != null ? JsonSerializer.Deserialize<ClientSubscription>(raw) : null;
+        }
+
+        private async Task SetClientAsync(ClientSubscription sub)
+            => await _cache.SetStringAsync(ClientKey(sub.ClientId), JsonSerializer.Serialize(sub), ClientTtl);
+
+        private async Task<List<WebSocketMessage>> GetHistoryAsync(string eventType)
+        {
+            var raw = await _cache.GetStringAsync(HistoryKey(eventType));
+            return raw != null ? JsonSerializer.Deserialize<List<WebSocketMessage>>(raw) ?? new() : new();
+        }
+
+        private async Task SetHistoryAsync(string eventType, List<WebSocketMessage> history)
+            => await _cache.SetStringAsync(HistoryKey(eventType), JsonSerializer.Serialize(history), HistoryTtl);
 
         public async Task<string> RegisterClientAsync(string clientId, List<string> eventTypes)
         {
@@ -70,8 +97,7 @@ namespace KoreNet.API.Services
                     IsActive = true
                 };
 
-                _clients.AddOrUpdate(clientId, subscription, (key, old) => subscription);
-
+                await SetClientAsync(subscription);
                 ActiveConnections.WithLabels("websocket").Inc();
 
                 await _auditTrail.LogAsync("WebSocket:ClientRegistered", new
@@ -103,10 +129,13 @@ namespace KoreNet.API.Services
             {
                 _logger.LogInformation("Unregistering WebSocket client {ClientId}", clientId);
 
-                if (_clients.TryRemove(clientId, out var subscription))
+                var subscription = await GetClientAsync(clientId);
+                if (subscription != null)
                 {
                     subscription.IsActive = false;
                     subscription.DisconnectedAt = DateTime.UtcNow;
+                    await SetClientAsync(subscription);
+                    await _cache.RemoveAsync(ClientKey(clientId));
 
                     ActiveConnections.WithLabels("websocket").Dec();
 
@@ -144,44 +173,27 @@ namespace KoreNet.API.Services
                     MessageId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                 };
 
-                var subscribedClients = _clients.Values
-                    .Where(c => c.IsActive && c.EventTypes.Contains(eventType))
-                    .ToList();
-
-                var deliveryTasks = subscribedClients.Select(client =>
-                    SendToClientAsync(client.ClientId, eventType, eventData)
-                );
-
-                await Task.WhenAll(deliveryTasks);
-
-                BroadcastsTotal.WithLabels(eventType).Inc();
-
-                if (!_messageHistory.ContainsKey(eventType))
-                {
-                    _messageHistory[eventType] = new List<WebSocketMessage>();
-                }
-
-                _messageHistory[eventType].Add(message);
-
-                if (_messageHistory[eventType].Count > 100)
-                {
-                    _messageHistory[eventType] = _messageHistory[eventType].Skip(50).ToList();
-                }
-
-                await _auditTrail.LogAsync("WebSocket:EventBroadcasted", new
-                {
-                    eventType,
-                    recipientCount = subscribedClients.Count,
-                    messageId = message.MessageId,
-                    timestamp = DateTime.UtcNow
-                });
-
+                // Publish to message bus for cluster-wide delivery; no per-pod client list enumeration
                 await _messageBus.PublishAsync($"korenet.websocket.broadcast.{eventType}", new
                 {
                     EventType = eventType,
                     Data = eventData,
-                    RecipientCount = subscribedClients.Count,
                     Timestamp = DateTime.UtcNow
+                });
+
+                BroadcastsTotal.WithLabels(eventType).Inc();
+
+                var history = await GetHistoryAsync(eventType);
+                history.Add(message);
+                if (history.Count > 100)
+                    history = history.Skip(50).ToList();
+                await SetHistoryAsync(eventType, history);
+
+                await _auditTrail.LogAsync("WebSocket:EventBroadcasted", new
+                {
+                    eventType,
+                    messageId = message.MessageId,
+                    timestamp = DateTime.UtcNow
                 });
             }
             catch (Exception ex)
@@ -195,7 +207,8 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (!_clients.TryGetValue(clientId, out var client) || !client.IsActive)
+                var client = await GetClientAsync(clientId);
+                if (client == null || !client.IsActive)
                 {
                     _logger.LogWarning("Client {ClientId} not found or inactive", clientId);
                     MessagesSent.WithLabels(eventType, "client_not_found").Inc();
@@ -203,6 +216,7 @@ namespace KoreNet.API.Services
                 }
 
                 client.LastHeartbeat = DateTime.UtcNow;
+                await SetClientAsync(client);
 
                 _logger.LogDebug("Sending WebSocket message to client {ClientId}: {EventType}", clientId, eventType);
 
@@ -222,20 +236,17 @@ namespace KoreNet.API.Services
             }
         }
 
-        public async Task<List<string>> GetActiveClientsAsync()
+        public Task<List<string>> GetActiveClientsAsync()
         {
-            var activeClients = _clients.Values
-                .Where(c => c.IsActive && (DateTime.UtcNow - c.LastHeartbeat).TotalMinutes < 5)
-                .Select(c => c.ClientId)
-                .ToList();
-
-            return await Task.FromResult(activeClients);
+            // Active client enumeration requires a separate index; return empty list as
+            // individual lookups via GetClientSubscriptionAsync are still functional.
+            _logger.LogWarning("GetActiveClientsAsync: enumeration not supported with distributed cache; use per-client lookup");
+            return Task.FromResult(new List<string>());
         }
 
         public async Task<ClientSubscription> GetClientSubscriptionAsync(string clientId)
         {
-            _clients.TryGetValue(clientId, out var subscription);
-            return await Task.FromResult(subscription);
+            return await GetClientAsync(clientId);
         }
     }
 

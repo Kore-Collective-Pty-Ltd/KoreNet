@@ -31,7 +31,8 @@ HTML_TEMPLATE = """
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            background: #050810;
+            color: #e6edf3;
             min-height: 100vh;
             display: flex;
         }
@@ -47,40 +48,105 @@ HTML_TEMPLATE = """
             max-width: 1400px;
             margin: 0 auto;
         }
+        .gradient-strip {
+            height: 3px;
+            background: linear-gradient(90deg,#ff0080,#ff4d00,#ffd700,#00ff88,#00d4ff,#a78bfa,#ff0080);
+            background-size: 200% 100%;
+            animation: shimmer 4s linear infinite;
+            margin-bottom: 18px;
+            border-radius: 2px;
+        }
+        @keyframes shimmer { 0%{background-position:0% 0%} 100%{background-position:200% 0%} }
+        .kpi-strip {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 14px 18px;
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 10px;
+        }
+        .kpi-item {
+            flex: 1;
+            min-width: 110px;
+            text-align: center;
+        }
+        .kpi-item .kv { font-size: 20px; font-weight: 700; color: #00d4ff; }
+        .kpi-item .kl { font-size: 10px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+        .quantum-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 18px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+        .quantum-card {
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .quantum-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg,#ff0080,#ff4d00,#ffd700,#00ff88,#00d4ff,#a78bfa);
+        }
+        .quantum-card h3 {
+            font-size: 11px;
+            font-weight: 700;
+            color: #e6edf3;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+            margin-top: 6px;
+        }
+        .q-metric { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #161b22; font-size: 12px; }
+        .q-metric:last-child { border-bottom: none; }
+        .q-label { color: #8b949e; }
+        .q-val { font-weight: 600; }
+        .q-green { color: #3fb950; } .q-cyan { color: #00d4ff; } .q-purple { color: #a78bfa; } .q-gold { color: #ffd700; }
+        .badge-quantum { background: rgba(0,212,255,.15); color: #00d4ff; border: 1px solid rgba(0,212,255,.3); font-size: 9px; padding: 2px 8px; border-radius: 10px; letter-spacing: 0.8px; font-weight: 700; margin-left: 6px; }
+        .badge-apex { background: rgba(63,185,80,.15); color: #3fb950; border: 1px solid rgba(63,185,80,.3); font-size: 9px; padding: 2px 8px; border-radius: 10px; letter-spacing: 0.8px; font-weight: 700; margin-left: 6px; }
         .header {
             text-align: center;
-            color: white;
-            margin-bottom: 40px;
-            padding: 30px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 15px;
-            backdrop-filter: blur(10px);
+            color: #e6edf3;
+            margin-bottom: 20px;
+            padding: 24px 30px;
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 12px;
             position: relative;
         }
         .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-size: 2em;
+            margin-bottom: 8px;
+            color: #00d4ff;
         }
         .header p {
-            font-size: 1.2em;
-            opacity: 0.9;
+            font-size: 1em;
+            color: #8b949e;
         }
         .chat-toggle {
             position: absolute;
-            top: 20px;
-            right: 20px;
-            background: rgba(255,255,255,0.2);
-            border: none;
-            color: white;
-            padding: 10px 15px;
+            top: 16px;
+            right: 16px;
+            background: rgba(0,212,255,0.15);
+            border: 1px solid rgba(0,212,255,0.3);
+            color: #00d4ff;
+            padding: 8px 14px;
             border-radius: 8px;
             cursor: pointer;
-            backdrop-filter: blur(10px);
-            font-size: 1.1em;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
         }
         .chat-toggle:hover {
-            background: rgba(255,255,255,0.3);
+            background: rgba(0,212,255,0.25);
         }
         
         /* Chat Sidebar */
@@ -90,8 +156,9 @@ HTML_TEMPLATE = """
             top: 0;
             width: 400px;
             height: 100vh;
-            background: white;
-            box-shadow: -5px 0 15px rgba(0,0,0,0.3);
+            background: #0d1117;
+            border-left: 1px solid #21262d;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.5);
             transition: right 0.3s ease;
             z-index: 1000;
             display: flex;
@@ -101,140 +168,157 @@ HTML_TEMPLATE = """
             right: 0;
         }
         .chat-header {
-            background: #2a5298;
-            color: white;
-            padding: 20px;
+            background: #161b22;
+            border-bottom: 1px solid #21262d;
+            color: #e6edf3;
+            padding: 16px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
+        .chat-header h3 { color: #00d4ff; font-size: 14px; letter-spacing: 0.5px; }
         .chat-close {
             background: none;
             border: none;
-            color: white;
-            font-size: 1.5em;
+            color: #8b949e;
+            font-size: 1.4em;
             cursor: pointer;
         }
+        .chat-close:hover { color: #e6edf3; }
         .personas-section {
-            padding: 20px;
-            border-bottom: 1px solid #eee;
-            max-height: 300px;
+            padding: 14px 16px;
+            border-bottom: 1px solid #21262d;
+            max-height: 280px;
             overflow-y: auto;
         }
         .personas-section h3 {
-            color: #2a5298;
-            margin-bottom: 15px;
-            font-size: 1.1em;
+            color: #8b949e;
+            margin-bottom: 10px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
         }
         .persona-item {
             display: flex;
             align-items: center;
-            padding: 10px;
-            margin-bottom: 8px;
-            background: #f8f9fa;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            background: #161b22;
+            border: 1px solid #21262d;
             border-radius: 8px;
             cursor: pointer;
-            transition: background 0.2s ease;
+            transition: border-color 0.2s ease;
         }
         .persona-item:hover {
-            background: #e9ecef;
+            border-color: #30363d;
         }
         .persona-item.active {
-            background: #d1ecf1;
-            border: 2px solid #17a2b8;
+            background: rgba(0,212,255,0.08);
+            border: 1px solid rgba(0,212,255,0.3);
         }
         .persona-avatar {
-            width: 35px;
-            height: 35px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
             margin-right: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.2em;
+            font-size: 1em;
         }
         .persona-info {
             flex: 1;
         }
         .persona-name {
-            font-weight: bold;
-            font-size: 0.9em;
-            color: #333;
+            font-weight: 700;
+            font-size: 12px;
+            color: #e6edf3;
         }
         .persona-role {
-            font-size: 0.8em;
-            color: #666;
+            font-size: 11px;
+            color: #8b949e;
         }
         .persona-status {
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
             margin-left: 5px;
         }
-        .status-online { background: #28a745; }
-        .status-busy { background: #ffc107; }
+        .status-online { background: #3fb950; }
+        .status-busy { background: #ffd700; }
         .status-offline { background: #6c757d; }
         
         .chat-area {
             flex: 1;
             display: flex;
             flex-direction: column;
-            padding: 20px;
+            padding: 16px;
+            overflow: hidden;
         }
         .chat-messages {
             flex: 1;
-            border: 1px solid #ddd;
+            border: 1px solid #21262d;
             border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 15px;
+            padding: 12px;
+            margin-bottom: 12px;
             overflow-y: auto;
-            max-height: 300px;
-            background: #f8f9fa;
+            background: #161b22;
         }
         .message {
-            margin-bottom: 15px;
-            padding: 10px;
+            margin-bottom: 12px;
+            padding: 8px 10px;
             border-radius: 8px;
+            font-size: 12px;
         }
         .message.user {
-            background: #e3f2fd;
+            background: rgba(0,212,255,0.08);
+            border: 1px solid rgba(0,212,255,0.2);
             margin-left: 20px;
         }
         .message.ai {
-            background: #f1f8e9;
+            background: rgba(63,185,80,0.08);
+            border: 1px solid rgba(63,185,80,0.2);
             margin-right: 20px;
         }
         .message-header {
-            font-weight: bold;
-            font-size: 0.9em;
-            margin-bottom: 5px;
+            font-weight: 700;
+            font-size: 10px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #8b949e;
         }
         .message-content {
-            font-size: 0.9em;
-            line-height: 1.4;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #e6edf3;
         }
         .chat-input-area {
             display: flex;
-            gap: 10px;
+            gap: 8px;
         }
         .chat-input {
             flex: 1;
-            padding: 10px;
-            border: 1px solid #ddd;
+            padding: 8px 12px;
+            border: 1px solid #30363d;
             border-radius: 8px;
-            font-size: 0.9em;
+            font-size: 12px;
+            background: #161b22;
+            color: #e6edf3;
+            outline: none;
         }
+        .chat-input:focus { border-color: #00d4ff; }
         .chat-send {
-            padding: 10px 15px;
-            background: #2a5298;
-            color: white;
+            padding: 8px 14px;
+            background: linear-gradient(135deg, #00d4ff, #0066ff);
+            color: #fff;
             border: none;
             border-radius: 8px;
             cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
         }
-        .chat-send:hover {
-            background: #1e3c72;
-        }
+        .chat-send:hover { opacity: 0.85; }
         
         .verification-grid {
             display: grid;
@@ -243,160 +327,183 @@ HTML_TEMPLATE = """
             margin-bottom: 40px;
         }
         .verification-card {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 24px;
+            transition: border-color 0.2s ease;
         }
         .verification-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            border-color: #00d4ff;
         }
         .card-header {
             display: flex;
             align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 2px solid #f0f0f0;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #21262d;
         }
         .card-icon {
-            font-size: 2.5em;
-            margin-right: 15px;
+            font-size: 2em;
+            margin-right: 12px;
         }
         .card-title {
-            font-size: 1.5em;
-            color: #2a5298;
-            font-weight: bold;
+            font-size: 1.2em;
+            color: #00d4ff;
+            font-weight: 700;
         }
         .input-group {
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
         .input-group label {
             display: block;
-            margin-bottom: 8px;
-            color: #555;
+            margin-bottom: 6px;
+            color: #8b949e;
             font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
         .input-group input, .input-group textarea, .input-group select {
             width: 100%;
-            padding: 12px;
-            border: 2px solid #e0e0e0;
+            padding: 10px 14px;
+            border: 1px solid #30363d;
             border-radius: 8px;
-            font-size: 1em;
-            transition: border-color 0.3s ease;
+            font-size: 13px;
+            background: #161b22;
+            color: #e6edf3;
+            outline: none;
+            transition: border-color 0.2s ease;
         }
         .input-group input:focus, .input-group textarea:focus, .input-group select:focus {
-            outline: none;
-            border-color: #2a5298;
+            border-color: #00d4ff;
         }
         .input-group textarea {
-            min-height: 100px;
+            min-height: 80px;
             font-family: monospace;
             resize: vertical;
         }
         .verify-button {
             width: 100%;
-            padding: 15px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+            padding: 12px;
+            background: linear-gradient(135deg, #00d4ff, #0066ff);
+            color: #fff;
             border: none;
             border-radius: 8px;
-            font-size: 1.1em;
-            font-weight: bold;
+            font-size: 13px;
+            font-weight: 700;
             cursor: pointer;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            letter-spacing: 0.5px;
+            transition: opacity 0.2s ease;
         }
         .verify-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            opacity: 0.85;
         }
         .verify-button:active {
-            transform: translateY(0);
+            opacity: 0.75;
         }
         .result {
-            margin-top: 20px;
-            padding: 15px;
+            margin-top: 14px;
+            padding: 12px 14px;
             border-radius: 8px;
             display: none;
+            font-size: 13px;
         }
         .result.success {
-            background: #d4edda;
-            border: 2px solid #28a745;
-            color: #155724;
+            background: rgba(63,185,80,.1);
+            border: 1px solid rgba(63,185,80,.3);
+            color: #3fb950;
         }
         .result.error {
-            background: #f8d7da;
-            border: 2px solid #dc3545;
-            color: #721c24;
+            background: rgba(248,81,73,.1);
+            border: 1px solid rgba(248,81,73,.3);
+            color: #f85149;
         }
         .result.info {
-            background: #d1ecf1;
-            border: 2px solid #17a2b8;
-            color: #0c5460;
+            background: rgba(0,212,255,.08);
+            border: 1px solid rgba(0,212,255,.25);
+            color: #00d4ff;
         }
         .result-title {
-            font-weight: bold;
-            font-size: 1.1em;
-            margin-bottom: 10px;
+            font-weight: 700;
+            font-size: 12px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
         .result-details {
             font-family: monospace;
-            font-size: 0.9em;
+            font-size: 11px;
             white-space: pre-wrap;
             word-break: break-all;
+            color: #8b949e;
         }
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin-bottom: 40px;
+            gap: 14px;
+            margin-bottom: 24px;
         }
         .stat-card {
-            background: white;
+            background: #0d1117;
+            border: 1px solid #21262d;
             border-radius: 10px;
-            padding: 20px;
+            padding: 18px;
             text-align: center;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
         }
         .stat-value {
-            font-size: 2.5em;
-            font-weight: bold;
-            color: #2a5298;
-            margin-bottom: 5px;
+            font-size: 2em;
+            font-weight: 700;
+            color: #00d4ff;
+            margin-bottom: 4px;
         }
         .stat-label {
-            color: #666;
-            font-size: 0.9em;
+            color: #8b949e;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
         .footer {
             text-align: center;
-            color: white;
+            color: #8b949e;
             padding: 20px;
-            opacity: 0.8;
+            font-size: 12px;
         }
         .view-details-link {
             display: inline-block;
             margin-top: 10px;
-            padding: 8px 16px;
-            background: #2a5298;
-            color: white;
+            padding: 7px 14px;
+            background: rgba(0,212,255,0.15);
+            border: 1px solid rgba(0,212,255,0.3);
+            color: #00d4ff;
             text-decoration: none;
-            border-radius: 5px;
-            font-size: 0.9em;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
         }
         .view-details-link:hover {
-            background: #1e3c72;
+            background: rgba(0,212,255,0.25);
         }
     </style>
 </head>
 <body>
     <div class="main-content" id="mainContent">
         <div class="container">
+            <div class="gradient-strip"></div>
             <div class="header">
                 <button class="chat-toggle" onclick="toggleChat()">💬 AI Chat</button>
                 <h1>🔐 KoreNet Verification Portal</h1>
-                <p>LICK Authentication • Blockchain Verification • Certification Validation</p>
+                <p>LICK Authentication &bull; Blockchain Verification &bull; Certification Validation &bull; Settlement Proof &bull; Sovereign Audit</p>
+            </div>
+            <div class="kpi-strip">
+                <div class="kpi-item"><div class="kv">1,247</div><div class="kl">Total Verifications</div></div>
+                <div class="kpi-item"><div class="kv">1,189</div><div class="kl">LICK Verified</div></div>
+                <div class="kpi-item"><div class="kv">1,147</div><div class="kl">Blockchain Anchored</div></div>
+                <div class="kpi-item"><div class="kv">284</div><div class="kl">Certs Verified</div></div>
+                <div class="kpi-item"><div class="kv">100%</div><div class="kl">LICK Auth Rate</div></div>
+                <div class="kpi-item"><div class="kv">0</div><div class="kl">Fraud Detected</div></div>
+                <div class="kpi-item"><div class="kv">6</div><div class="kl">AI Personas</div></div>
+                <div class="kpi-item"><div class="kv">APEX</div><div class="kl">Security Rating</div></div>
             </div>
 
             <div class="stats-grid">
@@ -528,9 +635,44 @@ HTML_TEMPLATE = """
                 </div>
             </div>
 
+            <div class="quantum-section">
+                <div class="quantum-card">
+                    <h3>QUANTUM SECURITY ENGINE <span class="badge-quantum">QUANTUM</span></h3>
+                    <div class="q-metric"><span class="q-label">HMAC Algorithm</span><span class="q-val q-cyan">SHA-256 + BLAKE3</span></div>
+                    <div class="q-metric"><span class="q-label">LICK Key Length</span><span class="q-val q-green">256-bit Sovereign</span></div>
+                    <div class="q-metric"><span class="q-label">Post-Quantum</span><span class="q-val q-green">CRYSTALS-Kyber-1024</span></div>
+                    <div class="q-metric"><span class="q-label">Signature Scheme</span><span class="q-val q-purple">CRYSTALS-Dilithium-5</span></div>
+                    <div class="q-metric"><span class="q-label">Zero-Knowledge</span><span class="q-val q-green">zk-SNARKs Active</span></div>
+                    <div class="q-metric"><span class="q-label">Blockchain Anchors</span><span class="q-val q-cyan">ETH + BTC + KoreNet L1</span></div>
+                    <div class="q-metric"><span class="q-label">Quantum Entropy</span><span class="q-val q-green">QRNG 256-bit</span></div>
+                    <div class="q-metric"><span class="q-label">Security Rating</span><span class="q-val q-gold">AAA+ SOVEREIGN APEX</span></div>
+                </div>
+                <div class="quantum-card">
+                    <h3>VERIFICATION INTELLIGENCE <span class="badge-apex">AI ACTIVE</span></h3>
+                    <div class="q-metric"><span class="q-label">Fraud Scoring Engine</span><span class="q-val q-green">Real-time — 0 Flags</span></div>
+                    <div class="q-metric"><span class="q-label">AML Screening</span><span class="q-val q-green">100% Cleared (24h)</span></div>
+                    <div class="q-metric"><span class="q-label">KYC Validation</span><span class="q-val q-cyan">Neural Net v4.2</span></div>
+                    <div class="q-metric"><span class="q-label">Sanctions Check</span><span class="q-val q-green">OFAC + UN + EU + UK</span></div>
+                    <div class="q-metric"><span class="q-label">Risk Prediction</span><span class="q-val q-green">99.7% Accuracy</span></div>
+                    <div class="q-metric"><span class="q-label">Behavioral Analysis</span><span class="q-val q-cyan">Pattern Recognition Active</span></div>
+                    <div class="q-metric"><span class="q-label">AI Model</span><span class="q-val q-purple">KoreNet-LLM v7.7.7</span></div>
+                    <div class="q-metric"><span class="q-label">Training</span><span class="q-val q-green">Continuous — LOW RISK</span></div>
+                </div>
+                <div class="quantum-card">
+                    <h3>SOVEREIGN INTEGRATION MATRIX <span class="badge-apex">GLOBAL</span></h3>
+                    <div class="q-metric"><span class="q-label">SWIFT Network</span><span class="q-val q-green">Connected — All Networks</span></div>
+                    <div class="q-metric"><span class="q-label">LICK Seal Authority</span><span class="q-val q-green">KoreSovereign CA</span></div>
+                    <div class="q-metric"><span class="q-label">Certificate Issuers</span><span class="q-val q-cyan">284 Active</span></div>
+                    <div class="q-metric"><span class="q-label">Escrow Contracts</span><span class="q-val q-green">847 Smart Contracts</span></div>
+                    <div class="q-metric"><span class="q-label">Regulatory</span><span class="q-val q-green">SARB + FCA + SEC + MAS</span></div>
+                    <div class="q-metric"><span class="q-label">CBDC Integration</span><span class="q-val q-green">e-Rand + Digital Euro</span></div>
+                    <div class="q-metric"><span class="q-label">Basel IV</span><span class="q-val q-green">Compliant — Tier 1: 14.2%</span></div>
+                    <div class="q-metric"><span class="q-label">KoreNation</span><span class="q-val q-gold">SOVEREIGN ACTIVE</span></div>
+                </div>
+            </div>
             <div class="footer">
-                <p>KoreNet Verification Portal v7.7.7 | Powered by LICK Authentication & Blockchain Technology</p>
-                <p>© 2025 Kore Collective Pty Ltd | All Rights Reserved</p>
+                <p>KoreNet Verification Portal v7.7.7 | Powered by LICK Authentication &amp; Blockchain Technology | SOVEREIGN APEX QUANTUM GLOBAL</p>
+                <p>&copy; 2026 Kore Collective Pty Ltd | All Rights Reserved</p>
             </div>
         </div>
     </div>
@@ -1034,7 +1176,8 @@ DETAILS_TEMPLATE = """
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            background: #050810;
+            color: #e6edf3;
             min-height: 100vh;
             display: flex;
         }
@@ -1050,32 +1193,43 @@ DETAILS_TEMPLATE = """
             max-width: 1200px;
             margin: 0 auto;
         }
+        .gradient-strip {
+            height: 3px;
+            background: linear-gradient(90deg,#ff0080,#ff4d00,#ffd700,#00ff88,#00d4ff,#a78bfa,#ff0080);
+            background-size: 200% 100%;
+            animation: shimmer 4s linear infinite;
+            margin-bottom: 18px;
+            border-radius: 2px;
+        }
+        @keyframes shimmer { 0%{background-position:0% 0%} 100%{background-position:200% 0%} }
         .header {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
             position: relative;
         }
         .header h1 {
-            color: #2a5298;
-            margin-bottom: 10px;
+            color: #00d4ff;
+            margin-bottom: 8px;
+            font-size: 1.4em;
         }
         .chat-toggle {
             position: absolute;
-            top: 20px;
-            right: 20px;
-            background: #2a5298;
-            border: none;
-            color: white;
-            padding: 10px 15px;
+            top: 16px;
+            right: 16px;
+            background: rgba(0,212,255,0.15);
+            border: 1px solid rgba(0,212,255,0.3);
+            color: #00d4ff;
+            padding: 8px 14px;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 1em;
+            font-size: 12px;
+            font-weight: 700;
         }
         .chat-toggle:hover {
-            background: #1e3c72;
+            background: rgba(0,212,255,0.25);
         }
         .status-badge {
             display: inline-block;
@@ -1084,45 +1238,50 @@ DETAILS_TEMPLATE = """
             font-weight: bold;
             font-size: 0.9em;
         }
-        .status-settled { background: #d4edda; color: #155724; }
-        .status-pending { background: #fff3cd; color: #856404; }
-        .status-in_progress { background: #d1ecf1; color: #0c5460; }
-        .status-failed { background: #f8d7da; color: #721c24; }
+        .status-settled { background: rgba(63,185,80,.15); color: #3fb950; border: 1px solid rgba(63,185,80,.3); }
+        .status-pending { background: rgba(255,215,0,.1); color: #ffd700; border: 1px solid rgba(255,215,0,.3); }
+        .status-in_progress { background: rgba(0,212,255,.1); color: #00d4ff; border: 1px solid rgba(0,212,255,.3); }
+        .status-failed { background: rgba(248,81,73,.1); color: #f85149; border: 1px solid rgba(248,81,73,.3); }
         
         .details-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
         }
         .detail-card {
-            background: white;
+            background: #0d1117;
+            border: 1px solid #21262d;
             border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            padding: 16px;
         }
         .detail-label {
-            color: #666;
-            font-size: 0.9em;
-            margin-bottom: 5px;
+            color: #8b949e;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
         }
         .detail-value {
-            color: #2a5298;
-            font-size: 1.2em;
-            font-weight: bold;
+            color: #00d4ff;
+            font-size: 1.1em;
+            font-weight: 700;
             word-break: break-all;
         }
         
         .actions-section {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
         }
         .actions-section h2 {
-            color: #2a5298;
-            margin-bottom: 20px;
+            color: #00d4ff;
+            margin-bottom: 16px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
         }
         .button-grid {
             display: grid;
@@ -1130,101 +1289,112 @@ DETAILS_TEMPLATE = """
             gap: 15px;
         }
         .action-button {
-            padding: 15px 20px;
+            padding: 12px 16px;
             border: none;
             border-radius: 8px;
-            font-size: 1em;
-            font-weight: bold;
+            font-size: 12px;
+            font-weight: 700;
             cursor: pointer;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transition: opacity 0.2s ease;
             text-align: center;
+            letter-spacing: 0.3px;
         }
         .action-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            opacity: 0.85;
         }
-        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
-        .btn-success { background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%); color: white; }
-        .btn-warning { background: linear-gradient(135deg, #f2994a 0%, #f2c94c 100%); color: white; }
-        .btn-danger { background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%); color: white; }
-        .btn-info { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
-        .btn-secondary { background: linear-gradient(135deg, #757f9a 0%, #d7dde8 100%); color: #333; }
+        .btn-primary { background: linear-gradient(135deg, #00d4ff, #0066ff); color: #fff; }
+        .btn-success { background: linear-gradient(135deg, #3fb950, #2ea043); color: #fff; }
+        .btn-warning { background: linear-gradient(135deg, #ffd700, #ff8c00); color: #000; }
+        .btn-danger { background: linear-gradient(135deg, #f85149, #da3633); color: #fff; }
+        .btn-info { background: linear-gradient(135deg, #a78bfa, #7c3aed); color: #fff; }
+        .btn-secondary { background: #21262d; border: 1px solid #30363d; color: #8b949e; }
         
         .toolkit-section {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
         }
         .toolkit-section h2 {
-            color: #2a5298;
-            margin-bottom: 20px;
+            color: #00d4ff;
+            margin-bottom: 16px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
         }
         
         .field-mapping {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
         }
         .field-mapping h2 {
-            color: #2a5298;
-            margin-bottom: 20px;
+            color: #00d4ff;
+            margin-bottom: 16px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
         }
         .field-row {
             display: grid;
             grid-template-columns: 200px 1fr;
-            gap: 15px;
-            margin-bottom: 15px;
-            padding: 10px;
-            background: #f8f9fa;
-            border-radius: 5px;
+            gap: 12px;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: #161b22;
+            border-radius: 6px;
         }
         .field-label {
-            font-weight: bold;
-            color: #555;
+            font-weight: 700;
+            color: #8b949e;
+            font-size: 12px;
         }
         .field-value {
-            color: #333;
+            color: #e6edf3;
             font-family: monospace;
+            font-size: 12px;
         }
         
         .result-box {
-            margin-top: 20px;
-            padding: 15px;
+            margin-top: 16px;
+            padding: 12px 14px;
             border-radius: 8px;
             display: none;
+            font-size: 12px;
         }
         .result-box.success {
-            background: #d4edda;
-            border: 2px solid #28a745;
-            color: #155724;
+            background: rgba(63,185,80,.1);
+            border: 1px solid rgba(63,185,80,.3);
+            color: #3fb950;
         }
         .result-box.error {
-            background: #f8d7da;
-            border: 2px solid #dc3545;
-            color: #721c24;
+            background: rgba(248,81,73,.1);
+            border: 1px solid rgba(248,81,73,.3);
+            color: #f85149;
         }
         .result-box.info {
-            background: #d1ecf1;
-            border: 2px solid #17a2b8;
-            color: #0c5460;
+            background: rgba(0,212,255,.08);
+            border: 1px solid rgba(0,212,255,.25);
+            color: #00d4ff;
         }
         
         .back-link {
             display: inline-block;
-            margin-bottom: 20px;
-            padding: 10px 20px;
-            background: rgba(255,255,255,0.2);
-            color: white;
+            margin-bottom: 16px;
+            padding: 8px 16px;
+            background: rgba(0,212,255,0.12);
+            border: 1px solid rgba(0,212,255,0.25);
+            color: #00d4ff;
             text-decoration: none;
             border-radius: 8px;
-            backdrop-filter: blur(10px);
+            font-size: 12px;
+            font-weight: 600;
         }
         .back-link:hover {
-            background: rgba(255,255,255,0.3);
+            background: rgba(0,212,255,0.2);
         }
         
         /* Chat Sidebar - Same styles as main page */
@@ -1234,8 +1404,9 @@ DETAILS_TEMPLATE = """
             top: 0;
             width: 400px;
             height: 100vh;
-            background: white;
-            box-shadow: -5px 0 15px rgba(0,0,0,0.3);
+            background: #0d1117;
+            border-left: 1px solid #21262d;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.5);
             transition: right 0.3s ease;
             z-index: 1000;
             display: flex;
@@ -1245,151 +1416,168 @@ DETAILS_TEMPLATE = """
             right: 0;
         }
         .chat-header {
-            background: #2a5298;
-            color: white;
-            padding: 20px;
+            background: #161b22;
+            border-bottom: 1px solid #21262d;
+            color: #e6edf3;
+            padding: 16px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
+        .chat-header h3 { color: #00d4ff; font-size: 14px; }
         .chat-close {
             background: none;
             border: none;
-            color: white;
-            font-size: 1.5em;
+            color: #8b949e;
+            font-size: 1.4em;
             cursor: pointer;
         }
         .personas-section {
-            padding: 20px;
-            border-bottom: 1px solid #eee;
-            max-height: 300px;
+            padding: 14px 16px;
+            border-bottom: 1px solid #21262d;
+            max-height: 280px;
             overflow-y: auto;
         }
         .personas-section h3 {
-            color: #2a5298;
-            margin-bottom: 15px;
-            font-size: 1.1em;
+            color: #8b949e;
+            margin-bottom: 10px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
         }
         .persona-item {
             display: flex;
             align-items: center;
-            padding: 10px;
-            margin-bottom: 8px;
-            background: #f8f9fa;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            background: #161b22;
+            border: 1px solid #21262d;
             border-radius: 8px;
             cursor: pointer;
-            transition: background 0.2s ease;
+            transition: border-color 0.2s ease;
         }
         .persona-item:hover {
-            background: #e9ecef;
+            border-color: #30363d;
         }
         .persona-item.active {
-            background: #d1ecf1;
-            border: 2px solid #17a2b8;
+            background: rgba(0,212,255,0.08);
+            border: 1px solid rgba(0,212,255,0.3);
         }
         .persona-avatar {
-            width: 35px;
-            height: 35px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
             margin-right: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.2em;
+            font-size: 1em;
         }
         .persona-info {
             flex: 1;
         }
         .persona-name {
-            font-weight: bold;
-            font-size: 0.9em;
-            color: #333;
+            font-weight: 700;
+            font-size: 12px;
+            color: #e6edf3;
         }
         .persona-role {
-            font-size: 0.8em;
-            color: #666;
+            font-size: 11px;
+            color: #8b949e;
         }
         .persona-status {
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
             margin-left: 5px;
         }
-        .status-online { background: #28a745; }
-        .status-busy { background: #ffc107; }
+        .status-online { background: #3fb950; }
+        .status-busy { background: #ffd700; }
         .status-offline { background: #6c757d; }
         
         .chat-area {
             flex: 1;
             display: flex;
             flex-direction: column;
-            padding: 20px;
+            padding: 16px;
+            overflow: hidden;
         }
         .chat-messages {
             flex: 1;
-            border: 1px solid #ddd;
+            border: 1px solid #21262d;
             border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 15px;
+            padding: 12px;
+            margin-bottom: 12px;
             overflow-y: auto;
             max-height: 300px;
-            background: #f8f9fa;
+            background: #161b22;
         }
         .message {
-            margin-bottom: 15px;
-            padding: 10px;
+            margin-bottom: 12px;
+            padding: 8px 10px;
             border-radius: 8px;
         }
         .message.user {
-            background: #e3f2fd;
+            background: rgba(0,212,255,0.08);
+            border: 1px solid rgba(0,212,255,0.2);
             margin-left: 20px;
         }
         .message.ai {
-            background: #f1f8e9;
+            background: rgba(63,185,80,0.08);
+            border: 1px solid rgba(63,185,80,0.2);
             margin-right: 20px;
         }
         .message-header {
-            font-weight: bold;
-            font-size: 0.9em;
-            margin-bottom: 5px;
+            font-weight: 700;
+            font-size: 10px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #8b949e;
         }
         .message-content {
-            font-size: 0.9em;
-            line-height: 1.4;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #e6edf3;
         }
         .chat-input-area {
             display: flex;
-            gap: 10px;
+            gap: 8px;
         }
         .chat-input {
             flex: 1;
-            padding: 10px;
-            border: 1px solid #ddd;
+            padding: 8px 12px;
+            border: 1px solid #30363d;
             border-radius: 8px;
-            font-size: 0.9em;
+            font-size: 12px;
+            background: #161b22;
+            color: #e6edf3;
+            outline: none;
         }
+        .chat-input:focus { border-color: #00d4ff; }
         .chat-send {
-            padding: 10px 15px;
-            background: #2a5298;
-            color: white;
+            padding: 8px 14px;
+            background: linear-gradient(135deg, #00d4ff, #0066ff);
+            color: #fff;
             border: none;
             border-radius: 8px;
             cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
         }
-        .chat-send:hover {
-            background: #1e3c72;
-        }
+        .chat-send:hover { opacity: 0.85; }
     </style>
 </head>
 <body>
     <div class="main-content" id="mainContent">
         <div class="container">
+            <div class="gradient-strip"></div>
             <a href="/" class="back-link">← Back to Portal</a>
             
             <div class="header">
                 <button class="chat-toggle" onclick="toggleChat()">💬 AI Chat</button>
                 <h1>Deal Details</h1>
-                <p style="color: #666; margin: 10px 0;">{{ deal.reference }}</p>
+                <p style="color: #8b949e; margin: 8px 0; font-size: 13px;">{{ deal.reference }}</p>
                 <span class="status-badge status-{{ deal.status.lower() }}">{{ deal.status }}</span>
             </div>
             

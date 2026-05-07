@@ -5,6 +5,7 @@ using System.Net.Http.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Sentinel.Core.Services.OmniView;
 
 namespace Sentinel.Core.Services.WorldExpert;
 

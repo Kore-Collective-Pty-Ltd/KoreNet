@@ -15,6 +15,9 @@ using Common.Fabric.DLT;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Configuration;
+using Microsoft.EntityFrameworkCore;
+using Fabric.Data.Data;
+using Fabric.Data.Entities;
 
 namespace Common.Fabric.SettlementTruth
 {
@@ -169,6 +172,7 @@ namespace Common.Fabric.SettlementTruth
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
         private readonly AfricanPaymentRailsConfig _config;
+        private readonly FabricDbContext _db;
 
         // African Payment Rail Gateway Configurations
         private static readonly Dictionary<AfricanPaymentRail, AfricanRailGatewayConfig> _railGateways = new()
@@ -446,9 +450,7 @@ namespace Common.Fabric.SettlementTruth
             }
         };
 
-        // In-memory storage for crossing states
-        private static readonly Dictionary<string, AfricanRailCrossingState> _crossingStates = new();
-        private static readonly object _lock = new();
+        // In-memory storage for crossing states — replaced by EF Core
 
         public AfricanPaymentRailsService(
             ILogger<AfricanPaymentRailsService> logger,
@@ -459,7 +461,8 @@ namespace Common.Fabric.SettlementTruth
             IUetrHubNodeCommunicationService hubNodeCommunication,
             HttpClient httpClient,
             IOptions<AfricanPaymentRailsConfig> config,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            FabricDbContext db)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -470,6 +473,7 @@ namespace Common.Fabric.SettlementTruth
             _httpClient = httpClient;
             _config = config.Value;
             _configuration = configuration;
+            _db = db;
 
             SettlementTruthProductionGuard.EnsurePersistentStoreConfigured(
                 _configuration,
@@ -608,7 +612,7 @@ namespace Common.Fabric.SettlementTruth
             if (!railSubmissionResult.Success)
             {
                 crossingState.Status = AfricanRailCrossingStatusEnum.FAILED;
-                StoreCrossingState(crossingState);
+                await StoreCrossingStateAsync(crossingState, ct);
                 return new AfricanRailCrossingResult
                 {
                     Success = false,
@@ -763,7 +767,7 @@ namespace Common.Fabric.SettlementTruth
             }
 
             // Store crossing state
-            StoreCrossingState(crossingState);
+            await StoreCrossingStateAsync(crossingState, ct);
 
             // Publish crossing event
             await _messageBus.PublishAsync("african-rail-crossing", new
@@ -822,23 +826,25 @@ namespace Common.Fabric.SettlementTruth
             string koreId,
             CancellationToken ct = default)
         {
+            var entity = await _db.AfricanRailCrossingStates.AsNoTracking()
+                .FirstOrDefaultAsync(e => e.KoreId == koreId, ct);
 
-            lock (_lock)
+            if (entity != null)
             {
-                if (_crossingStates.TryGetValue(koreId, out var state))
+                var stateJson = JsonSerializer.Deserialize<AfricanRailCrossingStateJson>(entity.StateJson)
+                    ?? new AfricanRailCrossingStateJson();
+
+                return new AfricanRailCrossingStatus
                 {
-                    return new AfricanRailCrossingStatus
-                    {
-                        Found = true,
-                        KoreId = state.KoreId,
-                        Uetr = state.Uetr,
-                        Rail = state.Rail,
-                        Status = state.Status,
-                        RailReference = state.RailReference,
-                        NodeDeskCrossedAt = state.NodeDeskCrossedAt,
-                        Steps = state.Steps
-                    };
-                }
+                    Found = true,
+                    KoreId = entity.KoreId,
+                    Uetr = entity.Uetr,
+                    Rail = (AfricanPaymentRail)entity.Rail,
+                    Status = (AfricanRailCrossingStatusEnum)entity.Status,
+                    RailReference = entity.RailReference,
+                    NodeDeskCrossedAt = entity.NodeDeskCrossedAt,
+                    Steps = stateJson.Steps
+                };
             }
 
             return new AfricanRailCrossingStatus
@@ -932,73 +938,76 @@ namespace Common.Fabric.SettlementTruth
                 "Handling African rail callback for {KoreId}: {CallbackType}",
                 callback.KoreId, callback.CallbackType);
 
-            lock (_lock)
+            var entity = await _db.AfricanRailCrossingStates.FirstOrDefaultAsync(e => e.KoreId == callback.KoreId, ct);
+            if (entity == null)
             {
-                if (!_crossingStates.TryGetValue(callback.KoreId, out var state))
+                return new AfricanRailCallbackResult
                 {
-                    return new AfricanRailCallbackResult
-                    {
-                        Success = false,
-                        ErrorMessage = $"Crossing state not found for {callback.KoreId}"
-                    };
-                }
-
-                // Update state based on callback type
-                switch (callback.CallbackType)
-                {
-                    case AfricanRailCallbackType.ACKNOWLEDGMENT:
-                        state.Status = AfricanRailCrossingStatusEnum.ACKNOWLEDGED;
-                        state.Steps.Add(new AfricanRailCrossingStep
-                        {
-                            StepNumber = state.Steps.Count + 1,
-                            StepName = "RAIL_ACKNOWLEDGMENT",
-                            Description = $"Acknowledgment received: {callback.Message}",
-                            Status = "COMPLETED",
-                            Timestamp = DateTime.UtcNow,
-                            RailReference = callback.RailReference
-                        });
-                        break;
-
-                    case AfricanRailCallbackType.CLEARING_COMPLETE:
-                        state.Status = AfricanRailCrossingStatusEnum.CLEARING;
-                        state.Steps.Add(new AfricanRailCrossingStep
-                        {
-                            StepNumber = state.Steps.Count + 1,
-                            StepName = "CLEARING",
-                            Description = $"Clearing complete: {callback.Message}",
-                            Status = "COMPLETED",
-                            Timestamp = DateTime.UtcNow
-                        });
-                        break;
-
-                    case AfricanRailCallbackType.SETTLEMENT_COMPLETE:
-                        state.Status = AfricanRailCrossingStatusEnum.NODE_DESK_CROSSED;
-                        state.NodeDeskCrossedAt = DateTime.UtcNow;
-                        state.Steps.Add(new AfricanRailCrossingStep
-                        {
-                            StepNumber = state.Steps.Count + 1,
-                            StepName = "NODE_DESK_CROSSING",
-                            Description = "African rail has CROSSED the node desk - CREDITED/POSTED now allowed",
-                            Status = "COMPLETED",
-                            Timestamp = DateTime.UtcNow
-                        });
-                        break;
-
-                    case AfricanRailCallbackType.FAILED:
-                        state.Status = AfricanRailCrossingStatusEnum.FAILED;
-                        state.Steps.Add(new AfricanRailCrossingStep
-                        {
-                            StepNumber = state.Steps.Count + 1,
-                            StepName = "FAILURE",
-                            Description = $"Rail crossing failed: {callback.Message}",
-                            Status = "FAILED",
-                            Timestamp = DateTime.UtcNow
-                        });
-                        break;
-                }
-
-                state.UpdatedAt = DateTime.UtcNow;
+                    Success = false,
+                    ErrorMessage = $"Crossing state not found for {callback.KoreId}"
+                };
             }
+
+            var stateJson = JsonSerializer.Deserialize<AfricanRailCrossingStateJson>(entity.StateJson)
+                ?? new AfricanRailCrossingStateJson();
+
+            // Update state based on callback type
+            switch (callback.CallbackType)
+            {
+                case AfricanRailCallbackType.ACKNOWLEDGMENT:
+                    entity.Status = (int)AfricanRailCrossingStatusEnum.ACKNOWLEDGED;
+                    stateJson.Steps.Add(new AfricanRailCrossingStep
+                    {
+                        StepNumber = stateJson.Steps.Count + 1,
+                        StepName = "RAIL_ACKNOWLEDGMENT",
+                        Description = $"Acknowledgment received: {callback.Message}",
+                        Status = "COMPLETED",
+                        Timestamp = DateTime.UtcNow,
+                        RailReference = callback.RailReference
+                    });
+                    break;
+
+                case AfricanRailCallbackType.CLEARING_COMPLETE:
+                    entity.Status = (int)AfricanRailCrossingStatusEnum.CLEARING;
+                    stateJson.Steps.Add(new AfricanRailCrossingStep
+                    {
+                        StepNumber = stateJson.Steps.Count + 1,
+                        StepName = "CLEARING",
+                        Description = $"Clearing complete: {callback.Message}",
+                        Status = "COMPLETED",
+                        Timestamp = DateTime.UtcNow
+                    });
+                    break;
+
+                case AfricanRailCallbackType.SETTLEMENT_COMPLETE:
+                    entity.Status = (int)AfricanRailCrossingStatusEnum.NODE_DESK_CROSSED;
+                    entity.NodeDeskCrossedAt = DateTime.UtcNow;
+                    stateJson.Steps.Add(new AfricanRailCrossingStep
+                    {
+                        StepNumber = stateJson.Steps.Count + 1,
+                        StepName = "NODE_DESK_CROSSING",
+                        Description = "African rail has CROSSED the node desk - CREDITED/POSTED now allowed",
+                        Status = "COMPLETED",
+                        Timestamp = DateTime.UtcNow
+                    });
+                    break;
+
+                case AfricanRailCallbackType.FAILED:
+                    entity.Status = (int)AfricanRailCrossingStatusEnum.FAILED;
+                    stateJson.Steps.Add(new AfricanRailCrossingStep
+                    {
+                        StepNumber = stateJson.Steps.Count + 1,
+                        StepName = "FAILURE",
+                        Description = $"Rail crossing failed: {callback.Message}",
+                        Status = "FAILED",
+                        Timestamp = DateTime.UtcNow
+                    });
+                    break;
+            }
+
+            entity.UpdatedAt = DateTime.UtcNow;
+            entity.StateJson = JsonSerializer.Serialize(stateJson);
+            await _db.SaveChangesAsync(ct);
 
             return new AfricanRailCallbackResult
             {
@@ -1294,12 +1303,58 @@ namespace Common.Fabric.SettlementTruth
             return $"{rail}-{timestamp:X}-{randomHex}"[..24];
         }
 
-        private void StoreCrossingState(AfricanRailCrossingState state)
+        private async Task StoreCrossingStateAsync(AfricanRailCrossingState state, CancellationToken ct)
         {
-            lock (_lock)
+            var stateJson = JsonSerializer.Serialize(new AfricanRailCrossingStateJson { Steps = state.Steps, Gateway = state.Gateway });
+            var existing = await _db.AfricanRailCrossingStates.FirstOrDefaultAsync(e => e.KoreId == state.KoreId, ct);
+            if (existing != null)
             {
-                _crossingStates[state.KoreId] = state;
+                existing.CrossingId = state.CrossingId;
+                existing.Uetr = state.Uetr;
+                existing.Rail = (int)state.Rail;
+                existing.Amount = state.Amount;
+                existing.Currency = state.Currency;
+                existing.SourceCountry = state.SourceCountry ?? string.Empty;
+                existing.SourceBank = state.SourceBank ?? string.Empty;
+                existing.SourceAccount = state.SourceAccount ?? string.Empty;
+                existing.BeneficiaryCountry = state.BeneficiaryCountry ?? string.Empty;
+                existing.BeneficiaryBank = state.BeneficiaryBank ?? string.Empty;
+                existing.BeneficiaryAccount = state.BeneficiaryAccount ?? string.Empty;
+                existing.BeneficiaryName = state.BeneficiaryName ?? string.Empty;
+                existing.Status = (int)state.Status;
+                existing.RailReference = state.RailReference;
+                existing.UpdatedAt = state.UpdatedAt;
+                existing.NodeDeskCrossedAt = state.NodeDeskCrossedAt;
+                existing.CompletedAt = state.CompletedAt;
+                existing.StateJson = stateJson;
             }
+            else
+            {
+                _db.AfricanRailCrossingStates.Add(new AfricanRailCrossingStateEntity
+                {
+                    KoreId = state.KoreId,
+                    CrossingId = state.CrossingId,
+                    Uetr = state.Uetr,
+                    Rail = (int)state.Rail,
+                    Amount = state.Amount,
+                    Currency = state.Currency,
+                    SourceCountry = state.SourceCountry ?? string.Empty,
+                    SourceBank = state.SourceBank ?? string.Empty,
+                    SourceAccount = state.SourceAccount ?? string.Empty,
+                    BeneficiaryCountry = state.BeneficiaryCountry ?? string.Empty,
+                    BeneficiaryBank = state.BeneficiaryBank ?? string.Empty,
+                    BeneficiaryAccount = state.BeneficiaryAccount ?? string.Empty,
+                    BeneficiaryName = state.BeneficiaryName ?? string.Empty,
+                    Status = (int)state.Status,
+                    RailReference = state.RailReference,
+                    CreatedAt = state.CreatedAt,
+                    UpdatedAt = state.UpdatedAt,
+                    NodeDeskCrossedAt = state.NodeDeskCrossedAt,
+                    CompletedAt = state.CompletedAt,
+                    StateJson = stateJson
+                });
+            }
+            await _db.SaveChangesAsync(ct);
         }
 
         private PasaRail MapToNodeDeskRail(AfricanPaymentRail rail)
@@ -1494,6 +1549,12 @@ namespace Common.Fabric.SettlementTruth
     #endregion
 
     #region Models
+
+    internal class AfricanRailCrossingStateJson
+    {
+        public List<AfricanRailCrossingStep> Steps { get; set; } = new();
+        public AfricanRailGatewayConfig? Gateway { get; set; }
+    }
 
     public class AfricanPaymentRailsConfig
     {

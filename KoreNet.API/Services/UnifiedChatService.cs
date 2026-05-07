@@ -2,7 +2,9 @@
 using KoreNet.API.Orchestration.Adapters;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
+using System.Text.Json;
 
 namespace KoreNet.API.Services;
 
@@ -19,8 +21,11 @@ public class UnifiedChatService : IUnifiedChatService
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
     
-    private readonly Dictionary<string, ChatSession> _sessions = new();
-    private readonly object _sessionsLock = new();
+    private readonly IDistributedCache _cache;
+
+    private static readonly DistributedCacheEntryOptions SessionTtl =
+        new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) };
+    private static string SessionKey(string id) => $"chat:session:{id}";
 
     public UnifiedChatService(
         ILogger<UnifiedChatService> logger,
@@ -30,7 +35,8 @@ public class UnifiedChatService : IUnifiedChatService
         IBenjiiAdapter benjiiAdapter,
         INvidiaFoundryAdapter nvidiaAdapter,
         IHttpClientFactory httpClientFactory,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IDistributedCache cache)
     {
         _logger = logger;
         _auditTrail = auditTrail;
@@ -40,7 +46,17 @@ public class UnifiedChatService : IUnifiedChatService
         _nvidiaAdapter = nvidiaAdapter;
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
+        _cache = cache;
     }
+
+    private async Task<ChatSession?> GetSessionAsync(string sessionId)
+    {
+        var raw = await _cache.GetStringAsync(SessionKey(sessionId));
+        return raw != null ? JsonSerializer.Deserialize<ChatSession>(raw) : null;
+    }
+
+    private async Task SaveSessionAsync(ChatSession session)
+        => await _cache.SetStringAsync(SessionKey(session.SessionId), JsonSerializer.Serialize(session), SessionTtl);
 
     public async Task<ChatServiceResponse> ProcessMessageAsync(ChatServiceRequest request)
     {
@@ -342,62 +358,52 @@ public class UnifiedChatService : IUnifiedChatService
 
     private async Task StoreMessageAsync(ChatServiceRequest request, ChatServiceResponse response)
     {
-        lock (_sessionsLock)
+        var session = await GetSessionAsync(request.SessionId) ?? new ChatSession
         {
-            if (!_sessions.ContainsKey(request.SessionId))
-            {
-                _sessions[request.SessionId] = new ChatSession
-                {
-                    SessionId = request.SessionId,
-                    UserId = request.UserId,
-                    VaultId = request.VaultId,
-                    CreatedAt = DateTime.UtcNow,
-                    Messages = new List<ChatMessage>()
-                };
-            }
+            SessionId = request.SessionId,
+            UserId = request.UserId,
+            VaultId = request.VaultId,
+            CreatedAt = DateTime.UtcNow,
+            Messages = new List<ChatMessage>()
+        };
 
-            var session = _sessions[request.SessionId];
-            
-            session.Messages.Add(new ChatMessage
-            {
-                MessageId = request.MessageId,
-                SessionId = request.SessionId,
-                Persona = request.Persona,
-                Role = "user",
-                Content = request.Message,
-                Timestamp = DateTime.UtcNow,
-                Metadata = request.Context ?? new Dictionary<string, object>()
-            });
+        session.Messages.Add(new ChatMessage
+        {
+            MessageId = request.MessageId,
+            SessionId = request.SessionId,
+            Persona = request.Persona,
+            Role = "user",
+            Content = request.Message,
+            Timestamp = DateTime.UtcNow,
+            Metadata = request.Context ?? new Dictionary<string, object>()
+        });
 
-            session.Messages.Add(new ChatMessage
-            {
-                MessageId = _koreIdService.GenerateKoreId(KoreIdType.ChatMessage),
-                SessionId = request.SessionId,
-                Persona = request.Persona,
-                Role = "assistant",
-                Content = response.Response,
-                Timestamp = DateTime.UtcNow,
-                Metadata = response.Metadata
-            });
-        }
+        session.Messages.Add(new ChatMessage
+        {
+            MessageId = _koreIdService.GenerateKoreId(KoreIdType.ChatMessage),
+            SessionId = request.SessionId,
+            Persona = request.Persona,
+            Role = "assistant",
+            Content = response.Response,
+            Timestamp = DateTime.UtcNow,
+            Metadata = response.Metadata
+        });
 
+        await SaveSessionAsync(session);
     }
 
     public async Task<List<ChatMessage>> GetChatHistoryAsync(string sessionId, int limit = 50)
     {
-        lock (_sessionsLock)
+        var session = await GetSessionAsync(sessionId);
+        if (session != null)
         {
-            if (_sessions.TryGetValue(sessionId, out var session))
-            {
-                return session.Messages
-                    .OrderByDescending(m => m.Timestamp)
-                    .Take(limit)
-                    .OrderBy(m => m.Timestamp)
-                    .ToList();
-            }
+            return session.Messages
+                .OrderByDescending(m => m.Timestamp)
+                .Take(limit)
+                .OrderBy(m => m.Timestamp)
+                .ToList();
         }
-
-        return new List<ChatMessage>(); // Production: empty list return
+        return new List<ChatMessage>();
     }
 
     public async Task<ChatSession> CreateSessionAsync(string userId, string? vaultId = null)
@@ -413,10 +419,7 @@ public class UnifiedChatService : IUnifiedChatService
             Messages = new List<ChatMessage>()
         };
 
-        lock (_sessionsLock)
-        {
-            _sessions[sessionId] = session;
-        }
+        await SaveSessionAsync(session);
 
         await _auditTrail.LogAsync("ChatSessionCreated", new
         {
@@ -431,18 +434,12 @@ public class UnifiedChatService : IUnifiedChatService
 
     public async Task<bool> EndSessionAsync(string sessionId)
     {
-        ChatSession? session = null;
-        
-        lock (_sessionsLock)
-        {
-            if (_sessions.TryGetValue(sessionId, out session))
-            {
-                session.EndedAt = DateTime.UtcNow;
-            }
-        }
-
+        var session = await GetSessionAsync(sessionId);
         if (session != null)
         {
+            session.EndedAt = DateTime.UtcNow;
+            await SaveSessionAsync(session);
+
             await _auditTrail.LogAsync("ChatSessionEnded", new
             {
                 SessionId = sessionId,

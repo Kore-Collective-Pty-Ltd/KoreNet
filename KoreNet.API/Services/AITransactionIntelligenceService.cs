@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Messaging;
 using global::Common.Fabric.Audit;
@@ -40,26 +41,36 @@ namespace KoreNet.API.Services
         private readonly INotificationOrchestrationService _notificationService;
         private readonly IMonitoringIntegrationService _monitoringService;
 
-        private readonly Dictionary<string, List<TransactionOutcome>> _historicalData = new();
-        private readonly Dictionary<string, double> _bankSuccessRates = new()
+        private static readonly IReadOnlyDictionary<string, double> _bankSuccessRates = new Dictionary<string, double>
         {
-            { "CAPITEC", 0.95 },
-            { "FNB", 0.92 },
-            { "ABSA", 0.93 },
-            { "STANDARDBANK", 0.94 },
-            { "NEDBANK", 0.91 }
+            { "CAPITEC", 0.95 }, { "FNB", 0.92 }, { "ABSA", 0.93 }, { "STANDARDBANK", 0.94 }, { "NEDBANK", 0.91 }
         };
+
+        private readonly IDistributedCache _cache;
+        private static readonly DistributedCacheEntryOptions HistoryTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(2) };
+        private const string TxHistoryKey = "ai:txhistory";
+
+        private async Task<List<TransactionOutcome>> GetHistoryAsync()
+        {
+            var raw = await _cache.GetStringAsync(TxHistoryKey);
+            return raw != null ? System.Text.Json.JsonSerializer.Deserialize<List<TransactionOutcome>>(raw) ?? new() : new();
+        }
+        private async Task SetHistoryAsync(List<TransactionOutcome> h)
+            => await _cache.SetStringAsync(TxHistoryKey, System.Text.Json.JsonSerializer.Serialize(h), HistoryTtl);
 
         public AITransactionIntelligenceService(
             ILogger<AITransactionIntelligenceService> logger,
             IAuditTrail auditTrail,
             INotificationOrchestrationService notificationService,
-            IMonitoringIntegrationService monitoringService)
+            IMonitoringIntegrationService monitoringService,
+            IDistributedCache cache)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _notificationService = notificationService;
             _monitoringService = monitoringService;
+            _cache = cache;
         }
 
         public async Task<TransactionPrediction> PredictTransactionSuccessAsync(string transactionType, decimal amount, string currency)
@@ -257,21 +268,11 @@ namespace KoreNet.API.Services
                     Timestamp = DateTime.UtcNow
                 };
 
-                if (!_historicalData.ContainsKey("transactions"))
-                {
-                    _historicalData["transactions"] = new List<TransactionOutcome>();
-                }
-
-                _historicalData["transactions"].Add(outcome);
-
-                if (_historicalData["transactions"].Count > 1000)
-                {
-                    _historicalData["transactions"] = _historicalData["transactions"].Skip(100).ToList();
-                }
-
-                var recentSuccessRate = _historicalData["transactions"]
-                    .TakeLast(100)
-                    .Count(o => o.Success) / 100.0;
+                var history = await GetHistoryAsync();
+                history.Add(outcome);
+                if (history.Count > 1000) history = history.Skip(100).ToList();
+                await SetHistoryAsync(history);
+                var recentSuccessRate = history.TakeLast(100).Count(o => o.Success) / 100.0;
 
                 AccuracyScore.WithLabels("transaction_predictor").Set(recentSuccessRate);
 
