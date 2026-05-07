@@ -809,7 +809,8 @@ namespace KoreNet.API.Handlers
                 return new TransferStatus { TransferId = transferId ?? "", Status = "Invalid" };
             }
 
-            if ((await GetStatusAsync(transferId)) != null; var status = await GetStatusAsync(transferId))
+            var status = await GetStatusAsync(transferId);
+            if (status != null)
             {
                 return status;
             }
