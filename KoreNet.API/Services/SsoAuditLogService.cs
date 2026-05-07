@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.Caching.Distributed;
 using global::Common.Fabric.Audit;
 
 namespace KoreNet.API.Services
@@ -29,15 +30,19 @@ namespace KoreNet.API.Services
     {
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<SsoAuditLogService> _logger;
-        private static readonly List<SsoAuditLogEntry> _inMemoryLogs = new();
-        private static readonly object _lockObject = new();
+        private readonly IDistributedCache _cache;
+        private const int MaxEntriesPerBucket = 1000;
+        private static readonly DistributedCacheEntryOptions LogTtlOptions = new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(90) };
+        private static readonly JsonSerializerOptions _jsonOpts = new() { PropertyNameCaseInsensitive = true };
 
         public SsoAuditLogService(
             IAuditTrail auditTrail,
-            ILogger<SsoAuditLogService> logger)
+            ILogger<SsoAuditLogService> logger,
+            IDistributedCache cache)
         {
             _auditTrail = auditTrail;
             _logger = logger;
+            _cache = cache;
         }
 
         public async Task LogAuthenticationEventAsync(
@@ -52,7 +57,7 @@ namespace KoreNet.API.Services
             {
                 var logEntry = new SsoAuditLogEntry
                 {
-                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                     Timestamp = DateTime.UtcNow,
                     Email = email,
                     EventType = eventType,
@@ -63,14 +68,7 @@ namespace KoreNet.API.Services
                     Metadata = metadata ?? new Dictionary<string, object>()
                 };
 
-                lock (_lockObject)
-                {
-                    _inMemoryLogs.Add(logEntry);
-                    if (_inMemoryLogs.Count > 10000)
-                    {
-                        _inMemoryLogs.RemoveRange(0, 1000);
-                    }
-                }
+                await AppendLogEntryAsync(email, logEntry);
 
                 var auditData = new Dictionary<string, object>
                 {
@@ -123,7 +121,7 @@ namespace KoreNet.API.Services
             {
                 var logEntry = new SsoAuditLogEntry
                 {
-                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}",
                     Timestamp = DateTime.UtcNow,
                     Email = email,
                     EventType = transactionType,
@@ -135,14 +133,7 @@ namespace KoreNet.API.Services
                     Metadata = metadata ?? new Dictionary<string, object>()
                 };
 
-                lock (_lockObject)
-                {
-                    _inMemoryLogs.Add(logEntry);
-                    if (_inMemoryLogs.Count > 10000)
-                    {
-                        _inMemoryLogs.RemoveRange(0, 1000);
-                    }
-                }
+                await AppendLogEntryAsync(email, logEntry);
 
                 var auditData = new Dictionary<string, object>
                 {
@@ -177,33 +168,44 @@ namespace KoreNet.API.Services
             }
         }
 
-        public Task<List<SsoAuditLogEntry>> GetUserAuditLogsAsync(string email, int limit = 100)
+        public async Task<List<SsoAuditLogEntry>> GetUserAuditLogsAsync(string email, int limit = 100)
         {
-            lock (_lockObject)
-            {
-                var logs = _inMemoryLogs
-                    .Where(log => log.Email.Equals(email, StringComparison.OrdinalIgnoreCase))
-                    .OrderByDescending(log => log.Timestamp)
-                    .Take(limit)
-                    .ToList();
-
-                return Task.FromResult(logs); // Production: sync result wrapped
-            }
+            var json = await _cache.GetStringAsync($"ssoaudit:user:{email}");
+            if (json == null) return new List<SsoAuditLogEntry>();
+            var entries = JsonSerializer.Deserialize<List<SsoAuditLogEntry>>(json, _jsonOpts) ?? new List<SsoAuditLogEntry>();
+            return entries.OrderByDescending(e => e.Timestamp).Take(limit).ToList();
         }
 
-        public Task<List<SsoAuditLogEntry>> GetRecentAuditLogsAsync(int limit = 100)
+        public async Task<List<SsoAuditLogEntry>> GetRecentAuditLogsAsync(int limit = 100)
         {
-            lock (_lockObject)
-            {
-                var logs = _inMemoryLogs
-                    .OrderByDescending(log => log.Timestamp)
-                    .Take(limit)
-                    .ToList();
-
-                return Task.FromResult(logs); // Production: sync result wrapped
-            }
+            var json = await _cache.GetStringAsync("ssoaudit:recent");
+            if (json == null) return new List<SsoAuditLogEntry>();
+            var entries = JsonSerializer.Deserialize<List<SsoAuditLogEntry>>(json, _jsonOpts) ?? new List<SsoAuditLogEntry>();
+            return entries.OrderByDescending(e => e.Timestamp).Take(limit).ToList();
         }
-    }
+
+        private async Task AppendLogEntryAsync(string email, SsoAuditLogEntry entry)
+        {
+            var userKey = $"ssoaudit:user:{email}";
+            var userJson = await _cache.GetStringAsync(userKey);
+            var userEntries = userJson != null
+                ? JsonSerializer.Deserialize<List<SsoAuditLogEntry>>(userJson, _jsonOpts) ?? new List<SsoAuditLogEntry>()
+                : new List<SsoAuditLogEntry>();
+            userEntries.Add(entry);
+            if (userEntries.Count > MaxEntriesPerBucket)
+                userEntries = userEntries.Skip(userEntries.Count - MaxEntriesPerBucket).ToList();
+            await _cache.SetStringAsync(userKey, JsonSerializer.Serialize(userEntries), LogTtlOptions);
+
+            const string recentKey = "ssoaudit:recent";
+            var recentJson = await _cache.GetStringAsync(recentKey);
+            var recentEntries = recentJson != null
+                ? JsonSerializer.Deserialize<List<SsoAuditLogEntry>>(recentJson, _jsonOpts) ?? new List<SsoAuditLogEntry>()
+                : new List<SsoAuditLogEntry>();
+            recentEntries.Add(entry);
+            if (recentEntries.Count > MaxEntriesPerBucket)
+                recentEntries = recentEntries.Skip(recentEntries.Count - MaxEntriesPerBucket).ToList();
+            await _cache.SetStringAsync(recentKey, JsonSerializer.Serialize(recentEntries), LogTtlOptions);
+        }
 
     public class SsoAuditLogEntry
     {
