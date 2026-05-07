@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Company.Protos;
+using Microsoft.Extensions.Configuration;
 using Google.Protobuf;
 using Grpc.Core;
 using Microsoft.Extensions.Logging;
@@ -104,7 +105,7 @@ namespace KoreMesh.Module.Services
                 var feedType = !string.IsNullOrEmpty(request.FeedType) ? request.FeedType : "optical";
                 var providers = request.Providers.Count > 0
                     ? new List<string>(request.Providers)
-                    : ImageryProviders;
+                    : _imageryProviders.ToList();
 
                 var frames = new List<SatelliteFeedFrame>();
                 var activeProviders = new List<string>();
@@ -169,7 +170,7 @@ namespace KoreMesh.Module.Services
             var feedType = !string.IsNullOrEmpty(request.FeedType) ? request.FeedType : "optical";
             var providers = request.Providers.Count > 0
                 ? new List<string>(request.Providers)
-                : ImageryProviders;
+                : _imageryProviders.ToList();
 
             _logger.LogInformation(
                 "StreamSatelliteFeed started for region={Region}, providers={ProviderCount}",
@@ -201,9 +202,9 @@ namespace KoreMesh.Module.Services
             _logger.LogInformation("StreamSatelliteFeed ended for region={Region}", regionName);
         }
 
-        private static GeoCoordinates ResolveRegionCoordinates(string regionName)
+        private GeoCoordinates ResolveRegionCoordinates(string regionName)
         {
-            if (KnownRegions.TryGetValue(regionName, out var coords))
+            if (_knownRegions.TryGetValue(regionName, out var coords))
                 return coords.Clone();
 
             return new GeoCoordinates { Latitude = -25.7479, Longitude = 28.2293, AltitudeKm = 1.339 };
