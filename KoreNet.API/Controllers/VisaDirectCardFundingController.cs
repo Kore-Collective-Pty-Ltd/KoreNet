@@ -83,8 +83,7 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation("LICK authentication for {Operation}: ts={Timestamp}, variant={Variant}, trace={Trace}",
                 operation, lickTs, lickVariant ?? "any", sentinelTrace);
 
-            // For now, we accept requests with valid LICK headers or allow anonymous for portal access
-            // In production, this would validate the signature against the payload
+            // Validate LICK signature when headers are present; fail-closed if absent
             if (!string.IsNullOrEmpty(lickSig) && !string.IsNullOrEmpty(lickTs))
             {
                 bool signatureValid = false;

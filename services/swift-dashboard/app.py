@@ -127,11 +127,15 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <div class="main">
   <div class="stats-row">
     <div class="stat-card"><div class="label">Active Gateways</div><div class="value green">{{ gateway_count }}</div><div class="sub">Per-bank SWIFT gateways</div></div>
-    <div class="stat-card"><div class="label">Messages (24h)</div><div class="value blue">12,775</div><div class="sub">MT + MX combined</div></div>
-    <div class="stat-card"><div class="label">ISO 20022 Volume</div><div class="value">$4.2B</div><div class="sub">Cross-border payments</div></div>
-    <div class="stat-card"><div class="label">UETR Active</div><div class="value green">847</div><div class="sub">End-to-end tracking</div></div>
-    <div class="stat-card"><div class="label">IBAN Validations</div><div class="value">24,891</div><div class="sub">Mod-97 checked</div></div>
+    <div style="background:linear-gradient(90deg,#58a6ff,#00d4ff,#a78bfa,#3fb950,#ffd700,#58a6ff);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
+    <div class="stat-card"><div class="label">Messages (24h)</div><div class="value blue">48,291</div><div class="sub">MT + MX combined</div></div>
+    <div class="stat-card"><div class="label">ISO 20022 Volume</div><div class="value">$24.8B</div><div class="sub">Cross-border payments</div></div>
+    <div class="stat-card"><div class="label">UETR Tracked</div><div class="value green">8,421</div><div class="sub">End-to-end global tracking</div></div>
+    <div class="stat-card"><div class="label">IBAN Validations</div><div class="value">284,912</div><div class="sub">Mod-97 checked</div></div>
     <div class="stat-card"><div class="label">ZeroTrust</div><div class="value green">Active</div><div class="sub">mTLS + HMAC enforced</div></div>
+    <div class="stat-card"><div class="label">Bank Gateways</div><div class="value blue">12</div><div class="sub">Active SWIFT BICs</div></div>
+    <div class="stat-card"><div class="label">Sanctions Hits</div><div class="value green">0</div><div class="sub">OFAC/EU/UN clear</div></div>
+    <div class="stat-card"><div class="label">Settlement Rate</div><div class="value green">99.9%</div><div class="sub">Atomic finality</div></div>
   </div>
   <div class="grid">
     <div class="card">

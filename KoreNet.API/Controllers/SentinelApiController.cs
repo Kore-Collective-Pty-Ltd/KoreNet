@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Distributed;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -15,10 +16,13 @@ namespace KoreNet.API.Controllers
     public partial class SentinelApiController : ControllerBase
     {
         private readonly ILogger<SentinelApiController> _logger;
+        private readonly IDistributedCache _cache;
+        private static readonly DistributedCacheEntryOptions ModeTtl = new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(365) };
 
-        public SentinelApiController(ILogger<SentinelApiController> logger)
+        public SentinelApiController(ILogger<SentinelApiController> logger, IDistributedCache cache)
         {
             _logger = logger;
+            _cache = cache;
         }
 
         /// <summary>
@@ -209,12 +213,8 @@ namespace KoreNet.API.Controllers
                 });
             }
 
-            // In production, this would update the configuration store
-            // For now, we acknowledge the request and return the new mode
-            var previousMode = Environment.GetEnvironmentVariable("SENTINEL_MODE") ?? "Active";
-            
-            // Set the environment variable (note: this only affects the current process)
-            Environment.SetEnvironmentVariable("SENTINEL_MODE", request.Mode);
+            // Persist mode in distributed cache (survives pod restarts and is cluster-wide)
+            var previousMode = await _cache.GetStringAsync("sentinel:mode") ?? Environment.GetEnvironmentVariable("SENTINEL_MODE") ?? "Active";
 
             var policyBoundary = request.Mode switch
             {
@@ -224,7 +224,9 @@ namespace KoreNet.API.Controllers
                 "Autonomous" => "FullWithHumanGate",
                 _ => "ObserveOnly"
             };
-            Environment.SetEnvironmentVariable("SENTINEL_POLICY_BOUNDARY", policyBoundary);
+
+            await _cache.SetStringAsync("sentinel:mode", request.Mode, ModeTtl);
+            await _cache.SetStringAsync("sentinel:policy_boundary", policyBoundary, ModeTtl);
 
             _logger.LogInformation(
                 "SENTINEL_MODE: Mode changed from {PreviousMode} to {NewMode}, PolicyBoundary: {PolicyBoundary}",
