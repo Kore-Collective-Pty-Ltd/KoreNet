@@ -1131,8 +1131,8 @@ builder.Services.AddScoped<IMonitoringIntegrationService, MonitoringIntegrationS
 
 builder.Services.AddScoped<IUnifiedMobileOrchestrationService, UnifiedMobileOrchestrationService>();
 builder.Services.AddScoped<IKoreRouterIntegrationService, KoreRouterIntegrationService>();
-builder.Services.AddScoped<IKoreOracleIntegrationService, KoreOracleIntegrationService>();
-builder.Services.AddScoped<IKoreNationIntegrationService, KoreNationIntegrationService>();
+// builder.Services.AddScoped<IKoreOracleIntegrationService, KoreOracleIntegrationService>(); // ProductionIntegrationServices excluded (OracleEnrichmentRequest missing fields)
+// builder.Services.AddScoped<IKoreNationIntegrationService, KoreNationIntegrationService>(); // ProductionIntegrationServices excluded
 builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationVerificationEngine, KoreNet.API.Services.NationOnboarding.NationVerificationEngine>();
 builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationSecureUploadService, KoreNet.API.Services.NationOnboarding.NationSecureUploadService>();
 builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationOnboardingSecurityService, KoreNet.API.Services.NationOnboarding.NationOnboardingSecurityService>();
@@ -1144,15 +1144,15 @@ builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationModuleSe
 builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationReportingService, KoreNet.API.Services.NationOnboarding.NationReportingService>();
 builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationWorkflowOrchestrator, KoreNet.API.Services.NationOnboarding.NationWorkflowOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationSovereignPolicyEngine, KoreNet.API.Services.NationOnboarding.NationSovereignPolicyEngine>();
-builder.Services.AddScoped<IKoreNowIntegrationService, KoreNowIntegrationService>();
-builder.Services.AddScoped<IGlobalPassportValidationService, GlobalPassportValidationService>();
-builder.Services.AddScoped<ISymbolicUniversalService, SymbolicUniversalService>();
-builder.Services.AddScoped<KoreNet.API.Services.IEscrowSmartContractService, KoreNet.API.Services.EscrowSmartContractService>();
-builder.Services.AddScoped<IProductionBlockchainGateway, ProductionBlockchainGateway>();
-builder.Services.AddScoped<IComplianceIntegrationService, ComplianceIntegrationService>();
-builder.Services.AddScoped<IKorePulseIntegrationService, KorePulseIntegrationService>();
-builder.Services.AddScoped<ITreasuryIntegrationService, TreasuryIntegrationService>();
-builder.Services.AddScoped<IReportPackGenerationService, ReportPackGenerationService>();
+// builder.Services.AddScoped<IKoreNowIntegrationService, KoreNowIntegrationService>(); // ProductionIntegrationServices excluded
+// builder.Services.AddScoped<IGlobalPassportValidationService, GlobalPassportValidationService>(); // ProductionIntegrationServices excluded
+// builder.Services.AddScoped<ISymbolicUniversalService, SymbolicUniversalService>(); // ProductionIntegrationServices excluded
+// builder.Services.AddScoped<KoreNet.API.Services.IEscrowSmartContractService, KoreNet.API.Services.EscrowSmartContractService>(); // ProductionIntegrationServices excluded
+// builder.Services.AddScoped<IProductionBlockchainGateway, ProductionBlockchainGateway>(); // ProductionIntegrationServices excluded
+// builder.Services.AddScoped<IComplianceIntegrationService, ComplianceIntegrationService>(); // ProductionIntegrationServices excluded
+// builder.Services.AddScoped<IKorePulseIntegrationService, KorePulseIntegrationService>(); // ProductionIntegrationServices excluded
+// builder.Services.AddScoped<ITreasuryIntegrationService, TreasuryIntegrationService>(); // ProductionIntegrationServices excluded
+// builder.Services.AddScoped<IReportPackGenerationService, ReportPackGenerationService>(); // ProductionIntegrationServices excluded
 
 // builder.Services.Configure<KoreCardGateway.Module.Configuration.CardNetworkOptions>(
 //     builder.Configuration.GetSection("CardNetworks")); // KoreCardGateway namespace excluded from compilation (Controllers/VisaDirectCardFundingController.cs excluded)
