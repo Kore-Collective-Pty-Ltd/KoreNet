@@ -1,5 +1,6 @@
 using KoreNet.API.Models.ISO20022;
 using global::Common.Fabric.Audit;
+using Microsoft.Extensions.Caching.Distributed;
 using System.Text.Json;
 
 namespace KoreNet.API.Services
@@ -17,19 +18,22 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
         private readonly HttpClient _httpClient;
-
-        private static readonly Dictionary<string, GpiTrackingInfo> TrackingCache = new();
+        private readonly IDistributedCache _cache;
+        private static readonly DistributedCacheEntryOptions GpiCacheTtl = new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10) };
+        private static readonly JsonSerializerOptions _jsonOpts = new() { PropertyNameCaseInsensitive = true };
 
         public SwiftGpiTrackerService(
             ILogger<SwiftGpiTrackerService> logger,
             IAuditTrail auditTrail,
             IConfiguration configuration,
-            IHttpClientFactory httpClientFactory)
+            IHttpClientFactory httpClientFactory,
+            IDistributedCache cache)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _configuration = configuration;
             _httpClient = httpClientFactory.CreateClient("SwiftGpi");
+            _cache = cache;
         }
 
         public async Task<GpiTrackingInfo?> TrackPaymentAsync(string uetr)
@@ -42,10 +46,15 @@ namespace KoreNet.API.Services
 
             try
             {
-                if (TrackingCache.TryGetValue(uetr, out var cachedInfo))
+                var cachedJson = await _cache.GetStringAsync($"gpi:track:{uetr}");
+                if (cachedJson != null)
                 {
-                    _logger.LogInformation("Retrieved cached tracking info for UETR: {UETR}", uetr);
-                    return cachedInfo;
+                    var cachedInfo = JsonSerializer.Deserialize<GpiTrackingInfo>(cachedJson, _jsonOpts);
+                    if (cachedInfo != null)
+                    {
+                        _logger.LogInformation("Retrieved cached tracking info for UETR: {UETR}", uetr);
+                        return cachedInfo;
+                    }
                 }
 
                 var gpiApiUrl = _configuration["SwiftGpi:ApiUrl"] ?? "https://gpi-tracker.swift.com/api/v1";
@@ -78,7 +87,7 @@ namespace KoreNet.API.Services
 
                     if (trackingInfo != null)
                     {
-                        TrackingCache[uetr] = trackingInfo;
+                        await _cache.SetStringAsync($"gpi:track:{uetr}", JsonSerializer.Serialize(trackingInfo), GpiCacheTtl);
 
                         await _auditTrail.LogAsync("SwiftGpiTrackingRetrieved", new
                         {
