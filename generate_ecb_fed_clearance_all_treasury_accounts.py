@@ -99,7 +99,7 @@ SIGNATORIES = [
 # Citibank Kore Collective Accounts
 CITIBANK_KORE_COLLECTIVE_ACCOUNTS = [
     {
-        "account_number": "634537772750",
+        "account_number": "418767302989",
         "account_type": "OPERATING",
         "account_name": "Kore Collective Pty Ltd - Operating",
         "currency": "USD",
@@ -107,7 +107,7 @@ CITIBANK_KORE_COLLECTIVE_ACCOUNTS = [
         "routing_number": "021000089",
     },
     {
-        "account_number": "081256294945",
+        "account_number": "233832985000",
         "account_type": "TREASURY",
         "account_name": "Kore Collective Pty Ltd - Treasury",
         "currency": "USD",
@@ -115,7 +115,7 @@ CITIBANK_KORE_COLLECTIVE_ACCOUNTS = [
         "routing_number": "021000089",
     },
     {
-        "account_number": "126056630478",
+        "account_number": "386823417238",
         "account_type": "SETTLEMENT",
         "account_name": "Kore Collective Pty Ltd - Settlement",
         "currency": "USD",
@@ -123,7 +123,7 @@ CITIBANK_KORE_COLLECTIVE_ACCOUNTS = [
         "routing_number": "021000089",
     },
     {
-        "account_number": "494649263853",
+        "account_number": "262749517074",
         "account_type": "ESCROW",
         "account_name": "Kore Collective Pty Ltd - Escrow",
         "currency": "USD",
@@ -131,7 +131,7 @@ CITIBANK_KORE_COLLECTIVE_ACCOUNTS = [
         "routing_number": "021000089",
     },
     {
-        "account_number": "215168265539",
+        "account_number": "494895538072",
         "account_type": "PERSONAL",
         "account_name": "Kore Collective Pty Ltd - Personal",
         "currency": "USD",
@@ -139,7 +139,7 @@ CITIBANK_KORE_COLLECTIVE_ACCOUNTS = [
         "routing_number": "021000089",
     },
     {
-        "account_number": "334497447724",
+        "account_number": "328697178697",
         "account_type": "OPS_SUB",
         "account_name": "Kore Collective Pty Ltd - Ops Sub",
         "currency": "USD",
