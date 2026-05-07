@@ -52,7 +52,7 @@ namespace KoreNet.API.Services
 
         public async Task<SettlementResult> ProcessRealTimeSettlementAsync(SettlementRequest request)
         {
-            var settlementId = await _koreIdService.GenerateKoreIdAsync("STL");
+            var settlementId = _koreIdService.GenerateKoreIdWithCustomPrefix("STL");
             var startedAt    = DateTime.UtcNow;
 
             _logger.LogInformation(
