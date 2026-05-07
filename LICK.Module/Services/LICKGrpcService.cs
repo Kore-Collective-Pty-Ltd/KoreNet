@@ -266,7 +266,7 @@ public class LICKGrpcService : LICKService.LICKServiceBase
                 IsAuthorized = isAuthorized,
                 EscrowId = request.EscrowId,
                 AuthorizedCount = request.SignerIds.Count(id => 
-                    FourSignatories.ContainsKey(id.ToLower()) || 
+                    _fourSignatories.ContainsKey(id.ToLower()) || 
                     new[] { "bryan-maiden", "general-benjii", "lara-escrow-agent", "luke-compliance-officer", "marjorie-trustee" }
                         .Contains(id.ToLower()))
             };
@@ -336,7 +336,7 @@ public class LICKGrpcService : LICKService.LICKServiceBase
 
             foreach (var signatoryId in request.SignatoryIds)
             {
-                var signatoryName = FourSignatories.GetValueOrDefault(signatoryId.ToLower(), signatoryId);
+                var signatoryName = _fourSignatories.GetValueOrDefault(signatoryId.ToLower(), signatoryId);
                 var role = GetSignatoryRole(signatoryId);
 
                 var signatureResult = await _universalLickService.GenerateLickSignatureAsync(
