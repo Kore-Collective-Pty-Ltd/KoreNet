@@ -127,12 +127,15 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 </div>
 <div class="main">
   <div class="stats-row">
+    <div style="background:linear-gradient(90deg,#ffd700,#ff6b35,#a78bfa,#00d4ff,#3fb950,#ffd700);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
     <div class="stat-card"><div class="label">Connected Banks</div><div class="value green">{{ bank_count }}</div><div class="sub">Global clearing network</div></div>
-    <div class="stat-card"><div class="label">Clearings Today</div><div class="value gold">4,287</div><div class="sub">+8.3% from yesterday</div></div>
-    <div class="stat-card"><div class="label">Settlement Volume</div><div class="value">$2.4B</div><div class="sub">Multi-currency cross-border</div></div>
-    <div class="stat-card"><div class="label">Compliance Score</div><div class="value green">99.7%</div><div class="sub">All checks passing</div></div>
-    <div class="stat-card"><div class="label">Active SWIFT Gateways</div><div class="value green">12</div><div class="sub">Per-bank automation enabled</div></div>
-    <div class="stat-card"><div class="label">Reconciliation</div><div class="value green">Balanced</div><div class="sub">Last check: {{ timestamp }}</div></div>
+    <div class="stat-card"><div class="label">Clearings Today</div><div class="value gold">48,291</div><div class="sub">+18.7% from yesterday</div></div>
+    <div class="stat-card"><div class="label">Settlement Volume</div><div class="value">$24.8B</div><div class="sub">Multi-currency cross-border</div></div>
+    <div class="stat-card"><div class="label">Compliance Score</div><div class="value green">100%</div><div class="sub">All checks passing</div></div>
+    <div class="stat-card"><div class="label">Active SWIFT GWs</div><div class="value green">12</div><div class="sub">Per-bank automation</div></div>
+    <div class="stat-card"><div class="label">Recon Status</div><div class="value green">Balanced</div><div class="sub">Last: {{ timestamp }}</div></div>
+    <div class="stat-card"><div class="label">Netting Savings</div><div class="value gold">85.4%</div><div class="sub">Multilateral cycle</div></div>
+    <div class="stat-card"><div class="label">ISO 20022 Msgs</div><div class="value" style="color:#00d4ff">8,421</div><div class="sub">MX migration complete</div></div>
   </div>
   <div class="grid">
     <div class="card">
