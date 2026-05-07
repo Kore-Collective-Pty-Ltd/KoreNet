@@ -12,6 +12,12 @@ using Sentinel.Core.Services.Expert.AIOptimization;
 using Sentinel.Core.Services.Expert.BlockchainIntegration;
 using Sentinel.Core.Services.Expert.EnterpriseGrade;
 using Sentinel.Core.Services.Expert.QuantumFinance;
+using Sentinel.Core.Services.OmniView;
+using Sentinel.Core.Services.WorldExpert;
+using Sentinel.Core.Services.Sovereign;
+using Sentinel.Core.Services.Omega;
+using Sentinel.Core.Services.Infinity;
+using OmniViewAuditEvent = Sentinel.Core.Services.OmniView.AuditEvent;
 
 namespace Sentinel.Core.Services;
 
@@ -68,6 +74,27 @@ public class SentinelTriggerProcessor
     private readonly IMultiAgentOrchestrator _agentOrchestrator;
     private readonly IKoreAIService _koreAIService;
 
+    // OmniView / Global Audit weapons
+    private readonly IUniversalOmniViewService _omniView;
+    private readonly IGlobalAuditService _globalAudit;
+
+    // WorldExpert / Fleet weapons
+    private readonly IWorldExpertGrandmasterService _worldExpert;
+    private readonly IGrandmasterFleetService _grandmasterFleet;
+
+    // Sovereign / Symbolic weapons
+    private readonly IQuantumPassportService _quantumPassport;
+    private readonly ISovereignSymbolicEngine _sovereignSymbolic;
+
+    // Omega / Infinity / Prime weapons
+    private readonly IOmegaOrchestratorService _omegaOrchestrator;
+    private readonly IInfinityExecutionEngine _infinityExecution;
+    private readonly IPrimeSovereignAuthorityService _primeSovereign;
+    private readonly IUltraExecutionService _ultraExecution;
+    private readonly IInfinityLedgerService _infinityLedger;
+    private readonly IUniversalOracleNetworkService _oracleNetwork;
+    private readonly IInfinityPaymentRouterService _infinityRouter;
+
     public SentinelTriggerProcessor(
         HttpClient httpClient,
         SentinelConfig config,
@@ -98,7 +125,20 @@ public class SentinelTriggerProcessor
         IQuantumSecurityService quantumSecurity,
         IZeroTrustService zeroTrust,
         IMultiAgentOrchestrator agentOrchestrator,
-        IKoreAIService koreAIService)
+        IKoreAIService koreAIService,
+        IUniversalOmniViewService omniView,
+        IGlobalAuditService globalAudit,
+        IWorldExpertGrandmasterService worldExpert,
+        IGrandmasterFleetService grandmasterFleet,
+        IQuantumPassportService quantumPassport,
+        ISovereignSymbolicEngine sovereignSymbolic,
+        IOmegaOrchestratorService omegaOrchestrator,
+        IInfinityExecutionEngine infinityExecution,
+        IPrimeSovereignAuthorityService primeSovereign,
+        IUltraExecutionService ultraExecution,
+        IInfinityLedgerService infinityLedger,
+        IUniversalOracleNetworkService oracleNetwork,
+        IInfinityPaymentRouterService infinityRouter)
     {
         _httpClient = httpClient;
         _config = config;
@@ -130,6 +170,19 @@ public class SentinelTriggerProcessor
         _zeroTrust = zeroTrust;
         _agentOrchestrator = agentOrchestrator;
         _koreAIService = koreAIService;
+        _omniView = omniView;
+        _globalAudit = globalAudit;
+        _worldExpert = worldExpert;
+        _grandmasterFleet = grandmasterFleet;
+        _quantumPassport = quantumPassport;
+        _sovereignSymbolic = sovereignSymbolic;
+        _omegaOrchestrator = omegaOrchestrator;
+        _infinityExecution = infinityExecution;
+        _primeSovereign = primeSovereign;
+        _ultraExecution = ultraExecution;
+        _infinityLedger = infinityLedger;
+        _oracleNetwork = oracleNetwork;
+        _infinityRouter = infinityRouter;
     }
 
     public async Task<ProcessResult> ProcessAsync(KrptTrigger trigger)
@@ -242,6 +295,53 @@ public class SentinelTriggerProcessor
                 "agent_coordinate"   => await TriggerAgentCoordinate(trigger.Payload),
                 "sovereign_operation"=> await TriggerSovereignOperation(trigger.Payload),
                 "sovereign_upgrade"  => await TriggerSovereignUpgrade(trigger.Payload),
+
+                // ── OmniView / Global Audit weapons ───────────────────────────
+                "omniview_snapshot"       => await TriggerOmniViewSnapshot(trigger.Payload),
+                "omniview_fleet_status"   => await TriggerOmniViewFleetStatus(trigger.Payload),
+                "omniview_audit_universe" => await TriggerOmniViewAuditUniverse(trigger.Payload),
+                "omniview_cross_trace"    => await TriggerOmniViewCrossTrace(trigger.Payload),
+                "global_audit_record"     => await TriggerGlobalAuditRecord(trigger.Payload),
+                "global_audit_query"      => await TriggerGlobalAuditQuery(trigger.Payload),
+                "global_audit_crossborder"=> await TriggerGlobalAuditCrossBorder(trigger.Payload),
+                "sovereign_intel_feed"    => await TriggerSovereignIntelFeed(trigger.Payload),
+                "symbolic_audit"          => await TriggerSymbolicAudit(trigger.Payload),
+
+                // ── WorldExpert / Fleet weapons ────────────────────────────────
+                "worldexpert_advisory"   => await TriggerWorldExpertAdvisory(trigger.Payload),
+                "grandmaster_decision"   => await TriggerGrandmasterDecision(trigger.Payload),
+                "grandmaster_analysis"   => await TriggerGrandmasterAnalysis(trigger.Payload),
+                "fleet_deploy"           => await TriggerFleetDeploy(trigger.Payload),
+                "fleet_coordinate"       => await TriggerFleetCoordinate(trigger.Payload),
+                "fleet_status"           => await TriggerFleetStatus(trigger.Payload),
+                "fleet_recall"           => await TriggerFleetRecall(trigger.Payload),
+                "fleet_upgrade"          => await TriggerFleetUpgrade(trigger.Payload),
+
+                // ── Quantum Passport / Sovereign Symbolic weapons ──────────────
+                "quantum_passport_issue"     => await TriggerQuantumPassportIssue(trigger.Payload),
+                "passport_verify"            => await TriggerPassportVerify(trigger.Payload),
+                "passport_renew"             => await TriggerPassportRenew(trigger.Payload),
+                "passport_revoke"            => await TriggerPassportRevoke(trigger.Payload),
+                "passport_cross_border"      => await TriggerPassportCrossBorder(trigger.Payload),
+                "passport_biometric_hash"    => await TriggerPassportBiometricHash(trigger.Payload),
+                "sovereign_symbol_issue"     => await TriggerSovereignSymbolIssue(trigger.Payload),
+                "symbolic_compliance"        => await TriggerSymbolicCompliance(trigger.Payload),
+                "symbolic_event"             => await TriggerSymbolicEvent(trigger.Payload),
+
+                // ── Omega / Prime / Ultra weapons ──────────────────────────────
+                "omega_workflow"   => await TriggerOmegaWorkflow(trigger.Payload),
+                "omega_execute"    => await TriggerOmegaExecute(trigger.Payload),
+                "prime_sovereign"  => await TriggerPrimeSovereign(trigger.Payload),
+                "ultra_execute"    => await TriggerUltraExecute(trigger.Payload),
+                "infinity_loop"    => await TriggerInfinityLoop(trigger.Payload),
+
+                // ── Infinity Ledger / Oracle / Router weapons ──────────────────
+                "oracle_network_fetch"  => await TriggerOracleNetworkFetch(trigger.Payload),
+                "oracle_consensus"      => await TriggerOracleConsensus(trigger.Payload),
+                "infinity_ledger_sync"  => await TriggerInfinityLedgerSync(trigger.Payload),
+                "infinity_ledger_entry" => await TriggerInfinityLedgerEntry(trigger.Payload),
+                "infinity_route"        => await TriggerInfinityRoute(trigger.Payload),
+                "infinity_route_settle" => await TriggerInfinityRouteSettle(trigger.Payload),
 
                 _ => ProcessResult.Failed($"Unknown trigger type: {trigger.Type}")
             };
@@ -1158,6 +1258,288 @@ public class SentinelTriggerProcessor
             Payload = payload,
             Timestamp = DateTime.UtcNow
         });
+        return ProcessResult.Success(result);
+    }
+
+    // ── OmniView / Global Audit ─────────────────────────────────────────
+
+    private async Task<ProcessResult> TriggerOmniViewSnapshot(JsonElement payload)
+    {
+        var result = await _omniView.CaptureGlobalSnapshotAsync();
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerOmniViewFleetStatus(JsonElement payload)
+    {
+        var result = await _omniView.GetFullFleetStatusAsync();
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerOmniViewAuditUniverse(JsonElement payload)
+    {
+        var query = System.Text.Json.JsonSerializer.Deserialize<AuditUniverseQuery>(payload.GetRawText())!;
+        var result = await _omniView.QueryAuditUniverseAsync(query);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerOmniViewCrossTrace(JsonElement payload)
+    {
+        var correlationId = payload.GetProperty("correlationId").GetString()!;
+        var result = await _omniView.TraceAcrossSystemsAsync(correlationId);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerGlobalAuditRecord(JsonElement payload)
+    {
+        var evt = System.Text.Json.JsonSerializer.Deserialize<OmniViewAuditEvent>(payload.GetRawText())!;
+        var result = await _globalAudit.RecordAuditEventAsync(evt);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerGlobalAuditQuery(JsonElement payload)
+    {
+        var query = System.Text.Json.JsonSerializer.Deserialize<AuditSearchQuery>(payload.GetRawText())!;
+        var result = await _globalAudit.SearchAuditRecordsAsync(query);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerGlobalAuditCrossBorder(JsonElement payload)
+    {
+        var jurisdictions = System.Text.Json.JsonSerializer.Deserialize<string[]>(payload.GetProperty("jurisdictions").GetRawText())!;
+        var from = payload.GetProperty("from").GetDateTime();
+        var to = payload.GetProperty("to").GetDateTime();
+        var result = await _globalAudit.GenerateCrossBorderAuditAsync(jurisdictions, from, to);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerSovereignIntelFeed(JsonElement payload)
+    {
+        var jurisdictionCode = payload.GetProperty("jurisdictionCode").GetString()!;
+        var result = await _omniView.GetSovereignIntelligenceFeedAsync(jurisdictionCode);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerSymbolicAudit(JsonElement payload)
+    {
+        var req = System.Text.Json.JsonSerializer.Deserialize<SymbolicAuditRequest>(payload.GetRawText())!;
+        var result = await _omniView.RunSymbolicAuditAsync(req);
+        return ProcessResult.Success(result);
+    }
+
+    // ── WorldExpert / Fleet ─────────────────────────────────────────────
+
+    private async Task<ProcessResult> TriggerWorldExpertAdvisory(JsonElement payload)
+    {
+        var req = System.Text.Json.JsonSerializer.Deserialize<StrategicAdvisoryRequest>(payload.GetRawText())!;
+        var result = await _worldExpert.RequestStrategicAdvisoryAsync(req);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerGrandmasterDecision(JsonElement payload)
+    {
+        var ctx = System.Text.Json.JsonSerializer.Deserialize<GrandmasterDecisionContext>(payload.GetRawText())!;
+        var result = await _worldExpert.MakeGrandmasterDecisionAsync(ctx);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerGrandmasterAnalysis(JsonElement payload)
+    {
+        var req = System.Text.Json.JsonSerializer.Deserialize<MultiDomainAnalysisRequest>(payload.GetRawText())!;
+        var result = await _worldExpert.PerformMultiDomainAnalysisAsync(req);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerFleetDeploy(JsonElement payload)
+    {
+        var req = System.Text.Json.JsonSerializer.Deserialize<FleetDeploymentRequest>(payload.GetRawText())!;
+        var result = await _grandmasterFleet.DeployGrandmasterFleetAsync(req);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerFleetCoordinate(JsonElement payload)
+    {
+        var fleetId = payload.GetProperty("fleetId").GetString()!;
+        var mission = payload.GetProperty("mission").GetString()!;
+        var result = await _grandmasterFleet.CoordinateFleetAsync(fleetId, mission);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerFleetStatus(JsonElement payload)
+    {
+        var fleetId = payload.GetProperty("fleetId").GetString()!;
+        var result = await _grandmasterFleet.GetFleetStatusAsync(fleetId);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerFleetRecall(JsonElement payload)
+    {
+        var fleetId = payload.GetProperty("fleetId").GetString()!;
+        var reason = payload.GetProperty("reason").GetString()!;
+        var result = await _grandmasterFleet.RecallFleetAsync(fleetId, reason);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerFleetUpgrade(JsonElement payload)
+    {
+        var fleetId = payload.GetProperty("fleetId").GetString()!;
+        var capabilities = System.Text.Json.JsonSerializer.Deserialize<List<string>>(payload.GetProperty("capabilities").GetRawText())!;
+        var result = await _grandmasterFleet.UpgradeFleetCapabilitiesAsync(fleetId, capabilities);
+        return ProcessResult.Success(result);
+    }
+
+    // ── Quantum Passport / Sovereign Symbolic ───────────────────────────
+
+    private async Task<ProcessResult> TriggerQuantumPassportIssue(JsonElement payload)
+    {
+        var req = System.Text.Json.JsonSerializer.Deserialize<QuantumPassportIssuanceRequest>(payload.GetRawText())!;
+        var result = await _quantumPassport.IssueQuantumPassportAsync(req);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerPassportVerify(JsonElement payload)
+    {
+        var passportId = payload.GetProperty("passportId").GetString()!;
+        var proof = System.Text.Json.JsonSerializer.Deserialize<QuantumPassportVerificationProof>(payload.GetProperty("proof").GetRawText())!;
+        var result = await _quantumPassport.VerifyQuantumPassportAsync(passportId, proof);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerPassportRenew(JsonElement payload)
+    {
+        var passportId = payload.GetProperty("passportId").GetString()!;
+        var req = System.Text.Json.JsonSerializer.Deserialize<PassportRenewalRequest>(payload.GetProperty("request").GetRawText())!;
+        var result = await _quantumPassport.RenewQuantumPassportAsync(passportId, req);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerPassportRevoke(JsonElement payload)
+    {
+        var passportId = payload.GetProperty("passportId").GetString()!;
+        var reason = payload.GetProperty("reason").GetString()!;
+        var sovereignAuth = payload.GetProperty("sovereignAuth").GetString()!;
+        var result = await _quantumPassport.RevokeQuantumPassportAsync(passportId, reason, sovereignAuth);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerPassportCrossBorder(JsonElement payload)
+    {
+        var passportId = payload.GetProperty("passportId").GetString()!;
+        var jurisdictionCode = payload.GetProperty("jurisdictionCode").GetString()!;
+        var req = System.Text.Json.JsonSerializer.Deserialize<CrossBorderAuthRequest>(payload.GetProperty("request").GetRawText())!;
+        var result = await _quantumPassport.AuthenticateCrossBorderAsync(passportId, jurisdictionCode, req);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerPassportBiometricHash(JsonElement payload)
+    {
+        var data = System.Text.Json.JsonSerializer.Deserialize<BiometricFusionData>(payload.GetRawText())!;
+        var result = await _quantumPassport.ComputeSovereignBiometricHashAsync(data);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerSovereignSymbolIssue(JsonElement payload)
+    {
+        var req = System.Text.Json.JsonSerializer.Deserialize<SovereignSymbolRequest>(payload.GetRawText())!;
+        var result = await _sovereignSymbolic.IssueNewSovereignSymbolAsync(req);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerSymbolicCompliance(JsonElement payload)
+    {
+        var req = System.Text.Json.JsonSerializer.Deserialize<SymbolicComplianceRequest>(payload.GetRawText())!;
+        var result = await _sovereignSymbolic.ValidateSymbolicComplianceAsync(req);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerSymbolicEvent(JsonElement payload)
+    {
+        var evt = System.Text.Json.JsonSerializer.Deserialize<SymbolicEvent>(payload.GetRawText())!;
+        var result = await _sovereignSymbolic.RecordSymbolicEventAsync(evt);
+        return ProcessResult.Success(result);
+    }
+
+    // ── Omega / Prime / Ultra ───────────────────────────────────────────
+
+    private async Task<ProcessResult> TriggerOmegaWorkflow(JsonElement payload)
+    {
+        var req = System.Text.Json.JsonSerializer.Deserialize<OmegaWorkflowRequest>(payload.GetRawText())!;
+        var result = await _omegaOrchestrator.ExecuteOmegaWorkflowAsync(req);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerOmegaExecute(JsonElement payload)
+    {
+        var parallelThreads = payload.TryGetProperty("parallelThreads", out var pt) ? pt.GetInt32() : 20;
+        var repeatCycles = payload.TryGetProperty("repeatCycles", out var rc) ? rc.GetInt32() : 40;
+        var task = System.Text.Json.JsonSerializer.Deserialize<InfinityTask>(payload.GetProperty("task").GetRawText())!;
+        var result = await _infinityExecution.ExecuteInfinityLoopAsync(parallelThreads, repeatCycles, task);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerPrimeSovereign(JsonElement payload)
+    {
+        var entityId = payload.GetProperty("entityId").GetString()!;
+        var authorities = System.Text.Json.JsonSerializer.Deserialize<List<string>>(payload.GetProperty("authorities").GetRawText())!;
+        var result = await _primeSovereign.IssuePrimeSovereignCertificateAsync(entityId, authorities);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerUltraExecute(JsonElement payload)
+    {
+        var req = System.Text.Json.JsonSerializer.Deserialize<UltraExecutionRequest>(payload.GetRawText())!;
+        var result = await _ultraExecution.ExecuteUltraAsync(req);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerInfinityLoop(JsonElement payload)
+    {
+        var workflowId = payload.GetProperty("workflowId").GetString()!;
+        var result = await _omegaOrchestrator.GetUniversalWorkflowStatusAsync(workflowId);
+        return ProcessResult.Success(result);
+    }
+
+    // ── Infinity Ledger / Oracle / Router ───────────────────────────────
+
+    private async Task<ProcessResult> TriggerOracleNetworkFetch(JsonElement payload)
+    {
+        var query = System.Text.Json.JsonSerializer.Deserialize<OracleNetworkQuery>(payload.GetRawText())!;
+        var result = await _oracleNetwork.FetchOracleDataAsync(query);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerOracleConsensus(JsonElement payload)
+    {
+        var oracleIds = System.Text.Json.JsonSerializer.Deserialize<string[]>(payload.GetProperty("oracleIds").GetRawText())!;
+        var dataKey = payload.GetProperty("dataKey").GetString()!;
+        var result = await _oracleNetwork.GetOracleConsensusAsync(oracleIds, dataKey);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerInfinityLedgerSync(JsonElement payload)
+    {
+        var req = System.Text.Json.JsonSerializer.Deserialize<LedgerSyncUniversalRequest>(payload.GetRawText())!;
+        var result = await _infinityLedger.SyncUniversalLedgerAsync(req);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerInfinityLedgerEntry(JsonElement payload)
+    {
+        var req = System.Text.Json.JsonSerializer.Deserialize<InfinityTransactionRequest>(payload.GetRawText())!;
+        var result = await _infinityLedger.RecordInfinityTransactionAsync(req);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerInfinityRoute(JsonElement payload)
+    {
+        var req = System.Text.Json.JsonSerializer.Deserialize<InfinityPaymentRequest>(payload.GetRawText())!;
+        var result = await _infinityRouter.RoutePaymentAsync(req);
+        return ProcessResult.Success(result);
+    }
+
+    private async Task<ProcessResult> TriggerInfinityRouteSettle(JsonElement payload)
+    {
+        var paymentId = payload.GetProperty("paymentId").GetString()!;
+        var result = await _infinityRouter.TrackPaymentAsync(paymentId);
         return ProcessResult.Success(result);
     }
 }
