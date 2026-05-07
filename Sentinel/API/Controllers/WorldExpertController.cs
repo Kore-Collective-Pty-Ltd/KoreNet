@@ -233,35 +233,10 @@ public class FleetUpgradeBody
     public List<string> Capabilities { get; set; } = new();
 }
 
-public class MultiDomainAnalysisRequest
-{
-    public string Domain { get; set; } = string.Empty;
-    public List<string> Domains { get; set; } = new();
-    public Dictionary<string, object> Context { get; set; } = new();
-}
-
-public class ExpertConsensusRequest
-{
-    public string Question { get; set; } = string.Empty;
-    public List<string> ExpertDomains { get; set; } = new();
-}
-
-public class WorldExpertReportRequest
-{
-    public string EntityId { get; set; } = string.Empty;
-    public string ReportType { get; set; } = "FULL";
-}
-
 public class EliteIntelBriefRequest
 {
     public string Scope { get; set; } = string.Empty;
     public string ClassificationLevel { get; set; } = "PRIME";
-}
-
-public class StrategicForecastRequest
-{
-    public string Domain { get; set; } = string.Empty;
-    public int HorizonDays { get; set; } = 90;
 }
 
 public class ParallelIntelRequest
