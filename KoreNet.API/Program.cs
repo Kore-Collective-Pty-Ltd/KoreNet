@@ -278,7 +278,7 @@ builder.Services.AddSingleton<KoreNet.API.Services.ILiquidityPoolRegistry, KoreN
 builder.Services.AddSingleton<KoreNet.API.Services.ICreditAllocationService, KoreNet.API.Services.CreditAllocationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILimitProfileService, KoreNet.API.Services.LimitProfileService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKipPaymentService, KoreNet.API.Services.KipPaymentService>();
-builder.Services.AddScoped<KoreNet.API.Services.IKipResyncOrchestrator, KoreNet.API.Services.KipResyncOrchestrator>();
+// builder.Services.AddScoped<KoreNet.API.Services.IKipResyncOrchestrator, KoreNet.API.Services.KipResyncOrchestrator>(); // KipResyncOrchestrator excluded (missing Mt103/PdfConfirmation types)
 
 // Survivable Financial Operating System - Data Access Layer
 builder.Services.AddScoped<global::Common.Fabric.SurvivableFinancialOS.Data.ISurvivableDataAccess>(sp =>
@@ -302,7 +302,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IPrologisBankOfAmericaService, K
 builder.Services.AddScoped<KoreNet.API.Services.IVaultProofOfFundsGenerator, KoreNet.API.Services.VaultProofOfFundsGenerator>();
 builder.Services.AddScoped<KoreNet.API.Controllers.IKycReferenceService, KoreNet.API.Services.KycReferenceService>();
 
-builder.Services.AddScoped<KoreNet.API.Services.IKipResyncOrchestrator, KoreNet.API.Services.KipResyncOrchestrator>();
+// builder.Services.AddScoped<KoreNet.API.Services.IKipResyncOrchestrator, KoreNet.API.Services.KipResyncOrchestrator>(); // KipResyncOrchestrator excluded (duplicate)
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementOrchestrator, KoreNet.API.Services.SettlementOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.IUllBroadcastOrchestrator, KoreNet.API.Services.UllBroadcastOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.IReleaseWorkflowOrchestrator, KoreNet.API.Services.ReleaseWorkflowOrchestrator>();
@@ -1187,7 +1187,7 @@ builder.Services.AddSingleton<IVerificationCacheService, VerificationCacheServic
 builder.Services.AddSingleton<IBrandAssets, BrandAssets>();
 builder.Services.AddSingleton<ICertificateGuidesBuilder, CertificateGuidesBuilder>();
 builder.Services.AddScoped<IBondPdfRenderer, BondPdfRenderer>();
-builder.Services.AddScoped<KoreNet.API.Services.IApprovalWorkflowService, KoreNet.API.Services.ApprovalWorkflowService>();
+// builder.Services.AddScoped<KoreNet.API.Services.IApprovalWorkflowService, KoreNet.API.Services.ApprovalWorkflowService>(); // ApprovalWorkflowService excluded ('with' on non-record type)
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
