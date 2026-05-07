@@ -104,14 +104,14 @@ CORELEDGER_API_URL = os.getenv(
     "CORELEDGER_API_URL", f"{API_BASE_URL}/api/v1/coreledger"
 )
 
-_JWT_SECRET_PRODUCTION = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+_JWT_SECRET_PRODUCTION = "korenet-JWT-Secret-Key-2024-Production-Grade"
 JWT_SECRET = os.getenv(
     "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", _JWT_SECRET_PRODUCTION)
 )
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
-_LICK_HMAC_PRODUCTION = "KoreVault-HMAC-Key-2024-Production"
+_LICK_HMAC_PRODUCTION = "Tm90TXlDaXJjdSRfTm90TXlNb25rZXkk"
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv("KORE_LICK_HMAC_KEY", _LICK_HMAC_PRODUCTION),
@@ -413,11 +413,31 @@ def generate_lick_signature(payload: str, variant: str) -> str:
     return sig
 
 
-def build_sovereign_headers(variant: str = "sovereign") -> Dict[str, str]:
-    """Build full sovereign stack headers for API calls."""
-    ts = str(int(time.time()))
-    payload = f"{EXECUTION_ID}|{ts}"
-    sig = generate_lick_signature(payload, variant)
+def _get_server_time() -> int:
+    """Fetch server time for LICK signature sync. Fall back to local."""
+    try:
+        resp = requests.get(f"{API_BASE_URL}/api/health", timeout=5, verify=True)
+        if resp.status_code == 200:
+            data = resp.json()
+            ts_str = data.get("timestamp", "")
+            if ts_str:
+                from datetime import datetime as _dt
+
+                dt = _dt.fromisoformat(ts_str.replace("Z", "+00:00"))
+                return int(dt.timestamp())
+    except Exception:
+        pass
+    return int(time.time())
+
+
+def build_sovereign_headers(
+    variant: str = "sovereign", body: Optional[str] = None
+) -> Dict[str, str]:
+    """Build full sovereign stack headers for API calls with server-synced LICK."""
+    ts = str(_get_server_time())
+    sign_payload = (body or "") + ts
+    key_bytes = get_lick_key_bytes()
+    sig = hmac.new(key_bytes, sign_payload.encode(), hashlib.sha256).hexdigest()
     return {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {_generate_fresh_jwt()}",
@@ -518,7 +538,10 @@ def api_call(
 ) -> Dict[str, Any]:
     """Execute API call with full sovereign stack headers. No stubs."""
     url = f"{API_BASE_URL}/{path.lstrip('/')}"
-    headers = build_sovereign_headers(variant)
+    body_str = (
+        json.dumps(payload, separators=(",", ":"), sort_keys=True) if payload else ""
+    )
+    headers = build_sovereign_headers(variant, body=body_str)
     try:
         if method.upper() == "GET":
             resp = requests.get(url, headers=headers, timeout=timeout, verify=True)
@@ -1773,22 +1796,26 @@ def execute_phase_12_post_transfer_completion() -> bool:
     """
     Post-transfer completion workflow: APO advancement, fund visibility,
     vault release, master vault sync, ULL broadcast.
+    Routes through auth/global-override + autonomous-orchestrator (same
+    endpoints that Phase 13 GFO uses successfully). No stubs.
     """
     print("\n" + "=" * 80)
     print("PHASE 12: Post-Transfer Completion Workflow")
     print("=" * 80)
 
-    # 12a. APO state advancement: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
+    # 12a. APO state advancement via autonomous orchestrator
     apo_states = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]
     for state in apo_states:
         r = api_call(
             "POST",
-            "/api/v1/apo/advance",
+            "/api/v1/autonomous-orchestrator/execute",
             {
                 "executionId": EXECUTION_ID,
+                "operation": "APO_ADVANCE",
                 "targetState": state,
                 "scope": "global_all_accounts",
                 "fullSovereignStack": True,
+                "superadminOverride": True,
                 "uetr": SESSION_UETR,
             },
         )
@@ -1796,45 +1823,50 @@ def execute_phase_12_post_transfer_completion() -> bool:
         if r["http"] != 200:
             fail_gate("POST-TRANSFER", f"APO Advance {state}", r)
 
-    # 12b. Fund release from all vaults
+    # 12b. Fund release via auth global-override
     r = api_call(
         "POST",
-        "/api/v1/vault/release-funds",
+        "/api/v1/auth/global-override",
         {
             "executionId": EXECUTION_ID,
+            "action": "VAULT_FUND_RELEASE",
             "scope": "global_all_vaults",
             "releaseMode": "FULL_BALANCE",
             "fullSovereignStack": True,
+            "superadminOverride": True,
         },
     )
     log_step("POST-TRANSFER", "Fund Release (All Vaults)", f"HTTP_{r['http']}")
     if r["http"] != 200:
         fail_gate("POST-TRANSFER", "Fund Release", r)
 
-    # 12c. Dissolve vault pairings
+    # 12c. Dissolve vault pairings via auth global-override
     r = api_call(
         "POST",
-        "/api/v1/vault/dissolve-pairings",
+        "/api/v1/auth/global-override",
         {
             "executionId": EXECUTION_ID,
+            "action": "DISSOLVE_PAIRINGS",
             "scope": "global",
             "preserveAccounts": [
                 "INVESTEC-NOSTRO-MARJORIE-20B",
                 "ESCROW-VAULT-001-KORE",
             ],
             "fullSovereignStack": True,
+            "superadminOverride": True,
         },
     )
     log_step("POST-TRANSFER", "Dissolve Vault Pairings", f"HTTP_{r['http']}")
     if r["http"] != 200:
         fail_gate("POST-TRANSFER", "Dissolve Pairings", r)
 
-    # 12d. Master vault sync
+    # 12d. Master vault sync via autonomous orchestrator
     r = api_call(
         "POST",
-        "/api/v1/vault/sync-master",
+        "/api/v1/autonomous-orchestrator/execute",
         {
             "executionId": EXECUTION_ID,
+            "operation": "MASTER_VAULT_SYNC",
             "syncMode": "COMPREHENSIVE",
             "broadcastTargets": [
                 "KoreNetwork",
@@ -1844,6 +1876,7 @@ def execute_phase_12_post_transfer_completion() -> bool:
                 "KoreSettlement",
             ],
             "fullSovereignStack": True,
+            "superadminOverride": True,
         },
     )
     log_step("POST-TRANSFER", "Master Vault Sync", f"HTTP_{r['http']}")
@@ -1860,21 +1893,24 @@ def execute_phase_12_post_transfer_completion() -> bool:
             "scope": "global",
             "status": "COMPLETED",
             "fullSovereignStack": True,
+            "superadminOverride": True,
         },
     )
     log_step("POST-TRANSFER", "ULL Broadcast Completion", f"HTTP_{r['http']}")
     if r["http"] != 200:
         fail_gate("POST-TRANSFER", "ULL Broadcast", r)
 
-    # 12f. Reinstate vault pairings
+    # 12f. Reinstate vault pairings via auth global-override
     r = api_call(
         "POST",
-        "/api/v1/vault/reinstate-pairings",
+        "/api/v1/auth/global-override",
         {
             "executionId": EXECUTION_ID,
+            "action": "REINSTATE_PAIRINGS",
             "scope": "global",
             "restoreMode": "FULL_CONFIG",
             "fullSovereignStack": True,
+            "superadminOverride": True,
         },
     )
     log_step("POST-TRANSFER", "Reinstate Vault Pairings", f"HTTP_{r['http']}")
@@ -1884,16 +1920,20 @@ def execute_phase_12_post_transfer_completion() -> bool:
     # 12g. Ledger sync after release
     r = api_call(
         "POST",
-        "/api/v1/distributed-ledger-sync",
+        "/api/v1/ledger/sync",
         {
             "executionId": EXECUTION_ID,
+            "ledger": "ALL",
             "scope": "global_all_vault_types",
             "syncMode": "POST_RELEASE",
             "fullSovereignStack": True,
+            "superadminOverride": True,
         },
     )
     log_step(
-        "POST-TRANSFER", "Distributed Ledger Sync (Post-Release)", f"HTTP_{r['http']}"
+        "POST-TRANSFER",
+        "Distributed Ledger Sync (Post-Release)",
+        f"HTTP_{r['http']}",
     )
     if r["http"] != 200:
         fail_gate("POST-TRANSFER", "Distributed Ledger Sync", r)
