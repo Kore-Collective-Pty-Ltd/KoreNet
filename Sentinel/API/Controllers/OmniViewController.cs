@@ -250,12 +250,6 @@ public class AuditAlertBody
     public string AlertType { get; set; } = string.Empty;
 }
 
-public class SymbolicAuditRequest
-{
-    public string EntityId { get; set; } = string.Empty;
-    public string AuditScope { get; set; } = "FULL";
-}
-
 public class GlobalAuditRequest
 {
     public string Query { get; set; } = string.Empty;
