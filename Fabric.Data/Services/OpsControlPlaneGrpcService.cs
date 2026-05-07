@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Grpc.Core;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data;
@@ -1996,7 +1997,7 @@ namespace Fabric.Data.Services
                 return toState == TxnStates.CREATED;
             }
 
-            if (!ValidTransitions.TryGetValue(fromState, out var validTargets))
+            if (!_validTransitions.TryGetValue(fromState, out var validTargets))
             {
                 return false;
             }
