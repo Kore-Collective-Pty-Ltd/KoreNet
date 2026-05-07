@@ -216,22 +216,6 @@ public class WorldExpertController : ControllerBase
         var result = await _fleet.GetFleetSovereignBriefAsync(fleetId, ct);
         return Ok(result);
     }
-}
-
-public class FleetCoordinateMission
-{
-    public string Mission { get; set; } = string.Empty;
-}
-
-public class FleetRecallBody
-{
-    public string Reason { get; set; } = string.Empty;
-}
-
-public class FleetUpgradeBody
-{
-    public List<string> Capabilities { get; set; } = new();
-}
 
     [HttpPost("multi-domain-analysis")]
     public async Task<IActionResult> RunMultiDomainAnalysis([FromBody] MultiDomainAnalysisRequest req, CancellationToken ct = default)
@@ -373,6 +357,21 @@ public class FleetUpgradeBody
         var result = await _fleet.GetFleetStatusAsync(fleetId, ct);
         return Ok(result);
     }
+}
+
+public class FleetCoordinateMission
+{
+    public string Mission { get; set; } = string.Empty;
+}
+
+public class FleetRecallBody
+{
+    public string Reason { get; set; } = string.Empty;
+}
+
+public class FleetUpgradeBody
+{
+    public List<string> Capabilities { get; set; } = new();
 }
 
 public class MultiDomainAnalysisRequest
