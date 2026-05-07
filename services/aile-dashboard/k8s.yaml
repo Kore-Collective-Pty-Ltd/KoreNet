@@ -44,14 +44,16 @@ metadata:
   name: aile-dashboard
   namespace: default
   annotations:
-    kubernetes.io/ingress.class: nginx
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
 spec:
+  ingressClassName: nginx
   tls:
   - hosts:
     - aile.korenet.cloud
-    secretName: aile-dashboard-tls
+    secretName: wildcard-korenet-cloud-tls
   rules:
   - host: aile.korenet.cloud
     http:
