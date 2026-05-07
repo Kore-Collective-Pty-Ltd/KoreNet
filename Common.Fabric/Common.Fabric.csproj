@@ -24,8 +24,8 @@
     <PackageReference Include="Azure.Identity" Version="1.14.1" />
     <PackageReference Include="Microsoft.Graph" Version="5.78.0" />
     <PackageReference Include="Stripe.net" Version="45.*" />
-      <PackageReference Include="StackExchange.Redis" Version="2.7.33" />
-      <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.1" />
+      <PackageReference Include="StackExchange.Redis" Version="2.8.16" />
+      <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.2" />
       <PackageReference Include="Azure.Messaging.EventHubs" Version="5.11.5" />
       <PackageReference Include="Microsoft.ApplicationInsights" Version="2.22.0" />
       <PackageReference Include="Npgsql" Version="10.0.0" />
