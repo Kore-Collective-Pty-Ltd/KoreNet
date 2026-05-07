@@ -649,10 +649,10 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
         if (await RelationExistsAsync("public", "ledger_entries", ct))
         {
             var debits = await QueryDecimalAsync(
-                "SELECT COALESCE(SUM(CASE WHEN debit = TRUE THEN amount ELSE 0 END), 0) FROM public.ledger_entries WHERE settlement_id = @ledgerId OR execution_id = @ledgerId",
+                "SELECT COALESCE(SUM(CASE WHEN entry_type IN ('DEBIT', 'DR') THEN amount ELSE 0 END), 0) FROM public.ledger_entries WHERE transaction_id = @ledgerId OR correlation_id = @ledgerId",
                 new NpgsqlParameter("@ledgerId", ledgerId));
             var credits = await QueryDecimalAsync(
-                "SELECT COALESCE(SUM(CASE WHEN debit = FALSE THEN amount ELSE 0 END), 0) FROM public.ledger_entries WHERE settlement_id = @ledgerId OR execution_id = @ledgerId",
+                "SELECT COALESCE(SUM(CASE WHEN entry_type IN ('CREDIT', 'CR') THEN amount ELSE 0 END), 0) FROM public.ledger_entries WHERE transaction_id = @ledgerId OR correlation_id = @ledgerId",
                 new NpgsqlParameter("@ledgerId", ledgerId));
             return Math.Abs(debits - credits) < 0.01m;
         }
