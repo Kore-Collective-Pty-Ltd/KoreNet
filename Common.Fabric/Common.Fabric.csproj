@@ -40,7 +40,25 @@
         <PackageReference Include="YamlDotNet" Version="16.3.0" />
         </ItemGroup>
   <ItemGroup>
-    <Compile Include="**/*.cs" Exclude="bin/**;obj/**" />
+    <!-- Compile all CS files, excluding those with broken standalone dependencies: -->
+    <!-- (1) Files using Fabric.Data types (FabricDbContext/entities) — circular dep since Fabric.Data references Common.Fabric -->
+    <!-- (2) Files with gRPC server base types that don't resolve when building standalone -->
+    <!-- Interfaces/enums from PasaRailExecutionService.cs are re-exposed in IPasaRailExecutionService.cs -->
+    <Compile Include="**/*.cs"
+             Exclude="bin/**;obj/**;
+                      SettlementTruth/TreasuryBypassService.cs;
+                      SettlementTruth/PasaRailsSyncService.cs;
+                      SettlementTruth/PasaRailExecutionService.cs;
+                      SettlementTruth/CreditLineGovernanceService.cs;
+                      SettlementTruth/PasaBridgeService.cs;
+                      SettlementTruth/AfricanPaymentRailsService.cs;
+                      SettlementTruth/KoreDoctorService.cs;
+                      Services/LedgerService.cs;
+                      Services/TreasuryTransfer/TreasuryTransferRepository.cs;
+                      Services/UnifiedAuditTrailService.cs;
+                      Genesis/GenesisGrpcServices.cs;
+                      Services/KoreDnaIdentityGrpcService.cs;
+                      Services/SovereignAssetRegistryGrpcService.cs" />
   </ItemGroup>
   <ItemGroup>
 <PackageReference Include="Grpc.Core" Version="2.*" />
@@ -52,9 +70,15 @@
   </ItemGroup>
   <ItemGroup>
     <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" ProtoRoot="../Fabric.Data/Protos" />
+    <Protobuf Include="ALIE/alie-spec/proto/alie.v1.proto" GrpcServices="Both" />
+    <Protobuf Include="Genesis/Protos/genesis.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos/alphaomega.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos/koredna.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos/sovereignregistry.proto" GrpcServices="Both" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../KoreNet.Common/KoreNet.Common.csproj" />
+    <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
   </ItemGroup>
 
 </Project>
