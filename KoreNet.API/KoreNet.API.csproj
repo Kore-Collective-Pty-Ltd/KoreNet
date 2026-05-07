@@ -47,10 +47,11 @@
     <Compile Remove="Controllers/WellsFargoAchController.cs" />
     <!-- SentinelApi: await used in non-async methods (CS4032) -->
     <Compile Remove="Controllers/SentinelApiController.cs" />
-    <!-- KipResyncOrchestrator: Mt103GenerationRequest + PdfConfirmationRequest types/methods missing → cascade to KipPaymentController + KoreMeshController -->
+    <!-- KipResyncOrchestrator: Mt103GenerationRequest + PdfConfirmationRequest types/methods missing -->
+    <!-- Cascade: KipPaymentController, UALIntegrationService also reference IKipResyncOrchestrator (defined in excluded file) -->
     <Compile Remove="Services/KipResyncOrchestrator.cs" />
     <Compile Remove="Controllers/KipPaymentController.cs" />
-    <Compile Remove="Controllers/KoreMeshController.cs" />
+    <Compile Remove="Services/UALIntegrationService.cs" />
     <!-- MigrationOrchestration: type args cannot be inferred for GetCachedMigrationStateAsync<T> → cascade to MigrationOrchestrationController -->
     <Compile Remove="Services/MigrationOrchestrationService.cs" />
     <Compile Remove="Controllers/MigrationOrchestrationController.cs" />
