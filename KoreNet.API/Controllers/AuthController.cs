@@ -392,6 +392,14 @@ namespace KoreNet.API.Controllers
             if (string.IsNullOrEmpty(request.Email) || string.IsNullOrEmpty(request.Password))
                 return BadRequest(new { success = false, error = "Email and password are required" });
 
+            // Only allow configured superadmin emails to generate superadmin tokens
+            var superAdminEmail = (_configuration["SuperAdmin:Email"] ?? "bryan@korenet.cloud").ToLowerInvariant();
+            if (request.Email.ToLowerInvariant() != superAdminEmail)
+            {
+                _logger.LogWarning("[SuperAdmin] Rejected non-superadmin email {Email}", request.Email);
+                return Unauthorized(new { success = false, error = "Invalid superadmin credentials" });
+            }
+
             var isValid = await ValidateCredentialsAsync(request.Email, request.Password);
             if (!isValid)
             {
