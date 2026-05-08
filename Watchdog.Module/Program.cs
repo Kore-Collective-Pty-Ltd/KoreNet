@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Common.Fabric.Auth;
 using Watchdog.Module;
 using Watchdog.Module.Data;
+using Watchdog.Module.Services;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
@@ -72,6 +73,10 @@ else
 {
     throw new InvalidOperationException("FATAL: No database connection string configured. Refusing to start with in-memory storage. Set PostgresConnection or ConnectionStrings__KoreNetDb.");
 }
+
+// Watchdog service — delegates to real monitoring infrastructure via HTTP
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<IWatchdogService, WatchdogService>();
 
 builder.Services.AddHealthChecks();
 
@@ -309,4 +314,5 @@ app.MapGet("/health/lick", async (HttpContext context) => {
     });
 });
 
+app.MapGrpcService<WatchdogGrpcService>();
 app.Run();

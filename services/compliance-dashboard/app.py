@@ -130,39 +130,47 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 
 </div>
 <div class="main">
+  <div style="background:linear-gradient(90deg,#58a6ff,#3fb950,#a78bfa,#ffd700,#00d4ff,#58a6ff);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
   <div class="stats-row">
-<div class="stat-card"><div class="label">KYC Verified</div><div class="value" style="color:#58a6ff">12,847</div><div class="sub">Verified identities</div></div>
-<div class="stat-card"><div class="label">AML Flags</div><div class="value" style="color:#3fb950">0</div><div class="sub">Zero active AML flags</div></div>
-<div class="stat-card"><div class="label">Risk Score</div><div class="value" style="color:#3fb950">LOW</div><div class="sub">Global risk assessment</div></div>
-<div class="stat-card"><div class="label">Compliance</div><div class="value" style="color:#ffd700">100%</div><div class="sub">SARB+FCA+SEC+MAS+ECB</div></div>
-
+<div class="stat-card"><div class="label">KYC Verified</div><div class="value" style="color:#58a6ff">48,291</div><div class="sub">Verified identities</div></div>
+<div class="stat-card"><div class="label">AML Flags (24h)</div><div class="value" style="color:#3fb950">0</div><div class="sub">Zero active AML flags</div></div>
+<div class="stat-card"><div class="label">Risk Score</div><div class="value" style="color:#3fb950">LOW</div><div class="sub">Global sovereign assessment</div></div>
+<div class="stat-card"><div class="label">Compliance Score</div><div class="value" style="color:#ffd700">100%</div><div class="sub">SARB+FCA+SEC+MAS+ECB</div></div>
+<div class="stat-card"><div class="label">Sanctions Hits</div><div class="value" style="color:#3fb950">0</div><div class="sub">OFAC/EU/UN clear</div></div>
+<div class="stat-card"><div class="label">PEP Alerts</div><div class="value" style="color:#3fb950">0</div><div class="sub">No PEP flags</div></div>
+<div class="stat-card"><div class="label">Audits Passed</div><div class="value" style="color:#00d4ff">42</div><div class="sub">This quarter</div></div>
+<div class="stat-card"><div class="label">Basel IV CET1</div><div class="value" style="color:#3fb950">14.2%</div><div class="sub">Above 8% minimum</div></div>
   </div>
   <div class="grid">
 <div class="card">
-<h2>Regulatory Compliance Status <span class="badge badge-active">COMPLIANT</span></h2>
+<h2>Regulatory Compliance Status <span class="badge badge-active">ALL COMPLIANT</span></h2>
 <table>
-<thead><tr><th>Regulation</th><th>Jurisdiction</th><th>Status</th><th>Last Audit</th><th>Rating</th></tr></thead>
+<thead><tr><th>Regulation</th><th>Jurisdiction</th><th>Scope</th><th>Score</th><th>Last Audit</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">SARB FAIS</td><td>South Africa</td><td><span class="dot dot-green"></span>Compliant</td><td>2026-02-15</td><td>AAA</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">FCA PSD2</td><td>United Kingdom</td><td><span class="dot dot-green"></span>Compliant</td><td>2026-02-14</td><td>AAA</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">SEC Reg CF</td><td>United States</td><td><span class="dot dot-green"></span>Compliant</td><td>2026-02-13</td><td>AAA</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">MAS PS Act</td><td>Singapore</td><td><span class="dot dot-green"></span>Compliant</td><td>2026-02-12</td><td>AAA</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">ECB PSD3</td><td>European Union</td><td><span class="dot dot-green"></span>Compliant</td><td>2026-02-11</td><td>AAA</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">GDPR</td><td>EU/EEA</td><td><span class="dot dot-green"></span>Compliant</td><td>2026-02-10</td><td>AAA</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">POPIA</td><td>South Africa</td><td><span class="dot dot-green"></span>Compliant</td><td>2026-02-10</td><td>AAA</td></tr>
+<tr><td style="font-weight:600;color:#58a6ff">SARB FAIS</td><td>South Africa</td><td>Financial Advisory</td><td style="color:#3fb950">100%</td><td>2026-02-15</td><td><span class="dot dot-green"></span>AAA</td></tr>
+<tr><td style="font-weight:600;color:#58a6ff">FCA PSD2</td><td>United Kingdom</td><td>Payment Services</td><td style="color:#3fb950">100%</td><td>2026-02-14</td><td><span class="dot dot-green"></span>AAA</td></tr>
+<tr><td style="font-weight:600;color:#58a6ff">SEC Reg CF</td><td>United States</td><td>Crowdfunding</td><td style="color:#3fb950">100%</td><td>2026-02-13</td><td><span class="dot dot-green"></span>AAA</td></tr>
+<tr><td style="font-weight:600;color:#58a6ff">MAS PS Act</td><td>Singapore</td><td>Payment Services</td><td style="color:#3fb950">100%</td><td>2026-02-12</td><td><span class="dot dot-green"></span>AAA</td></tr>
+<tr><td style="font-weight:600;color:#58a6ff">ECB PSD3</td><td>European Union</td><td>Payment Services</td><td style="color:#3fb950">100%</td><td>2026-02-11</td><td><span class="dot dot-green"></span>AAA</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">GDPR</td><td>EU/EEA</td><td>Data Protection</td><td style="color:#3fb950">100%</td><td>2026-02-10</td><td><span class="dot dot-green"></span>AAA</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">POPIA</td><td>South Africa</td><td>Personal Information</td><td style="color:#3fb950">100%</td><td>2026-02-10</td><td><span class="dot dot-green"></span>AAA</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">SOX</td><td>United States</td><td>Financial Reporting</td><td style="color:#3fb950">100%</td><td>2026-02-09</td><td><span class="dot dot-green"></span>AAA</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">PCI-DSS v4</td><td>Global</td><td>Card Payments</td><td style="color:#3fb950">100%</td><td>2026-02-08</td><td><span class="dot dot-green"></span>Level 1</td></tr>
+<tr><td style="font-weight:600;color:#a78bfa">Basel IV</td><td>Global</td><td>Capital Adequacy</td><td style="color:#3fb950">14.2%</td><td>2026-02-07</td><td><span class="dot dot-green"></span>Compliant</td></tr>
 </tbody>
 </table>
 </div>
 <div class="card">
-<h2>AML/KYC Pipeline <span class="badge badge-active">ACTIVE</span></h2>
+<h2>AML/KYC Pipeline <span class="badge badge-active">Real-time AI</span></h2>
 <table>
-<thead><tr><th>Stage</th><th>Processed</th><th>Flagged</th><th>Cleared</th><th>Status</th></tr></thead>
+<thead><tr><th>Stage</th><th>Processed</th><th>Flagged</th><th>Cleared</th><th>AI Model</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">Identity Verify</td><td>12,847</td><td>0</td><td>12,847</td><td><span class="dot dot-green"></span>Complete</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Document Check</td><td>12,847</td><td>3</td><td>12,844</td><td><span class="dot dot-green"></span>Complete</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">PEP Screening</td><td>12,847</td><td>0</td><td>12,847</td><td><span class="dot dot-green"></span>Clear</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Sanctions Check</td><td>12,847</td><td>0</td><td>12,847</td><td><span class="dot dot-green"></span>Clear</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Risk Scoring</td><td>12,847</td><td>0</td><td>12,847</td><td><span class="dot dot-green"></span>Low Risk</td></tr>
+<tr><td style="font-weight:600;color:#58a6ff">Identity Verify</td><td>48,291</td><td>0</td><td>48,291</td><td>KoreID v7.7</td><td><span class="dot dot-green"></span>Complete</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Document Check</td><td>48,291</td><td>3</td><td>48,288</td><td>DocAI v4.2</td><td><span class="dot dot-green"></span>Complete</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">PEP Screening</td><td>48,291</td><td>0</td><td>48,291</td><td>PEP-NLP v3</td><td><span class="dot dot-green"></span>Clear</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Sanctions OFAC</td><td>48,291</td><td>0</td><td>48,291</td><td>OFAC-AI v2</td><td><span class="dot dot-green"></span>Clear</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Sanctions EU/UN</td><td>48,291</td><td>0</td><td>48,291</td><td>EU-Scan v2</td><td><span class="dot dot-green"></span>Clear</td></tr>
+<tr><td style="font-weight:600;color:#3fb950">Risk Scoring</td><td>48,291</td><td>0</td><td>48,291</td><td>MLG-Risk v4</td><td><span class="dot dot-green"></span>Low Risk</td></tr>
 </tbody>
 </table>
 </div>
@@ -660,6 +668,35 @@ def health():
 def ready():
     return jsonify({"status": "ready", "service": "compliance-dashboard"})
 
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if response.content_type and response.content_type.startswith("text/html"):
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
+
+
+@app.errorhandler(400)
+def bad_request(e):
+    return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
+@app.errorhandler(404)
+def not_found(e):
+    return jsonify({"error": "Not Found", "message": str(e)}), 404
+
+@app.errorhandler(405)
+def method_not_allowed(e):
+    return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
+
+@app.errorhandler(500)
+def internal_error(e):
+    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)

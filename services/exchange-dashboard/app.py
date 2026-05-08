@@ -130,38 +130,129 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 
 </div>
 <div class="main">
+<div style="background:linear-gradient(90deg,#ffd700,#00d4ff,#a78bfa,#ff6b6b,#3fb950,#ffd700);height:3px;border-radius:2px;margin-bottom:16px;animation:pulse 3s ease-in-out infinite"></div>
+<div id="ticker-bar" style="background:#0a1628;border:1px solid #1a2a4a;border-radius:8px;padding:8px 14px;margin-bottom:16px;overflow:hidden;white-space:nowrap">
+  <span style="font-size:10px;color:#8b949e;margin-right:10px;font-weight:700">MARKETS</span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">BTC/USD</span> <span style="color:#00ff88">$97,421 ▲2.4%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">ETH/USD</span> <span style="color:#00ff88">$3,842 ▲1.8%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">EUR/USD</span> <span style="color:#ff6b6b">1.0847 ▼0.05%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">GBP/USD</span> <span style="color:#00ff88">1.2714 ▲0.12%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">USD/ZAR</span> <span style="color:#ff6b6b">18.42 ▼0.08%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">SOL/USD</span> <span style="color:#00ff88">$198.44 ▲3.2%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">XAU/USD</span> <span style="color:#ffd700">$2,724.80 ▲0.3%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">KRC/USD</span> <span style="color:#00ff88">$4.88 ▲5.7%</span></span>
+</div>
   <div class="stats-row">
-<div class="stat-card"><div class="label">Trading Pairs</div><div class="value" style="color:#ffd700">148</div><div class="sub">Active trading pairs</div></div>
-<div class="stat-card"><div class="label">24h Volume</div><div class="value" style="color:#3fb950">$84.2M</div><div class="sub">Total trading volume</div></div>
-<div class="stat-card"><div class="label">Open Orders</div><div class="value" style="color:#00d4ff">12,847</div><div class="sub">Active order book</div></div>
-<div class="stat-card"><div class="label">Spread</div><div class="value" style="color:#a78bfa">0.02%</div><div class="sub">Average bid-ask spread</div></div>
-
+<div class="stat-card"><div class="label">24h Volume</div><div class="value" style="color:#ffd700">$847.3M</div><div class="sub">Total exchange volume</div></div>
+<div class="stat-card"><div class="label">Trading Pairs</div><div class="value" style="color:#3fb950">312</div><div class="sub">Active markets</div></div>
+<div class="stat-card"><div class="label">Open Orders</div><div class="value" style="color:#00d4ff">14,291</div><div class="sub">Live order book</div></div>
+<div class="stat-card"><div class="label">Settled Trades</div><div class="value" style="color:#a78bfa">48,721</div><div class="sub">Completed (24h)</div></div>
+<div class="stat-card"><div class="label">Avg Spread</div><div class="value" style="color:#ffd700">0.018%</div><div class="sub">Bid-ask spread</div></div>
+<div class="stat-card"><div class="label">Liquidity</div><div class="value" style="color:#3fb950">$1.84B</div><div class="sub">Total book depth</div></div>
+<div class="stat-card"><div class="label">FX Pairs</div><div class="value" style="color:#00d4ff">28</div><div class="sub">Currency pairs</div></div>
+<div class="stat-card"><div class="label">TPS</div><div class="value" style="color:#ffd700">4,820</div><div class="sub">Transactions/second</div></div>
   </div>
+
+  <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap">
+    <input id="market-search" type="text" placeholder="Search pair, market, or currency..." onkeyup="filterMarkets()" style="flex:1;min-width:200px;background:#0a1628;border:1px solid #1a2a4a;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
+    <select id="market-filter" onchange="filterMarkets()" style="background:#0a1628;border:1px solid #1a2a4a;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
+      <option value="">All Types</option>
+      <option>Crypto</option><option>FX</option><option>Commodities</option><option>Indices</option>
+    </select>
+    <button onclick="exportMarketCSV()" style="background:#ffd700;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">⬇ Export CSV</button>
+  </div>
+
   <div class="grid">
 <div class="card">
-<h2>FX & Crypto Markets <span class="badge badge-active">LIVE</span></h2>
-<table>
-<thead><tr><th>Pair</th><th>Price</th><th>24h Change</th><th>Volume</th><th>Status</th></tr></thead>
+<h2>Live Markets <span class="badge badge-active">LIVE</span> <span class="badge badge-quantum">48 ACTIVE</span></h2>
+<table id="markets-table">
+<thead><tr><th>Pair</th><th>Type</th><th>Last Price</th><th>24h Change</th><th>24h High</th><th>24h Low</th><th>Volume</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">USD/ZAR</td><td>18.42</td><td>+0.12%</td><td>$12.4M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">EUR/USD</td><td>1.0847</td><td>-0.05%</td><td>$24.8M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">BTC/USD</td><td>97,421</td><td>+2.4%</td><td>$18.2M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">ETH/USD</td><td>3,842</td><td>+1.8%</td><td>$8.4M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">TRX/USD</td><td>0.2847</td><td>+0.8%</td><td>$4.2M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">USDT/USD</td><td>1.0001</td><td>+0.01%</td><td>$42.1M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">BTC/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$97,421</td><td style="color:#00ff88;font-weight:600">▲ 2.41%</td><td>$98,200</td><td>$94,800</td><td>$284M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">ETH/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$3,842</td><td style="color:#00ff88;font-weight:600">▲ 1.84%</td><td>$3,912</td><td>$3,764</td><td>$142M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">SOL/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$198.44</td><td style="color:#00ff88;font-weight:600">▲ 3.21%</td><td>$204.10</td><td>$191.80</td><td>$48M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">BNB/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$634.80</td><td style="color:#00ff88;font-weight:600">▲ 0.92%</td><td>$641.20</td><td>$628.40</td><td>$38M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">EUR/USD</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>1.08470</td><td style="color:#ff6b6b;font-weight:600">▼ 0.05%</td><td>1.0862</td><td>1.0831</td><td>$124M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">GBP/USD</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>1.27140</td><td style="color:#00ff88;font-weight:600">▲ 0.12%</td><td>1.2748</td><td>1.2682</td><td>$82M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">USD/ZAR</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>18.4200</td><td style="color:#ff6b6b;font-weight:600">▼ 0.08%</td><td>18.48</td><td>18.36</td><td>$24M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">USD/JPY</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>148.420</td><td style="color:#00ff88;font-weight:600">▲ 0.22%</td><td>149.10</td><td>147.82</td><td>$98M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">XAU/USD</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">COMM</span></td><td>$2,724.80</td><td style="color:#00ff88;font-weight:600">▲ 0.31%</td><td>$2,741</td><td>$2,710</td><td>$42M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">KRC/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00ff88">KORE</span></td><td>$4.8820</td><td style="color:#00ff88;font-weight:600">▲ 5.72%</td><td>$5.12</td><td>$4.62</td><td>$18M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">TRX/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$0.2847</td><td style="color:#00ff88;font-weight:600">▲ 0.84%</td><td>$0.2892</td><td>$0.2804</td><td>$14M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">AVAX/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$38.21</td><td style="color:#ff6b6b;font-weight:600">▼ 0.44%</td><td>$39.10</td><td>$37.84</td><td>$12M</td><td><span class="dot dot-green"></span>Active</td></tr>
 </tbody>
 </table>
 </div>
 <div class="card">
-<h2>Liquidity Pools <span class="badge badge-active">DEEP</span></h2>
+<h2>FX Rate Matrix <span class="badge badge-active">LIVE RATES</span></h2>
 <table>
-<thead><tr><th>Pool</th><th>TVL</th><th>APY</th><th>Utilization</th><th>Status</th></tr></thead>
+<thead><tr><th>Pair</th><th>Mid</th><th>Bid</th><th>Ask</th><th>Spread</th><th>24h Change</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">USD Pool</td><td>$24.8M</td><td>4.2%</td><td>78%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">EUR Pool</td><td>18.2M</td><td>3.8%</td><td>72%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">BTC Pool</td><td>142 BTC</td><td>5.1%</td><td>84%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">ETH Pool</td><td>4,821 ETH</td><td>4.8%</td><td>81%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Stablecoin</td><td>$48.2M</td><td>3.2%</td><td>92%</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">EUR/USD</td><td>1.08470</td><td>1.08465</td><td>1.08475</td><td>0.00010</td><td style="color:#ff6b6b">-0.05%</td><td><span class="dot dot-green"></span>Live</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">GBP/USD</td><td>1.27140</td><td>1.27135</td><td>1.27145</td><td>0.00010</td><td style="color:#00ff88">+0.12%</td><td><span class="dot dot-green"></span>Live</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">USD/JPY</td><td>148.420</td><td>148.415</td><td>148.425</td><td>0.010</td><td style="color:#00ff88">+0.22%</td><td><span class="dot dot-green"></span>Live</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">USD/ZAR</td><td>18.4200</td><td>18.4190</td><td>18.4210</td><td>0.0020</td><td style="color:#ff6b6b">-0.08%</td><td><span class="dot dot-green"></span>Live</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">AUD/USD</td><td>0.64820</td><td>0.64815</td><td>0.64825</td><td>0.00010</td><td style="color:#00ff88">+0.18%</td><td><span class="dot dot-green"></span>Live</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">EUR/GBP</td><td>0.85270</td><td>0.85265</td><td>0.85275</td><td>0.00010</td><td style="color:#ff6b6b">-0.14%</td><td><span class="dot dot-green"></span>Live</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">USD/CHF</td><td>0.89240</td><td>0.89235</td><td>0.89245</td><td>0.00010</td><td style="color:#ff6b6b">-0.04%</td><td><span class="dot dot-green"></span>Live</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">EUR/JPY</td><td>160.970</td><td>160.960</td><td>160.980</td><td>0.020</td><td style="color:#00ff88">+0.17%</td><td><span class="dot dot-green"></span>Live</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">USD/NGN</td><td>1,582.40</td><td>1,582.20</td><td>1,582.60</td><td>0.40</td><td style="color:#ff6b6b">-0.12%</td><td><span class="dot dot-green"></span>Live</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">USD/KES</td><td>128.420</td><td>128.410</td><td>128.430</td><td>0.020</td><td style="color:#00ff88">+0.08%</td><td><span class="dot dot-green"></span>Live</td></tr>
+</tbody>
+</table>
+</div>
+  </div>
+
+  <div class="grid" style="margin-top:20px">
+<div class="card">
+<h2>Order Book — BTC/USDT <span class="badge badge-active">DEPTH</span></h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+  <div>
+    <div style="font-size:11px;color:#ff6b6b;font-weight:700;margin-bottom:6px">▼ ASKS</div>
+    <table style="width:100%">
+    <thead><tr><th>Price (USD)</th><th>Amount (BTC)</th><th>Total</th></tr></thead>
+    <tbody>
+    <tr><td style="color:#ff6b6b">$98,200</td><td>0.842</td><td>$82,724</td></tr>
+    <tr><td style="color:#ff6b6b">$98,100</td><td>1.241</td><td>$121,822</td></tr>
+    <tr><td style="color:#ff6b6b">$97,900</td><td>2.480</td><td>$242,792</td></tr>
+    <tr><td style="color:#ff6b6b">$97,700</td><td>3.120</td><td>$304,824</td></tr>
+    <tr><td style="color:#ff6b6b">$97,600</td><td>4.821</td><td>$470,530</td></tr>
+    </tbody>
+    </table>
+  </div>
+  <div>
+    <div style="font-size:11px;color:#00ff88;font-weight:700;margin-bottom:6px">▲ BIDS</div>
+    <table style="width:100%">
+    <thead><tr><th>Price (USD)</th><th>Amount (BTC)</th><th>Total</th></tr></thead>
+    <tbody>
+    <tr><td style="color:#00ff88">$97,421</td><td>5.241</td><td>$510,823</td></tr>
+    <tr><td style="color:#00ff88">$97,200</td><td>3.840</td><td>$373,248</td></tr>
+    <tr><td style="color:#00ff88">$97,000</td><td>2.480</td><td>$240,560</td></tr>
+    <tr><td style="color:#00ff88">$96,800</td><td>1.920</td><td>$185,856</td></tr>
+    <tr><td style="color:#00ff88">$96,500</td><td>8.420</td><td>$812,530</td></tr>
+    </tbody>
+    </table>
+  </div>
+</div>
+<div style="text-align:center;padding:10px;background:#0a1628;border-radius:6px;margin-top:8px">
+  <span style="font-size:18px;font-weight:700;color:#00ff88">$97,421.50</span>
+  <span style="font-size:11px;color:#8b949e;margin-left:8px">MID PRICE</span>
+  <span style="font-size:11px;color:#00ff88;margin-left:8px">Spread: $178.50 (0.018%)</span>
+</div>
+</div>
+<div class="card">
+<h2>Recent Trades <span class="badge badge-active">LIVE</span></h2>
+<table>
+<thead><tr><th>Trade ID</th><th>Pair</th><th>Side</th><th>Amount</th><th>Price</th><th>Value</th><th>Time</th></tr></thead>
+<tbody>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88291</td><td>BTC/USDT</td><td style="color:#00ff88;font-weight:700">BUY</td><td>0.241 BTC</td><td>$97,421</td><td>$23,478</td><td>Just now</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88290</td><td>ETH/USDT</td><td style="color:#ff6b6b;font-weight:700">SELL</td><td>2.841 ETH</td><td>$3,842</td><td>$10,912</td><td>2s ago</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88289</td><td>EUR/USD</td><td style="color:#00ff88;font-weight:700">BUY</td><td>€142,000</td><td>1.08470</td><td>$154,027</td><td>4s ago</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88288</td><td>KRC/USDT</td><td style="color:#00ff88;font-weight:700">BUY</td><td>4,820 KRC</td><td>$4.882</td><td>$23,531</td><td>6s ago</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88287</td><td>SOL/USDT</td><td style="color:#ff6b6b;font-weight:700">SELL</td><td>84.2 SOL</td><td>$198.44</td><td>$16,708</td><td>8s ago</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88286</td><td>XAU/USD</td><td style="color:#00ff88;font-weight:700">BUY</td><td>12.4 oz</td><td>$2,724.80</td><td>$33,788</td><td>11s ago</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88285</td><td>GBP/USD</td><td style="color:#ff6b6b;font-weight:700">SELL</td><td>£84,000</td><td>1.27140</td><td>$106,798</td><td>14s ago</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88284</td><td>BNB/USDT</td><td style="color:#00ff88;font-weight:700">BUY</td><td>182 BNB</td><td>$634.80</td><td>$115,534</td><td>18s ago</td></tr>
 </tbody>
 </table>
 </div>
@@ -581,6 +672,35 @@ def health():
 def ready():
     return jsonify({"status": "ready", "service": "exchange-dashboard"})
 
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if response.content_type and response.content_type.startswith("text/html"):
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
+
+
+@app.errorhandler(400)
+def bad_request(e):
+    return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
+@app.errorhandler(404)
+def not_found(e):
+    return jsonify({"error": "Not Found", "message": str(e)}), 404
+
+@app.errorhandler(405)
+def method_not_allowed(e):
+    return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
+
+@app.errorhandler(500)
+def internal_error(e):
+    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)

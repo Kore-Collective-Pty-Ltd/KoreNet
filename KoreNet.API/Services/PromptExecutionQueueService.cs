@@ -2,8 +2,10 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
@@ -21,53 +23,73 @@ namespace KoreNet.API.Services
     {
         private readonly ILogger<PromptExecutionQueueService> _logger;
         private readonly IAuditTrail _auditTrail;
+        private readonly IDistributedCache _cache;
         private readonly ConcurrentQueue<PromptExecutionRequest> _queue = new();
-        private readonly ConcurrentDictionary<string, PromptExecutionResult> _results = new();
+        // retryCounters are transient per-execution — kept in-process only
         private readonly ConcurrentDictionary<string, int> _retryCounters = new();
 
         private const int MaxRetries = 3;
         private const int RetryDelaySeconds = 5;
+        private static readonly DistributedCacheEntryOptions ResultTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) };
+        private static string ResultKey(string id) => $"prompt:result:{id}";
 
         public PromptExecutionQueueService(
             ILogger<PromptExecutionQueueService> logger,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            IDistributedCache cache)
         {
             _logger = logger;
             _auditTrail = auditTrail;
+            _cache = cache;
         }
 
-        public Task<string> EnqueuePromptAsync(PromptExecutionRequest request, CancellationToken ct = default)
+        private async Task<PromptExecutionResult?> GetResultAsync(string executionId, CancellationToken ct = default)
+        {
+            var raw = await _cache.GetStringAsync(ResultKey(executionId), ct);
+            return raw != null ? JsonSerializer.Deserialize<PromptExecutionResult>(raw) : null;
+        }
+
+        private async Task SetResultAsync(PromptExecutionResult result, CancellationToken ct = default)
+        {
+            await _cache.SetStringAsync(ResultKey(result.ExecutionId), JsonSerializer.Serialize(result), ResultTtl, ct);
+        }
+
+        public async Task<string> EnqueuePromptAsync(PromptExecutionRequest request, CancellationToken ct = default)
         {
             request.ExecutionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             request.EnqueuedAt = DateTime.UtcNow;
 
             _queue.Enqueue(request);
-            _results[request.ExecutionId] = new PromptExecutionResult
+            await SetResultAsync(new PromptExecutionResult
             {
                 ExecutionId = request.ExecutionId,
                 Status = "QUEUED",
                 EnqueuedAt = request.EnqueuedAt
-            };
+            }, ct);
 
-            _logger.LogInformation("Enqueued prompt {ExecutionId}, type: {PromptType}", 
+            _logger.LogInformation("Enqueued prompt {ExecutionId}, type: {PromptType}",
                 request.ExecutionId, request.PromptType);
 
-            return Task.FromResult(request.ExecutionId); // Production: sync result wrapped
+            return request.ExecutionId;
         }
 
-        public Task<PromptExecutionResult> GetExecutionResultAsync(string executionId, CancellationToken ct = default)
+        public async Task<PromptExecutionResult> GetExecutionResultAsync(string executionId, CancellationToken ct = default)
         {
-            if (_results.TryGetValue(executionId, out var result))
-            {
-                return Task.FromResult(result); // Production: sync result wrapped
-            }
-
+            var result = await GetResultAsync(executionId, ct);
+            if (result != null) return result;
             throw new KeyNotFoundException($"Execution ID {executionId} not found");
         }
 
-        public Task<List<PromptExecutionResult>> GetQueueStatusAsync(CancellationToken ct = default)
+        public async Task<List<PromptExecutionResult>> GetQueueStatusAsync(CancellationToken ct = default)
         {
-            return Task.FromResult(_results.Values.ToList());
+            var results = new List<PromptExecutionResult>();
+            foreach (var item in _queue)
+            {
+                var r = await GetResultAsync(item.ExecutionId, ct);
+                if (r != null) results.Add(r);
+            }
+            return results;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -99,9 +121,14 @@ namespace KoreNet.API.Services
 
         private async Task ProcessPromptAsync(PromptExecutionRequest request, CancellationToken ct)
         {
-            var result = _results[request.ExecutionId];
+            var result = await GetResultAsync(request.ExecutionId, ct) ?? new PromptExecutionResult
+            {
+                ExecutionId = request.ExecutionId,
+                EnqueuedAt = request.EnqueuedAt
+            };
             result.Status = "PROCESSING";
             result.StartedAt = DateTime.UtcNow;
+            await SetResultAsync(result, ct);
 
             try
             {
@@ -113,6 +140,7 @@ namespace KoreNet.API.Services
                 result.CompletedAt = DateTime.UtcNow;
                 result.AutoCorrectionApplied = output.AutoCorrectionApplied;
                 result.CorrectionDetails = output.CorrectionDetails;
+                await SetResultAsync(result, ct);
 
                 await _auditTrail.LogAsync("PROMPT_EXECUTED", new
                 {
@@ -129,6 +157,11 @@ namespace KoreNet.API.Services
                 result.Status = "FAILED";
                 result.ErrorMessage = ex.Message;
                 result.CompletedAt = DateTime.UtcNow;
+                await SetResultAsync(result, ct);
+            }
+            finally
+            {
+                _retryCounters.TryRemove(request.ExecutionId, out _);
             }
         }
 

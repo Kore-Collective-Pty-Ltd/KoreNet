@@ -9,7 +9,7 @@ Each entity has: sovereign treasury, corresponding, settlement, nostro, vostro,
 operational, posting, suspense, corporate, and personal sub-accounts.
 
 Relationship Manager & Bank Officer: Michael Berkowitz (all accounts)
-Account Opener: Quyen Cong Huynh (1 % stake, no signing power)
+Account Opener: Manuel Portes Medina (1 % stake, no signing power)
 """
 
 # =============================================================================
@@ -55,14 +55,21 @@ BANK_OFFICER = {
 # =============================================================================
 
 ACCOUNT_OPENER = {
-    "name": "Quyen Cong Huynh",
+    "name": "Manuel Portes Medina",
     "role": "account_opener",
     "stake_percentage": 1.0,
     "signing_power": False,
     "account_management": True,
-    "email": "h.quyen@proton.me",
-    "telephone": "+1 4256284600",
-    "nationality": "United States of America",
+    "email": "manuel.portes@proton.me",
+    "telephone": "+1 8095551964",
+    "nationality": "Dominican Republic",
+    "passport_number": "RD7132962",
+    "date_of_birth": "1964-02-19",
+    "place_of_birth": "Ramon Santana, RD",
+    "passport_issued": "2022-09-21",
+    "passport_expiry": "2028-09-21",
+    "issuing_authority": "Santiago",
+    "national_id": "031-0512392-5",
     "permissions": [
         "ACCOUNT_VIEW",
         "ACCOUNT_MANAGEMENT",

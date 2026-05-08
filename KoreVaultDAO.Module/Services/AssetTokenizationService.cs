@@ -6,51 +6,65 @@ using Microsoft.Extensions.Logging;
 
 namespace KoreVaultDAO.Module.Services
 {
+    /// <summary>
+    /// gRPC adapter for AssetTokenizationService.
+    /// Fail-gated: validates all inputs, delegates to domain service, propagates errors as RpcException.
+    /// No in-memory storage. No hardcoded values or inline ID generation.
+    /// </summary>
     public class AssetTokenizationGrpcService : AssetTokenizationService.AssetTokenizationServiceBase
     {
+        private readonly IKoreVaultDAOService _daoService;
         private readonly ILogger<AssetTokenizationGrpcService> _logger;
 
-        public AssetTokenizationGrpcService(ILogger<AssetTokenizationGrpcService> logger)
+        public AssetTokenizationGrpcService(IKoreVaultDAOService daoService, ILogger<AssetTokenizationGrpcService> logger)
         {
-            _logger = logger;
+            _daoService = daoService ?? throw new ArgumentNullException(nameof(daoService));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
         public override async Task<AssetTokenizationResponse> TokenizeAsset(
             AssetTokenizationRequest request,
             ServerCallContext context)
         {
+            if (request is null)
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "Request must not be null."));
+            if (string.IsNullOrWhiteSpace(request.AssetId))
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "AssetId is required."));
+            if (string.IsNullOrWhiteSpace(request.OwnerId))
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "OwnerId is required."));
+
             try
             {
-                var tokenId = $"TOKEN-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-                
                 _logger.LogInformation(
                     "TokenizeAsset called for asset_id={AssetId}, owner_id={OwnerId}",
                     request.AssetId,
                     request.OwnerId);
 
-                var response = new AssetTokenizationResponse
-                {
-                    Status = "completed",
-                    TokenId = tokenId,
-                    Message = "Asset successfully tokenized"
-                };
+                var domainRequest = new TokenizeAssetRequest(
+                    AssetName: request.AssetName,
+                    AssetType: request.AssetType,
+                    TotalSupply: (decimal)request.TotalSupply,
+                    Symbol: request.Symbol
+                );
+
+                var result = await _daoService.TokenizeAssetAsync(request.AssetId, domainRequest);
 
                 _logger.LogInformation(
                     "Asset tokenized successfully: token_id={TokenId}",
-                    tokenId);
-
-                return await Task.FromResult(response);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error tokenizing asset: {Message}", ex.Message);
+                    result.TokenId);
 
                 return new AssetTokenizationResponse
                 {
-                    Status = "failed",
-                    TokenId = string.Empty,
-                    Message = $"Tokenization failed: {ex.Message}"
+                    Status = "completed",
+                    TokenId = result.TokenId,
+                    Message = "Asset successfully tokenized"
                 };
+            }
+            catch (RpcException) { throw; }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "TokenizeAsset failed for asset {AssetId}", request.AssetId);
+                throw new RpcException(new Status(StatusCode.Internal, $"TokenizeAsset failed: {ex.Message}"));
             }
         }
     }

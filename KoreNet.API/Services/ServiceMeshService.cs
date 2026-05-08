@@ -1,10 +1,11 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Caching.Distributed;
 using global::Common.Fabric.Audit;
 using Prometheus;
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Services
@@ -39,22 +40,59 @@ namespace KoreNet.API.Services
         private readonly ILogger<ServiceMeshService> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly INotificationOrchestrationService _notificationService;
-
-        private readonly ConcurrentDictionary<string, ServiceRegistration> _serviceRegistry = new();
-        private readonly ConcurrentDictionary<string, CircuitBreakerState> _circuitBreakers = new();
-        private readonly ConcurrentDictionary<string, List<ServiceCallRecord>> _callHistory = new();
+        private readonly IDistributedCache _cache;
 
         private const int CircuitBreakerThreshold = 5;
         private const int CircuitBreakerTimeoutSeconds = 30;
 
+        private static readonly DistributedCacheEntryOptions ServiceTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) };
+        private static readonly DistributedCacheEntryOptions BreakerTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(2) };
+        private static readonly DistributedCacheEntryOptions HistoryTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30) };
+
+        private static string ServiceKey(string name) => $"mesh:svc:{name}";
+        private static string BreakerKey(string name) => $"mesh:cb:{name}";
+        private static string HistoryKey(string name) => $"mesh:history:{name}";
+        private const string ServiceRegistryKey = "mesh:registry";
+
         public ServiceMeshService(
             ILogger<ServiceMeshService> logger,
             IAuditTrail auditTrail,
-            INotificationOrchestrationService notificationService)
+            INotificationOrchestrationService notificationService,
+            IDistributedCache cache)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _notificationService = notificationService;
+            _cache = cache;
+        }
+
+        private async Task<T?> GetAsync<T>(string key) where T : class
+        {
+            var raw = await _cache.GetStringAsync(key);
+            return raw != null ? JsonSerializer.Deserialize<T>(raw) : null;
+        }
+
+        private async Task SetAsync<T>(string key, T value, DistributedCacheEntryOptions opts)
+            => await _cache.SetStringAsync(key, JsonSerializer.Serialize(value), opts);
+
+        private async Task AddToRegistryAsync(string serviceName)
+        {
+            var raw = await _cache.GetStringAsync(ServiceRegistryKey);
+            var names = raw != null ? JsonSerializer.Deserialize<HashSet<string>>(raw) ?? new() : new HashSet<string>();
+            if (names.Add(serviceName))
+                await _cache.SetStringAsync(ServiceRegistryKey, JsonSerializer.Serialize(names), ServiceTtl);
+        }
+
+        private async Task RemoveFromRegistryAsync(string serviceName)
+        {
+            var raw = await _cache.GetStringAsync(ServiceRegistryKey);
+            if (raw == null) return;
+            var names = JsonSerializer.Deserialize<HashSet<string>>(raw) ?? new();
+            if (names.Remove(serviceName))
+                await _cache.SetStringAsync(ServiceRegistryKey, JsonSerializer.Serialize(names), ServiceTtl);
         }
 
         public async Task RegisterServiceAsync(ServiceRegistration registration)
@@ -64,15 +102,20 @@ namespace KoreNet.API.Services
                 _logger.LogInformation("Registering service: {ServiceName} at {Endpoint}",
                     registration.ServiceName, registration.Endpoint);
 
-                _serviceRegistry.AddOrUpdate(registration.ServiceName, registration, (key, old) => registration);
+                await SetAsync(ServiceKey(registration.ServiceName), registration, ServiceTtl);
+                await AddToRegistryAsync(registration.ServiceName);
 
-                _circuitBreakers.TryAdd(registration.ServiceName, new CircuitBreakerState
+                var existingBreaker = await GetAsync<CircuitBreakerState>(BreakerKey(registration.ServiceName));
+                if (existingBreaker == null)
                 {
-                    ServiceName = registration.ServiceName,
-                    State = "CLOSED",
-                    ConsecutiveFailures = 0,
-                    LastStateChange = DateTime.UtcNow
-                });
+                    await SetAsync(BreakerKey(registration.ServiceName), new CircuitBreakerState
+                    {
+                        ServiceName = registration.ServiceName,
+                        State = "CLOSED",
+                        ConsecutiveFailures = 0,
+                        LastStateChange = DateTime.UtcNow
+                    }, BreakerTtl);
+                }
 
                 await _auditTrail.LogAsync("ServiceMesh:ServiceRegistered", new
                 {
@@ -95,8 +138,9 @@ namespace KoreNet.API.Services
             {
                 _logger.LogInformation("Unregistering service: {ServiceName}", serviceName);
 
-                _serviceRegistry.TryRemove(serviceName, out _);
-                _circuitBreakers.TryRemove(serviceName, out _);
+                await _cache.RemoveAsync(ServiceKey(serviceName));
+                await _cache.RemoveAsync(BreakerKey(serviceName));
+                await RemoveFromRegistryAsync(serviceName);
 
                 await _auditTrail.LogAsync("ServiceMesh:ServiceUnregistered", new
                 {
@@ -116,17 +160,16 @@ namespace KoreNet.API.Services
             {
                 _logger.LogDebug("Discovering service: {ServiceName}", serviceName);
 
-                if (_serviceRegistry.TryGetValue(serviceName, out var registration))
+                var registration = await GetAsync<ServiceRegistration>(ServiceKey(serviceName));
+                if (registration != null)
                 {
                     ServiceDiscoveryRequests.WithLabels(serviceName, "found").Inc();
-
                     await _auditTrail.LogAsync("ServiceMesh:ServiceDiscovered", new
                     {
                         serviceName,
                         endpoint = registration.Endpoint,
                         timestamp = DateTime.UtcNow
                     });
-
                     return registration;
                 }
 
@@ -145,28 +188,20 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (!_circuitBreakers.TryGetValue(serviceName, out var breaker))
-                {
-                    return true;
-                }
+                var breaker = await GetAsync<CircuitBreakerState>(BreakerKey(serviceName));
+                if (breaker == null) return true;
 
                 if (breaker.State == "OPEN")
                 {
                     var timeSinceOpen = DateTime.UtcNow - breaker.LastStateChange;
-
                     if (timeSinceOpen.TotalSeconds >= CircuitBreakerTimeoutSeconds)
                     {
                         breaker.State = "HALF_OPEN";
                         breaker.LastStateChange = DateTime.UtcNow;
+                        await SetAsync(BreakerKey(serviceName), breaker, BreakerTtl);
 
                         _logger.LogInformation("Circuit breaker for {ServiceName} moved to HALF_OPEN", serviceName);
-
-                        await _auditTrail.LogAsync("ServiceMesh:CircuitBreakerHalfOpen", new
-                        {
-                            serviceName,
-                            timestamp = DateTime.UtcNow
-                        });
-
+                        await _auditTrail.LogAsync("ServiceMesh:CircuitBreakerHalfOpen", new { serviceName, timestamp = DateTime.UtcNow });
                         return true;
                     }
 
@@ -187,30 +222,13 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (!_callHistory.ContainsKey(serviceName))
-                {
-                    _callHistory[serviceName] = new List<ServiceCallRecord>();
-                }
+                var history = await GetAsync<List<ServiceCallRecord>>(HistoryKey(serviceName)) ?? new();
+                history.Add(new ServiceCallRecord { ServiceName = serviceName, Success = success, Duration = duration, Timestamp = DateTime.UtcNow });
+                if (history.Count > 100) history = history.Skip(50).ToList();
+                await SetAsync(HistoryKey(serviceName), history, HistoryTtl);
 
-                var record = new ServiceCallRecord
-                {
-                    ServiceName = serviceName,
-                    Success = success,
-                    Duration = duration,
-                    Timestamp = DateTime.UtcNow
-                };
-
-                _callHistory[serviceName].Add(record);
-
-                if (_callHistory[serviceName].Count > 100)
-                {
-                    _callHistory[serviceName] = _callHistory[serviceName].Skip(50).ToList();
-                }
-
-                if (!_circuitBreakers.TryGetValue(serviceName, out var breaker))
-                {
-                    return;
-                }
+                var breaker = await GetAsync<CircuitBreakerState>(BreakerKey(serviceName));
+                if (breaker == null) return;
 
                 if (success)
                 {
@@ -219,42 +237,41 @@ namespace KoreNet.API.Services
                         breaker.State = "CLOSED";
                         breaker.ConsecutiveFailures = 0;
                         breaker.LastStateChange = DateTime.UtcNow;
+                        await SetAsync(BreakerKey(serviceName), breaker, BreakerTtl);
 
                         _logger.LogInformation("Circuit breaker for {ServiceName} CLOSED after successful call", serviceName);
-
-                        await _auditTrail.LogAsync("ServiceMesh:CircuitBreakerClosed", new
-                        {
-                            serviceName,
-                            timestamp = DateTime.UtcNow
-                        });
+                        await _auditTrail.LogAsync("ServiceMesh:CircuitBreakerClosed", new { serviceName, timestamp = DateTime.UtcNow });
                     }
                     else if (breaker.State == "CLOSED")
                     {
                         breaker.ConsecutiveFailures = 0;
+                        await SetAsync(BreakerKey(serviceName), breaker, BreakerTtl);
                     }
                 }
                 else
                 {
                     breaker.ConsecutiveFailures++;
-
                     if (breaker.ConsecutiveFailures >= CircuitBreakerThreshold)
                     {
                         breaker.State = "OPEN";
                         breaker.LastStateChange = DateTime.UtcNow;
+                        await SetAsync(BreakerKey(serviceName), breaker, BreakerTtl);
 
                         CircuitBreakerTrips.WithLabels(serviceName).Inc();
-
                         _logger.LogError("Circuit breaker OPENED for {ServiceName} after {Failures} consecutive failures",
                             serviceName, breaker.ConsecutiveFailures);
 
                         await _notificationService.NotifyCircuitBreakerTrippedAsync(serviceName, breaker.ConsecutiveFailures);
-
                         await _auditTrail.LogAsync("ServiceMesh:CircuitBreakerOpened", new
                         {
                             serviceName,
                             consecutiveFailures = breaker.ConsecutiveFailures,
                             timestamp = DateTime.UtcNow
                         });
+                    }
+                    else
+                    {
+                        await SetAsync(BreakerKey(serviceName), breaker, BreakerTtl);
                     }
                 }
 
@@ -268,34 +285,34 @@ namespace KoreNet.API.Services
 
         public async Task<List<ServiceHealth>> GetServiceHealthStatusesAsync()
         {
-            var healthStatuses = new List<ServiceHealth>();
+            var raw = await _cache.GetStringAsync(ServiceRegistryKey);
+            if (raw == null) return new List<ServiceHealth>();
 
-            foreach (var (serviceName, registration) in _serviceRegistry)
+            var names = JsonSerializer.Deserialize<HashSet<string>>(raw) ?? new();
+            var tasks = names.Select(async name =>
             {
-                var recentCalls = _callHistory.GetValueOrDefault(serviceName, new List<ServiceCallRecord>())
-                    .TakeLast(20)
-                    .ToList();
+                var reg = await GetAsync<ServiceRegistration>(ServiceKey(name));
+                var breaker = await GetAsync<CircuitBreakerState>(BreakerKey(name));
 
-                var successRate = recentCalls.Any() ? (double)recentCalls.Count(c => c.Success) / recentCalls.Count : 1.0;
-                var avgDuration = recentCalls.Any() ? TimeSpan.FromMilliseconds(recentCalls.Average(c => c.Duration.TotalMilliseconds)) : TimeSpan.Zero;
+                var isAvailable = reg != null;
+                var cbState = breaker?.State ?? "UNKNOWN";
+                var isHealthy = isAvailable && cbState == "CLOSED";
 
-                var circuitBreakerState = _circuitBreakers.TryGetValue(serviceName, out var breaker) ? breaker.State : "UNKNOWN";
-
-                var health = new ServiceHealth
+                return new ServiceHealth
                 {
-                    ServiceName = serviceName,
-                    Endpoint = registration.Endpoint,
-                    IsHealthy = successRate > 0.7 && circuitBreakerState != "OPEN",
-                    SuccessRate = successRate,
-                    AverageResponseTime = avgDuration,
-                    CircuitBreakerState = circuitBreakerState,
+                    ServiceName = name,
+                    IsHealthy = isHealthy,
+                    Status = isHealthy ? "HEALTHY" : (cbState == "OPEN" ? "CIRCUIT_OPEN" : "UNAVAILABLE"),
+                    Endpoint = reg?.Endpoint ?? string.Empty,
+                    Version = reg?.Version ?? string.Empty,
+                    CircuitBreakerState = cbState,
+                    ConsecutiveFailures = breaker?.ConsecutiveFailures ?? 0,
                     LastChecked = DateTime.UtcNow
                 };
+            });
 
-                healthStatuses.Add(health);
-            }
-
-            return await Task.FromResult(healthStatuses);
+            var results = await Task.WhenAll(tasks);
+            return results.OrderBy(h => h.IsHealthy).ThenBy(h => h.ServiceName).ToList();
         }
     }
 
@@ -328,10 +345,13 @@ namespace KoreNet.API.Services
     {
         public string ServiceName { get; set; }
         public string Endpoint { get; set; }
+        public string Version { get; set; }
         public bool IsHealthy { get; set; }
+        public string Status { get; set; }
         public double SuccessRate { get; set; }
         public TimeSpan AverageResponseTime { get; set; }
         public string CircuitBreakerState { get; set; }
+        public int ConsecutiveFailures { get; set; }
         public DateTime LastChecked { get; set; }
     }
 }

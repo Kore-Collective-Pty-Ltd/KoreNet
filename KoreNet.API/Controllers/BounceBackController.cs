@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -10,6 +9,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -89,11 +89,19 @@ namespace KoreNet.API.Controllers
     public sealed class BounceBackController : ControllerBase
     {
         private readonly ILogger<BounceBackController> _logger;
+        private readonly IDistributedCache _cache;
         private readonly byte[]? _lickKey;
 
-        public BounceBackController(ILogger<BounceBackController> logger, IConfiguration cfg)
+        private static readonly DistributedCacheEntryOptions AuditTtlOptions =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(7) };
+
+        private static readonly JsonSerializerOptions _jsonOpts =
+            new() { PropertyNameCaseInsensitive = true };
+
+        public BounceBackController(ILogger<BounceBackController> logger, IConfiguration cfg, IDistributedCache cache)
         {
             _logger = logger;
+            _cache = cache;
             var k = cfg["LICK:HMAC_KEY"]
                  ?? cfg["LICK_HMAC_KEY"]
                  ?? cfg["KORE_LICK_HMAC_KEY"]
@@ -104,26 +112,20 @@ namespace KoreNet.API.Controllers
         }
 
         // ---------------------------------------------------------------
-        // Audit registry — in-memory, thread-safe. Keyed by UETR so an
-        // auditor can retrieve every hand-off for a given return leg.
+        // Audit registry — distributed-cache-backed, keyed by UETR.
         // ---------------------------------------------------------------
 
-        private sealed record HandOffRecord(
+        private sealed record HandOffCacheRecord(
             string HandOff,
             string Path,
             string? Uetr,
             string? KoreId,
-            DateTimeOffset ReceivedAt,
+            string ReceivedAt,
             string Status,
-            object RequestDigest
+            string DigestJson
         );
 
-        private static readonly ConcurrentDictionary<string, List<HandOffRecord>> _auditByUetr =
-            new(StringComparer.OrdinalIgnoreCase);
-
-        private static readonly object _auditLock = new();
-
-        private static void Persist(
+        private async Task PersistAsync(
             string handOff,
             string path,
             string? uetr,
@@ -131,21 +133,33 @@ namespace KoreNet.API.Controllers
             string status,
             object requestDigest)
         {
-            var record = new HandOffRecord(
+            var record = new HandOffCacheRecord(
                 handOff,
                 path,
                 uetr,
                 koreId,
-                DateTimeOffset.UtcNow,
+                DateTimeOffset.UtcNow.ToString("o"),
                 status,
-                requestDigest);
+                JsonSerializer.Serialize(requestDigest));
 
-            var key = uetr ?? "__no-uetr__";
-            lock (_auditLock)
-            {
-                var list = _auditByUetr.GetOrAdd(key, _ => new List<HandOffRecord>());
-                list.Add(record);
-            }
+            var key = $"bounceback:audit:{(uetr ?? "__no-uetr__")}";
+            var existing = await _cache.GetStringAsync(key);
+            var list = existing == null
+                ? new List<HandOffCacheRecord>()
+                : JsonSerializer.Deserialize<List<HandOffCacheRecord>>(existing, _jsonOpts) ?? new List<HandOffCacheRecord>();
+            list.Add(record);
+            await _cache.SetStringAsync(key, JsonSerializer.Serialize(list), AuditTtlOptions);
+        }
+
+        private void Persist(
+            string handOff,
+            string path,
+            string? uetr,
+            string? koreId,
+            string status,
+            object requestDigest)
+        {
+            _ = PersistAsync(handOff, path, uetr, koreId, status, requestDigest);
         }
 
         // ---------------------------------------------------------------
@@ -573,30 +587,32 @@ namespace KoreNet.API.Controllers
         // ===============================================================
 
         [HttpGet("/api/v1/bounce-back/audit/{uetr}")]
-        public IActionResult GetAudit(string uetr)
+        public async Task<IActionResult> GetAudit(string uetr)
         {
-            lock (_auditLock)
+            var key = $"bounceback:audit:{uetr}";
+            var json = await _cache.GetStringAsync(key);
+            if (json == null)
+                return NotFound(new { error = "no_audit_records", uetr });
+
+            var list = JsonSerializer.Deserialize<List<HandOffCacheRecord>>(json, _jsonOpts) ?? new List<HandOffCacheRecord>();
+            if (list.Count == 0)
+                return NotFound(new { error = "no_audit_records", uetr });
+
+            return Ok(new
             {
-                if (!_auditByUetr.TryGetValue(uetr, out var list) || list.Count == 0)
+                uetr,
+                count = list.Count,
+                handOffs = list.Select(r => new
                 {
-                    return NotFound(new { error = "no_audit_records", uetr });
-                }
-                return Ok(new
-                {
-                    uetr,
-                    count = list.Count,
-                    handOffs = list.Select(r => new
-                    {
-                        handOff = r.HandOff,
-                        path = r.Path,
-                        uetr = r.Uetr,
-                        koreId = r.KoreId,
-                        receivedAt = r.ReceivedAt.ToString("o"),
-                        status = r.Status,
-                        digest = r.RequestDigest,
-                    }).ToList(),
-                });
-            }
+                    handOff = r.HandOff,
+                    path = r.Path,
+                    uetr = r.Uetr,
+                    koreId = r.KoreId,
+                    receivedAt = r.ReceivedAt,
+                    status = r.Status,
+                    digest = JsonSerializer.Deserialize<JsonElement>(r.DigestJson),
+                }).ToList(),
+            });
         }
     }
 }

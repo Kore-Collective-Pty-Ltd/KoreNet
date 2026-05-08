@@ -1,5 +1,5 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS base
-LABEL version="7.7.10"
+LABEL version="77.7.9"
 WORKDIR /app
 EXPOSE 80
 EXPOSE 443
@@ -34,9 +34,9 @@ COPY . .
 RUN find . -name "packages.lock.json" -delete
 
 # Restore all projects (ignore lock files to ensure clean restore)
-RUN dotnet restore "KoreNet.API/KoreNet.API.csproj" -p:RestorePackagesWithLockFile=false
+RUN dotnet restore "KoreNet.API/KoreNet.API.csproj" -p:RestorePackagesWithLockFile=false -p:NuGetAuditMode=direct
 
-# Build Common.Fabric and Fabric.Data first (required dependencies)
+# Pre-build foundational libraries so their DLLs are available when KoreNet.API builds
 WORKDIR "/src/Common.Fabric"
 RUN dotnet build "Common.Fabric.csproj" -c Release -p:RestorePackagesWithLockFile=false -p:TreatWarningsAsErrors=false
 

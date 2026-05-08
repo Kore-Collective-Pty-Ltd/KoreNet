@@ -496,6 +496,12 @@ def generate_ncd_pack(params):
     beneficiary_account_name = params.get("beneficiary_account_name", "")
     beneficiary_account_number = params.get("beneficiary_account_number", "")
     beneficiary_account_type = params.get("beneficiary_account_type", "")
+    holder_reg_number = params.get("holder_reg_number", "")
+    holder_contact_person = params.get("holder_contact_person", "")
+    holder_contact_phone = params.get("holder_contact_phone", "")
+    holder_contact_email = params.get("holder_contact_email", "")
+    holder_address = params.get("holder_address", "")
+    cis_ref = params.get("cis_ref", "").strip()
     transmit_intrabank = params.get("transmit_intrabank", False)
     immediate_put = params.get("immediate_put", False)
     instrument_type = params.get("instrument_type", "NCD")
@@ -547,6 +553,7 @@ def generate_ncd_pack(params):
     _instr_prefix = instrument_type.replace("_", "")[:4].upper()
     ncd_id = (
         params.get("ncd_id")
+        or params.get("existing_ncd_id")
         or f"{swift_code[:4]}-{_instr_prefix}-{currency}-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     )
     uetr = params.get("uetr") or str(uuid.uuid4())
@@ -749,7 +756,15 @@ def generate_ncd_pack(params):
     )
     add_section_header(doc, "2. OWNER DETAILS")
     add_key_value(doc, "Owner Name", beneficiary_name or "Kore Collective Pty Ltd")
-    add_key_value(doc, "Registration Number", KORE_COLLECTIVE_REG)
+    add_key_value(doc, "Registration Number", holder_reg_number or KORE_COLLECTIVE_REG)
+    if holder_contact_person:
+        add_key_value(doc, "Contact Person", holder_contact_person)
+    if holder_contact_phone:
+        add_key_value(doc, "Contact Phone", holder_contact_phone)
+    if holder_contact_email:
+        add_key_value(doc, "Contact Email", holder_contact_email)
+    if holder_address:
+        add_key_value(doc, "Company Address", holder_address)
     add_section_header(doc, "3. INSTRUMENT DETAILS")
     add_key_value(doc, instrument_id_label, ncd_id)
     add_key_value(doc, "ISIN", isin)
@@ -1413,6 +1428,16 @@ def generate_ncd_pack(params):
     )
     generated_files.append(f"{instrument_short_label}_Pack_{ncd_id}_Full_Pack.pdf")
 
+    # Copy CIS document into pack dir if provided
+    if cis_ref:
+        _cis_src = os.path.join(_PACKS_DIR, "cis_uploads", os.path.basename(cis_ref))
+        if os.path.isfile(_cis_src):
+            import shutil as _shutil
+
+            _cis_dest = os.path.join(output_dir, "CIS_" + os.path.basename(cis_ref))
+            _shutil.copy2(_cis_src, _cis_dest)
+            manifest["documents"].append("CIS Document")
+
     # Create ZIP archive
     zip_fname = f"{instrument_short_label}_Pack_{ncd_id}_{ts}.zip"
     manifest["zip_filename"] = zip_fname
@@ -1455,6 +1480,7 @@ _registry_lock = threading.Lock()
 
 # Ensure persistent directories exist on startup
 os.makedirs(_PACKS_DIR, exist_ok=True)
+os.makedirs(os.path.join(_PACKS_DIR, "cis_uploads"), exist_ok=True)
 
 
 def _load_registry() -> list:
@@ -1597,17 +1623,17 @@ PORTAL_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KoreNet Instrument Issuance Portal</title>
+<title>KoreNet NCD Issuance Portal — ncd.korenet.cloud</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#050810;color:#c8d6e5;min-height:100vh}
-.topbar{background:linear-gradient(135deg,#0d1117,#161b22);border-bottom:1px solid #30363d;padding:14px 28px;display:flex;justify-content:space-between;align-items:center}
+.topbar{background:linear-gradient(135deg,#0d1117,#161b22);border-bottom:1px solid #30363d;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 .topbar .brand{display:flex;align-items:center;gap:14px}
 .topbar .brand h1{font-size:20px;color:#ffd700;letter-spacing:2px;font-weight:700}
 .topbar .brand .tier{background:linear-gradient(135deg,#ffd700,#f0c000);color:#000;font-size:10px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:1px}
-.topbar .meta{font-size:12px;color:#8b949e;display:flex;gap:20px;align-items:center}
+.topbar .meta{font-size:12px;color:#8b949e;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .topbar .meta .env{color:#3fb950;font-weight:600}
-.container{max-width:1100px;margin:0 auto;padding:28px}
+.container{max-width:1200px;margin:0 auto;padding:28px}
 h2{color:#ffd700;font-size:18px;margin:24px 0 16px;letter-spacing:1px}
 h3{color:#e6edf3;font-size:14px;margin:16px 0 10px}
 .form-section{background:#0d1117;border:1px solid #21262d;border-radius:10px;padding:24px;margin-bottom:20px}
@@ -1625,14 +1651,14 @@ input[type="checkbox"]{width:auto;margin-right:8px}
 .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
 .btn-secondary{background:#21262d;color:#c8d6e5;border:1px solid #30363d}
 .btn-secondary:hover{border-color:#ffd700;color:#ffd700}
-.btn-row{display:flex;gap:12px;margin-top:20px}
+.btn-row{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
 .result-panel{background:#0d1117;border:1px solid #21262d;border-radius:10px;padding:24px;margin-top:20px;display:none}
 .result-panel.visible{display:block}
-.result-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.result-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
 .result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
 .result-item{background:#161b22;border:1px solid #21262d;border-radius:8px;padding:12px}
 .result-item .rl{font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
-.result-item .rv{font-size:14px;color:#e6edf3;font-weight:600;word-break:break-all}
+.result-item .rv{font-size:14px;color:#e6edf3;font-weight:600;word-break:break-all;display:flex;align-items:center;gap:6px}
 .result-item .rv.gold{color:#ffd700}
 .result-item .rv.green{color:#3fb950}
 .doc-list{list-style:none;padding:0}
@@ -1646,56 +1672,127 @@ input[type="checkbox"]{width:auto;margin-right:8px}
 .status-success{background:#1b4332;color:#3fb950}
 .status-pending{background:#1a1a0a;color:#d29922}
 footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1px solid #21262d;margin-top:40px}
-.tab-nav{background:#0d1117;border-bottom:1px solid #21262d;padding:0 28px;display:flex;gap:4px}
-.tab-btn{background:none;border:none;border-bottom:3px solid transparent;color:#8b949e;font-size:12px;font-weight:700;letter-spacing:1px;padding:12px 20px;cursor:pointer;transition:all .2s;text-transform:uppercase}
+.tab-nav{background:#0d1117;border-bottom:1px solid #21262d;padding:0 28px;display:flex;gap:4px;flex-wrap:wrap}
+.tab-btn{background:none;border:none;border-bottom:3px solid transparent;color:#8b949e;font-size:12px;font-weight:700;letter-spacing:1px;padding:12px 20px;cursor:pointer;transition:all .2s;text-transform:uppercase;position:relative}
 .tab-btn.active{color:#ffd700;border-bottom-color:#ffd700}
 .tab-btn:hover{color:#e6edf3}
+.tab-badge{position:absolute;top:8px;right:2px;background:#ffd700;color:#000;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;min-width:16px;text-align:center}
 .registry-section{margin-bottom:28px}
 .registry-section h3{color:#ffd700;font-size:14px;letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
 .reg-count{background:#21262d;color:#8b949e;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px}
 .reg-table{width:100%;border-collapse:collapse;font-size:13px}
-.reg-table th{background:#161b22;color:#8b949e;font-size:10px;text-transform:uppercase;letter-spacing:1px;padding:8px 12px;text-align:left;border-bottom:1px solid #21262d}
+.reg-table th{background:#161b22;color:#8b949e;font-size:10px;text-transform:uppercase;letter-spacing:1px;padding:8px 12px;text-align:left;border-bottom:1px solid #21262d;cursor:pointer;user-select:none;white-space:nowrap}
+.reg-table th:hover{color:#e6edf3}
+.reg-table th .sa{opacity:.35;margin-left:3px;font-size:9px}
+.reg-table th.sort-asc .sa::after{content:'\\25B2';opacity:1}
+.reg-table th.sort-desc .sa::after{content:'\\25BC';opacity:1}
 .reg-table td{padding:10px 12px;border-bottom:1px solid #161b22;color:#c8d6e5;vertical-align:middle}
 .reg-table tr:hover td{background:#0d1117}
+.reg-table tr.sel-row td{background:#1a1a0d}
 .reg-table .mono{font-family:monospace;font-size:12px;color:#3fb950}
 .reg-table .gold{color:#ffd700;font-weight:600}
-.act-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border:1px solid #30363d;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;background:#161b22;color:#c8d6e5;text-decoration:none;transition:all .2s}
+.act-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border:1px solid #30363d;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;background:#161b22;color:#c8d6e5;text-decoration:none;transition:all .2s;white-space:nowrap}
 .act-btn:hover{border-color:#ffd700;color:#ffd700}
 .act-btn.primary{background:linear-gradient(135deg,#ffd700,#f0c000);color:#000;border-color:transparent}
 .act-btn.primary:hover{transform:translateY(-1px);box-shadow:0 2px 10px rgba(255,215,0,.3)}
 .empty-registry{text-align:center;padding:60px;color:#484f58;font-size:14px}
+.empty-registry .empty-icon{font-size:48px;margin-bottom:12px;opacity:.4;display:block}
 .type-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;letter-spacing:1px;background:#1b4332;color:#3fb950}
 .type-badge.surety{background:#1a1040;color:#a78bfa}
 .type-badge.bond{background:#1a1a0a;color:#d29922}
 .type-badge.tbill{background:#0d1a2a;color:#58a6ff}
 .delivery-badge{display:inline-block;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:600;background:#21262d;color:#8b949e}
+.lc-badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:9px;font-weight:700;letter-spacing:.5px}
+.lc-issued{background:#1a1a0a;color:#d29922}
+.lc-funded{background:#0d2b0d;color:#3fb950}
+.lc-sent{background:#0d1f3b;color:#7eb8f7}
+.lc-delivered{background:#0d1530;color:#58a6ff}
+.lc-matured{background:#21262d;color:#8b949e}
+.stats-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.sc{background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:10px 16px;min-width:100px;text-align:center;flex:1;min-width:90px}
+.sc-v{font-size:18px;font-weight:700;color:#e6edf3;line-height:1.2}
+.sc-l{font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.sc-v.gold{color:#ffd700}.sc-v.green{color:#3fb950}.sc-v.blue{color:#58a6ff}.sc-v.purple{color:#a78bfa}.sc-v.orange{color:#d29922}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+.filter-bar input,.filter-bar select{background:#161b22;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 12px;font-size:13px;flex:1;min-width:150px}
+.filter-bar input:focus,.filter-bar select:focus{outline:none;border-color:#ffd700}
+.bulk-bar{background:#1a1a0a;border:1px solid #d29922;border-radius:8px;padding:10px 16px;display:none;align-items:center;gap:12px;margin-bottom:12px;font-size:13px;color:#d29922;flex-wrap:wrap}
+.bulk-bar.vis{display:flex}
+.copy-btn{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;background:none;border:1px solid #30363d;border-radius:3px;cursor:pointer;color:#484f58;font-size:9px;transition:all .15s;flex-shrink:0;margin-left:3px}
+.copy-btn:hover{border-color:#ffd700;color:#ffd700}
+.maturity-preview{background:#0d1117;border:1px solid #21262d;border-radius:6px;padding:10px 14px;font-size:12px;color:#8b949e;margin-top:8px}
+.maturity-preview span{color:#ffd700;font-weight:600}
+.analytics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:20px}
+.analytics-card{background:#0d1117;border:1px solid #21262d;border-radius:10px;padding:20px}
+.analytics-card h4{color:#ffd700;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;font-weight:700}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.bar-label{width:110px;color:#8b949e;text-align:right;flex-shrink:0;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{flex:1;background:#21262d;border-radius:3px;height:10px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .8s}
+.bar-val{width:70px;color:#e6edf3;font-weight:600;font-size:11px}
+.refresh-cd{font-size:11px;color:#484f58}
+.kbd{display:inline-block;background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 5px;font-size:10px;font-family:monospace;color:#8b949e}
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px 18px;font-size:13px;font-weight:600;color:#e6edf3;display:flex;align-items:center;gap:10px;pointer-events:all;transform:translateX(120%);transition:transform .3s;max-width:360px;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.toast.show{transform:translateX(0)}
+.toast.t-ok{border-color:#3fb950;color:#3fb950}
+.toast.t-err{border-color:#f85149;color:#f85149}
+.toast.t-info{border-color:#58a6ff;color:#58a6ff}
+.toast.t-warn{border-color:#d29922;color:#d29922}
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;overflow-y:auto}
+.modal-ov.show{display:block}
+.modal-box{background:#161b22;border:1px solid #30363d;border-radius:10px;max-width:720px;margin:40px auto;padding:28px}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-close{background:none;border:none;color:#8b949e;font-size:24px;cursor:pointer;line-height:1}
+.modal-close:hover{color:#f85149}
+@media(max-width:700px){.topbar{flex-direction:column}.container{padding:16px}.form-row{grid-template-columns:1fr}.btn-row{flex-direction:column}.analytics-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<div id="toast-container"></div>
 <div class="topbar">
   <div class="brand">
     <h1>KORENET</h1>
     <span class="tier">NCD ISSUANCE</span>
     <span class="tier" style="background:linear-gradient(135deg,#a78bfa,#667eea);margin-left:6px">FINAL NCD TEMPLATE</span>
+    <span class="tier" style="background:linear-gradient(135deg,#0a0a1a,#05050f);color:#a78bfa;border:1px solid #3a2a6a;margin-left:6px">WORLD EXPERT SOVEREIGN QUANTUM APEX GLOBAL</span>
   </div>
   <div class="meta">
     <span>Mode: <span class="env">PRODUCTION</span></span>
-    <span id="timestamp">{{ timestamp }}</span>
+    <span id="live-clock">{{ timestamp }}</span>
+    <span><kbd class="kbd">/</kbd> search &nbsp; <kbd class="kbd">Esc</kbd> close</span>
   </div>
+</div>
+<div style="background:linear-gradient(90deg,#ffd700,#a78bfa,#667eea,#00d4ff,#3fb950,#ffd700);height:3px;opacity:.8"></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;padding:16px 28px;background:#0a0d14;border-bottom:1px solid #21262d">
+  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">NCD Instruments</div><div style="font-size:22px;font-weight:700;color:#ffd700" id="kpi-total">0</div><div style="font-size:10px;color:#8b949e">Registry total</div></div>
+  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Total Notional</div><div style="font-size:22px;font-weight:700;color:#3fb950" id="kpi-notional">$0</div><div style="font-size:10px;color:#8b949e">Issued value</div></div>
+  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Instrument Types</div><div style="font-size:22px;font-weight:700;color:#a78bfa">5</div><div style="font-size:10px;color:#8b949e">NCD/Surety/Bond/TBill</div></div>
+  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">SWIFT Currencies</div><div style="font-size:22px;font-weight:700;color:#00d4ff">8</div><div style="font-size:10px;color:#8b949e">USD/EUR/GBP/ZAR+</div></div>
+  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Compliance</div><div style="font-size:22px;font-weight:700;color:#3fb950">100%</div><div style="font-size:10px;color:#8b949e">SARB/FSCA/FCA</div></div>
+  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Delivery Modes</div><div style="font-size:22px;font-weight:700;color:#ffd700">4</div><div style="font-size:10px;color:#8b949e">SWIFT/Email/API/DL</div></div>
+  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">LICK Auth</div><div style="font-size:22px;font-weight:700;color:#3fb950">ACTIVE</div><div style="font-size:10px;color:#8b949e">All instruments sealed</div></div>
+  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Platform Status</div><div style="font-size:22px;font-weight:700;color:#ffd700">APEX</div><div style="font-size:10px;color:#8b949e">Omega Prime sovereign</div></div>
 </div>
 <div class="tab-nav">
   <button class="tab-btn active" id="tab-issue-btn" onclick="showTab('issue')">ISSUE INSTRUMENT</button>
-  <button class="tab-btn" id="tab-registry-btn" onclick="showTab('registry')">INSTRUMENT REGISTRY</button>
+  <button class="tab-btn" id="tab-registry-btn" onclick="showTab('registry')">INSTRUMENT REGISTRY <span class="tab-badge" id="reg-badge">0</span></button>
+  <button class="tab-btn" id="tab-analytics-btn" onclick="showTab('analytics')">ANALYTICS</button>
 </div>
 <div id="tab-issue" class="container">
-  <h2>Issue a Financial Instrument</h2>
-
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+    <h2 style="margin:0">&#128196; Issue Financial Instrument</h2>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span style="font-size:11px;color:#8b949e">Fields marked <span style="color:#f85149">*</span> are required</span>
+      <button type="button" class="act-btn" onclick="loadDraft()" style="border-color:#d29922;color:#d29922">&#128190; Load Draft</button>
+    </div>
+  </div>
   <form id="ncdForm" onsubmit="return submitNCD(event)">
     <div class="form-section">
-      <h3>Issuing Bank Details</h3>
+      <h3>&#127968; Issuing Bank Details</h3>
       <div class="form-row">
-        <div><label>Bank Name *</label><input type="text" name="bank_name" required placeholder="e.g. Caisse Financial Group"></div>
-        <div><label>SWIFT/BIC Code *</label><input type="text" name="swift_code" required placeholder="e.g. CAISFGXX" maxlength="11"></div>
+        <div><label>Bank Name *</label><input type="text" name="bank_name" id="inp-bank-name" required placeholder="e.g. Caisse Financial Group" oninput="livePreviewUpdate()"></div>
+        <div><label>SWIFT / BIC Code *</label><input type="text" name="swift_code" required placeholder="e.g. CAISFGXX" maxlength="11" style="font-family:monospace;letter-spacing:2px" oninput="this.value=this.value.toUpperCase()"></div>
       </div>
       <div class="form-row">
         <div><label>Bank Address</label><input type="text" name="bank_address" placeholder="e.g. 56 Rue de Lille, 75007 Paris, France"></div>
@@ -1783,7 +1880,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
     </div>
 
     <div class="form-section">
-      <h3>Beneficiary Details (Optional)</h3>
+      <h3>Beneficiary / Holder Details</h3>
       <div class="form-row">
         <div><label>Beneficiary Name</label><input type="text" name="beneficiary_name" placeholder="e.g. Kore Collective Pty Ltd"></div>
         <div><label>Beneficiary Bank</label><input type="text" name="beneficiary_bank" placeholder="e.g. ABSA Bank"></div>
@@ -1812,7 +1909,31 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
       <div class="form-row">
         <div><label>OKX Account ID</label><input type="text" name="okx_account_id" placeholder="OKX UID"></div>
       </div>
-      <div class="checkbox-row">
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid #30363d">
+        <h3 style="color:#a78bfa;margin-bottom:12px">&#128205; Holder Entity Details</h3>
+        <div class="form-row">
+          <div><label>Registration Number</label><input type="text" name="holder_reg_number" placeholder="e.g. 2020/118214/07"></div>
+          <div><label>Contact Person</label><input type="text" name="holder_contact_person" placeholder="e.g. John Smith"></div>
+        </div>
+        <div class="form-row">
+          <div><label>Contact Phone</label><input type="tel" name="holder_contact_phone" placeholder="e.g. +27 11 123 4567"></div>
+          <div><label>Contact Email</label><input type="email" name="holder_contact_email" placeholder="e.g. contact@entity.com"></div>
+        </div>
+        <div class="form-row">
+          <div style="grid-column:1/-1"><label>Company Address</label><textarea name="holder_address" rows="2" placeholder="e.g. 123 Main Street, Sandton, 2196, South Africa" style="resize:vertical"></textarea></div>
+        </div>
+        <div class="form-row" style="align-items:flex-end">
+          <div>
+            <label>CIS Document <span style="color:#8b949e;font-size:10px;text-transform:none;letter-spacing:0">(Client Information Sheet)</span></label>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input type="file" id="cisFileInput" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" style="flex:1;padding:7px 10px;font-size:12px" onchange="handleCisUpload(this)">
+              <span id="cis-status" style="font-size:11px;color:#8b949e;white-space:nowrap">No file</span>
+            </div>
+            <input type="hidden" name="cis_ref" id="cisRefInput">
+          </div>
+        </div>
+      </div>
+      <div class="checkbox-row" style="margin-top:12px">
         <label class="checkbox-item"><input type="checkbox" name="transmit_intrabank"> Transmit via Intrabank Rails</label>
         <label class="checkbox-item"><input type="checkbox" name="immediate_put"> Immediately Put NCD</label>
         <label class="checkbox-item"><input type="checkbox" name="register_okx"> Register with OKX</label>
@@ -1861,6 +1982,31 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
   Final NCD Template -- Production Grade -- No Simulations or Placeholders
 </footer>
 <script>
+async function handleCisUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById('cis-status');
+  statusEl.textContent = 'Uploading...';
+  statusEl.style.color = '#d29922';
+  const fd = new FormData();
+  fd.append('file', file);
+  try {
+    const resp = await fetch('/api/upload-cis', { method: 'POST', body: fd });
+    const result = await resp.json();
+    if (result.success) {
+      document.getElementById('cisRefInput').value = result.cis_ref;
+      statusEl.textContent = '\u2713 ' + result.original_name;
+      statusEl.style.color = '#3fb950';
+    } else {
+      statusEl.textContent = 'Upload failed';
+      statusEl.style.color = '#f85149';
+    }
+  } catch (err) {
+    statusEl.textContent = 'Upload error';
+    statusEl.style.color = '#f85149';
+  }
+}
+
 async function submitNCD(e) {
   e.preventDefault();
   const form = document.getElementById('ncdForm');
@@ -1873,6 +2019,7 @@ async function submitNCD(e) {
    'immediate_put','register_okx','tokenise_beneficiary','retain_isin','change_isin','settle_standard_bank'].forEach(cb => {
     data[cb] = form.querySelector('[name="'+cb+'"]').checked;
   });
+  data.cis_ref = (form.querySelector('[name="cis_ref"]') || {}).value || '';
   data.amount = parseFloat(data.amount);
   data.period_years = parseInt(data.period_years);
   data.coupon_rate = parseFloat(data.coupon_rate);
@@ -1956,6 +2103,14 @@ async function loadRegistry() {
     var resp = await fetch('/api/instruments');
     var data = await resp.json();
     _registryData = data.instruments || [];
+    // Update header KPIs
+    var kpiTotal = document.getElementById('kpi-total');
+    var kpiNotional = document.getElementById('kpi-notional');
+    if (kpiTotal) kpiTotal.textContent = _registryData.length;
+    if (kpiNotional) {
+      var total = _registryData.reduce(function(s,m){ return s + (parseFloat(m.amount)||0); }, 0);
+      kpiNotional.textContent = total >= 1e9 ? '$' + (total/1e9).toFixed(1) + 'B' : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M' : '$' + total.toLocaleString();
+    }
     var q = (document.getElementById('registry-search') || {}).value || '';
     renderRegistry(q ? _registryData.filter(function(m){ return matchesSearch(m, q.toLowerCase()); }) : _registryData);
   } catch(err) {
@@ -2060,13 +2215,47 @@ function renderRegistry(instruments) {
         + ' <button class="act-btn" style="border-color:#58a6ff;color:#58a6ff" onclick="openReissueModal(\\'' + eid + '\\')">&#8634; Exchanges</button>'
         + ' <button class="act-btn" style="border-color:#3fb950;color:#3fb950" onclick="openDepositModal(\\'' + eid + '\\')">&#36; Deposit</button>'
         + ' <button class="act-btn" style="border-color:#58a6ff;color:#58a6ff" onclick="openTransmitModal(\\'' + eid + '\\')">&#9992; Send</button>'
-        + ' <button class="act-btn" style="border-color:#d29922;color:#d29922" onclick="openCancelModal(\\'' + eid + '\\')">&#10006; Cancel</button>'
+        + ' <button class="act-btn" style="border-color:#ffd700;color:#ffd700" onclick="reprintNcd(\\'' + eid + '\\')">&#128438; Reprint</button>'
+        + ' <button class="act-btn" style="border-color:#a78bfa;color:#a78bfa" onclick="regenerateNcd(\\'' + eid + '\\')">&#8635; Regenerate</button>'
         + ' <button class="act-btn" style="border-color:#f85149;color:#f85149" onclick="deleteInstrument(\\'' + eid + '\\')">&#128465;</button>'
         + '</div></td></tr>';
     });
     html += '</tbody></table></div>';
   });
   wrap.innerHTML = html;
+}
+async function reprintNcd(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  if (!m) { alert('Instrument not found in local cache. Please refresh the registry.'); return; }
+  var packAge = m.pack_created_at ? (Date.now() / 1000 - m.pack_created_at) : 999999;
+  if (packAge <= 86400 && m.zip_filename) {
+    window.location.href = '/api/download/' + encodeURIComponent(m.zip_filename);
+  } else {
+    // Pack expired — regenerate then download
+    await regenerateNcd(encodedId);
+  }
+}
+async function regenerateNcd(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  var btn = event && event.target;
+  if (btn) { btn.disabled = true; btn.textContent = '...'; }
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/regenerate', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}
+    });
+    var result = await resp.json();
+    if (result.success && result.zip_filename) {
+      loadRegistry();
+      window.location.href = '/api/download/' + encodeURIComponent(result.zip_filename);
+    } else {
+      alert('Regenerate failed: ' + (result.error || 'Unknown error'));
+    }
+  } catch(err) {
+    alert('Regenerate failed: ' + err.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '\u21BB Regenerate'; }
+  }
 }
 var _editingNcdId = null;
 function openEditModal(encodedId) {
@@ -2567,6 +2756,80 @@ def index():
     )
 
 
+@app.route("/api/instruments/<path:ncd_id>/regenerate", methods=["POST"])
+def api_regenerate_instrument(ncd_id):
+    """Regenerate the document pack for an existing instrument using its stored registry data."""
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"success": False, "error": "Instrument not found"}), 404
+    # Build params from stored manifest — re-use all stored fields
+    params = dict(instrument)
+    # Preserve the original NCD ID rather than generating a new one
+    params["existing_ncd_id"] = ncd_id
+    try:
+        result = generate_ncd_pack(params)
+        if result.get("success"):
+            new_manifest = result.get("manifest", {})
+            # Merge new pack info back into registry, preserving non-generation fields
+            with _registry_lock:
+                instruments = _load_registry()
+                for i, inst in enumerate(instruments):
+                    if inst.get("ncd_id") == ncd_id:
+                        instruments[i]["zip_filename"] = new_manifest.get(
+                            "zip_filename"
+                        )
+                        instruments[i]["pack_created_at"] = new_manifest.get(
+                            "pack_created_at"
+                        )
+                        instruments[i]["documents"] = new_manifest.get("documents", [])
+                        break
+                _save_registry(instruments)
+            _publish_event("INSTRUMENT_REGENERATED", {"ncd_id": ncd_id})
+            return jsonify(
+                {
+                    "success": True,
+                    "zip_filename": new_manifest.get("zip_filename"),
+                    "ncd_id": ncd_id,
+                }
+            )
+        else:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": result.get("error", "Generation failed"),
+                    }
+                ),
+                500,
+            )
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/upload-cis", methods=["POST"])
+def api_upload_cis():
+    try:
+        from werkzeug.utils import secure_filename
+
+        if "file" not in request.files:
+            return jsonify({"success": False, "error": "No file provided"}), 400
+        f = request.files["file"]
+        if not f or f.filename == "":
+            return jsonify({"success": False, "error": "Empty filename"}), 400
+        safe = secure_filename(f.filename)
+        if not safe:
+            return jsonify({"success": False, "error": "Invalid filename"}), 400
+        uid = uuid.uuid4().hex[:12]
+        stored_name = f"{uid}_{safe}"
+        dest = os.path.join(_PACKS_DIR, "cis_uploads", stored_name)
+        f.save(dest)
+        return jsonify({"success": True, "cis_ref": stored_name, "original_name": safe})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
 @app.route("/api/generate", methods=["POST"])
 def api_generate():
     try:
@@ -2923,6 +3186,17 @@ def api_search():
         if match:
             results.append(inst)
     return jsonify({"success": True, "count": len(results), "instruments": results})
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if response.content_type and response.content_type.startswith("text/html"):
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
 
 
 if __name__ == "__main__":

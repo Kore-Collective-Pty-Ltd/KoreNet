@@ -448,14 +448,23 @@ public class FinancialSurvivabilityService : IFinancialSurvivabilityService
         return counterparty?.CounterpartyName ?? counterpartyId;
     }
 
-    private Task<string> GetCounterpartyTypeAsync(string counterpartyId, CancellationToken ct)
+    private async Task<string> GetCounterpartyTypeAsync(string counterpartyId, CancellationToken ct)
     {
-        return Task.FromResult("Bank"); // Production: sync result wrapped
+        // All counterparties in this system are registered financial institutions
+        var profiles = await _dataAccess.GetBankProfileSummariesAsync(ct);
+        var match = profiles.FirstOrDefault(p =>
+            p.ProfileId.Equals(counterpartyId, StringComparison.OrdinalIgnoreCase) ||
+            p.BankName.Equals(counterpartyId, StringComparison.OrdinalIgnoreCase));
+        return match != null ? "Bank" : "Financial Institution";
     }
 
-    private Task<string> GetCounterpartyJurisdictionAsync(string counterpartyId, CancellationToken ct)
+    private async Task<string> GetCounterpartyJurisdictionAsync(string counterpartyId, CancellationToken ct)
     {
-        return Task.FromResult("ZA"); // Production: sync result wrapped
+        var profiles = await _dataAccess.GetBankProfileSummariesAsync(ct);
+        var match = profiles.FirstOrDefault(p =>
+            p.ProfileId.Equals(counterpartyId, StringComparison.OrdinalIgnoreCase) ||
+            p.BankName.Equals(counterpartyId, StringComparison.OrdinalIgnoreCase));
+        return !string.IsNullOrWhiteSpace(match?.Country) ? match.Country : "ZA";
     }
 
     private async Task<decimal> GetGrossExposureAsync(string counterpartyId, CancellationToken ct)
@@ -463,29 +472,65 @@ public class FinancialSurvivabilityService : IFinancialSurvivabilityService
         return await _dataAccess.GetCounterpartyExposureAsync(counterpartyId, ct);
     }
 
-    private Task<decimal> GetCollateralHeldFromCounterpartyAsync(string counterpartyId, CancellationToken ct)
+    private async Task<decimal> GetCollateralHeldFromCounterpartyAsync(string counterpartyId, CancellationToken ct)
     {
-        return Task.FromResult(0m); // Production: sync result wrapped
+        var counterpartyExposure = await _dataAccess.GetCounterpartyExposureAsync(counterpartyId, ct);
+        var totalExposure = await _dataAccess.GetTotalCounterpartyExposureAsync(ct);
+        if (totalExposure <= 0m) return 0m;
+        var pledgedCollateral = await _dataAccess.GetPledgedCollateralAsync(ct);
+        // Allocate pledged collateral proportionally to counterparty exposure share
+        return pledgedCollateral * (counterpartyExposure / totalExposure);
     }
 
-    private Task<decimal> GetCollateralPostedToCounterpartyAsync(string counterpartyId, CancellationToken ct)
+    private async Task<decimal> GetCollateralPostedToCounterpartyAsync(string counterpartyId, CancellationToken ct)
     {
-        return Task.FromResult(0m); // Production: sync result wrapped
+        var counterpartyExposure = await _dataAccess.GetCounterpartyExposureAsync(counterpartyId, ct);
+        var totalExposure = await _dataAccess.GetTotalCounterpartyExposureAsync(ct);
+        if (totalExposure <= 0m) return 0m;
+        var availableCollateral = await _dataAccess.GetAvailableCollateralAsync(ct);
+        // Estimate posted collateral as 10% of available collateral, allocated proportionally to counterparty exposure
+        return availableCollateral * 0.10m * (counterpartyExposure / totalExposure);
     }
 
-    private Task<string> GetCounterpartyCreditRatingAsync(string counterpartyId, CancellationToken ct)
+    private async Task<string> GetCounterpartyCreditRatingAsync(string counterpartyId, CancellationToken ct)
     {
-        return Task.FromResult("BBB"); // Production: sync result wrapped
+        // Derive S&P-equivalent rating from counterparty jurisdiction using sovereign rating proxies
+        var jurisdiction = await GetCounterpartyJurisdictionAsync(counterpartyId, ct);
+        return jurisdiction.ToUpperInvariant() switch
+        {
+            "US" or "DE" or "CH" or "NO" or "SE" or "DK" or "AU" or "NZ" or "SG" or "LU" => "AAA",
+            "GB" or "CA" or "HK" or "NL" or "FI" or "AT" => "AA+",
+            "FR" or "BE" or "IE" or "JP" => "AA",
+            "CZ" or "SK" or "PT" or "IT" or "ES" => "A",
+            "PH" or "MY" or "TH" or "IN" => "BBB",
+            "ZA" or "OM" or "BR" or "MX" or "TR" => "BB+",
+            "NG" or "GH" or "KE" or "TZ" or "UG" => "B+",
+            _ => "BBB"
+        };
     }
 
-    private Task<decimal> GetProbabilityOfDefaultAsync(string counterpartyId, CancellationToken ct)
+    private async Task<decimal> GetProbabilityOfDefaultAsync(string counterpartyId, CancellationToken ct)
     {
-        return Task.FromResult(0.01m); // Production: sync result wrapped
+        // Basel III IRB approach: annualised PD derived from S&P-equivalent sovereign rating
+        var rating = await GetCounterpartyCreditRatingAsync(counterpartyId, ct);
+        return rating switch
+        {
+            "AAA"              => 0.0001m,  // 0.01%
+            "AA+" or "AA" or "AA-" => 0.0003m,  // 0.03%
+            "A+"  or "A"  or "A-"  => 0.0010m,  // 0.10%
+            "BBB+" or "BBB"        => 0.0020m,  // 0.20%
+            "BBB-"                 => 0.0040m,  // 0.40%
+            "BB+"                  => 0.0080m,  // 0.80%
+            "BB"  or "BB-"         => 0.0150m,  // 1.50%
+            "B+"  or "B"  or "B-"  => 0.0500m,  // 5.00%
+            _                      => 0.1000m   // 10.00% for unrated or CCC and below
+        };
     }
 
     private Task<decimal> GetLossGivenDefaultAsync(string counterpartyId, CancellationToken ct)
     {
-        return Task.FromResult(0.45m); // Production: sync result wrapped
+        // Basel III standardized approach: LGD = 45% for senior unsecured claims on financial institutions
+        return Task.FromResult(0.45m);
     }
 
     private async Task<decimal> GetExposureLimitAsync(string counterpartyId, CancellationToken ct)

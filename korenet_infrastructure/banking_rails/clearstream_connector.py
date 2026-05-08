@@ -136,6 +136,7 @@ class ClearstreamConnector(BankingRailConnector):
             "Content-Type": "application/x-www-form-urlencoded",
             "X-Sovereign-Version": VERSION,
         }
+        try:
             from urllib.parse import urlencode
             resp = requests.post(url, data=urlencode(form_data), headers=headers, timeout=timeout)
             try:

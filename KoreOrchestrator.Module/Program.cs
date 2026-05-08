@@ -300,6 +300,12 @@ app.UseSwaggerUI(options =>
 });
 
 app.UseCors("AllowAll");
+// Enable request body buffering early so action filters (e.g. ValidateLickSignatureAttribute) can read the body.
+app.Use(async (context, next) =>
+{
+    context.Request.EnableBuffering();
+    await next(context);
+});
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

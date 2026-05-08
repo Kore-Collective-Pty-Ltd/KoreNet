@@ -74,6 +74,10 @@ tr:hover td{background:rgba(255,255,255,.02)}
 .badge-red{background:rgba(239,68,68,.15);color:#f87171}
 .badge-purple{background:rgba(139,92,246,.15);color:#a78bfa}
 .badge-gray{background:rgba(100,116,139,.2);color:#94a3b8}
+.tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:500;background:rgba(100,116,139,.2);color:#94a3b8;font-family:monospace}
+.tag-sm{font-size:9px;padding:1px 5px}
+.link-nav{color:var(--accent2,#60a5fa);cursor:pointer;font-weight:500;text-decoration:underline;text-underline-offset:2px;background:none;border:none;padding:0;font-size:inherit;font-family:inherit}
+.link-nav:hover{opacity:.8}
 
 /* ── Forms ── */
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -157,6 +161,106 @@ textarea{resize:vertical;min-height:70px}
 .mt-12{margin-top:12px}.mb-12{margin-bottom:12px}
 .w-full{width:100%}
 .tag{display:inline-flex;align-items:center;background:var(--tag);color:var(--accent2);font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;margin:1px}
+
+/* ── Toggle switch ── */
+.toggle-wrap{display:flex;align-items:center;gap:8px}
+.toggle{position:relative;width:36px;height:20px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle .slider{position:absolute;cursor:pointer;inset:0;background:var(--border);border-radius:20px;transition:.2s}
+.toggle .slider:before{content:'';position:absolute;height:14px;width:14px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
+.toggle input:checked + .slider{background:var(--accent3)}
+.toggle input:checked + .slider:before{transform:translateX(16px)}
+
+/* ── Action btn group ── */
+.btn-group{display:flex;gap:4px}
+.btn-icon{background:var(--card2);border:1px solid var(--border);color:var(--muted);width:28px;height:28px;border-radius:5px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .15s}
+.btn-icon:hover{background:var(--hover);color:var(--text)}
+.btn-icon.btn-primary{background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.3);color:var(--accent)}
+.btn-icon.btn-primary:hover{background:rgba(245,158,11,.25)}
+.btn-icon.btn-danger{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.25);color:#f87171}
+.btn-icon.btn-danger:hover{background:rgba(239,68,68,.2)}
+.btn-icon.btn-info{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.25);color:#60a5fa}
+.btn-icon.btn-info:hover{background:rgba(59,130,246,.2)}
+.btn-icon.btn-green{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.25);color:#34d399}
+.btn-icon.btn-green:hover{background:rgba(16,185,129,.2)}
+
+/* ── Stats bar ── */
+.stats-bar{display:flex;gap:12px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px}
+.stat-chip{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 16px;display:flex;flex-direction:column;gap:3px;min-width:120px}
+.stat-chip .sc-val{font-size:20px;font-weight:700;color:var(--heading)}
+.stat-chip .sc-lbl{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+
+/* ── Quantum / Sovereign / Omega styles ── */
+.quantum-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:700;letter-spacing:.8px;border:1px solid;text-transform:uppercase}
+.qb-gold{background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.4);color:#f59e0b}
+.qb-sovereign{background:rgba(139,92,246,.15);border-color:rgba(139,92,246,.4);color:#a78bfa}
+.qb-green{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35);color:#34d399}
+.qb-red{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.35);color:#f87171}
+.qb-blue{background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.35);color:#60a5fa}
+.qb-omega{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.6);color:#f59e0b;animation:qbPulse 2.5s ease-in-out infinite}
+@keyframes qbPulse{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.0)}50%{box-shadow:0 0 8px 2px rgba(245,158,11,.25)}}
+.sovereign-strip{background:linear-gradient(135deg,rgba(139,92,246,.08),rgba(245,158,11,.04));border:1px solid rgba(139,92,246,.2);border-radius:8px;padding:10px 16px;display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.sovereign-strip .ss-icon{font-size:18px;color:#a78bfa;flex-shrink:0}
+.sovereign-strip .ss-label{font-size:11px;color:#a78bfa;font-weight:700;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+.sovereign-strip .ss-val{font-size:12px;color:var(--muted)}
+/* ── Card face visual ── */
+.card-faces-wrap{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:20px}
+.card-face{width:288px;height:162px;background:linear-gradient(135deg,#1a2236 0%,#0d1526 60%,#1e2d42 100%);border:1px solid var(--border);border-radius:16px;padding:16px 20px;font-family:'Courier New',monospace;position:relative;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s;flex-shrink:0}
+.card-face:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,.6);border-color:var(--accent)}
+.card-face::before{content:'';position:absolute;right:-40px;top:-50px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.07),transparent 70%)}
+.card-face.cf-blocked{filter:grayscale(.5);opacity:.7}
+.cf-network{position:absolute;top:14px;right:16px;font-size:11px;font-weight:900;letter-spacing:2px}
+.cf-network.cf-visa{color:#1a56db;font-style:italic;font-size:20px}
+.cf-network.cf-mc{color:#eb001b;font-size:16px}
+.cf-network.cf-korenet{color:var(--accent)}
+.cf-network.cf-amex{color:#007ec1}
+.cf-chip{width:36px;height:26px;background:linear-gradient(135deg,#c8a84b,#f0d060,#a07030);border-radius:5px;margin-top:4px;margin-bottom:12px;position:relative}
+.cf-chip::after{content:'';position:absolute;inset:3px;border:1px solid rgba(0,0,0,.15);border-radius:3px}
+.cf-num{font-size:14px;letter-spacing:3px;color:#e2e8f0;margin-bottom:10px}
+.cf-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.cf-field .cf-lbl{font-size:7px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.cf-field .cf-val{font-size:11px;color:#e2e8f0;font-weight:600}
+.cf-type-badge{position:absolute;bottom:14px;right:14px;font-size:8px;font-weight:700;color:var(--accent);letter-spacing:1.5px;background:rgba(245,158,11,.12);padding:2px 6px;border-radius:5px;border:1px solid rgba(245,158,11,.2)}
+.cf-blocked-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(239,68,68,.06);border-radius:16px}
+.cf-blocked-overlay span{font-size:13px;font-weight:900;color:#f87171;letter-spacing:5px;border:2px solid rgba(239,68,68,.35);padding:3px 10px;border-radius:6px}
+/* ── Crypto portfolio ── */
+.crypto-portfolio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:18px}
+.crypto-asset-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;align-items:center;gap:12px;transition:border-color .15s}
+.crypto-asset-card:hover{border-color:var(--accent2)}
+.ca-icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0;border:1px solid var(--border);background:var(--card2);color:var(--accent)}
+.ca-name{font-weight:700;font-size:13px;color:var(--heading)}
+.ca-sym{font-size:10px;color:var(--muted)}
+.ca-right{margin-left:auto;text-align:right}
+.ca-count{font-size:15px;font-weight:700;color:var(--heading)}
+.ca-vol{font-size:11px;color:var(--muted)}
+.net-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:8px;font-size:10px;font-weight:700}
+.np-eth{background:rgba(98,126,234,.15);color:#8899e8}
+.np-btc{background:rgba(247,147,26,.15);color:#f7931a}
+.np-sol{background:rgba(0,255,163,.1);color:#00ffa3}
+.np-kore{background:rgba(245,158,11,.15);color:#f59e0b}
+.np-bnb{background:rgba(240,185,11,.15);color:#f0b90b}
+.np-poly{background:rgba(130,71,229,.15);color:#8247e5}
+.np-default{background:rgba(100,116,139,.15);color:#94a3b8}
+/* ── Vault tiles ── */
+.vault-tiles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:20px}
+.vault-tile{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;position:relative;overflow:hidden;transition:all .2s;cursor:pointer}
+.vault-tile:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.vault-tile::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.vault-tile.vt-fiat::before{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.vault-tile.vt-crypto::before{background:linear-gradient(90deg,#f0b90b,#f7931a)}
+.vault-tile.vt-locked{opacity:.75}
+.vault-tile.vt-locked::before{background:linear-gradient(90deg,#64748b,#94a3b8)}
+.vault-tile.vt-tokenised{box-shadow:inset 0 0 0 1px rgba(139,92,246,.2)}
+.vault-tile.vt-tokenised::before{background:linear-gradient(90deg,#a78bfa,#7c3aed)}
+.vt-id{font-size:10px;color:var(--muted);font-family:monospace;margin-bottom:3px}
+.vt-name{font-size:13px;font-weight:700;color:var(--heading);margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vt-bal{font-size:22px;font-weight:700;color:var(--accent);line-height:1.1}
+.vt-ccy{font-size:11px;color:var(--muted);margin-bottom:8px}
+.vt-badges{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.vt-actions{display:flex;gap:5px;border-top:1px solid var(--border);padding-top:9px}
+/* ── Export button ── */
+.export-btn{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:#34d399;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;display:flex;align-items:center;gap:5px;transition:background .15s}
+.export-btn:hover{background:rgba(16,185,129,.2)}
 </style>
 </head>
 <body>
@@ -181,12 +285,23 @@ textarea{resize:vertical;min-height:70px}
 
     <div class="nav-section">Banking</div>
     <div class="nav-item" data-page="banks"><i class="fa-solid fa-building-columns"></i>Banks</div>
+    <div class="nav-item" data-page="bank-accounts"><i class="fa-solid fa-landmark-dome"></i>Bank Accounts</div>
+    <div class="nav-item" data-page="treasuries"><i class="fa-solid fa-coins"></i>Treasuries</div>
     <div class="nav-item" data-page="institutions"><i class="fa-solid fa-landmark"></i>Institutions</div>
     <div class="nav-item" data-page="corridors"><i class="fa-solid fa-route"></i>Corridors</div>
+    <div class="nav-item" data-page="rails"><i class="fa-solid fa-train-subway"></i>Rails</div>
+    <div class="nav-item" data-page="toggles"><i class="fa-solid fa-sliders"></i>Toggles</div>
+
+    <div class="nav-section">Instruments</div>
+    <div class="nav-item" data-page="instruments"><i class="fa-solid fa-file-invoice-dollar"></i>Instruments</div>
+    <div class="nav-item" data-page="vaults"><i class="fa-solid fa-vault"></i>Vaults</div>
+    <div class="nav-item" data-page="wallets"><i class="fa-solid fa-wallet"></i>Wallets</div>
+    <div class="nav-item" data-page="cards"><i class="fa-solid fa-credit-card"></i>Cards</div>
+    <div class="nav-item" data-page="overdrafts"><i class="fa-solid fa-arrow-trend-down"></i>Overdrafts</div>
 
     <div class="nav-section">Transactions</div>
-    <div class="nav-item" data-page="instruments"><i class="fa-solid fa-file-invoice-dollar"></i>Instruments</div>
     <div class="nav-item" data-page="payments"><i class="fa-solid fa-money-bill-transfer"></i>Payments</div>
+    <div class="nav-item" data-page="crypto"><i class="fa-brands fa-bitcoin"></i>Crypto</div>
 
     <div class="nav-section">Sales</div>
     <div class="nav-item" data-page="pipeline"><i class="fa-solid fa-filter"></i>Pipeline</div>
@@ -195,10 +310,15 @@ textarea{resize:vertical;min-height:70px}
     <div class="nav-section">Finance</div>
     <div class="nav-item" data-page="essl"><i class="fa-solid fa-shield-halved"></i>ESSL</div>
     <div class="nav-item" data-page="liquidity"><i class="fa-solid fa-droplet"></i>Liquidity</div>
+    <div class="nav-item" data-page="nostros"><i class="fa-solid fa-arrow-right-to-bracket"></i>Nostros</div>
+    <div class="nav-item" data-page="vostros"><i class="fa-solid fa-arrow-right-from-bracket"></i>Vostros</div>
 
     <div class="nav-section">Microsoft 365</div>
     <div class="nav-item" data-page="users"><i class="fa-solid fa-user-tie"></i>Users</div>
     <div class="nav-item" data-page="m365"><i class="fa-brands fa-microsoft"></i>M365 Suite</div>
+    <div class="nav-section">Sovereign Stack</div>
+    <div class="nav-item" data-page="audit"><i class="fa-solid fa-cubes-stacked"></i>Quantum Audit</div>
+    <div class="nav-item" data-page="orchestration"><i class="fa-solid fa-sitemap"></i>KoreNet Sync</div>
   </nav>
 </div>
 
@@ -255,9 +375,12 @@ function refreshPage() { renderPage(currentPage); }
 function openNew() {
   const fns = {
     contacts: newContact, beneficiaries: newBeneficiary, accounts: newAccount,
-    banks: newBank, institutions: newInstitution, corridors: newCorridor,
-    instruments: newInstrument, payments: newPayment,
+    banks: newBank, 'bank-accounts': newBankAccount, treasuries: newTreasury,
+    institutions: newInstitution, corridors: newCorridor, rails: newRail, toggles: newToggle,
+    instruments: newInstrument, vaults: newVault, wallets: newWallet, cards: newCard, overdrafts: newOverdraft,
+    payments: newPayment, crypto: newCryptoTx,
     pipeline: newDeal, revenue: newRevenue, essl: newEssl, liquidity: newLiquidity,
+    orchestration: syncImport,
   };
   if (fns[currentPage]) fns[currentPage]();
   else toast('No new form for this section', 'info');
@@ -330,16 +453,29 @@ async function renderPage(page) {
       case 'beneficiaries': await renderBeneficiaries(); break;
       case 'accounts': await renderAccounts(); break;
       case 'banks': await renderBanks(); break;
+      case 'bank-accounts': await renderBankAccounts(); break;
+      case 'treasuries': await renderTreasuries(); break;
       case 'institutions': await renderInstitutions(); break;
       case 'corridors': await renderCorridors(); break;
+      case 'rails': await renderRails(); break;
+      case 'toggles': await renderToggles(); break;
       case 'instruments': await renderInstruments(); break;
+      case 'vaults': await renderVaults(); break;
+      case 'wallets': await renderWallets(); break;
+      case 'cards': await renderCards(); break;
+      case 'overdrafts': await renderOverdrafts(); break;
       case 'payments': await renderPayments(); break;
+      case 'crypto': await renderCrypto(); break;
       case 'pipeline': await renderPipeline(); break;
       case 'revenue': await renderRevenue(); break;
       case 'essl': await renderEssl(); break;
       case 'liquidity': await renderLiquidity(); break;
+      case 'nostros': await renderNostros(); break;
+      case 'vostros': await renderVostros(); break;
       case 'users': await renderUsers(); break;
       case 'm365': await renderM365(); break;
+      case 'audit': await renderAudit(); break;
+      case 'orchestration': await renderOrchestration(); break;
     }
   } catch(e) {
     c.innerHTML = `<div class="empty"><i class="fa-solid fa-triangle-exclamation"></i><p>${e.message}</p></div>`;
@@ -348,7 +484,25 @@ async function renderPage(page) {
 
 // ═══════════════════════ DASHBOARD ═══════════════════════
 async function renderDashboard() {
-  const d = await api('/dashboard');
+  const [d, nostroData, vostroData, vaultData, payData] = await Promise.all([
+    api('/dashboard'), api('/nostros?limit=500'), api('/vostros?limit=500'),
+    api('/vaults?limit=500'), api('/payments?limit=8')
+  ]);
+  const nostros    = nostroData.nostros || [];
+  const vostros    = vostroData.vostros || [];
+  const vaults     = vaultData.vaults  || [];
+  const recentPays = payData.payments  || [];
+  /* global treasury by currency */
+  const nostroByCcy = {}, vostroByCcy = {};
+  nostros.forEach(n => { nostroByCcy[n.currency] = (nostroByCcy[n.currency]||0) + (parseFloat(n.balance)||0); });
+  vostros.forEach(vv => { vostroByCcy[vv.currency] = (vostroByCcy[vv.currency]||0) + (parseFloat(vv.balance)||0); });
+  const allCcys = [...new Set([...Object.keys(nostroByCcy),...Object.keys(vostroByCcy)])].filter(Boolean).sort();
+  /* vault sovereign stats */
+  const fiatVaults      = vaults.filter(v => v.vault_type==='VAULT_FIAT');
+  const cryptoVaults    = vaults.filter(v => v.vault_type==='VAULT_CRYPTO');
+  const pairedVaults    = vaults.filter(v => v.paired_vault_id);
+  const tokenisedVaults = vaults.filter(v => v.is_tokenised);
+  const totalVaultBal   = vaults.reduce((a,v) => a + (parseFloat(v.balance)||0), 0);
   const c = document.getElementById('content');
   c.innerHTML = `
   <div class="kpi-grid">
@@ -356,19 +510,83 @@ async function renderDashboard() {
     ${kpi('Beneficiaries', d.beneficiaries??0, 'fa-users', 'badge-blue')}
     ${kpi('Accounts', d.accounts??0, 'fa-wallet', 'badge-green')}
     ${kpi('Banks', d.banks??0, 'fa-building-columns', 'badge-purple')}
-    ${kpi('Institutions', d.institutions??0, 'fa-landmark', 'badge-yellow')}
-    ${kpi('Corridors', d.corridors??0, 'fa-route', 'badge-blue')}
     ${kpi('Instruments', d.instruments??0, 'fa-file-invoice-dollar', 'badge-green')}
+    ${kpi('Vaults', vaults.length, 'fa-vault', 'badge-purple')}
+    ${kpi('Wallets', d.wallets??0, 'fa-wallet', 'badge-blue')}
     ${kpi('Payments', d.payments??0, 'fa-money-bill-transfer', 'badge-yellow')}
+    ${kpi('Crypto Txns', d.crypto_txns??0, 'fa-bitcoin-sign', 'badge-purple')}
+    ${kpi('ESSL Records', d.essl_records??0, 'fa-shield-halved', 'badge-blue')}
+    ${kpi('Nostro Accts', nostros.length, 'fa-arrow-right-to-bracket', 'badge-green')}
+    ${kpi('Vostro Accts', vostros.length, 'fa-arrow-right-from-bracket', 'badge-blue')}
+    ${kpi('Liquidity Pos.', d.liquidity_positions??0, 'fa-droplet', 'badge-yellow')}
     ${kpi('Pipeline Deals', d.pipeline_deals??0, 'fa-filter', 'badge-purple')}
     ${kpi('Revenue Records', d.revenue_records??0, 'fa-chart-line', 'badge-green')}
-    ${kpi('ESSL Records', d.essl_records??0, 'fa-shield-halved', 'badge-blue')}
-    ${kpi('Liquidity Positions', d.liquidity_positions??0, 'fa-droplet', 'badge-yellow')}
     ${kpi('Users', d.users??0, 'fa-user-tie', 'badge-purple')}
   </div>
+
+  <!-- Global Treasury + Vaults + Recent Payments -->
+  <div class="section-grid" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:16px">
+    <div class="card">
+      <div class="card-header">
+        <h3><i class="fa-solid fa-earth-africa text-accent"></i>&nbsp; Global Treasury</h3>
+        <button class="topbar-btn" onclick="navTo('nostros')" style="font-size:11px;padding:4px 10px">Nostros</button>
+      </div>
+      <div class="card-body" style="padding:0">
+        <table>
+          <thead><tr><th>CCY</th><th>Nostro</th><th>Vostro</th><th>Net</th></tr></thead>
+          <tbody>
+            ${allCcys.length ? allCcys.map(cc => {
+              const nb = nostroByCcy[cc]||0, vb = vostroByCcy[cc]||0;
+              return '<tr><td><span class="badge badge-blue">'+cc+'</span></td><td class="text-accent">'+fmtNum(nb)+'</td><td>'+fmtNum(vb)+'</td><td><strong '+(nb-vb>=0?'class="text-accent"':'style="color:var(--danger)"')+'>'+fmtNum(nb-vb)+'</strong></td></tr>';
+            }).join('') : '<tr><td colspan="4" class="text-muted" style="text-align:center;padding:16px">No nostro/vostro accounts</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h3><i class="fa-solid fa-vault text-accent"></i>&nbsp; Sovereign Vaults</h3>
+        <button class="topbar-btn" onclick="navTo('vaults')" style="font-size:11px;padding:4px 10px">View all</button>
+      </div>
+      <div class="card-body" style="padding:0">
+        <table>
+          <thead><tr><th>Vault</th><th>CCY</th><th>Balance</th></tr></thead>
+          <tbody>
+            ${vaults.length ? vaults.slice(0,5).map(v =>
+              '<tr><td style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span class="badge '+(v.vault_type==='VAULT_CRYPTO'?'badge-yellow':'badge-blue')+'" style="font-size:9px;margin-right:4px">'+(v.vault_type==='VAULT_CRYPTO'?'C':'F')+'</span>'+esc(v.name||'')+'</td><td>'+v.currency+'</td><td><strong>'+fmtNum(v.balance)+'</strong></td></tr>'
+            ).join('') : '<tr><td colspan="3" class="text-muted" style="text-align:center;padding:16px">No vaults</td></tr>'}
+          </tbody>
+        </table>
+        <div style="padding:6px 12px;font-size:10px;color:var(--muted);border-top:1px solid var(--border);display:flex;gap:10px">
+          <span>Fiat: <strong style="color:var(--text)">${fiatVaults.length}</strong></span>
+          <span>Crypto: <strong style="color:var(--text)">${cryptoVaults.length}</strong></span>
+          <span>Paired: <strong style="color:var(--accent3)">${pairedVaults.length}</strong></span>
+          <span>Tokenised: <strong style="color:var(--accent)">${tokenisedVaults.length}</strong></span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h3><i class="fa-solid fa-clock-rotate-left text-accent"></i>&nbsp; Recent Payments</h3>
+        <button class="topbar-btn" onclick="navTo('payments')" style="font-size:11px;padding:4px 10px">View all</button>
+      </div>
+      <div class="card-body" style="padding:0">
+        ${recentPays.length
+          ? '<div>'+recentPays.map(p =>
+              '<div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--border);font-size:12px"><span class="badge '+statusBadge((p.status||'').toLowerCase())+'" style="font-size:9px;min-width:52px;text-align:center">'+p.status+'</span><div style="flex:1;overflow:hidden"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(p.beneficiary_name||p.payment_ref||'—')+'</div><div style="color:var(--muted);font-size:10px">'+fmtDate(p.value_date)+'</div></div><strong style="color:var(--accent);white-space:nowrap">'+p.currency+' '+fmtNum(p.amount)+'</strong></div>'
+            ).join('')+'</div>'
+          : '<div class="empty" style="padding:20px"><p>No payments yet</p></div>'}
+      </div>
+    </div>
+  </div>
+
+  <!-- System Status + Quick Actions -->
   <div class="section-grid">
     <div class="card">
-      <div class="card-header"><h3><i class="fa-solid fa-circle-check text-accent"></i>&nbsp; System Status</h3></div>
+      <div class="card-header">
+        <h3><i class="fa-solid fa-circle-check text-accent"></i>&nbsp; System Status</h3>
+        <button class="topbar-btn" onclick="navTo('orchestration')" style="font-size:11px;padding:4px 10px"><i class="fa-solid fa-sitemap"></i> Sync</button>
+      </div>
       <div class="card-body">
         <div style="display:flex;flex-direction:column;gap:10px">
           ${statusRow('PostgreSQL', 'korenet_crm', 'green')}
@@ -376,6 +594,9 @@ async function renderDashboard() {
           ${statusRow('M365 Graph', 'Configured', 'yellow')}
           ${statusRow('Ingress', 'crm.korenet.cloud', 'green')}
           ${statusRow('TLS', 'wildcard-korenet-cloud-tls', 'green')}
+          ${statusRow('Nostro Coverage', nostros.length + ' accounts', nostros.length>0?'green':'yellow')}
+          ${statusRow('Vault Pairs', pairedVaults.length+'/'+vaults.length+' paired', pairedVaults.length>0?'green':'yellow')}
+          ${statusRow('Quantum Audit', 'Active', 'green')}
         </div>
       </div>
     </div>
@@ -383,12 +604,14 @@ async function renderDashboard() {
       <div class="card-header"><h3><i class="fa-solid fa-bolt text-accent"></i>&nbsp; Quick Actions</h3></div>
       <div class="card-body">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          ${qbtn('New Contact', 'contacts', 'fa-address-book')}
-          ${qbtn('New Beneficiary', 'beneficiaries', 'fa-users')}
           ${qbtn('New Payment', 'payments', 'fa-money-bill-transfer')}
-          ${qbtn('New Deal', 'pipeline', 'fa-filter')}
-          ${qbtn('New Corridor', 'corridors', 'fa-route')}
-          ${qbtn('Sync M365', 'm365', 'fa-microsoft brands')}
+          ${qbtn('New Vault', 'vaults', 'fa-vault')}
+          ${qbtn('New Beneficiary', 'beneficiaries', 'fa-users')}
+          ${qbtn('New Crypto Tx', 'crypto', 'fa-bitcoin-sign')}
+          ${qbtn('New Instrument', 'instruments', 'fa-file-invoice-dollar')}
+          ${qbtn('New ESSL', 'essl', 'fa-shield-halved')}
+          ${qbtn('Quantum Audit', 'audit', 'fa-cubes-stacked')}
+          ${qbtn('KoreNet Sync', 'orchestration', 'fa-sitemap')}
         </div>
       </div>
     </div>
@@ -428,7 +651,7 @@ async function renderContacts() {
     <div style="overflow-x:auto">
     <table id="tbl-contacts">
       <thead><tr>
-        <th>Name</th><th>Email</th><th>Phone</th><th>Company</th><th>Type</th><th>Beneficiary</th><th>Created</th>
+        <th>Name</th><th>Email</th><th>Phone</th><th>Company</th><th>Type</th><th>Beneficiary</th><th>Created</th><th></th>
       </tr></thead>
       <tbody>
         ${rows.length ? rows.map(r => `<tr>
@@ -439,7 +662,10 @@ async function renderContacts() {
           <td><span class="badge badge-blue">${r.contact_type||'INDIVIDUAL'}</span></td>
           <td>${r.beneficiary_id ? `<span class="tag">${r.beneficiary_id}</span>` : '<span class="text-muted">—</span>'}</td>
           <td class="text-muted">${fmtDate(r.created_at)}</td>
-        </tr>`).join('') : '<tr><td colspan="7"><div class="empty"><i class="fa-solid fa-address-book"></i><p>No contacts yet</p></div></td></tr>'}
+          <td><div class="btn-group">
+            <button class="btn-icon btn-primary" title="Edit" onclick="editContact('${r.id}')"><i class="fa-solid fa-pen-to-square"></i></button>
+          </div></td>
+        </tr>`).join('') : '<tr><td colspan="8"><div class="empty"><i class="fa-solid fa-address-book"></i><p>No contacts yet</p></div></td></tr>'}
       </tbody>
     </table></div>
   </div>`;
@@ -466,6 +692,27 @@ function newContact() {
     toast('Contact created', 'success');
   });
 }
+async function editContact(id) {
+  const r = await api(`/contacts/${id}`);
+  openModal('Edit Contact', `
+  <div class="form-grid">
+    <div class="form-group"><label>Full Name *</label><input id="f-name" value="${esc(r.name)}"/></div>
+    <div class="form-group"><label>Email</label><input id="f-email" type="email" value="${esc(r.email)}"/></div>
+    <div class="form-group"><label>Phone</label><input id="f-phone" value="${esc(r.phone)}"/></div>
+    <div class="form-group"><label>Company</label><input id="f-company" value="${esc(r.company)}"/></div>
+    <div class="form-group"><label>Type</label>
+      <select id="f-type"><option value="individual" ${r.contact_type==='individual'?'selected':''}>Individual</option><option value="corporate" ${r.contact_type==='corporate'?'selected':''}>Corporate</option><option value="institution" ${r.contact_type==='institution'?'selected':''}>Institution</option></select>
+    </div>
+    <div class="form-group full"><label>Notes</label><textarea id="f-notes">${esc(r.notes)}</textarea></div>
+  </div>`, async () => {
+    const name = v('f-name'); if(!name) throw new Error('Full name required');
+    await api(`/contacts/${id}`, {method:'PUT', body:JSON.stringify({
+      name, email:v('f-email'), phone:v('f-phone'),
+      company:v('f-company'), contact_type:v('f-type'), notes:v('f-notes')
+    })});
+    toast('Contact updated', 'success');
+  });
+}
 
 // ═══════════════════════ BENEFICIARIES ═══════════════════════
 function _benTypeIcon(t) {
@@ -482,27 +729,39 @@ function _benTypeBadge(t) {
              CRYPTO_WALLET:'badge-yellow'};
   return m[t] || 'badge-gray';
 }
-async function renderBeneficiaries() {
-  const data = await api('/beneficiaries?limit=500');
+// Beneficiaries page state
+let _benQ='', _benPage=1, _benType='', _benTotal=0;
+async function renderBeneficiaries(reset) {
+  if(reset||reset===undefined) _benPage=1;
+  const qs = new URLSearchParams({q:_benQ,beneficiary_type:_benType,page:_benPage,page_size:50});
+  const data = await api('/beneficiaries?'+qs);
   const rows = data.beneficiaries || [];
+  _benTotal = data.total || rows.length;
+  const totalPages = Math.ceil(_benTotal/50)||1;
   document.getElementById('content').innerHTML = `
   <div class="filter-bar" style="gap:8px">
-    <input type="text" placeholder="Search name, reg no, BIC, email…" oninput="filterTable('tbl-ben',this.value)" style="flex:1;min-width:200px"/>
-    <select onchange="filterBenTable(this.value)" style="max-width:160px">
+    <input type="text" placeholder="Search name, reg no, BIC, email…" value="${esc(_benQ)}" oninput="_benQ=this.value;renderBeneficiaries(true)" style="flex:1;min-width:200px"/>
+    <select onchange="_benType=this.value;renderBeneficiaries(true)" style="max-width:160px">
       <option value="">All Types</option>
-      <option value="COMPANY">Company</option>
-      <option value="INDIVIDUAL">Individual</option>
-      <option value="INSTITUTION">Institution</option>
-      <option value="GOVERNMENT">Government</option>
-      <option value="TRUST">Trust</option>
-      <option value="BANK_PROFILE">Bank Profile</option>
-      <option value="NOSTRO_ACCOUNT">Nostro Account</option>
+      <option value="COMPANY" ${_benType==='COMPANY'?'selected':''}>Company</option>
+      <option value="INDIVIDUAL" ${_benType==='INDIVIDUAL'?'selected':''}>Individual</option>
+      <option value="INSTITUTION" ${_benType==='INSTITUTION'?'selected':''}>Institution</option>
+      <option value="GOVERNMENT" ${_benType==='GOVERNMENT'?'selected':''}>Government</option>
+      <option value="TRUST" ${_benType==='TRUST'?'selected':''}>Trust</option>
+      <option value="BANK_PROFILE" ${_benType==='BANK_PROFILE'?'selected':''}>Bank Profile</option>
+      <option value="NOSTRO_ACCOUNT" ${_benType==='NOSTRO_ACCOUNT'?'selected':''}>Nostro Account</option>
     </select>
+    <span class="text-muted" style="font-size:12px;margin-left:4px">${_benTotal.toLocaleString()} beneficiaries</span>
   </div>
   <div class="card">
     <div class="card-header">
-      <h3><i class="fa-solid fa-users text-accent"></i>&nbsp; Beneficiaries <span class="badge badge-gray">${rows.length}</span></h3>
-      <div class="card-actions"><button class="topbar-btn primary" onclick="newBeneficiary()"><i class="fa-solid fa-plus"></i> New</button></div>
+      <h3><i class="fa-solid fa-users text-accent"></i>&nbsp; Beneficiaries <span class="badge badge-gray">${_benTotal.toLocaleString()}</span></h3>
+      <div class="card-actions">
+        <span style="font-size:12px;color:var(--muted)">Page ${_benPage}/${totalPages}</span>
+        <button class="topbar-btn" onclick="_benPage=Math.max(1,_benPage-1);renderBeneficiaries(false)" ${_benPage<=1?'disabled':''}>‹ Prev</button>
+        <button class="topbar-btn" onclick="_benPage=Math.min(totalPages,_benPage+1);renderBeneficiaries(false)" ${_benPage>=totalPages?'disabled':''}>Next ›</button>
+        <button class="topbar-btn primary" onclick="newBeneficiary()"><i class="fa-solid fa-plus"></i> New</button>
+      </div>
     </div>
     <div style="overflow-x:auto">
     <table id="tbl-ben">
@@ -551,18 +810,18 @@ async function renderBeneficiaries() {
             ${r.phone ? `<div style="color:var(--text-muted)">${r.phone}</div>` : ''}
           </td>
           <td><span class="badge ${r.status==='ACTIVE'?'badge-green':'badge-gray'}">${r.status||''}</span></td>
-          <td><button class="topbar-btn" style="padding:2px 8px;font-size:11px" onclick="viewBeneficiary('${r.beneficiary_id}')"><i class="fa-solid fa-eye"></i></button></td>
+          <td><div class="btn-group">
+            <button class="btn-icon btn-info" title="View" onclick="viewBeneficiary('${r.beneficiary_id}')"><i class="fa-solid fa-eye"></i></button>
+            <button class="btn-icon btn-primary" title="Edit" onclick="editBeneficiary('${r.beneficiary_id}')"><i class="fa-solid fa-pen-to-square"></i></button>
+          </div></td>
         </tr>`).join('') : '<tr><td colspan="12"><div class="empty"><i class="fa-solid fa-users"></i><p>No beneficiaries yet</p></div></td></tr>'}
       </tbody>
     </table></div>
   </div>`;
 }
 function filterBenTable(typeVal) {
-  const rows = document.querySelectorAll('#tbl-ben tbody tr');
-  rows.forEach(r => {
-    const t = r.getAttribute('data-bentype') || '';
-    r.style.display = (!typeVal || t===typeVal) ? '' : 'none';
-  });
+  // now server-side — kept for backward compat but delegates to state
+  _benType = typeVal; renderBeneficiaries(true);
 }
 async function viewBeneficiary(benId) {
   const r = await api(`/beneficiaries/${benId}`);
@@ -723,6 +982,39 @@ function newBeneficiary() {
   // init toggle
   toggleBenFields(document.getElementById('f-etype').value);
 }
+async function editBeneficiary(benId) {
+  const r = await api(`/beneficiaries/${benId}`);
+  openModal(`Edit Beneficiary — ${r.name}`, `
+  <div class="form-grid">
+    <div class="form-group full"><label>Display Name *</label><input id="f-lname" value="${esc(r.name)}"/></div>
+    <div class="form-group"><label>Account Number</label><input id="f-acct" value="${esc(r.account_number)}"/></div>
+    <div class="form-group"><label>BIC / SWIFT</label><input id="f-bic" value="${esc(r.bic)}"/></div>
+    <div class="form-group"><label>Bank Name</label><input id="f-bank" value="${esc(r.bank_name)}"/></div>
+    <div class="form-group"><label>Branch Code</label><input id="f-branch" value="${esc(r.branch_code)}"/></div>
+    <div class="form-group"><label>Country</label><input id="f-cc" value="${esc(r.country)}" maxlength="2"/></div>
+    <div class="form-group"><label>Currency</label><input id="f-cur" value="${esc(r.currency)}" maxlength="3"/></div>
+    <div class="form-group"><label>Email</label><input id="f-email" type="email" value="${esc(r.email)}"/></div>
+    <div class="form-group"><label>Phone</label><input id="f-phone" value="${esc(r.phone)}"/></div>
+    <div class="form-group"><label>Status</label>
+      <select id="f-status"><option value="ACTIVE" ${r.status==='ACTIVE'?'selected':''}>Active</option><option value="INACTIVE" ${r.status==='INACTIVE'?'selected':''}>Inactive</option><option value="SUSPENDED" ${r.status==='SUSPENDED'?'selected':''}>Suspended</option></select>
+    </div>
+    <div class="form-group"><label>Contact Person</label><input id="f-cpname" value="${esc(r.contact_person)}"/></div>
+    <div class="form-group"><label>Contact Email</label><input id="f-cpemail" value="${esc(r.contact_person_email||r.email)}"/></div>
+    <div class="form-group"><label>Website</label><input id="f-web" value="${esc(r.website)}"/></div>
+    <div class="form-group"><label>VAT Number</label><input id="f-vat" value="${esc(r.vat_number)}"/></div>
+    <div class="form-group"><label>Registration No</label><input id="f-regno" value="${esc(r.registration_number)}"/></div>
+  </div>`, async () => {
+    await api(`/beneficiaries/${benId}`, {method:'PUT', body:JSON.stringify({
+      name:v('f-lname'), account_number:v('f-acct'), bic:v('f-bic'),
+      bank_name:v('f-bank'), branch_code:v('f-branch'),
+      country:v('f-cc'), currency:v('f-cur'), email:v('f-email'), phone:v('f-phone'),
+      status:v('f-status'), contact_person:v('f-cpname'),
+      contact_person_email:v('f-cpemail'), website:v('f-web'),
+      vat_number:v('f-vat'), registration_number:v('f-regno')
+    })});
+    toast('Beneficiary updated', 'success');
+  });
+}
 function toggleBenFields(etype) {
   const isInd = etype === 'INDIVIDUAL';
   const sc = document.getElementById('sec-company');
@@ -755,33 +1047,54 @@ function validateBicField(input) {
 }
 
 // ═══════════════════════ ACCOUNTS ═══════════════════════
-async function renderAccounts() {
-  const data = await api('/accounts?limit=200');
+// Accounts page state
+let _acctQ='', _acctPage=1, _acctCcy='', _acctType='', _acctTotal=0;
+async function renderAccounts(reset) {
+  if(reset||reset===undefined) _acctPage=1;
+  const qs = new URLSearchParams({q:_acctQ,currency:_acctCcy,account_type:_acctType,page:_acctPage,page_size:50});
+  const data = await api('/accounts?'+qs);
   const rows = data.accounts || [];
+  _acctTotal = data.total || rows.length;
+  const totalPages = Math.ceil(_acctTotal/50)||1;
   document.getElementById('content').innerHTML = `
   <div class="filter-bar">
-    <input type="text" placeholder="Search accounts..." oninput="filterTable('tbl-acc',this.value)"/>
+    <input type="text" placeholder="Search accounts, beneficiary, bank…" value="${esc(_acctQ)}" oninput="_acctQ=this.value;renderAccounts(true)" style="min-width:240px"/>
+    <select onchange="_acctCcy=this.value;renderAccounts(true)">
+      <option value="">All Currencies</option>
+      ${['ZAR','USD','EUR','GBP','CHF','JPY','CNY'].map(c=>`<option value="${c}" ${_acctCcy===c?'selected':''}>${c}</option>`).join('')}
+    </select>
+    <select onchange="_acctType=this.value;renderAccounts(true)">
+      <option value="">All Types</option>
+      ${['CURRENT','BUSINESS','TRUST','NOSTRO','SAVINGS','ESCROW'].map(t=>`<option value="${t}" ${_acctType===t?'selected':''}>${t}</option>`).join('')}
+    </select>
+    <span class="text-muted" style="font-size:12px;margin-left:8px">${_acctTotal.toLocaleString()} accounts</span>
   </div>
   <div class="card">
     <div class="card-header">
-      <h3><i class="fa-solid fa-wallet text-accent"></i>&nbsp; Accounts <span class="badge badge-gray">${rows.length}</span></h3>
-      <div class="card-actions"><button class="topbar-btn primary" onclick="newAccount()"><i class="fa-solid fa-plus"></i> New</button></div>
+      <h3><i class="fa-solid fa-wallet text-accent"></i>&nbsp; Accounts <span class="badge badge-gray">${_acctTotal.toLocaleString()}</span></h3>
+      <div class="card-actions">
+        <span style="font-size:12px;color:var(--muted)">Page ${_acctPage}/${totalPages}</span>
+        <button class="topbar-btn" onclick="_acctPage=Math.max(1,_acctPage-1);renderAccounts(false)" ${_acctPage<=1?'disabled':''}>‹ Prev</button>
+        <button class="topbar-btn" onclick="_acctPage=Math.min(totalPages,_acctPage+1);renderAccounts(false)" ${_acctPage>=totalPages?'disabled':''}>Next ›</button>
+        <button class="topbar-btn primary" onclick="newAccount()"><i class="fa-solid fa-plus"></i> New</button>
+      </div>
     </div>
     <div style="overflow-x:auto">
     <table id="tbl-acc">
       <thead><tr>
-        <th>Account No</th><th>IBAN</th><th>Beneficiary</th><th>Bank</th><th>Currency</th><th>Type</th><th>Status</th>
+        <th>Account No</th><th>IBAN</th><th>Beneficiary</th><th>Bank</th><th>BIC</th><th>Currency</th><th>Type</th><th>Status</th>
       </tr></thead>
       <tbody>
         ${rows.length ? rows.map(r => `<tr>
           <td><code style="font-size:11px">${r.account_number||''}</code></td>
           <td><code style="font-size:11px">${r.iban||''}</code></td>
-          <td><span class="tag">${r.beneficiary_id}</span></td>
-          <td>${r.bank_name||''}</td>
-          <td>${r.currency||''}</td>
-          <td><span class="badge badge-blue">${r.account_type||''}</span></td>
-          <td><span class="badge ${r.status==='active'?'badge-green':'badge-gray'}">${r.status||''}</span></td>
-        </tr>`).join('') : '<tr><td colspan="7"><div class="empty"><i class="fa-solid fa-wallet"></i><p>No accounts yet</p></div></td></tr>'}
+          <td>${r.beneficiary_name?`<a class="link-nav" onclick="navToBen('${r.beneficiary_id}')">${r.beneficiary_name}</a>`:(r.beneficiary_id?`<span class="tag tag-sm">${String(r.beneficiary_id).slice(0,8)}…</span>`:'')}</td>
+          <td>${r.bank_name?`<strong>${r.bank_name}</strong>`:''}</td>
+          <td>${r.bic?`<code style="font-size:11px">${r.bic}</code>`:''}</td>
+          <td><span class="badge badge-blue">${r.currency||''}</span></td>
+          <td><span class="badge badge-purple">${r.account_type||''}</span></td>
+          <td><span class="badge ${r.status==='ACTIVE'||r.status==='active'?'badge-green':'badge-gray'}">${r.status||''}</span></td>
+        </tr>`).join('') : '<tr><td colspan="8"><div class="empty"><i class="fa-solid fa-wallet"></i><p>No accounts match</p></div></td></tr>'}
       </tbody>
     </table></div>
   </div>`;
@@ -789,7 +1102,7 @@ async function renderAccounts() {
 function newAccount() {
   openModal('New Account', `
   <div class="form-grid">
-    <div class="form-group"><label>Beneficiary ID *</label><input id="f-benid" placeholder="BEN-..."/></div>
+    <div class="form-group"><label>Beneficiary *</label><input id="f-benid" list="dl-ben-acct" placeholder="Type name to search…" oninput="loadDL('dl-ben-acct','/lookup/beneficiaries',this.value,'name')"/><datalist id="dl-ben-acct"></datalist></div>
     <div class="form-group"><label>Account Number *</label><input id="f-anum" placeholder="123456789"/></div>
     <div class="form-group"><label>IBAN</label><input id="f-iban" placeholder="GB29NWBK60161331926819"/></div>
     <div class="form-group"><label>Currency *</label><input id="f-cur" placeholder="USD" maxlength="3"/></div>
@@ -868,14 +1181,26 @@ function newBank() {
 async function renderInstitutions() {
   const data = await api('/institutions');
   const rows = data.institutions || [];
+  const types = [...new Set(rows.map(r=>r.institution_type).filter(Boolean))].sort();
   document.getElementById('content').innerHTML = `
+  <div class="filter-bar">
+    <input type="text" placeholder="Search institutions…" oninput="filterTable('tbl-inst',this.value)"/>
+    <select onchange="filterTableCol('tbl-inst',1,this.value)">
+      <option value="">All Types</option>
+      ${types.map(t=>`<option value="${t}">${t}</option>`).join('')}
+    </select>
+    <select onchange="filterTableCol('tbl-inst',2,this.value)">
+      <option value="">All Countries</option>
+      ${[...new Set(rows.map(r=>r.country).filter(Boolean))].sort().map(c=>`<option value="${c}">${c}</option>`).join('')}
+    </select>
+  </div>
   <div class="card">
     <div class="card-header">
       <h3><i class="fa-solid fa-landmark text-accent"></i>&nbsp; Institutions <span class="badge badge-gray">${rows.length}</span></h3>
       <div class="card-actions"><button class="topbar-btn primary" onclick="newInstitution()"><i class="fa-solid fa-plus"></i> New</button></div>
     </div>
     <div style="overflow-x:auto">
-    <table>
+    <table id="tbl-inst">
       <thead><tr><th>Name</th><th>Type</th><th>Country</th><th>BIC</th><th>Region</th></tr></thead>
       <tbody>
         ${rows.map(r => `<tr>
@@ -971,9 +1296,23 @@ function newCorridor() {
 async function renderInstruments() {
   const data = await api('/instruments?limit=200');
   const rows = data.instruments || [];
+  const ccys = [...new Set(rows.map(r=>r.currency).filter(Boolean))].sort();
+  const types = [...new Set(rows.map(r=>r.instrument_type).filter(Boolean))].sort();
   document.getElementById('content').innerHTML = `
   <div class="filter-bar">
-    <input type="text" placeholder="Search instruments..." oninput="filterTable('tbl-ins',this.value)"/>
+    <input type="text" placeholder="Search instruments…" oninput="filterTable('tbl-ins',this.value)"/>
+    <select onchange="filterTableCol('tbl-ins',2,this.value)">
+      <option value="">All Types</option>
+      ${types.map(t=>`<option value="${t}">${t}</option>`).join('')}
+    </select>
+    <select onchange="filterTableCol('tbl-ins',5,this.value)">
+      <option value="">All Currencies</option>
+      ${ccys.map(c=>`<option value="${c}">${c}</option>`).join('')}
+    </select>
+    <select onchange="filterTableCol('tbl-ins',8,this.value)">
+      <option value="">All Status</option>
+      <option value="ACTIVE">Active</option><option value="MATURED">Matured</option><option value="CANCELLED">Cancelled</option>
+    </select>
   </div>
   <div class="card">
     <div class="card-header">
@@ -982,7 +1321,7 @@ async function renderInstruments() {
     </div>
     <div style="overflow-x:auto">
     <table id="tbl-ins">
-      <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Issuer</th><th>Face Value</th><th>CCY</th><th>ISIN</th><th>Maturity</th><th>Status</th><th>Actions</th></tr></thead>
+      <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Issuer</th><th>Face Value</th><th>CCY</th><th>ISIN</th><th>Maturity</th><th>Status</th><th></th></tr></thead>
       <tbody>
         ${rows.length ? rows.map(r => `<tr>
           <td><code style="font-size:11px">${r.instrument_id||''}</code></td>
@@ -994,7 +1333,11 @@ async function renderInstruments() {
           <td><code style="font-size:11px">${r.isin||''}</code></td>
           <td class="text-muted">${fmtDate(r.maturity_date)}</td>
           <td><span class="badge ${statusBadge(r.status)}">${r.status||''}</span></td>
-          <td>${r.status !== 'CANCELLED' ? `<button class="topbar-btn" style="font-size:11px;padding:3px 10px;border-color:#d29922;color:#d29922" onclick="cancelInstrument('${escAttr(r.instrument_id)}','${escAttr(r.name||'')}')"><i class="fa-solid fa-ban"></i> Cancel</button>` : '<span class="badge badge-red" style="font-size:10px">CANCELLED</span>'}</td>
+          <td><div class="btn-group">
+            <button class="btn-icon btn-green" title="Reprint PDF" onclick="reprintDoc('instrument','${r.instrument_id}')"><i class="fa-solid fa-file-pdf"></i></button>
+            <button class="btn-icon btn-info" title="Refresh Docs" onclick="refreshDoc('instrument','${r.instrument_id}')"><i class="fa-solid fa-rotate-right"></i></button>
+            <button class="btn-icon btn-primary" title="Edit" onclick="editInstrument('${r.instrument_id}')"><i class="fa-solid fa-pen-to-square"></i></button>
+          </div></td>
         </tr>`).join('') : '<tr><td colspan="10"><div class="empty"><i class="fa-solid fa-file-invoice-dollar"></i><p>No instruments yet</p></div></td></tr>'}
       </tbody>
     </table></div>
@@ -1004,7 +1347,7 @@ function newInstrument() {
   openModal('New Instrument', `
   <div class="form-grid">
     <div class="form-group full"><label>Name *</label><input id="f-iname" placeholder="RSA 8.875% 2035 Bond"/></div>
-    <div class="form-group"><label>Beneficiary ID *</label><input id="f-benid" placeholder="BEN-..."/></div>
+    <div class="form-group"><label>Beneficiary *</label><input id="f-benid" list="dl-ben-ins" placeholder="Type name to search…" oninput="loadDL('dl-ben-ins','/lookup/beneficiaries',this.value,'name')"/><datalist id="dl-ben-ins"></datalist></div>
     <div class="form-group"><label>Instrument Type *</label>
       <select id="f-itype"><option value="BOND">Bond</option><option value="FX_FORWARD">FX Forward</option><option value="LETTER_OF_CREDIT">Letter of Credit</option><option value="BANK_GUARANTEE">Bank Guarantee</option><option value="DERIVATIVE">Derivative</option><option value="EQUITY">Equity</option></select>
     </div>
@@ -1026,6 +1369,31 @@ function newInstrument() {
     toast('Instrument created', 'success');
   });
 }
+async function editInstrument(id) {
+  const r = await api(`/instruments/${id}`);
+  openModal('Edit Instrument', `
+  <div class="form-grid">
+    <div class="form-group full"><label>Name *</label><input id="f-iname" value="${esc(r.name)}"/></div>
+    <div class="form-group"><label>Beneficiary ID</label><input id="f-benid" value="${esc(r.beneficiary_id)}"/></div>
+    <div class="form-group"><label>Type</label>
+      <select id="f-itype">${['BOND','FX_FORWARD','LETTER_OF_CREDIT','BANK_GUARANTEE','DERIVATIVE','EQUITY'].map(t=>`<option value="${t}" ${r.instrument_type===t?'selected':''}>${t}</option>`).join('')}</select>
+    </div>
+    <div class="form-group"><label>Face Value</label><input id="f-fval" type="number" step="0.01" value="${r.face_value||''}"/></div>
+    <div class="form-group"><label>Currency</label><input id="f-cur" value="${esc(r.currency)}" maxlength="3"/></div>
+    <div class="form-group"><label>ISIN</label><input id="f-isin" value="${esc(r.isin)}"/></div>
+    <div class="form-group"><label>Maturity Date</label><input id="f-mat" type="date" value="${r.maturity_date?r.maturity_date.slice(0,10):''}"/></div>
+    <div class="form-group"><label>Status</label>
+      <select id="f-stat">${['ACTIVE','MATURED','CANCELLED'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
+    </div>
+  </div>`, async () => {
+    await api(`/instruments/${id}`, {method:'PUT', body:JSON.stringify({
+      name:v('f-iname'), instrument_type:v('f-itype'), beneficiary_id:v('f-benid'),
+      face_value:parseFloat(v('f-fval'))||null, currency:v('f-cur'),
+      isin:v('f-isin')||null, maturity_date:v('f-mat')||null, status:v('f-stat')
+    })});
+    toast('Instrument updated', 'success');
+  });
+}
 
 async function cancelInstrument(instrumentId, instrumentName) {
   if (!confirm(`Cancel instrument "${instrumentName}" (${instrumentId})?\n\nThis will set its status to CANCELLED.`)) return;
@@ -1042,9 +1410,35 @@ async function cancelInstrument(instrumentId, instrumentName) {
 async function renderPayments() {
   const data = await api('/payments?limit=200');
   const rows = data.payments || [];
+  const types = [...new Set(rows.map(r=>r.payment_type).filter(Boolean))].sort();
+  const ccys  = [...new Set(rows.map(r=>r.currency).filter(Boolean))].sort();
+  const totAmt    = rows.reduce((a,r)=>a+(parseFloat(r.amount)||0),0);
+  const pendingN  = rows.filter(r=>(r.status||'').toUpperCase()==='PENDING').length;
+  const settledN  = rows.filter(r=>(r.status||'').toUpperCase()==='SETTLED').length;
+  const swiftN    = rows.filter(r=>r.payment_type==='SWIFT'||r.payment_type==='SWIFT_MX').length;
   document.getElementById('content').innerHTML = `
+  <div class="stats-bar">
+    <div class="stat-chip"><div class="sc-val">${rows.length}</div><div class="sc-lbl">Total</div></div>
+    <div class="stat-chip"><div class="sc-val" style="color:var(--accent)">${fmtNum(totAmt)}</div><div class="sc-lbl">Total Amount</div></div>
+    <div class="stat-chip"><div class="sc-val" style="color:#fbbf24">${pendingN}</div><div class="sc-lbl">Pending</div></div>
+    <div class="stat-chip"><div class="sc-val" style="color:#34d399">${settledN}</div><div class="sc-lbl">Settled</div></div>
+    <div class="stat-chip"><div class="sc-val">${swiftN}</div><div class="sc-lbl">SWIFT</div></div>
+  </div>
   <div class="filter-bar">
-    <input type="text" placeholder="Search payments..." oninput="filterTable('tbl-pay',this.value)"/>
+    <input type="text" placeholder="Search payments, ref, narrative, beneficiary…" oninput="filterTable('tbl-pay',this.value)" style="flex:1"/>
+    <select onchange="filterTableCol('tbl-pay',4,this.value)">
+      <option value="">All Types</option>
+      ${types.map(t=>`<option value="${t}">${t}</option>`).join('')}
+    </select>
+    <select onchange="filterTableCol('tbl-pay',3,this.value)">
+      <option value="">All Currencies</option>
+      ${ccys.map(c=>`<option value="${c}">${c}</option>`).join('')}
+    </select>
+    <select onchange="filterTableCol('tbl-pay',5,this.value)">
+      <option value="">All Status</option>
+      <option value="PENDING">Pending</option><option value="SETTLED">Settled</option>
+      <option value="FAILED">Failed</option><option value="CANCELLED">Cancelled</option><option value="PROCESSING">Processing</option>
+    </select>
   </div>
   <div class="card">
     <div class="card-header">
@@ -1053,42 +1447,360 @@ async function renderPayments() {
     </div>
     <div style="overflow-x:auto">
     <table id="tbl-pay">
-      <thead><tr><th>Ref</th><th>Beneficiary</th><th>Amount</th><th>CCY</th><th>Type</th><th>Status</th><th>Value Date</th></tr></thead>
+      <thead><tr><th>Ref</th><th>Beneficiary</th><th>Amount</th><th>CCY</th><th>Type</th><th>Status</th><th>Value Date</th><th>UETR</th><th>Narrative</th><th></th></tr></thead>
       <tbody>
         ${rows.length ? rows.map(r => `<tr>
           <td><code style="font-size:11px">${r.payment_ref||''}</code></td>
-          <td>${r.beneficiary_name ? `<span class="tag">${r.beneficiary_name}</span>` : ''}</td>
-          <td><strong>${fmtNum(r.amount)}</strong></td>
+          <td>${r.beneficiary_name ? `<a class="link-nav" onclick="navToBen('${r.beneficiary_id}')">${esc(r.beneficiary_name)}</a>` : (r.beneficiary_id?`<span class="tag tag-sm">${r.beneficiary_id.slice(0,8)}…</span>`:'')}</td>
+          <td><strong class="text-accent">${fmtNum(r.amount)}</strong></td>
           <td>${r.currency||''}</td>
           <td><span class="badge badge-blue">${r.payment_type||''}</span></td>
           <td><span class="badge ${statusBadge((r.status||'').toLowerCase())}">${r.status||''}</span></td>
           <td class="text-muted">${fmtDate(r.value_date)}</td>
-        </tr>`).join('') : '<tr><td colspan="7"><div class="empty"><i class="fa-solid fa-money-bill-transfer"></i><p>No payments yet</p></div></td></tr>'}
+          <td><code style="font-size:10px;color:var(--muted)" title="${r.uetr||''}">${r.uetr?(r.uetr.slice(0,8)+'…'):'\u2014'}</code></td>
+          <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:11px" title="${esc(r.narrative||'')}">${esc(r.narrative||'')}</td>
+          <td><div class="btn-group">
+            <button class="btn-icon btn-green" title="Reprint Final Pack PDF" onclick="reprintDoc('payment','${r.id||r.payment_ref}')"><i class="fa-solid fa-file-pdf"></i></button>
+            <button class="btn-icon btn-info" title="POP / Deposit Slip" onclick="reprintDoc('pop','${r.id||r.payment_ref}')"><i class="fa-solid fa-receipt"></i></button>
+            <button class="btn-icon" title="Update Status" onclick="updatePaymentStatus('${r.id}','${r.status||'PENDING'}')"><i class="fa-solid fa-pen-to-square"></i></button>
+          </div></td>
+        </tr>`).join('') : '<tr><td colspan="10"><div class="empty"><i class="fa-solid fa-money-bill-transfer"></i><p>No payments yet</p></div></td></tr>'}
       </tbody>
     </table></div>
   </div>`;
 }
-function newPayment() {
-  openModal('New Payment', `
+async function updatePaymentStatus(id, currentStatus) {
+  openModal('Update Payment Status', `
   <div class="form-grid">
-    <div class="form-group"><label>Beneficiary ID *</label><input id="f-benid" placeholder="BEN-..."/></div>
-    <div class="form-group"><label>Debit Account ID</label><input id="f-dacct" placeholder="account uuid"/></div>
-    <div class="form-group"><label>Amount *</label><input id="f-amt" type="number" step="0.01" placeholder="5000.00"/></div>
-    <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="USD" maxlength="3"/></div>
-    <div class="form-group"><label>Payment Rail</label>
-      <select id="f-rail"><option value="SWIFT">SWIFT</option><option value="SEPA">SEPA</option><option value="RTGS">RTGS</option><option value="ACH">ACH</option></select>
+    <div class="form-group full">
+      <label>Current Status: <span class="badge ${statusBadge((currentStatus||'').toLowerCase())}">${currentStatus}</span></label>
     </div>
-    <div class="form-group"><label>Payment Date</label><input id="f-pdate" type="date"/></div>
-    <div class="form-group full"><label>Purpose / Narrative</label><textarea id="f-purp" placeholder="Payment for services rendered..."></textarea></div>
+    <div class="form-group full">
+      <label>New Status *</label>
+      <select id="f-pstat">
+        <option value="PENDING" ${currentStatus==='PENDING'?'selected':''}>Pending</option>
+        <option value="PROCESSING" ${currentStatus==='PROCESSING'?'selected':''}>Processing</option>
+        <option value="SETTLED" ${currentStatus==='SETTLED'?'selected':''}>Settled</option>
+        <option value="FAILED" ${currentStatus==='FAILED'?'selected':''}>Failed</option>
+        <option value="CANCELLED" ${currentStatus==='CANCELLED'?'selected':''}>Cancelled</option>
+        <option value="REVERSED" ${currentStatus==='REVERSED'?'selected':''}>Reversed</option>
+      </select>
+    </div>
+    <div class="form-group full"><label>Settlement Note</label><textarea id="f-pnote" rows="2" placeholder="Optional settlement note…"></textarea></div>
   </div>`, async () => {
-    const benid = v('f-benid'); if(!benid) throw new Error('Beneficiary ID required');
-    await api('/payments', {method:'POST', body:JSON.stringify({
-      beneficiary_id:benid,
-      amount:parseFloat(v('f-amt'))||0, currency:v('f-cur'),
-      payment_type:v('f-rail'), value_date:v('f-pdate')||null, narrative:v('f-purp')
+    const newStat = v('f-pstat');
+    await api(`/payments/${id}`, {method:'PATCH', body:JSON.stringify({
+      status: newStat, narrative_append: v('f-pnote')||null
     })});
-    toast('Payment created', 'success');
+    toast(`Payment updated to ${newStat}`, 'success');
+    renderPage('payments');
   });
+}
+async function newPayment() {
+  /* Load debit-account options: treasury accounts + operational banking accounts */
+  let debitOptions = '<option value="">— Select debit account —</option>';
+  try {
+    const [tData, aData] = await Promise.all([
+      api('/banking/treasuries?limit=200'),
+      api('/banking/accounts?limit=200')
+    ]);
+    const treasuries = tData.treasuries || [];
+    const accounts   = aData.accounts   || [];
+    if (treasuries.length) {
+      debitOptions += '<optgroup label="Treasury Accounts">' +
+        treasuries.map(t =>
+          `<option value="treasury:${t.id}" data-type="TREASURY" data-ccy="${t.currency||''}">`+
+          `${esc(t.name||t.treasury_id)} — ${t.currency||''} (${t.treasury_type||''})</option>`
+        ).join('') + '</optgroup>';
+    }
+    if (accounts.length) {
+      debitOptions += '<optgroup label="Operational Accounts">' +
+        accounts.map(a =>
+          `<option value="account:${a.id}" data-type="OPERATIONAL" data-ccy="${a.currency||''}">`+
+          `${esc(a.bank_name||'')} ${esc(a.account_number||'')} — ${a.currency||''} (${a.account_type||''})</option>`
+        ).join('') + '</optgroup>';
+    }
+  } catch(_) { debitOptions += '<option disabled>Failed to load accounts</option>'; }
+
+  openModal('New Payment', `
+  <style>
+    #pay-resolve-box{display:none;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card2);margin-top:6px;font-size:12px}
+    #pay-resolve-box .resolve-found{color:#34d399}
+    #pay-resolve-box .resolve-new{color:#fbbf24}
+    #pay-benid-section{display:none}
+    .form-group .field-note{font-size:11px;color:var(--muted);margin-top:3px}
+  </style>
+  <div class="form-grid">
+
+    <!-- SECTION: Debit account -->
+    <div class="form-group full">
+      <label>Debit Account <span style="color:var(--danger)">*</span></label>
+      <select id="f-debit" onchange="payOnDebitChange(this)">${debitOptions}</select>
+    </div>
+
+    <!-- SECTION: Beneficiary (optional) -->
+    <div class="form-group full">
+      <label>Beneficiary <span style="color:var(--muted);font-weight:400;font-size:11px">(optional — enter account details below to auto-resolve)</span></label>
+      <input id="f-ben-search" placeholder="Search by name, BEN-ID, account number…"
+             oninput="payBenSearch(this.value)" autocomplete="off"/>
+      <div id="pay-ben-dropdown" style="display:none;position:relative;z-index:200;background:var(--card2);border:1px solid var(--border);border-radius:6px;max-height:180px;overflow-y:auto;margin-top:2px"></div>
+      <input type="hidden" id="f-benid-resolved"/>
+      <div id="pay-resolve-box"></div>
+      <p class="field-note">Leave blank — the system will match or create a beneficiary from the payment details below.</p>
+    </div>
+
+    <!-- SECTION: Beneficiary Account Details (used for resolve-or-create) -->
+    <div class="form-group">
+      <label>Beneficiary Name</label>
+      <input id="f-bname" placeholder="Acme Corp" oninput="payClearResolve()"/>
+    </div>
+    <div class="form-group">
+      <label>Account Number</label>
+      <input id="f-bacct" placeholder="62012345678" oninput="payClearResolve()"/>
+    </div>
+    <div class="form-group">
+      <label>BIC / SWIFT Code</label>
+      <input id="f-bbic" placeholder="FIRNZAJJ" maxlength="11" oninput="payClearResolve()" style="text-transform:uppercase"/>
+    </div>
+    <div class="form-group">
+      <label>Bank Name</label>
+      <input id="f-bbank" placeholder="First National Bank"/>
+    </div>
+    <div class="form-group">
+      <label>Branch Code</label>
+      <input id="f-bbranch" placeholder="250655"/>
+    </div>
+    <div class="form-group">
+      <label>Beneficiary Type</label>
+      <select id="f-btype">
+        <option value="INDIVIDUAL">Individual</option>
+        <option value="COMPANY" selected>Company</option>
+        <option value="INSTITUTION">Institution</option>
+        <option value="GOVERNMENT">Government</option>
+        <option value="TRUST">Trust</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Beneficiary Country</label>
+      <input id="f-bcountry" placeholder="ZA" maxlength="3"/>
+    </div>
+    <div class="form-group">
+      <label>Beneficiary Currency</label>
+      <input id="f-bccy" placeholder="ZAR" maxlength="3"/>
+    </div>
+
+    <hr style="grid-column:1/-1;border-color:var(--border);margin:4px 0"/>
+
+    <!-- SECTION: Payment details -->
+    <div class="form-group">
+      <label>Amount <span style="color:var(--danger)">*</span></label>
+      <input id="f-amt" type="number" step="0.01" min="0.01" placeholder="5000.00"/>
+    </div>
+    <div class="form-group">
+      <label>Currency <span style="color:var(--danger)">*</span></label>
+      <input id="f-cur" placeholder="ZAR" maxlength="3"/>
+    </div>
+    <div class="form-group">
+      <label>Payment Rail</label>
+      <select id="f-rail">
+        <option value="EFT">EFT</option>
+        <option value="RTGS">RTGS / SAMOS</option>
+        <option value="SWIFT">SWIFT (MT103)</option>
+        <option value="SWIFT_MX">SWIFT (MX pacs.008)</option>
+        <option value="SEPA">SEPA</option>
+        <option value="ACH">ACH</option>
+        <option value="INTERNAL">Internal Transfer</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Payment Type</label>
+      <select id="f-ptype">
+        <option value="EFT">EFT</option>
+        <option value="WIRE">Wire</option>
+        <option value="RTGS">RTGS</option>
+        <option value="SWIFT">SWIFT</option>
+        <option value="INTERNAL">Internal</option>
+        <option value="SALARY">Salary</option>
+        <option value="SUPPLIER">Supplier</option>
+        <option value="TAX">Tax</option>
+        <option value="FX">FX Settlement</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Value Date</label>
+      <input id="f-pdate" type="date"/>
+    </div>
+    <div class="form-group">
+      <label>Settlement Date</label>
+      <input id="f-sdate" type="date"/>
+    </div>
+    <div class="form-group">
+      <label>Payment Reference</label>
+      <input id="f-ref" placeholder="INV-2024-001"/>
+    </div>
+    <div class="form-group">
+      <label>UETR <span style="color:var(--muted);font-weight:400;font-size:11px">(SWIFT only)</span></label>
+      <input id="f-uetr" placeholder="auto-generated for SWIFT" readonly style="opacity:.6"/>
+    </div>
+    <div class="form-group full">
+      <label>Narrative / Purpose</label>
+      <textarea id="f-purp" rows="2" placeholder="Payment for services rendered…"></textarea>
+    </div>
+  </div>`, async () => {
+    /* ── Step 1: resolve or create beneficiary ── */
+    let benId = v('f-benid-resolved');
+    if (!benId) {
+      const acctNo = v('f-bacct').trim();
+      const bic    = v('f-bbic').trim().toUpperCase();
+      const bname  = v('f-bname').trim();
+      if (!acctNo && !bname) throw new Error('Provide a beneficiary selection, or enter at least an account number or name to auto-resolve.');
+      /* Try resolve first */
+      const res = await api('/beneficiaries/resolve', {
+        method:'POST',
+        body: JSON.stringify({account_number:acctNo, bic, name:bname})
+      });
+      if (res.resolved && res.beneficiary) {
+        benId = res.beneficiary.id;
+      } else if (res.resolved && res.candidates && res.candidates.length > 0) {
+        benId = res.candidates[0].id;
+      } else {
+        /* Create new beneficiary */
+        if (!bname)  throw new Error('Beneficiary name is required when creating a new beneficiary.');
+        if (!acctNo) throw new Error('Account number is required when creating a new beneficiary.');
+        const created = await api('/beneficiaries', {
+          method:'POST',
+          body: JSON.stringify({
+            name: bname,
+            account_number: acctNo,
+            bic: bic || '',
+            bank_name: v('f-bbank'),
+            branch_code: v('f-bbranch'),
+            beneficiary_type: v('f-btype'),
+            country: v('f-bcountry') || 'ZA',
+            currency: v('f-bccy') || v('f-cur') || 'ZAR',
+          })
+        });
+        benId = created.id;
+        toast('New beneficiary created: ' + (created.beneficiary_id || benId), 'info');
+      }
+    }
+    if (!benId) throw new Error('Could not resolve or create a beneficiary.');
+
+    /* ── Step 2: validate amount ── */
+    const amt = parseFloat(v('f-amt'));
+    if (!amt || amt <= 0) throw new Error('Amount must be a positive number.');
+
+    /* ── Step 3: SWIFT UETR auto-generate ── */
+    const rail = v('f-rail');
+    let uetr = v('f-uetr');
+    if ((rail === 'SWIFT' || rail === 'SWIFT_MX') && !uetr) {
+      uetr = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random()*16|0; return (c==='x'?r:(r&0x3|0x8)).toString(16);
+      });
+    }
+
+    /* ── Step 4: create payment ── */
+    const payload = {
+      beneficiary_id: benId,
+      amount: amt,
+      currency: (v('f-cur')||'ZAR').toUpperCase(),
+      payment_type: v('f-ptype') || v('f-rail'),
+      value_date: v('f-pdate') || null,
+      settlement_date: v('f-sdate') || null,
+      narrative: [v('f-purp'), v('f-ref') ? 'Ref: '+v('f-ref') : ''].filter(Boolean).join(' | ') || null,
+    };
+    if (uetr) payload.uetr = uetr;
+    /* Attach debit account reference to narrative for traceability */
+    const debitSel = document.getElementById('f-debit');
+    if (debitSel && debitSel.value) {
+      const [dtype, did] = debitSel.value.split(':');
+      payload.narrative = [payload.narrative, `Debit: ${dtype.toUpperCase()} ${did}`].filter(Boolean).join(' | ');
+    }
+
+    await api('/payments', {method:'POST', body: JSON.stringify(payload)});
+    toast('Payment created successfully', 'success');
+  });
+
+  /* Pre-fill today's date */
+  const today = new Date().toISOString().split('T')[0];
+  const pd = document.getElementById('f-pdate');
+  const sd = document.getElementById('f-sdate');
+  if (pd) pd.value = today;
+  if (sd) sd.value = today;
+
+  /* Auto-generate UETR when SWIFT rail is selected */
+  const railSel = document.getElementById('f-rail');
+  const uetrFld = document.getElementById('f-uetr');
+  if (railSel && uetrFld) {
+    railSel.addEventListener('change', () => {
+      if (railSel.value === 'SWIFT' || railSel.value === 'SWIFT_MX') {
+        uetrFld.value = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+          const r = Math.random()*16|0; return (c==='x'?r:(r&0x3|0x8)).toString(16);
+        });
+        uetrFld.style.opacity = '1';
+      } else {
+        uetrFld.value = '';
+        uetrFld.style.opacity = '.6';
+      }
+    });
+  }
+
+  /* Populate currency from selected debit account */
+  const debitEl = document.getElementById('f-debit');
+  const curEl = document.getElementById('f-cur');
+  if (debitEl && curEl) {
+    curEl.value = curEl.value || 'ZAR';
+    debitEl.addEventListener('change', () => {
+      const opt = debitEl.selectedOptions[0];
+      const ccy = opt ? opt.getAttribute('data-ccy') : '';
+      if (ccy) curEl.value = ccy;
+    });
+  }
+}
+
+function payOnDebitChange(sel) {
+  /* no-op placeholder for future debit-account balance display */
+}
+
+let _payBenTimer = null;
+async function payBenSearch(q) {
+  clearTimeout(_payBenTimer);
+  const dd = document.getElementById('pay-ben-dropdown');
+  const hidden = document.getElementById('f-benid-resolved');
+  if (!q || q.length < 2) { dd.style.display='none'; hidden.value=''; return; }
+  _payBenTimer = setTimeout(async () => {
+    try {
+      const d = await api('/beneficiaries?q='+encodeURIComponent(q)+'&limit=10');
+      const list = d.beneficiaries || d.data || [];
+      if (!list.length) { dd.style.display='none'; return; }
+      dd.innerHTML = list.map(b =>
+        `<div style="padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--border);font-size:12px"
+              onmousedown="paySelectBen('${b.id}','${esc(b.name||'')}','${esc(b.beneficiary_id||'')}')">
+          <strong>${esc(b.name||'')}</strong>
+          <span style="color:var(--muted);margin-left:8px;font-size:11px">${b.beneficiary_id||''}</span>
+          <span style="color:var(--muted);margin-left:6px;font-size:11px">${b.account_number||''}</span>
+        </div>`
+      ).join('');
+      dd.style.display = 'block';
+    } catch(_) {}
+  }, 280);
+}
+
+function paySelectBen(id, name, benRef) {
+  document.getElementById('f-ben-search').value = name + (benRef ? ' ('+benRef+')' : '');
+  document.getElementById('f-benid-resolved').value = id;
+  document.getElementById('pay-ben-dropdown').style.display = 'none';
+  const box = document.getElementById('pay-resolve-box');
+  box.style.display = 'block';
+  box.innerHTML = `<span class="resolve-found"><i class="fa-solid fa-circle-check"></i> Beneficiary selected: <strong>${esc(name)}</strong> (${benRef||id})</span>`;
+  /* Pre-fill beneficiary fields for display */
+  document.getElementById('f-bname').value = name;
+}
+
+function payClearResolve() {
+  document.getElementById('f-benid-resolved').value = '';
+  const box = document.getElementById('pay-resolve-box');
+  if (box) { box.style.display='none'; box.innerHTML=''; }
 }
 
 // ═══════════════════════ PIPELINE ═══════════════════════
@@ -1155,6 +1867,7 @@ async function renderRevenue() {
   ]);
   const recs = recData.records || [];
   const s = summaryData.summary || {};
+  const types = [...new Set(recs.map(r=>r.revenue_type).filter(Boolean))].sort();
   document.getElementById('content').innerHTML = `
   <div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
     ${kpi('Total Revenue', fmtNum(s.total_revenue), 'fa-chart-line', '')}
@@ -1162,18 +1875,29 @@ async function renderRevenue() {
     ${kpi('Total Commission', fmtNum(s.total_commission), 'fa-percent', '')}
     ${kpi('Records', recs.length, 'fa-list', '')}
   </div>
+  <div class="filter-bar">
+    <input type="text" placeholder="Search ref, beneficiary, deal…" oninput="filterTable('tbl-rev',this.value)"/>
+    <select onchange="filterTableCol('tbl-rev',3,this.value)">
+      <option value="">All Types</option>
+      ${types.map(t=>`<option value="${t}">${t}</option>`).join('')}
+    </select>
+    <select onchange="filterTableCol('tbl-rev',6,this.value)">
+      <option value="">All Status</option>
+      <option value="RECOGNIZED">Recognized</option><option value="PENDING">Pending</option><option value="REVERSED">Reversed</option>
+    </select>
+  </div>
   <div class="card">
     <div class="card-header">
       <h3><i class="fa-solid fa-chart-line text-accent"></i>&nbsp; Revenue Records</h3>
       <div class="card-actions"><button class="topbar-btn primary" onclick="newRevenue()"><i class="fa-solid fa-plus"></i> New</button></div>
     </div>
     <div style="overflow-x:auto">
-    <table>
+    <table id="tbl-rev">
       <thead><tr><th>Ref</th><th>Beneficiary</th><th>Deal</th><th>Type</th><th>Amount</th><th>CCY</th><th>Status</th><th>Date</th></tr></thead>
       <tbody>
         ${recs.length ? recs.map(r => `<tr>
           <td><code style="font-size:11px">${r.revenue_ref||''}</code></td>
-          <td>${r.beneficiary_name||''}</td>
+          <td>${r.beneficiary_name?`<a class="link-nav" onclick="navToBen('${r.beneficiary_id}')">${r.beneficiary_name}</a>`:''}</td>
           <td class="text-muted">${r.deal_title||''}</td>
           <td><span class="badge badge-blue">${r.revenue_type||''}</span></td>
           <td><strong>${fmtNum(r.amount)}</strong></td>
@@ -1188,7 +1912,7 @@ async function renderRevenue() {
 function newRevenue() {
   openModal('New Revenue Record', `
   <div class="form-grid">
-    <div class="form-group"><label>Beneficiary ID *</label><input id="f-benid" placeholder="BEN-..."/></div>
+    <div class="form-group"><label>Beneficiary *</label><input id="f-benid" list="dl-ben-rev" placeholder="Type name to search…" oninput="loadDL('dl-ben-rev','/lookup/beneficiaries',this.value,'name')"/><datalist id="dl-ben-rev"></datalist></div>
     <div class="form-group"><label>Type</label>
       <select id="f-rtype"><option value="FEE">Fee</option><option value="COMMISSION">Commission</option><option value="FX_SPREAD">FX Spread</option><option value="SERVICE_FEE">Service Fee</option><option value="INTEREST">Interest</option></select>
     </div>
@@ -1211,35 +1935,70 @@ function newRevenue() {
 async function renderEssl() {
   const data = await api('/essl?limit=200');
   const rows = data.records || [];
+  const stages = [...new Set(rows.map(r=>r.lifecycle_stage).filter(Boolean))].sort();
+  const totAmt    = rows.reduce((a,r)=>a+(parseFloat(r.amount)||0),0);
+  const settledN  = rows.filter(r=>(r.status||'').toUpperCase()==='SETTLED').length;
+  const pendingN  = rows.filter(r=>(r.status||'').toUpperCase()==='PENDING').length;
+  const dvpN      = rows.filter(r=>r.settlement_type==='DVP').length;
   document.getElementById('content').innerHTML = `
+  <div class="stats-bar">
+    <div class="stat-chip"><div class="sc-val">${rows.length}</div><div class="sc-lbl">Records</div></div>
+    <div class="stat-chip"><div class="sc-val" style="color:var(--accent)">${fmtNum(totAmt)}</div><div class="sc-lbl">Total Amount</div></div>
+    <div class="stat-chip"><div class="sc-val" style="color:#34d399">${settledN}</div><div class="sc-lbl">Settled</div></div>
+    <div class="stat-chip"><div class="sc-val" style="color:#fbbf24">${pendingN}</div><div class="sc-lbl">Pending</div></div>
+    <div class="stat-chip"><div class="sc-val">${dvpN}</div><div class="sc-lbl">DVP</div></div>
+  </div>
+  <div class="filter-bar">
+    <input type="text" placeholder="Search ref, beneficiary, instrument…" oninput="filterTable('tbl-essl',this.value)" style="flex:1"/>
+    <select onchange="filterTableCol('tbl-essl',3,this.value)">
+      <option value="">All Stages</option>
+      ${stages.map(s=>`<option value="${s}">${s}</option>`).join('')}
+    </select>
+    <select onchange="filterTableCol('tbl-essl',8,this.value)">
+      <option value="">All Status</option>
+      <option value="SETTLED">Settled</option><option value="PENDING">Pending</option>
+      <option value="FAILED">Failed</option><option value="CONFIRMED">Confirmed</option>
+    </select>
+  </div>
   <div class="card">
     <div class="card-header">
       <h3><i class="fa-solid fa-shield-halved text-accent"></i>&nbsp; ESSL Records <span class="badge badge-gray">${rows.length}</span></h3>
       <div class="card-actions"><button class="topbar-btn primary" onclick="newEssl()"><i class="fa-solid fa-plus"></i> New</button></div>
     </div>
     <div style="overflow-x:auto">
-    <table>
-      <thead><tr><th>Reference</th><th>Beneficiary</th><th>Instrument</th><th>Stage</th><th>Type</th><th>Amount</th><th>CCY</th><th>Settlement Date</th><th>Status</th></tr></thead>
+    <table id="tbl-essl">
+      <thead><tr><th>Reference</th><th>Beneficiary</th><th>Instrument</th><th>Stage</th><th>Type</th><th>Amount</th><th>CCY</th><th>Settlement Date</th><th>Status</th><th></th></tr></thead>
       <tbody>
         ${rows.length ? rows.map(r => `<tr>
           <td><code style="font-size:11px">${r.essl_ref||''}</code></td>
-          <td>${r.beneficiary_name||''}</td>
-          <td>${r.instrument_name||''}</td>
+          <td>${r.beneficiary_name?`<a class="link-nav" onclick="navToBen('${r.beneficiary_id}')">${esc(r.beneficiary_name)}</a>`:''}</td>
+          <td>${esc(r.instrument_name||'')}</td>
           <td><span class="badge badge-purple">${r.lifecycle_stage||''}</span></td>
           <td><span class="badge badge-blue">${r.settlement_type||''}</span></td>
-          <td>${fmtNum(r.amount)}</td>
+          <td class="text-accent"><strong>${fmtNum(r.amount)}</strong></td>
           <td>${r.currency||''}</td>
           <td class="text-muted">${fmtDate(r.settlement_date)}</td>
           <td><span class="badge ${r.status==='SETTLED'?'badge-green':r.status==='PENDING'?'badge-yellow':'badge-red'}">${r.status||''}</span></td>
-        </tr>`).join('') : '<tr><td colspan="9"><div class="empty"><i class="fa-solid fa-shield-halved"></i><p>No ESSL records yet</p></div></td></tr>'}
+          <td><button class="btn-icon btn-primary" onclick="updateEsslStatus('${r.id}','${r.status||'PENDING'}')" title="Update Status"><i class="fa-solid fa-pen-to-square"></i></button></td>
+        </tr>`).join('') : '<tr><td colspan="10"><div class="empty"><i class="fa-solid fa-shield-halved"></i><p>No ESSL records yet</p></div></td></tr>'}
       </tbody>
     </table></div>
   </div>`;
 }
+async function updateEsslStatus(id, currentStatus) {
+  openModal('Update ESSL Status', `
+  <div class="form-group">
+    <label>New Lifecycle Stage</label>
+    <select id="f-stage"><option value="INITIATED">Initiated</option><option value="MATCHED">Matched</option><option value="CONFIRMED">Confirmed</option><option value="SETTLED" ${currentStatus==='SETTLED'?'selected':''}>Settled</option><option value="FAILED">Failed</option></select>
+  </div>`, async () => {
+    await api(`/essl/${id}`, {method:'PATCH', body:JSON.stringify({lifecycle_stage:v('f-stage'), status:v('f-stage')==='SETTLED'?'SETTLED':v('f-stage')==='FAILED'?'FAILED':'PENDING'})});
+    toast('ESSL updated', 'success'); renderPage('essl');
+  });
+}
 function newEssl() {
   openModal('New ESSL Record', `
   <div class="form-grid">
-    <div class="form-group"><label>Beneficiary ID *</label><input id="f-benid" placeholder="BEN-..."/></div>
+    <div class="form-group"><label>Beneficiary *</label><input id="f-benid" list="dl-ben-essl" placeholder="Type name to search…" oninput="loadDL('dl-ben-essl','/lookup/beneficiaries',this.value,'name')"/><datalist id="dl-ben-essl"></datalist></div>
     <div class="form-group"><label>Instrument ID</label><input id="f-insid" placeholder="instrument uuid"/></div>
     <div class="form-group"><label>Lifecycle Stage</label>
       <select id="f-stage"><option value="INITIATED">Initiated</option><option value="MATCHED">Matched</option><option value="CONFIRMED">Confirmed</option><option value="SETTLED">Settled</option><option value="FAILED">Failed</option></select>
@@ -1276,6 +2035,8 @@ async function renderLiquidity() {
   const totNostro = positions.reduce((a,r)=>a+(r.nostro_balance||0),0);
   const totVostro = positions.reduce((a,r)=>a+(r.vostro_balance||0),0);
   const totAvail = positions.reduce((a,r)=>a+(r.available_credit||0),0);
+  const ccys = [...new Set(positions.map(r=>r.currency).filter(Boolean))].sort();
+  const banks = [...new Set(positions.map(r=>r.bank_name).filter(Boolean))].sort();
   document.getElementById('content').innerHTML = `
   <div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
     ${kpi('Nostro Balance', fmtNum(totNostro), 'fa-droplet', '')}
@@ -1283,19 +2044,34 @@ async function renderLiquidity() {
     ${kpi('Available Credit', fmtNum(totAvail), 'fa-scale-balanced', '')}
     ${kpi('Positions', positions.length, 'fa-list', '')}
   </div>
+  <div class="filter-bar">
+    <input type="text" placeholder="Search ref, bank, currency…" oninput="filterTable('tbl-liq',this.value)"/>
+    <select onchange="filterTableCol('tbl-liq',2,this.value)">
+      <option value="">All Currencies</option>
+      ${ccys.map(c=>`<option value="${c}">${c}</option>`).join('')}
+    </select>
+    <select onchange="filterTableCol('tbl-liq',1,this.value)">
+      <option value="">All Banks</option>
+      ${banks.map(b=>`<option value="${b}">${b}</option>`).join('')}
+    </select>
+    <select onchange="filterTableCol('tbl-liq',7,this.value)">
+      <option value="">All Types</option>
+      <option value="NOSTRO">Nostro</option><option value="VOSTRO">Vostro</option><option value="MIRROR">Mirror</option>
+    </select>
+  </div>
   <div class="card">
     <div class="card-header">
       <h3><i class="fa-solid fa-droplet text-accent"></i>&nbsp; Liquidity Positions</h3>
       <div class="card-actions"><button class="topbar-btn primary" onclick="newLiquidity()"><i class="fa-solid fa-plus"></i> New</button></div>
     </div>
     <div style="overflow-x:auto">
-    <table>
+    <table id="tbl-liq">
       <thead><tr><th>Ref</th><th>Bank</th><th>Currency</th><th>Nostro</th><th>Vostro</th><th>Credit</th><th>Utilisation</th><th>Type</th></tr></thead>
       <tbody>
         ${positions.length ? positions.map(r => `<tr>
           <td><code style="font-size:11px">${r.position_ref||''}</code></td>
-          <td>${r.bank_name||''}</td>
-          <td>${r.currency||''}</td>
+          <td>${r.bank_name?`<strong>${r.bank_name}</strong>`:''}</td>
+          <td><span class="badge badge-blue">${r.currency||''}</span></td>
           <td><strong class="text-accent">${fmtNum(r.nostro_balance)}</strong></td>
           <td>${fmtNum(r.vostro_balance)}</td>
           <td>${fmtNum(r.available_credit)}</td>
@@ -1310,7 +2086,7 @@ function newLiquidity() {
   openModal('New Liquidity Position', `
   <div class="form-grid">
     <div class="form-group"><label>Currency *</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
-    <div class="form-group"><label>Bank Entity ID</label><input id="f-bankid" placeholder="bank entity uuid"/></div>
+    <div class="form-group"><label>Bank</label><input id="f-bankid" list="dl-bank-liq" placeholder="Type bank name…" oninput="loadDL('dl-bank-liq','/lookup/banks',this.value,'name')"/><datalist id="dl-bank-liq"></datalist></div>
     <div class="form-group"><label>Position Type</label>
       <select id="f-ptype"><option value="NOSTRO">Nostro</option><option value="VOSTRO">Vostro</option><option value="MIRROR">Mirror</option></select>
     </div>
@@ -1332,6 +2108,159 @@ function newLiquidity() {
       utilization_pct:parseFloat(v('f-util'))||0
     })});
     toast('Liquidity position created', 'success');
+  });
+}
+
+// ═══════════════════════ NOSTROS ═══════════════════════
+async function renderNostros() {
+  const data = await api('/nostros?limit=200');
+  const rows = data.nostros || [];
+  const totBal = rows.reduce((a,r)=>a+(parseFloat(r.balance)||0),0);
+  const totCl  = rows.reduce((a,r)=>a+(parseFloat(r.credit_line)||0),0);
+  const ccys = [...new Set(rows.map(r=>r.currency).filter(Boolean))].sort();
+  const banks = [...new Set(rows.map(r=>r.bank_name).filter(Boolean))].sort();
+  document.getElementById('content').innerHTML = `
+  <div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+    ${kpi('Nostro Accounts', rows.length, 'fa-arrow-right-to-bracket', 'text-accent')}
+    ${kpi('Total Balance', fmtNum(totBal), 'fa-coins', '')}
+    ${kpi('Total Credit Lines', fmtNum(totCl), 'fa-scale-balanced', '')}
+    ${kpi('Active', rows.filter(r=>r.status==='ACTIVE').length, 'fa-circle-check', 'badge-green')}
+  </div>
+  <div class="filter-bar">
+    <input type="text" placeholder="Search ref, bank, SWIFT, account…" oninput="filterTable('tbl-nostros',this.value)"/>
+    <select onchange="filterTableCol('tbl-nostros',4,this.value)">
+      <option value="">All Currencies</option>
+      ${ccys.map(c=>`<option value="${c}">${c}</option>`).join('')}
+    </select>
+    <select onchange="filterTableCol('tbl-nostros',2,this.value)">
+      <option value="">All Banks</option>
+      ${banks.map(b=>`<option value="${b}">${b}</option>`).join('')}
+    </select>
+    <select onchange="filterTableCol('tbl-nostros',7,this.value)">
+      <option value="">All Status</option>
+      <option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option>
+    </select>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fa-solid fa-arrow-right-to-bracket text-accent"></i>&nbsp; Nostro Accounts <span class="badge badge-gray">${rows.length}</span></h3>
+      <div class="card-actions"><button class="topbar-btn primary" onclick="newNostro()"><i class="fa-solid fa-plus"></i> New</button></div>
+    </div>
+    <div style="overflow-x:auto">
+    <table id="tbl-nostros">
+      <thead><tr><th>Ref</th><th>Account Number</th><th>Bank</th><th>SWIFT</th><th>CCY</th><th>Balance</th><th>Credit Line</th><th>Status</th></tr></thead>
+      <tbody>
+        ${rows.length ? rows.map(r => `<tr>
+          <td><code style="font-size:11px">${r.nostro_ref||''}</code></td>
+          <td><code style="font-size:11px">${r.account_number||''}</code></td>
+          <td><strong>${r.bank_name||''}</strong></td>
+          <td><code>${r.swift_bic||''}</code></td>
+          <td><span class="badge badge-blue">${r.currency||''}</span></td>
+          <td><strong class="text-accent">${fmtNum(parseFloat(r.balance||0))}</strong></td>
+          <td>${fmtNum(parseFloat(r.credit_line||0))}</td>
+          <td><span class="badge badge-${r.status==='ACTIVE'?'green':'gray'}">${r.status||''}</span></td>
+        </tr>`).join('') : '<tr><td colspan="8"><div class="empty"><i class="fa-solid fa-arrow-right-to-bracket"></i><p>No nostro accounts</p></div></td></tr>'}
+      </tbody>
+    </table></div>
+  </div>`;
+}
+  openModal('New Nostro Account', `
+  <div class="form-grid">
+    <div class="form-group"><label>Account Number *</label><input id="f-ano" placeholder="1234567890"/></div>
+    <div class="form-group"><label>Bank Name *</label><input id="f-bname" list="dl-banks-nostro" placeholder="Type to search…" oninput="loadDL('dl-banks-nostro','/lookup/banks',this.value,'name')"/><datalist id="dl-banks-nostro"></datalist></div>
+    <div class="form-group"><label>SWIFT BIC</label><input id="f-bic" placeholder="FIRNZAJJ"/></div>
+    <div class="form-group"><label>Currency *</label><input id="f-cur" placeholder="USD" maxlength="3"/></div>
+    <div class="form-group"><label>Balance</label><input id="f-bal" type="number" step="0.01" placeholder="0.00"/></div>
+    <div class="form-group"><label>Credit Line</label><input id="f-cl" type="number" step="0.01" placeholder="0.00"/></div>
+    <div class="form-group"><label>Account Type</label><input id="f-atype" value="Nostro Treasury Account"/></div>
+    <div class="form-group"><label>Status</label>
+      <select id="f-stat"><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select>
+    </div>
+    <div class="form-group full"><label>Notes</label><textarea id="f-notes" placeholder="Notes…"></textarea></div>
+  </div>`, async () => {
+    if(!v('f-ano')||!v('f-bname')||!v('f-cur')) throw new Error('Account number, bank name and currency are required');
+    await api('/nostros', {method:'POST', body:JSON.stringify({
+      account_number:v('f-ano'), bank_name:v('f-bname'), swift_bic:v('f-bic'),
+      currency:v('f-cur'), balance:parseFloat(v('f-bal'))||0, credit_line:parseFloat(v('f-cl'))||0,
+      account_type:v('f-atype'), status:v('f-stat'), notes:v('f-notes')
+    })});
+    toast('Nostro account created','success'); renderPage('nostros');
+  });
+}
+
+// ═══════════════════════ VOSTROS ═══════════════════════
+async function renderVostros() {
+  const data = await api('/vostros?limit=200');
+  const rows = data.vostros || [];
+  const totBal = rows.reduce((a,r)=>a+(parseFloat(r.balance)||0),0);
+  const totCl  = rows.reduce((a,r)=>a+(parseFloat(r.credit_line)||0),0);
+  const ccys = [...new Set(rows.map(r=>r.currency).filter(Boolean))].sort();
+  const banks = [...new Set(rows.map(r=>r.bank_name).filter(Boolean))].sort();
+  document.getElementById('content').innerHTML = `
+  <div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+    ${kpi('Vostro Accounts', rows.length, 'fa-arrow-right-from-bracket', 'text-accent')}
+    ${kpi('Total Balance', fmtNum(totBal), 'fa-coins', '')}
+    ${kpi('Total Credit Lines', fmtNum(totCl), 'fa-scale-balanced', '')}
+    ${kpi('Active', rows.filter(r=>r.status==='ACTIVE').length, 'fa-circle-check', 'badge-green')}
+  </div>
+  <div class="filter-bar">
+    <input type="text" placeholder="Search ref, bank, SWIFT, account…" oninput="filterTable('tbl-vostros',this.value)"/>
+    <select onchange="filterTableCol('tbl-vostros',4,this.value)">
+      <option value="">All Currencies</option>
+      ${ccys.map(c=>`<option value="${c}">${c}</option>`).join('')}
+    </select>
+    <select onchange="filterTableCol('tbl-vostros',2,this.value)">
+      <option value="">All Banks</option>
+      ${banks.map(b=>`<option value="${b}">${b}</option>`).join('')}
+    </select>
+    <select onchange="filterTableCol('tbl-vostros',7,this.value)">
+      <option value="">All Status</option>
+      <option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option>
+    </select>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fa-solid fa-arrow-right-from-bracket text-accent"></i>&nbsp; Vostro Accounts <span class="badge badge-gray">${rows.length}</span></h3>
+      <div class="card-actions"><button class="topbar-btn primary" onclick="newVostro()"><i class="fa-solid fa-plus"></i> New</button></div>
+    </div>
+    <div style="overflow-x:auto">
+    <table id="tbl-vostros">
+      <thead><tr><th>Ref</th><th>Account Number</th><th>Bank</th><th>SWIFT</th><th>CCY</th><th>Balance</th><th>Credit Line</th><th>Status</th></tr></thead>
+      <tbody>
+        ${rows.length ? rows.map(r => `<tr>
+          <td><code style="font-size:11px">${r.vostro_ref||''}</code></td>
+          <td><code style="font-size:11px">${r.account_number||''}</code></td>
+          <td><strong>${r.bank_name||''}</strong></td>
+          <td><code>${r.swift_bic||''}</code></td>
+          <td><span class="badge badge-blue">${r.currency||''}</span></td>
+          <td><strong class="text-accent">${fmtNum(parseFloat(r.balance||0))}</strong></td>
+          <td>${fmtNum(parseFloat(r.credit_line||0))}</td>
+          <td><span class="badge badge-${r.status==='ACTIVE'?'green':'gray'}">${r.status||''}</span></td>
+        </tr>`).join('') : '<tr><td colspan="8"><div class="empty"><i class="fa-solid fa-arrow-right-from-bracket"></i><p>No vostro accounts</p></div></td></tr>'}
+      </tbody>
+    </table></div>
+  </div>`;
+}
+  openModal('New Vostro Account', `
+  <div class="form-grid">
+    <div class="form-group"><label>Account Number *</label><input id="f-ano" placeholder="1234567890"/></div>
+    <div class="form-group"><label>Bank Name *</label><input id="f-bname" list="dl-banks-vostro" placeholder="Type to search…" oninput="loadDL('dl-banks-vostro','/lookup/banks',this.value,'name')"/><datalist id="dl-banks-vostro"></datalist></div>
+    <div class="form-group"><label>SWIFT BIC</label><input id="f-bic" placeholder="FIRNZAJJ"/></div>
+    <div class="form-group"><label>Currency *</label><input id="f-cur" placeholder="USD" maxlength="3"/></div>
+    <div class="form-group"><label>Balance</label><input id="f-bal" type="number" step="0.01" placeholder="0.00"/></div>
+    <div class="form-group"><label>Credit Line</label><input id="f-cl" type="number" step="0.01" placeholder="0.00"/></div>
+    <div class="form-group"><label>Status</label>
+      <select id="f-stat"><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select>
+    </div>
+    <div class="form-group full"><label>Notes</label><textarea id="f-notes" placeholder="Notes…"></textarea></div>
+  </div>`, async () => {
+    if(!v('f-ano')||!v('f-bname')||!v('f-cur')) throw new Error('Account number, bank name and currency are required');
+    await api('/vostros', {method:'POST', body:JSON.stringify({
+      account_number:v('f-ano'), bank_name:v('f-bname'), swift_bic:v('f-bic'),
+      currency:v('f-cur'), balance:parseFloat(v('f-bal'))||0, credit_line:parseFloat(v('f-cl'))||0,
+      status:v('f-stat'), notes:v('f-notes')
+    })});
+    toast('Vostro account created','success'); renderPage('vostros');
   });
 }
 
@@ -1511,10 +2440,11 @@ async function loadM365Pane(tab) {
 }
 
 // ═══════════════════════ HELPERS ═══════════════════════
-function v(id) { return (document.getElementById(id)||{}).value || ''; }
+function v(id) { const el=document.getElementById(id); return el?el.value.trim():''; }
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
 function fmtDate(d) {
   if(!d) return '';
-  try { return new Date(d).toLocaleDateString('en-ZA',{day:'2-digit',month:'short',year:'numeric'}); }
+  try { return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
   catch{return d;}
 }
 function fmtNum(n) {
@@ -1534,6 +2464,1237 @@ function filterTable(id, q) {
   rows.forEach(r => {
     r.style.display = r.textContent.toLowerCase().includes(lq) ? '' : 'none';
   });
+}
+function filterTableCol(tblId, colIdx, val) {
+  const t = document.getElementById(tblId);
+  if(!t) return;
+  const rows = t.querySelectorAll('tbody tr');
+  rows.forEach(r => {
+    const cell = r.cells[colIdx];
+    if(!val) { r.style.display = ''; return; }
+    r.style.display = cell && cell.textContent.includes(val) ? '' : 'none';
+  });
+}
+// Navigate to beneficiary detail view and pre-filter
+function navToBen(benId) {
+  _benQ = benId; _benPage = 1; _benType = '';
+  renderPage('beneficiaries');
+}
+// Load datalist from lookup endpoint for autocomplete in forms
+async function loadDL(dlId, endpoint, q, labelField) {
+  if(!q || q.length < 2) return;
+  try {
+    const r = await api(`${endpoint}?q=${encodeURIComponent(q)}&limit=20`);
+    const dl = document.getElementById(dlId);
+    if(!dl) return;
+    dl.innerHTML = (r.results||[]).map(item => `<option value="${esc(item[labelField]||item.name||'')}"/>`).join('');
+  } catch(_) {}
+}
+function esc(s) { return (s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function v(id) { const el=document.getElementById(id); return el?el.value.trim():''; }
+function fmtDate(d) { if(!d) return '—'; try { return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); } catch(_){ return d; } }
+function fmtNum(n) { if(n==null||n===''||n===undefined) return '—'; return Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+// ═══════════════════════ REPRINT / REFRESH DOCS ═══════════════════════
+async function reprintDoc(docType, id) {
+  toast(`Generating ${docType} PDF for ${id}…`, 'info');
+  try {
+    const r = await api(`/documents/reprint/${docType}/${id}`, {method:'POST'});
+    if (r.url) { window.open(r.url, '_blank'); toast('PDF opened', 'success'); }
+    else toast(r.message || 'PDF queued for generation', 'success');
+  } catch(e) { /* toast shown */ }
+}
+async function refreshDoc(docType, id) {
+  toast(`Refreshing documents for ${id}…`, 'info');
+  try {
+    const r = await api(`/documents/refresh/${docType}/${id}`, {method:'POST'});
+    toast(r.message || 'Documents refreshed', 'success');
+  } catch(e) { /* toast shown */ }
+}
+
+// ═══════════════════════ BANK ACCOUNTS ═══════════════════════
+async function renderBankAccounts() {
+  const data = await api('/banking/accounts?limit=500');
+  const rows = data.accounts || [];
+  const byBank = {};
+  rows.forEach(r => {
+    const k = r.bank_name || r.bank_id || 'Unknown';
+    if(!byBank[k]) byBank[k] = [];
+    byBank[k].push(r);
+  });
+  const totByBank = Object.entries(byBank).map(([bank, accts]) => `
+    <div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:4px">${bank} <span class="badge badge-gray">${accts.length}</span></div>
+  `).join('');
+  document.getElementById('content').innerHTML = `
+  <div class="stats-bar">
+    <div class="stat-chip"><div class="sc-val">${rows.length}</div><div class="sc-lbl">Total Accounts</div></div>
+    <div class="stat-chip"><div class="sc-val">${Object.keys(byBank).length}</div><div class="sc-lbl">Banks</div></div>
+    <div class="stat-chip"><div class="sc-val">${rows.filter(r=>r.status==='ACTIVE').length}</div><div class="sc-lbl">Active</div></div>
+    <div class="stat-chip"><div class="sc-val">${[...new Set(rows.map(r=>r.currency).filter(Boolean))].length}</div><div class="sc-lbl">Currencies</div></div>
+  </div>
+  <div class="filter-bar">
+    <input type="text" placeholder="Search bank accounts…" oninput="filterTable('tbl-ba',this.value)"/>
+    <select onchange="filterTableCol('tbl-ba',4,this.value)">
+      <option value="">All Currencies</option>
+      ${[...new Set(rows.map(r=>r.currency).filter(Boolean))].sort().map(c=>`<option value="${c}">${c}</option>`).join('')}
+    </select>
+    <select onchange="filterTableCol('tbl-ba',3,this.value)">
+      <option value="">All Banks</option>
+      ${Object.keys(byBank).sort().map(b=>`<option value="${b}">${b}</option>`).join('')}
+    </select>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fa-solid fa-landmark-dome text-accent"></i>&nbsp; Bank Accounts <span class="badge badge-gray">${rows.length}</span></h3>
+      <div class="card-actions"><button class="topbar-btn primary" onclick="newBankAccount()"><i class="fa-solid fa-plus"></i> New</button></div>
+    </div>
+    <div style="overflow-x:auto">
+    <table id="tbl-ba">
+      <thead><tr><th>Account No</th><th>IBAN</th><th>Type</th><th>Bank</th><th>CCY</th><th>Balance</th><th>Beneficiary</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        ${rows.length ? rows.map(r => `<tr>
+          <td><code style="font-size:11px">${r.account_number||''}</code></td>
+          <td><code style="font-size:11px">${r.iban||''}</code></td>
+          <td><span class="badge badge-blue">${r.account_type||''}</span></td>
+          <td>${r.bank_name||''}</td>
+          <td>${r.currency||''}</td>
+          <td><strong>${fmtNum(r.balance)}</strong></td>
+          <td>${r.beneficiary_name?`<a class="link-nav" onclick="navToBen('${r.beneficiary_id}')">${r.beneficiary_name}</a>`:(r.beneficiary_id?`<span class="tag tag-sm">${r.beneficiary_id.slice(0,8)}…</span>`:'')}</td>
+          <td><span class="badge ${r.status==='ACTIVE'?'badge-green':'badge-gray'}">${r.status||''}</span></td>
+          <td><button class="btn-icon btn-primary" title="Edit" onclick="editBankAccount('${r.id}')"><i class="fa-solid fa-pen-to-square"></i></button></td>
+        </tr>`).join('') : '<tr><td colspan="9"><div class="empty"><i class="fa-solid fa-landmark-dome"></i><p>No bank accounts</p></div></td></tr>'}
+      </tbody>
+    </table></div>
+  </div>`;
+}
+function newBankAccount() {
+  openModal('New Bank Account', `
+  <div class="form-grid">
+    <div class="form-group"><label>Account Number *</label><input id="f-anum" placeholder="1234567890"/></div>
+    <div class="form-group"><label>IBAN</label><input id="f-iban" placeholder="GB29NWBK60161331926819"/></div>
+    <div class="form-group"><label>Bank *</label><input id="f-bank" list="dl-bank-ba" placeholder="Type bank name…" oninput="loadDL('dl-bank-ba','/lookup/banks',this.value,'name')"/><datalist id="dl-bank-ba"></datalist></div>
+    <div class="form-group"><label>Account Type</label>
+      <select id="f-atype"><option value="CURRENT">Current</option><option value="SAVINGS">Savings</option><option value="NOSTRO">Nostro</option><option value="VOSTRO">Vostro</option><option value="ESCROW">Escrow</option><option value="TREASURY">Treasury</option><option value="SETTLEMENT">Settlement</option></select>
+    </div>
+    <div class="form-group"><label>Currency *</label><input id="f-cur" placeholder="USD" maxlength="3"/></div>
+    <div class="form-group"><label>Balance</label><input id="f-bal" type="number" step="0.01" placeholder="0.00"/></div>
+    <div class="form-group"><label>SWIFT BIC</label><input id="f-bic" placeholder="FIRNZAJJ"/></div>
+    <div class="form-group"><label>Status</label>
+      <select id="f-status"><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option><option value="FROZEN">Frozen</option></select>
+    </div>
+    <div class="form-group"><label>Beneficiary</label><input id="f-benid" list="dl-ben-ba" placeholder="Type name to search…" oninput="loadDL('dl-ben-ba','/lookup/beneficiaries',this.value,'name')"/><datalist id="dl-ben-ba"></datalist></div></div>
+  </div>`, async () => {
+    if(!v('f-anum')) throw new Error('Account number required');
+    if(!v('f-cur')) throw new Error('Currency required');
+    await api('/banking/accounts', {method:'POST', body:JSON.stringify({
+      account_number:v('f-anum'), iban:v('f-iban'), bank_name:v('f-bank'),
+      account_type:v('f-atype'), currency:v('f-cur'),
+      balance:parseFloat(v('f-bal'))||0, swift_bic:v('f-bic'), status:v('f-status'),
+      beneficiary_id:v('f-benid')||null, purpose:v('f-purp')
+    })});
+    toast('Bank account created', 'success');
+  });
+}
+async function editBankAccount(id) {
+  const r = await api(`/banking/accounts/${id}`);
+  openModal('Edit Bank Account', `
+  <div class="form-grid">
+    <div class="form-group"><label>Account Number</label><input id="f-anum" value="${esc(r.account_number)}"/></div>
+    <div class="form-group"><label>IBAN</label><input id="f-iban" value="${esc(r.iban)}"/></div>
+    <div class="form-group"><label>Bank</label><input id="f-bank" value="${esc(r.bank_name)}"/></div>
+    <div class="form-group"><label>Type</label>
+      <select id="f-atype">${['CURRENT','SAVINGS','NOSTRO','VOSTRO','ESCROW','TREASURY','SETTLEMENT'].map(t=>`<option value="${t}" ${r.account_type===t?'selected':''}>${t}</option>`).join('')}</select>
+    </div>
+    <div class="form-group"><label>Currency</label><input id="f-cur" value="${esc(r.currency)}" maxlength="3"/></div>
+    <div class="form-group"><label>Balance</label><input id="f-bal" type="number" step="0.01" value="${r.balance||0}"/></div>
+    <div class="form-group"><label>Status</label>
+      <select id="f-status">${['ACTIVE','INACTIVE','FROZEN'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
+    </div>
+    <div class="form-group"><label>Purpose</label><input id="f-purp" value="${esc(r.purpose)}"/></div>
+  </div>`, async () => {
+    await api(`/banking/accounts/${id}`, {method:'PUT', body:JSON.stringify({
+      account_number:v('f-anum'), iban:v('f-iban'), bank_name:v('f-bank'),
+      account_type:v('f-atype'), currency:v('f-cur'),
+      balance:parseFloat(v('f-bal'))||0, status:v('f-status'), purpose:v('f-purp')
+    })});
+    toast('Bank account updated', 'success');
+  });
+}
+
+// ═══════════════════════ TREASURIES ═══════════════════════
+async function renderTreasuries() {
+  const data = await api('/banking/treasuries?limit=200');
+  const rows = data.treasuries || [];
+  const ccys = [...new Set(rows.map(r=>r.currency).filter(Boolean))].sort();
+  const types = [...new Set(rows.map(r=>r.treasury_type).filter(Boolean))].sort();
+  document.getElementById('content').innerHTML = `
+  <div class="stats-bar">
+    <div class="stat-chip"><div class="sc-val">${rows.length}</div><div class="sc-lbl">Treasuries</div></div>
+    <div class="stat-chip"><div class="sc-val">${fmtNum(rows.reduce((a,r)=>a+(r.total_value||0),0))}</div><div class="sc-lbl">Total Value</div></div>
+    <div class="stat-chip"><div class="sc-val">${rows.filter(r=>r.status==='ACTIVE').length}</div><div class="sc-lbl">Active</div></div>
+  </div>
+  <div class="filter-bar">
+    <input type="text" placeholder="Search treasury…" oninput="filterTable('tbl-treas',this.value)"/>
+    <select onchange="filterTableCol('tbl-treas',4,this.value)">
+      <option value="">All Currencies</option>
+      ${ccys.map(c=>`<option value="${c}">${c}</option>`).join('')}
+    </select>
+    <select onchange="filterTableCol('tbl-treas',3,this.value)">
+      <option value="">All Types</option>
+      ${types.map(t=>`<option value="${t}">${t}</option>`).join('')}
+    </select>
+    <select onchange="filterTableCol('tbl-treas',7,this.value)">
+      <option value="">All Status</option>
+      <option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option><option value="FROZEN">Frozen</option>
+    </select>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fa-solid fa-coins text-accent"></i>&nbsp; Treasuries <span class="badge badge-gray">${rows.length}</span></h3>
+      <div class="card-actions"><button class="topbar-btn primary" onclick="newTreasury()"><i class="fa-solid fa-plus"></i> New</button></div>
+    </div>
+    <div style="overflow-x:auto">
+    <table id="tbl-treas">
+      <thead><tr><th>Treasury ID</th><th>Name</th><th>Bank</th><th>Type</th><th>CCY</th><th>Total Value</th><th>Available</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        ${rows.length ? rows.map(r => `<tr>
+          <td><code style="font-size:11px">${r.treasury_id||r.id||''}</code></td>
+          <td><strong>${r.name||''}</strong></td>
+          <td>${r.bank_name?`<strong>${r.bank_name}</strong>`:''}</td>
+          <td><span class="badge badge-purple">${r.treasury_type||''}</span></td>
+          <td><span class="badge badge-blue">${r.currency||''}</span></td>
+          <td><strong class="text-accent">${fmtNum(r.total_value)}</strong></td>
+          <td>${fmtNum(r.available_balance)}</td>
+          <td><span class="badge ${r.status==='ACTIVE'?'badge-green':'badge-gray'}">${r.status||''}</span></td>
+          <td><button class="btn-icon btn-primary" title="Edit" onclick="editTreasury('${r.id}')"><i class="fa-solid fa-pen-to-square"></i></button></td>
+        </tr>`).join('') : '<tr><td colspan="9"><div class="empty"><i class="fa-solid fa-coins"></i><p>No treasuries yet</p></div></td></tr>'}
+      </tbody>
+    </table></div>
+  </div>`;
+}
+function newTreasury() {
+  openModal('New Treasury', `
+  <div class="form-grid">
+    <div class="form-group full"><label>Treasury Name *</label><input id="f-tname" placeholder="FNB ZAR Treasury"/></div>
+    <div class="form-group"><label>Bank ID / Name *</label><input id="f-bank" placeholder="bank name or id"/></div>
+    <div class="form-group"><label>Treasury Type</label>
+      <select id="f-ttype"><option value="OPERATING">Operating</option><option value="RESERVE">Reserve</option><option value="ESCROW">Escrow</option><option value="NOSTRO">Nostro</option><option value="SETTLEMENT">Settlement</option><option value="INVESTMENT">Investment</option></select>
+    </div>
+    <div class="form-group"><label>Currency *</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
+    <div class="form-group"><label>Total Value</label><input id="f-tval" type="number" step="0.01" placeholder="10000000"/></div>
+    <div class="form-group"><label>Available Balance</label><input id="f-avail" type="number" step="0.01" placeholder="8000000"/></div>
+    <div class="form-group"><label>Counterparty BIC</label><input id="f-cbic" placeholder="FIRNZAJJ"/></div>
+    <div class="form-group"><label>Status</label>
+      <select id="f-stat"><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option><option value="FROZEN">Frozen</option></select>
+    </div>
+  </div>`, async () => {
+    if(!v('f-tname')) throw new Error('Treasury name required');
+    await api('/banking/treasuries', {method:'POST', body:JSON.stringify({
+      name:v('f-tname'), bank_name:v('f-bank'), treasury_type:v('f-ttype'),
+      currency:v('f-cur'), total_value:parseFloat(v('f-tval'))||0,
+      available_balance:parseFloat(v('f-avail'))||0,
+      counterparty_bic:v('f-cbic')||null, status:v('f-stat')
+    })});
+    toast('Treasury created', 'success');
+  });
+}
+async function editTreasury(id) {
+  const r = await api(`/banking/treasuries/${id}`);
+  openModal('Edit Treasury', `
+  <div class="form-grid">
+    <div class="form-group full"><label>Name</label><input id="f-tname" value="${esc(r.name)}"/></div>
+    <div class="form-group"><label>Type</label>
+      <select id="f-ttype">${['OPERATING','RESERVE','ESCROW','NOSTRO','SETTLEMENT','INVESTMENT'].map(t=>`<option value="${t}" ${r.treasury_type===t?'selected':''}>${t}</option>`).join('')}</select>
+    </div>
+    <div class="form-group"><label>Currency</label><input id="f-cur" value="${esc(r.currency)}" maxlength="3"/></div>
+    <div class="form-group"><label>Total Value</label><input id="f-tval" type="number" step="0.01" value="${r.total_value||0}"/></div>
+    <div class="form-group"><label>Available Balance</label><input id="f-avail" type="number" step="0.01" value="${r.available_balance||0}"/></div>
+    <div class="form-group"><label>Status</label>
+      <select id="f-stat">${['ACTIVE','INACTIVE','FROZEN'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
+    </div>
+  </div>`, async () => {
+    await api(`/banking/treasuries/${id}`, {method:'PUT', body:JSON.stringify({
+      name:v('f-tname'), treasury_type:v('f-ttype'), currency:v('f-cur'),
+      total_value:parseFloat(v('f-tval'))||0, available_balance:parseFloat(v('f-avail'))||0, status:v('f-stat')
+    })});
+    toast('Treasury updated', 'success');
+  });
+}
+
+// ═══════════════════════ RAILS ═══════════════════════
+async function renderRails() {
+  const data = await api('/banking/rails');
+  const rows = data.rails || [];
+  document.getElementById('content').innerHTML = `
+  <div class="stats-bar">
+    <div class="stat-chip"><div class="sc-val">${rows.length}</div><div class="sc-lbl">Rails</div></div>
+    <div class="stat-chip"><div class="sc-val">${rows.filter(r=>r.is_enabled).length}</div><div class="sc-lbl">Enabled</div></div>
+    <div class="stat-chip"><div class="sc-val">${rows.filter(r=>r.is_live).length}</div><div class="sc-lbl">Live</div></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fa-solid fa-train-subway text-accent"></i>&nbsp; Payment Rails <span class="badge badge-gray">${rows.length}</span></h3>
+      <div class="card-actions"><button class="topbar-btn primary" onclick="newRail()"><i class="fa-solid fa-plus"></i> New Rail</button></div>
+    </div>
+    <div style="overflow-x:auto">
+    <table id="tbl-rails">
+      <thead><tr><th>Rail ID</th><th>Name</th><th>Type</th><th>Region</th><th>Currencies</th><th>Settlement</th><th>Enabled</th><th>Live</th><th></th></tr></thead>
+      <tbody>
+        ${rows.length ? rows.map(r => `<tr>
+          <td><code style="font-size:11px">${r.rail_id||r.id||''}</code></td>
+          <td><strong>${r.name||''}</strong></td>
+          <td><span class="badge badge-purple">${r.rail_type||''}</span></td>
+          <td>${r.region||''}</td>
+          <td>${(r.supported_currencies||[]).join(', ')||'—'}</td>
+          <td><span class="badge badge-blue">${r.settlement_type||''}</span></td>
+          <td>
+            <label class="toggle">
+              <input type="checkbox" ${r.is_enabled?'checked':''} onchange="toggleRail('${r.id}','enabled',this.checked)">
+              <span class="slider"></span>
+            </label>
+          </td>
+          <td>
+            <label class="toggle">
+              <input type="checkbox" ${r.is_live?'checked':''} onchange="toggleRail('${r.id}','live',this.checked)">
+              <span class="slider"></span>
+            </label>
+          </td>
+          <td><button class="btn-icon btn-primary" title="Edit" onclick="editRail('${r.id}')"><i class="fa-solid fa-pen-to-square"></i></button></td>
+        </tr>`).join('') : '<tr><td colspan="9"><div class="empty"><i class="fa-solid fa-train-subway"></i><p>No rails configured</p></div></td></tr>'}
+      </tbody>
+    </table></div>
+  </div>`;
+}
+async function toggleRail(id, field, val) {
+  try {
+    await api(`/banking/rails/${id}`, {method:'PATCH', body:JSON.stringify({[field==='enabled'?'is_enabled':'is_live']:val})});
+    toast(`Rail ${field} ${val?'enabled':'disabled'}`, 'success');
+  } catch(e) { renderPage('rails'); }
+}
+function newRail() {
+  openModal('New Payment Rail', `
+  <div class="form-grid">
+    <div class="form-group full"><label>Rail Name *</label><input id="f-rname" placeholder="SWIFT gpi"/></div>
+    <div class="form-group"><label>Rail Type *</label>
+      <select id="f-rtype"><option value="SWIFT">SWIFT</option><option value="SEPA">SEPA</option><option value="RTGS">RTGS</option><option value="ACH">ACH</option><option value="RTP">RTP</option><option value="CRYPTO">Crypto</option><option value="INTERNAL">Internal</option></select>
+    </div>
+    <div class="form-group"><label>Region</label><input id="f-reg" placeholder="GLOBAL"/></div>
+    <div class="form-group"><label>Settlement Type</label>
+      <select id="f-stype"><option value="GROSS">Gross (RTGS)</option><option value="NET">Net</option><option value="CONTINUOUS">Continuous</option></select>
+    </div>
+    <div class="form-group"><label>Supported Currencies (comma)</label><input id="f-curs" placeholder="USD,EUR,GBP"/></div>
+    <div class="form-group"><label>Cut-off Time</label><input id="f-cutoff" placeholder="16:00 UTC"/></div>
+    <div class="form-group"><label>Max Amount</label><input id="f-maxamt" type="number" step="0.01" placeholder="50000000"/></div>
+    <div class="form-group"><label>Fee Basis Points</label><input id="f-fee" type="number" step="1" placeholder="25"/></div>
+    <div class="form-group"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="f-enabled" checked style="width:auto"/> Enabled</label></div>
+    <div class="form-group"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="f-live" style="width:auto"/> Live</label></div>
+  </div>`, async () => {
+    if(!v('f-rname')) throw new Error('Rail name required');
+    await api('/banking/rails', {method:'POST', body:JSON.stringify({
+      name:v('f-rname'), rail_type:v('f-rtype'), region:v('f-reg'),
+      settlement_type:v('f-stype'),
+      supported_currencies:v('f-curs').split(',').map(s=>s.trim().toUpperCase()).filter(Boolean),
+      cut_off_time:v('f-cutoff')||null, max_transaction_amount:parseFloat(v('f-maxamt'))||null,
+      fee_basis_points:parseInt(v('f-fee'))||0,
+      is_enabled:document.getElementById('f-enabled').checked,
+      is_live:document.getElementById('f-live').checked
+    })});
+    toast('Rail created', 'success');
+  });
+}
+async function editRail(id) {
+  const r = await api(`/banking/rails/${id}`);
+  openModal('Edit Rail', `
+  <div class="form-grid">
+    <div class="form-group full"><label>Name</label><input id="f-rname" value="${esc(r.name)}"/></div>
+    <div class="form-group"><label>Type</label>
+      <select id="f-rtype">${['SWIFT','SEPA','RTGS','ACH','RTP','CRYPTO','INTERNAL'].map(t=>`<option value="${t}" ${r.rail_type===t?'selected':''}>${t}</option>`).join('')}</select>
+    </div>
+    <div class="form-group"><label>Region</label><input id="f-reg" value="${esc(r.region)}"/></div>
+    <div class="form-group"><label>Settlement Type</label>
+      <select id="f-stype">${['GROSS','NET','CONTINUOUS'].map(s=>`<option value="${s}" ${r.settlement_type===s?'selected':''}>${s}</option>`).join('')}</select>
+    </div>
+    <div class="form-group"><label>Currencies (comma)</label><input id="f-curs" value="${(r.supported_currencies||[]).join(',')}"/></div>
+    <div class="form-group"><label>Max Amount</label><input id="f-maxamt" type="number" step="0.01" value="${r.max_transaction_amount||''}"/></div>
+    <div class="form-group"><label>Fee BPS</label><input id="f-fee" type="number" step="1" value="${r.fee_basis_points||0}"/></div>
+    <div class="form-group"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="f-enabled" ${r.is_enabled?'checked':''} style="width:auto"/> Enabled</label></div>
+    <div class="form-group"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="f-live" ${r.is_live?'checked':''} style="width:auto"/> Live</label></div>
+  </div>`, async () => {
+    await api(`/banking/rails/${id}`, {method:'PUT', body:JSON.stringify({
+      name:v('f-rname'), rail_type:v('f-rtype'), region:v('f-reg'),
+      settlement_type:v('f-stype'),
+      supported_currencies:v('f-curs').split(',').map(s=>s.trim().toUpperCase()).filter(Boolean),
+      max_transaction_amount:parseFloat(v('f-maxamt'))||null,
+      fee_basis_points:parseInt(v('f-fee'))||0,
+      is_enabled:document.getElementById('f-enabled').checked,
+      is_live:document.getElementById('f-live').checked
+    })});
+    toast('Rail updated', 'success');
+  });
+}
+
+// ═══════════════════════ TOGGLES ═══════════════════════
+async function renderToggles() {
+  const data = await api('/banking/toggles');
+  const rows = data.toggles || [];
+  const groups = {};
+  rows.forEach(r => { const g=r.group||'General'; if(!groups[g]) groups[g]=[]; groups[g].push(r); });
+  document.getElementById('content').innerHTML = `
+  <div class="stats-bar">
+    <div class="stat-chip"><div class="sc-val">${rows.length}</div><div class="sc-lbl">Toggles</div></div>
+    <div class="stat-chip"><div class="sc-val">${rows.filter(r=>r.is_on).length}</div><div class="sc-lbl">On</div></div>
+    <div class="stat-chip"><div class="sc-val">${rows.filter(r=>!r.is_on).length}</div><div class="sc-lbl">Off</div></div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:12px;gap:8px">
+    <button class="topbar-btn" onclick="togglesAllOff()"><i class="fa-solid fa-toggle-off"></i> All Off</button>
+    <button class="topbar-btn primary" onclick="newToggle()"><i class="fa-solid fa-plus"></i> New Toggle</button>
+  </div>
+  ${Object.entries(groups).map(([group, items]) => `
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-header"><h3>${group}</h3></div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px">
+        ${items.map(r => `
+        <div style="display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:10px 14px">
+          <div style="flex:1">
+            <div style="font-size:12.5px;font-weight:600;color:var(--heading)">${r.name||r.toggle_key}</div>
+            <div style="font-size:11px;color:var(--muted)">${r.description||''}</div>
+            ${r.affected_services ? `<div style="font-size:10px;color:var(--accent2);margin-top:2px">${Array.isArray(r.affected_services)?r.affected_services.join(', '):r.affected_services}</div>` : ''}
+          </div>
+          <label class="toggle">
+            <input type="checkbox" ${r.is_on?'checked':''} onchange="setToggle('${r.id}',this.checked)">
+            <span class="slider"></span>
+          </label>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`).join('')}
+  ${rows.length===0 ? '<div class="empty"><i class="fa-solid fa-sliders"></i><p>No toggles configured</p></div>' : ''}`;
+}
+async function setToggle(id, val) {
+  try {
+    await api(`/banking/toggles/${id}`, {method:'PATCH', body:JSON.stringify({is_on:val})});
+    toast(`Toggle ${val?'enabled':'disabled'}`, 'success');
+  } catch(e) { renderPage('toggles'); }
+}
+async function togglesAllOff() {
+  toast('Turning all toggles off…', 'info');
+  try {
+    await api('/banking/toggles/all-off', {method:'POST'});
+    toast('All toggles disabled', 'success');
+    renderPage('toggles');
+  } catch(e) {}
+}
+function newToggle() {
+  openModal('New Toggle', `
+  <div class="form-grid">
+    <div class="form-group full"><label>Toggle Key *</label><input id="f-tkey" placeholder="ENABLE_SWIFT_RAILS"/></div>
+    <div class="form-group full"><label>Name</label><input id="f-tname" placeholder="Enable SWIFT Rails"/></div>
+    <div class="form-group full"><label>Description</label><input id="f-tdesc" placeholder="Allows SWIFT rail payments"/></div>
+    <div class="form-group"><label>Group</label><input id="f-tgrp" placeholder="Payments"/></div>
+    <div class="form-group"><label>Affected Services (comma)</label><input id="f-tsvc" placeholder="korenet-api,korenet-payments"/></div>
+    <div class="form-group"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="f-ton" style="width:auto"/> Enabled by default</label></div>
+  </div>`, async () => {
+    if(!v('f-tkey')) throw new Error('Toggle key required');
+    await api('/banking/toggles', {method:'POST', body:JSON.stringify({
+      toggle_key:v('f-tkey').toUpperCase().replace(/\s/g,'_'),
+      name:v('f-tname'), description:v('f-tdesc'), group:v('f-tgrp')||'General',
+      affected_services:v('f-tsvc').split(',').map(s=>s.trim()).filter(Boolean),
+      is_on:document.getElementById('f-ton').checked
+    })});
+    toast('Toggle created', 'success');
+  });
+}
+
+// ═══════════════════════ VAULTS ═══════════════════════
+async function renderVaults() {
+  const data = await api('/vaults?limit=200');
+  const rows = data.vaults || [];
+  const fiatVaults      = rows.filter(r => r.vault_type==='VAULT_FIAT');
+  const cryptoVaults    = rows.filter(r => r.vault_type==='VAULT_CRYPTO');
+  const pairedVaults    = rows.filter(r => r.paired_vault_id);
+  const tokenisedVaults = rows.filter(r => r.is_tokenised);
+  const lockedVaults    = rows.filter(r => r.status==='LOCKED'||r.status==='FROZEN');
+  const totalFiatBal    = fiatVaults.reduce((a,v) => a + (parseFloat(v.balance)||0), 0);
+  const totalCryptoBal  = cryptoVaults.reduce((a,v) => a + (parseFloat(v.balance)||0), 0);
+  const topCCYs         = [...new Set(rows.map(r=>r.currency).filter(Boolean))].sort();
+  function vtClass(r) {
+    const c = ['vault-tile'];
+    c.push(r.vault_type==='VAULT_CRYPTO'?'vt-crypto':'vt-fiat');
+    if(r.status==='LOCKED'||r.status==='FROZEN') c.push('vt-locked');
+    if(r.is_tokenised) c.push('vt-tokenised');
+    return c.join(' ');
+  }
+  document.getElementById('content').innerHTML = `
+  <div class="sovereign-strip">
+    <i class="fa-solid fa-vault ss-icon"></i>
+    <span class="ss-label">&#8734; Sovereign Vault Registry</span>
+    <span class="ss-val">${rows.length} vaults &bull; ${topCCYs.join(', ')||'—'} &bull; ${tokenisedVaults.length} tokenised &bull; ${pairedVaults.length} paired</span>
+    <button class="topbar-btn primary" style="margin-left:auto" onclick="newVault()"><i class="fa-solid fa-plus"></i> New Vault</button>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-chip"><div class="sc-val">${rows.length}</div><div class="sc-lbl">All Vaults</div></div>
+    <div class="stat-chip"><div class="sc-val">${fiatVaults.length}</div><div class="sc-lbl">Fiat</div></div>
+    <div class="stat-chip"><div class="sc-val" style="color:#f0b90b">${cryptoVaults.length}</div><div class="sc-lbl">Crypto</div></div>
+    <div class="stat-chip"><div class="sc-val" style="color:var(--accent)">${fmtNum(totalFiatBal)}</div><div class="sc-lbl">Fiat Balance</div></div>
+    <div class="stat-chip"><div class="sc-val" style="color:#f0b90b">${fmtNum(totalCryptoBal)}</div><div class="sc-lbl">Crypto Balance</div></div>
+    <div class="stat-chip"><div class="sc-val" style="color:var(--accent3)">${pairedVaults.length}</div><div class="sc-lbl">Paired</div></div>
+    <div class="stat-chip"><div class="sc-val" style="color:#a78bfa">${tokenisedVaults.length}</div><div class="sc-lbl">Tokenised</div></div>
+    <div class="stat-chip"><div class="sc-val" style="color:#f87171">${lockedVaults.length}</div><div class="sc-lbl">Locked/Frozen</div></div>
+  </div>
+
+  ${rows.length ? `<div class="vault-tiles-grid">
+    ${rows.map(r => `<div class="${vtClass(r)}" onclick="editVault('${r.vault_id||r.id}')">
+      <div class="vt-id">${(r.vault_id||r.id||'').slice(0,18)}…</div>
+      <div class="vt-name">${esc(r.name||'Unnamed Vault')}</div>
+      <div class="vt-bal">${fmtNum(r.balance)}</div>
+      <div class="vt-ccy">${r.currency||''}${r.vault_type==='VAULT_CRYPTO'?' &bull; CRYPTO':' &bull; FIAT'}</div>
+      <div class="vt-badges">
+        <span class="badge ${r.vault_type==='VAULT_CRYPTO'?'badge-yellow':'badge-blue'}" style="font-size:9px">${r.vault_type==='VAULT_CRYPTO'?'CRYPTO':'FIAT'}</span>
+        ${r.is_tokenised?'<span class="quantum-badge qb-sovereign" style="font-size:8px;padding:1px 6px">&#9670; TOK</span>':''}
+        ${r.paired_vault_id?'<span class="quantum-badge qb-green" style="font-size:8px;padding:1px 6px">&#8734; PAIRED</span>':''}
+        <span class="badge ${r.status==='ACTIVE'?'badge-green':r.status==='LOCKED'?'badge-yellow':r.status==='FROZEN'?'badge-red':'badge-gray'}" style="font-size:9px">${r.status||''}</span>
+      </div>
+      <div class="vt-actions" onclick="event.stopPropagation()">
+        <button class="btn-icon btn-green" title="Vault Pack PDF" onclick="reprintDoc('vault-pack','${r.vault_id||r.id}')"><i class="fa-solid fa-file-pdf"></i></button>
+        <button class="btn-icon btn-info" title="Refresh" onclick="refreshDoc('vault','${r.vault_id||r.id}')"><i class="fa-solid fa-rotate-right"></i></button>
+        <button class="btn-icon" title="Pair Vault" onclick="pairVault('${r.vault_id||r.id}')"><i class="fa-solid fa-link"></i></button>
+        <button class="btn-icon btn-primary" title="Edit" onclick="editVault('${r.vault_id||r.id}')"><i class="fa-solid fa-pen-to-square"></i></button>
+        ${(r.status==='LOCKED'||r.status==='FROZEN')?
+          `<button class="btn-icon btn-green" title="Unlock" onclick="setVaultStatus('${r.vault_id||r.id}','ACTIVE')"><i class="fa-solid fa-lock-open"></i></button>`:
+          `<button class="btn-icon" title="Lock" onclick="setVaultStatus('${r.vault_id||r.id}','LOCKED')"><i class="fa-solid fa-lock"></i></button>`}
+      </div>
+    </div>`).join('')}
+  </div>` : ''}
+
+  <div class="filter-bar">
+    <input type="text" placeholder="Search by name, ID, currency…" oninput="filterTable('tbl-vaults',this.value)" style="flex:1"/>
+    <select onchange="filterTableCol('tbl-vaults',2,this.value)">
+      <option value="">All Types</option>
+      <option value="VAULT_FIAT">Fiat</option>
+      <option value="VAULT_CRYPTO">Crypto</option>
+    </select>
+    <select onchange="filterTableCol('tbl-vaults',7,this.value)">
+      <option value="">All Tokenised</option>
+      <option value="Yes">Tokenised</option>
+      <option value="No">Not Tokenised</option>
+    </select>
+    <select onchange="filterTableCol('tbl-vaults',8,this.value)">
+      <option value="">All Status</option>
+      <option value="ACTIVE">Active</option><option value="LOCKED">Locked</option><option value="FROZEN">Frozen</option><option value="INACTIVE">Inactive</option>
+    </select>
+    <button class="export-btn" onclick="exportVaultsCSV()"><i class="fa-solid fa-download"></i> Export</button>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fa-solid fa-vault text-accent"></i>&nbsp; Sovereign Vault Ledger <span class="badge badge-gray">${rows.length}</span></h3>
+      <div class="card-actions">
+        <span class="quantum-badge qb-omega"><i class="fa-solid fa-infinity"></i> KORENET FABRIC</span>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+    <table id="tbl-vaults">
+      <thead><tr><th>Vault ID</th><th>Name</th><th>Type</th><th>CCY</th><th>Balance</th><th>Paired Vault</th><th>Instrument</th><th>Tokenised</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        ${rows.length ? rows.map(r => `<tr>
+          <td><code style="font-size:10px">${(r.vault_id||r.id||'').slice(0,12)}…</code></td>
+          <td><strong>${esc(r.name||'')}</strong></td>
+          <td><span class="badge ${r.vault_type==='VAULT_CRYPTO'?'badge-yellow':'badge-blue'}">${r.vault_type||''}</span></td>
+          <td><span class="badge badge-gray">${r.currency||''}</span></td>
+          <td><strong class="text-accent">${fmtNum(r.balance)}</strong></td>
+          <td>${r.paired_vault_id?`<code style="font-size:10px;color:var(--accent3)" title="${r.paired_vault_id}">${r.paired_vault_id.slice(0,10)}…</code>`:'<span class="text-muted">—</span>'}</td>
+          <td class="text-sm text-muted">${esc(r.instrument_name||r.instrument_id||'—')}</td>
+          <td>${r.is_tokenised?'<span class="quantum-badge qb-sovereign" style="font-size:9px">&#9670; YES</span>':'<span class="badge badge-gray" style="font-size:9px">No</span>'}</td>
+          <td><span class="badge ${r.status==='ACTIVE'?'badge-green':r.status==='LOCKED'?'badge-yellow':r.status==='FROZEN'?'badge-red':'badge-gray'}">${r.status||''}</span></td>
+          <td><div class="btn-group">
+            <button class="btn-icon btn-green" title="Vault Pack PDF" onclick="reprintDoc('vault-pack','${r.vault_id||r.id}')"><i class="fa-solid fa-file-pdf"></i></button>
+            <button class="btn-icon btn-info" title="Refresh Docs" onclick="refreshDoc('vault','${r.vault_id||r.id}')"><i class="fa-solid fa-rotate-right"></i></button>
+            <button class="btn-icon" title="Pair Vault" onclick="pairVault('${r.vault_id||r.id}')"><i class="fa-solid fa-link"></i></button>
+            <button class="btn-icon btn-primary" title="Edit" onclick="editVault('${r.vault_id||r.id}')"><i class="fa-solid fa-pen-to-square"></i></button>
+            ${(r.status==='LOCKED'||r.status==='FROZEN')?
+              `<button class="btn-icon btn-green" title="Unlock" onclick="setVaultStatus('${r.vault_id||r.id}','ACTIVE')"><i class="fa-solid fa-lock-open"></i></button>`:
+              `<button class="btn-icon" title="Lock" onclick="setVaultStatus('${r.vault_id||r.id}','LOCKED')"><i class="fa-solid fa-lock"></i></button>`}
+          </div></td>
+        </tr>`).join('') : '<tr><td colspan="10"><div class="empty"><i class="fa-solid fa-vault"></i><p>No vaults yet</p></div></td></tr>'}
+      </tbody>
+    </table></div>
+  </div>`;
+}
+function newVault() {
+  openModal('New Vault', `
+  <div class="form-grid">
+    <div class="form-group full"><label>Vault Name *</label><input id="f-vname" placeholder="ZAR Sovereign Fiat Vault"/></div>
+    <div class="form-group"><label>Vault Type *</label>
+      <select id="f-vtype"><option value="VAULT_FIAT">Fiat</option><option value="VAULT_CRYPTO">Crypto</option></select>
+    </div>
+    <div class="form-group"><label>Currency *</label><input id="f-vcur" placeholder="ZAR" maxlength="10"/></div>
+    <div class="form-group"><label>Instrument ID</label><input id="f-vinst" placeholder="instrument uuid"/></div>
+    <div class="form-group"><label>Beneficiary</label><input id="f-vben" list="dl-ben-vault" placeholder="Type name to search…" oninput="loadDL('dl-ben-vault','/lookup/beneficiaries',this.value,'name')"/><datalist id="dl-ben-vault"></datalist></div>
+    <div class="form-group"><label>Balance</label><input id="f-vbal" type="number" step="0.01" placeholder="0.00"/></div>
+    <div class="form-group"><label>Pair with Vault ID</label><input id="f-vpair" placeholder="Leave blank to create unpaired"/></div>
+    <div class="form-group"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="f-vtok" style="width:auto"/> Tokenised</label></div>
+  </div>`, async () => {
+    if(!v('f-vname')) throw new Error('Vault name required');
+    if(!v('f-vcur')) throw new Error('Currency required');
+    await api('/vaults', {method:'POST', body:JSON.stringify({
+      name:v('f-vname'), vault_type:v('f-vtype'), currency:v('f-vcur'),
+      instrument_id:v('f-vinst')||null, beneficiary_id:v('f-vben')||null,
+      balance:parseFloat(v('f-vbal'))||0,
+      paired_vault_id:v('f-vpair')||null,
+      is_tokenised:document.getElementById('f-vtok').checked
+    })});
+    toast('Vault created', 'success');
+  });
+}
+async function editVault(id) {
+  const r = await api(`/vaults/${id}`);
+  openModal('Edit Vault', `
+  <div class="form-grid">
+    <div class="form-group full"><label>Name</label><input id="f-vname" value="${esc(r.name)}"/></div>
+    <div class="form-group"><label>Currency</label><input id="f-vcur" value="${esc(r.currency)}" maxlength="10"/></div>
+    <div class="form-group"><label>Balance</label><input id="f-vbal" type="number" step="0.01" value="${r.balance||0}"/></div>
+    <div class="form-group"><label>Status</label>
+      <select id="f-vstat">${['ACTIVE','INACTIVE','LOCKED','FROZEN'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
+    </div>
+    <div class="form-group"><label>Pair with Vault ID</label><input id="f-vpair" value="${esc(r.paired_vault_id)}"/></div>
+    <div class="form-group"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="f-vtok" ${r.is_tokenised?'checked':''} style="width:auto"/> Tokenised</label></div>
+  </div>`, async () => {
+    await api(`/vaults/${id}`, {method:'PUT', body:JSON.stringify({
+      name:v('f-vname'), currency:v('f-vcur'), balance:parseFloat(v('f-vbal'))||0,
+      status:v('f-vstat'), paired_vault_id:v('f-vpair')||null,
+      is_tokenised:document.getElementById('f-vtok').checked
+    })});
+    toast('Vault updated', 'success');
+  });
+}
+async function pairVault(vaultId) {
+  openModal('Pair Vault', `
+  <div class="form-grid">
+    <div class="form-group full">
+      <label>Vault ID A</label>
+      <input id="f-va" value="${vaultId}" readonly style="cursor:default;opacity:.7"/>
+    </div>
+    <div class="form-group full">
+      <label>Pair with Vault ID B *</label>
+      <input id="f-vb" placeholder="Target vault UUID"/>
+    </div>
+    <div class="form-group full">
+      <label>Pairing Type</label>
+      <select id="f-ptype"><option value="FIAT_CRYPTO">Fiat ↔ Crypto</option><option value="FIAT_FIAT">Fiat ↔ Fiat</option><option value="CRYPTO_CRYPTO">Crypto ↔ Crypto</option><option value="MIRROR">Mirror</option></select>
+    </div>
+  </div>`, async () => {
+    const vb = v('f-vb'); if(!vb) throw new Error('Target vault ID required');
+    await api('/vaults/pair', {method:'POST', body:JSON.stringify({
+      vault_a:vaultId, vault_b:vb, pairing_type:v('f-ptype')
+    })});
+    toast('Vaults paired', 'success');
+    renderPage('vaults');
+  });
+}
+async function setVaultStatus(id, status) {
+  await api(`/vaults/${id}`, {method:'PUT', body:JSON.stringify({status})});
+  toast(`Vault ${status.toLowerCase()}`, status==='ACTIVE'?'success':'info');
+  renderPage('vaults');
+}
+async function exportVaultsCSV() {
+  const data = await api('/vaults?limit=1000');
+  const rows = data.vaults || [];
+  const cols = ['vault_id','name','vault_type','currency','balance','status','is_tokenised','paired_vault_id'];
+  const csv = [cols.join(','), ...rows.map(r => cols.map(c => JSON.stringify(r[c]??'')).join(','))].join('\n');
+  const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download = 'vaults_export.csv'; a.click();
+}
+
+// ═══════════════════════ WALLETS ═══════════════════════
+async function renderWallets() {
+  const data = await api('/wallets?limit=200');
+  const rows = data.wallets || [];
+  const networks = [...new Set(rows.map(r=>r.network).filter(Boolean))].sort();
+  document.getElementById('content').innerHTML = `
+  <div class="stats-bar">
+    <div class="stat-chip"><div class="sc-val">${rows.length}</div><div class="sc-lbl">Wallets</div></div>
+    <div class="stat-chip"><div class="sc-val">${rows.filter(r=>r.wallet_type==='CRYPTO').length}</div><div class="sc-lbl">Crypto</div></div>
+    <div class="stat-chip"><div class="sc-val">${rows.filter(r=>r.wallet_type==='FIAT').length}</div><div class="sc-lbl">Fiat</div></div>
+  </div>
+  <div class="filter-bar">
+    <input type="text" placeholder="Search wallets…" oninput="filterTable('tbl-wallets',this.value)"/>
+    <select onchange="filterTableCol('tbl-wallets',1,this.value)">
+      <option value="">All Types</option>
+      <option value="CRYPTO">Crypto</option><option value="FIAT">Fiat</option><option value="MULTI">Multi</option>
+    </select>
+    <select onchange="filterTableCol('tbl-wallets',2,this.value)">
+      <option value="">All Networks</option>
+      ${networks.map(n=>`<option value="${n}">${n}</option>`).join('')}
+    </select>
+    <select onchange="filterTableCol('tbl-wallets',6,this.value)">
+      <option value="">All Status</option>
+      <option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option><option value="LOCKED">Locked</option>
+    </select>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fa-solid fa-wallet text-accent"></i>&nbsp; Wallets <span class="badge badge-gray">${rows.length}</span></h3>
+      <div class="card-actions"><button class="topbar-btn primary" onclick="newWallet()"><i class="fa-solid fa-plus"></i> New</button></div>
+    </div>
+    <div style="overflow-x:auto">
+    <table id="tbl-wallets">
+      <thead><tr><th>Address / ID</th><th>Type</th><th>Network</th><th>CCY</th><th>Balance</th><th>Beneficiary</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        ${rows.length ? rows.map(r => `<tr>
+          <td><code style="font-size:10px">${r.wallet_address||r.id||''}</code></td>
+          <td><span class="badge ${r.wallet_type==='CRYPTO'?'badge-yellow':'badge-blue'}">${r.wallet_type||''}</span></td>
+          <td>${r.network||''}</td>
+          <td>${r.currency||''}</td>
+          <td><strong>${fmtNum(r.balance)}</strong></td>
+          <td>${r.beneficiary_name?`<a class="link-nav" onclick="navToBen('${r.beneficiary_id}')">${r.beneficiary_name}</a>`:(r.beneficiary_id?`<span class="tag tag-sm">${r.beneficiary_id.slice(0,8)}…</span>`:'')}</td>
+          <td><span class="badge ${r.status==='ACTIVE'?'badge-green':'badge-gray'}">${r.status||''}</span></td>
+          <td><button class="btn-icon btn-primary" title="Edit" onclick="editWallet('${r.id}')"><i class="fa-solid fa-pen-to-square"></i></button></td>
+        </tr>`).join('') : '<tr><td colspan="8"><div class="empty"><i class="fa-solid fa-wallet"></i><p>No wallets yet</p></div></td></tr>'}
+      </tbody>
+    </table></div>
+  </div>`;
+}
+function newWallet() {
+  openModal('New Wallet', `
+  <div class="form-grid">
+    <div class="form-group"><label>Type</label>
+      <select id="f-wtype"><option value="CRYPTO">Crypto</option><option value="FIAT">Fiat</option><option value="MULTI">Multi-asset</option></select>
+    </div>
+    <div class="form-group"><label>Network</label><input id="f-wnet" placeholder="Ethereum / Bitcoin / KoreChain"/></div>
+    <div class="form-group"><label>Wallet Address</label><input id="f-waddr" placeholder="0x... or auto-generated"/></div>
+    <div class="form-group"><label>Currency</label><input id="f-wcur" placeholder="ETH" maxlength="10"/></div>
+    <div class="form-group"><label>Balance</label><input id="f-wbal" type="number" step="0.00000001" placeholder="0.00"/></div>
+    <div class="form-group"><label>Beneficiary</label><input id="f-wben" list="dl-ben-wal" placeholder="Type name to search…" oninput="loadDL('dl-ben-wal','/lookup/beneficiaries',this.value,'name')"/><datalist id="dl-ben-wal"></datalist></div>
+    <div class="form-group full"><label>Label / Description</label><input id="f-wlbl" placeholder="Primary ETH wallet"/></div>
+  </div>`, async () => {
+    await api('/wallets', {method:'POST', body:JSON.stringify({
+      wallet_type:v('f-wtype'), network:v('f-wnet'), wallet_address:v('f-waddr')||null,
+      currency:v('f-wcur'), balance:parseFloat(v('f-wbal'))||0,
+      beneficiary_id:v('f-wben')||null, label:v('f-wlbl')
+    })});
+    toast('Wallet created', 'success');
+  });
+}
+async function editWallet(id) {
+  const r = await api(`/wallets/${id}`);
+  openModal('Edit Wallet', `
+  <div class="form-grid">
+    <div class="form-group"><label>Type</label>
+      <select id="f-wtype">${['CRYPTO','FIAT','MULTI'].map(t=>`<option value="${t}" ${r.wallet_type===t?'selected':''}>${t}</option>`).join('')}</select>
+    </div>
+    <div class="form-group"><label>Network</label><input id="f-wnet" value="${esc(r.network)}"/></div>
+    <div class="form-group"><label>Currency</label><input id="f-wcur" value="${esc(r.currency)}" maxlength="10"/></div>
+    <div class="form-group"><label>Balance</label><input id="f-wbal" type="number" step="0.00000001" value="${r.balance||0}"/></div>
+    <div class="form-group"><label>Status</label>
+      <select id="f-wstat">${['ACTIVE','INACTIVE','LOCKED'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
+    </div>
+    <div class="form-group full"><label>Label</label><input id="f-wlbl" value="${esc(r.label)}"/></div>
+  </div>`, async () => {
+    await api(`/wallets/${id}`, {method:'PUT', body:JSON.stringify({
+      wallet_type:v('f-wtype'), network:v('f-wnet'), currency:v('f-wcur'),
+      balance:parseFloat(v('f-wbal'))||0, status:v('f-wstat'), label:v('f-wlbl')
+    })});
+    toast('Wallet updated', 'success');
+  });
+}
+
+// ═══════════════════════ CARDS ═══════════════════════
+async function renderCards() {
+  const data = await api('/cards?limit=200');
+  const rows = data.cards || [];
+  const networks = [...new Set(rows.map(r=>r.network).filter(Boolean))].sort();
+  document.getElementById('content').innerHTML = `
+  <div class="stats-bar">
+    <div class="stat-chip"><div class="sc-val">${rows.length}</div><div class="sc-lbl">Cards</div></div>
+    <div class="stat-chip"><div class="sc-val">${rows.filter(r=>r.card_type==='DEBIT').length}</div><div class="sc-lbl">Debit</div></div>
+    <div class="stat-chip"><div class="sc-val">${rows.filter(r=>r.card_type==='CREDIT').length}</div><div class="sc-lbl">Credit</div></div>
+    <div class="stat-chip"><div class="sc-val">${rows.filter(r=>r.card_type==='PREPAID').length}</div><div class="sc-lbl">Prepaid</div></div>
+  </div>
+  <div class="filter-bar">
+    <input type="text" placeholder="Search cards…" oninput="filterTable('tbl-cards',this.value)"/>
+    <select onchange="filterTableCol('tbl-cards',1,this.value)">
+      <option value="">All Types</option>
+      <option value="DEBIT">Debit</option><option value="CREDIT">Credit</option><option value="PREPAID">Prepaid</option><option value="VIRTUAL">Virtual</option>
+    </select>
+    <select onchange="filterTableCol('tbl-cards',2,this.value)">
+      <option value="">All Networks</option>
+      ${networks.map(n=>`<option value="${n}">${n}</option>`).join('')}
+    </select>
+    <select onchange="filterTableCol('tbl-cards',8,this.value)">
+      <option value="">All Status</option>
+      <option value="ACTIVE">Active</option><option value="BLOCKED">Blocked</option><option value="EXPIRED">Expired</option><option value="CANCELLED">Cancelled</option>
+    </select>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fa-solid fa-credit-card text-accent"></i>&nbsp; Cards <span class="badge badge-gray">${rows.length}</span></h3>
+      <div class="card-actions"><button class="topbar-btn primary" onclick="newCard()"><i class="fa-solid fa-plus"></i> New Card</button></div>
+    </div>
+    <div style="overflow-x:auto">
+    <table id="tbl-cards">
+      <thead><tr><th>Card Number</th><th>Type</th><th>Network</th><th>Holder</th><th>CCY</th><th>Limit</th><th>Balance</th><th>Expiry</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        ${rows.length ? rows.map(r => `<tr>
+          <td><code style="font-size:11px">**** **** **** ${r.last_four||'????'}</code></td>
+          <td><span class="badge badge-blue">${r.card_type||''}</span></td>
+          <td><span class="badge badge-gray">${r.network||''}</span></td>
+          <td>${r.beneficiary_name?`<a class="link-nav" onclick="navToBen('${r.beneficiary_id}')">${r.beneficiary_name}</a>`:(r.holder_name||'')}</td>
+          <td>${r.currency||''}</td>
+          <td>${fmtNum(r.credit_limit)}</td>
+          <td>${fmtNum(r.available_balance)}</td>
+          <td class="text-muted">${r.expiry_month&&r.expiry_year?`${String(r.expiry_month).padStart(2,'0')}/${r.expiry_year}`:''}</td>
+          <td><span class="badge ${r.status==='ACTIVE'?'badge-green':r.status==='BLOCKED'?'badge-red':'badge-gray'}">${r.status||''}</span></td>
+          <td><button class="btn-icon btn-primary" title="Edit" onclick="editCard('${r.id}')"><i class="fa-solid fa-pen-to-square"></i></button></td>
+        </tr>`).join('') : '<tr><td colspan="10"><div class="empty"><i class="fa-solid fa-credit-card"></i><p>No cards yet</p></div></td></tr>'}
+      </tbody>
+    </table></div>
+  </div>`;
+}
+function newCard() {
+  openModal('New Card', `
+  <div class="form-grid">
+    <div class="form-group"><label>Card Type *</label>
+      <select id="f-ctype"><option value="DEBIT">Debit</option><option value="CREDIT">Credit</option><option value="PREPAID">Prepaid</option><option value="VIRTUAL">Virtual</option></select>
+    </div>
+    <div class="form-group"><label>Network</label>
+      <select id="f-cnet"><option value="VISA">Visa</option><option value="MASTERCARD">Mastercard</option><option value="AMEX">Amex</option><option value="UNIONPAY">UnionPay</option><option value="KORENET">KoreNet</option></select>
+    </div>
+    <div class="form-group"><label>Holder Name</label><input id="f-cholder" placeholder="John Smith"/></div>
+    <div class="form-group"><label>Beneficiary</label><input id="f-cben" list="dl-ben-card" placeholder="Type name to search…" oninput="loadDL('dl-ben-card','/lookup/beneficiaries',this.value,'name')"/><datalist id="dl-ben-card"></datalist></div>
+    <div class="form-group"><label>Account ID</label><input id="f-cacct" placeholder="account uuid"/></div>
+    <div class="form-group"><label>Currency</label><input id="f-ccur" placeholder="USD" maxlength="3"/></div>
+    <div class="form-group"><label>Credit Limit</label><input id="f-climit" type="number" step="0.01" placeholder="5000.00"/></div>
+    <div class="form-group"><label>Expiry Month (MM)</label><input id="f-cemm" type="number" min="1" max="12" placeholder="12"/></div>
+    <div class="form-group"><label>Expiry Year (YYYY)</label><input id="f-ceyy" type="number" min="2025" placeholder="2027"/></div>
+  </div>`, async () => {
+    await api('/cards', {method:'POST', body:JSON.stringify({
+      card_type:v('f-ctype'), network:v('f-cnet'), holder_name:v('f-cholder'),
+      beneficiary_id:v('f-cben')||null, account_id:v('f-cacct')||null,
+      currency:v('f-ccur')||'USD', credit_limit:parseFloat(v('f-climit'))||0,
+      expiry_month:parseInt(v('f-cemm'))||null, expiry_year:parseInt(v('f-ceyy'))||null
+    })});
+    toast('Card created', 'success');
+  });
+}
+async function editCard(id) {
+  const r = await api(`/cards/${id}`);
+  openModal('Edit Card', `
+  <div class="form-grid">
+    <div class="form-group"><label>Type</label>
+      <select id="f-ctype">${['DEBIT','CREDIT','PREPAID','VIRTUAL'].map(t=>`<option value="${t}" ${r.card_type===t?'selected':''}>${t}</option>`).join('')}</select>
+    </div>
+    <div class="form-group"><label>Holder Name</label><input id="f-cholder" value="${esc(r.holder_name)}"/></div>
+    <div class="form-group"><label>Currency</label><input id="f-ccur" value="${esc(r.currency)}" maxlength="3"/></div>
+    <div class="form-group"><label>Credit Limit</label><input id="f-climit" type="number" step="0.01" value="${r.credit_limit||0}"/></div>
+    <div class="form-group"><label>Status</label>
+      <select id="f-cstat">${['ACTIVE','BLOCKED','EXPIRED','CANCELLED'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
+    </div>
+    <div class="form-group"><label>Expiry Month</label><input id="f-cemm" type="number" min="1" max="12" value="${r.expiry_month||''}"/></div>
+    <div class="form-group"><label>Expiry Year</label><input id="f-ceyy" type="number" value="${r.expiry_year||''}"/></div>
+  </div>`, async () => {
+    await api(`/cards/${id}`, {method:'PUT', body:JSON.stringify({
+      card_type:v('f-ctype'), holder_name:v('f-cholder'), currency:v('f-ccur'),
+      credit_limit:parseFloat(v('f-climit'))||0, status:v('f-cstat'),
+      expiry_month:parseInt(v('f-cemm'))||null, expiry_year:parseInt(v('f-ceyy'))||null
+    })});
+    toast('Card updated', 'success');
+  });
+}
+
+// ═══════════════════════ OVERDRAFTS ═══════════════════════
+async function renderOverdrafts() {
+  const data = await api('/overdrafts?limit=200');
+  const rows = data.overdrafts || [];
+  document.getElementById('content').innerHTML = `
+  <div class="stats-bar">
+    <div class="stat-chip"><div class="sc-val">${rows.length}</div><div class="sc-lbl">Overdrafts</div></div>
+    <div class="stat-chip"><div class="sc-val">${fmtNum(rows.reduce((a,r)=>a+(r.approved_limit||0),0))}</div><div class="sc-lbl">Total Limit</div></div>
+    <div class="stat-chip"><div class="sc-val">${fmtNum(rows.reduce((a,r)=>a+(r.utilized_amount||0),0))}</div><div class="sc-lbl">Utilised</div></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fa-solid fa-arrow-trend-down text-accent"></i>&nbsp; Overdrafts <span class="badge badge-gray">${rows.length}</span></h3>
+      <div class="card-actions"><button class="topbar-btn primary" onclick="newOverdraft()"><i class="fa-solid fa-plus"></i> New</button></div>
+    </div>
+    <div style="overflow-x:auto">
+    <table id="tbl-od">
+      <thead><tr><th>Ref</th><th>Beneficiary</th><th>Account</th><th>CCY</th><th>Approved Limit</th><th>Utilised</th><th>Interest Rate %</th><th>Expiry</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        ${rows.length ? rows.map(r => `<tr>
+          <td><code style="font-size:11px">${r.overdraft_ref||r.id||''}</code></td>
+          <td>${r.beneficiary_name||r.beneficiary_id||''}</td>
+          <td><code style="font-size:11px">${r.account_number||''}</code></td>
+          <td>${r.currency||''}</td>
+          <td><strong class="text-accent">${fmtNum(r.approved_limit)}</strong></td>
+          <td>${fmtNum(r.utilized_amount)}</td>
+          <td>${r.interest_rate!=null?r.interest_rate.toFixed(2)+'%':'—'}</td>
+          <td class="text-muted">${fmtDate(r.expiry_date)}</td>
+          <td><span class="badge ${r.status==='ACTIVE'?'badge-green':r.status==='OVERDUE'?'badge-red':'badge-gray'}">${r.status||''}</span></td>
+          <td><button class="btn-icon btn-primary" title="Edit" onclick="editOverdraft('${r.id}')"><i class="fa-solid fa-pen-to-square"></i></button></td>
+        </tr>`).join('') : '<tr><td colspan="10"><div class="empty"><i class="fa-solid fa-arrow-trend-down"></i><p>No overdrafts yet</p></div></td></tr>'}
+      </tbody>
+    </table></div>
+  </div>`;
+}
+function newOverdraft() {
+  openModal('New Overdraft Facility', `
+  <div class="form-grid">
+    <div class="form-group"><label>Beneficiary ID *</label><input id="f-oben" placeholder="BEN-..."/></div>
+    <div class="form-group"><label>Account ID</label><input id="f-oacct" placeholder="account uuid"/></div>
+    <div class="form-group"><label>Currency *</label><input id="f-ocur" placeholder="ZAR" maxlength="3"/></div>
+    <div class="form-group"><label>Approved Limit *</label><input id="f-olim" type="number" step="0.01" placeholder="500000"/></div>
+    <div class="form-group"><label>Interest Rate % pa</label><input id="f-orate" type="number" step="0.01" placeholder="12.5"/></div>
+    <div class="form-group"><label>Review Date</label><input id="f-orev" type="date"/></div>
+    <div class="form-group"><label>Expiry Date</label><input id="f-oexp" type="date"/></div>
+    <div class="form-group full"><label>Notes</label><textarea id="f-onotes" placeholder="Facility terms and conditions…"></textarea></div>
+  </div>`, async () => {
+    if(!v('f-oben')) throw new Error('Beneficiary ID required');
+    if(!v('f-ocur')) throw new Error('Currency required');
+    if(!v('f-olim')) throw new Error('Approved limit required');
+    await api('/overdrafts', {method:'POST', body:JSON.stringify({
+      beneficiary_id:v('f-oben'), account_id:v('f-oacct')||null,
+      currency:v('f-ocur'), approved_limit:parseFloat(v('f-olim')),
+      interest_rate:parseFloat(v('f-orate'))||null,
+      review_date:v('f-orev')||null, expiry_date:v('f-oexp')||null, notes:v('f-onotes')
+    })});
+    toast('Overdraft facility created', 'success');
+  });
+}
+async function editOverdraft(id) {
+  const r = await api(`/overdrafts/${id}`);
+  openModal('Edit Overdraft', `
+  <div class="form-grid">
+    <div class="form-group"><label>Currency</label><input id="f-ocur" value="${esc(r.currency)}" maxlength="3"/></div>
+    <div class="form-group"><label>Approved Limit</label><input id="f-olim" type="number" step="0.01" value="${r.approved_limit||0}"/></div>
+    <div class="form-group"><label>Utilised Amount</label><input id="f-outil" type="number" step="0.01" value="${r.utilized_amount||0}"/></div>
+    <div class="form-group"><label>Interest Rate %</label><input id="f-orate" type="number" step="0.01" value="${r.interest_rate||''}"/></div>
+    <div class="form-group"><label>Status</label>
+      <select id="f-ostat">${['ACTIVE','SUSPENDED','OVERDUE','CLOSED'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
+    </div>
+    <div class="form-group"><label>Expiry Date</label><input id="f-oexp" type="date" value="${r.expiry_date?r.expiry_date.slice(0,10):''}"/></div>
+    <div class="form-group full"><label>Notes</label><textarea id="f-onotes">${esc(r.notes)}</textarea></div>
+  </div>`, async () => {
+    await api(`/overdrafts/${id}`, {method:'PUT', body:JSON.stringify({
+      currency:v('f-ocur'), approved_limit:parseFloat(v('f-olim'))||0,
+      utilized_amount:parseFloat(v('f-outil'))||0,
+      interest_rate:parseFloat(v('f-orate'))||null,
+      status:v('f-ostat'), expiry_date:v('f-oexp')||null, notes:v('f-onotes')
+    })});
+    toast('Overdraft updated', 'success');
+  });
+}
+
+// ═══════════════════════ CRYPTO TRANSACTIONS ═══════════════════════
+async function renderCrypto() {
+  const data = await api('/crypto/transactions?limit=200');
+  const rows = data.transactions || [];
+  const tots = rows.reduce((a,r)=>{ a.total++; if(r.tx_type==='SEND')a.sends++; if(r.tx_type==='RECEIVE')a.receives++; if(r.tx_type==='SWAP')a.swaps++; return a; },{total:0,sends:0,receives:0,swaps:0});
+  document.getElementById('content').innerHTML = `
+  <div class="stats-bar">
+    <div class="stat-chip"><div class="sc-val">${tots.total}</div><div class="sc-lbl">Total Txns</div></div>
+    <div class="stat-chip"><div class="sc-val">${tots.sends}</div><div class="sc-lbl">Sends</div></div>
+    <div class="stat-chip"><div class="sc-val">${tots.receives}</div><div class="sc-lbl">Receives</div></div>
+    <div class="stat-chip"><div class="sc-val">${tots.swaps}</div><div class="sc-lbl">Swaps</div></div>
+  </div>
+  <div class="filter-bar">
+    <input type="text" placeholder="Search crypto transactions…" oninput="filterTable('tbl-crypto',this.value)"/>
+    <select onchange="filterTableCol('tbl-crypto',2,this.value)">
+      <option value="">All Types</option>
+      <option value="SEND">Send</option>
+      <option value="RECEIVE">Receive</option>
+      <option value="SWAP">Swap</option>
+      <option value="MINT">Mint</option>
+      <option value="BURN">Burn</option>
+      <option value="STAKE">Stake</option>
+    </select>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fa-brands fa-bitcoin text-accent"></i>&nbsp; Crypto Transactions <span class="badge badge-gray">${rows.length}</span></h3>
+      <div class="card-actions"><button class="topbar-btn primary" onclick="newCryptoTx()"><i class="fa-solid fa-plus"></i> New Txn</button></div>
+    </div>
+    <div style="overflow-x:auto">
+    <table id="tbl-crypto">
+      <thead><tr><th>Tx Hash</th><th>Wallet</th><th>Type</th><th>Asset</th><th>Amount</th><th>To / From</th><th>Network</th><th>Fee</th><th>Block</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        ${rows.length ? rows.map(r => `<tr>
+          <td><code style="font-size:10px" title="${r.tx_hash||''}">${(r.tx_hash||'').slice(0,14)}…</code></td>
+          <td><code style="font-size:10px">${(r.wallet_address||'').slice(0,12)}…</code></td>
+          <td><span class="badge ${r.tx_type==='SEND'?'badge-red':r.tx_type==='RECEIVE'?'badge-green':'badge-blue'}">${r.tx_type||''}</span></td>
+          <td><strong>${r.asset||r.currency||''}</strong></td>
+          <td>${r.amount}</td>
+          <td><code style="font-size:10px">${(r.counterparty_address||'').slice(0,14)||'—'}…</code></td>
+          <td>${r.network||''}</td>
+          <td>${r.gas_fee||'—'}</td>
+          <td class="text-muted">${r.block_number||'—'}</td>
+          <td><span class="badge ${r.status==='CONFIRMED'?'badge-green':r.status==='PENDING'?'badge-yellow':'badge-red'}">${r.status||''}</span></td>
+          <td><div class="btn-group">
+            <button class="btn-icon btn-green" title="Reprint TX Doc" onclick="reprintDoc('crypto-tx','${r.id}')"><i class="fa-solid fa-file-pdf"></i></button>
+            <button class="btn-icon" title="Refresh" onclick="refreshDoc('crypto-tx','${r.id}')"><i class="fa-solid fa-rotate-right"></i></button>
+          </div></td>
+        </tr>`).join('') : '<tr><td colspan="11"><div class="empty"><i class="fa-brands fa-bitcoin"></i><p>No crypto transactions yet</p></div></td></tr>'}
+      </tbody>
+    </table></div>
+  </div>`;
+}
+function newCryptoTx() {
+  openModal('New Crypto Transaction', `
+  <div class="form-grid">
+    <div class="form-group"><label>Transaction Type *</label>
+      <select id="f-txtype"><option value="SEND">Send</option><option value="RECEIVE">Receive</option><option value="SWAP">Swap</option><option value="MINT">Mint</option><option value="BURN">Burn</option><option value="STAKE">Stake</option></select>
+    </div>
+    <div class="form-group"><label>Wallet Address / ID *</label><input id="f-txwallet" placeholder="0x... or wallet ID"/></div>
+    <div class="form-group"><label>Asset / Token *</label><input id="f-txasset" placeholder="ETH / BTC / KRC20"/></div>
+    <div class="form-group"><label>Amount *</label><input id="f-txamt" type="number" step="0.00000001" placeholder="0.05"/></div>
+    <div class="form-group"><label>Network *</label>
+      <select id="f-txnet"><option value="ETHEREUM">Ethereum</option><option value="BITCOIN">Bitcoin</option><option value="SOLANA">Solana</option><option value="POLYGON">Polygon</option><option value="KORECHAIN">KoreChain</option><option value="BNB">BNB Chain</option></select>
+    </div>
+    <div class="form-group"><label>Counterparty Address</label><input id="f-txcp" placeholder="Destination / Source address"/></div>
+    <div class="form-group"><label>Tx Hash</label><input id="f-txhash" placeholder="0x... (leave blank to auto-generate)"/></div>
+    <div class="form-group"><label>Gas Fee</label><input id="f-txfee" type="number" step="0.000001" placeholder="0.002"/></div>
+    <div class="form-group"><label>Beneficiary ID</label><input id="f-txben" placeholder="BEN-..."/></div>
+    <div class="form-group"><label>Vault ID (if linked)</label><input id="f-txvault" placeholder="vault uuid"/></div>
+    <div class="form-group"><label>Payment Ref (SWIFT cross-ref)</label><input id="f-txpref" placeholder="PAY-..."/></div>
+    <div class="form-group full"><label>Notes</label><textarea id="f-txnotes" placeholder="Transaction notes…"></textarea></div>
+  </div>`, async () => {
+    if(!v('f-txwallet')) throw new Error('Wallet required');
+    if(!v('f-txasset')) throw new Error('Asset required');
+    if(!v('f-txamt')) throw new Error('Amount required');
+    await api('/crypto/transactions', {method:'POST', body:JSON.stringify({
+      tx_type:v('f-txtype'), wallet_address:v('f-txwallet'),
+      asset:v('f-txasset'), amount:parseFloat(v('f-txamt')),
+      network:v('f-txnet'), counterparty_address:v('f-txcp')||null,
+      tx_hash:v('f-txhash')||null, gas_fee:parseFloat(v('f-txfee'))||null,
+      beneficiary_id:v('f-txben')||null, vault_id:v('f-txvault')||null,
+      payment_ref:v('f-txpref')||null, notes:v('f-txnotes')
+    })});
+    toast('Crypto transaction recorded', 'success');
+  });
+}
+
+// ═══════════════════════ UTILS (extended) ═══════════════════════
+function filterTableCol(tblId, colIdx, val) {
+  const t = document.getElementById(tblId);
+  if(!t) return;
+  const lval = val.toLowerCase();
+  t.querySelectorAll('tbody tr').forEach(r => {
+    if(!val) { r.style.display=''; return; }
+    const cell = r.cells[colIdx];
+    r.style.display = (cell && cell.textContent.toLowerCase().includes(lval)) ? '' : 'none';
+  });
+}
+
+// ═══════════════════════ QUANTUM AUDIT TRAIL ═══════════════════════
+async function renderAudit() {
+  /* Parallel load of all transactional records for the sovereign audit view */
+  const [payData, esslData, cryptoData, vaultData, instData, liqData] = await Promise.all([
+    api('/payments?limit=500'), api('/essl?limit=200'),
+    api('/crypto/transactions?limit=200'), api('/vaults?limit=200'),
+    api('/instruments?limit=200'), api('/liquidity?limit=200')
+  ]);
+  const pays   = payData.payments || [];
+  const essls  = esslData.records || [];
+  const cryptos = cryptoData.transactions || [];
+  const vaults  = vaultData.vaults || [];
+  const insts   = instData.instruments || [];
+  const liqs    = liqData.data || liqData.positions || [];
+
+  /* Build unified audit log */
+  const entries = [
+    ...pays.map(p => ({time:p.created_at||p.value_date, entity:'PAYMENT', ref:p.payment_ref, actor:p.beneficiary_name||'—', amount:p.amount, currency:p.currency, status:p.status, icon:'fa-money-bill-transfer', badge:'badge-blue'})),
+    ...essls.map(e => ({time:e.created_at||e.settlement_date, entity:'ESSL', ref:e.essl_ref, actor:e.beneficiary_name||'—', amount:e.amount, currency:e.currency, status:e.status, icon:'fa-shield-halved', badge:'badge-purple'})),
+    ...cryptos.map(c => ({time:c.created_at, entity:'CRYPTO', ref:(c.tx_hash||'').slice(0,18)+'…', actor:c.network||'—', amount:c.amount, currency:c.asset, status:c.status, icon:'fa-bitcoin-sign', badge:'badge-yellow'})),
+  ].sort((a,b) => new Date(b.time||0) - new Date(a.time||0));
+
+  const totPaid  = pays.reduce((a,r)=>a+(parseFloat(r.amount)||0), 0);
+  const totEssl  = essls.reduce((a,r)=>a+(parseFloat(r.amount)||0), 0);
+  const totCrypto= cryptos.reduce((a,r)=>a+(parseFloat(r.amount)||0), 0);
+
+  document.getElementById('content').innerHTML = `
+  <div class="stats-bar">
+    <div class="stat-chip"><div class="sc-val">${entries.length}</div><div class="sc-lbl">Audit Entries</div></div>
+    <div class="stat-chip"><div class="sc-val">${pays.length}</div><div class="sc-lbl">Payments</div></div>
+    <div class="stat-chip"><div class="sc-val" style="color:var(--accent)">${fmtNum(totPaid)}</div><div class="sc-lbl">Payments Vol.</div></div>
+    <div class="stat-chip"><div class="sc-val">${essls.length}</div><div class="sc-lbl">ESSL Records</div></div>
+    <div class="stat-chip"><div class="sc-val">${fmtNum(totEssl)}</div><div class="sc-lbl">ESSL Vol.</div></div>
+    <div class="stat-chip"><div class="sc-val">${cryptos.length}</div><div class="sc-lbl">Crypto Txns</div></div>
+    <div class="stat-chip"><div class="sc-val">${vaults.filter(v=>v.is_tokenised).length}/${vaults.length}</div><div class="sc-lbl">Tokenised Vaults</div></div>
+    <div class="stat-chip"><div class="sc-val">${insts.filter(i=>i.status==='ACTIVE').length}</div><div class="sc-lbl">Active Instruments</div></div>
+  </div>
+
+  <!-- Vault Pairing Map -->
+  <div class="section-grid" style="grid-template-columns:1fr 1fr;margin-bottom:16px">
+    <div class="card">
+      <div class="card-header">
+        <h3><i class="fa-solid fa-link text-accent"></i>&nbsp; Vault Pairing Map</h3>
+        <button class="topbar-btn" onclick="navTo('vaults')" style="font-size:11px;padding:4px 10px">Manage</button>
+      </div>
+      <div class="card-body" style="padding:0">
+        <table><thead><tr><th>Vault</th><th>Type</th><th>CCY</th><th>Pair</th><th>Tok.</th></tr></thead><tbody>
+          ${vaults.length ? vaults.map(v =>
+            '<tr><td style="max-width:100px;overflow:hidden;text-overflow:ellipsis"><code style="font-size:10px">'+esc(v.name||v.vault_id||'')+'</code></td>'+
+            '<td><span class="badge '+(v.vault_type==='VAULT_CRYPTO'?'badge-yellow':'badge-blue')+'" style="font-size:9px">'+(v.vault_type==='VAULT_CRYPTO'?'C':'F')+'</span></td>'+
+            '<td>'+v.currency+'</td>'+
+            '<td>'+(v.paired_vault_id?'<i class="fa-solid fa-link" style="color:var(--accent3)"></i>':'<span class="text-muted">—</span>')+'</td>'+
+            '<td>'+(v.is_tokenised?'<i class="fa-solid fa-circle-check" style="color:var(--accent)"></i>':'<span class="text-muted">—</span>')+'</td></tr>'
+          ).join('') : '<tr><td colspan="5" class="text-muted" style="text-align:center;padding:12px">No vaults</td></tr>'}
+        </tbody></table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h3><i class="fa-solid fa-chart-bar text-accent"></i>&nbsp; Instrument Pipeline</h3>
+        <button class="topbar-btn" onclick="navTo('instruments')" style="font-size:11px;padding:4px 10px">View all</button>
+      </div>
+      <div class="card-body" style="padding:0">
+        <table><thead><tr><th>Name</th><th>Type</th><th>Face Value</th><th>CCY</th><th>Status</th></tr></thead><tbody>
+          ${insts.length ? insts.slice(0,8).map(i =>
+            '<tr><td style="max-width:120px;overflow:hidden;text-overflow:ellipsis">'+esc(i.name||'')+'</td>'+
+            '<td><span class="badge badge-purple" style="font-size:9px">'+i.instrument_type+'</span></td>'+
+            '<td>'+fmtNum(i.face_value)+'</td><td>'+i.currency+'</td>'+
+            '<td><span class="badge '+statusBadge((i.status||'').toLowerCase())+'" style="font-size:9px">'+i.status+'</span></td></tr>'
+          ).join('') : '<tr><td colspan="5" class="text-muted" style="text-align:center;padding:12px">No instruments</td></tr>'}
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unified Audit Timeline -->
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fa-solid fa-cubes-stacked text-accent"></i>&nbsp; Quantum Audit Trail <span class="badge badge-gray">${entries.length}</span></h3>
+      <div class="card-actions">
+        <span style="font-size:11px;color:var(--muted)">All transactions • sorted by timestamp</span>
+      </div>
+    </div>
+    <div class="filter-bar" style="padding:12px 16px 0;margin-bottom:0">
+      <input type="text" placeholder="Search audit trail…" oninput="filterTable('tbl-audit',this.value)" style="flex:1"/>
+      <select onchange="filterTableCol('tbl-audit',1,this.value)">
+        <option value="">All Entities</option>
+        <option value="PAYMENT">Payments</option>
+        <option value="ESSL">ESSL</option>
+        <option value="CRYPTO">Crypto</option>
+      </select>
+      <select onchange="filterTableCol('tbl-audit',5,this.value)">
+        <option value="">All Status</option>
+        <option value="PENDING">Pending</option>
+        <option value="SETTLED">Settled</option>
+        <option value="CONFIRMED">Confirmed</option>
+        <option value="FAILED">Failed</option>
+      </select>
+    </div>
+    <div style="overflow-x:auto">
+    <table id="tbl-audit">
+      <thead><tr><th>Timestamp</th><th>Entity</th><th>Reference</th><th>Actor / Counterparty</th><th>Amount</th><th>Status</th></tr></thead>
+      <tbody>
+        ${entries.length ? entries.map(e =>
+          `<tr>
+            <td class="text-muted" style="white-space:nowrap">${fmtDate(e.time)}</td>
+            <td><span class="badge ${e.badge}" style="font-size:9px"><i class="fa-solid ${e.icon}" style="margin-right:3px"></i>${e.entity}</span></td>
+            <td><code style="font-size:10px">${e.ref||'\u2014'}</code></td>
+            <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.actor)}</td>
+            <td><strong>${fmtNum(e.amount)}</strong> <span class="text-muted" style="font-size:10px">${e.currency||''}</span></td>
+            <td><span class="badge ${statusBadge((e.status||'').toLowerCase())}">${e.status||''}</span></td>
+          </tr>`
+        ).join('') : '<tr><td colspan="6"><div class="empty"><i class="fa-solid fa-cubes-stacked"></i><p>No audit entries</p></div></td></tr>'}
+      </tbody>
+    </table></div>
+  </div>`;
+}
+
+// ═══════════════════════ KORENET ORCHESTRATION SYNC ═══════════════════════
+async function renderOrchestration() {
+  document.getElementById('content').innerHTML = `
+  <div class="stats-bar">
+    <div class="stat-chip"><div class="sc-val" style="color:var(--accent3)">Live</div><div class="sc-lbl">API Status</div></div>
+    <div class="stat-chip"><div class="sc-val">korenet_crm</div><div class="sc-lbl">Database</div></div>
+    <div class="stat-chip"><div class="sc-val">crm.korenet.cloud</div><div class="sc-lbl">Ingress</div></div>
+    <div class="stat-chip"><div class="sc-val">v1</div><div class="sc-lbl">API Version</div></div>
+  </div>
+  <div class="section-grid" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <div class="card-header"><h3><i class="fa-solid fa-arrow-down-to-bracket text-accent"></i>&nbsp; KoreNet Fabric Import</h3></div>
+      <div class="card-body">
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px">Pull beneficiaries, instruments, payments, nostro accounts, vaults, and credit audit entries from the global KoreNet fabric into the CRM database.</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="topbar-btn" onclick="syncImport()" style="justify-content:flex-start;gap:10px;padding:10px 14px">
+            <i class="fa-solid fa-database" style="color:var(--accent)"></i>
+            <div style="text-align:left">
+              <div style="font-weight:600">Full KoreNet Import</div>
+              <div style="font-size:11px;color:var(--muted)">POST /api/import/korenet</div>
+            </div>
+          </button>
+          <button class="topbar-btn" onclick="syncBanks()" style="justify-content:flex-start;gap:10px;padding:10px 14px">
+            <i class="fa-solid fa-building-columns" style="color:var(--accent2)"></i>
+            <div style="text-align:left">
+              <div style="font-weight:600">Import Banks Only</div>
+              <div style="font-size:11px;color:var(--muted)">POST /api/import/korenet/banks</div>
+            </div>
+          </button>
+          <button class="topbar-btn" onclick="syncM365()" style="justify-content:flex-start;gap:10px;padding:10px 14px">
+            <i class="fa-brands fa-microsoft" style="color:var(--accent2)"></i>
+            <div style="text-align:left">
+              <div style="font-weight:600">Sync M365 Users</div>
+              <div style="font-size:11px;color:var(--muted)">POST /api/users/sync-m365</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3><i class="fa-solid fa-network-wired text-accent"></i>&nbsp; Ecosystem Links</h3></div>
+      <div class="card-body">
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:12.5px">
+          ${ecoLink('fa-vault','Sovereign Vaults','vaults')}
+          ${ecoLink('fa-file-invoice-dollar','Instruments','instruments')}
+          ${ecoLink('fa-shield-halved','ESSL Settlement','essl')}
+          ${ecoLink('fa-droplet','Liquidity Positions','liquidity')}
+          ${ecoLink('fa-arrow-right-to-bracket','Nostro Accounts','nostros')}
+          ${ecoLink('fa-arrow-right-from-bracket','Vostro Accounts','vostros')}
+          ${ecoLink('fa-money-bill-transfer','Payments','payments')}
+          ${ecoLink('fa-bitcoin-sign','Crypto Transactions','crypto')}
+          ${ecoLink('fa-cubes-stacked','Quantum Audit Trail','audit')}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3><i class="fa-solid fa-terminal text-accent"></i>&nbsp; Sync Log</h3></div>
+    <div id="sync-log" class="card-body" style="font-family:monospace;font-size:11.5px;min-height:80px;color:var(--muted)">Ready.</div>
+  </div>`;
+}
+function ecoLink(icon, label, page) {
+  return `<div style="display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--border);border-radius:6px;cursor:pointer;transition:background .15s" onclick="navTo('${page}')" onmouseover="this.style.background='var(--hover)'" onmouseout="this.style.background=''">
+    <i class="fa-solid ${icon}" style="width:16px;color:var(--accent2)"></i>
+    <span style="flex:1">${label}</span>
+    <i class="fa-solid fa-arrow-right" style="font-size:10px;color:var(--muted)"></i>
+  </div>`;
+}
+async function syncImport() {
+  const log = document.getElementById('sync-log');
+  if(!log) return;
+  log.textContent = '[' + new Date().toISOString() + '] Starting full KoreNet fabric import…';
+  toast('Starting KoreNet import…', 'info');
+  try {
+    const r = await api('/import/korenet', {method:'POST'});
+    const summary = r.summary || r;
+    log.textContent += '\n[OK] Import complete: ' + JSON.stringify(summary, null, 2);
+    toast(`Import done: ${r.total_imported||'?'} records`, 'success');
+  } catch(e) {
+    log.textContent += '\n[ERROR] ' + e.message;
+  }
+}
+async function syncBanks() {
+  const log = document.getElementById('sync-log');
+  if(log) log.textContent = '[' + new Date().toISOString() + '] Importing banks…';
+  toast('Importing banks…', 'info');
+  try {
+    const r = await api('/import/korenet/banks', {method:'POST'});
+    if(log) log.textContent += '\n[OK] Banks imported: ' + JSON.stringify(r);
+    toast('Banks imported', 'success');
+  } catch(e) {
+    if(log) log.textContent += '\n[ERROR] ' + e.message;
+  }
 }
 
 // ═══════════════════════ INIT ═══════════════════════

@@ -6,10 +6,13 @@ Production-grade, fully armed, no placeholders, no simulators.
 from __future__ import annotations
 
 import hashlib
+import logging
 import uuid
 from datetime import datetime, timezone
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
+
+logger = logging.getLogger("KoreNet.Sovereign.GBCCAutonomous")
 
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish

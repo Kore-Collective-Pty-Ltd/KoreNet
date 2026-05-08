@@ -11,8 +11,18 @@ namespace Fabric.Data.Services
 
         public override async Task<NextSeqResponse> NextSeq(NextSeqRequest req, ServerCallContext ctx)
         {
-            var next = await _repo.NextAsync(req.SequenceName, "");
-            return new NextSeqResponse { NextValue = next };
+            try
+            {
+
+                var next = await _repo.NextAsync(req.SequenceName, "");
+                return new NextSeqResponse { NextValue = next };
+                    }
+            catch (RpcException) { throw; }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "NextSeq failed");
+                throw new RpcException(new Status(StatusCode.Internal, $"NextSeq failed: {ex.Message}"));
+            }
         }
     }
 }

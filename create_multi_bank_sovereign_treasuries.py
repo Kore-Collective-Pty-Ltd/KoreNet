@@ -13,7 +13,7 @@ This script creates sovereign treasuries at multiple banks:
 
 Each treasury has:
 - Bryan Wayne Maiden as sole signatory and primary contact
-- Quyen Cong Huynh as account opener (1% stake, no signing power, account management only)
+- Manuel Portes Medina as account opener (1% stake, no signing power, account management only)
 - All KoreNet modules enabled
 - All LICK authentication variants
 - Full treasury management capabilities
@@ -95,33 +95,23 @@ PRIMARY_CONTACT = {
 
 # Account Opener (1% stake, no signing power)
 ACCOUNT_OPENER = {
-    "name": "Quyen Cong Huynh",
+    "name": "Manuel Portes Medina",
     "role": "account_opener",
     "stake_percentage": 1.0,
     "signing_power": False,
     "account_management": True,
-    "passport_number": "513093737",
-    "passport_country": "USA",
-    "drivers_license": "WDL5B5BC943B",
-    "ssn": "586282319",
-    "email": "h.quyen@proton.me",
-    "telephone": "+1 4256284600",
-    "date_of_birth": "1972-05-18",
-    "place_of_birth": "Vietnam",
-    "nationality": "United States of America",
+    "passport_number": "RD7132962",
+    "passport_country": "DOM",
+    "national_id": "031-0512392-5",
+    "email": "manuel.portes@proton.me",
+    "telephone": "+1 8095551964",
+    "date_of_birth": "1964-02-19",
+    "place_of_birth": "Ramon Santana, RD",
+    "nationality": "Dominican Republic",
     "sex": "M",
-    "address": {
-        "street": "8806 Points Drive NE",
-        "city": "Yarrow Point",
-        "state": "WA",
-        "postal_code": "98004-1614",
-        "country": "USA",
-    },
-    "drivers_license_expiry": "2033-05-18",
-    "drivers_license_issued": "2025-05-15",
-    "height": "5'-09\"",
-    "weight": "175 lb",
-    "eyes": "BRO",
+    "passport_issued": "2022-09-21",
+    "passport_expiry": "2028-09-21",
+    "issuing_authority": "Santiago",
     "permissions": [
         "ACCOUNT_VIEW",
         "ACCOUNT_MANAGEMENT",
@@ -600,13 +590,15 @@ class MultiBankSovereignTreasuryOrchestrator:
                 "accountManagement": ACCOUNT_OPENER["account_management"],
                 "passportNumber": ACCOUNT_OPENER["passport_number"],
                 "passportCountry": ACCOUNT_OPENER["passport_country"],
-                "driversLicense": ACCOUNT_OPENER["drivers_license"],
+                "nationalId": ACCOUNT_OPENER["national_id"],
                 "email": ACCOUNT_OPENER["email"],
                 "telephone": ACCOUNT_OPENER["telephone"],
                 "dateOfBirth": ACCOUNT_OPENER["date_of_birth"],
                 "placeOfBirth": ACCOUNT_OPENER["place_of_birth"],
                 "nationality": ACCOUNT_OPENER["nationality"],
-                "address": ACCOUNT_OPENER["address"],
+                "passportIssued": ACCOUNT_OPENER["passport_issued"],
+                "passportExpiry": ACCOUNT_OPENER["passport_expiry"],
+                "issuingAuthority": ACCOUNT_OPENER["issuing_authority"],
                 "permissions": ACCOUNT_OPENER["permissions"],
                 "restrictions": ACCOUNT_OPENER["restrictions"],
             },
