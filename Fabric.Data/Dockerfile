@@ -25,13 +25,16 @@ WORKDIR /src
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+COPY ["KoreCardGateway.Module/KoreCardGateway.Module.csproj", "KoreCardGateway.Module/"]
+COPY ["RailSync.Module/RailSync.Module.csproj", "RailSync.Module/"]
+COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
 RUN dotnet restore "Fabric.Data/Fabric.Data.csproj"
 COPY . .
 WORKDIR "/src/Fabric.Data"
-RUN dotnet build "Fabric.Data.csproj" -c Release -o /app/build
+RUN dotnet build "Fabric.Data.csproj" -c Release -o /app/build -p:TreatWarningsAsErrors=false
 
 FROM build AS publish
-RUN dotnet publish "Fabric.Data.csproj" -c Release -o /app/publish /p:PublishTrimmed=false
+RUN dotnet publish "Fabric.Data.csproj" -c Release -o /app/publish /p:PublishTrimmed=false -p:TreatWarningsAsErrors=false
 
 FROM base AS final
 WORKDIR /app

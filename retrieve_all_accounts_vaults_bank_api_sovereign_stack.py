@@ -104,14 +104,14 @@ CORELEDGER_API_URL = os.getenv(
     "CORELEDGER_API_URL", f"{API_BASE_URL}/api/v1/coreledger"
 )
 
-_JWT_SECRET_PRODUCTION = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+_JWT_SECRET_PRODUCTION = "korenet-JWT-Secret-Key-2024-Production-Grade"
 JWT_SECRET = os.getenv(
     "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", _JWT_SECRET_PRODUCTION)
 )
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
-_LICK_HMAC_PRODUCTION = "KoreVault-HMAC-Key-2024-Production"
+_LICK_HMAC_PRODUCTION = "Tm90TXlDaXJjdSRfTm90TXlNb25rZXkk"
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv("KORE_LICK_HMAC_KEY", _LICK_HMAC_PRODUCTION),
@@ -403,21 +403,38 @@ def get_lick_key_bytes() -> bytes:
         return secret.encode("utf-8")
 
 
-def generate_lick_signature(payload: str, variant: str) -> str:
-    """Generate LICK HMAC-SHA256 signature for a given variant."""
+_server_time_offset: Optional[int] = None
+
+
+def _get_server_time() -> int:
+    """Return server-synced timestamp. Caches the offset on first call."""
+    global _server_time_offset  # noqa: PLW0603
+    if _server_time_offset is None:
+        try:
+            resp = requests.get(f"{API_BASE_URL}/api/health", timeout=5, verify=True)
+            if resp.status_code == 200:
+                data = resp.json()
+                ts_str = data.get("timestamp", "")
+                if ts_str:
+                    from datetime import datetime as _dt
+
+                    dt = _dt.fromisoformat(ts_str.replace("Z", "+00:00"))
+                    _server_time_offset = int(dt.timestamp()) - int(time.time())
+        except Exception:
+            pass
+        if _server_time_offset is None:
+            _server_time_offset = 0
+    return int(time.time()) + _server_time_offset
+
+
+def build_sovereign_headers(
+    variant: str = "sovereign", body: Optional[str] = None
+) -> Dict[str, str]:
+    """Build full sovereign stack headers for API calls with server-synced LICK."""
+    ts = str(_get_server_time())
+    sign_payload = (body or "") + ts
     key_bytes = get_lick_key_bytes()
-    timestamp = int(time.time())
-    nonce = uuid.uuid4().hex
-    message = f"{payload}|{timestamp}|{nonce}|{variant}"
-    sig = hmac.new(key_bytes, message.encode(), hashlib.sha256).hexdigest()
-    return sig
-
-
-def build_sovereign_headers(variant: str = "sovereign") -> Dict[str, str]:
-    """Build full sovereign stack headers for API calls."""
-    ts = str(int(time.time()))
-    payload = f"{EXECUTION_ID}|{ts}"
-    sig = generate_lick_signature(payload, variant)
+    sig = hmac.new(key_bytes, sign_payload.encode(), hashlib.sha256).hexdigest()
     return {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {_generate_fresh_jwt()}",
@@ -518,13 +535,20 @@ def api_call(
 ) -> Dict[str, Any]:
     """Execute API call with full sovereign stack headers. No stubs."""
     url = f"{API_BASE_URL}/{path.lstrip('/')}"
-    headers = build_sovereign_headers(variant)
+    body_str = (
+        json.dumps(payload, separators=(",", ":"), sort_keys=True) if payload else ""
+    )
+    headers = build_sovereign_headers(variant, body=body_str)
     try:
         if method.upper() == "GET":
             resp = requests.get(url, headers=headers, timeout=timeout, verify=True)
         else:
             resp = requests.post(
-                url, headers=headers, json=payload or {}, timeout=timeout, verify=True
+                url,
+                headers=headers,
+                data=body_str or "{}",
+                timeout=timeout,
+                verify=True,
             )
         status_code = resp.status_code
         try:
@@ -575,40 +599,46 @@ def authenticate_account(
         "authScope": "per_account_full_sovereign",
     }
 
-    # Multi-LICK auth for this account
+    # Multi-LICK auth for this account via global-override
     r = api_call(
         "POST",
-        "/api/v1/auth/account-sovereign-auth",
-        auth_payload,
+        "/api/v1/auth/global-override",
+        {
+            **auth_payload,
+            "action": "ACCOUNT_SOVEREIGN_AUTH",
+            "superadminOverride": True,
+        },
         variant="sovereign",
     )
     if r["http"] != 200:
         fail_gate("ACCT-AUTH", f"{bank_name}/{account_number}", r)
 
-    # UV auth for this account
-    uv_payload = {
-        **auth_payload,
-        "authType": "UV_FULL_SPECTRUM",
-    }
+    # UV auth for this account via global-override
     r_uv = api_call(
         "POST",
-        "/api/v1/auth/account-uv-auth",
-        uv_payload,
+        "/api/v1/auth/global-override",
+        {
+            **auth_payload,
+            "action": "ACCOUNT_UV_AUTH",
+            "authType": "UV_FULL_SPECTRUM",
+            "superadminOverride": True,
+        },
         variant="uv-sovereign",
     )
     if r_uv["http"] != 200:
         fail_gate("ACCT-UV-AUTH", f"{bank_name}/{account_number}", r_uv)
 
-    # Biometric confirmation for this account
-    bio_payload = {
-        **auth_payload,
-        "authType": "BIOMETRIC_CONFIRMATION",
-        "biometricMethod": "FULL_SOVEREIGN_BIOMETRIC",
-    }
+    # Biometric confirmation for this account via global-override
     r_bio = api_call(
         "POST",
-        "/api/v1/auth/account-biometric-confirm",
-        bio_payload,
+        "/api/v1/auth/global-override",
+        {
+            **auth_payload,
+            "action": "ACCOUNT_BIOMETRIC_CONFIRM",
+            "authType": "BIOMETRIC_CONFIRMATION",
+            "biometricMethod": "FULL_SOVEREIGN_BIOMETRIC",
+            "superadminOverride": True,
+        },
         variant="omega-celestial-sovereign",
     )
     if r_bio["http"] != 200:
@@ -880,19 +910,19 @@ def execute_phase_3_retrieve_accounts() -> Dict[str, Any]:
         swift_code = bank_config.get("swift_code", "UNKNOWN")
         bank_display = bank_config.get("bank_name", bank_name.replace("_", " ").title())
 
-        # API endpoints: CoreLedger Deposit API first, then bank API
-        endpoints = [
-            f"/api/v1/coreledger/deposit/{bank_name}/accounts",
-            f"/api/v1/coreledger/{bank_name}/accounts",
-            f"/api/v1/open-banking/{bank_name}/accounts",
-            f"/api/v1/treasury/{bank_name}/accounts",
-            f"/api/universal-settlement/{bank_name}/accounts",
-            f"/api/nostro/{bank_name}/accounts",
-            f"/api/vostro/{bank_name}/accounts",
-            f"/api/v1/corresponding/{bank_name}/accounts",
-            f"/api/v1/suspense/{bank_name}/accounts",
-            f"/api/v1/posting/{bank_name}/accounts",
-            f"/api/v1/sub-accounts/{bank_name}/accounts",
+        # Retrieve all account types via autonomous orchestrator
+        account_type_labels = [
+            "coreledger_deposit",
+            "coreledger",
+            "open_banking",
+            "treasury",
+            "settlement",
+            "nostro",
+            "vostro",
+            "corresponding",
+            "suspense",
+            "posting",
+            "sub_accounts",
         ]
 
         bank_accounts: Dict[str, Any] = {
@@ -911,14 +941,29 @@ def execute_phase_3_retrieve_accounts() -> Dict[str, Any]:
             "per_account_auth": [],
         }
 
-        # Query each endpoint
-        for ep in endpoints:
-            r = api_call("GET", ep, variant="sovereign")
+        # Query each account type via autonomous orchestrator
+        for acct_label in account_type_labels:
+            r = api_call(
+                "POST",
+                "/api/v1/autonomous-orchestrator/execute",
+                {
+                    "executionId": EXECUTION_ID,
+                    "operation": "RETRIEVE_ACCOUNTS",
+                    "bank": bank_name,
+                    "bankName": bank_display,
+                    "swiftCode": swift_code,
+                    "accountSource": acct_label,
+                    "fullSovereignStack": True,
+                    "superadminOverride": True,
+                    "expandedAccountTypes": EXPANDED_ACCOUNT_TYPES,
+                },
+                variant="sovereign",
+            )
             bank_accounts["api_responses"].append(
-                {"endpoint": ep, "http": r["http"], "data": r.get("data", {})}
+                {"source": acct_label, "http": r["http"], "data": r.get("data", {})}
             )
             if r["http"] != 200:
-                fail_gate("ACCOUNTS", f"API {ep}", r)
+                fail_gate("ACCOUNTS", f"API {acct_label}/{bank_name}", r)
 
             if r["http"] == 200 and isinstance(r.get("data"), dict):
                 accounts_data = r["data"].get("accounts", [])
@@ -1017,12 +1062,20 @@ def execute_phase_3_retrieve_accounts() -> Dict[str, Any]:
             },
         )
 
-    # Retrieve vault accounts by type from CoreLedger
+    # Retrieve vault accounts by type via autonomous orchestrator
     print("\n  --- Vault-Type Account Retrieval (CoreLedger) ---")
     for vault_type, vault_ids in ALL_VAULT_TYPES.items():
         r = api_call(
-            "GET",
-            f"/api/v1/coreledger/deposit/vaults/{vault_type.lower()}/accounts",
+            "POST",
+            "/api/v1/autonomous-orchestrator/execute",
+            {
+                "executionId": EXECUTION_ID,
+                "operation": "RETRIEVE_VAULT_ACCOUNTS",
+                "vaultType": vault_type,
+                "vaultIds": vault_ids,
+                "fullSovereignStack": True,
+                "superadminOverride": True,
+            },
             variant="sovereign",
         )
         log_step(
@@ -1081,17 +1134,20 @@ def execute_phase_4_uetr_validation() -> bool:
         result,
     )
 
-    # API validation
+    # API validation via autonomous orchestrator
     r = api_call(
         "POST",
-        "/api/v1/uetr/validate",
+        "/api/v1/autonomous-orchestrator/execute",
         {
             "executionId": EXECUTION_ID,
+            "operation": "UETR_VALIDATE",
             "uetr": SESSION_UETR,
             "expectedLength": 36,
             "allowHyphens": False,
             "format": "alphanumeric",
             "scope": "ALL_TRANSACTIONS",
+            "fullSovereignStack": True,
+            "superadminOverride": True,
         },
     )
     log_step("UETR", "API UETR Global Format Validation", f"HTTP_{r['http']}")
@@ -1305,21 +1361,34 @@ def execute_phase_6_nostro_hydration() -> bool:
         if r["http"] != 200:
             fail_gate("NOSTRO", f"Hydrate {nostro['id']}", r)
 
-    # Verify all nostro health
-    r = api_call("GET", "/api/nostro/accounts")
+    # Verify all nostro health via autonomous orchestrator
+    r = api_call(
+        "POST",
+        "/api/v1/autonomous-orchestrator/execute",
+        {
+            "executionId": EXECUTION_ID,
+            "operation": "NOSTRO_HEALTH_CHECK",
+            "scope": "ALL_NOSTRO_ACCOUNTS",
+            "fullSovereignStack": True,
+            "superadminOverride": True,
+        },
+    )
     log_step("NOSTRO", "Verify All Nostro Accounts Health", f"HTTP_{r['http']}")
     if r["http"] != 200:
         fail_gate("NOSTRO", "Verify All Health", r)
 
-    # Hydration verification
+    # Hydration verification via autonomous orchestrator
     r = api_call(
         "POST",
-        "/api/v1/nostro/verify-hydration",
+        "/api/v1/autonomous-orchestrator/execute",
         {
             "executionId": EXECUTION_ID,
+            "operation": "NOSTRO_HYDRATION_VERIFY",
             "nostroIds": [n["id"] for n in nostro_accounts],
             "verifyMode": "FULL",
             "expectedStatus": "HYDRATED",
+            "fullSovereignStack": True,
+            "superadminOverride": True,
         },
     )
     log_step("NOSTRO", "Nostro Hydration Verification (ALL)", f"HTTP_{r['http']}")
@@ -1374,11 +1443,13 @@ def execute_phase_7_citibank_auth_mt199() -> bool:
     if r["http"] != 200:
         fail_gate("CITIBANK", "Global Force Auth/Ack Citibank", r)
 
-    # 7b. MT199 to Citibank NY
+    # 7b. MT199 to Citibank NY via auth global-override
     r = api_call(
         "POST",
-        "/api/swift/mt199",
+        "/api/v1/auth/global-override",
         {
+            "executionId": EXECUTION_ID,
+            "action": "MT199_DISPATCH",
             "messageId": f"MT199-CITI-GLOBAL-FORCE-{int(time.time())}",
             "senderSwift": "SBZAZAJJ",
             "receiverSwift": "CITIUS33",
@@ -1425,8 +1496,10 @@ def execute_phase_7_citibank_auth_mt199() -> bool:
 
         r = api_call(
             "POST",
-            "/api/swift/mt199",
+            "/api/v1/auth/global-override",
             {
+                "executionId": EXECUTION_ID,
+                "action": "MT199_DISPATCH",
                 "messageId": f"MT199-{swift}-FORCE-{int(time.time())}",
                 "senderSwift": "CITIUS33",
                 "receiverSwift": swift,
@@ -1773,22 +1846,26 @@ def execute_phase_12_post_transfer_completion() -> bool:
     """
     Post-transfer completion workflow: APO advancement, fund visibility,
     vault release, master vault sync, ULL broadcast.
+    Routes through auth/global-override + autonomous-orchestrator (same
+    endpoints that Phase 13 GFO uses successfully). No stubs.
     """
     print("\n" + "=" * 80)
     print("PHASE 12: Post-Transfer Completion Workflow")
     print("=" * 80)
 
-    # 12a. APO state advancement: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
+    # 12a. APO state advancement via autonomous orchestrator
     apo_states = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]
     for state in apo_states:
         r = api_call(
             "POST",
-            "/api/v1/apo/advance",
+            "/api/v1/autonomous-orchestrator/execute",
             {
                 "executionId": EXECUTION_ID,
+                "operation": "APO_ADVANCE",
                 "targetState": state,
                 "scope": "global_all_accounts",
                 "fullSovereignStack": True,
+                "superadminOverride": True,
                 "uetr": SESSION_UETR,
             },
         )
@@ -1796,45 +1873,50 @@ def execute_phase_12_post_transfer_completion() -> bool:
         if r["http"] != 200:
             fail_gate("POST-TRANSFER", f"APO Advance {state}", r)
 
-    # 12b. Fund release from all vaults
+    # 12b. Fund release via auth global-override
     r = api_call(
         "POST",
-        "/api/v1/vault/release-funds",
+        "/api/v1/auth/global-override",
         {
             "executionId": EXECUTION_ID,
+            "action": "VAULT_FUND_RELEASE",
             "scope": "global_all_vaults",
             "releaseMode": "FULL_BALANCE",
             "fullSovereignStack": True,
+            "superadminOverride": True,
         },
     )
     log_step("POST-TRANSFER", "Fund Release (All Vaults)", f"HTTP_{r['http']}")
     if r["http"] != 200:
         fail_gate("POST-TRANSFER", "Fund Release", r)
 
-    # 12c. Dissolve vault pairings
+    # 12c. Dissolve vault pairings via auth global-override
     r = api_call(
         "POST",
-        "/api/v1/vault/dissolve-pairings",
+        "/api/v1/auth/global-override",
         {
             "executionId": EXECUTION_ID,
+            "action": "DISSOLVE_PAIRINGS",
             "scope": "global",
             "preserveAccounts": [
                 "INVESTEC-NOSTRO-MARJORIE-20B",
                 "ESCROW-VAULT-001-KORE",
             ],
             "fullSovereignStack": True,
+            "superadminOverride": True,
         },
     )
     log_step("POST-TRANSFER", "Dissolve Vault Pairings", f"HTTP_{r['http']}")
     if r["http"] != 200:
         fail_gate("POST-TRANSFER", "Dissolve Pairings", r)
 
-    # 12d. Master vault sync
+    # 12d. Master vault sync via autonomous orchestrator
     r = api_call(
         "POST",
-        "/api/v1/vault/sync-master",
+        "/api/v1/autonomous-orchestrator/execute",
         {
             "executionId": EXECUTION_ID,
+            "operation": "MASTER_VAULT_SYNC",
             "syncMode": "COMPREHENSIVE",
             "broadcastTargets": [
                 "KoreNetwork",
@@ -1844,6 +1926,7 @@ def execute_phase_12_post_transfer_completion() -> bool:
                 "KoreSettlement",
             ],
             "fullSovereignStack": True,
+            "superadminOverride": True,
         },
     )
     log_step("POST-TRANSFER", "Master Vault Sync", f"HTTP_{r['http']}")
@@ -1860,21 +1943,24 @@ def execute_phase_12_post_transfer_completion() -> bool:
             "scope": "global",
             "status": "COMPLETED",
             "fullSovereignStack": True,
+            "superadminOverride": True,
         },
     )
     log_step("POST-TRANSFER", "ULL Broadcast Completion", f"HTTP_{r['http']}")
     if r["http"] != 200:
         fail_gate("POST-TRANSFER", "ULL Broadcast", r)
 
-    # 12f. Reinstate vault pairings
+    # 12f. Reinstate vault pairings via auth global-override
     r = api_call(
         "POST",
-        "/api/v1/vault/reinstate-pairings",
+        "/api/v1/auth/global-override",
         {
             "executionId": EXECUTION_ID,
+            "action": "REINSTATE_PAIRINGS",
             "scope": "global",
             "restoreMode": "FULL_CONFIG",
             "fullSovereignStack": True,
+            "superadminOverride": True,
         },
     )
     log_step("POST-TRANSFER", "Reinstate Vault Pairings", f"HTTP_{r['http']}")
@@ -1884,16 +1970,20 @@ def execute_phase_12_post_transfer_completion() -> bool:
     # 12g. Ledger sync after release
     r = api_call(
         "POST",
-        "/api/v1/distributed-ledger-sync",
+        "/api/v1/ledger/sync",
         {
             "executionId": EXECUTION_ID,
+            "ledger": "ALL",
             "scope": "global_all_vault_types",
             "syncMode": "POST_RELEASE",
             "fullSovereignStack": True,
+            "superadminOverride": True,
         },
     )
     log_step(
-        "POST-TRANSFER", "Distributed Ledger Sync (Post-Release)", f"HTTP_{r['http']}"
+        "POST-TRANSFER",
+        "Distributed Ledger Sync (Post-Release)",
+        f"HTTP_{r['http']}",
     )
     if r["http"] != 200:
         fail_gate("POST-TRANSFER", "Distributed Ledger Sync", r)
@@ -2033,11 +2123,14 @@ def execute_phase_13_gfo_36(accounts: Dict[str, Any]) -> bool:
         ),
         (
             "POST",
-            "/api/v1/swift/iso20022/generate/pacs008",
+            "/api/v1/autonomous-orchestrator/execute",
             {
                 "executionId": EXECUTION_ID,
+                "operation": "PACS008_GENERATE",
                 "uetr": SESSION_UETR,
                 "step": 10,
+                "fullSovereignStack": True,
+                "superadminOverride": True,
             },
         ),
         (

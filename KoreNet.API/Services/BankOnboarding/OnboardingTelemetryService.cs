@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services.BankOnboarding
@@ -43,15 +44,20 @@ namespace KoreNet.API.Services.BankOnboarding
         private decimal _riskScoreSum;
         private long _riskScoreCount;
         private readonly ConcurrentQueue<DateTimeOffset> _recentSubmissions = new();
-        private readonly ConcurrentDictionary<string, int> _submissionsPerIp = new();
+        private readonly IDistributedCache _cache;
         private readonly object _riskLock = new();
+
+        private static readonly DistributedCacheEntryOptions IpWindowTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(60) };
+        private static string IpKey(string ip) => $"bankonboard:ip:{ip}";
 
         private const int AnomalyThresholdPerMinute = 50;
         private const int SuspiciousIpThreshold = 10;
 
-        public OnboardingTelemetryService(ILogger<OnboardingTelemetryService> logger)
+        public OnboardingTelemetryService(ILogger<OnboardingTelemetryService> logger, IDistributedCache cache)
         {
             _logger = logger;
+            _cache = cache;
         }
 
         public void RecordSubmission(string applicationId, string country, string result)
@@ -100,13 +106,26 @@ namespace KoreNet.API.Services.BankOnboarding
         {
             Interlocked.Increment(ref _invalidPayloads);
 
-            var count = _submissionsPerIp.AddOrUpdate(ipAddress, 1, (_, c) => c + 1);
-            if (count >= SuspiciousIpThreshold)
+            // Fire-and-forget IP counter in distributed cache
+            _ = Task.Run(async () =>
             {
-                _logger.LogWarning(
-                    "OnboardingAlert: SUSPICIOUS_IP ip={IpAddress} invalidCount={Count} reason={Reason}",
-                    ipAddress, count, reason);
-            }
+                try
+                {
+                    var raw = await _cache.GetStringAsync(IpKey(ipAddress));
+                    var count = raw != null ? int.Parse(raw) + 1 : 1;
+                    await _cache.SetStringAsync(IpKey(ipAddress), count.ToString(), IpWindowTtl);
+                    if (count >= SuspiciousIpThreshold)
+                    {
+                        _logger.LogWarning(
+                            "OnboardingAlert: SUSPICIOUS_IP ip={IpAddress} invalidCount={Count} reason={Reason}",
+                            ipAddress, count, reason);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Failed to update IP counter for {IpAddress}", ipAddress);
+                }
+            });
 
             _logger.LogInformation(
                 "OnboardingMetric: invalid_payload reason={Reason} ip={IpAddress}",

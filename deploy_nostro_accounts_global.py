@@ -67,6 +67,8 @@ try:
         SETTLEMENT_ACCOUNTS,
         SETTLEMENT_ROUTING,
         TREASURY_SUBACCOUNTS,
+        SUSPENSE_ACCOUNTS,
+        POSTING_QUEUE_ACCOUNTS,
     )
 except RuntimeError as e:
     print(f"\nFAILGATE TRIGGERED AT IMPORT: {e}\n", file=sys.stderr)
@@ -476,6 +478,8 @@ def deploy_all(dry_run: bool = False, verbose: bool = False, workers: int = 1) -
         + [(k, v, "TREASURY_SUB")         for k, v in TREASURY_SUBACCOUNTS.items()]
         + [(k, v, "OPERATIONAL")          for k, v in OPERATIONAL_ACCOUNTS.items()]
         + [(k, v, "SETTLEMENT")           for k, v in SETTLEMENT_ACCOUNTS.items()]
+        + [(k, v, "SUSPENSE")             for k, v in SUSPENSE_ACCOUNTS.items()]
+        + [(k, v, "POSTING_QUEUE")        for k, v in POSTING_QUEUE_ACCOUNTS.items()]
     )
 
     logger.info(
@@ -487,7 +491,9 @@ def deploy_all(dry_run: bool = False, verbose: bool = False, workers: int = 1) -
         f"Correspondent: {len(CORRESPONDENT_ACCOUNTS)}, "
         f"Treasury Sub: {len(TREASURY_SUBACCOUNTS)}, "
         f"Operational: {len(OPERATIONAL_ACCOUNTS)}, "
-        f"Settlement: {len(SETTLEMENT_ACCOUNTS)}) "
+        f"Settlement: {len(SETTLEMENT_ACCOUNTS)}, "
+        f"Suspense: {len(SUSPENSE_ACCOUNTS)}, "
+        f"PostingQueue: {len(POSTING_QUEUE_ACCOUNTS)}) "
         f"with {workers} worker{'s' if workers != 1 else ''} ..."
     )
 
@@ -516,6 +522,8 @@ def deploy_all(dry_run: bool = False, verbose: bool = False, workers: int = 1) -
     logger.info(f"    Treasury Sub:     {len(TREASURY_SUBACCOUNTS)}")
     logger.info(f"    Operational:      {len(OPERATIONAL_ACCOUNTS)}")
     logger.info(f"    Settlement:       {len(SETTLEMENT_ACCOUNTS)}")
+    logger.info(f"    Suspense:         {len(SUSPENSE_ACCOUNTS)}")
+    logger.info(f"    Posting Queue:    {len(POSTING_QUEUE_ACCOUNTS)}")
     logger.info(f"    Rail Toggles:     {len(RAIL_TOGGLES)} flags")
     logger.info(f"    Workers:          {workers}")
     logger.info(f"    Currencies:       ZAR, USD, EUR, GBP, CHF, AUD, HKD, CNY, PHP")
@@ -539,6 +547,8 @@ def deploy_all(dry_run: bool = False, verbose: bool = False, workers: int = 1) -
             "treasury_sub": len(TREASURY_SUBACCOUNTS),
             "operational": len(OPERATIONAL_ACCOUNTS),
             "settlement": len(SETTLEMENT_ACCOUNTS),
+            "suspense": len(SUSPENSE_ACCOUNTS),
+            "posting_queue": len(POSTING_QUEUE_ACCOUNTS),
         },
         "accounts": DEPLOYED,
         "routing_table": {

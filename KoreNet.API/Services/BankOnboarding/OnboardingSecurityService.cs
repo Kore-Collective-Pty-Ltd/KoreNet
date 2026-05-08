@@ -2,6 +2,7 @@ using System;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -20,14 +21,20 @@ namespace KoreNet.API.Services.BankOnboarding
     {
         private readonly ILogger<OnboardingSecurityService> _logger;
         private readonly IConfiguration _configuration;
-        private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _idempotencyStore = new();
+        private readonly IDistributedCache _cache;
+
+        private static readonly DistributedCacheEntryOptions IdempotencyTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) };
+        private static string IdempKey(string key) => $"bankonboard:idempotency:{key}";
 
         public OnboardingSecurityService(
             ILogger<OnboardingSecurityService> logger,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IDistributedCache cache)
         {
             _logger = logger;
             _configuration = configuration;
+            _cache = cache;
         }
 
         public Task<bool> ValidateSignatureAsync(string payload, string signature, string timestamp)
@@ -78,19 +85,17 @@ namespace KoreNet.API.Services.BankOnboarding
             return true;
         }
 
-        public Task<bool> CheckIdempotencyAsync(string idempotencyKey)
+        public async Task<bool> CheckIdempotencyAsync(string idempotencyKey)
         {
             if (string.IsNullOrEmpty(idempotencyKey))
-                return Task.FromResult(false);
-
-            var exists = _idempotencyStore.ContainsKey(idempotencyKey);
-            return Task.FromResult(!exists);
+                return false;
+            var existing = await _cache.GetStringAsync(IdempKey(idempotencyKey));
+            return existing == null; // true = new request, ok to proceed
         }
 
-        public Task RecordIdempotencyAsync(string idempotencyKey, string applicationId)
+        public async Task RecordIdempotencyAsync(string idempotencyKey, string applicationId)
         {
-            _idempotencyStore.TryAdd(idempotencyKey, applicationId);
-            return Task.CompletedTask;
+            await _cache.SetStringAsync(IdempKey(idempotencyKey), applicationId, IdempotencyTtl);
         }
 
         public string ComputeAuditHash(string data)

@@ -99,10 +99,12 @@ namespace KoreReconcile.Services.Grpc
                     Transaction = MapToProtoTransaction(transaction)
                 };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting transaction {TransactionId}", request.TransactionId);
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -129,10 +131,12 @@ namespace KoreReconcile.Services.Grpc
                     Transaction = MapToProtoTransaction(fullTransaction!)
                 };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting transaction by UETR {Uetr}", request.Uetr);
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -164,10 +168,12 @@ namespace KoreReconcile.Services.Grpc
                     Message = "Poll scheduled for immediate execution"
                 };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error forcing poll for transaction {TransactionId}", request.TransactionId);
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -215,10 +221,12 @@ namespace KoreReconcile.Services.Grpc
 
                 return response;
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error listing open incidents");
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -243,10 +251,12 @@ namespace KoreReconcile.Services.Grpc
                     Incident = MapToProtoIncident(incident)
                 };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting incident {IncidentId}", request.IncidentId);
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -280,10 +290,12 @@ namespace KoreReconcile.Services.Grpc
                     Message = "Incident acknowledged successfully"
                 };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error acknowledging incident {IncidentId}", request.IncidentId);
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -344,10 +356,12 @@ namespace KoreReconcile.Services.Grpc
                     InstructionPayloadJson = payloadJson
                 };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting instruction payload for incident {IncidentId}", request.IncidentId);
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -520,10 +534,12 @@ namespace KoreReconcile.Services.Grpc
                     Message = "Transaction created successfully"
                 };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating reconcile transaction via gRPC");
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -570,10 +586,12 @@ namespace KoreReconcile.Services.Grpc
                     }
                 };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting reconciliation stats via gRPC");
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -639,10 +657,12 @@ namespace KoreReconcile.Services.Grpc
                     };
                 }
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error triggering state transition for transaction {TransactionId}", request.TransactionId);
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 

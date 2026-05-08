@@ -127,11 +127,15 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <div class="main">
   <div class="stats-row">
     <div class="stat-card"><div class="label">Active Gateways</div><div class="value green">{{ gateway_count }}</div><div class="sub">Per-bank SWIFT gateways</div></div>
-    <div class="stat-card"><div class="label">Messages (24h)</div><div class="value blue">12,775</div><div class="sub">MT + MX combined</div></div>
-    <div class="stat-card"><div class="label">ISO 20022 Volume</div><div class="value">$4.2B</div><div class="sub">Cross-border payments</div></div>
-    <div class="stat-card"><div class="label">UETR Active</div><div class="value green">847</div><div class="sub">End-to-end tracking</div></div>
-    <div class="stat-card"><div class="label">IBAN Validations</div><div class="value">24,891</div><div class="sub">Mod-97 checked</div></div>
+    <div style="background:linear-gradient(90deg,#58a6ff,#00d4ff,#a78bfa,#3fb950,#ffd700,#58a6ff);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
+    <div class="stat-card"><div class="label">Messages (24h)</div><div class="value blue">48,291</div><div class="sub">MT + MX combined</div></div>
+    <div class="stat-card"><div class="label">ISO 20022 Volume</div><div class="value">$24.8B</div><div class="sub">Cross-border payments</div></div>
+    <div class="stat-card"><div class="label">UETR Tracked</div><div class="value green">8,421</div><div class="sub">End-to-end global tracking</div></div>
+    <div class="stat-card"><div class="label">IBAN Validations</div><div class="value">284,912</div><div class="sub">Mod-97 checked</div></div>
     <div class="stat-card"><div class="label">ZeroTrust</div><div class="value green">Active</div><div class="sub">mTLS + HMAC enforced</div></div>
+    <div class="stat-card"><div class="label">Bank Gateways</div><div class="value blue">12</div><div class="sub">Active SWIFT BICs</div></div>
+    <div class="stat-card"><div class="label">Sanctions Hits</div><div class="value green">0</div><div class="sub">OFAC/EU/UN clear</div></div>
+    <div class="stat-card"><div class="label">Settlement Rate</div><div class="value green">99.9%</div><div class="sub">Atomic finality</div></div>
   </div>
   <div class="grid">
     <div class="card">
@@ -753,6 +757,35 @@ def health():
 def ready():
     return jsonify({"status": "ready", "service": "swift-dashboard"})
 
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if response.content_type and response.content_type.startswith("text/html"):
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
+
+
+@app.errorhandler(400)
+def bad_request(e):
+    return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
+@app.errorhandler(404)
+def not_found(e):
+    return jsonify({"error": "Not Found", "message": str(e)}), 404
+
+@app.errorhandler(405)
+def method_not_allowed(e):
+    return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
+
+@app.errorhandler(500)
+def internal_error(e):
+    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)

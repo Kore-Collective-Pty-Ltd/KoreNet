@@ -26,6 +26,8 @@ from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional, Tuple
 
+import time
+
 import requests
 
 try:
@@ -265,7 +267,13 @@ class TopologyGlobalOrchestrator:
         return self.result.to_dict()
 
     def _run_phase(
-        self, phase: str, endpoint: str, extra: Optional[Dict[str, Any]] = None
+        self,
+        phase: str,
+        endpoint: str,
+        extra: Optional[Dict[str, Any]] = None,
+        max_retries: int = 3,
+        retry_delay: float = 2.0,
+        timeout: int = 45,
     ) -> bool:
         payload: Dict[str, Any] = {
             "system": "Topology",
@@ -280,7 +288,20 @@ class TopologyGlobalOrchestrator:
         }
         if extra:
             payload.update(extra)
-        status, body = _api_call("POST", endpoint, payload)
+
+        status, body = 0, {}
+        for attempt in range(1, max_retries + 1):
+            status, body = _api_call("POST", endpoint, payload, timeout=timeout)
+            if status != 0:
+                break
+            if attempt < max_retries:
+                logger.warning(
+                    "[TopologyGlobal] Phase %s → HTTP 0 (attempt %d/%d), retrying in %.1fs",
+                    phase, attempt, max_retries, retry_delay,
+                )
+                time.sleep(retry_delay)
+                retry_delay *= 2.0  # exponential backoff
+
         ok = status in (200, 201, 202, 204)
         entry = TopologyPhaseResult(
             phase=phase, endpoint=endpoint, http_status=status, ok=ok
@@ -298,6 +319,9 @@ class TopologyGlobalOrchestrator:
             TopologyGlobalPhase.HYDRATION_CHECK.value,
             "topology/global/hydration/check",
             {"checkInfinityMesh": True, "checkFleetNodes": True},
+            max_retries=3,
+            retry_delay=2.0,
+            timeout=60,
         )
         self.result.hydration_ok = ok
 

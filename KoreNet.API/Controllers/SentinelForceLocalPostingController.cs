@@ -1,11 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Caching.Distributed;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services.Sentinel;
 using global::Common.Fabric.GAPA;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Threading;
 using System.Security.Cryptography;
@@ -28,15 +30,18 @@ namespace KoreNet.API.Controllers
         private readonly IForceLocalPostingService _forceLocalPostingService;
         private readonly IAuditTrail _auditTrail;
         private readonly ISystemClearanceCertificateService _sccService;
+        private readonly IDistributedCache _cache;
 
         public SentinelForceLocalPostingController(
             IForceLocalPostingService forceLocalPostingService,
             IAuditTrail auditTrail,
-            ISystemClearanceCertificateService sccService)
+            ISystemClearanceCertificateService sccService,
+            IDistributedCache cache)
         {
             _forceLocalPostingService = forceLocalPostingService;
             _auditTrail = auditTrail;
             _sccService = sccService;
+            _cache = cache;
         }
 
         /// <summary>
@@ -475,8 +480,10 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        // Static dictionary to store async execution results
-        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, GlobalReleaseAndPostAllResult> _asyncResults = new();
+        // Async execution results stored in distributed cache (key: async-result:{executionId})
+        private static readonly DistributedCacheEntryOptions AsyncResultTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) };
+        private static readonly JsonSerializerOptions _jsonOpts = new() { PropertyNameCaseInsensitive = true };
 
         /// <summary>
         /// Issue GlobalFinalReleaseCertificates for all positions and execute force local posting.
@@ -506,14 +513,20 @@ namespace KoreNet.API.Controllers
             // If async mode requested, start background task and return immediately
             if (request.Async == true)
             {
-                _asyncResults[executionId] = result;
+                await _cache.SetStringAsync(
+                    $"async-result:{executionId}",
+                    JsonSerializer.Serialize(result),
+                    AsyncResultTtl);
                 
                 _ = Task.Run(async () =>
                 {
                     try
                     {
                         var asyncResult = await ExecuteGlobalReleaseAndPostAllAsync(request, executionId, CancellationToken.None);
-                        _asyncResults[executionId] = asyncResult;
+                        await _cache.SetStringAsync(
+                            $"async-result:{executionId}",
+                            JsonSerializer.Serialize(asyncResult),
+                            AsyncResultTtl);
                         
                         // Call webhook if provided
                         if (!string.IsNullOrEmpty(request.WebhookUrl))
@@ -521,7 +534,7 @@ namespace KoreNet.API.Controllers
                             try
                             {
                                 using var httpClient = new System.Net.Http.HttpClient();
-                                var json = System.Text.Json.JsonSerializer.Serialize(asyncResult);
+                                var json = JsonSerializer.Serialize(asyncResult);
                                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
                                 await httpClient.PostAsync(request.WebhookUrl, content);
                             }
@@ -530,12 +543,15 @@ namespace KoreNet.API.Controllers
                     }
                     catch (Exception ex)
                     {
-                        var errorResult = _asyncResults[executionId];
+                        var cachedJson = await _cache.GetStringAsync($"async-result:{executionId}");
+                        var errorResult = string.IsNullOrEmpty(cachedJson)
+                            ? new GlobalReleaseAndPostAllResult { ExecutionId = executionId }
+                            : JsonSerializer.Deserialize<GlobalReleaseAndPostAllResult>(cachedJson, _jsonOpts) ?? new GlobalReleaseAndPostAllResult { ExecutionId = executionId };
                         errorResult.Success = false;
                         errorResult.ErrorCode = "ASYNC_ERROR";
                         errorResult.ErrorMessage = ex.Message;
                         errorResult.CompletedAt = DateTime.UtcNow;
-                        _asyncResults[executionId] = errorResult;
+                        await _cache.SetStringAsync($"async-result:{executionId}", JsonSerializer.Serialize(errorResult), AsyncResultTtl);
                     }
                 });
 
@@ -710,14 +726,16 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         [ProducesResponseType(typeof(GlobalReleaseAndPostAllResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
-        public IActionResult GetAsyncResult(string executionId)
+        public async Task<IActionResult> GetAsyncResult(string executionId)
         {
-            if (_asyncResults.TryGetValue(executionId, out var result))
+            var json = await _cache.GetStringAsync($"async-result:{executionId}");
+            if (json != null)
             {
+                var result = JsonSerializer.Deserialize<GlobalReleaseAndPostAllResult>(json, _jsonOpts);
                 return Ok(new
                 {
                     ExecutionId = executionId,
-                    Status = result.CompletedAt == default ? "PROCESSING" : "COMPLETED",
+                    Status = result?.CompletedAt == default ? "PROCESSING" : "COMPLETED",
                     Result = result
                 });
             }

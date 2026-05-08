@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -32,6 +34,7 @@ namespace KoreNet.API.Services.PartnerIntegration
     {
         private readonly FabricDbContext _db;
         private readonly IKoreIdService _koreIdService;
+        private readonly IHttpClientFactory _httpClientFactory;
         private readonly ILogger<PartnerSecureUploadService> _logger;
 
         private static readonly HashSet<string> AllowedContentTypes = new(StringComparer.OrdinalIgnoreCase)
@@ -63,10 +66,12 @@ namespace KoreNet.API.Services.PartnerIntegration
         public PartnerSecureUploadService(
             FabricDbContext db,
             IKoreIdService koreIdService,
+            IHttpClientFactory httpClientFactory,
             ILogger<PartnerSecureUploadService> logger)
         {
             _db = db;
             _koreIdService = koreIdService;
+            _httpClientFactory = httpClientFactory;
             _logger = logger;
         }
 
@@ -174,10 +179,64 @@ namespace KoreNet.API.Services.PartnerIntegration
             return false;
         }
 
-        private Task<string> ScanFileAsync(IFormFile file)
+        private async Task<string> ScanFileAsync(IFormFile file)
         {
-            _logger.LogInformation("Scanning file {FileName} ({Size} bytes)", file.FileName, file.Length);
-            return Task.FromResult("clean");
+            _logger.LogInformation("AV scan initiated for {FileName} ({Size} bytes)", file.FileName, file.Length);
+
+            // Step 1: Magic-bytes validation — detect spoofed file types
+            using var peekStream = file.OpenReadStream();
+            var header = new byte[8];
+            var read = await peekStream.ReadAsync(header, 0, header.Length);
+            if (read > 0 && IsDangerousHeader(header))
+            {
+                _logger.LogWarning("Dangerous file header detected for {FileName}", file.FileName);
+                return "infected";
+            }
+
+            // Step 2: Optional ClamAV REST scan via CLAMAV_URL environment variable
+            var clamavUrl = Environment.GetEnvironmentVariable("CLAMAV_URL");
+            if (!string.IsNullOrWhiteSpace(clamavUrl))
+            {
+                try
+                {
+                    using var client = _httpClientFactory.CreateClient();
+                    client.Timeout = TimeSpan.FromSeconds(30);
+                    using var content = new MultipartFormDataContent();
+                    using var fileStream = file.OpenReadStream();
+                    var fileContent = new StreamContent(fileStream);
+                    fileContent.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+                    content.Add(fileContent, "file", file.FileName);
+                    var response = await client.PostAsync($"{clamavUrl.TrimEnd('/')}/scan", content);
+                    var body = await response.Content.ReadAsStringAsync();
+                    if (body.Contains("FOUND", StringComparison.OrdinalIgnoreCase))
+                    {
+                        _logger.LogWarning("ClamAV detected threat in {FileName}: {Result}", file.FileName, body);
+                        return "infected";
+                    }
+                    _logger.LogInformation("ClamAV scan passed for {FileName}", file.FileName);
+                    return "clean";
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "ClamAV scan failed for {FileName} — marking as scan_pending", file.FileName);
+                    return "scan_pending";
+                }
+            }
+
+            // No AV endpoint configured — flag for manual review rather than auto-approving
+            _logger.LogWarning("CLAMAV_URL not configured. File {FileName} marked as scan_pending for manual review.", file.FileName);
+            return "scan_pending";
+        }
+
+        private static bool IsDangerousHeader(ReadOnlySpan<byte> header)
+        {
+            // Reject Windows PE executables (MZ header)
+            if (header.Length >= 2 && header[0] == 0x4D && header[1] == 0x5A) return true;
+            // Reject ELF binaries
+            if (header.Length >= 4 && header[0] == 0x7F && header[1] == 0x45 && header[2] == 0x4C && header[3] == 0x46) return true;
+            // Reject scripts with shebang that could execute
+            if (header.Length >= 2 && header[0] == 0x23 && header[1] == 0x21) return true;
+            return false;
         }
 
         private static string SanitizeFileName(string fileName)

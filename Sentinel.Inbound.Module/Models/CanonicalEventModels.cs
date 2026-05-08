@@ -199,6 +199,7 @@ public static class BankBrand
     public const string AbnAmro = "ABN_AMRO";
     public const string Jpm = "JPM";
     public const string Citi = "CITI";
+    public const string Bni = "BNI";
     public const string Other = "OTHER";
 
     public static string ResolveBankBrand(string? bankName, string? bic)
@@ -227,6 +228,7 @@ public static class BankBrand
                 "ABNA" => AbnAmro,
                 "CHAS" => Jpm,
                 "CITI" => Citi,
+                "BNIN" => Bni,
                 _ => ResolveFromBankName(bankName)
             };
         }
@@ -254,6 +256,7 @@ public static class BankBrand
         if (normalized.Contains("ABN AMRO")) return AbnAmro;
         if (normalized.Contains("JPMORGAN") || normalized.Contains("JP MORGAN") || normalized.Contains("CHASE")) return Jpm;
         if (normalized.Contains("CITIBANK") || normalized.Contains("CITI")) return Citi;
+        if (normalized.Contains("BANK NEGARA INDONESIA") || normalized.Contains("BNI")) return Bni;
         return Other;
     }
 }

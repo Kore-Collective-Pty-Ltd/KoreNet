@@ -1,5 +1,3 @@
-using Common.Fabric.Audit;
-using Common.Fabric.Logging;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
 using Microsoft.Extensions.Logging;
@@ -16,8 +14,6 @@ namespace RailSync.Module.Services;
 public class RailSyncUetrSearchService : IRailSyncUetrSearchService
 {
     private readonly ILogger<RailSyncUetrSearchService> _logger;
-    private readonly IAuditTrail _auditTrail;
-    private readonly IStructuredLogger _structuredLogger;
     private readonly IEventPublisher _eventPublisher;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IKorePulseUetrSearchService? _korePulseUetrSearch;
@@ -30,8 +26,6 @@ public class RailSyncUetrSearchService : IRailSyncUetrSearchService
 
     public RailSyncUetrSearchService(
         ILogger<RailSyncUetrSearchService> logger,
-        IAuditTrail auditTrail,
-        IStructuredLogger structuredLogger,
         IEventPublisher eventPublisher,
         IHttpClientFactory httpClientFactory,
         IKorePulseUetrSearchService? korePulseUetrSearch = null,
@@ -43,8 +37,6 @@ public class RailSyncUetrSearchService : IRailSyncUetrSearchService
         IKorePayUetrSearchService? korePayUetrSearch = null)
     {
         _logger = logger;
-        _auditTrail = auditTrail;
-        _structuredLogger = structuredLogger;
         _eventPublisher = eventPublisher;
         _httpClientFactory = httpClientFactory;
         _korePulseUetrSearch = korePulseUetrSearch;
@@ -263,14 +255,8 @@ public class RailSyncUetrSearchService : IRailSyncUetrSearchService
         await _eventPublisher.PublishAsync(resultEvent, cancellationToken);
 
         // Audit trail
-        await _auditTrail.LogAsync(new Common.Fabric.Audit.AuditEntry
-        {
-            Action = "SearchByUetr",
-            Entity = "Transaction",
-            EntityId = uetr,
-            Details = $"RailSync UETR search: success={success}, koreId={koreId}, coreStatus={coreStatus}, koreStatus={koreStatus}",
-            Timestamp = DateTime.UtcNow
-        });
+        _logger.LogInformation("RailSync UETR search: uetr={Uetr} success={Success} koreId={KoreId} coreStatus={CoreStatus} koreStatus={KoreStatus}",
+            uetr, success, koreId, coreStatus, koreStatus);
 
         return new UetrSearchResult(
             Success: success,

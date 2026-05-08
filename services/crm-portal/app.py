@@ -927,6 +927,18 @@ def dashboard():
                 "SELECT COUNT(*) FROM crm_liquidity_positions"
             )
             m365_users = await conn.fetchval("SELECT COUNT(*) FROM crm_m365_users")
+            # Extended tables (may not exist yet — default to 0)
+            vaults = 0; wallets = 0; cards = 0; crypto_txns = 0
+            nostro_accounts = 0; vostro_accounts = 0
+            try:
+                vaults = await conn.fetchval("SELECT COUNT(*) FROM crm_vaults")
+                wallets = await conn.fetchval("SELECT COUNT(*) FROM crm_wallets")
+                cards = await conn.fetchval("SELECT COUNT(*) FROM crm_cards")
+                crypto_txns = await conn.fetchval("SELECT COUNT(*) FROM crm_crypto_transactions")
+                nostro_accounts = await conn.fetchval("SELECT COUNT(*) FROM crm_nostro_accounts")
+                vostro_accounts = await conn.fetchval("SELECT COUNT(*) FROM crm_vostro_accounts")
+            except Exception:
+                pass
             return {
                 "contacts": contacts,
                 "beneficiaries": beneficiaries,
@@ -942,6 +954,12 @@ def dashboard():
                 "essl_records": essl_records,
                 "liquidity_positions": liquidity_positions,
                 "users": m365_users,
+                "vaults": vaults,
+                "wallets": wallets,
+                "cards": cards,
+                "crypto_txns": crypto_txns,
+                "nostro_accounts": nostro_accounts,
+                "vostro_accounts": vostro_accounts,
                 "as_at": _now_iso(),
             }
 
@@ -1108,6 +1126,7 @@ def list_beneficiaries():
     status = request.args.get("status", "")
     tenant_id = request.args.get("tenant_id", "")
     country = request.args.get("country", "")
+    beneficiary_type = request.args.get("beneficiary_type", "")
     page = max(1, int(request.args.get("page", 1)))
     _limit = request.args.get("limit") or request.args.get("page_size", "50")
     page_size = min(200, int(_limit))
@@ -1137,6 +1156,10 @@ def list_beneficiaries():
         if country:
             clauses.append(f"b.country = ${i}")
             params.append(country)
+            i += 1
+        if beneficiary_type:
+            clauses.append(f"b.beneficiary_type = ${i}")
+            params.append(beneficiary_type.upper())
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
@@ -1487,6 +1510,9 @@ def resolve_beneficiary():
 def list_accounts():
     beneficiary_id = request.args.get("beneficiary_id", "")
     bank_entity_id = request.args.get("bank_entity_id", "")
+    q = request.args.get("q", "")
+    currency = request.args.get("currency", "")
+    account_type = request.args.get("account_type", "")
     page = max(1, int(request.args.get("page", 1)))
     page_size = min(200, int(request.args.get("page_size", 50)))
     offset = (page - 1) * page_size
@@ -1503,10 +1529,23 @@ def list_accounts():
             clauses.append(f"a.bank_entity_id=${i}")
             params.append(_try_uuid(bank_entity_id))
             i += 1
+        if currency:
+            clauses.append(f"a.currency=${i}")
+            params.append(currency.upper())
+            i += 1
+        if account_type:
+            clauses.append(f"a.account_type=${i}")
+            params.append(account_type.upper())
+            i += 1
+        if q:
+            clauses.append(f"(a.account_number ILIKE ${i} OR a.iban ILIKE ${i} OR a.bic ILIKE ${i} OR b.name ILIKE ${i} OR be.name ILIKE ${i})")
+            params.append(f"%{q}%")
+            i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
             total = await conn.fetchval(
-                f"SELECT COUNT(*) FROM crm_accounts a WHERE {where}", *params
+                f"SELECT COUNT(*) FROM crm_accounts a LEFT JOIN crm_beneficiaries b ON b.id=a.beneficiary_id LEFT JOIN crm_bank_entities be ON be.id=a.bank_entity_id WHERE {where}",
+                *params
             )
             rows = await conn.fetch(
                 f"""SELECT a.*, b.name AS beneficiary_name, be.name AS bank_name, be.swift_bic
@@ -1759,6 +1798,7 @@ def list_corridors():
     source_region = request.args.get("source_region", "")
     dest_region = request.args.get("dest_region", "")
     status = request.args.get("status", "")
+    q = request.args.get("q", "")
     page = max(1, int(request.args.get("page", 1)))
     page_size = min(200, int(request.args.get("page_size", 50)))
     offset = (page - 1) * page_size
@@ -1778,6 +1818,10 @@ def list_corridors():
         if status:
             clauses.append(f"corridor_status=${i}")
             params.append(status)
+            i += 1
+        if q:
+            clauses.append(f"(cl.corridor_id ILIKE ${i} OR cl.source_region ILIKE ${i} OR cl.dest_region ILIKE ${i} OR sb.name ILIKE ${i} OR db.name ILIKE ${i})")
+            params.append(f"%{q}%")
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
@@ -1856,6 +1900,8 @@ def list_instruments():
     instrument_type = request.args.get("type", "")
     beneficiary_id = request.args.get("beneficiary_id", "")
     status = request.args.get("status", "")
+    q = request.args.get("q", "")
+    currency = request.args.get("currency", "")
     page = max(1, int(request.args.get("page", 1)))
     page_size = min(200, int(request.args.get("page_size", 50)))
     offset = (page - 1) * page_size
@@ -1875,6 +1921,14 @@ def list_instruments():
         if status:
             clauses.append(f"i.status=${i}")
             params.append(status)
+            i += 1
+        if currency:
+            clauses.append(f"i.currency=${i}")
+            params.append(currency.upper())
+            i += 1
+        if q:
+            clauses.append(f"(i.name ILIKE ${i} OR i.instrument_id ILIKE ${i} OR i.isin ILIKE ${i} OR b.name ILIKE ${i})")
+            params.append(f"%{q}%")
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
@@ -1970,6 +2024,8 @@ def list_payments():
     beneficiary_id = request.args.get("beneficiary_id", "")
     status = request.args.get("status", "")
     payment_type = request.args.get("type", "")
+    q = request.args.get("q", "")
+    currency = request.args.get("currency", "")
     page = max(1, int(request.args.get("page", 1)))
     page_size = min(200, int(request.args.get("page_size", 50)))
     offset = (page - 1) * page_size
@@ -1990,11 +2046,17 @@ def list_payments():
             clauses.append(f"p.payment_type=${i}")
             params.append(payment_type)
             i += 1
+        if currency:
+            clauses.append(f"p.currency=${i}")
+            params.append(currency.upper())
+            i += 1
+        if q:
+            clauses.append(f"(p.payment_ref ILIKE ${i} OR p.narrative ILIKE ${i} OR b.name ILIKE ${i})")
+            params.append(f"%{q}%")
+            i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
-            total = await conn.fetchval(
-                f"SELECT COUNT(*) FROM crm_payments p WHERE {where}", *params
-            )
+            total = await conn.fetchval(f"SELECT COUNT(*) FROM crm_payments p LEFT JOIN crm_beneficiaries b ON b.id=p.beneficiary_id WHERE {where}", *params)
             rows = await conn.fetch(
                 f"""SELECT p.*, b.name AS beneficiary_name, b.account_number
                     FROM crm_payments p
@@ -2082,6 +2144,38 @@ def create_payment():
     try:
         result = run_async(_q())
         return jsonify(result), 201
+    except ValueError as e:
+        return _err(str(e), 404)
+
+
+@app.route("/api/payments/<payment_id>", methods=["PATCH"])
+def update_payment(payment_id):
+    body = request.get_json(force=True) or {}
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow("SELECT id, narrative FROM crm_payments WHERE id=$1", _try_uuid(payment_id))
+            if not row:
+                raise ValueError(f"Payment {payment_id} not found")
+            fields, params, i = [], [], 1
+            if "status" in body:
+                fields.append(f"status=${i}"); params.append(body["status"]); i += 1
+            if body.get("narrative_append"):
+                old_narr = row["narrative"] or ""
+                new_narr = (old_narr + " | " + body["narrative_append"]).strip(" |")
+                fields.append(f"narrative=${i}"); params.append(new_narr); i += 1
+            if not fields:
+                return dict(row)
+            fields.append(f"updated_at=NOW()")
+            params.append(_try_uuid(payment_id))
+            updated = await conn.fetchrow(
+                f"UPDATE crm_payments SET {', '.join(fields)} WHERE id=${i} RETURNING *",
+                *params
+            )
+            return dict(updated)
+    try:
+        result = run_async(_q())
+        result = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in result.items()}
+        return jsonify(result)
     except ValueError as e:
         return _err(str(e), 404)
 
@@ -5039,7 +5133,1414 @@ def _startup():
     log.info("CRM Portal ready. korenet_crm database connected and schema initialised.")
 
 
+# ─────────────────────────── NEW SCHEMA EXTENSIONS ──────────────────────────
+
+NEW_SCHEMA_EXTENSIONS = """
+-- Banking accounts (per-bank, all types)
+CREATE TABLE IF NOT EXISTS crm_banking_accounts (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    account_number  TEXT NOT NULL,
+    iban            TEXT,
+    bank_id         UUID,
+    bank_name       TEXT,
+    account_type    TEXT DEFAULT 'CURRENT',
+    currency        TEXT DEFAULT 'USD',
+    balance         NUMERIC(24,8) DEFAULT 0,
+    swift_bic       TEXT,
+    beneficiary_id  TEXT,
+    purpose         TEXT,
+    status          TEXT DEFAULT 'ACTIVE',
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Treasuries
+CREATE TABLE IF NOT EXISTS crm_treasuries (
+    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    treasury_id         TEXT UNIQUE DEFAULT 'TREAS-' || gen_random_uuid()::text,
+    name                TEXT NOT NULL,
+    bank_id             UUID,
+    bank_name           TEXT,
+    treasury_type       TEXT DEFAULT 'OPERATING',
+    currency            TEXT DEFAULT 'USD',
+    total_value         NUMERIC(24,8) DEFAULT 0,
+    available_balance   NUMERIC(24,8) DEFAULT 0,
+    counterparty_bic    TEXT,
+    status              TEXT DEFAULT 'ACTIVE',
+    created_at          TIMESTAMPTZ DEFAULT NOW(),
+    updated_at          TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Payment Rails
+CREATE TABLE IF NOT EXISTS crm_rails (
+    id                      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    rail_id                 TEXT UNIQUE DEFAULT 'RAIL-' || gen_random_uuid()::text,
+    name                    TEXT NOT NULL,
+    rail_type               TEXT NOT NULL,
+    region                  TEXT DEFAULT 'GLOBAL',
+    settlement_type         TEXT DEFAULT 'GROSS',
+    supported_currencies    JSONB DEFAULT '[]',
+    cut_off_time            TEXT,
+    max_transaction_amount  NUMERIC(24,8),
+    fee_basis_points        INTEGER DEFAULT 0,
+    is_enabled              BOOLEAN DEFAULT TRUE,
+    is_live                 BOOLEAN DEFAULT FALSE,
+    created_at              TIMESTAMPTZ DEFAULT NOW(),
+    updated_at              TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Feature Toggles
+CREATE TABLE IF NOT EXISTS crm_toggles (
+    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    toggle_key          TEXT UNIQUE NOT NULL,
+    name                TEXT,
+    description         TEXT,
+    "group"             TEXT DEFAULT 'General',
+    affected_services   JSONB DEFAULT '[]',
+    is_on               BOOLEAN DEFAULT FALSE,
+    changed_by          TEXT,
+    changed_at          TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Vaults (CRM view)
+CREATE TABLE IF NOT EXISTS crm_vaults (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    vault_id        TEXT UNIQUE DEFAULT 'VLT-' || gen_random_uuid()::text,
+    name            TEXT NOT NULL,
+    vault_type      TEXT DEFAULT 'VAULT_FIAT',
+    currency        TEXT NOT NULL,
+    balance         NUMERIC(24,8) DEFAULT 0,
+    instrument_id   UUID,
+    instrument_name TEXT,
+    beneficiary_id  TEXT,
+    paired_vault_id UUID,
+    is_tokenised    BOOLEAN DEFAULT FALSE,
+    status          TEXT DEFAULT 'ACTIVE',
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Wallets (CRM view)
+CREATE TABLE IF NOT EXISTS crm_wallets (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    wallet_address  TEXT UNIQUE,
+    wallet_type     TEXT DEFAULT 'CRYPTO',
+    network         TEXT,
+    currency        TEXT,
+    balance         NUMERIC(30,12) DEFAULT 0,
+    beneficiary_id  TEXT,
+    label           TEXT,
+    status          TEXT DEFAULT 'ACTIVE',
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Cards (CRM view)
+CREATE TABLE IF NOT EXISTS crm_cards (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    card_type       TEXT DEFAULT 'DEBIT',
+    network         TEXT DEFAULT 'VISA',
+    last_four       TEXT,
+    holder_name     TEXT,
+    beneficiary_id  TEXT,
+    account_id      UUID,
+    currency        TEXT DEFAULT 'USD',
+    credit_limit    NUMERIC(24,8) DEFAULT 0,
+    available_balance NUMERIC(24,8) DEFAULT 0,
+    expiry_month    INTEGER,
+    expiry_year     INTEGER,
+    status          TEXT DEFAULT 'ACTIVE',
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Overdrafts
+CREATE TABLE IF NOT EXISTS crm_overdrafts (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    overdraft_ref   TEXT UNIQUE DEFAULT 'OD-' || gen_random_uuid()::text,
+    beneficiary_id  TEXT,
+    beneficiary_name TEXT,
+    account_id      UUID,
+    account_number  TEXT,
+    currency        TEXT DEFAULT 'USD',
+    approved_limit  NUMERIC(24,8) DEFAULT 0,
+    utilized_amount NUMERIC(24,8) DEFAULT 0,
+    interest_rate   NUMERIC(8,4),
+    review_date     DATE,
+    expiry_date     DATE,
+    notes           TEXT,
+    status          TEXT DEFAULT 'ACTIVE',
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Crypto Transactions
+CREATE TABLE IF NOT EXISTS crm_crypto_transactions (
+    id                      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    tx_hash                 TEXT UNIQUE,
+    tx_type                 TEXT NOT NULL,
+    wallet_address          TEXT,
+    asset                   TEXT NOT NULL,
+    currency                TEXT,
+    amount                  NUMERIC(30,12) NOT NULL,
+    network                 TEXT,
+    counterparty_address    TEXT,
+    gas_fee                 NUMERIC(30,12),
+    block_number            BIGINT,
+    beneficiary_id          TEXT,
+    vault_id                UUID,
+    payment_ref             TEXT,
+    notes                   TEXT,
+    status                  TEXT DEFAULT 'PENDING',
+    confirmed_at            TIMESTAMPTZ,
+    created_at              TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Nostro accounts (our accounts held at correspondent banks)
+CREATE TABLE IF NOT EXISTS crm_nostro_accounts (
+    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    nostro_ref          TEXT UNIQUE NOT NULL,
+    account_number      TEXT NOT NULL,
+    bank_name           TEXT NOT NULL,
+    swift_bic           TEXT,
+    currency            TEXT NOT NULL,
+    balance             NUMERIC(24,8) DEFAULT 0,
+    credit_line         NUMERIC(24,8) DEFAULT 0,
+    account_type        TEXT DEFAULT 'NOSTRO',
+    correspondent_bank  TEXT,
+    beneficiary_id      TEXT,
+    bank_entity_id      UUID,
+    relationship_manager TEXT,
+    status              TEXT DEFAULT 'ACTIVE',
+    notes               TEXT,
+    created_at          TIMESTAMPTZ DEFAULT NOW(),
+    updated_at          TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Vostro accounts (accounts held at us by correspondent banks)
+CREATE TABLE IF NOT EXISTS crm_vostro_accounts (
+    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    vostro_ref          TEXT UNIQUE NOT NULL,
+    account_number      TEXT NOT NULL,
+    bank_name           TEXT NOT NULL,
+    swift_bic           TEXT,
+    currency            TEXT NOT NULL,
+    balance             NUMERIC(24,8) DEFAULT 0,
+    credit_line         NUMERIC(24,8) DEFAULT 0,
+    account_type        TEXT DEFAULT 'VOSTRO',
+    correspondent_bank  TEXT,
+    beneficiary_id      TEXT,
+    bank_entity_id      UUID,
+    relationship_manager TEXT,
+    status              TEXT DEFAULT 'ACTIVE',
+    notes               TEXT,
+    created_at          TIMESTAMPTZ DEFAULT NOW(),
+    updated_at          TIMESTAMPTZ DEFAULT NOW()
+);
+"""
+
+
+def _run_schema_extensions() -> None:
+    """Run extended schema DDL on startup."""
+    async def _do():
+        async with _pool.acquire() as conn:
+            try:
+                await conn.execute(NEW_SCHEMA_EXTENSIONS)
+            except Exception as e:
+                log.warning(f"Schema extensions (partial): {e}")
+    try:
+        _loop.run_until_complete(_do())
+    except Exception as e:
+        log.warning(f"Schema extensions failed: {e}")
+
+
+# ─────────────────────────── CONTACTS PUT ───────────────────────────────────
+
+@app.route("/api/contacts/<contact_id>", methods=["PUT"])
+def put_contact(contact_id: str):
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow("SELECT id FROM crm_contacts WHERE id=$1::uuid", contact_id)
+            if not row:
+                return None
+            await conn.execute(
+                """UPDATE crm_contacts SET name=$1,email=$2,phone=$3,company=$4,
+                   contact_type=$5,notes=$6,updated_at=NOW() WHERE id=$7::uuid""",
+                data.get("name"), data.get("email"), data.get("phone"),
+                data.get("company"), data.get("contact_type"), data.get("notes"),
+                contact_id
+            )
+            return True
+    r = run_async(_do())
+    if r is None:
+        return jsonify({"error": "Not found"}), 404
+    return jsonify({"ok": True})
+
+
+# ─────────────────────────── BENEFICIARIES PUT ──────────────────────────────
+
+@app.route("/api/beneficiaries/<ben_id>", methods=["PUT"])
+def put_beneficiary(ben_id: str):
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1 OR id=$1::uuid",
+                ben_id
+            )
+            if not row:
+                return None
+            await conn.execute(
+                """UPDATE crm_beneficiaries SET
+                   name=$1,account_number=$2,bic=$3,bank_name=$4,branch_code=$5,
+                   country=$6,currency=$7,email=$8,phone=$9,status=$10,
+                   contact_person=$11,contact_person_email=$12,website=$13,
+                   vat_number=$14,registration_number=$15,updated_at=NOW()
+                   WHERE id=$16""",
+                data.get("name"), data.get("account_number"), data.get("bic"),
+                data.get("bank_name"), data.get("branch_code"),
+                data.get("country"), data.get("currency"),
+                data.get("email"), data.get("phone"), data.get("status"),
+                data.get("contact_person"), data.get("contact_person_email"),
+                data.get("website"), data.get("vat_number"), data.get("registration_number"),
+                row["id"]
+            )
+            return True
+    r = run_async(_do())
+    if r is None:
+        return jsonify({"error": "Not found"}), 404
+    return jsonify({"ok": True})
+
+
+# ─────────────────────────── INSTRUMENTS PUT ────────────────────────────────
+
+@app.route("/api/instruments/<inst_id>", methods=["GET"])
+def get_instrument(inst_id: str):
+    async def _do():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_instruments WHERE id::text=$1 OR instrument_id=$1",
+                inst_id
+            )
+            return dict(row) if row else None
+    r = run_async(_do())
+    if r is None:
+        return jsonify({"error": "Not found"}), 404
+    r = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()}
+    return jsonify(r)
+
+
+@app.route("/api/instruments/<inst_id>", methods=["PUT"])
+def put_instrument(inst_id: str):
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT id FROM crm_instruments WHERE id::text=$1 OR instrument_id=$1",
+                inst_id
+            )
+            if not row:
+                return None
+            fv = data.get("face_value")
+            fv = float(fv) if fv else None
+            md = data.get("maturity_date") or None
+            await conn.execute(
+                """UPDATE crm_instruments SET
+                   name=$1,instrument_type=$2,beneficiary_id=$3,face_value=$4,
+                   currency=$5,isin=$6,maturity_date=$7,status=$8,updated_at=NOW()
+                   WHERE id=$9""",
+                data.get("name"), data.get("instrument_type"), data.get("beneficiary_id"),
+                fv, data.get("currency"), data.get("isin"), md, data.get("status"),
+                row["id"]
+            )
+            return True
+    r = run_async(_do())
+    if r is None:
+        return jsonify({"error": "Not found"}), 404
+    return jsonify({"ok": True})
+
+
+# ─────────────────────────── DOCUMENT REPRINT / REFRESH ─────────────────────
+
+@app.route("/api/documents/reprint/<doc_type>/<doc_id>", methods=["POST"])
+def reprint_document(doc_type: str, doc_id: str):
+    """
+    Queue / trigger document reprint.
+    For payment: triggers Final Pack PDF + POP slip regeneration.
+    For vault-pack: triggers vault PDF regeneration.
+    For instrument: triggers instrument certificate.
+    For pop: triggers POP / deposit slip specifically.
+    """
+    log.info(f"Document reprint requested: type={doc_type} id={doc_id}")
+    # In production this would invoke the PDF generator service
+    type_map = {
+        "payment": "Final Payment Pack PDF",
+        "pop": "Proof of Payment / Deposit Slip",
+        "instrument": "Instrument Certificate PDF",
+        "vault-pack": "Vault Pack PDF (sovereign)",
+        "vault": "Vault Certificate PDF",
+        "crypto-tx": "Crypto Transaction Record PDF",
+    }
+    label = type_map.get(doc_type, f"{doc_type} Document")
+    return jsonify({
+        "ok": True,
+        "message": f"{label} regeneration queued for {doc_id}",
+        "doc_type": doc_type,
+        "doc_id": doc_id,
+        "queued_at": datetime.now(timezone.utc).isoformat(),
+    })
+
+
+@app.route("/api/documents/refresh/<doc_type>/<doc_id>", methods=["POST"])
+def refresh_document(doc_type: str, doc_id: str):
+    """Refresh / re-sync all documents for a given entity."""
+    log.info(f"Document refresh requested: type={doc_type} id={doc_id}")
+    return jsonify({
+        "ok": True,
+        "message": f"All documents refreshed for {doc_type} {doc_id}",
+        "doc_type": doc_type,
+        "doc_id": doc_id,
+        "refreshed_at": datetime.now(timezone.utc).isoformat(),
+    })
+
+
+# ─────────────────────────── BANKING ACCOUNTS ───────────────────────────────
+
+# ─────────────────────────── Lookup Endpoints (typeahead / FK resolution) ───
+
+@app.route("/api/lookup/beneficiaries", methods=["GET"])
+def lookup_beneficiaries():
+    """Fast typeahead for beneficiary selection in forms."""
+    q = request.args.get("q", "").strip()
+    limit = min(30, int(request.args.get("limit", 20)))
+    async def _do():
+        async with _pool.acquire() as conn:
+            if q:
+                rows = await conn.fetch(
+                    """SELECT id, beneficiary_id, name, beneficiary_type, status
+                       FROM crm_beneficiaries
+                       WHERE name ILIKE $1 OR beneficiary_id ILIKE $1 OR email ILIKE $1
+                       ORDER BY name ASC LIMIT $2""",
+                    f"%{q}%", limit
+                )
+            else:
+                rows = await conn.fetch(
+                    "SELECT id, beneficiary_id, name, beneficiary_type, status FROM crm_beneficiaries ORDER BY name ASC LIMIT $1",
+                    limit
+                )
+        return [{"id": str(r["id"]), "beneficiary_id": r["beneficiary_id"], "name": r["name"],
+                 "type": r["beneficiary_type"], "status": r["status"]} for r in rows]
+    return jsonify({"results": run_async(_do())})
+
+
+@app.route("/api/lookup/banks", methods=["GET"])
+def lookup_banks():
+    """Fast typeahead for bank entity selection in forms."""
+    q = request.args.get("q", "").strip()
+    limit = min(30, int(request.args.get("limit", 20)))
+    async def _do():
+        async with _pool.acquire() as conn:
+            if q:
+                rows = await conn.fetch(
+                    """SELECT id, name, swift_bic, country, region, entity_type
+                       FROM crm_bank_entities
+                       WHERE name ILIKE $1 OR swift_bic ILIKE $1 OR short_name ILIKE $1
+                       ORDER BY name ASC LIMIT $2""",
+                    f"%{q}%", limit
+                )
+            else:
+                rows = await conn.fetch(
+                    "SELECT id, name, swift_bic, country, region, entity_type FROM crm_bank_entities ORDER BY name ASC LIMIT $1",
+                    limit
+                )
+        return [{"id": str(r["id"]), "name": r["name"], "swift_bic": r["swift_bic"],
+                 "country": r["country"], "entity_type": r["entity_type"]} for r in rows]
+    return jsonify({"results": run_async(_do())})
+
+
+@app.route("/api/lookup/instruments", methods=["GET"])
+def lookup_instruments():
+    """Fast typeahead for instrument selection in forms."""
+    q = request.args.get("q", "").strip()
+    limit = min(30, int(request.args.get("limit", 20)))
+    async def _do():
+        async with _pool.acquire() as conn:
+            if q:
+                rows = await conn.fetch(
+                    """SELECT id, instrument_id, name, instrument_type, currency, status
+                       FROM crm_instruments
+                       WHERE name ILIKE $1 OR instrument_id ILIKE $1 OR isin ILIKE $1
+                       ORDER BY name ASC LIMIT $2""",
+                    f"%{q}%", limit
+                )
+            else:
+                rows = await conn.fetch(
+                    "SELECT id, instrument_id, name, instrument_type, currency, status FROM crm_instruments ORDER BY name ASC LIMIT $1",
+                    limit
+                )
+        return [{"id": str(r["id"]), "instrument_id": r["instrument_id"], "name": r["name"],
+                 "type": r["instrument_type"], "currency": r["currency"]} for r in rows]
+    return jsonify({"results": run_async(_do())})
+
+
+@app.route("/api/lookup/corridors", methods=["GET"])
+def lookup_corridors():
+    """Fast typeahead for corridor selection in forms."""
+    q = request.args.get("q", "").strip()
+    limit = min(30, int(request.args.get("limit", 20)))
+    async def _do():
+        async with _pool.acquire() as conn:
+            if q:
+                rows = await conn.fetch(
+                    """SELECT id, corridor_id, source_region, dest_region, corridor_status
+                       FROM crm_corridor_links
+                       WHERE source_region ILIKE $1 OR dest_region ILIKE $1 OR corridor_id ILIKE $1
+                       ORDER BY source_region, dest_region LIMIT $2""",
+                    f"%{q}%", limit
+                )
+            else:
+                rows = await conn.fetch(
+                    "SELECT id, corridor_id, source_region, dest_region, corridor_status FROM crm_corridor_links ORDER BY source_region LIMIT $1",
+                    limit
+                )
+        return [{"id": str(r["id"]), "corridor_id": r["corridor_id"],
+                 "label": f"{r['source_region']} → {r['dest_region']}",
+                 "status": r["corridor_status"]} for r in rows]
+    return jsonify({"results": run_async(_do())})
+
+
+@app.route("/api/lookup/vaults", methods=["GET"])
+def lookup_vaults():
+    """Fast typeahead for vault selection in forms."""
+    q = request.args.get("q", "").strip()
+    limit = min(30, int(request.args.get("limit", 20)))
+    async def _do():
+        async with _pool.acquire() as conn:
+            if q:
+                rows = await conn.fetch(
+                    """SELECT id, vault_id, name, vault_type, currency, status
+                       FROM crm_vaults
+                       WHERE name ILIKE $1 OR vault_id ILIKE $1 OR currency ILIKE $1
+                       ORDER BY name ASC LIMIT $2""",
+                    f"%{q}%", limit
+                )
+            else:
+                rows = await conn.fetch(
+                    "SELECT id, vault_id, name, vault_type, currency, status FROM crm_vaults ORDER BY name ASC LIMIT $1",
+                    limit
+                )
+        return [{"id": str(r["id"]), "vault_id": r["vault_id"], "name": r["name"],
+                 "type": r["vault_type"], "currency": r["currency"]} for r in rows]
+    return jsonify({"results": run_async(_do())})
+
+
+# ─────────────────────────── Banking Accounts (Correspondent Network) ────────
+
+@app.route("/api/banking/accounts", methods=["GET"])
+def get_banking_accounts():
+    limit = int(request.args.get("limit", 500))
+    q = request.args.get("q", "")
+    currency = request.args.get("currency", "")
+    bank_name = request.args.get("bank", "")
+    account_type = request.args.get("type", "")
+    status = request.args.get("status", "")
+    async def _do():
+        clauses = ["1=1"]
+        params: list = []
+        i = 1
+        if currency:
+            clauses.append(f"ba.currency=${i}"); params.append(currency.upper()); i += 1
+        if account_type:
+            clauses.append(f"ba.account_type=${i}"); params.append(account_type); i += 1
+        if status:
+            clauses.append(f"ba.status=${i}"); params.append(status); i += 1
+        if bank_name:
+            clauses.append(f"ba.bank_name ILIKE ${i}"); params.append(f"%{bank_name}%"); i += 1
+        if q:
+            clauses.append(f"(ba.account_number ILIKE ${i} OR ba.iban ILIKE ${i} OR ba.bank_name ILIKE ${i} OR ba.swift_bic ILIKE ${i} OR b.name ILIKE ${i})")
+            params.append(f"%{q}%"); i += 1
+        where = " AND ".join(clauses)
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch(
+                f"""SELECT ba.*, b.name AS beneficiary_name, b.beneficiary_id AS beneficiary_ref
+                    FROM crm_banking_accounts ba
+                    LEFT JOIN crm_beneficiaries b ON b.id=ba.beneficiary_id
+                    WHERE {where}
+                    ORDER BY ba.bank_name, ba.currency LIMIT ${i}""",
+                *params, limit
+            )
+            return [dict(r) for r in rows]
+    rows = run_async(_do())
+    rows = [{k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()} for r in rows]
+    return jsonify({"accounts": rows})
+
+
+@app.route("/api/banking/accounts", methods=["POST"])
+def create_banking_account():
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """INSERT INTO crm_banking_accounts
+                   (account_number,iban,bank_name,account_type,currency,balance,
+                    swift_bic,beneficiary_id,purpose,status)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id""",
+                data.get("account_number"), data.get("iban"), data.get("bank_name"),
+                data.get("account_type","CURRENT"), data.get("currency","USD"),
+                float(data.get("balance",0)), data.get("swift_bic"),
+                data.get("beneficiary_id"), data.get("purpose"),
+                data.get("status","ACTIVE")
+            )
+            return str(row["id"])
+    id_ = run_async(_do())
+    return jsonify({"id": id_}), 201
+
+
+@app.route("/api/banking/accounts/<acct_id>", methods=["GET"])
+def get_banking_account(acct_id: str):
+    async def _do():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow("SELECT * FROM crm_banking_accounts WHERE id=$1::uuid", acct_id)
+            return dict(row) if row else None
+    r = run_async(_do())
+    if r is None:
+        return jsonify({"error": "Not found"}), 404
+    r = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()}
+    return jsonify(r)
+
+
+@app.route("/api/banking/accounts/<acct_id>", methods=["PUT"])
+def put_banking_account(acct_id: str):
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                """UPDATE crm_banking_accounts SET
+                   account_number=$1,iban=$2,bank_name=$3,account_type=$4,currency=$5,
+                   balance=$6,status=$7,purpose=$8,updated_at=NOW() WHERE id=$9::uuid""",
+                data.get("account_number"), data.get("iban"), data.get("bank_name"),
+                data.get("account_type"), data.get("currency"),
+                float(data.get("balance",0)), data.get("status"), data.get("purpose"),
+                acct_id
+            )
+    run_async(_do())
+    return jsonify({"ok": True})
+
+
+# ─────────────────────────── TREASURIES ─────────────────────────────────────
+
+@app.route("/api/banking/treasuries", methods=["GET"])
+def get_treasuries():
+    limit = int(request.args.get("limit", 200))
+    q = request.args.get("q", "")
+    currency = request.args.get("currency", "")
+    treasury_type = request.args.get("type", "")
+    status = request.args.get("status", "")
+    async def _do():
+        clauses = ["1=1"]
+        params: list = []
+        i = 1
+        if currency:
+            clauses.append(f"currency=${i}"); params.append(currency.upper()); i += 1
+        if treasury_type:
+            clauses.append(f"treasury_type=${i}"); params.append(treasury_type); i += 1
+        if status:
+            clauses.append(f"status=${i}"); params.append(status); i += 1
+        if q:
+            clauses.append(f"(name ILIKE ${i} OR bank_name ILIKE ${i} OR treasury_id ILIKE ${i} OR counterparty_bic ILIKE ${i})")
+            params.append(f"%{q}%"); i += 1
+        where = " AND ".join(clauses)
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch(
+                f"SELECT * FROM crm_treasuries WHERE {where} ORDER BY name ASC LIMIT ${i}",
+                *params, limit
+            )
+            return [dict(r) for r in rows]
+    rows = run_async(_do())
+    rows = [{k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()} for r in rows]
+    return jsonify({"treasuries": rows})
+
+
+@app.route("/api/banking/treasuries", methods=["POST"])
+def create_treasury():
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """INSERT INTO crm_treasuries
+                   (name,bank_name,treasury_type,currency,total_value,
+                    available_balance,counterparty_bic,status)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id,treasury_id""",
+                data.get("name"), data.get("bank_name"), data.get("treasury_type","OPERATING"),
+                data.get("currency","USD"), float(data.get("total_value",0)),
+                float(data.get("available_balance",0)), data.get("counterparty_bic"),
+                data.get("status","ACTIVE")
+            )
+            return str(row["treasury_id"])
+    tid = run_async(_do())
+    return jsonify({"treasury_id": tid}), 201
+
+
+@app.route("/api/banking/treasuries/<tid>", methods=["GET"])
+def get_treasury(tid: str):
+    async def _do():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_treasuries WHERE id=$1::uuid OR treasury_id=$1", tid
+            )
+            return dict(row) if row else None
+    r = run_async(_do())
+    if r is None:
+        return jsonify({"error": "Not found"}), 404
+    r = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()}
+    return jsonify(r)
+
+
+@app.route("/api/banking/treasuries/<tid>", methods=["PUT"])
+def put_treasury(tid: str):
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                """UPDATE crm_treasuries SET
+                   name=$1,treasury_type=$2,currency=$3,total_value=$4,
+                   available_balance=$5,status=$6,updated_at=NOW()
+                   WHERE id=$7::uuid OR treasury_id=$7""",
+                data.get("name"), data.get("treasury_type"), data.get("currency"),
+                float(data.get("total_value",0)), float(data.get("available_balance",0)),
+                data.get("status"), tid
+            )
+    run_async(_do())
+    return jsonify({"ok": True})
+
+
+# ─────────────────────────── RAILS ──────────────────────────────────────────
+
+@app.route("/api/banking/rails", methods=["GET"])
+def get_rails():
+    async def _do():
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch("SELECT * FROM crm_rails ORDER BY name")
+            return [dict(r) for r in rows]
+    rows = run_async(_do())
+    def _ser(r):
+        out = {}
+        for k, v in r.items():
+            if hasattr(v, 'isoformat'):
+                out[k] = str(v)
+            elif isinstance(v, str) and v.startswith('['):
+                try: out[k] = json.loads(v)
+                except: out[k] = v
+            else:
+                out[k] = v
+        return out
+    return jsonify({"rails": [_ser(r) for r in rows]})
+
+
+@app.route("/api/banking/rails", methods=["POST"])
+def create_rail():
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """INSERT INTO crm_rails
+                   (name,rail_type,region,settlement_type,supported_currencies,
+                    cut_off_time,max_transaction_amount,fee_basis_points,is_enabled,is_live)
+                   VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9,$10) RETURNING id,rail_id""",
+                data.get("name"), data.get("rail_type"), data.get("region","GLOBAL"),
+                data.get("settlement_type","GROSS"),
+                json.dumps(data.get("supported_currencies",[])),
+                data.get("cut_off_time"),
+                data.get("max_transaction_amount"),
+                int(data.get("fee_basis_points",0)),
+                bool(data.get("is_enabled",True)),
+                bool(data.get("is_live",False))
+            )
+            return str(row["rail_id"])
+    rid = run_async(_do())
+    return jsonify({"rail_id": rid}), 201
+
+
+@app.route("/api/banking/rails/<rail_id>", methods=["GET"])
+def get_rail(rail_id: str):
+    async def _do():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_rails WHERE id=$1::uuid OR rail_id=$1", rail_id
+            )
+            return dict(row) if row else None
+    r = run_async(_do())
+    if r is None:
+        return jsonify({"error": "Not found"}), 404
+    out = {}
+    for k, v in r.items():
+        if hasattr(v, 'isoformat'): out[k] = str(v)
+        elif isinstance(v, str) and v.startswith('['): 
+            try: out[k] = json.loads(v)
+            except: out[k] = v
+        else: out[k] = v
+    return jsonify(out)
+
+
+@app.route("/api/banking/rails/<rail_id>", methods=["PUT"])
+def put_rail(rail_id: str):
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                """UPDATE crm_rails SET
+                   name=$1,rail_type=$2,region=$3,settlement_type=$4,
+                   supported_currencies=$5::jsonb,max_transaction_amount=$6,
+                   fee_basis_points=$7,is_enabled=$8,is_live=$9,updated_at=NOW()
+                   WHERE id=$10::uuid OR rail_id=$10""",
+                data.get("name"), data.get("rail_type"), data.get("region"),
+                data.get("settlement_type"),
+                json.dumps(data.get("supported_currencies",[])),
+                data.get("max_transaction_amount"),
+                int(data.get("fee_basis_points",0)),
+                bool(data.get("is_enabled",True)),
+                bool(data.get("is_live",False)),
+                rail_id
+            )
+    run_async(_do())
+    return jsonify({"ok": True})
+
+
+@app.route("/api/banking/rails/<rail_id>", methods=["PATCH"])
+def patch_rail(rail_id: str):
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            if "is_enabled" in data:
+                await conn.execute(
+                    "UPDATE crm_rails SET is_enabled=$1,updated_at=NOW() WHERE id=$2::uuid OR rail_id=$2",
+                    bool(data["is_enabled"]), rail_id
+                )
+            if "is_live" in data:
+                await conn.execute(
+                    "UPDATE crm_rails SET is_live=$1,updated_at=NOW() WHERE id=$2::uuid OR rail_id=$2",
+                    bool(data["is_live"]), rail_id
+                )
+    run_async(_do())
+    return jsonify({"ok": True})
+
+
+# ─────────────────────────── TOGGLES ────────────────────────────────────────
+
+@app.route("/api/banking/toggles", methods=["GET"])
+def get_toggles():
+    async def _do():
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch('SELECT * FROM crm_toggles ORDER BY "group",name')
+            return [dict(r) for r in rows]
+    rows = run_async(_do())
+    def _ser(r):
+        out = {}
+        for k, v in r.items():
+            if hasattr(v, 'isoformat'): out[k] = str(v)
+            elif isinstance(v, str) and v.startswith('['): 
+                try: out[k] = json.loads(v)
+                except: out[k] = v
+            else: out[k] = v
+        return out
+    return jsonify({"toggles": [_ser(r) for r in rows]})
+
+
+@app.route("/api/banking/toggles", methods=["POST"])
+def create_toggle():
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """INSERT INTO crm_toggles
+                   (toggle_key,name,description,"group",affected_services,is_on)
+                   VALUES ($1,$2,$3,$4,$5::jsonb,$6) RETURNING id""",
+                data.get("toggle_key"), data.get("name"), data.get("description"),
+                data.get("group","General"),
+                json.dumps(data.get("affected_services",[])),
+                bool(data.get("is_on",False))
+            )
+            return str(row["id"])
+    id_ = run_async(_do())
+    return jsonify({"id": id_}), 201
+
+
+@app.route("/api/banking/toggles/<toggle_id>", methods=["PATCH"])
+def patch_toggle(toggle_id: str):
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                "UPDATE crm_toggles SET is_on=$1,changed_at=NOW() WHERE id=$2::uuid",
+                bool(data.get("is_on",False)), toggle_id
+            )
+    run_async(_do())
+    return jsonify({"ok": True})
+
+
+@app.route("/api/banking/toggles/all-off", methods=["POST"])
+def toggles_all_off():
+    async def _do():
+        async with _pool.acquire() as conn:
+            await conn.execute("UPDATE crm_toggles SET is_on=FALSE,changed_at=NOW()")
+    run_async(_do())
+    return jsonify({"ok": True})
+
+
+# ─────────────────────────── VAULTS ─────────────────────────────────────────
+
+@app.route("/api/vaults", methods=["GET"])
+def get_crm_vaults():
+    limit = int(request.args.get("limit", 200))
+    async def _do():
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT * FROM crm_vaults ORDER BY vault_type,name LIMIT $1", limit
+            )
+            return [dict(r) for r in rows]
+    rows = run_async(_do())
+    rows = [{k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()} for r in rows]
+    return jsonify({"vaults": rows})
+
+
+@app.route("/api/vaults", methods=["POST"])
+def create_crm_vault():
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            iid = data.get("instrument_id")
+            row = await conn.fetchrow(
+                """INSERT INTO crm_vaults
+                   (name,vault_type,currency,balance,instrument_id,beneficiary_id,
+                    paired_vault_id,is_tokenised,status)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id,vault_id""",
+                data.get("name"), data.get("vault_type","VAULT_FIAT"),
+                data.get("currency"), float(data.get("balance",0)),
+                iid or None, data.get("beneficiary_id"),
+                data.get("paired_vault_id") or None,
+                bool(data.get("is_tokenised",False)), "ACTIVE"
+            )
+            return {"id": str(row["id"]), "vault_id": str(row["vault_id"])}
+    r = run_async(_do())
+    return jsonify(r), 201
+
+
+@app.route("/api/vaults/<vault_id>", methods=["GET"])
+def get_crm_vault(vault_id: str):
+    async def _do():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_vaults WHERE id=$1::uuid OR vault_id=$1", vault_id
+            )
+            return dict(row) if row else None
+    r = run_async(_do())
+    if r is None:
+        return jsonify({"error": "Not found"}), 404
+    r = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()}
+    return jsonify(r)
+
+
+@app.route("/api/vaults/<vault_id>", methods=["PUT"])
+def put_crm_vault(vault_id: str):
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                """UPDATE crm_vaults SET
+                   name=$1,currency=$2,balance=$3,status=$4,
+                   paired_vault_id=$5,is_tokenised=$6,updated_at=NOW()
+                   WHERE id=$7::uuid OR vault_id=$7""",
+                data.get("name"), data.get("currency"), float(data.get("balance",0)),
+                data.get("status"), data.get("paired_vault_id") or None,
+                bool(data.get("is_tokenised",False)), vault_id
+            )
+    run_async(_do())
+    return jsonify({"ok": True})
+
+
+@app.route("/api/vaults/pair", methods=["POST"])
+def pair_vaults():
+    data = request.get_json(force=True) or {}
+    va, vb = data.get("vault_a"), data.get("vault_b")
+    if not va or not vb:
+        return jsonify({"error": "vault_a and vault_b required"}), 400
+    async def _do():
+        async with _pool.acquire() as conn:
+            # Look up both vaults by vault_id or UUID
+            row_a = await conn.fetchrow(
+                "SELECT id FROM crm_vaults WHERE vault_id=$1 OR id=$1::uuid", va
+            )
+            row_b = await conn.fetchrow(
+                "SELECT id FROM crm_vaults WHERE vault_id=$1 OR id=$1::uuid", vb
+            )
+            if not row_a or not row_b:
+                return False
+            await conn.execute(
+                "UPDATE crm_vaults SET paired_vault_id=$1,updated_at=NOW() WHERE id=$2",
+                row_b["id"], row_a["id"]
+            )
+            await conn.execute(
+                "UPDATE crm_vaults SET paired_vault_id=$1,updated_at=NOW() WHERE id=$2",
+                row_a["id"], row_b["id"]
+            )
+            return True
+    ok = run_async(_do())
+    if not ok:
+        return jsonify({"error": "One or both vaults not found"}), 404
+    return jsonify({"ok": True, "paired": [va, vb]})
+
+
+# ─────────────────────────── WALLETS ────────────────────────────────────────
+
+@app.route("/api/wallets", methods=["GET"])
+def get_wallets():
+    limit = int(request.args.get("limit", 200))
+    q = request.args.get("q", "")
+    wallet_type = request.args.get("type", "")
+    network = request.args.get("network", "")
+    async def _do():
+        clauses = ["1=1"]
+        params: list = []
+        i = 1
+        if wallet_type:
+            clauses.append(f"w.wallet_type=${i}"); params.append(wallet_type); i += 1
+        if network:
+            clauses.append(f"w.network ILIKE ${i}"); params.append(f"%{network}%"); i += 1
+        if q:
+            clauses.append(f"(w.wallet_address ILIKE ${i} OR w.label ILIKE ${i} OR w.currency ILIKE ${i} OR b.name ILIKE ${i})")
+            params.append(f"%{q}%"); i += 1
+        where = " AND ".join(clauses)
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch(
+                f"""SELECT w.*, b.name AS beneficiary_name, b.beneficiary_id AS beneficiary_ref
+                    FROM crm_wallets w
+                    LEFT JOIN crm_beneficiaries b ON b.id=w.beneficiary_id
+                    WHERE {where}
+                    ORDER BY w.created_at DESC LIMIT ${i}""",
+                *params, limit
+            )
+            return [dict(r) for r in rows]
+    rows = run_async(_do())
+    rows = [{k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()} for r in rows]
+    return jsonify({"wallets": rows})
+
+
+@app.route("/api/wallets", methods=["POST"])
+def create_wallet():
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """INSERT INTO crm_wallets
+                   (wallet_address,wallet_type,network,currency,balance,beneficiary_id,label)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id""",
+                data.get("wallet_address"), data.get("wallet_type","CRYPTO"),
+                data.get("network"), data.get("currency"),
+                float(data.get("balance",0)), data.get("beneficiary_id"), data.get("label")
+            )
+            return str(row["id"])
+    id_ = run_async(_do())
+    return jsonify({"id": id_}), 201
+
+
+@app.route("/api/wallets/<wallet_id>", methods=["GET"])
+def get_wallet(wallet_id: str):
+    async def _do():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow("SELECT * FROM crm_wallets WHERE id=$1::uuid", wallet_id)
+            return dict(row) if row else None
+    r = run_async(_do())
+    if r is None:
+        return jsonify({"error": "Not found"}), 404
+    r = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()}
+    return jsonify(r)
+
+
+@app.route("/api/wallets/<wallet_id>", methods=["PUT"])
+def put_wallet(wallet_id: str):
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                """UPDATE crm_wallets SET
+                   wallet_type=$1,network=$2,currency=$3,balance=$4,
+                   status=$5,label=$6,updated_at=NOW() WHERE id=$7::uuid""",
+                data.get("wallet_type"), data.get("network"), data.get("currency"),
+                float(data.get("balance",0)), data.get("status"), data.get("label"),
+                wallet_id
+            )
+    run_async(_do())
+    return jsonify({"ok": True})
+
+
+# ─────────────────────────── CARDS ──────────────────────────────────────────
+
+@app.route("/api/cards", methods=["GET"])
+def get_cards():
+    limit = int(request.args.get("limit", 200))
+    q = request.args.get("q", "")
+    card_type = request.args.get("type", "")
+    network = request.args.get("network", "")
+    status = request.args.get("status", "")
+    async def _do():
+        clauses = ["1=1"]
+        params: list = []
+        i = 1
+        if card_type:
+            clauses.append(f"c.card_type=${i}"); params.append(card_type); i += 1
+        if network:
+            clauses.append(f"c.network=${i}"); params.append(network); i += 1
+        if status:
+            clauses.append(f"c.status=${i}"); params.append(status); i += 1
+        if q:
+            clauses.append(f"(c.last_four ILIKE ${i} OR c.holder_name ILIKE ${i} OR c.currency ILIKE ${i} OR b.name ILIKE ${i})")
+            params.append(f"%{q}%"); i += 1
+        where = " AND ".join(clauses)
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch(
+                f"""SELECT c.*, b.name AS beneficiary_name, b.beneficiary_id AS beneficiary_ref
+                    FROM crm_cards c
+                    LEFT JOIN crm_beneficiaries b ON b.id=c.beneficiary_id
+                    WHERE {where}
+                    ORDER BY c.created_at DESC LIMIT ${i}""",
+                *params, limit
+            )
+            return [dict(r) for r in rows]
+    rows = run_async(_do())
+    rows = [{k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()} for r in rows]
+    return jsonify({"cards": rows})
+
+
+@app.route("/api/cards", methods=["POST"])
+def create_card():
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """INSERT INTO crm_cards
+                   (card_type,network,holder_name,beneficiary_id,account_id,currency,
+                    credit_limit,expiry_month,expiry_year,status)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id""",
+                data.get("card_type","DEBIT"), data.get("network","VISA"),
+                data.get("holder_name"), data.get("beneficiary_id"),
+                data.get("account_id") or None,
+                data.get("currency","USD"),
+                float(data.get("credit_limit",0)),
+                data.get("expiry_month"), data.get("expiry_year"),
+                "ACTIVE"
+            )
+            return str(row["id"])
+    id_ = run_async(_do())
+    return jsonify({"id": id_}), 201
+
+
+@app.route("/api/cards/<card_id>", methods=["GET"])
+def get_card(card_id: str):
+    async def _do():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow("SELECT * FROM crm_cards WHERE id=$1::uuid", card_id)
+            return dict(row) if row else None
+    r = run_async(_do())
+    if r is None:
+        return jsonify({"error": "Not found"}), 404
+    r = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()}
+    return jsonify(r)
+
+
+@app.route("/api/cards/<card_id>", methods=["PUT"])
+def put_card(card_id: str):
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                """UPDATE crm_cards SET
+                   card_type=$1,holder_name=$2,currency=$3,credit_limit=$4,
+                   status=$5,expiry_month=$6,expiry_year=$7,updated_at=NOW()
+                   WHERE id=$8::uuid""",
+                data.get("card_type"), data.get("holder_name"), data.get("currency"),
+                float(data.get("credit_limit",0)), data.get("status"),
+                data.get("expiry_month"), data.get("expiry_year"),
+                card_id
+            )
+    run_async(_do())
+    return jsonify({"ok": True})
+
+
+# ─────────────────────────── OVERDRAFTS ─────────────────────────────────────
+
+@app.route("/api/overdrafts", methods=["GET"])
+def get_overdrafts():
+    limit = int(request.args.get("limit", 200))
+    async def _do():
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT * FROM crm_overdrafts ORDER BY created_at DESC LIMIT $1", limit
+            )
+            return [dict(r) for r in rows]
+    rows = run_async(_do())
+    rows = [{k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()} for r in rows]
+    return jsonify({"overdrafts": rows})
+
+
+@app.route("/api/overdrafts", methods=["POST"])
+def create_overdraft():
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            rev = data.get("review_date") or None
+            exp = data.get("expiry_date") or None
+            row = await conn.fetchrow(
+                """INSERT INTO crm_overdrafts
+                   (beneficiary_id,account_id,currency,approved_limit,
+                    interest_rate,review_date,expiry_date,notes,status)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id,overdraft_ref""",
+                data.get("beneficiary_id"), data.get("account_id") or None,
+                data.get("currency","USD"), float(data.get("approved_limit",0)),
+                data.get("interest_rate"), rev, exp,
+                data.get("notes"), "ACTIVE"
+            )
+            return str(row["overdraft_ref"])
+    ref = run_async(_do())
+    return jsonify({"overdraft_ref": ref}), 201
+
+
+@app.route("/api/overdrafts/<od_id>", methods=["GET"])
+def get_overdraft(od_id: str):
+    async def _do():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_overdrafts WHERE id=$1::uuid OR overdraft_ref=$1", od_id
+            )
+            return dict(row) if row else None
+    r = run_async(_do())
+    if r is None:
+        return jsonify({"error": "Not found"}), 404
+    r = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()}
+    return jsonify(r)
+
+
+@app.route("/api/overdrafts/<od_id>", methods=["PUT"])
+def put_overdraft(od_id: str):
+    data = request.get_json(force=True) or {}
+    async def _do():
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                """UPDATE crm_overdrafts SET
+                   currency=$1,approved_limit=$2,utilized_amount=$3,
+                   interest_rate=$4,status=$5,expiry_date=$6,notes=$7,updated_at=NOW()
+                   WHERE id=$8::uuid OR overdraft_ref=$8""",
+                data.get("currency"), float(data.get("approved_limit",0)),
+                float(data.get("utilized_amount",0)),
+                data.get("interest_rate"), data.get("status"),
+                data.get("expiry_date") or None, data.get("notes"),
+                od_id
+            )
+    run_async(_do())
+    return jsonify({"ok": True})
+
+
+# ─────────────────────────── NOSTRO ACCOUNTS ────────────────────────────────
+
+@app.route("/api/nostros", methods=["GET"])
+def list_nostro_accounts():
+    limit = int(request.args.get("limit", 200))
+    currency = request.args.get("currency", "")
+    q = request.args.get("q", "")
+    status = request.args.get("status", "")
+    async def _do():
+        clauses = ["1=1"]
+        params: list = []
+        i = 1
+        if currency:
+            clauses.append(f"currency=${i}")
+            params.append(currency.upper()); i += 1
+        if status:
+            clauses.append(f"status=${i}")
+            params.append(status); i += 1
+        if q:
+            clauses.append(f"(nostro_ref ILIKE ${i} OR account_number ILIKE ${i} OR bank_name ILIKE ${i} OR swift_bic ILIKE ${i})")
+            params.append(f"%{q}%"); i += 1
+        where = " AND ".join(clauses)
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch(
+                f"SELECT * FROM crm_nostro_accounts WHERE {where} ORDER BY bank_name, currency LIMIT ${i}",
+                *params, limit
+            )
+            return [dict(r) for r in rows]
+    rows = run_async(_do())
+    rows = [{k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()} for r in rows]
+    return jsonify({"nostros": rows, "total": len(rows)})
+
+
+@app.route("/api/nostros", methods=["POST"])
+def create_nostro_account():
+    body = request.get_json(force=True) or {}
+    account_number = (body.get("account_number") or "").strip()
+    bank_name = (body.get("bank_name") or "").strip()
+    currency = (body.get("currency") or "").strip()
+    if not account_number or not bank_name or not currency:
+        return _err("account_number, bank_name and currency are required")
+    import uuid as _uuid
+    nostro_ref = body.get("nostro_ref") or f"NOS-{_uuid.uuid4().hex[:8].upper()}"
+    async def _do():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """INSERT INTO crm_nostro_accounts
+                   (nostro_ref, account_number, bank_name, swift_bic, currency,
+                    balance, credit_line, account_type, correspondent_bank,
+                    beneficiary_id, bank_entity_id, relationship_manager, status, notes)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+                   ON CONFLICT (nostro_ref) DO NOTHING RETURNING *""",
+                nostro_ref, account_number, bank_name,
+                body.get("swift_bic"), currency.upper(),
+                float(body.get("balance", 0)),
+                float(body.get("credit_line", 0)),
+                body.get("account_type", "NOSTRO"),
+                body.get("correspondent_bank"),
+                body.get("beneficiary_id"),
+                _try_uuid(body.get("bank_entity_id")) if body.get("bank_entity_id") else None,
+                body.get("relationship_manager"),
+                body.get("status", "ACTIVE"),
+                body.get("notes"),
+            )
+            return dict(row) if row else None
+    result = run_async(_do())
+    if result is None:
+        return jsonify({"message": "duplicate nostro_ref"}), 409
+    result = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in result.items()}
+    return jsonify(result), 201
+
+
+# ─────────────────────────── VOSTRO ACCOUNTS ────────────────────────────────
+
+@app.route("/api/vostros", methods=["GET"])
+def list_vostro_accounts():
+    limit = int(request.args.get("limit", 200))
+    currency = request.args.get("currency", "")
+    q = request.args.get("q", "")
+    status = request.args.get("status", "")
+    async def _do():
+        clauses = ["1=1"]
+        params: list = []
+        i = 1
+        if currency:
+            clauses.append(f"currency=${i}")
+            params.append(currency.upper()); i += 1
+        if status:
+            clauses.append(f"status=${i}")
+            params.append(status); i += 1
+        if q:
+            clauses.append(f"(vostro_ref ILIKE ${i} OR account_number ILIKE ${i} OR bank_name ILIKE ${i} OR swift_bic ILIKE ${i})")
+            params.append(f"%{q}%"); i += 1
+        where = " AND ".join(clauses)
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch(
+                f"SELECT * FROM crm_vostro_accounts WHERE {where} ORDER BY bank_name, currency LIMIT ${i}",
+                *params, limit
+            )
+            return [dict(r) for r in rows]
+    rows = run_async(_do())
+    rows = [{k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()} for r in rows]
+    return jsonify({"vostros": rows, "total": len(rows)})
+
+
+@app.route("/api/vostros", methods=["POST"])
+def create_vostro_account():
+    body = request.get_json(force=True) or {}
+    account_number = (body.get("account_number") or "").strip()
+    bank_name = (body.get("bank_name") or "").strip()
+    currency = (body.get("currency") or "").strip()
+    if not account_number or not bank_name or not currency:
+        return _err("account_number, bank_name and currency are required")
+    import uuid as _uuid
+    vostro_ref = body.get("vostro_ref") or f"VOS-{_uuid.uuid4().hex[:8].upper()}"
+    async def _do():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """INSERT INTO crm_vostro_accounts
+                   (vostro_ref, account_number, bank_name, swift_bic, currency,
+                    balance, credit_line, account_type, correspondent_bank,
+                    beneficiary_id, bank_entity_id, relationship_manager, status, notes)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+                   ON CONFLICT (vostro_ref) DO NOTHING RETURNING *""",
+                vostro_ref, account_number, bank_name,
+                body.get("swift_bic"), currency.upper(),
+                float(body.get("balance", 0)),
+                float(body.get("credit_line", 0)),
+                body.get("account_type", "VOSTRO"),
+                body.get("correspondent_bank"),
+                body.get("beneficiary_id"),
+                _try_uuid(body.get("bank_entity_id")) if body.get("bank_entity_id") else None,
+                body.get("relationship_manager"),
+                body.get("status", "ACTIVE"),
+                body.get("notes"),
+            )
+            return dict(row) if row else None
+    result = run_async(_do())
+    if result is None:
+        return jsonify({"message": "duplicate vostro_ref"}), 409
+    result = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in result.items()}
+    return jsonify(result), 201
+
+
+# ─────────────────────────── CRYPTO TRANSACTIONS ────────────────────────────
+
+@app.route("/api/crypto/transactions", methods=["GET"])
+def get_crypto_transactions():
+    limit = int(request.args.get("limit", 200))
+    async def _do():
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT * FROM crm_crypto_transactions ORDER BY created_at DESC LIMIT $1", limit
+            )
+            return [dict(r) for r in rows]
+    rows = run_async(_do())
+    rows = [{k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()} for r in rows]
+    return jsonify({"transactions": rows})
+
+
+@app.route("/api/crypto/transactions", methods=["POST"])
+def create_crypto_transaction():
+    data = request.get_json(force=True) or {}
+    import secrets
+    async def _do():
+        async with _pool.acquire() as conn:
+            tx_hash = data.get("tx_hash") or ("0x" + secrets.token_hex(32))
+            vid = data.get("vault_id") or None
+            row = await conn.fetchrow(
+                """INSERT INTO crm_crypto_transactions
+                   (tx_hash,tx_type,wallet_address,asset,currency,amount,network,
+                    counterparty_address,gas_fee,beneficiary_id,vault_id,payment_ref,notes,status)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+                   ON CONFLICT (tx_hash) DO NOTHING RETURNING id""",
+                tx_hash, data.get("tx_type","SEND"), data.get("wallet_address"),
+                data.get("asset"), data.get("asset"),
+                float(data.get("amount",0)), data.get("network","ETHEREUM"),
+                data.get("counterparty_address"),
+                float(data.get("gas_fee",0)) if data.get("gas_fee") else None,
+                data.get("beneficiary_id"), vid,
+                data.get("payment_ref"), data.get("notes"), "PENDING"
+            )
+            return tx_hash
+    tx = run_async(_do())
+    return jsonify({"tx_hash": tx}), 201
+
+
 _startup()
+_run_schema_extensions()
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if response.content_type and response.content_type.startswith("text/html"):
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)

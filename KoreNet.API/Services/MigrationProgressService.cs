@@ -1,9 +1,9 @@
-using System;
-using System.Collections.Concurrent;
+﻿using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services
@@ -19,28 +19,39 @@ namespace KoreNet.API.Services
     {
         private readonly ILogger<MigrationProgressService> _logger;
         private readonly IWebhookService _webhookService;
-        private readonly ConcurrentDictionary<string, MigrationProgress> _progressCache = new();
+        private readonly IDistributedCache _cache;
+
+        private static readonly DistributedCacheEntryOptions ProgressTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) };
 
         public MigrationProgressService(
             ILogger<MigrationProgressService> logger,
-            IWebhookService webhookService)
+            IWebhookService webhookService,
+            IDistributedCache cache)
         {
             _logger = logger;
             _webhookService = webhookService;
+            _cache = cache;
+        }
+
+        private string CacheKey(string migrationId) => $"migration:progress:{migrationId}";
+
+        private async Task<MigrationProgress> GetOrCreateAsync(string migrationId, CancellationToken ct)
+        {
+            var raw = await _cache.GetStringAsync(CacheKey(migrationId), ct);
+            if (raw != null)
+                return JsonSerializer.Deserialize<MigrationProgress>(raw)!;
+            return new MigrationProgress { MigrationId = migrationId, StartedAt = DateTime.UtcNow };
         }
 
         public async Task UpdateProgressAsync(
-            string migrationId, 
-            MigrationStage stage, 
-            double progressPercent, 
-            string message, 
+            string migrationId,
+            MigrationStage stage,
+            double progressPercent,
+            string message,
             CancellationToken ct = default)
         {
-            var progress = _progressCache.GetOrAdd(migrationId, _ => new MigrationProgress
-            {
-                MigrationId = migrationId,
-                StartedAt = DateTime.UtcNow
-            });
+            var progress = await GetOrCreateAsync(migrationId, ct);
 
             progress.CurrentStage = stage;
             progress.OverallProgress = progressPercent;
@@ -54,10 +65,11 @@ namespace KoreNet.API.Services
                 Timestamp = DateTime.UtcNow
             });
 
-            _logger.LogInformation("Migration {MigrationId} progress: {Stage} - {Progress}% - {Message}", 
+            await _cache.SetStringAsync(CacheKey(migrationId), JsonSerializer.Serialize(progress), ProgressTtl, ct);
+
+            _logger.LogInformation("Migration {MigrationId} progress: {Stage} - {Progress}% - {Message}",
                 migrationId, stage, progressPercent, message);
 
-            // Send real-time WebSocket/webhook update
             await _webhookService.SendMigrationWebhookAsync(new WebhookEvent
             {
                 EventType = "migration.progress.updated",
@@ -72,35 +84,27 @@ namespace KoreNet.API.Services
             }, ct);
         }
 
-        public Task<MigrationProgress> GetProgressAsync(string migrationId, CancellationToken ct = default)
+        public async Task<MigrationProgress> GetProgressAsync(string migrationId, CancellationToken ct = default)
         {
-            if (_progressCache.TryGetValue(migrationId, out var progress))
-            {
-                return Task.FromResult(progress); // Production: sync result wrapped
-            }
-
-            throw new KeyNotFoundException($"Migration {migrationId} not found");
+            var raw = await _cache.GetStringAsync(CacheKey(migrationId), ct);
+            if (raw == null) throw new KeyNotFoundException($"Migration {migrationId} not found");
+            return JsonSerializer.Deserialize<MigrationProgress>(raw)!;
         }
 
-        public Task<TimeSpan> GetEstimatedTimeRemainingAsync(string migrationId, CancellationToken ct = default)
+        public async Task<TimeSpan> GetEstimatedTimeRemainingAsync(string migrationId, CancellationToken ct = default)
         {
-            if (!_progressCache.TryGetValue(migrationId, out var progress))
-            {
-                return Task.FromResult(TimeSpan.Zero); // Production: sync result wrapped
-            }
+            var raw = await _cache.GetStringAsync(CacheKey(migrationId), ct);
+            if (raw == null) return TimeSpan.Zero;
 
+            var progress = JsonSerializer.Deserialize<MigrationProgress>(raw)!;
             var elapsed = DateTime.UtcNow - progress.StartedAt;
             var percentComplete = progress.OverallProgress;
 
-            if (percentComplete <= 0)
-            {
-                return Task.FromResult(TimeSpan.FromMinutes(5));
-            }
+            if (percentComplete <= 0) return TimeSpan.FromMinutes(5);
 
             var totalEstimated = elapsed.TotalSeconds / (percentComplete / 100.0);
             var remaining = totalEstimated - elapsed.TotalSeconds;
-
-            return Task.FromResult(TimeSpan.FromSeconds(Math.Max(0, remaining)));
+            return TimeSpan.FromSeconds(Math.Max(0, remaining));
         }
     }
 
