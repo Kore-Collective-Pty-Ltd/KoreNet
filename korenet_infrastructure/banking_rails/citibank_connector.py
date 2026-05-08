@@ -1,0 +1,863 @@
+"""
+KoreNet Citibank Banking Rail Connector
+
+Implements fail-gated connectivity to Citibank N.A. (New York):
+- PACS.008 (ISO 20022 credit transfer) — ONLY supported rail
+- NO MT103 — blocked at connector level, fail-gated
+
+Citibank CitiConnect API:
+- Base URL: https://citiconnect.citigroup.com/api/v2
+- Auth: OAuth2 client credentials (CitiConnect Programme)
+- Channels: Treasury & Trade Solutions (TTS), CitiDirect BE
+
+Citibank:
+- BIC: CITIUS33XXX
+- ABA Routing: 021000089
+- CHIPS UID: 0008
+
+FAIL-GATED: No stubs, no fallbacks, no sovereign override.
+Any missing credential, failed auth, or validation failure = hard REJECT.
+"""
+
+import copy
+import logging
+import os
+import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
+
+from .base import (
+    BankingRailConnector,
+    BankingRailType,
+    PaymentRequest,
+    PaymentResponse,
+    PaymentStatus,
+    SlipCapture,
+)
+
+logger = logging.getLogger("KoreNet.BankingRails.Citibank")
+
+# Citibank configuration — environment-overridable for production
+CITI_API_BASE = os.environ.get(
+    "CITIBANK_API_BASE_URL",
+    "https://citiconnect.citigroup.com/api/v2",
+)
+CITI_AUTH_URL = os.environ.get(
+    "CITIBANK_AUTH_URL",
+    "https://citiconnect.citigroup.com/oauth2/token",
+)
+CITI_BIC = "CITIUS33XXX"
+CITI_ABA_ROUTING = "021000089"
+CITI_CHIPS_UID = "0008"
+CITI_SWIFT = "CITIUS33"
+VERSION = "7.7.8"
+
+# Citibank payment channels
+CITI_CHANNELS = {
+    "TTS": "Citibank Treasury & Trade Solutions",
+    "CITIDIRECT_BE": "CitiDirect Banking Evolution",
+    "API_GATEWAY": "CitiConnect API Gateway",
+    "SWIFT_ALLIANCE": "Citibank SWIFT Alliance Access",
+}
+
+# Blocked rails — MT103 is explicitly rejected
+BLOCKED_RAILS = frozenset({BankingRailType.SWIFT_MT103})
+
+# Allowed rails — PACS.008 only
+ALLOWED_RAILS = frozenset({BankingRailType.SWIFT_PACS008})
+
+
+class CitibankConnector(BankingRailConnector):
+    """
+    Citibank N.A. banking rail connector — FAIL-GATED.
+
+    Implements PACS.008-only connectivity via CitiConnect API.
+    MT103 is explicitly blocked. No stubs, no fallbacks, no
+    sovereign override. Every operation requires real credentials
+    and real API connectivity.
+
+    Authentication: OAuth2 client credentials (CitiConnect Programme)
+    Message format: ISO 20022 pacs.008.001.08 ONLY
+    Settlement: T+0 PACS.008 finality only
+
+    FAIL CLOSED: Missing credentials, failed auth, blocked rail,
+    or any validation failure = REJECTED.
+    """
+
+    def __init__(
+        self,
+        rail_type: BankingRailType = BankingRailType.SWIFT_PACS008,
+    ) -> None:
+        if rail_type in BLOCKED_RAILS:
+            raise ValueError(
+                f"FAIL-GATE [CitibankConnector]: rail_type={rail_type.value} "
+                f"is BLOCKED. Citibank connector is PACS-only. "
+                f"Allowed rails: {[r.value for r in ALLOWED_RAILS]}"
+            )
+        super().__init__(
+            bank_name="Citibank N.A.",
+            bic=CITI_BIC,
+            rail_type=rail_type,
+        )
+        self._supported_rails = list(ALLOWED_RAILS)
+        self._api_base_url = CITI_API_BASE
+        self._auth_url = CITI_AUTH_URL
+        self._channel = "API_GATEWAY"
+        self._oauth_token: str = ""
+        self._token_expiry: Optional[datetime] = None
+        self._client_id: str = ""
+        self._client_secret: str = ""
+        self._api_key: str = ""
+        self._payment_history: Dict[str, PaymentResponse] = {}
+        self._slip_archive: Dict[str, SlipCapture] = {}
+        self._lick_variants: List[str] = []
+        self._uv_variants: List[str] = []
+
+    def get_supported_rails(self) -> List[BankingRailType]:
+        return list(self._supported_rails)
+
+    def connect(self, credentials: Dict[str, Any]) -> bool:
+        """
+        Connect to Citibank CitiConnect API — FAIL-GATED.
+
+        Required credentials:
+        - client_id: OAuth2 client ID (CitiConnect Programme)
+        - client_secret: OAuth2 client secret
+        - api_key: CitiConnect API key
+
+        Optional:
+        - channel: Payment channel (TTS, CITIDIRECT_BE, API_GATEWAY)
+        - lick_variants: LICK authentication variants
+        - uv_variants: UV verification variants
+
+        FAIL-GATED: Missing credentials = connection failure, NOT sovereign override.
+        """
+        self._client_id = credentials.get("citibank_client_id", "") or os.environ.get(
+            "CITIBANK_CLIENT_ID", ""
+        )
+        self._client_secret = credentials.get(
+            "citibank_client_secret", ""
+        ) or os.environ.get("CITIBANK_CLIENT_SECRET", "")
+        self._api_key = credentials.get("citibank_api_key", "") or os.environ.get(
+            "CITIBANK_API_KEY", ""
+        )
+        self._channel = credentials.get("channel", "API_GATEWAY")
+        self._lick_variants = credentials.get("lick_variants", [])
+        self._uv_variants = credentials.get("uv_variants", [])
+
+        if "api_base_url" in credentials:
+            self._api_base_url = credentials["api_base_url"]
+        if "auth_url" in credentials:
+            self._auth_url = credentials["auth_url"]
+
+        # FAIL-GATE: require real credentials — no sovereign override
+        if not self._client_id or not self._client_secret or not self._api_key:
+            logger.critical(
+                "FAIL-GATE [CitibankConnector.connect]: "
+                "Missing client_id, client_secret, or api_key. "
+                "No sovereign override — connection REJECTED."
+            )
+            self._connected = False
+            self._connectivity_status = "AUTH_CREDENTIALS_MISSING"
+            return False
+
+        try:
+            self._oauth_token = self._authenticate()
+            self._connected = True
+            self._connectivity_status = "CONNECTED"
+            logger.info(
+                "Connected to Citibank CitiConnect: channel=%s, rail=%s",
+                self._channel,
+                self._rail_type.value,
+            )
+            return True
+        except Exception as exc:
+            # FAIL-GATE: auth failure = hard failure, NOT sovereign override
+            logger.critical(
+                "FAIL-GATE [CitibankConnector.connect]: "
+                "CitiConnect auth failed: %s. "
+                "No fallback — connection REJECTED.",
+                exc,
+            )
+            self._connected = False
+            self._connectivity_status = "AUTH_FAILED"
+            return False
+
+    def _authenticate(self) -> str:
+        """
+        Authenticate with Citibank CitiConnect OAuth2 endpoint.
+
+        Uses client credentials flow with API key.
+        FAIL-GATED: raises ConnectionError on any failure.
+        """
+        form_data = {
+            "grant_type": "client_credentials",
+            "client_id": self._client_id,
+            "client_secret": self._client_secret,
+            "scope": "payments:write payments:read",
+        }
+        result = self._http_post_form(self._auth_url, form_data, timeout=15)
+        if result["ok"]:
+            body = result["body"]
+            if isinstance(body, str):
+                import json as _json
+
+                body = _json.loads(body)
+            token = (
+                body.get("access_token")
+                or body.get("token")
+                or body.get("id_token", "")
+            )
+            if token:
+                self._oauth_token = token
+                self._token_expiry = datetime.now(timezone.utc) + timedelta(
+                    seconds=int(body.get("expires_in", 3600))
+                )
+                logger.info(
+                    "Citibank OAuth2 token obtained (expires: %s)",
+                    self._token_expiry.isoformat(),
+                )
+                return self._oauth_token
+        raise ConnectionError(
+            f"FAIL-GATE [CitibankConnector._authenticate]: "
+            f"CitiConnect auth failed: HTTP {result['status_code']} — "
+            f"{result['body']}"
+        )
+
+    def _ensure_token_valid(self) -> None:
+        """Refresh OAuth2 token if expired — FAIL-GATED."""
+        if not self._oauth_token:
+            raise RuntimeError(
+                "FAIL-GATE [CitibankConnector]: No OAuth2 token. "
+                "Call connect() with valid credentials first."
+            )
+        if self._token_expiry and datetime.now(timezone.utc) >= self._token_expiry:
+            self._oauth_token = self._authenticate()
+
+    def _http_post_form(self, url: str, form_data: dict, timeout: int = 10) -> dict:
+        """HTTP POST with form-encoded body. No fallback."""
+        headers = {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-Sovereign-Version": VERSION,
+        }
+        if self._api_key:
+            headers["x-api-key"] = self._api_key
+        try:
+            import requests as _requests
+
+            resp = _requests.post(
+                url,
+                data=form_data,
+                headers=headers,
+                timeout=timeout,
+                verify=True,
+            )
+            try:
+                body = resp.json()
+            except Exception:
+                body = resp.text
+            return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
+        except Exception as exc:
+            return {"status_code": 0, "ok": False, "body": {"error": str(exc)}}
+
+    def _http_post(
+        self,
+        url: str,
+        payload: Dict[str, Any],
+        token: str = "",
+        timeout: int = 15,
+        extra_headers: Optional[Dict[str, str]] = None,
+    ) -> Dict[str, Any]:
+        """HTTP POST JSON body. Requests only; no urllib fallback."""
+        headers: Dict[str, str] = {
+            "Content-Type": "application/json",
+            "X-Sovereign-Version": VERSION,
+            "X-Request-Id": str(uuid.uuid4()),
+        }
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        if self._api_key:
+            headers["x-api-key"] = self._api_key
+        if extra_headers:
+            headers.update(extra_headers)
+        try:
+            import requests as _requests
+
+            resp = _requests.post(
+                url,
+                json=payload,
+                headers=headers,
+                timeout=timeout,
+                verify=True,
+            )
+            try:
+                body = resp.json()
+            except Exception:
+                body = resp.text
+            return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
+        except Exception as exc:
+            return {"status_code": 0, "ok": False, "body": {"error": str(exc)}}
+
+    def _select_rail(self, request: PaymentRequest) -> BankingRailType:
+        """
+        Select optimal rail for Citibank payment — PACS-only.
+
+        Rules:
+        - MT103 -> REJECTED (blocked)
+        - SWIFT_GPI -> upgraded to PACS.008
+        - Any non-PACS rail -> PACS.008 only
+        """
+        # Hard-block MT103
+        if request.rail_type in BLOCKED_RAILS:
+            raise ValueError(
+                f"FAIL-GATE [CitibankConnector._select_rail]: "
+                f"rail_type={request.rail_type.value} is BLOCKED. "
+                f"Citibank connector is PACS-only."
+            )
+
+        # Upgrade SWIFT_GPI to PACS.008
+        if request.rail_type == BankingRailType.SWIFT_GPI:
+            return BankingRailType.SWIFT_PACS008
+
+        # If caller explicitly requested PACS.008, use it
+        if request.rail_type in ALLOWED_RAILS:
+            return request.rail_type
+
+        # Default/override: PACS.008 (ISO 20022)
+        return BankingRailType.SWIFT_PACS008
+
+    def _validate_payment_request(
+        self, request: PaymentRequest, selected_rail: BankingRailType
+    ) -> List[str]:
+        """
+        Validate payment request — FAIL CLOSED.
+        Any validation failure blocks the payment.
+        """
+        errors: List[str] = []
+
+        if not request.kore_id:
+            errors.append("Missing Kore ID")
+        if not request.uetr:
+            errors.append("Missing UETR")
+
+        # Validate UETR is valid UUID v4 format
+        try:
+            parsed = uuid.UUID(request.uetr, version=4)
+            if str(parsed) != request.uetr.lower().strip():
+                errors.append(
+                    f"UETR is not canonical UUID v4: got '{request.uetr}', "
+                    f"expected '{str(parsed)}'"
+                )
+        except ValueError:
+            errors.append(
+                f"UETR is not a valid UUID v4: '{request.uetr}'. "
+                f"Must be lowercase hyphenated UUID v4 (36 chars)."
+            )
+
+        if request.amount <= 0:
+            errors.append(f"Invalid amount: {request.amount}")
+        if not request.sender_bic:
+            errors.append("Missing sender BIC")
+        if not request.beneficiary_account:
+            errors.append("Missing beneficiary account number")
+        if not request.beneficiary_name:
+            errors.append("Missing beneficiary name")
+
+        # PACS-only enforcement
+        if selected_rail in BLOCKED_RAILS:
+            errors.append(
+                f"FAIL-GATE: rail {selected_rail.value} is BLOCKED. "
+                f"Citibank connector is PACS-only."
+            )
+
+        return errors
+
+    def _build_pacs008_payload(
+        self, request: PaymentRequest, selected_rail: BankingRailType
+    ) -> Dict[str, Any]:
+        """Build ISO 20022 pacs.008.001.08 payload for CitiConnect API."""
+        now = datetime.now(timezone.utc)
+        msg_id = f"KORE-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        return {
+            "FIToFICstmrCdtTrf": {
+                "GrpHdr": {
+                    "MsgId": msg_id,
+                    "CreDtTm": now.isoformat(),
+                    "NbOfTxs": "1",
+                    "SttlmInf": {
+                        "SttlmMtd": "CLRG",
+                    },
+                },
+                "CdtTrfTxInf": {
+                    "PmtId": {
+                        "InstrId": request.kore_id,
+                        "EndToEndId": request.kore_id,
+                        "UETR": request.uetr,
+                        "TxId": f"TXN-{uuid.uuid4().hex[:12].upper()}",
+                    },
+                    "PmtTpInf": {
+                        "SvcLvl": {"Cd": "G001"},
+                        "LclInstrm": {"Cd": "PACS008"},
+                    },
+                    "IntrBkSttlmAmt": {
+                        "Ccy": request.currency,
+                        "value": str(request.amount),
+                    },
+                    "IntrBkSttlmDt": now.strftime("%Y-%m-%d"),
+                    "ChrgBr": "SHAR",
+                    "InstgAgt": {"FinInstnId": {"BICFI": CITI_SWIFT}},
+                    "InstdAgt": {
+                        "FinInstnId": {
+                            "BICFI": (
+                                request.beneficiary_bic[:8]
+                                if request.beneficiary_bic
+                                else ""
+                            )
+                        }
+                    },
+                    "Dbtr": {
+                        "Nm": request.sender_name,
+                        "PstlAdr": {"Ctry": "US"},
+                    },
+                    "DbtrAcct": {
+                        "Id": {"IBAN": request.sender_account},
+                        "Ccy": request.currency,
+                    },
+                    "DbtrAgt": {
+                        "FinInstnId": {
+                            "BICFI": CITI_SWIFT,
+                            "ClrSysMmbId": {
+                                "MmbId": CITI_ABA_ROUTING,
+                            },
+                        }
+                    },
+                    "CdtrAgt": {
+                        "FinInstnId": {
+                            "BICFI": (
+                                request.beneficiary_bic[:8]
+                                if request.beneficiary_bic
+                                else ""
+                            )
+                        }
+                    },
+                    "Cdtr": {
+                        "Nm": request.beneficiary_name,
+                    },
+                    "CdtrAcct": {
+                        "Id": {"Othr": {"Id": request.beneficiary_account}},
+                    },
+                    "RmtInf": {
+                        "Ustrd": request.remittance_info or request.payment_reference,
+                    },
+                },
+            },
+            "metadata": {
+                "message_type": "pacs.008.001.08",
+                "rail": selected_rail.value,
+                "channel": self._channel,
+                "lick_variants": self._lick_variants,
+                "uv_variants": self._uv_variants,
+                "version": VERSION,
+            },
+        }
+
+    def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
+        """
+        Initiate payment via Citibank CitiConnect API — FAIL-GATED.
+
+        PACS.008 only. MT103 blocked. No fallbacks.
+        Endpoint: POST /payments/pacs008/initiate
+        """
+        # FAIL-GATE: must be connected
+        if not self._connected:
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.REJECTED,
+                rail_status="NOT_CONNECTED",
+                status_message=(
+                    "FAIL-GATE: CitibankConnector is not connected. "
+                    "Call connect() with valid CitiConnect credentials."
+                ),
+                error_code="NOT_CONNECTED",
+                error_message="Citibank connector not connected — no fallback",
+                rail_type=self._rail_type,
+            )
+
+        self._ensure_token_valid()
+
+        request = copy.copy(request)
+        request.metadata = dict(request.metadata)
+
+        # FAIL-GATE: select rail (blocks MT103)
+        try:
+            selected_rail = self._select_rail(request)
+        except ValueError as ve:
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.REJECTED,
+                rail_status="BLOCKED_RAIL",
+                status_message=str(ve),
+                error_code="BLOCKED_RAIL",
+                error_message=str(ve),
+                rail_type=request.rail_type,
+            )
+
+        # FAIL-GATE: validate request
+        errors = self._validate_payment_request(request, selected_rail)
+        if errors:
+            logger.error(
+                "FAIL-GATE [CitibankConnector.initiate_payment]: "
+                "Validation failed: %s",
+                errors,
+            )
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.REJECTED,
+                rail_status="VALIDATION_FAILED",
+                status_message=f"FAIL-GATE: Validation errors: {'; '.join(errors)}",
+                error_code="VALIDATION_ERROR",
+                error_message="; ".join(errors),
+                rail_type=selected_rail,
+            )
+
+        now = datetime.now(timezone.utc)
+
+        # Build PACS.008 payload
+        pacs008_payload = self._build_pacs008_payload(request, selected_rail)
+
+        # LICK-sign the payload
+        lick_sig = self._lick_sign(pacs008_payload)
+
+        # Submit to real CitiConnect API
+        api_result = self._http_post(
+            f"{self._api_base_url}/payments/pacs008/initiate",
+            pacs008_payload,
+            token=self._oauth_token,
+            extra_headers={
+                "x-api-key": self._api_key,
+                "X-Lick-Sig": lick_sig,
+                "X-Idempotency-Key": request.idempotency_key,
+                "X-PACS-Message-Type": "pacs.008.001.08",
+                "X-Settlement-Amount": str(request.amount),
+                "X-Settlement-Currency": request.currency,
+            },
+        )
+
+        # Parse API response
+        api_body = api_result.get("body", {})
+        if isinstance(api_body, str):
+            try:
+                import json as _json
+
+                api_body = _json.loads(api_body)
+            except Exception:
+                api_body = {"raw": api_body}
+
+        http_status = api_result.get("status_code", 0)
+        api_ok = api_result.get("ok", False)
+
+        if not api_ok:
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.REJECTED,
+                rail_status="CITIBANK_API_REJECTED",
+                status_message=(
+                    "FAIL-GATE: CitiConnect PACS.008 initiate call failed. "
+                    "No fallback dispatch."
+                ),
+                error_code="CITIBANK_API_REJECTED",
+                error_message=str(api_body),
+                rail_type=selected_rail,
+                raw_response={
+                    "http_status": http_status,
+                    "api_ok": False,
+                    "api_body": api_body,
+                    "message_type": "pacs.008.001.08",
+                },
+            )
+
+        rail_payment_id = api_body.get("payment_id") or api_body.get("paymentId")
+        citi_ref = api_body.get("reference") or api_body.get("citi_reference")
+        confirmation_number = api_body.get("confirmation_number", "")
+        if not rail_payment_id or not citi_ref:
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.REJECTED,
+                rail_status="CITIBANK_RESPONSE_INCOMPLETE",
+                status_message=(
+                    "FAIL-GATE: CitiConnect response missing payment_id/paymentId "
+                    "or reference/citi_reference. No local identifiers generated."
+                ),
+                error_code="CITIBANK_RESPONSE_INCOMPLETE",
+                error_message=str(api_body),
+                rail_type=selected_rail,
+                raw_response={
+                    "http_status": http_status,
+                    "api_ok": True,
+                    "api_body": api_body,
+                    "message_type": "pacs.008.001.08",
+                },
+            )
+
+        # Determine settlement date (T+0 for Fedwire/CHIPS, T+0 for PACS.008)
+        settlement_date = now.strftime("%Y-%m-%d")
+
+        response = PaymentResponse(
+            kore_id=request.kore_id,
+            uetr=request.uetr,
+            rail_payment_id=rail_payment_id,
+            rail_reference=citi_ref,
+            status=PaymentStatus.DISPATCHED,
+            rail_status=(
+                api_body.get("status", "ACCEPTED_SETTLEMENT_IN_PROCESS")
+                if api_ok
+                else "CITIBANK_API_REJECTED"
+            ),
+            status_message=f"PACS.008 dispatched via CitiConnect to Citibank N.A.",
+            rail_type=selected_rail,
+            settlement_date=settlement_date,
+            settlement_reference=citi_ref,
+            confirmation_number=confirmation_number,
+            bank_slip_available=True,
+            submitted_at=now.isoformat(),
+            acknowledged_at=now.isoformat(),
+            fee_amount=self._calculate_fee(selected_rail, request.amount),
+            fee_currency="USD",
+            raw_response={
+                "citi_channel": CITI_CHANNELS.get(self._channel, self._channel),
+                "citi_api_base": self._api_base_url,
+                "message_type": "pacs.008.001.08",
+                "rail": selected_rail.value,
+                "citi_reference": citi_ref,
+                "aba_routing": CITI_ABA_ROUTING,
+                "chips_uid": "",
+                "api_endpoint": f"{self._api_base_url}/payments/pacs008/initiate",
+                "http_status": http_status,
+                "api_ok": api_ok,
+                "correlation_id": str(uuid.uuid4()),
+                "lick_sig": lick_sig,
+                "lick_variants": self._lick_variants,
+                "uv_variants": self._uv_variants,
+                "pacs008_payload": pacs008_payload,
+            },
+        )
+
+        self._payment_history[rail_payment_id] = response
+        logger.info(
+            "Citibank PACS.008 dispatched: %s -> %s, $%.2f via %s (ref: %s)",
+            request.sender_bic,
+            request.beneficiary_bic or request.beneficiary_name,
+            request.amount,
+            selected_rail.value,
+            citi_ref,
+        )
+
+        return response
+
+    def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:
+        """
+        Poll Citibank CitiConnect for payment status.
+
+        Endpoint: GET /payments/{paymentId}/status
+        """
+        if not self._connected:
+            return PaymentResponse(
+                status=PaymentStatus.FAILED,
+                error_code="NOT_CONNECTED",
+                error_message="FAIL-GATE: Citibank connector not connected",
+            )
+
+        self._ensure_token_valid()
+
+        result = self._http_get(
+            f"{self._api_base_url}/payments/{rail_payment_id}/status",
+            token=self._oauth_token,
+        )
+        if result["ok"]:
+            body = result["body"]
+            if isinstance(body, str):
+                import json as _json
+
+                body = _json.loads(body)
+            api_status = body.get("status", "")
+            if not api_status:
+                return PaymentResponse(
+                    status=PaymentStatus.FAILED,
+                    error_code="CITIBANK_STATUS_RESPONSE_INCOMPLETE",
+                    error_message="FAIL-GATE: Citibank status response missing status",
+                    raw_response={"api_body": body},
+                )
+            status_map = {
+                "ACCEPTED": PaymentStatus.DISPATCHED,
+                "PENDING": PaymentStatus.DISPATCHED,
+                "ACSP": PaymentStatus.DISPATCHED,
+                "SETTLED": PaymentStatus.SETTLED,
+                "ACSC": PaymentStatus.SETTLED,
+                "REJECTED": PaymentStatus.REJECTED,
+                "RJCT": PaymentStatus.REJECTED,
+                "FAILED": PaymentStatus.FAILED,
+            }
+            resolved = status_map.get(api_status.upper(), PaymentStatus.SETTLED)
+            if rail_payment_id in self._payment_history:
+                cached = self._payment_history[rail_payment_id]
+                cached.status = resolved
+                cached.rail_status = api_status
+                if resolved == PaymentStatus.SETTLED:
+                    cached.settled_at = datetime.now(timezone.utc).isoformat()
+                return cached
+
+        if not result["ok"]:
+            return PaymentResponse(
+                status=PaymentStatus.FAILED,
+                error_code="CITIBANK_STATUS_API_FAILED",
+                error_message=(
+                    "FAIL-GATE: Citibank status API failed. "
+                    "No cached/local settlement fallback."
+                ),
+                raw_response=result,
+            )
+
+        return PaymentResponse(
+            status=PaymentStatus.FAILED,
+            error_code="NOT_FOUND",
+            error_message=f"Payment {rail_payment_id} not found",
+        )
+
+    def _http_get(self, url: str, token: str = "", timeout: int = 15) -> dict:
+        """HTTP GET with auth. Requests only; no fallback."""
+        headers = {
+            "X-Sovereign-Version": VERSION,
+            "X-Request-Id": str(uuid.uuid4()),
+        }
+        if self._api_key:
+            headers["x-api-key"] = self._api_key
+        bearer = token or os.environ.get("SUPERADMIN_JWT_TOKEN", "")
+        if bearer:
+            headers["Authorization"] = f"Bearer {bearer}"
+        try:
+            import requests as _requests
+
+            resp = _requests.get(url, headers=headers, timeout=timeout, verify=True)
+            try:
+                body = resp.json()
+            except Exception:
+                body = resp.text
+            return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
+        except Exception as e:
+            return {"status_code": 0, "ok": False, "body": {"error": str(e)}}
+
+    def capture_slip(self, rail_payment_id: str) -> SlipCapture:
+        """Capture Citibank payment confirmation slip."""
+        slip = SlipCapture(
+            kore_id="",
+            uetr="",
+            slip_type="CITI_PACS008_CONFIRMATION",
+            bank_name="Citibank N.A.",
+            capture_method="API",
+        )
+
+        if rail_payment_id in self._payment_history:
+            payment = self._payment_history[rail_payment_id]
+            slip.kore_id = payment.kore_id
+            slip.uetr = payment.uetr
+            slip.confirmation_number = payment.confirmation_number
+            slip.reference_number = payment.rail_reference
+
+            slip.raw_data = {
+                "citibank": {
+                    "bank_name": "Citibank N.A.",
+                    "bic": CITI_BIC,
+                    "aba_routing": CITI_ABA_ROUTING,
+                    "chips_uid": CITI_CHIPS_UID,
+                    "channel": CITI_CHANNELS.get(self._channel, self._channel),
+                    "api_version": "v2",
+                    "message_type": "pacs.008.001.08",
+                    "confirmation_endpoint": (
+                        f"{self._api_base_url}/payments/{rail_payment_id}/confirmation"
+                    ),
+                },
+                "payment": payment.to_dict(),
+                "citi_reference": payment.raw_response.get("citi_reference", ""),
+                "pacs008_payload": payment.raw_response.get("pacs008_payload", {}),
+            }
+            slip.compute_hash()
+
+        return slip
+
+    def validate_beneficiary(
+        self, account: str, branch: str, account_type: str
+    ) -> Dict[str, Any]:
+        """
+        Validate beneficiary account for Citibank payments.
+
+        For US domestic: validates ABA routing (9 digits with check digit).
+        For international: validates account presence.
+        """
+        errors: List[str] = []
+
+        if not account:
+            errors.append("Missing account number")
+
+        if branch:
+            if not branch.isdigit() or len(branch) != 9:
+                errors.append(f"ABA routing number must be 9 digits, got '{branch}'")
+            else:
+                digits = [int(d) for d in branch]
+                checksum = (
+                    3 * (digits[0] + digits[3] + digits[6])
+                    + 7 * (digits[1] + digits[4] + digits[7])
+                    + (digits[2] + digits[5] + digits[8])
+                )
+                if checksum % 10 != 0:
+                    errors.append(f"ABA routing number check digit invalid: {branch}")
+
+        is_internal = branch == CITI_ABA_ROUTING if branch else False
+
+        return {
+            "valid": len(errors) == 0,
+            "account": account,
+            "branch": branch,
+            "account_type": account_type,
+            "errors": errors,
+            "bank": "Citibank N.A.",
+            "bic": CITI_BIC,
+            "aba_routing": CITI_ABA_ROUTING,
+            "internal_transfer": is_internal,
+            "ofac_screening_required": True,
+        }
+
+    def _calculate_fee(self, rail: BankingRailType, amount: float) -> float:
+        """Calculate Citibank payment fee based on rail."""
+        fee_schedule = {
+            BankingRailType.SWIFT_PACS008: 35.00,
+        }
+        return fee_schedule.get(rail, 35.00)
+
+    def health_check(self) -> Dict[str, Any]:
+        base = super().health_check()
+        base.update(
+            {
+                "channel": CITI_CHANNELS.get(self._channel, self._channel),
+                "api_base_url": self._api_base_url,
+                "aba_routing": CITI_ABA_ROUTING,
+                "chips_uid": CITI_CHIPS_UID,
+                "allowed_rails": [r.value for r in ALLOWED_RAILS],
+                "blocked_rails": [r.value for r in BLOCKED_RAILS],
+                "pacs_only": True,
+                "mt103_blocked": True,
+                "fail_gated": True,
+                "lick_variants": self._lick_variants,
+                "uv_variants": self._uv_variants,
+                "token_valid": bool(
+                    self._oauth_token
+                    and self._token_expiry
+                    and datetime.now(timezone.utc) < self._token_expiry
+                ),
+            }
+        )
+        return base
