@@ -1,5 +1,7 @@
 using System;
-using System.Collections.Concurrent;
+using System.Text.Json;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Distributed;
 
 namespace KoreNet.API.Services
 {
@@ -15,46 +17,61 @@ namespace KoreNet.API.Services
 
     public interface IVerificationCacheService
     {
-        void SaveMeta(VerificationMeta meta);
-        VerificationMeta? GetMeta(string koreId);
-        VerificationMeta? GetMetaByBondId(string bondId);
-        void SavePdf(string koreId, byte[] bytes, string sha256Hex);
-        (byte[]? bytes, string? sha256Hex) GetPdf(string koreId);
+        Task SaveMetaAsync(VerificationMeta meta);
+        Task<VerificationMeta?> GetMetaAsync(string koreId);
+        Task<VerificationMeta?> GetMetaByBondIdAsync(string bondId);
+        Task SavePdfAsync(string koreId, byte[] bytes, string sha256Hex);
+        Task<(byte[]? bytes, string? sha256Hex)> GetPdfAsync(string koreId);
     }
 
     public sealed class VerificationCacheService : IVerificationCacheService
     {
-        private readonly ConcurrentDictionary<string, VerificationMeta> _metaByKoreId = new();
-        private readonly ConcurrentDictionary<string, string> _koreIdByBondId = new();
-        private readonly ConcurrentDictionary<string, (byte[] bytes, string sha)> _pdfByKoreId = new();
+        private readonly IDistributedCache _cache;
 
-        public void SaveMeta(VerificationMeta meta)
+        private static readonly DistributedCacheEntryOptions MetaTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(365) };
+        private static readonly DistributedCacheEntryOptions PdfTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(90) };
+
+        private record PdfEntry(byte[] Bytes, string Sha);
+
+        public VerificationCacheService(IDistributedCache cache)
         {
-            _metaByKoreId[meta.KoreId] = meta;
+            _cache = cache;
+        }
+
+        public async Task SaveMetaAsync(VerificationMeta meta)
+        {
+            var json = JsonSerializer.Serialize(meta);
+            await _cache.SetStringAsync($"verify:meta:{meta.KoreId}", json, MetaTtl);
             if (!string.IsNullOrWhiteSpace(meta.BondId))
-                _koreIdByBondId[meta.BondId] = meta.KoreId;
+                await _cache.SetStringAsync($"verify:bond:{meta.BondId}", meta.KoreId, MetaTtl);
         }
 
-        public VerificationMeta? GetMeta(string koreId)
+        public async Task<VerificationMeta?> GetMetaAsync(string koreId)
         {
-            return _metaByKoreId.TryGetValue(koreId, out var m) ? m : null;
+            var raw = await _cache.GetStringAsync($"verify:meta:{koreId}");
+            return raw != null ? JsonSerializer.Deserialize<VerificationMeta>(raw) : null;
         }
 
-        public VerificationMeta? GetMetaByBondId(string bondId)
+        public async Task<VerificationMeta?> GetMetaByBondIdAsync(string bondId)
         {
-            if (_koreIdByBondId.TryGetValue(bondId, out var koreId))
-                return GetMeta(koreId);
-            return null;
+            var koreId = await _cache.GetStringAsync($"verify:bond:{bondId}");
+            return koreId != null ? await GetMetaAsync(koreId) : null;
         }
 
-        public void SavePdf(string koreId, byte[] bytes, string sha256Hex)
+        public async Task SavePdfAsync(string koreId, byte[] bytes, string sha256Hex)
         {
-            _pdfByKoreId[koreId] = (bytes, sha256Hex);
+            var entry = new PdfEntry(bytes, sha256Hex);
+            await _cache.SetStringAsync($"verify:pdf:{koreId}", JsonSerializer.Serialize(entry), PdfTtl);
         }
 
-        public (byte[]? bytes, string? sha256Hex) GetPdf(string koreId)
+        public async Task<(byte[]? bytes, string? sha256Hex)> GetPdfAsync(string koreId)
         {
-            return _pdfByKoreId.TryGetValue(koreId, out var t) ? (t.bytes, t.sha) : (null, null);
+            var raw = await _cache.GetStringAsync($"verify:pdf:{koreId}");
+            if (raw == null) return (null, null);
+            var entry = JsonSerializer.Deserialize<PdfEntry>(raw)!;
+            return (entry.Bytes, entry.Sha);
         }
     }
 }

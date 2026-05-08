@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,6 +19,8 @@ using LICK.Module.Services;
 using Stablecoin.Module.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Caching.Distributed;
+using System.Text.Json;
 using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
@@ -37,7 +39,17 @@ namespace KoreNet.API.Handlers
         private readonly KoreNet.API.Services.IProductionBlockchainService _blockchainService;
         private readonly IConfiguration _configuration;
         private readonly IServiceProvider _serviceProvider;
-        private readonly Dictionary<string, TransferStatus> _transferStatuses;
+        private readonly IDistributedCache _cache;
+        private static readonly DistributedCacheEntryOptions StatusTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) };
+        private static string StatusKey(string id) => $"tx:status:{id}";
+        private async Task<TransferStatus> GetStatusAsync(string id)
+        {
+            var raw = await _cache.GetStringAsync(StatusKey(id));
+            return raw != null ? JsonSerializer.Deserialize<TransferStatus>(raw) : null;
+        }
+        private async Task SaveStatusAsync(TransferStatus s)
+            => await _cache.SetStringAsync(StatusKey(s.TransferId), JsonSerializer.Serialize(s), StatusTtl);
         private readonly IWiseBusinessService _wiseBusinessService;
         private readonly global::Common.Fabric.Services.IPolicyEngineService _policyEngine;
         private readonly global::Common.Fabric.Services.IEscrowEngineService _escrowEngine;
@@ -84,7 +96,8 @@ namespace KoreNet.API.Handlers
                     ISABankRegistry saBankRegistry,
                     IUnusualActivityMonitorService unusualActivityMonitor,
                     IEnhancedDueDiligenceService eddService,
-                    ISarbReportingTriggerService sarbReportingTrigger)
+                    ISarbReportingTriggerService sarbReportingTrigger,
+                    IDistributedCache cache)
                 {
                     _vaultHandler = vaultHandler;
             _liquidityService = liquidityService;
@@ -95,7 +108,6 @@ namespace KoreNet.API.Handlers
             _blockchainService = blockchainService;
             _configuration = configuration;
             _serviceProvider = serviceProvider;
-            _transferStatuses = new Dictionary<string, TransferStatus>();
             _wiseBusinessService = wiseBusinessService;
             _koreIdService = koreIdService;
             _policyEngine = policyEngine;
@@ -114,6 +126,7 @@ namespace KoreNet.API.Handlers
                     _unusualActivityMonitor = unusualActivityMonitor;
                     _eddService = eddService;
                     _sarbReportingTrigger = sarbReportingTrigger;
+                    _cache = cache;
                 }
 
         public async Task<TransferResult> ProcessVaultTransferAsync(string fromVaultId, string toVaultId, double amount, string[] signers)
@@ -143,12 +156,7 @@ namespace KoreNet.API.Handlers
 
             try
             {
-                _transferStatuses[transferId] = new TransferStatus
-                {
-                    TransferId = transferId,
-                    Status = "Processing",
-                    CreatedAt = DateTime.UtcNow
-                };
+                await SaveStatusAsync(new TransferStatus { TransferId = transferId, Status = "Processing", CreatedAt = DateTime.UtcNow });
 
                 var unusualActivityRequest = new global::Common.Fabric.Compliance.UnusualActivityRequest
                 {
@@ -165,8 +173,8 @@ namespace KoreNet.API.Handlers
 
                 if (monitoringResult.UnusualActivityDetected && monitoringResult.RiskLevel == "CRITICAL")
                 {
-                    _transferStatuses[transferId].Status = "Held";
-                    _transferStatuses[transferId].Error = "Transaction held for compliance review - unusual activity detected";
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Held"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = "Transaction held for compliance review - unusual activity detected"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
                     await _auditTrail.LogAsync("VaultTransferHeld", new
                     {
                         transferId,
@@ -200,7 +208,7 @@ namespace KoreNet.API.Handlers
 
                 if (eddResult.EDDRequired && eddResult.Level == global::Common.Fabric.Compliance.EDDLevel.CRITICAL)
                 {
-                    _transferStatuses[transferId].Status = "EDD_Review";
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "EDD_Review"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
                     await _auditTrail.LogAsync("VaultTransferEDDHold", new
                     {
                         transferId,
@@ -231,16 +239,16 @@ namespace KoreNet.API.Handlers
                 var isValidSig = await _vaultHandler.ValidateMultiSignatureAsync(fromVaultId, signers, 2);
                 if (!isValidSig)
                 {
-                    _transferStatuses[transferId].Status = "Failed";
-                    _transferStatuses[transferId].Error = "Invalid signatures";
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = "Invalid signatures"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
                     return new TransferResult { Success = false, Error = "Invalid signatures", TransferId = transferId };
                 }
 
                 var sourceBalance = await _vaultHandler.GetBalanceAsync(fromVaultId);
                 if (BalanceTypeConverter.IsBalanceLessThanAmount(sourceBalance, amount))
                 {
-                    _transferStatuses[transferId].Status = "Failed";
-                    _transferStatuses[transferId].Error = "Insufficient balance";
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = "Insufficient balance"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
                     return new TransferResult { Success = false, Error = "Insufficient balance", TransferId = transferId };
                 }
 
@@ -263,8 +271,8 @@ namespace KoreNet.API.Handlers
                     sarbReportingTriggered = sarbResult.ReportingTriggered
                 });
 
-                _transferStatuses[transferId].Status = "Completed";
-                _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
+                { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
 
                 return new TransferResult { Success = true, TransferId = transferId };
             }
@@ -487,12 +495,7 @@ namespace KoreNet.API.Handlers
 
                     var blockchainTxId = await GenerateActualTronTransactionAsync(toAddress, amount, currency);
 
-                    _transferStatuses[transferId] = new TransferStatus
-                    {
-                        TransferId = transferId,
-                        Status = "Completed",
-                        CreatedAt = DateTime.UtcNow
-                    };
+                    await SaveStatusAsync(new TransferStatus { TransferId = transferId, Status = "Completed", CreatedAt = DateTime.UtcNow });
 
                     return new TransferResult
                     {
@@ -503,33 +506,28 @@ namespace KoreNet.API.Handlers
                     };
                 }
 
-                _transferStatuses[transferId] = new TransferStatus
-                {
-                    TransferId = transferId,
-                    Status = "Processing",
-                    CreatedAt = DateTime.UtcNow
-                };
+                await SaveStatusAsync(new TransferStatus { TransferId = transferId, Status = "Processing", CreatedAt = DateTime.UtcNow });
 
                 var isValidSig = await _vaultHandler.ValidateMultiSignatureAsync(fromVaultId, signers, 2);
                 if (!isValidSig)
                 {
-                    _transferStatuses[transferId].Status = "Failed";
-                    _transferStatuses[transferId].Error = "Invalid signatures";
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = "Invalid signatures"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
                     return new TransferResult { Success = false, Error = "Invalid signatures", TransferId = transferId };
                 }
 
                 if (!IsValidCryptoAddress(toAddress, currency))
                 {
-                    _transferStatuses[transferId].Status = "Failed";
-                    _transferStatuses[transferId].Error = "Invalid crypto address";
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = "Invalid crypto address"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
                     return new TransferResult { Success = false, Error = "Invalid crypto address", TransferId = transferId };
                 }
 
                 var balance = await _vaultHandler.GetBalanceAsync(fromVaultId);
                 if (balance < amount)
                 {
-                    _transferStatuses[transferId].Status = "Failed";
-                    _transferStatuses[transferId].Error = "Insufficient balance";
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = "Insufficient balance"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
                     return new TransferResult { Success = false, Error = "Insufficient balance", TransferId = transferId };
                 }
 
@@ -547,8 +545,8 @@ namespace KoreNet.API.Handlers
                         confirmedTxId = btcResult.TransactionId;
                     else
                     {
-                        _transferStatuses[transferId].Status = "Failed";
-                        _transferStatuses[transferId].Error = btcResult.Error ?? "Bitcoin transfer failed";
+                        { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                        { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = btcResult.Error ?? "Bitcoin transfer failed"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
                         await _auditTrail.LogAsync("CryptoTransferBlockchainFailed", new { transferId, fromVaultId, toAddress, amount, currency, error = btcResult.Error });
                         return new TransferResult { Success = false, Error = btcResult.Error ?? "Bitcoin transfer failed", TransferId = transferId };
                     }
@@ -560,8 +558,8 @@ namespace KoreNet.API.Handlers
                         confirmedTxId = ethResult.TransactionHash;
                     else
                     {
-                        _transferStatuses[transferId].Status = "Failed";
-                        _transferStatuses[transferId].Error = ethResult.Error ?? "Ethereum transfer failed";
+                        { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                        { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = ethResult.Error ?? "Ethereum transfer failed"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
                         await _auditTrail.LogAsync("CryptoTransferBlockchainFailed", new { transferId, fromVaultId, toAddress, amount, currency, error = ethResult.Error });
                         return new TransferResult { Success = false, Error = ethResult.Error ?? "Ethereum transfer failed", TransferId = transferId };
                     }
@@ -569,8 +567,8 @@ namespace KoreNet.API.Handlers
 
                 if (string.IsNullOrEmpty(confirmedTxId))
                 {
-                    _transferStatuses[transferId].Status = "Failed";
-                    _transferStatuses[transferId].Error = "No blockchain transaction ID received - transfer not confirmed";
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = "No blockchain transaction ID received - transfer not confirmed"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
                     await _auditTrail.LogAsync("CryptoTransferStuck", new { transferId, fromVaultId, toAddress, amount, currency, message = "Transfer initiated but no blockchain confirmation" });
                     return new TransferResult { Success = false, Error = "Transfer not confirmed on blockchain", TransferId = transferId };
                 }
@@ -589,8 +587,8 @@ namespace KoreNet.API.Handlers
                     timestamp = DateTime.UtcNow
                 });
 
-                _transferStatuses[transferId].Status = "Completed";
-                _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
+                { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
 
                 return new TransferResult { Success = true, TransferId = transferId, ExternalAddress = toAddress, BlockchainTxId = confirmedTxId };
             }
@@ -636,12 +634,7 @@ namespace KoreNet.API.Handlers
                 return new TransferResult { Success = false, Error = "Invalid destination address", TransferId = transferId };
             }
 
-            _transferStatuses[transferId] = new TransferStatus
-            {
-                TransferId = transferId,
-                Status = "Processing",
-                CreatedAt = DateTime.UtcNow
-            };
+            await SaveStatusAsync(new TransferStatus { TransferId = transferId, Status = "Processing", CreatedAt = DateTime.UtcNow });
 
             await _auditTrail.LogAsync("LiquidityBridgeCryptoTransferInitiated", new
             {
@@ -660,8 +653,8 @@ namespace KoreNet.API.Handlers
 
             if (!result.Success)
             {
-                _transferStatuses[transferId].Status = "Failed";
-                _transferStatuses[transferId].Error = result.Error;
+                { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = result.Error; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
                 await _auditTrail.LogAsync("LiquidityBridgeCryptoTransferFailed", new
                 {
                     transferId,
@@ -676,8 +669,8 @@ namespace KoreNet.API.Handlers
                 return new TransferResult { Success = false, Error = result.Error, TransferId = transferId };
             }
 
-            _transferStatuses[transferId].Status = "Completed";
-            _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
+            { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+            { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
 
             await _auditTrail.LogAsync("LiquidityBridgeCryptoTransferCompleted", new
             {
@@ -722,18 +715,13 @@ namespace KoreNet.API.Handlers
 
             try
             {
-                _transferStatuses[transferId] = new TransferStatus
-                {
-                    TransferId = transferId,
-                    Status = "Processing",
-                    CreatedAt = DateTime.UtcNow
-                };
+                await SaveStatusAsync(new TransferStatus { TransferId = transferId, Status = "Processing", CreatedAt = DateTime.UtcNow });
 
                 var isValidSig = await _vaultHandler.ValidateMultiSignatureAsync(vaultId, signers, 2);
                 if (!isValidSig)
                 {
-                    _transferStatuses[transferId].Status = "Failed";
-                    _transferStatuses[transferId].Error = "Invalid signatures";
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = "Invalid signatures"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
                     return new TransferResult { Success = false, Error = "Invalid signatures", TransferId = transferId };
                 }
 
@@ -757,14 +745,14 @@ namespace KoreNet.API.Handlers
                         timestamp = DateTime.UtcNow
                     });
 
-                    _transferStatuses[transferId].Status = "Completed";
-                    _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
 
                     return new TransferResult { Success = true, TransferId = transferId, ConvertedAmount = convertedAmount };
                 }
 
-                _transferStatuses[transferId].Status = "Failed";
-                _transferStatuses[transferId].Error = "Conversion pair not supported";
+                { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = "Conversion pair not supported"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
                 return new TransferResult { Success = false, Error = "Conversion pair not supported", TransferId = transferId };
             }
             catch (Exception ex)
@@ -779,18 +767,13 @@ namespace KoreNet.API.Handlers
 
             try
             {
-                _transferStatuses[transferId] = new TransferStatus
-                {
-                    TransferId = transferId,
-                    Status = "Processing",
-                    CreatedAt = DateTime.UtcNow
-                };
+                await SaveStatusAsync(new TransferStatus { TransferId = transferId, Status = "Processing", CreatedAt = DateTime.UtcNow });
 
                 var isValidSig = await _vaultHandler.ValidateMultiSignatureAsync(vaultId, signers, 2);
                 if (!isValidSig)
                 {
-                    _transferStatuses[transferId].Status = "Failed";
-                    _transferStatuses[transferId].Error = "Invalid signatures";
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = "Invalid signatures"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
                     return new TransferResult { Success = false, Error = "Invalid signatures", TransferId = transferId };
                 }
 
@@ -807,8 +790,8 @@ namespace KoreNet.API.Handlers
                     timestamp = DateTime.UtcNow
                 });
 
-                _transferStatuses[transferId].Status = "Completed";
-                _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
+                { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
 
                 return new TransferResult { Success = true, TransferId = transferId, ExtractionResult = extractionResult };
             }
@@ -826,7 +809,8 @@ namespace KoreNet.API.Handlers
                 return new TransferStatus { TransferId = transferId ?? "", Status = "Invalid" };
             }
 
-            if (_transferStatuses.TryGetValue(transferId, out var status))
+            var status = await GetStatusAsync(transferId);
+            if (status != null)
             {
                 return status;
             }
@@ -2027,17 +2011,12 @@ namespace KoreNet.API.Handlers
 
             try
             {
-                _transferStatuses[transferId] = new TransferStatus
-                {
-                    TransferId = transferId,
-                    Status = "Processing",
-                    CreatedAt = DateTime.UtcNow
-                };
+                await SaveStatusAsync(new TransferStatus { TransferId = transferId, Status = "Processing", CreatedAt = DateTime.UtcNow });
 
                 if (request.Signers == null || request.Signers.Length < 2)
                 {
-                    _transferStatuses[transferId].Status = "Failed";
-                    _transferStatuses[transferId].Error = "Minimum 2 signatures required for Bitcoin transfers";
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = "Minimum 2 signatures required for Bitcoin transfers"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
                     return new TransferResult
                     {
                         Success = false,
@@ -2052,8 +2031,8 @@ namespace KoreNet.API.Handlers
 
                     if (!hasRequiredSigners)
                     {
-                        _transferStatuses[transferId].Status = "Failed";
-                        _transferStatuses[transferId].Error = "High-value Bitcoin transfers require Bryan and General Benjii signatures";
+                        { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                        { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = "High-value Bitcoin transfers require Bryan and General Benjii signatures"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
                         return new TransferResult
                         {
                             Success = false,
@@ -2066,8 +2045,8 @@ namespace KoreNet.API.Handlers
                 if (!request.ToAddress.Equals("OKX_EXCHANGE_ACCOUNT", StringComparison.OrdinalIgnoreCase) &&
                     !IsValidCryptoAddress(request.ToAddress, "BTC"))
                 {
-                    _transferStatuses[transferId].Status = "Failed";
-                    _transferStatuses[transferId].Error = "Invalid Bitcoin address format";
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = "Invalid Bitcoin address format"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
                     return new TransferResult
                     {
                         Success = false,
@@ -2101,8 +2080,8 @@ namespace KoreNet.API.Handlers
                         timestamp = DateTime.UtcNow
                     });
 
-                    _transferStatuses[transferId].Status = "Completed";
-                    _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
 
                     return new TransferResult
                     {
@@ -2123,8 +2102,8 @@ namespace KoreNet.API.Handlers
 
                 if (!blockchainResult.Success)
                 {
-                    _transferStatuses[transferId].Status = "Failed";
-                    _transferStatuses[transferId].Error = blockchainResult.Error;
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = blockchainResult.Error; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
                     return new TransferResult
                     {
                         Success = false,
@@ -2165,8 +2144,8 @@ namespace KoreNet.API.Handlers
                         timestamp = DateTime.UtcNow
                     });
 
-                    _transferStatuses[transferId].Status = "Completed";
-                    _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
 
                     return new TransferResult
                     {
@@ -2210,8 +2189,8 @@ namespace KoreNet.API.Handlers
                         timestamp = DateTime.UtcNow
                     });
 
-                    _transferStatuses[transferId].Status = "Completed";
-                    _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
 
                     return new TransferResult
                     {
@@ -2256,8 +2235,8 @@ namespace KoreNet.API.Handlers
                         timestamp = DateTime.UtcNow
                     });
 
-                    _transferStatuses[transferId].Status = "Completed";
-                    _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
 
                     return new TransferResult
                     {
@@ -2278,8 +2257,8 @@ namespace KoreNet.API.Handlers
                     toAddress = request.ToAddress
                 });
 
-                _transferStatuses[transferId].Status = "Failed";
-                _transferStatuses[transferId].Error = $"All Bitcoin providers failed. Binance: {binanceResult.Error}, VALR: {valrResult.Error}, OKX: {okxResult.Error}, OVEX: {ovexResult.Error}";
+                { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Failed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = $"All Bitcoin providers failed. Binance: {binanceResult.Error}, VALR: {valrResult.Error}, OKX: {okxResult.Error}, OVEX: {ovexResult.Error}"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
                 return new TransferResult
                 {
                     Success = false,
@@ -2810,7 +2789,7 @@ namespace KoreNet.API.Handlers
                     isDomestic: false
                 );
                 var pdfPath = await _pdfService.GenerateMt103PdfAsync(mt103.Doc, mt103.Reference, utcNow);
-                _pdfService.RegisterGenerated(koreId, pdfPath);
+                await _pdfService.RegisterGeneratedAsync(koreId, pdfPath);
 
                 await _auditTrail.LogAsync("WiseGbpDryRun", new
                 {

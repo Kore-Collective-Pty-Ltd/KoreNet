@@ -14,13 +14,23 @@ public class SentinelPersonaGrpcService : SentinelPersonaService.SentinelPersona
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)
     {
-        var health = await _personaService.GetHealthAsync();
-        
-        return new HealthResponse
+        try
         {
-            IsHealthy = health.IsHealthy,
-            Version = health.Version,
-            Timestamp = health.Timestamp.ToString("o")
-        };
+
+            var health = await _personaService.GetHealthAsync();
+        
+            return new HealthResponse
+            {
+                IsHealthy = health.IsHealthy,
+                Version = health.Version,
+                Timestamp = health.Timestamp.ToString("o")
+            };
+            }
+        catch (RpcException) { throw; }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "GetHealth failed");
+            throw new RpcException(new Status(StatusCode.Internal, $"GetHealth failed: {ex.Message}"));
+        }
     }
 }

@@ -120,6 +120,22 @@ try:
 except Exception as e:
     logger.warning(f"⚠️ Could not load trade finance endpoints: {e}")
 
+try:
+    from quest_sovereign_endpoints import router as quest_sovereign_router
+
+    app.include_router(quest_sovereign_router)
+    logger.info("✅ QUEST & Sovereign infrastructure endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load QUEST sovereign endpoints: {e}")
+
+try:
+    from gbcc_sentinel_endpoints import router as gbcc_sentinel_router
+
+    app.include_router(gbcc_sentinel_router)
+    logger.info("✅ GBCC & Sentinel endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load GBCC & Sentinel endpoints: {e}")
+
 # Security
 security = HTTPBearer()
 

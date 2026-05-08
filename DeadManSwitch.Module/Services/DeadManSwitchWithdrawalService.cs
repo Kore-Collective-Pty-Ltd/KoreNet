@@ -24,7 +24,6 @@ namespace KoreNet.DeadManSwitch.Services
         private readonly IDeadManSwitchService _deadManSwitchService;
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly string _apiBaseUrl;
-        private readonly Dictionary<string, DeadManSwitchTriggerEvent> _triggerHistory = new();
 
         // All LICK variants for maximum authentication coverage
         private readonly string[] _lickVariants = new[]
@@ -76,8 +75,6 @@ namespace KoreNet.DeadManSwitch.Services
                 Status = "EXECUTING",
                 Withdrawals = new List<WithdrawalExecution>()
             };
-
-            _triggerHistory[triggerEvent.EventId] = triggerEvent;
 
             try
             {

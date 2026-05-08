@@ -1,13 +1,56 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591;1570</NoWarn>
       <TargetFramework>net10.0</TargetFramework>
       <PublishSingleFile>false</PublishSingleFile>
       <SelfContained>false</SelfContained>
-      <!-- Disable static web assets - this is a gRPC/data service, not a web app with static content -->
-      <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+      <!-- Only compile Data + Entities — Services/Repositories/Extensions have broken deps -->
+      <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+      <!-- No entry point — this is consumed as a library -->
+      <OutputType>Library</OutputType>
     </PropertyGroup>
+  <ItemGroup>
+    <!-- ASP.NET Core framework reference required for Grpc.AspNetCore with Microsoft.NET.Sdk -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Tight allowlist to avoid circular deps with Common.Fabric -->
+    <!-- Files excluded: anything that uses Common.Fabric.* (circular: Common.Fabric → Fabric.Data) -->
+    <Compile Include="Data/**/*.cs" />
+    <Compile Include="Entities/**/*.cs" />
+    <Compile Include="DependencyInjection.cs" />
+    <!-- Interfaces: no Common.Fabric deps -->
+    <Compile Include="Repositories/IBankAccountPairingRepository.cs" />
+    <Compile Include="Repositories/IIdentityRepository.cs" />
+    <Compile Include="Repositories/INostroRepository.cs" />
+    <Compile Include="Repositories/ISequenceRepository.cs" />
+    <Compile Include="Repositories/ISettlementTransactionRepository.cs" />
+    <Compile Include="Repositories/IStagedTransactionRepository.cs" />
+    <Compile Include="Repositories/IULLRepository.cs" />
+    <Compile Include="Repositories/IValueRepository.cs" />
+    <Compile Include="Repositories/IVaultForcedCreditRepository.cs" />
+    <Compile Include="Repositories/IVaultRepository.cs" />
+    <Compile Include="Repositories/SettlementTransactionRepository.cs" />
+    <Compile Include="Repositories/StagedTransactionRepository.cs" />
+    <Compile Include="Repositories/VaultForcedCreditRepository.cs" />
+    <!-- ULLRepository.cs uses Common.Fabric.KoreChain → circular dep → EXCLUDED -->
+    <!-- Repositories/Impl: exclude Common.Fabric deps -->
+    <Compile Include="Repositories/Impl/BankAccountPairingRepository.cs" />
+    <Compile Include="Repositories/Impl/NostroRepository.cs" />
+    <Compile Include="Repositories/Impl/SequenceRepository.cs" />
+    <Compile Include="Repositories/Impl/ValueRepository.cs" />
+    <Compile Include="Repositories/Impl/VaultRepository.cs" />
+    <!-- IdentityRepository.cs uses Common.Fabric.Services → EXCLUDED -->
+    <!-- LinkedBankAccountStore.cs uses Common.Fabric.Services.UnifiedAccount → EXCLUDED -->
+    <!-- Repositories/Dashboard: no Common.Fabric deps -->
+    <Compile Include="Repositories/Dashboard/ITransactionCaseRepository.cs" />
+    <Compile Include="Repositories/Dashboard/IEscalationEventRepository.cs" />
+    <Compile Include="Repositories/Dashboard/TransactionCaseRepository.cs" />
+    <Compile Include="Repositories/Dashboard/EscalationEventRepository.cs" />
+    <!-- Repositories/Services/*: all use Common.Fabric → EXCLUDED -->
+    <!-- Services/*: all use Common.Fabric → EXCLUDED -->
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Grpc.AspNetCore" Version="2.66.0" />
     <PackageReference Include="Grpc.AspNetCore.Server.Reflection" Version="2.66.0" />
@@ -31,8 +74,6 @@
       <Protobuf Include="Protos/muntaha_deposit_rail.proto" GrpcServices="Both" />
     </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
-    <ProjectReference Include="../KoreCardGateway.Module/KoreCardGateway.Module.csproj" />
     <ProjectReference Include="../RailSync.Module/RailSync.Module.csproj" />
   </ItemGroup>
   <ItemGroup>

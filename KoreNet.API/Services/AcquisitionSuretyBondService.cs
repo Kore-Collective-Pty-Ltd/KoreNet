@@ -4,6 +4,7 @@ using global::Common.Fabric.Audit;
 using global::Common.Fabric.Compliance;
 using global::Common.Fabric.Security;
 using global::Common.Fabric.Models;
+using Microsoft.Extensions.Caching.Distributed;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -46,9 +47,9 @@ namespace KoreNet.API.Services
         private readonly ILogger<AcquisitionSuretyBondService> _logger;
         private readonly IConfiguration _configuration;
         private readonly HttpClient _httpClient;
-
-        private static readonly Dictionary<string, AcquisitionSuretyBond> _bonds = new();
-        private static readonly Dictionary<string, BondClaim> _claims = new();
+        private readonly IDistributedCache _cache;
+        private static readonly DistributedCacheEntryOptions BondTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(3650) };
 
         public AcquisitionSuretyBondService(
             ILloydsInsuranceService lloydsInsuranceService,
@@ -60,7 +61,8 @@ namespace KoreNet.API.Services
             IKoreIdService koreIdService,
             ILogger<AcquisitionSuretyBondService> logger,
             IConfiguration configuration,
-            IHttpClientFactory httpClientFactory)
+            IHttpClientFactory httpClientFactory,
+            IDistributedCache cache)
         {
             _lloydsInsuranceService = lloydsInsuranceService;
             _binanceRegistryService = binanceRegistryService;
@@ -72,6 +74,7 @@ namespace KoreNet.API.Services
             _logger = logger;
             _configuration = configuration;
             _httpClient = httpClientFactory.CreateClient();
+            _cache = cache;
         }
 
         public async Task<AcquisitionBondCreationResult> CreateAcquisitionSuretyBondAsync(AcquisitionSuretyBondRequest request)
@@ -240,7 +243,9 @@ namespace KoreNet.API.Services
                     Claims = new List<BondClaim>()
                 };
 
-                _bonds[bondId] = bond;
+                // Save bond to distributed cache
+                await SaveBondAsync(bond);
+                await AddBondToIndexAsync(bondId);
 
                 if (request.EnableCosmosDbMirroring)
                 {
@@ -300,7 +305,8 @@ namespace KoreNet.API.Services
             {
                 _logger.LogInformation("Processing bond claim for {BondId} by {AttorneyEmail}", request.BondId, request.AttorneyEmail);
 
-                if (!_bonds.TryGetValue(request.BondId, out var bond))
+                var bond = await GetBondAsync(request.BondId);
+                if (bond == null)
                 {
                     return new BondClaimResult
                     {
@@ -388,7 +394,7 @@ namespace KoreNet.API.Services
                     ValidatedAt = DateTime.UtcNow
                 };
 
-                _claims[claimId] = claim;
+                await SaveClaimAsync(claim);
                 bond.Claims.Add(claim);
 
                 var lloydsClaimReference = await SubmitToLloydsAsync(claim, bond);
@@ -400,6 +406,8 @@ namespace KoreNet.API.Services
                     claim.PayoutExecutedAt = DateTime.UtcNow;
                     claim.ClaimStatus = "payout_executed";
                     bond.Status = "claimed";
+                    await SaveClaimAsync(claim);
+                    await SaveBondAsync(bond);
                 }
 
                 await SyncToCosmosDbAsync(request.BondId);
@@ -440,14 +448,15 @@ namespace KoreNet.API.Services
 
         public async Task<AcquisitionSuretyBond?> GetBondStatusAsync(string bondId)
         {
-            return _bonds.TryGetValue(bondId, out var bond) ? bond : null;
+            return await GetBondAsync(bondId);
         }
 
         public async Task<bool> ValidateAttorneyAccessAsync(string bondId, string attorneyEmail, string lickSignature)
         {
             try
             {
-                if (!_bonds.TryGetValue(bondId, out var bond))
+                var bond = await GetBondAsync(bondId);
+                if (bond == null)
                 {
                     return false;
                 }
@@ -477,7 +486,8 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (!_claims.TryGetValue(claimId, out var claim))
+                var claim = await GetClaimAsync(claimId);
+                if (claim == null)
                 {
                     return false;
                 }
@@ -490,6 +500,8 @@ namespace KoreNet.API.Services
                 claim.PayoutTransactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
                 claim.PayoutExecutedAt = DateTime.UtcNow;
                 claim.ClaimStatus = "payout_executed";
+
+                await SaveClaimAsync(claim);
 
                 await _auditTrail.LogAsync("lloyds_payout_executed", new
                 {
@@ -512,7 +524,8 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (!_bonds.TryGetValue(bondId, out var bond))
+                var bond = await GetBondAsync(bondId);
+                if (bond == null)
                 {
                     return false;
                 }
@@ -525,6 +538,7 @@ namespace KoreNet.API.Services
                 {
                     bond.CosmosDbConfig.LastSyncAt = DateTime.UtcNow;
                     bond.CosmosDbConfig.SyncStatus = "synced";
+                    await SaveBondAsync(bond);
                 }
 
                 return true;
@@ -540,7 +554,8 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (!_bonds.TryGetValue(bondId, out var bond))
+                var bond = await GetBondAsync(bondId);
+                if (bond == null)
                 {
                     return false;
                 }
@@ -565,6 +580,7 @@ namespace KoreNet.API.Services
                         Status = "completed"
                     };
                     bond.LedgerSync.Entries.Add(entry);
+                    await SaveBondAsync(bond);
                 }
 
                 return true;
@@ -580,7 +596,8 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (!_bonds.TryGetValue(bondId, out var bond))
+                var bond = await GetBondAsync(bondId);
+                if (bond == null)
                 {
                     return false;
                 }
@@ -854,8 +871,8 @@ namespace KoreNet.API.Services
 
         public async Task<List<AcquisitionSuretyBond>> SearchBondsAsync(string? bondId, string? beneficiaryName, string? status)
         {
-            
-            var results = _bonds.Values.AsEnumerable();
+            var allBonds = await GetAllBondsAsync();
+            var results = allBonds.AsEnumerable();
             
             if (!string.IsNullOrEmpty(bondId))
             {
@@ -880,7 +897,8 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (!_bonds.TryGetValue(request.BondId, out var bond))
+                var bond = await GetBondAsync(request.BondId);
+                if (bond == null)
                 {
                     return new BondCessionResult { Success = false, Error = "Bond not found" };
                 }
@@ -897,6 +915,7 @@ namespace KoreNet.API.Services
 
                 var cessionId = _koreIdService.GenerateKoreId(KoreIdType.Standard);
                 bond.BeneficiaryName = request.ToBeneficiary;
+                await SaveBondAsync(bond);
                 
                 await _auditTrail.LogAsync("bond_ceded", new
                 {
@@ -928,7 +947,8 @@ namespace KoreNet.API.Services
             var transactionRef = $"TXREF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                if (!_bonds.TryGetValue(request.BondId, out var bond))
+                var bond = await GetBondAsync(request.BondId);
+                if (bond == null)
                 {
                     return new BondDrawdownResult { Success = false, Error = "Bond not found" };
                 }
@@ -974,7 +994,8 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (!_bonds.TryGetValue(request.BondId, out var bond))
+                var bond = await GetBondAsync(request.BondId);
+                if (bond == null)
                 {
                     return new BondCallResult { Success = false, Error = "Bond not found" };
                 }
@@ -1025,7 +1046,8 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (!_bonds.TryGetValue(request.BondId, out var bond))
+                var bond = await GetBondAsync(request.BondId);
+                if (bond == null)
                 {
                     return new BondReturnResult { Success = false, Error = "Bond not found" };
                 }
@@ -1037,6 +1059,7 @@ namespace KoreNet.API.Services
 
                 var returnId = _koreIdService.GenerateKoreId(KoreIdType.Standard);
                 bond.Status = "returned";
+                await SaveBondAsync(bond);
 
                 await _auditTrail.LogAsync("bond_returned", new
                 {
@@ -1067,13 +1090,15 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (!_bonds.TryGetValue(request.BondId, out var bond))
+                var bond = await GetBondAsync(request.BondId);
+                if (bond == null)
                 {
                     return new BondCancellationResult { Success = false, Error = "Bond not found" };
                 }
 
                 var cancellationId = _koreIdService.GenerateKoreId(KoreIdType.Standard);
                 bond.Status = "cancelled";
+                await SaveBondAsync(bond);
 
                 await _auditTrail.LogAsync("bond_cancelled", new
                 {
@@ -1103,7 +1128,8 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (!_bonds.TryGetValue(bondId, out var bond))
+                var bond = await GetBondAsync(bondId);
+                if (bond == null)
                 {
                     return new BondVerificationResult { Success = false, Error = "Bond not found", IsValid = false };
                 }
@@ -1156,7 +1182,8 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (!_bonds.TryGetValue(request.BondId, out var bond))
+                var bond = await GetBondAsync(request.BondId);
+                if (bond == null)
                 {
                     return new BondTokenizationResult { Success = false, Error = "Bond not found" };
                 }
@@ -1190,7 +1217,8 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (!_bonds.TryGetValue(request.BondId, out var bond))
+                var bond = await GetBondAsync(request.BondId);
+                if (bond == null)
                 {
                     return new BondTokenTradeResult { Success = false, Error = "Bond not found" };
                 }
@@ -1222,7 +1250,8 @@ namespace KoreNet.API.Services
             var transactionRef = $"TXREF-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
-                if (!_bonds.TryGetValue(request.BondId, out var bond))
+                var bond = await GetBondAsync(request.BondId);
+                if (bond == null)
                 {
                     return new BondTokenCashOutResult { Success = false, Error = "Bond not found" };
                 }
@@ -1274,6 +1303,65 @@ namespace KoreNet.API.Services
         private async Task<bool> ValidateLickSignatureAsync(string signature, string bondId)
         {
             return !string.IsNullOrEmpty(signature);
+        }
+
+        // --- Cache helpers ---
+
+        private async Task<AcquisitionSuretyBond?> GetBondAsync(string bondId)
+        {
+            var json = await _cache.GetStringAsync($"bond:{bondId}");
+            if (string.IsNullOrEmpty(json)) return null;
+            return JsonSerializer.Deserialize<AcquisitionSuretyBond>(json);
+        }
+
+        private async Task SaveBondAsync(AcquisitionSuretyBond bond)
+        {
+            await _cache.SetStringAsync(
+                $"bond:{bond.BondId}",
+                JsonSerializer.Serialize(bond),
+                BondTtl);
+        }
+
+        private async Task AddBondToIndexAsync(string bondId)
+        {
+            var indexJson = await _cache.GetStringAsync("bonds:index");
+            var ids = string.IsNullOrEmpty(indexJson)
+                ? new List<string>()
+                : JsonSerializer.Deserialize<List<string>>(indexJson) ?? new List<string>();
+            if (!ids.Contains(bondId))
+            {
+                ids.Add(bondId);
+                await _cache.SetStringAsync("bonds:index", JsonSerializer.Serialize(ids), BondTtl);
+            }
+        }
+
+        private async Task<List<AcquisitionSuretyBond>> GetAllBondsAsync()
+        {
+            var indexJson = await _cache.GetStringAsync("bonds:index");
+            if (string.IsNullOrEmpty(indexJson)) return new List<AcquisitionSuretyBond>();
+            var ids = JsonSerializer.Deserialize<List<string>>(indexJson) ?? new List<string>();
+            var bonds = new List<AcquisitionSuretyBond>();
+            foreach (var id in ids)
+            {
+                var b = await GetBondAsync(id);
+                if (b != null) bonds.Add(b);
+            }
+            return bonds;
+        }
+
+        private async Task<BondClaim?> GetClaimAsync(string claimId)
+        {
+            var json = await _cache.GetStringAsync($"bondclaim:{claimId}");
+            if (string.IsNullOrEmpty(json)) return null;
+            return JsonSerializer.Deserialize<BondClaim>(json);
+        }
+
+        private async Task SaveClaimAsync(BondClaim claim)
+        {
+            await _cache.SetStringAsync(
+                $"bondclaim:{claim.ClaimId}",
+                JsonSerializer.Serialize(claim),
+                BondTtl);
         }
     }
 }

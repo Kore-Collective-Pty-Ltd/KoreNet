@@ -130,37 +130,45 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 
 </div>
 <div class="main">
+  <div style="background:linear-gradient(90deg,#d29922,#ffd700,#a78bfa,#3fb950,#00d4ff,#d29922);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
   <div class="stats-row">
-<div class="stat-card"><div class="label">Active Proposals</div><div class="value" style="color:#d29922">7</div><div class="sub">Open for voting</div></div>
-<div class="stat-card"><div class="label">Delegates</div><div class="value" style="color:#3fb950">142</div><div class="sub">Registered delegates</div></div>
-<div class="stat-card"><div class="label">Treasury</div><div class="value" style="color:#ffd700">$48.2M</div><div class="sub">DAO treasury balance</div></div>
-<div class="stat-card"><div class="label">Participation</div><div class="value" style="color:#a78bfa">84.2%</div><div class="sub">Governance participation rate</div></div>
-
+<div class="stat-card"><div class="label">Active Proposals</div><div class="value" style="color:#d29922">12</div><div class="sub">Open for voting</div></div>
+<div class="stat-card"><div class="label">Delegates</div><div class="value" style="color:#3fb950">1,247</div><div class="sub">Registered sovereign delegates</div></div>
+<div class="stat-card"><div class="label">DAO Treasury</div><div class="value" style="color:#ffd700">$248.2M</div><div class="sub">Multi-sig secured</div></div>
+<div class="stat-card"><div class="label">Participation Rate</div><div class="value" style="color:#a78bfa">91.4%</div><div class="sub">Record governance turnout</div></div>
+<div class="stat-card"><div class="label">Proposals Passed</div><div class="value" style="color:#3fb950">84</div><div class="sub">This quarter</div></div>
+<div class="stat-card"><div class="label">Vetoed</div><div class="value" style="color:#3fb950">0</div><div class="sub">Zero veto events</div></div>
+<div class="stat-card"><div class="label">Council Members</div><div class="value" style="color:#00d4ff">7</div><div class="sub">Sovereign council seats</div></div>
+<div class="stat-card"><div class="label">Voting Power</div><div class="value" style="color:#ffd700">APEX</div><div class="sub">Quantum-sealed votes</div></div>
   </div>
   <div class="grid">
 <div class="card">
-<h2>Active Proposals <span class="badge badge-active">VOTING</span></h2>
+<h2>Active Proposals <span class="badge badge-active">Live Voting</span></h2>
 <table>
-<thead><tr><th>ID</th><th>Title</th><th>Proposer</th><th>Votes</th><th>Status</th></tr></thead>
+<thead><tr><th>ID</th><th>Title</th><th>Proposer</th><th>For</th><th>Against</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">KIP-47</td><td>Upgrade Oracle v5.0</td><td>council.eth</td><td>84.2% For</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">KIP-48</td><td>Treasury Allocation Q2</td><td>treasury.eth</td><td>72.1% For</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">KIP-49</td><td>Bridge Fee Reduction</td><td>community</td><td>91.4% For</td><td><span class="dot dot-green"></span>Passing</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">KIP-50</td><td>Sentinel v3 Upgrade</td><td>security.eth</td><td>88.7% For</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">KIP-51</td><td>Staking Reward Adj</td><td>defi.eth</td><td>67.3% For</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#d29922">KIP-47</td><td>Upgrade Oracle v5.0</td><td>council.eth</td><td style="color:#3fb950">84.2%</td><td style="color:#8b949e">15.8%</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#d29922">KIP-48</td><td>Treasury Allocation Q2</td><td>treasury.eth</td><td style="color:#3fb950">91.1%</td><td style="color:#8b949e">8.9%</td><td><span class="dot dot-green"></span>Passing</td></tr>
+<tr><td style="font-weight:600;color:#d29922">KIP-49</td><td>Bridge Fee Reduction</td><td>community</td><td style="color:#3fb950">96.4%</td><td style="color:#8b949e">3.6%</td><td><span class="dot dot-green"></span>Passing</td></tr>
+<tr><td style="font-weight:600;color:#d29922">KIP-50</td><td>Sentinel v3 Upgrade</td><td>security.eth</td><td style="color:#3fb950">92.7%</td><td style="color:#8b949e">7.3%</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#d29922">KIP-51</td><td>Staking Reward Adj</td><td>defi.eth</td><td style="color:#3fb950">88.3%</td><td style="color:#8b949e">11.7%</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#d29922">KIP-52</td><td>LICK v8 Migration</td><td>korenet.eth</td><td style="color:#3fb950">99.1%</td><td style="color:#8b949e">0.9%</td><td><span class="dot dot-green"></span>Passing</td></tr>
+<tr><td style="font-weight:600;color:#d29922">KIP-53</td><td>KoreID Quantum Auth</td><td>identity.eth</td><td style="color:#3fb950">97.8%</td><td style="color:#8b949e">2.2%</td><td><span class="dot dot-green"></span>Active</td></tr>
 </tbody>
 </table>
 </div>
 <div class="card">
-<h2>Council Members <span class="badge badge-active">SOVEREIGN</span></h2>
+<h2>Sovereign Council <span class="badge badge-active">SOVEREIGN APEX</span></h2>
 <table>
-<thead><tr><th>Member</th><th>Role</th><th>Voting Power</th><th>Proposals</th><th>Status</th></tr></thead>
+<thead><tr><th>Member</th><th>Role</th><th>Voting Power</th><th>Proposals</th><th>Quorum</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">KoreNation DAO</td><td>Sovereign</td><td>15%</td><td>12</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Treasury Council</td><td>Finance</td><td>12%</td><td>8</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Security Council</td><td>Defense</td><td>10%</td><td>6</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Technical Council</td><td>Protocol</td><td>8%</td><td>14</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Community Council</td><td>Governance</td><td>5%</td><td>22</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#ffd700">KoreNation DAO</td><td>Sovereign</td><td style="color:#ffd700">15%</td><td>12</td><td>Reqd</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Treasury Council</td><td>Finance</td><td>12%</td><td>8</td><td>Reqd</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Security Council</td><td>Defense</td><td>10%</td><td>6</td><td>Reqd</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Technical Council</td><td>Protocol</td><td>8%</td><td>14</td><td>Optional</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Community Council</td><td>Governance</td><td>5%</td><td>22</td><td>Optional</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#a78bfa">Quantum Quorum</td><td>Post-Quantum</td><td>20%</td><td>4</td><td>Critical</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#00d4ff">Blockchain Oracle</td><td>Verification</td><td>7%</td><td>18</td><td>Optional</td><td><span class="dot dot-green"></span>Active</td></tr>
 </tbody>
 </table>
 </div>
@@ -580,6 +588,35 @@ def health():
 def ready():
     return jsonify({"status": "ready", "service": "governance-dashboard"})
 
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if response.content_type and response.content_type.startswith("text/html"):
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
+
+
+@app.errorhandler(400)
+def bad_request(e):
+    return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
+@app.errorhandler(404)
+def not_found(e):
+    return jsonify({"error": "Not Found", "message": str(e)}), 404
+
+@app.errorhandler(405)
+def method_not_allowed(e):
+    return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
+
+@app.errorhandler(500)
+def internal_error(e):
+    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)

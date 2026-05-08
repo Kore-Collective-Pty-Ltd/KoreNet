@@ -382,7 +382,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
     private async Task<string> ExecuteGenericTransactionAsync(string currency, string toAddress, decimal amount)
     {
         _logger.LogError("Generic currency {Currency} not supported for real blockchain transactions", currency);
-        _logger.LogWarning("Unsupported currency {Currency} - routing to universal handler", currency); return await HandleUniversalCurrencyAsync(currency, amount, address, cancellationToken);
+        throw new NotSupportedException($"Currency {currency} is not supported for blockchain transactions");
     }
 
     private string GenerateSecureHash(string input)
@@ -398,7 +398,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
         var status = isTestnet ? "testnet_confirmed" : "confirmed";
 
         _logger.LogWarning("Service integration pending; returning default.");
-        return new BlockchainTransactionStatus { Success = true };
+        return new BlockchainTransactionStatus { TransactionHash = transactionHash, Status = status };
     }
 
     public async Task<string> DeliverCoinsViaValidators(string transferId, decimal amount, string currency, string targetAddress)
@@ -436,7 +436,7 @@ public class BlockchainTransactionService : IBlockchainTransactionService
             "USDT" or "USDC" => await ExecuteEthereumTransactionAsync(targetAddress, amount, currency),
             "BNB" => await ExecuteBscTransactionAsync(targetAddress, amount),
             "TRC20" => await ExecuteTronTransactionAsync(targetAddress, amount),
-            _ => _logger.LogWarning("Unsupported currency {Currency} - routing to universal handler", currency); return await HandleUniversalCurrencyAsync(currency, amount, address, cancellationToken)
+            _ => throw new NotSupportedException($"Unsupported currency: {currency}")
         };
         
         _logger.LogInformation("REAL validator transaction completed: {Hash} for {Amount} {Currency}", transactionHash, amount, currency);

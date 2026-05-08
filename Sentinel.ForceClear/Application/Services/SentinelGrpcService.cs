@@ -81,10 +81,11 @@ public class SentinelForceClearGrpcService : SentinelForceClearService.SentinelF
 
             return response;
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC Evaluate");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -114,10 +115,11 @@ public class SentinelForceClearGrpcService : SentinelForceClearService.SentinelF
                 ErrorMessage = result.ErrorMessage ?? string.Empty
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC AppendEvidence");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -155,10 +157,11 @@ public class SentinelForceClearGrpcService : SentinelForceClearService.SentinelF
 
             return response;
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC PackageEvidence");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -219,10 +222,11 @@ public class SentinelForceClearGrpcService : SentinelForceClearService.SentinelF
 
             return response;
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC DispatchClearance");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -279,10 +283,11 @@ public class SentinelForceClearGrpcService : SentinelForceClearService.SentinelF
 
             return response;
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC GetDecision");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -319,10 +324,11 @@ public class SentinelForceClearGrpcService : SentinelForceClearService.SentinelF
                 PeriodEnd = Timestamp.FromDateTime(merkleRoot.PeriodEnd)
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC GetMerkleRoot");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 }

@@ -1,9 +1,10 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
@@ -14,22 +15,29 @@ namespace KoreNet.API.Services
     {
         private readonly ILogger<LiquidityPoolRegistry> _logger;
         private readonly IServiceScopeFactory _scopeFactory;
-        private readonly ConcurrentDictionary<string, LiquidityPoolInfo> _pools;
-        private readonly ConcurrentDictionary<string, List<CreditAllocationRecord>> _allocations;
+        private readonly IDistributedCache _cache;
+
+        private static readonly DistributedCacheEntryOptions PoolTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(365) };
+
+        private static string PoolKey(string poolId) => $"liquidity:pool:{poolId}";
+        private static string AllocKey(string poolId) => $"liquidity:allocs:{poolId}";
+        private const string AllPoolIdsKey = "liquidity:pool:index";
 
         public LiquidityPoolRegistry(
             ILogger<LiquidityPoolRegistry> logger,
-            IServiceScopeFactory scopeFactory)
+            IServiceScopeFactory scopeFactory,
+            IDistributedCache cache)
         {
             _logger = logger;
             _scopeFactory = scopeFactory;
-            _pools = new ConcurrentDictionary<string, LiquidityPoolInfo>();
-            _allocations = new ConcurrentDictionary<string, List<CreditAllocationRecord>>();
+            _cache = cache;
 
-            InitializeDefaultPools();
+            // Fire-and-forget initialization (only sets keys that don't already exist)
+            _ = InitializeDefaultPoolsAsync();
         }
 
-        private void InitializeDefaultPools()
+        private async Task InitializeDefaultPoolsAsync()
         {
             var defaultPools = new List<LiquidityPoolInfo>
             {
@@ -1824,37 +1832,81 @@ namespace KoreNet.API.Services
 
             foreach (var pool in defaultPools)
             {
-                _pools.TryAdd(pool.PoolId, pool);
-                _allocations.TryAdd(pool.PoolId, new List<CreditAllocationRecord>());
+                // Only initialise if key doesn't exist yet (avoids overwriting live capacity data)
+                if (await _cache.GetStringAsync(PoolKey(pool.PoolId)) == null)
+                {
+                    await _cache.SetStringAsync(PoolKey(pool.PoolId), JsonSerializer.Serialize(pool), PoolTtl);
+                    await _cache.SetStringAsync(AllocKey(pool.PoolId), JsonSerializer.Serialize(new List<CreditAllocationRecord>()), PoolTtl);
+                }
+            }
+
+            // Build pool ID index (only set if not already present to avoid race on startup)
+            if (await _cache.GetStringAsync(AllPoolIdsKey) == null)
+            {
+                var ids = defaultPools.Select(p => p.PoolId).ToList();
+                await _cache.SetStringAsync(AllPoolIdsKey, JsonSerializer.Serialize(ids), PoolTtl);
             }
 
             _logger.LogInformation("Initialized {Count} default liquidity pools", defaultPools.Count);
         }
 
-        public Task<LiquidityPoolInfo?> GetPoolAsync(string poolId, CancellationToken ct = default)
+        private async Task<LiquidityPoolInfo?> GetPoolFromCacheAsync(string poolId, CancellationToken ct = default)
         {
-            _pools.TryGetValue(poolId, out var pool);
-            return Task.FromResult(pool); // Production: sync result wrapped
+            var raw = await _cache.GetStringAsync(PoolKey(poolId), ct);
+            return raw != null ? JsonSerializer.Deserialize<LiquidityPoolInfo>(raw) : null;
         }
 
-        public Task<LiquidityPoolInfo?> GetPoolByBankAsync(string bankCode, CancellationToken ct = default)
+        private async Task SetPoolInCacheAsync(LiquidityPoolInfo pool, CancellationToken ct = default)
         {
-            var pool = _pools.Values.FirstOrDefault(p => 
+            await _cache.SetStringAsync(PoolKey(pool.PoolId), JsonSerializer.Serialize(pool), PoolTtl, ct);
+        }
+
+        private async Task<List<CreditAllocationRecord>> GetAllocsAsync(string poolId, CancellationToken ct = default)
+        {
+            var raw = await _cache.GetStringAsync(AllocKey(poolId), ct);
+            return raw != null ? JsonSerializer.Deserialize<List<CreditAllocationRecord>>(raw)! : new List<CreditAllocationRecord>();
+        }
+
+        private async Task SetAllocsAsync(string poolId, List<CreditAllocationRecord> allocs, CancellationToken ct = default)
+        {
+            await _cache.SetStringAsync(AllocKey(poolId), JsonSerializer.Serialize(allocs), PoolTtl, ct);
+        }
+
+        public async Task<LiquidityPoolInfo?> GetPoolAsync(string poolId, CancellationToken ct = default)
+        {
+            return await GetPoolFromCacheAsync(poolId, ct);
+        }
+
+        public async Task<LiquidityPoolInfo?> GetPoolByBankAsync(string bankCode, CancellationToken ct = default)
+        {
+            // Scan known pools — a real implementation would maintain a bank-code index; this is acceptable for the current pool count
+            var allPools = await GetAllPoolsAsync(ct);
+            return allPools.FirstOrDefault(p =>
                 p.BankCode.Equals(bankCode, StringComparison.OrdinalIgnoreCase) ||
                 p.BankName.Contains(bankCode, StringComparison.OrdinalIgnoreCase));
-            return Task.FromResult(pool); // Production: sync result wrapped
         }
 
-        public Task<IEnumerable<LiquidityPoolInfo>> GetAllPoolsAsync(CancellationToken ct = default)
+        public async Task<IEnumerable<LiquidityPoolInfo>> GetAllPoolsAsync(CancellationToken ct = default)
         {
-            return Task.FromResult(_pools.Values.AsEnumerable());
+            // Return all pools whose keys are known; we scan the index key
+            var indexRaw = await _cache.GetStringAsync(AllPoolIdsKey, ct);
+            if (indexRaw == null) return Enumerable.Empty<LiquidityPoolInfo>();
+            var poolIds = JsonSerializer.Deserialize<List<string>>(indexRaw)!;
+            var result = new List<LiquidityPoolInfo>();
+            foreach (var id in poolIds)
+            {
+                var pool = await GetPoolFromCacheAsync(id, ct);
+                if (pool != null) result.Add(pool);
+            }
+            return result;
         }
 
         public async Task<LiquidityPoolInfo> RegisterOrUpdatePoolAsync(LiquidityPoolInfo pool, CancellationToken ct = default)
         {
             pool.UpdatedAt = DateTime.UtcNow;
-            
-            _pools.AddOrUpdate(pool.PoolId, pool, (key, existing) =>
+
+            var existing = await GetPoolFromCacheAsync(pool.PoolId, ct);
+            if (existing != null)
             {
                 existing.PoolName = pool.PoolName;
                 existing.TotalCapacity = pool.TotalCapacity;
@@ -1863,12 +1915,17 @@ namespace KoreNet.API.Services
                 existing.OmniVisionEnabled = pool.OmniVisionEnabled;
                 existing.TreasuryAttached = pool.TreasuryAttached;
                 existing.UpdatedAt = DateTime.UtcNow;
-                return existing;
-            });
-
-            if (!_allocations.ContainsKey(pool.PoolId))
+                await SetPoolInCacheAsync(existing, ct);
+            }
+            else
             {
-                _allocations.TryAdd(pool.PoolId, new List<CreditAllocationRecord>());
+                await SetPoolInCacheAsync(pool, ct);
+                await _cache.SetStringAsync(AllocKey(pool.PoolId), JsonSerializer.Serialize(new List<CreditAllocationRecord>()), PoolTtl, ct);
+                // Add to index
+                var idxRaw = await _cache.GetStringAsync(AllPoolIdsKey, ct);
+                var ids = idxRaw != null ? JsonSerializer.Deserialize<List<string>>(idxRaw)! : new List<string>();
+                if (!ids.Contains(pool.PoolId)) { ids.Add(pool.PoolId); }
+                await _cache.SetStringAsync(AllPoolIdsKey, JsonSerializer.Serialize(ids), PoolTtl, ct);
             }
 
             using (var scope = _scopeFactory.CreateScope())
@@ -1892,7 +1949,8 @@ namespace KoreNet.API.Services
 
         public async Task<bool> ReserveCapacityAsync(string poolId, decimal amount, string allocationId, CancellationToken ct = default)
         {
-            if (!_pools.TryGetValue(poolId, out var pool))
+            var pool = await GetPoolFromCacheAsync(poolId, ct);
+            if (pool == null)
             {
                 _logger.LogWarning("Pool {PoolId} not found for capacity reservation", poolId);
                 return false;
@@ -1908,6 +1966,7 @@ namespace KoreNet.API.Services
             pool.AvailableCapacity -= amount;
             pool.ReservedCapacity += amount;
             pool.UpdatedAt = DateTime.UtcNow;
+            await SetPoolInCacheAsync(pool, ct);
 
             using (var scope = _scopeFactory.CreateScope())
             {
@@ -1930,7 +1989,8 @@ namespace KoreNet.API.Services
 
         public async Task<bool> ReleaseCapacityAsync(string poolId, decimal amount, string allocationId, CancellationToken ct = default)
         {
-            if (!_pools.TryGetValue(poolId, out var pool))
+            var pool = await GetPoolFromCacheAsync(poolId, ct);
+            if (pool == null)
             {
                 _logger.LogWarning("Pool {PoolId} not found for capacity release", poolId);
                 return false;
@@ -1939,6 +1999,7 @@ namespace KoreNet.API.Services
             pool.AvailableCapacity += amount;
             pool.ReservedCapacity -= amount;
             pool.UpdatedAt = DateTime.UtcNow;
+            await SetPoolInCacheAsync(pool, ct);
 
             using (var scope = _scopeFactory.CreateScope())
             {
@@ -1959,18 +2020,15 @@ namespace KoreNet.API.Services
             return true;
         }
 
-        public Task<LiquidityPoolSnapshot> GetPoolSnapshotAsync(string poolId, CancellationToken ct = default)
+        public async Task<LiquidityPoolSnapshot> GetPoolSnapshotAsync(string poolId, CancellationToken ct = default)
         {
-            if (!_pools.TryGetValue(poolId, out var pool))
+            var pool = await GetPoolFromCacheAsync(poolId, ct);
+            if (pool == null)
             {
-                return Task.FromResult(new LiquidityPoolSnapshot
-                {
-                    PoolId = poolId,
-                    Status = "NOT_FOUND"
-                }); // Production: sync result wrapped
+                return new LiquidityPoolSnapshot { PoolId = poolId, Status = "NOT_FOUND" };
             }
 
-            var allocations = _allocations.TryGetValue(poolId, out var allocs) ? allocs : new List<CreditAllocationRecord>();
+            var allocations = await GetAllocsAsync(poolId, ct);
 
             var snapshot = new LiquidityPoolSnapshot
             {
@@ -1987,9 +2045,7 @@ namespace KoreNet.API.Services
             };
 
             if (snapshot.UtilizationRate > 80)
-            {
                 snapshot.Warnings.Add("High utilization rate - consider increasing pool capacity");
-            }
 
             if (snapshot.UtilizationRate > 95)
             {
@@ -1997,28 +2053,19 @@ namespace KoreNet.API.Services
                 snapshot.Warnings.Add("Critical utilization rate - pool near capacity");
             }
 
-            return Task.FromResult(snapshot); // Production: sync result wrapped
+            return snapshot;
         }
 
-        public Task<IEnumerable<CreditAllocationRecord>> GetPoolAllocationsAsync(string poolId, CancellationToken ct = default)
+        public async Task<IEnumerable<CreditAllocationRecord>> GetPoolAllocationsAsync(string poolId, CancellationToken ct = default)
         {
-            if (_allocations.TryGetValue(poolId, out var allocations))
-            {
-                return Task.FromResult(allocations.AsEnumerable());
-            }
-            return Task.FromResult(Enumerable.Empty<CreditAllocationRecord>());
+            return await GetAllocsAsync(poolId, ct);
         }
 
-        public void AddAllocationRecord(string poolId, CreditAllocationRecord record)
+        public async void AddAllocationRecord(string poolId, CreditAllocationRecord record)
         {
-            if (_allocations.TryGetValue(poolId, out var allocations))
-            {
-                allocations.Add(record);
-            }
-            else
-            {
-                _allocations.TryAdd(poolId, new List<CreditAllocationRecord> { record });
-            }
+            var allocs = await GetAllocsAsync(poolId);
+            allocs.Add(record);
+            await SetAllocsAsync(poolId, allocs);
         }
     }
 }

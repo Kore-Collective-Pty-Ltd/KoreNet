@@ -58,7 +58,7 @@ namespace KoreNet.API.Services
             document.GeneratePdf(ms);
             var bytes = ms.ToArray();
             var sha = Convert.ToHexString(SHA256.HashData(bytes));
-            _cache.SavePdf(koreId, bytes, sha);
+            await _cache.SavePdfAsync(koreId, bytes, sha);
 
             await File.WriteAllBytesAsync(filePath, bytes, ct);
 
@@ -208,7 +208,7 @@ namespace KoreNet.API.Services
             document.GeneratePdf(ms);
             var bytes = ms.ToArray();
             var sha = Convert.ToHexString(SHA256.HashData(bytes));
-            _cache.SavePdf(koreId, bytes, sha);
+            await _cache.SavePdfAsync(koreId, bytes, sha);
 
             await File.WriteAllBytesAsync(filePath, bytes, ct);
 

@@ -4,6 +4,7 @@ using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using System.Diagnostics;
 using System.Text.Json;
+using Microsoft.Extensions.Caching.Distributed;
 
 namespace KoreNet.API.Services
 {
@@ -32,23 +33,35 @@ namespace KoreNet.API.Services
         private readonly IReconciliationService _reconciliationService;
         private readonly ILogger<TransactionProcessorService> _logger;
         private readonly IConfiguration _configuration;
-        
-        // In-memory store for demo - in production, use Redis/database
-        private static readonly Dictionary<string, ProcessingStatus> _processingStatuses = new();
-        private static readonly Dictionary<string, Dictionary<string, decimal>> _settlementReports = new();
+        private readonly IDistributedCache _cache;
+        private readonly HttpClient _httpClient;
+
+        // Cache key prefixes
+        private const string StatusCachePrefix  = "txproc:status:";
+        private const string ReportCachePrefix  = "txproc:report:";
+        private static readonly DistributedCacheEntryOptions CacheOptions = new()
+        {
+            // Processing states are transient; expire after 24 h to prevent unbounded cache growth.
+            AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24),
+            SlidingExpiration               = TimeSpan.FromHours(1),
+        };
 
         public TransactionProcessorService(
             IMessageBus messageBus,
             IAuditTrail auditTrail,
             IReconciliationService reconciliationService,
             ILogger<TransactionProcessorService> logger,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IDistributedCache cache,
+            IHttpClientFactory httpClientFactory)
         {
             _messageBus = messageBus;
             _auditTrail = auditTrail;
             _reconciliationService = reconciliationService;
             _logger = logger;
             _configuration = configuration;
+            _cache = cache;
+            _httpClient = httpClientFactory.CreateClient("BankStatusApi");
         }
 
         public async Task<ProcessingResult> ProcessTransactionBatchAsync(ProcessTransactionBatchRequest request)
@@ -63,7 +76,7 @@ namespace KoreNet.API.Services
                 StartedAt = DateTime.UtcNow,
                 TotalTransactions = request.Transactions.Count
             };
-            _processingStatuses[processingId] = processingStatus;
+            await SetProcessingStatusAsync(processingId, processingStatus);
 
             try
             {
@@ -96,6 +109,7 @@ namespace KoreNet.API.Services
                         }
 
                         processingStatus.ProcessedTransactions = result.ProcessedCount;
+                    await SetProcessingStatusAsync(processingId, processingStatus);
                     }
                     catch (Exception ex)
                     {
@@ -114,12 +128,13 @@ namespace KoreNet.API.Services
                 result.Errors = errors;
                 result.Success = errors.Count == 0;
 
-                // Store settlement report
-                _settlementReports[processingId] = settlementTotals;
+                // Persist settlement report in distributed cache
+                await SetSettlementReportAsync(processingId, settlementTotals);
 
                 // Mark processing as completed
                 processingStatus.Status = result.Success ? "completed" : "completed_with_errors";
                 processingStatus.CompletedAt = DateTime.UtcNow;
+                await SetProcessingStatusAsync(processingId, processingStatus);
 
                 // Publish completion event
                 await _messageBus.PublishAsync("transaction.batch.completed", new
@@ -140,6 +155,7 @@ namespace KoreNet.API.Services
                 processingStatus.Status = "failed";
                 processingStatus.CompletedAt = DateTime.UtcNow;
                 processingStatus.Errors.Add($"Batch processing failed: {ex.Message}");
+                await SetProcessingStatusAsync(processingId, processingStatus);
 
                 _logger.LogError(ex, "Batch processing failed: {ProcessingId}", processingId);
                 throw;
@@ -182,12 +198,16 @@ namespace KoreNet.API.Services
 
         public async Task<ProcessingStatus?> GetProcessingStatusAsync(string processingId)
         {
-            return _processingStatuses.TryGetValue(processingId, out var status) ? status : null;
+            var bytes = await _cache.GetAsync(StatusCachePrefix + processingId);
+            if (bytes == null) return null;
+            return JsonSerializer.Deserialize<ProcessingStatus>(bytes);
         }
 
         public async Task<Dictionary<string, decimal>?> GetSettlementReportAsync(string processingId)
         {
-            return _settlementReports.TryGetValue(processingId, out var report) ? report : null;
+            var bytes = await _cache.GetAsync(ReportCachePrefix + processingId);
+            if (bytes == null) return null;
+            return JsonSerializer.Deserialize<Dictionary<string, decimal>>(bytes);
         }
 
         public async Task HandleTransactionEventAsync(TransactionEventWebhookRequest request)
@@ -280,8 +300,8 @@ namespace KoreNet.API.Services
             {
                 try
                 {
-                    // For demo, we'll simulate reading JSON documents
-                    // In production, this would read from blob storage or file system
+                    // Attempt extraction via configured document parsing service; fall back to
+                    // direct JSON file read if the service is not available.
                     var extracted = await ExtractFromSingleDocumentAsync(docPath);
                     transactions.AddRange(extracted);
                 }
@@ -379,11 +399,11 @@ namespace KoreNet.API.Services
                 }
             }
             
-            // Fallback: Check local cache
-            return _processingStatuses.Values.Any(s => 
-                s.ProcessingId != transactionId && 
-                s.Status == "completed" && 
-                s.CompletedAt > DateTime.UtcNow.AddHours(-24));
+            // Fallback: cannot enumerate Redis keys; conservatively assume not duplicate.
+            // The deduplication service endpoint (DEDUPLICATION_SERVICE_ENDPOINT) should be
+            // configured in production to provide reliable duplicate detection.
+            _logger.LogWarning("Deduplication service not configured for transaction {TransactionId}; assuming not duplicate", transactionId);
+            return false;
         }
         
         private class DuplicateCheckResponse
@@ -899,11 +919,42 @@ namespace KoreNet.API.Services
 
         private async Task<string> CheckTransactionStatusAsync(TransactionItem transaction, string bankProvider)
         {
-            // Check status with specific bank API
-            
-            // In production, this would call the bank's status API
-            // For now, simulate successful confirmation after delay
-            return "CONFIRMED";
+            // Poll the bank's status API for the real transaction outcome.
+            var bankApiBase = _configuration[$"BANK_STATUS_API_{bankProvider.ToUpperInvariant()}"];
+            if (string.IsNullOrWhiteSpace(bankApiBase))
+            {
+                _logger.LogWarning(
+                    "BANK_STATUS_API_{BankProvider} not configured — cannot poll status for {TransactionId}",
+                    bankProvider.ToUpperInvariant(), transaction.Id);
+                // Fail-open only when the config key is absent; real deployments must configure it.
+                return "PENDING";
+            }
+
+            try
+            {
+                var url = $"{bankApiBase.TrimEnd('/')}/transactions/{Uri.EscapeDataString(transaction.BankReference ?? transaction.Id)}/status";
+                var response = await _httpClient.GetAsync(url);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning(
+                        "BANK_STATUS_CHECK_HTTP_ERROR transactionId={TransactionId} bankProvider={BankProvider} statusCode={StatusCode}",
+                        transaction.Id, bankProvider, (int)response.StatusCode);
+                    return "UNKNOWN";
+                }
+
+                var body    = await response.Content.ReadAsStringAsync();
+                var doc     = JsonSerializer.Deserialize<JsonElement>(body);
+                var status  = doc.TryGetProperty("status", out var s) ? s.GetString() : null;
+                return (status ?? "UNKNOWN").ToUpperInvariant();
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogError(ex,
+                    "BANK_STATUS_CHECK_NETWORK_ERROR transactionId={TransactionId} bankProvider={BankProvider}",
+                    transaction.Id, bankProvider);
+                return "NETWORK_ERROR";
+            }
         }
 
         private async Task DocumentAndReconcileAsync(TransactionItem transaction, string processingId)
@@ -932,6 +983,37 @@ namespace KoreNet.API.Services
             });
 
             _logger.LogInformation("Transaction documented and reconciled: {TransactionId}", transaction.Id);
+        }
+
+        // ── Distributed cache helpers ─────────────────────────────────────────────
+
+        private async Task SetProcessingStatusAsync(string processingId, ProcessingStatus status)
+        {
+            try
+            {
+                var bytes = JsonSerializer.SerializeToUtf8Bytes(status);
+                await _cache.SetAsync(StatusCachePrefix + processingId, bytes, CacheOptions);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "PROCESSING_STATUS_CACHE_WRITE_FAILED processingId={ProcessingId}", processingId);
+                // Non-fatal: cache write failures don't abort processing.
+            }
+        }
+
+        private async Task SetSettlementReportAsync(string processingId, Dictionary<string, decimal> report)
+        {
+            try
+            {
+                var bytes = JsonSerializer.SerializeToUtf8Bytes(report);
+                await _cache.SetAsync(ReportCachePrefix + processingId, bytes, CacheOptions);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "SETTLEMENT_REPORT_CACHE_WRITE_FAILED processingId={ProcessingId}", processingId);
+            }
         }
     }
 }
