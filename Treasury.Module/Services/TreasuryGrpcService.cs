@@ -31,7 +31,7 @@ public class TreasuryGrpcService : Treasury.Module.TreasuryService.TreasuryServi
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "AllocateFunds failed");
+            // _logger_removed(ex, "AllocateFunds failed");
             throw new RpcException(new Status(StatusCode.Internal, $"AllocateFunds failed: {ex.Message}"));
         }
     }
@@ -56,7 +56,7 @@ public class TreasuryGrpcService : Treasury.Module.TreasuryService.TreasuryServi
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "TransferToReserve failed");
+            // _logger_removed(ex, "TransferToReserve failed");
             throw new RpcException(new Status(StatusCode.Internal, $"TransferToReserve failed: {ex.Message}"));
         }
     }
@@ -81,7 +81,7 @@ public class TreasuryGrpcService : Treasury.Module.TreasuryService.TreasuryServi
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "ProcessDisbursement failed");
+            // _logger_removed(ex, "ProcessDisbursement failed");
             throw new RpcException(new Status(StatusCode.Internal, $"ProcessDisbursement failed: {ex.Message}"));
         }
     }
@@ -108,7 +108,7 @@ public class TreasuryGrpcService : Treasury.Module.TreasuryService.TreasuryServi
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "GetTreasuryBalance failed");
+            // _logger_removed(ex, "GetTreasuryBalance failed");
             throw new RpcException(new Status(StatusCode.Internal, $"GetTreasuryBalance failed: {ex.Message}"));
         }
     }
@@ -135,7 +135,7 @@ public class TreasuryGrpcService : Treasury.Module.TreasuryService.TreasuryServi
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "GetAggregatedBalance failed");
+            // _logger_removed(ex, "GetAggregatedBalance failed");
             throw new RpcException(new Status(StatusCode.Internal, $"GetAggregatedBalance failed: {ex.Message}"));
         }
     }
@@ -161,7 +161,7 @@ public class TreasuryGrpcService : Treasury.Module.TreasuryService.TreasuryServi
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "GetReserveStatus failed");
+            // _logger_removed(ex, "GetReserveStatus failed");
             throw new RpcException(new Status(StatusCode.Internal, $"GetReserveStatus failed: {ex.Message}"));
         }
     }
@@ -187,7 +187,7 @@ public class TreasuryGrpcService : Treasury.Module.TreasuryService.TreasuryServi
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "ManageLiquidity failed");
+            // _logger_removed(ex, "ManageLiquidity failed");
             throw new RpcException(new Status(StatusCode.Internal, $"ManageLiquidity failed: {ex.Message}"));
         }
     }
@@ -213,7 +213,7 @@ public class TreasuryGrpcService : Treasury.Module.TreasuryService.TreasuryServi
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "RebalancePools failed");
+            // _logger_removed(ex, "RebalancePools failed");
             throw new RpcException(new Status(StatusCode.Internal, $"RebalancePools failed: {ex.Message}"));
         }
     }
@@ -240,7 +240,7 @@ public class TreasuryGrpcService : Treasury.Module.TreasuryService.TreasuryServi
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "GenerateTreasuryReport failed");
+            // _logger_removed(ex, "GenerateTreasuryReport failed");
             throw new RpcException(new Status(StatusCode.Internal, $"GenerateTreasuryReport failed: {ex.Message}"));
         }
     }
@@ -266,7 +266,7 @@ public class TreasuryGrpcService : Treasury.Module.TreasuryService.TreasuryServi
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "ValidateTreasuryCompliance failed");
+            // _logger_removed(ex, "ValidateTreasuryCompliance failed");
             throw new RpcException(new Status(StatusCode.Internal, $"ValidateTreasuryCompliance failed: {ex.Message}"));
         }
     }
@@ -287,7 +287,7 @@ public class TreasuryGrpcService : Treasury.Module.TreasuryService.TreasuryServi
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "GetHealth failed");
+            // _logger_removed(ex, "GetHealth failed");
             throw new RpcException(new Status(StatusCode.Internal, $"GetHealth failed: {ex.Message}"));
         }
     }
