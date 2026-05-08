@@ -34,6 +34,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+from .absa_connector import ABSAConnector
 from .base import (
     BankingRailConnector,
     BankingRailType,
@@ -43,17 +44,17 @@ from .base import (
     SlipCapture,
 )
 from .capitec_connector import CapitecConnector
+from .citibank_connector import CitibankConnector
+from .clearstream_connector import ClearstreamConnector
+from .euroclear_connector import EuroclearConnector
+from .fnb_connector import FNBConnector
 from .international_connector import INTERNATIONAL_BANK_REGISTRY, InternationalConnector
+from .investec_connector import InvestecConnector
 from .sa_rail_connector import SA_UNIVERSAL_BRANCH_CODES, SARailConnector
-from .stanlib_connector import StanlibConnector
 from .standard_bank_connector import StandardBankConnector
+from .stanlib_connector import StanlibConnector
 from .wells_fargo_connector import WellsFargoConnector
 from .zig_rail_connector import ZIGRailConnector
-from .euroclear_connector import EuroclearConnector
-from .clearstream_connector import ClearstreamConnector
-from .investec_connector import InvestecConnector
-from .absa_connector import ABSAConnector
-from .fnb_connector import FNBConnector
 
 # Lazy import to avoid circular dependency
 _SWIFTConnector = None
@@ -63,8 +64,10 @@ def _get_swift_connector_class():
     global _SWIFTConnector
     if _SWIFTConnector is None:
         from ..swift.swift_connector import SWIFTConnector
+
         _SWIFTConnector = SWIFTConnector
     return _SWIFTConnector
+
 
 logger = logging.getLogger("KoreNet.BankingRails.Dispatcher")
 
@@ -234,8 +237,26 @@ class RailDispatcher:
             "status": wf_connector.connectivity_status,
         }
 
+        # Initialize Citibank (US) — PACS.008 only, fail-gated
+        citi_connector = CitibankConnector(rail_type=BankingRailType.SWIFT_PACS008)
+        citi_creds = {**credentials}
+        citi_creds["lick_variants"] = lick_variants
+        citi_creds["uv_variants"] = uv_variants
+        citi_connected = citi_connector.connect(citi_creds)
+        self._connectors["CITIUS33XXX"] = citi_connector
+        results["CITIUS33XXX"] = {
+            "bank": "Citibank N.A.",
+            "connected": citi_connected,
+            "status": citi_connector.connectivity_status,
+            "pacs_only": True,
+            "mt103_blocked": True,
+            "fail_gated": True,
+        }
+
         # Initialize international banks
         for intl_bic, intl_info in INTERNATIONAL_BANK_REGISTRY.items():
+            if intl_bic == "CITIUS33XXX":
+                continue
             intl_connector = InternationalConnector(
                 bank_name=intl_info["name"],
                 bic=intl_bic,
@@ -435,8 +456,11 @@ class RailDispatcher:
 
         logger.info(
             "Payment dispatched: %s -> %s, R%.2f via %s (status: %s)",
-            sender_bic, beneficiary_bic, request.amount,
-            response.rail_type.value, response.status.value,
+            sender_bic,
+            beneficiary_bic,
+            request.amount,
+            response.rail_type.value,
+            response.status.value,
         )
 
         return response
@@ -480,8 +504,7 @@ class RailDispatcher:
     def list_connectors(self) -> Dict[str, Dict[str, Any]]:
         """List all registered connectors with their status."""
         return {
-            bic: connector.health_check()
-            for bic, connector in self._connectors.items()
+            bic: connector.health_check() for bic, connector in self._connectors.items()
         }
 
     def get_dispatch_history(self) -> List[Dict[str, Any]]:

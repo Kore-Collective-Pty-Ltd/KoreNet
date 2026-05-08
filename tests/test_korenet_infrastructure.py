@@ -32,6 +32,7 @@ import os
 import shutil
 import tempfile
 import uuid
+from datetime import datetime, timezone
 
 import pytest
 
@@ -51,6 +52,10 @@ from korenet_infrastructure.banking_rails.capitec_connector import (
     CAPITEC_BIC,
     CAPITEC_BRANCH,
     CapitecConnector,
+)
+from korenet_infrastructure.banking_rails.citibank_connector import (
+    CITI_BIC,
+    CitibankConnector,
 )
 from korenet_infrastructure.banking_rails.rail_dispatcher import (
     SA_BANK_REGISTRY,
@@ -1569,6 +1574,89 @@ class TestSARailConnector:
         assert "PayShap" in resp.error_message
 
 
+class TestCitibankConnector:
+    def test_connect_missing_credentials_fail_gated(self, monkeypatch):
+        monkeypatch.delenv("CITIBANK_CLIENT_ID", raising=False)
+        monkeypatch.delenv("CITIBANK_CLIENT_SECRET", raising=False)
+        monkeypatch.delenv("CITIBANK_API_KEY", raising=False)
+        connector = CitibankConnector()
+        assert connector.connect({}) is False
+        assert connector.connected is False
+        assert connector.connectivity_status == "AUTH_CREDENTIALS_MISSING"
+
+    def test_supported_rails_are_pacs_only(self):
+        connector = CitibankConnector()
+        rails = connector.get_supported_rails()
+        assert rails == [BankingRailType.SWIFT_PACS008]
+        assert BankingRailType.SWIFT_MT103 not in rails
+        health = connector.health_check()
+        assert health["pacs_only"] is True
+        assert health["mt103_blocked"] is True
+        assert health["fail_gated"] is True
+
+    def test_mt103_constructor_blocked(self):
+        with pytest.raises(ValueError, match="BLOCKED"):
+            CitibankConnector(rail_type=BankingRailType.SWIFT_MT103)
+
+    def test_initiate_without_connection_rejected(self):
+        connector = CitibankConnector()
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-test",
+            uetr=str(uuid.uuid4()),
+            sender_bic=CITI_BIC,
+            beneficiary_name="Elaine D Papa Attorney at Law",
+            beneficiary_account="123456789",
+            beneficiary_bic="CHASUS33XXX",
+            amount=1_000_000_000.0,
+            currency="USD",
+            rail_type=BankingRailType.SWIFT_PACS008,
+        )
+        resp = connector.initiate_payment(req)
+        assert resp.status == RailPaymentStatus.REJECTED
+        assert resp.error_code == "NOT_CONNECTED"
+
+    def test_mt103_request_blocked(self):
+        connector = CitibankConnector()
+        connector._connected = True
+        connector._oauth_token = "token"
+        connector._token_expiry = datetime.now(timezone.utc).replace(year=2099)
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-test",
+            uetr=str(uuid.uuid4()),
+            sender_bic=CITI_BIC,
+            beneficiary_name="Elaine D Papa Attorney at Law",
+            beneficiary_account="123456789",
+            beneficiary_bic="CHASUS33XXX",
+            amount=1_000_000_000.0,
+            currency="USD",
+            rail_type=BankingRailType.SWIFT_MT103,
+        )
+        resp = connector.initiate_payment(req)
+        assert resp.status == RailPaymentStatus.REJECTED
+        assert resp.error_code == "BLOCKED_RAIL"
+
+    def test_invalid_uetr_rejected(self):
+        connector = CitibankConnector()
+        connector._connected = True
+        connector._oauth_token = "token"
+        connector._token_expiry = datetime.now(timezone.utc).replace(year=2099)
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-test",
+            uetr="not-a-uuid",
+            sender_bic=CITI_BIC,
+            beneficiary_name="Elaine D Papa Attorney at Law",
+            beneficiary_account="123456789",
+            beneficiary_bic="CHASUS33XXX",
+            amount=1_000_000_000.0,
+            currency="USD",
+            rail_type=BankingRailType.SWIFT_PACS008,
+        )
+        resp = connector.initiate_payment(req)
+        assert resp.status == RailPaymentStatus.REJECTED
+        assert resp.error_code == "VALIDATION_ERROR"
+        assert "UUID v4" in resp.error_message
+
+
 # ─── Standard Bank Connector ────────────────────────────────────────────────
 
 
@@ -1767,6 +1855,7 @@ class TestRailDispatcher:
             credentials={
                 "client_id": "test-client",
                 "client_secret": "test-secret",
+                "api_key": "test-api-key",
             },
             lick_variants=["LICK-OMNIVISION", "LICK-SOVEREIGN"],
             uv_variants=["UV-CORE"],
@@ -1777,10 +1866,8 @@ class TestRailDispatcher:
         dispatcher = self._make_initialized_dispatcher()
         health = dispatcher.health_check()
         assert health["initialized"]
-        assert (
-            health["total_connectors"] == 22
-        )  # 7 SA + Wells Fargo + 8 international + 6 new (ZIG/Euroclear/Clearstream/Investec/ABSA/FNB)
-        assert health["connected_connectors"] == 22
+        assert health["total_connectors"] == 22
+        assert health["connected_connectors"] == 21
 
     def test_sa_bank_registry(self):
         assert "SBZAZAJJ" in SA_BANK_REGISTRY
@@ -1881,12 +1968,16 @@ class TestRailDispatcher:
         cap = dispatcher.get_connector("CABLZAJJ")
         assert cap is not None
         assert isinstance(cap, CapitecConnector)
+        citi = dispatcher.get_connector("CITIUS33XXX")
+        assert citi is not None
+        assert isinstance(citi, CitibankConnector)
 
     def test_list_connectors(self):
         dispatcher = self._make_initialized_dispatcher()
         connectors = dispatcher.list_connectors()
-        assert len(connectors) == 22  # 7 SA + Wells Fargo + 8 international + 6 new (ZIG/Euroclear/Clearstream/Investec/ABSA/FNB)
-        assert all(c["connected"] for c in connectors.values())
+        assert len(connectors) == 22
+        assert connectors["CITIUS33XXX"]["pacs_only"] is True
+        assert connectors["CITIUS33XXX"]["mt103_blocked"] is True
 
     def test_dispatch_history(self):
         dispatcher = self._make_initialized_dispatcher()
