@@ -23,6 +23,7 @@ import copy
 import hmac
 import logging
 import os
+import subprocess
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
@@ -56,6 +57,7 @@ OPERATOR_APPROVAL_REQUIRED_ACTOR = os.environ.get(
     "CITIBANK_OPERATOR_APPROVAL_REQUIRED_ACTOR",
     "bryan@korenet.cloud",
 )
+OPERATOR_APPROVAL_SECRET_DEFAULT_NAME = "CITIBANK-OPERATOR-APPROVAL-SECRET"
 
 # Citibank payment channels
 CITI_CHANNELS = {
@@ -118,6 +120,51 @@ class CitibankConnector(BankingRailConnector):
         self._lick_variants: List[str] = []
         self._uv_variants: List[str] = []
         self._operator_approval_secret: str = ""
+
+    def _get_operator_approval_secret(self) -> str:
+        secret = self._operator_approval_secret or os.environ.get(
+            "CITIBANK_OPERATOR_APPROVAL_SECRET", ""
+        )
+        if secret:
+            return secret
+
+        vault_name = os.environ.get("CITIBANK_OPERATOR_APPROVAL_KEYVAULT_NAME", "")
+        secret_name = os.environ.get(
+            "CITIBANK_OPERATOR_APPROVAL_SECRET_NAME",
+            OPERATOR_APPROVAL_SECRET_DEFAULT_NAME,
+        )
+        if not vault_name:
+            return ""
+
+        result = subprocess.run(
+            [
+                "az",
+                "keyvault",
+                "secret",
+                "show",
+                "--vault-name",
+                vault_name,
+                "--name",
+                secret_name,
+                "--query",
+                "value",
+                "-o",
+                "tsv",
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if result.returncode != 0:
+            logger.critical(
+                "FAIL-GATE [CitibankConnector]: unable to load operator approval "
+                "secret from Azure Key Vault %s/%s",
+                vault_name,
+                secret_name,
+            )
+            return ""
+        return result.stdout.strip()
 
     def get_supported_rails(self) -> List[BankingRailType]:
         return list(self._supported_rails)
@@ -385,21 +432,43 @@ class CitibankConnector(BankingRailConnector):
 
         return errors
 
+    @staticmethod
+    def build_operator_approval_payload(
+        kore_id: str,
+        uetr: str,
+        amount: float,
+        currency: str,
+        sender_account: str,
+        beneficiary_account: str,
+        actor: str,
+        approval_id: str,
+    ) -> str:
+        return "|".join(
+            [
+                kore_id,
+                uetr,
+                f"{amount:.2f}",
+                currency,
+                sender_account,
+                beneficiary_account,
+                actor.strip().lower(),
+                approval_id.strip(),
+                "pacs.008.001.08",
+            ]
+        )
+
     def _operator_approval_payload(self, request: PaymentRequest) -> str:
         actor = str(request.metadata.get("operator_approval_actor", "")).strip().lower()
         approval_id = str(request.metadata.get("operator_approval_id", "")).strip()
-        return "|".join(
-            [
-                request.kore_id,
-                request.uetr,
-                f"{request.amount:.2f}",
-                request.currency,
-                request.sender_account,
-                request.beneficiary_account,
-                actor,
-                approval_id,
-                "pacs.008.001.08",
-            ]
+        return self.build_operator_approval_payload(
+            kore_id=request.kore_id,
+            uetr=request.uetr,
+            amount=request.amount,
+            currency=request.currency,
+            sender_account=request.sender_account,
+            beneficiary_account=request.beneficiary_account,
+            actor=actor,
+            approval_id=approval_id,
         )
 
     def create_operator_approval_signature(
@@ -414,9 +483,7 @@ class CitibankConnector(BankingRailConnector):
         The signature is over immutable payment-critical fields and is verified
         immediately before CitiConnect PACS.008 dispatch.
         """
-        secret = self._operator_approval_secret or os.environ.get(
-            "CITIBANK_OPERATOR_APPROVAL_SECRET", ""
-        )
+        secret = self._get_operator_approval_secret()
         if not secret:
             raise RuntimeError(
                 "CITIBANK_OPERATOR_APPROVAL_SECRET is required to sign approvals"
