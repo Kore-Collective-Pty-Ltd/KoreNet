@@ -20,6 +20,7 @@ Any missing credential, failed auth, or validation failure = hard REJECT.
 """
 
 import copy
+import hmac
 import logging
 import os
 import uuid
@@ -51,6 +52,10 @@ CITI_ABA_ROUTING = "021000089"
 CITI_CHIPS_UID = "0008"
 CITI_SWIFT = "CITIUS33"
 VERSION = "7.7.8"
+OPERATOR_APPROVAL_REQUIRED_ACTOR = os.environ.get(
+    "CITIBANK_OPERATOR_APPROVAL_REQUIRED_ACTOR",
+    "bryan@korenet.cloud",
+)
 
 # Citibank payment channels
 CITI_CHANNELS = {
@@ -112,6 +117,7 @@ class CitibankConnector(BankingRailConnector):
         self._slip_archive: Dict[str, SlipCapture] = {}
         self._lick_variants: List[str] = []
         self._uv_variants: List[str] = []
+        self._operator_approval_secret: str = ""
 
     def get_supported_rails(self) -> List[BankingRailType]:
         return list(self._supported_rails)
@@ -144,6 +150,9 @@ class CitibankConnector(BankingRailConnector):
         self._channel = credentials.get("channel", "API_GATEWAY")
         self._lick_variants = credentials.get("lick_variants", [])
         self._uv_variants = credentials.get("uv_variants", [])
+        self._operator_approval_secret = credentials.get(
+            "operator_approval_secret", ""
+        ) or os.environ.get("CITIBANK_OPERATOR_APPROVAL_SECRET", "")
 
         if "api_base_url" in credentials:
             self._api_base_url = credentials["api_base_url"]
@@ -370,7 +379,87 @@ class CitibankConnector(BankingRailConnector):
                 f"Citibank connector is PACS-only."
             )
 
+        approval_error = self._validate_operator_approval(request)
+        if approval_error:
+            errors.append(approval_error)
+
         return errors
+
+    def _operator_approval_payload(self, request: PaymentRequest) -> str:
+        actor = str(request.metadata.get("operator_approval_actor", "")).strip().lower()
+        approval_id = str(request.metadata.get("operator_approval_id", "")).strip()
+        return "|".join(
+            [
+                request.kore_id,
+                request.uetr,
+                f"{request.amount:.2f}",
+                request.currency,
+                request.sender_account,
+                request.beneficiary_account,
+                actor,
+                approval_id,
+                "pacs.008.001.08",
+            ]
+        )
+
+    def create_operator_approval_signature(
+        self,
+        request: PaymentRequest,
+        actor: str = OPERATOR_APPROVAL_REQUIRED_ACTOR,
+        approval_id: str = "",
+    ) -> str:
+        """
+        Create an operator approval signature for external approval services.
+
+        The signature is over immutable payment-critical fields and is verified
+        immediately before CitiConnect PACS.008 dispatch.
+        """
+        secret = self._operator_approval_secret or os.environ.get(
+            "CITIBANK_OPERATOR_APPROVAL_SECRET", ""
+        )
+        if not secret:
+            raise RuntimeError(
+                "CITIBANK_OPERATOR_APPROVAL_SECRET is required to sign approvals"
+            )
+        approval_request = copy.copy(request)
+        approval_request.metadata = dict(request.metadata)
+        approval_request.metadata["operator_approval_actor"] = actor
+        approval_request.metadata["operator_approval_id"] = approval_id
+        payload = self._operator_approval_payload(approval_request)
+        return hmac.new(secret.encode(), payload.encode(), "sha256").hexdigest()
+
+    def _validate_operator_approval(self, request: PaymentRequest) -> str:
+        secret = self._operator_approval_secret or os.environ.get(
+            "CITIBANK_OPERATOR_APPROVAL_SECRET", ""
+        )
+        if not secret:
+            return "Missing operator approval secret"
+
+        actor = str(request.metadata.get("operator_approval_actor", "")).strip().lower()
+        required_actor = OPERATOR_APPROVAL_REQUIRED_ACTOR.lower()
+        if actor != required_actor:
+            return (
+                "Operator approval actor mismatch: "
+                f"got '{actor or '<missing>'}', expected '{required_actor}'"
+            )
+
+        approval_id = str(request.metadata.get("operator_approval_id", "")).strip()
+        if not approval_id:
+            return "Missing operator approval ID"
+
+        signature = str(request.metadata.get("operator_approval_signature", "")).strip()
+        if not signature:
+            return "Missing operator approval signature"
+
+        expected = self.create_operator_approval_signature(
+            request,
+            actor=actor,
+            approval_id=approval_id,
+        )
+        if not hmac.compare_digest(signature, expected):
+            return "Operator approval signature invalid"
+
+        return ""
 
     def _build_pacs008_payload(
         self, request: PaymentRequest, selected_rail: BankingRailType
@@ -702,7 +791,19 @@ class CitibankConnector(BankingRailConnector):
                 "RJCT": PaymentStatus.REJECTED,
                 "FAILED": PaymentStatus.FAILED,
             }
-            resolved = status_map.get(api_status.upper(), PaymentStatus.SETTLED)
+            resolved = status_map.get(api_status.upper())
+            if resolved is None:
+                return PaymentResponse(
+                    rail_payment_id=rail_payment_id,
+                    status=PaymentStatus.FAILED,
+                    rail_status=api_status,
+                    error_code="CITIBANK_STATUS_UNRECOGNIZED",
+                    error_message=(
+                        "FAIL-GATE: Citibank status response returned "
+                        f"unrecognized status '{api_status}'"
+                    ),
+                    raw_response={"api_body": body},
+                )
             if rail_payment_id in self._payment_history:
                 cached = self._payment_history[rail_payment_id]
                 cached.status = resolved
@@ -710,6 +811,21 @@ class CitibankConnector(BankingRailConnector):
                 if resolved == PaymentStatus.SETTLED:
                     cached.settled_at = datetime.now(timezone.utc).isoformat()
                 return cached
+            return PaymentResponse(
+                kore_id=body.get("kore_id", "") or body.get("koreId", ""),
+                uetr=body.get("uetr", "") or body.get("UETR", ""),
+                rail_payment_id=rail_payment_id,
+                rail_reference=body.get("reference", "")
+                or body.get("citi_reference", "")
+                or body.get("citiReference", ""),
+                status=resolved,
+                rail_status=api_status,
+                status_message="Citibank status resolved from CitiConnect API",
+                rail_type=BankingRailType.SWIFT_PACS008,
+                settlement_reference=body.get("settlement_reference", "")
+                or body.get("settlementReference", ""),
+                raw_response={"api_body": body},
+            )
 
         if not result["ok"]:
             return PaymentResponse(
@@ -851,6 +967,8 @@ class CitibankConnector(BankingRailConnector):
                 "pacs_only": True,
                 "mt103_blocked": True,
                 "fail_gated": True,
+                "operator_approval_required": True,
+                "operator_approval_required_actor": OPERATOR_APPROVAL_REQUIRED_ACTOR,
                 "lick_variants": self._lick_variants,
                 "uv_variants": self._uv_variants,
                 "token_valid": bool(
