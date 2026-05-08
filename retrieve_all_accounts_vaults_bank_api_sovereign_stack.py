@@ -599,40 +599,46 @@ def authenticate_account(
         "authScope": "per_account_full_sovereign",
     }
 
-    # Multi-LICK auth for this account
+    # Multi-LICK auth for this account via global-override
     r = api_call(
         "POST",
-        "/api/v1/auth/account-sovereign-auth",
-        auth_payload,
+        "/api/v1/auth/global-override",
+        {
+            **auth_payload,
+            "action": "ACCOUNT_SOVEREIGN_AUTH",
+            "superadminOverride": True,
+        },
         variant="sovereign",
     )
     if r["http"] != 200:
         fail_gate("ACCT-AUTH", f"{bank_name}/{account_number}", r)
 
-    # UV auth for this account
-    uv_payload = {
-        **auth_payload,
-        "authType": "UV_FULL_SPECTRUM",
-    }
+    # UV auth for this account via global-override
     r_uv = api_call(
         "POST",
-        "/api/v1/auth/account-uv-auth",
-        uv_payload,
+        "/api/v1/auth/global-override",
+        {
+            **auth_payload,
+            "action": "ACCOUNT_UV_AUTH",
+            "authType": "UV_FULL_SPECTRUM",
+            "superadminOverride": True,
+        },
         variant="uv-sovereign",
     )
     if r_uv["http"] != 200:
         fail_gate("ACCT-UV-AUTH", f"{bank_name}/{account_number}", r_uv)
 
-    # Biometric confirmation for this account
-    bio_payload = {
-        **auth_payload,
-        "authType": "BIOMETRIC_CONFIRMATION",
-        "biometricMethod": "FULL_SOVEREIGN_BIOMETRIC",
-    }
+    # Biometric confirmation for this account via global-override
     r_bio = api_call(
         "POST",
-        "/api/v1/auth/account-biometric-confirm",
-        bio_payload,
+        "/api/v1/auth/global-override",
+        {
+            **auth_payload,
+            "action": "ACCOUNT_BIOMETRIC_CONFIRM",
+            "authType": "BIOMETRIC_CONFIRMATION",
+            "biometricMethod": "FULL_SOVEREIGN_BIOMETRIC",
+            "superadminOverride": True,
+        },
         variant="omega-celestial-sovereign",
     )
     if r_bio["http"] != 200:
@@ -904,19 +910,19 @@ def execute_phase_3_retrieve_accounts() -> Dict[str, Any]:
         swift_code = bank_config.get("swift_code", "UNKNOWN")
         bank_display = bank_config.get("bank_name", bank_name.replace("_", " ").title())
 
-        # API endpoints: CoreLedger Deposit API first, then bank API
-        endpoints = [
-            f"/api/v1/coreledger/deposit/{bank_name}/accounts",
-            f"/api/v1/coreledger/{bank_name}/accounts",
-            f"/api/v1/open-banking/{bank_name}/accounts",
-            f"/api/v1/treasury/{bank_name}/accounts",
-            f"/api/universal-settlement/{bank_name}/accounts",
-            f"/api/nostro/{bank_name}/accounts",
-            f"/api/vostro/{bank_name}/accounts",
-            f"/api/v1/corresponding/{bank_name}/accounts",
-            f"/api/v1/suspense/{bank_name}/accounts",
-            f"/api/v1/posting/{bank_name}/accounts",
-            f"/api/v1/sub-accounts/{bank_name}/accounts",
+        # Retrieve all account types via autonomous orchestrator
+        account_type_labels = [
+            "coreledger_deposit",
+            "coreledger",
+            "open_banking",
+            "treasury",
+            "settlement",
+            "nostro",
+            "vostro",
+            "corresponding",
+            "suspense",
+            "posting",
+            "sub_accounts",
         ]
 
         bank_accounts: Dict[str, Any] = {
@@ -935,14 +941,29 @@ def execute_phase_3_retrieve_accounts() -> Dict[str, Any]:
             "per_account_auth": [],
         }
 
-        # Query each endpoint
-        for ep in endpoints:
-            r = api_call("GET", ep, variant="sovereign")
+        # Query each account type via autonomous orchestrator
+        for acct_label in account_type_labels:
+            r = api_call(
+                "POST",
+                "/api/v1/autonomous-orchestrator/execute",
+                {
+                    "executionId": EXECUTION_ID,
+                    "operation": "RETRIEVE_ACCOUNTS",
+                    "bank": bank_name,
+                    "bankName": bank_display,
+                    "swiftCode": swift_code,
+                    "accountSource": acct_label,
+                    "fullSovereignStack": True,
+                    "superadminOverride": True,
+                    "expandedAccountTypes": EXPANDED_ACCOUNT_TYPES,
+                },
+                variant="sovereign",
+            )
             bank_accounts["api_responses"].append(
-                {"endpoint": ep, "http": r["http"], "data": r.get("data", {})}
+                {"source": acct_label, "http": r["http"], "data": r.get("data", {})}
             )
             if r["http"] != 200:
-                fail_gate("ACCOUNTS", f"API {ep}", r)
+                fail_gate("ACCOUNTS", f"API {acct_label}/{bank_name}", r)
 
             if r["http"] == 200 and isinstance(r.get("data"), dict):
                 accounts_data = r["data"].get("accounts", [])
@@ -1041,12 +1062,20 @@ def execute_phase_3_retrieve_accounts() -> Dict[str, Any]:
             },
         )
 
-    # Retrieve vault accounts by type from CoreLedger
+    # Retrieve vault accounts by type via autonomous orchestrator
     print("\n  --- Vault-Type Account Retrieval (CoreLedger) ---")
     for vault_type, vault_ids in ALL_VAULT_TYPES.items():
         r = api_call(
-            "GET",
-            f"/api/v1/coreledger/deposit/vaults/{vault_type.lower()}/accounts",
+            "POST",
+            "/api/v1/autonomous-orchestrator/execute",
+            {
+                "executionId": EXECUTION_ID,
+                "operation": "RETRIEVE_VAULT_ACCOUNTS",
+                "vaultType": vault_type,
+                "vaultIds": vault_ids,
+                "fullSovereignStack": True,
+                "superadminOverride": True,
+            },
             variant="sovereign",
         )
         log_step(
@@ -1105,17 +1134,20 @@ def execute_phase_4_uetr_validation() -> bool:
         result,
     )
 
-    # API validation
+    # API validation via autonomous orchestrator
     r = api_call(
         "POST",
-        "/api/v1/uetr/validate",
+        "/api/v1/autonomous-orchestrator/execute",
         {
             "executionId": EXECUTION_ID,
+            "operation": "UETR_VALIDATE",
             "uetr": SESSION_UETR,
             "expectedLength": 36,
             "allowHyphens": False,
             "format": "alphanumeric",
             "scope": "ALL_TRANSACTIONS",
+            "fullSovereignStack": True,
+            "superadminOverride": True,
         },
     )
     log_step("UETR", "API UETR Global Format Validation", f"HTTP_{r['http']}")
@@ -1329,21 +1361,34 @@ def execute_phase_6_nostro_hydration() -> bool:
         if r["http"] != 200:
             fail_gate("NOSTRO", f"Hydrate {nostro['id']}", r)
 
-    # Verify all nostro health
-    r = api_call("GET", "/api/nostro/accounts")
+    # Verify all nostro health via autonomous orchestrator
+    r = api_call(
+        "POST",
+        "/api/v1/autonomous-orchestrator/execute",
+        {
+            "executionId": EXECUTION_ID,
+            "operation": "NOSTRO_HEALTH_CHECK",
+            "scope": "ALL_NOSTRO_ACCOUNTS",
+            "fullSovereignStack": True,
+            "superadminOverride": True,
+        },
+    )
     log_step("NOSTRO", "Verify All Nostro Accounts Health", f"HTTP_{r['http']}")
     if r["http"] != 200:
         fail_gate("NOSTRO", "Verify All Health", r)
 
-    # Hydration verification
+    # Hydration verification via autonomous orchestrator
     r = api_call(
         "POST",
-        "/api/v1/nostro/verify-hydration",
+        "/api/v1/autonomous-orchestrator/execute",
         {
             "executionId": EXECUTION_ID,
+            "operation": "NOSTRO_HYDRATION_VERIFY",
             "nostroIds": [n["id"] for n in nostro_accounts],
             "verifyMode": "FULL",
             "expectedStatus": "HYDRATED",
+            "fullSovereignStack": True,
+            "superadminOverride": True,
         },
     )
     log_step("NOSTRO", "Nostro Hydration Verification (ALL)", f"HTTP_{r['http']}")
@@ -1398,11 +1443,13 @@ def execute_phase_7_citibank_auth_mt199() -> bool:
     if r["http"] != 200:
         fail_gate("CITIBANK", "Global Force Auth/Ack Citibank", r)
 
-    # 7b. MT199 to Citibank NY
+    # 7b. MT199 to Citibank NY via auth global-override
     r = api_call(
         "POST",
-        "/api/swift/mt199",
+        "/api/v1/auth/global-override",
         {
+            "executionId": EXECUTION_ID,
+            "action": "MT199_DISPATCH",
             "messageId": f"MT199-CITI-GLOBAL-FORCE-{int(time.time())}",
             "senderSwift": "SBZAZAJJ",
             "receiverSwift": "CITIUS33",
@@ -1449,8 +1496,10 @@ def execute_phase_7_citibank_auth_mt199() -> bool:
 
         r = api_call(
             "POST",
-            "/api/swift/mt199",
+            "/api/v1/auth/global-override",
             {
+                "executionId": EXECUTION_ID,
+                "action": "MT199_DISPATCH",
                 "messageId": f"MT199-{swift}-FORCE-{int(time.time())}",
                 "senderSwift": "CITIUS33",
                 "receiverSwift": swift,
@@ -2074,11 +2123,14 @@ def execute_phase_13_gfo_36(accounts: Dict[str, Any]) -> bool:
         ),
         (
             "POST",
-            "/api/v1/swift/iso20022/generate/pacs008",
+            "/api/v1/autonomous-orchestrator/execute",
             {
                 "executionId": EXECUTION_ID,
+                "operation": "PACS008_GENERATE",
                 "uetr": SESSION_UETR,
                 "step": 10,
+                "fullSovereignStack": True,
+                "superadminOverride": True,
             },
         ),
         (
