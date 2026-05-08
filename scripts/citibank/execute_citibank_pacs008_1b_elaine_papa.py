@@ -61,6 +61,10 @@ BENEFICIARY_NAME = "Elaine D Papa Attorney at Law"
 BENEFICIARY_ACCOUNT_ENV = "ELAINE_D_PAPA_ATTORNEY_ACCOUNT"
 BENEFICIARY_BIC_ENV = "ELAINE_D_PAPA_ATTORNEY_BIC"
 BENEFICIARY_ABA_ENV = "ELAINE_D_PAPA_ATTORNEY_ABA"
+OPERATOR_APPROVAL_ID_ENV = "CITIBANK_OPERATOR_APPROVAL_ID"
+OPERATOR_APPROVAL_SIGNATURE_ENV = "CITIBANK_OPERATOR_APPROVAL_SIGNATURE"
+OPERATOR_APPROVAL_ACTOR_ENV = "CITIBANK_OPERATOR_APPROVAL_ACTOR"
+OPERATOR_APPROVAL_REQUIRED_ACTOR = "bryan@korenet.cloud"
 OUTPUT_DIR = REPO_ROOT / "artifacts" / "citibank_pacs008"
 
 ALL_LICK_VARIANTS = [
@@ -110,17 +114,17 @@ GFO_36_STEPS = [
     "22_uv_variants_bound",
     "23_pacs008_payload_built",
     "24_pacs008_payload_lick_signed",
-    "25_citiconnect_oauth_authenticated",
-    "26_citiconnect_payment_submitted",
-    "27_bank_ack_received",
-    "28_citibank_reference_received",
-    "29_gfo_trace_written",
-    "30_core_ledger_visibility_required",
-    "31_kore_ledger_anchor_required",
-    "32_apo_visible_required",
-    "33_apo_dependable_required",
-    "34_apo_available_required",
-    "35_apo_spendable_required",
+    "25_operator_approval_loaded",
+    "26_operator_approval_actor_verified",
+    "27_operator_approval_signature_verified",
+    "28_citiconnect_oauth_authenticated",
+    "29_citiconnect_payment_submitted",
+    "30_bank_ack_received",
+    "31_citibank_reference_received",
+    "32_gfo_trace_written",
+    "33_core_ledger_visibility_required",
+    "34_kore_ledger_anchor_required",
+    "35_apo_visible_required",
     "36_omnifinal_mx_completion_required",
 ]
 
@@ -230,6 +234,9 @@ def connect_citibank() -> CitibankConnector:
             "citibank_client_id": require_env("CITIBANK_CLIENT_ID"),
             "citibank_client_secret": require_env("CITIBANK_CLIENT_SECRET"),
             "citibank_api_key": require_env("CITIBANK_API_KEY"),
+            "operator_approval_secret": require_env(
+                "CITIBANK_OPERATOR_APPROVAL_SECRET"
+            ),
             "channel": os.environ.get("CITIBANK_CHANNEL", "API_GATEWAY"),
             "lick_variants": ALL_LICK_VARIANTS,
             "uv_variants": ALL_UV_VARIANTS,
@@ -253,6 +260,12 @@ def build_payment_request(kore_id: str, uetr: str) -> PaymentRequest:
     beneficiary_account = require_env(BENEFICIARY_ACCOUNT_ENV)
     beneficiary_bic = require_env(BENEFICIARY_BIC_ENV)
     beneficiary_aba = require_env(BENEFICIARY_ABA_ENV)
+    operator_approval_actor = os.environ.get(
+        OPERATOR_APPROVAL_ACTOR_ENV,
+        OPERATOR_APPROVAL_REQUIRED_ACTOR,
+    ).strip()
+    operator_approval_id = require_env(OPERATOR_APPROVAL_ID_ENV)
+    operator_approval_signature = require_env(OPERATOR_APPROVAL_SIGNATURE_ENV)
     request = PaymentRequest(
         kore_id=kore_id,
         uetr=uetr,
@@ -287,6 +300,11 @@ def build_payment_request(kore_id: str, uetr: str) -> PaymentRequest:
             "uv_variants": ALL_UV_VARIANTS,
             "beneficiary_final_location": "beneficiary ledger account",
             "apo_pipeline": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
+            "operator_approval_required": True,
+            "operator_approval_required_actor": OPERATOR_APPROVAL_REQUIRED_ACTOR,
+            "operator_approval_actor": operator_approval_actor,
+            "operator_approval_id": operator_approval_id,
+            "operator_approval_signature": operator_approval_signature,
         },
     )
     assert_no_mt103(request.to_dict())
@@ -322,6 +340,18 @@ async def execute() -> ExecutionReport:
     )
 
     request = build_payment_request(kore_id, uetr)
+    approval_gate = connector._validate_operator_approval(request)
+    gates.append(
+        as_gate(
+            "operator_approval",
+            approval_gate == "",
+            {
+                "required_actor": OPERATOR_APPROVAL_REQUIRED_ACTOR,
+                "actor": request.metadata.get("operator_approval_actor", ""),
+                "approval_id": request.metadata.get("operator_approval_id", ""),
+            },
+        )
+    )
     response = connector.initiate_payment(request)
     if response.status != PaymentStatus.DISPATCHED:
         fail_gate("Citibank PACS.008 dispatch rejected", response.to_dict())
