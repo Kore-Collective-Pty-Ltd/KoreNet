@@ -1656,6 +1656,118 @@ class TestCitibankConnector:
         assert resp.error_code == "VALIDATION_ERROR"
         assert "UUID v4" in resp.error_message
 
+    def test_missing_operator_approval_rejected(self):
+        connector = CitibankConnector()
+        connector._connected = True
+        connector._oauth_token = "token"
+        connector._token_expiry = datetime.now(timezone.utc).replace(year=2099)
+        connector._operator_approval_secret = "approval-secret"
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-test",
+            uetr=str(uuid.uuid4()),
+            sender_bic=CITI_BIC,
+            sender_account="233832985000",
+            beneficiary_name="Elaine D Papa Attorney at Law",
+            beneficiary_account="123456789",
+            beneficiary_bic="CHASUS33XXX",
+            amount=1_000_000_000.0,
+            currency="USD",
+            rail_type=BankingRailType.SWIFT_PACS008,
+        )
+        resp = connector.initiate_payment(req)
+        assert resp.status == RailPaymentStatus.REJECTED
+        assert resp.error_code == "VALIDATION_ERROR"
+        assert "Operator approval" in resp.error_message
+
+    def test_valid_operator_approval_allows_dispatch(self, monkeypatch):
+        connector = CitibankConnector()
+        connector._connected = True
+        connector._oauth_token = "token"
+        connector._token_expiry = datetime.now(timezone.utc).replace(year=2099)
+        connector._operator_approval_secret = "approval-secret"
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-test",
+            uetr=str(uuid.uuid4()),
+            sender_name="Kore Collective Pty Ltd",
+            sender_bic=CITI_BIC,
+            sender_account="233832985000",
+            beneficiary_name="Elaine D Papa Attorney at Law",
+            beneficiary_account="123456789",
+            beneficiary_bic="CHASUS33XXX",
+            amount=1_000_000_000.0,
+            currency="USD",
+            rail_type=BankingRailType.SWIFT_PACS008,
+            metadata={
+                "operator_approval_actor": "bryan@korenet.cloud",
+                "operator_approval_id": "APR-test-001",
+            },
+        )
+        req.metadata["operator_approval_signature"] = (
+            connector.create_operator_approval_signature(
+                req,
+                actor="bryan@korenet.cloud",
+                approval_id="APR-test-001",
+            )
+        )
+
+        def fake_post(url, payload, token="", timeout=15, extra_headers=None):
+            return {
+                "status_code": 200,
+                "ok": True,
+                "body": {
+                    "payment_id": "CITI-PACS-APPROVED",
+                    "reference": "CITI-REF-APPROVED",
+                    "confirmation_number": "CITI-CNF-APPROVED",
+                    "status": "ACSP",
+                },
+            }
+
+        monkeypatch.setattr(connector, "_http_post", fake_post)
+        resp = connector.initiate_payment(req)
+        assert resp.status == RailPaymentStatus.DISPATCHED
+        assert resp.rail_payment_id == "CITI-PACS-APPROVED"
+
+    def test_unknown_citibank_status_fails_closed(self, monkeypatch):
+        connector = CitibankConnector()
+        connector._connected = True
+        connector._oauth_token = "token"
+        connector._token_expiry = datetime.now(timezone.utc).replace(year=2099)
+
+        def fake_get(url, token="", timeout=15):
+            return {
+                "status_code": 200,
+                "ok": True,
+                "body": {"status": "PENDING_REVIEW"},
+            }
+
+        monkeypatch.setattr(connector, "_http_get", fake_get)
+        resp = connector.get_payment_status("CITI-PACS-UNKNOWN-STATUS")
+        assert resp.status == RailPaymentStatus.FAILED
+        assert resp.error_code == "CITIBANK_STATUS_UNRECOGNIZED"
+
+    def test_status_api_response_without_local_history_is_returned(self, monkeypatch):
+        connector = CitibankConnector()
+        connector._connected = True
+        connector._oauth_token = "token"
+        connector._token_expiry = datetime.now(timezone.utc).replace(year=2099)
+
+        def fake_get(url, token="", timeout=15):
+            return {
+                "status_code": 200,
+                "ok": True,
+                "body": {
+                    "status": "ACSC",
+                    "uetr": "7aee8400-e29b-41d4-a716-446655440000",
+                    "reference": "CITI-REF-REMOTE",
+                },
+            }
+
+        monkeypatch.setattr(connector, "_http_get", fake_get)
+        resp = connector.get_payment_status("CITI-PACS-REMOTE")
+        assert resp.status == RailPaymentStatus.SETTLED
+        assert resp.rail_payment_id == "CITI-PACS-REMOTE"
+        assert resp.rail_reference == "CITI-REF-REMOTE"
+
 
 # ─── Standard Bank Connector ────────────────────────────────────────────────
 
