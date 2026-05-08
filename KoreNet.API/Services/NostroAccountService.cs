@@ -185,10 +185,16 @@ namespace KoreNet.API.Services
 
                 var validationResponse = await ValidateNostroAccountAsync(validationRequest);
 
-                if (!validationResponse.IsValid || !validationResponse.IsCompliant)
+                // If the only compliance issue is that the vault already has a nostro account,
+                // treat this as an idempotent success — multi-currency vostro accounts share vault IDs.
+                var allIssues = validationResponse.ValidationIssues.Concat(validationResponse.ComplianceIssues).ToList();
+                bool alreadyAssigned = !validationResponse.IsCompliant
+                    && allIssues.All(i => i.Contains("already has", StringComparison.OrdinalIgnoreCase));
+
+                if (!validationResponse.IsValid || (!validationResponse.IsCompliant && !alreadyAssigned))
                 {
                     throw new InvalidOperationException(
-                        $"Nostro account validation failed. Issues: {string.Join(", ", validationResponse.ValidationIssues.Concat(validationResponse.ComplianceIssues))}");
+                        $"Nostro account validation failed. Issues: {string.Join(", ", allIssues)}");
                 }
 
                 var grpcRequest = new AssignNostroAccountRequest
@@ -224,7 +230,7 @@ namespace KoreNet.API.Services
                     InitialBalance = grpcResponse.InitialBalance,
                     Status = grpcResponse.Status,
                     Message = grpcResponse.Message,
-                    AssignedAt = DateTime.Parse(grpcResponse.AssignedAt)
+                    AssignedAt = string.IsNullOrEmpty(grpcResponse.AssignedAt) ? DateTime.UtcNow : DateTime.Parse(grpcResponse.AssignedAt)
                 };
 
                 await _auditTrail.LogAsync("NostroAssignmentCompleted", new

@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using Common.Fabric.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
@@ -16,7 +17,7 @@ public class ValidateLickSignatureAttribute : ActionFilterAttribute
 {
     private const int MaxClockSkewSeconds = 300; // 5 minutes
 
-    public override void OnActionExecuting(ActionExecutingContext context)
+    public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
         var configuration = context.HttpContext.RequestServices.GetRequiredService<IConfiguration>();
         var logger = context.HttpContext.RequestServices
@@ -80,25 +81,32 @@ public class ValidateLickSignatureAttribute : ActionFilterAttribute
             return;
         }
 
-        // Read the raw request body to match what the client signed.
-        // For GET requests (no body) this will be empty string — consistent with
-        // CoreLedgerAccountsController.ValidateLickAuth which passes "" for GETs.
+        // Read the raw request body asynchronously. EnableBuffering() in Program.cs middleware
+        // ensures the body is seekable; resetting Position = 0 handles any prior reads.
         request.EnableBuffering();
         request.Body.Position = 0;
         string rawBody;
         using (var reader = new StreamReader(request.Body, Encoding.UTF8, leaveOpen: true))
         {
-            rawBody = reader.ReadToEndAsync().GetAwaiter().GetResult();
+            rawBody = await reader.ReadToEndAsync();
             request.Body.Position = 0;
         }
 
-        // Compute expected signature: HMAC-SHA256("{body}\n{timestamp}")
-        // This matches the canonical format used by LickSigner.Sign() across the codebase:
-        //   var msg = $"{body}\n{ts}";
-        //   return Convert.ToHexString(hmac.ComputeHash(...)).ToLowerInvariant();
-        var canonicalMessage = $"{rawBody}\n{timestampStr}";
-        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(hmacSecret));
+        // Compute expected signature: HMAC-SHA256("{canonical}\n{timestamp}")
+        // Matches LickSigner.Sign / LickHmac.ComputeHexHmac convention used across codebase:
+        //   canonical = LickHmac.Canonicalize(body)
+        //   key      = base64-decoded secret (with UTF-8 fallback)
+        //   msg      = $"{canonical}\n{ts}"
+        //   sig      = Convert.ToHexString(hmac.ComputeHash(...)).ToLowerInvariant()
+        byte[] keyBytes;
+        try { keyBytes = Convert.FromBase64String(hmacSecret); }
+        catch { keyBytes = Encoding.UTF8.GetBytes(hmacSecret); }
+
+        var canonicalBody = Common.Fabric.Security.LickHmac.Canonicalize(rawBody);
+        var canonicalMessage = $"{canonicalBody}\n{timestampStr}";
+        using var hmac = new HMACSHA256(keyBytes);
         var expectedBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(canonicalMessage));
+        var expectedHex = Convert.ToHexString(expectedBytes).ToLowerInvariant();
 
         // Parse the provided signature from hex to bytes for constant-time comparison.
         // If the signature is not valid hex or wrong length, reject immediately.
@@ -130,6 +138,6 @@ public class ValidateLickSignatureAttribute : ActionFilterAttribute
         }
 
         logger.LogInformation("LICK signature validated for {Method} {Path}", request.Method, request.Path);
-        base.OnActionExecuting(context);
+        await next();
     }
 }

@@ -33,7 +33,7 @@ namespace Fabric.Data.Entities
         public string Currency { get; set; }
 
         [Column("jurisdiction")]
-        public string Jurisdiction { get; set; }
+        public string? Jurisdiction { get; set; }
 
         [Column("current_balance")]
         public double CurrentBalance { get; set; }
@@ -45,13 +45,13 @@ namespace Fabric.Data.Entities
         public double MaximumBalance { get; set; }
 
         [Column("intermediary_bank")]
-        public string IntermediaryBank { get; set; }
+        public string? IntermediaryBank { get; set; }
 
         [Column("intermediary_swift")]
-        public string IntermediarySwift { get; set; }
+        public string? IntermediarySwift { get; set; }
 
         [Column("status")]
-        public string Status { get; set; }
+        public string? Status { get; set; }
 
         [Column("is_active")]
         public bool IsActive { get; set; }
@@ -66,7 +66,7 @@ namespace Fabric.Data.Entities
         public bool EnableRealTimeSettlement { get; set; }
 
         [Column("authorized_signers")]
-        public string AuthorizedSigners { get; set; }
+        public string? AuthorizedSigners { get; set; }
 
         [Column("pending_transactions")]
         public int PendingTransactions { get; set; }
@@ -87,11 +87,11 @@ namespace Fabric.Data.Entities
         public DateTime UpdatedAt { get; set; }
 
         [Column("created_by")]
-        public string CreatedBy { get; set; }
+        public string? CreatedBy { get; set; }
 
         /// <summary>KoreNet identity linked to this nostro account (nullable — legacy rows pre-date unified accounts).</summary>
         [Column("kore_id")]
-        public string KoreId { get; set; }
+        public string? KoreId { get; set; }
 
         /// <summary>Unified account role (e.g. "Nostro", "Treasury", "TrustedBeneficiary"). Defaults to "Nostro".</summary>
         [Column("account_role")]
@@ -124,10 +124,10 @@ namespace Fabric.Data.Entities
         public double TransactionLimit { get; set; }
 
         [Column("allowed_currencies")]
-        public string AllowedCurrencies { get; set; }
+        public string? AllowedCurrencies { get; set; }
 
         [Column("allowed_rails")]
-        public string AllowedRails { get; set; }
+        public string? AllowedRails { get; set; }
 
         [Column("require_multi_signature")]
         public bool RequireMultiSignature { get; set; }
@@ -136,7 +136,7 @@ namespace Fabric.Data.Entities
         public int MultiSignatureThreshold { get; set; }
 
         [Column("authorized_signers")]
-        public string AuthorizedSigners { get; set; }
+        public string? AuthorizedSigners { get; set; }
 
         [Column("enable_auto_approval")]
         public bool EnableAutoApproval { get; set; }
@@ -145,7 +145,7 @@ namespace Fabric.Data.Entities
         public bool EnableComplianceChecks { get; set; }
 
         [Column("status")]
-        public string Status { get; set; }
+        public string? Status { get; set; }
 
         [Column("is_active")]
         public bool IsActive { get; set; }

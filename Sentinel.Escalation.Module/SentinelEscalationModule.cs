@@ -67,7 +67,20 @@ public static class SentinelEscalationModule
         if (string.IsNullOrEmpty(storageConnectionString))
             throw new InvalidOperationException("[PRODUCTION-ENFORCEMENT] Azure:Storage:ConnectionString is required. In-memory artifact storage is not permitted in production.");
 
-        services.AddSingleton(sp => new BlobServiceClient(storageConnectionString));
+        // Fail fast at startup — validate the connection string is parseable before registering
+        BlobServiceClient blobServiceClient;
+        try
+        {
+            blobServiceClient = new BlobServiceClient(storageConnectionString);
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException(
+                "[PRODUCTION-ENFORCEMENT] Azure Storage connection string is not a valid format. " +
+                "Verify 'ConnectionStrings:AzureBlob' or 'Azure:Storage:ConnectionString' contains a full connection string " +
+                "(DefaultEndpointsProtocol=https;AccountName=...;AccountKey=...;EndpointSuffix=core.windows.net).", ex);
+        }
+        services.AddSingleton(blobServiceClient);
         services.AddSingleton<IArtifactStorageService, AzureBlobStorageService>();
 
         // Register services

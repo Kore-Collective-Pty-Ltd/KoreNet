@@ -73,6 +73,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapGrpcReflectionService();
+app.MapGrpcService<KorePulseGrpcService>();
 app.MapGrpcService<PulseService>();
 app.MapGet("/", () => "KorePulse Module - Monitoring & Ingestion Service");
 

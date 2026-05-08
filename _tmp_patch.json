@@ -1,0 +1,1 @@
+[{"op":"add","path":"/spec/rules/0/http/paths/-","value":{"path":"/","pathType":"Prefix","backend":{"service":{"name":"bank-onboarding","port":{"number":8080}}}}}]

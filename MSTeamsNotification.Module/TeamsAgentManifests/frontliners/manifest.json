@@ -1,149 +1,245 @@
 {
-    "$schema":  "https://developer.microsoft.com/en-us/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
-    "manifestVersion": "1.17",
-    "version": "77.7.7",
-    "id":  "dcbe7b37-fc2f-43ed-84d0-a76f07442697",
-    "developer":  {
-                      "name":  "Kore Collective Pty Ltd",
-                      "websiteUrl":  "https://korenet.cloud",
-                      "privacyUrl":  "https://korenet.cloud/privacy",
-                      "termsOfUseUrl":  "https://korenet.cloud/terms"
-                  },
-    "name":  {
-                 "short":  "Frontliners",
-                 "full":  "Frontliners - First-Response Operations & Customer-Facing Bridge"
-             },
-    "description":  {
-                        "short":  "First-response operations and customer-facing escalation bridge",
-                        "full":  "Frontliners is the KoreNet first-response squad. It handles inbound support tickets, triages customer-facing payment issues, bridges bank-side escalations into KoreNet Ops, and runs the first-contact playbooks for institutional counterparties. Wired to EventBus, Graph API, and the bank-escalations Teams channel."
-                    },
-    "icons":  {
-                  "color":  "color.png",
-                  "outline":  "outline.png"
-              },
-    "accentColor":  "#E67E22",
-    "bots":  [
-                 {
-                     "botId":  "dcbe7b37-fc2f-43ed-84d0-a76f07442697",
-                     "scopes":  [
-                                    "team",
-                                    "personal",
-                                    "groupChat"
-                                ],
-                     "supportsFiles":  true,
-                     "isNotificationOnly":  false,
-                     "commandLists":  [
-                                          {
-                                              "scopes":  [
-                                                             "team",
-                                                             "personal",
-                                                             "groupChat"
-                                                         ],
-                                              "commands":  [
-                                                               {
-                                                                   "title":  "triage",
-                                                                   "description":  "Triage an inbound support ticket or bank escalation"
-                                                               },
-                                                               {
-                                                                   "title":  "escalate",
-                                                                   "description":  "Escalate a case to Ops with evidence pack"
-                                                               },
-                                                               {
-                                                                   "title":  "firstcontact",
-                                                                   "description":  "Run the first-contact playbook for a counterparty"
-                                                               },
-                                                               {
-                                                                   "title":  "handoff",
-                                                                   "description":  "Hand off a ticket to the specialist persona"
-                                                               },
-                                                               {
-                                                                   "title":  "queue",
-                                                                   "description":  "List the live frontliner queue"
-                                                               },
-                                                               {
-                                                                   "title":  "status",
-                                                                   "description":  "Get frontliner queue + SLA status"
-                                                               },
-                                                               {
-                                                                   "title":  "help",
-                                                                   "description":  "Show available commands"
-                                                               }
-                                                           ]
-                                          }
-                                      ]
-                 }
-             ],
-    "staticTabs":  [
-                       {
-                           "entityId":  "frontliners-queue",
-                           "name":  "Frontliner Queue",
-                           "contentUrl":  "https://api.korenet.cloud/frontliners-queue.html",
-                           "websiteUrl":  "https://api.korenet.cloud/frontliners-queue.html",
-                           "scopes":  [
-                                          "personal",
-                                          "team"
-                                      ]
-                       },
-                       {
-                           "entityId":  "bank-escalations",
-                           "name":  "Bank Escalations",
-                           "contentUrl":  "https://api.korenet.cloud/bank-escalations.html",
-                           "websiteUrl":  "https://api.korenet.cloud/bank-escalations.html",
-                           "scopes":  [
-                                          "personal",
-                                          "team"
-                                      ]
-                       }
-                   ],
-    "webApplicationInfo":  {
-                               "id":  "dcbe7b37-fc2f-43ed-84d0-a76f07442697",
-                               "resource":  "api://teams-bot.korenet.cloud/dcbe7b37-fc2f-43ed-84d0-a76f07442697"
-                           },
-    "permissions":  [
-                        "identity",
-                        "messageTeamMembers"
-                    ],
-    "validDomains":  [
-                         "teams-bot.korenet.cloud",
-                         "api.korenet.cloud",
-                         "admin.korenet.cloud",
-                         "korenet.cloud",
-                         "eventbus.korenet.cloud"
-                     ],
-    "authorization":  {
-                          "permissions":  {
-                                              "resourceSpecific":  [
-                                                                       {
-                                                                           "name":  "ChannelMessage.Read.Group",
-                                                                           "type":  "Application"
-                                                                       },
-                                                                       {
-                                                                           "name":  "TeamsActivity.Send.Group",
-                                                                           "type":  "Application"
-                                                                       },
-                                                                       {
-                                                                           "name":  "TeamMember.Read.Group",
-                                                                           "type":  "Application"
-                                                                       },
-                                                                       {
-                                                                           "name":  "ChatMessage.Read.Chat",
-                                                                           "type":  "Delegated"
-                                                                       }
-                                                                   ]
-                                          }
-                      },
-    "configurableTabs":  [
-                             {
-                                 "configurationUrl":  "https://api.korenet.cloud/agent-config.html",
-                                 "canUpdateConfiguration":  true,
-                                 "scopes":  [
-                                                "team",
-                                                "groupChat"
-                                            ],
-                                 "context":  [
-                                                 "channelTab",
-                                                 "privateChatTab"
-                                             ]
-                             }
-                         ]
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.19",
+  "version": "80.0.0",
+  "id": "dcbe7b37-fc2f-43ed-84d0-a76f07442697",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Frontliners",
+    "full": "Frontliners - First-Response Operations & Customer-Facing Bridge"
+  },
+  "description": {
+    "short": "First-response operations and customer-facing escalation bridge",
+    "full": "Frontliners is the KoreNet first-response squad. It handles inbound support tickets, triages customer-facing payment issues, bridges bank-side escalations into KoreNet Ops, and runs the first-contact playbooks for institutional counterparties. Wired to EventBus, Graph API, and the bank-escalations Teams channel."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#E67E22",
+  "bots": [
+    {
+      "botId": "dcbe7b37-fc2f-43ed-84d0-a76f07442697",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": true,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "triage",
+              "description": "Triage an inbound support ticket or bank escalation"
+            },
+            {
+              "title": "escalate",
+              "description": "Escalate a case to Ops with evidence pack"
+            },
+            {
+              "title": "firstcontact",
+              "description": "Run the first-contact playbook for a counterparty"
+            },
+            {
+              "title": "handoff",
+              "description": "Hand off a ticket to the specialist persona"
+            },
+            {
+              "title": "queue",
+              "description": "List the live frontliner queue"
+            },
+            {
+              "title": "status",
+              "description": "Get frontliner queue + SLA status"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "staticTabs": [
+    {
+      "entityId": "frontliners-queue",
+      "name": "Frontliner Queue",
+      "contentUrl": "https://api.korenet.cloud/frontliners-queue.html",
+      "websiteUrl": "https://api.korenet.cloud/frontliners-queue.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "bank-escalations",
+      "name": "Bank Escalations",
+      "contentUrl": "https://api.korenet.cloud/bank-escalations.html",
+      "websiteUrl": "https://api.korenet.cloud/bank-escalations.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "dcbe7b37-fc2f-43ed-84d0-a76f07442697",
+    "resource": "api://teams-bot.korenet.cloud/dcbe7b37-fc2f-43ed-84d0-a76f07442697"
+  },
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "korenet.cloud",
+    "eventbus.korenet.cloud"
+  ],
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "ChannelMessage.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamsActivity.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamMember.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Read.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "ChannelMessage.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Send.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "OnlineMeeting.ReadWrite.Chat",
+          "type": "Delegated"
+        }
+      ]
+    }
+  },
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://api.korenet.cloud/agent-config.html",
+      "canUpdateConfiguration": true,
+      "scopes": [
+        "team",
+        "groupChat"
+      ],
+      "context": [
+        "channelTab",
+        "privateChatTab"
+      ]
+    }
+  ],
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "da-dcbe7b37-fc2f-43ed-84d0-a76f07442697",
+        "file": "declarative-agent-manifest.json"
+      }
+    ]
+  },
+  "activities": {
+    "activityTypes": [
+      {
+        "type": "agentResponse",
+        "description": "KoreNet agent response with EventBus routing",
+        "templateText": "{actor} agent responded to {trigger}"
+      },
+      {
+        "type": "errorEvent",
+        "description": "Error routed to KoreNet EventBus",
+        "templateText": "{component} error: {errorCode} - {message}"
+      },
+      {
+        "type": "runtimeAccessPosture",
+        "description": "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
+        "templateText": "{agent} access posture: {status}"
+      },
+      {
+        "type": "trainingComplete",
+        "description": "Agent persona training contract and tool readiness are complete",
+        "templateText": "{agent} training complete for {capabilitySet}"
+      }
+    ]
+  },
+  "korenetAccessPosture": {
+    "graph": {
+      "mode": "Microsoft Graph delegated/application permissions with tenant admin consent",
+      "permissions": [
+        "Chat.ReadWrite",
+        "ChannelMessage.Send",
+        "User.Read",
+        "TeamMember.Read.Group",
+        "ChannelMessage.Read.Group",
+        "ChannelMessage.Send.Group",
+        "TeamsActivity.Send.Group",
+        "OnlineMeeting.ReadWrite.Chat"
+      ]
+    },
+    "entraAgents365": {
+      "mode": "Agents 365 app assignment plus Entra app-role grants; tenant admin consent required",
+      "adminGate": "Global Administrator or Privileged Role Administrator approval is required outside the manifest build"
+    },
+    "github": {
+      "mode": "Repository-scoped GitHub App or fine-grained PAT for Kore-Collective-Pty-Ltd/KoreNet",
+      "scopes": [
+        "contents:read",
+        "metadata:read",
+        "pull_requests:read",
+        "issues:read",
+        "actions:read"
+      ]
+    },
+    "clusterRuntime": {
+      "mode": "AKS workload identity or kubeconfig mapped to audited RBAC bindings",
+      "adminGate": "cluster-admin/superadministrator access is declared as a tenant-approved operational break-glass gate, not self-elevated by agents"
+    },
+    "eventHub": {
+      "mode": "EventHub consumer callback plus Azure Service Bus EventBus publisher/subscriber topics",
+      "callback": "https://api.korenet.cloud/api/v1/callbacks/events"
+    }
+  },
+  "korenetTraining": {
+    "state": "manifest-complete",
+    "completedAtUtc": "build-time",
+    "requiredContracts": [
+      "persona-instructions",
+      "fleet-roster-awareness",
+      "two-way-teams-graph-communication",
+      "eventhub-callbacks",
+      "servicebus-eventbus-publishing",
+      "github-repository-access-posture",
+      "cluster-runtime-access-posture",
+      "entra-agents365-access-posture"
+    ],
+    "runtimeApproval": "tenant and cluster administrators must grant the declared app roles/RBAC before runtime access is healthy"
+  }
 }

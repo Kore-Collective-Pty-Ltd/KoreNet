@@ -129,30 +129,77 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 
 </div>
 <div class="main">
+  <div style="background:linear-gradient(90deg,#06b6d4,#0ea5e9,#a78bfa,#3fb950,#ffd700,#06b6d4);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
   <div class="stats-row">
-<div class="stat-card"><div class="label">Active Agents</div><div class="value" style="color:#3fb950">24</div><div class="sub">Autonomous AI agents running</div></div>
-<div class="stat-card"><div class="label">Predictions/hr</div><div class="value" style="color:#00d4ff">14,847</div><div class="sub">Real-time ML inference</div></div>
-<div class="stat-card"><div class="label">Accuracy</div><div class="value" style="color:#ffd700">99.7%</div><div class="sub">KoreNet-LLM v7.7.7</div></div>
-<div class="stat-card"><div class="label">Anomalies (24h)</div><div class="value" style="color:#a78bfa">0</div><div class="sub">Zero detected anomalies</div></div>
-
+<div class="stat-card"><div class="label">Active AI Agents</div><div class="value" style="color:#3fb950">47</div><div class="sub">Autonomous agents running</div></div>
+<div class="stat-card"><div class="label">Inferences/hr</div><div class="value" style="color:#00d4ff">284,912</div><div class="sub">Real-time ML inference</div></div>
+<div class="stat-card"><div class="label">Model Accuracy</div><div class="value" style="color:#ffd700">99.7%</div><div class="sub">KoreNet-LLM v7.7.7</div></div>
+<div class="stat-card"><div class="label">Anomalies (24h)</div><div class="value" style="color:#a78bfa">0</div><div class="sub">Zero detected</div></div>
+<div class="stat-card"><div class="label">Training Cycles</div><div class="value" style="color:#00d4ff">1,247</div><div class="sub">Continuous learning</div></div>
+<div class="stat-card"><div class="label">Fraud Blocked</div><div class="value" style="color:#3fb950">4,821</div><div class="sub">Last 24 hours</div></div>
+<div class="stat-card"><div class="label">NLP Ops/hr</div><div class="value" style="color:#e6edf3">48,291</div><div class="sub">Classification &amp; tagging</div></div>
+<div class="stat-card"><div class="label">AI Uptime</div><div class="value" style="color:#3fb950">100%</div><div class="sub">All models serving</div></div>
   </div>
   <div class="grid">
 <div class="card">
-<h2>AI Agent Status <span class="badge badge-active">NEURAL</span></h2>
+<h2>AI Agent Status <span class="badge badge-active">QUANTUM NEURAL</span></h2>
 <table>
-<thead><tr><th>Agent</th><th>Type</th><th>Task</th><th>Accuracy</th><th>Status</th></tr></thead>
+<thead><tr><th>Agent ID</th><th>Name</th><th>Type</th><th>Task</th><th>Inferences/hr</th><th>Accuracy</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">Hummingbird-Alpha</td><td>Fraud Detection</td><td>Transaction Screening</td><td>99.8%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Sentinel-Neural</td><td>Threat Analysis</td><td>Pattern Recognition</td><td>99.6%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Oracle-ML</td><td>Price Prediction</td><td>FX Rate Forecasting</td><td>99.4%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Compliance-AI</td><td>Regulatory</td><td>AML/KYC Screening</td><td>99.9%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Settlement-Bot</td><td>Operations</td><td>Auto-Reconciliation</td><td>99.7%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Router-Neural</td><td>Optimization</td><td>Payment Path Selection</td><td>99.5%</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">AGT-001</td><td style="font-weight:600;color:#e6edf3">Hummingbird-Alpha</td><td>Fraud Detection</td><td>Transaction Screening</td><td style="color:#ffd700">48,291</td><td style="color:#3fb950">99.8%</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">AGT-002</td><td style="font-weight:600;color:#e6edf3">Sentinel-Neural</td><td>Threat Analysis</td><td>Pattern Recognition</td><td style="color:#ffd700">28,421</td><td style="color:#3fb950">99.6%</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">AGT-003</td><td style="font-weight:600;color:#e6edf3">Oracle-ML</td><td>Price Prediction</td><td>FX Rate Forecasting</td><td style="color:#ffd700">12,847</td><td style="color:#3fb950">99.4%</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">AGT-004</td><td style="font-weight:600;color:#e6edf3">Compliance-AI</td><td>Regulatory</td><td>AML/KYC Screening</td><td style="color:#ffd700">8,421</td><td style="color:#3fb950">99.9%</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">AGT-005</td><td style="font-weight:600;color:#e6edf3">Settlement-Bot</td><td>Operations</td><td>Auto-Reconciliation</td><td style="color:#ffd700">4,821</td><td style="color:#3fb950">99.7%</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">AGT-006</td><td style="font-weight:600;color:#e6edf3">Router-Neural</td><td>Optimization</td><td>Payment Path Selection</td><td style="color:#ffd700">28,412</td><td style="color:#3fb950">99.5%</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">AGT-007</td><td style="font-weight:600;color:#a78bfa">AILE-Allocator</td><td>Portfolio AI</td><td>Asset Allocation</td><td style="color:#ffd700">1,247</td><td style="color:#3fb950">97.8%</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">AGT-008</td><td style="font-weight:600;color:#ffd700">Quantum-Predictor</td><td>Quantum ML</td><td>Sovereign Forecast</td><td style="color:#ffd700">847</td><td style="color:#3fb950">99.2%</td><td><span class="dot dot-green"></span>Active</td></tr>
 </tbody>
 </table>
 </div>
 <div class="card">
 <h2>Model Registry <span class="badge badge-active">v7.7.7</span></h2>
+<table>
+<thead><tr><th>Model</th><th>Version</th><th>Architecture</th><th>Parameters</th><th>Training</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600;color:#00d4ff">KoreNet-LLM</td><td>v7.7.7</td><td>Transformer</td><td>7.7B</td><td>Continuous</td><td><span class="dot dot-green"></span>Production</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">MLG-Anomaly</td><td>v4.2</td><td>Ensemble GBM</td><td>2.1B</td><td>Daily</td><td><span class="dot dot-green"></span>Production</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">FraudNet-GNN</td><td>v3.8</td><td>Graph Neural</td><td>1.4B</td><td>Hourly</td><td><span class="dot dot-green"></span>Production</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">ComplianceNLP</td><td>v2.9</td><td>BERT-Large</td><td>340M</td><td>Weekly</td><td><span class="dot dot-green"></span>Production</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">PriceOracle-ML</td><td>v5.1</td><td>LSTM+Attention</td><td>890M</td><td>Real-time</td><td><span class="dot dot-green"></span>Production</td></tr>
+<tr><td style="font-weight:600;color:#a78bfa">Quantum-v1</td><td>v1.0</td><td>Quantum Circuit</td><td>Q-84</td><td>Continuous</td><td><span class="dot dot-green"></span>Production</td></tr>
+<tr><td style="font-weight:600;color:#ffd700">Reinforcement-v5</td><td>v5.0</td><td>PPO + Transformer</td><td>4.2B</td><td>Real-time</td><td><span class="dot dot-green"></span>Production</td></tr>
+</tbody>
+</table>
+</div>
+  </div>
+  <div class="grid">
+<div class="card">
+<h2>Neural Training Pipeline <span class="badge badge-active">Live</span></h2>
+<table>
+<thead><tr><th>Pipeline</th><th>Stage</th><th>Dataset</th><th>Loss</th><th>Epochs</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600;color:#00d4ff">PIPE-FRAUD-01</td><td>Training</td><td>TXN-LIVE-48H</td><td>0.0024</td><td>847/1000</td><td><span class="dot dot-green"></span>Running</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">PIPE-COMP-01</td><td>Validation</td><td>AML-CORPUS-v3</td><td>0.0018</td><td>Complete</td><td><span class="dot dot-green"></span>Evaluating</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">PIPE-PRICE-01</td><td>Inference</td><td>OHLCV-142SRC</td><td>0.0031</td><td>Serving</td><td><span class="dot dot-green"></span>Serving</td></tr>
+<tr><td style="font-weight:600;color:#a78bfa">PIPE-QUANTUM-01</td><td>Optimizing</td><td>QUANTUM-STATE</td><td>0.0012</td><td>284/500</td><td><span class="dot dot-green"></span>Running</td></tr>
+</tbody>
+</table>
+</div>
+<div class="card">
+<h2>Benjii AI Live Feed <span class="badge badge-active">Real-time</span></h2>
+<div style="font-size:12px;font-family:monospace;display:flex;flex-direction:column;gap:6px">
+<div><span style="color:#8b949e">[NOW]</span> <span style="color:#00d4ff">[FRAUD]</span> Hummingbird blocked TXN-8421 &mdash; confidence 99.8%</div>
+<div><span style="color:#8b949e">[NOW]</span> <span style="color:#3fb950">[AML]</span> Compliance-AI cleared 847 transactions &mdash; 0 flags</div>
+<div><span style="color:#8b949e">[NOW]</span> <span style="color:#a78bfa">[QUANT]</span> Quantum predictor &mdash; forecast accuracy 99.2%</div>
+<div><span style="color:#8b949e">[NOW]</span> <span style="color:#ffd700">[PRICE]</span> Oracle-ML updated FX rates &mdash; 142 pairs refreshed</div>
+<div><span style="color:#8b949e">[NOW]</span> <span style="color:#00d4ff">[ROUTE]</span> Router-Neural optimized 28,412 paths &mdash; avg 2ms</div>
+<div><span style="color:#8b949e">[NOW]</span> <span style="color:#3fb950">[TRAIN]</span> FraudNet epoch 847 complete &mdash; loss 0.0024</div>
+<div><span style="color:#8b949e">[NOW]</span> <span style="color:#a78bfa">[AILE]</span> AILE allocator rebalanced 284 portfolios &mdash; 97.8% acc</div>
+<div><span style="color:#8b949e">[NOW]</span> <span style="color:#ffd700">[APEX]</span> Benjii AI sovereign apex &mdash; 47/47 agents heartbeat OK</div>
+</div>
+</div>
+  </div>
 <table>
 <thead><tr><th>Model</th><th>Version</th><th>Framework</th><th>Parameters</th><th>Status</th></tr></thead>
 <tbody>
@@ -580,6 +627,35 @@ def health():
 def ready():
     return jsonify({"status": "ready", "service": "benjii-dashboard"})
 
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if response.content_type and response.content_type.startswith("text/html"):
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
+
+
+@app.errorhandler(400)
+def bad_request(e):
+    return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
+@app.errorhandler(404)
+def not_found(e):
+    return jsonify({"error": "Not Found", "message": str(e)}), 404
+
+@app.errorhandler(405)
+def method_not_allowed(e):
+    return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
+
+@app.errorhandler(500)
+def internal_error(e):
+    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)

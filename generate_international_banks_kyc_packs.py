@@ -296,6 +296,237 @@ INTERNATIONAL_BANKS = {
         "weekly_limit": Decimal("160000000000000"),
         "transaction_limit": Decimal("20000000000000"),
     },
+    # =========================================================================
+    # GRANT PACK INSTITUTIONS — MULTILATERAL, CRYPTO EXCHANGES & TRADE BODIES
+    # =========================================================================
+    "NDB": {
+        "bank_name": "New Development Bank (BRICS Bank)",
+        "bank_short": "BRICS Bank (NDB)",
+        "swift_code": "NDBBCN2S",
+        "branch_code": "NDB-SH-001",
+        "branch_name": "NDB Headquarters — Shanghai",
+        "bank_address": "333 Lujiazui Ring Road, Pudong New District, Shanghai 200120, China",
+        "bank_lei": "549300Y4P9NDBBCN2S00",
+        "brand_color": "#C6363C",
+        "country": "CN",
+        "currency": "USD",
+        "regulator": "NDB Board of Governors / BIS Observer Status / Multilateral Development Bank",
+        "rtgs": "SWIFT GPI / CHIPS / Fedwire",
+        "clearing": "CLS / SWIFT GPI Multilateral",
+        # Accounts
+        "treasury_account": "NDB-KC-TREASURY-USD-001",
+        "treasury_balance": Decimal("50000000000"),   # 50B USD
+        "operational_account": "NDB-KC-OPS-USD-001",
+        "operational_balance": Decimal("5000000000"),  # 5B USD
+        "ssi_account": "NDB-SSI-KC-001",
+        "ssi_number": "SSI-NDBB-KORE-COLLECTIVE-2026",
+        # Vault
+        "vault_id": "NDB-BRICS-SOVEREIGN-VAULT-USD",
+        "vault_name": "NDB BRICS Sovereign Perpetual Vault - Kore Collective",
+        "vault_type": "SOVEREIGN_PERPETUAL",
+        "vault_reserve_eur": Decimal("2000000000000"),   # 2T EUR
+        "vault_reserve_usd": Decimal("2200000000000"),   # 2.2T USD
+        "vault_reserve_btc": Decimal("2500"),
+        "vault_reserve_usdt": Decimal("70000000"),
+        "vault_callable": Decimal("1000000000000"),
+        "vault_escrow": Decimal("0"),
+        "vault_escrow_name": "",
+        # Credit
+        "credit_line": Decimal("200000000000"),   # 200B USD
+        "daily_limit": Decimal("100000000000000"),
+        "weekly_limit": Decimal("500000000000000"),
+        "transaction_limit": Decimal("50000000000000"),
+    },
+    "BRICS_ED": {
+        "bank_name": "BRICS Economic Development Cooperation Fund",
+        "bank_short": "BRICS-EDF",
+        "swift_code": "BRCSEDC1",
+        "branch_code": "BRICS-JHB-001",
+        "branch_name": "BRICS-EDF Southern Africa Operations — Johannesburg",
+        "bank_address": "41 De Korte Street, Braamfontein, Johannesburg, 2017, South Africa",
+        "bank_lei": "549300BRICSEDF2026ZA",
+        "brand_color": "#1D5C96",
+        "country": "ZA",
+        "currency": "USD",
+        "regulator": "BRICS Finance Ministers / African Union / SARB Observer / SARB FMP",
+        "rtgs": "SWIFT GPI / SAMOS / PAPSS",
+        "clearing": "BankservAfrica / CLS / SWIFT Multilateral",
+        # Accounts
+        "treasury_account": "BRICS-EDF-KC-TREASURY-USD-001",
+        "treasury_balance": Decimal("30000000000"),   # 30B USD
+        "operational_account": "BRICS-EDF-KC-OPS-USD-001",
+        "operational_balance": Decimal("3000000000"),  # 3B USD
+        "ssi_account": "BRICS-EDF-SSI-KC-001",
+        "ssi_number": "SSI-BRCS-KORE-COLLECTIVE-2026",
+        # Vault
+        "vault_id": "BRICS-EDF-SOVEREIGN-VAULT",
+        "vault_name": "BRICS Economic Development Sovereign Perpetual Vault - Kore Collective",
+        "vault_type": "SOVEREIGN_PERPETUAL",
+        "vault_reserve_eur": Decimal("1800000000000"),   # 1.8T EUR
+        "vault_reserve_usd": Decimal("2000000000000"),   # 2T USD
+        "vault_reserve_btc": Decimal("2200"),
+        "vault_reserve_usdt": Decimal("65000000"),
+        "vault_callable": Decimal("900000000000"),
+        "vault_escrow": Decimal("0"),
+        "vault_escrow_name": "",
+        # Credit
+        "credit_line": Decimal("100000000000"),   # 100B USD
+        "daily_limit": Decimal("80000000000000"),
+        "weekly_limit": Decimal("320000000000000"),
+        "transaction_limit": Decimal("30000000000000"),
+    },
+    "KRAKEN": {
+        "bank_name": "Payward Trading Ltd (Kraken Exchange)",
+        "bank_short": "Kraken",
+        "swift_code": "KRKNUSF1",
+        "branch_code": "KRAKEN-SF-001",
+        "branch_name": "Kraken Digital Asset Exchange — San Francisco",
+        "bank_address": "237 Kearny Street, #102, San Francisco, CA 94108, USA",
+        "bank_lei": "549300KRKNUSF12026X1",
+        "brand_color": "#5741D9",
+        "country": "US",
+        "currency": "USD",
+        "regulator": "FinCEN (MSB) / FCA UK / FINTRAC Canada / MAS Singapore / BSP Philippines",
+        "rtgs": "Kraken Settlement Rail / SWIFT GPI / Fedwire",
+        "clearing": "Kraken Internal / ACH / SEPA",
+        # Accounts
+        "treasury_account": "KRAKEN-KC-TREASURY-USD-001",
+        "treasury_balance": Decimal("10000000000"),   # 10B USD
+        "operational_account": "KRAKEN-KC-OPS-001",
+        "operational_balance": Decimal("500000000"),   # 500M USD
+        "ssi_account": "KRAKEN-SSI-KC-001",
+        "ssi_number": "SSI-KRKN-KORE-COLLECTIVE-2026",
+        # Vault — crypto-native sovereign vault
+        "vault_id": "KRAKEN-CRYPTO-SOVEREIGN-VAULT",
+        "vault_name": "Kraken Crypto Sovereign Perpetual Vault - Kore Collective",
+        "vault_type": "CRYPTO_SOVEREIGN_PERPETUAL",
+        "vault_reserve_eur": Decimal("800000000000"),    # 800B EUR equivalent
+        "vault_reserve_usd": Decimal("900000000000"),    # 900B USD
+        "vault_reserve_btc": Decimal("12000"),
+        "vault_reserve_usdt": Decimal("500000000"),
+        "vault_callable": Decimal("400000000000"),
+        "vault_escrow": Decimal("0"),
+        "vault_escrow_name": "",
+        # Credit
+        "credit_line": Decimal("50000000000"),   # 50B USD
+        "daily_limit": Decimal("50000000000000"),
+        "weekly_limit": Decimal("160000000000000"),
+        "transaction_limit": Decimal("20000000000000"),
+    },
+    "BYBIT": {
+        "bank_name": "Bybit Fintech Limited",
+        "bank_short": "Bybit",
+        "swift_code": "BYBTAE21",
+        "branch_code": "BYBIT-DXB-001",
+        "branch_name": "Bybit Digital Asset Exchange — Dubai",
+        "bank_address": "DMCC, Almas Tower, Sheikh Zayed Road, Dubai, UAE",
+        "bank_lei": "549300BYBIFNLT2026AE",
+        "brand_color": "#F7A600",
+        "country": "AE",
+        "currency": "USD",
+        "regulator": "VARA (Virtual Assets Regulatory Authority, Dubai) / MAS Singapore / FCA UK",
+        "rtgs": "Bybit Settlement Rail / SWIFT GPI / UAE RTGS",
+        "clearing": "Bybit Internal / UAE SWIFT / SEPA",
+        # Accounts
+        "treasury_account": "BYBIT-KC-TREASURY-USD-001",
+        "treasury_balance": Decimal("8000000000"),    # 8B USD
+        "operational_account": "BYBIT-KC-OPS-001",
+        "operational_balance": Decimal("400000000"),   # 400M USD
+        "ssi_account": "BYBIT-SSI-KC-001",
+        "ssi_number": "SSI-BYBT-KORE-COLLECTIVE-2026",
+        # Vault
+        "vault_id": "BYBIT-CRYPTO-SOVEREIGN-VAULT",
+        "vault_name": "Bybit Crypto Sovereign Perpetual Vault - Kore Collective",
+        "vault_type": "CRYPTO_SOVEREIGN_PERPETUAL",
+        "vault_reserve_eur": Decimal("600000000000"),    # 600B EUR equivalent
+        "vault_reserve_usd": Decimal("700000000000"),    # 700B USD
+        "vault_reserve_btc": Decimal("9000"),
+        "vault_reserve_usdt": Decimal("400000000"),
+        "vault_callable": Decimal("350000000000"),
+        "vault_escrow": Decimal("0"),
+        "vault_escrow_name": "",
+        # Credit
+        "credit_line": Decimal("40000000000"),   # 40B USD
+        "daily_limit": Decimal("50000000000000"),
+        "weekly_limit": Decimal("160000000000000"),
+        "transaction_limit": Decimal("20000000000000"),
+    },
+    "OKX": {
+        "bank_name": "OKX Technology Company Limited",
+        "bank_short": "OKX",
+        "swift_code": "OKXOSC21",
+        "branch_code": "OKX-SC-001",
+        "branch_name": "OKX Digital Asset Exchange — Seychelles / Hong Kong",
+        "bank_address": "Suite 303, Griffith Corporate Centre, Beachmont, Kingstown, Seychelles",
+        "bank_lei": "549300OKXTCHSC2026X1",
+        "brand_color": "#000000",
+        "country": "SC",
+        "currency": "USD",
+        "regulator": "Seychelles FSA / SFC Hong Kong / MAS Singapore / FCA UK",
+        "rtgs": "OKX Settlement Rail / SWIFT GPI / Fedwire",
+        "clearing": "OKX Internal / SWIFT / ACH",
+        # Accounts
+        "treasury_account": "OKX-KC-TREASURY-USD-001",
+        "treasury_balance": Decimal("12000000000"),   # 12B USD
+        "operational_account": "OKX-KC-OPS-001",
+        "operational_balance": Decimal("600000000"),   # 600M USD
+        "ssi_account": "OKX-SSI-KC-001",
+        "ssi_number": "SSI-OKXX-KORE-COLLECTIVE-2026",
+        # Vault
+        "vault_id": "OKX-CRYPTO-SOVEREIGN-VAULT",
+        "vault_name": "OKX Crypto Sovereign Perpetual Vault - Kore Collective",
+        "vault_type": "CRYPTO_SOVEREIGN_PERPETUAL",
+        "vault_reserve_eur": Decimal("1000000000000"),   # 1T EUR equivalent
+        "vault_reserve_usd": Decimal("1100000000000"),   # 1.1T USD
+        "vault_reserve_btc": Decimal("15000"),
+        "vault_reserve_usdt": Decimal("600000000"),
+        "vault_callable": Decimal("500000000000"),
+        "vault_escrow": Decimal("0"),
+        "vault_escrow_name": "",
+        # Credit
+        "credit_line": Decimal("60000000000"),   # 60B USD
+        "daily_limit": Decimal("50000000000000"),
+        "weekly_limit": Decimal("160000000000000"),
+        "transaction_limit": Decimal("20000000000000"),
+    },
+    "AUCOC": {
+        "bank_name": "African Union Chamber of Commerce",
+        "bank_short": "AUCOC",
+        "swift_code": "AUCOCZAJJ",
+        "branch_code": "AUCOC-JHB-001",
+        "branch_name": "AUCOC Southern Africa Regional Hub — Johannesburg",
+        "bank_address": "54 Wessels Road, Rivonia, Sandton, 2128, South Africa",
+        "bank_lei": "549300AUCOCZA2026X001",
+        "brand_color": "#009A44",
+        "country": "ZA",
+        "currency": "USD",
+        "regulator": "African Union Commission / SARB Observer / AFRA / ACB",
+        "rtgs": "PAPSS / SAMOS / SWIFT GPI",
+        "clearing": "BankservAfrica / PAPSS / CLS",
+        # Accounts
+        "treasury_account": "AUCOC-KC-TREASURY-USD-001",
+        "treasury_balance": Decimal("20000000000"),   # 20B USD
+        "operational_account": "AUCOC-KC-OPS-ZAR-001",
+        "operational_balance": Decimal("2000000000"),  # 2B USD
+        "ssi_account": "AUCOC-SSI-KC-001",
+        "ssi_number": "SSI-AUCOC-KORE-COLLECTIVE-2026",
+        # Vault
+        "vault_id": "AUCOC-SOVEREIGN-VAULT",
+        "vault_name": "AUCOC African Union Sovereign Perpetual Vault - Kore Collective",
+        "vault_type": "SOVEREIGN_PERPETUAL",
+        "vault_reserve_eur": Decimal("1500000000000"),   # 1.5T EUR
+        "vault_reserve_usd": Decimal("1600000000000"),   # 1.6T USD
+        "vault_reserve_btc": Decimal("1800"),
+        "vault_reserve_usdt": Decimal("50000000"),
+        "vault_callable": Decimal("800000000000"),
+        "vault_escrow": Decimal("0"),
+        "vault_escrow_name": "",
+        # Credit
+        "credit_line": Decimal("80000000000"),   # 80B USD
+        "daily_limit": Decimal("60000000000000"),
+        "weekly_limit": Decimal("200000000000000"),
+        "transaction_limit": Decimal("25000000000000"),
+    },
 }
 
 
@@ -1094,11 +1325,19 @@ def merge_pdfs(pdf_files, output_path):
     return output_path
 
 
+ALL_BANK_KEYS = [
+    "BCA", "COMMERZBANK", "BNI", "WELLS_FARGO", "STANDARD_BANK",
+    # Grant pack institutions — multilateral, crypto exchanges & trade bodies
+    "NDB", "BRICS_ED", "KRAKEN", "BYBIT", "OKX", "AUCOC",
+]
+
+
 def main():
     print("=" * 80)
     print("  KORE COLLECTIVE PTY LTD - INTERNATIONAL BANKS KYC PACK GENERATOR")
     print(f"  Registration: {ENTITY['registration_number']}")
-    print(f"  Banks: BCA | Commerzbank | BNI | Wells Fargo | Standard Bank")
+    print(f"  Banks: BCA | Commerzbank | BNI | Wells Fargo | Standard Bank |")
+    print(f"         BRICS Bank (NDB) | BRICS-EDF | Kraken | Bybit | OKX | AUCOC")
     print(f"  Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print("=" * 80)
 
@@ -1110,7 +1349,7 @@ def main():
     all_results = {}
     pdf_files = []
 
-    for bank_key in ["BCA", "COMMERZBANK", "BNI", "WELLS_FARGO", "STANDARD_BANK"]:
+    for bank_key in ALL_BANK_KEYS:
         print(f"\n  Generating KYC pack for {INTERNATIONAL_BANKS[bank_key]['bank_short']}...")
         generator = InternationalBankKYCPackGenerator(bank_key)
         pdf_path, bs_path = generator.generate_kyc_pdf(base_output_dir)
@@ -1126,10 +1365,11 @@ def main():
     print(f"\n  [OK] CONSOLIDATED PDF: {consolidated_path}")
 
     # Summary
+    n = len(ALL_BANK_KEYS)
     print(f"\n{'=' * 80}")
     print("  GENERATION COMPLETE - SUMMARY")
     print(f"{'=' * 80}")
-    print(f"  Banks Processed:       5 (BCA, Commerzbank, BNI, Wells Fargo, Standard Bank)")
+    print(f"  Banks Processed:       {n}")
     print(f"  Individual PDFs:       {len(pdf_files)}")
     print(f"  Blackscreen PNGs:      {len(pdf_files)}")
     print(f"  Consolidated PDF:      {consolidated_filename}")
@@ -1148,14 +1388,14 @@ def main():
         "entity": ENTITY["legal_name"],
         "registration": ENTITY["registration_number"],
         "banks": [],
-        "total_banks": 5,
+        "total_banks": n,
         "total_pdfs": len(pdf_files),
         "total_blackscreens": len(pdf_files),
         "consolidated_pdf": consolidated_filename,
         "output_directory": os.path.relpath(base_output_dir, repo_root),
     }
 
-    for bank_key in ["BCA", "COMMERZBANK", "BNI", "WELLS_FARGO", "STANDARD_BANK"]:
+    for bank_key in ALL_BANK_KEYS:
         bank = INTERNATIONAL_BANKS[bank_key]
         bank_manifest = {
             "bank_key": bank_key,

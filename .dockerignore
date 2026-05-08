@@ -37,6 +37,10 @@
 !KoreReconcile.Data/
 !KoreReconcile.Services/
 !KoreNet.Shared/
+!KoreNet.Auth/
+!KoreNet.Auth/**
+!OmegaOmega.KoreNet.PortalModule/
+!OmegaOmega.KoreNet.PortalModule/**
 !Sentinel.LedgerFinality/
 !RailSync.Module/
 !KoreNet.Governance/
@@ -114,6 +118,12 @@
 !DeadManSwitch.Module/**
 !Sentinel.ForceClear/
 !Sentinel.ForceClear/**
+!KoreNation.Genesis.Module/
+!KoreNation.Genesis.Module/**
+!SATOSHI.Settlement.Core/
+!SATOSHI.Settlement.Core/**
+!KoreNet.Connectivity.Core/
+!KoreNet.Connectivity.Core/**
 !Sentinel.ForceClear.Service/
 !Sentinel.ForceClear.Service/**
 !Sentinel.ForceClear.Engine/
@@ -124,6 +134,10 @@
 !KoreNet.AccountsOrchestrator.Module/**
 !LICKSovereign.Module/
 !LICKSovereign.Module/**
+!Watchdog.Module/
+!Watchdog.Module/**
+!GBCC.Module/
+!GBCC.Module/**
 **/*.log
 **/*.jsonl
 **/node_modules

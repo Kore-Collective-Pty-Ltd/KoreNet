@@ -167,7 +167,7 @@ This certificate serves as official documentation of a {bondAmount:C} {currency}
             var verificationUrl = $"https://verify.korenet.cloud/bond/{koreId}";
             var lickHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{bondId}|{beneficiaryName}|{bondAmount}|{currency}|{accountNumber}|{branchCode}|{swiftCode}|{insurancePolicyId}|{certificateHash}")));
             var qrDataUri = QrCodeUtil.GenerateSvgDataUri(verificationUrl);
-            _verificationCache.SaveMeta(new VerificationMeta(koreId, bondId, certificateNumber, verificationUrl, secureCode, lickHash, qrDataUri, DateTime.UtcNow));
+            await _verificationCache.SaveMetaAsync(new VerificationMeta(koreId, bondId, certificateNumber, verificationUrl, secureCode, lickHash, qrDataUri, DateTime.UtcNow));
 
             certificate += $@"
 
@@ -326,7 +326,7 @@ This certificate serves as official documentation of a {bondAmount:C} {currency}
             var verificationUrl = $"https://verify.korenet.cloud/bond/{koreId}";
             var lickHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{bondId}|{beneficiaryName}|{bondAmount}|{currency}|{accountNumber}|{branchCode}|{swiftCode}|{insurancePolicyId}|{certificateHash}")));
             var qrDataUri = QrCodeUtil.GenerateSvgDataUri(verificationUrl);
-            _verificationCache.SaveMeta(new VerificationMeta(koreId, bondId, certificateNumber, verificationUrl, secureCode, lickHash, qrDataUri, DateTime.UtcNow));
+            await _verificationCache.SaveMetaAsync(new VerificationMeta(koreId, bondId, certificateNumber, verificationUrl, secureCode, lickHash, qrDataUri, DateTime.UtcNow));
 
             certificate += $@"
 

@@ -73,6 +73,8 @@ public class RoutingConfig
     public string JpmPrimaryEmail { get; set; } = string.Empty;
     public string CitiPrimaryName { get; set; } = string.Empty;
     public string CitiPrimaryEmail { get; set; } = string.Empty;
+    public string BniPrimaryName { get; set; } = string.Empty;
+    public string BniPrimaryEmail { get; set; } = string.Empty;
     public string DefaultOpsEmail { get; set; } = string.Empty;
     public string DefaultComplianceEmail { get; set; } = string.Empty;
 }
@@ -139,6 +141,8 @@ public class SentinelConfigService : ISentinelConfigService
         { "Sentinel_Routing_FNB_Email", nameof(RoutingConfig.FnbPrimaryEmail) },
         { "Sentinel_Routing_ABSA_Name", nameof(RoutingConfig.AbsaPrimaryName) },
         { "Sentinel_Routing_ABSA_Email", nameof(RoutingConfig.AbsaPrimaryEmail) },
+        { "Sentinel_Routing_BNI_Name", nameof(RoutingConfig.BniPrimaryName) },
+        { "Sentinel_Routing_BNI_Email", nameof(RoutingConfig.BniPrimaryEmail) },
         { "Sentinel_Routing_DefaultOps_Email", nameof(RoutingConfig.DefaultOpsEmail) },
         { "Sentinel_Routing_DefaultCompliance_Email", nameof(RoutingConfig.DefaultComplianceEmail) },
         { "Sentinel_Regulator_FNB_Name", nameof(RegulatorConfig.FnbRegulatorName) },
@@ -202,6 +206,8 @@ public class SentinelConfigService : ISentinelConfigService
             config.Routing.FnbPrimaryEmail = await GetSecretSafeAsync("Sentinel_Routing_FNB_Email");
             config.Routing.AbsaPrimaryName = await GetSecretSafeAsync("Sentinel_Routing_ABSA_Name");
             config.Routing.AbsaPrimaryEmail = await GetSecretSafeAsync("Sentinel_Routing_ABSA_Email");
+            config.Routing.BniPrimaryName = await GetSecretSafeAsync("Sentinel_Routing_BNI_Name");
+            config.Routing.BniPrimaryEmail = await GetSecretSafeAsync("Sentinel_Routing_BNI_Email");
             config.Routing.DefaultOpsEmail = await GetSecretSafeAsync("Sentinel_Routing_DefaultOps_Email");
             config.Routing.DefaultComplianceEmail = await GetSecretSafeAsync("Sentinel_Routing_DefaultCompliance_Email");
 

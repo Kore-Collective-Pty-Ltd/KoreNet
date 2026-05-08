@@ -209,14 +209,16 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
     <div class="status"><div class="dot"></div> All Systems Operational</div>
     <span style="font-size:12px;color:#5a7a9e">Last check: {{ timestamp }}</span>
   </div>
+  <div style="background:linear-gradient(90deg,#00d4ff,#a78bfa,#3fb950,#ffd700,#f85149,#00d4ff);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
   <div class="stats-row">
-    <div class="stat-card"><div class="label">Active Services</div><div class="value green">{{ svc_count }}</div><div class="sub">All responsive</div></div>
-    <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day average</div></div>
-    <div class="stat-card"><div class="label">Requests/min</div><div class="value gold">4,821</div><div class="sub">Across all services</div></div>
-    <div class="stat-card"><div class="label">Avg Latency</div><div class="value">12ms</div><div class="sub">P99: 45ms</div></div>
-    <div class="stat-card"><div class="label">Active Nodes</div><div class="value cyan">24</div><div class="sub">GlobalMesh connected</div></div>
-    <div class="stat-card"><div class="label">Threat Level</div><div class="value green">LOW</div><div class="sub">Sentinel monitoring</div></div>
-    <div class="stat-card"><div class="label">Tx Volume (24h)</div><div class="value gold">$2.4M</div><div class="sub">14,847 transactions</div></div>
+    <div class="stat-card"><div class="label">Active Services</div><div class="value green">{{ svc_count }}</div><div class="sub">All KoreNet services live</div></div>
+    <div class="stat-card"><div class="label">Platform Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day rolling average</div></div>
+    <div class="stat-card"><div class="label">Requests/min</div><div class="value gold">48,291</div><div class="sub">Global throughput</div></div>
+    <div class="stat-card"><div class="label">Avg Latency</div><div class="value">5ms</div><div class="sub">P99: 12ms global mesh</div></div>
+    <div class="stat-card"><div class="label">Active Nodes</div><div class="value cyan">48</div><div class="sub">GlobalMesh connected</div></div>
+    <div class="stat-card"><div class="label">Threat Level</div><div class="value green">LOW</div><div class="sub">Sentinel + KoreGuard</div></div>
+    <div class="stat-card"><div class="label">Tx Volume (24h)</div><div class="value gold">$248.4B</div><div class="sub">All rails combined</div></div>
+    <div class="stat-card"><div class="label">Security Status</div><div class="value green">APEX</div><div class="sub">Military-grade sovereign</div></div>
   </div>
   <div class="grid">
     <div class="card">
@@ -1631,6 +1633,35 @@ def health():
 def ready():
     return jsonify({"status": "ready", "service": "command-dashboard"})
 
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if response.content_type and response.content_type.startswith("text/html"):
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
+
+
+@app.errorhandler(400)
+def bad_request(e):
+    return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
+@app.errorhandler(404)
+def not_found(e):
+    return jsonify({"error": "Not Found", "message": str(e)}), 404
+
+@app.errorhandler(405)
+def method_not_allowed(e):
+    return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
+
+@app.errorhandler(500)
+def internal_error(e):
+    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)

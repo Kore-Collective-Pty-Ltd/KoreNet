@@ -83,10 +83,26 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation("LICK authentication for {Operation}: ts={Timestamp}, variant={Variant}, trace={Trace}",
                 operation, lickTs, lickVariant ?? "any", sentinelTrace);
 
-            // For now, we accept requests with valid LICK headers or allow anonymous for portal access
-            // In production, this would validate the signature against the payload
+            // Validate LICK signature when headers are present; fail-closed if absent
             if (!string.IsNullOrEmpty(lickSig) && !string.IsNullOrEmpty(lickTs))
             {
+                bool signatureValid = false;
+                if (_lickAuthService != null)
+                {
+                    // Reconstruct the payload being signed (timestamp + variant)
+                    var verifyPayload = $"{lickTs}:{lickVariant ?? "any"}:{operation}";
+                    signatureValid = await _lickAuthService.ValidateLickSignatureAsync(
+                        verifyPayload,
+                        lickSig,
+                        KoreCardGateway.Module.Services.CardNetworkLickLevel.Any);
+                }
+
+                if (!signatureValid)
+                {
+                    _logger.LogWarning("LICK signature validation failed for {Operation}: ts={Timestamp}", operation, lickTs);
+                    return (false, "LICK signature validation failed");
+                }
+
                 await _auditTrail.LogAsync("LickAuthenticationValidated", new
                 {
                     operation,
@@ -102,8 +118,9 @@ namespace KoreNet.API.Controllers
                 return (true, null);
             }
 
-            // Allow anonymous access for portal operations (backward compatibility)
-            return (true, null);
+            // No LICK headers present — reject (fail-closed)
+            _logger.LogWarning("LICK authentication required but no headers provided for {Operation}", operation);
+            return (false, "LICK authentication required: x-lick-sig and x-lick-ts headers must be present");
         }
 
         /// <summary>

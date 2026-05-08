@@ -286,7 +286,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve MT103 Confirmation document.
         /// </summary>
         [HttpPost("mt103/retrieve")]
-        public IActionResult RetrieveMt103([FromBody] BankDocumentRetrievalRequest request)
+        public IActionResult RetrieveMt103([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving MT103 for UETR: {Uetr}", request.Uetr);
             var docId = $"MT103-{Guid.NewGuid().ToString()[..8].ToUpper()}";
@@ -318,7 +318,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve Proof of Payment document.
         /// </summary>
         [HttpPost("pop/retrieve")]
-        public IActionResult RetrievePop([FromBody] BankDocumentRetrievalRequest request)
+        public IActionResult RetrievePop([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving POP for UETR: {Uetr}", request.Uetr);
             var docId = $"POP-{Guid.NewGuid().ToString()[..8].ToUpper()}";
@@ -353,7 +353,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve Deposit Slip document.
         /// </summary>
         [HttpPost("deposit-slip/retrieve")]
-        public IActionResult RetrieveDepositSlip([FromBody] BankDocumentRetrievalRequest request)
+        public IActionResult RetrieveDepositSlip([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving Deposit Slip for UETR: {Uetr}", request.Uetr);
             var docId = $"DS-{Guid.NewGuid().ToString()[..8].ToUpper()}";
@@ -384,7 +384,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve SWIFT Screen capture document.
         /// </summary>
         [HttpPost("swift-screen/retrieve")]
-        public IActionResult RetrieveSwiftScreen([FromBody] BankDocumentRetrievalRequest request)
+        public IActionResult RetrieveSwiftScreen([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving SWIFT Screen for UETR: {Uetr}", request.Uetr);
             var docId = $"SWS-{Guid.NewGuid().ToString()[..8].ToUpper()}";
@@ -418,7 +418,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve MT910 Confirmation of Credit document.
         /// </summary>
         [HttpPost("mt910/retrieve")]
-        public IActionResult RetrieveMt910([FromBody] BankDocumentRetrievalRequest request)
+        public IActionResult RetrieveMt910([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving MT910 for UETR: {Uetr}", request.Uetr);
             var docId = $"MT910-{Guid.NewGuid().ToString()[..8].ToUpper()}";
@@ -448,7 +448,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve Statement Extract document.
         /// </summary>
         [HttpPost("statement-extract/retrieve")]
-        public IActionResult RetrieveStatementExtract([FromBody] BankDocumentRetrievalRequest request)
+        public IActionResult RetrieveStatementExtract([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving Statement Extract for UETR: {Uetr}", request.Uetr);
             var docId = $"STX-{Guid.NewGuid().ToString()[..8].ToUpper()}";
@@ -479,7 +479,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve Transfer Slip document.
         /// </summary>
         [HttpPost("transfer-slip/retrieve")]
-        public IActionResult RetrieveTransferSlip([FromBody] BankDocumentRetrievalRequest request)
+        public IActionResult RetrieveTransferSlip([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving Transfer Slip for UETR: {Uetr}", request.Uetr);
             var docId = $"TS-{Guid.NewGuid().ToString()[..8].ToUpper()}";
@@ -511,7 +511,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve Bank Slip document.
         /// </summary>
         [HttpPost("bank-slip/retrieve")]
-        public IActionResult RetrieveBankSlip([FromBody] BankDocumentRetrievalRequest request)
+        public IActionResult RetrieveBankSlip([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving Bank Slip for UETR: {Uetr}", request.Uetr);
             var docId = $"BS-{Guid.NewGuid().ToString()[..8].ToUpper()}";
@@ -545,7 +545,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve ACK Reply document.
         /// </summary>
         [HttpPost("ack-reply/retrieve")]
-        public IActionResult RetrieveAckReply([FromBody] BankDocumentRetrievalRequest request)
+        public IActionResult RetrieveAckReply([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving ACK Reply for UETR: {Uetr}", request.Uetr);
             var docId = $"ACK-{Guid.NewGuid().ToString()[..8].ToUpper()}";
@@ -575,7 +575,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve Settlement Confirmation document.
         /// </summary>
         [HttpPost("settlement-confirmation/retrieve")]
-        public IActionResult RetrieveSettlementConfirmation([FromBody] BankDocumentRetrievalRequest request)
+        public IActionResult RetrieveSettlementConfirmation([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving Settlement Confirmation for UETR: {Uetr}", request.Uetr);
             var docId = $"SC-{Guid.NewGuid().ToString()[..8].ToUpper()}";
@@ -732,7 +732,7 @@ namespace KoreNet.API.Controllers
         public string Reference { get; set; }
     }
 
-    public class BankDocumentRetrievalRequest
+    public class BankBridgeDocumentRequest
     {
         public string Uetr { get; set; } = string.Empty;
         public string KoreId { get; set; } = string.Empty;
