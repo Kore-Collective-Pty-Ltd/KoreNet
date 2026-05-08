@@ -596,8 +596,11 @@ def generate_ncd_pack(params):
         "cusip": cusip,
         "cins": cins,
         "instrument_kore_id": instrument_kore_id,
+        "kore_id_ref": kore_id_ref,
         "uetr": uetr,
         "bank_name": bank_name,
+        "swift_code": swift_code,
+        "bank_address": bank_address,
         "bank_jurisdiction": bank_jurisdiction,
         "amount": str(amount),
         "currency": currency,
@@ -608,8 +611,14 @@ def generate_ncd_pack(params):
         "callable": callable_by_holder,
         "puttable": puttable_by_holder,
         "globally_searchable": include_isin,
+        "long_form": long_form,
+        "include_pacs": include_pacs,
+        "include_mt103": include_mt103,
         "delivery_method": delivery_method,
         "beneficiary_name": beneficiary_name,
+        "beneficiary_account_name": beneficiary_account_name,
+        "beneficiary_account_number": beneficiary_account_number,
+        "beneficiary_account_type": beneficiary_account_type,
         "binance_account_id": binance_account_id,
         "binance_email": binance_email,
         "okx_account_id": okx_account_id,
@@ -617,6 +626,8 @@ def generate_ncd_pack(params):
         "tokenise_beneficiary": tokenise_beneficiary,
         "settle_standard_bank": settle_standard_bank,
         "bond_token_wallet": bond_token_wallet,
+        "immediate_put": immediate_put,
+        "transmit_intrabank": transmit_intrabank,
         "escrow_id": escrow_id,
         "pack_created_at": time.time(),
         "verification_url": f"{_PORTAL_BASE_URL}/registry/{ncd_id}",
@@ -2804,14 +2815,27 @@ def api_regenerate_pack(ncd_id):
     try:
         result = generate_ncd_pack(params)
         if result.get("success"):
-            # Update registry entry with new pack filename
+            new_manifest = result.get("manifest", {})
             with _registry_lock:
                 instruments = _load_registry()
                 for i in instruments:
                     if i.get("ncd_id") == ncd_id:
+                        # Preserve status/cancel fields, update everything else
+                        preserved = {
+                            k: i[k]
+                            for k in (
+                                "status",
+                                "cancel_reason",
+                                "cancelled_at",
+                                "previous_isin",
+                                "deposit_status",
+                                "transmission_status",
+                            )
+                            if k in i
+                        }
+                        i.update(new_manifest)
+                        i.update(preserved)
                         i["zip_filename"] = result.get("zip_filename", "")
-                        i["pack_created_at"] = time.time()
-                        i["documents"] = result.get("documents", [])
                         break
                 _save_registry(instruments)
             return jsonify(
