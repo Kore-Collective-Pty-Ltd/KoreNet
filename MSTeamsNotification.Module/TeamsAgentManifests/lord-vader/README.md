@@ -1,6 +1,6 @@
-﻿# Lord Vader — KoreNet Foundry Agent Manifest
+# Lord Vader — KoreNet Foundry Agent Manifest
 
-**Version**: 79.0.0
+**Version**: 80.0.0
 **Bot ID / App ID**: `2873d0d6-d8d5-4ef6-8ed7-5fadf627659d`
 **Folder**: `lord-vader`
 **Generated**: 20260507_051517
@@ -27,6 +27,27 @@
 - `ChannelMessage.Send.Group` (RSC Application)
 - `TeamsActivity.Send.Group` (RSC Application)
 
+## Agents 365 / Entra Access Posture
+
+- Declares Copilot/Agents 365 availability through `copilotAgents` and declarative agent manifest v1.6.
+- Uses `EntraOnBehalfOf` for plugin calls and requires tenant admin consent before privileged Graph, Agents 365, or directory access is runtime-healthy.
+- Global Administrator / Privileged Role Administrator consent is an admin gate, not a self-elevation performed by this ZIP.
+
+## GitHub Repository Access Posture
+
+- Declares repository access for `Kore-Collective-Pty-Ltd/KoreNet` through the `getGitHubRepositoryAccess` tool contract.
+- Expected runtime credential is a repository-scoped GitHub App or fine-grained token; no credential is embedded in the ZIP.
+
+## Cluster / Running Environment Access Posture
+
+- Declares AKS/cluster runtime access through `getClusterRuntimeAccess`.
+- Superadministrator/cluster-admin behavior is break-glass and must be granted through audited RBAC/workload identity outside the manifest.
+
+## Training Completion
+
+- Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in `korenetTraining`.
+- Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
+
 ## EventBus Topics
 
 ### Error Routing (outbound — all failures)
@@ -43,6 +64,7 @@
 - All tool errors MUST call `publishError` before returning
 - EventHub is a downstream telemetry/event bus — NOT an agent discovery mechanism
 - Copilot <-> Agent binding is via published Foundry agent + this manifest only
+- Admin consent, Agents 365 assignment, GitHub credentials, and cluster RBAC are runtime gates and must never be hard-coded into the ZIP
 
 ## Files in this ZIP
 
