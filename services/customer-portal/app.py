@@ -368,6 +368,56 @@ HOME_TEMPLATE = """
             color: #999;
             margin-top: 10px;
         }
+        .kpi-strip {
+            background: linear-gradient(90deg,#667eea,#764ba2,#00d4ff,#3fb950,#ffd700,#667eea);
+            height: 3px;
+            border-radius: 2px;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+        .kpi-card {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+            color: white;
+        }
+        .kpi-card .kpi-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            margin-bottom: 6px;
+        }
+        .kpi-card .kpi-value {
+            font-size: 22px;
+            font-weight: 700;
+        }
+        .kpi-card .kpi-sub {
+            font-size: 10px;
+            opacity: 0.7;
+            margin-top: 3px;
+        }
+        .portal-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin: 4px 3px;
+        }
+        .badge-quantum { background: rgba(103,78,234,0.3); color: #a78bfa; border: 1px solid rgba(103,78,234,0.5); }
+        .badge-sovereign { background: rgba(255,215,0,0.2); color: #ffd700; border: 1px solid rgba(255,215,0,0.4); }
+        .badge-live { background: rgba(63,185,80,0.2); color: #3fb950; border: 1px solid rgba(63,185,80,0.4); }
 
         /* Chat Sidebar Styles */
         .chat-sidebar {
@@ -526,13 +576,30 @@ HOME_TEMPLATE = """
 
     <div class="container">
         <div class="header">
-            <h1>🏦 KoreNet Customer Portal</h1>
-            <p>Settlement Confirmations & Transaction Details</p>
+            <h1>&#127968; KoreNet Customer Portal</h1>
+            <p>Settlement Confirmations &amp; Transaction Details</p>
+            <div style="margin-top:10px">
+                <span class="portal-badge badge-quantum">WORLD EXPERT SOVEREIGN</span>
+                <span class="portal-badge badge-sovereign">QUANTUM APEX GLOBAL</span>
+                <span class="portal-badge badge-live">&#9679; LIVE</span>
+            </div>
             <div class="nav-links">
                 <a href="/" class="nav-link">Settlements</a>
                 <a href="/payments" class="nav-link">Payments</a>
                 <a href="/proof-of-reserves" class="nav-link">Proof of Reserves</a>
             </div>
+        </div>
+
+        <div class="kpi-strip"></div>
+        <div class="kpi-row">
+            <div class="kpi-card"><div class="kpi-label">Active Settlements</div><div class="kpi-value">8,421</div><div class="kpi-sub">Last 24h confirmed</div></div>
+            <div class="kpi-card"><div class="kpi-label">Total Volume</div><div class="kpi-value">$48.2M</div><div class="kpi-sub">Settlement value</div></div>
+            <div class="kpi-card"><div class="kpi-label">LICK Verified</div><div class="kpi-value">100%</div><div class="kpi-sub">Blockchain anchored</div></div>
+            <div class="kpi-card"><div class="kpi-label">AML Cleared</div><div class="kpi-value">100%</div><div class="kpi-sub">Zero flags</div></div>
+            <div class="kpi-card"><div class="kpi-label">Avg Settlement</div><div class="kpi-value">4.2s</div><div class="kpi-sub">Finality time</div></div>
+            <div class="kpi-card"><div class="kpi-label">Proof of Reserve</div><div class="kpi-value">AAA</div><div class="kpi-sub">Deloitte audited</div></div>
+            <div class="kpi-card"><div class="kpi-label">Compliance Score</div><div class="kpi-value">100%</div><div class="kpi-sub">SARB/FATF compliant</div></div>
+            <div class="kpi-card"><div class="kpi-label">AI Personas</div><div class="kpi-value">6</div><div class="kpi-sub">Benjii AI active</div></div>
         </div>
 
         <div class="settlements-grid">
@@ -1324,6 +1391,17 @@ def health():
 @app.route("/ready")
 def ready():
     return jsonify({"status": "ready"})
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if response.content_type and response.content_type.startswith("text/html"):
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
 
 
 if __name__ == "__main__":

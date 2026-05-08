@@ -88,6 +88,7 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
 app.MapGrpcReflectionService();
+app.MapGrpcService<KoreOrchGrpcService>();
 
 
 // Omega-Celestial-Sovereign Quantum Health Endpoints with DLT/Payment Provider Integration

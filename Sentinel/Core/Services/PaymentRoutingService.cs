@@ -64,7 +64,7 @@ public class PaymentRoutingService : IPaymentRoutingService
                 }),
                 "crypto" or "cryptocurrency" or "usdt" => await ProcessCryptoPayment(request),
                 "barclays" or "barclays_quantum" => await ProcessBarclaysPayment(request),
-                _ => _logger.LogWarning("Unsupported destination - routing to universal handler"); return await HandleUniversalDestinationAsync(request, cancellationToken)
+                _ => throw new NotSupportedException($"Unsupported payment destination: {request.Destination}")
             };
         }
         catch (Exception ex)
@@ -81,7 +81,7 @@ public class PaymentRoutingService : IPaymentRoutingService
             "bank_of_america" or "boa" => await _bankOfAmericaService.GetPaymentStatus(paymentId),
             "capitec" => await _capitecService.GetPaymentStatus(paymentId),
             "crypto" or "cryptocurrency" => await _nowPaymentsService.GetPaymentStatus(paymentId),
-            _ => _logger.LogWarning("Unsupported destination - routing to universal handler"); return await HandleUniversalDestinationAsync(request, cancellationToken)
+            _ => throw new NotSupportedException($"Unsupported payment destination: {destination}")
         };
     }
 

@@ -139,53 +139,63 @@ namespace Fabric.Data.Services
 
         public override async Task<ExecuteTreasuryTransferResponse> ExecuteTreasuryTransfer(ExecuteTreasuryTransferRequest request, ServerCallContext context)
         {
-            _logger.LogInformation("ExecuteTreasuryTransfer called: {Amount} {Currency} for {Holder}", request.Amount, request.Currency, request.AccountHolder);
-
-            _logger.LogInformation("REAL TRANSFER: Executing actual treasury transfer via RealTreasuryTransferService");
-
-            var realRequest = new RealTreasuryTransferRequest
+            try
             {
-                FromVaultId = request.FromVaultId,
-                ToRecipientCode = request.ToRecipientCode,
-                AccountHolder = request.AccountHolder,
-                AccountNumber = request.AccountNumber,
-                SwiftBic = request.SwiftBic,
-                BankName = request.BankName,
-                Currency = request.Currency,
-                Amount = (decimal)request.Amount,
-                Reference = request.Reference,
-                FlashSettle = request.FlashSettle,
-                Anchoring = request.Anchoring,
-                SourceBridge = request.SourceBridge,
-                PayoutRoute = request.PayoutRoute,
-                Signers = request.Signers.ToArray(),
-                ApprovedExecution = request.ApprovedExecution,
-                DryRun = request.DryRun,
-                TransferType = request.TransferType
-            };
 
-            var result = await _realTreasuryTransferService.ExecuteRealTransferAsync(realRequest);
+                _logger.LogInformation("ExecuteTreasuryTransfer called: {Amount} {Currency} for {Holder}", request.Amount, request.Currency, request.AccountHolder);
 
-            if (!result.Success)
+                _logger.LogInformation("REAL TRANSFER: Executing actual treasury transfer via RealTreasuryTransferService");
+
+                var realRequest = new RealTreasuryTransferRequest
+                {
+                    FromVaultId = request.FromVaultId,
+                    ToRecipientCode = request.ToRecipientCode,
+                    AccountHolder = request.AccountHolder,
+                    AccountNumber = request.AccountNumber,
+                    SwiftBic = request.SwiftBic,
+                    BankName = request.BankName,
+                    Currency = request.Currency,
+                    Amount = (decimal)request.Amount,
+                    Reference = request.Reference,
+                    FlashSettle = request.FlashSettle,
+                    Anchoring = request.Anchoring,
+                    SourceBridge = request.SourceBridge,
+                    PayoutRoute = request.PayoutRoute,
+                    Signers = request.Signers.ToArray(),
+                    ApprovedExecution = request.ApprovedExecution,
+                    DryRun = request.DryRun,
+                    TransferType = request.TransferType
+                };
+
+                var result = await _realTreasuryTransferService.ExecuteRealTransferAsync(realRequest);
+
+                if (!result.Success)
+                {
+                    _logger.LogError("REAL TRANSFER FAILED: {ErrorMessage}", result.ErrorMessage);
+                    throw new RpcException(new Status(StatusCode.Internal, $"Real transfer failed: {result.ErrorMessage}"));
+                }
+
+                _logger.LogInformation("REAL TRANSFER SUCCESS: TransferId={TransferId}, KoreId={KoreId}, UETR={Uetr}",
+                    result.TransferId, result.KoreId, result.Uetr);
+
+                return new ExecuteTreasuryTransferResponse
+                {
+                    TransferId = result.TransferId,
+                    Status = result.Status,
+                    KoreId = result.KoreId,
+                    ProviderReference = result.ProviderReference,
+                    Mt103PdfPath = "",
+                    Mt103Base64 = result.Mt103Base64,
+                    CreatedAt = result.CreatedAt,
+                    CompletedAt = result.CompletedAt
+                };
+                    }
+            catch (RpcException) { throw; }
+            catch (Exception ex)
             {
-                _logger.LogError("REAL TRANSFER FAILED: {ErrorMessage}", result.ErrorMessage);
-                throw new RpcException(new Status(StatusCode.Internal, $"Real transfer failed: {result.ErrorMessage}"));
+                _logger?.LogError(ex, "ExecuteTreasuryTransfer failed");
+                throw new RpcException(new Status(StatusCode.Internal, $"ExecuteTreasuryTransfer failed: {ex.Message}"));
             }
-
-            _logger.LogInformation("REAL TRANSFER SUCCESS: TransferId={TransferId}, KoreId={KoreId}, UETR={Uetr}",
-                result.TransferId, result.KoreId, result.Uetr);
-
-            return new ExecuteTreasuryTransferResponse
-            {
-                TransferId = result.TransferId,
-                Status = result.Status,
-                KoreId = result.KoreId,
-                ProviderReference = result.ProviderReference,
-                Mt103PdfPath = "",
-                Mt103Base64 = result.Mt103Base64,
-                CreatedAt = result.CreatedAt,
-                CompletedAt = result.CompletedAt
-            };
         }
 
         private string GenerateMT103(ExecuteTreasuryTransferRequest request, string transferId, string koreId, string providerRef, DateTime timestamp)

@@ -86,10 +86,11 @@ public class SentinelGrpcService : SentinelService.SentinelServiceBase
                 ErrorMessage = result.ErrorMessage ?? ""
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC IngestObservation");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -129,10 +130,11 @@ public class SentinelGrpcService : SentinelService.SentinelServiceBase
                 ErrorMessage = result.ErrorMessage ?? ""
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC EvaluateExpectations");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -172,10 +174,11 @@ public class SentinelGrpcService : SentinelService.SentinelServiceBase
                 PdfSizeBytes = pack.PdfSizeBytes ?? 0
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC GenerateIncidentPack");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -221,10 +224,11 @@ public class SentinelGrpcService : SentinelService.SentinelServiceBase
                 UpdatedAt = transaction.UpdatedAt?.ToString("O") ?? ""
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC GetTransactionStatus");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -309,10 +313,11 @@ public class SentinelGrpcService : SentinelService.SentinelServiceBase
 
             return response;
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in gRPC GetTransactionTimeline");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 

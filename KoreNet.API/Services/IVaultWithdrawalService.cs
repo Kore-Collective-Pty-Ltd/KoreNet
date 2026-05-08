@@ -6,12 +6,13 @@ namespace KoreNet.API.Services
     public interface IVaultWithdrawalService
     {
         Task<VaultWithdrawalResult> ExecuteWithdrawalAsync(
-            string vaultId, 
-            decimal amount, 
-            string currency, 
-            string beneficiaryAccount, 
+            string vaultId,
+            decimal amount,
+            string currency,
+            string beneficiaryAccount,
             string beneficiaryName,
-            string reference);
+            string reference,
+            string? reservationId = null);
 
         Task<CryptoWithdrawalResult> WithdrawCryptoAsync(
             string vaultId,

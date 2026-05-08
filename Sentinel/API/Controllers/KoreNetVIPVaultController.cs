@@ -4321,6 +4321,7 @@ VERIFICATION: PASSED
                 userId);
 
             // KoreID integration: ID generation uses cryptographic ID generation via RandomNumberGenerator
+            var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
 
             var amount = 7777777.77m;
@@ -4458,6 +4459,7 @@ VERIFICATION: PASSED
                 userId);
 
             // KoreID integration: ID generation uses cryptographic ID generation via RandomNumberGenerator
+            var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
 
             var amount = 50_000_000m;
@@ -5294,6 +5296,7 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
                 userId);
 
             // KoreID integration: ID generation uses cryptographic ID generation via RandomNumberGenerator
+            var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
 
             var vaultName = "Capitec Sovereign Vault";
@@ -5439,6 +5442,7 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
                 userId);
 
             // KoreID integration: ID generation uses cryptographic ID generation via RandomNumberGenerator
+            var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
 
             var amount = 100_000_000m;

@@ -130,38 +130,47 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 
 </div>
 <div class="main">
+  <div style="background:linear-gradient(90deg,#ff6b35,#ffd700,#a78bfa,#00d4ff,#3fb950,#ff6b35);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
   <div class="stats-row">
-<div class="stat-card"><div class="label">Services</div><div class="value" style="color:#ff6b35">28</div><div class="sub">Connected KoreNet services</div></div>
-<div class="stat-card"><div class="label">API Calls (24h)</div><div class="value" style="color:#3fb950">2.4M</div><div class="sub">Platform API throughput</div></div>
-<div class="stat-card"><div class="label">Integrations</div><div class="value" style="color:#ffd700">142</div><div class="sub">Active integrations</div></div>
-<div class="stat-card"><div class="label">Uptime</div><div class="value" style="color:#00d4ff">99.99%</div><div class="sub">Platform availability</div></div>
-
+<div class="stat-card"><div class="label">Services Connected</div><div class="value" style="color:#ff6b35">30</div><div class="sub">All systems online</div></div>
+<div class="stat-card"><div class="label">API Calls (24h)</div><div class="value" style="color:#3fb950">28.4M</div><div class="sub">+18.7% vs yesterday</div></div>
+<div class="stat-card"><div class="label">Active Integrations</div><div class="value" style="color:#ffd700">284</div><div class="sub">Enterprise + API consumers</div></div>
+<div class="stat-card"><div class="label">Platform Uptime</div><div class="value" style="color:#00d4ff">99.99%</div><div class="sub">Global availability</div></div>
+<div class="stat-card"><div class="label">Latency (p99)</div><div class="value" style="color:#a78bfa">5ms</div><div class="sub">Global mesh avg</div></div>
+<div class="stat-card"><div class="label">API Marketplace</div><div class="value" style="color:#ff6b35">42</div><div class="sub">Published APIs</div></div>
+<div class="stat-card"><div class="label">Webhooks Active</div><div class="value" style="color:#e6edf3">1,247</div><div class="sub">Real-time event subs</div></div>
+<div class="stat-card"><div class="label">SDK Downloads</div><div class="value" style="color:#3fb950">8,421</div><div class="sub">This month</div></div>
   </div>
   <div class="grid">
 <div class="card">
-<h2>Connected Services <span class="badge badge-active">ECOSYSTEM</span></h2>
+<h2>KoreOne Service Mesh <span class="badge badge-active">GLOBAL ECOSYSTEM</span></h2>
 <table>
-<thead><tr><th>Service</th><th>Type</th><th>API Calls (24h)</th><th>Latency</th><th>Status</th></tr></thead>
+<thead><tr><th>Service</th><th>Type</th><th>API Calls (24h)</th><th>Latency p99</th><th>Version</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">KoreRouter</td><td>Core Routing</td><td>842K</td><td>2ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">KoreOracle</td><td>Data Feeds</td><td>421K</td><td>3ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Treasury</td><td>Finance</td><td>124K</td><td>5ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Sentinel</td><td>Security</td><td>248K</td><td>1ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Blockchain</td><td>DLT</td><td>312K</td><td>8ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Compliance</td><td>Regulatory</td><td>89K</td><td>4ms</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#ff6b35">KoreRouter</td><td>Core Routing</td><td>8.42M</td><td>2ms</td><td>v7.7.9</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">KoreOracle</td><td>Data Feeds</td><td>4.21M</td><td>3ms</td><td>v7.7.9</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Treasury</td><td>Finance</td><td>1.24M</td><td>5ms</td><td>v7.7.9</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#f85149">Sentinel</td><td>Security</td><td>2.48M</td><td>1ms</td><td>v7.7.9</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#a78bfa">Blockchain</td><td>DLT</td><td>3.12M</td><td>8ms</td><td>v7.7.9</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Compliance</td><td>Regulatory</td><td>890K</td><td>4ms</td><td>v7.7.9</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#3fb950">Settlement</td><td>Settlements</td><td>2.84M</td><td>2ms</td><td>v7.7.9</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#ffd700">LICK Engine</td><td>Auth</td><td>4.82M</td><td>1ms</td><td>v7.7.9</td><td><span class="dot dot-green"></span>Active</td></tr>
 </tbody>
 </table>
 </div>
 <div class="card">
-<h2>API Marketplace <span class="badge badge-active">LIVE</span></h2>
+<h2>API Marketplace <span class="badge badge-active">42 Published</span></h2>
 <table>
-<thead><tr><th>API</th><th>Category</th><th>Consumers</th><th>Rate Limit</th><th>Status</th></tr></thead>
+<thead><tr><th>API</th><th>Category</th><th>Version</th><th>Consumers</th><th>Calls/24h</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">Payment API</td><td>Payments</td><td>847</td><td>10K/min</td><td><span class="dot dot-green"></span>Published</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Identity API</td><td>KYC/AML</td><td>421</td><td>5K/min</td><td><span class="dot dot-green"></span>Published</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Blockchain API</td><td>DLT</td><td>312</td><td>2K/min</td><td><span class="dot dot-green"></span>Published</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Oracle API</td><td>Data</td><td>248</td><td>20K/min</td><td><span class="dot dot-green"></span>Published</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Settlement API</td><td>Finance</td><td>142</td><td>1K/min</td><td><span class="dot dot-green"></span>Published</td></tr>
+<tr><td style="font-weight:600;color:#ff6b35">Payment API</td><td>Payments</td><td>v4.2</td><td>8,421</td><td>8.4M</td><td><span class="dot dot-green"></span>Published</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Identity API</td><td>KYC/AML</td><td>v3.8</td><td>4,821</td><td>2.4M</td><td><span class="dot dot-green"></span>Published</td></tr>
+<tr><td style="font-weight:600;color:#a78bfa">Blockchain API</td><td>DLT</td><td>v2.9</td><td>3,124</td><td>3.1M</td><td><span class="dot dot-green"></span>Published</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Oracle API</td><td>Data Feeds</td><td>v5.1</td><td>2,847</td><td>4.2M</td><td><span class="dot dot-green"></span>Published</td></tr>
+<tr><td style="font-weight:600;color:#3fb950">Settlement API</td><td>Finance</td><td>v3.2</td><td>1,424</td><td>2.8M</td><td><span class="dot dot-green"></span>Published</td></tr>
+<tr><td style="font-weight:600;color:#ffd700">LICK Auth API</td><td>Auth</td><td>v7.7</td><td>847</td><td>4.8M</td><td><span class="dot dot-green"></span>Published</td></tr>
+<tr><td style="font-weight:600;color:#f85149">Sentinel API</td><td>Security</td><td>v4.0</td><td>421</td><td>1.2M</td><td><span class="dot dot-green"></span>Published</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Treasury API</td><td>Finance</td><td>v2.4</td><td>284</td><td>890K</td><td><span class="dot dot-green"></span>Published</td></tr>
 </tbody>
 </table>
 </div>
@@ -581,6 +590,35 @@ def health():
 def ready():
     return jsonify({"status": "ready", "service": "one-dashboard"})
 
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if response.content_type and response.content_type.startswith("text/html"):
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
+
+
+@app.errorhandler(400)
+def bad_request(e):
+    return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
+@app.errorhandler(404)
+def not_found(e):
+    return jsonify({"error": "Not Found", "message": str(e)}), 404
+
+@app.errorhandler(405)
+def method_not_allowed(e):
+    return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
+
+@app.errorhandler(500)
+def internal_error(e):
+    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)

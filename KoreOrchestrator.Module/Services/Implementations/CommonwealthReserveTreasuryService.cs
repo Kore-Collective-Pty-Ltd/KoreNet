@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using KoreOrchestrator.Module.Models;
@@ -37,7 +37,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
             "CommonwealthReserveTreasury",
             configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.cloud:443",
             configuration["ServiceBus:Endpoint"] ?? "korenet-servicebus.servicebus.windows.net",
-            configuration["Redis:ConnectionString"] ?? "redis:6379",
+            configuration["AzureRedis:ConnectionString"] ?? configuration["Redis:ConnectionString"],
             logger)
     {
         _configuration = configuration;

@@ -17,6 +17,9 @@ using Common.Fabric.Security;
 using Common.Fabric.Messaging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.EntityFrameworkCore;
+using Fabric.Data.Data;
+using Fabric.Data.Entities;
 
 namespace Common.Fabric.SettlementTruth
 {
@@ -748,7 +751,7 @@ namespace Common.Fabric.SettlementTruth
     public class KoreDoctorGatewayResolver : IKoreDoctorGatewayResolver
     {
         private readonly ILogger<KoreDoctorGatewayResolver> _logger;
-        private readonly ConcurrentDictionary<string, GatewayOverride> _overrides = new();
+        private readonly FabricDbContext _db;
 
         private static readonly Dictionary<string, string> _defaultGateways = new()
         {
@@ -759,19 +762,21 @@ namespace Common.Fabric.SettlementTruth
             ["SASWITCH"] = "https://saswitch.bankservafrica.com/api/v1/switch"
         };
 
-        public KoreDoctorGatewayResolver(ILogger<KoreDoctorGatewayResolver> logger)
+        public KoreDoctorGatewayResolver(ILogger<KoreDoctorGatewayResolver> logger, FabricDbContext db)
         {
             _logger = logger;
+            _db = db;
         }
 
         public string ResolveGatewayUrl(string rail)
         {
-            if (_overrides.TryGetValue(rail, out var ovr))
+            var entity = _db.GatewayOverrides.AsNoTracking().FirstOrDefault(e => e.Rail == rail);
+            if (entity != null)
             {
                 _logger.LogDebug(
                     "[GatewayResolver] Using override for {Rail}: {Url} (via {Method})",
-                    rail, ovr.Url, ovr.Method);
-                return ovr.Url;
+                    rail, entity.Url, entity.Method);
+                return entity.Url;
             }
 
             return _defaultGateways.TryGetValue(rail, out var defaultUrl)
@@ -781,13 +786,24 @@ namespace Common.Fabric.SettlementTruth
 
         public void SetGatewayOverride(string rail, string url, string method)
         {
-            _overrides[rail] = new GatewayOverride
+            var existing = _db.GatewayOverrides.FirstOrDefault(e => e.Rail == rail);
+            if (existing != null)
             {
-                Rail = rail,
-                Url = url,
-                Method = method,
-                SetAt = DateTime.UtcNow
-            };
+                existing.Url = url;
+                existing.Method = method;
+                existing.SetAt = DateTime.UtcNow;
+            }
+            else
+            {
+                _db.GatewayOverrides.Add(new GatewayOverrideEntity
+                {
+                    Rail = rail,
+                    Url = url,
+                    Method = method,
+                    SetAt = DateTime.UtcNow
+                });
+            }
+            _db.SaveChanges();
 
             _logger.LogInformation(
                 "[GatewayResolver] Override set for {Rail}: {Url} (method: {Method})",
@@ -796,28 +812,36 @@ namespace Common.Fabric.SettlementTruth
 
         public void ClearGatewayOverride(string rail)
         {
-            _overrides.TryRemove(rail, out _);
+            var existing = _db.GatewayOverrides.FirstOrDefault(e => e.Rail == rail);
+            if (existing != null)
+            {
+                _db.GatewayOverrides.Remove(existing);
+                _db.SaveChanges();
+            }
             _logger.LogInformation("[GatewayResolver] Override cleared for {Rail}", rail);
         }
 
         public void ClearAllOverrides()
         {
-            _overrides.Clear();
+            var all = _db.GatewayOverrides.ToList();
+            _db.GatewayOverrides.RemoveRange(all);
+            _db.SaveChanges();
             _logger.LogInformation("[GatewayResolver] All overrides cleared");
         }
 
         public KoreDoctorGatewayState GetCurrentState()
         {
+            var overrides = _db.GatewayOverrides.AsNoTracking().ToList();
             return new KoreDoctorGatewayState
             {
-                Mode = _overrides.Any() ? "OVERRIDE" : "DEFAULT",
-                Overrides = _overrides.ToDictionary(
-                    kvp => kvp.Key,
-                    kvp => new GatewayOverrideInfo
+                Mode = overrides.Any() ? "OVERRIDE" : "DEFAULT",
+                Overrides = overrides.ToDictionary(
+                    e => e.Rail,
+                    e => new GatewayOverrideInfo
                     {
-                        Url = kvp.Value.Url,
-                        Method = kvp.Value.Method,
-                        SetAt = kvp.Value.SetAt
+                        Url = e.Url,
+                        Method = e.Method,
+                        SetAt = e.SetAt
                     }),
                 DefaultGateways = _defaultGateways
             };

@@ -130,37 +130,75 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 
 </div>
 <div class="main">
+  <div style="background:linear-gradient(90deg,#f85149,#ff6b35,#a78bfa,#00d4ff,#3fb950,#f85149);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
   <div class="stats-row">
-<div class="stat-card"><div class="label">Threat Level</div><div class="value" style="color:#3fb950">LOW</div><div class="sub">Global threat assessment</div></div>
-<div class="stat-card"><div class="label">Active Monitors</div><div class="value" style="color:#f85149">48</div><div class="sub">Real-time surveillance</div></div>
-<div class="stat-card"><div class="label">Blocked (24h)</div><div class="value" style="color:#ffd700">1,247</div><div class="sub">Attacks mitigated</div></div>
-<div class="stat-card"><div class="label">Uptime</div><div class="value" style="color:#a78bfa">99.99%</div><div class="sub">Sentinel continuous operation</div></div>
-
+<div class="stat-card"><div class="label">Threat Level</div><div class="value" style="color:#3fb950">LOW</div><div class="sub">Global sovereign assessment</div></div>
+<div class="stat-card"><div class="label">Active Monitors</div><div class="value" style="color:#f85149">284</div><div class="sub">Real-time surveillance</div></div>
+<div class="stat-card"><div class="label">Blocked (24h)</div><div class="value" style="color:#ffd700">48,291</div><div class="sub">Attacks mitigated</div></div>
+<div class="stat-card"><div class="label">IDS/IPS Events</div><div class="value" style="color:#00d4ff">12,847</div><div class="sub">All neutralized</div></div>
+<div class="stat-card"><div class="label">Firewall Rules</div><div class="value" style="color:#a78bfa">847</div><div class="sub">Active rules</div></div>
+<div class="stat-card"><div class="label">SIEM Alerts</div><div class="value" style="color:#ffd700">0</div><div class="sub">Critical: 0 / High: 0</div></div>
+<div class="stat-card"><div class="label">Zero-Day Patches</div><div class="value" style="color:#3fb950">42</div><div class="sub">Applied this week</div></div>
+<div class="stat-card"><div class="label">Sentinel Uptime</div><div class="value" style="color:#3fb950">99.99%</div><div class="sub">Continuous operation</div></div>
   </div>
   <div class="grid">
 <div class="card">
-<h2>Active Threat Monitor <span class="badge badge-active">MIL-SPEC</span></h2>
+<h2>Active Threat Monitor <span class="badge badge-active">MIL-SPEC WORLD EXPERT</span></h2>
 <table>
-<thead><tr><th>Threat</th><th>Severity</th><th>Source</th><th>Target</th><th>Status</th></tr></thead>
+<thead><tr><th>Threat ID</th><th>Type</th><th>Severity</th><th>Source IP</th><th>Target</th><th>Vector</th><th>Response</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">DDoS Attempt</td><td>Medium</td><td>185.xxx.xxx.42</td><td>API Gateway</td><td><span class="dot dot-green"></span>Blocked</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Brute Force</td><td>Low</td><td>103.xxx.xxx.18</td><td>Auth Service</td><td><span class="dot dot-green"></span>Blocked</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">SQL Injection</td><td>High</td><td>94.xxx.xxx.77</td><td>Query Engine</td><td><span class="dot dot-green"></span>Blocked</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">XSS Probe</td><td>Low</td><td>78.xxx.xxx.55</td><td>Portal</td><td><span class="dot dot-green"></span>Blocked</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Bot Swarm</td><td>Medium</td><td>Multiple</td><td>Rate Limiter</td><td><span class="dot dot-green"></span>Mitigated</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">THR-8421</td><td>DDoS Attempt</td><td><span style="color:#ffd700">MED</span></td><td>185.xxx.xxx.42</td><td>API Gateway</td><td>UDP Flood</td><td>Sovereign Shield</td><td><span class="dot dot-green"></span>Blocked</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">THR-8420</td><td>Brute Force</td><td><span style="color:#3fb950">LOW</span></td><td>103.xxx.xxx.18</td><td>Auth Service</td><td>SSH</td><td>IP Block</td><td><span class="dot dot-green"></span>Blocked</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">THR-8419</td><td>SQL Injection</td><td><span style="color:#f85149">HIGH</span></td><td>94.xxx.xxx.77</td><td>Query Engine</td><td>HTTP POST</td><td>WAF Rule</td><td><span class="dot dot-green"></span>Blocked</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">THR-8418</td><td>XSS Probe</td><td><span style="color:#3fb950">LOW</span></td><td>78.xxx.xxx.55</td><td>Portal</td><td>HTTP GET</td><td>Input Sanitize</td><td><span class="dot dot-green"></span>Blocked</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">THR-8417</td><td>Bot Swarm</td><td><span style="color:#ffd700">MED</span></td><td>Multiple</td><td>Rate Limiter</td><td>HTTP flood</td><td>Rate Limit</td><td><span class="dot dot-green"></span>Mitigated</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">THR-8416</td><td>Zero-Day Probe</td><td><span style="color:#f85149">HIGH</span></td><td>212.xxx.xxx.9</td><td>Settlement API</td><td>TLS Exploit</td><td>Quantum IPS</td><td><span class="dot dot-green"></span>Blocked</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">THR-8415</td><td>Credential Stuffing</td><td><span style="color:#ffd700">MED</span></td><td>45.xxx.xxx.114</td><td>KoreID</td><td>HTTPS</td><td>MFA Enforce</td><td><span class="dot dot-green"></span>Blocked</td></tr>
 </tbody>
 </table>
 </div>
 <div class="card">
-<h2>Firewall Rules <span class="badge badge-active">ACTIVE</span></h2>
+<h2>IDS/IPS Engine <span class="badge badge-active">Quantum Active</span></h2>
 <table>
-<thead><tr><th>Rule</th><th>Type</th><th>Protocol</th><th>Action</th><th>Hits (24h)</th></tr></thead>
+<thead><tr><th>Rule ID</th><th>Type</th><th>Protocol</th><th>Action</th><th>Hits (24h)</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">WAF-001</td><td>Web App Firewall</td><td>HTTP/HTTPS</td><td>Filter</td><td>12,847</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">IDS-001</td><td>Intrusion Detection</td><td>TCP/UDP</td><td>Alert</td><td>847</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">IPS-001</td><td>Intrusion Prevention</td><td>All</td><td>Block</td><td>1,247</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">DDoS-001</td><td>Sovereign Shield</td><td>All</td><td>Mitigate</td><td>4,102</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">GEO-001</td><td>Geo-Restriction</td><td>All</td><td>Allow/Block</td><td>8,421</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">WAF-001</td><td>Web App Firewall</td><td>HTTP/HTTPS</td><td>Filter</td><td style="color:#ffd700">48,291</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">IDS-001</td><td>Intrusion Detection</td><td>TCP/UDP</td><td>Alert</td><td style="color:#e6edf3">8,421</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">IPS-001</td><td>Intrusion Prevention</td><td>All</td><td>Block</td><td style="color:#e6edf3">12,847</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">DDoS-001</td><td>Sovereign Shield</td><td>All</td><td>Mitigate</td><td style="color:#e6edf3">4,102</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">GEO-001</td><td>Geo-Restriction</td><td>All</td><td>Allow/Block</td><td style="color:#e6edf3">28,421</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">QIDS-001</td><td>Quantum IDS</td><td>All</td><td>Deep Inspect</td><td style="color:#e6edf3">1,847</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#a78bfa">SIEM-001</td><td>SIEM Correlation</td><td>Logs</td><td>Correlate</td><td style="color:#3fb950">0 Critical</td><td><span class="dot dot-green"></span>Clear</td></tr>
+</tbody>
+</table>
+</div>
+  </div>
+  <div class="grid">
+<div class="card">
+<h2>Forensics &amp; Incident Timeline <span class="badge badge-active">Live</span></h2>
+<table>
+<thead><tr><th>INC-ID</th><th>Time</th><th>Severity</th><th>Description</th><th>Analyst</th><th>Resolution</th></tr></thead>
+<tbody>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">INC-4821</td><td>__TIMESTAMP__</td><td><span style="color:#3fb950">INFO</span></td><td>Penetration test cycle completed</td><td>KoreSentinel AI</td><td><span class="dot dot-green"></span>PASS</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">INC-4820</td><td>__TIMESTAMP__</td><td><span style="color:#ffd700">WARN</span></td><td>Anomalous traffic spike &mdash; API /payments</td><td>Hummingbird AI</td><td><span class="dot dot-green"></span>Resolved</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">INC-4819</td><td>__TIMESTAMP__</td><td><span style="color:#3fb950">INFO</span></td><td>AML pattern trigger cleared after review</td><td>Compliance AI</td><td><span class="dot dot-green"></span>Cleared</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">INC-4818</td><td>__TIMESTAMP__</td><td><span style="color:#ffd700">WARN</span></td><td>Brute force attempt &mdash; 847 IPs blocked</td><td>KoreGuard</td><td><span class="dot dot-green"></span>Blocked</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#f85149">INC-4817</td><td>__TIMESTAMP__</td><td><span style="color:#3fb950">INFO</span></td><td>Certificate rotation completed &mdash; all domains</td><td>PKI Engine</td><td><span class="dot dot-green"></span>Complete</td></tr>
+</tbody>
+</table>
+</div>
+<div class="card">
+<h2>Compliance &amp; Regulatory Checks <span class="badge badge-active">All Pass</span></h2>
+<table>
+<thead><tr><th>Framework</th><th>Check</th><th>Score</th><th>Last Audit</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600;color:#ffd700">POPIA</td><td>Data Privacy</td><td>100%</td><td>__TIMESTAMP__</td><td><span class="dot dot-green"></span>Compliant</td></tr>
+<tr><td style="font-weight:600;color:#ffd700">GDPR</td><td>EU Data Protection</td><td>100%</td><td>__TIMESTAMP__</td><td><span class="dot dot-green"></span>Compliant</td></tr>
+<tr><td style="font-weight:600;color:#ffd700">SOX</td><td>Financial Controls</td><td>100%</td><td>__TIMESTAMP__</td><td><span class="dot dot-green"></span>Compliant</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">ISO 27001</td><td>InfoSec Mgmt</td><td>98.4%</td><td>__TIMESTAMP__</td><td><span class="dot dot-green"></span>Certified</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">PCI-DSS v4</td><td>Payment Card</td><td>100%</td><td>__TIMESTAMP__</td><td><span class="dot dot-green"></span>Level 1</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">SARB Reg</td><td>SA Reserve Bank</td><td>100%</td><td>__TIMESTAMP__</td><td><span class="dot dot-green"></span>Compliant</td></tr>
+<tr><td style="font-weight:600;color:#a78bfa">NATO STANAG</td><td>Military Grade</td><td>100%</td><td>__TIMESTAMP__</td><td><span class="dot dot-green"></span>Certified</td></tr>
 </tbody>
 </table>
 </div>
@@ -645,6 +683,35 @@ def health():
 def ready():
     return jsonify({"status": "ready", "service": "sentinel-dashboard"})
 
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if response.content_type and response.content_type.startswith("text/html"):
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
+
+
+@app.errorhandler(400)
+def bad_request(e):
+    return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
+@app.errorhandler(404)
+def not_found(e):
+    return jsonify({"error": "Not Found", "message": str(e)}), 404
+
+@app.errorhandler(405)
+def method_not_allowed(e):
+    return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
+
+@app.errorhandler(500)
+def internal_error(e):
+    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)

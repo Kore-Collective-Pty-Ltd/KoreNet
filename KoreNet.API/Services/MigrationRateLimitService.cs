@@ -1,9 +1,8 @@
 using System;
-using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 
@@ -19,25 +18,36 @@ namespace KoreNet.API.Services
     public class MigrationRateLimitService : IMigrationRateLimitService
     {
         private readonly ILogger<MigrationRateLimitService> _logger;
-        private readonly IMemoryCache _cache;
+        private readonly IDistributedCache _cache;
         private readonly IAuditTrail _auditTrail;
         
         private const int MaxUserMigrationsPerHour = 5;
         private const int MaxIpMigrationsPerHour = 10;
         private const int MaxGlobalMigrationsPerMinute = 100;
-        
-        private static readonly ConcurrentDictionary<string, SemaphoreSlim> _userLocks = new();
-        private static readonly SemaphoreSlim _globalLock = new(1, 1);
+
+        private static readonly DistributedCacheEntryOptions HourTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1) };
+        private static readonly DistributedCacheEntryOptions MinuteTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(1) };
 
         public MigrationRateLimitService(
             ILogger<MigrationRateLimitService> logger,
-            IMemoryCache cache,
+            IDistributedCache cache,
             IAuditTrail auditTrail)
         {
             _logger = logger;
             _cache = cache;
             _auditTrail = auditTrail;
         }
+
+        private async Task<int> GetCountAsync(string key, CancellationToken ct)
+        {
+            var raw = await _cache.GetStringAsync(key, ct);
+            return raw != null && int.TryParse(raw, out var n) ? n : 0;
+        }
+
+        private Task SetCountAsync(string key, int count, DistributedCacheEntryOptions opts, CancellationToken ct)
+            => _cache.SetStringAsync(key, count.ToString(), opts, ct);
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
         public async Task<RateLimitResult> CheckRateLimitAsync(
@@ -50,17 +60,8 @@ namespace KoreNet.API.Services
             var userKey = $"ratelimit:user:{userId}";
             var ipKey = $"ratelimit:ip:{ipAddress}";
 
-            var userCount = _cache.GetOrCreate(userKey, entry =>
-            {
-                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1);
-                return 0;
-            });
-
-            var ipCount = _cache.GetOrCreate(ipKey, entry =>
-            {
-                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1);
-                return 0;
-            });
+            var userCount = await GetCountAsync(userKey, ct);
+            var ipCount = await GetCountAsync(ipKey, ct);
 
             if (userCount >= MaxUserMigrationsPerHour)
             {
@@ -106,8 +107,8 @@ namespace KoreNet.API.Services
                 };
             }
 
-            _cache.Set(userKey, userCount + 1, TimeSpan.FromHours(1));
-            _cache.Set(ipKey, ipCount + 1, TimeSpan.FromHours(1));
+            await SetCountAsync(userKey, userCount + 1, HourTtl, ct);
+            await SetCountAsync(ipKey, ipCount + 1, HourTtl, ct);
 
             return new RateLimitResult
             {
@@ -125,12 +126,8 @@ namespace KoreNet.API.Services
             _logger.LogInformation("Checking global rate limit");
 
             var globalKey = "ratelimit:global:minute";
-            
-            var globalCount = _cache.GetOrCreate(globalKey, entry =>
-            {
-                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(1);
-                return 0;
-            });
+
+            var globalCount = await GetCountAsync(globalKey, ct);
 
             if (globalCount >= MaxGlobalMigrationsPerMinute)
             {
@@ -151,7 +148,7 @@ namespace KoreNet.API.Services
                 };
             }
 
-            _cache.Set(globalKey, globalCount + 1, TimeSpan.FromMinutes(1));
+            await SetCountAsync(globalKey, globalCount + 1, MinuteTtl, ct);
 
             return new RateLimitResult
             {
@@ -169,7 +166,7 @@ namespace KoreNet.API.Services
             _logger.LogInformation("Resetting rate limit for user {UserId}", userId);
 
             var userKey = $"ratelimit:user:{userId}";
-            _cache.Remove(userKey);
+            await _cache.RemoveAsync(userKey, ct);
 
             await _auditTrail.LogAsync("USER_RATE_LIMIT_RESET", new
             {

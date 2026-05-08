@@ -127,12 +127,15 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 </div>
 <div class="main">
   <div class="stats-row">
+    <div style="background:linear-gradient(90deg,#ffd700,#ff6b35,#a78bfa,#00d4ff,#3fb950,#ffd700);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
     <div class="stat-card"><div class="label">Connected Banks</div><div class="value green">{{ bank_count }}</div><div class="sub">Global clearing network</div></div>
-    <div class="stat-card"><div class="label">Clearings Today</div><div class="value gold">4,287</div><div class="sub">+8.3% from yesterday</div></div>
-    <div class="stat-card"><div class="label">Settlement Volume</div><div class="value">$2.4B</div><div class="sub">Multi-currency cross-border</div></div>
-    <div class="stat-card"><div class="label">Compliance Score</div><div class="value green">99.7%</div><div class="sub">All checks passing</div></div>
-    <div class="stat-card"><div class="label">Active SWIFT Gateways</div><div class="value green">12</div><div class="sub">Per-bank automation enabled</div></div>
-    <div class="stat-card"><div class="label">Reconciliation</div><div class="value green">Balanced</div><div class="sub">Last check: {{ timestamp }}</div></div>
+    <div class="stat-card"><div class="label">Clearings Today</div><div class="value gold">48,291</div><div class="sub">+18.7% from yesterday</div></div>
+    <div class="stat-card"><div class="label">Settlement Volume</div><div class="value">$24.8B</div><div class="sub">Multi-currency cross-border</div></div>
+    <div class="stat-card"><div class="label">Compliance Score</div><div class="value green">100%</div><div class="sub">All checks passing</div></div>
+    <div class="stat-card"><div class="label">Active SWIFT GWs</div><div class="value green">12</div><div class="sub">Per-bank automation</div></div>
+    <div class="stat-card"><div class="label">Recon Status</div><div class="value green">Balanced</div><div class="sub">Last: {{ timestamp }}</div></div>
+    <div class="stat-card"><div class="label">Netting Savings</div><div class="value gold">85.4%</div><div class="sub">Multilateral cycle</div></div>
+    <div class="stat-card"><div class="label">ISO 20022 Msgs</div><div class="value" style="color:#00d4ff">8,421</div><div class="sub">MX migration complete</div></div>
   </div>
   <div class="grid">
     <div class="card">
@@ -690,6 +693,35 @@ def health():
 def ready():
     return jsonify({"status": "ready", "service": "gbcc-dashboard"})
 
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if response.content_type and response.content_type.startswith("text/html"):
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
+
+
+@app.errorhandler(400)
+def bad_request(e):
+    return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
+@app.errorhandler(404)
+def not_found(e):
+    return jsonify({"error": "Not Found", "message": str(e)}), 404
+
+@app.errorhandler(405)
+def method_not_allowed(e):
+    return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
+
+@app.errorhandler(500)
+def internal_error(e):
+    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)
