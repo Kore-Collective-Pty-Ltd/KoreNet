@@ -2,8 +2,8 @@
   "openapi": "3.0.1",
   "info": {
     "title": "KoreNet Orchestration Tools API",
-    "description": "Standard tool contracts for all KoreNet Foundry fleet agents. Provides fleet registry lookup, agent-to-agent routing, HTTP orchestration, Graph API messaging, Azure Service Bus event publishing, and EventHub callback endpoints. All errors MUST be published via publishError before returning.",
-    "version": "79.0.0",
+    "description": "Standard tool contracts for all KoreNet Foundry fleet agents. Provides fleet registry lookup, agent-to-agent routing, HTTP orchestration, Microsoft Graph API messaging, Azure Service Bus EventBus event publishing, EventHub callback endpoints, GitHub repository posture, AKS/cluster runtime posture, and Entra/Agents 365 posture. All errors MUST be published via publishError before returning.",
+    "version": "80.0.0",
     "contact": {
       "name": "KoreNet Ops",
       "url": "https://korenet.cloud",
@@ -13,7 +13,7 @@
   "servers": [
     {
       "url": "https://api.korenet.cloud",
-      "description": "KoreNet Production API — .NET 10, Managed Identity auth"
+      "description": "KoreNet Production API \u2014 .NET 10, Managed Identity auth"
     }
   ],
   "security": [
@@ -32,14 +32,24 @@
             "name": "status",
             "in": "query",
             "required": false,
-            "schema": { "type": "string", "enum": ["active", "inactive", "all"], "default": "active" },
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive",
+                "all"
+              ],
+              "default": "active"
+            },
             "description": "Filter by agent status"
           },
           {
             "name": "topic",
             "in": "query",
             "required": false,
-            "schema": { "type": "string" },
+            "schema": {
+              "type": "string"
+            },
             "description": "Filter agents by subscribed EventBus topic"
           }
         ],
@@ -48,7 +58,9 @@
             "description": "Fleet registry.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/FleetRegistryResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/FleetRegistryResponse"
+                }
               }
             }
           }
@@ -65,7 +77,10 @@
             "name": "agentId",
             "in": "path",
             "required": true,
-            "schema": { "type": "string", "format": "uuid" },
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
             "description": "The agent's bot ID (UUID) from the fleet registry"
           }
         ],
@@ -74,11 +89,15 @@
             "description": "Agent status.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/AgentStatusResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/AgentStatusResponse"
+                }
               }
             }
           },
-          "404": { "description": "Agent not found in fleet registry." }
+          "404": {
+            "description": "Agent not found in fleet registry."
+          }
         }
       }
     },
@@ -91,7 +110,9 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/FleetRouteRequest" }
+              "schema": {
+                "$ref": "#/components/schemas/FleetRouteRequest"
+              }
             }
           }
         },
@@ -100,12 +121,18 @@
             "description": "Message routed to target agent.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/FleetRouteResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/FleetRouteResponse"
+                }
               }
             }
           },
-          "404": { "description": "Target agent not found." },
-          "500": { "description": "Routing failed. Call publishError." }
+          "404": {
+            "description": "Target agent not found."
+          },
+          "500": {
+            "description": "Routing failed. Call publishError."
+          }
         }
       }
     },
@@ -135,9 +162,15 @@
               }
             }
           },
-          "400": { "description": "Invalid request. Call publishError with UNHANDLED_EXCEPTION." },
-          "401": { "description": "Auth failure. Verify Managed Identity assignment." },
-          "500": { "description": "Internal error. Call publishError with UNHANDLED_EXCEPTION." }
+          "400": {
+            "description": "Invalid request. Call publishError with UNHANDLED_EXCEPTION."
+          },
+          "401": {
+            "description": "Auth failure. Verify Managed Identity assignment."
+          },
+          "500": {
+            "description": "Internal error. Call publishError with UNHANDLED_EXCEPTION."
+          }
         }
       }
     },
@@ -167,8 +200,12 @@
               }
             }
           },
-          "400": { "description": "Invalid event envelope." },
-          "500": { "description": "Service Bus publish failure." }
+          "400": {
+            "description": "Invalid event envelope."
+          },
+          "500": {
+            "description": "Service Bus publish failure."
+          }
         }
       }
     },
@@ -176,7 +213,7 @@
       "post": {
         "operationId": "publishError",
         "summary": "Publish ErrorEvent to KoreNet EventBus",
-        "description": "MUST be called on any failure before returning. Publishes an ErrorEvent to the appropriate error topic based on errorCode prefix. Routes: ROUTING_*/LIQUIDITY_*/RESERVATION_* → korenet-settlement-errors; RECON_* → korenet-settlement-errors; BRIDGE_*/MINT_* → korenet-vault-errors; FINALITY_* → korenet-settlement-errors; BANK_* → korenet-payment-errors; UNHANDLED_EXCEPTION → korenet-infrastructure-errors.",
+        "description": "MUST be called on any failure before returning. Publishes an ErrorEvent to the appropriate error topic based on errorCode prefix. Routes: ROUTING_*/LIQUIDITY_*/RESERVATION_* \u2192 korenet-settlement-errors; RECON_* \u2192 korenet-settlement-errors; BRIDGE_*/MINT_* \u2192 korenet-vault-errors; FINALITY_* \u2192 korenet-settlement-errors; BANK_* \u2192 korenet-payment-errors; UNHANDLED_EXCEPTION \u2192 korenet-infrastructure-errors.",
         "requestBody": {
           "required": true,
           "content": {
@@ -188,8 +225,12 @@
           }
         },
         "responses": {
-          "202": { "description": "Error event accepted." },
-          "500": { "description": "Critical: EventBus itself is down. Log locally." }
+          "202": {
+            "description": "Error event accepted."
+          },
+          "500": {
+            "description": "Critical: EventBus itself is down. Log locally."
+          }
         }
       }
     },
@@ -219,8 +260,12 @@
               }
             }
           },
-          "403": { "description": "Insufficient Graph permissions." },
-          "500": { "description": "Graph API error. Call publishError." }
+          "403": {
+            "description": "Insufficient Graph permissions."
+          },
+          "500": {
+            "description": "Graph API error. Call publishError."
+          }
         }
       }
     },
@@ -240,9 +285,15 @@
           }
         },
         "responses": {
-          "200": { "description": "Card posted." },
-          "403": { "description": "Insufficient Graph permissions." },
-          "500": { "description": "Graph API error. Call publishError." }
+          "200": {
+            "description": "Card posted."
+          },
+          "403": {
+            "description": "Insufficient Graph permissions."
+          },
+          "500": {
+            "description": "Graph API error. Call publishError."
+          }
         }
       }
     },
@@ -256,19 +307,25 @@
             "name": "teamId",
             "in": "query",
             "required": false,
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "name": "channelId",
             "in": "query",
             "required": false,
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "name": "chatId",
             "in": "query",
             "required": false,
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -295,13 +352,17 @@
             "name": "X-KoreNet-AgentId",
             "in": "header",
             "required": true,
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "name": "X-KoreNet-Topic",
             "in": "header",
             "required": true,
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -315,8 +376,97 @@
           }
         },
         "responses": {
-          "200": { "description": "Callback processed." },
-          "500": { "description": "Callback processing failed. ErrorEvent will be published." }
+          "200": {
+            "description": "Callback processed."
+          },
+          "500": {
+            "description": "Callback processing failed. ErrorEvent will be published."
+          }
+        }
+      }
+    },
+    "/api/v1/fleet/manifests/health": {
+      "get": {
+        "operationId": "getManifestHealth",
+        "summary": "Validate all KoreNet agent manifest packages",
+        "description": "Returns deterministic health for every Teams/Copilot manifest package including required files, plugin tools, persona training, two-way communications, EventHub, Graph API, GitHub, cluster/runtime, and Agents 365/Entra posture.",
+        "responses": {
+          "200": {
+            "description": "Manifest health registry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestHealthRegistry"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/github/repository-access": {
+      "get": {
+        "operationId": "getGitHubRepositoryAccess",
+        "summary": "Get GitHub repository access posture",
+        "description": "Verifies repository-scoped access posture for Kore-Collective-Pty-Ltd/KoreNet. Uses a GitHub App or fine-grained token at runtime; no credentials are embedded in the manifest package.",
+        "responses": {
+          "200": {
+            "description": "GitHub access posture.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessPosture"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "GitHub access not admin-approved or token missing."
+          }
+        }
+      }
+    },
+    "/api/v1/cluster/runtime-access": {
+      "get": {
+        "operationId": "getClusterRuntimeAccess",
+        "summary": "Get AKS/cluster runtime access posture",
+        "description": "Verifies audited workload identity or kubeconfig-backed RBAC for cluster/runtime access. Superadministrator/cluster-admin operations are break-glass and admin-approved only.",
+        "responses": {
+          "200": {
+            "description": "Cluster access posture.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessPosture"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cluster runtime access not admin-approved or RBAC missing."
+          }
+        }
+      }
+    },
+    "/api/v1/entra/agents365-access": {
+      "get": {
+        "operationId": "getEntraAgents365Access",
+        "summary": "Get Entra and Agents 365 access posture",
+        "description": "Verifies Entra app roles, Graph consent, M365 Copilot/Agents 365 assignment, and tenant admin gates. Global Administrator consent is declared as an admin gate and is not self-elevated by agents.",
+        "responses": {
+          "200": {
+            "description": "Entra and Agents 365 posture.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Entra or Agents 365 admin consent missing."
+          }
         }
       }
     }
@@ -340,93 +490,264 @@
       "FleetAgent": {
         "type": "object",
         "properties": {
-          "agentId": { "type": "string", "format": "uuid", "description": "Bot ID / agent identity in the fleet" },
-          "shortName": { "type": "string" },
-          "status": { "type": "string", "enum": ["active", "inactive"] },
-          "errorTopics": { "type": "array", "items": { "type": "string" } },
-          "domainTopics": { "type": "array", "items": { "type": "string" } },
-          "lastHeartbeat": { "type": "string", "format": "date-time" }
+          "agentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Bot ID / agent identity in the fleet"
+          },
+          "shortName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive"
+            ]
+          },
+          "errorTopics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "domainTopics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lastHeartbeat": {
+            "type": "string",
+            "format": "date-time"
+          }
         }
       },
       "FleetRegistryResponse": {
         "type": "object",
         "properties": {
-          "agents": { "type": "array", "items": { "$ref": "#/components/schemas/FleetAgent" } },
-          "totalCount": { "type": "integer" },
-          "activeCount": { "type": "integer" }
+          "agents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FleetAgent"
+            }
+          },
+          "totalCount": {
+            "type": "integer"
+          },
+          "activeCount": {
+            "type": "integer"
+          },
+          "manifestAgents": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "manifestHealth": {
+            "type": "object"
+          },
+          "accessPosture": {
+            "type": "object"
+          }
         }
       },
       "AgentStatusResponse": {
         "type": "object",
         "properties": {
-          "agentId": { "type": "string" },
-          "shortName": { "type": "string" },
-          "status": { "type": "string" },
-          "lastHeartbeat": { "type": "string", "format": "date-time" },
-          "eventsProcessed": { "type": "integer" },
-          "errorCount": { "type": "integer" },
-          "currentLoad": { "type": "number", "format": "float" }
+          "agentId": {
+            "type": "string"
+          },
+          "shortName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "lastHeartbeat": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "eventsProcessed": {
+            "type": "integer"
+          },
+          "errorCount": {
+            "type": "integer"
+          },
+          "currentLoad": {
+            "type": "number",
+            "format": "float"
+          }
         }
       },
       "FleetRouteRequest": {
         "type": "object",
-        "required": ["targetAgentId", "message", "correlationId"],
+        "required": [
+          "targetAgentId",
+          "message",
+          "correlationId"
+        ],
         "properties": {
-          "targetAgentId": { "type": "string", "format": "uuid", "description": "Destination agent's botId" },
-          "message": { "type": "string", "description": "Message or task description to send" },
-          "payload": { "type": "object", "description": "Structured data payload for the task" },
-          "correlationId": { "type": "string", "format": "uuid" },
-          "causationId": { "type": "string", "format": "uuid" },
-          "senderAgentId": { "type": "string", "format": "uuid", "description": "Your own agentId (botId)" },
-          "priority": { "type": "string", "enum": ["low", "normal", "high", "urgent"], "default": "normal" },
-          "expectResponse": { "type": "boolean", "default": false }
+          "targetAgentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Destination agent's botId"
+          },
+          "message": {
+            "type": "string",
+            "description": "Message or task description to send"
+          },
+          "payload": {
+            "type": "object",
+            "description": "Structured data payload for the task"
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "causationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "senderAgentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Your own agentId (botId)"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "normal",
+              "high",
+              "urgent"
+            ],
+            "default": "normal"
+          },
+          "expectResponse": {
+            "type": "boolean",
+            "default": false
+          }
         }
       },
       "FleetRouteResponse": {
         "type": "object",
         "properties": {
-          "routeId": { "type": "string" },
-          "targetAgentId": { "type": "string" },
-          "targetAgentName": { "type": "string" },
-          "status": { "type": "string" },
-          "queuedAt": { "type": "string", "format": "date-time" }
+          "routeId": {
+            "type": "string"
+          },
+          "targetAgentId": {
+            "type": "string"
+          },
+          "targetAgentName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "queuedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
         }
       },
       "OrchestrateRequest": {
         "type": "object",
-        "required": ["operation", "correlationId", "agentId"],
+        "required": [
+          "operation",
+          "correlationId",
+          "agentId"
+        ],
         "properties": {
-          "operation": { "type": "string", "description": "Domain operation name" },
-          "payload": { "type": "object", "description": "Operation payload" },
-          "correlationId": { "type": "string", "format": "uuid" },
-          "causationId": { "type": "string", "format": "uuid" },
-          "agentId": { "type": "string", "description": "Calling agent identifier" },
-          "tenantId": { "type": "string" },
-          "targetTopic": { "type": "string", "description": "Service Bus topic to emit event to on success" }
+          "operation": {
+            "type": "string",
+            "description": "Domain operation name"
+          },
+          "payload": {
+            "type": "object",
+            "description": "Operation payload"
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "causationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agentId": {
+            "type": "string",
+            "description": "Calling agent identifier"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "targetTopic": {
+            "type": "string",
+            "description": "Service Bus topic to emit event to on success"
+          }
         }
       },
       "OrchestrateResponse": {
         "type": "object",
         "properties": {
-          "operationId": { "type": "string" },
-          "result": { "type": "object" },
-          "message": { "type": "string" },
-          "eventPublished": { "type": "boolean" },
-          "topic": { "type": "string" }
+          "operationId": {
+            "type": "string"
+          },
+          "result": {
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "eventPublished": {
+            "type": "boolean"
+          },
+          "topic": {
+            "type": "string"
+          }
         }
       },
       "EventEnvelope": {
         "type": "object",
-        "required": ["id", "type", "ts", "correlationId", "agentId", "schemaVersion"],
+        "required": [
+          "id",
+          "type",
+          "ts",
+          "correlationId",
+          "agentId",
+          "schemaVersion"
+        ],
         "properties": {
-          "id": { "type": "string", "format": "uuid" },
-          "type": { "type": "string" },
-          "ts": { "type": "string", "format": "date-time" },
-          "correlationId": { "type": "string", "format": "uuid" },
-          "causationId": { "type": "string", "format": "uuid" },
-          "agentId": { "type": "string" },
-          "tenantId": { "type": "string" },
-          "schemaVersion": { "type": "integer", "default": 1 },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "causationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "type": "integer",
+            "default": 1
+          },
           "topic": {
             "type": "string",
             "enum": [
@@ -442,12 +763,19 @@
               "liquidity.reservation.released"
             ]
           },
-          "payload": { "type": "object" }
+          "payload": {
+            "type": "object"
+          }
         }
       },
       "ErrorEvent": {
         "type": "object",
-        "required": ["errorCode", "message", "component", "severity"],
+        "required": [
+          "errorCode",
+          "message",
+          "component",
+          "severity"
+        ],
         "properties": {
           "errorCode": {
             "type": "string",
@@ -465,81 +793,175 @@
               "UNHANDLED_EXCEPTION"
             ]
           },
-          "message": { "type": "string" },
-          "component": { "type": "string", "description": "Agent or service name" },
-          "severity": { "type": "string", "enum": ["Warning", "Error", "Critical"] },
-          "correlationId": { "type": "string", "format": "uuid" },
-          "causationId": { "type": "string", "format": "uuid" },
-          "agentId": { "type": "string" },
-          "stack": { "type": "string" },
-          "metadata": { "type": "object" },
-          "occurredAt": { "type": "string", "format": "date-time" }
+          "message": {
+            "type": "string"
+          },
+          "component": {
+            "type": "string",
+            "description": "Agent or service name"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "Warning",
+              "Error",
+              "Critical"
+            ]
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "causationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "stack": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
         }
       },
       "PublishResponse": {
         "type": "object",
         "properties": {
-          "messageId": { "type": "string" },
-          "topic": { "type": "string" },
-          "sequenceNumber": { "type": "integer" }
+          "messageId": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "sequenceNumber": {
+            "type": "integer"
+          }
         }
       },
       "TeamsMessageRequest": {
         "type": "object",
-        "required": ["body"],
+        "required": [
+          "body"
+        ],
         "properties": {
-          "teamId": { "type": "string" },
-          "channelId": { "type": "string" },
-          "chatId": { "type": "string" },
+          "teamId": {
+            "type": "string"
+          },
+          "channelId": {
+            "type": "string"
+          },
+          "chatId": {
+            "type": "string"
+          },
           "body": {
             "type": "object",
-            "required": ["contentType", "content"],
+            "required": [
+              "contentType",
+              "content"
+            ],
             "properties": {
-              "contentType": { "type": "string", "enum": ["text", "html"] },
-              "content": { "type": "string" }
+              "contentType": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "html"
+                ]
+              },
+              "content": {
+                "type": "string"
+              }
             }
           },
-          "importance": { "type": "string", "enum": ["normal", "high", "urgent"] },
-          "correlationId": { "type": "string", "format": "uuid" }
+          "importance": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "high",
+              "urgent"
+            ]
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          }
         }
       },
       "TeamsMessageResponse": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" },
-          "etag": { "type": "string" },
-          "createdDateTime": { "type": "string", "format": "date-time" },
-          "webUrl": { "type": "string" }
+          "id": {
+            "type": "string"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "createdDateTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "webUrl": {
+            "type": "string"
+          }
         }
       },
       "AdaptiveCardRequest": {
         "type": "object",
-        "required": ["card"],
+        "required": [
+          "card"
+        ],
         "properties": {
-          "teamId": { "type": "string" },
-          "channelId": { "type": "string" },
-          "chatId": { "type": "string" },
+          "teamId": {
+            "type": "string"
+          },
+          "channelId": {
+            "type": "string"
+          },
+          "chatId": {
+            "type": "string"
+          },
           "card": {
             "type": "object",
             "description": "Adaptive Card JSON object (schema v1.5+)"
           },
-          "correlationId": { "type": "string", "format": "uuid" }
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          }
         }
       },
       "ChannelContextResponse": {
         "type": "object",
         "properties": {
-          "teamId": { "type": "string" },
-          "channelId": { "type": "string" },
-          "channelName": { "type": "string" },
+          "teamId": {
+            "type": "string"
+          },
+          "channelId": {
+            "type": "string"
+          },
+          "channelName": {
+            "type": "string"
+          },
           "members": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "id": { "type": "string" },
-                "displayName": { "type": "string" },
-                "email": { "type": "string" }
+                "id": {
+                  "type": "string"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -548,12 +970,114 @@
             "items": {
               "type": "object",
               "properties": {
-                "id": { "type": "string" },
-                "from": { "type": "string" },
-                "body": { "type": "string" },
-                "createdDateTime": { "type": "string", "format": "date-time" }
+                "id": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "createdDateTime": {
+                  "type": "string",
+                  "format": "date-time"
+                }
               }
             }
+          }
+        }
+      },
+      "ManifestAgentHealth": {
+        "type": "object",
+        "properties": {
+          "healthy": {
+            "type": "boolean"
+          },
+          "trainingComplete": {
+            "type": "boolean"
+          },
+          "twoWayCommsDeclared": {
+            "type": "boolean"
+          },
+          "eventHubDeclared": {
+            "type": "boolean"
+          },
+          "graphDeclared": {
+            "type": "boolean"
+          },
+          "githubAccessDeclared": {
+            "type": "boolean"
+          },
+          "clusterRuntimeAccessDeclared": {
+            "type": "boolean"
+          },
+          "entraAgents365AccessDeclared": {
+            "type": "boolean"
+          },
+          "missingFiles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "missingFunctions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "missingInstructionMarkers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ManifestHealthRegistry": {
+        "type": "object",
+        "properties": {
+          "agentCount": {
+            "type": "integer"
+          },
+          "healthyCount": {
+            "type": "integer"
+          },
+          "unhealthyCount": {
+            "type": "integer"
+          },
+          "allHealthy": {
+            "type": "boolean"
+          },
+          "agents": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "accessPosture": {
+            "type": "object"
+          }
+        }
+      },
+      "AccessPosture": {
+        "type": "object",
+        "properties": {
+          "declared": {
+            "type": "boolean"
+          },
+          "runtimeConfigured": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "repository": {
+            "type": "string"
+          },
+          "kubectlPresent": {
+            "type": "boolean"
           }
         }
       }
