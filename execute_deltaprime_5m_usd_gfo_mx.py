@@ -325,7 +325,7 @@ class DeltaPrime5MUSDGFO:
         """Generate all transaction identifiers"""
         timestamp = datetime.now().strftime("%Y%m%d")
         # UETR must be 36 characters, no hyphens (per user note)
-        uetr_raw = str(uuid.uuid4()).replace("-", "")
+        uetr_raw = str(uuid.uuid4())
         uetr = uetr_raw[:36]  # Ensure exactly 36 characters
 
         return TransactionIdentifiers(
