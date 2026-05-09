@@ -296,7 +296,7 @@ KORE_ID = (
     f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}01/"
     f"{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 )
-UETR = str(uuid.uuid4()).replace("-", "")
+UETR = str(uuid.uuid4())
 TRN = f"KC-NOSTRO-METROBANK-CHF-{EXECUTION_DATE}-{uuid.uuid4().hex[:6].upper()}"
 MSG_ID = (
     f"PACS008-NOSTRO-FIDELITER-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-"

@@ -322,7 +322,7 @@ class ABSAJungjurutiOmniFinalMXExecutor:
         # Initialize payment data
         for payment in self.payments:
             kore_id = self._generate_kore_id()
-            uetr = str(uuid.uuid4()).replace("-", "")
+            uetr = str(uuid.uuid4())
             trn = f"PAY-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
 
             self.payment_data[payment.payment_id] = {
@@ -883,8 +883,8 @@ OMNIFINAL MX T+0 SETTLEMENT
             "settlement_tx_id": f"KESF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}",
             "release_id": f"REL-{data['trn']}",
             "compliance_cert": f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}",
-            "primary_pid": f"PID-{data.get('uetr', '')[:8].upper()}",
-            "secondary_pid": f"PID-{data.get('uetr', '')[8:16].upper()}",
+            "primary_pid": f"PID-{data.get('uetr', '').replace('-', '')[:8].upper()}",
+            "secondary_pid": f"PID-{data.get('uetr', '').replace('-', '')[8:16].upper()}",
             "verification_hash": hashlib.sha256(
                 f"{data['kore_id']}|{data.get('uetr', '')}|verification".encode()
             ).hexdigest(),
