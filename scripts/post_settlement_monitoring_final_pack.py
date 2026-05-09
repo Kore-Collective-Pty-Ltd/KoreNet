@@ -198,7 +198,7 @@ TRANSACTIONS = [
     {
         "transaction_id": "TXN-UNIV-20260126210300",
         "kore_id": "KORE-TXN-01262600/UNIV-SETT",
-        "uetr": str(uuid.uuid4()).replace("-", ""),  # valid UUID v4 with hyphens
+        "uetr": str(uuid.uuid4()),  # valid UUID v4 with hyphens
         "eft_reference": f"EFT{datetime.now(timezone.utc).strftime('%Y%m%d')}0000001",
         "sarb_reference": f"SARB{datetime.now(timezone.utc).strftime('%Y%m%d')}000001",
         "amount": 30000.00,
@@ -216,7 +216,7 @@ TRANSACTIONS = [
     {
         "transaction_id": "TXN-KIP-20260126210400",
         "kore_id": "KORE-TXN-01262600/KIPR-SYNC",
-        "uetr": str(uuid.uuid4()).replace("-", ""),  # valid UUID v4 with hyphens
+        "uetr": str(uuid.uuid4()),  # valid UUID v4 with hyphens
         "eft_reference": f"EFT{datetime.now(timezone.utc).strftime('%Y%m%d')}0000002",
         "sarb_reference": f"SARB{datetime.now(timezone.utc).strftime('%Y%m%d')}000002",
         "amount": 30000.00,
