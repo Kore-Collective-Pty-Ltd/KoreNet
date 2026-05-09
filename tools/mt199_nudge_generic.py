@@ -42,7 +42,7 @@ def build_mt199(
     ordering_addr2,
 ):
     transaction_ref = f"{bank_name.replace(' ','-').upper()}-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-    uetr = str(uuid.uuid4()).upper()
+    uetr = str(uuid.uuid4())
     amount_int = int(round(float(amount)))
     amount_str = f"{amount_int:,}".replace(",", "") + ",00"
     date_ymd = datetime.now().strftime("%y%m%d")
