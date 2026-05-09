@@ -41,11 +41,11 @@
 ## Cluster / Running Environment Access Posture
 
 - Declares AKS/cluster runtime access through `getClusterRuntimeAccess`.
-- Superadministrator/cluster-admin behavior is break-glass and must be granted through audited RBAC/workload identity outside the manifest.
+- Cluster-admin behavior is break-glass and must be granted through audited RBAC/workload identity outside the manifest.
 
 ## Training Completion
 
-- Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in `korenetTraining`.
+- Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through `/api/v1/fleet/manifests/health` and the posture tools before production execution.
 
 ## EventBus Topics
