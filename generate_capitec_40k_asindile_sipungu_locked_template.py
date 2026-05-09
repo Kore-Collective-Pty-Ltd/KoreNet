@@ -68,7 +68,7 @@ TX_40K_ASINDILE = {
     "settlement_tx_id": f"TXN-{TRN}",
     "compliance_cert": f"CC-20260127-{uuid.uuid4().hex[:12]}",
     "primary_pid": f"PID-{UETR[:8].upper()}",
-    "secondary_pid": f"PID-{UETR[8:16].upper()}",
+    "secondary_pid": f"PID-{UETR.replace('-', '')[8:16].upper()}",
     "verification_hash": hashlib.sha256(
         f"{KORE_ID}|{UETR}|verification".encode()
     ).hexdigest(),

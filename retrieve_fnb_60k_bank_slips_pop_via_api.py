@@ -8,7 +8,7 @@ for the R60,000 ZAR Local Book Transfer to Global Investment Partners.
 
 Transaction Reference:
 - KoreID: KORE-TXN-01052612/44F2-F437
-- UETR: 19010d3d906d4949a6fb27fc767978f3
+- UETR: 19010d3d-906d-4949-a6fb-27fc767978f3
 - TRN: TRN-FNB-GIP-60K-20260501114812
 - Amount: ZAR 60,000.00
 - Source: FNB Treasury 62792142095 (Kore Collective Pty Ltd)
