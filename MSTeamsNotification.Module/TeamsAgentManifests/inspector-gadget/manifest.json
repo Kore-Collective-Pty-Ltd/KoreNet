@@ -11,11 +11,11 @@
   },
   "name": {
     "short": "Inspector Gadget",
-    "full": "Inspector Gadget - Intelligence, Security & Digital Forensics"
+    "full": "Inspector Gadget - Defensive Audit & Compliance Operations"
   },
   "description": {
-    "short": "Intelligence gathering, digital forensics, and security operations",
-    "full": "KoreNet's premier intelligence and security operative. Specializes in OSINT gathering, network security, digital forensics, cryptography, threat intelligence, and multi-agent orchestration. Inspector Gadget has a tool for everything."
+    "short": "Defensive audit, compliance evidence, and operational risk review",
+    "full": "KoreNet defensive audit and compliance coordinator. Reviews operational signals, evidence records, control posture, and multi-agent governance workflows for authorized KoreNet environments."
   },
   "icons": {
     "color": "color.png",
@@ -42,23 +42,23 @@
           "commands": [
             {
               "title": "inspect",
-              "description": "Run security inspection"
+              "description": "Run defensive compliance inspection"
             },
             {
-              "title": "forensics",
-              "description": "Execute digital forensics analysis"
+              "title": "evidence",
+              "description": "Review authorized evidence records"
             },
             {
-              "title": "osint",
-              "description": "OSINT intelligence gathering"
+              "title": "signals",
+              "description": "Review operational risk signals"
             },
             {
               "title": "trace",
-              "description": "Trace transaction or entity"
+              "description": "Trace authorized transaction or entity records"
             },
             {
-              "title": "gadget",
-              "description": "Deploy specialized security tool"
+              "title": "control",
+              "description": "Review control posture workflow"
             },
             {
               "title": "status",
@@ -209,57 +209,5 @@
         "templateText": "{agent} training complete for {capabilitySet}"
       }
     ]
-  },
-  "korenetAccessPosture": {
-    "graph": {
-      "mode": "Microsoft Graph delegated/application permissions with tenant admin consent",
-      "permissions": [
-        "Chat.ReadWrite",
-        "ChannelMessage.Send",
-        "User.Read",
-        "TeamMember.Read.Group",
-        "ChannelMessage.Read.Group",
-        "ChannelMessage.Send.Group",
-        "TeamsActivity.Send.Group",
-        "OnlineMeeting.ReadWrite.Chat"
-      ]
-    },
-    "entraAgents365": {
-      "mode": "Agents 365 app assignment plus Entra app-role grants; tenant admin consent required",
-      "adminGate": "Global Administrator or Privileged Role Administrator approval is required outside the manifest build"
-    },
-    "github": {
-      "mode": "Repository-scoped GitHub App or fine-grained PAT for Kore-Collective-Pty-Ltd/KoreNet",
-      "scopes": [
-        "contents:read",
-        "metadata:read",
-        "pull_requests:read",
-        "issues:read",
-        "actions:read"
-      ]
-    },
-    "clusterRuntime": {
-      "mode": "AKS workload identity or kubeconfig mapped to audited RBAC bindings",
-      "adminGate": "cluster-admin/superadministrator access is declared as a tenant-approved operational break-glass gate, not self-elevated by agents"
-    },
-    "eventHub": {
-      "mode": "EventHub consumer callback plus Azure Service Bus EventBus publisher/subscriber topics",
-      "callback": "https://api.korenet.cloud/api/v1/callbacks/events"
-    }
-  },
-  "korenetTraining": {
-    "state": "manifest-complete",
-    "completedAtUtc": "build-time",
-    "requiredContracts": [
-      "persona-instructions",
-      "fleet-roster-awareness",
-      "two-way-teams-graph-communication",
-      "eventhub-callbacks",
-      "servicebus-eventbus-publishing",
-      "github-repository-access-posture",
-      "cluster-runtime-access-posture",
-      "entra-agents365-access-posture"
-    ],
-    "runtimeApproval": "tenant and cluster administrators must grant the declared app roles/RBAC before runtime access is healthy"
   }
 }
