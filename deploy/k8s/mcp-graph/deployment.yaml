@@ -30,7 +30,7 @@ spec:
 
       containers:
         - name: mcp-graph
-          image: "korenetsacr.azurecr.io/mcp/graph:1.0.0"
+          image: "korenetsacr.azurecr.io/mcp/graph:1.1.0"
           imagePullPolicy: Always
 
           ports:
