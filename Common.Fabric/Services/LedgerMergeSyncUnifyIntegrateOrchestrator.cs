@@ -98,14 +98,14 @@ public class LedgerMergeSyncUnifyIntegrateOrchestrator : ILedgerMergeSyncUnifyIn
 
     private static readonly Dictionary<string, string> LedgerServiceEndpoints = new()
     {
-        { "KoreLedger",       "http://korenet-korevault-ledger.default.svc.cluster.local" },
-        { "CoreLedger",       "http://korenet-korevault-ledger.default.svc.cluster.local" },
-        { "MasterLedger",     "http://korenet-masterledger.default.svc.cluster.local" },
-        { "ULL",              "http://korenet-korevault-ledger.default.svc.cluster.local" },
-        { "KoreChain",        "http://korechain-api.default.svc.cluster.local:8080" },
-        { "TreasuryLedger",   "http://korenet-treasury.default.svc.cluster.local" },
-        { "SettlementLedger", "http://korenet-koresettlement.default.svc.cluster.local" },
-        { "AuditLedger",      "http://koreaudit.default.svc.cluster.local:8082" }
+        { "KoreLedger",       "http://korenet-korevault-ledger.korenet.svc.cluster.local" },
+        { "CoreLedger",       "http://korenet-korevault-ledger.korenet.svc.cluster.local" },
+        { "MasterLedger",     "http://korenet-masterledger.korenet.svc.cluster.local" },
+        { "ULL",              "http://korenet-korevault-ledger.korenet.svc.cluster.local" },
+        { "KoreChain",        "http://korechain-api.korenet.svc.cluster.local:8080" },
+        { "TreasuryLedger",   "http://korenet-treasury.korenet.svc.cluster.local" },
+        { "SettlementLedger", "http://korenet-koresettlement.korenet.svc.cluster.local" },
+        { "AuditLedger",      "http://koreaudit.korenet.svc.cluster.local:8082" }
     };
 
     private readonly HttpClient _httpClient;
@@ -161,7 +161,7 @@ public class LedgerMergeSyncUnifyIntegrateOrchestrator : ILedgerMergeSyncUnifyIn
             try
             {
                 var response = await client.PostAsJsonAsync(
-                    $"http://{service}.default.svc.cluster.local/internal/ledger/merge-stage",
+                    $"http://{service}.korenet.svc.cluster.local/internal/ledger/merge-stage",
                     new
                     {
                         stageId, stageName,
@@ -235,7 +235,7 @@ public class LedgerMergeSyncUnifyIntegrateOrchestrator : ILedgerMergeSyncUnifyIn
         var client = _httpClientFactory.CreateClient("LedgerMergeSyncUnifyIntegrateOrchestrator");
         try
         {
-            var response = await client.GetAsync("http://korenet-masterledger.default.svc.cluster.local/api/ledger/unified-state", ct);
+            var response = await client.GetAsync("http://korenet-masterledger.korenet.svc.cluster.local/api/ledger/unified-state", ct);
             var unifiedId = $"UNIFIED-{Guid.NewGuid():N}".Substring(0, 28);
             var stateHash = ComputeStateHash("UNIFIED", unifiedId, AllLedgers.Length, 0);
             return new LedgerUnifiedStateResult(unifiedId, stateHash, 0L, AllLedgers.Length, true, true, true, DateTime.UtcNow);
@@ -258,7 +258,7 @@ public class LedgerMergeSyncUnifyIntegrateOrchestrator : ILedgerMergeSyncUnifyIn
         try
         {
             var response = await client.PostAsJsonAsync(
-                "http://korechain-api.default.svc.cluster.local:8080/api/ledger/anchor",
+                "http://korechain-api.korenet.svc.cluster.local:8080/api/ledger/anchor",
                 new { anchorId, unifiedStateHash, signatories = FourSignatories, timestamp = DateTime.UtcNow }, ct);
 
             var chainTxHash = $"0x{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 66);
@@ -296,7 +296,7 @@ public class LedgerMergeSyncUnifyIntegrateOrchestrator : ILedgerMergeSyncUnifyIn
             try
             {
                 await client.PostAsJsonAsync(
-                    $"http://{target}.default.svc.cluster.local/internal/ledger/permanent-seal",
+                    $"http://{target}.korenet.svc.cluster.local/internal/ledger/permanent-seal",
                     new
                     {
                         sealId, sealHash, actor,
@@ -441,7 +441,7 @@ public class LedgerMergeSyncUnifyIntegrateOrchestrator : ILedgerMergeSyncUnifyIn
         try
         {
             using var resp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-api.default.svc.cluster.local/internal/uv/transition",
+                "http://korenet-api.korenet.svc.cluster.local/internal/uv/transition",
                 new { transitionId, entityId, fromState, toState, signature = sig, timestamp = DateTime.UtcNow }, ct);
             transitionSuccess = resp.IsSuccessStatusCode;
             if (!transitionSuccess)
@@ -452,7 +452,7 @@ public class LedgerMergeSyncUnifyIntegrateOrchestrator : ILedgerMergeSyncUnifyIn
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "UV_TRANSITION", payload = new { transitionId, entityId, fromState, toState, success = transitionSuccess }, source = "LedgerMergeSyncUnifyIntegrateOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[LedgerMergeSyncUnifyIntegrateOrchestrator] UV EventHub publish failed"); }
@@ -511,7 +511,7 @@ public class LedgerMergeSyncUnifyIntegrateOrchestrator : ILedgerMergeSyncUnifyIn
             try
             {
                 using var resp = await _httpClient.PostAsJsonAsync(
-                    $"http://korenet-korequantum.default.svc.cluster.local/internal/handshake/mpc",
+                    $"http://korenet-korequantum.korenet.svc.cluster.local/internal/handshake/mpc",
                     new { handshakeId, operationId, node, payload, threshold = QUANTUM_THRESHOLD, timestamp = DateTime.UtcNow }, ct);
                 if (resp.IsSuccessStatusCode)
                 {
@@ -536,7 +536,7 @@ public class LedgerMergeSyncUnifyIntegrateOrchestrator : ILedgerMergeSyncUnifyIn
         try
         {
             using var qehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "QUANTUM_HANDSHAKE_COMPLETE", payload = new { handshakeId, operationId, acks, thresholdMet }, source = "LedgerMergeSyncUnifyIntegrateOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[LedgerMergeSyncUnifyIntegrateOrchestrator] Quantum EventHub publish failed"); }
@@ -549,7 +549,7 @@ public class LedgerMergeSyncUnifyIntegrateOrchestrator : ILedgerMergeSyncUnifyIn
     // Real queries against korenet_persistence
     // ======================================================
 
-    private static readonly string TransactionStoreEndpoint = "http://korenet-api.default.svc.cluster.local";
+    private static readonly string TransactionStoreEndpoint = "http://korenet-api.korenet.svc.cluster.local";
 
     /// <summary>
     /// Query transaction store for UETR with proper status filtering.
@@ -578,7 +578,7 @@ public class LedgerMergeSyncUnifyIntegrateOrchestrator : ILedgerMergeSyncUnifyIn
             try
             {
                 using var txehResp = await _httpClient.PostAsJsonAsync(
-                    "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                    "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                     new { eventType = "TRANSACTION_STORE_QUERY", payload = new { uetr, found = resp.IsSuccessStatusCode }, source = "LedgerMergeSyncUnifyIntegrateOrchestrator", timestamp = DateTime.UtcNow }, ct);
             }
             catch { /* EventHub publish best-effort */ }
@@ -657,7 +657,7 @@ public class LedgerMergeSyncUnifyIntegrateOrchestrator : ILedgerMergeSyncUnifyIn
         try
         {
             using var lehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "LICK_ALL_VARIANTS_SIGNED", payload = new { signingId, operationId, variantsSigned = signatures.Count }, source = "LedgerMergeSyncUnifyIntegrateOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }
@@ -772,7 +772,7 @@ public class LedgerMergeSyncUnifyIntegrateOrchestrator : ILedgerMergeSyncUnifyIn
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
                     payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                     source = "LedgerMergeSyncUnifyIntegrateOrchestrator", timestamp = DateTime.UtcNow }, ct);

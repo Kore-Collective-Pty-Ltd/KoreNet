@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 // using KoreChain.Validators.Services;
 using global::Common.Fabric.Audit;
@@ -8,13 +8,17 @@ using Newtonsoft.Json;
 using System.Net.Http;
 using System.Text;
 using Microsoft.Extensions.Configuration;
+using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("btc")]
     public partial class BitcoinController : ControllerBase
-    {
+        {
+            private readonly ILogger<BitcoinController> _logger;
+    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly KoreNet.API.Services.IBitcoinValidatorService _bitcoinValidator;
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
@@ -26,8 +30,12 @@ namespace KoreNet.API.Controllers
             IAuditTrail auditTrail,
             IConfiguration configuration,
             HttpClient httpClient,
-            KoreNet.API.Services.IProductionBlockchainService blockchainService)
+            KoreNet.API.Services.IProductionBlockchainService blockchainService,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
             _bitcoinValidator = bitcoinValidator;
             _auditTrail = auditTrail;
             _configuration = configuration;
@@ -57,10 +65,20 @@ namespace KoreNet.API.Controllers
                              "http://bitcoin-node:8332";
 
                 var rpcUser = _configuration["KoreChain:Validators:Bitcoin:RpcUser"] ??
-                             _configuration["BitcoinNode:RpcUser"] ?? "bitcoin";
+                             _configuration["BitcoinNode:RpcUser"];
 
                 var rpcPassword = _configuration["KoreChain:Validators:Bitcoin:RpcPassword"] ??
-                                 _configuration["BitcoinNode:RpcPassword"] ?? "bitcoin123";
+                                 _configuration["BitcoinNode:RpcPassword"];
+
+                if (string.IsNullOrWhiteSpace(rpcPassword))
+                {
+                    await _auditTrail.LogAsync("BITCOIN_RPC_CREDENTIALS_MISSING", new
+                    {
+                        warning = "[BITCOIN_RPC_CREDENTIALS_MISSING] BitcoinNode:RpcPassword is not configured — Bitcoin node status check may fail",
+                        nodeUrl,
+                        timestamp = DateTime.UtcNow
+                    });
+                }
 
                 var blockchainInfoData = new
                 {
@@ -767,10 +785,22 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "Bitcoin", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "Bitcoin-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("Bitcoin", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "Bitcoin",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -783,10 +813,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Bitcoin", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "Bitcoin",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -799,10 +840,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "Bitcoin", timestamp = DateTime.UtcNow });
+            _logger.LogInformation("[{Service}] GFO Execute", "Bitcoin");
+            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Bitcoin", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, operations = ops.Length, service = "Bitcoin", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>

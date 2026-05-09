@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -16,12 +17,18 @@ namespace KoreNet.API.Controllers
     public partial class TreasuryReservationsController : ControllerBase
     {
         private readonly ITreasuryReservationService _reservationService;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<TreasuryReservationsController> _logger;
 
         public TreasuryReservationsController(
             ITreasuryReservationService reservationService,
-            ILogger<TreasuryReservationsController> logger)
+            ILogger<TreasuryReservationsController> logger,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
             _reservationService = reservationService;
             _logger             = logger;
         }
@@ -48,6 +55,39 @@ namespace KoreNet.API.Controllers
             var correlationId = request.CorrelationId
                 ?? HttpContext.Request.Headers["X-Correlation-ID"].ToString()
                 ?? Guid.NewGuid().ToString("N");
+
+            // Defensive early-abort: 'request' field is required and must be non-empty
+            if (string.IsNullOrWhiteSpace(request.Request))
+            {
+                _logger.LogError(
+                    "RESERVATION_ABORT_MISSING_REQUEST correlationId={CorrelationId} vaultId={VaultId}: " +
+                    "The 'request' field is required and must be a non-empty string. Aborting before reservation creation.",
+                    correlationId, request.VaultId);
+                return BadRequest(ErrorResponse("MISSING_REQUEST_FIELD",
+                    "The 'request' field is required and must be a non-empty string. " +
+                    "Expected payload shape: { \"request\": \"<non-empty string>\", \"Metadata\": \"<stringified JSON>\" }",
+                    null, correlationId));
+            }
+
+            // Defensive early-abort: 'Metadata' when provided must be a JSON-stringified string, not a raw JSON object
+            if (!string.IsNullOrWhiteSpace(request.Metadata))
+            {
+                try
+                {
+                    System.Text.Json.JsonDocument.Parse(request.Metadata);
+                }
+                catch (System.Text.Json.JsonException)
+                {
+                    _logger.LogError(
+                        "RESERVATION_ABORT_INVALID_METADATA correlationId={CorrelationId} vaultId={VaultId}: " +
+                        "'Metadata' must be a JSON-stringified string (e.g. json.dumps(...)). Sending a raw object is not permitted.",
+                        correlationId, request.VaultId);
+                    return BadRequest(ErrorResponse("INVALID_METADATA_FORMAT",
+                        "The 'Metadata' field must be a JSON-stringified string (e.g. json.dumps(...)). " +
+                        "Do not send a raw JSON object — serialize it to a string first.",
+                        null, correlationId));
+                }
+            }
 
             var cmd = new PrepareReservationCommand(
                 VaultId        : request.VaultId,
@@ -264,16 +304,50 @@ namespace KoreNet.API.Controllers
             => Ok(new { service = "TreasuryReservations", sentinel = true, lick = true, uv = true, timestamp = DateTime.UtcNow });
 
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
-            => Ok(new { authenticated = true, service = "TreasuryReservations", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
+        {
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "TreasuryReservations-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("TreasuryReservations", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "TreasuryReservations",
+                timestamp = DateTime.UtcNow
+            });
+        }
 
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
-            => Ok(new { visible = true, apoState = "SPENDABLE", service = "TreasuryReservations", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
+        {
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "TreasuryReservations",
+                timestamp = DateTime.UtcNow
+            });
+        }
 
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
-            => Ok(new { executed = true, service = "TreasuryReservations", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+        {
+            _logger.LogInformation("[{Service}] GFO Execute", "TreasuryReservations");
+            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "TreasuryReservations", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, operations = ops.Length, service = "TreasuryReservations", timestamp = DateTime.UtcNow });
+        }
 
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)

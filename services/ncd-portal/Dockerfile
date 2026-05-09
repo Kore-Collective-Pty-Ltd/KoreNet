@@ -1,8 +1,13 @@
 FROM python:3.11-slim
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libreoffice-writer \
-    && rm -rf /var/lib/apt/lists/*
+RUN echo 'Acquire::Retries "10";' > /etc/apt/apt.conf.d/80retries \
+    && echo 'Acquire::http::Timeout "120";' >> /etc/apt/apt.conf.d/80retries \
+    && echo 'Acquire::https::Timeout "120";' >> /etc/apt/apt.conf.d/80retries \
+    && for i in 1 2 3 4 5; do \
+        apt-get update && apt-get install -y --no-install-recommends libreoffice-writer \
+        && rm -rf /var/lib/apt/lists/* && break; \
+        echo "apt retry $i failed, sleeping 30s..."; sleep 30; rm -rf /var/lib/apt/lists/*; \
+    done
 
 WORKDIR /app
 COPY requirements.txt .

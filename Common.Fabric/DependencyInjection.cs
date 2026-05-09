@@ -715,6 +715,12 @@ namespace Common.Fabric
             // Banks adapt - or they are routed around.
             services.AddScoped<GBCC.IGBCCPerBankAutomationService, GBCC.GBCCPerBankAutomationService>();
 
+            // GBCC Final Handover Service - Version 7.7.7
+            // Last governance gate before GBCC assumes full autonomous control.
+            // Executes Tier-A certification, KRPT posture declaration, prior tier state locking,
+            // and final handover completion broadcast. Irreversible once locked.
+            services.AddScoped<GBCC.IGBCCFinalHandoverService, GBCC.GBCCFinalHandoverService>();
+
             // Sentinel Ledger Finality Services - Version 7.7.7
             // Irreversible Ledger Finality Enforcement System
             // Guarantees every transaction becomes POSTED, AVAILABLE, and SPENDABLE

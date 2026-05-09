@@ -380,7 +380,7 @@ async def main():
 
     # ── 8. Update bond_records beneficiary text ──────────────────────────────
     async def _update_bond_beneficiary():
-        n = await fabric.fetchval(
+        await fabric.execute(
             "UPDATE public.bond_records SET beneficiary='Blackstone UK Investments Ltd', "
             "updated_at=NOW() WHERE beneficiary != 'Blackstone UK Investments Ltd' "
             "OR beneficiary IS NULL"
