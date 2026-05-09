@@ -16,9 +16,9 @@ How to test sovereign stack payment execution scripts (nostro transfers, treasur
    az login --service-principal -u "$AZURE_CLIENT_ID" -p "$AZURE_CLIENT_SECRET" -t "$AZURE_TENANT_ID" --allow-no-subscriptions
    az account set --subscription "$AZURE_SUBSCRIPTION_ID"
    ```
-4. If a script import warns that `azure-servicebus` is missing, restore the repo maintenance dependency before retesting:
+4. If a script import warns that `azure-servicebus` is missing, restore it from the repo requirements file before retesting:
    ```bash
-   python -m pip install azure-servicebus==7.12.1
+   python -m pip install -r deploy/korenet-prod/requirements.txt
    ```
 5. Pull latest main only when starting a new testing branch. Do not switch away from the PR branch under active test.
 
@@ -38,13 +38,22 @@ How to test sovereign stack payment execution scripts (nostro transfers, treasur
 
 Approval helper CLIs should be tested without initiating payment dispatch. Use deterministic non-production test inputs for shell verification, and redact generated signatures from reports.
 
-Example for Citibank-style approval helpers:
+Before running a helper, verify the script exists on the branch under test. Some helper scripts may live only on an open feature PR until that PR merges:
+
+```bash
+APPROVAL_HELPER="scripts/citibank/<actual-approval-helper-script>.py"
+test -f "$APPROVAL_HELPER"
+```
+
+Example for Citibank-style approval helpers when the branch includes a helper script:
 
 ```bash
 source .venv/bin/activate
+APPROVAL_HELPER="scripts/citibank/<actual-approval-helper-script>.py"
+test -f "$APPROVAL_HELPER"
 export CITIBANK_OPERATOR_APPROVAL_SECRET_NAME=CITIBANK-OPERATOR-APPROVAL-SECRET
 export ELAINE_D_PAPA_ATTORNEY_ACCOUNT=123456789
-python scripts/citibank/approve_citibank_pacs008_1b_elaine_papa.py \
+python "$APPROVAL_HELPER" \
   --kore-id KID-TXN-test \
   --uetr 7aee8400-e29b-41d4-a716-446655440000 \
   --approval-id APR-CITI-test
@@ -60,8 +69,10 @@ Expected assertions:
 Key Vault existence check:
 
 ```bash
+APPROVAL_HELPER="scripts/citibank/<actual-approval-helper-script>.py"
+test -f "$APPROVAL_HELPER"
 export CITIBANK_OPERATOR_APPROVAL_SECRET_NAME=CITIBANK-OPERATOR-APPROVAL-SECRET
-python scripts/citibank/approve_citibank_pacs008_1b_elaine_papa.py --ensure-keyvault-secret
+python "$APPROVAL_HELPER" --ensure-keyvault-secret
 ```
 
 Expected: `Key Vault secret exists: <vault>/<secret>` or `Key Vault secret created: <vault>/<secret>`. If a saved secret-name env var fails Azure Key Vault naming rules, explicitly override to the code default secret name and report the misconfiguration.
@@ -69,7 +80,9 @@ Expected: `Key Vault secret exists: <vault>/<secret>` or `Key Vault secret creat
 Fail-gate check:
 
 ```bash
-python scripts/citibank/approve_citibank_pacs008_1b_elaine_papa.py \
+APPROVAL_HELPER="scripts/citibank/<actual-approval-helper-script>.py"
+test -f "$APPROVAL_HELPER"
+python "$APPROVAL_HELPER" \
   --kore-id KID-TXN-test \
   --uetr 7AEE8400-E29B-41D4-A716-446655440000 \
   --approval-id APR-CITI-test
@@ -113,8 +126,12 @@ For Citibank connector/helper PRs, run:
 ```bash
 source .venv/bin/activate
 python -m pytest tests/test_korenet_infrastructure.py -q -k 'CitibankConnector or RailDispatcher'
-black --check korenet_infrastructure/banking_rails/citibank_connector.py scripts/citibank/execute_citibank_pacs008_1b_elaine_papa.py scripts/citibank/approve_citibank_pacs008_1b_elaine_papa.py tests/test_korenet_infrastructure.py
-isort --check-only --profile black korenet_infrastructure/banking_rails/citibank_connector.py scripts/citibank/execute_citibank_pacs008_1b_elaine_papa.py scripts/citibank/approve_citibank_pacs008_1b_elaine_papa.py tests/test_korenet_infrastructure.py
+CHANGED_FILES="korenet_infrastructure/banking_rails/citibank_connector.py scripts/citibank/execute_citibank_pacs008_1b_elaine_papa.py tests/test_korenet_infrastructure.py"
+if [ -n "${APPROVAL_HELPER:-}" ] && [ -f "$APPROVAL_HELPER" ]; then
+  CHANGED_FILES="$CHANGED_FILES $APPROVAL_HELPER"
+fi
+black --check $CHANGED_FILES
+isort --check-only --profile black $CHANGED_FILES
 ```
 
 ## Notes
