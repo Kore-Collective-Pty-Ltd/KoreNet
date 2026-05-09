@@ -112,11 +112,19 @@ if not JWT_SECRET:
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
+# Match C# LickSigner key resolution: LICK__HmacKey (maps to cfg["LICK:HmacKey"])
+# takes priority over KORE_LICK_HMAC_KEY.  The value stored in LICK__HmacKey is
+# base64-encoded; _get_lick_key_bytes handles both base64 and plain-text keys.
+LICK_HMAC_SECRET = (
+    os.getenv("LICK__HmacKey")
+    or os.getenv("LICK_HMAC_SECRET")
+    or os.getenv("KORE_LICK_HMAC_KEY")
+    or ""
+)
 if not LICK_HMAC_SECRET:
     raise ValueError(
-        "LICK HMAC key not available. Set LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY env var. "
-        "No hardcoded fallbacks allowed."
+        "LICK HMAC key not available. Set LICK__HmacKey, LICK_HMAC_SECRET, "
+        "or KORE_LICK_HMAC_KEY env var. No hardcoded fallbacks allowed."
     )
 
 # ALL 24 LICK VARIANTS
@@ -363,8 +371,14 @@ KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "") or _generate_fresh_jwt(
 
 
 def _get_lick_key_bytes(secret: str) -> bytes:
+    """Derive HMAC key bytes matching C# LickSigner constructor.
+
+    C# uses Convert.FromBase64String (strict) then falls back to UTF-8.
+    Python's base64.b64decode is lenient by default (ignores invalid chars),
+    so we must use validate=True to match the C# strict behaviour.
+    """
     try:
-        return base64.b64decode(secret)
+        return base64.b64decode(secret, validate=True)
     except Exception:
         return (secret or "").encode("utf-8")
 
