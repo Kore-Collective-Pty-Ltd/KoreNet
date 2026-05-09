@@ -1,10 +1,12 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 
 namespace KoreVaultDAO.Module.Services;
 
 public class KoreVaultDAOGrpcService : KoreVaultDAOService.KoreVaultDAOServiceBase
 {
     private readonly IKoreVaultDAOService _service;
+    private readonly ILogger<KoreVaultDAOGrpcService>? _logger;
 
     public KoreVaultDAOGrpcService(IKoreVaultDAOService service)
     {

@@ -8,6 +8,14 @@ namespace KoreNet.API.Models
     /// <summary>Request body for POST /api/v1/treasury/reservations/prepare</summary>
     public sealed class PrepareReservationHttpRequest
     {
+        /// <summary>
+        /// Canonical request identifier — a non-empty string describing the payment intent being reserved.
+        /// Required. Must be a plain string (not a JSON object).
+        /// </summary>
+        [Required(ErrorMessage = "The 'request' field is required and must be a non-empty string.")]
+        [StringLength(500, MinimumLength = 1, ErrorMessage = "The 'request' field must be between 1 and 500 characters.")]
+        public string Request { get; set; } = string.Empty;
+
         [Required]
         public string VaultId { get; set; } = string.Empty;
 

@@ -11,8 +11,8 @@ Architecture:
 
 Connection string from Azure Key Vault via KORENET_PG_CONNECTION_STRING env var.
 
-When PostgreSQL is unavailable (psycopg2 not installed or no connection string),
-uses an in-memory backend for development and testing. SQLite is NOT used.
+When no connection string is configured (local dev without PostgreSQL), a volatile
+no-PG store is used automatically. SQLite is NOT used.
 """
 
 import json
@@ -70,7 +70,7 @@ DB_CRM = os.environ.get("KORENET_DB_CRM", "korenet_crm")
 
 
 class _InMemoryStore:
-    """In-memory data store that mirrors PostgreSQL tables."""
+    """Volatile dev store: mirrors PostgreSQL tables without a database connection."""
 
     def __init__(self) -> None:
         self.transactions: Dict[str, Dict[str, Any]] = {}
@@ -110,8 +110,10 @@ class KoreNetPGDatabase:
     PostgreSQL persistence layer for KoreNet.
 
     Fabric DB + per-module databases on Azure PostgreSQL Flexible Server.
-    When PostgreSQL is unavailable, operates in in-memory mode for
-    development and testing. SQLite is NOT used anywhere.
+    Requires psycopg2 when a connection string is configured; raises RuntimeError
+    (fail-closed) if the driver is missing in a configured environment.
+    Falls back to a volatile no-PG store only when NO connection string is provided
+    (development without a PostgreSQL instance). SQLite is NOT used anywhere.
     """
 
     SCHEMA_VERSION = 3
@@ -119,6 +121,15 @@ class KoreNetPGDatabase:
     def __init__(self, connection_string: str = "", database: str = "") -> None:
         self._connection_string = connection_string or PG_CONNECTION_STRING
         self._database = database
+        # Fail-closed: if a connection string is configured but psycopg2 is
+        # absent, refuse to fall back to volatile store in a configured environment.
+        if self._connection_string and not _pg_available():
+            raise RuntimeError(
+                "KoreNetPGDatabase: connection string is configured but psycopg2 is not "
+                "installed — refusing to fall back to volatile store in a configured "
+                "environment (fail-closed). Install psycopg2-binary to restore "
+                "connectivity."
+            )
         self._pg_available = _pg_available() and bool(self._connection_string)
         self._mem = _get_mem_store(database or "default")
 
@@ -129,14 +140,8 @@ class KoreNetPGDatabase:
                 self._database or "default",
             )
         else:
-            reason = (
-                "psycopg2 not installed"
-                if not _pg_available()
-                else "KORENET_PG_CONNECTION_STRING not set"
-            )
             logger.info(
-                "KoreNetPGDatabase: PostgreSQL unavailable (%s) -- using in-memory backend for development/testing",
-                reason,
+                "KoreNetPGDatabase: no connection string configured -- using volatile dev store (no-PG mode)",
             )
 
     @property
@@ -145,7 +150,7 @@ class KoreNetPGDatabase:
 
     @property
     def backend(self) -> str:
-        return "postgresql" if self._pg_available else "in_memory"
+        return "postgresql" if self._pg_available else "dev_volatile"
 
     @contextmanager
     def _connect(self) -> Generator[Any, None, None]:
@@ -1414,7 +1419,7 @@ def get_database(module: str = "") -> "KoreNetPGDatabase":
       - "swift"        -> korenet_swift
       - ""             -> korenet_fabric (default)
 
-    When PostgreSQL is unavailable, operates in in-memory mode.
+    When no connection string is configured, operates with a volatile dev store.
     """
     db_map = {
         "fabric": DB_FABRIC,

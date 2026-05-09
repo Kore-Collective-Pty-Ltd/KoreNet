@@ -201,8 +201,12 @@ namespace KoreNet.API.Services
 
         private string GenerateMfaCode()
         {
-            _logger.LogWarning("Service integration pending; returning default.");
-            return Guid.NewGuid().ToString(); // Production: operation guard
+            // Cryptographically random 6-digit TOTP-style code
+            using var rng = System.Security.Cryptography.RandomNumberGenerator.Create();
+            var bytes = new byte[4];
+            rng.GetBytes(bytes);
+            var value = BitConverter.ToUInt32(bytes, 0) % 1_000_000;
+            return value.ToString("D6");
         }
     }
 

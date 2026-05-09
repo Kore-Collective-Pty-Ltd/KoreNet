@@ -1,10 +1,12 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 
 namespace Treasury.Module.Services;
 
 public class TreasuryGrpcService : Treasury.Module.TreasuryService.TreasuryServiceBase
 {
     private readonly ITreasuryService _service;
+    private readonly ILogger<TreasuryGrpcService>? _logger;
 
     public TreasuryGrpcService(ITreasuryService service)
     {

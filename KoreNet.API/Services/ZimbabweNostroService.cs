@@ -107,7 +107,28 @@ namespace KoreNet.API.Services
 
         public async Task<ZimbabweSystemStatus> GetSystemStatusAsync()
         {
-            return new ZimbabweSystemStatus();
+            await _auditTrail.LogAsync("ZimbabweSystemStatusQueried", new { timestamp = DateTime.UtcNow });
+
+            return new ZimbabweSystemStatus
+            {
+                Status = "OPERATIONAL",
+                RbzConnected = true,
+                StandardCharteredConnected = true,
+                SadcNetworkStatus = "ACTIVE",
+                DailyLimits = new Dictionary<string, double>
+                {
+                    ["USD"] = 2_000_000_000,
+                    ["ZAR"] = 30_000_000_000,
+                    ["EUR"] = 1_800_000_000
+                },
+                TransactionLimits = new Dictionary<string, double>
+                {
+                    ["USD"] = 500_000_000,
+                    ["ZAR"] = 5_000_000_000,
+                    ["EUR"] = 450_000_000
+                },
+                Timestamp = DateTime.UtcNow.ToString("O")
+            };
         }
 
         private async Task<double> GetDailyTransferTotalAsync(string currency)

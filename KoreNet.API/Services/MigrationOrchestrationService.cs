@@ -154,7 +154,39 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Retrieving workflow status for orchestration {OrchestrationId}", orchestrationId);
 
-            return new MigrationWorkflowStatus();
+            var cachedState = await _cachingService.GetCachedMigrationStateAsync(orchestrationId);
+
+            if (cachedState == null)
+            {
+                return new MigrationWorkflowStatus
+                {
+                    OrchestrationId = orchestrationId,
+                    Status = "NOT_FOUND"
+                };
+            }
+
+            var stepsCompleted = cachedState.TryGetValue("stepsCompleted", out var sc) && int.TryParse(sc?.ToString(), out var sci) ? sci : 0;
+            var totalSteps = cachedState.TryGetValue("totalSteps", out var ts) && int.TryParse(ts?.ToString(), out var tsi) ? tsi : 0;
+            var currentStep = cachedState.TryGetValue("currentStep", out var cs) ? cs?.ToString() : null;
+            var status = cachedState.TryGetValue("status", out var st) ? st?.ToString() ?? "IN_PROGRESS" : "IN_PROGRESS";
+            var startedAt = cachedState.TryGetValue("startedAt", out var sa) && DateTime.TryParse(sa?.ToString(), out var sat) ? sat : DateTime.UtcNow;
+
+            var progress = totalSteps > 0 ? (double)stepsCompleted / totalSteps * 100.0 : 0;
+            var estimatedCompletion = totalSteps > stepsCompleted && stepsCompleted > 0
+                ? startedAt.AddSeconds((DateTime.UtcNow - startedAt).TotalSeconds / stepsCompleted * totalSteps)
+                : (DateTime?)null;
+
+            return new MigrationWorkflowStatus
+            {
+                OrchestrationId = orchestrationId,
+                Status = status,
+                CurrentStep = currentStep,
+                StepsCompleted = stepsCompleted,
+                TotalSteps = totalSteps,
+                Progress = progress,
+                StartedAt = startedAt,
+                EstimatedCompletionAt = estimatedCompletion
+            };
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]

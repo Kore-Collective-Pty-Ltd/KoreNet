@@ -274,6 +274,8 @@ builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
 
+app.MapGet("/", () => Results.Redirect("/swagger"));
+
 app.UseSwagger();
 app.UseSwaggerUI(options =>
 {
