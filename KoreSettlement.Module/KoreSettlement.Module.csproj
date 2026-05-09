@@ -41,5 +41,10 @@
     <Protobuf Include="Protos/koresettlement.proto" GrpcServices="Server" />
     <Protobuf Include="Protos/koresettlement_enhanced.proto" GrpcServices="Server" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- Excluded: proto not registered for code generation -->
+    <Compile Remove="Services/PostPaymentReportGrpcService.cs" />
+  </ItemGroup>
   
 </Project>

@@ -567,7 +567,7 @@ class SCBBotswanaUSDTTransfer:
         self.timestamp = datetime.now(timezone.utc)
         self.transfer_id = f"SCB-BW-USDT-{self.timestamp.strftime('%Y%m%d%H%M%S')}"
         self.kore_id = self._generate_kore_id()
-        self.uetr = str(uuid.uuid4()).replace("-", "")
+        self.uetr = str(uuid.uuid4())
         self.trn = (
             f"TRN{self.timestamp.strftime('%y%m%d')}{uuid.uuid4().hex[:6].upper()}"
         )

@@ -141,7 +141,7 @@ def generate_paypack_v777():
         "koreId",
         f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
     )
-    uetr = tx_ids.get("uetr", str(uuid.uuid4()).replace("-", "")[:36])
+    uetr = tx_ids.get("uetr", str(uuid.uuid4()))
     trn = tx_ids.get(
         "trn", f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
     )
