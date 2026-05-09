@@ -39,5 +39,10 @@
     <Protobuf Include="Protos/asset_tokenization.proto" GrpcServices="Server" />
     <Protobuf Include="Protos/korevaultdao.proto" GrpcServices="Server" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- Excluded: proto properties don't match service code -->
+    <Compile Remove="Services/AssetTokenizationService.cs" />
+  </ItemGroup>
   
 </Project>

@@ -73,5 +73,6 @@ redis>=5.0.0
 # HTTP utilities
 aiohttp>=3.9.0
 httpx>=0.25.0
+asyncpg>=0.29.0
 pyyaml>=6.0.0
 typing-extensions>=4.8.0

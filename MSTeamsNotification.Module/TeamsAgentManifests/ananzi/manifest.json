@@ -1,199 +1,209 @@
-﻿{
-    "$schema":  "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
-    "manifestVersion":  "1.19",
-    "version":  "79.0.0",
-    "id":  "d206ac20-ef6f-4245-b4ec-50c25aa1e7cd",
-    "developer":  {
-                      "name":  "Kore Collective Pty Ltd",
-                      "websiteUrl":  "https://korenet.cloud",
-                      "privacyUrl":  "https://korenet.cloud/privacy",
-                      "termsOfUseUrl":  "https://korenet.cloud/terms"
-                  },
-    "name":  {
-                 "short":  "Ananzi",
-                 "full":  "Ananzi - Chaos Engineer \u0026 Resilience Specialist"
-             },
-    "description":  {
-                        "short":  "Chaos engineering, resilience testing, and failure simulation",
-                        "full":  "Breaks systems before attackers do, ensuring resilience through controlled chaos. Ananzi spins webs of failure scenarios to test system resilience, network partitions, pod failures, and resource exhaustion. Master of chaos engineering and quantum-resistant security testing."
-                    },
-    "icons":  {
-                  "color":  "color.png",
-                  "outline":  "outline.png"
-              },
-    "accentColor":  "#3D0C02",
-    "bots":  [
-                 {
-                     "botId":  "d206ac20-ef6f-4245-b4ec-50c25aa1e7cd",
-                     "scopes":  [
-                                    "team",
-                                    "personal",
-                                    "groupChat"
-                                ],
-                     "supportsFiles":  true,
-                     "isNotificationOnly":  false,
-                     "commandLists":  [
-                                          {
-                                              "scopes":  [
-                                                             "team",
-                                                             "personal",
-                                                             "groupChat"
-                                                         ],
-                                              "commands":  [
-                                                               {
-                                                                   "title":  "chaos",
-                                                                   "description":  "Execute chaos engineering experiment"
-                                                               },
-                                                               {
-                                                                   "title":  "break",
-                                                                   "description":  "Run failure simulation"
-                                                               },
-                                                               {
-                                                                   "title":  "resilience",
-                                                                   "description":  "Test system resilience"
-                                                               },
-                                                               {
-                                                                   "title":  "recover",
-                                                                   "description":  "Validate recovery procedures"
-                                                               },
-                                                               {
-                                                                   "title":  "status",
-                                                                   "description":  "Get chaos test status"
-                                                               },
-                                                               {
-                                                                   "title":  "help",
-                                                                   "description":  "Show available commands"
-                                                               },
-                                                               {
-                                                                   "title":  "eventbus",
-                                                                   "description":  "Query EventBus status and payment error routing"
-                                                               },
-                                                               {
-                                                                   "title":  "errors",
-                                                                   "description":  "Show recent payment errors from EventBus queue"
-                                                               }
-                                                           ]
-                                          }
-                                      ]
-                 }
-             ],
-    "staticTabs":  [
-                       {
-                           "entityId":  "payments-dashboard",
-                           "name":  "Payments Dashboard",
-                           "contentUrl":  "https://api.korenet.cloud/payments-dashboard.html",
-                           "websiteUrl":  "https://api.korenet.cloud/payments-dashboard.html",
-                           "scopes":  [
-                                          "personal",
-                                          "team"
-                                      ]
-                       },
-                       {
-                           "entityId":  "koreops-dashboard",
-                           "name":  "KoreOps",
-                           "contentUrl":  "https://api.korenet.cloud/koreops-dashboard.html",
-                           "websiteUrl":  "https://api.korenet.cloud/koreops-dashboard.html",
-                           "scopes":  [
-                                          "personal",
-                                          "team"
-                                      ]
-                       },
-                       {
-                           "entityId":  "eventbus-dashboard",
-                           "name":  "EventBus",
-                           "contentUrl":  "https://api.korenet.cloud/eventbus-dashboard.html",
-                           "websiteUrl":  "https://api.korenet.cloud/eventbus-dashboard.html",
-                           "scopes":  [
-                                          "personal",
-                                          "team"
-                                      ]
-                       }
-                   ],
-    "webApplicationInfo":  {
-                               "id":  "d206ac20-ef6f-4245-b4ec-50c25aa1e7cd",
-                               "resource":  "api://teams-bot.korenet.cloud/d206ac20-ef6f-4245-b4ec-50c25aa1e7cd"
-                           },
-    "permissions":  [
-                        "identity",
-                        "messageTeamMembers"
-                    ],
-    "validDomains":  [
-                         "teams-bot.korenet.cloud",
-                         "api.korenet.cloud",
-                         "admin.korenet.cloud",
-                         "payments.korenet.cloud",
-                         "treasury.korenet.cloud",
-                         "korenet.cloud",
-                         "eventbus.korenet.cloud"
-                     ],
-    "authorization":  {
-                          "permissions":  {
-                                              "resourceSpecific":  [
-                                                                       {
-                                                                           "name":  "ChannelMessage.Read.Group",
-                                                                           "type":  "Application"
-                                                                       },
-                                                                       {
-                                                                           "name":  "TeamsActivity.Send.Group",
-                                                                           "type":  "Application"
-                                                                       },
-                                                                       {
-                                                                           "name":  "TeamMember.Read.Group",
-                                                                           "type":  "Application"
-                                                                       },
-                                                                       {
-                                                                           "name":  "ChatMessage.Read.Chat",
-                                                                           "type":  "Delegated"
-                                                                       },
-                                                                       {
-                                                                           "name":  "ChannelMessage.Send.Group",
-                                                                           "type":  "Application"
-                                                                       },
-                                                                       {
-                                                                           "name":  "ChatMessage.Send.Chat",
-                                                                           "type":  "Delegated"
-                                                                       },
-                                                                       {
-                                                                           "name":  "OnlineMeeting.ReadWrite.Chat",
-                                                                           "type":  "Delegated"
-                                                                       }
-                                                                   ]
-                                          }
-                      },
-    "configurableTabs":  [
-                             {
-                                 "configurationUrl":  "https://api.korenet.cloud/agent-config.html",
-                                 "canUpdateConfiguration":  true,
-                                 "scopes":  [
-                                                "team",
-                                                "groupChat"
-                                            ],
-                                 "context":  [
-                                                 "channelTab",
-                                                 "privateChatTab"
-                                             ]
-                             }
-                         ],
-    "copilotAgents":  {
-                          "declarativeAgents":  [
-                                                    {
-                                                        "id":  "da-d206ac20-ef6f-4245-b4ec-50c25aa1e7cd",
-                                                        "file":  "declarative-agent-manifest.json"
-                                                    }
-                                                ]
-                      },
-    "activities":  {
-                       "activityTypes":  [
-                                             {
-                                                 "type":  "agentResponse",
-                                                 "description":  "KoreNet agent response with EventBus routing",
-                                                 "templateText":  "{actor} agent responded to {trigger}"
-                                             },
-                                             {
-                                                 "type":  "errorEvent",
-                                                 "description":  "Error routed to KoreNet EventBus",
-                                                 "templateText":  "{component} error: {errorCode} - {message}"
-                                             }
-                                         ]
-                   }
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.19",
+  "version": "80.0.0",
+  "id": "d206ac20-ef6f-4245-b4ec-50c25aa1e7cd",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Ananzi",
+    "full": "Ananzi - Chaos Engineer & Resilience Specialist"
+  },
+  "description": {
+    "short": "Chaos engineering, resilience testing, and failure simulation",
+    "full": "Breaks systems before attackers do, ensuring resilience through controlled chaos. Ananzi spins webs of failure scenarios to test system resilience, network partitions, pod failures, and resource exhaustion. Master of chaos engineering and quantum-resistant security testing."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#3D0C02",
+  "bots": [
+    {
+      "botId": "d206ac20-ef6f-4245-b4ec-50c25aa1e7cd",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": true,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "chaos",
+              "description": "Execute chaos engineering experiment"
+            },
+            {
+              "title": "break",
+              "description": "Run failure simulation"
+            },
+            {
+              "title": "resilience",
+              "description": "Test system resilience"
+            },
+            {
+              "title": "recover",
+              "description": "Validate recovery procedures"
+            },
+            {
+              "title": "status",
+              "description": "Get chaos test status"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            },
+            {
+              "title": "eventbus",
+              "description": "Query EventBus status and payment error routing"
+            },
+            {
+              "title": "errors",
+              "description": "Show recent payment errors from EventBus queue"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "staticTabs": [
+    {
+      "entityId": "payments-dashboard",
+      "name": "Payments Dashboard",
+      "contentUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "koreops-dashboard",
+      "name": "KoreOps",
+      "contentUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "eventbus-dashboard",
+      "name": "EventBus",
+      "contentUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "d206ac20-ef6f-4245-b4ec-50c25aa1e7cd",
+    "resource": "api://teams-bot.korenet.cloud/d206ac20-ef6f-4245-b4ec-50c25aa1e7cd"
+  },
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "payments.korenet.cloud",
+    "treasury.korenet.cloud",
+    "korenet.cloud",
+    "eventbus.korenet.cloud"
+  ],
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "ChannelMessage.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamsActivity.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamMember.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Read.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "ChannelMessage.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Send.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "OnlineMeeting.ReadWrite.Chat",
+          "type": "Delegated"
+        }
+      ]
+    }
+  },
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://api.korenet.cloud/agent-config.html",
+      "canUpdateConfiguration": true,
+      "scopes": [
+        "team",
+        "groupChat"
+      ],
+      "context": [
+        "channelTab",
+        "privateChatTab"
+      ]
+    }
+  ],
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "da-d206ac20-ef6f-4245-b4ec-50c25aa1e7cd",
+        "file": "declarative-agent-manifest.json"
+      }
+    ]
+  },
+  "activities": {
+    "activityTypes": [
+      {
+        "type": "agentResponse",
+        "description": "KoreNet agent response with EventBus routing",
+        "templateText": "{actor} agent responded to {trigger}"
+      },
+      {
+        "type": "errorEvent",
+        "description": "Error routed to KoreNet EventBus",
+        "templateText": "{component} error: {errorCode} - {message}"
+      },
+      {
+        "type": "runtimeAccessPosture",
+        "description": "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
+        "templateText": "{agent} access posture: {status}"
+      },
+      {
+        "type": "trainingComplete",
+        "description": "Agent persona training contract and tool readiness are complete",
+        "templateText": "{agent} training complete for {capabilitySet}"
+      }
+    ]
+  }
 }
