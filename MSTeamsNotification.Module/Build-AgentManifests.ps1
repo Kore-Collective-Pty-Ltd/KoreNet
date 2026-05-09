@@ -1,7 +1,7 @@
-﻿<#
+<#
 .SYNOPSIS
     KoreNet Foundry Fleet — Manifest Generator & ZIP Packager
-    Version: 78.0.0
+    Version: 80.0.0
     Generated: 2026-05-05
 
 .DESCRIPTION
@@ -11,6 +11,7 @@
     - ApiPlugin action referencing KoreNet standard tool contracts
     - Activity endpoint declarations
     - Managed Identity enabled flag
+    - Completed persona training and access-posture declarations for Agents 365, Entra, GitHub, cluster/runtime, Graph, and EventHub in schema-valid Copilot instructions/README/tool contracts
     Then packages each agent into a deterministic ZIP file.
 
 .NOTES
@@ -30,7 +31,7 @@
 param(
     [string]$Agent = "",           # Build single agent by folder name; empty = all 23
     [switch]$DryRun,               # Validate + patch but do not write ZIPs
-    [string]$NewVersion = "78.0.0"
+    [string]$NewVersion = "80.0.0"
 )
 
 Set-StrictMode -Version 2
@@ -99,6 +100,22 @@ $StandardRsc = @(
     [pscustomobject]@{ name = "OnlineMeeting.ReadWrite.Chat"; type = "Delegated" }
 )
 
+$RequiredPluginFunctions = @(
+    "queryFleet",
+    "getAgentStatus",
+    "routeToAgent",
+    "orchestrate",
+    "publishDomainEvent",
+    "publishError",
+    "sendTeamsMessage",
+    "postAdaptiveCard",
+    "getChannelContext",
+    "handleEventCallback",
+    "getGitHubRepositoryAccess",
+    "getClusterRuntimeAccess",
+    "getEntraAgents365Access"
+)
+
 # ── Standard activities block (Activity Protocol endpoint) ──────────────────────
 $StandardActivities = [pscustomobject]@{
     activityTypes = @(
@@ -112,7 +129,40 @@ $StandardActivities = [pscustomobject]@{
             description  = "Error routed to KoreNet EventBus"
             templateText = "{component} error: {errorCode} - {message}"
         }
+        [pscustomobject]@{
+            type         = "runtimeAccessPosture"
+            description  = "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed"
+            templateText = "{agent} access posture: {status}"
+        }
+        [pscustomobject]@{
+            type         = "trainingComplete"
+            description  = "Agent persona training contract and tool readiness are complete"
+            templateText = "{agent} training complete for {capabilitySet}"
+        }
     )
+}
+
+$RequiredAccessPosture = [pscustomobject]@{
+    graph = [pscustomobject]@{
+        mode        = "Microsoft Graph delegated/application permissions with tenant admin consent"
+        permissions = @("Chat.ReadWrite", "ChannelMessage.Send", "User.Read", "TeamMember.Read.Group", "ChannelMessage.Read.Group", "ChannelMessage.Send.Group", "TeamsActivity.Send.Group", "OnlineMeeting.ReadWrite.Chat")
+    }
+    entraAgents365 = [pscustomobject]@{
+        mode        = "Agents 365 app assignment plus Entra app-role grants; tenant admin consent required"
+        adminGate   = "Global Administrator or Privileged Role Administrator approval is required outside the manifest build"
+    }
+    github = [pscustomobject]@{
+        mode        = "Repository-scoped GitHub App or fine-grained PAT for Kore-Collective-Pty-Ltd/KoreNet"
+        scopes      = @("contents:read", "metadata:read", "pull_requests:read", "issues:read", "actions:read")
+    }
+    clusterRuntime = [pscustomobject]@{
+        mode        = "AKS workload identity or kubeconfig mapped to audited RBAC bindings"
+        adminGate   = "cluster-admin/superadministrator access is declared as a tenant-approved operational break-glass gate, not self-elevated by agents"
+    }
+    eventHub = [pscustomobject]@{
+        mode        = "EventHub consumer callback plus Azure Service Bus EventBus publisher/subscriber topics"
+        callback    = "https://api.korenet.cloud/api/v1/callbacks/events"
+    }
 }
 
 # ── ApiPlugin action to inject into every declarative-agent-manifest ────────────
@@ -222,6 +272,13 @@ foreach ($entry in $TargetFleet) {
         $manifest | Add-Member -NotePropertyName 'activities' -NotePropertyValue $StandardActivities -Force
         Write-Ok "Activities set (activityTypes object)"
 
+        foreach ($customField in @('korenetAccessPosture', 'korenetTraining')) {
+            if ($manifest.PSObject.Properties.Name -contains $customField) {
+                $manifest.PSObject.Properties.Remove($customField)
+            }
+        }
+        Write-Ok "Removed non-schema custom manifest fields"
+
         # 2f. Copilot-compatible schema — upgrade to v1.19 (required for copilotAgents support)
         if ($manifest.manifestVersion -ne "1.19") {
             $manifest.manifestVersion = "1.19"
@@ -275,6 +332,52 @@ foreach ($entry in $TargetFleet) {
             ) -Force
             Write-Ok "Capabilities set (WebSearch + OneDriveAndSharePoint + TeamsMessages + Email + Meetings)"
 
+            # 3e. Stamp completed training/access contracts in schema-valid instructions.
+            foreach ($customField in @('korenetAccessPosture', 'korenetTraining')) {
+                if ($da.PSObject.Properties.Name -contains $customField) {
+                    $da.PSObject.Properties.Remove($customField)
+                }
+            }
+
+            $trainingAppend = @"
+
+
+Training completion requirements:
+- Treat this persona's role, command list, conversation starters, and KoreNet fleet roster as the completed training corpus.
+- Use queryFleet before delegating so every agent, bot, and persona is discoverable and routable.
+- Use getAgentStatus before routeToAgent and publishError on every failed tool call.
+- Preserve auditability with correlationId, causationId, tenantId, and LICK-signed evidence wherever the upstream tool supports it.
+
+Two-way communication contract:
+- Receive inbound Teams/Bot Framework messages at https://teams-bot.korenet.cloud/api/messages.
+- Send replies, status updates, and Adaptive Cards through Microsoft Graph API endpoints.
+- Route agent-to-agent tasks through EventBus and return replies through Teams or the callback envelope.
+
+Agents 365 and Entra access posture:
+- The manifest declares Agents 365/Copilot availability and EntraOnBehalfOf runtime auth.
+- Tenant Global Administrator or Privileged Role Administrator consent is required before privileged directory, M365 Copilot, or Agents 365 access is runtime-healthy.
+- Never self-elevate; fail closed and report missing app roles or consent through publishError.
+
+GitHub repository access posture:
+- Use only a repository-scoped GitHub App or fine-grained token for Kore-Collective-Pty-Ltd/KoreNet.
+- Required posture is read-oriented repository metadata, contents, pull requests, issues, and actions visibility unless an approved workflow grants more.
+
+Cluster and runtime access posture:
+- Access AKS/cluster runtime only through audited workload identity or kubeconfig-backed RBAC.
+- Cluster-admin/superadministrator operations are break-glass/admin-approved and must be verified by getClusterRuntimeAccess before execution.
+
+Microsoft Graph API, EventHub, and EventBus readiness:
+- Graph API is the Teams/M365 communications plane.
+- EventHub callbacks are explicit inbound runtime events, not discovery.
+- Azure Service Bus EventBus is the durable routing plane for domain events, errors, and agent collaboration.
+"@
+            if ($null -eq $da.instructions) {
+                $da.instructions = ""
+            }
+            $instructionsWithoutTraining = [regex]::Replace($da.instructions, "(?s)(\r?\n)+Training completion requirements:.*$", "")
+            $da.instructions = "$($instructionsWithoutTraining.TrimEnd())$trainingAppend"
+            Write-Ok "Training/access posture stamped in instructions"
+
             if (-not $DryRun) {
                 Set-SafeJson $da $daManifestF
                 Write-Ok "declarative-agent-manifest.json written"
@@ -292,19 +395,33 @@ foreach ($entry in $TargetFleet) {
             $domainTopicsStr = if ($entry.DomainTopics.Count -gt 0) { $entry.DomainTopics -join ", " } else { "none" }
 
             $agentPlugin = Get-SafeJson $PluginSrc
+            $existingFunctionNames = @($agentPlugin.functions | ForEach-Object { $_.name })
+            $missingFunctions = @($RequiredPluginFunctions | Where-Object { $_ -notin $existingFunctionNames })
+            if ($missingFunctions.Count -gt 0) {
+                throw "Plugin manifest missing required function(s): $($missingFunctions -join ', ')"
+            }
+            foreach ($runtime in @($agentPlugin.runtimes)) {
+                if ($runtime.type -eq "OpenApi") {
+                    $runtime.run_for_functions = $RequiredPluginFunctions
+                }
+            }
             $agentPlugin.description_for_model = (
                 "You are $($entry.Short) (agentId: $($entry.BotId)). " +
                 "ALWAYS set agentId='$($entry.BotId)' and senderAgentId='$($entry.BotId)' in all API calls. " +
                 "Your error topics (publish failures here): $errorTopicsStr. " +
                 "Your domain topics (receive events on): $domainTopicsStr. " +
+                "Your training state is manifest-complete: persona instructions, fleet roster awareness, two-way Teams/Graph communications, EventHub callbacks, EventBus publishing, GitHub repository posture, cluster/runtime posture, and Agents 365/Entra posture are declared and must be runtime-verified. " +
                 "Use these tools to: (A) call the KoreNet Orchestrator API and emit domain events, " +
                 "(B) read/write Teams messages and post Adaptive Cards via Microsoft Graph, " +
                 "(C) publish domain events or ErrorEvents to Azure Service Bus, " +
                 "(D) receive event-driven callbacks from EventHub (your X-KoreNet-AgentId='$($entry.BotId)'), " +
                 "(E) query the KoreNet fleet registry to discover and collaborate with other agents via queryFleet, " +
                 "(F) route tasks to specialist agents via routeToAgent (e.g. ask The Oracle for predictions, ask Lex for compliance), " +
-                "(G) check any fleet agent's live status via getAgentStatus. " +
-                "Always include correlationId and causationId. Always call publishError on any failure before returning."
+                "(G) check any fleet agent's live status via getAgentStatus, " +
+                "(H) verify repository posture via getGitHubRepositoryAccess, " +
+                "(I) verify AKS/cluster posture via getClusterRuntimeAccess, " +
+                "(J) verify Entra and Agents 365 posture via getEntraAgents365Access. " +
+                "Always include correlationId and causationId. Always call publishError on any failure before returning. Do not self-elevate privileges; missing admin consent or RBAC is a fail-closed runtime condition."
             )
             Set-SafeJson $agentPlugin (Join-Path $agentDir "korenet-tools-plugin.json")
             Write-Ok "Per-agent plugin written (fleet identity injected)"
@@ -349,6 +466,27 @@ foreach ($entry in $TargetFleet) {
 - ``ChannelMessage.Send.Group`` (RSC Application)
 - ``TeamsActivity.Send.Group`` (RSC Application)
 
+## Agents 365 / Entra Access Posture
+
+- Declares Copilot/Agents 365 availability through ``copilotAgents`` and declarative agent manifest v1.6.
+- Uses ``EntraOnBehalfOf`` for plugin calls and requires tenant admin consent before privileged Graph, Agents 365, or directory access is runtime-healthy.
+- Global Administrator / Privileged Role Administrator consent is an admin gate, not a self-elevation performed by this ZIP.
+
+## GitHub Repository Access Posture
+
+- Declares repository access for ``Kore-Collective-Pty-Ltd/KoreNet`` through the ``getGitHubRepositoryAccess`` tool contract.
+- Expected runtime credential is a repository-scoped GitHub App or fine-grained token; no credential is embedded in the ZIP.
+
+## Cluster / Running Environment Access Posture
+
+- Declares AKS/cluster runtime access through ``getClusterRuntimeAccess``.
+- Superadministrator/cluster-admin behavior is break-glass and must be granted through audited RBAC/workload identity outside the manifest.
+
+## Training Completion
+
+- Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
+- Runtime health must be verified through ``/api/v1/fleet/manifests/health`` and the posture tools before production execution.
+
 ## EventBus Topics
 
 ### Error Routing (outbound — all failures)
@@ -363,6 +501,7 @@ $domainLines
 - All tool errors MUST call ``publishError`` before returning
 - EventHub is a downstream telemetry/event bus — NOT an agent discovery mechanism
 - Copilot <-> Agent binding is via published Foundry agent + this manifest only
+- Admin consent, Agents 365 assignment, GitHub credentials, and cluster RBAC are runtime gates and must never be hard-coded into the ZIP
 
 ## Files in this ZIP
 
@@ -433,6 +572,8 @@ if (-not $DryRun) {
         agentCount      = $Results.Count
         successCount    = @($Results | Where-Object { $_.Success }).Count
         failureCount    = @($Results | Where-Object { -not $_.Success }).Count
+        trainingState   = "manifest-complete"
+        accessPosture   = $RequiredAccessPosture
         agents          = $Results
     }
     $registryPath = Join-Path $ZipDir "build_manifest_$BuildTs.json"
