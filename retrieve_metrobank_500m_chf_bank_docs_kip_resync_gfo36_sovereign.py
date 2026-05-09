@@ -103,18 +103,21 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 API_MAX_RETRIES = int(os.getenv("KORENET_API_MAX_RETRIES", "5"))
 API_INITIAL_BACKOFF = float(os.getenv("KORENET_API_INITIAL_BACKOFF", "2.0"))
 
-_JWT_SECRET_PRODUCTION = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-JWT_SECRET = os.getenv(
-    "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", _JWT_SECRET_PRODUCTION)
-)
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET", ""))
+if not JWT_SECRET:
+    raise ValueError(
+        "JWT secret not available. Set KORENET_JWT_SECRET or JWT_SECRET env var. "
+        "No hardcoded fallbacks allowed."
+    )
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
-_LICK_HMAC_PRODUCTION = "KoreNet-HMAC-Master-Key-2024-Production-Universal"
-LICK_HMAC_SECRET = os.getenv(
-    "LICK_HMAC_SECRET",
-    os.getenv("KORE_LICK_HMAC_KEY", _LICK_HMAC_PRODUCTION),
-)
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
+if not LICK_HMAC_SECRET:
+    raise ValueError(
+        "LICK HMAC key not available. Set LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY env var. "
+        "No hardcoded fallbacks allowed."
+    )
 
 # ALL 24 LICK VARIANTS
 ALL_LICK_VARIANTS = [
