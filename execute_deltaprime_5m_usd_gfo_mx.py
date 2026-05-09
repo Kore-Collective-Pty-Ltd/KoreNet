@@ -324,9 +324,8 @@ class DeltaPrime5MUSDGFO:
     def _generate_transaction_identifiers(self) -> TransactionIdentifiers:
         """Generate all transaction identifiers"""
         timestamp = datetime.now().strftime("%Y%m%d")
-        # UETR must be 36 characters, no hyphens (per user note)
-        uetr_raw = str(uuid.uuid4()).replace("-", "")
-        uetr = uetr_raw[:36]  # Ensure exactly 36 characters
+        # UETR must be standard UUID v4 with hyphens (searchable, SWIFT gpi compliant)
+        uetr = str(uuid.uuid4())
 
         return TransactionIdentifiers(
             kore_id=f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
