@@ -33,7 +33,7 @@ def build_mt199(
     kore_id,
 ):
     transaction_ref = f"EQUITY-UGANDA-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-    uetr = str(uuid.uuid4()).upper()
+    uetr = str(uuid.uuid4())
     amount_str = f"{int(amount):,}".replace(",", "") + ",00"
     date_ymd = datetime.now().strftime("%y%m%d")
     field70 = reference or "Force credit notification"

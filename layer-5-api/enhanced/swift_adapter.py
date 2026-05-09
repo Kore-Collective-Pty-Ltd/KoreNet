@@ -15,14 +15,14 @@ Features:
 - Enhanced security with digital signatures
 """
 
-import re
 import json
 import logging
-from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List, Tuple
-from dataclasses import dataclass, asdict
-from enum import Enum
+import re
 import uuid
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -122,7 +122,7 @@ class MT103Message:
         if self.remittance_info is None:
             self.remittance_info = []
         if not self.uetr:
-            self.uetr = str(uuid.uuid4()).upper()
+            self.uetr = str(uuid.uuid4())
 
 
 @dataclass
@@ -136,7 +136,7 @@ class MT199Message:
 
     def __post_init__(self):
         if not self.uetr:
-            self.uetr = str(uuid.uuid4()).upper()
+            self.uetr = str(uuid.uuid4())
 
 
 @dataclass
@@ -155,7 +155,7 @@ class MT202Message:
 
     def __post_init__(self):
         if not self.uetr:
-            self.uetr = str(uuid.uuid4()).upper()
+            self.uetr = str(uuid.uuid4())
 
 
 class SwiftMessageAdapter:
