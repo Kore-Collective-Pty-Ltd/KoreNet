@@ -44,58 +44,5 @@
     {
       "name": "Meetings"
     }
-  ],
-  "korenetTraining": {
-    "state": "manifest-complete",
-    "completedAtUtc": "build-time",
-    "persona": "Sentinel",
-    "requiredContracts": [
-      "persona-instructions",
-      "fleet-roster-awareness",
-      "two-way-teams-graph-communication",
-      "eventhub-callbacks",
-      "servicebus-eventbus-publishing",
-      "github-repository-access-posture",
-      "cluster-runtime-access-posture",
-      "entra-agents365-access-posture"
-    ],
-    "runtimeApproval": "tenant and cluster administrators must grant the declared app roles/RBAC before runtime access is healthy"
-  },
-  "korenetAccessPosture": {
-    "graph": {
-      "mode": "Microsoft Graph delegated/application permissions with tenant admin consent",
-      "permissions": [
-        "Chat.ReadWrite",
-        "ChannelMessage.Send",
-        "User.Read",
-        "TeamMember.Read.Group",
-        "ChannelMessage.Read.Group",
-        "ChannelMessage.Send.Group",
-        "TeamsActivity.Send.Group",
-        "OnlineMeeting.ReadWrite.Chat"
-      ]
-    },
-    "entraAgents365": {
-      "mode": "Agents 365 app assignment plus Entra app-role grants; tenant admin consent required",
-      "adminGate": "Global Administrator or Privileged Role Administrator approval is required outside the manifest build"
-    },
-    "github": {
-      "mode": "Repository-scoped GitHub App or fine-grained PAT for Kore-Collective-Pty-Ltd/KoreNet",
-      "scopes": [
-        "contents:read",
-        "metadata:read",
-        "pull_requests:read",
-        "issues:read",
-        "actions:read"
-      ]
-    },
-    "clusterRuntime": {
-      "mode": "AKS workload identity or kubeconfig mapped to audited RBAC bindings",
-      "adminGate": "cluster-admin/superadministrator access is declared as a tenant-approved operational break-glass gate, not self-elevated by agents"
-    },
-    "eventHub": {
-      "mode": "EventHub consumer callback plus Azure Service Bus EventBus publisher/subscriber topics",
-      "callback": "https://api.korenet.cloud/api/v1/callbacks/events"
-    }
-  }
+  ]
 }
