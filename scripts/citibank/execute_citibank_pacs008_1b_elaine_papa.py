@@ -65,6 +65,8 @@ OPERATOR_APPROVAL_ID_ENV = "CITIBANK_OPERATOR_APPROVAL_ID"
 OPERATOR_APPROVAL_SIGNATURE_ENV = "CITIBANK_OPERATOR_APPROVAL_SIGNATURE"
 OPERATOR_APPROVAL_ACTOR_ENV = "CITIBANK_OPERATOR_APPROVAL_ACTOR"
 OPERATOR_APPROVAL_REQUIRED_ACTOR = "bryan@korenet.cloud"
+APPROVED_KORE_ID_ENV = "CITIBANK_APPROVAL_KORE_ID"
+APPROVED_UETR_ENV = "CITIBANK_APPROVAL_UETR"
 OUTPUT_DIR = REPO_ROOT / "artifacts" / "citibank_pacs008"
 
 ALL_LICK_VARIANTS = [
@@ -104,29 +106,34 @@ GFO_36_STEPS = [
     "12_pacs008_only_policy_asserted",
     "13_mt103_policy_block_asserted",
     "14_beneficiary_identity_validated",
-    "15_beneficiary_account_loaded",
-    "16_beneficiary_bic_loaded",
-    "17_beneficiary_aba_loaded",
-    "18_amount_currency_asserted",
-    "19_t0_settlement_asserted",
-    "20_omnivision_auth_bound",
-    "21_lick_variants_bound",
-    "22_uv_variants_bound",
-    "23_pacs008_payload_built",
-    "24_pacs008_payload_lick_signed",
-    "25_operator_approval_loaded",
-    "26_operator_approval_actor_verified",
-    "27_operator_approval_signature_verified",
-    "28_citiconnect_oauth_authenticated",
-    "29_citiconnect_payment_submitted",
-    "30_bank_ack_received",
-    "31_citibank_reference_received",
-    "32_gfo_trace_written",
-    "33_core_ledger_visibility_required",
-    "34_kore_ledger_anchor_required",
-    "35_apo_visible_required",
+    "15_beneficiary_ssi_loaded",
+    "16_amount_currency_asserted",
+    "17_t0_settlement_asserted",
+    "18_omnivision_auth_bound",
+    "19_lick_uv_variants_bound",
+    "20_pacs008_payload_built",
+    "21_pacs008_payload_lick_signed",
+    "22_operator_approval_loaded",
+    "23_operator_approval_actor_verified",
+    "24_operator_approval_signature_verified",
+    "25_citiconnect_oauth_authenticated",
+    "26_citiconnect_payment_submitted",
+    "27_bank_ack_received",
+    "28_citibank_reference_received",
+    "29_gfo_trace_written",
+    "30_core_ledger_visibility_required",
+    "31_kore_ledger_anchor_required",
+    "32_apo_visible_required",
+    "33_apo_dependable_required",
+    "34_apo_available_required",
+    "35_apo_spendable_required",
     "36_omnifinal_mx_completion_required",
 ]
+
+if len(GFO_36_STEPS) != 36:
+    raise RuntimeError(
+        f"GFO_36_STEPS must contain exactly 36 steps, got {len(GFO_36_STEPS)}"
+    )
 
 
 @dataclass(frozen=True)
@@ -171,6 +178,35 @@ def require_env(name: str) -> str:
     if not value:
         fail_gate(f"required environment variable missing: {name}")
     return value
+
+
+def build_kore_id() -> str:
+    approved = os.environ.get(APPROVED_KORE_ID_ENV, "").strip()
+    if approved:
+        return approved
+    return KoreIdGenerator().generate(
+        KoreIdType.TXN,
+        metadata={
+            "service": SERVICE_NAME,
+            "source": SOURCE_ACCOUNT_ID,
+            "beneficiary": BENEFICIARY_NAME,
+            "amount": AMOUNT_USD,
+            "currency": CURRENCY,
+        },
+    )
+
+
+def build_uetr() -> str:
+    approved = os.environ.get(APPROVED_UETR_ENV, "").strip()
+    if approved:
+        parsed = uuid.UUID(approved, version=4)
+        if str(parsed) != approved or parsed.version != 4:
+            fail_gate(
+                f"{APPROVED_UETR_ENV} must be canonical lowercase UUIDv4",
+                {"uetr": approved},
+            )
+        return approved
+    return generate_uuid4_uetr()
 
 
 def require_postgres() -> KoreNetPGDatabase:
@@ -319,17 +355,8 @@ async def execute() -> ExecutionReport:
     gates = await collect_sync_gates()
     connector = connect_citibank()
 
-    kore_id = KoreIdGenerator().generate(
-        KoreIdType.TXN,
-        metadata={
-            "service": SERVICE_NAME,
-            "source": SOURCE_ACCOUNT_ID,
-            "beneficiary": BENEFICIARY_NAME,
-            "amount": AMOUNT_USD,
-            "currency": CURRENCY,
-        },
-    )
-    uetr = generate_uuid4_uetr()
+    kore_id = build_kore_id()
+    uetr = build_uetr()
     search_before = await search_by_uetr(uetr, source=SERVICE_NAME)
     gates.append(
         as_gate(
