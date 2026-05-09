@@ -71,11 +71,23 @@ spec:
               value: http://+:8080
             - name: BLOCKCHAIN_MODE
               value: PRODUCTION
-            - name: ConnectionStrings__RabbitMQ
+            - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
-                  key: ConnectionStrings__RabbitMQ
+                  key: azure-servicebus-connection-string
                   name: korenet-secrets
+            - name: LICK__HmacKey
+              valueFrom:
+                secretKeyRef:
+                  key: UNIVERSAL_LICK_HMAC_KEY
+                  name: korenet-secrets
+                  optional: true
+            - name: ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: encryption-key
+                  name: korenet-secrets
+                  optional: true
           livenessProbe:
             httpGet:
               path: /health

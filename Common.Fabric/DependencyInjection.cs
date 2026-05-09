@@ -67,7 +67,7 @@ namespace Common.Fabric
     {
         public static IServiceCollection AddCommonFabric(this IServiceCollection services, IConfiguration config)
         {
-            services.AddScoped<IEncryptionService, EncryptionService>();
+            services.AddSingleton<IEncryptionService, EncryptionService>();
             services.AddScoped<ILickKeyService, LickKeyService>();
             services.AddScoped<ILickSigner, LickSigner>();
 

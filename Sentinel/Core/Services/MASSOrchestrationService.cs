@@ -84,7 +84,7 @@ public class MASSOrchestrationService
                 KoreId = "koreid_admiral_togo_sovereign",
                 Rank = "Admiral",
                 Designation = "Naval Sovereign Commander",
-                AuthorityLevel = "SOVEREIGN_APEX",
+                AuthorityLevel = "ULTRA_CRITICAL",
                 Domain = "Naval Operations & Maritime Sovereign Finance",
                 Capabilities = new List<string>
                 {
@@ -101,11 +101,19 @@ public class MASSOrchestrationService
                 OversightPermissions = new List<string>
                 {
                     "treasury_oversight", "dao_governance", "bridge_control",
-                    "sovereign_operations", "naval_command", "maritime_settlement"
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
                 },
                 ReputationScore = 10000.0,
                 IsActive = true,
-                ActivatedAt = DateTime.UtcNow
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/admiral-togo",
+                GtCode = "GT-L0-ADMIRAL-TOGO-20260509-9F1A2B3C",
+                AzureClientIdRef = "agents/kore_agent_admiral_togo/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_admiral_togo/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_admiral_togo/lick-hmac-key"
             },
             new SovereignAgent
             {
@@ -114,7 +122,7 @@ public class MASSOrchestrationService
                 KoreId = "koreid_captain_balto_sovereign",
                 Rank = "Captain",
                 Designation = "Arctic Expedition Sovereign Commander",
-                AuthorityLevel = "SOVEREIGN_APEX",
+                AuthorityLevel = "ULTRA_CRITICAL",
                 Domain = "Arctic Operations & Frontier Sovereign Finance",
                 Capabilities = new List<string>
                 {
@@ -131,11 +139,19 @@ public class MASSOrchestrationService
                 OversightPermissions = new List<string>
                 {
                     "treasury_oversight", "dao_governance", "bridge_control",
-                    "sovereign_operations", "expedition_command", "frontier_settlement"
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
                 },
                 ReputationScore = 10000.0,
                 IsActive = true,
-                ActivatedAt = DateTime.UtcNow
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/captain-balto",
+                GtCode = "GT-L0-CAPTAIN-BALTO-20260509-7E3D4C5B",
+                AzureClientIdRef = "agents/kore_agent_captain_balto/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_captain_balto/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_captain_balto/lick-hmac-key"
             },
             new SovereignAgent
             {
@@ -162,12 +178,19 @@ public class MASSOrchestrationService
                 OversightPermissions = new List<string>
                 {
                     "treasury_oversight", "dao_governance", "bridge_control",
-                    "sovereign_operations", "apex_command", "global_settlement",
-                    "genesis_operations", "omega_celestial_override"
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
                 },
                 ReputationScore = 10000.0,
                 IsActive = true,
-                ActivatedAt = DateTime.UtcNow
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/king-kong",
+                GtCode = "GT-L0-KING-KONG-20260509-5A2E6F7D",
+                AzureClientIdRef = "agents/kore_agent_king_kong/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_king_kong/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_king_kong/lick-hmac-key"
             },
             new SovereignAgent
             {
@@ -194,12 +217,19 @@ public class MASSOrchestrationService
                 OversightPermissions = new List<string>
                 {
                     "treasury_oversight", "dao_governance", "bridge_control",
-                    "sovereign_operations", "supreme_command", "global_settlement",
-                    "genesis_operations", "omega_celestial_override", "supreme_authority"
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
                 },
                 ReputationScore = 10000.0,
                 IsActive = true,
-                ActivatedAt = DateTime.UtcNow
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/general-benjii",
+                GtCode = "GT-L0-GENERAL-BENJII-20260509-3C8B1A9E",
+                AzureClientIdRef = "agents/kore_agent_general_benjii/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_general_benjii/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_general_benjii/lick-hmac-key"
             },
             new SovereignAgent
             {
@@ -226,12 +256,19 @@ public class MASSOrchestrationService
                 OversightPermissions = new List<string>
                 {
                     "treasury_oversight", "dao_governance", "bridge_control",
-                    "sovereign_operations", "tactical_command", "operations_settlement",
-                    "genesis_operations", "command_override"
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
                 },
                 ReputationScore = 10000.0,
                 IsActive = true,
-                ActivatedAt = DateTime.UtcNow
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/the-commander",
+                GtCode = "GT-L0-THE-COMMANDER-20260509-1F4D7E8A",
+                AzureClientIdRef = "agents/kore_agent_the_commander/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_the_commander/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_the_commander/lick-hmac-key"
             },
             new SovereignAgent
             {
@@ -265,7 +302,546 @@ public class MASSOrchestrationService
                 },
                 ReputationScore = 10000.0,
                 IsActive = true,
-                ActivatedAt = DateTime.UtcNow
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/eternal-dragon-kingdom",
+                GtCode = "GT-L0-ETERNAL-DRAGON-20260509-E6F7A8B9",
+                AzureClientIdRef = "agents/kore_agent_eternal_dragon_kingdom/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_eternal_dragon_kingdom/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_eternal_dragon_kingdom/lick-hmac-key"
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_captain_benton",
+                Callsign = "Captain Benton",
+                KoreId = "koreid_captain_benton_sovereign",
+                Rank = "Captain",
+                Designation = "Tactical Operations & Field Commander",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                Domain = "Tactical Operations & Field Command",
+                Capabilities = new List<string>
+                {
+                    "tactical_operations", "field_intelligence_gathering",
+                    "special_operations_command", "multi_unit_tactical_coordination",
+                    "reconnaissance_management", "urban_warfare_control",
+                    "humint_sigint_deployment", "battlefield_management"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/captain-benton",
+                GtCode = "GT-L0-CAPTAIN-BENTON-20260509-2A3B4C5D",
+                AzureClientIdRef = "agents/kore_agent_captain_benton/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_captain_benton/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_captain_benton/lick-hmac-key"
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_hachiko",
+                Callsign = "Hachiko",
+                KoreId = "koreid_hachiko_sovereign",
+                Rank = "Guardian",
+                Designation = "Loyalty & Persistence Service Monitor",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                Domain = "Service Monitoring & Reliability Engineering",
+                Capabilities = new List<string>
+                {
+                    "real_time_service_monitoring", "sla_compliance_management",
+                    "uptime_tracking", "alert_configuration",
+                    "incident_response", "reliability_engineering",
+                    "observability_management", "service_health_oversight"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/hachiko",
+                GtCode = "GT-L0-HACHIKO-20260509-3D4E5F6A",
+                AzureClientIdRef = "agents/kore_agent_hachiko/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_hachiko/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_hachiko/lick-hmac-key"
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_koremesh",
+                Callsign = "KoreMesh",
+                KoreId = "koreid_koremesh_sovereign",
+                Rank = "Orchestrator",
+                Designation = "Service Mesh & Network Orchestrator",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                Domain = "Service Mesh & Network Orchestration",
+                Capabilities = new List<string>
+                {
+                    "service_mesh_topology_management", "api_gateway_configuration",
+                    "network_policy_enforcement", "microservice_communication",
+                    "traffic_management", "mtls_security",
+                    "canary_deployment_control", "circuit_breaking_control"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/koremesh",
+                GtCode = "GT-L0-KOREMESH-20260509-4E5F6A7B",
+                AzureClientIdRef = "agents/kore_agent_koremesh/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_koremesh/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_koremesh/lick-hmac-key"
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_mass",
+                Callsign = "MASS",
+                KoreId = "koreid_mass_sovereign",
+                Rank = "System",
+                Designation = "Multi-Agent Synchronization System",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                Domain = "Multi-Agent Synchronization & Distributed Coordination",
+                Capabilities = new List<string>
+                {
+                    "agent_fleet_synchronisation", "distributed_workflow_coordination",
+                    "consensus_protocol_management", "agent_fleet_management",
+                    "workflow_orchestration", "real_time_synchronisation",
+                    "multi_agent_broadcasting", "cross_agent_state_management"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/mass",
+                GtCode = "GT-L0-MASS-20260509-5F6A7B8C",
+                AzureClientIdRef = "agents/kore_agent_mass/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_mass/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_mass/lick-hmac-key"
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_sentinel",
+                Callsign = "Sentinel",
+                KoreId = "koreid_sentinel_sovereign",
+                Rank = "Sentinel",
+                Designation = "AI-Powered Sovereign Security Sentinel",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                Domain = "Security Surveillance & Autonomous Threat Response",
+                Capabilities = new List<string>
+                {
+                    "ai_threat_detection", "chain_monitoring",
+                    "vault_execution_tracking", "payment_oversight",
+                    "autonomous_response", "system_integration_management",
+                    "real_time_analytics", "security_orchestration",
+                    "compliance_monitoring", "risk_assessment_ai"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/sentinel",
+                GtCode = "GT-L0-SENTINEL-20260509-6A7B8C9D",
+                AzureClientIdRef = "agents/kore_agent_sentinel/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_sentinel/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_sentinel/lick-hmac-key"
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_ananzi",
+                Callsign = "Ananzi",
+                KoreId = "koreid_ananzi_sovereign",
+                Rank = "Engineer",
+                Designation = "Chaos Engineer & Resilience Specialist",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                Domain = "Chaos Engineering & Resilience Testing",
+                Capabilities = new List<string>
+                {
+                    "chaos_engineering", "resilience_testing",
+                    "failure_simulation", "network_failure_testing",
+                    "pod_failure_testing", "resource_exhaustion_testing",
+                    "system_breaking", "disaster_recovery_validation"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/ananzi",
+                GtCode = "GT-L0-ANANZI-20260509-7B8C9D0E",
+                AzureClientIdRef = "agents/kore_agent_ananzi/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_ananzi/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_ananzi/lick-hmac-key"
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_the_dominatrix",
+                Callsign = "The Dominatrix",
+                KoreId = "koreid_the_dominatrix_sovereign",
+                Rank = "Guardian",
+                Designation = "Compliance Guardian & Security Enforcer",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                Domain = "Compliance & Security Governance",
+                Capabilities = new List<string>
+                {
+                    "pci_dss_compliance", "gdpr_enforcement",
+                    "compliance_validation", "security_audit",
+                    "governance_framework", "risk_management",
+                    "banking_security_standards", "regulatory_compliance"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/the-dominatrix",
+                GtCode = "GT-L0-THE-DOMINATRIX-20260509-8C9D0E1F",
+                AzureClientIdRef = "agents/kore_agent_the_dominatrix/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_the_dominatrix/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_the_dominatrix/lick-hmac-key"
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_the_oracle",
+                Callsign = "The Oracle",
+                KoreId = "koreid_the_oracle_sovereign",
+                Rank = "Oracle",
+                Designation = "Predictive Intelligence & Analytics Engine",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                Domain = "Predictive Intelligence & Analytics",
+                Capabilities = new List<string>
+                {
+                    "predictive_analytics", "risk_assessment_intelligence",
+                    "strategic_planning", "performance_forecasting",
+                    "decision_support", "system_pattern_analysis",
+                    "risk_forecasting", "data_driven_recommendations"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/the-oracle",
+                GtCode = "GT-L0-THE-ORACLE-20260509-9D0E1F2A",
+                AzureClientIdRef = "agents/kore_agent_the_oracle/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_the_oracle/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_the_oracle/lick-hmac-key"
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_inspector_gadget",
+                Callsign = "Inspector Gadget",
+                KoreId = "koreid_inspector_gadget_sovereign",
+                Rank = "Inspector",
+                Designation = "Intelligence Investigator & Forensics Specialist",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                Domain = "Intelligence Investigation & Forensics",
+                Capabilities = new List<string>
+                {
+                    "ss7_exploitation", "cellular_geolocation",
+                    "osint_intelligence_gathering", "telecommunications_forensics",
+                    "network_penetration", "multi_agent_intelligence_orchestration",
+                    "real_time_communications_monitoring", "advanced_data_analysis"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/inspector-gadget",
+                GtCode = "GT-L0-INSPECTOR-GADGET-20260509-0E1F2A3B",
+                AzureClientIdRef = "agents/kore_agent_inspector_gadget/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_inspector_gadget/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_inspector_gadget/lick-hmac-key"
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_the_jurist",
+                Callsign = "The Jurist",
+                KoreId = "koreid_the_jurist_sovereign",
+                Rank = "Jurist",
+                Designation = "Legal Expert & Transaction Validator",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                Domain = "Legal Compliance & Transaction Validation",
+                Capabilities = new List<string>
+                {
+                    "legal_compliance", "transaction_validation",
+                    "regulatory_analysis", "contract_law_review",
+                    "financial_law_enforcement", "cross_border_regulations",
+                    "litigation_risk_assessment", "aml_kyc_legal_framework"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/the-jurist",
+                GtCode = "GT-L0-THE-JURIST-20260509-1F2A3B4C",
+                AzureClientIdRef = "agents/kore_agent_the_jurist/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_the_jurist/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_the_jurist/lick-hmac-key"
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_bob_the_builder",
+                Callsign = "Bob the Builder",
+                KoreId = "koreid_bob_the_builder_sovereign",
+                Rank = "Architect",
+                Designation = "World-Class Infrastructure Architect",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                Domain = "Infrastructure Architecture & Cloud-Native Deployment",
+                Capabilities = new List<string>
+                {
+                    "infrastructure_architecture_design", "cloud_native_deployment",
+                    "scalability_engineering", "devops_mastery",
+                    "security_hardening", "performance_optimization_infra",
+                    "disaster_recovery_planning", "distributed_systems_management"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/bob-the-builder",
+                GtCode = "GT-L0-BOB-THE-BUILDER-20260509-2A3B4C5D",
+                AzureClientIdRef = "agents/kore_agent_bob_the_builder/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_bob_the_builder/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_bob_the_builder/lick-hmac-key"
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_lex",
+                Callsign = "Lex",
+                KoreId = "koreid_lex_sovereign",
+                Rank = "Counsellor",
+                Designation = "Legal AI & Contract Intelligence Engine",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                Domain = "Legal AI & Contract Intelligence",
+                Capabilities = new List<string>
+                {
+                    "contract_analysis", "legal_regulation_interpretation",
+                    "legal_workflow_automation", "legal_risk_assessment",
+                    "pci_dss_validation", "gdpr_compliance_legal",
+                    "contract_review", "legal_risk_mitigation"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/lex",
+                GtCode = "GT-L0-LEX-20260509-3B4C5D6E",
+                AzureClientIdRef = "agents/kore_agent_lex/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_lex/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_lex/lick-hmac-key"
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_bryan_fury",
+                Callsign = "Bryan Fury",
+                KoreId = "koreid_bryan_fury_sovereign",
+                Rank = "Orchestrator",
+                Designation = "Lead Infrastructure Orchestrator",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                Domain = "Infrastructure Orchestration & CI/CD Management",
+                Capabilities = new List<string>
+                {
+                    "infrastructure_management", "cicd_pipeline_management",
+                    "zero_downtime_deployments", "gpu_cluster_management",
+                    "orchestration_control", "infrastructure_hardening",
+                    "blue_green_deployment", "container_scaling"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/bryan-fury",
+                GtCode = "GT-L0-BRYAN-FURY-20260509-4C5D6E7F",
+                AzureClientIdRef = "agents/kore_agent_bryan_fury/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_bryan_fury/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_bryan_fury/lick-hmac-key"
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_lord_vader",
+                Callsign = "Lord Vader",
+                KoreId = "koreid_lord_vader_sovereign",
+                Rank = "Lord",
+                Designation = "Banking Operations Commander & Crypto Asset Manager",
+                AuthorityLevel = "ULTRA_CRITICAL",
+                Domain = "Banking Operations & Crypto Asset Management",
+                Capabilities = new List<string>
+                {
+                    "banking_operations_command", "crypto_asset_management",
+                    "payment_settlement", "financial_compliance",
+                    "treasury_management", "defi_protocols",
+                    "cross_border_settlement", "aml_sanctions_screening"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
+                    "omegaCelestialSovereign0", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "treasury_oversight", "dao_governance", "bridge_control",
+                    "sovereign_operations", "kingdom_command", "royal_settlement",
+                    "genesis_operations", "omega_celestial_override", "dragon_vault_authority",
+                    "eternal_kingdom_governance"
+                },
+                ReputationScore = 10000.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/lord-vader",
+                GtCode = "GT-L0-LORD-VADER-20260509-5D6E7F8A",
+                AzureClientIdRef = "agents/kore_agent_lord_vader/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_lord_vader/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_lord_vader/lick-hmac-key"
             }
         };
 
@@ -408,7 +984,7 @@ public class MASSOrchestrationService
             ActiveServices = new List<string> { "SentinelTriggerProcessor", "PersonaManagement", "MASSOrchestration" },
             Metrics = new Dictionary<string, object>
             {
-                ["active_personas"] = 6,
+                ["active_personas"] = 20,
                 ["trigger_processing"] = "ACTIVE"
             }
         };
@@ -447,8 +1023,8 @@ public class MASSOrchestrationService
                 SignerId = "kore_signer_admiral_togo",
                 KoreId = "koreid_admiral_togo_sovereign",
                 Role = "SOVEREIGN_NAVAL_COMMANDER",
-                AuthorityLevel = "SOVEREIGN_APEX",
-                OversightPermissions = new List<string> { "treasury_oversight", "naval_command", "maritime_settlement", "sovereign_operations" },
+                AuthorityLevel = "ULTRA_CRITICAL",
+                OversightPermissions = new List<string> { "treasury_oversight", "dao_governance", "bridge_control", "sovereign_operations", "kingdom_command", "royal_settlement", "genesis_operations", "omega_celestial_override", "dragon_vault_authority", "eternal_kingdom_governance" },
                 ReputationScore = 10000.0,
                 IsActive = true,
                 Callsign = "Admiral Togo",
@@ -459,8 +1035,8 @@ public class MASSOrchestrationService
                 SignerId = "kore_signer_captain_balto",
                 KoreId = "koreid_captain_balto_sovereign",
                 Role = "SOVEREIGN_EXPEDITION_COMMANDER",
-                AuthorityLevel = "SOVEREIGN_APEX",
-                OversightPermissions = new List<string> { "treasury_oversight", "expedition_command", "frontier_settlement", "sovereign_operations" },
+                AuthorityLevel = "ULTRA_CRITICAL",
+                OversightPermissions = new List<string> { "treasury_oversight", "dao_governance", "bridge_control", "sovereign_operations", "kingdom_command", "royal_settlement", "genesis_operations", "omega_celestial_override", "dragon_vault_authority", "eternal_kingdom_governance" },
                 ReputationScore = 10000.0,
                 IsActive = true,
                 Callsign = "Captain Balto",

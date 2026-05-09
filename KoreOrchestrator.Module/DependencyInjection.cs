@@ -78,6 +78,9 @@ public static class DependencyInjection
         services.AddScoped<ICreditDebitLedgerService, CreditDebitLedgerService>();
         services.AddScoped<IPersonaIntegrationService, PersonaIntegrationService>();
 
+        // UETR Search — consumed as optional cross-module dependency by many modules
+        services.AddScoped<IKoreOrchestratorUetrSearchService, KoreOrchestratorUetrSearchService>();
+
         return services;
     }
 }

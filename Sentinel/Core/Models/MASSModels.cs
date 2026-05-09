@@ -71,6 +71,12 @@ public class SovereignAgent
     public bool IsActive { get; set; }
     public DateTime ActivatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
+    public string NvidiaFoundryProjectUrl { get; set; } = string.Empty;
+    public string GtCode { get; set; } = string.Empty;
+    public string AzureClientIdRef { get; set; } = string.Empty;
+    public string AzureClientSecretRef { get; set; } = string.Empty;
+    public string KoreNetJwtAudience { get; set; } = "korenet-sovereign";
+    public string LickHmacKeyRef { get; set; } = string.Empty;
 }
 
 public class SovereignAgentRegistry
