@@ -90,6 +90,12 @@ class Agent:
     assigned_nations: List[str] = field(default_factory=list)
     tasks_completed: int = 0
     uptime_pct: float = 100.0
+    nvidia_foundry_project_url: str = ""
+    gt_code: str = ""
+    azure_client_id_ref: str = ""
+    azure_client_secret_ref: str = ""
+    korenet_jwt_audience: str = "korenet-sovereign"
+    lick_hmac_key_ref: str = ""
     last_heartbeat: str = field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )
@@ -112,6 +118,12 @@ class Agent:
             "assigned_nations": self.assigned_nations,
             "tasks_completed": self.tasks_completed,
             "uptime_pct": self.uptime_pct,
+            "nvidia_foundry_project_url": self.nvidia_foundry_project_url,
+            "gt_code": self.gt_code,
+            "azure_client_id_ref": self.azure_client_id_ref,
+            "azure_client_secret_ref": self.azure_client_secret_ref,
+            "korenet_jwt_audience": self.korenet_jwt_audience,
+            "lick_hmac_key_ref": self.lick_hmac_key_ref,
             "last_heartbeat": self.last_heartbeat,
             "created_at": self.created_at,
         }
@@ -365,6 +377,134 @@ def _build_teams_bot_definitions() -> List[tuple]:
 BOT_DEFINITIONS = _build_copilot_studio_agent_definitions()
 TEAMS_BOT_DEFINITIONS = _build_teams_bot_definitions()
 
+# NVIDIA Foundry project URL per agent type
+_NVIDIA_FOUNDRY_URLS: Dict[str, str] = {
+    "VAULT_MANAGER": "https://build.nvidia.com/korenet/vault-manager",
+    "NCD_MANAGER": "https://build.nvidia.com/korenet/ncd-manager",
+    "UETR_TRACKER": "https://build.nvidia.com/korenet/uetr-tracker",
+    "BROADCASTER": "https://build.nvidia.com/korenet/broadcaster",
+    "COMPLIANCE": "https://build.nvidia.com/korenet/compliance",
+    "SETTLEMENT": "https://build.nvidia.com/korenet/settlement",
+    "PIPELINE": "https://build.nvidia.com/korenet/genesis-pipeline",
+    "SECURITY": "https://build.nvidia.com/korenet/security",
+    "MARKETING": "https://build.nvidia.com/korenet/marketing",
+    "TREASURY": "https://build.nvidia.com/korenet/treasury",
+    "AUDITOR": "https://build.nvidia.com/korenet/auditor",
+    "REPAIR": "https://build.nvidia.com/korenet/repair",
+    "REPORTER": "https://build.nvidia.com/korenet/reporter",
+    "PAYSHAP": "https://build.nvidia.com/korenet/payshap",
+    "PASA": "https://build.nvidia.com/korenet/pasa",
+}
+
+# Per-agent Level 0 GT code + sovereign credentials (Key Vault secret paths)
+_AGENT_SOVEREIGN_CREDS: Dict[str, Dict[str, str]] = {
+    "VAULT_MANAGER": {
+        "gt_code": "GT-L0-VAULT-MANAGER-20260509-A1F3C8E2",
+        "lick_hmac_key_ref": "agents/vault-manager/lick-hmac-key",
+        "azure_client_id_ref": "agents/vault-manager/azure-client-id",
+        "azure_client_secret_ref": "agents/vault-manager/azure-client-secret",
+        "korenet_jwt_audience": "korenet-sovereign",
+    },
+    "NCD_MANAGER": {
+        "gt_code": "GT-L0-NCD-MANAGER-20260509-B2E4D9F1",
+        "lick_hmac_key_ref": "agents/ncd-manager/lick-hmac-key",
+        "azure_client_id_ref": "agents/ncd-manager/azure-client-id",
+        "azure_client_secret_ref": "agents/ncd-manager/azure-client-secret",
+        "korenet_jwt_audience": "korenet-sovereign",
+    },
+    "UETR_TRACKER": {
+        "gt_code": "GT-L0-UETR-TRACKER-20260509-C3A7B6E0",
+        "lick_hmac_key_ref": "agents/uetr-tracker/lick-hmac-key",
+        "azure_client_id_ref": "agents/uetr-tracker/azure-client-id",
+        "azure_client_secret_ref": "agents/uetr-tracker/azure-client-secret",
+        "korenet_jwt_audience": "korenet-sovereign",
+    },
+    "BROADCASTER": {
+        "gt_code": "GT-L0-BROADCASTER-20260509-D4F2C1A9",
+        "lick_hmac_key_ref": "agents/broadcaster/lick-hmac-key",
+        "azure_client_id_ref": "agents/broadcaster/azure-client-id",
+        "azure_client_secret_ref": "agents/broadcaster/azure-client-secret",
+        "korenet_jwt_audience": "korenet-sovereign",
+    },
+    "COMPLIANCE": {
+        "gt_code": "GT-L0-COMPLIANCE-20260509-E5B8D3F7",
+        "lick_hmac_key_ref": "agents/compliance/lick-hmac-key",
+        "azure_client_id_ref": "agents/compliance/azure-client-id",
+        "azure_client_secret_ref": "agents/compliance/azure-client-secret",
+        "korenet_jwt_audience": "korenet-sovereign",
+    },
+    "SETTLEMENT": {
+        "gt_code": "GT-L0-SETTLEMENT-20260509-F6A1E4C8",
+        "lick_hmac_key_ref": "agents/settlement/lick-hmac-key",
+        "azure_client_id_ref": "agents/settlement/azure-client-id",
+        "azure_client_secret_ref": "agents/settlement/azure-client-secret",
+        "korenet_jwt_audience": "korenet-sovereign",
+    },
+    "PIPELINE": {
+        "gt_code": "GT-L0-PIPELINE-20260509-07B3F5D2",
+        "lick_hmac_key_ref": "agents/genesis-pipeline/lick-hmac-key",
+        "azure_client_id_ref": "agents/genesis-pipeline/azure-client-id",
+        "azure_client_secret_ref": "agents/genesis-pipeline/azure-client-secret",
+        "korenet_jwt_audience": "korenet-sovereign",
+    },
+    "SECURITY": {
+        "gt_code": "GT-L0-SECURITY-20260509-18C4A6E3",
+        "lick_hmac_key_ref": "agents/security/lick-hmac-key",
+        "azure_client_id_ref": "agents/security/azure-client-id",
+        "azure_client_secret_ref": "agents/security/azure-client-secret",
+        "korenet_jwt_audience": "korenet-sovereign",
+    },
+    "MARKETING": {
+        "gt_code": "GT-L0-MARKETING-20260509-29D5B7F4",
+        "lick_hmac_key_ref": "agents/marketing/lick-hmac-key",
+        "azure_client_id_ref": "agents/marketing/azure-client-id",
+        "azure_client_secret_ref": "agents/marketing/azure-client-secret",
+        "korenet_jwt_audience": "korenet-sovereign",
+    },
+    "TREASURY": {
+        "gt_code": "GT-L0-TREASURY-20260509-3AE6C8A5",
+        "lick_hmac_key_ref": "agents/treasury/lick-hmac-key",
+        "azure_client_id_ref": "agents/treasury/azure-client-id",
+        "azure_client_secret_ref": "agents/treasury/azure-client-secret",
+        "korenet_jwt_audience": "korenet-sovereign",
+    },
+    "AUDITOR": {
+        "gt_code": "GT-L0-AUDITOR-20260509-4BF7D9B6",
+        "lick_hmac_key_ref": "agents/auditor/lick-hmac-key",
+        "azure_client_id_ref": "agents/auditor/azure-client-id",
+        "azure_client_secret_ref": "agents/auditor/azure-client-secret",
+        "korenet_jwt_audience": "korenet-sovereign",
+    },
+    "REPAIR": {
+        "gt_code": "GT-L0-REPAIR-20260509-5CA8E0C7",
+        "lick_hmac_key_ref": "agents/repair/lick-hmac-key",
+        "azure_client_id_ref": "agents/repair/azure-client-id",
+        "azure_client_secret_ref": "agents/repair/azure-client-secret",
+        "korenet_jwt_audience": "korenet-sovereign",
+    },
+    "REPORTER": {
+        "gt_code": "GT-L0-REPORTER-20260509-6DB9F1D8",
+        "lick_hmac_key_ref": "agents/reporter/lick-hmac-key",
+        "azure_client_id_ref": "agents/reporter/azure-client-id",
+        "azure_client_secret_ref": "agents/reporter/azure-client-secret",
+        "korenet_jwt_audience": "korenet-sovereign",
+    },
+    "PAYSHAP": {
+        "gt_code": "GT-L0-PAYSHAP-20260509-7ECA02E9",
+        "lick_hmac_key_ref": "agents/payshap/lick-hmac-key",
+        "azure_client_id_ref": "agents/payshap/azure-client-id",
+        "azure_client_secret_ref": "agents/payshap/azure-client-secret",
+        "korenet_jwt_audience": "korenet-sovereign",
+    },
+    "PASA": {
+        "gt_code": "GT-L0-PASA-20260509-8FDB13FA",
+        "lick_hmac_key_ref": "agents/pasa/lick-hmac-key",
+        "azure_client_id_ref": "agents/pasa/azure-client-id",
+        "azure_client_secret_ref": "agents/pasa/azure-client-secret",
+        "korenet_jwt_audience": "korenet-sovereign",
+    },
+}
+
 
 class AgentFleetManager:
     """Agent Fleet & Copilot Studio Agent Manager — wires all agents fully.
@@ -485,6 +625,7 @@ class AgentFleetManager:
                 ]
             ]
 
+            _creds = _AGENT_SOVEREIGN_CREDS.get(agent_type, {})
             agent = Agent(
                 agent_name=name,
                 agent_type=agent_type,
@@ -493,6 +634,12 @@ class AgentFleetManager:
                 assigned_bot=primary_bot.bot_id,
                 assigned_bots=[bot.bot_id for bot in matching_bots],
                 assigned_nations=all_nations,
+                nvidia_foundry_project_url=_NVIDIA_FOUNDRY_URLS.get(agent_type, ""),
+                gt_code=_creds.get("gt_code", ""),
+                azure_client_id_ref=_creds.get("azure_client_id_ref", ""),
+                azure_client_secret_ref=_creds.get("azure_client_secret_ref", ""),
+                korenet_jwt_audience=_creds.get("korenet_jwt_audience", "korenet-sovereign"),
+                lick_hmac_key_ref=_creds.get("lick_hmac_key_ref", ""),
             )
             self.agents[agent.agent_id] = agent
             publish_agent(

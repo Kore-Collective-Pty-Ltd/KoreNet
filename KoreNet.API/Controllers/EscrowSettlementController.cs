@@ -16,8 +16,8 @@ namespace KoreNet.API.Controllers
     [Route("api/escrow/ops")]
     public partial class EscrowSettlementOpsController : ControllerBase
     {
-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
-        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private global::Common.Fabric.Services.IUniversalLickService _lickService => HttpContext.RequestServices.GetRequiredService<global::Common.Fabric.Services.IUniversalLickService>();
+        private global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService => HttpContext.RequestServices.GetRequiredService<global::Common.Fabric.Services.IUniversalVisibilityService>();
         private readonly ILogger<EscrowSettlementOpsController> _logger;
         private readonly IEscrowSettlementService _escrowService;
 

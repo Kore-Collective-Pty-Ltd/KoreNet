@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mcp-common-config
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/part-of: korenet-mcp
+data:
+  # Service Bus FQDN — no secrets; just the namespace hostname
+  SERVICE_BUS_NAMESPACE_FQDN: "sb-korenet-prod.servicebus.windows.net"
+
+  # KoreNet API base URL
+  KORENET_API_BASE_URL: "https://api.korenet.cloud"
+
+  # KoreNet API Entra scope
+  KORENET_API_SCOPE: "api://korenet-production/.default"
+
+  # Health server port (all MCP servers)
+  HEALTH_PORT: "8080"
+
+  # Structured logging level
+  LOG_LEVEL: "info"
