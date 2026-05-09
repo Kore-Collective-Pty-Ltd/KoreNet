@@ -36,18 +36,8 @@ RUN find . -name "packages.lock.json" -delete
 # Restore all projects (ignore lock files to ensure clean restore)
 RUN dotnet restore "KoreNet.API/KoreNet.API.csproj" -p:RestorePackagesWithLockFile=false -p:NuGetAuditMode=direct
 
-# Pre-build foundational libraries so their DLLs are available when KoreNet.API builds
-WORKDIR "/src/Common.Fabric"
-RUN dotnet build "Common.Fabric.csproj" -c Release -p:RestorePackagesWithLockFile=false -p:TreatWarningsAsErrors=false
-
-WORKDIR "/src/Fabric.Data"
-RUN dotnet build "Fabric.Data.csproj" -c Release -p:RestorePackagesWithLockFile=false -p:TreatWarningsAsErrors=false
-
-# Build the API (no -o flag so dependency DLLs stay in default bin/Release locations)
-WORKDIR "/src/KoreNet.API"
-RUN dotnet build "KoreNet.API.csproj" -c Release -p:RestorePackagesWithLockFile=false -p:TreatWarningsAsErrors=false
-
 FROM build AS publish
+WORKDIR "/src/KoreNet.API"
 # Remove conflicting appsettings.json files from modules to avoid publish conflicts
 RUN find /src -mindepth 2 -name "appsettings.json" ! -path "*/KoreNet.API/*" -delete || true
 RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish -p:ErrorOnDuplicatePublishOutputFiles=false -p:RestorePackagesWithLockFile=false -p:TreatWarningsAsErrors=false
