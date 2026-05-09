@@ -18,28 +18,29 @@ Features:
 """
 
 import asyncio
-import json
-import logging
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, Optional, List, Union, Tuple
-from dataclasses import dataclass, asdict
-from enum import Enum
-import uuid
+import base64
 import hashlib
 import hmac
-import base64
+import json
+import logging
+import uuid
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta, timezone
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple, Union
+
+from .iso20022_adapter import ISO20022MessageAdapter
+from .iso20022_adapter import MessageType as ISO20022MessageType
+from .iso20022_adapter import PaymentStatus
 
 # Import our payment rail adapters
 from .lick_auth_service import LICKAuthService
-from .swift_adapter import SwiftMessageAdapter, MessageType as SwiftMessageType
-from .iso20022_adapter import (
-    ISO20022MessageAdapter,
-    MessageType as ISO20022MessageType,
-    PaymentStatus,
-)
 from .sepa_adapter import SEPAAdapter, SEPAScheme, TransactionStatus
+from .swift_adapter import MessageType as SwiftMessageType
+from .swift_adapter import SwiftMessageAdapter
 
 logger = logging.getLogger(__name__)
+
 
 class SettlementStatus(Enum):
     """Settlement Status Codes"""
@@ -52,6 +53,7 @@ class SettlementStatus(Enum):
     RETURNED = "RETURNED"
     RECONCILED = "RECONCILED"
 
+
 class PaymentRail(Enum):
     """Supported Payment Rails"""
 
@@ -61,6 +63,7 @@ class PaymentRail(Enum):
     KORENET = "KORENET"
     CRYPTO = "CRYPTO"
 
+
 class FraudRiskLevel(Enum):
     """Fraud Risk Assessment Levels"""
 
@@ -68,6 +71,7 @@ class FraudRiskLevel(Enum):
     MEDIUM = "MEDIUM"
     HIGH = "HIGH"
     CRITICAL = "CRITICAL"
+
 
 @dataclass
 class SettlementRequest:
@@ -96,7 +100,7 @@ class SettlementRequest:
         if not self.end_to_end_id:
             self.end_to_end_id = str(uuid.uuid4()).replace("-", "").upper()[:35]
         if not self.uetr:
-            self.uetr = str(uuid.uuid4()).upper()
+            self.uetr = str(uuid.uuid4())
         if self.rails_preference is None:
             self.rails_preference = [PaymentRail.SWIFT, PaymentRail.ISO20022]
         if self.compliance_data is None:
@@ -106,6 +110,7 @@ class SettlementRequest:
         """Generate unique settlement ID"""
         timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
         return f"KN-SETTLE-{timestamp}-{uuid.uuid4().hex[:8].upper()}"
+
 
 @dataclass
 class SettlementResponse:
@@ -123,6 +128,7 @@ class SettlementResponse:
     fraud_score: Optional[float] = None
     compliance_status: Optional[str] = None
 
+
 @dataclass
 class AuditLogEntry:
     """Audit Log Entry"""
@@ -137,6 +143,7 @@ class AuditLogEntry:
     user_id: str
     details: Dict[str, Any]
     signature: str
+
 
 class EnhancedSettlementAPI:
     """Enhanced Settlement API for Global Secure Settlement Network"""
@@ -793,6 +800,7 @@ class EnhancedSettlementAPI:
         except Exception as e:
             logger.error(f"Failed to generate settlement report: {e}")
             return {"error": str(e)}
+
 
 # Example usage and testing
 if __name__ == "__main__":

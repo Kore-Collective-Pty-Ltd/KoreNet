@@ -23,16 +23,16 @@ Features:
 - Integration with KoreNet settlement workflows
 """
 
-import xml.etree.ElementTree as ET
-from xml.dom import minidom
+import hashlib
 import json
 import logging
-from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List, Union
-from dataclasses import dataclass, asdict
-from enum import Enum
 import uuid
-import hashlib
+import xml.etree.ElementTree as ET
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from enum import Enum
+from typing import Any, Dict, List, Optional, Union
+from xml.dom import minidom
 
 logger = logging.getLogger(__name__)
 
@@ -145,7 +145,7 @@ class PaymentInstruction:
         if not self.end_to_end_id:
             self.end_to_end_id = str(uuid.uuid4()).replace("-", "").upper()[:35]
         if not self.uetr:
-            self.uetr = str(uuid.uuid4()).upper()
+            self.uetr = str(uuid.uuid4())
 
 
 class ISO20022MessageAdapter:
