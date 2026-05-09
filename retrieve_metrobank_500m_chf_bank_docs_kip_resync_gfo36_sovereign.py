@@ -660,20 +660,18 @@ def retrieve_all_bank_documents() -> List[Dict[str, Any]]:
 
     bridge_base = f"{API_BASE_URL}/api/v1/BankBridge"
 
+    # Endpoint routes must match BankBridgeController [HttpPost] attributes
     doc_endpoints = [
-        (
-            "SWIFT_MT103_CONFIRMATION",
-            f"/swift/v1/messages/{TRANSFER_ID}/mt103-confirmation",
-        ),
-        ("PROOF_OF_PAYMENT", f"/payments/v1/{TRANSFER_ID}/proof-of-payment"),
-        ("DEPOSIT_SLIP", f"/payments/v1/{TRANSFER_ID}/deposit-slip"),
-        ("SWIFT_SCREEN", f"/swift/v1/messages/{TRANSFER_ID}/swift-screen"),
-        ("MT910_CREDIT_NOTIFICATION", f"/swift/v1/messages/{TRANSFER_ID}/mt910"),
-        ("STATEMENT_EXTRACT", f"/accounts/v1/{TRANSFER_ID}/statement-extract"),
-        ("ACK_REPLY", f"/swift/v1/messages/{TRANSFER_ID}/ack-reply"),
-        ("SETTLEMENT_CONFIRMATION", f"/settlement/v1/{TRANSFER_ID}/confirmation"),
-        ("TRANSFER_SLIP", f"/payments/v1/{TRANSFER_ID}/transfer-slip"),
-        ("WIRE_CONFIRMATION", f"/payments/v1/{TRANSFER_ID}/wire-confirmation"),
+        ("SWIFT_MT103_CONFIRMATION", "/mt103/retrieve"),
+        ("PROOF_OF_PAYMENT", "/pop/retrieve"),
+        ("DEPOSIT_SLIP", "/deposit-slip/retrieve"),
+        ("SWIFT_SCREEN", "/swift-screen/retrieve"),
+        ("MT910_CREDIT_NOTIFICATION", "/mt910/retrieve"),
+        ("STATEMENT_EXTRACT", "/statement-extract/retrieve"),
+        ("ACK_REPLY", "/ack-reply/retrieve"),
+        ("SETTLEMENT_CONFIRMATION", "/settlement-confirmation/retrieve"),
+        ("TRANSFER_SLIP", "/transfer-slip/retrieve"),
+        ("BANK_SLIP", "/bank-slip/retrieve"),
     ]
 
     documents = []
@@ -682,23 +680,27 @@ def retrieve_all_bank_documents() -> List[Dict[str, Any]]:
         print(f"\n  Retrieving {doc_type}...")
         print(f"    Endpoint: {url}")
 
+        # Payload must include ALL required fields from
+        # BankBridgeDocumentRequest (C# model validation)
         payload = {
             "koreId": KORE_ID,
             "uetr": UETR,
-            "trn": TRN,
-            "transferId": TRANSFER_ID,
-            "documentType": doc_type,
-            "bankBrand": "METROBANK",
-            "bankSwift": "MBTCPHMMXXX",
-            "amount": float(TRANSFER["amount"]),
+            "transactionRef": TRN,
+            "amount": TRANSFER["amount"],
             "currency": TRANSFER["currency"],
+            "valueDate": VALUE_DATE,
             "beneficiaryName": BENEFICIARY["name"],
             "beneficiaryAccount": BENEFICIARY["account"],
-            "sourceAccount": SOURCE_ACCOUNT["number"],
-            "sourceBank": SOURCE_BANK["name"],
-            "transferType": "NOSTRO_TRANSFER",
-            "sovereignMode": True,
-            "failGate": True,
+            "senderName": COMPANY_NAME,
+            "senderAccount": SOURCE_ACCOUNT["number"],
+            "senderBic": SOURCE_BANK["swift"],
+            "receiverBic": BENEFICIARY["swift"],
+            "bankOfficer": "CHESKA BUAN",
+            "reference": TRANSFER["reference"],
+            "settlementType": "T+0 NOSTRO INTRABANK",
+            "balanceBefore": "1,250,000,000.00",
+            "balanceAfter": "750,000,000.00",
+            "amountInWords": ("FIVE HUNDRED MILLION SWISS FRANCS ONLY"),
         }
 
         body_str = json.dumps(payload, separators=(",", ":"))
