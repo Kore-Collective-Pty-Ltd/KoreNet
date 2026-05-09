@@ -152,6 +152,7 @@ nostro_settlement_*.json
 packages/
 parts/
 payment_artifacts/
+artifacts/citibank_pacs008/
 payment_confirmations/
 sdist/
 secrets/

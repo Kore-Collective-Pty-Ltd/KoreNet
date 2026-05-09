@@ -1,195 +1,205 @@
-﻿{
-    "$schema":  "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
-    "manifestVersion":  "1.19",
-    "version":  "79.0.0",
-    "id":  "ff90c742-8d2b-42bf-930a-c07b18136ffd",
-    "developer":  {
-                      "name":  "Kore Collective Pty Ltd",
-                      "websiteUrl":  "https://korenet.cloud",
-                      "privacyUrl":  "https://korenet.cloud/privacy",
-                      "termsOfUseUrl":  "https://korenet.cloud/terms"
-                  },
-    "name":  {
-                 "short":  "Admiral Togo",
-                 "full":  "Admiral Togo - Fleet Operations \u0026 Strategic Naval Command"
-             },
-    "description":  {
-                        "short":  "Fleet operations, strategic command, and payment routing orchestration",
-                        "full":  "Fleet commander and strategic operations specialist. Manages payment routing across global corridors, orchestrates multi-rail settlement, and commands fleet-scale transaction processing with military precision."
-                    },
-    "icons":  {
-                  "color":  "color.png",
-                  "outline":  "outline.png"
-              },
-    "accentColor":  "#0D2137",
-    "bots":  [
-                 {
-                     "botId":  "ff90c742-8d2b-42bf-930a-c07b18136ffd",
-                     "scopes":  [
-                                    "team",
-                                    "personal",
-                                    "groupChat"
-                                ],
-                     "supportsFiles":  true,
-                     "isNotificationOnly":  false,
-                     "commandLists":  [
-                                          {
-                                              "scopes":  [
-                                                             "team",
-                                                             "personal",
-                                                             "groupChat"
-                                                         ],
-                                              "commands":  [
-                                                               {
-                                                                   "title":  "fleet",
-                                                                   "description":  "Manage fleet operations and routing"
-                                                               },
-                                                               {
-                                                                   "title":  "route",
-                                                                   "description":  "Optimize payment routing corridors"
-                                                               },
-                                                               {
-                                                                   "title":  "deploy",
-                                                                   "description":  "Deploy fleet-scale operations"
-                                                               },
-                                                               {
-                                                                   "title":  "status",
-                                                                   "description":  "Get fleet status overview"
-                                                               },
-                                                               {
-                                                                   "title":  "help",
-                                                                   "description":  "Show available commands"
-                                                               },
-                                                               {
-                                                                   "title":  "eventbus",
-                                                                   "description":  "Query EventBus status and payment error routing"
-                                                               },
-                                                               {
-                                                                   "title":  "errors",
-                                                                   "description":  "Show recent payment errors from EventBus queue"
-                                                               }
-                                                           ]
-                                          }
-                                      ]
-                 }
-             ],
-    "staticTabs":  [
-                       {
-                           "entityId":  "payments-dashboard",
-                           "name":  "Payments Dashboard",
-                           "contentUrl":  "https://api.korenet.cloud/payments-dashboard.html",
-                           "websiteUrl":  "https://api.korenet.cloud/payments-dashboard.html",
-                           "scopes":  [
-                                          "personal",
-                                          "team"
-                                      ]
-                       },
-                       {
-                           "entityId":  "koreops-dashboard",
-                           "name":  "KoreOps",
-                           "contentUrl":  "https://api.korenet.cloud/koreops-dashboard.html",
-                           "websiteUrl":  "https://api.korenet.cloud/koreops-dashboard.html",
-                           "scopes":  [
-                                          "personal",
-                                          "team"
-                                      ]
-                       },
-                       {
-                           "entityId":  "eventbus-dashboard",
-                           "name":  "EventBus",
-                           "contentUrl":  "https://api.korenet.cloud/eventbus-dashboard.html",
-                           "websiteUrl":  "https://api.korenet.cloud/eventbus-dashboard.html",
-                           "scopes":  [
-                                          "personal",
-                                          "team"
-                                      ]
-                       }
-                   ],
-    "webApplicationInfo":  {
-                               "id":  "ff90c742-8d2b-42bf-930a-c07b18136ffd",
-                               "resource":  "api://teams-bot.korenet.cloud/ff90c742-8d2b-42bf-930a-c07b18136ffd"
-                           },
-    "permissions":  [
-                        "identity",
-                        "messageTeamMembers"
-                    ],
-    "validDomains":  [
-                         "teams-bot.korenet.cloud",
-                         "api.korenet.cloud",
-                         "admin.korenet.cloud",
-                         "payments.korenet.cloud",
-                         "treasury.korenet.cloud",
-                         "korenet.cloud",
-                         "eventbus.korenet.cloud"
-                     ],
-    "authorization":  {
-                          "permissions":  {
-                                              "resourceSpecific":  [
-                                                                       {
-                                                                           "name":  "ChannelMessage.Read.Group",
-                                                                           "type":  "Application"
-                                                                       },
-                                                                       {
-                                                                           "name":  "TeamsActivity.Send.Group",
-                                                                           "type":  "Application"
-                                                                       },
-                                                                       {
-                                                                           "name":  "TeamMember.Read.Group",
-                                                                           "type":  "Application"
-                                                                       },
-                                                                       {
-                                                                           "name":  "ChatMessage.Read.Chat",
-                                                                           "type":  "Delegated"
-                                                                       },
-                                                                       {
-                                                                           "name":  "ChannelMessage.Send.Group",
-                                                                           "type":  "Application"
-                                                                       },
-                                                                       {
-                                                                           "name":  "ChatMessage.Send.Chat",
-                                                                           "type":  "Delegated"
-                                                                       },
-                                                                       {
-                                                                           "name":  "OnlineMeeting.ReadWrite.Chat",
-                                                                           "type":  "Delegated"
-                                                                       }
-                                                                   ]
-                                          }
-                      },
-    "configurableTabs":  [
-                             {
-                                 "configurationUrl":  "https://api.korenet.cloud/agent-config.html",
-                                 "canUpdateConfiguration":  true,
-                                 "scopes":  [
-                                                "team",
-                                                "groupChat"
-                                            ],
-                                 "context":  [
-                                                 "channelTab",
-                                                 "privateChatTab"
-                                             ]
-                             }
-                         ],
-    "copilotAgents":  {
-                          "declarativeAgents":  [
-                                                    {
-                                                        "id":  "da-ff90c742-8d2b-42bf-930a-c07b18136ffd",
-                                                        "file":  "declarative-agent-manifest.json"
-                                                    }
-                                                ]
-                      },
-    "activities":  {
-                       "activityTypes":  [
-                                             {
-                                                 "type":  "agentResponse",
-                                                 "description":  "KoreNet agent response with EventBus routing",
-                                                 "templateText":  "{actor} agent responded to {trigger}"
-                                             },
-                                             {
-                                                 "type":  "errorEvent",
-                                                 "description":  "Error routed to KoreNet EventBus",
-                                                 "templateText":  "{component} error: {errorCode} - {message}"
-                                             }
-                                         ]
-                   }
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.19",
+  "version": "80.0.0",
+  "id": "ff90c742-8d2b-42bf-930a-c07b18136ffd",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Admiral Togo",
+    "full": "Admiral Togo - Fleet Operations & Strategic Naval Command"
+  },
+  "description": {
+    "short": "Fleet operations, strategic command, and payment routing orchestration",
+    "full": "Fleet commander and strategic operations specialist. Manages payment routing across global corridors, orchestrates multi-rail settlement, and commands fleet-scale transaction processing with military precision."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#0D2137",
+  "bots": [
+    {
+      "botId": "ff90c742-8d2b-42bf-930a-c07b18136ffd",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": true,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "fleet",
+              "description": "Manage fleet operations and routing"
+            },
+            {
+              "title": "route",
+              "description": "Optimize payment routing corridors"
+            },
+            {
+              "title": "deploy",
+              "description": "Deploy fleet-scale operations"
+            },
+            {
+              "title": "status",
+              "description": "Get fleet status overview"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            },
+            {
+              "title": "eventbus",
+              "description": "Query EventBus status and payment error routing"
+            },
+            {
+              "title": "errors",
+              "description": "Show recent payment errors from EventBus queue"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "staticTabs": [
+    {
+      "entityId": "payments-dashboard",
+      "name": "Payments Dashboard",
+      "contentUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "koreops-dashboard",
+      "name": "KoreOps",
+      "contentUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "eventbus-dashboard",
+      "name": "EventBus",
+      "contentUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "ff90c742-8d2b-42bf-930a-c07b18136ffd",
+    "resource": "api://teams-bot.korenet.cloud/ff90c742-8d2b-42bf-930a-c07b18136ffd"
+  },
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "teams-bot.korenet.cloud",
+    "api.korenet.cloud",
+    "admin.korenet.cloud",
+    "payments.korenet.cloud",
+    "treasury.korenet.cloud",
+    "korenet.cloud",
+    "eventbus.korenet.cloud"
+  ],
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "ChannelMessage.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamsActivity.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamMember.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Read.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "ChannelMessage.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Send.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "OnlineMeeting.ReadWrite.Chat",
+          "type": "Delegated"
+        }
+      ]
+    }
+  },
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://api.korenet.cloud/agent-config.html",
+      "canUpdateConfiguration": true,
+      "scopes": [
+        "team",
+        "groupChat"
+      ],
+      "context": [
+        "channelTab",
+        "privateChatTab"
+      ]
+    }
+  ],
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "da-ff90c742-8d2b-42bf-930a-c07b18136ffd",
+        "file": "declarative-agent-manifest.json"
+      }
+    ]
+  },
+  "activities": {
+    "activityTypes": [
+      {
+        "type": "agentResponse",
+        "description": "KoreNet agent response with EventBus routing",
+        "templateText": "{actor} agent responded to {trigger}"
+      },
+      {
+        "type": "errorEvent",
+        "description": "Error routed to KoreNet EventBus",
+        "templateText": "{component} error: {errorCode} - {message}"
+      },
+      {
+        "type": "runtimeAccessPosture",
+        "description": "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
+        "templateText": "{agent} access posture: {status}"
+      },
+      {
+        "type": "trainingComplete",
+        "description": "Agent persona training contract and tool readiness are complete",
+        "templateText": "{agent} training complete for {capabilitySet}"
+      }
+    ]
+  }
 }
