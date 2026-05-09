@@ -32,7 +32,7 @@ import os
 import shutil
 import tempfile
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -1686,6 +1686,9 @@ class TestCitibankConnector:
         connector._token_expiry = datetime.now(timezone.utc).replace(year=2099)
         connector._operator_approval_secret = "approval-secret"
         monkeypatch.setenv("KORE_LICK_HMAC_KEY", "lick-test-key")
+        approval_expires_at = (
+            datetime.now(timezone.utc) + timedelta(minutes=5)
+        ).isoformat()
         req = RailPaymentRequest(
             kore_id="KID-TXN-test",
             uetr=str(uuid.uuid4()),
@@ -1701,6 +1704,8 @@ class TestCitibankConnector:
             metadata={
                 "operator_approval_actor": "bryan@korenet.cloud",
                 "operator_approval_id": "APR-test-001",
+                "operator_approval_scope": "CITIBANK_PACS008_USD_1B_ELAINE_PAPA_T0",
+                "operator_approval_expires_at": approval_expires_at,
             },
         )
         req.metadata["operator_approval_signature"] = (
@@ -1708,6 +1713,8 @@ class TestCitibankConnector:
                 req,
                 actor="bryan@korenet.cloud",
                 approval_id="APR-test-001",
+                scope="CITIBANK_PACS008_USD_1B_ELAINE_PAPA_T0",
+                expires_at=approval_expires_at,
             )
         )
 
@@ -1741,6 +1748,8 @@ class TestCitibankConnector:
             metadata={
                 "operator_approval_actor": "Bryan@KoreNet.Cloud",
                 "operator_approval_id": " APR-test-001 ",
+                "operator_approval_scope": "CITIBANK_PACS008_USD_1B_ELAINE_PAPA_T0",
+                "operator_approval_expires_at": "2026-05-08T19:16:00+00:00",
             },
         )
         helper_payload = CitibankConnector.build_operator_approval_payload(
@@ -1752,8 +1761,42 @@ class TestCitibankConnector:
             beneficiary_account=req.beneficiary_account,
             actor="Bryan@KoreNet.Cloud",
             approval_id=" APR-test-001 ",
+            scope="CITIBANK_PACS008_USD_1B_ELAINE_PAPA_T0",
+            expires_at="2026-05-08T19:16:00+00:00",
         )
         assert helper_payload == connector._operator_approval_payload(req)
+
+    def test_expired_operator_approval_rejected(self):
+        connector = CitibankConnector()
+        connector._connected = True
+        connector._oauth_token = "token"
+        connector._token_expiry = datetime.now(timezone.utc).replace(year=2099)
+        connector._operator_approval_secret = "approval-secret"
+        req = RailPaymentRequest(
+            kore_id="KID-TXN-test",
+            uetr=str(uuid.uuid4()),
+            sender_bic=CITI_BIC,
+            sender_account="233832985000",
+            beneficiary_name="Elaine D Papa Attorney at Law",
+            beneficiary_account="123456789",
+            beneficiary_bic="CHASUS33XXX",
+            amount=1_000_000_000.0,
+            currency="USD",
+            rail_type=BankingRailType.SWIFT_PACS008,
+            metadata={
+                "operator_approval_actor": "bryan@korenet.cloud",
+                "operator_approval_id": "APR-test-expired",
+                "operator_approval_scope": "CITIBANK_PACS008_USD_1B_ELAINE_PAPA_T0",
+                "operator_approval_expires_at": (
+                    datetime.now(timezone.utc) - timedelta(minutes=1)
+                ).isoformat(),
+                "operator_approval_signature": "0" * 64,
+            },
+        )
+        resp = connector.initiate_payment(req)
+        assert resp.status == RailPaymentStatus.REJECTED
+        assert resp.error_code == "VALIDATION_ERROR"
+        assert "Operator approval expired" in resp.error_message
 
     def test_operator_approval_secret_can_load_from_keyvault_env(self, monkeypatch):
         connector = CitibankConnector()
