@@ -226,7 +226,7 @@ def generate_ids(ctx: TransferContext):
     ctx.kore_id = (
         f"KORE-RESYNC-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
     )
-    ctx.uetr = str(uuid.uuid4()).replace("-", "")[:36]
+    ctx.uetr = str(uuid.uuid4())[:36]
     ctx.trn = f"RESYNC-{ts}-{uuid.uuid4().hex[:4].upper()}"
     ctx.settlement_id = f"SETL-RESYNC-{ts}-{uuid.uuid4().hex[:8].upper()}"
     ctx.gfo_session_id = f"GFO-RESYNC-{ts}-{uuid.uuid4().hex[:12].upper()}"
