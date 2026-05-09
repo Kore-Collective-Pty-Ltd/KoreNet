@@ -1,0 +1,18 @@
+{{- if .Values.publicAliasService.enabled -}}
+{{- if ne .Release.Namespace .Values.publicAliasService.namespace }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.publicAliasService.name }}
+  namespace: {{ .Values.publicAliasService.namespace }}
+  labels: {{ include "wise.labels" . | nindent 4 }}
+spec:
+  type: ExternalName
+  externalName: {{ .Values.publicAliasService.externalName }}
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: {{ .Values.service.port }}
+      protocol: TCP
+      name: http
+{{- end }}
+{{- end }}
