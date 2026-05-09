@@ -463,10 +463,8 @@ class ChrisVisser300KZARSarbRtgsCapitecRtgsExecutor:
 
         # Payment data storage
         kore_id = self._generate_kore_id()
-        # UETR must be a valid UUID v4 (32 hex chars without hyphens)
-        uetr = str(uuid.uuid4()).replace(
-            "-", ""
-        )  # 32 hex chars, valid UUID without hyphens
+        # UETR must be a valid UUID v4 with hyphens (searchable)
+        uetr = str(uuid.uuid4())
         trn = f"PAY-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
 
         self.payment_data = {
@@ -892,8 +890,8 @@ class ChrisVisser300KZARSarbRtgsCapitecRtgsExecutor:
             "settlement_txn_id": f"KESF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}",
             "release_id": f"REL-{self.payment_data['trn']}",
             "compliance_cert": f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}",
-            "primary_pid": f"PID-{self.payment_data['uetr'][:8].upper()}",
-            "secondary_pid": f"PID-{self.payment_data['uetr'][8:16].upper()}",
+            "primary_pid": f"PID-{self.payment_data['uetr'].replace('-', '')[:8].upper()}",
+            "secondary_pid": f"PID-{self.payment_data['uetr'].replace('-', '')[8:16].upper()}",
             "verification_hash": hashlib.sha256(
                 f"{self.payment_data['kore_id']}|{self.payment_data['uetr']}|verification".encode()
             ).hexdigest(),
@@ -1218,13 +1216,9 @@ class ChrisVisser300KZARSarbRtgsCapitecRtgsExecutor:
         """Prepare transaction data for Final Pack PDF v7.7.7 generation"""
         release_codes = self.generate_release_codes()
 
-        # Format UETR with hyphens for display
+        # UETR is already standard UUID v4 with hyphens
         uetr_raw = self.payment_data["uetr"]
-        if len(uetr_raw) == 36 and "-" not in uetr_raw:
-            # Convert 36-char hex to UUID format: 8-4-4-4-12
-            uetr_formatted = f"{uetr_raw[:8]}-{uetr_raw[8:12]}-{uetr_raw[12:16]}-{uetr_raw[16:20]}-{uetr_raw[20:]}"
-        else:
-            uetr_formatted = uetr_raw
+        uetr_formatted = uetr_raw
 
         return {
             "transfer_id": self.payment_data["trn"],
