@@ -310,11 +310,12 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 def _generate_fresh_jwt() -> str:
     """Generate a fresh superadmin JWT token using production secret."""
-    raw_secret = JWT_SECRET or _JWT_SECRET_PRODUCTION
-    key_bytes = None
-    try:
-        key_bytes = base64.b64decode(raw_secret)
-    except Exception:
+    raw_secret = JWT_SECRET
+    # Match C# JwtValidationOptions.GetKeyBytes: UTF-8 by default,
+    # base64 only if prefixed with "base64:"
+    if raw_secret.startswith("base64:"):
+        key_bytes = base64.b64decode(raw_secret[len("base64:") :])
+    else:
         key_bytes = raw_secret.encode("utf-8")
 
     def _b64url(data: bytes) -> str:
@@ -368,6 +369,21 @@ def _get_lick_key_bytes(secret: str) -> bytes:
         return (secret or "").encode("utf-8")
 
 
+def _canonicalize_json(body_str: str) -> str:
+    """Canonicalize JSON to match C# LickHmac.Canonicalize.
+
+    Parses and re-serializes with compact separators and sorted keys
+    to ensure the HMAC input matches the server-side canonical form.
+    """
+    if not body_str or not body_str.strip():
+        return body_str.strip() if body_str else ""
+    try:
+        parsed = json.loads(body_str)
+        return json.dumps(parsed, separators=(",", ":"), ensure_ascii=False)
+    except (json.JSONDecodeError, TypeError):
+        return body_str.strip()
+
+
 def generate_lick_signature(
     body_str: str,
     variant: str,
@@ -376,9 +392,16 @@ def generate_lick_signature(
     signer_id: str,
     vault_id: str,
 ) -> str:
-    """Generate LICK HMAC-SHA256 signature for a given variant."""
+    """Generate LICK HMAC-SHA256 signature matching C# LickSigner.Sign.
+
+    The server-side LickSigner computes:
+        canonical = LickHmac.Canonicalize(body)
+        msg = f"{canonical}\n{ts}"
+        sig = HMAC-SHA256(key, msg)
+    """
     key_bytes = _get_lick_key_bytes(LICK_HMAC_SECRET)
-    msg = f"{body_str}\n{timestamp_int}\n{nonce}\n{variant}\n{signer_id}\n{vault_id}"
+    canonical = _canonicalize_json(body_str)
+    msg = f"{canonical}\n{timestamp_int}"
     return hmac.new(key_bytes, msg.encode("utf-8"), hashlib.sha256).hexdigest()
 
 
@@ -679,21 +702,40 @@ def retrieve_all_bank_documents() -> List[Dict[str, Any]]:
         }
 
         body_str = json.dumps(payload, separators=(",", ":"))
-        headers = get_lick_auth_headers(body_str)
-        headers["X-Bank-Connector"] = "METROBANK-MANILA-PH"
-        headers["X-Bank-SWIFT"] = "MBTCPHMMXXX"
-        headers["X-Quantum-Handshake-Complete"] = "true"
-        headers["X-Sovereign-Mode"] = "true"
-        headers["X-Nostro-Transfer"] = "true"
+
+        def _make_bank_headers(body: str) -> dict:
+            """Build sovereign auth headers for BankBridge request."""
+            hdrs = get_lick_auth_headers(body)
+            hdrs["X-Bank-Connector"] = "METROBANK-MANILA-PH"
+            hdrs["X-Bank-SWIFT"] = "MBTCPHMMXXX"
+            hdrs["X-Quantum-Handshake-Complete"] = "true"
+            hdrs["X-Sovereign-Mode"] = "true"
+            hdrs["X-Nostro-Transfer"] = "true"
+            return hdrs
+
+        headers = _make_bank_headers(body_str)
 
         backoff = API_INITIAL_BACKOFF
         last_error = None
         resp = None
+        lickfix_applied = False
         for attempt in range(1, API_MAX_RETRIES + 1):
             try:
                 resp = requests.post(
                     url, data=body_str, headers=headers, timeout=15.0, verify=False
                 )
+                # LICKFIX: on 401, regenerate LICK headers with fresh
+                # timestamp + re-signed JWT and retry immediately
+                if resp.status_code == 401 and not lickfix_applied:
+                    lickfix_applied = True
+                    print(f"    {doc_type}: HTTP 401 — applying lickfix (re-sign)")
+                    # Regenerate JWT with fresh timestamp
+                    globals()["KORENET_PROD_TOKEN"] = _generate_fresh_jwt()
+                    headers = _make_bank_headers(body_str)
+                    headers["Authorization"] = (
+                        f"Bearer {globals()['KORENET_PROD_TOKEN']}"
+                    )
+                    continue
                 print(f"    {doc_type}: HTTP {resp.status_code}")
                 last_error = None
                 break
