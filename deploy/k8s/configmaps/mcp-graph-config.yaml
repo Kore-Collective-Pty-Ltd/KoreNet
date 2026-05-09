@@ -6,6 +6,5 @@ metadata:
   labels:
     app.kubernetes.io/part-of: korenet-mcp
 data:
-  # Replace with actual Teams team and channel IDs (not secrets — just IDs)
-  TEAMS_TEAM_ID: "REPLACE_WITH_TEAMS_TEAM_ID"
-  TEAMS_CHANNEL_ID: "REPLACE_WITH_TEAMS_CHANNEL_ID"
+  TEAMS_TEAM_ID: "fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4"
+  TEAMS_CHANNEL_ID: "19:825b735d96d84b68b0af5a32db4f5b18@thread.tacv2"
