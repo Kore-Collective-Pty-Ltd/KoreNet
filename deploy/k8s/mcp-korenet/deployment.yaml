@@ -1,4 +1,4 @@
-apiVersion: apps/v1
+﻿apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: mcp-korenet
@@ -30,7 +30,7 @@ spec:
 
       containers:
         - name: mcp-korenet
-          image: "${ACR_NAME}.azurecr.io/mcp/korenet:${IMAGE_TAG}"
+          image: "korenetsacr.azurecr.io/mcp/korenet:1.0.0"
           imagePullPolicy: Always
 
           ports:
