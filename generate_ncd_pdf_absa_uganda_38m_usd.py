@@ -44,7 +44,7 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 TRANSFER = {
     "transfer_id": f"CITI-ABSA-UG-38M-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
     "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{TIMESTAMP.strftime('%m%d%y')}/{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}",
-    "uetr": str(uuid.uuid4()).replace('-', '').upper()[:36],
+    "uetr": str(uuid.uuid4()),
     "trn": f"TRN-CITI-ABSA-UG-38M-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}",
     "amount": Decimal("38000000.00"),
     "currency": "USD",
