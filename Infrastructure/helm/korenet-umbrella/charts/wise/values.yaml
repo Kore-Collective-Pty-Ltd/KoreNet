@@ -11,6 +11,11 @@ service:
   type: ClusterIP
   port: 80
   targetPort: 8080
+publicAliasService:
+  enabled: true
+  name: wise
+  namespace: default
+  externalName: korenet-akskoreneet-wise.korenet.svc.cluster.local
 ingress:
   enabled: true
   className: nginx
