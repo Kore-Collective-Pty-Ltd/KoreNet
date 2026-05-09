@@ -287,7 +287,7 @@ class BWMaiden50KZarFNB:
 
     def _generate_transaction_identifiers(self) -> TransactionIdentifiers:
         timestamp = datetime.now().strftime("%Y%m%d")
-        uetr_raw = str(uuid.uuid4()).replace("-", "")
+        uetr_raw = str(uuid.uuid4())
         uetr = uetr_raw[:36]
 
         return TransactionIdentifiers(
