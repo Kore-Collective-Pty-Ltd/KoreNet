@@ -20,3 +20,6 @@ data:
 
   # Structured logging level
   LOG_LEVEL: "info"
+
+  # Enable MCP StreamableHTTP transport on /mcp (same port as HEALTH_PORT)
+  MCP_HTTP_ENABLED: "true"

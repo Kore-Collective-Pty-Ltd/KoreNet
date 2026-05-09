@@ -32,7 +32,7 @@ spec:
       containers:
         - name: mcp-eventbus
           # IMAGE: Set by deploy workflow â€” e.g. acrkorenet.azurecr.io/mcp/eventbus:latest
-          image: "korenetsacr.azurecr.io/mcp/eventbus:1.0.0"
+          image: "korenetsacr.azurecr.io/mcp/eventbus:1.1.0"
           imagePullPolicy: Always
 
           ports:

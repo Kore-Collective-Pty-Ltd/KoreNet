@@ -1,42 +1,20 @@
 {
 	"servers": {
 		"korenet-mcp": {
-			"type": "stdio",
-			"command": "node",
-			"args": ["tools/mcp-korenet-server/dist/index.js"],
-			"env": {
-				"KORENET_API_BASE_URL": "${env:KORENET_API_BASE_URL}",
-				"KORENET_API_SCOPE": "${env:KORENET_API_SCOPE}",
-				"HEALTH_PORT": "8081"
-			}
+			"type": "http",
+			"url": "http://localhost:9091/mcp"
 		},
 		"eventbus-mcp": {
-			"type": "stdio",
-			"command": "node",
-			"args": ["tools/mcp-eventbus-server/dist/index.js"],
-			"env": {
-				"SERVICE_BUS_NAMESPACE_FQDN": "${env:SERVICE_BUS_NAMESPACE_FQDN}",
-				"HEALTH_PORT": "8082"
-			}
+			"type": "http",
+			"url": "http://localhost:9092/mcp"
 		},
 		"graph-mcp": {
-			"type": "stdio",
-			"command": "node",
-			"args": ["tools/mcp-graph-server/dist/index.js"],
-			"env": {
-				"TEAMS_TEAM_ID": "${env:TEAMS_TEAM_ID}",
-				"TEAMS_CHANNEL_ID": "${env:TEAMS_CHANNEL_ID}",
-				"HEALTH_PORT": "8083"
-			}
+			"type": "http",
+			"url": "http://localhost:9093/mcp"
 		},
 		"runbook-mcp": {
-			"type": "stdio",
-			"command": "node",
-			"args": ["tools/runbook-executor/dist/index.js"],
-			"env": {
-				"SERVICE_BUS_NAMESPACE_FQDN": "${env:SERVICE_BUS_NAMESPACE_FQDN}",
-				"HEALTH_PORT": "8084"
-			}
+			"type": "http",
+			"url": "http://localhost:9094/mcp"
 		},
 		"Azure AI Foundry MCP Server": {
 			"type": "stdio",
