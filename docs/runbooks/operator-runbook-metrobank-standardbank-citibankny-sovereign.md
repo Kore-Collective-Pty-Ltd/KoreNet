@@ -181,28 +181,30 @@ Persist these artifacts:
 
 ### Scope
 
-This section is based on the existing Standard Bank authorized-signer runbook plus repo evidence for Citibank New York beneficiary handling. The repo contains the Standard Bank operator template and several 1B Citibank flows, but it does not contain one exact, transaction-specific Standard Bank to Citibank New York USD 1B runbook with fully resolved beneficiary anchors.
+This section is based on the existing Standard Bank authorized-signer runbook plus repo evidence for Citibank New York beneficiary handling. The repo contains the Standard Bank operator template, multiple 1B Citibank beneficiary flows, and a completed Standard Bank treasury execution summary for the same beneficiary family. That is sufficient to lock the beneficiary identity and account details to one repo-backed form. Only the payment-specific Kore ID, UETR, and bank reference remain execution-time values.
 
 Verified inputs:
 
 - Sender bank: Standard Bank Treasury (`SBZAZAJJ` / `051001`)
-- Repo-backed beneficiary identity: `Elaine D Papa Attorney at Law`
+- Repo-backed beneficiary identity: `Elaine D. Papas, Attorney at Law, Escrow Account for US Energy Group Inc.`
+- Short legal form used by the Standard Bank executor: `Elaine D Papa Attorney at Law`
+- Beneficiary account: `6877035346`
 - Amount: `USD 1,000,000,000.00 ($1 billion)`
 - Rail: `SWIFT_PACS008` / `pacs.008.001.08` only
 - Settlement target: T+0 OmniFinal-MX
 - Required approval scope: `STDBANK_PACS008_USD_1B_ELAINE_PAPA_T0`
-- Citibank New York BIC: `CITIUS33XXX`
-- Citibank New York ABA: `021000089`
+- Citibank New York BIC: `CITIUS33XXX` with repo evidence also using the 8-character form `CITIUS33`
+- Citibank New York ABA: `021000089` as the normalized 9-digit form; some repo artifacts omit the leading zero as `21000089`
 
-Repo-aligned beneficiary candidate from the 1B Citibank execution family:
+Verified repo evidence:
 
-- Candidate beneficiary account: `6877035346`
-- Candidate beneficiary naming variants seen in repo: `Elaine D Papa Attorney at Law`, `Elaine D. Papas, Attorney at Law, Escrow Account`, `E Papas`
+- [standard_bank_treasury_payments_20260119_090118/execution_summary_elaine_papas_1b_usd.json](standard_bank_treasury_payments_20260119_090118/execution_summary_elaine_papas_1b_usd.json) records a completed Standard Bank treasury payment for `USD 1,000,000,000.00` to `Elaine D. Papas, Attorney at Law, Escrow Account for US Energy Group Inc.` account `6877035346`, SWIFT `CITIUS33`, ABA `21000089`
+- [execute_elaine_papas_1b_usd_citibank_production.py](execute_elaine_papas_1b_usd_citibank_production.py) records the same beneficiary family with account `6877035346`
+- [execute_citibank_1b_usd_final_pack.py](execute_citibank_1b_usd_final_pack.py) records the same full beneficiary name and account for the 1B final-pack flow
+- [ELAINE_PAPPAS_PAYMENT_README.md](ELAINE_PAPPAS_PAYMENT_README.md) records account `6877035346` with routing `021000089`
 
 Unresolved fields that must come from signed SSI before execution:
 
-- Final SSI-confirmed beneficiary legal name spelling if it differs from the repo-backed Elaine Papa or Papas variants
-- Final SSI-confirmed beneficiary account number if it differs from the repo-aligned candidate `6877035346`
 - Exact Kore ID
 - Exact UETR
 - Exact payment reference or instruction ID
@@ -214,7 +216,7 @@ Do not continue if any gate is red:
 1. Standard Bank API credentials are loaded.
 2. Citibank API credentials are loaded if beneficiary-side health validation is required.
 3. PACS-only policy is green and MT103 remains blocked.
-4. Beneficiary legal name, account number, BIC, and ABA come from signed SSI.
+4. Beneficiary legal name, account number, BIC, and ABA agree with both signed SSI and the repo-backed canonical values in this runbook.
 5. Operator approval secret is loaded directly or via Azure Key Vault.
 6. Operator approval actor, scope, expiry, and HMAC signature validate.
 7. UETR is canonical lowercase UUIDv4.
@@ -229,7 +231,7 @@ Use the existing Standard Bank operator pattern first. Do not dispatch funds dur
 Minimum preflight checks:
 
 1. Confirm PACS-only route.
-2. Confirm Citibank New York SSI values from signed source documents and verify whether they resolve to the repo-aligned account `6877035346`.
+2. Confirm Citibank New York SSI values from signed source documents and verify that they resolve to beneficiary account `6877035346` with normalized ABA `021000089`.
 3. Confirm account supports `USD 1,000,000,000.00 ($1 billion)` outbound dispatch.
 4. Confirm Standard Bank OAuth health.
 5. Confirm Citibank beneficiary rail health.
@@ -239,8 +241,8 @@ Minimum preflight checks:
 Before any payment dispatch, freeze these values in the production shell or signed operator worksheet:
 
 ```text
-BENEFICIARY_NAME=<signed SSI value; repo-backed default is Elaine D Papa Attorney at Law>
-BENEFICIARY_ACCOUNT=<signed SSI value; repo-aligned candidate is 6877035346>
+BENEFICIARY_NAME=Elaine D. Papas, Attorney at Law, Escrow Account for US Energy Group Inc.
+BENEFICIARY_ACCOUNT=6877035346
 BENEFICIARY_BIC=CITIUS33XXX
 BENEFICIARY_ABA=021000089
 KORE_ID=<generated for this payment>
@@ -249,7 +251,7 @@ PAYMENT_REFERENCE=<bank-approved reference>
 APPROVAL_SCOPE=STDBANK_PACS008_USD_1B_ELAINE_PAPA_T0
 ```
 
-Stop if any of these are missing.
+If signed SSI uses the shorter legal form `Elaine D Papa Attorney at Law`, record that variance explicitly in the operator worksheet, but do not change the account, BIC, or normalized ABA.
 
 ### Step 3 — Authorized approval generation
 
