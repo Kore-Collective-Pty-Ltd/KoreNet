@@ -17,10 +17,10 @@ Blockchain Anchor: DISABLED post transfer completion t+0
 """
 
 import hashlib
-import uuid
 import os
 import sys
 import time
+import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -33,36 +33,86 @@ from scripts.pay_pack_v7_7_7_locked_template import (
 )
 
 LICK_VARIANTS = [
-    "any", "universal", "sovereign", "quantum", "celestial", "omega", "ultra", "infinity",
-    "prime", "genesis", "transcendental", "passport", "symbolic", "world-expert",
-    "military-grade", "omniversal", "audit", "global", "omega-celestial",
-    "sovereign-quantum", "universal-prime", "genesis-infinity", "transcendental-omega",
-    "celestial-sovereign", "quantum-audit", "global-military", "passport-symbolic",
-    "world-expert-prime", "ultra-genesis", "infinity-transcendental", "omega-ultra",
-    "sovereign-celestial-quantum", "universal-omega-prime", "genesis-infinity-audit",
-    "transcendental-global-military", "passport-world-expert-symbolic",
-    "omega-celestial-sovereign-quantum", "universal-prime-genesis-infinity",
-    "transcendental-omega-ultra-audit", "global-military-passport-symbolic",
-    "world-expert-prime-genesis", "celestial-quantum-sovereign-universal",
-    "omega-ultra-infinity-prime", "genesis-transcendental-audit-global",
-    "military-passport-symbolic-world", "expert-prime-genesis-infinity",
-    "sovereign-quantum-celestial-omega", "ultra-infinity-prime-genesis",
-    "transcendental-audit-global-military", "passport-symbolic-world-expert",
-    "prime-genesis-infinity-transcendental", "omega-ultra-audit-global",
-    "military-passport-world-expert", "symbolic-prime-genesis-infinity",
-    "transcendental-omega-ultra-audit-global", "military-passport-symbolic-world-expert",
-    "prime-genesis-infinity-transcendental-omega", "ultra-audit-global-military-passport",
-    "symbolic-world-expert-prime-genesis", "infinity-transcendental-omega-ultra-audit",
-    "global-military-passport-symbolic-world", "expert-prime-genesis-infinity-transcendental",
-    "omega-ultra-audit-global-military-passport", "symbolic-world-expert-prime-genesis-infinity",
-    "transcendental-omega-ultra-audit-global-military", "passport-symbolic-world-expert-prime-genesis",
-    "infinity-transcendental-omega-ultra-audit-global", "military-passport-symbolic-world-expert-prime",
-    "genesis-infinity-transcendental-omega-ultra-audit", "global-military-passport-symbolic-world-expert",
-    "prime-genesis-infinity-transcendental-omega-ultra", "audit-global-military-passport-symbolic-world",
-    "expert-prime-genesis-infinity-transcendental-omega", "ultra-audit-global-military-passport-symbolic",
-    "world-expert-prime-genesis-infinity-transcendental", "omega-ultra-audit-global-military-passport-symbolic",
-    "world-expert-prime-genesis-infinity-transcendental-omega", "ultra-audit-global-military-passport-symbolic-world",
-    "expert-prime-genesis-infinity-transcendental-omega-ultra", "audit-global-military-passport-symbolic-world-expert",
+    "any",
+    "universal",
+    "sovereign",
+    "quantum",
+    "celestial",
+    "omega",
+    "ultra",
+    "infinity",
+    "prime",
+    "genesis",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world-expert",
+    "military-grade",
+    "omniversal",
+    "audit",
+    "global",
+    "omega-celestial",
+    "sovereign-quantum",
+    "universal-prime",
+    "genesis-infinity",
+    "transcendental-omega",
+    "celestial-sovereign",
+    "quantum-audit",
+    "global-military",
+    "passport-symbolic",
+    "world-expert-prime",
+    "ultra-genesis",
+    "infinity-transcendental",
+    "omega-ultra",
+    "sovereign-celestial-quantum",
+    "universal-omega-prime",
+    "genesis-infinity-audit",
+    "transcendental-global-military",
+    "passport-world-expert-symbolic",
+    "omega-celestial-sovereign-quantum",
+    "universal-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic",
+    "world-expert-prime-genesis",
+    "celestial-quantum-sovereign-universal",
+    "omega-ultra-infinity-prime",
+    "genesis-transcendental-audit-global",
+    "military-passport-symbolic-world",
+    "expert-prime-genesis-infinity",
+    "sovereign-quantum-celestial-omega",
+    "ultra-infinity-prime-genesis",
+    "transcendental-audit-global-military",
+    "passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global",
+    "military-passport-world-expert",
+    "symbolic-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit-global",
+    "military-passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport",
+    "symbolic-world-expert-prime-genesis",
+    "infinity-transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global-military-passport",
+    "symbolic-world-expert-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit-global-military",
+    "passport-symbolic-world-expert-prime-genesis",
+    "infinity-transcendental-omega-ultra-audit-global",
+    "military-passport-symbolic-world-expert-prime",
+    "genesis-infinity-transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental-omega-ultra",
+    "audit-global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport-symbolic",
+    "world-expert-prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global-military-passport-symbolic",
+    "world-expert-prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental-omega-ultra",
+    "audit-global-military-passport-symbolic-world-expert",
     "prime-genesis-infinity-transcendental-omega-ultra-audit-global",
     "military-passport-symbolic-world-expert-prime-genesis-infinity",
     "transcendental-omega-ultra-audit-global-military-passport-symbolic",
@@ -71,14 +121,36 @@ LICK_VARIANTS = [
 ]
 
 UV_VARIANTS = [
-    "uv-universal", "uv-sovereign", "uv-quantum", "uv-celestial", "uv-omega",
-    "uv-ultra", "uv-infinity", "uv-prime", "uv-genesis", "uv-transcendental",
-    "uv-passport", "uv-symbolic", "uv-world-expert", "uv-military-grade",
-    "uv-omniversal", "uv-audit", "uv-global", "uv-omega-celestial",
-    "uv-sovereign-quantum", "uv-universal-prime", "uv-genesis-infinity",
-    "uv-transcendental-omega", "uv-celestial-sovereign", "uv-quantum-audit",
-    "uv-global-military", "uv-passport-symbolic", "uv-world-expert-prime",
-    "uv-ultra-genesis", "uv-infinity-transcendental", "uv-omega-ultra",
+    "uv-universal",
+    "uv-sovereign",
+    "uv-quantum",
+    "uv-celestial",
+    "uv-omega",
+    "uv-ultra",
+    "uv-infinity",
+    "uv-prime",
+    "uv-genesis",
+    "uv-transcendental",
+    "uv-passport",
+    "uv-symbolic",
+    "uv-world-expert",
+    "uv-military-grade",
+    "uv-omniversal",
+    "uv-audit",
+    "uv-global",
+    "uv-omega-celestial",
+    "uv-sovereign-quantum",
+    "uv-universal-prime",
+    "uv-genesis-infinity",
+    "uv-transcendental-omega",
+    "uv-celestial-sovereign",
+    "uv-quantum-audit",
+    "uv-global-military",
+    "uv-passport-symbolic",
+    "uv-world-expert-prime",
+    "uv-ultra-genesis",
+    "uv-infinity-transcendental",
+    "uv-omega-ultra",
     "uv-omniversal-final-state",
 ]
 
@@ -101,19 +173,25 @@ def build_transaction_data():
     uuid_hex2 = uuid.uuid4().hex[:4].upper()
 
     kore_id = f"KORE-TXN-{uuid_hex}-{uuid_hex2}"
-    uetr = str(uuid.uuid4()).upper()
+    uetr = str(uuid.uuid4())
     trn = f"MX-{date_compact}-50KEUR"
-    message_id = f"PACS008-{date_compact}{now.strftime('%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    message_id = (
+        f"PACS008-{date_compact}{now.strftime('%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    )
     instruction_id = f"INSTR-KORE-N26-{date_compact}"
     settlement_time = now.isoformat()
 
     settlement_tx_id = f"KESF-{date_compact}-{uuid.uuid4().hex[:12]}"
     compliance_cert = f"CC-{date_compact}-{uuid.uuid4().hex[:12]}"
-    release_id_val = f"REL-{date_compact}{now.strftime('%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    release_id_val = (
+        f"REL-{date_compact}{now.strftime('%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    )
     escrow_id = f"ESC-{date_compact}-{uuid.uuid4().hex[:12].upper()}"
     primary_pid = f"PID-P-{uuid.uuid4().hex[:12].upper()}"
     secondary_pid = f"PID-S-{uuid.uuid4().hex[:12].upper()}"
-    certificate_hash = hashlib.md5(f"50000-eur-vanderlinden-{kore_id}".encode()).hexdigest()
+    certificate_hash = hashlib.md5(
+        f"50000-eur-vanderlinden-{kore_id}".encode()
+    ).hexdigest()
     verification_hash = hashlib.sha256(
         f"{kore_id}:{uetr}:50000.00:{settlement_time}".encode()
     ).hexdigest()
@@ -249,7 +327,9 @@ def main():
 
     print_execution_summary(tx_data)
 
-    output_dir = Path("/home/ubuntu/repos/KoreNet/payment_confirmations/50k_eur_n26_vanderlinden_omnifinal_mx_t0")
+    output_dir = Path(
+        "/home/ubuntu/repos/KoreNet/payment_confirmations/50k_eur_n26_vanderlinden_omnifinal_mx_t0"
+    )
     output_dir.mkdir(parents=True, exist_ok=True)
 
     print("\n" + "=" * 80)
