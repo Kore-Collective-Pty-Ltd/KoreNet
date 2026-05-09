@@ -21,8 +21,11 @@ param existingAksResourceGroup string
 @description('Subscription ID of the existing AKS cluster. Defaults to current subscription.')
 param existingAksSubscriptionId string = subscription().subscriptionId
 
-@description('Azure Container Registry name.')
+@description('Azure Container Registry name (only used when createAcr = true).')
 param acrName string = 'acrkorenet'
+
+@description('Whether to create a new ACR. Set false to use an existing registry.')
+param createAcr bool = true
 
 @description('Service Bus namespace name.')
 param serviceBusNamespaceName string = 'sb-korenet-prod'
@@ -50,7 +53,7 @@ var prefix = 'korenet-${environment}'
 // Modules
 // ---------------------------------------------------------------------------
 
-module acr 'modules/acr.bicep' = {
+module acr 'modules/acr.bicep' = if (createAcr) {
   name: 'deploy-mcp-acr'
   params: {
     acrName: acrName
@@ -95,8 +98,9 @@ module kv 'modules/keyvault.bicep' = if (enableKeyVault) {
 // Outputs
 // ---------------------------------------------------------------------------
 
-@description('ACR login server.')
-output acrLoginServer string = acr.outputs.loginServer
+@description('ACR login server (empty if createAcr = false).')
+#disable-next-line BCP318
+output acrLoginServer string = createAcr ? acr.outputs.loginServer : ''
 
 @description('Service Bus namespace FQDN.')
 output serviceBusNamespace string = serviceBus.outputs.namespaceFqdn

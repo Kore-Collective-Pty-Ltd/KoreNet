@@ -78,7 +78,7 @@ def _init() -> None:
     """Lazy-initialize EventBusConnector + TeamsGraphIntegration.
 
     Called once on first use.  Thread-safe via module-level _lock.
-    Never raises — logs errors and continues in degraded mode.
+    Raises on failure — degraded mode is not permitted in production.
     """
     global _event_bus, _teams, _initialized
     if _initialized:
@@ -104,15 +104,19 @@ def _init() -> None:
             getattr(_event_bus, "connector_id", "N/A"),
         )
     except Exception as exc:
-        logger.error(
-            "Event bus singleton init failed: %s — operating in degraded mode", exc
+        logger.critical(
+            "[PRODUCTION-ENFORCEMENT] Event bus singleton init failed: %s — service cannot start", exc
         )
         _emergency_eh_publish("EVENT_BUS_INIT_FAILURE", {
             "error": str(exc),
             "error_type": type(exc).__name__,
             "source": "event_bus_singleton._init",
+            "severity": "CRITICAL",
         })
-        _initialized = True  # mark as attempted, avoid infinite retry
+        raise RuntimeError(
+            f"[PRODUCTION-ENFORCEMENT] Event bus initialization failed: {exc}. "
+            "Degraded mode is not permitted in production."
+        ) from exc
 
 
 def get_event_bus() -> Optional[Any]:
