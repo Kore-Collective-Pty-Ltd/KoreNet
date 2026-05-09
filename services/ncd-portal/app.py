@@ -553,16 +553,31 @@ def generate_ncd_pack(params):
     settle_standard_bank = params.get("settle_standard_bank", False)
     bond_token_wallet = params.get("bond_token_wallet", "").strip()
 
-    # Derived values
-    issue_date = now.strftime("%Y-%m-%d")
-    maturity_date = (now + relativedelta(years=period_years)).strftime("%Y-%m-%d")
+    # Derived values (allow overrides for regeneration)
+    issue_date = params.get("issue_date") or now.strftime("%Y-%m-%d")
+    maturity_date = params.get("maturity_date") or (
+        now + relativedelta(years=period_years)
+    ).strftime("%Y-%m-%d")
     _instr_prefix = instrument_type.replace("_", "")[:4].upper()
-    ncd_id = params.get("existing_ncd_id") or f"{swift_code[:4]}-{_instr_prefix}-{currency}-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    ncd_id = (
+        params.get("ncd_id")
+        or params.get("existing_ncd_id")
+        or f"{swift_code[:4]}-{_instr_prefix}-{currency}-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    )
     uetr = params.get("uetr") or str(uuid.uuid4())
     trn = f"{swift_code[:4]}-{now.strftime('%Y%m%d')}"[:16]
-    kore_id_ref = f"KORE-TXN-{swift_code[:4]}-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    instrument_kore_id = f"KORE-{_instr_prefix}-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
-    escrow_id = f"KESF-{swift_code[:4]}-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
+    kore_id_ref = (
+        params.get("kore_id_ref")
+        or f"KORE-TXN-{swift_code[:4]}-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    )
+    instrument_kore_id = (
+        params.get("instrument_kore_id")
+        or f"KORE-{_instr_prefix}-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+    )
+    escrow_id = (
+        params.get("escrow_id")
+        or f"KESF-{swift_code[:4]}-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
+    )
 
     semi_annual_interest = (amount * coupon_rate / Decimal("100") / 2).quantize(
         Decimal("0.01")
@@ -575,11 +590,13 @@ def generate_ncd_pack(params):
     # Amount in words (simplified)
     amount_words = f"{currency} {float(amount):,.2f}"
 
-    # Generate identifiers
-    isin = generate_isin(
+    # Generate identifiers (allow overrides for regeneration)
+    isin = params.get("isin") or generate_isin(
         bank_jurisdiction[:2].upper() if len(bank_jurisdiction) >= 2 else "FR"
     )
-    cusip = generate_cusip(swift_code[:6] if swift_code else "XXXXXX")
+    cusip = params.get("cusip") or generate_cusip(
+        swift_code[:6] if swift_code else "XXXXXX"
+    )
 
     # Create output directory (include uuid to prevent race conditions under concurrent requests)
     output_dir = os.path.join(_PACKS_DIR, f"ncd_pack_{ts}_{uuid.uuid4().hex[:8]}")
@@ -594,8 +611,11 @@ def generate_ncd_pack(params):
         "cusip": cusip,
         "cins": cins,
         "instrument_kore_id": instrument_kore_id,
+        "kore_id_ref": kore_id_ref,
         "uetr": uetr,
         "bank_name": bank_name,
+        "swift_code": swift_code,
+        "bank_address": bank_address,
         "bank_jurisdiction": bank_jurisdiction,
         "amount": str(amount),
         "currency": currency,
@@ -606,8 +626,14 @@ def generate_ncd_pack(params):
         "callable": callable_by_holder,
         "puttable": puttable_by_holder,
         "globally_searchable": include_isin,
+        "long_form": long_form,
+        "include_pacs": include_pacs,
+        "include_mt103": include_mt103,
         "delivery_method": delivery_method,
         "beneficiary_name": beneficiary_name,
+        "beneficiary_account_name": beneficiary_account_name,
+        "beneficiary_account_number": beneficiary_account_number,
+        "beneficiary_account_type": beneficiary_account_type,
         "binance_account_id": binance_account_id,
         "binance_email": binance_email,
         "okx_account_id": okx_account_id,
@@ -615,6 +641,8 @@ def generate_ncd_pack(params):
         "tokenise_beneficiary": tokenise_beneficiary,
         "settle_standard_bank": settle_standard_bank,
         "bond_token_wallet": bond_token_wallet,
+        "immediate_put": immediate_put,
+        "transmit_intrabank": transmit_intrabank,
         "escrow_id": escrow_id,
         "pack_created_at": time.time(),
         "verification_url": f"{_PORTAL_BASE_URL}/registry/{ncd_id}",
@@ -1413,6 +1441,7 @@ def generate_ncd_pack(params):
         _cis_src = os.path.join(_PACKS_DIR, "cis_uploads", os.path.basename(cis_ref))
         if os.path.isfile(_cis_src):
             import shutil as _shutil
+
             _cis_dest = os.path.join(output_dir, "CIS_" + os.path.basename(cis_ref))
             _shutil.copy2(_cis_src, _cis_dest)
             manifest["documents"].append("CIS Document")
@@ -2189,6 +2218,7 @@ function renderRegistry(instruments) {
         + '<td style="white-space:nowrap"><div style="display:flex;gap:6px;flex-wrap:wrap">'
         + dlBtn
         + verifyBtn
+        + ' <button class="act-btn" style="border-color:#a78bfa;color:#a78bfa" onclick="regeneratePack(\\'' + eid + '\\')">&#8635; Regen</button>'
         + ' <button class="act-btn" onclick="openEditModal(\\'' + eid + '\\')">&#9998; Edit</button>'
         + ' <button class="act-btn" style="border-color:#58a6ff;color:#58a6ff" onclick="openReissueModal(\\'' + eid + '\\')">&#8634; Exchanges</button>'
         + ' <button class="act-btn" style="border-color:#3fb950;color:#3fb950" onclick="openDepositModal(\\'' + eid + '\\')">&#36; Deposit</button>'
@@ -2306,6 +2336,22 @@ async function saveInstrument() {
     }
   } catch(err) {
     alert('Save failed: ' + err.message);
+  }
+}
+async function regeneratePack(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  if (!confirm('Regenerate document pack for "' + ncdId + '"?\\n\\nThis will rebuild the PDF pack with corrected labels.')) return;
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/regenerate', { method: 'POST' });
+    var result = await resp.json();
+    if (result.success) {
+      alert('Pack regenerated successfully.\\nNew file: ' + (result.zip_filename || ''));
+      loadRegistry();
+    } else {
+      alert('Regenerate failed: ' + (result.error || 'Unknown error'));
+    }
+  } catch(err) {
+    alert('Regenerate failed: ' + err.message);
   }
 }
 async function deleteInstrument(encodedId) {
@@ -2773,15 +2819,33 @@ def api_regenerate_instrument(ncd_id):
                 instruments = _load_registry()
                 for i, inst in enumerate(instruments):
                     if inst.get("ncd_id") == ncd_id:
-                        instruments[i]["zip_filename"] = new_manifest.get("zip_filename")
-                        instruments[i]["pack_created_at"] = new_manifest.get("pack_created_at")
+                        instruments[i]["zip_filename"] = new_manifest.get(
+                            "zip_filename"
+                        )
+                        instruments[i]["pack_created_at"] = new_manifest.get(
+                            "pack_created_at"
+                        )
                         instruments[i]["documents"] = new_manifest.get("documents", [])
                         break
                 _save_registry(instruments)
             _publish_event("INSTRUMENT_REGENERATED", {"ncd_id": ncd_id})
-            return jsonify({"success": True, "zip_filename": new_manifest.get("zip_filename"), "ncd_id": ncd_id})
+            return jsonify(
+                {
+                    "success": True,
+                    "zip_filename": new_manifest.get("zip_filename"),
+                    "ncd_id": ncd_id,
+                }
+            )
         else:
-            return jsonify({"success": False, "error": result.get("error", "Generation failed")}), 500
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": result.get("error", "Generation failed"),
+                    }
+                ),
+                500,
+            )
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
@@ -2790,6 +2854,7 @@ def api_regenerate_instrument(ncd_id):
 def api_upload_cis():
     try:
         from werkzeug.utils import secure_filename
+
         if "file" not in request.files:
             return jsonify({"success": False, "error": "No file provided"}), 400
         f = request.files["file"]
@@ -2995,6 +3060,100 @@ def api_cancel_instrument(ncd_id):
         },
     )
     return jsonify({"success": True})
+
+
+@app.route("/api/instruments/<path:ncd_id>/regenerate", methods=["POST"])
+def api_regenerate_pack(ncd_id):
+    """Regenerate the document pack for an existing instrument using current code."""
+    with _registry_lock:
+        instruments = _load_registry()
+        inst = None
+        for i in instruments:
+            if i.get("ncd_id") == ncd_id:
+                inst = i
+                break
+        if not inst:
+            return jsonify({"success": False, "error": "Instrument not found"}), 404
+
+    # Build params from stored manifest fields, preserving all identifiers
+    params = {
+        "ncd_id": inst.get("ncd_id"),
+        "isin": inst.get("isin"),
+        "cusip": inst.get("cusip"),
+        "uetr": inst.get("uetr"),
+        "kore_id_ref": inst.get("kore_id_ref"),
+        "instrument_kore_id": inst.get("instrument_kore_id"),
+        "escrow_id": inst.get("escrow_id"),
+        "issue_date": inst.get("issue_date"),
+        "maturity_date": inst.get("maturity_date"),
+        "bank_name": inst.get("bank_name", ""),
+        "swift_code": inst.get("swift_code", ""),
+        "bank_address": inst.get("bank_address", ""),
+        "bank_jurisdiction": inst.get("bank_jurisdiction", ""),
+        "amount": inst.get("amount", "0"),
+        "currency": inst.get("currency", "USD"),
+        "period_years": inst.get("period_years", 1),
+        "coupon_rate": inst.get("coupon_rate", "0"),
+        "callable": inst.get("callable", False),
+        "puttable": inst.get("puttable", False),
+        "long_form": inst.get("long_form", True),
+        "include_isin": inst.get("globally_searchable", True),
+        "include_clearstream": inst.get("include_clearstream", False),
+        "include_euroclear": inst.get("include_euroclear", False),
+        "include_binance": inst.get("include_binance", False),
+        "include_bloomberg": inst.get("include_bloomberg", False),
+        "include_pacs": inst.get("include_pacs", True),
+        "include_mt103": inst.get("include_mt103", True),
+        "instrument_type": inst.get("instrument_type", "NCD"),
+        "delivery_method": inst.get("delivery_method", "SWIFT"),
+        "beneficiary_name": inst.get("beneficiary_name", ""),
+        "beneficiary_account_name": inst.get("beneficiary_account_name", ""),
+        "beneficiary_account_number": inst.get("beneficiary_account_number", ""),
+        "beneficiary_account_type": inst.get("beneficiary_account_type", ""),
+        "binance_account_id": inst.get("binance_account_id", ""),
+        "binance_email": inst.get("binance_email", ""),
+        "okx_account_id": inst.get("okx_account_id", ""),
+        "register_okx": inst.get("register_okx", False),
+        "tokenise_beneficiary": inst.get("tokenise_beneficiary", False),
+        "settle_standard_bank": inst.get("settle_standard_bank", False),
+        "bond_token_wallet": inst.get("bond_token_wallet", ""),
+        "immediate_put": inst.get("immediate_put", False),
+        "transmit_intrabank": inst.get("transmit_intrabank", False),
+        "retain_isin": inst.get("retain_isin", False),
+        "change_isin": inst.get("change_isin", False),
+    }
+    try:
+        result = generate_ncd_pack(params)
+        if result.get("success"):
+            new_manifest = result.get("manifest", {})
+            with _registry_lock:
+                instruments = _load_registry()
+                for i in instruments:
+                    if i.get("ncd_id") == ncd_id:
+                        # Preserve status/cancel fields, update everything else
+                        preserved = {
+                            k: i[k]
+                            for k in (
+                                "status",
+                                "cancel_reason",
+                                "cancelled_at",
+                                "previous_isin",
+                                "deposit_status",
+                                "transmission_status",
+                            )
+                            if k in i
+                        }
+                        i.update(new_manifest)
+                        i.update(preserved)
+                        i["zip_filename"] = result.get("zip_filename", "")
+                        break
+                _save_registry(instruments)
+            return jsonify(
+                {"success": True, "zip_filename": result.get("zip_filename", "")}
+            )
+        return jsonify(result), 500
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
 
 
 @app.route("/registry/<path:ncd_id>")

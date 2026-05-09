@@ -20,12 +20,10 @@
     <Compile Remove="Controllers/CardIssuance/VirtualCardController.cs" />
     <!-- VisaDirectCardFunding: KoreCardGateway namespace does not exist in any compiled assembly -->
     <Compile Remove="Controllers/VisaDirectCardFundingController.cs" />
-    <!-- KoreDoctor: IKoreDoctorService excluded from Common.Fabric (circular dep) -->
-    <Compile Remove="Controllers/KoreDoctorController.cs" />
+    <!-- KoreDoctor: IKoreDoctorService now available via standalone interface file -->
     <!-- KRPTCleanup: IKRPTCleanupService not in any compiled assembly -->
     <Compile Remove="Controllers/KRPTCleanupController.cs" />
-    <!-- PasaBridge: IPasaBridgeService excluded from Common.Fabric (circular dep) -->
-    <Compile Remove="Controllers/PasaBridgeController.cs" />
+    <!-- PasaBridge: IPasaBridgeService now available via standalone interface file -->
     <!-- SettlementAuthority: Fabric.Data.Services.SettlementAuthority excluded from Fabric.Data (circular dep) -->
     <Compile Remove="Controllers/SettlementAuthorityController.cs" />
     <!-- TreasuryBypass: ITreasuryBypassService excluded from Common.Fabric (circular dep) -->

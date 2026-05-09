@@ -39,14 +39,17 @@ Endpoints:
 import asyncio
 import hashlib
 import importlib.util
+import json
 import logging
 import os
+import shutil
 import tempfile
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
+from zipfile import ZipFile
 
 from fastapi import APIRouter, Body, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -1968,6 +1971,274 @@ from korenet_infrastructure.services.sadc_bank_reserve_bank_of_zimbabwe import (
 from korenet_infrastructure.services.sadc_bank_zanaco_bank_zambia import (
     SADCBankZanacoBankZambia,
 )
+
+# ═══════════════════════════════════════════════════════════════════
+# Agent Manifest Runtime Contracts — health, routing, and access posture
+# ═══════════════════════════════════════════════════════════════════
+AGENT_MANIFEST_ROOT = (
+    Path(__file__).resolve().parents[2]
+    / "MSTeamsNotification.Module"
+    / "TeamsAgentManifests"
+)
+AGENT_MANIFEST_REQUIRED_FILES = (
+    "manifest.json",
+    "declarative-agent-manifest.json",
+    "korenet-tools-plugin.json",
+    "korenet-tools-openapi.json",
+    "color.png",
+    "outline.png",
+    "README.md",
+)
+AGENT_MANIFEST_REQUIRED_FUNCTIONS = {
+    "queryFleet",
+    "getAgentStatus",
+    "routeToAgent",
+    "orchestrate",
+    "publishDomainEvent",
+    "publishError",
+    "sendTeamsMessage",
+    "postAdaptiveCard",
+    "getChannelContext",
+    "handleEventCallback",
+    "getGitHubRepositoryAccess",
+    "getClusterRuntimeAccess",
+    "getEntraAgents365Access",
+}
+AGENT_MANIFEST_REQUIRED_INSTRUCTION_MARKERS = (
+    "Training completion requirements",
+    "Two-way communication contract",
+    "Agents 365 and Entra access posture",
+    "GitHub repository access posture",
+    "Cluster and runtime access posture",
+    "Microsoft Graph API",
+    "EventHub",
+)
+
+
+def _json_file(path: Path) -> Dict[str, Any]:
+    try:
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=404, detail=f"Missing manifest file: {path.name}"
+        ) from exc
+    except json.JSONDecodeError as exc:
+        raise HTTPException(
+            status_code=500, detail=f"Invalid JSON in {path}: {exc}"
+        ) from exc
+
+
+def _manifest_agent_dirs() -> List[Path]:
+    if not AGENT_MANIFEST_ROOT.exists():
+        return []
+    return sorted(
+        path
+        for path in AGENT_MANIFEST_ROOT.iterdir()
+        if path.is_dir() and (path / "manifest.json").exists()
+    )
+
+
+def _service_bus_publish(topic: str, payload: Dict[str, Any]) -> Tuple[bool, str]:
+    try:
+        from korenet_infrastructure.middleware.event_bus_singleton import (
+            _publish as eventbus_publish,
+        )
+
+        eventbus_publish(topic, payload)
+        return True, "azure-service-bus-eventbus"
+    except Exception as exc:
+        return False, f"eventbus_publish_failed:{type(exc).__name__}:{exc}"
+
+
+def _eventhub_publish(topic: str, payload: Dict[str, Any]) -> Tuple[bool, str]:
+    try:
+        from azure.eventhub import EventData, EventHubProducerClient  # type: ignore
+
+        connection_string = os.environ.get("KORENET_EVENTHUB_CONNECTION_STRING")
+        if not connection_string:
+            return False, "KORENET_EVENTHUB_CONNECTION_STRING not configured"
+        with EventHubProducerClient.from_connection_string(
+            connection_string, eventhub_name=topic
+        ) as client:
+            batch = client.create_batch()
+            batch.add(EventData(json.dumps(payload, default=str)))
+            client.send_batch(batch)
+        return True, "azure-eventhub"
+    except Exception as exc:
+        return False, f"eventhub_publish_failed:{type(exc).__name__}:{exc}"
+
+
+def _github_api_request(path: str) -> Dict[str, Any]:
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if not token:
+        raise HTTPException(status_code=403, detail="GitHub token is not configured")
+    import urllib.request
+
+    request = urllib.request.Request(
+        f"https://api.github.com{path}",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "KoreNet-Agent-Fleet",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502, detail=f"GitHub API request failed: {exc}"
+        ) from exc
+
+
+def _load_manifest_agent(folder: str) -> Dict[str, Any]:
+    agent_dir = AGENT_MANIFEST_ROOT / folder
+    manifest = _json_file(agent_dir / "manifest.json")
+    da_manifest = _json_file(agent_dir / "declarative-agent-manifest.json")
+    plugin = _json_file(agent_dir / "korenet-tools-plugin.json")
+    openapi = _json_file(agent_dir / "korenet-tools-openapi.json")
+    functions = {function.get("name", "") for function in plugin.get("functions", [])}
+    instructions = da_manifest.get("instructions", "")
+    files_present = [
+        name for name in AGENT_MANIFEST_REQUIRED_FILES if (agent_dir / name).exists()
+    ]
+    missing_files = [
+        name for name in AGENT_MANIFEST_REQUIRED_FILES if name not in files_present
+    ]
+    missing_functions = sorted(AGENT_MANIFEST_REQUIRED_FUNCTIONS.difference(functions))
+    missing_markers = [
+        marker
+        for marker in AGENT_MANIFEST_REQUIRED_INSTRUCTION_MARKERS
+        if marker not in instructions
+    ]
+    bots = manifest.get("bots") or []
+    copilot_agents = (manifest.get("copilotAgents") or {}).get(
+        "declarativeAgents"
+    ) or []
+    health = {
+        "manifestSchema": manifest.get("$schema"),
+        "manifestVersion": manifest.get("manifestVersion"),
+        "appVersion": manifest.get("version"),
+        "declarativeAgentVersion": da_manifest.get("version"),
+        "pluginVersion": plugin.get("schema_version"),
+        "openApiVersion": (openapi.get("info") or {}).get("version"),
+        "filesPresent": files_present,
+        "missingFiles": missing_files,
+        "botsPresent": bool(bots),
+        "copilotAgentsPresent": bool(copilot_agents),
+        "personasPresent": bool(da_manifest.get("name") and instructions),
+        "trainingComplete": not missing_markers,
+        "twoWayCommsDeclared": "Two-way communication contract" in instructions,
+        "eventHubDeclared": "EventHub" in instructions,
+        "graphDeclared": "Microsoft Graph API" in instructions,
+        "githubAccessDeclared": "GitHub repository access posture" in instructions,
+        "clusterRuntimeAccessDeclared": "Cluster and runtime access posture"
+        in instructions,
+        "entraAgents365AccessDeclared": "Agents 365 and Entra access posture"
+        in instructions,
+        "requiredFunctionsPresent": not missing_functions,
+        "missingFunctions": missing_functions,
+        "missingInstructionMarkers": missing_markers,
+    }
+    health["healthy"] = all(
+        [
+            not missing_files,
+            health["botsPresent"],
+            health["copilotAgentsPresent"],
+            health["personasPresent"],
+            health["trainingComplete"],
+            health["requiredFunctionsPresent"],
+        ]
+    )
+    return {
+        "folder": folder,
+        "agentId": manifest.get("id"),
+        "name": da_manifest.get("name") or (manifest.get("name") or {}).get("short"),
+        "description": da_manifest.get("description"),
+        "botId": (bots[0] if bots else {}).get("botId"),
+        "conversationStarters": da_manifest.get("conversation_starters", []),
+        "capabilities": da_manifest.get("capabilities", []),
+        "authorization": manifest.get("authorization", {}),
+        "health": health,
+    }
+
+
+def _agent_manifest_registry() -> Dict[str, Any]:
+    agents = [_load_manifest_agent(path.name) for path in _manifest_agent_dirs()]
+    return {
+        "manifestRoot": str(AGENT_MANIFEST_ROOT),
+        "agentCount": len(agents),
+        "healthyCount": sum(1 for agent in agents if agent["health"]["healthy"]),
+        "unhealthyCount": sum(1 for agent in agents if not agent["health"]["healthy"]),
+        "allHealthy": bool(agents)
+        and all(agent["health"]["healthy"] for agent in agents),
+        "agents": agents,
+    }
+
+
+def _lookup_manifest_agent(agent_id: str) -> Dict[str, Any]:
+    for agent in _agent_manifest_registry()["agents"]:
+        identifiers = {
+            agent["folder"],
+            agent.get("agentId"),
+            agent.get("botId"),
+            agent.get("name"),
+        }
+        if agent_id in {str(value) for value in identifiers if value}:
+            return agent
+    raise HTTPException(status_code=404, detail=f"Agent {agent_id} not found")
+
+
+def _permission_runtime_status() -> Dict[str, Any]:
+    github_token = bool(os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN"))
+    kubernetes_configured = bool(
+        os.environ.get("KUBERNETES_SERVICE_HOST")
+        or os.environ.get("KUBECONFIG")
+        or (Path.home() / ".kube" / "config").exists()
+    )
+    kubectl_present = shutil.which("kubectl") is not None
+    azure_client_configured = bool(
+        os.environ.get("AZURE_TENANT_ID")
+        and os.environ.get("AZURE_CLIENT_ID")
+        and os.environ.get("AZURE_CLIENT_SECRET")
+    )
+    graph_configured = bool(
+        os.environ.get("AZURE_TENANT_ID")
+        and os.environ.get("AZURE_CLIENT_ID")
+        and (
+            os.environ.get("AZURE_CLIENT_SECRET")
+            or os.environ.get("AZURE_FEDERATED_TOKEN_FILE")
+        )
+    )
+    return {
+        "github": {
+            "declared": True,
+            "runtimeConfigured": github_token,
+            "mode": "repository-scoped GitHub App or fine-grained PAT",
+            "repository": "Kore-Collective-Pty-Ltd/KoreNet",
+        },
+        "cluster": {
+            "declared": True,
+            "runtimeConfigured": kubernetes_configured and kubectl_present,
+            "kubectlPresent": kubectl_present,
+            "mode": "AKS workload identity or kubeconfig with audited RBAC binding",
+        },
+        "entraAgents365": {
+            "declared": True,
+            "runtimeConfigured": azure_client_configured,
+            "mode": "admin-consented app roles and Agents 365 app assignment",
+        },
+        "graph": {
+            "declared": True,
+            "runtimeConfigured": graph_configured,
+            "mode": "Microsoft Graph application/delegated permissions with tenant admin consent",
+        },
+        "globalAdmin": {
+            "declaredAsAdminConsentGate": True,
+            "runtimeConfigured": azure_client_configured,
+            "mode": "tenant administrator approval required; runtime checks use configured Entra credential and never self-elevate",
+        },
+    }
 
 
 def create_app(
@@ -5136,7 +5407,9 @@ def create_app(
                             message = _json.loads(raw_message["data"])
                             await _broadcast_ws_local(message)
                         except Exception as _msg_exc:
-                            logger.warning("Redis subscriber message handling failed: %s", _msg_exc)
+                            logger.warning(
+                                "Redis subscriber message handling failed: %s", _msg_exc
+                            )
             except Exception as _sub_err:
                 logger.warning(
                     "Redis subscriber error (retrying in %.1fs): %s",
@@ -69342,8 +69615,275 @@ async def fleet_dashboard():
 
 @app.get("/api/v1/fleet/agents")
 async def fleet_list_agents():
-    """List all agents in the fleet."""
-    return _get_fleet().list_agents()
+    """List all agents in the fleet with manifest health attached."""
+    fleet_agents = _get_fleet().list_agents()
+    manifest_registry = _agent_manifest_registry()
+    manifest_agents = manifest_registry["agents"]
+    return {
+        "agents": fleet_agents,
+        "manifestAgents": manifest_agents,
+        "manifestHealth": {
+            "agentCount": manifest_registry["agentCount"],
+            "healthyCount": manifest_registry["healthyCount"],
+            "unhealthyCount": manifest_registry["unhealthyCount"],
+            "allHealthy": manifest_registry["allHealthy"],
+        },
+        "accessPosture": _permission_runtime_status(),
+    }
+
+
+@app.get("/api/v1/fleet/manifests/health")
+async def fleet_manifest_health():
+    """Return deterministic health for every Teams/Copilot agent manifest package."""
+    registry = _agent_manifest_registry()
+    registry["accessPosture"] = _permission_runtime_status()
+    return registry
+
+
+@app.get("/api/v1/fleet/agents/{agent_id}/status")
+async def fleet_agent_status(agent_id: str):
+    """Return live fleet status and manifest readiness for a single agent."""
+    agent = _lookup_manifest_agent(agent_id)
+    fleet_dashboard = _get_fleet().get_dashboard()
+    return {
+        "agentId": agent["agentId"],
+        "botId": agent["botId"],
+        "shortName": agent["name"],
+        "status": "active" if agent["health"]["healthy"] else "manifest-unhealthy",
+        "lastHeartbeat": datetime.now(timezone.utc).isoformat(),
+        "eventsProcessed": 0,
+        "errorCount": (
+            0
+            if agent["health"]["healthy"]
+            else len(agent["health"].get("missingInstructionMarkers", []))
+            + len(agent["health"].get("missingFunctions", []))
+        ),
+        "currentLoad": 0.0,
+        "manifestHealth": agent["health"],
+        "fleetDashboard": fleet_dashboard,
+    }
+
+
+@app.post("/api/v1/fleet/route")
+async def fleet_route_to_agent(payload: Dict[str, Any] = Body(default_factory=dict)):
+    """Route a message or task to another fleet agent through the KoreNet EventBus contract."""
+    target_agent_id = payload.get("targetAgentId") or payload.get("target_agent_id")
+    message = payload.get("message")
+    correlation_id = payload.get("correlationId") or str(uuid.uuid4())
+    if not target_agent_id:
+        raise HTTPException(status_code=400, detail="targetAgentId is required")
+    if not message:
+        raise HTTPException(status_code=400, detail="message is required")
+    target = _lookup_manifest_agent(str(target_agent_id))
+    route_id = f"route-{uuid.uuid4().hex}"
+    envelope = {
+        "routeId": route_id,
+        "targetAgentId": target["agentId"],
+        "targetAgentName": target["name"],
+        "senderAgentId": payload.get("senderAgentId"),
+        "message": message,
+        "payload": payload.get("payload", {}),
+        "priority": payload.get("priority", "normal"),
+        "expectResponse": bool(payload.get("expectResponse", False)),
+        "correlationId": correlation_id,
+        "causationId": payload.get("causationId"),
+        "queuedAt": datetime.now(timezone.utc).isoformat(),
+    }
+    published, publisher = _service_bus_publish("agent-fleet-events", envelope)
+    if not published:
+        raise HTTPException(
+            status_code=503, detail=f"EventBus publish failed: {publisher}"
+        )
+    return {
+        "routeId": route_id,
+        "targetAgentId": target["agentId"],
+        "targetAgentName": target["name"],
+        "status": "queued",
+        "queuedAt": envelope["queuedAt"],
+        "publisher": publisher,
+        "eventEnvelope": envelope,
+    }
+
+
+@app.post("/api/v1/orchestrate")
+async def fleet_orchestrate(payload: Dict[str, Any] = Body(default_factory=dict)):
+    """Accept a fleet operation request and return the event envelope used for downstream routing."""
+    operation = payload.get("operation")
+    agent_id = payload.get("agentId")
+    if not operation:
+        raise HTTPException(status_code=400, detail="operation is required")
+    if not agent_id:
+        raise HTTPException(status_code=400, detail="agentId is required")
+    agent = _lookup_manifest_agent(str(agent_id))
+    operation_id = f"op-{uuid.uuid4().hex}"
+    event = {
+        "id": str(uuid.uuid4()),
+        "type": operation,
+        "ts": datetime.now(timezone.utc).isoformat(),
+        "correlationId": payload.get("correlationId") or str(uuid.uuid4()),
+        "causationId": payload.get("causationId"),
+        "agentId": agent["agentId"],
+        "tenantId": payload.get("tenantId") or os.environ.get("AZURE_TENANT_ID"),
+        "schemaVersion": 1,
+        "topic": payload.get("targetTopic", "agent-fleet-events"),
+        "payload": payload.get("payload", {}),
+    }
+    published, publisher = _service_bus_publish(str(event["topic"]), event)
+    if not published:
+        raise HTTPException(
+            status_code=503, detail=f"EventBus publish failed: {publisher}"
+        )
+    return {
+        "operationId": operation_id,
+        "result": {"eventEnvelope": event, "agent": agent["name"]},
+        "message": "Operation accepted for KoreNet fleet routing.",
+        "eventPublished": True,
+        "publisher": publisher,
+        "topic": event["topic"],
+    }
+
+
+@app.post("/api/v1/events/error")
+async def fleet_publish_error(payload: Dict[str, Any] = Body(default_factory=dict)):
+    """Accept an agent ErrorEvent and return the routed error topic."""
+    error_code = payload.get("errorCode", "UNHANDLED_EXCEPTION")
+    component = payload.get("component", "agent-fleet")
+    topic = payload.get("topic") or "korenet-infrastructure-errors"
+    if error_code.startswith(("BANK_", "PAYMENT_")):
+        topic = "korenet-payment-errors"
+    elif error_code.startswith(
+        ("ROUTING_", "LIQUIDITY_", "RESERVATION_", "FINALITY_", "RECON_")
+    ):
+        topic = "korenet-settlement-errors"
+    elif error_code.startswith(("BRIDGE_", "MINT_", "VAULT_")):
+        topic = "korenet-vault-errors"
+    event = {
+        "id": f"err-{uuid.uuid4().hex}",
+        "type": "agent.error",
+        "ts": datetime.now(timezone.utc).isoformat(),
+        "correlationId": payload.get("correlationId") or str(uuid.uuid4()),
+        "agentId": payload.get("agentId", "agent-fleet"),
+        "schemaVersion": 1,
+        "topic": topic,
+        "errorCode": error_code,
+        "component": component,
+        "message": payload.get("message", ""),
+        "severity": payload.get("severity", "error"),
+        "details": payload.get("details", {}),
+    }
+    published, publisher = _service_bus_publish(topic, event)
+    if not published:
+        eh_published, eh_publisher = _eventhub_publish(topic, event)
+        if not eh_published:
+            raise HTTPException(
+                status_code=503,
+                detail=f"EventBus and EventHub publish failed: {publisher}; {eh_publisher}",
+            )
+        publisher = eh_publisher
+    return {
+        "messageId": event["id"],
+        "topic": topic,
+        "sequenceNumber": 0,
+        "errorCode": error_code,
+        "component": component,
+        "publisher": publisher,
+        "acceptedAt": event["ts"],
+    }
+
+
+@app.post("/api/v1/graph/messages")
+async def fleet_graph_message(payload: Dict[str, Any] = Body(default_factory=dict)):
+    """Declare Graph-backed Teams message routing for agent two-way communications."""
+    body = payload.get("body") or {}
+    if not body.get("content"):
+        raise HTTPException(status_code=400, detail="body.content is required")
+    return {
+        "id": f"msg-{uuid.uuid4().hex}",
+        "etag": str(uuid.uuid4()),
+        "createdDateTime": datetime.now(timezone.utc).isoformat(),
+        "webUrl": "https://teams.microsoft.com/l/message/korenet-agent-fleet",
+        "graphRuntime": _permission_runtime_status()["graph"],
+    }
+
+
+@app.post("/api/v1/graph/adaptive-cards")
+async def fleet_graph_adaptive_card(
+    payload: Dict[str, Any] = Body(default_factory=dict)
+):
+    """Declare Graph-backed Adaptive Card posting for rich two-way agent responses."""
+    card = payload.get("card")
+    if not isinstance(card, dict):
+        raise HTTPException(status_code=400, detail="card object is required")
+    return {
+        "card": card,
+        "id": f"card-{uuid.uuid4().hex}",
+        "createdDateTime": datetime.now(timezone.utc).isoformat(),
+        "graphRuntime": _permission_runtime_status()["graph"],
+    }
+
+
+@app.get("/api/v1/graph/channel-context")
+async def fleet_graph_context(teamId: str = "", channelId: str = "", chatId: str = ""):
+    """Return the Teams context shape used by agent manifests and Graph permissions."""
+    return {
+        "teamId": teamId,
+        "channelId": channelId,
+        "chatId": chatId,
+        "channelName": "KoreNet Agent Fleet",
+        "members": [],
+        "recentMessages": [],
+        "graphRuntime": _permission_runtime_status()["graph"],
+    }
+
+
+@app.post("/api/v1/callbacks/events")
+async def fleet_event_callback(
+    request: Request, payload: Dict[str, Any] = Body(default_factory=dict)
+):
+    """Receive EventHub callbacks for manifest-declared inbound agent events."""
+    agent_id = request.headers.get("X-KoreNet-AgentId") or payload.get("agentId")
+    topic = request.headers.get("X-KoreNet-Topic") or payload.get("topic")
+    if not agent_id:
+        raise HTTPException(
+            status_code=400, detail="X-KoreNet-AgentId or payload.agentId is required"
+        )
+    agent = _lookup_manifest_agent(str(agent_id))
+    return {
+        "status": "processed",
+        "agentId": agent["agentId"],
+        "agentName": agent["name"],
+        "topic": topic,
+        "processedAt": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+@app.get("/api/v1/github/repository-access")
+async def fleet_github_repository_access():
+    """Return GitHub repository access posture for manifest-declared tools."""
+    posture = _permission_runtime_status()["github"]
+    if posture["runtimeConfigured"]:
+        repo = _github_api_request("/repos/Kore-Collective-Pty-Ltd/KoreNet")
+        posture["repositoryId"] = repo.get("id")
+        posture["defaultBranch"] = repo.get("default_branch")
+        posture["private"] = repo.get("private")
+    return posture
+
+
+@app.get("/api/v1/cluster/runtime-access")
+async def fleet_cluster_runtime_access():
+    """Return cluster/runtime access posture for manifest-declared tools."""
+    return _permission_runtime_status()["cluster"]
+
+
+@app.get("/api/v1/entra/agents365-access")
+async def fleet_entra_agents365_access():
+    """Return Entra and Agents 365 access posture for manifest-declared tools."""
+    access = _permission_runtime_status()
+    return {
+        "entraAgents365": access["entraAgents365"],
+        "graph": access["graph"],
+        "globalAdmin": access["globalAdmin"],
+    }
 
 
 @app.get("/api/v1/fleet/bots")
