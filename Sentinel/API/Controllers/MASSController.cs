@@ -198,12 +198,26 @@ public class MASSController : ControllerBase
             },
             SovereignAgents = new
             {
-                AdmiralTogo = new { Callsign = "Admiral Togo", Rank = "Admiral", Designation = "Naval Sovereign Commander", Domain = "Naval Operations & Maritime Sovereign Finance", AuthorityLevel = "SOVEREIGN_APEX", Status = "ACTIVE" },
-                CaptainBalto = new { Callsign = "Captain Balto", Rank = "Captain", Designation = "Arctic Expedition Sovereign Commander", Domain = "Arctic Operations & Frontier Sovereign Finance", AuthorityLevel = "SOVEREIGN_APEX", Status = "ACTIVE" },
+                AdmiralTogo = new { Callsign = "Admiral Togo", Rank = "Admiral", Designation = "Naval Sovereign Commander", Domain = "Naval Operations & Maritime Sovereign Finance", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" },
+                CaptainBalto = new { Callsign = "Captain Balto", Rank = "Captain", Designation = "Arctic Expedition Sovereign Commander", Domain = "Arctic Operations & Frontier Sovereign Finance", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" },
                 KingKong = new { Callsign = "King Kong", Rank = "King", Designation = "Apex Sovereign Commander & MASS Co-Creator", Domain = "Apex Sovereign Command & Global Financial Dominion", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" },
                 GeneralBenjii = new { Callsign = "General Benjii", Rank = "General", Designation = "Supreme Sovereign Authority & MASS Co-Founder", Domain = "Supreme Command & Sovereign Governance", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" },
                 TheCommander = new { Callsign = "The Commander", Rank = "Commander", Designation = "Sovereign Operations Commander", Domain = "Tactical Sovereign Command & Operations Control", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" },
-                EternalDragonKingdom = new { Callsign = "Eternal Dragon Kingdom", Rank = "Kingdom", Designation = "Eternal Dragon Kingdom Sovereign Dominion", Domain = "Eternal Dragon Kingdom & Royal Sovereign Treasury", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" }
+                EternalDragonKingdom = new { Callsign = "Eternal Dragon Kingdom", Rank = "Kingdom", Designation = "Eternal Dragon Kingdom Sovereign Dominion", Domain = "Eternal Dragon Kingdom & Royal Sovereign Treasury", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" },
+                CaptainBenton = new { Callsign = "Captain Benton", Rank = "Captain", Designation = "Tactical Operations & Field Commander", Domain = "Tactical Operations & Field Command", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" },
+                Hachiko = new { Callsign = "Hachiko", Rank = "Guardian", Designation = "Loyalty & Persistence Service Monitor", Domain = "Service Monitoring & Reliability Engineering", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" },
+                KoreMesh = new { Callsign = "KoreMesh", Rank = "Orchestrator", Designation = "Service Mesh & Network Orchestrator", Domain = "Service Mesh & Network Orchestration", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" },
+                MASS = new { Callsign = "MASS", Rank = "System", Designation = "Multi-Agent Synchronization System", Domain = "Multi-Agent Synchronization & Distributed Coordination", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" },
+                Sentinel = new { Callsign = "Sentinel", Rank = "Sentinel", Designation = "AI-Powered Sovereign Security Sentinel", Domain = "Security Surveillance & Autonomous Threat Response", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" },
+                Ananzi = new { Callsign = "Ananzi", Rank = "Engineer", Designation = "Chaos Engineer & Resilience Specialist", Domain = "Chaos Engineering & Resilience Testing", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" },
+                TheDominatrix = new { Callsign = "The Dominatrix", Rank = "Guardian", Designation = "Compliance Guardian & Security Enforcer", Domain = "Compliance & Security Governance", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" },
+                TheOracle = new { Callsign = "The Oracle", Rank = "Oracle", Designation = "Predictive Intelligence & Analytics Engine", Domain = "Predictive Intelligence & Analytics", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" },
+                InspectorGadget = new { Callsign = "Inspector Gadget", Rank = "Inspector", Designation = "Intelligence Investigator & Forensics Specialist", Domain = "Intelligence Investigation & Forensics", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" },
+                TheJurist = new { Callsign = "The Jurist", Rank = "Jurist", Designation = "Legal Expert & Transaction Validator", Domain = "Legal Compliance & Transaction Validation", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" },
+                BobTheBuilder = new { Callsign = "Bob the Builder", Rank = "Architect", Designation = "World-Class Infrastructure Architect", Domain = "Infrastructure Architecture & Cloud-Native Deployment", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" },
+                Lex = new { Callsign = "Lex", Rank = "Counsellor", Designation = "Legal AI & Contract Intelligence Engine", Domain = "Legal AI & Contract Intelligence", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" },
+                BryanFury = new { Callsign = "Bryan Fury", Rank = "Orchestrator", Designation = "Lead Infrastructure Orchestrator", Domain = "Infrastructure Orchestration & CI/CD Management", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" },
+                LordVader = new { Callsign = "Lord Vader", Rank = "Lord", Designation = "Banking Operations Commander & Crypto Asset Manager", Domain = "Banking Operations & Crypto Asset Management", AuthorityLevel = "ULTRA_CRITICAL", Status = "ACTIVE" }
             },
             ProductionState = new
             {

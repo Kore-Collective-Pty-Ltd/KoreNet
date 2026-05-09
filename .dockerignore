@@ -66,6 +66,7 @@
 !KoreCardGateway.Module/**
 !KMA.Module/**
 !KoreChain.Validators/
+!KoreChain.Validators/**
 !M1TokenDeployment.Module/
 !MoneySupply.Module/
 !MoneySupply.Module/**

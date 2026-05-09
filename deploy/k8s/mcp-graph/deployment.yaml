@@ -1,0 +1,104 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-graph
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-graph
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-graph
+  template:
+    metadata:
+      labels:
+        app: mcp-graph
+        app.kubernetes.io/name: mcp-graph
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: mcp-graph-sa
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: mcp-graph
+          image: "${ACR_NAME}.azurecr.io/mcp/graph:${IMAGE_TAG}"
+          imagePullPolicy: Always
+
+          ports:
+            - name: health
+              containerPort: 8080
+              protocol: TCP
+
+          envFrom:
+            - configMapRef:
+                name: mcp-common-config
+
+          env:
+            # Teams team/channel IDs from ConfigMap or override here
+            - name: TEAMS_TEAM_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-graph-config
+                  key: TEAMS_TEAM_ID
+                  optional: false
+            - name: TEAMS_CHANNEL_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-graph-config
+                  key: TEAMS_CHANNEL_ID
+                  optional: false
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+
+      volumes:
+        - name: tmp
+          emptyDir: {}
+
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: mcp-graph
