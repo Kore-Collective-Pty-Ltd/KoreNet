@@ -2052,9 +2052,16 @@ def create_app(
     )
     # Create default admin user if none exists
     if not auth_engine.list_users():
+        _admin_password = os.environ.get("KORENET_ADMIN_PASSWORD")
+        if not _admin_password:
+            raise RuntimeError(
+                "[ADMIN_PASSWORD_MISSING] KORENET_ADMIN_PASSWORD env var not set. "
+                "Cannot create initial admin user with an insecure default password. "
+                "Set KORENET_ADMIN_PASSWORD in the deployment secrets before first boot."
+            )
         auth_engine.create_user(
             username="admin",
-            password=os.environ.get("KORENET_ADMIN_PASSWORD", "korenet-admin"),
+            password=_admin_password,
             email="admin@korenet.cloud",
             role=Role.ADMIN,
         )

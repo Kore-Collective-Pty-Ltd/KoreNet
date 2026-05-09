@@ -1,0 +1,15 @@
+﻿[
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/envFrom",
+    "value": [{"secretRef": {"name": "korenet-secrets"}}]
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/volumeMounts",
+    "value": [
+      {"mountPath": "/app/config/sentinel", "name": "sentinel-config", "readOnly": true},
+      {"mountPath": "/app/config/krpt", "name": "krpt-config", "readOnly": true}
+    ]
+  }
+]

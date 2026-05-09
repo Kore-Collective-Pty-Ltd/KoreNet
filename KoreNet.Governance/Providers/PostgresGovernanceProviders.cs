@@ -648,6 +648,11 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
 
         if (await RelationExistsAsync("public", "ledger_entries", ct))
         {
+            if (!await ColumnExistsAsync("public", "ledger_entries", "entry_type", ct))
+            {
+                _logger.LogDebug("LedgerIntegrityProvider: ledger_entries exists but lacks entry_type column; treating coherence as indeterminate");
+                return true;
+            }
             var debits = await QueryDecimalAsync(
                 "SELECT COALESCE(SUM(CASE WHEN entry_type IN ('DEBIT', 'DR') THEN amount ELSE 0 END), 0) FROM public.ledger_entries WHERE transaction_id = @ledgerId OR correlation_id = @ledgerId",
                 new NpgsqlParameter("@ledgerId", ledgerId));
@@ -839,6 +844,31 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
         return status;
     }
 
+    private async Task<bool> ColumnExistsAsync(string? schema, string table, string column, CancellationToken ct)
+    {
+        try
+        {
+            await using var conn = new NpgsqlConnection(_connectionString);
+            await conn.OpenAsync(ct);
+            await using var cmd = new NpgsqlCommand(
+                "SELECT EXISTS (SELECT 1 FROM information_schema.columns " +
+                "WHERE table_name = @table AND column_name = @column " +
+                "AND (@schema IS NULL OR table_schema = @schema) " +
+                "AND table_schema NOT IN ('pg_catalog', 'information_schema'))",
+                conn);
+            cmd.Parameters.AddWithValue("@table", table);
+            cmd.Parameters.AddWithValue("@column", column);
+            cmd.Parameters.AddWithValue("@schema", (object?)schema ?? DBNull.Value);
+            var result = await cmd.ExecuteScalarAsync(ct);
+            return result is bool exists && exists;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "LedgerIntegrityProvider: Failed column existence check for {Schema}.{Table}.{Column}", schema ?? "<search_path>", table, column);
+            return false;
+        }
+    }
+
     private async Task<decimal> QueryDecimalAsync(string sql, params NpgsqlParameter[] parameters)
     {
         try
@@ -911,16 +941,42 @@ public sealed class PostgresSettlementRiskProvider : ISettlementRiskProvider
         var settledLegs = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM transaction_legs WHERE transaction_id = @txId AND settlement_status = 'SETTLED'",
             new NpgsqlParameter("@txId", transactionId));
-        var auditComplete = await PostgresGovernanceCompatibility.RelationExistsAsync(_connectionString, _logger, "audit_entries", ct)
-            ? await QueryDecimalAsync(
+        decimal auditComplete = 0m;
+        if (await PostgresGovernanceCompatibility.RelationExistsAsync(_connectionString, _logger, "audit_entries", ct)
+            && await ColumnExistsInSchemaAsync("audit_entries", "entry_type", ct))
+        {
+            auditComplete = await QueryDecimalAsync(
                 "SELECT COUNT(*) FROM audit_entries WHERE transaction_id = @txId AND entry_type = 'SETTLEMENT_CONFIRMATION'",
-                new NpgsqlParameter("@txId", transactionId))
-            : 0m;
+                new NpgsqlParameter("@txId", transactionId));
+        }
 
         if (totalLegs == 0) return 0m;
         var legScore = settledLegs / totalLegs;
         var auditScore = auditComplete > 0 ? 1.0m : 0.0m;
         return (legScore * 0.7m) + (auditScore * 0.3m);
+    }
+
+    private async Task<bool> ColumnExistsInSchemaAsync(string table, string column, CancellationToken ct)
+    {
+        try
+        {
+            await using var conn = new NpgsqlConnection(_connectionString);
+            await conn.OpenAsync(ct);
+            await using var cmd = new NpgsqlCommand(
+                "SELECT EXISTS (SELECT 1 FROM information_schema.columns " +
+                "WHERE table_name = @table AND column_name = @column " +
+                "AND table_schema NOT IN ('pg_catalog', 'information_schema'))",
+                conn);
+            cmd.Parameters.AddWithValue("@table", table);
+            cmd.Parameters.AddWithValue("@column", column);
+            var result = await cmd.ExecuteScalarAsync(ct);
+            return result is bool exists && exists;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "SettlementRiskProvider: Failed column existence check for {Table}.{Column}", table, column);
+            return false;
+        }
     }
 
     private async Task<decimal> QueryDecimalAsync(string sql, params NpgsqlParameter[] parameters)

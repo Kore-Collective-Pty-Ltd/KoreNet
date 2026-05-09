@@ -76,7 +76,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/korenet/artifact-writer:7.7.7"
+          image: "korenetsacr.azurecr.io/korenet/artifact-writer:livefix-20260507-fix1"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

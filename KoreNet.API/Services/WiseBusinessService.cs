@@ -223,33 +223,50 @@ namespace KoreNet.API.Services
             {
                 var quotePayload = new
                 {
+                    profile = _profileId,
                     sourceCurrency = sourceCurrency,
                     targetCurrency = "EUR",
-                    sourceAmount = amount,
-                    profile = _profileId
+                    sourceAmount = amount
                 };
 
                 var jsonPayload = JsonSerializer.Serialize(quotePayload);
                 var content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
 
-                var response = await _httpClient.PostAsync($"{_baseUrl}/v2/quotes", content);
+                var response = await _httpClient.PostAsync($"{_baseUrl}/v3/quotes", content);
                 var responseContent = await response.Content.ReadAsStringAsync();
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    return new WiseTransferQuote { Success = false, Error = $"Quote API error: {response.StatusCode}" };
+                    return new WiseTransferQuote { Success = false, Error = $"Quote API error: {response.StatusCode} - {responseContent}" };
                 }
 
                 var quoteResponse = JsonSerializer.Deserialize<JsonElement>(responseContent);
-                var quoteId = quoteResponse.GetProperty("id").GetString();
-                var rate = quoteResponse.GetProperty("rate").GetDecimal();
-                var fee = quoteResponse.GetProperty("fee").GetDecimal();
-                var targetAmount = quoteResponse.GetProperty("targetAmount").GetDecimal();
+                var quoteId = quoteResponse.GetProperty("id").GetString() ?? "";
+
+                // v3 quotes: rate is in paymentOptions[0].price.total, fee in paymentOptions[0].fee.total
+                // Fallback: try root-level "rate" / "targetAmount" if paymentOptions absent
+                decimal rate = 1m, fee = 0m, targetAmount = 0m;
+                if (quoteResponse.TryGetProperty("paymentOptions", out var opts) && opts.GetArrayLength() > 0)
+                {
+                    var opt = opts[0];
+                    if (opt.TryGetProperty("price", out var price) && price.TryGetProperty("total", out var rateEl))
+                        rate = rateEl.GetDecimal();
+                    if (opt.TryGetProperty("fee", out var feeEl) && feeEl.TryGetProperty("total", out var feeTotEl))
+                        fee = feeTotEl.GetDecimal();
+                    if (opt.TryGetProperty("targetAmount", out var tAmtEl))
+                        targetAmount = tAmtEl.GetDecimal();
+                }
+                else
+                {
+                    if (quoteResponse.TryGetProperty("rate", out var rateEl)) rate = rateEl.GetDecimal();
+                    if (quoteResponse.TryGetProperty("fee", out var feeEl)) fee = feeEl.GetDecimal();
+                    if (quoteResponse.TryGetProperty("targetAmount", out var tAmtEl)) targetAmount = tAmtEl.GetDecimal();
+                }
 
                 return new WiseTransferQuote
                 {
                     Success = true,
-                    QuoteId = quoteId!,
+                    QuoteId = quoteId,
                     Rate = rate,
                     Fee = fee,
                     SourceAmount = amount,

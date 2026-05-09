@@ -148,3 +148,15 @@
 **/bin
 **/obj
 !AdminPortal/**
+!korenet_infrastructure/
+!korenet_infrastructure/**
+!GeneralBenjii.CommandCenter.Module/
+!GeneralBenjii.CommandCenter.Module/**
+!GeneralBenjii.Allocation.Module/
+!GeneralBenjii.Allocation.Module/**
+!KoreQuantum.Module/
+!KoreQuantum.Module/**
+!KoreQuantum.Security/
+!KoreQuantum.Security/**
+!QuantumHandshake.Module/
+!QuantumHandshake.Module/**

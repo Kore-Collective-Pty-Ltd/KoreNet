@@ -1,4 +1,4 @@
-ï»¿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -624,7 +624,7 @@ namespace KoreNet.API.Services
 
             _logger.LogInformation("PRODUCTION: Executing REAL vault debit via KoreVault for {Amount} {Currency}", amount, currency);
             
-            var koreVaultEndpoint = _configuration["KoreVault:BaseUrl"] ?? "http://korevault.default.svc.cluster.local:5021";
+            var koreVaultEndpoint = _configuration["KoreVault:BaseUrl"] ?? "http://korevault.korenet.svc.cluster.local:5021";
             var vaultReserveRequest = new
             {
                 operation = "reserve",
@@ -756,8 +756,49 @@ namespace KoreNet.API.Services
             string uetr, 
             CancellationToken ct)
         {
-            // PRODUCTION: Real escrow settlement operation via service
-            
+            // Query the SWIFT GPI tracker or the internal settlement oracle for credit status
+            try
+            {
+                var gpiEndpoint = _configuration["SwiftGPI:StatusEndpoint"]
+                    ?? "http://korenet-swift-gpi.korenet.svc.cluster.local:8080/api/gpi/status";
+
+                using var requestMsg = new HttpRequestMessage(HttpMethod.Get, $"{gpiEndpoint}/{Uri.EscapeDataString(uetr)}");
+                requestMsg.Headers.Add("x-correlation-id", uetr);
+
+                using var response = await _httpClient.SendAsync(requestMsg, ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var body = await response.Content.ReadAsStringAsync(ct);
+                    var doc = System.Text.Json.JsonDocument.Parse(body);
+                    var root = doc.RootElement;
+
+                    var credited = root.TryGetProperty("credited", out var v) && v.GetBoolean();
+                    var bankRef  = root.TryGetProperty("bankReference",  out var br) ? br.GetString() ?? string.Empty : string.Empty;
+                    var amount   = root.TryGetProperty("amount",   out var am) ? am.GetDecimal() : 0m;
+                    var currency = root.TryGetProperty("currency", out var cu) ? cu.GetString() ?? string.Empty : string.Empty;
+                    var bank     = root.TryGetProperty("bankName", out var bn) ? bn.GetString() ?? string.Empty : string.Empty;
+
+                    return new BankCreditConfirmation
+                    {
+                        Uetr = uetr,
+                        CreditConfirmed = credited,
+                        BankReference = bankRef,
+                        ConfirmedAt = credited ? DateTime.UtcNow : default,
+                        Amount = amount,
+                        Currency = currency,
+                        BankName = bank
+                    };
+                }
+
+                _logger.LogDebug("SWIFT GPI status query returned {Status} for UETR {Uetr}",
+                    (int)response.StatusCode, uetr);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                _logger.LogDebug(ex, "SWIFT GPI status query failed for UETR {Uetr} — will retry on next poll", uetr);
+            }
+
             return new BankCreditConfirmation
             {
                 Uetr = uetr,
@@ -773,7 +814,35 @@ namespace KoreNet.API.Services
                 timestamp = DateTime.UtcNow
             });
 
-            // PRODUCTION: Real escrow settlement operation via service
+            // Release the treasury hold via the treasury service API
+            try
+            {
+                var treasuryEndpoint = _configuration["Treasury:ApiEndpoint"]
+                    ?? "http://korenet-treasury.korenet.svc.cluster.local:8080/api/treasury";
+
+                var payload = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    escrowId,
+                    action = "UNRESERVE",
+                    releasedAt = DateTime.UtcNow
+                });
+
+                var content = new StringContent(payload, System.Text.Encoding.UTF8, "application/json");
+                using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                cts.CancelAfter(TimeSpan.FromSeconds(15));
+                var response = await _httpClient.PostAsync($"{treasuryEndpoint}/unreserve", content, cts.Token);
+
+                if (response.IsSuccessStatusCode)
+                    _logger.LogInformation("Treasury funds unreserved for escrow {EscrowId}", escrowId);
+                else
+                    _logger.LogWarning("Treasury unreserve returned {Status} for escrow {EscrowId}",
+                        (int)response.StatusCode, escrowId);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                // Non-fatal: audit trail already logged; treasury reconciliation will catch any orphaned holds
+                _logger.LogWarning(ex, "Treasury unreserve call failed for escrow {EscrowId} \u2014 audit trail recorded", escrowId);
+            }
         }
 
         private async Task<List<string>> SendInitiationNotificationsAsync(

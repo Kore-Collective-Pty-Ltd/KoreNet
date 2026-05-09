@@ -61,65 +61,65 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
     // Service endpoint mappings for real cluster services
     private static readonly Dictionary<string, string> TreasuryServiceEndpoints = new()
     {
-        { "korenet-treasury", "http://korenet-treasury.default.svc.cluster.local" },
-        { "korenet-treasury-module", "http://korenet-treasury-module.default.svc.cluster.local" },
-        { "korenet-korevault-master", "http://korenet-korevault-master.default.svc.cluster.local" },
-        { "korenet-korevault-ledger", "http://korenet-korevault-ledger.default.svc.cluster.local" },
-        { "jpm", "http://jpm.default.svc.cluster.local:8080" },
-        { "kore-jpm-gateway-v2", "http://kore-jpm-gateway-v2.default.svc.cluster.local:8080" }
+        { "korenet-treasury", "http://korenet-treasury.korenet.svc.cluster.local" },
+        { "korenet-treasury-module", "http://korenet-treasury-module.korenet.svc.cluster.local" },
+        { "korenet-korevault-master", "http://korenet-korevault-master.korenet.svc.cluster.local" },
+        { "korenet-korevault-ledger", "http://korenet-korevault-ledger.korenet.svc.cluster.local" },
+        { "jpm", "http://jpm.korenet.svc.cluster.local:8080" },
+        { "kore-jpm-gateway-v2", "http://kore-jpm-gateway-v2.korenet.svc.cluster.local:8080" }
     };
     
     private static readonly Dictionary<string, string> PaymentRailServiceEndpoints = new()
     {
-        { "korenet-payments", "http://korenet-payments.default.svc.cluster.local" },
-        { "korenet-koresettlement", "http://korenet-koresettlement.default.svc.cluster.local" },
-        { "korenet-koreswiftnet", "http://korenet-koreswiftnet.default.svc.cluster.local" },
-        { "koreswiftnet", "http://koreswiftnet.default.svc.cluster.local" },
-        { "korenet-payblockx", "http://korenet-payblockx.default.svc.cluster.local" },
-        { "korenet-paylockx-settlement", "http://korenet-paylockx-settlement.default.svc.cluster.local" },
-        { "korenet-wise", "http://korenet-wise.default.svc.cluster.local" }
+        { "korenet-payments", "http://korenet-payments.korenet.svc.cluster.local" },
+        { "korenet-koresettlement", "http://korenet-koresettlement.korenet.svc.cluster.local" },
+        { "korenet-koreswiftnet", "http://korenet-koreswiftnet.korenet.svc.cluster.local" },
+        { "koreswiftnet", "http://koreswiftnet.korenet.svc.cluster.local" },
+        { "korenet-payblockx", "http://korenet-payblockx.korenet.svc.cluster.local" },
+        { "korenet-paylockx-settlement", "http://korenet-paylockx-settlement.korenet.svc.cluster.local" },
+        { "korenet-wise", "http://korenet-wise.korenet.svc.cluster.local" }
     };
     
     private static readonly Dictionary<string, string> BlockchainServiceEndpoints = new()
     {
-        { "korechain-api", "http://korechain-api.default.svc.cluster.local:8080" },
-        { "korechain-validators", "http://korechain-validators.default.svc.cluster.local" },
-        { "korenet-blockchain-server", "http://korenet-blockchain-server.default.svc.cluster.local" },
-        { "korenet-blockchainmonitor", "http://korenet-blockchainmonitor.default.svc.cluster.local" },
-        { "korenet-crosschain", "http://korenet-crosschain.default.svc.cluster.local" },
-        { "korenet-atomicswap", "http://korenet-atomicswap.default.svc.cluster.local" },
-        { "korenet-bitcoinservice", "http://korenet-bitcoinservice.default.svc.cluster.local" },
-        { "korenet-sovereignbridge", "http://korenet-sovereignbridge.default.svc.cluster.local" }
+        { "korechain-api", "http://korechain-api.korenet.svc.cluster.local:8080" },
+        { "korechain-validators", "http://korechain-validators.korenet.svc.cluster.local" },
+        { "korenet-blockchain-server", "http://korenet-blockchain-server.korenet.svc.cluster.local" },
+        { "korenet-blockchainmonitor", "http://korenet-blockchainmonitor.korenet.svc.cluster.local" },
+        { "korenet-crosschain", "http://korenet-crosschain.korenet.svc.cluster.local" },
+        { "korenet-atomicswap", "http://korenet-atomicswap.korenet.svc.cluster.local" },
+        { "korenet-bitcoinservice", "http://korenet-bitcoinservice.korenet.svc.cluster.local" },
+        { "korenet-sovereignbridge", "http://korenet-sovereignbridge.korenet.svc.cluster.local" }
     };
     
     private static readonly Dictionary<string, string> ComplianceServiceEndpoints = new()
     {
-        { "koreaudit", "http://koreaudit.default.svc.cluster.local:8082" },
-        { "korenet-audit-trail", "http://korenet-audit-trail.default.svc.cluster.local" },
-        { "korenet-certifications", "http://korenet-certifications.default.svc.cluster.local" },
-        { "korenet-certify", "http://korenet-certify.default.svc.cluster.local" },
-        { "korenet-verify", "http://korenet-verify.default.svc.cluster.local" }
+        { "koreaudit", "http://koreaudit.korenet.svc.cluster.local:8082" },
+        { "korenet-audit-trail", "http://korenet-audit-trail.korenet.svc.cluster.local" },
+        { "korenet-certifications", "http://korenet-certifications.korenet.svc.cluster.local" },
+        { "korenet-certify", "http://korenet-certify.korenet.svc.cluster.local" },
+        { "korenet-verify", "http://korenet-verify.korenet.svc.cluster.local" }
     };
     
     private static readonly Dictionary<string, string> AIMLServiceEndpoints = new()
     {
-        { "korenet-azureaifoundry", "http://korenet-azureaifoundry.default.svc.cluster.local:5032" },
-        { "korenet-analytics-engine", "http://korenet-analytics-engine.default.svc.cluster.local" },
-        { "korenet-recommendation-engine", "http://korenet-recommendation-engine.default.svc.cluster.local" },
-        { "korenet-risk-assessment", "http://korenet-risk-assessment.default.svc.cluster.local" },
-        { "korenet-card-fraud-detection", "http://korenet-card-fraud-detection.default.svc.cluster.local" }
+        { "korenet-azureaifoundry", "http://korenet-azureaifoundry.korenet.svc.cluster.local:5032" },
+        { "korenet-analytics-engine", "http://korenet-analytics-engine.korenet.svc.cluster.local" },
+        { "korenet-recommendation-engine", "http://korenet-recommendation-engine.korenet.svc.cluster.local" },
+        { "korenet-risk-assessment", "http://korenet-risk-assessment.korenet.svc.cluster.local" },
+        { "korenet-card-fraud-detection", "http://korenet-card-fraud-detection.korenet.svc.cluster.local" }
     };
     
     private static readonly Dictionary<string, string> SecurityServiceEndpoints = new()
     {
-        { "korenet-security", "http://korenet-security.default.svc.cluster.local" },
-        { "korenet-security-scanner", "http://korenet-security-scanner.default.svc.cluster.local" },
-        { "korenet-sentinel", "http://korenet-sentinel.default.svc.cluster.local" },
-        { "korenet-sentinel-monitor", "http://korenet-sentinel-monitor.default.svc.cluster.local" },
-        { "korenet-sniffsniff", "http://korenet-sniffsniff.default.svc.cluster.local" },
-        { "korenet-watchdog", "http://korenet-watchdog.default.svc.cluster.local" },
-        { "korequantum", "http://korequantum.default.svc.cluster.local" },
-        { "korenet-quantum-handshake", "http://korenet-quantum-handshake.default.svc.cluster.local" }
+        { "korenet-security", "http://korenet-security.korenet.svc.cluster.local" },
+        { "korenet-security-scanner", "http://korenet-security-scanner.korenet.svc.cluster.local" },
+        { "korenet-sentinel", "http://korenet-sentinel.korenet.svc.cluster.local" },
+        { "korenet-sentinel-monitor", "http://korenet-sentinel-monitor.korenet.svc.cluster.local" },
+        { "korenet-sniffsniff", "http://korenet-sniffsniff.korenet.svc.cluster.local" },
+        { "korenet-watchdog", "http://korenet-watchdog.korenet.svc.cluster.local" },
+        { "korequantum", "http://korequantum.korenet.svc.cluster.local" },
+        { "korenet-quantum-handshake", "http://korenet-quantum-handshake.korenet.svc.cluster.local" }
     };
 
     // 20 Apex Treasury Networks - Global Central Banks, Sovereign Wealth Funds, International Financial Institutions
@@ -873,7 +873,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
         try
         {
             using var resp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-api.default.svc.cluster.local/internal/uv/transition",
+                "http://korenet-api.korenet.svc.cluster.local/internal/uv/transition",
                 new { transitionId, entityId, fromState, toState, signature = sig, timestamp = DateTime.UtcNow }, ct);
             transitionSuccess = resp.IsSuccessStatusCode;
             if (!transitionSuccess)
@@ -884,7 +884,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "UV_TRANSITION", payload = new { transitionId, entityId, fromState, toState, success = transitionSuccess }, source = "ApexSovereignOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[ApexSovereignOrchestrator] UV EventHub publish failed"); }
@@ -943,7 +943,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
             try
             {
                 using var resp = await _httpClient.PostAsJsonAsync(
-                    $"http://korenet-korequantum.default.svc.cluster.local/internal/handshake/mpc",
+                    $"http://korenet-korequantum.korenet.svc.cluster.local/internal/handshake/mpc",
                     new { handshakeId, operationId, node, payload, threshold = QUANTUM_THRESHOLD, timestamp = DateTime.UtcNow }, ct);
                 if (resp.IsSuccessStatusCode)
                 {
@@ -968,7 +968,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
         try
         {
             using var qehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "QUANTUM_HANDSHAKE_COMPLETE", payload = new { handshakeId, operationId, acks, thresholdMet }, source = "ApexSovereignOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[ApexSovereignOrchestrator] Quantum EventHub publish failed"); }
@@ -981,7 +981,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
     // Real queries against korenet_persistence
     // ======================================================
 
-    private static readonly string TransactionStoreEndpoint = "http://korenet-api.default.svc.cluster.local";
+    private static readonly string TransactionStoreEndpoint = "http://korenet-api.korenet.svc.cluster.local";
 
     /// <summary>
     /// Query transaction store for UETR with proper status filtering.
@@ -1010,7 +1010,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
             try
             {
                 using var txehResp = await _httpClient.PostAsJsonAsync(
-                    "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                    "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                     new { eventType = "TRANSACTION_STORE_QUERY", payload = new { uetr, found = resp.IsSuccessStatusCode }, source = "ApexSovereignOrchestrator", timestamp = DateTime.UtcNow }, ct);
             }
             catch { /* EventHub publish best-effort */ }
@@ -1089,7 +1089,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
         try
         {
             using var lehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "LICK_ALL_VARIANTS_SIGNED", payload = new { signingId, operationId, variantsSigned = signatures.Count }, source = "ApexSovereignOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }
@@ -1191,7 +1191,7 @@ public class ApexSovereignOrchestrator : IApexSovereignOrchestrator
             try
             {
                 using var ehResp = await _httpClient.PostAsJsonAsync(
-                    "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                    "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                     new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
                         payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                         source = "ApexSovereignOrchestrator", timestamp = DateTime.UtcNow }, ct);

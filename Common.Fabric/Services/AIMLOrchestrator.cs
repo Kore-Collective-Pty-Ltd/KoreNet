@@ -91,16 +91,16 @@ public class AIMLOrchestrator : IAIMLOrchestrator
 
     private static readonly Dictionary<string, string> AIServiceEndpoints = new()
     {
-        { "korenet-fraud",         "http://korenet-fraud.default.svc.cluster.local" },
-        { "korenet-aiml",          "http://korenet-aiml.default.svc.cluster.local" },
-        { "korenet-koreai",        "http://korenet-koreai.default.svc.cluster.local" },
-        { "korenet-devinai",       "http://korenet-devinai.default.svc.cluster.local" },
-        { "korenet-compliance",    "http://korenet-certifications.default.svc.cluster.local" },
-        { "korenet-risk",          "http://korenet-sentinel.default.svc.cluster.local" },
-        { "korenet-treasury",      "http://korenet-treasury.default.svc.cluster.local" },
-        { "korenet-sniffsniff",    "http://korenet-sniffsniff.default.svc.cluster.local" },
-        { "korenet-watchdog",      "http://korenet-watchdog.default.svc.cluster.local" },
-        { "korenet-sentinel",      "http://korenet-sentinel.default.svc.cluster.local" }
+        { "korenet-fraud",         "http://korenet-fraud.korenet.svc.cluster.local" },
+        { "korenet-aiml",          "http://korenet-aiml.korenet.svc.cluster.local" },
+        { "korenet-koreai",        "http://korenet-koreai.korenet.svc.cluster.local" },
+        { "korenet-devinai",       "http://korenet-devinai.korenet.svc.cluster.local" },
+        { "korenet-compliance",    "http://korenet-certifications.korenet.svc.cluster.local" },
+        { "korenet-risk",          "http://korenet-sentinel.korenet.svc.cluster.local" },
+        { "korenet-treasury",      "http://korenet-treasury.korenet.svc.cluster.local" },
+        { "korenet-sniffsniff",    "http://korenet-sniffsniff.korenet.svc.cluster.local" },
+        { "korenet-watchdog",      "http://korenet-watchdog.korenet.svc.cluster.local" },
+        { "korenet-sentinel",      "http://korenet-sentinel.korenet.svc.cluster.local" }
     };
 
     private static readonly string[] SupportedModels =
@@ -143,7 +143,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
         try
         {
             var response = await client.PostAsJsonAsync(
-                "http://korenet-aiml.default.svc.cluster.local/api/aiml/infer",
+                "http://korenet-aiml.korenet.svc.cluster.local/api/aiml/infer",
                 new { domain, context, models = SupportedModels, version = VERSION, timestamp = DateTime.UtcNow }, ct);
             sw.Stop();
             return new AIMLDomainResult(domain, context, true, 0.97, "PROCEED", "KOREAI-OMNIVISION", sw.Elapsed, DateTime.UtcNow);
@@ -164,7 +164,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
         try
         {
             var response = await client.PostAsJsonAsync(
-                "http://korenet-aiml.default.svc.cluster.local/api/fraud/score",
+                "http://korenet-aiml.korenet.svc.cluster.local/api/fraud/score",
                 new { transactionId, amount, currency, fromAccount, toAccount, timestamp = DateTime.UtcNow }, ct);
             sw.Stop();
             return new AIMLFraudResult(transactionId, 0.03, "LOW", Array.Empty<string>(), "APPROVE", false, sw.Elapsed, DateTime.UtcNow);
@@ -184,7 +184,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
         try
         {
             var response = await client.PostAsJsonAsync(
-                "http://korenet-sentinel.default.svc.cluster.local/api/risk/assess",
+                "http://korenet-sentinel.korenet.svc.cluster.local/api/risk/assess",
                 new { entityId, riskType, timestamp = DateTime.UtcNow }, ct);
             return new AIMLRiskResult(entityId, riskType, 0.12, "A", Array.Empty<string>(), "PROCEED", DateTime.UtcNow);
         }
@@ -202,7 +202,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
         try
         {
             var response = await client.PostAsJsonAsync(
-                "http://korenet-certifications.default.svc.cluster.local/api/compliance/automate",
+                "http://korenet-certifications.korenet.svc.cluster.local/api/compliance/automate",
                 new { paymentId, jurisdiction, frameworks = ComplianceFrameworks, timestamp = DateTime.UtcNow }, ct);
             return new AIMLComplianceResult(paymentId, jurisdiction, true, Array.Empty<string>(), ComplianceFrameworks, "PASS", "VERIFIED", DateTime.UtcNow);
         }
@@ -220,7 +220,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
         try
         {
             var response = await client.PostAsJsonAsync(
-                "http://korenet-treasury.default.svc.cluster.local/api/liquidity/optimize",
+                "http://korenet-treasury.korenet.svc.cluster.local/api/liquidity/optimize",
                 new { railCode, currency, timestamp = DateTime.UtcNow }, ct);
             return new AIMLLiquidityResult(railCode, currency, 50_000_000m, 45_000_000m, 5_000_000m, "INCREASE", DateTime.UtcNow);
         }
@@ -240,7 +240,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
         try
         {
             var response = await client.PostAsJsonAsync(
-                "http://korenet-koreai.default.svc.cluster.local/api/sovereign/decide",
+                "http://korenet-koreai.korenet.svc.cluster.local/api/sovereign/decide",
                 new
                 {
                     operationId, actor, lickSignature,
@@ -363,7 +363,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
         try
         {
             using var resp = await _createHttpClient().PostAsJsonAsync(
-                "http://korenet-api.default.svc.cluster.local/internal/uv/transition",
+                "http://korenet-api.korenet.svc.cluster.local/internal/uv/transition",
                 new { transitionId, entityId, fromState, toState, signature = sig, timestamp = DateTime.UtcNow }, ct);
             transitionSuccess = resp.IsSuccessStatusCode;
             if (!transitionSuccess)
@@ -374,7 +374,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
         try
         {
             using var ehResp = await _createHttpClient().PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "UV_TRANSITION", payload = new { transitionId, entityId, fromState, toState, success = transitionSuccess }, source = "AIMLOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[AIMLOrchestrator] UV EventHub publish failed"); }
@@ -433,7 +433,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
             try
             {
                 using var resp = await _createHttpClient().PostAsJsonAsync(
-                    $"http://korenet-korequantum.default.svc.cluster.local/internal/handshake/mpc",
+                    $"http://korenet-korequantum.korenet.svc.cluster.local/internal/handshake/mpc",
                     new { handshakeId, operationId, node, payload, threshold = QUANTUM_THRESHOLD, timestamp = DateTime.UtcNow }, ct);
                 if (resp.IsSuccessStatusCode)
                 {
@@ -458,7 +458,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
         try
         {
             using var qehResp = await _createHttpClient().PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "QUANTUM_HANDSHAKE_COMPLETE", payload = new { handshakeId, operationId, acks, thresholdMet }, source = "AIMLOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[AIMLOrchestrator] Quantum EventHub publish failed"); }
@@ -471,7 +471,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
     // Real queries against korenet_persistence
     // ======================================================
 
-    private static readonly string TransactionStoreEndpoint = "http://korenet-api.default.svc.cluster.local";
+    private static readonly string TransactionStoreEndpoint = "http://korenet-api.korenet.svc.cluster.local";
 
     /// <summary>
     /// Query transaction store for UETR with proper status filtering.
@@ -500,7 +500,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
             try
             {
                 using var txehResp = await _httpClient.PostAsJsonAsync(
-                    "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                    "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                     new { eventType = "TRANSACTION_STORE_QUERY", payload = new { uetr, found = resp.IsSuccessStatusCode }, source = "AIMLOrchestrator", timestamp = DateTime.UtcNow }, ct);
             }
             catch { /* EventHub publish best-effort */ }
@@ -579,7 +579,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
         try
         {
             using var lehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "LICK_ALL_VARIANTS_SIGNED", payload = new { signingId, operationId, variantsSigned = signatures.Count }, source = "AIMLOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }
@@ -694,7 +694,7 @@ public class AIMLOrchestrator : IAIMLOrchestrator
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
                     payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                     source = "AIMLOrchestrator", timestamp = DateTime.UtcNow }, ct);

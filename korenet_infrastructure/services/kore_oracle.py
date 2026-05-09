@@ -5,13 +5,15 @@ Provides exchange rates, fee calculations, and external data lookups.
 """
 
 import logging
+import os
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger("KoreNet.KoreOracle")
 
-# Base exchange rates (illustrative - production uses live feeds)
-_BASE_RATES: Dict[str, float] = {
+# Fallback exchange rates — used only when KORENET_USE_LIVE_RATES != "true".
+# If live rates are required but unavailable, KoreOracle.__init__ raises RuntimeError.
+_FALLBACK_RATES: Dict[str, float] = {
     "USD/ZAR": 18.50,
     "EUR/ZAR": 20.10,
     "GBP/ZAR": 23.40,
@@ -26,6 +28,27 @@ _BASE_RATES: Dict[str, float] = {
     "USDT/USD": 1.0000,
     "USDC/USD": 1.0000,
 }
+
+_USE_LIVE_RATES = os.environ.get("KORENET_USE_LIVE_RATES", "false").strip().lower() == "true"
+_LIVE_RATE_API_URL = os.environ.get("KORENET_EXCHANGE_RATE_API_URL", "").strip()
+
+# Fail-gate: if live rates are mandatory but no API URL is configured, refuse to start.
+if _USE_LIVE_RATES and not _LIVE_RATE_API_URL:
+    raise RuntimeError(
+        "[RATE_FEED_MISCONFIGURED] KORENET_USE_LIVE_RATES=true but "
+        "KORENET_EXCHANGE_RATE_API_URL is not set. "
+        "Either configure the live feed URL or set KORENET_USE_LIVE_RATES=false "
+        "to allow fallback rates."
+    )
+
+if not _USE_LIVE_RATES:
+    logger.warning(
+        "[RATE_FEED_FALLBACK] Using hardcoded fallback exchange rates. "
+        "Set KORENET_USE_LIVE_RATES=true and KORENET_EXCHANGE_RATE_API_URL "
+        "to enable live rate feeds in production."
+    )
+
+_BASE_RATES: Dict[str, float] = _FALLBACK_RATES
 
 
 class KoreOracle:

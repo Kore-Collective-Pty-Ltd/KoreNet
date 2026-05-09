@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 
 namespace Stablecoin.Module.Services;
 
@@ -10,6 +11,7 @@ namespace Stablecoin.Module.Services;
     public class StablecoinGrpcService : StablecoinService.StablecoinServiceBase
 {
     private readonly IStablecoinService _service;
+    private readonly ILogger<StablecoinGrpcService>? _logger;
 
     public StablecoinGrpcService(IStablecoinService service)
     {

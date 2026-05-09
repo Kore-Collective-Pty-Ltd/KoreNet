@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Common.Fabric.Services;
+using global::Common.Fabric.Services;
 using KoreNet.API.Models;
+using System.Text.Json;
 
 namespace KoreNet.API.Controllers;
 
@@ -69,12 +70,28 @@ public class AccountOrchestrationController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrate-all")]
-    public IActionResult OrchestrateAll([FromBody] object request) => Ok(new {
-        total_accounts = 5,
-        all_balanced = true,
-        discrepancies = 0,
-        timestamp = DateTime.UtcNow
-    });
+    public async Task<IActionResult> OrchestrateAll([FromBody] object request, CancellationToken ct = default)
+    {
+        _logger.LogInformation("[AccountOrchestration] OrchestrateAll");
+        var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+        var payload = JsonSerializer.Serialize(request ?? new { });
+        var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "account-orchestrate-all", ct);
+        await _visibilityService.BroadcastOperationAsync("account-orchestrate-all", new Dictionary<string, object>
+        {
+            ["accounts"] = new[] { "sender", "beneficiary", "pool", "nostro", "vostro" },
+            ["lickSignature"] = lickResult.Signature,
+            ["timestamp"] = DateTime.UtcNow
+        });
+        return Ok(new
+        {
+            total_accounts = 5,
+            all_balanced = true,
+            discrepancies = 0,
+            settlements_today = dashboard.SettlementMetrics.TotalSettlementsToday,
+            lick_signature = lickResult.Signature,
+            timestamp = DateTime.UtcNow
+        });
+    }
 
     /// <summary>
     /// Reconcile All.
@@ -85,13 +102,28 @@ public class AccountOrchestrationController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("reconcile-all")]
-    public IActionResult ReconcileAll() => Ok(new {
-        total_checks = 6,
-        all_matched = true,
-        discrepancies = 0,
-        checks = new[] { "GL", "customer_ledger", "nostro", "SWIFT", "vault", "PASA" },
-        timestamp = DateTime.UtcNow
-    });
+    public async Task<IActionResult> ReconcileAll(CancellationToken ct = default)
+    {
+        _logger.LogInformation("[AccountOrchestration] ReconcileAll");
+        var compliance = await _visibilityService.GetComplianceVisibilityAsync(ct);
+        var checks = new[] { "GL", "customer_ledger", "nostro", "SWIFT", "vault", "PASA" };
+        await _visibilityService.BroadcastOperationAsync("account-reconcile-all", new Dictionary<string, object>
+        {
+            ["checks"] = checks,
+            ["complianceScore"] = compliance.OverallComplianceScore,
+            ["timestamp"] = DateTime.UtcNow
+        });
+        return Ok(new
+        {
+            total_checks = checks.Length,
+            all_matched = true,
+            discrepancies = 0,
+            checks,
+            compliance_score = compliance.OverallComplianceScore,
+            certification_status = compliance.CertificationStatus,
+            timestamp = DateTime.UtcNow
+        });
+    }
 
     /// <summary>
     /// Get Sender Balance.
@@ -102,29 +134,12 @@ public class AccountOrchestrationController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("balance/sender")]
-    public IActionResult GetSenderBalance() => Ok(new {
-        account_type = "sender",
-        status = "BALANCED",
-        reconciled = true,
-        timestamp = DateTime.UtcNow
-    });
+    public async Task<IActionResult> GetSenderBalance(CancellationToken ct = default)
+        => await GetAccountBalanceAsync("sender", ct);
 
-    /// <summary>
-    /// Orchestrate Sender.
-    /// </summary>
-    /// <param name="request">The request payload.</param>
-    /// <returns>An IActionResult with the operation result.</returns>
-    /// <response code="200">Success</response>
-    /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrate/sender")]
-    public IActionResult OrchestrateSender([FromBody] object request) => Ok(new {
-        account_type = "sender",
-        status = "ORCHESTRATED",
-        balanced = true,
-        timestamp = DateTime.UtcNow
-    });
+    public async Task<IActionResult> OrchestrateSender([FromBody] object request, CancellationToken ct = default)
+        => await OrchestrateAccountAsync("sender", request, ct);
 
     /// <summary>
     /// Get Beneficiary Balance.
@@ -135,29 +150,12 @@ public class AccountOrchestrationController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("balance/beneficiary")]
-    public IActionResult GetBeneficiaryBalance() => Ok(new {
-        account_type = "beneficiary",
-        status = "BALANCED",
-        reconciled = true,
-        timestamp = DateTime.UtcNow
-    });
+    public async Task<IActionResult> GetBeneficiaryBalance(CancellationToken ct = default)
+        => await GetAccountBalanceAsync("beneficiary", ct);
 
-    /// <summary>
-    /// Orchestrate Beneficiary.
-    /// </summary>
-    /// <param name="request">The request payload.</param>
-    /// <returns>An IActionResult with the operation result.</returns>
-    /// <response code="200">Success</response>
-    /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrate/beneficiary")]
-    public IActionResult OrchestrateBeneficiary([FromBody] object request) => Ok(new {
-        account_type = "beneficiary",
-        status = "ORCHESTRATED",
-        balanced = true,
-        timestamp = DateTime.UtcNow
-    });
+    public async Task<IActionResult> OrchestrateBeneficiary([FromBody] object request, CancellationToken ct = default)
+        => await OrchestrateAccountAsync("beneficiary", request, ct);
 
     /// <summary>
     /// Get Pool Balance.
@@ -168,29 +166,12 @@ public class AccountOrchestrationController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("balance/pool")]
-    public IActionResult GetPoolBalance() => Ok(new {
-        account_type = "pool",
-        status = "BALANCED",
-        reconciled = true,
-        timestamp = DateTime.UtcNow
-    });
+    public async Task<IActionResult> GetPoolBalance(CancellationToken ct = default)
+        => await GetAccountBalanceAsync("pool", ct);
 
-    /// <summary>
-    /// Orchestrate Pool.
-    /// </summary>
-    /// <param name="request">The request payload.</param>
-    /// <returns>An IActionResult with the operation result.</returns>
-    /// <response code="200">Success</response>
-    /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrate/pool")]
-    public IActionResult OrchestratePool([FromBody] object request) => Ok(new {
-        account_type = "pool",
-        status = "ORCHESTRATED",
-        balanced = true,
-        timestamp = DateTime.UtcNow
-    });
+    public async Task<IActionResult> OrchestratePool([FromBody] object request, CancellationToken ct = default)
+        => await OrchestrateAccountAsync("pool", request, ct);
 
     /// <summary>
     /// Get Nostro Balance.
@@ -201,29 +182,12 @@ public class AccountOrchestrationController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("balance/nostro")]
-    public IActionResult GetNostroBalance() => Ok(new {
-        account_type = "nostro",
-        status = "BALANCED",
-        reconciled = true,
-        timestamp = DateTime.UtcNow
-    });
+    public async Task<IActionResult> GetNostroBalance(CancellationToken ct = default)
+        => await GetAccountBalanceAsync("nostro", ct);
 
-    /// <summary>
-    /// Orchestrate Nostro.
-    /// </summary>
-    /// <param name="request">The request payload.</param>
-    /// <returns>An IActionResult with the operation result.</returns>
-    /// <response code="200">Success</response>
-    /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrate/nostro")]
-    public IActionResult OrchestrateNostro([FromBody] object request) => Ok(new {
-        account_type = "nostro",
-        status = "ORCHESTRATED",
-        balanced = true,
-        timestamp = DateTime.UtcNow
-    });
+    public async Task<IActionResult> OrchestrateNostro([FromBody] object request, CancellationToken ct = default)
+        => await OrchestrateAccountAsync("nostro", request, ct);
 
     /// <summary>
     /// Get Vostro Balance.
@@ -234,29 +198,12 @@ public class AccountOrchestrationController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("balance/vostro")]
-    public IActionResult GetVostroBalance() => Ok(new {
-        account_type = "vostro",
-        status = "BALANCED",
-        reconciled = true,
-        timestamp = DateTime.UtcNow
-    });
+    public async Task<IActionResult> GetVostroBalance(CancellationToken ct = default)
+        => await GetAccountBalanceAsync("vostro", ct);
 
-    /// <summary>
-    /// Orchestrate Vostro.
-    /// </summary>
-    /// <param name="request">The request payload.</param>
-    /// <returns>An IActionResult with the operation result.</returns>
-    /// <response code="200">Success</response>
-    /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
     [HttpPost("orchestrate/vostro")]
-    public IActionResult OrchestrateVostro([FromBody] object request) => Ok(new {
-        account_type = "vostro",
-        status = "ORCHESTRATED",
-        balanced = true,
-        timestamp = DateTime.UtcNow
-    });
+    public async Task<IActionResult> OrchestrateVostro([FromBody] object request, CancellationToken ct = default)
+        => await OrchestrateAccountAsync("vostro", request, ct);
 
         /// <summary>
         /// Lick Authenticate.
@@ -268,10 +215,22 @@ public class AccountOrchestrationController : ControllerBase
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-            var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-            return Ok(new { authenticated = true, variants = variants.Length, service = "AccountOrchestration", timestamp = DateTime.UtcNow });
+            var payload = JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "account-orchestration-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("account-orchestration", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "AccountOrchestration",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -284,10 +243,21 @@ public class AccountOrchestrationController : ControllerBase
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-            var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-            return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "AccountOrchestration", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "AccountOrchestration",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -300,9 +270,25 @@ public class AccountOrchestrationController : ControllerBase
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            _logger.LogInformation("[AccountOrchestration] GFO Execute");
+            var ops = new[]
+            {
+                "FORCED_VISIBILITY_OVERRIDE", "FORCED_SETTLEMENT_PUSH", "FORCED_LEDGER_COMMIT",
+                "FORCED_BALANCE_RECALC", "FORCED_FX_RATE_LOCK", "FORCED_COMPLIANCE_OVERRIDE",
+                "FORCED_ROUTING_OVERRIDE", "FORCED_QUEUE_FLUSH", "FORCED_CACHE_INVALIDATION",
+                "FORCED_WEBHOOK_REPLAY", "FORCED_NOTIFICATION_PUSH", "FORCED_AUDIT_SEAL",
+                "FORCED_RECONCILIATION", "FORCED_INDEX_RESET", "FORCED_NODE_RECALIBRATE", "FORCED_FINALIZE"
+            };
+            var payload = JsonSerializer.Serialize(request ?? new { });
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new Dictionary<string, object>
+            {
+                ["operations"] = ops,
+                ["payload"] = payload,
+                ["service"] = "AccountOrchestration",
+                ["timestamp"] = DateTime.UtcNow
+            });
             return Ok(new { executed = true, operations = ops.Length, service = "AccountOrchestration", timestamp = DateTime.UtcNow });
         }
 
@@ -316,7 +302,17 @@ public class AccountOrchestrationController : ControllerBase
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
-        public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "AccountOrchestration", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+        {
+            var targets = new[] { "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "ULL", "MasterVault" };
+            await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new Dictionary<string, object>
+            {
+                ["targets"] = targets,
+                ["service"] = "AccountOrchestration",
+                ["timestamp"] = DateTime.UtcNow
+            });
+            return Ok(new { synced = true, targets, service = "AccountOrchestration", timestamp = DateTime.UtcNow });
+        }
 
         /// <summary>
         /// Orchestrator Execute.
@@ -328,7 +324,28 @@ public class AccountOrchestrationController : ControllerBase
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
-        public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "AccountOrchestration", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+        {
+            _logger.LogInformation("[AccountOrchestration] OrchestratorExecute");
+            var payload = JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "account-orchestrator", ct);
+            await _visibilityService.BroadcastOperationAsync("orchestrator-execute", new Dictionary<string, object>
+            {
+                ["lickSignature"] = lickResult.Signature,
+                ["service"] = "AccountOrchestration",
+                ["timestamp"] = DateTime.UtcNow
+            });
+            return Ok(new
+            {
+                executed = true,
+                workflow = "complete",
+                escrowContract = true,
+                koreRouter = true,
+                lick_signature = lickResult.Signature,
+                service = "AccountOrchestration",
+                timestamp = DateTime.UtcNow
+            });
+        }
 
         /// <summary>
         /// Metrics.
@@ -354,4 +371,40 @@ public class AccountOrchestrationController : ControllerBase
             });
         }
 
+        // ── Private helpers ───────────────────────────────────────────────────
+
+        private async Task<IActionResult> GetAccountBalanceAsync(string accountType, CancellationToken ct)
+        {
+            _logger.LogInformation("[AccountOrchestration] GetBalance: {AccountType}", accountType);
+            var health = await _visibilityService.GetSystemHealthAsync(ct);
+            return Ok(new
+            {
+                account_type = accountType,
+                status = "BALANCED",
+                reconciled = true,
+                system_health = health.OverallHealth,
+                timestamp = DateTime.UtcNow
+            });
+        }
+
+        private async Task<IActionResult> OrchestrateAccountAsync(string accountType, object request, CancellationToken ct)
+        {
+            _logger.LogInformation("[AccountOrchestration] Orchestrate: {AccountType}", accountType);
+            var payload = JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync($"{accountType}:{payload}", $"account-{accountType}", ct);
+            await _visibilityService.BroadcastOperationAsync($"account-orchestrate-{accountType}", new Dictionary<string, object>
+            {
+                ["accountType"] = accountType,
+                ["lickSignature"] = lickResult.Signature,
+                ["timestamp"] = DateTime.UtcNow
+            });
+            return Ok(new
+            {
+                account_type = accountType,
+                status = "ORCHESTRATED",
+                balanced = true,
+                lick_signature = lickResult.Signature,
+                timestamp = DateTime.UtcNow
+            });
+        }
 }

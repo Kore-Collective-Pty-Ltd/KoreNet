@@ -427,7 +427,6 @@ def create_pay_pack_pdf(payment):
 
     # Generate messages
     mt950 = generate_mt950(payment, uetr, kore_id)
-    mt103 = generate_mt103(payment, uetr, kore_id)
     pacs008 = generate_pacs008(payment, uetr, kore_id)
 
     # Create PDF
@@ -514,17 +513,7 @@ def create_pay_pack_pdf(payment):
     elements.append(t)
     elements.append(PageBreak())
 
-    # PAGE 2: MT103
-    elements.append(Paragraph("MT103 OFFICIAL CUSTOMER COPY", styles["Title777"]))
-    elements.append(
-        Paragraph(f"Barcode: {payment['transfer_id']}-{uetr[:8]}", styles["Small777"])
-    )
-    elements.append(Spacer(1, 3 * mm))
-    for line in mt103.split("\n"):
-        elements.append(Paragraph(line, styles["Code777"]))
-    elements.append(PageBreak())
-
-    # PAGE 3: PACS.008
+    # PAGE 2: PACS.008
     elements.append(Paragraph("PACS.008.001.08 CREDIT TRANSFER", styles["Title777"]))
     for line in pacs008.split("\n")[:50]:
         elements.append(
@@ -756,6 +745,7 @@ def create_pay_pack_pdf(payment):
         "pdf": filename,
         "mt950": mt950_filename,
         "pacs008": pacs_filename,
+        "mt103": None,
         "status": "GENERATED",
     }
 

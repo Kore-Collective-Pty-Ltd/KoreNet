@@ -24,6 +24,7 @@
     <Compile Include="Repositories/IBankAccountPairingRepository.cs" />
     <Compile Include="Repositories/IIdentityRepository.cs" />
     <Compile Include="Repositories/INostroRepository.cs" />
+    <Compile Include="Repositories/IValueRepository.cs" />
     <Compile Include="Repositories/ISequenceRepository.cs" />
     <Compile Include="Repositories/ISettlementTransactionRepository.cs" />
     <Compile Include="Repositories/IStagedTransactionRepository.cs" />

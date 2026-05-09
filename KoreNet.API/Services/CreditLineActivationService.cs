@@ -360,8 +360,35 @@ namespace KoreNet.API.Services
 
         public async Task<byte[]> GenerateActivationCertificatePdfAsync(CreditLineActivationResult result)
         {
-            // PRODUCTION: Real credit line activation operation via service
-            return Array.Empty<byte>(); // Production: empty array return
+            var cert = $@"================================================================================
+CREDIT LINE ACTIVATION CERTIFICATE
+KoreNet Financial Infrastructure
+================================================================================
+Activation ID        : {result.ActivationId}
+Bank                 : {result.Bank}
+Account              : {result.AccountNumber}
+Credit Line          : {result.CreditLineAmount:N2} {result.Currency}
+Activated At         : {result.Timestamp}
+Bank-Side Status     : {result.BankSideStatus}
+KoreNet-Side Status  : {result.KoreNetSideStatus}
+Overall Status       : {(result.Success ? "ACTIVATED" : "FAILED")}
+================================================================================
+Universal LICK Seal  : {result.UniversalLickSignature}
+Sovereign LICK Seal  : {result.SovereignLickSignature}
+================================================================================
+This certificate constitutes binding confirmation of credit line activation
+under the KoreNet sovereign financial framework.
+Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
+================================================================================";
+
+            await _auditTrail.LogAsync("CreditLineActivationCertificateGenerated", new
+            {
+                activationId = result.ActivationId,
+                bank = result.Bank,
+                generatedAt = DateTime.UtcNow
+            });
+
+            return Encoding.UTF8.GetBytes(cert);
         }
 
         private async Task<(string Signature, string Timestamp, string Nonce)> GenerateUniversalLickSignatureAsync(

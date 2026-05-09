@@ -1111,6 +1111,10 @@ namespace Fabric.Data.Migrations.EF
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int>("AttemptCount")
+                        .HasDefaultValue(0)
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("CompletedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1129,6 +1133,9 @@ namespace Fabric.Data.Migrations.EF
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<DateTime?>("FailedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("FromVaultId")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -1138,12 +1145,19 @@ namespace Fabric.Data.Migrations.EF
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("LastError")
+                        .HasColumnType("text");
+
                     b.Property<string>("Metadata")
                         .HasColumnType("text");
 
                     b.Property<string>("Method")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<string>("MovementStatus")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<string>("Provider")
                         .HasMaxLength(100)
@@ -1152,6 +1166,9 @@ namespace Fabric.Data.Migrations.EF
                     b.Property<string>("ProviderReference")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("ProcessingLeaseUntil")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("ReservationId")
                         .HasMaxLength(50)
@@ -1171,6 +1188,10 @@ namespace Fabric.Data.Migrations.EF
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Uetr")
+                        .HasMaxLength(36)
+                        .HasColumnType("character varying(36)");
 
                     b.Property<string>("WebhookUrl")
                         .HasMaxLength(200)
@@ -28005,6 +28026,460 @@ namespace Fabric.Data.Migrations.EF
                 {
                     b.Navigation("ArtifactLinks");
                 });
+
+            // ─────────────────────────────────────────────────────────────────
+            // S.A.T.O.S.H.I. Settlement Engine (Version 7.7.7)
+            // ─────────────────────────────────────────────────────────────────
+
+            modelBuilder.Entity("Fabric.Data.Entities.SatoshiSettlementTransactionEntity", b =>
+                {
+                    b.Property<string>("TransactionId").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("IdempotencyKey").IsRequired().HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("CorrelationId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("Uetr").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<decimal>("Amount").HasColumnType("numeric(38,18)");
+                    b.Property<string>("Currency").IsRequired().HasMaxLength(10).HasColumnType("character varying(10)");
+                    b.Property<DateOnly>("ValueDate").HasColumnType("date");
+                    b.Property<string>("InstructingKoreId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("DebtorKoreId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("CreditorKoreId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("IntermediaryKoreIdsJson").IsRequired().HasMaxLength(2000).HasColumnType("character varying(2000)").HasDefaultValue("");
+                    b.Property<string>("TransactionType").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("CurrentState").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("KoreChainSealTxId").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("LedgerEntryRef").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("SwiftMxRef").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset?>("FinalizedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset>("UpdatedAtUtc").HasColumnType("timestamp with time zone");
+                    b.HasKey("TransactionId");
+                    b.HasIndex("IdempotencyKey").IsUnique();
+                    b.HasIndex("CorrelationId");
+                    b.HasIndex("CreatedAtUtc");
+                    b.ToTable("SatoshiSettlementTransactions");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.SatoshiSettlementEventEntity", b =>
+                {
+                    b.Property<string>("EventId").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("TransactionId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("CorrelationId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("PreviousState").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("NextState").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("Reason").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("Description").IsRequired().HasMaxLength(2000).HasColumnType("character varying(2000)");
+                    b.Property<string>("AuthorizedByKoreId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<DateTimeOffset>("EventAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<string>("KoreChainTxId").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<bool>("IsAnchored").HasColumnType("boolean");
+                    b.Property<string>("MetadataJson").IsRequired().HasColumnType("text").HasDefaultValue("{}");
+                    b.HasKey("EventId");
+                    b.HasIndex("TransactionId");
+                    b.HasIndex("EventAtUtc");
+                    b.ToTable("SatoshiSettlementEvents");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.SatoshiIdempotencyCacheEntity", b =>
+                {
+                    b.Property<string>("CacheKey").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("ResultJson").IsRequired().HasColumnType("text");
+                    b.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("timestamp with time zone");
+                    b.HasKey("CacheKey");
+                    b.ToTable("SatoshiIdempotencyCache");
+                });
+
+            // ─────────────────────────────────────────────────────────────────
+            // KoreNation Genesis Orchestrator (Version 7.7.7)
+            // ─────────────────────────────────────────────────────────────────
+
+            modelBuilder.Entity("Fabric.Data.Entities.KoreNationGenesisContextEntity", b =>
+                {
+                    b.Property<string>("ContextId").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("NetworkName").IsRequired().HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("CurrentState").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("DORMANT");
+                    b.Property<string>("StateBeforeSuspension").HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("GenesisBlockId").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("GenesisEpochId").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset?>("LaunchAuthorizedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<string>("SchemaVersion").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)").HasDefaultValue("7.7.7");
+                    b.Property<DateTimeOffset>("UpdatedAtUtc").HasColumnType("timestamp with time zone");
+                    b.HasKey("ContextId");
+                    b.HasIndex("CreatedAtUtc");
+                    b.ToTable("KoreNationGenesisContexts");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.KoreNationGenesisTransitionEntity", b =>
+                {
+                    b.Property<string>("TransitionId").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("GenesisBlockId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("CorrelationId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("ContextId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("PreviousState").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("NextState").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("Reason").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("Description").IsRequired().HasMaxLength(2000).HasColumnType("character varying(2000)");
+                    b.Property<string>("AuthorizedByKoreId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("CoSignatoriesJson").IsRequired().HasColumnType("text").HasDefaultValue("[]");
+                    b.Property<DateTimeOffset>("TransitionAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<string>("LickSignature").HasMaxLength(2000).HasColumnType("character varying(2000)");
+                    b.Property<string>("KoreChainTxId").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<bool>("IsAnchored").HasColumnType("boolean");
+                    b.Property<string>("MetadataJson").IsRequired().HasColumnType("text").HasDefaultValue("{}");
+                    b.HasKey("TransitionId");
+                    b.HasIndex("ContextId");
+                    b.HasIndex("TransitionAtUtc");
+                    b.ToTable("KoreNationGenesisTransitions");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.KoreNationGenesisParticipantEntity", b =>
+                {
+                    b.Property<Guid>("Id").HasColumnType("uuid");
+                    b.Property<string>("KoreId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("DisplayName").IsRequired().HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("Role").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("EnrollmentState").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("PENDING_REGISTRATION");
+                    b.Property<string>("CertificateThumbprint").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("KoreIdVerificationRef").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("GenesisContextId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<DateTimeOffset>("RegisteredAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset>("LastModifiedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<string>("LastStateChangeReason").HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.Property<string>("LastModifiedByKoreId").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.HasKey("Id");
+                    b.HasIndex("KoreId");
+                    b.HasIndex("GenesisContextId");
+                    b.ToTable("KoreNationGenesisParticipants");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.KoreNationGenesisIdempotencyCacheEntity", b =>
+                {
+                    b.Property<string>("CacheKey").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("ResultJson").IsRequired().HasColumnType("text");
+                    b.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("timestamp with time zone");
+                    b.HasKey("CacheKey");
+                    b.ToTable("KoreNationGenesisIdempotencyCache");
+                });
+
+            // ─────────────────────────────────────────────────────────────────
+            // KoreNet Connectivity Core (Version 7.7.7)
+            // ─────────────────────────────────────────────────────────────────
+
+            modelBuilder.Entity("Fabric.Data.Entities.KoreNetNodeEntity", b =>
+                {
+                    b.Property<string>("NodeId").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("KoreId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("DisplayName").IsRequired().HasMaxLength(300).HasColumnType("character varying(300)");
+                    b.Property<string>("NodeType").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("GenesisContextId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("State").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)");
+                    b.Property<string>("CertificateThumbprint").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("Endpoint").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<DateTimeOffset>("RegisteredAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset?>("CertifiedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset?>("ActiveSinceUtc").HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("timestamp with time zone");
+                    b.HasKey("NodeId");
+                    b.HasIndex("KoreId");
+                    b.HasIndex("GenesisContextId");
+                    b.ToTable("KoreNetNodes");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.KoreNetSessionEntity", b =>
+                {
+                    b.Property<string>("SessionId").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("InitiatorNodeId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("ResponderNodeId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("CorrelationId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("State").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)");
+                    b.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset?>("ActiveSinceUtc").HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset?>("TerminatedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<string>("TerminationReason").HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.HasKey("SessionId");
+                    b.HasIndex("InitiatorNodeId");
+                    b.HasIndex("CorrelationId");
+                    b.ToTable("KoreNetSessions");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.KoreNetCorridorEntity", b =>
+                {
+                    b.Property<string>("CorridorId").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("OriginNodeId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("DestinationNodeId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("CorridorType").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("GenesisContextId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("AuthorizedByKoreId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("State").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)");
+                    b.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset?>("ActiveSinceUtc").HasColumnType("timestamp with time zone");
+                    b.HasKey("CorridorId");
+                    b.HasIndex("GenesisContextId");
+                    b.ToTable("KoreNetCorridors");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.KoreNetConnectivityIdempotencyCacheEntity", b =>
+                {
+                    b.Property<string>("Id").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("ServiceName").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("CacheKey").IsRequired().HasMaxLength(300).HasColumnType("character varying(300)");
+                    b.Property<string>("CachedValue").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.ToTable("KoreNetConnectivityIdempotencyCache");
+                });
+
+            // ─────────────────────────────────────────────────────────────────
+            // Unified Audit Trail (Version 7.7.7)
+            // ─────────────────────────────────────────────────────────────────
+
+            modelBuilder.Entity("Fabric.Data.Entities.UnifiedAuditEntryEntity", b =>
+                {
+                    b.Property<string>("AuditId").HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("BitcoinTxId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)").HasDefaultValue("");
+                    b.Property<string>("Uetr").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)").HasDefaultValue("");
+                    b.Property<double>("Amount").HasColumnType("double precision");
+                    b.Property<string>("Currency").IsRequired().HasMaxLength(10).HasColumnType("character varying(10)").HasDefaultValue("");
+                    b.Property<DateTimeOffset>("Timestamp").HasColumnType("timestamp with time zone");
+                    b.Property<string>("UnifiedHash").IsRequired().HasMaxLength(128).HasColumnType("character varying(128)");
+                    b.Property<string>("PreviousHash").IsRequired().HasMaxLength(128).HasColumnType("character varying(128)");
+                    b.Property<string>("ChainHash").IsRequired().HasMaxLength(128).HasColumnType("character varying(128)");
+                    b.Property<string>("BitcoinBlockHash").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)").HasDefaultValue("");
+                    b.Property<int>("BitcoinConfirmations").HasColumnType("integer");
+                    b.Property<string>("SwiftReference").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)").HasDefaultValue("");
+                    b.Property<string>("SwiftStatus").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("");
+                    b.Property<string>("SenderAccount").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)").HasDefaultValue("");
+                    b.Property<string>("ReceiverAccount").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)").HasDefaultValue("");
+                    b.Property<string>("BridgeDirection").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)").HasDefaultValue("");
+                    b.Property<DateTimeOffset>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("MetadataJson").IsRequired().HasColumnType("text").HasDefaultValue("{}");
+                    b.HasKey("AuditId");
+                    b.HasIndex("CreatedAt");
+                    b.ToTable("UnifiedAuditEntries");
+                });
+
+            // ─────────────────────────────────────────────────────────────────
+            // Ledger Service (Version 7.7.7)
+            // ─────────────────────────────────────────────────────────────────
+
+            modelBuilder.Entity("Fabric.Data.Entities.LedgerEntryEntity", b =>
+                {
+                    b.Property<string>("EntryId").HasMaxLength(50).HasColumnType("character varying(50)");
+                    b.Property<string>("KoreId").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)");
+                    b.Property<string>("VaultId").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("EntryType").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("");
+                    b.Property<double>("Amount").HasColumnType("double precision");
+                    b.Property<string>("Currency").IsRequired().HasMaxLength(10).HasColumnType("character varying(10)").HasDefaultValue("");
+                    b.Property<string>("Direction").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)").HasDefaultValue("");
+                    b.Property<DateTimeOffset>("CreatedAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("PreviousEntryHash").HasMaxLength(128).HasColumnType("character varying(128)");
+                    b.Property<string>("EntryHash").IsRequired().HasMaxLength(128).HasColumnType("character varying(128)");
+                    b.Property<double>("BalanceAfter").HasColumnType("double precision");
+                    b.HasKey("EntryId");
+                    b.HasIndex("KoreId");
+                    b.HasIndex("VaultId");
+                    b.HasIndex("CreatedAt");
+                    b.ToTable("ShadowLedgerEntries");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.LedgerFrozenKoreIdEntity", b =>
+                {
+                    b.Property<string>("KoreId").HasMaxLength(50).HasColumnType("character varying(50)");
+                    b.Property<DateTimeOffset>("FrozenAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Reason").IsRequired().HasMaxLength(500).HasColumnType("character varying(500)").HasDefaultValue("");
+                    b.HasKey("KoreId");
+                    b.ToTable("LedgerFrozenKoreIds");
+                });
+
+            // ─────────────────────────────────────────────────────────────────
+            // SettlementTruth services (Version 7.7.7)
+            // ─────────────────────────────────────────────────────────────────
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryBypassRequestEntity", b =>
+                {
+                    b.Property<string>("RequestId").HasMaxLength(50).HasColumnType("character varying(50)");
+                    b.Property<string>("KoreId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("BankCode").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)").HasDefaultValue("");
+                    b.Property<string>("SourceVaultId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)").HasDefaultValue("");
+                    b.Property<string>("DestinationVaultId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)").HasDefaultValue("");
+                    b.Property<decimal>("Amount").HasColumnType("numeric(18,4)");
+                    b.Property<string>("Currency").IsRequired().HasMaxLength(10).HasColumnType("character varying(10)").HasDefaultValue("");
+                    b.Property<string>("Reason").IsRequired().HasMaxLength(500).HasColumnType("character varying(500)").HasDefaultValue("");
+                    b.Property<int>("Mode").HasColumnType("integer");
+                    b.Property<DateTime>("RequestedAt").HasColumnType("timestamp without time zone");
+                    b.Property<string>("RequestedBy").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)").HasDefaultValue("");
+                    b.Property<string>("LickSignature").IsRequired().HasMaxLength(500).HasColumnType("character varying(500)").HasDefaultValue("");
+                    b.HasKey("RequestId");
+                    b.HasIndex("KoreId");
+                    b.ToTable("TreasuryBypassRequests");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryBypassResultEntity", b =>
+                {
+                    b.Property<string>("ResultId").HasMaxLength(50).HasColumnType("character varying(50)");
+                    b.Property<string>("RequestId").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)");
+                    b.Property<bool>("Success").HasColumnType("boolean");
+                    b.Property<int>("ExecutedMode").HasColumnType("integer");
+                    b.Property<string>("BridgeTransactionId").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("");
+                    b.Property<decimal>("AmountCredited").HasColumnType("numeric(18,4)");
+                    b.Property<string>("CreditedToVaultId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)").HasDefaultValue("");
+                    b.Property<bool>("FormalPostingPending").HasColumnType("boolean");
+                    b.Property<DateTime>("ExecutedAt").HasColumnType("timestamp without time zone");
+                    b.Property<string>("ExecutedBy").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)").HasDefaultValue("");
+                    b.Property<string>("LickSignature").IsRequired().HasMaxLength(500).HasColumnType("character varying(500)").HasDefaultValue("");
+                    b.Property<string>("ErrorsJson").IsRequired().HasColumnType("text").HasDefaultValue("[]");
+                    b.HasKey("ResultId");
+                    b.HasIndex("RequestId");
+                    b.ToTable("TreasuryBypassResults");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PasaRailSyncStateEntity", b =>
+                {
+                    b.Property<string>("KoreId").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("SyncId").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("");
+                    b.Property<string>("Uetr").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("");
+                    b.Property<int>("Rail").HasColumnType("integer");
+                    b.Property<decimal>("Amount").HasColumnType("numeric(18,4)");
+                    b.Property<string>("Currency").IsRequired().HasMaxLength(10).HasColumnType("character varying(10)").HasDefaultValue("");
+                    b.Property<string>("SourceBank").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)").HasDefaultValue("");
+                    b.Property<string>("BeneficiaryBank").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)").HasDefaultValue("");
+                    b.Property<string>("BeneficiaryAccount").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("");
+                    b.Property<string>("BeneficiaryName").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)").HasDefaultValue("");
+                    b.Property<int>("Status").HasColumnType("integer");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp without time zone");
+                    b.Property<DateTime?>("CompletedAt").HasColumnType("timestamp without time zone");
+                    b.Property<string>("StateJson").IsRequired().HasColumnType("text").HasDefaultValue("{}");
+                    b.HasKey("KoreId");
+                    b.ToTable("PasaRailSyncStates");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PasaRailCrossingStateEntity", b =>
+                {
+                    b.Property<string>("KoreId").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("CrossingId").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("");
+                    b.Property<string>("Uetr").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("");
+                    b.Property<int>("Rail").HasColumnType("integer");
+                    b.Property<decimal>("Amount").HasColumnType("numeric(18,4)");
+                    b.Property<string>("Currency").IsRequired().HasMaxLength(10).HasColumnType("character varying(10)").HasDefaultValue("");
+                    b.Property<string>("SourceBank").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)").HasDefaultValue("");
+                    b.Property<string>("SourceAccount").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("");
+                    b.Property<string>("BeneficiaryBank").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)").HasDefaultValue("");
+                    b.Property<string>("BeneficiaryAccount").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("");
+                    b.Property<string>("BeneficiaryName").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)").HasDefaultValue("");
+                    b.Property<int>("Status").HasColumnType("integer");
+                    b.Property<string>("RailReference").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp without time zone");
+                    b.Property<DateTime?>("NodeDeskCrossedAt").HasColumnType("timestamp without time zone");
+                    b.Property<DateTime?>("CompletedAt").HasColumnType("timestamp without time zone");
+                    b.Property<string>("StateJson").IsRequired().HasColumnType("text").HasDefaultValue("{}");
+                    b.HasKey("KoreId");
+                    b.ToTable("PasaRailCrossingStates");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.PasaBridgeSubmissionStateEntity", b =>
+                {
+                    b.Property<string>("SubmissionId").HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("KoreId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("Uetr").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("");
+                    b.Property<string>("Rail").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)").HasDefaultValue("");
+                    b.Property<decimal>("Amount").HasColumnType("numeric(18,4)");
+                    b.Property<string>("Currency").IsRequired().HasMaxLength(10).HasColumnType("character varying(10)").HasDefaultValue("");
+                    b.Property<string>("Status").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)").HasDefaultValue("");
+                    b.Property<string>("RailReference").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)").HasDefaultValue("");
+                    b.Property<string>("ErrorMessage").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)").HasDefaultValue("");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp without time zone");
+                    b.Property<DateTime?>("CompletedAt").HasColumnType("timestamp without time zone");
+                    b.Property<long>("DurationMs").HasColumnType("bigint");
+                    b.Property<string>("StepsJson").IsRequired().HasColumnType("text").HasDefaultValue("[]");
+                    b.HasKey("SubmissionId");
+                    b.HasIndex("KoreId");
+                    b.ToTable("PasaBridgeSubmissionStates");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CreditLineGovernanceRuleEntity", b =>
+                {
+                    b.Property<string>("KoreId").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("RuleId").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)").HasDefaultValue("");
+                    b.Property<int>("RequiredSettlementStatus").HasColumnType("integer");
+                    b.Property<int>("AccelerationWindowHours").HasColumnType("integer");
+                    b.Property<int>("Action").HasColumnType("integer");
+                    b.Property<bool>("BlockLongTermCredit").HasColumnType("boolean");
+                    b.Property<bool>("AllowBridgeCreditOnly").HasColumnType("boolean");
+                    b.Property<string>("BridgeCreditTenor").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)").HasDefaultValue("");
+                    b.Property<bool>("BridgeCreditFullySecured").HasColumnType("boolean");
+                    b.Property<bool>("AutoCancelOnPosting").HasColumnType("boolean");
+                    b.Property<string>("DebtKillStrategy").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp without time zone");
+                    b.Property<string>("LickSignature").IsRequired().HasMaxLength(500).HasColumnType("character varying(500)").HasDefaultValue("");
+                    b.HasKey("KoreId");
+                    b.ToTable("CreditLineGovernanceRules");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.BridgeCreditApprovalEntity", b =>
+                {
+                    b.Property<string>("ApprovalId").HasMaxLength(50).HasColumnType("character varying(50)");
+                    b.Property<string>("KoreId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<decimal>("Amount").HasColumnType("numeric(18,4)");
+                    b.Property<string>("Currency").IsRequired().HasMaxLength(10).HasColumnType("character varying(10)").HasDefaultValue("");
+                    b.Property<int>("TenorHours").HasColumnType("integer");
+                    b.Property<string>("Tenor").IsRequired().HasMaxLength(20).HasColumnType("character varying(20)").HasDefaultValue("");
+                    b.Property<bool>("FullySecured").HasColumnType("boolean");
+                    b.Property<bool>("AutoCancelOnPosting").HasColumnType("boolean");
+                    b.Property<bool>("IsActive").HasColumnType("boolean");
+                    b.Property<DateTime>("ApprovedAt").HasColumnType("timestamp without time zone");
+                    b.Property<DateTime>("ExpiresAt").HasColumnType("timestamp without time zone");
+                    b.Property<DateTime?>("CancelledAt").HasColumnType("timestamp without time zone");
+                    b.Property<string>("CancellationReason").HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("LickSignature").IsRequired().HasMaxLength(500).HasColumnType("character varying(500)").HasDefaultValue("");
+                    b.HasKey("ApprovalId");
+                    b.HasIndex("KoreId");
+                    b.ToTable("BridgeCreditApprovals");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.SettlementProvenTimeEntity", b =>
+                {
+                    b.Property<string>("KoreId").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<DateTime>("ProvenAt").HasColumnType("timestamp without time zone");
+                    b.HasKey("KoreId");
+                    b.ToTable("SettlementProvenTimes");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.AfricanRailCrossingStateEntity", b =>
+                {
+                    b.Property<string>("KoreId").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("CrossingId").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("");
+                    b.Property<string>("Uetr").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("");
+                    b.Property<int>("Rail").HasColumnType("integer");
+                    b.Property<decimal>("Amount").HasColumnType("numeric(18,4)");
+                    b.Property<string>("Currency").IsRequired().HasMaxLength(10).HasColumnType("character varying(10)").HasDefaultValue("");
+                    b.Property<string>("SourceCountry").IsRequired().HasMaxLength(10).HasColumnType("character varying(10)").HasDefaultValue("");
+                    b.Property<string>("SourceBank").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)").HasDefaultValue("");
+                    b.Property<string>("SourceAccount").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("");
+                    b.Property<string>("BeneficiaryCountry").IsRequired().HasMaxLength(10).HasColumnType("character varying(10)").HasDefaultValue("");
+                    b.Property<string>("BeneficiaryBank").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)").HasDefaultValue("");
+                    b.Property<string>("BeneficiaryAccount").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("");
+                    b.Property<string>("BeneficiaryName").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)").HasDefaultValue("");
+                    b.Property<int>("Status").HasColumnType("integer");
+                    b.Property<string>("RailReference").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<DateTime>("CreatedAt").HasColumnType("timestamp without time zone");
+                    b.Property<DateTime?>("UpdatedAt").HasColumnType("timestamp without time zone");
+                    b.Property<DateTime?>("NodeDeskCrossedAt").HasColumnType("timestamp without time zone");
+                    b.Property<DateTime?>("CompletedAt").HasColumnType("timestamp without time zone");
+                    b.Property<string>("StateJson").IsRequired().HasColumnType("text").HasDefaultValue("{}");
+                    b.HasKey("KoreId");
+                    b.ToTable("AfricanRailCrossingStates");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.GatewayOverrideEntity", b =>
+                {
+                    b.Property<string>("Rail").HasMaxLength(50).HasColumnType("character varying(50)");
+                    b.Property<string>("Url").IsRequired().HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("Method").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("");
+                    b.Property<DateTime>("SetAt").HasColumnType("timestamp without time zone");
+                    b.HasKey("Rail");
+                    b.ToTable("GatewayOverrides");
+                });
+
 #pragma warning restore 612, 618
         }
     }

@@ -12,7 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add Common Fabric services
 builder.Services.AddCommonFabric(builder.Configuration);
-builder.Services.AddFabricData(builder.Configuration);
+// builder.Services.AddFabricData(builder.Configuration); // Not available in this module
 
 // Add gRPC with reflection
 builder.Services.AddGrpc();

@@ -62,8 +62,8 @@ logger = logging.getLogger("KoreNet.SovereignTreasuryGenesis")
 
 VERSION = "7.7.7"
 
-# Signals to the master orchestrator that this module is no longer a narrative
-# stub and is safe to invoke in FULL / EXECUTE_WITH_HUMAN_GATE mode.
+# Signals to the master orchestrator that this module is fully implemented
+# and safe to invoke in FULL / EXECUTE_WITH_HUMAN_GATE mode.
 IS_REAL_IMPLEMENTATION = True
 
 # Fail-closed UV pipeline, mirrors the KoreNet APO pipeline

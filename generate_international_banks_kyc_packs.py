@@ -527,6 +527,201 @@ INTERNATIONAL_BANKS = {
         "weekly_limit": Decimal("200000000000000"),
         "transaction_limit": Decimal("25000000000000"),
     },
+    # =========================================================================
+    # AFRICAN CONTINENTAL INSTITUTIONS
+    # =========================================================================
+    "AFCOC": {
+        "bank_name": "African Federated Chamber of Commerce",
+        "bank_short": "AFCOC",
+        "swift_code": "AFCOCZAJJ",
+        "branch_code": "AFCOC-JHB-001",
+        "branch_name": "AFCOC Continental Headquarters — Johannesburg",
+        "bank_address": "1 Bridgeview Office Park, Rosebank, Johannesburg, 2196, South Africa",
+        "bank_lei": "549300AFCOCZA2026X001",
+        "brand_color": "#CC0000",
+        "country": "ZA",
+        "currency": "USD",
+        "regulator": "African Union Commission / SARB Observer / AFRA / ACB / AU Trade & Investment Directorate",
+        "rtgs": "PAPSS / SAMOS / SWIFT GPI",
+        "clearing": "BankservAfrica / PAPSS / CLS",
+        # Accounts
+        "treasury_account": "AFCOC-KC-TREASURY-USD-001",
+        "treasury_balance": Decimal("25000000000"),    # 25B USD
+        "operational_account": "AFCOC-KC-OPS-USD-001",
+        "operational_balance": Decimal("2500000000"),  # 2.5B USD
+        "ssi_account": "AFCOC-SSI-KC-001",
+        "ssi_number": "SSI-AFCOC-KORE-COLLECTIVE-2026",
+        # Vault
+        "vault_id": "AFCOC-SOVEREIGN-VAULT",
+        "vault_name": "AFCOC African Federated Sovereign Perpetual Vault - Kore Collective",
+        "vault_type": "SOVEREIGN_CONTINENTAL_PERPETUAL",
+        "vault_reserve_eur": Decimal("1600000000000"),    # 1.6T EUR
+        "vault_reserve_usd": Decimal("1800000000000"),    # 1.8T USD
+        "vault_reserve_btc": Decimal("2000"),
+        "vault_reserve_usdt": Decimal("55000000"),
+        "vault_callable": Decimal("900000000000"),
+        "vault_escrow": Decimal("0"),
+        "vault_escrow_name": "",
+        # Credit
+        "credit_line": Decimal("90000000000"),    # 90B USD
+        "daily_limit": Decimal("70000000000000"),
+        "weekly_limit": Decimal("250000000000000"),
+        "transaction_limit": Decimal("28000000000000"),
+    },
+    "PAP": {
+        "bank_name": "Pan African Parliament",
+        "bank_short": "Pan African Parliament",
+        "swift_code": "PAPAZAJJ",
+        "branch_code": "PAP-MID-001",
+        "branch_name": "Pan African Parliament — Midrand",
+        "bank_address": "Gallagher Estate, Private Bag X16, Midrand, 1685, Gauteng, South Africa",
+        "bank_lei": "549300PAPAZA2026X001",
+        "brand_color": "#006400",
+        "country": "ZA",
+        "currency": "USD",
+        "regulator": "African Union Commission / African Parliament Act 2001 / AFRA / ACB / SARB Observer",
+        "rtgs": "PAPSS / SAMOS / SWIFT GPI",
+        "clearing": "BankservAfrica / PAPSS / CLS",
+        # Accounts
+        "treasury_account": "PAP-KC-TREASURY-USD-001",
+        "treasury_balance": Decimal("30000000000"),    # 30B USD
+        "operational_account": "PAP-KC-OPS-USD-001",
+        "operational_balance": Decimal("3000000000"),  # 3B USD
+        "ssi_account": "PAP-SSI-KC-001",
+        "ssi_number": "SSI-PAPA-KORE-COLLECTIVE-2026",
+        # Vault
+        "vault_id": "PAP-SOVEREIGN-VAULT",
+        "vault_name": "Pan African Parliament Sovereign Perpetual Vault - Kore Collective",
+        "vault_type": "SOVEREIGN_LEGISLATIVE_PERPETUAL",
+        "vault_reserve_eur": Decimal("1800000000000"),    # 1.8T EUR
+        "vault_reserve_usd": Decimal("2000000000000"),    # 2T USD
+        "vault_reserve_btc": Decimal("2200"),
+        "vault_reserve_usdt": Decimal("60000000"),
+        "vault_callable": Decimal("1000000000000"),
+        "vault_escrow": Decimal("0"),
+        "vault_escrow_name": "",
+        # Credit
+        "credit_line": Decimal("100000000000"),   # 100B USD
+        "daily_limit": Decimal("80000000000000"),
+        "weekly_limit": Decimal("300000000000000"),
+        "transaction_limit": Decimal("35000000000000"),
+    },
+    "AFD": {
+        "bank_name": "African Diaspora Finance & Investment Corporation",
+        "bank_short": "African Diaspora",
+        "swift_code": "AFDIUSNY",
+        "branch_code": "AFD-NY-001",
+        "branch_name": "African Diaspora Finance Corp — New York",
+        "bank_address": "140 Broadway, 46th Floor, New York, NY 10005, USA",
+        "bank_lei": "549300AFDIUS2026X001",
+        "brand_color": "#4B0082",
+        "country": "US",
+        "currency": "USD",
+        "regulator": "SEC / FinCEN / OFAC / African Union Commission / AFRA / ACB / Federal Reserve Observer",
+        "rtgs": "Fedwire / CHIPS / SWIFT GPI / PAPSS",
+        "clearing": "The Clearing House / ACH / CLS / PAPSS",
+        # Accounts
+        "treasury_account": "AFD-KC-TREASURY-USD-001",
+        "treasury_balance": Decimal("40000000000"),    # 40B USD
+        "operational_account": "AFD-KC-OPS-USD-001",
+        "operational_balance": Decimal("4000000000"),  # 4B USD
+        "ssi_account": "AFD-SSI-KC-001",
+        "ssi_number": "SSI-AFDI-KORE-COLLECTIVE-2026",
+        # Vault
+        "vault_id": "AFD-SOVEREIGN-VAULT",
+        "vault_name": "African Diaspora Sovereign Perpetual Vault - Kore Collective",
+        "vault_type": "SOVEREIGN_DIASPORA_PERPETUAL",
+        "vault_reserve_eur": Decimal("2000000000000"),    # 2T EUR
+        "vault_reserve_usd": Decimal("2200000000000"),    # 2.2T USD
+        "vault_reserve_btc": Decimal("2400"),
+        "vault_reserve_usdt": Decimal("65000000"),
+        "vault_callable": Decimal("1100000000000"),
+        "vault_escrow": Decimal("0"),
+        "vault_escrow_name": "",
+        # Credit
+        "credit_line": Decimal("120000000000"),   # 120B USD
+        "daily_limit": Decimal("90000000000000"),
+        "weekly_limit": Decimal("350000000000000"),
+        "transaction_limit": Decimal("40000000000000"),
+    },
+    "VALR": {
+        "bank_name": "VALR (Pty) Ltd",
+        "bank_short": "VALR",
+        "swift_code": "VALRZAJJ",
+        "branch_code": "VALR-JHB-001",
+        "branch_name": "VALR Digital Asset Exchange — Johannesburg",
+        "bank_address": "3rd Floor, The Link, 173 Oxford Road, Rosebank, Johannesburg, 2196, South Africa",
+        "bank_lei": "549300VALRZAJJ2026X1",
+        "brand_color": "#0052CC",
+        "country": "ZA",
+        "currency": "ZAR",
+        "regulator": "FSCA (Financial Sector Conduct Authority) / SARB / FIC / South African AML Framework / FATF Travel Rule",
+        "rtgs": "VALR Settlement Rail / SAMOS / BankservAfrica / SWIFT GPI",
+        "clearing": "BankservAfrica / VALR Internal / PAPSS",
+        # Accounts
+        "treasury_account": "VALR-KC-TREASURY-ZAR-001",
+        "treasury_balance": Decimal("15000000000"),    # 15B ZAR
+        "operational_account": "VALR-KC-OPS-ZAR-001",
+        "operational_balance": Decimal("1500000000"),  # 1.5B ZAR
+        "ssi_account": "VALR-SSI-KC-001",
+        "ssi_number": "SSI-VALR-KORE-COLLECTIVE-2026",
+        # Vault — crypto-native sovereign vault (ZAR-denominated, SA-domiciled)
+        "vault_id": "VALR-CRYPTO-SOVEREIGN-VAULT",
+        "vault_name": "VALR Crypto Sovereign Perpetual Vault - Kore Collective",
+        "vault_type": "CRYPTO_SOVEREIGN_PERPETUAL",
+        "vault_reserve_eur": Decimal("700000000000"),    # 700B EUR equivalent
+        "vault_reserve_zar": Decimal("15000000000000"),  # 15T ZAR
+        "vault_reserve_usd": Decimal("800000000000"),    # 800B USD equivalent
+        "vault_reserve_btc": Decimal("8500"),
+        "vault_reserve_usdt": Decimal("350000000"),
+        "vault_callable": Decimal("400000000000"),
+        "vault_escrow": Decimal("0"),
+        "vault_escrow_name": "",
+        # Credit
+        "credit_line": Decimal("50000000000"),    # 50B ZAR
+        "daily_limit": Decimal("50000000000000"),
+        "weekly_limit": Decimal("160000000000000"),
+        "transaction_limit": Decimal("20000000000000"),
+    },
+    "OVEX": {
+        "bank_name": "Ovex Technologies (Pty) Ltd",
+        "bank_short": "Ovex",
+        "swift_code": "OVEXZAJJ",
+        "branch_code": "OVEX-CPT-001",
+        "branch_name": "Ovex Digital Asset Exchange — Cape Town",
+        "bank_address": "22 Bree Street, Cape Town City Centre, Cape Town, 8001, South Africa",
+        "bank_lei": "549300OVEXZAJJ2026X1",
+        "brand_color": "#FF6B00",
+        "country": "ZA",
+        "currency": "ZAR",
+        "regulator": "FSCA (Financial Sector Conduct Authority) / SARB / FIC / South African AML Framework / FATF Travel Rule",
+        "rtgs": "Ovex Settlement Rail / SAMOS / BankservAfrica / SWIFT GPI",
+        "clearing": "BankservAfrica / Ovex Internal / PAPSS",
+        # Accounts
+        "treasury_account": "OVEX-KC-TREASURY-ZAR-001",
+        "treasury_balance": Decimal("10000000000"),    # 10B ZAR
+        "operational_account": "OVEX-KC-OPS-ZAR-001",
+        "operational_balance": Decimal("1000000000"),  # 1B ZAR
+        "ssi_account": "OVEX-SSI-KC-001",
+        "ssi_number": "SSI-OVEX-KORE-COLLECTIVE-2026",
+        # Vault — crypto-native sovereign vault (ZAR-denominated, SA-domiciled)
+        "vault_id": "OVEX-CRYPTO-SOVEREIGN-VAULT",
+        "vault_name": "Ovex Crypto Sovereign Perpetual Vault - Kore Collective",
+        "vault_type": "CRYPTO_SOVEREIGN_PERPETUAL",
+        "vault_reserve_eur": Decimal("500000000000"),    # 500B EUR equivalent
+        "vault_reserve_zar": Decimal("10000000000000"),  # 10T ZAR
+        "vault_reserve_usd": Decimal("550000000000"),    # 550B USD equivalent
+        "vault_reserve_btc": Decimal("6000"),
+        "vault_reserve_usdt": Decimal("250000000"),
+        "vault_callable": Decimal("300000000000"),
+        "vault_escrow": Decimal("0"),
+        "vault_escrow_name": "",
+        # Credit
+        "credit_line": Decimal("40000000000"),    # 40B ZAR
+        "daily_limit": Decimal("40000000000000"),
+        "weekly_limit": Decimal("130000000000000"),
+        "transaction_limit": Decimal("15000000000000"),
+    },
 }
 
 
@@ -1329,6 +1524,10 @@ ALL_BANK_KEYS = [
     "BCA", "COMMERZBANK", "BNI", "WELLS_FARGO", "STANDARD_BANK",
     # Grant pack institutions — multilateral, crypto exchanges & trade bodies
     "NDB", "BRICS_ED", "KRAKEN", "BYBIT", "OKX", "AUCOC",
+    # African continental institutions
+    "AFCOC", "PAP", "AFD",
+    # SA crypto exchanges
+    "VALR", "OVEX",
 ]
 
 
@@ -1337,7 +1536,8 @@ def main():
     print("  KORE COLLECTIVE PTY LTD - INTERNATIONAL BANKS KYC PACK GENERATOR")
     print(f"  Registration: {ENTITY['registration_number']}")
     print(f"  Banks: BCA | Commerzbank | BNI | Wells Fargo | Standard Bank |")
-    print(f"         BRICS Bank (NDB) | BRICS-EDF | Kraken | Bybit | OKX | AUCOC")
+    print(f"         BRICS Bank (NDB) | BRICS-EDF | Kraken | Bybit | OKX | AUCOC |")
+    print(f"         AFCOC | Pan African Parliament | African Diaspora | VALR | Ovex")
     print(f"  Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print("=" * 80)
 

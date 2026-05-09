@@ -1,4 +1,4 @@
-using Common.Fabric.Services;
+using global::Common.Fabric.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
