@@ -41,7 +41,7 @@
 ## Cluster / Running Environment Access Posture
 
 - Declares AKS/cluster runtime access through `getClusterRuntimeAccess`.
-- Cluster-admin behavior is break-glass and must be granted through audited RBAC/workload identity outside the manifest.
+- Superadministrator/cluster-admin behavior is break-glass and must be granted through audited RBAC/workload identity outside the manifest.
 
 ## Training Completion
 
