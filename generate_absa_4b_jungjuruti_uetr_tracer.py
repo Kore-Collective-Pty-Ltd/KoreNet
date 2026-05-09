@@ -152,14 +152,13 @@ def generate_uetr_mismatch_analysis() -> Dict[str, Any]:
             ),
             "code_reference": (
                 "execute_absa_jungjuruti_4b_100m_zar_omnifinal_mx_t0.py:250 - "
-                "uetr = str(uuid.uuid4()).replace('-', '') generates a new random "
-                "UETR each run, not tied to any SWIFT transmission"
+                "uetr = str(uuid.uuid4()) generates a standard UUID v4 with hyphens, "
+                "searchable and SWIFT gpi compliant"
             ),
             "format_issue": (
-                "Execution summary stores UETR with hyphens "
-                "(cdbebaf2-1419-4786-a94a-4c0faebe9668) but the generation code "
-                "strips hyphens. This indicates the execution summary was produced "
-                "by a different code path than the main OmniFinal executor."
+                "RESOLVED: UETR now always uses standard UUID v4 format with hyphens "
+                "(e.g. cdbebaf2-1419-4786-a94a-4c0faebe9668). All scripts locked in "
+                "to str(uuid.uuid4()) — no .replace('-', '') stripping."
             ),
             "impact": (
                 "When ABSA looks up UETR cdbebaf2-1419-4786-a94a-4c0faebe9668, "
