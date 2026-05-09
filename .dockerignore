@@ -149,6 +149,10 @@
 **/bin
 **/obj
 !AdminPortal/**
+!requirements.txt
+!pyproject.toml
+!tests/
+!tests/**
 !korenet_infrastructure/
 !korenet_infrastructure/**
 !GeneralBenjii.CommandCenter.Module/
