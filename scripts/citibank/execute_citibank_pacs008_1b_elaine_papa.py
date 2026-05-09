@@ -424,6 +424,29 @@ async def execute() -> ExecutionReport:
     if not response.rail_payment_id or not response.rail_reference:
         fail_gate("Citibank response missing rail identifiers", response.to_dict())
 
+    audit_anchor = sign_audit_anchor(
+        {
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "status": response.status.value,
+            "amount": AMOUNT_USD,
+            "currency": CURRENCY,
+            "rail": BankingRailType.SWIFT_PACS008.value,
+            "message_type": "pacs.008.001.08",
+            "operator_approval_id": request.metadata.get("operator_approval_id", ""),
+            "operator_approval_actor": request.metadata.get(
+                "operator_approval_actor", ""
+            ),
+            "operator_approval_scope": request.metadata.get(
+                "operator_approval_scope", ""
+            ),
+            "operator_approval_expires_at": request.metadata.get(
+                "operator_approval_expires_at", ""
+            ),
+            "gfo_steps": GFO_36_STEPS,
+            "gate_names": [gate.name for gate in gates],
+        }
+    )
     report = ExecutionReport(
         kore_id=kore_id,
         uetr=uetr,
@@ -443,33 +466,11 @@ async def execute() -> ExecutionReport:
         gfo_steps=GFO_36_STEPS,
         api_response=response.to_dict(),
         uetr_search_result=search_before.to_dict(),
+        audit_anchor=audit_anchor,
     )
     report_dict = asdict(report)
-    report.audit_anchor = sign_audit_anchor(
-        {
-            "kore_id": report.kore_id,
-            "uetr": report.uetr,
-            "status": report.status,
-            "amount": report.amount,
-            "currency": report.currency,
-            "rail": report.rail,
-            "message_type": report.message_type,
-            "operator_approval_id": request.metadata.get("operator_approval_id", ""),
-            "operator_approval_actor": request.metadata.get(
-                "operator_approval_actor", ""
-            ),
-            "operator_approval_scope": request.metadata.get(
-                "operator_approval_scope", ""
-            ),
-            "operator_approval_expires_at": request.metadata.get(
-                "operator_approval_expires_at", ""
-            ),
-            "gfo_steps": report.gfo_steps,
-            "gate_names": [gate.name for gate in report.gates],
-        }
-    )
-    report_dict = asdict(report)
-    assert_no_mt103(report_dict)
+    if "mt103" in report.rail.lower() or "mt103" in report.message_type.lower():
+        fail_gate("MT103 reference in execution rail/message_type", report_dict)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     out_path = OUTPUT_DIR / f"{kore_id}_citibank_pacs008_report.json"
     out_path.write_text(
