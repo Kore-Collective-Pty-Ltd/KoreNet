@@ -93,14 +93,15 @@ const server = new McpServer({
 
 // --- korenet.getSettlementTotals ---
 
-server.tool(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
   'korenet.getSettlementTotals',
   'Read settlement totals for a given settlement window, optionally filtered by corridor. READ-ONLY.',
   {
     window: z.string().describe('Settlement window identifier (e.g. "2026-05-09T00:00:00Z/PT1H")'),
     corridor: z.string().optional().describe('Optional corridor filter (e.g. "ZAR-USD")'),
   },
-  async ({ window, corridor }) => {
+  async ({ window, corridor }: { window: string; corridor?: string }) => {
     const correlationId = uuidv4();
     try {
       const params = new URLSearchParams({ window });
@@ -118,7 +119,8 @@ server.tool(
 
 // --- korenet.getPendingSettlements ---
 
-server.tool(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
   'korenet.getPendingSettlements',
   'Read the pending settlement queue with optional aging bucket breakdown. READ-ONLY.',
   {
@@ -129,7 +131,7 @@ server.tool(
       .default(true)
       .describe('Include aging bucket breakdown (<1h, 1-4h, 4-24h, >24h)'),
   },
-  async ({ window, agingBuckets }) => {
+  async ({ window, agingBuckets }: { window: string; agingBuckets?: boolean }) => {
     const correlationId = uuidv4();
     try {
       const params = new URLSearchParams({ window, agingBuckets: String(agingBuckets) });
@@ -146,13 +148,14 @@ server.tool(
 
 // --- korenet.getReconciliationSummary ---
 
-server.tool(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
   'korenet.getReconciliationSummary',
   'Read reconciliation state for a settlement window. READ-ONLY.',
   {
     window: z.string().describe('Settlement window identifier'),
   },
-  async ({ window }) => {
+  async ({ window }: { window: string }) => {
     const correlationId = uuidv4();
     try {
       const data = await korenetGet<unknown>(`/reconciliation/summary?window=${encodeURIComponent(window)}`, correlationId);
@@ -168,14 +171,15 @@ server.tool(
 
 // --- korenet.getExceptionSummary ---
 
-server.tool(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
   'korenet.getExceptionSummary',
   'Read exception queue summary for a settlement window with optional type filter. READ-ONLY.',
   {
     window: z.string().describe('Settlement window identifier'),
     type: z.string().optional().describe('Exception type filter (e.g. "TIMEOUT", "VALIDATION")'),
   },
-  async ({ window, type }) => {
+  async ({ window, type }: { window: string; type?: string }) => {
     const correlationId = uuidv4();
     try {
       const params = new URLSearchParams({ window });
@@ -193,13 +197,14 @@ server.tool(
 
 // --- korenet.getSlaStatus ---
 
-server.tool(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
   'korenet.getSlaStatus',
   'Read SLA compliance metrics for a settlement window. READ-ONLY.',
   {
     window: z.string().describe('Settlement window identifier'),
   },
-  async ({ window }) => {
+  async ({ window }: { window: string }) => {
     const correlationId = uuidv4();
     try {
       const data = await korenetGet<unknown>(`/sla/status?window=${encodeURIComponent(window)}`, correlationId);
