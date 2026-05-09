@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mcp-graph-config
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/part-of: korenet-mcp
+data:
+  # Replace with actual Teams team and channel IDs (not secrets — just IDs)
+  TEAMS_TEAM_ID: "REPLACE_WITH_TEAMS_TEAM_ID"
+  TEAMS_CHANNEL_ID: "REPLACE_WITH_TEAMS_CHANNEL_ID"

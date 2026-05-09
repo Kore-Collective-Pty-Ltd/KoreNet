@@ -1,6 +1,5 @@
 using Grpc.Core;
 using KoreQuantum.Module.Protos;
-using static KoreQuantum.Module.Protos.KoreQuantumService;
 
 namespace KoreQuantum.Module.Services;
 
@@ -9,7 +8,7 @@ namespace KoreQuantum.Module.Services;
 /// Fail-gated: validates all inputs, delegates to domain service, propagates errors as RpcException.
 /// No in-memory storage. No hardcoded values.
 /// </summary>
-public sealed class KoreQuantumGrpcService : KoreQuantumServiceBase
+public sealed class KoreQuantumGrpcService : global::KoreQuantum.Module.Protos.KoreQuantumService.KoreQuantumServiceBase
 {
     private readonly IKoreQuantumService _service;
     private readonly ILogger<KoreQuantumGrpcService> _logger;
@@ -20,7 +19,7 @@ public sealed class KoreQuantumGrpcService : KoreQuantumServiceBase
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
-    public override async Task<ConvertResponse> Convert(ConvertRequest request, ServerCallContext context)
+    public override async Task<ConvertResponse> ConvertValuation(ConvertRequest request, ServerCallContext context)
     {
         if (request is null)
             throw new RpcException(new Status(StatusCode.InvalidArgument, "Request must not be null."));
@@ -29,8 +28,8 @@ public sealed class KoreQuantumGrpcService : KoreQuantumServiceBase
 
         try
         {
-            var result = await _service.ConvertValuationAsync(request.ValuationId, request.RequestedBy);
-            return new ConvertResponse { LiquidityToken = result.LiquidityToken, Status = result.Status, Signature = result.Signature };
+            var result = await _service.ConvertValuationToLiquidityAsync(request.ValuationId, request.RequestedBy);
+            return new ConvertResponse { LiquidityToken = result.LiquidityToken, Status = result.Status, Signature = result.Signed };
         }
         catch (RpcException) { throw; }
         catch (Exception ex)
@@ -49,10 +48,19 @@ public sealed class KoreQuantumGrpcService : KoreQuantumServiceBase
 
         try
         {
-            var result = await _service.GetValuationAsync(request.ValuationId);
-            if (result is null)
+            // Resolve via liquidity token if valuation maps 1:1 to a token
+            var tokens = await _service.ListLiquidityTokensAsync();
+            var token = tokens.FirstOrDefault(t => t.ValuationId == request.ValuationId);
+            if (token is null)
                 throw new RpcException(new Status(StatusCode.NotFound, $"Valuation '{request.ValuationId}' not found."));
-            return new GetValuationResponse { Id = result.Id, Source = result.Source, Amount = result.Amount, Currency = result.Currency, Status = result.Status };
+            return new GetValuationResponse
+            {
+                Id = token.ValuationId,
+                Source = token.OwnerId,
+                Amount = token.Value.ToString("F2"),
+                Currency = token.Currency,
+                Status = token.Status
+            };
         }
         catch (RpcException) { throw; }
         catch (Exception ex)
@@ -72,9 +80,17 @@ public sealed class KoreQuantumGrpcService : KoreQuantumServiceBase
         try
         {
             var result = await _service.GetLiquidityTokenAsync(request.TokenId);
-            if (result is null)
-                throw new RpcException(new Status(StatusCode.NotFound, $"Liquidity token '{request.TokenId}' not found."));
-            return new GetLiquidityTokenResponse { Id = result.Id, ValuationId = result.ValuationId, Token = result.Token, Status = result.Status };
+            return new GetLiquidityTokenResponse
+            {
+                Id = result.TokenId,
+                ValuationId = result.ValuationId,
+                Token = result.TokenId,
+                Status = result.Status
+            };
+        }
+        catch (KeyNotFoundException)
+        {
+            throw new RpcException(new Status(StatusCode.NotFound, $"Liquidity token '{request.TokenId}' not found."));
         }
         catch (RpcException) { throw; }
         catch (Exception ex)

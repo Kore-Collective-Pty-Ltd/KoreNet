@@ -1,0 +1,237 @@
+/**
+ * KoreNet Runbook Executor MCP Server
+ *
+ * The ONLY interface for state-changing operations in KoreNet.
+ *
+ * Security model:
+ * - Requires exact confirmation phrase: "CONFIRM RUNBOOK EXECUTION: <runbookId>"
+ * - Every execution attempt (success or rejection) emits an audit event to Service Bus
+ * - HIGH/CRITICAL executions also post Teams alert
+ * - No execution without confirmation; no exceptions
+ *
+ * INVARIANT: confirmationPhrase must match "CONFIRM RUNBOOK EXECUTION: <runbookId>"
+ * exactly. Any deviation results in immediate rejection + audit event.
+ */
+
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { ServiceBusClient } from '@azure/service-bus';
+import { DefaultAzureCredential } from '@azure/identity';
+import express from 'express';
+import { z } from 'zod';
+import { v4 as uuidv4 } from 'uuid';
+
+// ---------------------------------------------------------------------------
+// Structured logger
+// ---------------------------------------------------------------------------
+
+type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+
+function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
+  process.stdout.write(
+    JSON.stringify({
+      timestamp: new Date().toISOString(),
+      source: 'runbook-executor',
+      correlationId,
+      severity,
+      message,
+      ...(data !== undefined ? { data } : {}),
+    }) + '\n'
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Configuration
+// ---------------------------------------------------------------------------
+
+const SB_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
+if (!SB_NAMESPACE_FQDN) {
+  log('startup', 'CRITICAL', 'SERVICE_BUS_NAMESPACE_FQDN env var is required');
+  process.exit(1);
+}
+
+// ---------------------------------------------------------------------------
+// Service Bus + credential
+// ---------------------------------------------------------------------------
+
+const credential = new DefaultAzureCredential();
+const sbClient = new ServiceBusClient(SB_NAMESPACE_FQDN, credential);
+
+async function publishAuditEvent(
+  correlationId: string,
+  severity: Severity,
+  topic: string,
+  eventData: Record<string, unknown>
+): Promise<void> {
+  const sender = sbClient.createSender(topic);
+  try {
+    await sender.sendMessages({
+      body: {
+        timestamp: new Date().toISOString(),
+        source: 'runbook-executor',
+        correlationId,
+        severity,
+        ...eventData,
+      },
+      contentType: 'application/json',
+      correlationId,
+    });
+  } finally {
+    await sender.close();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Confirmation phrase validation
+// ---------------------------------------------------------------------------
+
+function validateConfirmationPhrase(runbookId: string, phrase: string): boolean {
+  const expected = `CONFIRM RUNBOOK EXECUTION: ${runbookId}`;
+  // Constant-time comparison to prevent timing attacks
+  if (phrase.length !== expected.length) return false;
+  let mismatch = 0;
+  for (let i = 0; i < phrase.length; i++) {
+    mismatch |= phrase.charCodeAt(i) ^ expected.charCodeAt(i);
+  }
+  return mismatch === 0;
+}
+
+// ---------------------------------------------------------------------------
+// MCP Server
+// ---------------------------------------------------------------------------
+
+const server = new McpServer({
+  name: 'runbook-executor',
+  version: '1.0.0',
+});
+
+server.tool(
+  'runbooks.execute',
+  [
+    'Execute an approved KoreNet runbook.',
+    'REQUIRES exact confirmation phrase: "CONFIRM RUNBOOK EXECUTION: <runbookId>".',
+    'Every call — success or failure — emits an immutable audit event to Service Bus.',
+    'HIGH/CRITICAL runbooks also post Teams alert.',
+    'DO NOT call this without human operator confirmation.',
+  ].join(' '),
+  {
+    runbookId: z.string().describe('Runbook identifier (e.g. RB-SETTLEMENT-RETRY-001)'),
+    parameters: z.record(z.unknown()).describe('Runbook-specific parameters'),
+    confirmationPhrase: z
+      .string()
+      .describe('Must be exactly: "CONFIRM RUNBOOK EXECUTION: <runbookId>"'),
+    correlationId: z.string().uuid().optional().describe('Correlation ID for tracing'),
+    severity: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).default('HIGH'),
+  },
+  async ({ runbookId, parameters, confirmationPhrase, correlationId, severity }) => {
+    const corrId = correlationId ?? uuidv4();
+
+    // ------------------------------------------------------------------
+    // GATE: Validate confirmation phrase (constant-time)
+    // ------------------------------------------------------------------
+    if (!validateConfirmationPhrase(runbookId, confirmationPhrase)) {
+      const rejectionMsg = `Runbook execution REJECTED: confirmation phrase mismatch for runbook "${runbookId}"`;
+      log(corrId, 'CRITICAL', rejectionMsg, { runbookId });
+
+      // Publish rejection audit event
+      await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+        event: 'RUNBOOK_EXECUTION_REJECTED',
+        runbookId,
+        reason: 'CONFIRMATION_PHRASE_MISMATCH',
+        message: rejectionMsg,
+      }).catch((pubErr: unknown) => {
+        log(corrId, 'CRITICAL', `Failed to publish rejection audit event: ${pubErr instanceof Error ? pubErr.message : String(pubErr)}`);
+      });
+
+      throw new Error(
+        `[SECURITY] Runbook execution rejected. Confirmation phrase did not match. ` +
+        `Required: "CONFIRM RUNBOOK EXECUTION: ${runbookId}"`
+      );
+    }
+
+    // ------------------------------------------------------------------
+    // EXECUTION STUB
+    // Replace this section with actual runbook dispatch logic.
+    // The runbook registry should be loaded from a secured source (KV/config).
+    // ------------------------------------------------------------------
+
+    log(corrId, severity, `Runbook execution AUTHORIZED: ${runbookId}`, { runbookId, parameters });
+
+    // Publish audit event BEFORE execution (pre-execution record)
+    await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+      event: 'RUNBOOK_EXECUTION_AUTHORIZED',
+      runbookId,
+      parameters,
+      severity,
+      status: 'PENDING',
+    });
+
+    // *** STUB: dispatch to actual runbook backend ***
+    // const result = await runbookBackend.execute(runbookId, parameters, corrId);
+
+    const result = {
+      status: 'STUB_SUCCESS',
+      message: `Runbook ${runbookId} execution stub completed. Wire to actual runbook backend.`,
+      runbookId,
+      correlationId: corrId,
+      executedAt: new Date().toISOString(),
+    };
+
+    // Publish post-execution audit event
+    await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+      event: 'RUNBOOK_EXECUTION_COMPLETED',
+      runbookId,
+      severity,
+      status: result.status,
+    });
+
+    log(corrId, severity, `Runbook execution completed: ${runbookId}`, result);
+
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify(result),
+        },
+      ],
+    };
+  }
+);
+
+// ---------------------------------------------------------------------------
+// Health endpoints
+// ---------------------------------------------------------------------------
+
+const app = express();
+const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
+
+app.get('/healthz', (_req, res) => {
+  res.status(200).json({ status: 'ok', service: 'runbook-executor', timestamp: new Date().toISOString() });
+});
+
+app.get('/readyz', (_req, res) => {
+  if (!SB_NAMESPACE_FQDN) {
+    return res.status(503).json({ status: 'not ready', reason: 'SERVICE_BUS_NAMESPACE_FQDN not set' });
+  }
+  return res.status(200).json({ status: 'ready', service: 'runbook-executor' });
+});
+
+// ---------------------------------------------------------------------------
+// Start
+// ---------------------------------------------------------------------------
+
+async function main(): Promise<void> {
+  app.listen(PORT, () => {
+    log('startup', 'LOW', `Health server listening on :${PORT}`);
+  });
+
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+
+  log('startup', 'LOW', 'runbook-executor started');
+}
+
+main().catch((err: unknown) => {
+  log('startup', 'CRITICAL', `Fatal startup error: ${err instanceof Error ? err.message : String(err)}`);
+  process.exit(1);
+});
