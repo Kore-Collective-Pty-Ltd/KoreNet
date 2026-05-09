@@ -1,8 +1,10 @@
-# Stage 1: Build
+﻿# Stage 1: Build
 FROM node:20-alpine AS builder
 WORKDIR /app
+# Increase Node.js heap for TypeScript compilation with large dep trees
+ENV NODE_OPTIONS=--max-old-space-size=4096
 COPY package*.json ./
-RUN npm ci --ignore-scripts
+RUN npm install --ignore-scripts
 COPY tsconfig.json ./
 COPY src/ ./src/
 RUN npm run build
@@ -16,7 +18,7 @@ RUN addgroup -S mcpgroup && adduser -S mcpuser -G mcpgroup
 
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+RUN npm install --omit=dev --ignore-scripts && npm cache clean --force
 
 COPY --from=builder /app/dist ./dist
 

@@ -1,4 +1,4 @@
-apiVersion: apps/v1
+﻿apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: mcp-eventbus
@@ -31,8 +31,8 @@ spec:
 
       containers:
         - name: mcp-eventbus
-          # IMAGE: Set by deploy workflow — e.g. acrkorenet.azurecr.io/mcp/eventbus:latest
-          image: "${ACR_NAME}.azurecr.io/mcp/eventbus:${IMAGE_TAG}"
+          # IMAGE: Set by deploy workflow â€” e.g. acrkorenet.azurecr.io/mcp/eventbus:latest
+          image: "korenetsacr.azurecr.io/mcp/eventbus:1.0.0"
           imagePullPolicy: Always
 
           ports:

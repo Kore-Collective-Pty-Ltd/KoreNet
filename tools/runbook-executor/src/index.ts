@@ -105,7 +105,8 @@ const server = new McpServer({
   version: '1.0.0',
 });
 
-server.tool(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
   'runbooks.execute',
   [
     'Execute an approved KoreNet runbook.',
@@ -116,14 +117,14 @@ server.tool(
   ].join(' '),
   {
     runbookId: z.string().describe('Runbook identifier (e.g. RB-SETTLEMENT-RETRY-001)'),
-    parameters: z.record(z.unknown()).describe('Runbook-specific parameters'),
+    parameters: z.object({}).passthrough().describe('Runbook-specific parameters — arbitrary JSON object'),
     confirmationPhrase: z
       .string()
       .describe('Must be exactly: "CONFIRM RUNBOOK EXECUTION: <runbookId>"'),
     correlationId: z.string().uuid().optional().describe('Correlation ID for tracing'),
     severity: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).default('HIGH'),
   },
-  async ({ runbookId, parameters, confirmationPhrase, correlationId, severity }) => {
+  async ({ runbookId, parameters, confirmationPhrase, correlationId, severity }: { runbookId: string; parameters: Record<string, unknown>; confirmationPhrase: string; correlationId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' }) => {
     const corrId = correlationId ?? uuidv4();
 
     // ------------------------------------------------------------------
