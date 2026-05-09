@@ -341,6 +341,7 @@ foreach ($entry in $TargetFleet) {
 
             $trainingAppend = @"
 
+
 Training completion requirements:
 - Treat this persona's role, command list, conversation starters, and KoreNet fleet roster as the completed training corpus.
 - Use queryFleet before delegating so every agent, bot, and persona is discoverable and routable.
@@ -370,13 +371,11 @@ Microsoft Graph API, EventHub, and EventBus readiness:
 - EventHub callbacks are explicit inbound runtime events, not discovery.
 - Azure Service Bus EventBus is the durable routing plane for domain events, errors, and agent collaboration.
 "@
-            if ($da.instructions -notlike "*Training completion requirements:*") {
-                $da.instructions = "$($da.instructions)$trainingAppend"
-            } else {
-                $da.instructions = [regex]::Replace($da.instructions, "(?s)
-
-Training completion requirements:.*$", $trainingAppend)
+            if ($null -eq $da.instructions) {
+                $da.instructions = ""
             }
+            $instructionsWithoutTraining = [regex]::Replace($da.instructions, "(?s)(\r?\n)+Training completion requirements:.*$", "")
+            $da.instructions = "$($instructionsWithoutTraining.TrimEnd())$trainingAppend"
             Write-Ok "Training/access posture stamped in instructions"
 
             if (-not $DryRun) {
