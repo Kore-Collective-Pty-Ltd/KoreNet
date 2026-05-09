@@ -31,7 +31,6 @@ public class KoreRouterGrpcService : KoreRouterServiceBase
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "GetHealth failed");
             throw new RpcException(new Status(StatusCode.Internal, $"GetHealth failed: {ex.Message}"));
         }
     }

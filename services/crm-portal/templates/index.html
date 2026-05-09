@@ -1419,7 +1419,7 @@ async function cancelInstrument(instrumentId, instrumentName) {
 
 // ═══════════════════════ PAYMENTS ═══════════════════════
 async function renderPayments() {
-  const data = await api('/payments?limit=200');
+  const data = await api('/payments?limit=200&page_size=200');
   const rows = data.payments || [];
   const types = [...new Set(rows.map(r=>r.payment_type).filter(Boolean))].sort();
   const ccys  = [...new Set(rows.map(r=>r.currency).filter(Boolean))].sort();
@@ -2175,6 +2175,7 @@ async function renderNostros() {
     </table></div>
   </div>`;
 }
+function newNostro() {
   openModal('New Nostro Account', `
   <div class="form-grid">
     <div class="form-group"><label>Account Number *</label><input id="f-ano" placeholder="1234567890"/></div>
@@ -2252,6 +2253,7 @@ async function renderVostros() {
     </table></div>
   </div>`;
 }
+function newVostro() {
   openModal('New Vostro Account', `
   <div class="form-grid">
     <div class="form-group"><label>Account Number *</label><input id="f-ano" placeholder="1234567890"/></div>

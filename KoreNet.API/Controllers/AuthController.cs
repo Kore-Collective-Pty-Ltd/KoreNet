@@ -389,6 +389,103 @@ namespace KoreNet.API.Controllers
             return tokenHandler.WriteToken(token);
         }
 
+        /// <summary>
+        /// Generate a superadmin JWT bearer token for API access.
+        /// Validates superadmin credentials and returns a long-lived token with full permissions.
+        /// </summary>
+        /// <param name="request">Superadmin credentials (email + password).</param>
+        /// <returns>A JWT bearer token with superadmin privileges.</returns>
+        /// <response code="200">Token generated</response>
+        /// <response code="401">Invalid credentials</response>
+        [HttpPost("superadmin/token")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GenerateSuperAdminToken([FromBody] LoginRequest request)
+        {
+            if (string.IsNullOrEmpty(request.Email) || string.IsNullOrEmpty(request.Password))
+                return BadRequest(new { success = false, error = "Email and password are required" });
+
+            // Only allow configured superadmin emails to generate superadmin tokens
+            var superAdminEmail = (_configuration["SuperAdmin:Email"] ?? "bryan@korenet.cloud").ToLowerInvariant();
+            if (request.Email.ToLowerInvariant() != superAdminEmail)
+            {
+                _logger.LogWarning("[SuperAdmin] Rejected non-superadmin email {Email}", request.Email);
+                return Unauthorized(new { success = false, error = "Invalid superadmin credentials" });
+            }
+
+            var isValid = await ValidateCredentialsAsync(request.Email, request.Password);
+            if (!isValid)
+            {
+                _logger.LogWarning("[SuperAdmin] Failed token request for {Email}", request.Email);
+                return Unauthorized(new { success = false, error = "Invalid superadmin credentials" });
+            }
+
+            var secret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+                         ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
+                         ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
+                         ?? Environment.GetEnvironmentVariable("JWT_SECRET")
+                         ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
+                         ?? _configuration["JwtValidation:SecretKey"]
+                         ?? _configuration["JWT:SecretKey"]
+                         ?? JwtValidationOptions.DefaultSecretKey;
+
+            var issuer = _configuration["JwtValidation:Issuer"] ?? _configuration["JWT:Issuer"] ?? "korenet.cloud";
+            var audience = _configuration["JwtValidation:Audience"] ?? _configuration["JWT:Audience"] ?? "api.korenet.cloud";
+            var key = JwtValidationOptions.GetKeyBytes(secret);
+
+            var tokenDescriptor = new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity(new[]
+                {
+                    new Claim("sub", "SUPERADMIN-KORENET"),
+                    new Claim("email", request.Email),
+                    new Claim(ClaimTypes.Email, request.Email),
+                    new Claim("preferred_username", request.Email),
+                    new Claim("purpose", "superadmin"),
+                    new Claim("auth_time", DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()),
+                    new Claim("mfa_verified", "true"),
+                    new Claim("role", "SuperAdmin"),
+                    new Claim("roles", "superadmin,vault.read,vault.write,accounts.read,accounts.write,transfers.read,transfers.write,cards.read,cards.write,korepulse.read,koreid.read,ai.read,monitoring.read,orchestration.read,koredoctor.read,koredoctor.write,bankbridge.read,bankbridge.write,treasury.read,treasury.write,escrow.read,escrow.write,settlement.read,settlement.write,compliance.read,compliance.write,admin.full")
+                }),
+                Expires = DateTime.UtcNow.AddDays(365),
+                Issuer = issuer,
+                Audience = audience,
+                SigningCredentials = new SigningCredentials(
+                    new SymmetricSecurityKey(key),
+                    SecurityAlgorithms.HmacSha256Signature)
+            };
+
+            var tokenHandler = new JwtSecurityTokenHandler();
+            tokenHandler.MapInboundClaims = false;
+            var token = tokenHandler.CreateToken(tokenDescriptor);
+            var jwt = tokenHandler.WriteToken(token);
+
+            _logger.LogInformation("[SuperAdmin] Token generated for {Email}, expires {Expiry}", request.Email, tokenDescriptor.Expires);
+
+            try
+            {
+                await _auditTrail.LogAsync("SUPERADMIN_TOKEN_GENERATED", new
+                {
+                    email = request.Email,
+                    expires = tokenDescriptor.Expires,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception auditEx)
+            {
+                _logger.LogWarning(auditEx, "Failed to log superadmin token audit trail");
+            }
+
+            return Ok(new
+            {
+                success = true,
+                token = jwt,
+                tokenType = "Bearer",
+                expiresAt = tokenDescriptor.Expires?.ToString("O"),
+                scope = "superadmin",
+                message = "SuperAdmin bearer token generated. Use as: Authorization: Bearer <token>"
+            });
+        }
+
         private string MaskEmail(string email)
         {
             if (string.IsNullOrEmpty(email)) return "****";

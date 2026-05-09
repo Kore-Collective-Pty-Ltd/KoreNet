@@ -35,7 +35,7 @@ namespace KoreLedger.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "GetHealth failed");
+            // _logger_removed(ex, "GetHealth failed");
             throw new RpcException(new Status(StatusCode.Internal, $"GetHealth failed: {ex.Message}"));
         }
     }
@@ -61,7 +61,7 @@ namespace KoreLedger.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "CreateLedgerEntry failed");
+            // _logger_removed(ex, "CreateLedgerEntry failed");
             throw new RpcException(new Status(StatusCode.Internal, $"CreateLedgerEntry failed: {ex.Message}"));
         }
     }
@@ -92,7 +92,7 @@ namespace KoreLedger.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "GetLedgerEntry failed");
+            // _logger_removed(ex, "GetLedgerEntry failed");
             throw new RpcException(new Status(StatusCode.Internal, $"GetLedgerEntry failed: {ex.Message}"));
         }
     }
@@ -136,7 +136,7 @@ namespace KoreLedger.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "QueryLedgerEntries failed");
+            // _logger_removed(ex, "QueryLedgerEntries failed");
             throw new RpcException(new Status(StatusCode.Internal, $"QueryLedgerEntries failed: {ex.Message}"));
         }
     }
@@ -162,7 +162,7 @@ namespace KoreLedger.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "LogTransaction failed");
+            // _logger_removed(ex, "LogTransaction failed");
             throw new RpcException(new Status(StatusCode.Internal, $"LogTransaction failed: {ex.Message}"));
         }
     }
@@ -195,7 +195,7 @@ namespace KoreLedger.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "GetTransactionLog failed");
+            // _logger_removed(ex, "GetTransactionLog failed");
             throw new RpcException(new Status(StatusCode.Internal, $"GetTransactionLog failed: {ex.Message}"));
         }
     }
@@ -220,7 +220,7 @@ namespace KoreLedger.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "SyncLedger failed");
+            // _logger_removed(ex, "SyncLedger failed");
             throw new RpcException(new Status(StatusCode.Internal, $"SyncLedger failed: {ex.Message}"));
         }
     }
@@ -245,7 +245,7 @@ namespace KoreLedger.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "GetLedgerState failed");
+            // _logger_removed(ex, "GetLedgerState failed");
             throw new RpcException(new Status(StatusCode.Internal, $"GetLedgerState failed: {ex.Message}"));
         }
     }
@@ -271,7 +271,7 @@ namespace KoreLedger.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "CreateAuditEntry failed");
+            // _logger_removed(ex, "CreateAuditEntry failed");
             throw new RpcException(new Status(StatusCode.Internal, $"CreateAuditEntry failed: {ex.Message}"));
         }
     }
@@ -314,7 +314,7 @@ namespace KoreLedger.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "QueryAuditTrail failed");
+            // _logger_removed(ex, "QueryAuditTrail failed");
             throw new RpcException(new Status(StatusCode.Internal, $"QueryAuditTrail failed: {ex.Message}"));
         }
     }
@@ -340,7 +340,7 @@ namespace KoreLedger.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "AnchorToBlockchain failed");
+            // _logger_removed(ex, "AnchorToBlockchain failed");
             throw new RpcException(new Status(StatusCode.Internal, $"AnchorToBlockchain failed: {ex.Message}"));
         }
     }
@@ -365,7 +365,7 @@ namespace KoreLedger.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "VerifyAnchor failed");
+            // _logger_removed(ex, "VerifyAnchor failed");
             throw new RpcException(new Status(StatusCode.Internal, $"VerifyAnchor failed: {ex.Message}"));
         }
     }
@@ -393,7 +393,7 @@ namespace KoreLedger.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "ReconcileLedger failed");
+            // _logger_removed(ex, "ReconcileLedger failed");
             throw new RpcException(new Status(StatusCode.Internal, $"ReconcileLedger failed: {ex.Message}"));
         }
     }
@@ -420,7 +420,7 @@ namespace KoreLedger.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "GetReconciliationStatus failed");
+            // _logger_removed(ex, "GetReconciliationStatus failed");
             throw new RpcException(new Status(StatusCode.Internal, $"GetReconciliationStatus failed: {ex.Message}"));
         }
     }
