@@ -1,10 +1,10 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers;
@@ -20,15 +20,23 @@ namespace KoreNet.API.Controllers;
 [Authorize]
 public class SpectraCoinController : ControllerBase
 {
+
     private readonly ILogger<SpectraCoinController> _logger;
+private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+    private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
     private readonly IAuditTrail _auditTrail;
     private readonly ISpectraCoinService _spectraCoin;
     private readonly IKoreIdService _koreIdService;
 
-    public SpectraCoinController(ILogger<SpectraCoinController> logger, IAuditTrail auditTrail,
+    public SpectraCoinController(
+        ILogger<SpectraCoinController> logger,
+        global::Common.Fabric.Services.IUniversalLickService lickService,
+        global::Common.Fabric.Services.IUniversalVisibilityService visibilityService, IAuditTrail auditTrail,
         ISpectraCoinService spectraCoin, IKoreIdService koreIdService)
     {
         _logger = logger;
+        _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
+        _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
         _auditTrail = auditTrail;
         _spectraCoin = spectraCoin;
         _koreIdService = koreIdService;

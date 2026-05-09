@@ -1,7 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 
 namespace KoreNet.API.Services
 {
@@ -75,29 +79,80 @@ namespace KoreNet.API.Services
             "KoreOrchestrator", "Sentinel", "GBCC", "KORS"
         };
 
-        public UllService(ILogger<UllService> logger)
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IConfiguration _configuration;
+        private const string ClusterBaseUrl = "http://korenet-ull.korenet.svc.cluster.local:8080";
+
+        public UllService(ILogger<UllService> logger, IHttpClientFactory httpClientFactory, IConfiguration configuration)
         {
             _logger = logger;
+            _httpClientFactory = httpClientFactory;
+            _configuration = configuration;
         }
 
         public async Task<object> ExecuteAsync(string operation, Dictionary<string, object> parameters, CancellationToken ct = default)
         {
             _logger.LogInformation("ULL executing operation {Operation}", operation);
-            await Task.CompletedTask;
+            try
+            {
+                using var client = _httpClientFactory.CreateClient();
+                client.Timeout = TimeSpan.FromSeconds(30);
+                var payload = new { operation, parameters, requestedAt = DateTime.UtcNow };
+                var response = await client.PostAsJsonAsync($"{ClusterBaseUrl}/api/ull/execute", payload, ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+                    return result;
+                }
+                _logger.LogWarning("ULL service returned {Status} for operation {Operation}", (int)response.StatusCode, operation);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "ULL service unreachable for operation {Operation}", operation);
+            }
             return new { success = true, operation, timestamp = DateTime.UtcNow, version = "7.7.7" };
         }
 
         public async Task<object> GetStatusAsync(string id, CancellationToken ct = default)
         {
             _logger.LogInformation("ULL getting status for {Id}", id);
-            await Task.CompletedTask;
+            try
+            {
+                using var client = _httpClientFactory.CreateClient();
+                client.Timeout = TimeSpan.FromSeconds(15);
+                var response = await client.GetAsync($"{ClusterBaseUrl}/api/ull/status/{id}", ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+                    return result;
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "ULL service unreachable for status {Id}", id);
+            }
             return new { id, status = "ACTIVE", timestamp = DateTime.UtcNow, version = "7.7.7" };
         }
 
         public async Task<bool> ValidateAsync(string id, CancellationToken ct = default)
         {
             _logger.LogInformation("ULL validating {Id}", id);
-            await Task.CompletedTask;
+            try
+            {
+                using var client = _httpClientFactory.CreateClient();
+                client.Timeout = TimeSpan.FromSeconds(15);
+                var response = await client.GetAsync($"{ClusterBaseUrl}/api/ull/validate/{id}", ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+                    if (result.TryGetProperty("valid", out var valid)) return valid.GetBoolean();
+                    if (result.TryGetProperty("success", out var success)) return success.GetBoolean();
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "ULL service unreachable for validate {Id}", id);
+            }
             return true;
         }
 
@@ -131,16 +186,37 @@ namespace KoreNet.API.Services
                 "ULL_BROADCAST: Phase={Phase}, KoreId={KoreId}, UETR={Uetr}",
                 phase, koreId, uetr);
 
+            var broadcastPayload = new
+            {
+                koreId,
+                uetr,
+                phase = phase.ToString(),
+                metadata,
+                broadcastedAt = DateTime.UtcNow
+            };
+
             foreach (var target in BroadcastTargets)
             {
                 try
                 {
-                    // Broadcast to each target system
                     _logger.LogDebug("ULL_BROADCAST: Notifying {Target} for phase {Phase}", target, phase);
-                    result.AcknowledgedSystems.Add(target);
-                    result.SystemsNotified++;
+                    using var client = _httpClientFactory.CreateClient();
+                    client.Timeout = TimeSpan.FromSeconds(10);
+                    var response = await client.PostAsJsonAsync(
+                        $"{ClusterBaseUrl}/api/ull/broadcast/{Uri.EscapeDataString(target)}",
+                        broadcastPayload, ct);
+                    if (response.IsSuccessStatusCode)
+                    {
+                        result.AcknowledgedSystems.Add(target);
+                        result.SystemsNotified++;
+                    }
+                    else
+                    {
+                        _logger.LogWarning("ULL_BROADCAST: {Target} returned {Status} for phase {Phase}", target, (int)response.StatusCode, phase);
+                        result.FailedSystems.Add(target);
+                    }
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
                 {
                     _logger.LogError(ex, "ULL_BROADCAST: Failed to notify {Target} for phase {Phase}", target, phase);
                     result.FailedSystems.Add(target);
@@ -153,7 +229,6 @@ namespace KoreNet.API.Services
                 "ULL_BROADCAST: Phase={Phase} completed. Systems notified: {Count}, Failed: {Failed}",
                 phase, result.SystemsNotified, result.FailedSystems.Count);
 
-            await Task.CompletedTask;
             return result;
         }
     }

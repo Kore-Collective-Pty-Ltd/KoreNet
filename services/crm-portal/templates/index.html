@@ -4,7 +4,8 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>KoreNet CRM</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'"/>
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/></noscript>
 <style>
 :root{
   --bg:#0b0f1a;--sidebar:#111827;--card:#151d2e;--card2:#1a2236;
@@ -387,18 +388,28 @@ function openNew() {
 }
 
 // ═══════════════════════ FETCH HELPERS ═══════════════════════
-async function api(path, opts={}) {
+async function api(path, opts={}, timeoutMs=30000) {
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch('/api' + path, {
       headers: {'Content-Type':'application/json'},
+      signal: ctrl.signal,
       ...opts
     });
+    clearTimeout(tid);
     if (!res.ok) {
       const err = await res.json().catch(() => ({error: res.statusText}));
       throw new Error(err.error || res.statusText);
     }
     return await res.json();
   } catch(e) {
+    clearTimeout(tid);
+    if (e.name === 'AbortError') {
+      const msg = 'Request timed out — server is taking too long';
+      toast(msg, 'error');
+      throw new Error(msg);
+    }
     toast(e.message, 'error');
     throw e;
   }
@@ -3698,7 +3709,7 @@ async function syncBanks() {
 }
 
 // ═══════════════════════ INIT ═══════════════════════
-renderPage('dashboard');
+document.addEventListener('DOMContentLoaded', () => renderPage('dashboard'));
 </script>
 </body>
 </html>

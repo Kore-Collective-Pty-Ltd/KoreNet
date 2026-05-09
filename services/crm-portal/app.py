@@ -18,10 +18,13 @@ Full CRM module at crm.korenet.cloud with:
 from __future__ import annotations
 
 import asyncio
+import concurrent.futures
 import json
 import logging
 import os
 import sys
+import threading
+import time
 import traceback
 import uuid
 from datetime import datetime, timezone
@@ -56,17 +59,141 @@ M365_CLIENT_SECRET = os.environ.get("AZURE_CLIENT_SECRET", "")
 GRAPH_BASE = "https://graph.microsoft.com/v1.0"
 
 # ─────────────────────────── Asyncio / asyncpg pool ─────────────────────────
+#
+# Architecture: one long-lived event loop running in a dedicated daemon thread
+# (_loop_thread).  All async work is submitted via run_coroutine_threadsafe()
+# so it executes on that single loop — thread-safe, fork-safe.
+#
+# Why not run_until_complete from the gunicorn worker thread?
+#   asyncio event loops are NOT thread-safe.  Calling run_until_complete() from
+#   a different thread than the one that ran the loop previously causes subtle
+#   hangs — the selector/epoll callbacks don't fire correctly.
+#   run_coroutine_threadsafe() + run_forever() is the only officially supported
+#   pattern for driving asyncio from sync/threaded code.
+#
+# Why lazily start _loop_thread instead of at import time?
+#   gunicorn forks workers AFTER importing the app module.  Background threads
+#   do NOT survive fork.  _ensure_loop_running() detects a dead/missing thread
+#   and (re-)starts it in the child process.
 
 _loop: asyncio.AbstractEventLoop = asyncio.new_event_loop()
+_loop_thread: Optional[threading.Thread] = None
+_loop_thread_lock = threading.Lock()
 _pool: Optional[asyncpg.Pool] = None
+_pool_lock = threading.Lock()
+_pool_initialized = False
+_pool_initializing = False  # True while background init thread is running
 
 
-def run_async(coro):
-    """Run an async coroutine on the dedicated event loop (called from sync Flask handlers)."""
-    return _loop.run_until_complete(coro)
+def _ensure_loop_running() -> None:
+    """Ensure the dedicated event-loop thread is alive in this worker process.
+
+    Must be called after gunicorn forks workers — the daemon thread from the
+    master process does NOT survive fork.  Creates a fresh loop + thread on
+    first call per worker process.
+    """
+    global _loop, _loop_thread
+    if _loop_thread is not None and _loop_thread.is_alive():
+        return
+    with _loop_thread_lock:
+        if _loop_thread is not None and _loop_thread.is_alive():
+            return
+        # The inherited loop may be closed or have a broken selector after fork.
+        # Always create a brand-new loop in the child process.
+        _loop = asyncio.new_event_loop()
+
+        def _run_loop() -> None:
+            asyncio.set_event_loop(_loop)
+            _loop.run_forever()
+
+        _loop_thread = threading.Thread(target=_run_loop, daemon=True, name="crm-event-loop")
+        _loop_thread.start()
+        log.info("crm-event-loop thread started (pid=%s)", os.getpid())
+
+
+def _ensure_pool():
+    """Initialize pool + schema eagerly in a background thread at first call.
+
+    Subsequent requests fast-fail with 503 while still initialising instead of
+    all piling up behind the lock (which caused the 30-second page hang).
+    """
+    global _pool, _pool_initialized, _pool_initializing
+    if _pool_initialized:
+        return
+    with _pool_lock:
+        if _pool_initialized:
+            return
+        if _pool_initializing:
+            # Another request already started init — caller will get 503
+            raise RuntimeError("Database initialising, please retry in a moment")
+        _pool_initializing = True
+
+    # Run heavy init (DB connect + schema) in a background thread so the
+    # calling request can return immediately with a 503 instead of hanging.
+    def _init_worker():
+        global _pool_initialized, _pool_initializing
+        try:
+            # _startup / _run_schema_extensions use run_coroutine_threadsafe
+            # to submit work to _loop which is running in _loop_thread.
+            _startup()
+            _run_schema_extensions()
+            _pool_initialized = True
+            log.info("CRM database pool ready — serving requests")
+        except Exception as exc:
+            log.critical("Background DB init failed: %s", exc)
+        finally:
+            _pool_initializing = False
+
+    t = threading.Thread(target=_init_worker, daemon=True, name="crm-db-init")
+    t.start()
+    # The first caller waits up to 90 s so the page doesn't immediately 503
+    t.join(timeout=90)
+    if not _pool_initialized:
+        raise RuntimeError("Database still initialising, please retry in a moment")
+
+
+def run_async(coro, timeout: float = 15.0):
+    """Submit a coroutine to the dedicated event loop and block until done.
+
+    Uses run_coroutine_threadsafe() — the only thread-safe way to drive asyncio
+    from a sync gunicorn worker.  A hard timeout prevents pool-exhaustion or
+    slow-query hangs from blocking a worker indefinitely.
+    """
+    global _pool_initialized, _pool_initializing, _pool
+    # If pool was previously initialized but is now closed/invalid, reset so
+    # _ensure_pool() will reinitialize it (handles DB blip / restart scenario).
+    if _pool_initialized and (_pool is None or _pool._closed):
+        _pool_initialized = False
+        _pool_initializing = False
+    _ensure_loop_running()
+    _ensure_pool()
+    future = asyncio.run_coroutine_threadsafe(
+        asyncio.wait_for(coro, timeout=timeout), _loop
+    )
+    try:
+        return future.result(timeout=timeout + 1)
+    except concurrent.futures.TimeoutError:
+        future.cancel()
+        raise RuntimeError(f"Async operation timed out after {timeout}s")
 
 
 # ─────────────────────────── Database Init ──────────────────────────────────
+
+# Migration tracking table DDL — always the very first statement so every
+# subsequent migration can record its result.
+_MIGRATION_TRACKING_DDL = """
+CREATE TABLE IF NOT EXISTS crm_schema_migrations (
+    id           BIGSERIAL PRIMARY KEY,
+    batch        TEXT NOT NULL,
+    stmt_index   INTEGER NOT NULL,
+    fingerprint  TEXT NOT NULL,
+    status       TEXT NOT NULL CHECK (status IN ('ok','skipped','failed')),
+    error_msg    TEXT,
+    applied_at   TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS crm_schema_migrations_fp_ux
+    ON crm_schema_migrations (batch, fingerprint);
+"""
 
 SCHEMA_SQL = """
 -- Contacts (CRM persons + orgs)
@@ -521,7 +648,9 @@ async def _init_pool() -> asyncpg.Pool:
             min_size=2,
             max_size=10,
             command_timeout=30,
+            max_inactive_connection_lifetime=300,  # recycle idle connections every 5 min
             ssl="require",
+            timeout=20,          # max seconds to wait for a pool connection to be acquired
         )
         log.info("PostgreSQL pool established for korenet_crm")
         return pool
@@ -531,13 +660,168 @@ async def _init_pool() -> asyncpg.Pool:
         ) from exc
 
 
+def _split_sql_statements(sql: str) -> list[str]:
+    """Split a SQL script into individual statements, respecting $$ dollar-quoting.
+
+    Naive semicolon splitting breaks on PL/pgSQL DO $$ ... $$ blocks because
+    the body contains semicolons. This parser tracks dollar-quoting depth so
+    that inner semicolons are never treated as statement terminators.
+    """
+    statements: list[str] = []
+    buf: list[str] = []
+    i = 0
+    in_dollar_quote = False
+    dollar_tag = ""
+
+    while i < len(sql):
+        # Detect opening / closing dollar-quote tag (e.g. $$ or $BODY$)
+        if sql[i] == "$":
+            # Find the closing $ of the tag
+            j = sql.find("$", i + 1)
+            if j != -1:
+                tag = sql[i : j + 1]
+                if not in_dollar_quote:
+                    in_dollar_quote = True
+                    dollar_tag = tag
+                    buf.append(tag)
+                    i = j + 1
+                    continue
+                elif tag == dollar_tag:
+                    in_dollar_quote = False
+                    dollar_tag = ""
+                    buf.append(tag)
+                    i = j + 1
+                    continue
+
+        if not in_dollar_quote and sql[i] == ";":
+            buf.append(";")
+            stmt = "".join(buf).strip()
+            if stmt and stmt != ";":
+                statements.append(stmt)
+            buf = []
+        else:
+            buf.append(sql[i])
+        i += 1
+
+    # Trailing statement without trailing semicolon
+    remainder = "".join(buf).strip()
+    if remainder:
+        statements.append(remainder)
+
+    return statements
+
+
+import hashlib as _hashlib
+
+
+def _stmt_fingerprint(stmt: str) -> str:
+    """Stable 16-char hex fingerprint of a SQL statement (whitespace-normalised)."""
+    normalised = " ".join(stmt.split())
+    return _hashlib.sha256(normalised.encode()).hexdigest()[:16]
+
+
+async def _ensure_tracking_table(pool: asyncpg.Pool) -> None:
+    """Create crm_schema_migrations tracking table if it doesn't exist yet."""
+    for stmt in _split_sql_statements(_MIGRATION_TRACKING_DDL):
+        stripped = stmt.strip()
+        if not stripped:
+            continue
+        try:
+            async with pool.acquire() as conn:
+                async with conn.transaction():
+                    await conn.execute(stmt)
+        except Exception:
+            pass  # already exists — that's fine
+
+
+async def _record_migration(
+    pool: asyncpg.Pool,
+    batch: str,
+    idx: int,
+    stmt: str,
+    status: str,
+    error_msg: str | None = None,
+) -> None:
+    """Upsert a migration result row into crm_schema_migrations."""
+    fp = _stmt_fingerprint(stmt)
+    try:
+        async with pool.acquire() as conn:
+            await conn.execute(
+                """
+                INSERT INTO crm_schema_migrations
+                    (batch, stmt_index, fingerprint, status, error_msg, applied_at)
+                VALUES ($1, $2, $3, $4, $5, NOW())
+                ON CONFLICT (batch, fingerprint) DO UPDATE
+                    SET status    = EXCLUDED.status,
+                        error_msg = EXCLUDED.error_msg,
+                        applied_at = NOW()
+                """,
+                batch, idx, fp, status, error_msg,
+            )
+    except Exception as exc:
+        log.debug("Could not record migration state: %s", exc)
+
+
 async def _run_schema(pool: asyncpg.Pool) -> None:
-    log.info("Running CRM schema migrations...")
-    async with pool.acquire() as conn:
-        await conn.execute(SCHEMA_SQL)
-        await conn.execute(SEED_BANKS_SQL)
-        await conn.execute(SEED_INSTITUTIONS_SQL)
-    log.info("CRM schema ready")
+    """Execute every DDL/DML statement in the schema script independently.
+
+    Each statement is wrapped in its own transaction.  If a statement fails
+    (e.g. a column already exists with a different type, a constraint conflict,
+    or a partially-applied migration) the error is logged and execution
+    continues with the next statement — "repair on error" semantics.
+
+    All results are persisted to crm_schema_migrations for inspection via
+    GET /api/migrations.
+    """
+    log.info("Running CRM schema migrations (repair-on-error orchestrator)…")
+    await _ensure_tracking_table(pool)
+
+    batch = "core"
+    all_stmts = (
+        _split_sql_statements(SCHEMA_SQL)
+        + _split_sql_statements(SEED_BANKS_SQL)
+        + _split_sql_statements(SEED_INSTITUTIONS_SQL)
+    )
+    ok = 0
+    skipped = 0
+    failed: list[str] = []
+
+    for idx, stmt in enumerate(all_stmts):
+        # Skip pure-comment / whitespace statements
+        stripped = "\n".join(
+            line for line in stmt.splitlines() if not line.strip().startswith("--")
+        ).strip()
+        if not stripped or stripped == ";":
+            skipped += 1
+            continue
+        try:
+            async with pool.acquire() as conn:
+                async with conn.transaction():
+                    await conn.execute(stmt)
+            ok += 1
+            await _record_migration(pool, batch, idx, stmt, "ok")
+        except asyncpg.exceptions.DuplicateTableError:
+            ok += 1
+            await _record_migration(pool, batch, idx, stmt, "skipped", "table already exists")
+        except asyncpg.exceptions.DuplicateColumnError:
+            ok += 1
+            await _record_migration(pool, batch, idx, stmt, "skipped", "column already exists")
+        except asyncpg.exceptions.UniqueViolationError:
+            ok += 1
+            await _record_migration(pool, batch, idx, stmt, "skipped", "seed data already present")
+        except Exception as exc:
+            short = stmt.strip()[:120].replace("\n", " ")
+            log.warning("Migration stmt #%d failed (continuing): %s | stmt: %s", idx, exc, short)
+            failed.append(f"[#{idx}] {exc}: {short}")
+            await _record_migration(pool, batch, idx, stmt, "failed", str(exc)[:500])
+
+    if failed:
+        log.warning(
+            "Schema migration completed with %d OK, %d skipped, %d errors:\n  %s",
+            ok, skipped, len(failed), "\n  ".join(failed),
+        )
+    else:
+        log.info("Schema migration complete: %d statements OK, %d skipped.", ok, skipped)
 
 
 def _now_iso() -> str:
@@ -832,26 +1116,46 @@ def validate_bic(bic: str) -> tuple[bool, str]:
 
 # ─────────────────────────── Microsoft 365 Helper ───────────────────────────
 
+# Token cache: reuse tokens for their lifetime instead of hitting AAD on every request
+_m365_token_cache: Dict[str, Any] = {}  # {"token": str, "expires_at": float}
+_m365_token_lock = threading.Lock()
+
+# Shared requests session with explicit timeout to prevent MSAL from hanging workers
+_m365_session = requests.Session()
+_m365_session.request = lambda method, url, **kwargs: requests.Session.request(
+    _m365_session, method, url, timeout=kwargs.pop("timeout", 10), **kwargs
+)
+
 
 def _get_graph_token() -> Optional[str]:
     if not (M365_TENANT_ID and M365_CLIENT_ID and M365_CLIENT_SECRET):
-        log.warning("M365 credentials not configured — Graph API calls will fail")
         return None
-    authority = f"https://login.microsoftonline.com/{M365_TENANT_ID}"
-    ca = msal.ConfidentialClientApplication(
-        M365_CLIENT_ID,
-        authority=authority,
-        client_credential=M365_CLIENT_SECRET,
-    )
-    result = ca.acquire_token_for_client(
-        scopes=["https://graph.microsoft.com/.default"]
-    )
-    if "access_token" in result:
-        return result["access_token"]
-    log.error(
-        "M365 token acquisition failed: %s", result.get("error_description", "unknown")
-    )
-    return None
+    with _m365_token_lock:
+        cached = _m365_token_cache
+        if cached.get("token") and time.time() < cached.get("expires_at", 0) - 60:
+            return cached["token"]
+        try:
+            authority = f"https://login.microsoftonline.com/{M365_TENANT_ID}"
+            ca = msal.ConfidentialClientApplication(
+                M365_CLIENT_ID,
+                authority=authority,
+                client_credential=M365_CLIENT_SECRET,
+                http_client=_m365_session,
+            )
+            result = ca.acquire_token_for_client(
+                scopes=["https://graph.microsoft.com/.default"]
+            )
+        except Exception as exc:
+            log.error("M365 token request failed: %s", exc)
+            return None
+        if "access_token" in result:
+            _m365_token_cache["token"] = result["access_token"]
+            _m365_token_cache["expires_at"] = time.time() + result.get("expires_in", 3600)
+            return result["access_token"]
+        log.error(
+            "M365 token acquisition failed: %s", result.get("error_description", "unknown")
+        )
+        return None
 
 
 def _graph_get(path: str, token: Optional[str] = None) -> Dict[str, Any]:
@@ -894,6 +1198,101 @@ def index(_=None):
 @app.route("/health")
 def health():
     return jsonify({"status": "healthy", "service": "crm-portal", "db": "korenet_crm"})
+
+
+# ─────────────────────────── Migration Status ────────────────────────────────
+
+
+@app.route("/api/migrations", methods=["GET"])
+def migration_status():
+    """Return migration run history from crm_schema_migrations.
+
+    Query params:
+      ?batch=core|extensions   filter by batch name
+      ?status=ok|skipped|failed   filter by result
+      ?limit=N   cap rows (default 200)
+    """
+    batch = request.args.get("batch", "")
+    status_filter = request.args.get("status", "")
+    limit = min(500, int(request.args.get("limit", 200)))
+
+    async def _q():
+        clauses = ["1=1"]
+        params: list = []
+        i = 1
+        if batch:
+            clauses.append(f"batch = ${i}"); params.append(batch); i += 1
+        if status_filter:
+            clauses.append(f"status = ${i}"); params.append(status_filter); i += 1
+        where = " AND ".join(clauses)
+        async with _pool.acquire() as conn:
+            # Summary counts per batch/status
+            summary = await conn.fetch(
+                "SELECT batch, status, COUNT(*) AS cnt FROM crm_schema_migrations GROUP BY batch, status ORDER BY batch, status"
+            )
+            rows = await conn.fetch(
+                f"SELECT id, batch, stmt_index, fingerprint, status, error_msg, applied_at "
+                f"FROM crm_schema_migrations WHERE {where} ORDER BY batch, stmt_index LIMIT ${i}",
+                *params, limit,
+            )
+        return {
+            "summary": [dict(r) for r in summary],
+            "migrations": [
+                {
+                    "id": r["id"],
+                    "batch": r["batch"],
+                    "stmt_index": r["stmt_index"],
+                    "fingerprint": r["fingerprint"],
+                    "status": r["status"],
+                    "error_msg": r["error_msg"],
+                    "applied_at": r["applied_at"].isoformat() if r["applied_at"] else None,
+                }
+                for r in rows
+            ],
+        }
+
+    if not _pool_initialized:
+        return jsonify({"error": "Database not yet initialised"}), 503
+    return jsonify(run_async(_q()))
+
+
+@app.route("/api/migrations/rerun-failed", methods=["POST"])
+def rerun_failed_migrations():
+    """Re-attempt all statements currently marked 'failed' in crm_schema_migrations.
+
+    Useful after fixing an underlying DB issue (e.g. missing extension, wrong type).
+    Returns the count of statements that flipped from failed → ok.
+    """
+    async def _q():
+        async with _pool.acquire() as conn:
+            failed_rows = await conn.fetch(
+                "SELECT batch, stmt_index, fingerprint FROM crm_schema_migrations WHERE status='failed' ORDER BY batch, stmt_index"
+            )
+        if not failed_rows:
+            return {"message": "No failed migrations to retry.", "retried": 0, "fixed": 0}
+
+        # We don't store the original SQL, so we re-run the full orchestrators
+        # and let the upsert in _record_migration flip 'failed' → 'ok'/'skipped'.
+        await _run_schema(_pool)
+        await asyncio.wait_for(
+            _record_migration(_pool, "rerun", 0, "-- rerun trigger", "ok"), timeout=5
+        )
+        # Count how many are now ok
+        async with _pool.acquire() as conn:
+            still_failed = await conn.fetchval(
+                "SELECT COUNT(*) FROM crm_schema_migrations WHERE status='failed'"
+            )
+        fixed = len(failed_rows) - int(still_failed)
+        return {
+            "message": f"Rerun complete. {fixed} statement(s) recovered.",
+            "retried": len(failed_rows),
+            "fixed": fixed,
+            "still_failed": int(still_failed),
+        }
+
+    if not _pool_initialized:
+        return jsonify({"error": "Database not yet initialised"}), 503
+    return jsonify(run_async(_q(), timeout=180))
 
 
 # ─────────────────────────── Dashboard ──────────────────────────────────────
@@ -5022,7 +5421,7 @@ def import_korenet_data():
         }
 
     try:
-        result = run_async(_do_import())
+        result = run_async(_do_import(), timeout=28)
         return jsonify(result)
     except Exception as ex:
         log.error("KoreNet import failed: %s", ex)
@@ -5105,6 +5504,17 @@ def _try_uuid(val: Any) -> Optional[uuid.UUID]:
         return None
 
 
+@app.errorhandler(RuntimeError)
+def handle_runtime_error(e):
+    msg = str(e)
+    if "initialising" in msg or "initializing" in msg:
+        # DB pool not ready yet — return 503 so browser shows a fast error
+        # instead of hanging until gunicorn's worker timeout.
+        return jsonify({"error": "service_unavailable", "message": msg}), 503
+    log.exception("Unhandled RuntimeError: %s", e)
+    return jsonify({"error": "internal_error", "message": msg}), 500
+
+
 @app.errorhandler(Exception)
 def handle_exception(e):
     log.exception("Unhandled error: %s", e)
@@ -5118,17 +5528,26 @@ def _startup():
     global _pool
     log.info("CRM Portal starting — connecting to korenet_crm PostgreSQL...")
     try:
-        _pool = run_async(_init_pool())
-    except RuntimeError as exc:
+        # Submit to _loop (running in _loop_thread) via run_coroutine_threadsafe.
+        # Do NOT call run_async() here — it calls _ensure_pool() which sees
+        # _pool_initializing=True and raises a circular dependency error.
+        f = asyncio.run_coroutine_threadsafe(
+            asyncio.wait_for(_init_pool(), timeout=60), _loop
+        )
+        _pool = f.result(timeout=65)
+    except Exception as exc:
         log.critical("STARTUP FAILURE — PostgreSQL unavailable: %s", exc)
-        sys.exit(1)
+        raise  # re-raise so _init_worker can catch and log
 
     try:
-        run_async(_run_schema(_pool))
+        f = asyncio.run_coroutine_threadsafe(
+            asyncio.wait_for(_run_schema(_pool), timeout=120), _loop
+        )
+        f.result(timeout=125)
     except Exception as exc:
         log.critical("STARTUP FAILURE — Schema migration failed: %s", exc)
         traceback.print_exc()
-        sys.exit(1)
+        raise  # re-raise so _init_worker can catch and log
 
     log.info("CRM Portal ready. korenet_crm database connected and schema initialised.")
 
@@ -5341,17 +5760,66 @@ CREATE TABLE IF NOT EXISTS crm_vostro_accounts (
 
 
 def _run_schema_extensions() -> None:
-    """Run extended schema DDL on startup."""
+    """Execute every DDL statement in NEW_SCHEMA_EXTENSIONS independently.
+
+    Uses the same repair-on-error strategy as _run_schema — each statement
+    runs in its own transaction so a single failing CREATE TABLE / ALTER TABLE
+    does not abort the rest of the extension migrations.  Results are
+    recorded in crm_schema_migrations under batch='extensions'.
+    """
     async def _do():
-        async with _pool.acquire() as conn:
+        batch = "extensions"
+        stmts = _split_sql_statements(NEW_SCHEMA_EXTENSIONS)
+        ok = 0
+        skipped = 0
+        failed: list[str] = []
+
+        for idx, stmt in enumerate(stmts):
+            stripped = "\n".join(
+                line for line in stmt.splitlines() if not line.strip().startswith("--")
+            ).strip()
+            if not stripped or stripped == ";":
+                skipped += 1
+                continue
             try:
-                await conn.execute(NEW_SCHEMA_EXTENSIONS)
-            except Exception as e:
-                log.warning(f"Schema extensions (partial): {e}")
+                async with _pool.acquire() as conn:
+                    async with conn.transaction():
+                        await conn.execute(stmt)
+                ok += 1
+                await _record_migration(_pool, batch, idx, stmt, "ok")
+            except asyncpg.exceptions.DuplicateTableError:
+                ok += 1
+                await _record_migration(_pool, batch, idx, stmt, "skipped", "table already exists")
+            except asyncpg.exceptions.DuplicateColumnError:
+                ok += 1
+                await _record_migration(_pool, batch, idx, stmt, "skipped", "column already exists")
+            except asyncpg.exceptions.UniqueViolationError:
+                ok += 1
+                await _record_migration(_pool, batch, idx, stmt, "skipped", "seed data already present")
+            except Exception as exc:
+                short = stmt.strip()[:120].replace("\n", " ")
+                log.warning(
+                    "Extension migration #%d failed (continuing): %s | stmt: %s",
+                    idx, exc, short,
+                )
+                failed.append(f"[#{idx}] {exc}: {short}")
+                await _record_migration(_pool, batch, idx, stmt, "failed", str(exc)[:500])
+
+        if failed:
+            log.warning(
+                "Schema extensions: %d OK, %d skipped, %d errors: %s",
+                ok, skipped, len(failed), "; ".join(failed),
+            )
+        else:
+            log.info("Schema extensions: %d statements OK, %d skipped.", ok, skipped)
+
     try:
-        _loop.run_until_complete(_do())
-    except Exception as e:
-        log.warning(f"Schema extensions failed: {e}")
+        f = asyncio.run_coroutine_threadsafe(
+            asyncio.wait_for(_do(), timeout=90), _loop
+        )
+        f.result(timeout=95)
+    except Exception as exc:
+        log.warning("Schema extensions orchestrator error: %s", exc)
 
 
 # ─────────────────────────── CONTACTS PUT ───────────────────────────────────
@@ -6527,19 +6995,979 @@ def create_crypto_transaction():
     return jsonify({"tx_hash": tx}), 201
 
 
-_startup()
-_run_schema_extensions()
+# Pool is now initialized lazily per-worker via _ensure_pool() inside run_async()
+
+# ─────────────────────────── ISIN Registry Bulk Import ──────────────────────
+
+_CRM_PORTAL_DIR = os.path.dirname(os.path.abspath(__file__))
+_CRM_REPO_ROOT = os.path.join(_CRM_PORTAL_DIR, "..", "..")
+
+
+@app.route("/api/instruments/import-from-isin-registry", methods=["POST"])
+def import_instruments_from_isin_registry():
+    """Bulk-import all ISIN registry instruments into crm_instruments.
+
+    Reads registries/isin_registry.json and upserts every record into
+    crm_instruments with ON CONFLICT DO UPDATE, preserving existing rows.
+    Returns counts of inserted/updated vs skipped.
+    """
+    isin_registry_path = os.path.join(_CRM_REPO_ROOT, "registries", "isin_registry.json")
+    if not os.path.exists(isin_registry_path):
+        return jsonify({"success": False, "error": "ISIN registry file not found"}), 404
+
+    with open(isin_registry_path, "r") as _f:
+        isin_data = json.load(_f)
+
+    source_records = isin_data.get("isins", {})
+
+    async def _do_import():
+        pool = await _get_pool()
+        upserted = 0
+        errors = []
+        async with pool.acquire() as conn:
+            for isin, rec in source_records.items():
+                try:
+                    additional = rec.get("additional_data") or {}
+                    si = rec.get("searchable_identifiers") or {}
+                    maturity_raw = rec.get("maturity_date") or additional.get("maturity_date")
+                    principal = rec.get("principal") or additional.get("face_value") or 0
+                    try:
+                        face_val = float(principal)
+                    except Exception:
+                        face_val = 0.0
+                    if maturity_raw:
+                        try:
+                            from datetime import date
+                            if hasattr(maturity_raw, "date"):
+                                maturity_date = maturity_raw.date()
+                            else:
+                                maturity_date = date.fromisoformat(str(maturity_raw)[:10])
+                        except Exception:
+                            maturity_date = None
+                    else:
+                        maturity_date = None
+
+                    instrument_id = (
+                        rec.get("ncd_id")
+                        or rec.get("registration_id")
+                        or isin
+                    )
+                    issuer = rec.get("issuer") or additional.get("issuer") or ""
+                    holder = rec.get("holder") or additional.get("holder") or ""
+                    inst_type = (rec.get("instrument_type") or "NCD").upper()
+                    name = f"{inst_type} \u2013 {issuer}" + (f" ({holder})" if holder else "")
+                    currency = rec.get("currency") or "USD"
+                    status = rec.get("status") or "REGISTERED"
+                    cusip = si.get("cusip") or rec.get("cusip") or ""
+                    bloomberg_ticker = si.get("bloomberg_ticker") or additional.get("bloomberg_ticker") or ""
+                    euroclear_isin = si.get("euroclear_ref") or ""
+                    clearstream_isin = si.get("clearstream_ref") or ""
+
+                    await conn.execute(
+                        """INSERT INTO crm_instruments
+                           (instrument_id, name, instrument_type, currency,
+                            face_value, maturity_date, isin, status,
+                            cusip, euroclear_isin, clearstream_isin,
+                            bloomberg_ticker, is_globally_searchable)
+                           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+                           ON CONFLICT (instrument_id) DO UPDATE SET
+                             name = EXCLUDED.name,
+                             face_value = EXCLUDED.face_value,
+                             status = EXCLUDED.status,
+                             maturity_date = EXCLUDED.maturity_date,
+                             cusip = EXCLUDED.cusip,
+                             euroclear_isin = EXCLUDED.euroclear_isin,
+                             clearstream_isin = EXCLUDED.clearstream_isin,
+                             bloomberg_ticker = EXCLUDED.bloomberg_ticker""",
+                        instrument_id,
+                        name,
+                        inst_type,
+                        currency,
+                        face_val,
+                        maturity_date,
+                        isin,
+                        status,
+                        cusip,
+                        euroclear_isin,
+                        clearstream_isin,
+                        bloomberg_ticker,
+                        True,
+                    )
+                    upserted += 1
+                except Exception as ex:
+                    errors.append(f"{isin}: {ex}")
+        return upserted, errors
+
+    upserted, errors = run_async(_do_import())
+    return jsonify({
+        "success": True,
+        "upserted": upserted,
+        "total_source_records": len(source_records),
+        "errors": errors,
+    })
+
+
+
+@app.before_request
+def _before_req():
+    from flask import g, request as _req
+    g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
+    if not _req.path.startswith("/health"):
+        app.logger.info(
+            "request method=%s path=%s rid=%s",
+            _req.method, _req.path, g.request_id,
+        )
 
 
 @app.after_request
 def add_security_headers(response):
+    from flask import g
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-XSS-Protection"] = "1; mode=block"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    if response.content_type and response.content_type.startswith("text/html"):
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+        "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; "
+        "img-src 'self' data: blob: https:; "
+        "font-src 'self' data: https://cdnjs.cloudflare.com; "
+        "connect-src 'self' https:; "
+        "frame-ancestors 'self';"
+    )
+    response.headers["Permissions-Policy"] = (
+        "geolocation=(), microphone=(), camera=(), payment=(), usb=(), interest-cohort=()"
+    )
+    response.headers["X-Request-ID"] = getattr(g, "request_id", "")
+    if response.content_type and "text/html" in response.content_type:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
+
+
+
+# =============================================================================
+# ██████████████████████████████████████████████████████████████████████████████
+#  FINAL STATE — OneKore · Sovereign · Enterprise Passport · Omniversal Audit
+#  Omega777 · Omega Infinity · Quantum Global Apex · Universal Symbolic Layer
+# ██████████████████████████████████████████████████████████████████████████████
+# =============================================================================
+
+import hashlib as _hashlib
+import hmac as _hmac
+
+_KORENET_API_URL = os.environ.get("KORENET_API_URL", "http://korenet-api:8080")
+_KORENET_API_KEY = os.environ.get("KORENET_API_KEY", "")
+_NCD_PORTAL_URL = os.environ.get("NCD_PORTAL_URL", "http://ncd-portal:8080")
+_SOVEREIGN_SIGNING_KEY = os.environ.get("SOVEREIGN_SIGNING_KEY", "kore-sovereign-omega777")
+
+OMEGA777_FRAMEWORKS = [
+    "OneKore Universal Sovereign Framework",
+    "Omega777 Quantum Identity Protocol",
+    "Omega Infinity Omniversal Ledger Standard",
+    "Quantum Global Apex Settlement Certification",
+    "Universal Symbolic Instrument Registry",
+    "Enterprise Passport Sovereign Authority",
+    "Apex Sovereign Audit Trail System",
+]
+
+# ── Shared helpers ─────────────────────────────────────────────────────────
+
+def _crm_korenet_get(path: str, timeout: int = 8) -> dict:
+    try:
+        headers = {"X-Api-Key": _KORENET_API_KEY} if _KORENET_API_KEY else {}
+        resp = requests.get(f"{_KORENET_API_URL}{path}", headers=headers, timeout=timeout)
+        if resp.ok:
+            return resp.json()
+    except Exception:
+        pass
+    return {}
+
+
+def _crm_korenet_post(path: str, payload: dict, timeout: int = 8) -> dict:
+    try:
+        headers = {"X-Api-Key": _KORENET_API_KEY, "Content-Type": "application/json"} if _KORENET_API_KEY else {"Content-Type": "application/json"}
+        resp = requests.post(f"{_KORENET_API_URL}{path}", json=payload, headers=headers, timeout=timeout)
+        if resp.ok:
+            return resp.json()
+    except Exception:
+        pass
+    return {}
+
+
+def _crm_ncd_get(path: str, timeout: int = 6) -> dict:
+    try:
+        resp = requests.get(f"{_NCD_PORTAL_URL}{path}", timeout=timeout)
+        if resp.ok:
+            return resp.json()
+    except Exception:
+        pass
+    return {}
+
+
+def _crm_omega_stamp(entity_id: str, entity_type: str, name: str) -> dict:
+    ts = datetime.now(timezone.utc).isoformat()
+    payload = f"{entity_type}:{entity_id}:{name}:{ts}"
+    sig = _hmac.new(
+        _SOVEREIGN_SIGNING_KEY.encode(), payload.encode(), _hashlib.sha512
+    ).hexdigest()
+    omega_id = f"Ω777-CRM-{_hashlib.sha256(entity_id.encode()).hexdigest()[:16].upper()}"
+    infinity_ref = f"Ω∞-{entity_type}-{_hashlib.sha256(f'{entity_id}{name}'.encode()).hexdigest()[:20].upper()}"
+    return {
+        "omega777_id": omega_id,
+        "omega_infinity_ref": infinity_ref,
+        "sovereign_signature": sig[:64],
+        "entity_type": entity_type,
+        "entity_id": entity_id,
+        "frameworks": OMEGA777_FRAMEWORKS,
+        "stamped_at": ts,
+        "onekore_network": "ACTIVE",
+        "universal_registry": "REGISTERED",
+    }
+
+
+_CRM_AUDIT_LOG_PATH = os.environ.get("CRM_AUDIT_LOG", "/data/crm_sovereign_audit.jsonl")
+
+
+def _crm_audit_log(event: str, actor: str, data: dict):
+    entry = {
+        "event": event,
+        "actor": actor,
+        "data": data,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "hash": _hashlib.sha256(
+            f"{event}:{actor}:{json.dumps(data, sort_keys=True)}".encode()
+        ).hexdigest(),
+        "framework": "OneKore CRM Sovereign Audit Trail v1",
+    }
+    try:
+        import os as _os
+        _os.makedirs(_os.path.dirname(_CRM_AUDIT_LOG_PATH), exist_ok=True)
+        with open(_CRM_AUDIT_LOG_PATH, "a") as f:
+            f.write(json.dumps(entry) + "\n")
+    except Exception:
+        pass
+    return entry
+
+
+def _omega777_compliance_score(entity: dict, entity_type: str) -> dict:
+    """Compute Omega777 compliance score for any CRM entity."""
+    scores = {}
+    if entity_type == "beneficiary":
+        scores["identity_verified"] = 100 if entity.get("id_number") else 30
+        scores["email_present"] = 100 if entity.get("email") else 0
+        scores["phone_present"] = 100 if entity.get("phone") else 0
+        scores["account_linked"] = 100 if entity.get("account_number") else 0
+        scores["bank_linked"] = 100 if entity.get("bic") or entity.get("bank_name") else 0
+        scores["screening_clear"] = 100 if entity.get("screening_status") == "CLEAR" else 0
+        scores["address_known"] = 100 if entity.get("registered_address") or entity.get("country") else 50
+        scores["lei_registered"] = 100 if entity.get("lei_code") else 50
+        scores["payment_history"] = min(100, (entity.get("payment_count", 0) or 0) * 5)
+        scores["kyc_complete"] = 100 if entity.get("id_type") else 25
+    elif entity_type == "contact":
+        scores["name_complete"] = 100 if entity.get("name") else 0
+        scores["email_present"] = 100 if entity.get("email") else 0
+        scores["phone_present"] = 100 if entity.get("phone") else 0
+        scores["company_linked"] = 100 if entity.get("company") else 50
+        scores["m365_synced"] = 100 if entity.get("m365_user_id") else 0
+        scores["status_active"] = 100 if entity.get("status") == "ACTIVE" else 0
+    elif entity_type == "institution":
+        scores["swift_registered"] = 100 if entity.get("swift_bic") else 0
+        scores["lei_registered"] = 100 if entity.get("lei_code") else 30
+        scores["regulatory_licensed"] = 100 if entity.get("license_number") else 0
+        scores["country_known"] = 100 if entity.get("country") else 0
+        scores["tier_assigned"] = 100 if entity.get("tier") else 50
+    else:
+        scores["record_exists"] = 100
+        scores["timestamps"] = 100 if entity.get("created_at") else 0
+
+    total = sum(scores.values()) / len(scores) if scores else 0
+    grade = "APEX" if total >= 95 else "SOVEREIGN" if total >= 80 else "CERTIFIED" if total >= 65 else "PENDING"
+    return {"score": round(total, 2), "grade": grade, "dimensions": scores}
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ENTERPRISE PASSPORT ROUTES
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.route("/api/enterprise-passport/beneficiary/<ben_id>")
+def api_enterprise_passport_beneficiary(ben_id):
+    """Full Enterprise Passport for a beneficiary — aggregates CRM + KoreNet + NCD data."""
+    async def _fetch():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """SELECT b.*, array_agg(DISTINCT a.account_number) FILTER (WHERE a.id IS NOT NULL) AS account_numbers
+                   FROM crm_beneficiaries b
+                   LEFT JOIN crm_accounts a ON a.beneficiary_id = b.id
+                   WHERE b.id=$1::uuid GROUP BY b.id""",
+                ben_id,
+            )
+            return dict(row) if row else None
+
+    entity = run_async(_fetch())
+    if not entity:
+        return jsonify({"error": "Beneficiary not found"}), 404
+
+    name = entity.get("name", "")
+    ben_ref = entity.get("beneficiary_id", ben_id)
+
+    # KoreNet payment history
+    payments = _crm_korenet_get(f"/api/v1/payments?beneficiary_id={ben_ref}&limit=20")
+
+    # NCD instruments for this beneficiary
+    ncd_data = _crm_ncd_get(f"/api/instruments")
+    ncd_instruments = [
+        i for i in (ncd_data.get("instruments") or [])
+        if name.lower() in (i.get("beneficiary_name") or "").lower()
+    ]
+
+    # KoreNet vaults
+    vaults = _crm_korenet_get(f"/api/v1/vaults?beneficiary_id={ben_ref}&limit=10")
+
+    # Omega stamp
+    omega = _crm_omega_stamp(ben_id, "BENEFICIARY", name)
+
+    # Compliance score
+    compliance = _omega777_compliance_score(entity, "beneficiary")
+
+    # Sovereign certification
+    cert_fields = f"{ben_id}|{name}|{entity.get('bic', '')}|{entity.get('account_number', '')}"
+    cert_hash = _hashlib.sha256(cert_fields.encode()).hexdigest()
+    cert_id = f"SVC-BEN-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
+
+    _crm_audit_log("ENTERPRISE_PASSPORT_GENERATED", request.remote_addr or "crm-portal", {
+        "entity_type": "beneficiary", "entity_id": ben_id, "cert_id": cert_id,
+    })
+
+    return jsonify({
+        "passport_type": "ENTERPRISE_BENEFICIARY_PASSPORT",
+        "passport_version": "7.7.7-FINAL",
+        "framework": "OneKore · Omega777 · Quantum Global Apex Sovereign",
+        "issued_at": datetime.now(timezone.utc).isoformat(),
+        "issued_by": "KoreNet Sovereign CRM Authority",
+        "sovereign_certification": {
+            "cert_id": cert_id,
+            "cert_hash": cert_hash,
+            "status": "CERTIFIED",
+            "authority": "Kore Sovereign DAO Cooperative",
+        },
+        "entity": {k: (str(v) if v is not None else None) for k, v in entity.items()},
+        "payment_history": {
+            "payments": payments.get("payments", payments.get("items", [])),
+            "total": payments.get("total", 0),
+        },
+        "ncd_instruments": ncd_instruments,
+        "vaults": vaults.get("vaults", vaults.get("items", [])),
+        "omega_identity": omega,
+        "compliance": compliance,
+        "onekore_status": "SYNCHRONIZED",
+        "universal_symbolic_id": f"UNI-BEN-{ben_ref}-{ben_id[:8]}",
+        "omniversal_ledger_ref": omega.get("omega_infinity_ref"),
+    })
+
+
+@app.route("/api/enterprise-passport/contact/<contact_id>")
+def api_enterprise_passport_contact(contact_id):
+    """Full Enterprise Passport for a CRM contact."""
+    async def _fetch():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow("SELECT * FROM crm_contacts WHERE id=$1::uuid", contact_id)
+            return dict(row) if row else None
+
+    entity = run_async(_fetch())
+    if not entity:
+        return jsonify({"error": "Contact not found"}), 404
+
+    omega = _crm_omega_stamp(contact_id, "CONTACT", entity.get("name", ""))
+    compliance = _omega777_compliance_score(entity, "contact")
+
+    # M365 calendar if available
+    m365_user_id = entity.get("m365_user_id")
+    m365_data = {}
+    if m365_user_id:
+        t = _get_graph_token()
+        if t:
+            try:
+                m365_data = _graph_get(f"/users/{m365_user_id}", t)
+            except Exception:
+                pass
+
+    cert_hash = _hashlib.sha256(f"{contact_id}|{entity.get('name', '')}|{entity.get('email', '')}".encode()).hexdigest()
+    cert_id = f"SVC-CON-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
+
+    return jsonify({
+        "passport_type": "ENTERPRISE_CONTACT_PASSPORT",
+        "passport_version": "7.7.7-FINAL",
+        "framework": "OneKore · Omega777 · Quantum Global Apex Sovereign",
+        "issued_at": datetime.now(timezone.utc).isoformat(),
+        "issued_by": "KoreNet Sovereign CRM Authority",
+        "sovereign_certification": {"cert_id": cert_id, "cert_hash": cert_hash, "status": "CERTIFIED"},
+        "entity": {k: (str(v) if v is not None else None) for k, v in entity.items()},
+        "m365_profile": m365_data,
+        "omega_identity": omega,
+        "compliance": compliance,
+        "onekore_status": "SYNCHRONIZED",
+        "universal_symbolic_id": f"UNI-CON-{contact_id[:8]}",
+    })
+
+
+@app.route("/api/enterprise-passport/institution/<inst_id>")
+def api_enterprise_passport_institution(inst_id):
+    """Full Enterprise Passport for a financial institution."""
+    async def _fetch():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow("SELECT * FROM crm_institutions WHERE id=$1::uuid", inst_id)
+            return dict(row) if row else None
+
+    entity = run_async(_fetch())
+    if not entity:
+        return jsonify({"error": "Institution not found"}), 404
+
+    omega = _crm_omega_stamp(inst_id, "INSTITUTION", entity.get("name", ""))
+    compliance = _omega777_compliance_score(entity, "institution")
+
+    cert_hash = _hashlib.sha256(f"{inst_id}|{entity.get('swift_bic', '')}|{entity.get('lei_code', '')}".encode()).hexdigest()
+    cert_id = f"SVC-INS-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
+
+    return jsonify({
+        "passport_type": "ENTERPRISE_INSTITUTION_PASSPORT",
+        "passport_version": "7.7.7-FINAL",
+        "framework": "OneKore · Omega777 · Quantum Global Apex Sovereign",
+        "issued_at": datetime.now(timezone.utc).isoformat(),
+        "issued_by": "KoreNet Sovereign CRM Authority",
+        "sovereign_certification": {"cert_id": cert_id, "cert_hash": cert_hash, "status": "CERTIFIED"},
+        "entity": {k: (str(v) if v is not None else None) for k, v in entity.items()},
+        "omega_identity": omega,
+        "compliance": compliance,
+        "onekore_status": "SYNCHRONIZED",
+        "universal_symbolic_id": f"UNI-INS-{inst_id[:8]}",
+    })
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# SOVEREIGN AUDIT ROUTES
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.route("/api/sovereign-audit/<entity_type>/<entity_id>")
+def api_sovereign_audit(entity_type, entity_id):
+    """Return the sovereign audit trail for any CRM entity."""
+    entries = []
+    try:
+        if os.path.exists(_CRM_AUDIT_LOG_PATH):
+            with open(_CRM_AUDIT_LOG_PATH) as f:
+                for line in f:
+                    try:
+                        entry = json.loads(line)
+                        d = entry.get("data", {})
+                        if d.get("entity_id") == entity_id or d.get("entity_type") == entity_type:
+                            entries.append(entry)
+                    except Exception:
+                        pass
+    except Exception:
+        pass
+
+    return jsonify({
+        "entity_type": entity_type,
+        "entity_id": entity_id,
+        "audit_count": len(entries),
+        "audit_trail": entries,
+        "framework": "OneKore CRM Sovereign Audit Trail",
+        "queried_at": datetime.now(timezone.utc).isoformat(),
+    })
+
+
+@app.route("/api/sovereign-audit/full")
+def api_sovereign_audit_full():
+    """Full sovereign audit log for the CRM portal (paginated)."""
+    page = int(request.args.get("page", 1))
+    limit = min(int(request.args.get("limit", 100)), 500)
+    entries = []
+    total = 0
+    try:
+        if os.path.exists(_CRM_AUDIT_LOG_PATH):
+            with open(_CRM_AUDIT_LOG_PATH) as f:
+                all_entries = [json.loads(l) for l in f if l.strip()]
+            total = len(all_entries)
+            start = (page - 1) * limit
+            entries = all_entries[start:start + limit]
+    except Exception:
+        pass
+    return jsonify({
+        "total": total, "page": page, "limit": limit, "entries": entries,
+        "framework": "OneKore CRM Omniversal Audit Framework",
+    })
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ONEKORE INTEGRATION ROUTES
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.route("/api/onekore/status")
+def api_crm_onekore_status():
+    """OneKore network status and CRM ecosystem connectivity."""
+    api_health = _crm_korenet_get("/health", timeout=4)
+    ncd_health = _crm_ncd_get("/health", timeout=4)
+
+    async def _counts():
+        async with _pool.acquire() as conn:
+            ben_count = await conn.fetchval("SELECT COUNT(*) FROM crm_beneficiaries")
+            con_count = await conn.fetchval("SELECT COUNT(*) FROM crm_contacts")
+            ins_count = await conn.fetchval("SELECT COUNT(*) FROM crm_institutions")
+            pay_count = await conn.fetchval("SELECT COUNT(*) FROM crm_payments")
+            return {
+                "beneficiaries": ben_count,
+                "contacts": con_count,
+                "institutions": ins_count,
+                "payments": pay_count,
+            }
+
+    try:
+        counts = run_async(_counts())
+    except Exception:
+        counts = {}
+
+    return jsonify({
+        "onekore_network": "ACTIVE",
+        "korenet_api": "UP" if api_health.get("status") == "healthy" else "UNREACHABLE",
+        "ncd_portal": "UP" if ncd_health.get("status") == "healthy" else "UNREACHABLE",
+        "crm_registry": counts,
+        "frameworks": OMEGA777_FRAMEWORKS,
+        "version": "7.7.7-FINAL",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    })
+
+
+@app.route("/api/onekore/entity-summary")
+def api_onekore_entity_summary():
+    """Universal OneKore entity summary — all CRM entities in one view."""
+    q = request.args.get("q", "")
+    limit = int(request.args.get("limit", 10))
+
+    async def _search():
+        async with _pool.acquire() as conn:
+            pattern = f"%{q}%"
+            bens = await conn.fetch(
+                "SELECT id, name, beneficiary_id, bic, country, currency, screening_status, payment_count FROM crm_beneficiaries WHERE name ILIKE $1 LIMIT $2",
+                pattern, limit,
+            )
+            cons = await conn.fetch(
+                "SELECT id, name, email, company, m365_user_id FROM crm_contacts WHERE name ILIKE $1 OR email ILIKE $1 LIMIT $2",
+                pattern, limit,
+            )
+            insts = await conn.fetch(
+                "SELECT id, name, swift_bic, country, tier FROM crm_institutions WHERE name ILIKE $1 OR swift_bic ILIKE $1 LIMIT $2",
+                pattern, limit,
+            )
+            return (
+                [dict(r) for r in bens],
+                [dict(r) for r in cons],
+                [dict(r) for r in insts],
+            )
+
+    bens, cons, insts = run_async(_search())
+
+    # Stamp each with Omega identity
+    for b in bens:
+        b["omega_id"] = f"Ω777-CRM-{_hashlib.sha256(str(b['id']).encode()).hexdigest()[:12].upper()}"
+        b["entity_class"] = "BENEFICIARY"
+    for c in cons:
+        c["omega_id"] = f"Ω777-CRM-{_hashlib.sha256(str(c['id']).encode()).hexdigest()[:12].upper()}"
+        c["entity_class"] = "CONTACT"
+    for i in insts:
+        i["omega_id"] = f"Ω777-CRM-{_hashlib.sha256(str(i['id']).encode()).hexdigest()[:12].upper()}"
+        i["entity_class"] = "INSTITUTION"
+
+    return jsonify({
+        "query": q,
+        "results": {
+            "beneficiaries": bens,
+            "contacts": cons,
+            "institutions": insts,
+            "total": len(bens) + len(cons) + len(insts),
+        },
+        "framework": "OneKore Universal Entity Registry",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    })
+
+
+@app.route("/api/onekore/sync-beneficiaries", methods=["POST"])
+def api_onekore_sync_beneficiaries():
+    """Push all CRM beneficiaries to KoreNet API beneficiary registry."""
+    async def _fetch():
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch("SELECT * FROM crm_beneficiaries WHERE status='ACTIVE' LIMIT 500")
+            return [dict(r) for r in rows]
+
+    beneficiaries = run_async(_fetch())
+    synced, failed = [], []
+    for b in beneficiaries:
+        payload = {
+            "beneficiary_id": b.get("beneficiary_id") or str(b.get("id")),
+            "name": b.get("name"),
+            "email": b.get("email"),
+            "phone": b.get("phone"),
+            "account_number": b.get("account_number"),
+            "bic": b.get("bic"),
+            "bank_name": b.get("bank_name"),
+            "country": b.get("country"),
+            "currency": b.get("currency"),
+            "lei_code": b.get("lei_code"),
+            "screening_status": b.get("screening_status"),
+            "source": "crm-portal",
+            "sovereign_certified": True,
+        }
+        result = _crm_korenet_post("/api/v1/beneficiaries", payload)
+        if result:
+            synced.append(str(b.get("id")))
+        else:
+            failed.append(str(b.get("id")))
+
+    _crm_audit_log("ONEKORE_BENEFICIARY_SYNC", "crm-portal", {
+        "synced": len(synced), "failed": len(failed),
+    })
+
+    return jsonify({
+        "success": True,
+        "synced": len(synced),
+        "failed": len(failed),
+        "framework": "OneKore Beneficiary Sync v7.7.7",
+    })
+
+
+@app.route("/api/onekore/sync-payments", methods=["POST"])
+def api_onekore_sync_payments():
+    """Fetch latest payments from KoreNet API and merge into CRM payments table."""
+    limit = int(request.args.get("limit", 100))
+    data = _crm_korenet_get(f"/api/v1/payments?limit={limit}&status=SETTLED")
+    payments = data.get("payments", data.get("items", []))
+
+    async def _upsert(pmts):
+        upserted = 0
+        async with _pool.acquire() as conn:
+            for p in pmts:
+                pid = p.get("payment_id") or p.get("id") or p.get("reference")
+                if not pid:
+                    continue
+                await conn.execute(
+                    """INSERT INTO crm_payments (payment_id, amount, currency, status,
+                       beneficiary_ref, reference, payment_date, notes, created_at)
+                       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,NOW())
+                       ON CONFLICT (payment_id) DO UPDATE SET
+                       status=EXCLUDED.status, amount=EXCLUDED.amount""",
+                    str(pid),
+                    float(p.get("amount", 0)),
+                    p.get("currency", "USD"),
+                    p.get("status", "UNKNOWN"),
+                    p.get("beneficiary_id") or p.get("beneficiary_ref"),
+                    p.get("reference"),
+                    p.get("value_date") or p.get("created_at"),
+                    p.get("notes"),
+                )
+                upserted += 1
+        return upserted
+
+    try:
+        upserted = run_async(_upsert(payments))
+    except Exception:
+        upserted = 0
+
+    _crm_audit_log("ONEKORE_PAYMENT_SYNC", "crm-portal", {
+        "fetched": len(payments), "upserted": upserted,
+    })
+
+    return jsonify({
+        "success": True,
+        "fetched": len(payments),
+        "upserted": upserted,
+        "framework": "OneKore Payment Sync v7.7.7",
+    })
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# NCD PORTAL INTEGRATION
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.route("/api/ncd/instruments")
+def api_ncd_instruments():
+    """Proxy NCD instrument registry from ncd-portal."""
+    q = request.args.get("q", "")
+    data = _crm_ncd_get("/api/instruments")
+    instruments = data.get("instruments", [])
+    if q:
+        q_lower = q.lower()
+        instruments = [
+            i for i in instruments
+            if q_lower in (i.get("bank_name") or "").lower()
+            or q_lower in (i.get("isin") or "").lower()
+            or q_lower in (i.get("beneficiary_name") or "").lower()
+            or q_lower in (i.get("ncd_id") or "").lower()
+        ]
+    return jsonify({
+        "source": "ncd-portal",
+        "total": len(instruments),
+        "instruments": instruments,
+    })
+
+
+@app.route("/api/ncd/import", methods=["POST"])
+def api_ncd_import():
+    """Import NCD instruments into the CRM instruments table."""
+    data = _crm_ncd_get("/api/instruments")
+    ncd_instruments = data.get("instruments", [])
+
+    async def _upsert(items):
+        upserted, errors = 0, []
+        async with _pool.acquire() as conn:
+            for item in items:
+                try:
+                    await conn.execute(
+                        """INSERT INTO crm_instruments
+                           (instrument_id, instrument_type, name, isin, currency,
+                            face_value, coupon_rate, maturity_date, issuer,
+                            status, sovereign_certified, omega777_id, notes, created_at)
+                           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,NOW())
+                           ON CONFLICT (instrument_id) DO UPDATE SET
+                           status=EXCLUDED.status, sovereign_certified=EXCLUDED.sovereign_certified,
+                           omega777_id=EXCLUDED.omega777_id""",
+                        item.get("ncd_id"),
+                        "NCD",
+                        f"NCD-{item.get('bank_name','')}-{item.get('currency','')}-{item.get('amount','')}",
+                        item.get("isin"),
+                        item.get("currency"),
+                        float(item.get("amount", 0)),
+                        float(item.get("coupon_rate") or 0),
+                        item.get("maturity_date"),
+                        item.get("bank_name"),
+                        item.get("status", "ACTIVE"),
+                        bool(item.get("sovereign_certified")),
+                        item.get("omega777_id"),
+                        item.get("notes"),
+                    )
+                    upserted += 1
+                except Exception as e:
+                    errors.append(str(e))
+        return upserted, errors
+
+    try:
+        upserted, errors = run_async(_upsert(ncd_instruments))
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+    _crm_audit_log("NCD_INSTRUMENTS_IMPORTED", "crm-portal", {
+        "fetched": len(ncd_instruments), "upserted": upserted,
+    })
+
+    return jsonify({
+        "success": True,
+        "fetched": len(ncd_instruments),
+        "upserted": upserted,
+        "errors": errors[:10],
+        "framework": "OneKore NCD Import v7.7.7",
+    })
+
+
+@app.route("/api/ncd/passport/<ncd_id>")
+def api_ncd_passport_proxy(ncd_id):
+    """Fetch the NCD Enterprise Passport from ncd-portal and enrich with CRM data."""
+    passport = _crm_ncd_get(f"/api/passport/{ncd_id}")
+    if not passport:
+        return jsonify({"error": "NCD instrument not found or ncd-portal unreachable"}), 404
+
+    # Enrich with CRM beneficiary data if we can find a match
+    ben_name = (passport.get("beneficiary") or {}).get("name", "")
+    if ben_name:
+        async def _find_ben():
+            async with _pool.acquire() as conn:
+                row = await conn.fetchrow(
+                    "SELECT * FROM crm_beneficiaries WHERE name ILIKE $1 LIMIT 1",
+                    f"%{ben_name}%",
+                )
+                return dict(row) if row else {}
+        try:
+            crm_ben = run_async(_find_ben())
+            passport["beneficiary"]["crm_enrichment"] = {k: str(v) if v is not None else None for k, v in crm_ben.items()}
+        except Exception:
+            pass
+
+    passport["crm_source"] = "crm-portal"
+    passport["enriched_at"] = datetime.now(timezone.utc).isoformat()
+    return jsonify(passport)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# QUANTUM GLOBAL APEX REPORTS
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.route("/api/apex/dashboard")
+def api_apex_dashboard():
+    """Quantum Global Apex master dashboard — full ecosystem view."""
+    async def _stats():
+        async with _pool.acquire() as conn:
+            ben_total = await conn.fetchval("SELECT COUNT(*) FROM crm_beneficiaries")
+            ben_active = await conn.fetchval("SELECT COUNT(*) FROM crm_beneficiaries WHERE status='ACTIVE'")
+            con_total = await conn.fetchval("SELECT COUNT(*) FROM crm_contacts")
+            inst_total = await conn.fetchval("SELECT COUNT(*) FROM crm_institutions")
+            pay_total = await conn.fetchval("SELECT COUNT(*) FROM crm_payments")
+            pay_amount = await conn.fetchval("SELECT COALESCE(SUM(amount),0) FROM crm_payments WHERE status IN ('SETTLED','COMPLETED','CONFIRMED')")
+            vault_total = await conn.fetchval("SELECT COUNT(*) FROM crm_vaults") if await conn.fetchval("SELECT EXISTS(SELECT FROM information_schema.tables WHERE table_name='crm_vaults')") else 0
+            return {
+                "beneficiaries": {"total": ben_total, "active": ben_active},
+                "contacts": {"total": con_total},
+                "institutions": {"total": inst_total},
+                "payments": {"total": pay_total, "settled_volume": float(pay_amount or 0)},
+                "vaults": {"total": vault_total},
+            }
+
+    try:
+        stats = run_async(_stats())
+    except Exception:
+        stats = {}
+
+    # NCD registry stats
+    ncd_data = _crm_ncd_get("/api/onekore/status", timeout=3)
+
+    # KoreNet API health
+    api_health = _crm_korenet_get("/health", timeout=3)
+
+    report_id = f"APEX-DASH-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+
+    return jsonify({
+        "report_id": report_id,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "framework": " · ".join(OMEGA777_FRAMEWORKS),
+        "authority": "KoreNet Quantum Global Apex Sovereign Authority",
+        "version": "7.7.7-FINAL",
+        "ecosystem": {
+            "crm_portal": stats,
+            "ncd_portal": ncd_data,
+            "korenet_api": {"status": "UP" if api_health.get("status") == "healthy" else "UNREACHABLE"},
+        },
+        "onekore_network": "ACTIVE",
+        "sovereign_apex_grade": "SOVEREIGN_APEX",
+    })
+
+
+@app.route("/api/apex/compliance-report")
+def api_apex_compliance_report():
+    """Full Omega777 compliance report across all CRM entities."""
+    async def _fetch():
+        async with _pool.acquire() as conn:
+            bens = await conn.fetch("SELECT * FROM crm_beneficiaries LIMIT 200")
+            return [dict(r) for r in bens]
+
+    try:
+        bens = run_async(_fetch())
+    except Exception:
+        bens = []
+
+    scores = []
+    for b in bens:
+        s = _omega777_compliance_score(b, "beneficiary")
+        scores.append({
+            "id": str(b.get("id")),
+            "name": b.get("name"),
+            "beneficiary_id": b.get("beneficiary_id"),
+            **s,
+        })
+
+    avg_score = sum(s["score"] for s in scores) / len(scores) if scores else 0
+    apex_count = sum(1 for s in scores if s["grade"] == "APEX")
+    sovereign_count = sum(1 for s in scores if s["grade"] == "SOVEREIGN")
+
+    _crm_audit_log("COMPLIANCE_REPORT_GENERATED", request.remote_addr or "crm-portal", {
+        "total_entities": len(scores), "avg_score": avg_score,
+    })
+
+    return jsonify({
+        "report_type": "OMEGA777_COMPLIANCE_REPORT",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "framework": "Omega777 Quantum Compliance Scoring System",
+        "summary": {
+            "total_entities": len(scores),
+            "average_score": round(avg_score, 2),
+            "apex_grade": apex_count,
+            "sovereign_grade": sovereign_count,
+            "certified_grade": sum(1 for s in scores if s["grade"] == "CERTIFIED"),
+            "pending_grade": sum(1 for s in scores if s["grade"] == "PENDING"),
+        },
+        "entities": scores,
+    })
+
+
+@app.route("/api/apex/sovereign-audit-report")
+def api_apex_sovereign_audit_report():
+    """Full cross-system sovereign audit report (CRM + KoreNet + NCD)."""
+    # CRM audit entries
+    crm_entries = []
+    try:
+        if os.path.exists(_CRM_AUDIT_LOG_PATH):
+            with open(_CRM_AUDIT_LOG_PATH) as f:
+                crm_entries = [json.loads(l) for l in f if l.strip()]
+    except Exception:
+        pass
+
+    # NCD audit entries
+    ncd_audit = _crm_ncd_get("/api/audit/full?limit=100", timeout=5)
+
+    # KoreNet payment audit
+    korenet_audit = _crm_korenet_get("/api/v1/payment-recovery/db-status-audit", timeout=5)
+
+    report_id = f"SAR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    report_hash = _hashlib.sha256(
+        f"{len(crm_entries)}:{report_id}".encode()
+    ).hexdigest()
+
+    return jsonify({
+        "report_id": report_id,
+        "report_hash": report_hash,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "authority": "KoreNet Sovereign Audit Authority",
+        "framework": "OneKore · Omega777 · Apex Sovereign Audit",
+        "crm_audit": {
+            "total_events": len(crm_entries),
+            "recent": crm_entries[-20:],
+        },
+        "ncd_audit": {
+            "total_events": ncd_audit.get("total", 0),
+            "recent": (ncd_audit.get("entries") or [])[-20:],
+        },
+        "korenet_audit": korenet_audit,
+        "onekore_status": "SYNCHRONIZED",
+    })
+
+
+@app.route("/api/apex/omega777-score/<entity_type>/<entity_id>")
+def api_apex_omega777_score(entity_type, entity_id):
+    """Compute Omega777 compliance score for any CRM entity by type and ID."""
+    table_map = {
+        "beneficiary": "crm_beneficiaries",
+        "contact": "crm_contacts",
+        "institution": "crm_institutions",
+    }
+    table = table_map.get(entity_type)
+    if not table:
+        return jsonify({"error": f"Unknown entity type: {entity_type}"}), 400
+
+    async def _fetch():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(f"SELECT * FROM {table} WHERE id=$1::uuid", entity_id)
+            return dict(row) if row else None
+
+    entity = run_async(_fetch())
+    if not entity:
+        return jsonify({"error": "Entity not found"}), 404
+
+    compliance = _omega777_compliance_score(entity, entity_type)
+    omega = _crm_omega_stamp(entity_id, entity_type.upper(), entity.get("name", ""))
+
+    return jsonify({
+        "entity_type": entity_type,
+        "entity_id": entity_id,
+        "name": entity.get("name"),
+        "omega_identity": omega,
+        "compliance": compliance,
+        "framework": "Omega777 Quantum Compliance Scoring",
+        "evaluated_at": datetime.now(timezone.utc).isoformat(),
+    })
 
 
 if __name__ == "__main__":

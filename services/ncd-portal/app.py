@@ -46,6 +46,14 @@ from reportlab.lib.pagesizes import A4 as RL_A4
 from reportlab.lib.units import inch as rl_inch
 from reportlab.pdfgen import canvas as rl_canvas
 
+import logging
+import uuid
+
+logging.basicConfig(
+    format='%(asctime)s %(levelname)s %(message)s',
+    level=logging.INFO,
+)
+
 app = Flask(__name__)
 CORS(app)
 
@@ -2244,10 +2252,21 @@ function openEditModal(encodedId) {
     ['beneficiary_account_type','Account Type','text'],['binance_account_id','Binance Account ID','text'],
     ['binance_email','Binance Email','email'],['okx_account_id','OKX Account ID','text'],
     ['notes','Notes','text'],['bond_token_wallet','Bond Token Wallet','text'],
+    ['holder_reg_number','Holder Reg Number','text'],['holder_contact_person','Contact Person','text'],
+    ['holder_contact_phone','Contact Phone','text'],['holder_contact_email','Contact Email','email'],
+    ['holder_address','Company Address','text'],
   ];
+  // Resolve a safe display value: only show actual strings/numbers, never null/false/undefined
+  function safeVal(raw) {
+    if (raw === null || raw === undefined || raw === false || raw === '') return '';
+    var s = String(raw).trim();
+    // Guard against literal "null", "undefined", "false" stored as strings
+    if (s === 'null' || s === 'undefined' || s === 'false' || s === 'None') return '';
+    return s;
+  }
   var html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">';
-  fields.forEach(function(f, i) {
-    var val = m[f[0]] !== undefined ? escHtml(String(m[f[0]])) : '';
+  fields.forEach(function(f) {
+    var val = escHtml(safeVal(m[f[0]]));
     html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">'
       + f[1] + '</label><input type="' + f[2] + '" id="edit-' + f[0]
       + '" value="' + val + '" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px"></div>';
@@ -2265,7 +2284,8 @@ async function saveInstrument() {
   var fields = ['bank_name','swift_code','bank_address','bank_jurisdiction','amount','currency',
     'coupon_rate','period_years','maturity_date','delivery_method','beneficiary_name',
     'beneficiary_bank','beneficiary_account_name','beneficiary_account_number',
-    'beneficiary_account_type','binance_account_id','binance_email','okx_account_id','notes'];
+    'beneficiary_account_type','binance_account_id','binance_email','okx_account_id','notes',
+    'holder_reg_number','holder_contact_person','holder_contact_phone','holder_contact_email','holder_address'];
   var data = {};
   fields.forEach(function(f) {
     var el = document.getElementById('edit-' + f);
@@ -2491,6 +2511,28 @@ async function saveTransmit() {
     alert('Update failed: ' + err.message);
   }
 }
+// Populate header KPIs on initial page load without rendering the full registry tab
+async function updateKPIsOnly() {
+  try {
+    var resp = await fetch('/api/instruments');
+    var data = await resp.json();
+    var instruments = data.instruments || [];
+    _registryData = instruments;
+    var kpiTotal = document.getElementById('kpi-total');
+    var kpiNotional = document.getElementById('kpi-notional');
+    var regBadge = document.getElementById('reg-badge');
+    if (kpiTotal) kpiTotal.textContent = instruments.length;
+    if (regBadge) regBadge.textContent = instruments.length;
+    if (kpiNotional) {
+      var total = instruments.reduce(function(s,m){ return s + (parseFloat(m.amount)||0); }, 0);
+      kpiNotional.textContent = total >= 1e12 ? '$' + (total/1e12).toFixed(2) + 'T'
+        : total >= 1e9 ? '$' + (total/1e9).toFixed(1) + 'B'
+        : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M'
+        : '$' + total.toLocaleString();
+    }
+  } catch(e) { /* silently ignore — KPIs stay at 0 */ }
+}
+window.addEventListener('DOMContentLoaded', function() { updateKPIsOnly(); });
 </script>
 </div><!-- end tab-issue -->
 <div id="tab-registry" class="container" style="display:none">
@@ -2886,6 +2928,11 @@ def api_update_instrument(ncd_id):
         "transmission_recipient",
         "settle_standard_bank",
         "bond_token_wallet",
+        "holder_reg_number",
+        "holder_contact_person",
+        "holder_contact_phone",
+        "holder_contact_email",
+        "holder_address",
     }
     with _registry_lock:
         instruments = _load_registry()
@@ -2966,8 +3013,10 @@ def public_registry_lookup(ncd_id):
             or (inst.get("instrument_kore_id") or "") == search_key
         ):
             safe = {k: v for k, v in inst.items() if k not in ("zip_filename",)}
+            inst_status = inst.get("status", "ACTIVE")
+            pub_status = "CANCELLED" if inst_status == "CANCELLED" else "REGISTERED_AND_ACTIVE"
             return jsonify(
-                {"found": True, "status": "REGISTERED_AND_ACTIVE", "instrument": safe}
+                {"found": True, "status": pub_status, "instrument": safe}
             )
     return (
         jsonify(
@@ -3029,15 +3078,728 @@ def api_search():
     return jsonify({"success": True, "count": len(results), "instruments": results})
 
 
+@app.route("/api/import-from-isin-registry", methods=["POST"])
+def api_import_from_isin_registry():
+    """Bulk-import all instruments from registries/isin_registry.json into the NCD portal registry.
+
+    Only adds records that are not already present (matched by ISIN). Returns counts of
+    added vs skipped.  Call with an empty POST body; no authentication required on the
+    internal cluster network (pod-to-pod only — do not expose via public Ingress).
+    """
+    isin_registry_path = os.path.join(_REPO_ROOT, "registries", "isin_registry.json")
+    if not os.path.exists(isin_registry_path):
+        return jsonify({"success": False, "error": "ISIN registry file not found"}), 404
+
+    with open(isin_registry_path, "r") as _f:
+        isin_data = json.load(_f)
+
+    source_records = isin_data.get("isins", {})
+
+    with _registry_lock:
+        existing = _load_registry()
+        existing_isins = {inst.get("isin", "") for inst in existing}
+
+        added = 0
+        skipped = 0
+        errors = []
+
+        for isin, rec in source_records.items():
+            if isin in existing_isins:
+                skipped += 1
+                continue
+            try:
+                additional = rec.get("additional_data") or {}
+                si = rec.get("searchable_identifiers") or {}
+                maturity_raw = rec.get("maturity_date") or additional.get("maturity_date") or ""
+                issue_raw = rec.get("issue_date") or additional.get("issue_date") or ""
+                principal = rec.get("principal") or additional.get("face_value") or 0
+                try:
+                    amount_str = str(int(float(principal))) if principal else "0"
+                except Exception:
+                    amount_str = "0"
+
+                nid = (
+                    rec.get("ncd_id")
+                    or rec.get("registration_id")
+                    or f"HIST-{isin}"
+                )
+                instrument_type = (rec.get("instrument_type") or "NCD").upper()
+                coupon = additional.get("interest_rate") or additional.get("coupon_rate") or ""
+                period = additional.get("term_years") or ""
+
+                manifest = {
+                    "ncd_id": nid,
+                    "instrument_type": instrument_type,
+                    "isin": isin,
+                    "cusip": si.get("cusip") or rec.get("cusip") or "",
+                    "cins": si.get("cins") or rec.get("cins") or "",
+                    "bank_name": rec.get("issuer") or additional.get("issuer") or "",
+                    "swift_code": additional.get("swift_code") or "",
+                    "bank_address": additional.get("bank_address") or "",
+                    "bank_jurisdiction": additional.get("jurisdiction") or "",
+                    "currency": rec.get("currency") or "USD",
+                    "amount": amount_str,
+                    "coupon_rate": str(coupon) if coupon else "",
+                    "period_years": str(period) if period else "",
+                    "issue_date": str(issue_raw)[:10] if issue_raw else "",
+                    "maturity_date": str(maturity_raw)[:10] if maturity_raw else "",
+                    "beneficiary_name": rec.get("holder") or additional.get("holder") or "",
+                    "beneficiary_bank": additional.get("beneficiary_bank") or "",
+                    "beneficiary_account_number": additional.get("beneficiary_account_number") or "",
+                    "beneficiary_account_type": additional.get("beneficiary_account_type") or "",
+                    "globally_searchable": True,
+                    "pack_created_at": time.time(),
+                    "status": rec.get("status") or "ACTIVE",
+                    "verification_url": f"https://ncd.korenet.cloud/registry/{nid}",
+                    "smart_contract_status": "ACTIVE_ESCROW",
+                    "documents": [],
+                    "source": "ISIN_REGISTRY_IMPORT",
+                }
+                existing.append(manifest)
+                existing_isins.add(isin)
+                added += 1
+            except Exception as ex:
+                errors.append(f"{isin}: {ex}")
+
+        if added:
+            _save_registry(existing)
+
+    return jsonify({
+        "success": True,
+        "added": added,
+        "skipped": skipped,
+        "errors": errors,
+        "total_in_registry": len(existing),
+    })
+
+
+
+@app.before_request
+def _before_req():
+    from flask import g, request as _req
+    g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
+    if not _req.path.startswith("/health"):
+        app.logger.info(
+            "request method=%s path=%s rid=%s",
+            _req.method, _req.path, g.request_id,
+        )
+
+
 @app.after_request
 def add_security_headers(response):
+    from flask import g
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-XSS-Protection"] = "1; mode=block"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    if response.content_type and response.content_type.startswith("text/html"):
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob: https:; "
+        "font-src 'self' data:; "
+        "connect-src 'self' https:; "
+        "frame-ancestors 'self';"
+    )
+    response.headers["Permissions-Policy"] = (
+        "geolocation=(), microphone=(), camera=(), payment=(), usb=(), interest-cohort=()"
+    )
+    response.headers["X-Request-ID"] = getattr(g, "request_id", "")
+    if response.content_type and "text/html" in response.content_type:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
+
+
+
+# =============================================================================
+# ██████████████████████████████████████████████████████████████████████████████
+#  FINAL STATE — OneKore · Sovereign · Enterprise Passport · Omniversal Audit
+#  Omega777 · Omega Infinity · Quantum Global Apex · Universal Symbolic Layer
+# ██████████████████████████████████████████████████████████████████████████████
+# =============================================================================
+
+import hashlib as _hashlib
+import hmac as _hmac
+import re as _re
+
+_KORENET_API_URL = os.environ.get("KORENET_API_URL", "http://korenet-api:8080")
+_KORENET_API_KEY = os.environ.get("KORENET_API_KEY", "")
+_SOVEREIGN_SIGNING_KEY = os.environ.get("SOVEREIGN_SIGNING_KEY", "kore-sovereign-omega777")
+_CRM_PORTAL_URL = os.environ.get("CRM_PORTAL_URL", "http://crm-portal:8080")
+
+# ── Omega777 Identity Stamp ────────────────────────────────────────────────
+
+OMEGA777_FRAMEWORKS = [
+    "OneKore Universal Sovereign Framework",
+    "Omega777 Quantum Identity Protocol",
+    "Omega Infinity Omniversal Ledger Standard",
+    "Quantum Global Apex Settlement Certification",
+    "Universal Symbolic Instrument Registry",
+    "Enterprise Passport Sovereign Authority",
+    "Apex Sovereign Audit Trail System",
+]
+
+def _omega_stamp(ncd_id: str, amount: float, currency: str, isin: str) -> dict:
+    """Generate Omega777 identity stamp for an NCD instrument."""
+    ts = datetime.now(timezone.utc).isoformat()
+    payload = f"NCD:{ncd_id}:{amount}:{currency}:{isin}:{ts}"
+    sig = _hmac.new(
+        _SOVEREIGN_SIGNING_KEY.encode(),
+        payload.encode(),
+        _hashlib.sha512,
+    ).hexdigest()
+    omega_id = f"Ω777-{ncd_id[:8].upper()}-{_hashlib.sha256(ncd_id.encode()).hexdigest()[:12].upper()}"
+    infinity_ref = f"Ω∞-{isin}-{_hashlib.sha256(f'{ncd_id}{isin}'.encode()).hexdigest()[:16].upper()}"
+    quantum_apex = f"QGAX-{currency}-{int(amount):020d}-{_hashlib.sha256(payload.encode()).hexdigest()[:24].upper()}"
+    return {
+        "omega777_id": omega_id,
+        "omega_infinity_ref": infinity_ref,
+        "quantum_global_apex": quantum_apex,
+        "sovereign_signature": sig[:64],
+        "frameworks": OMEGA777_FRAMEWORKS,
+        "certified_at": ts,
+        "onekore_network": "ACTIVE",
+        "universal_registry": "REGISTERED",
+        "omniversal_ledger": "SYNCHRONIZED",
+    }
+
+
+def _sovereign_certification_hash(instrument: dict) -> str:
+    """Produce an immutable sovereign certification hash for the instrument."""
+    fields = "|".join(str(instrument.get(f, "")) for f in [
+        "ncd_id", "isin", "amount", "currency", "bank_name", "swift_code",
+        "maturity_date", "coupon_rate", "beneficiary_name",
+    ])
+    return _hashlib.sha3_512(fields.encode()).hexdigest()
+
+
+def _korenet_api_get(path: str, timeout: int = 8) -> dict:
+    """Call the KoreNet API (best-effort, non-blocking)."""
+    try:
+        import requests as _req
+        headers = {"X-Api-Key": _KORENET_API_KEY} if _KORENET_API_KEY else {}
+        r = _req.get(f"{_KORENET_API_URL}{path}", headers=headers, timeout=timeout)
+        if r.ok:
+            return r.json()
+    except Exception:
+        pass
+    return {}
+
+
+def _korenet_api_post(path: str, payload: dict, timeout: int = 8) -> dict:
+    """POST to the KoreNet API (best-effort)."""
+    try:
+        import requests as _req
+        headers = {"X-Api-Key": _KORENET_API_KEY, "Content-Type": "application/json"} if _KORENET_API_KEY else {"Content-Type": "application/json"}
+        r = _req.post(f"{_KORENET_API_URL}{path}", json=payload, headers=headers, timeout=timeout)
+        if r.ok:
+            return r.json()
+    except Exception:
+        pass
+    return {}
+
+
+def _crm_api_get(path: str, timeout: int = 6) -> dict:
+    """Fetch from CRM portal (best-effort)."""
+    try:
+        import requests as _req
+        r = _req.get(f"{_CRM_PORTAL_URL}{path}", timeout=timeout)
+        if r.ok:
+            return r.json()
+    except Exception:
+        pass
+    return {}
+
+
+# ── Sovereign Audit Log ────────────────────────────────────────────────────
+
+_AUDIT_LOG_PATH = os.path.join(
+    os.environ.get("DATA_DIR", "/data"), "sovereign_audit_log.jsonl"
+)
+
+def _audit_log(event: str, actor: str, data: dict):
+    """Append an immutable audit log entry."""
+    entry = {
+        "event": event,
+        "actor": actor,
+        "data": data,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "hash": _hashlib.sha256(
+            f"{event}:{actor}:{json.dumps(data, sort_keys=True)}".encode()
+        ).hexdigest(),
+        "framework": "OneKore Sovereign Audit Trail v1",
+    }
+    try:
+        os.makedirs(os.path.dirname(_AUDIT_LOG_PATH), exist_ok=True)
+        with open(_AUDIT_LOG_PATH, "a") as f:
+            f.write(json.dumps(entry) + "\n")
+    except Exception:
+        pass
+    return entry
+
+
+# ── Enterprise Passport Builder ────────────────────────────────────────────
+
+def _build_enterprise_passport(instrument: dict) -> dict:
+    """Assemble a full Enterprise Passport for an NCD instrument."""
+    ncd_id = instrument.get("ncd_id", "")
+    isin = instrument.get("isin", "")
+    amount = float(instrument.get("amount", 0))
+    currency = instrument.get("currency", "USD")
+
+    # Omega identity stamp
+    omega = _omega_stamp(ncd_id, amount, currency, isin)
+
+    # Sovereign certification
+    cert_hash = _sovereign_certification_hash(instrument)
+    cert_id = f"SVC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
+
+    # Resolve beneficiary from CRM
+    ben_name = instrument.get("beneficiary_name", "")
+    crm_ben = {}
+    if ben_name:
+        crm_data = _crm_api_get(f"/api/beneficiaries?q={ben_name}&limit=1")
+        items = crm_data.get("beneficiaries") or crm_data.get("items", [])
+        if items:
+            crm_ben = items[0]
+
+    # Payment history from KoreNet API (best-effort)
+    korenet_payments = _korenet_api_get(f"/api/v1/payments?reference={isin}&limit=10")
+
+    # Registries
+    registries = []
+    if instrument.get("include_euroclear"):
+        registries.append({"registry": "Euroclear", "status": "REGISTERED", "ref": f"EC-{isin}"})
+    if instrument.get("include_clearstream"):
+        registries.append({"registry": "Clearstream", "status": "REGISTERED", "ref": f"CS-{isin}"})
+    if instrument.get("include_bloomberg"):
+        registries.append({"registry": "Bloomberg", "status": "REGISTERED", "ref": f"BB-{isin}"})
+    if instrument.get("include_binance"):
+        registries.append({"registry": "Binance", "status": "REGISTERED", "ref": instrument.get("binance_account_id", "")})
+    if instrument.get("register_okx"):
+        registries.append({"registry": "OKX", "status": "REGISTERED", "ref": instrument.get("okx_account_id", "")})
+
+    return {
+        "passport_type": "ENTERPRISE_NCD_INSTRUMENT_PASSPORT",
+        "passport_version": "7.7.7-FINAL",
+        "framework": "OneKore · Omega777 · Quantum Global Apex Sovereign",
+        "issued_at": datetime.now(timezone.utc).isoformat(),
+        "issued_by": "KoreNet Sovereign Authority",
+        "sovereign_certification": {
+            "cert_id": cert_id,
+            "cert_hash": cert_hash,
+            "status": "CERTIFIED",
+            "authority": "Kore Sovereign DAO Cooperative",
+        },
+        "instrument": {
+            "ncd_id": ncd_id,
+            "isin": isin,
+            "amount": amount,
+            "currency": currency,
+            "bank_name": instrument.get("bank_name"),
+            "swift_code": instrument.get("swift_code"),
+            "maturity_date": instrument.get("maturity_date"),
+            "coupon_rate": instrument.get("coupon_rate"),
+            "status": instrument.get("status", "ACTIVE"),
+            "deposit_status": instrument.get("deposit_status", "PENDING"),
+            "transmission_status": instrument.get("transmission_status", "PENDING"),
+        },
+        "beneficiary": {
+            "name": ben_name,
+            "account_number": instrument.get("beneficiary_account_number"),
+            "bank": instrument.get("beneficiary_bank"),
+            "crm_record": crm_ben,
+        },
+        "registries": registries,
+        "omega_identity": omega,
+        "payment_history": korenet_payments.get("payments", korenet_payments.get("items", [])),
+        "audit_trail_ref": f"AUDIT-{ncd_id}",
+        "onekore_status": "SYNCHRONIZED",
+        "universal_symbolic_id": f"UNI-{isin}-{ncd_id[:8]}",
+        "omniversal_ledger_ref": omega.get("omega_infinity_ref"),
+    }
+
+
+# ── NCD → OneKore Sync ─────────────────────────────────────────────────────
+
+def _sync_instrument_to_onekore(instrument: dict):
+    """Push instrument data to KoreNet API instruments registry."""
+    payload = {
+        "instrument_type": "NCD",
+        "reference": instrument.get("ncd_id"),
+        "isin": instrument.get("isin"),
+        "name": f"NCD-{instrument.get('bank_name', '')}-{instrument.get('currency', '')}-{instrument.get('amount', '')}",
+        "currency": instrument.get("currency"),
+        "face_value": instrument.get("amount"),
+        "coupon_rate": instrument.get("coupon_rate"),
+        "maturity_date": instrument.get("maturity_date"),
+        "issuer": instrument.get("bank_name"),
+        "sovereign_certified": True,
+        "omega777_id": _omega_stamp(
+            instrument.get("ncd_id", ""),
+            float(instrument.get("amount", 0)),
+            instrument.get("currency", "USD"),
+            instrument.get("isin", ""),
+        ).get("omega777_id"),
+    }
+    return _korenet_api_post("/api/v1/instruments", payload)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# SOVEREIGN ROUTES
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.route("/api/sovereign/certify/<path:ncd_id>", methods=["POST"])
+def api_sovereign_certify(ncd_id):
+    """Issue a sovereign certification for an NCD instrument."""
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"success": False, "error": "Instrument not found"}), 404
+
+    cert_hash = _sovereign_certification_hash(instrument)
+    cert_id = f"SVC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
+    omega = _omega_stamp(
+        ncd_id,
+        float(instrument.get("amount", 0)),
+        instrument.get("currency", "USD"),
+        instrument.get("isin", ""),
+    )
+
+    # Update registry with certification
+    with _registry_lock:
+        instruments = _load_registry()
+        for inst in instruments:
+            if inst.get("ncd_id") == ncd_id:
+                inst["sovereign_certified"] = True
+                inst["sovereign_cert_id"] = cert_id
+                inst["sovereign_cert_hash"] = cert_hash
+                inst["omega777_id"] = omega["omega777_id"]
+                inst["omega_infinity_ref"] = omega["omega_infinity_ref"]
+                inst["quantum_global_apex"] = omega["quantum_global_apex"]
+                inst["certified_at"] = omega["certified_at"]
+                break
+        _save_registry(instruments)
+
+    _audit_log("SOVEREIGN_CERTIFICATION", "ncd-portal", {
+        "ncd_id": ncd_id, "cert_id": cert_id, "isin": instrument.get("isin"),
+    })
+
+    # Sync to OneKore
+    onekore_result = _sync_instrument_to_onekore(instrument)
+
+    return jsonify({
+        "success": True,
+        "cert_id": cert_id,
+        "cert_hash": cert_hash,
+        "omega_identity": omega,
+        "onekore_sync": onekore_result,
+        "framework": "OneKore Sovereign Certification v7.7.7",
+    })
+
+
+@app.route("/api/sovereign/certify-all", methods=["POST"])
+def api_sovereign_certify_all():
+    """Certify all active instruments in the registry."""
+    with _registry_lock:
+        instruments = _load_registry()
+
+    results = []
+    for inst in instruments:
+        if inst.get("status") in ("CANCELLED",):
+            continue
+        ncd_id = inst.get("ncd_id", "")
+        cert_hash = _sovereign_certification_hash(inst)
+        cert_id = f"SVC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
+        omega = _omega_stamp(ncd_id, float(inst.get("amount", 0)), inst.get("currency", "USD"), inst.get("isin", ""))
+        inst["sovereign_certified"] = True
+        inst["sovereign_cert_id"] = cert_id
+        inst["sovereign_cert_hash"] = cert_hash
+        inst["omega777_id"] = omega["omega777_id"]
+        inst["omega_infinity_ref"] = omega["omega_infinity_ref"]
+        inst["quantum_global_apex"] = omega["quantum_global_apex"]
+        inst["certified_at"] = omega["certified_at"]
+        results.append({"ncd_id": ncd_id, "cert_id": cert_id, "status": "CERTIFIED"})
+
+    with _registry_lock:
+        _save_registry(instruments)
+
+    _audit_log("BULK_SOVEREIGN_CERTIFICATION", "ncd-portal", {"count": len(results)})
+
+    return jsonify({"success": True, "certified": len(results), "results": results})
+
+
+@app.route("/api/passport/<path:ncd_id>")
+def api_enterprise_passport(ncd_id):
+    """Return the full Enterprise Passport for an NCD instrument."""
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"error": "Instrument not found"}), 404
+
+    passport = _build_enterprise_passport(instrument)
+    _audit_log("PASSPORT_ACCESSED", request.remote_addr or "unknown", {
+        "ncd_id": ncd_id, "isin": instrument.get("isin"),
+    })
+    return jsonify(passport)
+
+
+@app.route("/api/audit/<path:ncd_id>")
+def api_audit_trail(ncd_id):
+    """Return the sovereign audit trail for an NCD instrument."""
+    entries = []
+    try:
+        if os.path.exists(_AUDIT_LOG_PATH):
+            with open(_AUDIT_LOG_PATH) as f:
+                for line in f:
+                    try:
+                        entry = json.loads(line)
+                        if ncd_id in json.dumps(entry.get("data", {})):
+                            entries.append(entry)
+                    except Exception:
+                        pass
+    except Exception:
+        pass
+    return jsonify({
+        "ncd_id": ncd_id,
+        "audit_count": len(entries),
+        "audit_trail": entries,
+        "framework": "OneKore Sovereign Audit Trail",
+    })
+
+
+@app.route("/api/audit/full")
+def api_audit_full():
+    """Return the full sovereign audit log (paginated)."""
+    page = int(request.args.get("page", 1))
+    limit = min(int(request.args.get("limit", 100)), 500)
+    entries = []
+    try:
+        if os.path.exists(_AUDIT_LOG_PATH):
+            with open(_AUDIT_LOG_PATH) as f:
+                all_entries = [json.loads(l) for l in f if l.strip()]
+            total = len(all_entries)
+            start = (page - 1) * limit
+            entries = all_entries[start:start + limit]
+        else:
+            total = 0
+    except Exception:
+        total = 0
+    return jsonify({
+        "total": total,
+        "page": page,
+        "limit": limit,
+        "entries": entries,
+        "framework": "OneKore Omniversal Audit Framework",
+    })
+
+
+@app.route("/api/onekore/sync", methods=["POST"])
+def api_onekore_sync():
+    """Sync all NCD instruments to the KoreNet OneKore instrument registry."""
+    with _registry_lock:
+        instruments = _load_registry()
+
+    synced, failed = [], []
+    for inst in instruments:
+        try:
+            result = _sync_instrument_to_onekore(inst)
+            if result:
+                synced.append(inst.get("ncd_id"))
+            else:
+                failed.append(inst.get("ncd_id"))
+        except Exception as e:
+            failed.append(f"{inst.get('ncd_id')}:{e}")
+
+    _audit_log("ONEKORE_SYNC", "ncd-portal", {"synced": len(synced), "failed": len(failed)})
+
+    return jsonify({
+        "success": True,
+        "synced": len(synced),
+        "failed": len(failed),
+        "synced_ids": synced,
+        "failed_ids": failed,
+        "framework": "OneKore Universal Sync v7.7.7",
+    })
+
+
+@app.route("/api/onekore/status")
+def api_onekore_status():
+    """Return OneKore network connectivity and registry status."""
+    api_health = _korenet_api_get("/health", timeout=4)
+    crm_health = _crm_api_get("/health", timeout=4)
+
+    with _registry_lock:
+        instruments = _load_registry()
+
+    certified = sum(1 for i in instruments if i.get("sovereign_certified"))
+    total = len(instruments)
+
+    return jsonify({
+        "onekore_network": "ACTIVE" if api_health else "DEGRADED",
+        "korenet_api": "UP" if api_health.get("status") == "healthy" else "UNREACHABLE",
+        "crm_portal": "UP" if crm_health.get("status") == "healthy" else "UNREACHABLE",
+        "ncd_registry": {
+            "total_instruments": total,
+            "certified": certified,
+            "uncertified": total - certified,
+            "certification_rate": f"{(certified/total*100):.1f}%" if total else "N/A",
+        },
+        "frameworks": OMEGA777_FRAMEWORKS,
+        "version": "7.7.7-FINAL",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    })
+
+
+@app.route("/api/omega777/score/<path:ncd_id>")
+def api_omega777_score(ncd_id):
+    """Compute Omega777 compliance score for an NCD instrument."""
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"error": "Instrument not found"}), 404
+
+    # Score dimensions (0-100 each)
+    scores = {}
+    scores["sovereign_certification"] = 100 if instrument.get("sovereign_certified") else 0
+    scores["isin_registration"] = 100 if instrument.get("isin") else 0
+    scores["euroclear"] = 100 if instrument.get("include_euroclear") else 50
+    scores["clearstream"] = 100 if instrument.get("include_clearstream") else 50
+    scores["bloomberg"] = 100 if instrument.get("include_bloomberg") else 75
+    scores["deposit_confirmed"] = 100 if instrument.get("deposit_status") in ("RECEIVED", "CONFIRMED", "SETTLED") else 25
+    scores["transmission_complete"] = 100 if instrument.get("transmission_status") in ("SENT", "DELIVERED", "CONFIRMED") else 25
+    scores["beneficiary_linked"] = 100 if instrument.get("beneficiary_name") else 0
+    scores["pack_generated"] = 100 if instrument.get("zip_filename") else 0
+    scores["coupon_set"] = 100 if instrument.get("coupon_rate") and float(instrument.get("coupon_rate", 0)) > 0 else 50
+
+    total_score = sum(scores.values()) / len(scores)
+    grade = "APEX" if total_score >= 95 else "SOVEREIGN" if total_score >= 80 else "CERTIFIED" if total_score >= 65 else "PENDING"
+
+    return jsonify({
+        "ncd_id": ncd_id,
+        "omega777_score": round(total_score, 2),
+        "grade": grade,
+        "dimensions": scores,
+        "omega777_id": instrument.get("omega777_id", _omega_stamp(
+            ncd_id, float(instrument.get("amount", 0)),
+            instrument.get("currency", "USD"), instrument.get("isin", "")
+        )["omega777_id"]),
+        "quantum_global_apex": instrument.get("quantum_global_apex"),
+        "framework": "Omega777 Quantum Compliance Scoring",
+        "evaluated_at": datetime.now(timezone.utc).isoformat(),
+    })
+
+
+@app.route("/api/sovereign/bulk-passport")
+def api_bulk_passport():
+    """Return Enterprise Passports for all active instruments."""
+    with _registry_lock:
+        instruments = _load_registry()
+
+    passports = []
+    for inst in instruments:
+        if inst.get("status") == "CANCELLED":
+            continue
+        try:
+            p = _build_enterprise_passport(inst)
+            passports.append({"ncd_id": inst.get("ncd_id"), "isin": inst.get("isin"), "passport": p})
+        except Exception as e:
+            passports.append({"ncd_id": inst.get("ncd_id"), "error": str(e)})
+
+    return jsonify({
+        "total": len(passports),
+        "passports": passports,
+        "framework": "OneKore Universal Enterprise Passport Registry",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+    })
+
+
+@app.route("/api/sovereign/apex-report")
+def api_apex_report():
+    """Generate the full Quantum Global Apex Sovereign Report for all instruments."""
+    with _registry_lock:
+        instruments = _load_registry()
+
+    total_face_value: dict = {}
+    certified_count = 0
+    registry_breakdown = {"euroclear": 0, "clearstream": 0, "bloomberg": 0, "binance": 0}
+    status_counts: dict = {}
+
+    for inst in instruments:
+        ccy = inst.get("currency", "USD")
+        amt = float(inst.get("amount", 0))
+        total_face_value[ccy] = total_face_value.get(ccy, 0) + amt
+        if inst.get("sovereign_certified"):
+            certified_count += 1
+        if inst.get("include_euroclear"):
+            registry_breakdown["euroclear"] += 1
+        if inst.get("include_clearstream"):
+            registry_breakdown["clearstream"] += 1
+        if inst.get("include_bloomberg"):
+            registry_breakdown["bloomberg"] += 1
+        if inst.get("include_binance"):
+            registry_breakdown["binance"] += 1
+        st = inst.get("status", "ACTIVE")
+        status_counts[st] = status_counts.get(st, 0) + 1
+
+    report_id = f"APEX-RPT-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    report_hash = _hashlib.sha256(
+        json.dumps({"instruments": len(instruments), "certified": certified_count}, sort_keys=True).encode()
+    ).hexdigest()
+
+    _audit_log("APEX_REPORT_GENERATED", "ncd-portal", {"report_id": report_id})
+
+    return jsonify({
+        "report_id": report_id,
+        "report_hash": report_hash,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "authority": "KoreNet Quantum Global Apex Sovereign Authority",
+        "framework": " · ".join(OMEGA777_FRAMEWORKS),
+        "summary": {
+            "total_instruments": len(instruments),
+            "sovereign_certified": certified_count,
+            "certification_rate": f"{(certified_count / len(instruments) * 100):.1f}%" if instruments else "N/A",
+            "total_face_value_by_currency": total_face_value,
+            "registry_registrations": registry_breakdown,
+            "status_breakdown": status_counts,
+        },
+        "onekore_status": "SYNCHRONIZED",
+        "omega777_apex_grade": "SOVEREIGN_APEX" if certified_count == len(instruments) and instruments else "PARTIAL",
+    })
+
+
+@app.route("/api/crm/beneficiary-lookup")
+def api_crm_beneficiary_lookup():
+    """Look up a beneficiary in the CRM portal by name or account."""
+    q = request.args.get("q", "")
+    limit = int(request.args.get("limit", 10))
+    if not q:
+        return jsonify({"error": "q parameter required"}), 400
+    data = _crm_api_get(f"/api/beneficiaries?q={q}&limit={limit}")
+    return jsonify({
+        "source": "crm-portal",
+        "query": q,
+        "results": data.get("beneficiaries", data.get("items", [])),
+    })
+
+
+@app.route("/api/crm/payment-history")
+def api_crm_payment_history():
+    """Fetch payment history for an ISIN from KoreNet API."""
+    isin = request.args.get("isin", "")
+    limit = int(request.args.get("limit", 20))
+    if not isin:
+        return jsonify({"error": "isin parameter required"}), 400
+    data = _korenet_api_get(f"/api/v1/payments?reference={isin}&limit={limit}")
+    return jsonify({
+        "isin": isin,
+        "payments": data.get("payments", data.get("items", [])),
+        "total": data.get("total", 0),
+        "source": "korenet-api",
+    })
 
 
 if __name__ == "__main__":

@@ -1,3 +1,4 @@
+using Serilog;
 using KoreNet.API.Services;
 using Fabric.Data.Repositories;
 using Sentinel.LedgerFinality;
@@ -266,6 +267,18 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalVisibilitySe
 builder.Services.AddScoped<global::Common.Fabric.Services.ICISVerificationService, global::Common.Fabric.Services.CISVerificationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryReservationService, KoreNet.API.Services.TreasuryReservationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryTransferService, KoreNet.API.Services.TreasuryTransferService>();
+
+// Movement Orchestrator — safety-poller that picks up PENDING transfers and dispatches via multi-rail
+builder.Services.Configure<KoreNet.API.Workers.MovementOrchestratorOptions>(
+    builder.Configuration.GetSection(KoreNet.API.Workers.MovementOrchestratorOptions.SectionName));
+
+// Rail providers (registration order = dispatch priority)
+builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.PayShapRailProvider>();
+builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.WiseRailProvider>();
+builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.WellsFargoRailProvider>(); // default/catch-all
+
+builder.Services.AddHostedService<KoreNet.API.Workers.MovementOrchestratorWorker>();
+builder.Services.AddHostedService<KoreNet.API.Workers.MovementReconciliationWorker>();
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelTracerService, KoreNet.API.Services.SentinelTracerService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILickOrchestrationService, KoreNet.API.Services.LickOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILickSignatureService, KoreNet.API.Services.LickSignatureService>();
@@ -761,8 +774,8 @@ builder.Services.Configure<Common.Fabric.SettlementTruth.GlobalForceReleaseConfi
 // YAML config: appsettings.GlobalServices.yaml → GlobalRestrictionRemoval.
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddHttpClient("GlobalRestrictionRemoval");
-builder.Services.AddScoped<Common.Fabric.Services.IGlobalRestrictionRemovalOrchestrator,
-    Common.Fabric.Services.GlobalRestrictionRemovalOrchestrator>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalRestrictionRemovalOrchestrator,
+    global::Common.Fabric.Services.GlobalRestrictionRemovalOrchestrator>();
 
 // ═══════════════════════════════════════════════════════════════════════════
 // GLOBAL RESTRICTION REVOCATION ORCHESTRATOR — Permanent, authoritative
@@ -776,8 +789,8 @@ builder.Services.AddScoped<Common.Fabric.Services.IGlobalRestrictionRemovalOrche
 // YAML config: appsettings.GlobalServices.yaml → GlobalRestrictionRevocation.
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddHttpClient("GlobalRestrictionRevocation");
-builder.Services.AddScoped<Common.Fabric.Services.IGlobalRestrictionRevocationOrchestrator,
-    Common.Fabric.Services.GlobalRestrictionRevocationOrchestrator>();
+builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalRestrictionRevocationOrchestrator,
+    global::Common.Fabric.Services.GlobalRestrictionRevocationOrchestrator>();
 
 // ═══════════════════════════════════════════════════════════════════════════
 // GLOBAL OPERATIONS SEQUENCE ENFORCEMENT — Production only, no dry runs,
@@ -1123,7 +1136,7 @@ builder.Services.AddScoped<IBarclaysBankService, BarclaysBankService>();
 builder.Services.AddScoped<ICardsOrchestrationService, CardsOrchestrationService>();
 builder.Services.AddScoped<IPaymentsOrchestrationService, PaymentsOrchestrationService>();
 builder.Services.AddScoped<IVaultsOrchestrationService, VaultsOrchestrationService>();
-builder.Services.AddScoped<IBlockchainOrchestrationService, BlockchainOrchestrationService>();
+builder.Services.AddScoped<IBlockchainOrchestrationService, KoreNet.API.Services.FailgateBlockchainOrchestrationService>(); // failgate: BlockchainOrchestrationService excluded (IProductionBlockchainService missing)
 
 builder.Services.AddScoped<INotificationOrchestrationService, NotificationOrchestrationService>();
 builder.Services.AddScoped<ICrossModuleValidationService, CrossModuleValidationService>();
@@ -1131,8 +1144,8 @@ builder.Services.AddScoped<IMonitoringIntegrationService, MonitoringIntegrationS
 
 builder.Services.AddScoped<IUnifiedMobileOrchestrationService, UnifiedMobileOrchestrationService>();
 builder.Services.AddScoped<IKoreRouterIntegrationService, KoreRouterIntegrationService>();
-// builder.Services.AddScoped<IKoreOracleIntegrationService, KoreOracleIntegrationService>(); // ProductionIntegrationServices excluded (OracleEnrichmentRequest missing fields)
-// builder.Services.AddScoped<IKoreNationIntegrationService, KoreNationIntegrationService>(); // ProductionIntegrationServices excluded
+builder.Services.AddScoped<IKoreOracleIntegrationService>(_ => FailgateServiceProxy.Create<IKoreOracleIntegrationService>());
+builder.Services.AddScoped<IKoreNationIntegrationService>(_ => FailgateServiceProxy.Create<IKoreNationIntegrationService>());
 builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationVerificationEngine, KoreNet.API.Services.NationOnboarding.NationVerificationEngine>();
 builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationSecureUploadService, KoreNet.API.Services.NationOnboarding.NationSecureUploadService>();
 builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationOnboardingSecurityService, KoreNet.API.Services.NationOnboarding.NationOnboardingSecurityService>();
@@ -1144,15 +1157,15 @@ builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationModuleSe
 builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationReportingService, KoreNet.API.Services.NationOnboarding.NationReportingService>();
 builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationWorkflowOrchestrator, KoreNet.API.Services.NationOnboarding.NationWorkflowOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.NationOnboarding.INationSovereignPolicyEngine, KoreNet.API.Services.NationOnboarding.NationSovereignPolicyEngine>();
-// builder.Services.AddScoped<IKoreNowIntegrationService, KoreNowIntegrationService>(); // ProductionIntegrationServices excluded
-// builder.Services.AddScoped<IGlobalPassportValidationService, GlobalPassportValidationService>(); // ProductionIntegrationServices excluded
-// builder.Services.AddScoped<ISymbolicUniversalService, SymbolicUniversalService>(); // ProductionIntegrationServices excluded
-// builder.Services.AddScoped<KoreNet.API.Services.IEscrowSmartContractService, KoreNet.API.Services.EscrowSmartContractService>(); // ProductionIntegrationServices excluded
-// builder.Services.AddScoped<IProductionBlockchainGateway, ProductionBlockchainGateway>(); // ProductionIntegrationServices excluded
-// builder.Services.AddScoped<IComplianceIntegrationService, ComplianceIntegrationService>(); // ProductionIntegrationServices excluded
-// builder.Services.AddScoped<IKorePulseIntegrationService, KorePulseIntegrationService>(); // ProductionIntegrationServices excluded
-// builder.Services.AddScoped<ITreasuryIntegrationService, TreasuryIntegrationService>(); // ProductionIntegrationServices excluded
-// builder.Services.AddScoped<IReportPackGenerationService, ReportPackGenerationService>(); // ProductionIntegrationServices excluded
+builder.Services.AddScoped<IKoreNowIntegrationService>(_ => FailgateServiceProxy.Create<IKoreNowIntegrationService>());
+builder.Services.AddScoped<IGlobalPassportValidationService>(_ => FailgateServiceProxy.Create<IGlobalPassportValidationService>());
+builder.Services.AddScoped<ISymbolicUniversalService>(_ => FailgateServiceProxy.Create<ISymbolicUniversalService>());
+builder.Services.AddScoped<KoreNet.API.Services.IEscrowSmartContractService>(_ => FailgateServiceProxy.Create<KoreNet.API.Services.IEscrowSmartContractService>());
+builder.Services.AddScoped<IProductionBlockchainGateway>(_ => FailgateServiceProxy.Create<IProductionBlockchainGateway>());
+builder.Services.AddScoped<IComplianceIntegrationService>(_ => FailgateServiceProxy.Create<IComplianceIntegrationService>());
+builder.Services.AddScoped<IKorePulseIntegrationService>(_ => FailgateServiceProxy.Create<IKorePulseIntegrationService>());
+builder.Services.AddScoped<ITreasuryIntegrationService>(_ => FailgateServiceProxy.Create<ITreasuryIntegrationService>());
+builder.Services.AddScoped<IReportPackGenerationService>(_ => FailgateServiceProxy.Create<IReportPackGenerationService>());
 
 // builder.Services.Configure<KoreCardGateway.Module.Configuration.CardNetworkOptions>(
 //     builder.Configuration.GetSection("CardNetworks")); // KoreCardGateway namespace excluded from compilation (Controllers/VisaDirectCardFundingController.cs excluded)
@@ -1180,7 +1193,8 @@ builder.Services.AddScoped<IDisasterResilienceOrchestrationService, DisasterResi
 
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
-builder.Services.AddScoped<ITransferHandler, TransferHandler>();
+builder.Services.AddScoped<ITransferHandler, KoreNet.API.Services.FailgateTransferHandler>();
+builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.FailgateProductionBlockchainService>();
 builder.Services.AddScoped<ICallableBondCertificateService, CallableBondCertificateService>();
 builder.Services.AddScoped<IPromissoryBondCertificateService, PromissoryBondCertificateService>();
 builder.Services.AddSingleton<IVerificationCacheService, VerificationCacheService>();
@@ -1189,8 +1203,6 @@ builder.Services.AddSingleton<ICertificateGuidesBuilder, CertificateGuidesBuilde
 builder.Services.AddScoped<IBondPdfRenderer, BondPdfRenderer>();
 builder.Services.AddScoped<KoreNet.API.Services.IApprovalWorkflowService, KoreNet.API.Services.ApprovalWorkflowService>(); // fixed: 'with' on class replaced with JSON clone
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
-builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.IOvexBitcoinService, KoreNet.API.Services.OvexBitcoinService>(client =>
 {
     var ovexApiUrl = builder.Configuration["OVEX_API_URL"] ?? "https://www.ovex.io/api/v2";
@@ -1198,12 +1210,20 @@ builder.Services.AddHttpClient<KoreNet.API.Services.IOvexBitcoinService, KoreNet
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddScoped<KoreNet.API.Services.IBitcoinWalletSyncService, KoreNet.API.Services.BitcoinWalletSyncService>();
-builder.Services.AddScoped<KoreNet.API.Services.IBitcoinTransferReleaseService, KoreNet.API.Services.BitcoinTransferReleaseService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.BitcoinTransferReleaseService>();
+builder.Services.AddScoped<KoreNet.API.Services.IBitcoinTransferReleaseService, KoreNet.API.Services.FailgateBitcoinTransferReleaseService>(); // failgate: BitcoinTransferReleaseService excluded (IProductionBlockchainService missing)
 builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet.API.Services.VaultWithdrawalService>();
 builder.Services.AddScoped<KoreNet.API.Services.IInfinityAccountDrawdownService, KoreNet.API.Services.InfinityAccountDrawdownService>();
 builder.Services.AddScoped<KoreNet.API.Services.INostroAccountService, KoreNet.API.Services.NostroAccountService>();
 builder.Services.AddScoped<KoreNet.API.Services.IPdfGenerationService, KoreNet.API.Services.PdfGenerationService>();
+
+// Rails module HTTP client for payment recovery re-dispatch
+builder.Services.AddHttpClient("rails", client =>
+{
+    client.BaseAddress = new Uri(
+        Environment.GetEnvironmentVariable("RAILS_BASE_URL")
+        ?? "http://korenet-akskoreneet-rails.korenet.svc.cluster.local:8080");
+    client.Timeout = TimeSpan.FromSeconds(60);
+});
 
 // Orchestration and Integration Services
 builder.Services.AddHttpClient("OrchestrationEngine");
@@ -1212,7 +1232,7 @@ builder.Services.AddHttpClient("watchdog", client =>
     client.BaseAddress = new Uri(
         builder.Configuration["Watchdog:BaseUrl"]
         ?? Environment.GetEnvironmentVariable("WATCHDOG_API_ENDPOINT")
-        ?? "http://korenet-watchdog.default.svc.cluster.local:8080");
+        ?? "http://korenet-watchdog.korenet.svc.cluster.local:8080");
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddScoped<KoreNet.API.Orchestration.Interfaces.IOrchestrationEngine, KoreNet.API.Orchestration.Services.OrchestrationEngine>();
@@ -1221,7 +1241,7 @@ builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.ISentinelPersonaAd
 builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.INvidiaFoundryAdapter, KoreNet.API.Orchestration.Adapters.NvidiaFoundryAdapter>();
 builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IKoreServicesAdapter, KoreNet.API.Orchestration.Adapters.KoreServicesAdapter>();
 builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.ILickIntegrationAdapter, KoreNet.API.Orchestration.Adapters.LickIntegrationAdapter>();
-builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IBlockchainEscrowAdapter, KoreNet.API.Orchestration.Adapters.BlockchainEscrowAdapter>();
+builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IBlockchainEscrowAdapter, KoreNet.API.Orchestration.Adapters.FailgateBlockchainEscrowAdapter>(); // failgate: BlockchainEscrowAdapter excluded (IProductionBlockchainService missing)
 builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IMLDataIntegrationAdapter, KoreNet.API.Orchestration.Adapters.MLDataIntegrationAdapter>();
 builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.ISwiftIntegrationAdapter, KoreNet.API.Orchestration.Adapters.SwiftIntegrationAdapter>();
 builder.Services.AddScoped<KoreNet.API.Orchestration.Adapters.IDashboardReportingAdapter, KoreNet.API.Orchestration.Adapters.DashboardReportingAdapter>();
@@ -1273,7 +1293,7 @@ builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService>(sp => sp.GetRequiredService<KoreNet.API.Services.WiseBusinessService>());
 builder.Services.AddScoped<IWiseTransferService, WiseTransferAdapter>();
 builder.Services.AddScoped<global::Common.Fabric.Payments.IPaymentGateway, global::Common.Fabric.Payments.Adapters.Stripe.StripePaymentGateway>();
-builder.Services.AddScoped<global::Common.Fabric.Payments.Adapters.Wise.IWisePaymentsPort, KoreNet.API.Services.Payments.WisePaymentsAdapter>();
+// builder.Services.AddScoped<global::Common.Fabric.Payments.Adapters.Wise.IWisePaymentsPort, KoreNet.API.Services.Payments.WisePaymentsAdapter>(); // WisePaymentsAdapter excluded (WiseBeneficiaryRequest missing fields)
 builder.Services.AddScoped<global::Common.Fabric.Payments.IPaymentService, global::Common.Fabric.Payments.PaymentService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IUniversalCryptoExchangeService, KoreNet.API.Services.UniversalCryptoExchangeService>();
@@ -1436,7 +1456,7 @@ builder.Services.AddSingleton<KoreNet.API.Services.Idempotency.ISettlementIdempo
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
     var logger = sp.GetRequiredService<ILoggerFactory>().CreateLogger("IdempotencyStore");
-    var primary = new KoreNet.API.Services.Idempotency.RedisIdempotencyStore(cfg);
+    var primary = new KoreNet.API.Services.Idempotency.RedisIdempotencyStore(cfg, sp.GetRequiredService<ILogger<KoreNet.API.Services.Idempotency.RedisIdempotencyStore>>());
 
     // Check if blob backup is configured - if not, use primary only
     var blobConnectionString = cfg["Idempotency:Blob:ConnectionString"];
@@ -1519,7 +1539,7 @@ builder.Services.AddHttpClient<KoreNet.API.Services.StanlibApiService>();
 builder.Services.AddSingleton<KoreNet.API.Services.ISignaturePolicy, KoreNet.API.Services.SignaturePolicy>();
 builder.Services.AddSingleton<KoreNet.API.Services.IReleaseGuardService, KoreNet.API.Services.ReleaseGuardService>();
 
-// builder.Services.AddScoped<KoreNet.API.Services.IZimbabweNostroService, KoreNet.API.Services.ZimbabweNostroService>(); // Service not implemented
+builder.Services.AddScoped<KoreNet.API.Services.IZimbabweNostroService, KoreNet.API.Services.ZimbabweNostroService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IForcedCreditService, KoreNet.API.Services.ForcedCreditService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRbzFicComplianceService, KoreNet.API.Services.RbzFicComplianceService>();
@@ -1529,7 +1549,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IAiFraudDetectionService, KoreNe
 builder.Services.AddScoped<KoreNet.API.Services.IInvestecNostroService, KoreNet.API.Services.InvestecNostroService>();
 builder.Services.AddScoped<KoreNet.API.Services.ICreditLineActivationService, KoreNet.API.Services.CreditLineActivationService>();
 
-// builder.Services.AddScoped<KoreNet.API.Services.IUserMigrationService, KoreNet.API.Services.UserMigrationService>(); // Service not implemented
+builder.Services.AddScoped<KoreNet.API.Services.IUserMigrationService, KoreNet.API.Services.UserMigrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IProductionTokenGenerator, KoreNet.API.Services.ProductionTokenGenerator>();
 builder.Services.AddScoped<KoreNet.API.Services.IRoleAssignmentService, KoreNet.API.Services.RoleAssignmentService>();
 builder.Services.AddHostedService<KoreNet.API.Services.PromptExecutionQueueService>();
@@ -1537,7 +1557,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IComplianceTraceReportService, K
 builder.Services.AddScoped<KoreNet.API.Services.IBiometricMigrationService, KoreNet.API.Services.BiometricMigrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IMultiCurrencyWalletService, KoreNet.API.Services.MultiCurrencyWalletService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBankingIntegrationService, KoreNet.API.Services.BankingIntegrationService>();
-builder.Services.AddScoped<KoreNet.API.Services.IBlockchainMigrationService, KoreNet.API.Services.BlockchainMigrationService>();
+// builder.Services.AddScoped<KoreNet.API.Services.IBlockchainMigrationService, KoreNet.API.Services.BlockchainMigrationService>(); // excluded cascade
 builder.Services.AddSingleton<KoreNet.API.Services.IMigrationProgressService, KoreNet.API.Services.MigrationProgressService>();
 // builder.Services.AddScoped<KoreNet.API.Services.IFraudDetectionService, KoreNet.API.Services.FraudDetectionService>(); // Service not implemented
 builder.Services.AddScoped<KoreNet.API.Services.IEmailNotificationService, KoreNet.API.Services.EmailNotificationService>();
@@ -1546,6 +1566,7 @@ builder.Services.AddHttpClient("WebhookClient");
 // builder.Services.AddScoped<KoreNet.API.Services.IBatchMigrationService, KoreNet.API.Services.BatchMigrationService>(); // Service not implemented
 builder.Services.AddScoped<KoreNet.API.Services.IAdvancedNotificationService, KoreNet.API.Services.AdvancedNotificationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AdvancedNotificationService>();
+builder.Services.AddScoped<KoreNet.API.Services.IBlockchainMigrationService, KoreNet.API.Services.FailgateBlockchainMigrationService>(); // failgate: BlockchainMigrationService excluded (IProductionBlockchainService missing)
 builder.Services.AddScoped<KoreNet.API.Services.IMigrationRollbackService, KoreNet.API.Services.MigrationRollbackService>();
 builder.Services.AddScoped<KoreNet.API.Services.IMigrationComplianceDocumentService, KoreNet.API.Services.MigrationComplianceDocumentService>();
 builder.Services.AddScoped<KoreNet.API.Services.IMigrationCachingService, KoreNet.API.Services.MigrationCachingService>();
@@ -1556,15 +1577,15 @@ builder.Services.AddHttpClient<KoreNet.API.Services.WebhookManagementService>();
 builder.Services.AddScoped<KoreNet.API.Services.IMigrationSessionService, KoreNet.API.Services.MigrationSessionService>();
 // builder.Services.AddScoped<KoreNet.API.Services.IMigrationOrchestrationService, KoreNet.API.Services.MigrationOrchestrationService>(); // Service not implemented
 builder.Services.AddScoped<KoreNet.API.Services.IMigrationMonitoringService, KoreNet.API.Services.MigrationMonitoringService>();
-// builder.Services.AddScoped<KoreNet.API.Services.IMigrationValidationService, KoreNet.API.Services.MigrationValidationService>(); // Service not implemented
+builder.Services.AddScoped<KoreNet.API.Services.IMigrationValidationService, KoreNet.API.Services.MigrationValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ICrossModuleIntegrationService, KoreNet.API.Services.CrossModuleIntegrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IMigrationDeploymentService, KoreNet.API.Services.MigrationDeploymentService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultIntegrationService, KoreNet.API.Services.VaultIntegrationService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IMigrationMetricsService, KoreNet.API.Services.MigrationMetricsService>();
 
-// builder.Services.AddScoped<KoreNet.API.Services.IKoreTradexQFSService, KoreNet.API.Services.KoreTradexQFSService>(); // Service not implemented
-// builder.Services.AddScoped<KoreNet.API.Services.IQuantumPostmanService, KoreNet.API.Services.QuantumPostmanService>(); // Service not implemented
-// builder.Services.AddScoped<KoreNet.API.Services.IEntryToEntryService, KoreNet.API.Services.EntryToEntryService>(); // Service not implemented
+builder.Services.AddScoped<KoreNet.API.Services.IKoreTradexQFSService, KoreNet.API.Services.KoreTradexQFSService>();
+builder.Services.AddScoped<KoreNet.API.Services.IQuantumPostmanService, KoreNet.API.Services.QuantumPostmanService>();
+builder.Services.AddScoped<KoreNet.API.Services.IEntryToEntryService, KoreNet.API.Services.EntryToEntryService>();
 builder.Services.AddScoped<KoreNet.API.Services.IQuantumDNSService, KoreNet.API.Services.QuantumDNSService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRealTimeSettlementService, KoreNet.API.Services.RealTimeSettlementService>();
 
@@ -1619,6 +1640,7 @@ builder.Services.AddHttpClient<KoreNet.API.Services.KoreNowApiIntegrationService
 builder.Services.AddSingleton<KoreNet.API.Services.IPdfConfirmationService, KoreNet.API.Services.PdfConfirmationService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelIntegrationService, KoreNet.API.Services.SentinelIntegrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.ISentinelSovereignOrchestrator, KoreNet.API.Services.SentinelSovereignOrchestrator>();
 builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>()
     .ConfigurePrimaryHttpMessageHandler(() =>
     {
@@ -1851,7 +1873,12 @@ var jwtEnvSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
                    ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY");
 var jwtCfgSecret = builder.Configuration["JwtValidation:SecretKey"]
                    ?? builder.Configuration["JWT:SecretKey"];
-var jwtSecret = jwtEnvSecret ?? jwtCfgSecret ?? "korenet-JWT-Secret-Key-2024-Production-Grade";
+var jwtSecret = jwtEnvSecret ?? jwtCfgSecret;
+if (string.IsNullOrWhiteSpace(jwtSecret))
+{
+    Log.Fatal("[JWT_SECRET_MISSING] No JWT secret key found in environment (KORENET_JWT_SECRET / JWT__SecretKey / JWT_SECRET_KEY) or configuration (JWT:SecretKey / JwtValidation:SecretKey). Cannot start.");
+    throw new InvalidOperationException("[JWT_SECRET_MISSING] JWT secret key is not configured. Set JWT_SECRET_KEY in Azure Key Vault / Kubernetes secrets before deployment.");
+}
 var jwtKeyBytes = global::Common.Fabric.Auth.JwtValidationOptions.GetKeyBytes(jwtSecret);
 
 // Initialize the manual HMAC validator with the same key bytes so signature
@@ -2067,7 +2094,7 @@ else
 var fastApiUpstream =
     builder.Configuration["ReverseProxy:Clusters:fastapi:Destinations:fastapi/destination1:Address"]
     ?? Environment.GetEnvironmentVariable("KORENET_FASTAPI_UPSTREAM")
-    ?? "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000";
+    ?? "http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000";
 
 var yarpRoutes = new[]
 {
@@ -2582,13 +2609,7 @@ app.MapGet("/", () =>
     });
 });
 
-app.MapGet("/health", () => Results.Ok(new
-{
-    status = "healthy",
-    timestamp = DateTime.UtcNow,
-    version = "77.7.9",
-    environment = app.Environment.EnvironmentName
-})).AllowAnonymous();
+// /health is handled by app.MapHealthChecks("/health", ...) below — no duplicate MapGet needed.
 
 app.MapGet("/api/info", () => Results.Ok(new
 {

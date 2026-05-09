@@ -46,6 +46,20 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
+  interface ExecutionLogEntry {
+    ts: string;
+    kind: 'error' | 'success';
+    rail: string;
+    message: string;
+  }
+  const [executionLog, setExecutionLog] = useState<ExecutionLogEntry[]>([]);
+  const [logExpanded, setLogExpanded] = useState(true);
+
+  const appendLog = (kind: 'error' | 'success', message: string, rail = '') => {
+    const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    setExecutionLog(prev => [...prev, { ts, kind, message, rail }]);
+  };
+
   const [paymentForm, setPaymentForm] = useState<{
     type: 'crypto' | 'vault' | 'payshap' | 'swift';
     amount: string;
@@ -102,13 +116,17 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
       if (!walletsRes.ok && !paymentsRes.ok) {
         setWallets([]);
         setRecentPayments([]);
-        setError('Live payment services are unavailable. No demo data is shown.');
+        const msg = 'Live payment services are unavailable. No demo data is shown.';
+        setError(msg);
+        appendLog('error', msg, 'DATA_FETCH');
       }
     } catch (err) {
       console.error('Error fetching payment data:', err);
       setWallets([]);
       setRecentPayments([]);
-      setError('Unable to load live payment data. No demo data is shown.');
+      const msg = 'Unable to load live payment data. No demo data is shown.';
+      setError(msg);
+      appendLog('error', msg, 'DATA_FETCH');
     } finally {
       setLoading(false);
     }
@@ -215,15 +233,22 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
 
       const data = await response.json().catch(() => ({}));
 
+      const rail = paymentForm.type.toUpperCase();
       if (response.ok) {
-        setSuccess(getSuccessDetail(data));
+        const msg = getSuccessDetail(data);
+        setSuccess(msg);
+        appendLog('success', msg, rail);
         resetPaymentForm(paymentForm.type);
         fetchPaymentData();
       } else {
-        setError(data.error || 'Payment failed');
+        const msg = data.error || 'Payment failed';
+        setError(msg);
+        appendLog('error', msg, rail);
       }
     } catch (err) {
-      setError('Live payment execution failed. No demo success was generated.');
+      const msg = 'Live payment execution failed. No demo success was generated.';
+      setError(msg);
+      appendLog('error', msg, paymentForm.type.toUpperCase());
     }
   };
 
@@ -439,17 +464,35 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
             ))}
             {paymentForm.type === 'vault' && (
               <>
-                <option value="VAULT-EDDY-001">VAULT-EDDY-001</option>
-                <option value="VAULT-EDDY-002">VAULT-EDDY-002</option>
+                <option value="INVESTEC-NOSTRO-MARJORIE-20B">Investec Nostro — ZAR 20B</option>
+                <option value="ABSA-NOSTRO-SOVEREIGN-20251203">Absa Nostro — ZAR</option>
+                <option value="STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203">Standard Bank Vostro — ZAR</option>
+                <option value="FNB-ZAR-VAULT-TREASURY-627921">FNB Vostro — ZAR 500B</option>
+                <option value="NEDBANK-SOVEREIGN-PERPETUAL-20251203">Nedbank Vostro — ZAR</option>
+                <option value="CAPITEC-SOVEREIGN-PERPETUAL-20251203">Capitec Vostro — ZAR</option>
+                <option value="CITIBANK-SOVEREIGN-PERPETUAL-20251203">Citibank Vostro — USD</option>
+                <option value="JPMORGAN-SOVEREIGN-PERPETUAL-20251203">JPMorgan Vostro — USD</option>
+                <option value="BOA-SOVEREIGN-PERPETUAL-20251203">Bank of America Vostro — USD</option>
+                <option value="HSBC-UK-SOVEREIGN-PERPETUAL-20251203">HSBC Vostro — GBP/USD</option>
+                <option value="LLOYDS-SOVEREIGN-PERPETUAL-20251203">Lloyds Vostro — GBP</option>
+                <option value="DEUTSCHE-SOVEREIGN-PERPETUAL-20251203">Deutsche Bank Vostro — EUR</option>
+                <option value="ABN-AMRO-SOVEREIGN-PERPETUAL-20251203">ABN AMRO Vostro — EUR</option>
+                <option value="UBS-SOVEREIGN-PERPETUAL-20251203">UBS Vostro — CHF</option>
+                <option value="MACQUARIE-SOVEREIGN-PERPETUAL-20251203">Macquarie Vostro — AUD</option>
+                <option value="BOCHK-SOVEREIGN-PERPETUAL-20251203">BOCHK Vostro — HKD/CNY</option>
               </>
             )}
             {paymentForm.type === 'payshap' && (
               <>
-                <option value="SBZAZAJJ">Standard Bank</option>
-                <option value="ABSAZAJJ">Absa Bank</option>
-                <option value="FIRNZAJJ">FNB</option>
-                <option value="NEDSZAJJ">Nedbank</option>
-                <option value="CABORAJJ">Capitec</option>
+                <option value="IVESZAJJXXX">Investec Bank (50023258486)</option>
+                <option value="SBZAZAJJ">Standard Bank (05100727463)</option>
+                <option value="ABSAZAJJ">Absa Bank (6320050036972)</option>
+                <option value="FIRNZAJJ">FNB (62792142095)</option>
+                <option value="NEDSZAJJ">Nedbank (19870727451)</option>
+                <option value="CABLZAJJ">Capitec Bank (1560706447)</option>
+                <option value="AFRCZAJJ">African Bank (43000727501)</option>
+                <option value="BIDBZAJJ">Bidvest Bank (46200751291)</option>
+                <option value="ITHLZAJJ">Ithala SOC (9500000762490666)</option>
               </>
             )}
           </select>
@@ -583,6 +626,48 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
 
       {error && <div className="alert alert-error">{error}</div>}
       {success && <div className="alert alert-success">{success}</div>}
+
+      {executionLog.length > 0 && (
+        <div className="execution-log-block">
+          <div className="execution-log-header">
+            <span className="execution-log-title">
+              Execution Log
+              <span className={`execution-log-badge ${executionLog.some(e => e.kind === 'error') ? 'has-errors' : 'all-ok'}`}>
+                {executionLog.filter(e => e.kind === 'error').length} error{executionLog.filter(e => e.kind === 'error').length !== 1 ? 's' : ''}
+                {executionLog.filter(e => e.kind === 'success').length > 0 &&
+                  ` · ${executionLog.filter(e => e.kind === 'success').length} ok`}
+              </span>
+            </span>
+            <div className="execution-log-actions">
+              <button
+                className="execution-log-toggle"
+                onClick={() => setLogExpanded(x => !x)}
+                title={logExpanded ? 'Collapse' : 'Expand'}
+              >
+                {logExpanded ? '▲' : '▼'}
+              </button>
+              <button
+                className="execution-log-clear"
+                onClick={() => { setExecutionLog([]); }}
+                title="Clear log"
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+          {logExpanded && (
+            <div className="execution-log-entries">
+              {executionLog.map((entry, i) => (
+                <div key={i} className={`execution-log-entry log-${entry.kind}`}>
+                  <span className="log-ts">{entry.ts}</span>
+                  {entry.rail && <span className="log-rail">{entry.rail}</span>}
+                  <span className="log-msg">{entry.message}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="payments-tabs">
         <button

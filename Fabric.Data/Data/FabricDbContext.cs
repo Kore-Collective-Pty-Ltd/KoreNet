@@ -393,7 +393,7 @@ namespace Fabric.Data.Data
         public DbSet<UnifiedAuditEntryEntity> UnifiedAuditEntries { get; set; }
 
         // Ledger Service persistent storage (Version 7.7.7)
-        public DbSet<LedgerEntryEntity> LedgerEntries { get; set; }
+        public DbSet<LedgerEntryEntity> ShadowLedgerEntries { get; set; }
         public DbSet<LedgerFrozenKoreIdEntity> LedgerFrozenKoreIds { get; set; }
 
         // SettlementTruth service state persistence (Version 7.7.7)

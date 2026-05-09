@@ -68,7 +68,7 @@ namespace KoreNet.API.Services
                 var bankPairingRequest = new BankAccountPairingRequest
                 {
                     VaultId = vaultResult.VaultId,
-                    BankAccountId = "PRODUCTION_KOREID_REQUIRED",
+                    BankAccountId = accountDetails.AccountNumber,
                     BankName = "Beautifuler Heavens Bank",
                     SwiftCode = accountDetails.SwiftCode,
                     AccountNumber = accountDetails.AccountNumber,
@@ -167,7 +167,7 @@ namespace KoreNet.API.Services
                     VaultId = request.VaultId,
                     Amount = request.Amount,
                     Currency = request.Currency,
-                    TransactionId = "PRODUCTION_KOREID_REQUIRED",
+                    TransactionId = operationKoreId,
                     Status = "COMPLETED",
                     CompletedAt = DateTime.UtcNow
                 };
@@ -286,7 +286,7 @@ namespace KoreNet.API.Services
                 {
                     Success = true,
                     OperationKoreId = operationKoreId,
-                    PaymentId = "PRODUCTION_KOREID_REQUIRED",
+                    PaymentId = operationKoreId,
                     Pacs008MessageId = pacs008.MessageId,
                     Status = "SUBMITTED",
                     SubmittedAt = DateTime.UtcNow

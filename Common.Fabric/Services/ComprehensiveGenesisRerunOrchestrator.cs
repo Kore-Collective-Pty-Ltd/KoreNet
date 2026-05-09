@@ -124,21 +124,21 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
 
     private static readonly Dictionary<string, string> ServiceEndpoints = new()
     {
-        { "api", "http://korenet-api.default.svc.cluster.local" },
-        { "treasury", "http://korenet-treasury.default.svc.cluster.local" },
-        { "ledger", "http://korenet-korevault-ledger.default.svc.cluster.local" },
-        { "settlement", "http://korenet-koresettlement.default.svc.cluster.local" },
-        { "vault", "http://korenet-korevault.default.svc.cluster.local" },
-        { "accounts", "http://korenet-accounts.default.svc.cluster.local" },
-        { "blockchain", "http://korenet-blockchain-server.default.svc.cluster.local" },
-        { "reconcile", "http://korenet-korereconcile.default.svc.cluster.local" },
-        { "sentinel", "http://korenet-sentinel.default.svc.cluster.local" },
-        { "gbcc", "http://korenet-gbcc.default.svc.cluster.local" },
-        { "kors", "http://korenet-kors.default.svc.cluster.local" }
+        { "api", "http://korenet-api.korenet.svc.cluster.local" },
+        { "treasury", "http://korenet-treasury.korenet.svc.cluster.local" },
+        { "ledger", "http://korenet-korevault-ledger.korenet.svc.cluster.local" },
+        { "settlement", "http://korenet-koresettlement.korenet.svc.cluster.local" },
+        { "vault", "http://korenet-korevault.korenet.svc.cluster.local" },
+        { "accounts", "http://korenet-accounts.korenet.svc.cluster.local" },
+        { "blockchain", "http://korenet-blockchain-server.korenet.svc.cluster.local" },
+        { "reconcile", "http://korenet-korereconcile.korenet.svc.cluster.local" },
+        { "sentinel", "http://korenet-sentinel.korenet.svc.cluster.local" },
+        { "gbcc", "http://korenet-gbcc.korenet.svc.cluster.local" },
+        { "kors", "http://korenet-kors.korenet.svc.cluster.local" }
     };
 
-    private static readonly string EventHubEndpoint = "http://korenet-eventhub.default.svc.cluster.local";
-    private static readonly string TeamsWebhookEndpoint = "http://korenet-teams-webhook.default.svc.cluster.local";
+    private static readonly string EventHubEndpoint = "http://korenet-eventhub.korenet.svc.cluster.local";
+    private static readonly string TeamsWebhookEndpoint = "http://korenet-teams-webhook.korenet.svc.cluster.local";
     private static readonly string GraphApiEndpoint = "https://api.korenet.cloud/api/v1/graph";
 
     public ComprehensiveGenesisRerunOrchestrator(ILogger<ComprehensiveGenesisRerunOrchestrator> logger, IHttpClientFactory httpClientFactory, IAuditTrail auditTrail, ILickSigner lickSigner)
@@ -644,7 +644,7 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
         try
         {
             using var resp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-api.default.svc.cluster.local/internal/uv/transition",
+                "http://korenet-api.korenet.svc.cluster.local/internal/uv/transition",
                 new { transitionId, entityId, fromState, toState, signature = sig, timestamp = DateTime.UtcNow }, ct);
             transitionSuccess = resp.IsSuccessStatusCode;
             if (!transitionSuccess)
@@ -655,7 +655,7 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "UV_TRANSITION", payload = new { transitionId, entityId, fromState, toState, success = transitionSuccess }, source = "ComprehensiveGenesisRerunOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[ComprehensiveGenesisRerunOrchestrator] UV EventHub publish failed"); }
@@ -714,7 +714,7 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
             try
             {
                 using var resp = await _httpClient.PostAsJsonAsync(
-                    $"http://korenet-korequantum.default.svc.cluster.local/internal/handshake/mpc",
+                    $"http://korenet-korequantum.korenet.svc.cluster.local/internal/handshake/mpc",
                     new { handshakeId, operationId, node, payload, threshold = QUANTUM_THRESHOLD, timestamp = DateTime.UtcNow }, ct);
                 if (resp.IsSuccessStatusCode)
                 {
@@ -739,7 +739,7 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
         try
         {
             using var qehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "QUANTUM_HANDSHAKE_COMPLETE", payload = new { handshakeId, operationId, acks, thresholdMet }, source = "ComprehensiveGenesisRerunOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[ComprehensiveGenesisRerunOrchestrator] Quantum EventHub publish failed"); }
@@ -752,7 +752,7 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
     // Real queries against korenet_persistence
     // ======================================================
 
-    private static readonly string TransactionStoreEndpoint = "http://korenet-api.default.svc.cluster.local";
+    private static readonly string TransactionStoreEndpoint = "http://korenet-api.korenet.svc.cluster.local";
 
     /// <summary>
     /// Query transaction store for UETR with proper status filtering.
@@ -781,7 +781,7 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
             try
             {
                 using var txehResp = await _httpClient.PostAsJsonAsync(
-                    "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                    "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                     new { eventType = "TRANSACTION_STORE_QUERY", payload = new { uetr, found = resp.IsSuccessStatusCode }, source = "ComprehensiveGenesisRerunOrchestrator", timestamp = DateTime.UtcNow }, ct);
             }
             catch { /* EventHub publish best-effort */ }
@@ -860,7 +860,7 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
         try
         {
             using var lehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "LICK_ALL_VARIANTS_SIGNED", payload = new { signingId, operationId, variantsSigned = signatures.Count }, source = "ComprehensiveGenesisRerunOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }
@@ -975,7 +975,7 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
                     payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                     source = "ComprehensiveGenesisRerunOrchestrator", timestamp = DateTime.UtcNow }, ct);
@@ -1029,7 +1029,7 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
         try
         {
             await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "SOVEREIGN_AUTHORITY_ASSERTED",
                     payload = new { authorityId, issuer, scope, overrideActive, universalMode },
                     source = "ComprehensiveGenesisRerunOrchestrator", timestamp = DateTime.UtcNow }, ct);
@@ -1063,18 +1063,18 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
         var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
         var endpoints = new[]
         {
-            "http://korenet-api.default.svc.cluster.local",
-            "http://korenet-payments.default.svc.cluster.local",
-            "http://korenet-koresettlement.default.svc.cluster.local",
-            "http://korenet-treasury.default.svc.cluster.local",
-            "http://korenet-korevault.default.svc.cluster.local",
-            "http://korenet-korevault-ledger.default.svc.cluster.local",
-            "http://korenet-blockchain-server.default.svc.cluster.local",
-            "http://korenet-sentinel.default.svc.cluster.local",
-            "http://korenet-gbcc.default.svc.cluster.local",
-            "http://korenet-kors.default.svc.cluster.local",
-            "http://korenet-koremesh.default.svc.cluster.local",
-            "http://korenet-watchdog.default.svc.cluster.local"
+            "http://korenet-api.korenet.svc.cluster.local",
+            "http://korenet-payments.korenet.svc.cluster.local",
+            "http://korenet-koresettlement.korenet.svc.cluster.local",
+            "http://korenet-treasury.korenet.svc.cluster.local",
+            "http://korenet-korevault.korenet.svc.cluster.local",
+            "http://korenet-korevault-ledger.korenet.svc.cluster.local",
+            "http://korenet-blockchain-server.korenet.svc.cluster.local",
+            "http://korenet-sentinel.korenet.svc.cluster.local",
+            "http://korenet-gbcc.korenet.svc.cluster.local",
+            "http://korenet-kors.korenet.svc.cluster.local",
+            "http://korenet-koremesh.korenet.svc.cluster.local",
+            "http://korenet-watchdog.korenet.svc.cluster.local"
         };
 
         for (int repeat = 0; repeat < REPEAT_COUNT; repeat++)
@@ -1108,12 +1108,12 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
         try
         {
             await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "SUPERVISING_OVERRIDE_APPLIED",
                     payload = new { overrideId, supervisor, reason, overridden, failed },
                     source = "ComprehensiveGenesisRerunOrchestrator", timestamp = DateTime.UtcNow }, ct);
             await _httpClient.PostAsJsonAsync(
-                "http://korenet-teams-webhook.default.svc.cluster.local/api/teams/notify",
+                "http://korenet-teams-webhook.korenet.svc.cluster.local/api/teams/notify",
                 new { channel = "sovereign-overrides",
                     message = $"SUPERVISING OVERRIDE {overrideId}: {supervisor} — {reason} — {overridden}/{endpoints.Length} services",
                     source = "ComprehensiveGenesisRerunOrchestrator", timestamp = DateTime.UtcNow }, ct);
@@ -1169,7 +1169,7 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
                 try
                 {
                     var resp = await _httpClient.PostAsJsonAsync(
-                        "http://korenet-koremesh.default.svc.cluster.local/internal/universal/enroll",
+                        "http://korenet-koremesh.korenet.svc.cluster.local/internal/universal/enroll",
                         new { universalId, node, mode, sovereign = true, godmode = true,
                             timestamp = DateTime.UtcNow, repeat }, ct);
                     if (resp.IsSuccessStatusCode) Interlocked.Increment(ref enrolled);
@@ -1191,12 +1191,12 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
         try
         {
             await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "SUPERVISING_UNIVERSAL_ENGAGED",
                     payload = new { universalId, mode, enrolled, totalNodes = meshNodes.Length, fullCoverage },
                     source = "ComprehensiveGenesisRerunOrchestrator", timestamp = DateTime.UtcNow }, ct);
             await _httpClient.PostAsJsonAsync(
-                "http://korenet-teams-webhook.default.svc.cluster.local/api/teams/notify",
+                "http://korenet-teams-webhook.korenet.svc.cluster.local/api/teams/notify",
                 new { channel = "universal-supervision",
                     message = $"SUPERVISING UNIVERSAL {universalId}: mode={mode} — {enrolled}/{meshNodes.Length} nodes enrolled — coverage={(fullCoverage ? "FULL" : "PARTIAL")}",
                     source = "ComprehensiveGenesisRerunOrchestrator", timestamp = DateTime.UtcNow }, ct);
@@ -1377,13 +1377,13 @@ public class ComprehensiveGenesisRerunOrchestrator : IComprehensiveGenesisRerunO
         try
         {
             await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "ENHANCED_COMPREHENSIVE_ORCHESTRATION_COMPLETE",
                     payload = new { orchId, entityId, actor, completedPhases, totalPhases, phases,
                         sovereignAuthority, supervisingOverride, supervisingUniversal, godMode },
                     source = "ComprehensiveGenesisRerunOrchestrator", timestamp = DateTime.UtcNow }, ct);
             await _httpClient.PostAsJsonAsync(
-                "http://korenet-teams-webhook.default.svc.cluster.local/api/teams/notify",
+                "http://korenet-teams-webhook.korenet.svc.cluster.local/api/teams/notify",
                 new { channel = "enhanced-orchestration",
                     message = $"ENHANCED ORCHESTRATION {orchId}: {completedPhases}/{totalPhases} phases — SA={(sovereignAuthority ? "ON" : "OFF")} SO={(supervisingOverride ? "ON" : "OFF")} SU={(supervisingUniversal ? "ON" : "OFF")}",
                     source = "ComprehensiveGenesisRerunOrchestrator", timestamp = DateTime.UtcNow }, ct);

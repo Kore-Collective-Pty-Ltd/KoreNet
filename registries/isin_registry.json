@@ -1,11 +1,13 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-04-30T21:35:32.199948+00:00",
-    "total_isins": 214,
+    "last_updated": "2026-05-07T23:10:36.068498+00:00",
+    "total_isins": 308,
     "searchability_backfill": {
-      "timestamp": "2026-04-24T19:31:21.000Z",
-      "updated_records": 202
+      "timestamp": "2026-05-07T23:01:53.934219+00:00",
+      "updated_records": 208,
+      "total_records": 214,
+      "note": "anna_dsb defaulted to ISIN for all records missing explicit anna_dsb"
     }
   },
   "isins": {
@@ -51,7 +53,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "G9BAFA788"
+        "anna_dsb": "GB9BAFA78579"
       },
       "tokenization": {
         "available": true,
@@ -111,7 +113,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "GB1C9C0B3"
+        "anna_dsb": "GBB1C9C0B367"
       },
       "tokenization": {
         "available": true,
@@ -171,7 +173,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "GF241B526"
+        "anna_dsb": "GBF241B52CE6"
       },
       "tokenization": {
         "available": true,
@@ -232,7 +234,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "SNCDABS38"
+        "anna_dsb": "ZANCDABS3503"
       },
       "tokenization": {
         "available": true,
@@ -288,7 +290,7 @@
         "clearstream": "CLR-500M-EUR-HSBC-MANILA",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "cins": "X3CC26202"
+        "anna_dsb": "PH3CC2620DA1"
       },
       "tokenization": {
         "available": true,
@@ -344,7 +346,7 @@
         "clearstream": "CLR-500M-ZAR-ABSA-MBAT",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "cins": "S7246B880"
+        "anna_dsb": "ZA7246B88306"
       },
       "tokenization": {
         "available": true,
@@ -400,7 +402,7 @@
         "clearstream": "CLR-5M-ZAR-INVESTEC-001",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "cins": "SD8FDE163"
+        "anna_dsb": "ZAD8FDE16599"
       },
       "tokenization": {
         "available": true,
@@ -456,7 +458,7 @@
         "clearstream": "CLR-5M-ZAR-INVESTEC-002",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "cins": "S89AFBB26"
+        "anna_dsb": "ZA89AFBB2598"
       },
       "tokenization": {
         "available": true,
@@ -512,7 +514,7 @@
         "clearstream": "CLR-5M-ZAR-INVESTEC-003",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "cins": "S933D0F36"
+        "anna_dsb": "ZA933D0F3801"
       },
       "tokenization": {
         "available": true,
@@ -568,7 +570,7 @@
         "clearstream": "CLR-5M-ZAR-INVESTEC-004",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "cins": "S89EE7BE2"
+        "anna_dsb": "ZA89EE7BEFA9"
       },
       "tokenization": {
         "available": true,
@@ -624,7 +626,7 @@
         "clearstream": "CLR-5M-ZAR-INVESTEC-005",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "cins": "SD1FB8223"
+        "anna_dsb": "ZAD1FB8224B0"
       },
       "tokenization": {
         "available": true,
@@ -680,7 +682,7 @@
         "clearstream": "CLR-5M-ZAR-INVESTEC-006",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "cins": "S792CDEE6"
+        "anna_dsb": "ZA792CDEE2C7"
       },
       "tokenization": {
         "available": true,
@@ -736,7 +738,7 @@
         "clearstream": "CLR-5M-ZAR-INVESTEC-007",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "cins": "S50C33509"
+        "anna_dsb": "ZA50C3350A67"
       },
       "tokenization": {
         "available": true,
@@ -792,7 +794,7 @@
         "clearstream": "CLR-5M-ZAR-INVESTEC-008",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "cins": "S8AD37600"
+        "anna_dsb": "ZA8AD3760701"
       },
       "tokenization": {
         "available": true,
@@ -848,7 +850,7 @@
         "clearstream": "CLR-5M-ZAR-INVESTEC-009",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "cins": "S38ECD146"
+        "anna_dsb": "ZA38ECD140C7"
       },
       "tokenization": {
         "available": true,
@@ -904,7 +906,7 @@
         "clearstream": "CLR-5M-ZAR-INVESTEC-010",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "cins": "S348E4E47"
+        "anna_dsb": "ZA348E4E4151"
       },
       "tokenization": {
         "available": true,
@@ -959,7 +961,8 @@
         "euroclear": "ECL-US6E44A9AB37",
         "clearstream": "CLR-50M-USD-BOA-001",
         "oin": "",
-        "listing": "Clearstream Banking S.A."
+        "listing": "Clearstream Banking S.A.",
+        "anna_dsb": "US6E44A9AB37"
       },
       "tokenization": {
         "available": true,
@@ -1014,7 +1017,8 @@
         "euroclear": "ECL-USA46A361D49",
         "clearstream": "CLR-50M-USD-BOA-002",
         "oin": "",
-        "listing": "Clearstream Banking S.A."
+        "listing": "Clearstream Banking S.A.",
+        "anna_dsb": "USA46A361D49"
       },
       "tokenization": {
         "available": true,
@@ -1069,7 +1073,8 @@
         "euroclear": "ECL-US60A298D9D1",
         "clearstream": "CLR-50M-USD-WF-EHILLC",
         "oin": "",
-        "listing": "Clearstream Banking S.A."
+        "listing": "Clearstream Banking S.A.",
+        "anna_dsb": "US60A298D9D1"
       },
       "tokenization": {
         "available": true,
@@ -1124,7 +1129,8 @@
         "euroclear": "ECL-US20CC31E853",
         "clearstream": "CLR-100M-USD-CITI-HP",
         "oin": "",
-        "listing": "Clearstream Banking S.A."
+        "listing": "Clearstream Banking S.A.",
+        "anna_dsb": "US20CC31E853"
       },
       "tokenization": {
         "available": true,
@@ -1180,7 +1186,7 @@
         "clearstream": "CLR-2M-ZAR-ABSA-DF",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "cins": "S9EED4EE9"
+        "anna_dsb": "ZA9EED4EEE76"
       },
       "tokenization": {
         "available": true,
@@ -1236,7 +1242,7 @@
         "clearstream": "CLR-400M-USD-EIB-KP",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "cins": "XCEAAC2D4"
+        "anna_dsb": "AECEAAC2DA75"
       },
       "tokenization": {
         "available": true,
@@ -1297,7 +1303,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "G19D12181"
+        "anna_dsb": "GB19D1218573"
       },
       "tokenization": {
         "available": true,
@@ -1358,7 +1364,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "G80D12185"
+        "anna_dsb": "GB80D1218898"
       },
       "tokenization": {
         "available": true,
@@ -1420,7 +1426,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "GNCD12171"
+        "anna_dsb": "GBNCD1217009913"
       },
       "tokenization": {
         "available": true,
@@ -1482,7 +1488,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "SNCDABS20"
+        "anna_dsb": "ZANCDABS2513"
       },
       "tokenization": {
         "available": true,
@@ -1544,7 +1550,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "SSBSA2027"
+        "anna_dsb": "ZASBSA202512209C5E8"
       },
       "tokenization": {
         "available": true,
@@ -1606,7 +1612,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "SD8E0CBD8"
+        "anna_dsb": "ZAD8E0CBD504"
       },
       "tokenization": {
         "available": true,
@@ -1668,7 +1674,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "S12BD3812"
+        "anna_dsb": "ZA12BD381F85"
       },
       "tokenization": {
         "available": true,
@@ -1724,7 +1730,8 @@
         "euroclear": "ECL-USB902DE0A08",
         "clearstream": "CLEARSTREAM-BOFA-5275D732",
         "oin": "",
-        "listing": "Clearstream Banking S.A."
+        "listing": "Clearstream Banking S.A.",
+        "anna_dsb": "USB902DE0A08"
       },
       "tokenization": {
         "available": true,
@@ -1783,7 +1790,8 @@
         "clearstream": "CLEARSTREAM-NCD-WELLS-FARGO-20251228",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "US2582F3E1A9"
       },
       "tokenization": {
         "available": true,
@@ -1842,7 +1850,8 @@
         "clearstream": "CLEARSTREAM-NCD-FIFTH-THIRD-BANK-20251228",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "USE331B7E4E2"
       },
       "tokenization": {
         "available": true,
@@ -1902,7 +1911,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "G49951356"
+        "anna_dsb": "GB4995135929"
       },
       "tokenization": {
         "available": true,
@@ -1962,7 +1971,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "GCC0C7469"
+        "anna_dsb": "GBCC0C746CF0"
       },
       "tokenization": {
         "available": true,
@@ -2021,7 +2030,8 @@
         "clearstream": "CLEARSTREAM-NCD-TRUIST-20251228",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "US8F208F3547"
       },
       "tokenization": {
         "available": true,
@@ -2081,7 +2091,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X2ADC32D2"
+        "anna_dsb": "AE2ADC32DE81"
       },
       "tokenization": {
         "available": true,
@@ -2141,7 +2151,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "XB9D1C6F7"
+        "anna_dsb": "PHB9D1C6F4C1"
       },
       "tokenization": {
         "available": true,
@@ -2201,7 +2211,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "XD70AEB22"
+        "anna_dsb": "PHD70AEB2957"
       },
       "tokenization": {
         "available": true,
@@ -2261,7 +2271,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X62CB2D29"
+        "anna_dsb": "PH62CB2D2861"
       },
       "tokenization": {
         "available": true,
@@ -2321,7 +2331,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "XC24CE609"
+        "anna_dsb": "DOC24CE60149"
       },
       "tokenization": {
         "available": true,
@@ -2381,7 +2391,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "SB0FD3F49"
+        "anna_dsb": "ZAB0FD3F46A4"
       },
       "tokenization": {
         "available": true,
@@ -2441,7 +2451,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "S97E9C868"
+        "anna_dsb": "ZA97E9C86EA0"
       },
       "tokenization": {
         "available": true,
@@ -2501,7 +2511,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "S2ED1C3F0"
+        "anna_dsb": "ZA2ED1C3FB44"
       },
       "tokenization": {
         "available": true,
@@ -2561,7 +2571,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "SD5EB8BD8"
+        "anna_dsb": "ZAD5EB8BDED1"
       },
       "tokenization": {
         "available": true,
@@ -2621,7 +2631,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "SFD7B0E92"
+        "anna_dsb": "ZAFD7B0E9D52"
       },
       "tokenization": {
         "available": true,
@@ -2681,7 +2691,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X3E9A6B57"
+        "anna_dsb": "MY3E9A6B5061"
       },
       "tokenization": {
         "available": true,
@@ -2741,7 +2751,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "XE23A38F8"
+        "anna_dsb": "IDE23A38F3E4"
       },
       "tokenization": {
         "available": true,
@@ -2801,7 +2811,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "Y86AC53A9"
+        "anna_dsb": "SG86AC53A073"
       },
       "tokenization": {
         "available": true,
@@ -2861,7 +2871,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "Y33C75158"
+        "anna_dsb": "SG33C75152C1"
       },
       "tokenization": {
         "available": true,
@@ -2921,7 +2931,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X1754CB36"
+        "anna_dsb": "TH1754CB3977"
       },
       "tokenization": {
         "available": true,
@@ -2981,7 +2991,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "H32F38EE6"
+        "anna_dsb": "CH32F38EEED6"
       },
       "tokenization": {
         "available": true,
@@ -3041,7 +3051,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "HFE697056"
+        "anna_dsb": "CHFE697052A6"
       },
       "tokenization": {
         "available": true,
@@ -3101,7 +3111,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "GCA7CF385"
+        "anna_dsb": "GBCA7CF385E5"
       },
       "tokenization": {
         "available": true,
@@ -3161,7 +3171,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "G9BD3EA83"
+        "anna_dsb": "GB9BD3EA80F0"
       },
       "tokenization": {
         "available": true,
@@ -3221,7 +3231,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "N8A687977"
+        "anna_dsb": "NL8A68797D25"
       },
       "tokenization": {
         "available": true,
@@ -3281,7 +3291,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "F60AF0581"
+        "anna_dsb": "FR60AF058C41"
       },
       "tokenization": {
         "available": true,
@@ -3341,7 +3351,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "FA5E0E528"
+        "anna_dsb": "FRA5E0E52233"
       },
       "tokenization": {
         "available": true,
@@ -3400,7 +3410,8 @@
         "clearstream": "CLEARSTREAM-NCD-ROYAL-BANK-OF-CANADA-20251228",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "CA172E82C4D2"
       },
       "tokenization": {
         "available": true,
@@ -3459,7 +3470,8 @@
         "clearstream": "CLEARSTREAM-NCD-BANK-OF-MONTREAL-20251228",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "CACB93F3E730"
       },
       "tokenization": {
         "available": true,
@@ -3518,7 +3530,8 @@
         "clearstream": "CLEARSTREAM-NCD-FIDELITY-USA-20251228",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "USBD84AFCE61"
       },
       "tokenization": {
         "available": true,
@@ -3574,7 +3587,7 @@
         "clearstream": "CLEARSTREAM-STANBIC_UGANDA-56326ABF",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "cins": "X545DF886"
+        "anna_dsb": "UG545DF88923"
       },
       "tokenization": {
         "available": true,
@@ -3630,7 +3643,7 @@
         "clearstream": "CLEARSTREAM-DIAMOND_TRUST_UGANDA-27D239E1",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "cins": "X7D31C317"
+        "anna_dsb": "UG7D31C31E72"
       },
       "tokenization": {
         "available": true,
@@ -3686,7 +3699,7 @@
         "clearstream": "CLEARSTREAM-ABSA_UGANDA-69D8F605",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "cins": "XDA6AD9E4"
+        "anna_dsb": "UGDA6AD9E996"
       },
       "tokenization": {
         "available": true,
@@ -3745,7 +3758,8 @@
         "clearstream": "CLEARSTREAM-NCD-JP-MORGAN-CHASE-20251229",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "USBAF5F23C90"
       },
       "tokenization": {
         "available": true,
@@ -3804,7 +3818,8 @@
         "clearstream": "CLEARSTREAM-NCD-CITIBANK-20251229",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "USD52A575953"
       },
       "tokenization": {
         "available": true,
@@ -3864,7 +3879,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X8B783FB6"
+        "anna_dsb": "AE8B783FB5D7"
       },
       "tokenization": {
         "available": true,
@@ -3924,7 +3939,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "XDF3DF551"
+        "anna_dsb": "AEDF3DF55D70"
       },
       "tokenization": {
         "available": true,
@@ -3984,7 +3999,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "XDD7D4336"
+        "anna_dsb": "AEDD7D433056"
       },
       "tokenization": {
         "available": true,
@@ -4046,7 +4061,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "S465C75A0"
+        "anna_dsb": "ZA465C75AD93"
       },
       "tokenization": {
         "available": true,
@@ -4108,7 +4123,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "D08421089"
+        "anna_dsb": "DE0842108BE0"
       },
       "tokenization": {
         "available": true,
@@ -4170,7 +4185,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "DD0097848"
+        "anna_dsb": "DED0097842C8"
       },
       "tokenization": {
         "available": true,
@@ -4233,7 +4248,8 @@
         "clearstream": "CLEARSTREAM-BNYM-NCD-100BUSD-5Y-20260106-41C34009",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "US230E463772"
       },
       "tokenization": {
         "available": true,
@@ -4300,7 +4316,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "SAE19F181"
+        "anna_dsb": "ZAAE19F18518"
       },
       "tokenization": {
         "available": true,
@@ -4378,7 +4394,8 @@
         "clearstream": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "USA507F62200"
       },
       "tokenization": {
         "available": true,
@@ -4456,7 +4473,8 @@
         "clearstream": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "US441E7D99F7"
       },
       "tokenization": {
         "available": true,
@@ -4525,7 +4543,8 @@
         "clearstream": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "US4728718671"
       },
       "tokenization": {
         "available": true,
@@ -4594,7 +4613,8 @@
         "clearstream": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "US82BADE6B23"
       },
       "tokenization": {
         "available": true,
@@ -4663,7 +4683,8 @@
         "clearstream": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "USF13C9A2FB4"
       },
       "tokenization": {
         "available": true,
@@ -4741,7 +4762,8 @@
         "clearstream": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "US9BCE73F5C5"
       },
       "tokenization": {
         "available": true,
@@ -4810,7 +4832,8 @@
         "clearstream": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "US1FE27492B9"
       },
       "tokenization": {
         "available": true,
@@ -4879,7 +4902,8 @@
         "clearstream": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "US6354BA6EE5"
       },
       "tokenization": {
         "available": true,
@@ -4948,7 +4972,8 @@
         "clearstream": "Courtesy Deposit - Lauren Capital Management Inc. NCD Issuance",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "USC7659C5EB0"
       },
       "tokenization": {
         "available": true,
@@ -5015,7 +5040,8 @@
         "clearstream": "CLR-SSB-5B-USD-KAIROS",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "USE129E4DA52"
       },
       "tokenization": {
         "available": true,
@@ -5076,7 +5102,8 @@
         "clearstream": "CLR-LIONSGATE-20260119",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "US3D8C5B89D9"
       },
       "tokenization": {
         "available": true,
@@ -5137,7 +5164,8 @@
         "clearstream": "CLR-PARAMOUNT-PICTU-20260119",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "USE116517F25"
       },
       "tokenization": {
         "available": true,
@@ -5198,7 +5226,8 @@
         "clearstream": "CLR-WARNER-BROTHERS-20260119",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "US82E3E0DE27"
       },
       "tokenization": {
         "available": true,
@@ -5259,7 +5288,8 @@
         "clearstream": "CLR-MARVEL-20260119",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "USBD043CCFA1"
       },
       "tokenization": {
         "available": true,
@@ -5320,7 +5350,7 @@
         "euroclear": "ECL-XSBA9F7468D8",
         "clearstream": "",
         "oin": "",
-        "cins": "XBA9F7462"
+        "anna_dsb": "XSBA9F7468D8"
       },
       "tokenization": {
         "available": true,
@@ -5382,7 +5412,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "XA7A49F61"
+        "anna_dsb": "KYA7A49F6703"
       },
       "tokenization": {
         "available": true,
@@ -5443,7 +5473,8 @@
         "clearstream": "CLR-KORECONX-20260201",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "US1E83F97EB9"
       },
       "tokenization": {
         "available": true,
@@ -5505,7 +5536,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "G85D31A07"
+        "anna_dsb": "GB85D31A0714"
       },
       "tokenization": {
         "available": true,
@@ -5566,7 +5597,8 @@
         "clearstream": "CLR-KOREAI-20260201",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "USE6E5C02445"
       },
       "tokenization": {
         "available": true,
@@ -5627,7 +5659,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "V92F3E1C2"
+        "anna_dsb": "KE92F3E1CA67"
       },
       "tokenization": {
         "available": true,
@@ -5688,7 +5720,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "VB9181CA6"
+        "anna_dsb": "KEB9181CAFE8"
       },
       "tokenization": {
         "available": true,
@@ -5744,7 +5776,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "V581660D8"
+        "anna_dsb": "GH581660D290"
       },
       "tokenization": {
         "available": true,
@@ -5800,7 +5832,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "S1FD97042"
+        "anna_dsb": "ZA1FD97047C2"
       },
       "tokenization": {
         "available": true,
@@ -5856,7 +5888,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "XF3CC86C0"
+        "anna_dsb": "AEF3CC86CC63"
       },
       "tokenization": {
         "available": true,
@@ -5912,7 +5944,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "GEF8BBC19"
+        "anna_dsb": "GBEF8BBC1FE1"
       },
       "tokenization": {
         "available": true,
@@ -5967,7 +5999,8 @@
         "clearstream": "",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "USB1881A3DE7"
       },
       "tokenization": {
         "available": true,
@@ -6023,7 +6056,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "D317B8971"
+        "anna_dsb": "DE317B8977A4"
       },
       "tokenization": {
         "available": true,
@@ -6079,7 +6112,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "V765090E5"
+        "anna_dsb": "NG765090EAE5"
       },
       "tokenization": {
         "available": true,
@@ -6135,7 +6168,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "VB06FD6C3"
+        "anna_dsb": "KEB06FD6C456"
       },
       "tokenization": {
         "available": true,
@@ -6191,7 +6224,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X5D6D0473"
+        "anna_dsb": "EG5D6D0475A0"
       },
       "tokenization": {
         "available": true,
@@ -6247,7 +6280,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "V366EE162"
+        "anna_dsb": "KE366EE16FE2"
       },
       "tokenization": {
         "available": true,
@@ -6303,7 +6336,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "SEFCA36C9"
+        "anna_dsb": "ZAEFCA36CEF6"
       },
       "tokenization": {
         "available": true,
@@ -6359,7 +6392,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "S49D58425"
+        "anna_dsb": "ZA49D58421E5"
       },
       "tokenization": {
         "available": true,
@@ -6415,7 +6448,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "SC4E6AFB2"
+        "anna_dsb": "ZAC4E6AFB902"
       },
       "tokenization": {
         "available": true,
@@ -6471,7 +6504,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "Y949FADE9"
+        "anna_dsb": "HK949FADED50"
       },
       "tokenization": {
         "available": true,
@@ -6527,7 +6560,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "XDABEA5E9"
+        "anna_dsb": "CNDABEA5E522"
       },
       "tokenization": {
         "available": true,
@@ -6582,7 +6615,8 @@
         "clearstream": "",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "USC2B0040E95"
       },
       "tokenization": {
         "available": true,
@@ -6637,7 +6671,8 @@
         "clearstream": "",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "US5D2E8C4E61"
       },
       "tokenization": {
         "available": true,
@@ -6692,7 +6727,8 @@
         "clearstream": "",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "USCB14384AF4"
       },
       "tokenization": {
         "available": true,
@@ -6748,7 +6784,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "NAA5BF9C1"
+        "anna_dsb": "NLAA5BF9CF65"
       },
       "tokenization": {
         "available": true,
@@ -6804,7 +6840,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X976D63F2"
+        "anna_dsb": "UG976D63F0D8"
       },
       "tokenization": {
         "available": true,
@@ -6860,7 +6896,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "S1F8C20D0"
+        "anna_dsb": "ZA1F8C20DAB2"
       },
       "tokenization": {
         "available": true,
@@ -6916,7 +6952,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "V10B18D32"
+        "anna_dsb": "GH10B18D3A14"
       },
       "tokenization": {
         "available": true,
@@ -6972,7 +7008,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X59975CB0"
+        "anna_dsb": "AE59975CB049"
       },
       "tokenization": {
         "available": true,
@@ -7028,7 +7064,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "G25D14FC5"
+        "anna_dsb": "GB25D14FC007"
       },
       "tokenization": {
         "available": true,
@@ -7083,7 +7119,8 @@
         "clearstream": "",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "US8AEF3F7BD8"
       },
       "tokenization": {
         "available": true,
@@ -7139,7 +7176,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X116D78B7"
+        "anna_dsb": "EU116D78B768"
       },
       "tokenization": {
         "available": true,
@@ -7195,7 +7232,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X07B5E9D1"
+        "anna_dsb": "UG07B5E9D5B8"
       },
       "tokenization": {
         "available": true,
@@ -7251,7 +7288,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "V6D10DF78"
+        "anna_dsb": "KE6D10DF7868"
       },
       "tokenization": {
         "available": true,
@@ -7307,7 +7344,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "VA00C73C7"
+        "anna_dsb": "NGA00C73C798"
       },
       "tokenization": {
         "available": true,
@@ -7363,7 +7400,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X5849A410"
+        "anna_dsb": "BW5849A41B33"
       },
       "tokenization": {
         "available": true,
@@ -7419,7 +7456,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "XC4886ED3"
+        "anna_dsb": "XSC4886ED868"
       },
       "tokenization": {
         "available": true,
@@ -7475,7 +7512,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "XAA6D3A80"
+        "anna_dsb": "XSAA6D3A80F2"
       },
       "tokenization": {
         "available": true,
@@ -7531,7 +7568,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X97FA2C64"
+        "anna_dsb": "XS97FA2C6055"
       },
       "tokenization": {
         "available": true,
@@ -7587,7 +7624,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X920F4520"
+        "anna_dsb": "XS920F452E52"
       },
       "tokenization": {
         "available": true,
@@ -7643,7 +7680,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X83B3D6B9"
+        "anna_dsb": "XS83B3D6B035"
       },
       "tokenization": {
         "available": true,
@@ -7699,7 +7736,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "XF6DD1167"
+        "anna_dsb": "XSF6DD116875"
       },
       "tokenization": {
         "available": true,
@@ -7755,7 +7792,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "XB03396E6"
+        "anna_dsb": "XSB03396E394"
       },
       "tokenization": {
         "available": true,
@@ -7811,7 +7848,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X10D2C279"
+        "anna_dsb": "XS10D2C27675"
       },
       "tokenization": {
         "available": true,
@@ -7867,7 +7904,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X26304653"
+        "anna_dsb": "XS26304656E0"
       },
       "tokenization": {
         "available": true,
@@ -7923,7 +7960,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X0B119F61"
+        "anna_dsb": "XS0B119F6046"
       },
       "tokenization": {
         "available": true,
@@ -7979,7 +8016,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X8407C8C6"
+        "anna_dsb": "XS8407C8CC59"
       },
       "tokenization": {
         "available": true,
@@ -8035,7 +8072,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "XE9EE7724"
+        "anna_dsb": "XSE9EE772B74"
       },
       "tokenization": {
         "available": true,
@@ -8091,7 +8128,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "XE97A1F01"
+        "anna_dsb": "XSE97A1F02C2"
       },
       "tokenization": {
         "available": true,
@@ -8147,7 +8184,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "XC275D602"
+        "anna_dsb": "XSC275D60D28"
       },
       "tokenization": {
         "available": true,
@@ -8203,7 +8240,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X51C2E178"
+        "anna_dsb": "XS51C2E17814"
       },
       "tokenization": {
         "available": true,
@@ -8259,7 +8296,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X25BB5834"
+        "anna_dsb": "XS25BB583934"
       },
       "tokenization": {
         "available": true,
@@ -8315,7 +8352,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X67C8B5F8"
+        "anna_dsb": "XS67C8B5F648"
       },
       "tokenization": {
         "available": true,
@@ -8371,7 +8408,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X39D5BED9"
+        "anna_dsb": "XS39D5BED546"
       },
       "tokenization": {
         "available": true,
@@ -8427,7 +8464,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X63823466"
+        "anna_dsb": "XS63823463E6"
       },
       "tokenization": {
         "available": true,
@@ -8483,7 +8520,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X5D8407C5"
+        "anna_dsb": "XS5D8407C351"
       },
       "tokenization": {
         "available": true,
@@ -8539,7 +8576,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X021FA4C2"
+        "anna_dsb": "XS021FA4CE16"
       },
       "tokenization": {
         "available": true,
@@ -8595,7 +8632,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X090A45F8"
+        "anna_dsb": "XS090A45FC49"
       },
       "tokenization": {
         "available": true,
@@ -8651,7 +8688,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "XE40660E1"
+        "anna_dsb": "XSE40660E8D0"
       },
       "tokenization": {
         "available": true,
@@ -8707,7 +8744,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X06D227F4"
+        "anna_dsb": "XS06D227F427"
       },
       "tokenization": {
         "available": true,
@@ -8763,7 +8800,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X9E3D67B6"
+        "anna_dsb": "XS9E3D67BA57"
       },
       "tokenization": {
         "available": true,
@@ -8819,7 +8856,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X99C663D0"
+        "anna_dsb": "XS99C663D823"
       },
       "tokenization": {
         "available": true,
@@ -8878,7 +8915,8 @@
         "clearstream": "CLEARSTREAM-JPMORGAN_85M_USD-20260205",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "US4FCE9E59B2"
       },
       "tokenization": {
         "available": true,
@@ -8938,7 +8976,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X40D82C78"
+        "anna_dsb": "UG40D82C76B2"
       },
       "tokenization": {
         "available": true,
@@ -8998,7 +9036,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "V8469B777"
+        "anna_dsb": "KE8469B773B3"
       },
       "tokenization": {
         "available": true,
@@ -9058,7 +9096,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "SA6834822"
+        "anna_dsb": "ZAA683482D42"
       },
       "tokenization": {
         "available": true,
@@ -9117,7 +9155,8 @@
         "clearstream": "CLEARSTREAM-JPMORGAN_85M_USD-20260205",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "US02D75EC8D1"
       },
       "tokenization": {
         "available": true,
@@ -9177,7 +9216,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X0A775A33"
+        "anna_dsb": "UG0A775A3117"
       },
       "tokenization": {
         "available": true,
@@ -9237,7 +9276,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "V37C6B486"
+        "anna_dsb": "KE37C6B48808"
       },
       "tokenization": {
         "available": true,
@@ -9297,7 +9336,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "SDAEF92C8"
+        "anna_dsb": "ZADAEF92C537"
       },
       "tokenization": {
         "available": true,
@@ -9356,7 +9395,8 @@
         "clearstream": "CLEARSTREAM-JPMORGAN_85M_USD-20260207",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "USD8EE3653F3"
       },
       "tokenization": {
         "available": true,
@@ -9416,7 +9456,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "XFDCC86B1"
+        "anna_dsb": "UGFDCC86B018"
       },
       "tokenization": {
         "available": true,
@@ -9476,7 +9516,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "V86BCF086"
+        "anna_dsb": "KE86BCF08399"
       },
       "tokenization": {
         "available": true,
@@ -9536,7 +9576,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "SFE0850D5"
+        "anna_dsb": "ZAFE0850DA24"
       },
       "tokenization": {
         "available": true,
@@ -9593,7 +9633,8 @@
         "bloomberg": "US2453679670",
         "euroclear": "ECL-US2453679670",
         "clearstream": "",
-        "oin": ""
+        "oin": "",
+        "anna_dsb": "US2453679670"
       },
       "tokenization": {
         "available": true,
@@ -9650,7 +9691,8 @@
         "bloomberg": "US7980353855",
         "euroclear": "ECL-US7980353855",
         "clearstream": "",
-        "oin": ""
+        "oin": "",
+        "anna_dsb": "US7980353855"
       },
       "tokenization": {
         "available": true,
@@ -9707,7 +9749,8 @@
         "bloomberg": "US1039217617",
         "euroclear": "ECL-US1039217617",
         "clearstream": "",
-        "oin": ""
+        "oin": "",
+        "anna_dsb": "US1039217617"
       },
       "tokenization": {
         "available": true,
@@ -9764,7 +9807,8 @@
         "bloomberg": "US2838022059",
         "euroclear": "ECL-US2838022059",
         "clearstream": "",
-        "oin": ""
+        "oin": "",
+        "anna_dsb": "US2838022059"
       },
       "tokenization": {
         "available": true,
@@ -9841,7 +9885,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "S68364017"
+        "anna_dsb": "ZA6836401699"
       },
       "tokenization": {
         "available": true,
@@ -9905,7 +9949,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "X21738806"
+        "anna_dsb": "XS2173880787"
       },
       "tokenization": {
         "available": true,
@@ -9973,7 +10017,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "S84031384"
+        "anna_dsb": "ZA8403138175"
       },
       "tokenization": {
         "available": true,
@@ -10052,7 +10096,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "N44661929"
+        "anna_dsb": "NL4466192325"
       },
       "tokenization": {
         "available": true,
@@ -10131,7 +10175,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "N18116223"
+        "anna_dsb": "NL1811622436"
       },
       "tokenization": {
         "available": true,
@@ -10210,7 +10254,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "N96690339"
+        "anna_dsb": "NL9669033044"
       },
       "tokenization": {
         "available": true,
@@ -10278,7 +10322,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "S32345720"
+        "anna_dsb": "ZA3234572965"
       },
       "tokenization": {
         "available": true,
@@ -10347,7 +10391,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "F27763469"
+        "anna_dsb": "FR2776346585"
       },
       "tokenization": {
         "available": true,
@@ -10416,7 +10460,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "F27603566"
+        "anna_dsb": "FR2760356251"
       },
       "tokenization": {
         "available": true,
@@ -10485,7 +10529,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "F23515202"
+        "anna_dsb": "FR2351520760"
       },
       "tokenization": {
         "available": true,
@@ -10554,7 +10598,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "F12393298"
+        "anna_dsb": "FR1239329782"
       },
       "tokenization": {
         "available": true,
@@ -10623,7 +10667,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "F22200798"
+        "anna_dsb": "FR2220079261"
       },
       "tokenization": {
         "available": true,
@@ -10692,7 +10736,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "F98623303"
+        "anna_dsb": "FR9862330365"
       },
       "tokenization": {
         "available": true,
@@ -10761,7 +10805,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "F13774249"
+        "anna_dsb": "FR1377424874"
       },
       "tokenization": {
         "available": true,
@@ -10830,7 +10874,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "F24593372"
+        "anna_dsb": "FR2459337695"
       },
       "tokenization": {
         "available": true,
@@ -10899,7 +10943,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "F12236307"
+        "anna_dsb": "FR1223630260"
       },
       "tokenization": {
         "available": true,
@@ -10968,7 +11012,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "F26355341"
+        "anna_dsb": "FR2635534553"
       },
       "tokenization": {
         "available": true,
@@ -11037,7 +11081,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "F21594290"
+        "anna_dsb": "FR2159429693"
       },
       "tokenization": {
         "available": true,
@@ -11106,7 +11150,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "F16825667"
+        "anna_dsb": "FR1682566435"
       },
       "tokenization": {
         "available": true,
@@ -11175,7 +11219,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "F15203601"
+        "anna_dsb": "FR1520360090"
       },
       "tokenization": {
         "available": true,
@@ -11244,7 +11288,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "F37746090"
+        "anna_dsb": "FR3774609453"
       },
       "tokenization": {
         "available": true,
@@ -11313,7 +11357,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "F58265731"
+        "anna_dsb": "FR5826573850"
       },
       "tokenization": {
         "available": true,
@@ -11382,7 +11426,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "F22196145"
+        "anna_dsb": "FR2219614888"
       },
       "tokenization": {
         "available": true,
@@ -11451,7 +11495,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "F24642187"
+        "anna_dsb": "FR2464218070"
       },
       "tokenization": {
         "available": true,
@@ -11523,7 +11567,8 @@
         "clearstream": "CLEARSTREAM-JPM-NCD-26BUSD-5Y-20260313-E35D9547",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "US46625H4E71"
       },
       "tokenization": {
         "available": true,
@@ -11592,7 +11637,8 @@
         "clearstream": "CLEARSTREAM-CFG-NCD-100MUSD-5Y-20260318-8B90B362",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "CA2919137281"
       },
       "tokenization": {
         "available": true,
@@ -11661,7 +11707,8 @@
         "clearstream": "CLEARSTREAM-CFG-NCD-15BUSD-5Y-20260318-E82913AC",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
-        "depository_code": "CEDELULLXXX"
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "CA2391954716"
       },
       "tokenization": {
         "available": true,
@@ -11731,7 +11778,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "S33397357"
+        "anna_dsb": "ZA3339735681"
       },
       "tokenization": {
         "available": true,
@@ -11801,7 +11848,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "S13302872"
+        "anna_dsb": "ZA1330287389"
       },
       "tokenization": {
         "available": true,
@@ -11871,7 +11918,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "S22342893"
+        "anna_dsb": "ZA2234289455"
       },
       "tokenization": {
         "available": true,
@@ -11941,7 +11988,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "S33846668"
+        "anna_dsb": "ZA3384666146"
       },
       "tokenization": {
         "available": true,
@@ -12011,7 +12058,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "S15251515"
+        "anna_dsb": "ZA1525151085"
       },
       "tokenization": {
         "available": true,
@@ -12081,7 +12128,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "S32023673"
+        "anna_dsb": "ZA3202367422"
       },
       "tokenization": {
         "available": true,
@@ -12151,7 +12198,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "S16419616"
+        "anna_dsb": "ZA1641961623"
       },
       "tokenization": {
         "available": true,
@@ -12221,7 +12268,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "S57918310"
+        "anna_dsb": "ZA5791831437"
       },
       "tokenization": {
         "available": true,
@@ -12291,7 +12338,7 @@
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "cins": "S31929508"
+        "anna_dsb": "ZA3192950013"
       },
       "tokenization": {
         "available": true,
@@ -12852,7 +12899,13 @@
       "searchable_identifiers": {
         "isin": "ZA1394203223",
         "cusip": "139420327",
-        "cins": "S13942032"
+        "bloomberg": "ZA1394203223",
+        "euroclear": "ECL-VZ-ZA1394203223-AFEAC752",
+        "clearstream": "CST-VZ-ZA1394203223-132BE5B8",
+        "oin": "",
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "ACTIVE"
       },
       "tokenization": {
         "available": true,
@@ -12929,7 +12982,13 @@
       "searchable_identifiers": {
         "isin": "ZA3251983640",
         "cusip": "325198364",
-        "cins": "S32519837"
+        "bloomberg": "ZA3251983640",
+        "euroclear": "ECL-VZ-ZA3251983640-44DD5091",
+        "clearstream": "CST-VZ-ZA3251983640-AC0E7367",
+        "oin": "",
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "ACTIVE"
       },
       "tokenization": {
         "available": true,
@@ -13006,7 +13065,13 @@
       "searchable_identifiers": {
         "isin": "ZA1094573628",
         "cusip": "109457366",
-        "cins": "S10945731"
+        "bloomberg": "ZA1094573628",
+        "euroclear": "ECL-VZ-ZA1094573628-E668984F",
+        "clearstream": "CST-VZ-ZA1094573628-8FEE2483",
+        "oin": "",
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "ACTIVE"
       },
       "tokenization": {
         "available": true,
@@ -13083,7 +13148,13 @@
       "searchable_identifiers": {
         "isin": "ZA1819367785",
         "cusip": "181936774",
-        "cins": "S18193672"
+        "bloomberg": "ZA1819367785",
+        "euroclear": "ECL-VZ-ZA1819367785-D6CC9EFC",
+        "clearstream": "CST-VZ-ZA1819367785-55F64B14",
+        "oin": "",
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "ACTIVE"
       },
       "tokenization": {
         "available": true,
@@ -13160,7 +13231,13 @@
       "searchable_identifiers": {
         "isin": "ZA2683378460",
         "cusip": "268337847",
-        "cins": "S26833780"
+        "bloomberg": "ZA2683378460",
+        "euroclear": "ECL-VZ-ZA2683378460-F7F0A5F4",
+        "clearstream": "CST-VZ-ZA2683378460-A864BBD2",
+        "oin": "",
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "ACTIVE"
       },
       "tokenization": {
         "available": true,
@@ -13229,18 +13306,13 @@
       "searchable_identifiers": {
         "isin": "US1683936439",
         "cusip": "168393643",
-        "ncd_id": "NTRUST-NCD-500MUSD-90D-20260430-FC673ED5",
-        "instrument_kore_id": "KORE-NCD-D764A1AD-D41A",
-        "clearstream_code": "CEDELULLXXX",
-        "euroclear_code": "MGTCBEBEECL",
-        "dtcc_code": "DTCYUS33XXX",
-        "binance": "BIN-US1683936439",
-        "okx": "OKX-US1683936439",
         "bloomberg": "US1683936439",
-        "listing": "Clearstream Banking S.A.",
         "euroclear": "ECL-US1683936439",
         "clearstream": "CLEARSTREAM-NTRUST-NCD-500MUSD-90D-20260430-FC673ED5",
-        "cins": "SA0E5CB13"
+        "oin": "",
+        "listing": "Clearstream Banking S.A.",
+        "depository_code": "CEDELULLXXX",
+        "anna_dsb": "US1683936439"
       },
       "globally_searchable": true,
       "tokenization": {
@@ -13258,6 +13330,4009 @@
         "smart_contract_address": "0x8A791620dd6260079BF849Dc5567aDC3F2FdC318",
         "escrow_enabled": true
       }
+    },
+    "AD4526A07AC0": {
+      "isin": "AD4526A07AC0",
+      "coreledger_isin": "CLBK20260507B7F6AA",
+      "registration_id": "ISIN-REG-53FFF51431D8",
+      "instrument_type": "BOND",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": null,
+      "principal": 60000000.0,
+      "currency": "USD",
+      "issue_date": "2026-04-24",
+      "maturity_date": "2031-04-23",
+      "ncd_id": "BOND-SSB3-20260424-45E6A046",
+      "coreledger_ref": "CLBK20260507B7F6AA",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:32.492044+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "0",
+        "country_code": "AD",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "a5813ac58c1b906141ab846a0e533aab073372174be1ea56c8e96b6d915ee034",
+      "additional_data": {
+        "cusip": "",
+        "coreledger_isin": "CLBK20260424B9E554",
+        "source_artefact": "BOND_CERTIFICATE",
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "AD4526A07AC0",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "AE178647FB73": {
+      "isin": "AE178647FB73",
+      "coreledger_isin": "CLBK20260507CD100B",
+      "registration_id": "ISIN-REG-CC044C7546BD",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-ETISALAT-GROUP-20251230",
+      "coreledger_ref": "CLBK20260507CD100B",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:32.523338+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "3",
+        "country_code": "AE",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "9668a633bf39b7038e267428e7cac03ee1c272e6b7ef9d4e0917c24db802f3c6",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "AE178647FB73",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "AU99E0CE3D79": {
+      "isin": "AU99E0CE3D79",
+      "coreledger_isin": "CLBK20260507DEB614",
+      "registration_id": "ISIN-REG-85C89E1AD137",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-RIO-TINTO-GROUP-20251230",
+      "coreledger_ref": "CLBK20260507DEB614",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:32.553051+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "9",
+        "country_code": "AU",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "c9ae59cc08c3efa7d12914f2d42c3e284d9448740c8c1b64ea5eafe2b92a2502",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "AU99E0CE3D79",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "CA06367W0A28": {
+      "isin": "CA06367W0A28",
+      "coreledger_isin": "CLBK20260507254677",
+      "registration_id": "ISIN-REG-A49BF4C43D3B",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "BMO-NCD-25BUSD-5Y-20260325-B19EC4CC",
+      "coreledger_ref": "CLBK20260507254677",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:32.583252+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "8",
+        "country_code": "CA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "73fa937e908ac84cc788e8ac152a8e1e4b3666f8c0f3d8a6c68bd3f36729f496",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "CA06367W0A28",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "CA06368BAA67": {
+      "isin": "CA06368BAA67",
+      "coreledger_isin": "CLBK202605070BFB9F",
+      "registration_id": "ISIN-REG-3548D82A79E7",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "BMO-NCD-25BUSD-5Y-20260325-F818EC28",
+      "coreledger_ref": "CLBK202605070BFB9F",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:32.613579+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "7",
+        "country_code": "CA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "b5320cfedd828326fba466c06fd34c19f6833bfef0e902dd02631494acb12620",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "CA06368BAA67",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "CA1216203556": {
+      "isin": "CA1216203556",
+      "coreledger_isin": "CLBK20260507F1AB35",
+      "registration_id": "ISIN-REG-C69F6FB24862",
+      "instrument_type": "NCD",
+      "issuer": "Caisse Financial Group",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2026-03-18",
+      "maturity_date": "2031-03-18",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507F1AB35",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:32.642740+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "6",
+        "country_code": "CA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "cac2f6a22d1e6b14c97a200a85ca3c4fd25db8a9b1f571e29bfbd0a76f9ac821",
+      "additional_data": {
+        "cusip": "",
+        "anna_dsb_registered": false,
+        "anna_dsb_status": "ACTIVE",
+        "numbering_agency": ""
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "CA1216203556",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "CA1216203556"
+      }
+    },
+    "CA1403479100": {
+      "isin": "CA1403479100",
+      "coreledger_isin": "CLBK20260507C6A68C",
+      "registration_id": "ISIN-REG-3C5B8089B423",
+      "instrument_type": "NCD",
+      "issuer": "Caisse Financial Group",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2026-03-10",
+      "maturity_date": "2031-03-10",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507C6A68C",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:32.670716+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "0",
+        "country_code": "CA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "ad746b0593c7bc0d7575801656e1e761006fab43a2fee47b743515291ed43d5d",
+      "additional_data": {
+        "cusip": "",
+        "anna_dsb_registered": false,
+        "anna_dsb_status": "ACTIVE",
+        "numbering_agency": ""
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "CA1403479100",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "CA1403479100"
+      }
+    },
+    "CA1541101863": {
+      "isin": "CA1541101863",
+      "coreledger_isin": "CLBK20260507AAECFC",
+      "registration_id": "ISIN-REG-D6C9AF98B168",
+      "instrument_type": "NCD",
+      "issuer": "Caisse Financial Group",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2026-03-11",
+      "maturity_date": "2031-03-11",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507AAECFC",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:32.692352+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "3",
+        "country_code": "CA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "7b73cccd7782c1a78b3ea5e4289b1d810db3fa9d1eddcfea10363e40aeac70bb",
+      "additional_data": {
+        "cusip": "",
+        "anna_dsb_registered": false,
+        "anna_dsb_status": "ACTIVE",
+        "numbering_agency": ""
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "CA1541101863",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "CA1541101863"
+      }
+    },
+    "CA1749875631": {
+      "isin": "CA1749875631",
+      "coreledger_isin": "CLBK20260507551A66",
+      "registration_id": "ISIN-REG-8358E4183AEF",
+      "instrument_type": "NCD",
+      "issuer": "Caisse Financial Group",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2026-03-10",
+      "maturity_date": "2031-03-10",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507551A66",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:32.730172+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "1",
+        "country_code": "CA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "352113f1e908c6e2e98f48f8ab97cea268e550f90ebd27662d2cf3c9f2cbd82c",
+      "additional_data": {
+        "cusip": "",
+        "anna_dsb_registered": false,
+        "anna_dsb_status": "ACTIVE",
+        "numbering_agency": ""
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "CA1749875631",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "CA1749875631"
+      }
+    },
+    "CA1995402528": {
+      "isin": "CA1995402528",
+      "coreledger_isin": "CLBK202605073A7D2F",
+      "registration_id": "ISIN-REG-3AC0D0E9DF9E",
+      "instrument_type": "NCD",
+      "issuer": "Caisse Financial Group",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2026-03-11",
+      "maturity_date": "2031-03-11",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202605073A7D2F",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:32.750085+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "8",
+        "country_code": "CA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "cfd549990ae6072ee25280dcb7852bec84a0dea07bfcdabeeca96e9c777fbbb1",
+      "additional_data": {
+        "cusip": "",
+        "anna_dsb_registered": false,
+        "anna_dsb_status": "ACTIVE",
+        "numbering_agency": ""
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "CA1995402528",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "CA1995402528"
+      }
+    },
+    "CA2252429329": {
+      "isin": "CA2252429329",
+      "coreledger_isin": "CLBK20260507FB1F0D",
+      "registration_id": "ISIN-REG-451D4C4CCACE",
+      "instrument_type": "NCD",
+      "issuer": "Caisse Financial Group",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2026-03-18",
+      "maturity_date": "2031-03-18",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507FB1F0D",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:32.783334+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "CA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "bf35840e79b0b616abff06d7dff2e52ebf01f1737fbf1b619abe1e70b7ed2703",
+      "additional_data": {
+        "cusip": "",
+        "anna_dsb_registered": false,
+        "anna_dsb_status": "ACTIVE",
+        "numbering_agency": ""
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "CA2252429329",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "CA2252429329"
+      }
+    },
+    "CA2285969531": {
+      "isin": "CA2285969531",
+      "coreledger_isin": "CLBK20260507526C41",
+      "registration_id": "ISIN-REG-7B03CE71D058",
+      "instrument_type": "NCD",
+      "issuer": "Caisse Financial Group",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2026-03-10",
+      "maturity_date": "2031-03-10",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507526C41",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:32.819948+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "1",
+        "country_code": "CA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "62935cc3ffdc10b3160c504c5da8b2d7ff694d45aa3728ad5978e8a0ebf537f8",
+      "additional_data": {
+        "cusip": "",
+        "anna_dsb_registered": false,
+        "anna_dsb_status": "ACTIVE",
+        "numbering_agency": ""
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "CA2285969531",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "CA2285969531"
+      }
+    },
+    "CA2918813080": {
+      "isin": "CA2918813080",
+      "coreledger_isin": "CLBK20260507DAC7BF",
+      "registration_id": "ISIN-REG-6A2B6A6A2618",
+      "instrument_type": "NCD",
+      "issuer": "Caisse Financial Group",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2026-03-10",
+      "maturity_date": "2031-03-10",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507DAC7BF",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:32.850289+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "0",
+        "country_code": "CA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "85f5cd40a255bee76a7a62e2fc019d69ec48f9f723a11f233811504d5d3e2382",
+      "additional_data": {
+        "cusip": "",
+        "anna_dsb_registered": false,
+        "anna_dsb_status": "ACTIVE",
+        "numbering_agency": ""
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "CA2918813080",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "CA2918813080"
+      }
+    },
+    "CA3221955451": {
+      "isin": "CA3221955451",
+      "coreledger_isin": "CLBK20260507260522",
+      "registration_id": "ISIN-REG-FEABE023FBD6",
+      "instrument_type": "NCD",
+      "issuer": "Caisse Financial Group",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2026-03-10",
+      "maturity_date": "2031-03-10",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507260522",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:32.881438+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "1",
+        "country_code": "CA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "b9ce9c16b5fbecc9577994f4ddd2c143364ea31369bca5f972ef1b9b0003157f",
+      "additional_data": {
+        "cusip": "",
+        "anna_dsb_registered": false,
+        "anna_dsb_status": "ACTIVE",
+        "numbering_agency": ""
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "CA3221955451",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "CA3221955451"
+      }
+    },
+    "CA4857588053": {
+      "isin": "CA4857588053",
+      "coreledger_isin": "CLBK2026050776FBE9",
+      "registration_id": "ISIN-REG-0AFBE46F160A",
+      "instrument_type": "NCD",
+      "issuer": "Caisse Financial Group",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2026-03-10",
+      "maturity_date": "2031-03-10",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK2026050776FBE9",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:32.914270+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "3",
+        "country_code": "CA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "cd144149f9fa6cc0f239e9e3ee0751e08548c58f4da4ce24798ab240574c90a7",
+      "additional_data": {
+        "cusip": "",
+        "anna_dsb_registered": false,
+        "anna_dsb_status": "ACTIVE",
+        "numbering_agency": ""
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "CA4857588053",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "CA4857588053"
+      }
+    },
+    "CA78008RAA64": {
+      "isin": "CA78008RAA64",
+      "coreledger_isin": "CLBK202605074E7355",
+      "registration_id": "ISIN-REG-55D10B92359A",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "RBC-NCD-25BUSD-5Y-20260325-33DB7C1A",
+      "coreledger_ref": "CLBK202605074E7355",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:32.945586+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "4",
+        "country_code": "CA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "b09991e9fe26e1828bc6ec2d79356d4203837ed1df567d3eed3ad3a4fc857069",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "CA78008RAA64",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "CE88469ADED2": {
+      "isin": "CE88469ADED2",
+      "coreledger_isin": "CLBK202605073BAE54",
+      "registration_id": "ISIN-REG-80F7C2BB3A45",
+      "instrument_type": "BOND",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": null,
+      "principal": 250000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-04-24",
+      "maturity_date": "2036-04-21",
+      "ncd_id": "BOND-CMCLEOD250B-20260424-5E451547",
+      "coreledger_ref": "CLBK202605073BAE54",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:32.978740+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "2",
+        "country_code": "CE",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "55ff1c845086b08074a7565c83e9bf97f2e5e4c5a1824f81c9509b14f2ef7549",
+      "additional_data": {
+        "cusip": "",
+        "coreledger_isin": "CLBK20260424FD8E48",
+        "source_artefact": "BOND_CERTIFICATE",
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "CE88469ADED2",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "DEA089788B88": {
+      "isin": "DEA089788B88",
+      "coreledger_isin": "CLBK2026050734AF64",
+      "registration_id": "ISIN-REG-0C13ECAF563D",
+      "instrument_type": "NCD",
+      "issuer": "DQS Holding GmbH",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK2026050734AF64",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.011928+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "8",
+        "country_code": "DE",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "ab1a9dd3df8f56e05564eb55c24776654750b24b98cee689c111a7743fbdfe9b",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "DEA089788B88",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "DED80D2F9A89": {
+      "isin": "DED80D2F9A89",
+      "coreledger_isin": "CLBK20260507B271F0",
+      "registration_id": "ISIN-REG-0562C855FC25",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-SIEMENS-AG-20251230",
+      "coreledger_ref": "CLBK20260507B271F0",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.038942+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "9",
+        "country_code": "DE",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "8eb2c5285bead9bc4e3d67c72b2d893f12e076fcc7f2df73c2a6a986c21616d7",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "DED80D2F9A89",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "DEEPLEDGERL3": {
+      "isin": "DEEPLEDGERL3",
+      "coreledger_isin": "CLBK20260507021665",
+      "registration_id": "ISIN-REG-44195EA5EC11",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507021665",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.069998+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "3",
+        "country_code": "DE",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "076b9f7271aa4ee265016cf7422d87245450a6820adfe425a826e0e49e4900d9",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "DEEPLEDGERL3",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "DEEPLEDGERL4": {
+      "isin": "DEEPLEDGERL4",
+      "coreledger_isin": "CLBK202605075732BF",
+      "registration_id": "ISIN-REG-4670F7575B1D",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202605075732BF",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.099602+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "4",
+        "country_code": "DE",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "a6a8a4b74cfbd003ca31bca4800ad8e36920a2fa7c70004c6b9384f47a8d891e",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "DEEPLEDGERL4",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "DEEPLEDGERL5": {
+      "isin": "DEEPLEDGERL5",
+      "coreledger_isin": "CLBK202605074C65C6",
+      "registration_id": "ISIN-REG-24EDB1E0CBFD",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202605074C65C6",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.131991+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "5",
+        "country_code": "DE",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "880e8cdd995351e11522e22a916367d877d1efad1219a85989fc11294f0826c1",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "DEEPLEDGERL5",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "EE0E53ACA6A5": {
+      "isin": "EE0E53ACA6A5",
+      "coreledger_isin": "CLBK20260507E47DFE",
+      "registration_id": "ISIN-REG-850AF6EE09F7",
+      "instrument_type": "NCD",
+      "issuer": "Fifth Third Bank, N.A.",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 150000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-04-24",
+      "maturity_date": "2031-04-23",
+      "ncd_id": "FTB-NCD-20260424-1AD528C2",
+      "coreledger_ref": "CLBK20260507E47DFE",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.164628+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "5",
+        "country_code": "EE",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "14b1227425f2e88b49aeff9ecc900d44896d080f59592fe2a7bc017364a91273",
+      "additional_data": {
+        "cusip": "",
+        "coreledger_isin": "CLBK20260424466EED",
+        "source_artefact": "NCD_CERTIFICATE",
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "EE0E53ACA6A5",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "FR1614087237": {
+      "isin": "FR1614087237",
+      "coreledger_isin": "CLBK20260507B822F0",
+      "registration_id": "ISIN-REG-6E2C07EE5D1B",
+      "instrument_type": "NCD",
+      "issuer": "Caisse Financial Group",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2026-03-09",
+      "maturity_date": "2031-03-09",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507B822F0",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.195825+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "7",
+        "country_code": "FR",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "cfa6f12f01fff5c91021be67c51eea007b866a158cb66f1c0fb680d1727c3c23",
+      "additional_data": {
+        "cusip": "",
+        "anna_dsb_registered": false,
+        "anna_dsb_status": "ACTIVE",
+        "numbering_agency": ""
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "FR1614087237",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "FR1614087237"
+      }
+    },
+    "FR1616460085": {
+      "isin": "FR1616460085",
+      "coreledger_isin": "CLBK20260507AA770C",
+      "registration_id": "ISIN-REG-32675655D570",
+      "instrument_type": "NCD",
+      "issuer": "Caisse Financial Group",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2026-03-09",
+      "maturity_date": "2031-03-09",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507AA770C",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.231301+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "5",
+        "country_code": "FR",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "c70a2be73e4cae4f068649b986f45db5915e434f9cda837ca2a5f5c3e25670e1",
+      "additional_data": {
+        "cusip": "",
+        "anna_dsb_registered": false,
+        "anna_dsb_status": "ACTIVE",
+        "numbering_agency": ""
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "FR1616460085",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "FR1616460085"
+      }
+    },
+    "FR30E7629713": {
+      "isin": "FR30E7629713",
+      "coreledger_isin": "CLBK20260507C286A9",
+      "registration_id": "ISIN-REG-0E8698600337",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-TOTALENERGIES-SE-20251230",
+      "coreledger_ref": "CLBK20260507C286A9",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.260593+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "3",
+        "country_code": "FR",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "c3e0d80cdc01e418f8d5109f7220f485dabd1c19da90dcd763a97fd048e33ce4",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "FR30E7629713",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "GB085FD9B358": {
+      "isin": "GB085FD9B358",
+      "coreledger_isin": "CLBK20260507E3BD09",
+      "registration_id": "ISIN-REG-C179839642FB",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-SHELL-PLC-20251230",
+      "coreledger_ref": "CLBK20260507E3BD09",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.292018+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "8",
+        "country_code": "GB",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "2cb310af7c729c2fcd08dbc38cbffe553a8cd13db721c08efa8f0cc5d472956e",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "GB085FD9B358",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "GB11F4E68744": {
+      "isin": "GB11F4E68744",
+      "coreledger_isin": "CLBK20260507D5C1C3",
+      "registration_id": "ISIN-REG-98A1BB510C1B",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-BP-PLC-20251230",
+      "coreledger_ref": "CLBK20260507D5C1C3",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.321676+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "4",
+        "country_code": "GB",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "145bce9faaac36494a99fbfff2ca2597184436de4e0b5ffd019c9e49320d7f7b",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "GB11F4E68744",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "GBBFBD8FBC64": {
+      "isin": "GBBFBD8FBC64",
+      "coreledger_isin": "CLBK2026050766ADA3",
+      "registration_id": "ISIN-REG-F0C969001E53",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-UNILEVER-PLC-20251230",
+      "coreledger_ref": "CLBK2026050766ADA3",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.350947+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "4",
+        "country_code": "GB",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "0071b7a165a3398d8fd453cadb5fb97b37b237d23ae86cc82e041889bb08ceac",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "GBBFBD8FBC64",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "GBG9639B1246": {
+      "isin": "GBG9639B1246",
+      "coreledger_isin": "CLBK202605071DEA8B",
+      "registration_id": "ISIN-REG-398A1D59AFFC",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "BARC-NCD-5BGBP-5Y-20260317-9639B12F",
+      "coreledger_ref": "CLBK202605071DEA8B",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.384139+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "6",
+        "country_code": "GB",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "e9e9092723ac1489ac7654b53f5e3300fedd306a2f6104f1d1bd013fbfd77a48",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "GBG9639B1246",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "HK448A3A3722": {
+      "isin": "HK448A3A3722",
+      "coreledger_isin": "CLBK202605074239D5",
+      "registration_id": "ISIN-REG-33D6C01424D5",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-CATHAY-PACIFIC-AIRWA-20251230",
+      "coreledger_ref": "CLBK202605074239D5",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.420645+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "2",
+        "country_code": "HK",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "44aa1f55ddbfb3b960e701ff00c64c346a4e1268606b1382a16362d17be5e813",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "HK448A3A3722",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "INE1F9B79C25": {
+      "isin": "INE1F9B79C25",
+      "coreledger_isin": "CLBK20260507C6CCD3",
+      "registration_id": "ISIN-REG-1E2C22908E59",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-RELIANCE-INDUSTRIES--20251230",
+      "coreledger_ref": "CLBK20260507C6CCD3",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.451094+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "5",
+        "country_code": "IN",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "037f8e135f38b40fe4c16d22a6d82b0ba5fb1409d38fccf72ef8698ddc7d7c77",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "INE1F9B79C25",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "SA3FDB347640": {
+      "isin": "SA3FDB347640",
+      "coreledger_isin": "CLBK20260507047757",
+      "registration_id": "ISIN-REG-622C2831B595",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-SAUDI-ARAMCO-20251230",
+      "coreledger_ref": "CLBK20260507047757",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.480022+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "0",
+        "country_code": "SA",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "97117ce745c185ac54c77a6f502af1a19d8e895c787f39c1dc492fe0ff7d17bc",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "SA3FDB347640",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "SG6D489C3C75": {
+      "isin": "SG6D489C3C75",
+      "coreledger_isin": "CLBK2026050712CCE0",
+      "registration_id": "ISIN-REG-445BA1E32038",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-SINGAPORE-AIRLINES-L-20251230",
+      "coreledger_ref": "CLBK2026050712CCE0",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.511212+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "5",
+        "country_code": "SG",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "f7b236a6a6b818acf03a6588e4016388182e7de19808ce7e7ba2101c898d198b",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "SG6D489C3C75",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "SNIFFSNIFFL1": {
+      "isin": "SNIFFSNIFFL1",
+      "coreledger_isin": "CLBK20260507770344",
+      "registration_id": "ISIN-REG-20FAF382ACBD",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507770344",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.541545+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "1",
+        "country_code": "SN",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "5810be57bfe7d06382f62d298e74d2386ec68edc19edff9140b73358ba71e46a",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "SNIFFSNIFFL1",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "SNIFFSNIFFL2": {
+      "isin": "SNIFFSNIFFL2",
+      "coreledger_isin": "CLBK20260507748F08",
+      "registration_id": "ISIN-REG-A52459618AA9",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507748F08",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.572277+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "2",
+        "country_code": "SN",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "0bf62e796382e106c954da4f0e1e06a16970101abd1d46d113c367abbbe7e901",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "SNIFFSNIFFL2",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "SNIFFSNIFFL3": {
+      "isin": "SNIFFSNIFFL3",
+      "coreledger_isin": "CLBK2026050751CA02",
+      "registration_id": "ISIN-REG-BAB859FD7701",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK2026050751CA02",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.600281+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "3",
+        "country_code": "SN",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "07c6eb26a002221f419ee91814b46b65b4ae1e387033630efa4714af446b4dec",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "SNIFFSNIFFL3",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "SNIFFSNIFFL4": {
+      "isin": "SNIFFSNIFFL4",
+      "coreledger_isin": "CLBK202605072A83CE",
+      "registration_id": "ISIN-REG-4B6E80100635",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202605072A83CE",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.636807+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "4",
+        "country_code": "SN",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "27e259d04805a3490e512e68c64b0b18a3b247535da27c5d698020ad126a4e95",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "SNIFFSNIFFL4",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "SNIFFSNIFFL5": {
+      "isin": "SNIFFSNIFFL5",
+      "coreledger_isin": "CLBK20260507B303A5",
+      "registration_id": "ISIN-REG-F0D7D3598159",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507B303A5",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.670687+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "5",
+        "country_code": "SN",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "8ae0f501c9fcee82b294f8ad9b08f415f3ab8f3468653f8d3fe36fd2109a5f69",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "SNIFFSNIFFL5",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "SNIFFSNIFFL6": {
+      "isin": "SNIFFSNIFFL6",
+      "coreledger_isin": "CLBK20260507C191C9",
+      "registration_id": "ISIN-REG-05136943125F",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507C191C9",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.703288+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "6",
+        "country_code": "SN",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "e5f93b1d851772f360a167ffa11c2a9109049ce65196b6c35297724667c1580e",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "SNIFFSNIFFL6",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "US0196050256": {
+      "isin": "US0196050256",
+      "coreledger_isin": "CLBK202605078E43AD",
+      "registration_id": "ISIN-REG-35CA06B88136",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-TESLA-INC-20251230",
+      "coreledger_ref": "CLBK202605078E43AD",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.757021+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "6",
+        "country_code": "US",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "2442537de7d3a4da3617a4d4ea07c33702237173af3a8a408235f04fc1b240ca",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "US0196050256",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "US4E7A9C3B15": {
+      "isin": "US4E7A9C3B15",
+      "coreledger_isin": "CLBK2026050781DFD8",
+      "registration_id": "ISIN-REG-7ED0433C5F2A",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-HILTON-HOTELS-CORP-20251230",
+      "coreledger_ref": "CLBK2026050781DFD8",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.825561+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "5",
+        "country_code": "US",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "1a642caeb9f5b45d58631723c7b57e98b1cae8db1dbd7e1593eb7cdee9501b67",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "US4E7A9C3B15",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "US503B4F82D6": {
+      "isin": "US503B4F82D6",
+      "coreledger_isin": "CLBK20260507FE419C",
+      "registration_id": "ISIN-REG-7FF73EB16367",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-EXXON-MOBIL-CORPORAT-20251230",
+      "coreledger_ref": "CLBK20260507FE419C",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:33.890681+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "6",
+        "country_code": "US",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "5676cc1a9d1ed0db466d88f1eae8e34167a16d9621514fbf74c0f119f27494de",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "US503B4F82D6",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "US5682049980": {
+      "isin": "US5682049980",
+      "coreledger_isin": "CLBK202605072DAFC6",
+      "registration_id": "ISIN-REG-63938F2E5CAF",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Genesis Solutions A&P LLC",
+      "principal": 10000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-04-12",
+      "maturity_date": "2036-04-12",
+      "ncd_id": "TBILL-GNAP10BT2-20260424-D9A7CA86",
+      "coreledger_ref": "CLBK202605072DAFC6",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.023335+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "0",
+        "country_code": "US",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "24795481cd3315b7a920e0c6f27af94a2c0a3165e4bdc097806fdb5722ef3eda",
+      "additional_data": {
+        "cusip": "568204998",
+        "coreledger_isin": "CLBK202604128024D2",
+        "source_artefact": "TBILL_CERTIFICATE",
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "US5682049980",
+        "cusip": "568204998",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "US5682049981": {
+      "isin": "US5682049981",
+      "coreledger_isin": "CLBK20260507229CCD",
+      "registration_id": "ISIN-REG-9662E048625B",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Genesis Solutions A&P LLC",
+      "principal": 10000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-04-12",
+      "maturity_date": "2036-04-12",
+      "ncd_id": "TBILL-GNAP10BT3-20260424-0C4545FB",
+      "coreledger_ref": "CLBK20260507229CCD",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.130718+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "1",
+        "country_code": "US",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "fe5bb8e6a92f98a79488083cfba912c9b76605029a885d646ca9b1e137814ead",
+      "additional_data": {
+        "cusip": "568204999",
+        "coreledger_isin": "CLBK20260413B55A9C",
+        "source_artefact": "TBILL_CERTIFICATE",
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "US5682049981",
+        "cusip": "568204999",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "US5682049982": {
+      "isin": "US5682049982",
+      "coreledger_isin": "CLBK2026050744EB7C",
+      "registration_id": "ISIN-REG-DD106EA9F701",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Genesis Solutions A&P LLC",
+      "principal": 10000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-04-12",
+      "maturity_date": "2036-04-12",
+      "ncd_id": "TBILL-GNAP10BT4-20260424-8E3E5127",
+      "coreledger_ref": "CLBK2026050744EB7C",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.170056+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "2",
+        "country_code": "US",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "5942be0641967657fcb81d98185dcd9fd5c2a88624b181187f2bc55699428c0f",
+      "additional_data": {
+        "cusip": "568205000",
+        "coreledger_isin": "CLBK202604147C12F5",
+        "source_artefact": "TBILL_CERTIFICATE",
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "US5682049982",
+        "cusip": "568205000",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "US5682049983": {
+      "isin": "US5682049983",
+      "coreledger_isin": "CLBK2026050723799A",
+      "registration_id": "ISIN-REG-18282D36B3A2",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Genesis Solutions A&P LLC",
+      "principal": 10000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-04-12",
+      "maturity_date": "2036-04-12",
+      "ncd_id": "TBILL-GNAP10BT5-20260424-7D5DD189",
+      "coreledger_ref": "CLBK2026050723799A",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.209344+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "3",
+        "country_code": "US",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "0a52050a32049952f1cc05123c9df209b432b4550cce759ca1a4c8434fe6ee91",
+      "additional_data": {
+        "cusip": "568205001",
+        "coreledger_isin": "CLBK20260415EAFA9D",
+        "source_artefact": "TBILL_CERTIFICATE",
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "US5682049983",
+        "cusip": "568205001",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "US5B1ADBB580": {
+      "isin": "US5B1ADBB580",
+      "coreledger_isin": "CLBK20260507B28DC9",
+      "registration_id": "ISIN-REG-E06EC949181F",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-VERIZON-COMMUNICATIO-20251230",
+      "coreledger_ref": "CLBK20260507B28DC9",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.246695+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "0",
+        "country_code": "US",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "5a86f815aa52f43e93904067b96ec550004a0ca807ce4bc8c55fe923ced214e1",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "US5B1ADBB580",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "US5D9DF02FD5": {
+      "isin": "US5D9DF02FD5",
+      "coreledger_isin": "CLBK20260507D4900B",
+      "registration_id": "ISIN-REG-81900A60F5E0",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-AMAZON-INC-20251230",
+      "coreledger_ref": "CLBK20260507D4900B",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.288722+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "5",
+        "country_code": "US",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "b4b2167809101c657df9de34ca161a88df8ed434d8b5409ef732f2e85cbc4d18",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "US5D9DF02FD5",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "US5F8B2D4E26": {
+      "isin": "US5F8B2D4E26",
+      "coreledger_isin": "CLBK20260507CED0A2",
+      "registration_id": "ISIN-REG-F5E31897AAAB",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-MARRIOTT-INTL-INC-20251230",
+      "coreledger_ref": "CLBK20260507CED0A2",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.316471+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "6",
+        "country_code": "US",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "7b69905f547554547ac13c8983ccdf6f9a89d8b247217e87672b19fc38a8c526",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "US5F8B2D4E26",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "US88EC84DBC3": {
+      "isin": "US88EC84DBC3",
+      "coreledger_isin": "CLBK202605072F65BA",
+      "registration_id": "ISIN-REG-AD23F19A493F",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-MICROSOFT-CORPORATIO-20251230",
+      "coreledger_ref": "CLBK202605072F65BA",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.358898+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "3",
+        "country_code": "US",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "8f1e831b6a54e6ceb05364c27222c3553ede950f5c403578cf22cbf977d7678a",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "US88EC84DBC3",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "USE56079A517": {
+      "isin": "USE56079A517",
+      "coreledger_isin": "CLBK2026050764E5C2",
+      "registration_id": "ISIN-REG-07EB8A62D345",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-APPLE-INC-20251230",
+      "coreledger_ref": "CLBK2026050764E5C2",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.399520+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "7",
+        "country_code": "US",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "b1105bd89dfa657c0a426a6c85fd221eb7c45e39739123c0765bf9def9b34e06",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "USE56079A517",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "USEC886CFBE6": {
+      "isin": "USEC886CFBE6",
+      "coreledger_isin": "CLBK20260507F08C75",
+      "registration_id": "ISIN-REG-D77BFE8EE88C",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-AT&T-INC-20251230",
+      "coreledger_ref": "CLBK20260507F08C75",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.435585+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "6",
+        "country_code": "US",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "f3715b417fdf22f56036537441d73bf20b341da78e1165c8f73db7e1ea86b2c5",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "USEC886CFBE6",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZA2C8B1D5E39": {
+      "isin": "ZA2C8B1D5E39",
+      "coreledger_isin": "CLBK202605077F6499",
+      "registration_id": "ISIN-REG-C8B9FC8B9C3C",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-MEDICLINIC-INTL-20251230",
+      "coreledger_ref": "CLBK202605077F6499",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.471815+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "9",
+        "country_code": "ZA",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "00ad67e8b85563dab2cc491800c72dc8c61c6cb8a80b677b524f25779e32119e",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZA2C8B1D5E39",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZA36E0FEA590": {
+      "isin": "ZA36E0FEA590",
+      "coreledger_isin": "CLBK20260507ECC659",
+      "registration_id": "ISIN-REG-AE5CC4D699A6",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-ANGLO-AMERICAN-PLC-20251230",
+      "coreledger_ref": "CLBK20260507ECC659",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.511641+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "0",
+        "country_code": "ZA",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "f1e7a548e9cf513fb83ff74a94087068e16b98a154181f8108579d9aaf11800e",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZA36E0FEA590",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZA38141GKN30": {
+      "isin": "ZA38141GKN30",
+      "coreledger_isin": "CLBK20260507C609CB",
+      "registration_id": "ISIN-REG-00408B026AD1",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Empresa Durese, S.A.",
+      "principal": 25000000000.0,
+      "currency": "USD",
+      "issue_date": "2026-03-25",
+      "maturity_date": "2036-03-24",
+      "ncd_id": "TBILL-GS25B-20260424-C01CC6CC",
+      "coreledger_ref": "CLBK20260507C609CB",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.548788+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "0",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "8930518c34736691dd1a503515fa6b8b64a37674f863d5f8cd592b3d07b51beb",
+      "additional_data": {
+        "cusip": "38141GKN3",
+        "coreledger_isin": "CLBK20260325GS25B",
+        "source_artefact": "TBILL_CERTIFICATE",
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZA38141GKN30",
+        "cusip": "38141GKN3",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZA4C01A2AD02": {
+      "isin": "ZA4C01A2AD02",
+      "coreledger_isin": "CLBK202605076501F8",
+      "registration_id": "ISIN-REG-FF094101690B",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-VODACOM-GROUP-LIMITE-20251230",
+      "coreledger_ref": "CLBK202605076501F8",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.581178+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "2",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "5e21788d2748019d85029633ee0768fc9a206ac3bcd6f15bf77f610848dbc334",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZA4C01A2AD02",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZA504F087359": {
+      "isin": "ZA504F087359",
+      "coreledger_isin": "CLBK202605070E0980",
+      "registration_id": "ISIN-REG-D45FCBE58448",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-ESKOM-HOLDINGS-SOC-L-20251230",
+      "coreledger_ref": "CLBK202605070E0980",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.617260+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "9",
+        "country_code": "ZA",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "dd8f46b9e0ef0162bfb4b8325f8cfef0c23c38c6e5d97514f7fb6c9b667693f4",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZA504F087359",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZA5AD1F43278": {
+      "isin": "ZA5AD1F43278",
+      "coreledger_isin": "CLBK202605078B5A0D",
+      "registration_id": "ISIN-REG-1D583AD0B0AE",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-TELKOM-SA-SOC-LIMITE-20251230",
+      "coreledger_ref": "CLBK202605078B5A0D",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.655997+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "8",
+        "country_code": "ZA",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "08beb47dd635ca98a7af129f17fe7715f1711b0fe26f4b5928e7ebde4362bb19",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZA5AD1F43278",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZA62084365F9": {
+      "isin": "ZA62084365F9",
+      "coreledger_isin": "CLBK2026050763E5F0",
+      "registration_id": "ISIN-REG-EA5ABCFD3F06",
+      "instrument_type": "NCD",
+      "issuer": "Kore Society Sovereign DAO CoOperative & Strategic Five & AFRA & ACB",
+      "holder": null,
+      "principal": 350000000000.0,
+      "currency": "EUR",
+      "issue_date": "2025-12-03",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-ABSA-EUR-350B-1764784065",
+      "coreledger_ref": "CLBK2026050763E5F0",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.695533+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "af63d8f88446d8b5b59557bf50f54c1a12d36e86157e0e93ce97f1f541641ba7",
+      "additional_data": {
+        "cusip": "7E102E719",
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE",
+        "custodian": "ABSA Bank Limited"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZA62084365F9",
+        "cusip": "7E102E719",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZA7B3E5F8C12": {
+      "isin": "ZA7B3E5F8C12",
+      "coreledger_isin": "CLBK202605074F1428",
+      "registration_id": "ISIN-REG-2BAB99C03AB7",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-SOUTHERN-SUN-HOTELS-20251230",
+      "coreledger_ref": "CLBK202605074F1428",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.730275+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "2",
+        "country_code": "ZA",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "775d6ba8c4f13e640f492e1e8a32525092a15b494d315f5d37c5f8cae9c6a2e9",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZA7B3E5F8C12",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZA7C9FE184D4": {
+      "isin": "ZA7C9FE184D4",
+      "coreledger_isin": "CLBK20260507987B2C",
+      "registration_id": "ISIN-REG-8E05D52F3543",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-TRANSNET-SOC-LIMITED-20251230",
+      "coreledger_ref": "CLBK20260507987B2C",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.766217+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "4",
+        "country_code": "ZA",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "7be0c7ea24f7365316f0966279a17032db1922e809dcaea5b9d9c91d4eaf89dd",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZA7C9FE184D4",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZA7FB7D51751": {
+      "isin": "ZA7FB7D51751",
+      "coreledger_isin": "CLBK20260507CF1515",
+      "registration_id": "ISIN-REG-F4ABD0C186CB",
+      "instrument_type": "NCD",
+      "issuer": "DQS South Africa (Pty) Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507CF1515",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.799538+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "1",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "e4cd867147070a6e6280dc8ccf4ac30d4a38543f23792be76b785addba02fa8c",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZA7FB7D51751",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZA839BCCE113": {
+      "isin": "ZA839BCCE113",
+      "coreledger_isin": "CLBK202605077E4414",
+      "registration_id": "ISIN-REG-FFF147405C27",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-NASPERS-LIMITED-20251230",
+      "coreledger_ref": "CLBK202605077E4414",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.843570+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "3",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "270f883e9b4de100f7b8062d98385752cc3a19669dc714561de2aeeedb5129db",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZA839BCCE113",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZA8E4F2C1B09": {
+      "isin": "ZA8E4F2C1B09",
+      "coreledger_isin": "CLBK20260507A0C726",
+      "registration_id": "ISIN-REG-73A3B31D91BB",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "RANDWATER-NCD-20251230-5BZAR",
+      "coreledger_ref": "CLBK20260507A0C726",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.881342+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "9",
+        "country_code": "ZA",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "bcd6e03a76b5eb19444a131e3af8e860dc40b0d15725183297668d2bc6248f1a",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZA8E4F2C1B09",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZA9D4F6A2E18": {
+      "isin": "ZA9D4F6A2E18",
+      "coreledger_isin": "CLBK20260507A80F3D",
+      "registration_id": "ISIN-REG-878267BCA049",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-NETCARE-LIMITED-20251230",
+      "coreledger_ref": "CLBK20260507A80F3D",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.917313+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "8",
+        "country_code": "ZA",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "d7d280c305a6f5de8e9664c45e11d44581baa0114d986490befb9a4b460766e7",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZA9D4F6A2E18",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAAE4C6BC881": {
+      "isin": "ZAAE4C6BC881",
+      "coreledger_isin": "CLBK20260507F143F5",
+      "registration_id": "ISIN-REG-11CFCD03ACFE",
+      "instrument_type": "NCD",
+      "issuer": "Kore Society Sovereign DAO CoOperative & Strategic Five & AFRA & ACB",
+      "holder": null,
+      "principal": 350000000000.0,
+      "currency": "EUR",
+      "issue_date": "2025-12-03",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-ABSA-EUR-350B-1764788178",
+      "coreledger_ref": "CLBK20260507F143F5",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.953701+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "1",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "ac65e2ef59998be79f0273ed4b8c9c204cfc0dae8ea36c11b1a07ae8cd58042f",
+      "additional_data": {
+        "cusip": "D81D398A9",
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE",
+        "custodian": "ABSA Bank Limited"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAAE4C6BC881",
+        "cusip": "D81D398A9",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZADF8C37A9F4": {
+      "isin": "ZADF8C37A9F4",
+      "coreledger_isin": "CLBK202605072FDF30",
+      "registration_id": "ISIN-REG-0B84A8268D7C",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-SIBANYE-STILLWATER-L-20251230",
+      "coreledger_ref": "CLBK202605072FDF30",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:34.992676+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "4",
+        "country_code": "ZA",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "152d1aaea18891365203f29134a6f62c65d6ffe5f961d3df45fbcfcd1f7e252b",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZADF8C37A9F4",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAE0F56E65D8": {
+      "isin": "ZAE0F56E65D8",
+      "coreledger_isin": "CLBK20260507634766",
+      "registration_id": "ISIN-REG-78FD2D8C2631",
+      "instrument_type": "NCD",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "NCD-MTN-GROUP-LIMITED-20251230",
+      "coreledger_ref": "CLBK20260507634766",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.031002+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "8",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "530134a9f6427b2596f7989a33b3e33b7abaae1766be80a5fbd86f45fdfcc869",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAE0F56E65D8",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN01TB0199": {
+      "isin": "ZAKN01TB0199",
+      "coreledger_isin": "CLBK20260507A466AB",
+      "registration_id": "ISIN-REG-2B3A4559AD16",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd (Kore Nation)",
+      "holder": "Albert Paul Vandal",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507A466AB",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.069579+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "6384d8305fef3c06b9385a70e9db67d2192c61ae9762ec602eeb22bf7c6a9411",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN01TB0199",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN02TB0172": {
+      "isin": "ZAKN02TB0172",
+      "coreledger_isin": "CLBK2026050736A016",
+      "registration_id": "ISIN-REG-167B02A73498",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK2026050736A016",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.100569+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "2",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "b137877c9917bff4aa1896dfb9eb5ca402c9a73137cb42ed464ea9374c8511fd",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN02TB0172",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN03TB0155": {
+      "isin": "ZAKN03TB0155",
+      "coreledger_isin": "CLBK202605071F2F25",
+      "registration_id": "ISIN-REG-A1B95338AE21",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202605071F2F25",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.140152+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "5",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "2ec11979fc053ca78d7d5dd4450306445ab3754973685707ccfa7d70fa0bdc0e",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN03TB0155",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN04TB0139": {
+      "isin": "ZAKN04TB0139",
+      "coreledger_isin": "CLBK202605075A99AB",
+      "registration_id": "ISIN-REG-4D4D6EB787A7",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": null,
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202605075A99AB",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.185282+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "da3765b20d306fb8791f12f33062c1074700f713d4c5afa507e5ef0f821efec5",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN04TB0139",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN05TB0104": {
+      "isin": "ZAKN05TB0104",
+      "coreledger_isin": "CLBK20260507E899B3",
+      "registration_id": "ISIN-REG-E4B5A181F6CB",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd (Kore Nation)",
+      "holder": "Albert Paul Vandal",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507E899B3",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.225863+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "4",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "70bedebe8ed20ec664c349e9559693de7b82c740473aba844b217d96979192df",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN05TB0104",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN06TB0186": {
+      "isin": "ZAKN06TB0186",
+      "coreledger_isin": "CLBK20260507CF69DB",
+      "registration_id": "ISIN-REG-0DC23128014F",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd (Kore Nation)",
+      "holder": "Albert Paul Vandal",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507CF69DB",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.264749+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "6",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "df09f655416810c0c40fc47b8f752cc0e494b98ec7fba6a249d16f1a82a60b85",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN06TB0186",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN07TB0169": {
+      "isin": "ZAKN07TB0169",
+      "coreledger_isin": "CLBK20260507D26B30",
+      "registration_id": "ISIN-REG-F9DB6239C092",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd (Kore Nation)",
+      "holder": "Albert Paul Vandal",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507D26B30",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.303896+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "e76cf9e5c276e97907fd688b6e6a32515d7795d1f1effa94b4c047ff8af74bd0",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN07TB0169",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN08TB0143": {
+      "isin": "ZAKN08TB0143",
+      "coreledger_isin": "CLBK20260507889D5B",
+      "registration_id": "ISIN-REG-C19160DFB055",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd (Kore Nation)",
+      "holder": "Albert Paul Vandal",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507889D5B",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.341235+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "3",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "75d090deb965ff323a1e04c6fe332d8ae78ce72a7cb702ae33c53c8c98a2e114",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN08TB0143",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN09TB0126": {
+      "isin": "ZAKN09TB0126",
+      "coreledger_isin": "CLBK202605072BDAB4",
+      "registration_id": "ISIN-REG-5A277DC6F1A8",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd (Kore Nation)",
+      "holder": "Albert Paul Vandal",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202605072BDAB4",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.383190+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "6",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "30ce40e9e4614aeed4ff61b72f43cdc76f8c276ba86ea476ed926db852fe80bb",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN09TB0126",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN10TB0107": {
+      "isin": "ZAKN10TB0107",
+      "coreledger_isin": "CLBK20260507E6E1E2",
+      "registration_id": "ISIN-REG-54820F799C0B",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd (Kore Nation)",
+      "holder": "Albert Paul Vandal",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507E6E1E2",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.419574+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "7",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "13da79b427cd1888ab6af91961fdb52921bee986ee2a91aa82bb9943ca8401bb",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN10TB0107",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN11TB0262": {
+      "isin": "ZAKN11TB0262",
+      "coreledger_isin": "CLBK20260507966A15",
+      "registration_id": "ISIN-REG-F214FF4AC7C9",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd (Kore Nation)",
+      "holder": "Albert Paul Vandal",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507966A15",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.458092+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "2",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "e13058d3dbdbf623da7ea9cdcf4df286f2c17c0859361c9d13545de83a0683b5",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN11TB0262",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN12TB0246": {
+      "isin": "ZAKN12TB0246",
+      "coreledger_isin": "CLBK2026050785B34D",
+      "registration_id": "ISIN-REG-57D6C4143A9D",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd (Kore Nation)",
+      "holder": "Albert Paul Vandal",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK2026050785B34D",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.495397+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "6",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "c0860062ed967defeb16e7de903adc59f0707bc1ac704570b823010db2c4d721",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN12TB0246",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN13TB0229": {
+      "isin": "ZAKN13TB0229",
+      "coreledger_isin": "CLBK202605074DC6F0",
+      "registration_id": "ISIN-REG-0C6854C0AA15",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd (Kore Nation)",
+      "holder": "Albert Paul Vandal",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202605074DC6F0",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.531953+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "dd9c0c9800a61ad34a5d92baef9477f2ee5d8669cdc705e2df9d5f1b413e9520",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN13TB0229",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN14TB0202": {
+      "isin": "ZAKN14TB0202",
+      "coreledger_isin": "CLBK20260507536B92",
+      "registration_id": "ISIN-REG-512E9A577DB1",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd (Kore Nation)",
+      "holder": "Albert Paul Vandal",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507536B92",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.571815+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "2",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "a2a26d4342d7346aa5db7388c161d9d0d01d453c85e59cbfe715bdd207c93069",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN14TB0202",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN15TB0276": {
+      "isin": "ZAKN15TB0276",
+      "coreledger_isin": "CLBK2026050762DC01",
+      "registration_id": "ISIN-REG-F97F95F7BCB7",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd (Kore Nation)",
+      "holder": "Albert Paul Vandal",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK2026050762DC01",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.606884+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "6",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "792e5fe2cdf60b03ea2dd3bb05e44e3a7beebc90b140b0da07cff9e21ece33c2",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN15TB0276",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN16TB0259": {
+      "isin": "ZAKN16TB0259",
+      "coreledger_isin": "CLBK202605072FC9E5",
+      "registration_id": "ISIN-REG-437564F7C7F1",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd (Kore Nation)",
+      "holder": "Albert Paul Vandal",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202605072FC9E5",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.641223+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "e44c3ddb7b624b8fb3fce0f022d274389c09290aaf69a03ab0bcc0614d30f7c2",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN16TB0259",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN17TB0233": {
+      "isin": "ZAKN17TB0233",
+      "coreledger_isin": "CLBK20260507508DF3",
+      "registration_id": "ISIN-REG-A6F3E6D52C57",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd (Kore Nation)",
+      "holder": "Albert Paul Vandal",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507508DF3",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.690729+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "3",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "43eff3d3b206326441afd7c0194ee80a22696ca1457117d6ec5bcc83a79427e7",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN17TB0233",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN18TB0216": {
+      "isin": "ZAKN18TB0216",
+      "coreledger_isin": "CLBK202605070079DA",
+      "registration_id": "ISIN-REG-07EB62C5D184",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd (Kore Nation)",
+      "holder": "Albert Paul Vandal",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK202605070079DA",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.735606+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "6",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "bed549b5be20b80d6ec796b509afd5f6aa4f2a553f47767574658e3287d5161f",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN18TB0216",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN19TB0298": {
+      "isin": "ZAKN19TB0298",
+      "coreledger_isin": "CLBK20260507C76736",
+      "registration_id": "ISIN-REG-0842D9F6A926",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd (Kore Nation)",
+      "holder": "Albert Paul Vandal",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK20260507C76736",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.783393+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "8",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "5eb047446b6c027b5d9e1138377a4d0b55aeb2619bd5d8c6f16e92567d245c7a",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN19TB0298",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN1TBILL40": {
+      "isin": "ZAKN1TBILL40",
+      "coreledger_isin": "CLBK20260507423B49",
+      "registration_id": "ISIN-REG-DC70FE9F6962",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Collective Pty Ltd",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "KORE-TBILL-001-20260317",
+      "coreledger_ref": "CLBK20260507423B49",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.825583+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "0",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "c27a3b79a81a634bf571a81e956e698fdbaa5de5103caf3acfb9ac97ab1bae1e",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN1TBILL40",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN20TB0279": {
+      "isin": "ZAKN20TB0279",
+      "coreledger_isin": "CLBK2026050737CCE7",
+      "registration_id": "ISIN-REG-B6CDAD2C172F",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd (Kore Nation)",
+      "holder": "Albert Paul Vandal",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": null,
+      "coreledger_ref": "CLBK2026050737CCE7",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.878574+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "9",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "748435bdd3bbbbc67bd6549c0ffb6fa871defd91d0a1944b12d94e111b630c56",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN20TB0279",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN3TBILL64": {
+      "isin": "ZAKN3TBILL64",
+      "coreledger_isin": "CLBK20260507E2E74B",
+      "registration_id": "ISIN-REG-DCE6AE02D5DC",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Royal Bank of Canada",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "KORE-TBILL-RBC-001-20260325",
+      "coreledger_ref": "CLBK20260507E2E74B",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.929664+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "4",
+        "country_code": "ZA",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "869b8d61bce977eca86467ff7f6e5337c1b5c668a01ea5156580c523ddd115af",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN3TBILL64",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN3TBILL68": {
+      "isin": "ZAKN3TBILL68",
+      "coreledger_isin": "CLBK20260507C13C76",
+      "registration_id": "ISIN-REG-A9B0AA18F50F",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Kore Nation Sovereign Treasury (Genesis)",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "KORE-TBILL-GENESIS-001-20260402",
+      "coreledger_ref": "CLBK20260507C13C76",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:35.975586+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "8",
+        "country_code": "ZA",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "cb68fed04edb58a7829e1ed66c8ebd6d797d2bd24e6e48ddd1a107ef021c3e15",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN3TBILL68",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZAKN4TBILL71": {
+      "isin": "ZAKN4TBILL71",
+      "coreledger_isin": "CLBK20260507316BAD",
+      "registration_id": "ISIN-REG-E1B11CB94CEA",
+      "instrument_type": "TREASURY_BILL",
+      "issuer": "Kore Collective Pty Ltd",
+      "holder": "Bank of Montreal",
+      "principal": 1.0,
+      "currency": "USD",
+      "issue_date": "2025-01-01",
+      "maturity_date": "2025-01-01",
+      "ncd_id": "KORE-TBILL-BMO-001-20260325",
+      "coreledger_ref": "CLBK20260507316BAD",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:36.022033+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": false,
+        "check_digit": "1",
+        "country_code": "ZA",
+        "externally_validated": true,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "6355a760ed402f57780f42cfc96122c77295814f9a64c3054ae7f95f7af583e9",
+      "additional_data": {
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZAKN4TBILL71",
+        "cusip": "",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
+    },
+    "ZANCDABS2604": {
+      "isin": "ZANCDABS2604",
+      "coreledger_isin": "CLBK202605076E25CA",
+      "registration_id": "ISIN-REG-C041EE7F735A",
+      "instrument_type": "NCD",
+      "issuer": "Absa Bank Limited",
+      "holder": "Kore Collective (Pty) Ltd",
+      "principal": 500000000.0,
+      "currency": "ZAR",
+      "issue_date": "2026-01-09",
+      "maturity_date": "2031-01-08",
+      "ncd_id": "NCD-ABSA-ZAR-500M-1767989527",
+      "coreledger_ref": "CLBK202605076E25CA",
+      "deposit_reference": null,
+      "registration_timestamp": "2026-05-07T23:10:36.068498+00:00",
+      "status": "REGISTERED",
+      "registry": "KoreNet ISIN Registry",
+      "registry_bank": "CoreLedger Bank AG",
+      "registry_swift": "CLBKCHZZ",
+      "validation": {
+        "isin_valid": true,
+        "check_digit": "4",
+        "country_code": "ZA",
+        "externally_validated": false,
+        "source": "KoreNet Historical Import"
+      },
+      "blockchain_anchor": "70f722bd5e0a880220a3898943a15e1f346cabee5f440a90981b60aa4805a688",
+      "additional_data": {
+        "cusip": "D9B7A52E2",
+        "anna_dsb_registered": true,
+        "anna_dsb_status": "ACTIVE",
+        "custodian": "ABSA Bank Limited"
+      },
+      "externally_provided": true,
+      "searchable_identifiers": {
+        "isin": "ZANCDABS2604",
+        "cusip": "D9B7A52E2",
+        "bloomberg": "",
+        "euroclear": "",
+        "clearstream": "",
+        "oin": "",
+        "anna_dsb": "ACTIVE"
+      }
     }
-  }
+  },
+  "pending_changes": {}
 }
