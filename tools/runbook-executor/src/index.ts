@@ -15,6 +15,7 @@
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { ServiceBusClient } from '@azure/service-bus';
 import { DefaultAzureCredential } from '@azure/identity';
 import express from 'express';
@@ -222,12 +223,33 @@ app.get('/readyz', (_req, res) => {
 // ---------------------------------------------------------------------------
 
 async function main(): Promise<void> {
-  app.listen(PORT, () => {
-    log('startup', 'LOW', `Health server listening on :${PORT}`);
-  });
+  const MCP_HTTP_ENABLED = process.env['MCP_HTTP_ENABLED'] === 'true';
 
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
+  if (MCP_HTTP_ENABLED) {
+    app.use(express.json());
+    app.post('/mcp', async (req, res) => {
+      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
+      await server.connect(transport);
+      await transport.handleRequest(req, res, req.body);
+    });
+    app.get('/mcp', async (req, res) => {
+      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
+      await server.connect(transport);
+      await transport.handleRequest(req, res);
+    });
+    app.delete('/mcp', async (req, res) => {
+      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => uuidv4() });
+      await server.connect(transport);
+      await transport.handleRequest(req, res);
+    });
+  } else {
+    const transport = new StdioServerTransport();
+    await server.connect(transport);
+  }
+
+  app.listen(PORT, () => {
+    log('startup', 'LOW', `Health server listening on :${PORT}${MCP_HTTP_ENABLED ? ' (MCP HTTP at /mcp)' : ''}`);
+  });
 
   log('startup', 'LOW', 'runbook-executor started');
 }
