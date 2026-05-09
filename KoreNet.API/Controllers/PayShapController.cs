@@ -1,10 +1,10 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers;
@@ -22,15 +22,23 @@ namespace KoreNet.API.Controllers;
 [Authorize]
 public class PayShapController : ControllerBase
 {
+
     private readonly ILogger<PayShapController> _logger;
+private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+    private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
     private readonly IAuditTrail _auditTrail;
     private readonly IPayShapService _payShap;
     private readonly IKoreIdService _koreIdService;
 
-    public PayShapController(ILogger<PayShapController> logger, IAuditTrail auditTrail,
+    public PayShapController(
+        ILogger<PayShapController> logger,
+        global::Common.Fabric.Services.IUniversalLickService lickService,
+        global::Common.Fabric.Services.IUniversalVisibilityService visibilityService, IAuditTrail auditTrail,
         IPayShapService payShap, IKoreIdService koreIdService)
     {
         _logger = logger;
+        _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
+        _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
         _auditTrail = auditTrail;
         _payShap = payShap;
         _koreIdService = koreIdService;

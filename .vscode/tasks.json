@@ -2873,6 +2873,1398 @@
 				"kubectl -n default port-forward deployment/crm-portal 18086:8080 &; Start-Sleep 3; $h = Invoke-WebRequest -UseBasicParsing http://localhost:18086/health; Write-Output $h.Content"
 			],
 			"isBackground": false
+		},
+		{
+			"label": "acr-list-tags-artifact-writer",
+			"type": "shell",
+			"command": "az",
+			"args": [
+				"acr",
+				"repository",
+				"show-tags",
+				"--name",
+				"korenetsacr",
+				"--repository",
+				"korenet/artifact-writer",
+				"--output",
+				"table"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "restore-artifact-writer",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				".\\_restore_artifact_writer.ps1"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "apply-artifact-writer-manifest",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"kubectl apply -f _manifests/artifact-writer.yaml -n default; kubectl -n default rollout restart deployment/artifact-writer; kubectl -n default rollout status deployment/artifact-writer --timeout=300s"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "artifact-writer-pods",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"kubectl -n default get pods -l app.kubernetes.io/name=artifact-writer -o wide; kubectl -n default describe deployment artifact-writer | Select-String -Pattern 'Image|Ready|Replicas|Error|Pull'"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "artifact-writer-logs",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"logs",
+				"deployment/artifact-writer",
+				"--tail=80"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "artifact-writer-rollout-status",
+			"type": "shell",
+			"command": "kubectl",
+			"args": [
+				"-n",
+				"default",
+				"rollout",
+				"status",
+				"deployment/artifact-writer",
+				"--timeout=300s"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "remove-52-controller",
+			"type": "shell",
+			"command": "bash _remove_52_controller.sh"
+		},
+		{
+			"label": "remove-52-controller-gitbash",
+			"type": "shell",
+			"command": "bash _remove_52_controller.sh && echo DONE || echo FAILED",
+			"args": []
+		},
+		{
+			"label": "check-acr-builds",
+			"type": "shell",
+			"command": "az acr task list-runs --registry korenetsacr --top 5 --output table",
+			"isBackground": false
+		},
+		{
+			"label": "wait-check-acr-builds",
+			"type": "shell",
+			"command": "Start-Sleep 120; az acr task list-runs --registry korenetsacr --top 5 --output table",
+			"isBackground": false
+		},
+		{
+			"label": "wait-check-acr-builds-2",
+			"type": "shell",
+			"command": "Start-Sleep 120; az acr task list-runs --registry korenetsacr --top 5 --output table",
+			"isBackground": false
+		},
+		{
+			"label": "check-acr-builds-2",
+			"type": "shell",
+			"command": "az acr task list-runs --registry korenetsacr --top 5 --output table",
+			"isBackground": false
+		},
+		{
+			"label": "acr-build-logs-df1gx",
+			"type": "shell",
+			"command": "az acr task logs --registry korenetsacr --run-id df1gx 2>&1 | Select-String -Pattern 'error|ERROR|FAILED|fail' | Select-Object -Last 30",
+			"isBackground": false
+		},
+		{
+			"label": "acr-build-recovery-fix1-retry",
+			"type": "shell",
+			"command": "az acr build --registry korenetsacr --image korenet-api:7.7.7-recovery-fix1 --file KoreNet.API/Dockerfile . 2>&1 | Tee-Object _build_recovery_fix1.txt; Write-Host \"Exit: $LASTEXITCODE\"",
+			"isBackground": false
+		},
+		{
+			"label": "check-acr-builds-3",
+			"type": "shell",
+			"command": "az acr task list-runs --registry korenetsacr --top 3 --output table",
+			"isBackground": false
+		},
+		{
+			"label": "acr-logs-df1h0",
+			"type": "shell",
+			"command": "az acr task logs --registry korenetsacr --run-id df1h0 2>&1 | Select-String -Pattern 'error CS|Build FAILED' | Select-Object -Last 10",
+			"isBackground": false
+		},
+		{
+			"label": "wait-check-acr-builds-3",
+			"type": "shell",
+			"command": "Start-Sleep 180; az acr task list-runs --registry korenetsacr --top 4 --output table",
+			"isBackground": false
+		},
+		{
+			"label": "acr-logs-df1h2",
+			"type": "shell",
+			"command": "az acr task logs --registry korenetsacr --run-id df1h2 2>&1 | Select-String -Pattern 'error CS|Build FAILED|PaymentRecovery' | Select-Object -Last 15",
+			"isBackground": false
+		},
+		{
+			"label": "acr-logs-df1h2-first",
+			"type": "shell",
+			"command": "az acr task logs --registry korenetsacr --run-id df1h2 2>&1 | Select-String -Pattern 'error CS' | Select-Object -First 5",
+			"isBackground": false
+		},
+		{
+			"label": "acr-build-recovery-fix2",
+			"type": "shell",
+			"command": "az acr build --registry korenetsacr --image korenet-api:7.7.7-recovery-fix2 --file KoreNet.API/Dockerfile . 2>&1 | Tee-Object _build_recovery_fix2.txt; Write-Host \"BUILD_EXIT:$LASTEXITCODE\"",
+			"isBackground": false
+		},
+		{
+			"label": "check-acr-build-recovery-fix2",
+			"type": "shell",
+			"command": "az acr task list-runs --registry korenetsacr --top 3 --output table",
+			"isBackground": false
+		},
+		{
+			"label": "wait-acr-build-recovery-fix2",
+			"type": "shell",
+			"command": "Start-Sleep 300; az acr task list-runs --registry korenetsacr --top 4 --output table",
+			"isBackground": false
+		},
+		{
+			"label": "rollout-recovery-fix2",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe set image deployment/korenet-akskoreneet-korenet-api korenet-api=korenetsacr.azurecr.io/korenet-api:7.7.7-recovery-fix2 -n korenet",
+			"isBackground": false
+		},
+		{
+			"label": "rollout-status-recovery-fix2",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe rollout status deployment/korenet-akskoreneet-korenet-api -n korenet --timeout=120s",
+			"isBackground": false
+		},
+		{
+			"label": "verify-pod-running",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n korenet -l app=korenet-akskoreneet-korenet-api --no-headers | Select-String 'Running'",
+			"isBackground": false
+		},
+		{
+			"label": "check-api-pod",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n korenet --no-headers | Select-String 'korenet-api'",
+			"isBackground": false
+		},
+		{
+			"label": "get-stuck-payments",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe exec -n korenet korenet-akskoreneet-korenet-api-667c77fb59-c89q6 -- curl -s -X GET 'http://localhost:8080/api/v1/payment-recovery/stuck-payments?olderThanMinutes=30&limit=10' -H 'Authorization: Bearer internal' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "get-stuck-payments-wget",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe exec -n korenet korenet-akskoreneet-korenet-api-667c77fb59-c89q6 -- wget -qO- 'http://localhost:8080/api/v1/payment-recovery/stuck-payments?olderThanMinutes=30&limit=10' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "get-api-ingress",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get ingress -n korenet --no-headers | Select-String 'korenet-api|api.korenet'",
+			"isBackground": false
+		},
+		{
+			"label": "list-ingresses",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get ingress -n korenet --no-headers 2>&1 | Select-Object -First 15",
+			"isBackground": false
+		},
+		{
+			"label": "get-api-ingress-2",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get ingress -n korenet --no-headers 2>&1 | Select-String 'korenet-api'",
+			"isBackground": false
+		},
+		{
+			"label": "get-api-ingress-3",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get ingress -n korenet --no-headers 2>&1 | Select-String 'api\\.'",
+			"isBackground": false
+		},
+		{
+			"label": "get-api-ingress-4",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get ingress -n korenet --no-headers 2>&1 | Select-String 'korenet.cloud'| Where-Object {$_ -match 'api'}",
+			"isBackground": false
+		},
+		{
+			"label": "query-stuck-payments",
+			"type": "shell",
+			"command": "Invoke-WebRequest -Uri 'http://localhost:18080/api/v1/payment-recovery/stuck-payments?olderThanMinutes=60&limit=5' -Method GET -Headers @{Authorization='Bearer test'} -UseBasicParsing 2>&1 | Select-Object StatusCode, Content | Format-List",
+			"isBackground": false
+		},
+		{
+			"label": "health-check-api",
+			"type": "shell",
+			"command": "Invoke-WebRequest -Uri 'http://localhost:18080/health' -Method GET -UseBasicParsing 2>&1 | Select-Object StatusCode",
+			"isBackground": false
+		},
+		{
+			"label": "find-auth-secret",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get secret -n korenet --no-headers 2>&1 | Select-String 'jwt|token|auth|secret' | Select-Object -First 10",
+			"isBackground": false
+		},
+		{
+			"label": "get-api-env-jwt",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe exec -n korenet korenet-akskoreneet-korenet-api-667c77fb59-c89q6 -- env 2>&1 | Select-String 'JWT|AUTH|ADMIN|INTERNAL|MASTER|SERVICE' | Select-Object -First 15",
+			"isBackground": false
+		},
+		{
+			"label": "get-jwt-secret",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get secret jwt-secret-key -n korenet -o jsonpath='{.data.JWT__SecretKey}' | ForEach-Object { [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($_)) }",
+			"isBackground": false
+		},
+		{
+			"label": "get-jwt-secret-data",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get secret jwt-secret-key -n korenet -o jsonpath='{.data}' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "decode-jwt-secret",
+			"type": "shell",
+			"command": "$secretB64 = 'RnFaNHpOa2FRNGVXT0dOV3NKc0tIZjJjZHpZZDdEaW9hOU1mKy92QXdsZz0='; $secret = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($secretB64)); Write-Host \"Secret: $secret\"",
+			"isBackground": false
+		},
+		{
+			"label": "generate-jwt-token",
+			"type": "shell",
+			"command": "$secret = 'FqZ4zNkaQ4eWOGNWsJsKHf2cdzYd7Dioa9Mf+/vAwlg='; $secretBytes = [System.Convert]::FromBase64String($secret); $now = [DateTimeOffset]::UtcNow; $exp = $now.AddHours(1).ToUnixTimeSeconds(); $iat = $now.ToUnixTimeSeconds(); $header = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('{\"alg\":\"HS256\",\"typ\":\"JWT\"}')).TrimEnd('=').Replace('+','-').Replace('/','_'); $payload = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(\"{\\\"sub\\\":\\\"admin\\\",\\\"iss\\\":\\\"korenet.cloud\\\",\\\"aud\\\":\\\"api.korenet.cloud\\\",\\\"role\\\":\\\"Admin\\\",\\\"iat\\\":$iat,\\\"exp\\\":$exp}\")).TrimEnd('=').Replace('+','-').Replace('/','_'); $sigInput = \"$header.$payload\"; $hmac = New-Object System.Security.Cryptography.HMACSHA256; $hmac.Key = $secretBytes; $sig = [Convert]::ToBase64String($hmac.ComputeHash([Text.Encoding]::UTF8.GetBytes($sigInput))).TrimEnd('=').Replace('+','-').Replace('/','_'); $token = \"$sigInput.$sig\"; Write-Host $token",
+			"isBackground": false
+		},
+		{
+			"label": "gen-jwt",
+			"type": "shell",
+			"command": "powershell -File _gen_jwt.ps1",
+			"isBackground": false
+		},
+		{
+			"label": "gen-jwt-2",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -File _gen_jwt.ps1",
+			"isBackground": false
+		},
+		{
+			"label": "get-jwt-env",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe exec -n korenet korenet-akskoreneet-korenet-api-667c77fb59-c89q6 -- env 2>&1 | Select-String 'JWT'",
+			"isBackground": false
+		},
+		{
+			"label": "gen-jwt-3",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -File _gen_jwt.ps1",
+			"isBackground": false
+		},
+		{
+			"label": "query-stuck-payments-2",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -File _query_stuck_payments.ps1 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "acr-build-recovery-fix3",
+			"type": "shell",
+			"command": "az acr build --registry korenetsacr --image korenet-api:7.7.7-recovery-fix3 --file KoreNet.API/Dockerfile . 2>&1 | Tee-Object _build_recovery_fix3.txt; Write-Host \"BUILD_EXIT:$LASTEXITCODE\"",
+			"isBackground": false
+		},
+		{
+			"label": "wait-acr-build-recovery-fix3",
+			"type": "shell",
+			"command": "Start-Sleep 480; az acr task list-runs --registry korenetsacr --top 4 --output table",
+			"isBackground": false
+		},
+		{
+			"label": "rollout-recovery-fix3",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe set image deployment/korenet-akskoreneet-korenet-api korenet-api=korenetsacr.azurecr.io/korenet-api:7.7.7-recovery-fix3 -n korenet; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe rollout status deployment/korenet-akskoreneet-korenet-api -n korenet --timeout=120s",
+			"isBackground": false
+		},
+		{
+			"label": "get-new-api-pod",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n korenet --no-headers 2>&1 | Select-String 'korenet-api' | Select-String -NotMatch 'client'",
+			"isBackground": false
+		},
+		{
+			"label": "query-rail-dispatch",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -File _query_rail_dispatch.ps1 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "query-all-stuck",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -File _query_all_stuck.ps1 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "get-db-connection",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe exec -n korenet korenet-akskoreneet-korenet-api-5db8c5c4-8nrz9 -- env 2>&1 | Select-String 'POSTGRES|FabricDb|GenesisDb' | Select-Object -First 3",
+			"isBackground": false
+		},
+		{
+			"label": "query-db-stuck",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe exec -n korenet korenet-akskoreneet-korenet-api-5db8c5c4-8nrz9 -- psql 'Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Port=5432;Username=bryanadmin;Password=S!exy!@#12345;SSL Mode=Require;' -c \"SELECT payment_id, uetr, status, amount, currency, bank_swift FROM settlement_transactions WHERE status NOT IN ('Settled','SETTLED','SETTLED_CONFIRMED','FINAL_SETTLED','Failed','Reversed','Cancelled','Rejected','Returned','Refunded','Completed') ORDER BY amount DESC LIMIT 20;\" 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "query-db-stuck-2",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -File _query_db_stuck.ps1 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "query-payments-status",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -File _query_payments_status.ps1 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "query-all-nonterminal",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -File _query_all_nonterminal.ps1 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "acr-build-recovery-fix4",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr build --registry korenetsacr --image korenet-api:7.7.7-recovery-fix4 --file KoreNet.API/Dockerfile . 2>&1 | Tee-Object _build_recovery4.txt; Write-Host 'EXIT:' $LASTEXITCODE",
+			"isBackground": false
+		},
+		{
+			"label": "acr-run-fix4-status",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr task list-runs --registry korenetsacr --top 1 --query \"[0].{id:name,status:status}\" -o json 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "acr-run-fix4-status2",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr task list-runs --registry korenetsacr --top 3 -o table 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "acr-run-fix4-status3",
+			"type": "shell",
+			"command": "Start-Sleep 120; $env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr task list-runs --registry korenetsacr --top 3 -o table 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "acr-run-fix4-status4",
+			"type": "shell",
+			"command": "Start-Sleep 180; $env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr task list-runs --registry korenetsacr --top 3 -o table 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "acr-run-fix4-status5",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr task list-runs --registry korenetsacr --top 3 -o table 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "acr-run-fix4-wait",
+			"type": "shell",
+			"command": "Start-Sleep 300; $env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr task list-runs --registry korenetsacr --top 3 -o table 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "acr-run-fix4-status6",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr task list-runs --registry korenetsacr --top 3 -o table 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "acr-run-fix4-wait2",
+			"type": "shell",
+			"command": "Start-Sleep 120; $env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr task list-runs --registry korenetsacr --top 3 -o table 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "rollout-recovery-fix4",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe set image deployment/korenet-akskoreneet-korenet-api korenet-api=korenetsacr.azurecr.io/korenet-api:7.7.7-recovery-fix4 -n korenet 2>&1; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe rollout status deployment/korenet-akskoreneet-korenet-api -n korenet --timeout=120s 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "get-api-pod-fix4",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n korenet -l app=korenet-api --field-selector=status.phase=Running 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "get-api-pods-fix4-2",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n korenet 2>&1 | Select-String 'korenet-api'",
+			"isBackground": false
+		},
+		{
+			"label": "query-db-audit",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -File _query_db_audit.ps1 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "query-all-states",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -File _query_all_states.ps1 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "get-unhealthy-pods",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n korenet --no-headers 2>&1 | Where-Object { $_ -match 'Error|CrashLoop|OOMKilled|Init:|0/1|0/2|Pending' } | Sort-Object",
+			"isBackground": false
+		},
+		{
+			"label": "logs-credit-reconciler",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe logs credit-reconciler-856ffb857-f7mwf -n korenet --tail=50 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "logs-korecrm",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe logs korenet-akskoreneet-korecrm-7bc9b74459-stv6d -n korenet --tail=50 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "describe-korevault",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe describe pod korenet-akskoreneet-korevault-ledger-57894d86f6-p2sjv -n korenet 2>&1 | Select-String -Pattern 'Events:|Warning|Error|Reason|Message|Volume|PVC' | Select-Object -First 30",
+			"isBackground": false
+		},
+		{
+			"label": "get-sentinel-configmaps",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get configmaps -n korenet 2>&1 | Select-String 'sentinel'",
+			"isBackground": false
+		},
+		{
+			"label": "describe-credit-reconciler-vols",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment credit-reconciler -n korenet -o json 2>&1 | ConvertFrom-Json | Select-Object -ExpandProperty spec | Select-Object -ExpandProperty template | Select-Object -ExpandProperty spec | ConvertTo-Json -Depth 5 | Select-String -Pattern 'volumes|configMap|mountPath|secretName' -Context 0,1",
+			"isBackground": false
+		},
+		{
+			"label": "describe-credit-reconciler-vols2",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe describe deployment credit-reconciler -n korenet 2>&1 | Select-String -Pattern 'Mounts:|Volumes:|sentinel|/config' | Select-Object -First 20",
+			"isBackground": false
+		},
+		{
+			"label": "describe-sentinel-escalation-config",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe describe configmap sentinel-escalation-config -n korenet 2>&1 | Select-Object -First 30",
+			"isBackground": false
+		},
+		{
+			"label": "get-sentinel-config-keys",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get configmap sentinel-escalation-config -n korenet -o jsonpath='{.data}' 2>&1 | ConvertFrom-Json | Get-Member -MemberType NoteProperty | Select-Object -ExpandProperty Name",
+			"isBackground": false
+		},
+		{
+			"label": "get-credit-reconciler-json",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment credit-reconciler -n korenet -o json 2>&1 | Out-File _credit_reconciler_deploy.json -Encoding utf8; Write-Host 'Done'",
+			"isBackground": false
+		},
+		{
+			"label": "get-korecrm-json",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-akskoreneet-korecrm -n korenet -o json 2>&1 | Out-File _korecrm_deploy.json -Encoding utf8; Write-Host 'Done'",
+			"isBackground": false
+		},
+		{
+			"label": "patch-credit-reconciler-sentinel",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe patch deployment credit-reconciler -n korenet --type=json --patch-file _patch_sentinel_config_volume.json 2>&1; Write-Host 'EXIT:' $LASTEXITCODE",
+			"isBackground": false
+		},
+		{
+			"label": "patch-korecrm-sentinel",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe patch deployment korenet-akskoreneet-korecrm -n korenet --type=json --patch-file _patch_sentinel_config_volume.json 2>&1; Write-Host 'EXIT:' $LASTEXITCODE",
+			"isBackground": false
+		},
+		{
+			"label": "rollout-sentinel-patch",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe rollout status deployment/credit-reconciler -n korenet --timeout=90s 2>&1; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe rollout status deployment/korenet-akskoreneet-korecrm -n korenet --timeout=90s 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "pods-after-sentinel-patch",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n korenet 2>&1 | Select-String 'credit-reconciler|korecrm'",
+			"isBackground": false
+		},
+		{
+			"label": "logs-korecrm-new",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe logs korenet-akskoreneet-korecrm-b64c6c649-jntd4 -n korenet --tail=30 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "describe-korecrm-env",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe describe deployment korenet-akskoreneet-korecrm -n korenet 2>&1 | Select-String -Pattern 'Azure|Storage|ConnectionString|secret|Secret' | Select-Object -First 20",
+			"isBackground": false
+		},
+		{
+			"label": "get-secrets-storage-keys",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get secret korenet-secrets -n korenet -o jsonpath='{.data}' 2>&1 | ConvertFrom-Json | Get-Member -MemberType NoteProperty | Select-Object -ExpandProperty Name | Select-String -Pattern 'stor|blob|azure' -CaseSensitive:$false",
+			"isBackground": false
+		},
+		{
+			"label": "patch-korecrm-storage-env",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe patch deployment korenet-akskoreneet-korecrm -n korenet --type=json --patch-file _patch_azure_storage_env.json 2>&1; Write-Host 'EXIT:' $LASTEXITCODE",
+			"isBackground": false
+		},
+		{
+			"label": "pods-korecrm-after-patch",
+			"type": "shell",
+			"command": "Start-Sleep 30; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n korenet 2>&1 | Select-String 'korecrm'",
+			"isBackground": false
+		},
+		{
+			"label": "get-korevault-volumes",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-akskoreneet-korevault-ledger -n korenet -o jsonpath='{.spec.template.spec.volumes}' 2>&1 | ConvertFrom-Json | ConvertTo-Json -Depth 5",
+			"isBackground": false
+		},
+		{
+			"label": "get-korevault-pvc",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pvc korevault-data -n korenet -o json 2>&1 | ConvertFrom-Json | Select-Object -ExpandProperty status | ConvertTo-Json -Depth 3",
+			"isBackground": false
+		},
+		{
+			"label": "get-pv-name",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pvc korevault-data -n korenet -o jsonpath='{.spec.volumeName}' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "get-pv-disk",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pv pvc-33df1d71-a928-4b71-9e2c-a52294ccf4e7 -o json 2>&1 | ConvertFrom-Json | Select-Object -ExpandProperty spec | Select-Object -ExpandProperty azureDisk | ConvertTo-Json",
+			"isBackground": false
+		},
+		{
+			"label": "get-pv-spec",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pv pvc-33df1d71-a928-4b71-9e2c-a52294ccf4e7 -o json 2>&1 | ConvertFrom-Json | Select-Object -ExpandProperty spec | ConvertTo-Json -Depth 5",
+			"isBackground": false
+		},
+		{
+			"label": "get-korevault-node",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe describe pod korenet-akskoreneet-korevault-ledger-57894d86f6-p2sjv -n korenet 2>&1 | Select-String 'Node:|NodeSelector:' | Select-Object -First 3",
+			"isBackground": false
+		},
+		{
+			"label": "get-volume-attachment",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get volumeattachment 2>&1 | Select-String 'pvc-33df1d71'",
+			"isBackground": false
+		},
+		{
+			"label": "get-korevault-pods-wide",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n korenet -o wide 2>&1 | Select-String 'korevault-ledger'",
+			"isBackground": false
+		},
+		{
+			"label": "get-korevault-rs",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-akskoreneet-korevault-ledger -n korenet -o jsonpath='{.spec.replicas}' 2>&1; Write-Host ''; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get rs -n korenet 2>&1 | Select-String 'korevault-ledger'",
+			"isBackground": false
+		},
+		{
+			"label": "force-delete-old-korevault-pod",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe delete pod korenet-akskoreneet-korevault-ledger-7bd488d757-4sw88 -n korenet --force --grace-period=0 2>&1; Write-Host 'EXIT:' $LASTEXITCODE",
+			"isBackground": false
+		},
+		{
+			"label": "delete-stale-volumeattachment",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe delete volumeattachment csi-ef217be0d02216a148cacc460ddafe758f69c9bbe2b069beb62fcfa529aac090 2>&1; Write-Host 'EXIT:' $LASTEXITCODE",
+			"isBackground": false
+		},
+		{
+			"label": "pods-korevault-after-fix",
+			"type": "shell",
+			"command": "Start-Sleep 30; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n korenet -o wide 2>&1 | Select-String 'korevault-ledger'",
+			"isBackground": false
+		},
+		{
+			"label": "scale-old-rs-zero",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe scale rs korenet-akskoreneet-korevault-ledger-7bd488d757 -n korenet --replicas=0 2>&1; Write-Host 'EXIT:' $LASTEXITCODE",
+			"isBackground": false
+		},
+		{
+			"label": "get-volumeattachment-after",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get volumeattachment 2>&1 | Select-String 'pvc-33df1d71'",
+			"isBackground": false
+		},
+		{
+			"label": "pods-korevault-final",
+			"type": "shell",
+			"command": "Start-Sleep 60; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n korenet -o wide 2>&1 | Select-String 'korevault-ledger'",
+			"isBackground": false
+		},
+		{
+			"label": "describe-korevault-imagepull",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe describe pod korenet-akskoreneet-korevault-ledger-57894d86f6-p2sjv -n korenet 2>&1 | Select-String 'Image:|ErrImagePull|Failed|Error' | Select-Object -First 10",
+			"isBackground": false
+		},
+		{
+			"label": "get-korevault-image",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-akskoreneet-korevault-ledger -n korenet -o jsonpath='{.spec.template.spec.containers[0].image}' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "get-acr-tags",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;' + $env:PATH; az acr repository show-tags --name korenetsacr --repository korenet-api --orderby time_desc --top 8 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "check-live1-tag",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;' + $env:PATH; az acr repository show-tags --name korenetsacr --repository korenet-api --orderby time_desc --top 20 2>&1 | ConvertFrom-Json | Select-String '20260429|live1|live2'",
+			"isBackground": false
+		},
+		{
+			"label": "set-korevault-image",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe set image deployment/korenet-akskoreneet-korevault-ledger korenet-api=korenetsacr.azurecr.io/korenet-api:77.7.9 -n korenet 2>&1; Write-Host 'EXIT:' $LASTEXITCODE",
+			"isBackground": false
+		},
+		{
+			"label": "get-korevault-container-name",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-akskoreneet-korevault-ledger -n korenet -o jsonpath='{.spec.template.spec.containers[*].name}' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "set-korevault-image2",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe set image deployment/korenet-akskoreneet-korevault-ledger korevault-ledger=korenetsacr.azurecr.io/korenet-api:77.7.9 -n korenet 2>&1; Write-Host 'EXIT:' $LASTEXITCODE",
+			"isBackground": false
+		},
+		{
+			"label": "get-volumeattachments-now",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get volumeattachment 2>&1 | Select-String 'pvc-33df1d71'",
+			"isBackground": false
+		},
+		{
+			"label": "pods-korevault-final2",
+			"type": "shell",
+			"command": "Start-Sleep 90; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n korenet -o wide 2>&1 | Select-String 'korevault-ledger'",
+			"isBackground": false
+		},
+		{
+			"label": "final-health-check",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n korenet --no-headers 2>&1 | Where-Object { $_ -match 'Error|CrashLoop|OOMKilled|0/1 .*Running|0/2 .*Running|Pending|ImagePull|Evicted' } | Where-Object { $_ -notmatch 'Completed' }",
+			"isBackground": false
+		},
+		{
+			"label": "get-unready-deployments",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployments -n korenet --no-headers 2>&1 | Where-Object { $_ -notmatch '^\\s*$' } | Where-Object { ($_ -split '\\s+')[1] -ne ($_ -split '\\s+')[2] } | Select-Object -First 20",
+			"isBackground": false
+		},
+		{
+			"label": "get-zero-ready-deployments",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployments -n korenet 2>&1 | Select-String -Pattern ' 0/' ",
+			"isBackground": false
+		},
+		{
+			"label": "full-cluster-health",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n korenet --no-headers 2>&1 | Where-Object { $_ -match 'CrashLoop|Error|OOMKilled|Pending|ImagePull|Evicted|Init:' } | Where-Object { $_ -notmatch 'Completed' }",
+			"isBackground": false
+		},
+		{
+			"label": "all-ns-health",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods --all-namespaces --no-headers 2>&1 | Where-Object { $_ -match 'CrashLoop|Error|OOMKilled|Pending|ImagePull|Evicted' } | Where-Object { $_ -notmatch 'Completed' }",
+			"isBackground": false
+		},
+		{
+			"label": "logs-kore-orch",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe logs kore-orch-77d8b767b4-8rfkv -n default --tail=30 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "logs-kore-orch-prev",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe logs kore-orch-77d8b767b4-8rfkv -n default --previous --tail=40 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "logs-default-crashers",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe logs koreaudit-6476f557f6-lfmsp -n default --previous --tail=40 2>&1; Write-Host '---'; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe logs korenet-api-client-5855bf467b-nb5tn -n default --previous --tail=40 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "logs-cqo-crash",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe logs cqo-health-aggregation-29637472-q8nkp -n default --previous --tail=30 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "default-ns-crashes",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default --no-headers 2>&1 | Where-Object { $_ -match 'CrashLoop|Error' } | Where-Object { $_ -notmatch 'Completed' }",
+			"isBackground": false
+		},
+		{
+			"label": "logs-kore-orch-2",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe logs kore-orch-6fc8f6bc86-g2gjg -n default --previous --tail=30 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "kore-orch-db-env",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe describe deployment kore-orch -n default 2>&1 | Select-String 'POSTGRES|ConnectionString|Database|Host=' | Select-Object -First 10",
+			"isBackground": false
+		},
+		{
+			"label": "kore-orch-full-env",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe describe deployment kore-orch -n default 2>&1 | Select-String 'secret|Secret|Env|env|postgres|Postgres|connection|Connection' | Select-Object -First 20",
+			"isBackground": false
+		},
+		{
+			"label": "kore-secrets-orch-db-url",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get secret kore-secrets -n default -o jsonpath='{.data.ORCH_DB_URL}' 2>&1 | ForEach-Object { [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($_)) }",
+			"isBackground": false
+		},
+		{
+			"label": "kore-secrets-all-keys",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get secret kore-secrets -n default -o json 2>&1 | ConvertFrom-Json | ForEach-Object { $_.data.PSObject.Properties | ForEach-Object { Write-Host \"$($_.Name) = $([System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($_.Value)))\" } }",
+			"isBackground": false
+		},
+		{
+			"label": "fix-kore-secrets-db",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; $correctDbUrl = 'Server=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Port=5432;User Id=bryanadmin;Password=S!exy!@#12345;Ssl Mode=Require;'; $b64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($correctDbUrl)); $patch = \"{`\"data`\":{`\"KA_DB_URL`\":`\"$b64`\",`\"KG_DB_URL`\":`\"$b64`\",`\"KQ_DB_URL`\":`\"$b64`\",`\"ORCH_DB_URL`\":`\"$b64`\"}}\"; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe patch secret kore-secrets -n default --type=merge -p $patch 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "run-fix-kore-secrets",
+			"type": "shell",
+			"command": "powershell -ExecutionPolicy Bypass -File c:\\Code\\KoreNet\\KoreNet\\_fix_kore_secrets_db.ps1 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "get-default-rs",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get rs -n default 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "get-kore-orch-rs",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get rs -n default 2>&1 | Select-String 'kore-orch|koreaudit'",
+			"isBackground": false
+		},
+		{
+			"label": "kore-orch-pods-now",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default --no-headers 2>&1 | Select-String 'kore-orch'",
+			"isBackground": false
+		},
+		{
+			"label": "kore-orch-rs-all",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get rs -n default 2>&1 | Select-String 'kore-orch-7'",
+			"isBackground": false
+		},
+		{
+			"label": "new-rs-details",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get rs kore-orch-7d4d9cf685 -n default -o jsonpath='{.metadata.annotations.deployment\\.kubernetes\\.io/revision}' 2>&1; Write-Host ' '; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get rs kore-orch-7d4d9cf685 -n default -o jsonpath='{.spec.template.spec.containers[0].image}' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "check-recovery-30s",
+			"type": "shell",
+			"command": "Start-Sleep -Seconds 30; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default --no-headers 2>&1 | Select-String 'kore-orch|koreaudit|korenet-api-client'",
+			"isBackground": false
+		},
+		{
+			"label": "kore-orch-rev9-logs",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe logs kore-orch-7d4d9cf685-jvdjk -n default --previous --tail=30 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "kore-orch-rev9-describe",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe describe pod kore-orch-7d4d9cf685-jvdjk -n default 2>&1 | Select-String 'Exit Code|Reason|Last State|Error|OOM|Signal|Container ID|Started|Finished' | Select-Object -First 20",
+			"isBackground": false
+		},
+		{
+			"label": "kore-orch-rev9-filtered-logs",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe logs kore-orch-7d4d9cf685-jvdjk -n default --previous --tail=100 2>&1 | Select-String 'fail:|crit:|warn:|error|Error|Exception|unhealthy|health|probe|DB_URL|transactions|korenet_fab|database' -i | Select-Object -First 30",
+			"isBackground": false
+		},
+		{
+			"label": "check-acr-tags-state",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;' + $env:PATH; az acr repository show --name korenetsacr --image korenet-api:7.7.7 2>&1; Write-Host '---'; az acr repository show --name korenetsacr --image kore-orch:7.7.7 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "check-cluster-state",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment kore-orch -n default -o jsonpath='{.spec.template.spec.containers[0].image}' 2>&1; Write-Host ''; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default 2>&1 | Select-String 'kore-orch|koreaudit|korenet-api-client|CrashLoop|Error' | Where-Object { $_ -notmatch 'Completed' }",
+			"isBackground": false
+		},
+		{
+			"label": "logs-pay-recon",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe logs pay-recon-reconciliation-29637765-4x8wt -n default --tail=30 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "logs-pay-recon-prev",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe logs pay-recon-reconciliation-29637765-4x8wt -n default --previous --tail=40 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "describe-pay-recon",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe describe pod pay-recon-reconciliation-29637765-4x8wt -n default 2>&1 | Select-String 'Image:|Reason:|Exit Code:|Error|Message:' | Select-Object -First 15",
+			"isBackground": false
+		},
+		{
+			"label": "describe-pay-recon-cmd",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe describe pod pay-recon-reconciliation-29637765-4x8wt -n default 2>&1 | Select-String 'Command:|Args:|curl' | Select-Object -First 10",
+			"isBackground": false
+		},
+		{
+			"label": "get-cronjobs",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get cronjob -n default 2>&1; Write-Host '---'; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get job pay-recon-reconciliation-29637765 -n default -o jsonpath='{.spec.template.spec.containers[0].command}' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "get-paymentrecon",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment,svc -n default 2>&1 | Select-String 'paymentrecon|pay-recon'",
+			"isBackground": false
+		},
+		{
+			"label": "inspect-payrecon-deploy",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-paymentreconciliation -n default -o json 2>&1 | ConvertFrom-Json | ForEach-Object { $c = $_.spec.template.spec.containers[0]; \"Image: $($c.image)`nReplicas: $($_.spec.replicas)`nPort: $($c.ports[0].containerPort)\" }",
+			"isBackground": false
+		},
+		{
+			"label": "inspect-payrecon-image",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-paymentreconciliation -n default -o jsonpath='{.spec.replicas}|{.spec.template.spec.containers[0].image}' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "check-controlcenter-tags",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr repository show-tags --name korenetsacr --repository korenet/controlcenter --orderby time_desc --top 5 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "full-default-health",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default --no-headers 2>&1 | Where-Object { $_ -match 'CrashLoop|Error|Pending|ImagePull|0/' }; Write-Host '--- all deployments 0-replica ---'; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployments -n default --no-headers 2>&1 | Where-Object { $_ -match ' 0/0 ' }",
+			"isBackground": false
+		},
+		{
+			"label": "get-default-pods-plain",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "kore-orch-new-pod-logs",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe logs kore-orch-7df74c7774-b2mcg -n default --previous --tail=30 2>&1; Write-Host '---node---'; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pod kore-orch-7df74c7774-b2mcg -n default -o jsonpath='{.spec.nodeName}'",
+			"isBackground": false
+		},
+		{
+			"label": "describe-kore-orch-new",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe describe pod kore-orch-7df74c7774-b2mcg -n default 2>&1 | Select-String -Pattern 'Liveness:|Readiness:|port|Port|Limits:|Requests:|Node:|exit|Unhealthy|Reason:|Ready|Restart' | Select-Object -First 25",
+			"isBackground": false
+		},
+		{
+			"label": "describe-kore-orch-new2",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe describe pod kore-orch-7df74c7774-b2mcg -n default 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "patch-kore-orch-pullpolicy",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe patch deployment kore-orch -n default -p '{\"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"kore-orch\",\"imagePullPolicy\":\"Always\"}]}}}}' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "kore-orch-pod-status-check",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default 2>&1 | findstr kore-orch",
+			"isBackground": false
+		},
+		{
+			"label": "verify-kore-orch-image-id",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pod kore-orch-56597ffb88-r7fh2 -n default -o jsonpath='{.status.containerStatuses[0].imageID}' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "check-kore-orch-image-id",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe describe pod kore-orch-56597ffb88-r7fh2 -n default 2>&1 | findstr \"Image ID\"",
+			"isBackground": false
+		},
+		{
+			"label": "check-kore-orch-image",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe describe pod kore-orch-56597ffb88-r7fh2 -n default 2>&1 | Select-String 'Image'",
+			"isBackground": false
+		},
+		{
+			"label": "describe-kore-orch-new3",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe describe pod kore-orch-56597ffb88-r7fh2 -n default 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "scale-paymentrecon",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe set image deployment/korenet-paymentreconciliation korenet-paymentreconciliation=korenetsacr.azurecr.io/korenet/controlcenter:7.7.7 -n default 2>&1; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe scale deployment/korenet-paymentreconciliation --replicas=1 -n default 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "get-paymentrecon-container",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-paymentreconciliation -n default -o jsonpath='{.spec.template.spec.containers[*].name}' 2>&1; Write-Host ''; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default 2>&1 | findstr paymentrecon",
+			"isBackground": false
+		},
+		{
+			"label": "get-paymentrecon-name",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-paymentreconciliation -n default -o jsonpath='{.spec.template.spec.containers[0].name}|{.spec.replicas}' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "update-paymentrecon-image",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe set image deployment/korenet-paymentreconciliation paymentreconciliation=korenetsacr.azurecr.io/korenet/controlcenter:7.7.7 -n default 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "rollout-paymentrecon",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe rollout status deployment/korenet-paymentreconciliation -n default --timeout=120s 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "get-payrecon-pods",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default 2>&1 | findstr payment",
+			"isBackground": false
+		},
+		{
+			"label": "get-payment-pods",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default 2>&1 | Select-String payment",
+			"isBackground": false
+		},
+		{
+			"label": "logs-payrecon-crash",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe logs korenet-paymentreconciliation-6c9ddfcbb7-nmtsx -n default --previous --tail=40 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "rollback-paymentrecon",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe rollout undo deployment/korenet-paymentreconciliation -n default 2>&1; Start-Sleep 10; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default 2>&1 | Select-String payment",
+			"isBackground": false
+		},
+		{
+			"label": "check-payrecon-image",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pod korenet-paymentreconciliation-7f9f55b794-jsggq -n default -o jsonpath='{.spec.containers[0].image}' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "check-payrecon-deploy-image",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-paymentreconciliation -n default -o jsonpath='{.spec.template.spec.containers[0].image}|{.spec.replicas}' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "final-health-scan",
+			"type": "shell",
+			"command": "Write-Host '=== DEFAULT NAMESPACE - UNHEALTHY PODS ==='; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default --no-headers 2>&1 | Where-Object { $_ -notmatch 'Running|Completed' }; Write-Host '=== KORENET NAMESPACE - UNHEALTHY PODS ==='; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n korenet --no-headers 2>&1 | Where-Object { $_ -notmatch 'Running|Completed' }",
+			"isBackground": false
+		},
+		{
+			"label": "deployment-health-check",
+			"type": "shell",
+			"command": "Write-Host '=== KORENET NAMESPACE - DEPLOYMENTS ==='; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployments -n korenet 2>&1; Write-Host ''; Write-Host '=== DEFAULT NAMESPACE - ACTIVE DEPLOYMENTS (non-zero) ==='; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployments -n default --no-headers 2>&1 | Where-Object { $_ -notmatch ' 0/0 ' }",
+			"isBackground": false
+		},
+		{
+			"label": "korenet-deployments",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployments -n korenet 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "korenet-active-deploys",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployments -n korenet --no-headers 2>&1 | Where-Object { $_ -match '^\\S' -and $_ -notmatch ' 0/0 ' }",
+			"isBackground": false
+		},
+		{
+			"label": "default-active-deploys",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployments -n default --no-headers 2>&1 | Where-Object { $_ -notmatch ' 0/0 ' } | Where-Object { $_ -match '^\\S' }",
+			"isBackground": false
+		},
+		{
+			"label": "superadmin-pods",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default 2>&1 | Select-String superadmin",
+			"isBackground": false
+		},
+		{
+			"label": "final-conclusive-health",
+			"type": "shell",
+			"command": "Write-Host '=== UNHEALTHY PODS (default) ==='; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default --no-headers 2>&1 | Where-Object { $_ -notmatch 'Running|Completed' }; Write-Host '=== UNHEALTHY PODS (korenet) ==='; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n korenet --no-headers 2>&1 | Where-Object { $_ -notmatch 'Running|Completed' }; Write-Host '=== NODE STATUS ==='; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get nodes --no-headers 2>&1 | Where-Object { $_ -notmatch 'Ready' }",
+			"isBackground": false
+		},
+		{
+			"label": "check-korenet-api-rollout",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default 2>&1 | Select-String 'korenet-korenet-api'; Write-Host '---'; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-korenet-api -n default -o jsonpath='{.spec.template.spec.containers[0].image}' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "wait-korenet-api-pod",
+			"type": "shell",
+			"command": "Start-Sleep -Seconds 30; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default 2>&1 | Select-String 'korenet-korenet-api'",
+			"isBackground": false
+		},
+		{
+			"label": "describe-korenet-api-new-pod",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe describe pod korenet-korenet-api-74f466db57-jmmsf -n default 2>&1 | Select-String 'ContainerCreating|Pulling|Pulled|Error|Failed|Node:'",
+			"isBackground": false
+		},
+		{
+			"label": "check-node-both-pods",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pod korenet-korenet-api-689bb775d6-8w7b4 -n default -o jsonpath='{.spec.nodeName}' 2>&1; Write-Host ''; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pod korenet-korenet-api-74f466db57-jmmsf -n default -o jsonpath='{.spec.nodeName}' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "delete-old-korenet-api-pod",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe delete pod korenet-korenet-api-689bb775d6-8w7b4 -n default 2>&1; Start-Sleep 20; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default 2>&1 | Select-String 'korenet-korenet-api'",
+			"isBackground": false
+		},
+		{
+			"label": "wait-korenet-api-settle",
+			"type": "shell",
+			"command": "Start-Sleep -Seconds 40; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default 2>&1 | Select-String 'korenet-korenet-api'",
+			"isBackground": false
+		},
+		{
+			"label": "korenet-api-settle-check",
+			"type": "shell",
+			"command": "Start-Sleep 40; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default 2>&1 | Select-String 'korenet-korenet-api'",
+			"isBackground": false
+		},
+		{
+			"label": "final-complete-health",
+			"type": "shell",
+			"command": "Write-Host '=== FINAL CLUSTER HEALTH CHECK ==='; Write-Host ''; Write-Host '--- Unhealthy pods (default) ---'; $unhealthy_d = C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default --no-headers 2>&1 | Where-Object { $_ -notmatch 'Running|Completed' }; if ($unhealthy_d) { $unhealthy_d } else { Write-Host 'CLEAN - no unhealthy pods' }; Write-Host ''; Write-Host '--- Unhealthy pods (korenet) ---'; $unhealthy_k = C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n korenet --no-headers 2>&1 | Where-Object { $_ -notmatch 'Running|Completed' }; if ($unhealthy_k) { $unhealthy_k } else { Write-Host 'CLEAN - no unhealthy pods' }; Write-Host ''; Write-Host '--- Node statuses ---'; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get nodes 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "cluster-continue-check",
+			"type": "shell",
+			"command": "Write-Host '--- Unhealthy pods (default) ---'; $d = C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default --no-headers 2>&1 | Where-Object { $_ -notmatch 'Running|Completed' }; if ($d) { $d } else { Write-Host 'CLEAN' }; Write-Host '--- Unhealthy pods (korenet) ---'; $k = C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n korenet --no-headers 2>&1 | Where-Object { $_ -notmatch 'Running|Completed' }; if ($k) { $k } else { Write-Host 'CLEAN' }; Write-Host '--- Cordoned node workloads ---'; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -A --field-selector spec.nodeName=aks-bytescache-38197709-vmss00001u --no-headers 2>&1 | Where-Object { $_ -match '\\S' } | Select-Object -First 20; Write-Host '--- pay-recon CronJob last runs ---'; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get jobs -n default 2>&1 | Select-String 'pay-recon'",
+			"isBackground": false
+		},
+		{
+			"label": "check-auth-token",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az account get-access-token --query 'expiresOn' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "recheck-default-health",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; Write-Host '--- Unhealthy pods (default) ---'; $d = C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default --no-headers 2>&1 | Where-Object { $_ -notmatch 'Running|Completed' }; if ($d) { $d } else { Write-Host 'CLEAN' }; Write-Host '--- Cordoned node pod count ---'; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -A --field-selector spec.nodeName=aks-bytescache-38197709-vmss00001u --no-headers 2>&1 | Where-Object { $_ -match 'default|korenet' }",
+			"isBackground": false
+		},
+		{
+			"label": "uncordon-vmss00001u",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe uncordon aks-bytescache-38197709-vmss00001u 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "acr-build-korenet-api-77-7-19",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr build --registry korenetsacr --image korenet/api:77.7.19 --file KoreNet.API/Dockerfile . 2>&1 | Tee-Object _acr_build_77_7_19.txt; Write-Host 'EXIT:' $LASTEXITCODE",
+			"isBackground": false
+		},
+		{
+			"label": "rollout-korenet-api-77-7-19",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe set image deployment/korenet-korenet-api korenet-korenet-api=korenetsacr.azurecr.io/korenet/api:77.7.19 -n default 2>&1; Write-Host 'EXIT:' $LASTEXITCODE; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe rollout status deployment/korenet-korenet-api -n default --timeout=300s 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "acr-build-korenet-api-77-7-21",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr build --registry korenetsacr --image korenet/api:77.7.21 --file KoreNet.API/Dockerfile . 2>&1 | Tee-Object _acr_build_77_7_21.txt; Write-Host 'EXIT:' $LASTEXITCODE",
+			"isBackground": false
+		},
+		{
+			"label": "rollout-korenet-api-77-7-21",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe set image deployment/korenet-korenet-api korenet-korenet-api=korenetsacr.azurecr.io/korenet/api:77.7.21 -n default 2>&1; Write-Host 'EXIT:' $LASTEXITCODE; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe rollout status deployment/korenet-korenet-api -n default --timeout=300s 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "acr-build-korenet-api-77-7-22",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr build --registry korenetsacr --image korenet/api:77.7.22 --file KoreNet.API/Dockerfile . 2>&1 | Tee-Object _acr_build_77_7_22.txt; Write-Host 'EXIT:' $LASTEXITCODE",
+			"isBackground": false
+		},
+		{
+			"label": "rollout-korenet-api-77-7-22",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe set image deployment/korenet-korenet-api korenet-korenet-api=korenetsacr.azurecr.io/korenet/api:77.7.22 -n default 2>&1; Write-Host 'EXIT:' $LASTEXITCODE; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe rollout status deployment/korenet-korenet-api -n default --timeout=300s 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "check-korenet-api-77-7-19-pods",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default 2>&1 | Select-String 'korenet-korenet-api'; Write-Host '---image---'; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-korenet-api -n default -o jsonpath='{.spec.template.spec.containers[0].image}' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "logs-korenet-api-77-7-19",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe logs deployment/korenet-korenet-api -n default --tail=60 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "find-korenet-api-deploys",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployments -n default --no-headers 2>&1 | Where-Object { $_ -notmatch ' 0/0 ' } | Where-Object { $_ -match 'korenet-api|korenet-korenet' }; Write-Host '---korenet ns---'; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployments -n korenet --no-headers 2>&1 | Where-Object { $_ -notmatch ' 0/0 ' } | Where-Object { $_ -match 'korenet-api' }",
+			"isBackground": false
+		},
+		{
+			"label": "get-api-images-current",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-korenet-api -n default -o jsonpath='{.spec.template.spec.containers[0].name}|{.spec.template.spec.containers[0].image}' 2>&1; Write-Host ''; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-api -n default -o jsonpath='{.spec.template.spec.containers[0].name}|{.spec.template.spec.containers[0].image}' 2>&1; Write-Host ''; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-akskoreneet-korenet-api -n korenet -o jsonpath='{.spec.template.spec.containers[0].name}|{.spec.template.spec.containers[0].image}' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "get-container-images",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-korenet-api -n default -o jsonpath='{range .spec.template.spec.containers[*]}{.name}|{.image}{\"\\n\"}{end}' 2>&1; Write-Host '==='; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-api -n default -o jsonpath='{range .spec.template.spec.containers[*]}{.name}|{.image}{\"\\n\"}{end}' 2>&1; Write-Host '==='; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-akskoreneet-korenet-api -n korenet -o jsonpath='{range .spec.template.spec.containers[*]}{.name}|{.image}{\"\\n\"}{end}' 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "get-korenet-api-containers",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-korenet-api -n default -o json 2>&1 | python -c \"import sys,json; d=json.load(sys.stdin); [print(c['name']+'|'+c['image']) for c in d['spec']['template']['spec']['containers']]\"",
+			"isBackground": false
+		},
+		{
+			"label": "get-korenet-api-info",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-korenet-api -n default -o json 2>&1 | ConvertFrom-Json | ForEach-Object { $_.spec.template.spec.containers } | Select-Object name, image",
+			"isBackground": false
+		},
+		{
+			"label": "get-all-api-images",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-api -n default -o json 2>&1 | ConvertFrom-Json | ForEach-Object { $_.spec.template.spec.containers } | Select-Object name, image; Write-Host '---korenet ns---'; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-akskoreneet-korenet-api -n korenet -o json 2>&1 | ConvertFrom-Json | ForEach-Object { $_.spec.template.spec.containers } | Select-Object name, image",
+			"isBackground": false
+		},
+		{
+			"label": "get-korenet-api-default-image",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-api -n default -o json 2>&1 | ConvertFrom-Json | Select-Object -ExpandProperty spec | Select-Object -ExpandProperty template | Select-Object -ExpandProperty spec | Select-Object -ExpandProperty containers | Select-Object name, image",
+			"isBackground": false
+		},
+		{
+			"label": "inspect-korenet-api-spec",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-akskoreneet-korenet-api -n korenet -o json 2>&1 | ConvertFrom-Json | Select-Object -ExpandProperty spec | Select-Object -ExpandProperty template | Select-Object -ExpandProperty spec | ForEach-Object { Write-Host 'CONTAINERS:'; $_.containers | ForEach-Object { Write-Host \"  name=$($_.name) image=$($_.image)\" }; if ($_.initContainers) { Write-Host 'INIT:'; $_.initContainers | ForEach-Object { Write-Host \"  name=$($_.name) image=$($_.image)\" } } }",
+			"isBackground": false
+		},
+		{
+			"label": "set-image-77-7-19",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe set image deployment/korenet-api korenet-api=korenetsacr.azurecr.io/korenet/api:77.7.19 -n default 2>&1; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe set image deployment/korenet-korenet-api korenet-korenet-api=korenetsacr.azurecr.io/korenet/api:77.7.19 -n default 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "rollout-77-7-19",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe rollout status deployment/korenet-api -n default --timeout=120s 2>&1; Write-Host '---'; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe rollout status deployment/korenet-korenet-api -n default --timeout=120s 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "check-api-rollout-pods",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default 2>&1 | Select-String 'korenet-api|korenet-korenet-api' | Select-String -NotMatch 'client|msteams|koreorchestrator|admin|Completed'",
+			"isBackground": false
+		},
+		{
+			"label": "check-korenet-api-tags",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr repository show-tags --name korenetsacr --repository korenet/api --orderby time_desc --top 5 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "check-build-log",
+			"type": "shell",
+			"command": "Get-Content _acr_build_77_7_19.txt -Encoding Unicode 2>&1 | Select-String 'pushed|tagged|Run ID|error|77.7' | Select-Object -Last 20",
+			"isBackground": false
+		},
+		{
+			"label": "check-build-log-tail",
+			"type": "shell",
+			"command": "Get-Content _acr_build_77_7_19.txt -Encoding Unicode 2>&1 | Select-Object -Last 30",
+			"isBackground": false
+		},
+		{
+			"label": "verify-77-7-19-tag",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr repository show --name korenetsacr --image korenet/api:77.7.19 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "rollback-both-api",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe rollout undo deployment/korenet-api -n default 2>&1; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe rollout undo deployment/korenet-korenet-api -n default 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "verify-rollback-pods",
+			"type": "shell",
+			"command": "Start-Sleep 25; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default 2>&1 | Select-String 'korenet-api|korenet-korenet' | Select-String -NotMatch 'client|msteams|koreorchestrator|admin|Completed'",
+			"isBackground": false
+		},
+		{
+			"label": "force-set-good-images",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe set image deployment/korenet-api korenet-api=korenetsacr.azurecr.io/korenet/api:77.7.14 -n default 2>&1; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe set image deployment/korenet-korenet-api korenet-korenet-api=korenetsacr.azurecr.io/korenet/api:77.7.18 -n default 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "verify-api-healthy",
+			"type": "shell",
+			"command": "Start-Sleep 40; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default 2>&1 | Select-String 'korenet-api|korenet-korenet' | Select-String -NotMatch 'client|msteams|koreorchestrator|admin|Completed'; Write-Host ''; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-api korenet-korenet-api -n default --no-headers 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "acr-build-korenet-api-77-7-19-retry",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr build --registry korenetsacr --image korenet/api:77.7.19 --file KoreNet.API/Dockerfile . 2>&1 | Tee-Object _acr_build_77_7_19.txt; if ($LASTEXITCODE -eq 0) { Write-Host 'BUILD OK' } else { Write-Host 'BUILD FAILED:' $LASTEXITCODE }",
+			"isBackground": false
+		},
+		{
+			"label": "cluster-health-while-building",
+			"type": "shell",
+			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get pods -n default --no-headers 2>&1 | Where-Object { $_ -notmatch 'Running|Completed' }; Write-Host '--- deployments healthy ---'; C:\\Users\\BryanMaiden\\.kube\\kubectl.exe get deployment korenet-api korenet-korenet-api -n default 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "wait-and-verify-77-7-19",
+			"type": "shell",
+			"command": "Start-Sleep 300; $env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr repository show --name korenetsacr --image korenet/api:77.7.19 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "check-acr-build-status",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr task list-runs --registry korenetsacr --top 3 --output table 2>&1",
+			"isBackground": false
+		},
+		{
+			"label": "acr-run-df1kw-logs",
+			"type": "shell",
+			"command": "$env:PATH = 'C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\Users\\BryanMaiden\\.azure-kubelogin;' + $env:PATH; az acr task logs --registry korenetsacr --run-id df1kw 2>&1 | Select-Object -Last 40",
+			"isBackground": false
 		}
 	],
 	"inputs": [

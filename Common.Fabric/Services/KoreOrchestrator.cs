@@ -46,14 +46,14 @@ public class KoreOrchestrator : IKoreOrchestrator
 
     private static readonly Dictionary<string, string> KoreCoreServiceEndpoints = new()
     {
-        { "korenet-korepulse", "http://korenet-korepulse.default.svc.cluster.local" },
-        { "korenet-korerouter", "http://korenet-korerouter.default.svc.cluster.local" },
-        { "korenet-koreguard", "http://korenet-koreguard.default.svc.cluster.local" },
-        { "korenet-korenetwork", "http://korenet-korenetwork.default.svc.cluster.local" },
-        { "korenet-koreid", "http://korenet-koreid.default.svc.cluster.local" },
-        { "korenet-korenow", "http://korenet-korenow.default.svc.cluster.local" },
-        { "korenet-korevault-master", "http://korenet-korevault-master.default.svc.cluster.local" },
-        { "korenet-treasury", "http://korenet-treasury.default.svc.cluster.local" }
+        { "korenet-korepulse", "http://korenet-korepulse.korenet.svc.cluster.local" },
+        { "korenet-korerouter", "http://korenet-korerouter.korenet.svc.cluster.local" },
+        { "korenet-koreguard", "http://korenet-koreguard.korenet.svc.cluster.local" },
+        { "korenet-korenetwork", "http://korenet-korenetwork.korenet.svc.cluster.local" },
+        { "korenet-koreid", "http://korenet-koreid.korenet.svc.cluster.local" },
+        { "korenet-korenow", "http://korenet-korenow.korenet.svc.cluster.local" },
+        { "korenet-korevault-master", "http://korenet-korevault-master.korenet.svc.cluster.local" },
+        { "korenet-treasury", "http://korenet-treasury.korenet.svc.cluster.local" }
     };
 
     private readonly ILickSigner _lickSigner;
@@ -102,7 +102,7 @@ public class KoreOrchestrator : IKoreOrchestrator
         var client = _httpClientFactory.CreateClient("korenet-korenetwork");
         try
         {
-            var response = await client.PostAsJsonAsync("http://korenet-korenetwork.default.svc.cluster.local/api/network/sync",
+            var response = await client.PostAsJsonAsync("http://korenet-korenetwork.korenet.svc.cluster.local/api/network/sync",
                 new { timestamp = DateTime.UtcNow }, ct);
             var hash = $"NETHASH-{Guid.NewGuid():N}".Substring(0, 24);
             return new KoreNetworkSyncResult(KoreCoreServiceEndpoints.Count, 0, hash, true, DateTime.UtcNow);
@@ -120,7 +120,7 @@ public class KoreOrchestrator : IKoreOrchestrator
         var client = _httpClientFactory.CreateClient("korenet-koreguard");
         try
         {
-            var response = await client.PostAsJsonAsync("http://korenet-koreguard.default.svc.cluster.local/api/guard/scan",
+            var response = await client.PostAsJsonAsync("http://korenet-koreguard.korenet.svc.cluster.local/api/guard/scan",
                 new { timestamp = DateTime.UtcNow }, ct);
             return new KoreGuardResult(true, "GREEN", Array.Empty<string>(), Array.Empty<string>(), DateTime.UtcNow);
         }
@@ -137,7 +137,7 @@ public class KoreOrchestrator : IKoreOrchestrator
         var client = _httpClientFactory.CreateClient("korenet-korerouter");
         try
         {
-            var response = await client.PostAsJsonAsync("http://korenet-korerouter.default.svc.cluster.local/api/router/update-tables",
+            var response = await client.PostAsJsonAsync("http://korenet-korerouter.korenet.svc.cluster.local/api/router/update-tables",
                 new { timestamp = DateTime.UtcNow }, ct);
             return new KoreRouterResult(0, 0, VERSION, true, DateTime.UtcNow);
         }
@@ -154,7 +154,7 @@ public class KoreOrchestrator : IKoreOrchestrator
         var client = _httpClientFactory.CreateClient("korenet-korenow");
         try
         {
-            var response = await client.PostAsJsonAsync("http://korenet-korenow.default.svc.cluster.local/api/operations/execute",
+            var response = await client.PostAsJsonAsync("http://korenet-korenow.korenet.svc.cluster.local/api/operations/execute",
                 new { operationId, operationType, timestamp = DateTime.UtcNow }, ct);
             var hash = $"OPRESULT-{Guid.NewGuid():N}".Substring(0, 24);
             return new KoreNowResult(operationId, operationType, true, hash, DateTime.UtcNow);
@@ -211,7 +211,7 @@ public class KoreOrchestrator : IKoreOrchestrator
         try
         {
             using var resp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-api.default.svc.cluster.local/internal/uv/transition",
+                "http://korenet-api.korenet.svc.cluster.local/internal/uv/transition",
                 new { transitionId, entityId, fromState, toState, signature = sig, timestamp = DateTime.UtcNow }, ct);
             transitionSuccess = resp.IsSuccessStatusCode;
             if (!transitionSuccess)
@@ -222,7 +222,7 @@ public class KoreOrchestrator : IKoreOrchestrator
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "UV_TRANSITION", payload = new { transitionId, entityId, fromState, toState, success = transitionSuccess }, source = "KoreOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[KoreOrchestrator] UV EventHub publish failed"); }
@@ -281,7 +281,7 @@ public class KoreOrchestrator : IKoreOrchestrator
             try
             {
                 using var resp = await _httpClient.PostAsJsonAsync(
-                    $"http://korenet-korequantum.default.svc.cluster.local/internal/handshake/mpc",
+                    $"http://korenet-korequantum.korenet.svc.cluster.local/internal/handshake/mpc",
                     new { handshakeId, operationId, node, payload, threshold = QUANTUM_THRESHOLD, timestamp = DateTime.UtcNow }, ct);
                 if (resp.IsSuccessStatusCode)
                 {
@@ -306,7 +306,7 @@ public class KoreOrchestrator : IKoreOrchestrator
         try
         {
             using var qehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "QUANTUM_HANDSHAKE_COMPLETE", payload = new { handshakeId, operationId, acks, thresholdMet }, source = "KoreOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[KoreOrchestrator] Quantum EventHub publish failed"); }
@@ -319,7 +319,7 @@ public class KoreOrchestrator : IKoreOrchestrator
     // Real queries against korenet_persistence
     // ======================================================
 
-    private static readonly string TransactionStoreEndpoint = "http://korenet-api.default.svc.cluster.local";
+    private static readonly string TransactionStoreEndpoint = "http://korenet-api.korenet.svc.cluster.local";
 
     /// <summary>
     /// Query transaction store for UETR with proper status filtering.
@@ -348,7 +348,7 @@ public class KoreOrchestrator : IKoreOrchestrator
             try
             {
                 using var txehResp = await _httpClient.PostAsJsonAsync(
-                    "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                    "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                     new { eventType = "TRANSACTION_STORE_QUERY", payload = new { uetr, found = resp.IsSuccessStatusCode }, source = "KoreOrchestrator", timestamp = DateTime.UtcNow }, ct);
             }
             catch { /* EventHub publish best-effort */ }
@@ -427,7 +427,7 @@ public class KoreOrchestrator : IKoreOrchestrator
         try
         {
             using var lehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "LICK_ALL_VARIANTS_SIGNED", payload = new { signingId, operationId, variantsSigned = signatures.Count }, source = "KoreOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }
@@ -542,7 +542,7 @@ public class KoreOrchestrator : IKoreOrchestrator
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
                     payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                     source = "KoreOrchestrator", timestamp = DateTime.UtcNow }, ct);

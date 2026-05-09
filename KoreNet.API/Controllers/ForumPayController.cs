@@ -1,10 +1,10 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers;
@@ -20,15 +20,23 @@ namespace KoreNet.API.Controllers;
 [Authorize]
 public class ForumPayController : ControllerBase
 {
+
     private readonly ILogger<ForumPayController> _logger;
+private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+    private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
     private readonly IAuditTrail _auditTrail;
     private readonly IForumPayService _forumPay;
     private readonly IKoreIdService _koreIdService;
 
-    public ForumPayController(ILogger<ForumPayController> logger, IAuditTrail auditTrail,
+    public ForumPayController(
+        ILogger<ForumPayController> logger,
+        global::Common.Fabric.Services.IUniversalLickService lickService,
+        global::Common.Fabric.Services.IUniversalVisibilityService visibilityService, IAuditTrail auditTrail,
         IForumPayService forumPay, IKoreIdService koreIdService)
     {
         _logger = logger;
+        _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
+        _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
         _auditTrail = auditTrail;
         _forumPay = forumPay;
         _koreIdService = koreIdService;

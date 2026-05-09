@@ -529,6 +529,8 @@ namespace KoreNet.API.Services
         public DateTime StartedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
         public bool OverallSuccess { get; set; }
+        public bool Success { get; set; }
+        public string? Status { get; set; }
         public Dictionary<string, LickModuleResult> ModuleResults { get; set; } = new();
         public string Tier { get; set; } = "Basic";
         public List<ValidationMonitoringResult> ValidationResults { get; set; } = new();
@@ -549,6 +551,9 @@ namespace KoreNet.API.Services
     {
         public string ModuleName { get; set; } = string.Empty;
         public string Data { get; set; } = string.Empty;
+        public string OperationId { get; set; } = string.Empty;
+        public string OperationType { get; set; } = string.Empty;
+        public Dictionary<string, object> Parameters { get; set; } = new();
     }
 
     public class LickModuleResult
@@ -641,6 +646,9 @@ namespace KoreNet.API.Services
         public bool QuantumRandomNumberGeneration { get; set; }
         public double ReadinessScore { get; set; }
         public List<string> Recommendations { get; set; } = new();
+        public bool IsQuantumReady { get; set; }
+        public string? Algorithm { get; set; }
+        public string? ResistanceLevel { get; set; }
     }
 
     public class LickSelfHealingResult
@@ -652,6 +660,7 @@ namespace KoreNet.API.Services
         public TimeSpan HealingDuration { get; set; }
         public bool AutomatedResolution { get; set; }
         public bool ManualInterventionRequired { get; set; }
+        public int IssuesResolved { get; set; }
     }
 
     public class LickGlobalMeshStatus
@@ -684,5 +693,8 @@ namespace KoreNet.API.Services
         public bool AutoExecutable { get; set; }
         public string ImpactAssessment { get; set; } = string.Empty;
         public string MLModelVersion { get; set; } = string.Empty;
+        public int IssuesDetected { get; set; }
+        public List<string>? DetectedIssues { get; set; }
+        public int AutomatedDecisions { get; set; }
     }
 }

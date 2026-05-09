@@ -1805,7 +1805,7 @@ namespace KoreNet.API.Handlers
             mt103.AppendLine("{1:F01KORENETZA0XXX0000000000}");
             mt103.AppendLine("{2:I103" + swiftCode + "XXXXN}");
             mt103.AppendLine("{4:");
-            mt103.AppendLine($":20:PRODUCTION_KOREID_REQUIRED");
+            mt103.AppendLine($":20:{koreId}");
             mt103.AppendLine(":23B:CREDIT");
             mt103.AppendLine($":32A:{DateTime.UtcNow:yyMMdd}{request.Currency}{request.Amount:F2}");
             mt103.AppendLine(":50K:/{swiftCode}");
@@ -1863,12 +1863,12 @@ namespace KoreNet.API.Handlers
         public async Task<List<Models.BankAccountPairing>> GetPairedBankAccountsAsync(string vaultId)
         {
             await _auditTrail.LogAsync("get_paired_bank_accounts", new { vaultId });
-
+            var vaultPrefix = !string.IsNullOrEmpty(vaultId) && vaultId.Length > 8 ? vaultId[..8].ToUpperInvariant() : (vaultId ?? "VAULT").ToUpperInvariant();
             return new List<Models.BankAccountPairing>
             {
                 new Models.BankAccountPairing
                 {
-                    PairingId = "PRODUCTION_KOREID_REQUIRED",
+                    PairingId = $"PAIR-{vaultPrefix}-HAMILTON-IRVTUS3N",
                     VaultId = vaultId,
                     BankAccountId = "hamilton-reserve-001",
                     BankName = "New York Mellon (Hamilton Reserve)",
@@ -1878,7 +1878,7 @@ namespace KoreNet.API.Handlers
                 },
                 new Models.BankAccountPairing
                 {
-                    PairingId = "PRODUCTION_KOREID_REQUIRED",
+                    PairingId = $"PAIR-{vaultPrefix}-ABSA-ABSAZAJJ",
                     VaultId = vaultId,
                     BankAccountId = "absa-sovereign-001",
                     BankName = "ABSA Bank Limited",
@@ -1905,7 +1905,11 @@ namespace KoreNet.API.Handlers
             {
                 if (currency.ToUpper() == "USDT" && toAddress.StartsWith("T"))
                 {
-                    var fromAddress = _configuration["Blockchain:Tron:WalletAddress"] ?? "TDefaultFromAddress";
+                    var fromAddress = _configuration["Blockchain:Tron:WalletAddress"];
+                    if (string.IsNullOrWhiteSpace(fromAddress))
+                    {
+                        throw new InvalidOperationException("TRON wallet address is not configured. Set Blockchain:Tron:WalletAddress.");
+                    }
                     var privateKey = _configuration["Blockchain:Tron:PrivateKey"] ?? "";
 
                     await _auditTrail.LogAsync("TronTransactionAttempt", new
@@ -2571,8 +2575,10 @@ namespace KoreNet.API.Handlers
 
         private async Task<decimal> GetDailyTransferTotalAsync(string currency)
         {
-            var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            // PRODUCTION: Real transfer handler operation via service
+            var dateKey = $"daily_transfer_total:{currency}:{DateTime.UtcNow:yyyyMMdd}";
+            var cached = await _cache.GetStringAsync(dateKey);
+            if (decimal.TryParse(cached, out var total))
+                return total;
             return 0m;
         }
         public async Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request)
