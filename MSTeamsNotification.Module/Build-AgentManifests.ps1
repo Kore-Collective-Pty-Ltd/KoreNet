@@ -11,7 +11,7 @@
     - ApiPlugin action referencing KoreNet standard tool contracts
     - Activity endpoint declarations
     - Managed Identity enabled flag
-    - Completed persona training and access-posture declarations for Agents 365, Entra, GitHub, cluster/runtime, Graph, and EventHub
+    - Completed persona training and access-posture declarations for Agents 365, Entra, GitHub, cluster/runtime, Graph, and EventHub in schema-valid Copilot instructions/README/tool contracts
     Then packages each agent into a deterministic ZIP file.
 
 .NOTES
@@ -272,23 +272,12 @@ foreach ($entry in $TargetFleet) {
         $manifest | Add-Member -NotePropertyName 'activities' -NotePropertyValue $StandardActivities -Force
         Write-Ok "Activities set (activityTypes object)"
 
-        $manifest | Add-Member -NotePropertyName 'korenetAccessPosture' -NotePropertyValue $RequiredAccessPosture -Force
-        $manifest | Add-Member -NotePropertyName 'korenetTraining' -NotePropertyValue ([pscustomobject]@{
-            state            = "manifest-complete"
-            completedAtUtc   = $BuildTs
-            requiredContracts = @(
-                "persona-instructions",
-                "fleet-roster-awareness",
-                "two-way-teams-graph-communication",
-                "eventhub-callbacks",
-                "servicebus-eventbus-publishing",
-                "github-repository-access-posture",
-                "cluster-runtime-access-posture",
-                "entra-agents365-access-posture"
-            )
-            runtimeApproval  = "tenant and cluster administrators must grant the declared app roles/RBAC before runtime access is healthy"
-        }) -Force
-        Write-Ok "Manifest training/access posture set"
+        foreach ($customField in @('korenetAccessPosture', 'korenetTraining')) {
+            if ($manifest.PSObject.Properties.Name -contains $customField) {
+                $manifest.PSObject.Properties.Remove($customField)
+            }
+        }
+        Write-Ok "Removed non-schema custom manifest fields"
 
         # 2f. Copilot-compatible schema — upgrade to v1.19 (required for copilotAgents support)
         if ($manifest.manifestVersion -ne "1.19") {
@@ -343,25 +332,12 @@ foreach ($entry in $TargetFleet) {
             ) -Force
             Write-Ok "Capabilities set (WebSearch + OneDriveAndSharePoint + TeamsMessages + Email + Meetings)"
 
-            # 3e. Stamp completed training/access contract metadata for Agents 365 and runtime posture.
-            $trainingStamp = [pscustomobject]@{
-                state = "manifest-complete"
-                completedAtUtc = $BuildTs
-                persona = $entry.Short
-                requiredContracts = @(
-                    "persona-instructions",
-                    "fleet-roster-awareness",
-                    "two-way-teams-graph-communication",
-                    "eventhub-callbacks",
-                    "servicebus-eventbus-publishing",
-                    "github-repository-access-posture",
-                    "cluster-runtime-access-posture",
-                    "entra-agents365-access-posture"
-                )
-                runtimeApproval = "tenant and cluster administrators must grant the declared app roles/RBAC before runtime access is healthy"
+            # 3e. Stamp completed training/access contracts in schema-valid instructions.
+            foreach ($customField in @('korenetAccessPosture', 'korenetTraining')) {
+                if ($da.PSObject.Properties.Name -contains $customField) {
+                    $da.PSObject.Properties.Remove($customField)
+                }
             }
-            $da | Add-Member -NotePropertyName 'korenetTraining' -NotePropertyValue $trainingStamp -Force
-            $da | Add-Member -NotePropertyName 'korenetAccessPosture' -NotePropertyValue $RequiredAccessPosture -Force
 
             $trainingAppend = @"
 
@@ -401,7 +377,7 @@ Microsoft Graph API, EventHub, and EventBus readiness:
 
 Training completion requirements:.*$", $trainingAppend)
             }
-            Write-Ok "Training/access posture stamped"
+            Write-Ok "Training/access posture stamped in instructions"
 
             if (-not $DryRun) {
                 Set-SafeJson $da $daManifestF
@@ -509,7 +485,7 @@ Training completion requirements:.*$", $trainingAppend)
 
 ## Training Completion
 
-- Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in ``korenetTraining``.
+- Persona instructions, conversation starters, fleet roster discovery, two-way comms, EventHub callbacks, Graph messaging, GitHub posture, cluster posture, and Agents 365/Entra posture are stamped in schema-valid Copilot instructions and tool contracts.
 - Runtime health must be verified through ``/api/v1/fleet/manifests/health`` and the posture tools before production execution.
 
 ## EventBus Topics
