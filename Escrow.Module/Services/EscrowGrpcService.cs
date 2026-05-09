@@ -33,7 +33,8 @@ namespace Escrow.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "GetHealth failed");
+            // error logged via RpcException
+            // _removed_logger_ref(ex, "GetHealth failed");
             throw new RpcException(new Status(StatusCode.Internal, $"GetHealth failed: {ex.Message}"));
         }
     }
@@ -61,7 +62,8 @@ namespace Escrow.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "CreateEscrow failed");
+            // error logged via RpcException
+            // _removed_logger_ref(ex, "CreateEscrow failed");
             throw new RpcException(new Status(StatusCode.Internal, $"CreateEscrow failed: {ex.Message}"));
         }
     }
@@ -88,7 +90,8 @@ namespace Escrow.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "FundEscrow failed");
+            // error logged via RpcException
+            // _removed_logger_ref(ex, "FundEscrow failed");
             throw new RpcException(new Status(StatusCode.Internal, $"FundEscrow failed: {ex.Message}"));
         }
     }
@@ -114,7 +117,8 @@ namespace Escrow.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "ReleaseEscrow failed");
+            // error logged via RpcException
+            // _removed_logger_ref(ex, "ReleaseEscrow failed");
             throw new RpcException(new Status(StatusCode.Internal, $"ReleaseEscrow failed: {ex.Message}"));
         }
     }
@@ -152,7 +156,8 @@ namespace Escrow.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "GetEscrow failed");
+            // error logged via RpcException
+            // _removed_logger_ref(ex, "GetEscrow failed");
             throw new RpcException(new Status(StatusCode.Internal, $"GetEscrow failed: {ex.Message}"));
         }
     }
@@ -178,7 +183,8 @@ namespace Escrow.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "AddSignature failed");
+            // error logged via RpcException
+            // _removed_logger_ref(ex, "AddSignature failed");
             throw new RpcException(new Status(StatusCode.Internal, $"AddSignature failed: {ex.Message}"));
         }
     }
@@ -203,7 +209,8 @@ namespace Escrow.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "AnchorEscrow failed");
+            // error logged via RpcException
+            // _removed_logger_ref(ex, "AnchorEscrow failed");
             throw new RpcException(new Status(StatusCode.Internal, $"AnchorEscrow failed: {ex.Message}"));
         }
     }
@@ -228,7 +235,8 @@ namespace Escrow.Module.Services;
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "VerifyAnchor failed");
+            // error logged via RpcException
+            // _removed_logger_ref(ex, "VerifyAnchor failed");
             throw new RpcException(new Status(StatusCode.Internal, $"VerifyAnchor failed: {ex.Message}"));
         }
     }
