@@ -463,10 +463,8 @@ class ChrisVisser300KZARSarbRtgsCapitecRtgsExecutor:
 
         # Payment data storage
         kore_id = self._generate_kore_id()
-        # UETR must be a valid UUID v4 (32 hex chars without hyphens)
-        uetr = str(uuid.uuid4()).replace(
-            "-", ""
-        )  # 32 hex chars, valid UUID without hyphens
+        # UETR must be a valid UUID v4 with hyphens (searchable)
+        uetr = str(uuid.uuid4())
         trn = f"PAY-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
 
         self.payment_data = {

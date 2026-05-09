@@ -322,7 +322,7 @@ class ABSAJungjurutiOmniFinalMXExecutor:
         # Initialize payment data
         for payment in self.payments:
             kore_id = self._generate_kore_id()
-            uetr = str(uuid.uuid4()).replace("-", "")
+            uetr = str(uuid.uuid4())
             trn = f"PAY-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
 
             self.payment_data[payment.payment_id] = {
