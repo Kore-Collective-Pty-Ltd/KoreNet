@@ -79,7 +79,8 @@ const SeverityColors: Record<string, string> = {
   CRITICAL: '#D13438',
 };
 
-server.tool(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
   'msgraph.postTeamsMessage',
   'Post a structured operational alert message to the configured KoreNet Teams channel.',
   {
@@ -94,7 +95,7 @@ server.tool(
       .optional()
       .describe('Override channel ID (defaults to TEAMS_CHANNEL_ID env var)'),
   },
-  async ({ message, correlationId, severity, channelId }) => {
+  async ({ message, correlationId, severity, channelId }: { message: string; correlationId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'; channelId?: string }) => {
     const corrId = correlationId ?? uuidv4();
     const targetChannel = channelId ?? TEAMS_CHANNEL_ID!;
     const color = SeverityColors[severity] ?? '#6CB33F';

@@ -86,16 +86,17 @@ const PublishInputSchema = z.object({
     'korenet-infrastructure-errors',
     'korenet-vault-errors',
   ]),
-  payload: z.record(z.unknown()),
+  payload: z.object({}).passthrough().describe('Arbitrary JSON payload object to include in the event'),
   correlationId: z.string().uuid().optional(),
   severity: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).default('MEDIUM'),
 });
 
-server.tool(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(server.tool as any)(
   'eventbus.publish',
   'Publish a structured event/error to the specified KoreNet Service Bus topic.',
   PublishInputSchema.shape,
-  async (input) => {
+  async (input: z.infer<typeof PublishInputSchema>) => {
     const correlationId = input.correlationId ?? uuidv4();
     const sender = sbClient.createSender(input.topic);
 
