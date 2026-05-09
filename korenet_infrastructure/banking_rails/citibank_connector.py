@@ -23,6 +23,7 @@ import copy
 import hmac
 import logging
 import os
+import subprocess
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
@@ -56,6 +57,8 @@ OPERATOR_APPROVAL_REQUIRED_ACTOR = os.environ.get(
     "CITIBANK_OPERATOR_APPROVAL_REQUIRED_ACTOR",
     "bryan@korenet.cloud",
 )
+OPERATOR_APPROVAL_SECRET_DEFAULT_NAME = "CITIBANK-OPERATOR-APPROVAL-SECRET"
+OPERATOR_APPROVAL_MAX_VALIDITY_MINUTES = 15
 
 # Citibank payment channels
 CITI_CHANNELS = {
@@ -118,6 +121,51 @@ class CitibankConnector(BankingRailConnector):
         self._lick_variants: List[str] = []
         self._uv_variants: List[str] = []
         self._operator_approval_secret: str = ""
+
+    def _get_operator_approval_secret(self) -> str:
+        secret = self._operator_approval_secret or os.environ.get(
+            "CITIBANK_OPERATOR_APPROVAL_SECRET", ""
+        )
+        if secret:
+            return secret
+
+        vault_name = os.environ.get("CITIBANK_OPERATOR_APPROVAL_KEYVAULT_NAME", "")
+        secret_name = os.environ.get(
+            "CITIBANK_OPERATOR_APPROVAL_SECRET_NAME",
+            OPERATOR_APPROVAL_SECRET_DEFAULT_NAME,
+        )
+        if not vault_name:
+            return ""
+
+        result = subprocess.run(
+            [
+                "az",
+                "keyvault",
+                "secret",
+                "show",
+                "--vault-name",
+                vault_name,
+                "--name",
+                secret_name,
+                "--query",
+                "value",
+                "-o",
+                "tsv",
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if result.returncode != 0:
+            logger.critical(
+                "FAIL-GATE [CitibankConnector]: unable to load operator approval "
+                "secret from Azure Key Vault %s/%s",
+                vault_name,
+                secret_name,
+            )
+            return ""
+        return result.stdout.strip()
 
     def get_supported_rails(self) -> List[BankingRailType]:
         return list(self._supported_rails)
@@ -385,21 +433,53 @@ class CitibankConnector(BankingRailConnector):
 
         return errors
 
+    @staticmethod
+    def build_operator_approval_payload(
+        kore_id: str,
+        uetr: str,
+        amount: float,
+        currency: str,
+        sender_account: str,
+        beneficiary_account: str,
+        actor: str,
+        approval_id: str,
+        scope: str,
+        expires_at: str,
+    ) -> str:
+        return "|".join(
+            [
+                kore_id,
+                uetr,
+                f"{amount:.2f}",
+                currency,
+                sender_account,
+                beneficiary_account,
+                actor.strip().lower(),
+                approval_id.strip(),
+                scope.strip(),
+                expires_at.strip(),
+                "pacs.008.001.08",
+            ]
+        )
+
     def _operator_approval_payload(self, request: PaymentRequest) -> str:
         actor = str(request.metadata.get("operator_approval_actor", "")).strip().lower()
         approval_id = str(request.metadata.get("operator_approval_id", "")).strip()
-        return "|".join(
-            [
-                request.kore_id,
-                request.uetr,
-                f"{request.amount:.2f}",
-                request.currency,
-                request.sender_account,
-                request.beneficiary_account,
-                actor,
-                approval_id,
-                "pacs.008.001.08",
-            ]
+        scope = str(request.metadata.get("operator_approval_scope", "")).strip()
+        expires_at = str(
+            request.metadata.get("operator_approval_expires_at", "")
+        ).strip()
+        return self.build_operator_approval_payload(
+            kore_id=request.kore_id,
+            uetr=request.uetr,
+            amount=request.amount,
+            currency=request.currency,
+            sender_account=request.sender_account,
+            beneficiary_account=request.beneficiary_account,
+            actor=actor,
+            approval_id=approval_id,
+            scope=scope,
+            expires_at=expires_at,
         )
 
     def create_operator_approval_signature(
@@ -407,6 +487,8 @@ class CitibankConnector(BankingRailConnector):
         request: PaymentRequest,
         actor: str = OPERATOR_APPROVAL_REQUIRED_ACTOR,
         approval_id: str = "",
+        scope: str = "",
+        expires_at: str = "",
     ) -> str:
         """
         Create an operator approval signature for external approval services.
@@ -414,9 +496,7 @@ class CitibankConnector(BankingRailConnector):
         The signature is over immutable payment-critical fields and is verified
         immediately before CitiConnect PACS.008 dispatch.
         """
-        secret = self._operator_approval_secret or os.environ.get(
-            "CITIBANK_OPERATOR_APPROVAL_SECRET", ""
-        )
+        secret = self._get_operator_approval_secret()
         if not secret:
             raise RuntimeError(
                 "CITIBANK_OPERATOR_APPROVAL_SECRET is required to sign approvals"
@@ -425,13 +505,15 @@ class CitibankConnector(BankingRailConnector):
         approval_request.metadata = dict(request.metadata)
         approval_request.metadata["operator_approval_actor"] = actor
         approval_request.metadata["operator_approval_id"] = approval_id
+        if scope:
+            approval_request.metadata["operator_approval_scope"] = scope
+        if expires_at:
+            approval_request.metadata["operator_approval_expires_at"] = expires_at
         payload = self._operator_approval_payload(approval_request)
         return hmac.new(secret.encode(), payload.encode(), "sha256").hexdigest()
 
     def _validate_operator_approval(self, request: PaymentRequest) -> str:
-        secret = self._operator_approval_secret or os.environ.get(
-            "CITIBANK_OPERATOR_APPROVAL_SECRET", ""
-        )
+        secret = self._get_operator_approval_secret()
         if not secret:
             return "Missing operator approval secret"
 
@@ -446,6 +528,50 @@ class CitibankConnector(BankingRailConnector):
         approval_id = str(request.metadata.get("operator_approval_id", "")).strip()
         if not approval_id:
             return "Missing operator approval ID"
+
+        scope = str(request.metadata.get("operator_approval_scope", "")).strip()
+        if not scope:
+            return "Missing operator approval scope"
+        required_scope = os.environ.get(
+            "CITIBANK_OPERATOR_APPROVAL_REQUIRED_SCOPE",
+            "CITIBANK_PACS008_USD_1B_ELAINE_PAPA_T0",
+        )
+        if scope != required_scope:
+            return (
+                "Operator approval scope mismatch: "
+                f"got '{scope or '<missing>'}', expected '{required_scope}'"
+            )
+
+        expires_at = str(
+            request.metadata.get("operator_approval_expires_at", "")
+        ).strip()
+        if not expires_at:
+            return "Missing operator approval expiry"
+
+        try:
+            parsed_expires_at = datetime.fromisoformat(
+                expires_at.replace("Z", "+00:00")
+            )
+        except ValueError:
+            return "Operator approval expiry must be ISO-8601"
+        if parsed_expires_at.tzinfo is None:
+            return "Operator approval expiry must include timezone"
+
+        now = datetime.now(timezone.utc)
+        if parsed_expires_at <= now:
+            return "Operator approval expired"
+
+        max_validity_minutes = int(
+            os.environ.get(
+                "CITIBANK_OPERATOR_APPROVAL_MAX_VALIDITY_MINUTES",
+                str(OPERATOR_APPROVAL_MAX_VALIDITY_MINUTES),
+            )
+        )
+        if parsed_expires_at > now + timedelta(minutes=max_validity_minutes):
+            return (
+                "Operator approval expiry exceeds maximum validity window: "
+                f"{max_validity_minutes} minutes"
+            )
 
         signature = str(request.metadata.get("operator_approval_signature", "")).strip()
         if not signature:

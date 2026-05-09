@@ -71,8 +71,7 @@ COMPANY_REG = "2020/118214/07"
 
 KORE_ID = "KORE-TXN-CA5BCD38-2558"
 
-uetr_raw = str(uuid.uuid4()).replace("-", "") + uuid.uuid4().hex[:4]
-UETR = uetr_raw.upper()[:36]
+UETR = str(uuid.uuid4())
 
 TRN = f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
 MESSAGE_ID = (
