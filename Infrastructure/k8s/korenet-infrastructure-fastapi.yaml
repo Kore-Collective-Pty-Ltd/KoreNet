@@ -80,6 +80,16 @@ spec:
           value: "2"
         - name: KORE_ENVIRONMENT
           value: "production"
+        - name: KORENET_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: superadmin-credentials
+              key: SUPERADMIN_PASSWORD
+        - name: KORENET_SIGNING_KEY
+          valueFrom:
+            secretKeyRef:
+              name: kore-security-secrets
+              key: ENCRYPTION_KEY
         resources:
           requests:
             memory: "512Mi"
