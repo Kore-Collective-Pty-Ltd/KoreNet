@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"args":["while true; do printf \u0027HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\n\\r\\n{\"status\":\"ok\"}\u0027 | /usr/bin/nc -l -p 80 2\u003e/dev/null; done"],"command":["sh","-c"],"name":"koreid"}]}}}}
