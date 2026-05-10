@@ -35,7 +35,7 @@ spec:
             - /bin/sh
             - -c
             - >-
-              curl -sf http://{{ include "credit-settlement.fullname" . }}:80/health -o /dev/null
+              curl -sf http://{{ include "credit-settlement.fullname" . }}:80/api/v1/health -o /dev/null
             env:
             {{- toYaml .Values.env | nindent 12 }}
             resources:
