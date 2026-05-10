@@ -30,6 +30,7 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment()) { app.UseSwagger(); app.UseSwaggerUI(); }
 app.UseRateLimiter();
 app.MapHealthChecks("/health");
+app.MapHealthChecks("/healthz");
 
 app.MapGet("/verify/{requestId}", (string requestId) =>
 {
@@ -45,4 +46,4 @@ app.MapGet("/verify/{requestId}", (string requestId) =>
 }).WithName("Verify").WithOpenApi();
 
 app.MapGet("/", () => new { Service = "VerificationPortal", Version = "1.0.0" });
-app.Run();
+app.Run("http://+:80");

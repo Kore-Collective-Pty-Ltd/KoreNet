@@ -158,6 +158,25 @@ class KoreNetPGDatabase:
         import psycopg2.extras
 
         params = _parse_connection_string(self._connection_string)
+        # Normalize ADO.NET / non-standard key names to libpq key names that
+        # psycopg2 accepts.  _parse_connection_string lowercases all keys, so
+        # we only need to handle the lower-cased variants here.
+        _ado_to_libpq: dict[str, str] = {
+            "database": "dbname",
+            "username": "user",
+            "server": "host",
+            "ssl mode": "sslmode",
+            "ssl_mode": "sslmode",
+            "sslmode": "sslmode",
+        }
+        normalized: dict[str, str] = {}
+        for k, v in params.items():
+            mapped_key = _ado_to_libpq.get(k, k)
+            # sslmode values must be lowercase for libpq (ADO.NET uses "Require").
+            if mapped_key == "sslmode":
+                v = v.lower()
+            normalized[mapped_key] = v
+        params = normalized
         if self._database:
             params["dbname"] = self._database
         if "dsn" in params:
