@@ -1,6 +1,7 @@
-using Microsoft.Extensions.Hosting;
-
-var builder = Host.CreateApplicationBuilder(args);
+var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddLogging();
-var host = builder.Build();
-await host.RunAsync();
+builder.Services.AddHealthChecks();
+builder.WebHost.UseUrls("http://+:80");
+var app = builder.Build();
+app.MapHealthChecks("/healthz");
+await app.RunAsync();
