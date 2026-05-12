@@ -1,5 +1,5 @@
 FROM python:3.11-slim
-LABEL version="7.7.10"
+LABEL version="7.7.11"
 
 WORKDIR /app
 
