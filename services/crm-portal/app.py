@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import asyncio
 import concurrent.futures
+import io
 import json
 import logging
 import os
@@ -27,13 +28,14 @@ import threading
 import time
 import traceback
 import uuid
+import zipfile
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import asyncpg
 import msal
 import requests
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, send_file
 from flask_cors import CORS
 
 # ─────────────────────────── App Setup ──────────────────────────────────────
@@ -751,13 +753,13 @@ SEED_PAYROLL_SQL = """
 INSERT INTO crm_payroll_employees
     (employee_id, full_name, position, department, salary_usd, currency, email, username, status, start_date)
 VALUES
-    ('EMP-001', 'Bryan Wayne Maiden',              'Chief Executive Officer',          'Executive',         20000.00, 'USD', 'bryan.maiden@korenet.cloud',           'bryan.maiden',           'ACTIVE', '2024-01-01'),
-    ('EMP-002', 'David Andrew Ford',               'Chief Operating Officer',          'Executive',         20000.00, 'USD', 'david.ford@korenet.cloud',             'david.ford',             'ACTIVE', '2024-01-01'),
-    ('EMP-003', 'Zaheer Mohammed Sheikh',          'Chief Finance Officer',            'Executive',         20000.00, 'USD', 'zaheer.sheikh@korenet.cloud',          'zaheer.sheikh',          'ACTIVE', '2024-01-01'),
-    ('EMP-004', 'Lara Lavi',                       'Chief Legal Officer',              'Legal',             10000.00, 'USD', 'lara.lavi@korenet.cloud',              'lara.lavi',              'ACTIVE', '2024-01-01'),
-    ('EMP-005', 'Guy R Vandal',                    'Chief Commercial Officer',         'Commercial',        20000.00, 'USD', 'guy.vandal@korenet.cloud',             'guy.vandal',             'ACTIVE', '2024-01-01'),
-    ('EMP-006', 'Thabiso Morrison Mokoena',        'Chief Compliance Officer',         'Compliance',        20000.00, 'USD', 'thabiso.mokoena@korenet.cloud',        'thabiso.mokoena',        'ACTIVE', '2024-01-01'),
-    ('EMP-007', 'Brett Riley',                     'Chief Strategic Officer',          'Strategy',          20000.00, 'USD', 'brett.riley@korenet.cloud',            'brett.riley',            'ACTIVE', '2024-01-01'),
+    ('EMP-001', 'Bryan Wayne Maiden',              'Chief Executive Officer',          'Executive',         40000.00, 'USD', 'bryan.maiden@korenet.cloud',           'bryan.maiden',           'ACTIVE', '2024-01-01'),
+    ('EMP-002', 'David Andrew Ford',               'Chief Operating Officer',          'Executive',         40000.00, 'USD', 'david.ford@korenet.cloud',             'david.ford',             'ACTIVE', '2024-01-01'),
+    ('EMP-003', 'Zaheer Mohammed Sheikh',          'Chief Finance Officer',            'Executive',         40000.00, 'USD', 'zaheer.sheikh@korenet.cloud',          'zaheer.sheikh',          'ACTIVE', '2024-01-01'),
+    ('EMP-004', 'Lara Lavi',                       'Chief Legal Officer',              'Legal',             40000.00, 'USD', 'lara.lavi@korenet.cloud',              'lara.lavi',              'ACTIVE', '2024-01-01'),
+    ('EMP-005', 'Guy R Vandal',                    'Chief Commercial Officer',         'Commercial',        40000.00, 'USD', 'guy.vandal@korenet.cloud',             'guy.vandal',             'ACTIVE', '2024-01-01'),
+    ('EMP-006', 'Thabiso Morrison Mokoena',        'Chief Compliance Officer',         'Compliance',        40000.00, 'USD', 'thabiso.mokoena@korenet.cloud',        'thabiso.mokoena',        'ACTIVE', '2024-01-01'),
+    ('EMP-007', 'Brett Riley',                     'Chief Strategic Officer',          'Strategy',          40000.00, 'USD', 'brett.riley@korenet.cloud',            'brett.riley',            'ACTIVE', '2024-01-01'),
     ('EMP-008', 'Millicent E Bozeman',             'Head of Communications',           'Communications',    15000.00, 'USD', 'millicent.bozeman@korenet.cloud',      'millicent.bozeman',      'ACTIVE', '2024-01-01'),
     ('EMP-009', 'Etienne Dundee Walters-Du Plooy', 'Head of Accounting',               'Finance',           10000.00, 'USD', 'etienne.walters@korenet.cloud',        'etienne.walters',        'ACTIVE', '2024-01-01'),
     ('EMP-010', 'Robert Duran',                    'Marketing and Sales Consultant',   'Commercial',        20000.00, 'USD', 'robert.duran@korenet.cloud',           'robert.duran',           'ACTIVE', '2024-01-01'),
@@ -767,6 +769,11 @@ VALUES
     ('EMP-014', 'Kris William Barrett',            'Project Office and Operations',    'Operations',        20000.00, 'USD', 'kris.barrett@korenet.cloud',           'kris.barrett',           'ACTIVE', '2024-01-01'),
     ('EMP-015', 'Michael Joseph Iuliuicci',        'Project Office and Operations',    'Operations',        20000.00, 'USD', 'michael.iuliuicci@korenet.cloud',      'michael.iuliuicci',      'ACTIVE', '2024-01-01')
 ON CONFLICT (employee_id) DO NOTHING;
+
+UPDATE crm_payroll_employees
+   SET salary_usd = 40000.00
+ WHERE employee_id IN ('EMP-001','EMP-002','EMP-003','EMP-004','EMP-005','EMP-006','EMP-007')
+   AND salary_usd < 40000.00;
 """
 
 SEED_PAYROLL_USERS_SQL = """
@@ -4106,6 +4113,78 @@ def benefits_summary():
         }
 
     return jsonify(run_async(_q()))
+
+
+# ─── Card Loads ───────────────────────────────────────────────────────────────
+
+@app.route("/api/payroll/cards", methods=["GET"])
+def list_card_loads():
+    async def _q():
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch(
+                """SELECT cl.*, e.full_name, e.position, e.department,
+                          COALESCE(SUM(cl2.amount_usd) FILTER (WHERE cl2.load_type='CREDIT' AND cl2.status='ACTIVE'), 0)
+                          - COALESCE(SUM(cl2.amount_usd) FILTER (WHERE cl2.load_type='DEBIT' AND cl2.status='ACTIVE'), 0)
+                          AS current_balance_usd
+                   FROM crm_card_loads cl
+                   JOIN crm_payroll_employees e ON e.employee_id = cl.employee_id
+                   JOIN crm_card_loads cl2 ON cl2.employee_id = cl.employee_id AND cl2.card_scheme = cl.card_scheme
+                   WHERE cl.load_type = 'CREDIT' AND cl.status = 'ACTIVE'
+                   GROUP BY cl.id, cl.load_ref, cl.employee_id, cl.card_scheme,
+                            cl.amount_usd, cl.currency, cl.load_type, cl.status,
+                            cl.loaded_by, cl.notes, cl.loaded_at,
+                            e.full_name, e.position, e.department
+                   ORDER BY e.full_name"""
+            )
+            total = await conn.fetchval(
+                """SELECT COALESCE(SUM(CASE WHEN load_type='CREDIT' THEN amount_usd ELSE -amount_usd END), 0)
+                   FROM crm_card_loads WHERE status='ACTIVE' AND card_scheme='KOREONE-BLACK'"""
+            )
+        return {"cards": _rows_to_list(rows), "total_loaded_usd": float(total)}
+
+    return jsonify(run_async(_q()))
+
+
+@app.route("/api/payroll/cards/load", methods=["POST"])
+def issue_card_load():
+    body = request.get_json(force=True, silent=True) or {}
+    employee_ids = body.get("employee_ids")  # None = all active
+    amount_usd = float(body.get("amount_usd") or 0)
+    card_scheme = body.get("card_scheme", "KOREONE-BLACK").upper()
+    loaded_by = body.get("loaded_by", "system")
+    notes = body.get("notes", "")
+    load_type = body.get("load_type", "CREDIT").upper()
+
+    if amount_usd <= 0:
+        return jsonify({"error": "amount_usd must be > 0"}), 400
+
+    import datetime as _dt
+    ts = _dt.datetime.utcnow().strftime("%Y%m%d%H%M%S")
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            if employee_ids:
+                emps = await conn.fetch(
+                    "SELECT employee_id, full_name FROM crm_payroll_employees WHERE employee_id = ANY($1) AND status='ACTIVE'",
+                    employee_ids,
+                )
+            else:
+                emps = await conn.fetch(
+                    "SELECT employee_id, full_name FROM crm_payroll_employees WHERE status='ACTIVE' ORDER BY employee_id"
+                )
+            loaded = []
+            for emp in emps:
+                ref = f"LOAD-{ts}-{emp['employee_id']}"
+                await conn.execute(
+                    """INSERT INTO crm_card_loads (load_ref, employee_id, card_scheme, amount_usd, currency, load_type, status, loaded_by, notes)
+                       VALUES ($1,$2,$3,$4,'USD',$5,'ACTIVE',$6,$7)
+                       ON CONFLICT (load_ref) DO NOTHING""",
+                    ref, emp["employee_id"], card_scheme, amount_usd, load_type, loaded_by, notes,
+                )
+                loaded.append({"employee_id": emp["employee_id"], "full_name": emp["full_name"], "load_ref": ref, "amount_usd": amount_usd})
+        return {"loaded": loaded, "count": len(loaded), "total_usd": amount_usd * len(loaded)}
+
+    return jsonify(run_async(_q())), 201
 
 
 # ─────────────────────────── Users ──────────────────────────────────────────

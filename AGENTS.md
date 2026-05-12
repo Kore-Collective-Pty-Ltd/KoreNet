@@ -19,7 +19,36 @@ Agents in this repository assist the KoreNet operations and engineering team wit
 
 | Agent | File | Role |
 |---|---|---|
+| Sovereign Cloud | `.github/agents/sovereign-cloud.agent.md` | Apex agent — full stack engineering + operational intelligence + Pan-African AI + Azure cloud mastery |
+| Copilot Prime | `.github/agents/copilot-prime.agent.md` | Autonomous software engineering — full KoreNet sovereign stack |
 | KoreNet Fleet Intel | `.github/agents/korenet-fleet.agent.md` | Operational SITREP + settlement observability |
+| Admiral Togo | `.github/agents/admiral-togo.agent.md` | Fleet commander — payment routing, multi-rail settlement, global corridor orchestration |
+| Ananzi | `.github/agents/ananzi.agent.md` | Chaos engineer — resilience testing, failure injection, network partitions, AKS stress |
+| Benjii | `.github/agents/benjii.agent.md` | Strategic AI orchestrator — quantum financial architecture, blockchain, Q.U.E.S.T. command |
+| Bob The Builder | `.github/agents/bob-the-builder.agent.md` | Infrastructure architect — DevOps, cloud-native deploy, AKS, ACR, security hardening |
+| Bryan Fury | `.github/agents/bryan-fury.agent.md` | World-class architect — zero-downtime deployments, GPU management, global payment systems |
+| Captain Balto | `.github/agents/captain-balto.agent.md` | Arctic expedition commander — frontier treasury, out-of-territory payment routing |
+| Captain Benton | `.github/agents/captain-benton.agent.md` | Tactical ops — real-time transaction monitoring, anomaly detection, rapid response |
+| Eternal Dragon Kingdom | `.github/agents/eternal-dragon-kingdom.agent.md` | Sovereign dominion — Royal Treasury, Dragon Vaults, cross-kingdom settlement |
+| Frontliners | `.github/agents/frontliners.agent.md` | First-response squad — support triage, bank-side escalations, counterparty playbooks |
+| General Benjii | `.github/agents/general-benjii.agent.md` | Q.U.E.S.T. operator quorum commander — Kore Nation campaign authority |
+| Hachiko | `.github/agents/hachiko.agent.md` | Watchdog — persistent monitoring, service uptime, operational continuity surveillance |
+| HardKore Team | `.github/agents/hardkore-team.agent.md` | Tiger team — major incident bridge, hot-fix response, root-cause analysis |
+| Inspector Gadget | `.github/agents/inspector-gadget.agent.md` | Audit and compliance coordinator — evidence packs, risk signals, inspection workflows |
+| King Kong | `.github/agents/king-kong.agent.md` | Bulk batch processing — large-scale settlement aggregation, high-volume transaction ops |
+| KoreMesh | `.github/agents/koremesh.agent.md` | Mesh networking — service discovery, distributed state sync, inter-corridor routing |
+| Lex | `.github/agents/lex.agent.md` | Legal and compliance intelligence — PCI-DSS, GDPR, banking law, digital forensics |
+| LiVinci Codex | `.github/agents/livinci-codex.agent.md` | AI/ML orchestrator — sovereign model registry (MLflow), Kafka pipelines, GPU fleets |
+| Lord Vader | `.github/agents/lord-vader.agent.md` | Banking ops commander — fiat/crypto transfers, treasury positions, nostro management |
+| MASS | `.github/agents/mass.agent.md` | Multi-Agent Surveillance System — fleet analytics aggregation, intelligence correlation |
+| Quantum Satellite Mesh | `.github/agents/quantum-satellite-mesh.agent.md` | Out-of-band relay — quantum-resistant key exchange, satellite routing, disaster continuity |
+| Sentinel | `.github/agents/sentinel.agent.md` | AI guardian — real-time threat detection, blockchain monitoring, vault security |
+| The Commander | `.github/agents/the-commander.agent.md` | Sovereign Operations Commander — tactical fleet orchestration, mission-critical payments |
+| The Dominatrix | `.github/agents/the-dominatrix.agent.md` | Compliance enforcer — PCI-DSS 4.0, GDPR, Basel III, MiFID II |
+| The Jurist | `.github/agents/the-jurist.agent.md` | Legal authority — transaction legal validation, cross-border frameworks, litigation risk |
+| The Oracle | `.github/agents/the-oracle.agent.md` | Predictive analytics — ML risk forecasting, settlement outcome prediction, routing optimisation |
+| The Scribe | `.github/agents/the-scribe.agent.md` | Keeper of records — immutable audit trails, compliance documentation, evidence packs |
+| The Tart | `.github/agents/the-tart.agent.md` | Sharp data intelligence — real-time payment analytics, operational telemetry insights |
 
 ---
 
