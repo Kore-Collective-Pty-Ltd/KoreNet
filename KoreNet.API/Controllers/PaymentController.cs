@@ -6,7 +6,6 @@ using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {

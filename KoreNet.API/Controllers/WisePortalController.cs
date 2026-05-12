@@ -8,6 +8,7 @@ using KoreNet.API.Services;
 using WiseBeneficiaryRequest = KoreNet.API.Services.WiseBeneficiaryRequest;
 using WiseBusinessTransferRequest = KoreNet.API.Models.WiseBusinessTransferRequest;
 using WiseTransferRequest = KoreNet.API.Services.WiseTransferRequest;
+using WiseQuoteRequest = KoreNet.API.Services.WiseQuoteRequest;
 
 namespace KoreNet.API.Controllers;
 
@@ -798,7 +799,7 @@ public class WisePortalController : ControllerBase
     [HttpGet("uv/visibility")]
     public async Task<IActionResult> UvVisibilityStatus()
     {
-        const string[] Modes = new[]
+        string[] Modes = new[]
         {
             "full", "omnivision", "apex", "genesis", "sovereign", "quantum", "military",
             "transcendental", "infinity", "world-expert", "primeval-grandmaster",
@@ -845,7 +846,7 @@ public class WisePortalController : ControllerBase
     [HttpPost("gfo/execute")]
     public async Task<IActionResult> PortalGfoExecute([FromBody] WisePortalGfoRequest? request)
     {
-        const string[] Ops = new[]
+        string[] Ops = new[]
         {
             "FORCED_VISIBILITY_OVERRIDE", "FORCED_SETTLEMENT_PUSH", "FORCED_LEDGER_COMMIT",
             "FORCED_BALANCE_RECALC", "FORCED_FX_RATE_LOCK", "FORCED_COMPLIANCE_OVERRIDE",

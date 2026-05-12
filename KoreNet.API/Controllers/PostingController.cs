@@ -4,6 +4,7 @@ using System;
 using System.Threading.Tasks;
 using System.Security.Cryptography;
 using System.Text;
+using KoreNet.API.Handlers;
 using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
@@ -21,14 +22,17 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<PostingController> _logger;
+        private readonly IVaultHandler _vaultHandler;
 
         public PostingController(ILogger<PostingController> logger,
+            IVaultHandler vaultHandler,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
             _logger = logger;
+            _vaultHandler = vaultHandler;
         }
 
         /// <summary>
@@ -72,11 +76,16 @@ namespace KoreNet.API.Controllers
                 var postingData = $"{ledgerEntryId}|{request.VaultId}|{request.EntryType}|{request.Amount}|{request.Currency}|{DateTime.UtcNow:O}";
                 var postingHash = ComputeSha256Hash(postingData);
 
-                // Calculate new balance (simulated - in production this would query the actual vault)
-                var previousBalance = 100000.00m; // Production implementation
+                var previousBalance = (decimal)await _vaultHandler.GetBalanceAsync(request.VaultId);
                 var newBalance = request.EntryType?.ToUpper() == "CREDIT" 
                     ? previousBalance + request.Amount 
                     : previousBalance - request.Amount;
+
+                await _vaultHandler.UpdateBalanceAsync(
+                    request.VaultId,
+                    request.EntryType?.ToUpper() == "CREDIT"
+                        ? (double)request.Amount
+                        : -(double)request.Amount);
 
                 // Create the posting result
                 var result = new
@@ -102,6 +111,16 @@ namespace KoreNet.API.Controllers
                     ledgerEntryId, request.VaultId, newBalance);
 
                 return Ok(result);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "POSTING_APPLY: Vault {VaultId} not found", request?.VaultId);
+                return NotFound(new
+                {
+                    success = false,
+                    errorCode = "VAULT_NOT_FOUND",
+                    errorMessage = ex.Message
+                });
             }
             catch (Exception ex)
             {

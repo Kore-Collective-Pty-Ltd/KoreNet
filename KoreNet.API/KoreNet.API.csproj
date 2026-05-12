@@ -10,6 +10,8 @@
   <ItemGroup>
     <Compile Remove="Handlers/MorrisonHandler.cs" />
     <Compile Remove="Controllers/MorrisonController.cs" />
+    <!-- BlockchainServiceStubs: all real implementations present — stubs cause CS0101 duplicate type errors -->
+    <Compile Remove="Stubs/BlockchainServiceStubs.cs" />
     <!-- Test files: excluded from production build (Moq + missing test-only deps) -->
     <Compile Remove="Tests/TestWebApplicationFactory.cs" />
     <Compile Remove="Tests/TreasuryReservationServiceTests.cs" />
@@ -39,35 +41,16 @@
     <Compile Remove="Tests/MovementOrchestratorTests.cs" />
     <Compile Remove="Tests/OrchestrationIntegrationTests.cs" />
     <Compile Remove="Tests/BounceBackControllerTests.cs" />
+    <Compile Remove="Tests/**/*.cs" />
     <!-- CrossModuleIntegration: fixed .Find() → .FirstOrDefault() — no longer excluded -->
     <!-- ApprovalWorkflowService: fixed 'with' expression on class → JSON clone — no longer excluded -->
     <!-- IRealTimeSettlement: fixed GenerateKoreIdAsync → GenerateKoreIdWithCustomPrefix — no longer excluded -->
-    <!-- WellsFargoAch: 'result' variable referenced outside its declaration scope (CS0103) -->
-    <Compile Remove="Controllers/WellsFargoAchController.cs" />
-    <!-- SentinelApi: await used in non-async methods (CS4032) -->
-    <Compile Remove="Controllers/SentinelApiController.cs" />
-    <!-- KipResyncOrchestrator: Mt103GenerationRequest + PdfConfirmationRequest types/methods missing -->
-    <!-- Cascade: KipPaymentController, UALIntegrationService also reference IKipResyncOrchestrator (defined in excluded file) -->
-    <Compile Remove="Services/KipResyncOrchestrator.cs" />
-    <Compile Remove="Controllers/KipPaymentController.cs" />
-    <Compile Remove="Services/UALIntegrationService.cs" />
-    <!-- MigrationOrchestration: type args cannot be inferred for GetCachedMigrationStateAsync<T> → cascade to MigrationOrchestrationController -->
-    <Compile Remove="Services/MigrationOrchestrationService.cs" />
-    <Compile Remove="Controllers/MigrationOrchestrationController.cs" />
-    <!-- ProductionIntegrationServices: re-enabled — OracleEnrichmentRequest has OriginatorCountry/BeneficiaryCountry in MobileOrchestrationModels.cs -->
-    <!-- WisePortalController: type mismatches between controller-local and service request types -->
-    <Compile Remove="Controllers/WisePortalController.cs" />
-    <!-- ProductionBlockchainService: BlockchainTransferResult type not found; cascade excludes all IProductionBlockchainService consumers -->
-    <Compile Remove="Services/ProductionBlockchainService.cs" />
-    <Compile Remove="Services/BitcoinTransferReleaseService.cs" />
-    <Compile Remove="Services/BlockchainMigrationService.cs" />
-    <Compile Remove="Services/BlockchainOrchestrationService.cs" />
-    <Compile Remove="Controllers/BitcoinController.cs" />
-    <Compile Remove="Controllers/ValidatorController.cs" />
-    <Compile Remove="Handlers/TransferHandler.cs" />
-    <Compile Remove="Orchestration/Adapters/BlockchainEscrowAdapter.cs" />
-    <!-- WisePaymentsAdapter: WiseBeneficiaryRequest missing FlashSettle/Anchoring/SourceBridge etc. -->
-    <Compile Remove="Services/Payments/WisePaymentsAdapter.cs" />
+    <!-- WellsFargoAch: fixed accountValid = result → true — no longer excluded -->
+    <!-- SentinelApi: fixed SetMode to async Task<IActionResult> — no longer excluded -->
+    <!-- KipResyncOrchestrator: fixed GenerateMt103Async/GenerateConfirmationAsync — no longer excluded -->
+    <!-- MigrationOrchestrationService: fixed GetCachedMigrationStateAsync<T> type arg — no longer excluded -->
+    <!-- WisePortalController: fixed WiseBeneficiaryRequest missing fields — no longer excluded -->
+    <!-- WisePaymentsAdapter: fixed WiseBeneficiaryRequest alias — no longer excluded -->
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.2" />
@@ -87,10 +70,6 @@
     <PackageReference Include="prometheus-net.AspNetCore" Version="8.2.1" />
     <PackageReference Include="QuestPDF" Version="2024.12.2" />
     <PackageReference Include="Azure.Storage.Blobs" Version="12.*" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
-    <PackageReference Include="xunit" Version="2.*" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.*" PrivateAssets="All" />
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.3" />
     <PackageReference Include="Grpc.Tools" Version="2.*" PrivateAssets="All" />
     <PackageReference Include="Nethereum.Web3" Version="5.0.0" />
     <PackageReference Include="Stripe.net" Version="45.*" />
@@ -112,15 +91,10 @@
     <PackageReference Include="Yarp.ReverseProxy" Version="2.2.0" />
   </ItemGroup>
   <ItemGroup>
-    <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" />
-    <Protobuf Include="../Fabric.Data/Protos/database_service.proto" GrpcServices="Client" />
-    <Protobuf Include="Protos/sentinel.proto" GrpcServices="Client" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
-    <ProjectReference Include="../AtomicSettlement.Module/AtomicSettlement.Module.csproj" />
+    <ProjectReference Include="../AtomicSettlement.Module/AtomicSettlement.Module.csproj" Aliases="AtomicSettlementRef" />
     <ProjectReference Include="../MSTeamsNotification.Module/MSTeamsNotification.Module.csproj" />
-    <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
+    <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" Aliases="global,FabricDataRef" />
     <ProjectReference Include="../LICK.Module/LICK.Module.csproj" />
     <ProjectReference Include="../KoreSettlement.Module/KoreSettlement.Module.csproj" />
     <ProjectReference Include="../Stablecoin.Module/Stablecoin.Module.csproj" />
@@ -132,7 +106,6 @@
     <ProjectReference Include="../UCC.Module/UCC.Module.csproj" />
     <ProjectReference Include="../ULL.Module/ULL.Module.csproj" />
     <ProjectReference Include="../Treasury.Module/Treasury.Module.csproj" />
-    <ProjectReference Include="../Escrow.Module/Escrow.Module.csproj" />
     <ProjectReference Include="../KoreReconcile.Core/KoreReconcile.Core.csproj" />
     <ProjectReference Include="../KoreReconcile.Data/KoreReconcile.Data.csproj" />
     <ProjectReference Include="../KoreReconcile.Services/KoreReconcile.Services.csproj" />

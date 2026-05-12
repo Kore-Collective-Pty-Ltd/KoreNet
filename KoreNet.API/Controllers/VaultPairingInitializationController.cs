@@ -41,6 +41,18 @@ namespace KoreNet.API.Controllers
             _logger = logger;
         }
 
+        private IActionResult ProductionEndpointUnavailable(string operation)
+        {
+            _logger.LogWarning("[PAIR-AND-INIT] Operation {Operation} is not backed by a live production implementation; refusing synthetic success", operation);
+            return StatusCode(503, new
+            {
+                success = false,
+                operation,
+                error = $"Live operation '{operation}' is unavailable in this deployment. Synthetic responses are disabled.",
+                timestamp = DateTime.UtcNow
+            });
+        }
+
         /// <summary>
         /// Pair And Initialize Vault With Bank.
         /// </summary>
@@ -67,9 +79,9 @@ namespace KoreNet.API.Controllers
                 };
 
                 _logger.LogInformation("[PAIR-AND-INIT] Step 1: Retrieving account details via OpenBanking");
-                string accountNumber = request.AccountNumber ?? "PENDING-ASSIGNMENT";
-                string iban = request.IBAN ?? "PENDING-ASSIGNMENT";
-                string sortCode = request.RoutingNumber ?? "200000";
+                string accountNumber = request.AccountNumber ?? string.Empty;
+                string iban = request.IBAN ?? string.Empty;
+                string sortCode = request.RoutingNumber ?? string.Empty;
                 bool openBankingSuccess = false;
 
                 try
@@ -93,19 +105,35 @@ namespace KoreNet.API.Controllers
                     }
                     else
                     {
-                        _logger.LogWarning("[PAIR-AND-INIT] OpenBanking returned pending assignment, using placeholders");
+                        _logger.LogWarning("[PAIR-AND-INIT] OpenBanking returned unresolved account details");
                     }
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogWarning(ex, "[PAIR-AND-INIT] OpenBanking retrieval failed, using placeholders");
+                    _logger.LogWarning(ex, "[PAIR-AND-INIT] OpenBanking retrieval failed");
+                }
+
+                if (!HasAssignedValue(accountNumber) || !HasAssignedValue(iban) || !HasAssignedValue(sortCode))
+                {
+                    result.Success = false;
+                    result.ErrorMessage = "Bank account pairing requires real accountNumber, IBAN, and routingNumber values from the request or a successful OpenBanking lookup.";
+                    result.Steps.Add(new InitializationStep
+                    {
+                        StepName = "OpenBanking Account Retrieval",
+                        Success = false,
+                        Details = "Account details unresolved; pairing aborted",
+                        Timestamp = DateTime.UtcNow
+                    });
+
+                    _logger.LogWarning("[PAIR-AND-INIT] Aborting pairing for vault {VaultId} because real account details were not resolved", request.VaultId);
+                    return StatusCode(503, result);
                 }
 
                 result.Steps.Add(new InitializationStep
                 {
                     StepName = "OpenBanking Account Retrieval",
                     Success = openBankingSuccess,
-                    Details = openBankingSuccess ? $"Retrieved: {accountNumber}" : "Using PENDING-ASSIGNMENT placeholders",
+                    Details = openBankingSuccess ? $"Retrieved: {accountNumber}" : "Using caller-supplied account details",
                     Timestamp = DateTime.UtcNow
                 });
 
@@ -397,10 +425,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("gfo/execute")]
         public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-            _logger.LogInformation("[{Service}] GFO Execute", "VaultPairingInitialization");
-            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "VaultPairingInitialization", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { executed = true, operations = ops.Length, service = "VaultPairingInitialization", timestamp = DateTime.UtcNow });
+            return ProductionEndpointUnavailable("gfo/execute");
         }
 
         /// <summary>
@@ -415,9 +440,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("cross-integration/sync")]
         public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
         {
-            var targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" };
-            await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "VaultPairingInitialization", ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { synced = true, targets, service = "VaultPairingInitialization", timestamp = DateTime.UtcNow });
+            return ProductionEndpointUnavailable("cross-integration/sync");
         }
 
         /// <summary>
@@ -432,10 +455,17 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
         public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
         {
-            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
-            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "VaultPairingInitialization-orchestrator", ct);
-            await _visibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "VaultPairingInitialization", ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "VaultPairingInitialization", timestamp = DateTime.UtcNow });
+            return ProductionEndpointUnavailable("orchestrator/execute");
+        }
+
+        private static bool HasAssignedValue(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return false;
+            }
+
+            return !string.Equals(value, "PENDING-ASSIGNMENT", StringComparison.OrdinalIgnoreCase);
         }
 
     }

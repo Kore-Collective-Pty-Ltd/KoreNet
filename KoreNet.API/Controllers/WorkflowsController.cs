@@ -1,4 +1,6 @@
-﻿using global::Common.Fabric.Services;
+﻿extern alias FabricDataRef;
+
+using global::Common.Fabric.Services;
 using Fabric.Data.Protos;
 using Grpc.Net.Client;
 using KoreNet.API.Handlers;
@@ -18,6 +20,8 @@ using UCC.Module.Models;
 using UCC.Module.Services;
 using UllReq = KoreNet.API.Models.ULLBroadcastRequest;
 using global::Common.Fabric.Audit;
+using FabricDataClient = FabricDataRef::Fabric.Data.Protos.FabricData.FabricDataClient;
+using FabricDataProtos = FabricDataRef::Fabric.Data.Protos;
 
 namespace KoreNet.API.Controllers
 {
@@ -159,8 +163,8 @@ namespace KoreNet.API.Controllers
             try
             {
                 using var channel = CreateFabricChannel();
-                var client = new FabricData.FabricDataClient(channel);
-                var seq = await client.NextSeqAsync(new NextSeqRequest { SequenceName = "release_ops" }, cancellationToken: ct);
+                var client = new FabricDataClient(channel);
+                var seq = await client.NextSeqAsync(new FabricDataProtos.NextSeqRequest { SequenceName = "release_ops" }, cancellationToken: ct);
                 opId = $"REL-{seq.NextValue}";
             }
             catch
@@ -203,8 +207,8 @@ namespace KoreNet.API.Controllers
             try
             {
                 using var channel = CreateFabricChannel();
-                var client = new FabricData.FabricDataClient(channel);
-                var seq = await client.NextSeqAsync(new NextSeqRequest { SequenceName = "global_release_ops" }, cancellationToken: ct);
+                var client = new FabricDataClient(channel);
+                var seq = await client.NextSeqAsync(new FabricDataProtos.NextSeqRequest { SequenceName = "global_release_ops" }, cancellationToken: ct);
                 opId = $"GREL-{seq.NextValue}";
             }
             catch

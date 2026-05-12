@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Mvc;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Models;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
