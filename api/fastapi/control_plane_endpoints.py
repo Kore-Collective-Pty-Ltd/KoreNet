@@ -391,7 +391,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     {
         "name": "koreaudit",
         "svc": "koreaudit",
-        "port": 80,
+        "port": 8082,
         "grpc_port": None,
         "domain": OrchestratorDomain.AUDIT,
         "description": "KoreAudit — immutable sovereign audit trail service",
@@ -430,7 +430,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     {
         "name": "korequantum",
         "svc": "korequantum",
-        "port": 80,
+        "port": 8080,
         "grpc_port": 50051,
         "domain": OrchestratorDomain.QUANTUM,
         "description": "KoreQuantum — post-quantum cryptography and key rotation service",
@@ -477,7 +477,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     },
     {
         "name": "korechain-validator",
-        "svc": "korechain-validator",
+        "svc": "korechain-validators",
         "port": 80,
         "grpc_port": 50051,
         "domain": OrchestratorDomain.BLOCKCHAIN,
@@ -572,7 +572,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     {
         "name": "koreiso20022",
         "svc": "koreiso20022",
-        "port": 80,
+        "port": 8080,
         "grpc_port": None,
         "domain": OrchestratorDomain.ISO20022,
         "description": "KoreISO20022 — ISO 20022 message translation and validation gateway",
