@@ -6,6 +6,8 @@ Provides exchange rates, fee calculations, and external data lookups.
 
 import logging
 import os
+import threading
+import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -30,25 +32,126 @@ _FALLBACK_RATES: Dict[str, float] = {
 }
 
 _USE_LIVE_RATES = os.environ.get("KORENET_USE_LIVE_RATES", "false").strip().lower() == "true"
-_LIVE_RATE_API_URL = os.environ.get("KORENET_EXCHANGE_RATE_API_URL", "").strip()
+# Default to open.er-api.com (free, no key) when live rates are enabled
+_LIVE_RATE_API_URL = os.environ.get(
+    "KORENET_EXCHANGE_RATE_API_URL",
+    "https://open.er-api.com/v6/latest/USD" if _USE_LIVE_RATES else "",
+).strip()
+_CRYPTO_RATE_API_URL = os.environ.get(
+    "KORENET_CRYPTO_RATE_API_URL",
+    "https://api.coingecko.com/api/v3/simple/price"
+    "?ids=bitcoin,ethereum,tether,usd-coin&vs_currencies=usd",
+).strip()
+_RATE_REFRESH_INTERVAL_S = int(os.environ.get("KORENET_RATE_REFRESH_INTERVAL_S", "300"))
 
-# Fail-gate: if live rates are mandatory but no API URL is configured, refuse to start.
-if _USE_LIVE_RATES and not _LIVE_RATE_API_URL:
-    raise RuntimeError(
-        "[RATE_FEED_MISCONFIGURED] KORENET_USE_LIVE_RATES=true but "
-        "KORENET_EXCHANGE_RATE_API_URL is not set. "
-        "Either configure the live feed URL or set KORENET_USE_LIVE_RATES=false "
-        "to allow fallback rates."
+_rate_lock = threading.Lock()
+_BASE_RATES: Dict[str, float] = dict(_FALLBACK_RATES)
+
+
+def _fetch_fiat_rates(url: str) -> Optional[Dict[str, float]]:
+    """Fetch fiat rates from an open.er-api.com-compatible endpoint (USD base)."""
+    import requests as _req
+    try:
+        resp = _req.get(url, timeout=10)
+        resp.raise_for_status()
+        data = resp.json()
+        raw: Dict[str, float] = data.get("rates", {})
+        if not raw:
+            logger.warning("[RATE_FEED] No 'rates' key in fiat response from %s", url)
+            return None
+        result: Dict[str, float] = {}
+        for ccy, r in raw.items():
+            if r and float(r) > 0:
+                result[f"USD/{ccy}"] = float(r)
+                result[f"{ccy}/USD"] = 1.0 / float(r)
+        # Key cross-rates (EUR, GBP, ZAR)
+        for a in ["EUR", "GBP", "ZAR"]:
+            for b in ["EUR", "GBP", "ZAR"]:
+                if a != b and a in raw and b in raw and float(raw[a]) > 0:
+                    result[f"{a}/{b}"] = float(raw[b]) / float(raw[a])
+        return result
+    except Exception as exc:
+        logger.warning("[RATE_FEED] Fiat rate fetch failed from %s: %s", url, exc)
+        return None
+
+
+def _fetch_crypto_rates(url: str) -> Optional[Dict[str, float]]:
+    """Fetch crypto/USD rates from a CoinGecko-compatible endpoint."""
+    import requests as _req
+    _COIN_MAP = {
+        "bitcoin": "BTC",
+        "ethereum": "ETH",
+        "tether": "USDT",
+        "usd-coin": "USDC",
+    }
+    try:
+        resp = _req.get(url, timeout=10)
+        resp.raise_for_status()
+        data = resp.json()
+        result: Dict[str, float] = {}
+        for coin_id, symbol in _COIN_MAP.items():
+            price = data.get(coin_id, {}).get("usd")
+            if price and float(price) > 0:
+                result[f"{symbol}/USD"] = float(price)
+                result[f"USD/{symbol}"] = 1.0 / float(price)
+        return result
+    except Exception as exc:
+        logger.warning("[RATE_FEED] Crypto rate fetch failed from %s: %s", url, exc)
+        return None
+
+
+def _refresh_rates() -> None:
+    """Fetch live rates from all configured sources and update _BASE_RATES in-place."""
+    updated: Dict[str, float] = dict(_FALLBACK_RATES)
+
+    if _LIVE_RATE_API_URL:
+        fiat = _fetch_fiat_rates(_LIVE_RATE_API_URL)
+        if fiat:
+            updated.update(fiat)
+            logger.info("[RATE_FEED] Fiat rates refreshed — %d pairs from %s", len(fiat), _LIVE_RATE_API_URL)
+        else:
+            logger.warning("[RATE_FEED] Fiat fetch failed — retaining fallback fiat rates")
+
+    if _CRYPTO_RATE_API_URL:
+        crypto = _fetch_crypto_rates(_CRYPTO_RATE_API_URL)
+        if crypto:
+            updated.update(crypto)
+            logger.info("[RATE_FEED] Crypto rates refreshed — %d pairs", len(crypto))
+
+    with _rate_lock:
+        _BASE_RATES.clear()
+        _BASE_RATES.update(updated)
+
+
+def _start_rate_refresh_thread() -> None:
+    """Start a daemon thread that refreshes rates every KORENET_RATE_REFRESH_INTERVAL_S."""
+    def _loop() -> None:
+        while True:
+            time.sleep(_RATE_REFRESH_INTERVAL_S)
+            try:
+                _refresh_rates()
+            except Exception as exc:
+                logger.error("[RATE_FEED] Background refresh error: %s", exc)
+
+    t = threading.Thread(target=_loop, daemon=True, name="kore-oracle-rate-refresh")
+    t.start()
+    logger.info(
+        "[RATE_FEED] Live rate refresh thread started — interval=%ds url=%s",
+        _RATE_REFRESH_INTERVAL_S,
+        _LIVE_RATE_API_URL,
     )
 
-if not _USE_LIVE_RATES:
+
+# ─── Rate initialisation ──────────────────────────────────────────────────────
+if _USE_LIVE_RATES:
+    logger.info("[RATE_FEED] Live rates enabled — initial fetch from %s", _LIVE_RATE_API_URL)
+    _refresh_rates()  # synchronous fetch on startup
+    _start_rate_refresh_thread()
+else:
     logger.info(
         "[RATE_FEED_FALLBACK] Using hardcoded fallback exchange rates. "
-        "Set KORENET_USE_LIVE_RATES=true and KORENET_EXCHANGE_RATE_API_URL "
-        "to enable live rate feeds in production."
+        "Set KORENET_USE_LIVE_RATES=true to enable live rate feeds in production."
     )
-
-_BASE_RATES: Dict[str, float] = _FALLBACK_RATES
 
 
 class KoreOracle:
