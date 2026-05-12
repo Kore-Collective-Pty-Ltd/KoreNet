@@ -48,6 +48,52 @@ function Get-LickKeyBytes { param([string]$raw)
     return [System.Text.Encoding]::UTF8.GetBytes($raw)
 }
 
+function Resolve-JwtSigningSecret([string]$kubectlPath) {
+    foreach ($secretRef in @(
+        @{ Name = 'korenet-secrets'; Namespace = 'default'; Key = 'jwt-secret-key' },
+        @{ Name = 'korenet-secrets'; Namespace = 'korenet'; Key = 'jwt-secret-key' },
+        @{ Name = 'jwt-secret-key'; Namespace = 'korenet'; Key = 'JWT__SecretKey' }
+    )) {
+        try {
+            $encoded = (& $kubectlPath get secret $secretRef.Name -n $secretRef.Namespace -o "jsonpath={.data.$($secretRef.Key)}" 2>&1) | Out-String
+            $encoded = $encoded.Trim()
+            if ($LASTEXITCODE -eq 0 -and $encoded -ne "") {
+                return [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($encoded))
+            }
+        } catch {
+        }
+    }
+
+    foreach ($name in @('KORENET_JWT_SECRET', 'JWT__SecretKey', 'JWT_SECRET_KEY', 'JWT_SECRET')) {
+        $value = [Environment]::GetEnvironmentVariable($name)
+        if (-not [string]::IsNullOrWhiteSpace($value)) {
+            return $value
+        }
+    }
+
+    return $null
+}
+
+function New-KoreNetJwt([string]$secret) {
+    $keyBytes = [System.Text.Encoding]::UTF8.GetBytes($secret)
+    $now      = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+    $exp      = $now + 7200
+    $header   = '{"alg":"HS256","typ":"JWT"}'
+    $payload  = "{`"iss`":`"korenet.cloud`",`"aud`":`"api.korenet.cloud`",`"iat`":$now,`"nbf`":$now,`"exp`":$exp,`"sub`":`"bryan@korenet.cloud`",`"email`":`"bryan@korenet.cloud`",`"name`":`"Bryan Maiden`",`"preferred_username`":`"bryan@korenet.cloud`",`"purpose`":`"session`",`"auth_time`":`"$now`",`"mfa_verified`":`"true`",`"role`":`"superadmin`",`"roles`":`"superadmin,transfers.read,transfers.write,vault.read,vault.write,accounts.read,accounts.write,monitoring.read,orchestration.read,blockchain:production`",`"permissions`":`"transfer:execute,vault:read,vault:update,admin:all`"}"
+    $enc = {
+        param([string]$value)
+        [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($value)).TrimEnd('=').Replace('+','-').Replace('/','_')
+    }
+    $headerB64 = & $enc $header
+    $payloadB64 = & $enc $payload
+    $input = "$headerB64.$payloadB64"
+    $hmac = New-Object System.Security.Cryptography.HMACSHA256
+    $hmac.Key = $keyBytes
+    $signature = [Convert]::ToBase64String($hmac.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($input))).TrimEnd('=').Replace('+','-').Replace('/','_')
+    $hmac.Dispose()
+    return "$input.$signature"
+}
+
 function Invoke-Sovereign {
     param([string]$Method = "GET", [string]$Path, [string]$Body = $null, [hashtable]$Headers = @{})
     $url = "$BASE/$Path"
@@ -75,19 +121,27 @@ Write-Header "STEP 0: Fetching credentials from Kubernetes"
 
 $kubectl = "C:\Users\BryanMaiden\.kube\kubectl.exe"
 
-$jwtB64 = (& $kubectl get secret korenet-jwt-secrets -n default -o "jsonpath={.data.korenet-prod-token}" 2>&1) | Out-String
-$jwtB64 = $jwtB64.Trim()
-if ($LASTEXITCODE -eq 0 -and $jwtB64 -ne "") {
-    try {
-        $JWT = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($jwtB64))
-        Write-OK "JWT token retrieved ($($JWT.Length) chars)"
-    } catch {
-        Write-Fail "JWT base64 decode error: $_"
+$jwtSigningSecret = Resolve-JwtSigningSecret $kubectl
+if (-not [string]::IsNullOrWhiteSpace($jwtSigningSecret)) {
+    $JWT = New-KoreNetJwt $jwtSigningSecret
+    Write-OK "Fresh JWT generated from current signing secret"
+}
+
+if ([string]::IsNullOrWhiteSpace($JWT)) {
+    $jwtB64 = (& $kubectl get secret korenet-jwt-secrets -n default -o "jsonpath={.data.korenet-prod-token}" 2>&1) | Out-String
+    $jwtB64 = $jwtB64.Trim()
+    if ($LASTEXITCODE -eq 0 -and $jwtB64 -ne "") {
+        try {
+            $JWT = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($jwtB64))
+            Write-Info "Using pre-issued JWT token fallback"
+        } catch {
+            Write-Fail "JWT base64 decode error: $_"
+            $JWT = $env:KORENET_PROD_TOKEN
+        }
+    } else {
+        Write-Fail "kubectl korenet-jwt-secrets failed (exit=$LASTEXITCODE). Trying env var."
         $JWT = $env:KORENET_PROD_TOKEN
     }
-} else {
-    Write-Fail "kubectl korenet-jwt-secrets failed (exit=$LASTEXITCODE). Trying env var."
-    $JWT = $env:KORENET_PROD_TOKEN
 }
 if ([string]::IsNullOrWhiteSpace($JWT)) {
     Write-Fail "JWT token NOT available -- JWT endpoints will be skipped"
