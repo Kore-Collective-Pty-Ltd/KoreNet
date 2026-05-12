@@ -8032,7 +8032,7 @@ def get_cards():
             rows = await conn.fetch(
                 f"""SELECT c.*, b.name AS beneficiary_name, b.beneficiary_id AS beneficiary_ref
                     FROM crm_cards c
-                    LEFT JOIN crm_beneficiaries b ON b.id=c.beneficiary_id
+                    LEFT JOIN crm_beneficiaries b ON b.id::text=c.beneficiary_id
                     WHERE {where}
                     ORDER BY c.created_at DESC LIMIT ${i}""",
                 *params, limit

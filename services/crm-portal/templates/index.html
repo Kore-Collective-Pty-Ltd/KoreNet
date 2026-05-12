@@ -4072,6 +4072,25 @@ async function renderCards() {
     </table></div>
   </div>`;
 }
+const _cardBenCache = {};
+async function _cardLoadBenDL(q) {
+  if (!q || q.length < 2) return;
+  try {
+    const r = await api(`/lookup/beneficiaries?q=${encodeURIComponent(q)}&limit=20`);
+    const dl = document.getElementById('dl-ben-card');
+    if (!dl) return;
+    dl.innerHTML = (r.results || []).map(item => {
+      _cardBenCache[item.name] = item.id;
+      return `<option value="${esc(item.name || '')}"/>`;
+    }).join('');
+  } catch (_) {}
+}
+function _cardResolveBen() {
+  const name = v('f-cben');
+  const uuid = _cardBenCache[name];
+  const hidden = document.getElementById('f-cben-id');
+  if (hidden && uuid) hidden.value = uuid;
+}
 function newCard() {
   openModal('New Card', `
   <div class="form-grid">
@@ -4082,7 +4101,7 @@ function newCard() {
       <select id="f-cnet"><option value="VISA">Visa</option><option value="MASTERCARD">Mastercard</option><option value="AMEX">Amex</option><option value="UNIONPAY">UnionPay</option><option value="KORENET">KoreNet</option></select>
     </div>
     <div class="form-group"><label>Holder Name</label><input id="f-cholder" placeholder="John Smith"/></div>
-    <div class="form-group"><label>Beneficiary</label><input id="f-cben" list="dl-ben-card" placeholder="Type name to search…" oninput="loadDL('dl-ben-card','/lookup/beneficiaries',this.value,'name')"/><datalist id="dl-ben-card"></datalist></div>
+    <div class="form-group"><label>Beneficiary</label><input id="f-cben" list="dl-ben-card" placeholder="Type name to search…" oninput="_cardLoadBenDL(this.value)" onchange="_cardResolveBen()"/><input type="hidden" id="f-cben-id"/><datalist id="dl-ben-card"></datalist></div>
     <div class="form-group"><label>Account ID</label><input id="f-cacct" placeholder="account uuid"/></div>
     <div class="form-group"><label>Currency</label><input id="f-ccur" placeholder="USD" maxlength="3"/></div>
     <div class="form-group"><label>Credit Limit</label><input id="f-climit" type="number" step="0.01" placeholder="5000.00"/></div>
@@ -4091,7 +4110,7 @@ function newCard() {
   </div>`, async () => {
     await api('/cards', {method:'POST', body:JSON.stringify({
       card_type:v('f-ctype'), network:v('f-cnet'), holder_name:v('f-cholder'),
-      beneficiary_id:v('f-cben')||null, account_id:v('f-cacct')||null,
+      beneficiary_id:v('f-cben-id')||null, account_id:v('f-cacct')||null,
       currency:v('f-ccur')||'USD', credit_limit:parseFloat(v('f-climit'))||0,
       expiry_month:parseInt(v('f-cemm'))||null, expiry_year:parseInt(v('f-ceyy'))||null
     })});
