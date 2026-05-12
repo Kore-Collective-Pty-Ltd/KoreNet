@@ -15,7 +15,6 @@ using global::Common.Fabric.Services;
 using KoreNet.API.Handlers;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {

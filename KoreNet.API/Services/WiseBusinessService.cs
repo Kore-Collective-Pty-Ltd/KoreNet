@@ -459,9 +459,16 @@ namespace KoreNet.API.Services
         public string SortCode { get; set; } = string.Empty;
         public string AccountNumber { get; set; } = string.Empty;
         public string SwiftBic { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string BankAddress { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string Reference { get; set; } = string.Empty;
+        public bool FlashSettle { get; set; }
+        public bool Anchoring { get; set; }
+        public string SourceBridge { get; set; } = "vale";
+        public string PayoutRoute { get; set; } = "boc->wise-gbp";
+        public bool ApprovedExecution { get; set; }
     }
 
     // PRODUCTION: WiseBusinessServiceStub removed - all Wise operations must use real WiseBusinessService

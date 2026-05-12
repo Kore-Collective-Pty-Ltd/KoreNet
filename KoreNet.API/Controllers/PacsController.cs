@@ -5,7 +5,6 @@ using KoreNet.API.Services.Routing;
 using System.ComponentModel.DataAnnotations;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {

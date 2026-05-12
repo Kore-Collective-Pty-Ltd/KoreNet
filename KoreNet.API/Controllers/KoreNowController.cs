@@ -4,7 +4,6 @@ using KoreNet.API.Models;
 using KoreNet.API.Services;
 using global::Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {

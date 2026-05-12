@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Services;
 using System;
 using System.Threading.Tasks;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -255,7 +254,7 @@ namespace KoreNet.API.Controllers
     /// <response code="400">Bad Request</response>
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
-    [HttpGet("metrics")]
+    [HttpGet("ops-metrics")]
     public IActionResult Metrics() => Ok(new { service = "SwiftCompliance", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
 
 

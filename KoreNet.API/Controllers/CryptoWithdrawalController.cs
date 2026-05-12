@@ -6,7 +6,6 @@ using KoreNet.API.Models;
 using KoreNet.API.Services;
 using global::Common.Fabric.Services;
 using Microsoft.AspNetCore.Authorization;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {

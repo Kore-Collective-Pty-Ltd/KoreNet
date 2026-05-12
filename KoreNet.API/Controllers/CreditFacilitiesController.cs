@@ -12,7 +12,6 @@ using System.Threading.Tasks;
 using System.Linq;
 using System.Text.Json;
 using Microsoft.Extensions.Caching.Distributed;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {

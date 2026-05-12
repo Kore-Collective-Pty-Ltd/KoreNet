@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Threading;
 using KoreNet.API.Models;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -39,6 +38,18 @@ namespace KoreNet.API.Controllers
             _ual = ual;
             _auditTrail = auditTrail;
             _logger = logger;
+        }
+
+        private IActionResult ProductionEndpointUnavailable(string operation)
+        {
+            _logger.LogWarning("Operation {Operation} is not backed by a live production implementation; refusing synthetic success", operation);
+            return StatusCode(503, new
+            {
+                success = false,
+                operation,
+                error = $"Live operation '{operation}' is unavailable in this deployment. Synthetic responses are disabled.",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         #region Core Operations
@@ -693,10 +704,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("gfo/execute")]
         public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-            _logger.LogInformation("[{Service}] GFO Execute", "UniversalAbstractionLayer");
-            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "UniversalAbstractionLayer", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
-            return Ok(new { executed = true, operations = ops.Length, service = "UniversalAbstractionLayer", timestamp = DateTime.UtcNow });
+            return ProductionEndpointUnavailable("gfo/execute");
         }
 
         /// <summary>
@@ -711,7 +719,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
-        return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "UniversalAbstractionLayer", timestamp = DateTime.UtcNow });
+        return ProductionEndpointUnavailable("cross-integration/sync");
         }
 
         /// <summary>
@@ -726,7 +734,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
-        return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "UniversalAbstractionLayer", timestamp = DateTime.UtcNow });
+        return ProductionEndpointUnavailable("orchestrator/execute");
         }
 
     

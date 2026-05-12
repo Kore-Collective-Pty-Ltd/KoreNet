@@ -8,7 +8,6 @@ using global::Common.Fabric.Services;
 using global::Common.Fabric.Audit;
 using System.Security.Cryptography;
 using KoreNet.API.Models;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {

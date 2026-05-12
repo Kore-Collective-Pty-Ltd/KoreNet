@@ -4,7 +4,6 @@ using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using KoreNet.API.Services;
 using System.Text.Json;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers;
 
