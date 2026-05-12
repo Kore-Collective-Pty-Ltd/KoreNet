@@ -181,6 +181,8 @@ textarea{resize:vertical;min-height:70px}
 .btn-icon.btn-danger{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.25);color:#f87171}
 .btn-icon.btn-danger:hover{background:rgba(239,68,68,.2)}
 .btn-icon.btn-info{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.25);color:#60a5fa}
+.btn-icon.btn-purple{background:rgba(139,92,246,.12);border-color:rgba(139,92,246,.3);color:#a78bfa}
+.btn-icon.btn-purple:hover{background:rgba(139,92,246,.22);border-color:#a78bfa}
 .btn-icon.btn-info:hover{background:rgba(59,130,246,.2)}
 .btn-icon.btn-green{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.25);color:#34d399}
 .btn-icon.btn-green:hover{background:rgba(16,185,129,.2)}
@@ -262,6 +264,19 @@ textarea{resize:vertical;min-height:70px}
 /* ── Export button ── */
 .export-btn{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:#34d399;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;display:flex;align-items:center;gap:5px;transition:background .15s}
 .export-btn:hover{background:rgba(16,185,129,.2)}
+/* ── Group header rows ── */
+.group-header-row td{background:var(--card2);color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:5px 12px;border-bottom:1px solid var(--border)}
+/* ── Black screen btn ── */
+.btn-black{background:rgba(0,0,0,.6);border:1px solid #333;color:#0f0;padding:5px 10px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;display:flex;align-items:center;gap:5px;font-family:monospace;transition:all .15s}
+.btn-black:hover{background:rgba(0,255,0,.08);border-color:#0f0}
+/* ── Enhanced filter bar ── */
+.filter-bar-advanced{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center;padding:10px 14px;background:var(--card2);border:1px solid var(--border);border-radius:8px}
+.filter-bar-advanced input{flex:1;min-width:180px}
+.filter-bar-advanced select{min-width:130px}
+.filter-bar-actions{display:flex;gap:6px;margin-left:auto;align-items:center}
+/* ── Dashboard search ── */
+.dash-search-bar{display:flex;gap:8px;margin-bottom:16px;align-items:center}
+.dash-search-bar input{flex:1;max-width:340px}
 </style>
 </head>
 <body>
@@ -313,6 +328,7 @@ textarea{resize:vertical;min-height:70px}
     <div class="nav-item" data-page="liquidity"><i class="fa-solid fa-droplet"></i>Liquidity</div>
     <div class="nav-item" data-page="nostros"><i class="fa-solid fa-arrow-right-to-bracket"></i>Nostros</div>
     <div class="nav-item" data-page="vostros"><i class="fa-solid fa-arrow-right-from-bracket"></i>Vostros</div>
+    <div class="nav-item" data-page="payroll"><i class="fa-solid fa-money-check-dollar"></i>Payroll</div>
 
     <div class="nav-section">Microsoft 365</div>
     <div class="nav-item" data-page="users"><i class="fa-solid fa-user-tie"></i>Users</div>
@@ -387,6 +403,30 @@ function openNew() {
   else toast('No new form for this section', 'info');
 }
 
+// ═══════════════════════ UI CONFIG ═══════════════════════
+let _uiConfig = {};
+(async () => {
+  try { _uiConfig = await fetch('/api/ui-config').then(r=>r.json()); } catch(e) {}
+})();
+function ncdPortalUrl() { return (_uiConfig.ncd_portal_public_url || '').replace(/\/$/, '') || window.location.origin.replace(':8081',':8080').replace('crm-portal','ncd-portal'); }
+
+function openNcdPortal(ncdId) {
+  const base = ncdPortalUrl();
+  if (ncdId) {
+    window.open(base + '/#registry', '_blank');
+  } else {
+    window.open(base, '_blank');
+  }
+}
+
+async function generateNcdPack(contextType, contextId, contextLabel) {
+  const base = ncdPortalUrl();
+  // Open NCD portal generate tab pre-populated via query string hint
+  const hint = encodeURIComponent(contextLabel || contextId || '');
+  window.open(`${base}/#generate?hint=${hint}`, '_blank');
+  toast('NCD portal opened — complete instrument details to generate pack', 'info');
+}
+
 // ═══════════════════════ FETCH HELPERS ═══════════════════════
 async function api(path, opts={}, timeoutMs=30000) {
   const ctrl = new AbortController();
@@ -430,15 +470,20 @@ function toast(msg, type='info') {
 }
 
 // ═══════════════════════ MODAL ═══════════════════════
-function openModal(title, bodyHtml, saveFn) {
+function openModal(title, bodyHtml, saveFn, opts) {
+  opts = opts || {};
   document.getElementById('modal-title').textContent = title;
   document.getElementById('modal-body').innerHTML = bodyHtml;
   modalSaveFn = saveFn;
+  const saveBtn = document.getElementById('modal-save');
+  if (saveBtn) saveBtn.style.display = opts.hideConfirm ? 'none' : '';
   document.getElementById('modal-overlay').classList.add('open');
 }
 function closeModal() {
   document.getElementById('modal-overlay').classList.remove('open');
   modalSaveFn = null;
+  const saveBtn = document.getElementById('modal-save');
+  if (saveBtn) saveBtn.style.display = '';
 }
 async function saveModal() {
   if (modalSaveFn) {
@@ -483,6 +528,7 @@ async function renderPage(page) {
       case 'liquidity': await renderLiquidity(); break;
       case 'nostros': await renderNostros(); break;
       case 'vostros': await renderVostros(); break;
+      case 'payroll': await renderPayroll(); break;
       case 'users': await renderUsers(); break;
       case 'm365': await renderM365(); break;
       case 'audit': await renderAudit(); break;
@@ -509,13 +555,25 @@ async function renderDashboard() {
   vostros.forEach(vv => { vostroByCcy[vv.currency] = (vostroByCcy[vv.currency]||0) + (parseFloat(vv.balance)||0); });
   const allCcys = [...new Set([...Object.keys(nostroByCcy),...Object.keys(vostroByCcy)])].filter(Boolean).sort();
   /* vault sovereign stats */
-  const fiatVaults      = vaults.filter(v => v.vault_type==='VAULT_FIAT');
-  const cryptoVaults    = vaults.filter(v => v.vault_type==='VAULT_CRYPTO');
+  const _isCrypto = v => v.vault_type==='VAULT_CRYPTO'||v.vault_type==='CRYPTO';
+  const _isFiat   = v => v.vault_type==='VAULT_FIAT' ||v.vault_type==='FIAT' || (!_isCrypto(v));
+  const fiatVaults      = vaults.filter(v => _isFiat(v) && !_isCrypto(v));
+  const cryptoVaults    = vaults.filter(v => _isCrypto(v));
   const pairedVaults    = vaults.filter(v => v.paired_vault_id);
   const tokenisedVaults = vaults.filter(v => v.is_tokenised);
   const totalVaultBal   = vaults.reduce((a,v) => a + (parseFloat(v.balance)||0), 0);
   const c = document.getElementById('content');
   c.innerHTML = `
+  <div class="filter-bar-advanced" style="margin-bottom:14px">
+    <input type="text" placeholder="&#128269; Quick search — type to navigate to any section…" oninput="dashSearch(this.value)" style="flex:1;max-width:380px"/>
+    <div class="filter-bar-actions" style="margin-left:0;gap:6px;flex-wrap:wrap">
+      <button class="export-btn" onclick="exportCSV('instruments')"><i class="fa-solid fa-file-csv"></i> Instruments CSV</button>
+      <button class="export-btn" onclick="exportCSV('payments')"><i class="fa-solid fa-file-csv"></i> Payments CSV</button>
+      <button class="export-btn" onclick="exportCSV('beneficiaries')"><i class="fa-solid fa-file-csv"></i> Beneficiaries CSV</button>
+      <button class="btn-black" onclick="navTo('instruments');setTimeout(()=>document.querySelector('.filter-bar-advanced input')?.focus(),400)"><i class="fa-solid fa-terminal"></i> Black Screens</button>
+    </div>
+  </div>
+  <div id="dash-search-results" style="display:none;margin-bottom:14px"></div>
   <div class="kpi-grid">
     ${kpi('Contacts', d.contacts??0, 'fa-address-book', 'text-accent')}
     ${kpi('Beneficiaries', d.beneficiaries??0, 'fa-users', 'badge-blue')}
@@ -527,8 +585,8 @@ async function renderDashboard() {
     ${kpi('Payments', d.payments??0, 'fa-money-bill-transfer', 'badge-yellow')}
     ${kpi('Crypto Txns', d.crypto_txns??0, 'fa-bitcoin-sign', 'badge-purple')}
     ${kpi('ESSL Records', d.essl_records??0, 'fa-shield-halved', 'badge-blue')}
-    ${kpi('Nostro Accts', nostros.length, 'fa-arrow-right-to-bracket', 'badge-green')}
-    ${kpi('Vostro Accts', vostros.length, 'fa-arrow-right-from-bracket', 'badge-blue')}
+    ${kpi('Nostro Accts', d.nostro_accounts??nostros.length, 'fa-arrow-right-to-bracket', 'badge-green')}
+    ${kpi('Vostro Accts', d.vostro_accounts??vostros.length, 'fa-arrow-right-from-bracket', 'badge-blue')}
     ${kpi('Liquidity Pos.', d.liquidity_positions??0, 'fa-droplet', 'badge-yellow')}
     ${kpi('Pipeline Deals', d.pipeline_deals??0, 'fa-filter', 'badge-purple')}
     ${kpi('Revenue Records', d.revenue_records??0, 'fa-chart-line', 'badge-green')}
@@ -563,9 +621,10 @@ async function renderDashboard() {
         <table>
           <thead><tr><th>Vault</th><th>CCY</th><th>Balance</th></tr></thead>
           <tbody>
-            ${vaults.length ? vaults.slice(0,5).map(v =>
-              '<tr><td style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span class="badge '+(v.vault_type==='VAULT_CRYPTO'?'badge-yellow':'badge-blue')+'" style="font-size:9px;margin-right:4px">'+(v.vault_type==='VAULT_CRYPTO'?'C':'F')+'</span>'+esc(v.name||'')+'</td><td>'+v.currency+'</td><td><strong>'+fmtNum(v.balance)+'</strong></td></tr>'
-            ).join('') : '<tr><td colspan="3" class="text-muted" style="text-align:center;padding:16px">No vaults</td></tr>'}
+            ${vaults.length ? vaults.slice(0,5).map(v => {
+              const vc = v.vault_type==='VAULT_CRYPTO'||v.vault_type==='CRYPTO';
+              return '<tr><td style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span class="badge '+(vc?'badge-yellow':'badge-blue')+'" style="font-size:9px;margin-right:4px">'+(vc?'C':'F')+'</span>'+esc(v.name||'')+'</td><td>'+v.currency+'</td><td><strong>'+fmtNum(v.balance)+'</strong></td></tr>';
+            }).join('') : '<tr><td colspan="3" class="text-muted" style="text-align:center;padding:16px">No vaults</td></tr>'}
           </tbody>
         </table>
         <div style="padding:6px 12px;font-size:10px;color:var(--muted);border-top:1px solid var(--border);display:flex;gap:10px">
@@ -646,17 +705,58 @@ function navTo(page) {
   });
 }
 
+function dashSearch(q) {
+  const box = document.getElementById('dash-search-results');
+  if(!box) return;
+  if(!q || q.length < 2) { box.style.display='none'; box.innerHTML=''; return; }
+  const pages = [
+    {page:'contacts',label:'Contacts',icon:'fa-address-book'},
+    {page:'beneficiaries',label:'Beneficiaries',icon:'fa-users'},
+    {page:'accounts',label:'Accounts',icon:'fa-wallet'},
+    {page:'banks',label:'Banks',icon:'fa-building-columns'},
+    {page:'instruments',label:'Instruments',icon:'fa-file-invoice-dollar'},
+    {page:'vaults',label:'Vaults',icon:'fa-vault'},
+    {page:'wallets',label:'Wallets',icon:'fa-wallet'},
+    {page:'payments',label:'Payments',icon:'fa-money-bill-transfer'},
+    {page:'crypto',label:'Crypto',icon:'fa-bitcoin-sign'},
+    {page:'pipeline',label:'Pipeline',icon:'fa-filter'},
+    {page:'revenue',label:'Revenue',icon:'fa-chart-line'},
+    {page:'essl',label:'ESSL',icon:'fa-shield-halved'},
+    {page:'nostros',label:'Nostros',icon:'fa-arrow-right-to-bracket'},
+    {page:'vostros',label:'Vostros',icon:'fa-arrow-right-from-bracket'},
+    {page:'users',label:'Users',icon:'fa-user-tie'},
+    {page:'audit',label:'Quantum Audit',icon:'fa-cubes-stacked'},
+    {page:'orchestration',label:'KoreNet Sync',icon:'fa-sitemap'},
+  ].filter(p => p.label.toLowerCase().includes(q.toLowerCase()) || p.page.includes(q.toLowerCase()));
+  if(!pages.length) { box.style.display='none'; return; }
+  box.style.display='block';
+  box.innerHTML = `<div class="card" style="padding:10px 14px"><div style="font-size:11px;color:var(--muted);margin-bottom:8px">Navigate to:</div><div style="display:flex;flex-wrap:wrap;gap:6px">${pages.map(p=>`<button class="topbar-btn" onclick="navTo('${p.page}')"><i class="fa-solid ${p.icon}"></i>${p.label}</button>`).join('')}</div></div>`;
+}
+
 // ═══════════════════════ CONTACTS ═══════════════════════
 async function renderContacts() {
-  const data = await api('/contacts?limit=200');
+  const data = await api('/contacts?limit=500');
   const rows = data.contacts || [];
+  const types = [...new Set(rows.map(r=>r.contact_type).filter(Boolean))].sort();
   document.getElementById('content').innerHTML = `
-  <div class="filter-bar">
-    <input type="text" id="search-contacts" placeholder="Search contacts..." oninput="filterTable('tbl-contacts',this.value)"/>
+  <div class="filter-bar-advanced">
+    <input type="text" placeholder="&#128269; Search name, email, company…" oninput="filterTable('tbl-contacts',this.value)" style="flex:1"/>
+    <select onchange="filterTableCol('tbl-contacts',4,this.value)">
+      <option value="">All Types</option>
+      ${types.map(t=>`<option value="${t}">${t}</option>`).join('')}
+    </select>
+    <select onchange="groupTableByCol('tbl-contacts',this.value===''?'':parseInt(this.value),['Type','Company'][parseInt(this.value)-3]||'')">
+      <option value="">No Grouping</option>
+      <option value="4">Group by Type</option>
+      <option value="3">Group by Company</option>
+    </select>
+    <div class="filter-bar-actions">
+      <button class="export-btn" onclick="exportCSV('contacts')"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+    </div>
   </div>
   <div class="card">
     <div class="card-header">
-      <h3><i class="fa-solid fa-address-book text-accent"></i>&nbsp; Contacts <span class="badge badge-gray">${rows.length}</span></h3>
+      <h3><i class="fa-solid fa-address-book text-accent"></i>&nbsp; Contacts <span class="badge badge-gray" id="tbl-contacts-count">${rows.length}</span></h3>
       <div class="card-actions"><button class="topbar-btn primary" onclick="newContact()"><i class="fa-solid fa-plus"></i> New</button></div>
     </div>
     <div style="overflow-x:auto">
@@ -675,6 +775,7 @@ async function renderContacts() {
           <td class="text-muted">${fmtDate(r.created_at)}</td>
           <td><div class="btn-group">
             <button class="btn-icon btn-primary" title="Edit" onclick="editContact('${r.id}')"><i class="fa-solid fa-pen-to-square"></i></button>
+            <button class="btn-icon btn-purple" title="Open NCD Portal — Generate Pack for this contact" onclick="generateNcdPack('contact','${r.id}',${JSON.stringify(r.name||r.company||'')})"><i class="fa-solid fa-file-contract"></i></button>
           </div></td>
         </tr>`).join('') : '<tr><td colspan="8"><div class="empty"><i class="fa-solid fa-address-book"></i><p>No contacts yet</p></div></td></tr>'}
       </tbody>
@@ -823,6 +924,7 @@ async function renderBeneficiaries(reset) {
           <td><span class="badge ${r.status==='ACTIVE'?'badge-green':'badge-gray'}">${r.status||''}</span></td>
           <td><div class="btn-group">
             <button class="btn-icon btn-info" title="View" onclick="viewBeneficiary('${r.beneficiary_id}')"><i class="fa-solid fa-eye"></i></button>
+            <button class="btn-icon btn-purple" title="Generate NCD Pack for this beneficiary" onclick="generateNcdPack('beneficiary','${r.beneficiary_id}',${JSON.stringify(r.name||r.beneficiary_id||'')})"><i class="fa-solid fa-file-contract"></i></button>
             <button class="btn-icon btn-primary" title="Edit" onclick="editBeneficiary('${r.beneficiary_id}')"><i class="fa-solid fa-pen-to-square"></i></button>
           </div></td>
         </tr>`).join('') : '<tr><td colspan="12"><div class="empty"><i class="fa-solid fa-users"></i><p>No beneficiaries yet</p></div></td></tr>'}
@@ -1068,8 +1170,8 @@ async function renderAccounts(reset) {
   _acctTotal = data.total || rows.length;
   const totalPages = Math.ceil(_acctTotal/50)||1;
   document.getElementById('content').innerHTML = `
-  <div class="filter-bar">
-    <input type="text" placeholder="Search accounts, beneficiary, bank…" value="${esc(_acctQ)}" oninput="_acctQ=this.value;renderAccounts(true)" style="min-width:240px"/>
+  <div class="filter-bar-advanced">
+    <input type="text" placeholder="&#128269; Search accounts, beneficiary, bank…" value="${esc(_acctQ)}" oninput="_acctQ=this.value;renderAccounts(true)" style="flex:1;min-width:200px"/>
     <select onchange="_acctCcy=this.value;renderAccounts(true)">
       <option value="">All Currencies</option>
       ${['ZAR','USD','EUR','GBP','CHF','JPY','CNY'].map(c=>`<option value="${c}" ${_acctCcy===c?'selected':''}>${c}</option>`).join('')}
@@ -1078,7 +1180,10 @@ async function renderAccounts(reset) {
       <option value="">All Types</option>
       ${['CURRENT','BUSINESS','TRUST','NOSTRO','SAVINGS','ESCROW'].map(t=>`<option value="${t}" ${_acctType===t?'selected':''}>${t}</option>`).join('')}
     </select>
-    <span class="text-muted" style="font-size:12px;margin-left:8px">${_acctTotal.toLocaleString()} accounts</span>
+    <span class="text-muted" style="font-size:12px">${_acctTotal.toLocaleString()} accounts</span>
+    <div class="filter-bar-actions">
+      <button class="export-btn" onclick="exportCSV('accounts',_acctQ)"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+    </div>
   </div>
   <div class="card">
     <div class="card-header">
@@ -1140,13 +1245,32 @@ function newAccount() {
 async function renderBanks() {
   const data = await api('/banks');
   const rows = data.banks || [];
+  const countries = [...new Set(rows.map(r=>r.country).filter(Boolean))].sort();
   document.getElementById('content').innerHTML = `
-  <div class="filter-bar">
-    <input type="text" placeholder="Search banks..." oninput="filterTable('tbl-banks',this.value)"/>
+  <div class="filter-bar-advanced">
+    <input type="text" placeholder="&#128269; Search banks, BIC, country…" oninput="filterTable('tbl-banks',this.value)" style="flex:1"/>
+    <select onchange="filterTableCol('tbl-banks',3,this.value)">
+      <option value="">All Countries</option>
+      ${countries.map(c=>`<option value="${c}">${c}</option>`).join('')}
+    </select>
+    <select onchange="filterTableCol('tbl-banks',7,this.value)">
+      <option value="">All Status</option>
+      <option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option>
+    </select>
+    <select onchange="groupTableByCol('tbl-banks',this.value===''?'':parseInt(this.value), this.value===''?'':['Country','Region','Tier','Type'][parseInt(this.value)-3]||'')">
+      <option value="">No Grouping</option>
+      <option value="3">Group by Country</option>
+      <option value="4">Group by Region</option>
+      <option value="5">Group by Tier</option>
+      <option value="6">Group by Type</option>
+    </select>
+    <div class="filter-bar-actions">
+      <button class="export-btn" onclick="exportCSV('banks')"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+    </div>
   </div>
   <div class="card">
     <div class="card-header">
-      <h3><i class="fa-solid fa-building-columns text-accent"></i>&nbsp; Banks <span class="badge badge-gray">${rows.length}</span></h3>
+      <h3><i class="fa-solid fa-building-columns text-accent"></i>&nbsp; Banks <span class="badge badge-gray" id="tbl-banks-count">${rows.length}</span></h3>
       <div class="card-actions"><button class="topbar-btn primary" onclick="newBank()"><i class="fa-solid fa-plus"></i> New</button></div>
     </div>
     <div style="overflow-x:auto">
@@ -1212,18 +1336,91 @@ async function renderInstitutions() {
     </div>
     <div style="overflow-x:auto">
     <table id="tbl-inst">
-      <thead><tr><th>Name</th><th>Type</th><th>Country</th><th>BIC</th><th>Region</th></tr></thead>
+      <thead><tr><th>Name</th><th>Type</th><th>Country</th><th>BIC</th><th>Region</th><th>Branches</th><th>Linked Banks</th><th></th></tr></thead>
       <tbody>
         ${rows.map(r => `<tr>
-          <td><strong>${r.name||''}</strong></td>
+          <td><strong>${esc(r.name||'')}</strong></td>
           <td><span class="badge badge-blue">${r.institution_type||''}</span></td>
           <td>${r.country||''}</td>
           <td><code style="font-size:11px">${r.bic||''}</code></td>
           <td>${r.region||''}</td>
+          <td>
+            <span class="badge badge-gray" style="cursor:pointer" onclick="viewInstitutionBranches('${r.id}','${esc(r.name||'')}')" title="View branches">${r.branch_count||0} branch${(r.branch_count||0)===1?'':'es'}</span>
+            <button class="btn-icon btn-primary" title="Add Branch" onclick="addInstitutionBranch('${r.id}','${esc(r.name||'')}')"><i class="fa-solid fa-plus"></i></button>
+          </td>
+          <td>
+            <span class="badge ${(r.linked_banks||0)>0?'badge-green':'badge-gray'}" style="cursor:pointer" onclick="viewInstitutionLinkedBanks('${esc(r.name||'')}')" title="View linked bank entities">${r.linked_banks||0} bank${(r.linked_banks||0)===1?'':'s'}</span>
+          </td>
+          <td></td>
         </tr>`).join('')}
       </tbody>
     </table></div>
   </div>`;
+}
+async function viewInstitutionBranches(instId, instName) {
+  const data = await api(`/institutions/${instId}/branches`);
+  const branches = data.branches || [];
+  openModal(`Branches — ${instName}`, `
+  <table style="width:100%">
+    <thead><tr><th>Branch Name</th><th>Code</th><th>BIC</th><th>Country</th><th>Address</th><th></th></tr></thead>
+    <tbody id="branch-rows">
+      ${branches.length ? branches.map(b=>`<tr id="br-${b.id}">
+        <td>${esc(b.branch_name||'')}</td>
+        <td><code style="font-size:11px">${b.branch_code||''}</code></td>
+        <td><code style="font-size:11px">${b.bic||''}</code></td>
+        <td>${b.country||''}</td>
+        <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis">${esc(b.address||'')}</td>
+        <td><button class="btn-icon" style="color:#f85149" title="Remove" onclick="deleteInstitutionBranch('${instId}','${b.id}')"><i class="fa-solid fa-trash"></i></button></td>
+      </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:#8b949e">No branches registered yet</td></tr>'}
+    </tbody>
+  </table>
+  <div style="margin-top:14px"><button class="topbar-btn primary" onclick="addInstitutionBranch('${instId}','${esc(instName)}')"><i class="fa-solid fa-plus"></i> Add Branch</button></div>
+  `, null);
+}
+async function viewInstitutionLinkedBanks(instName) {
+  const data = await api(`/banks?q=${encodeURIComponent(instName)}`);
+  const banks = (data.banks || []).filter(b => (b.regulatory_body||'').toLowerCase() === instName.toLowerCase());
+  openModal(`Linked Bank Entities — ${instName}`, `
+  <p style="color:#8b949e;font-size:12px;margin-bottom:8px">Bank entities whose Regulatory Body matches this institution.</p>
+  <table style="width:100%">
+    <thead><tr><th>Bank Name</th><th>SWIFT/BIC</th><th>Country</th><th>Tier</th><th>Status</th></tr></thead>
+    <tbody>
+      ${banks.length ? banks.map(b=>`<tr>
+        <td><strong>${esc(b.name||'')}</strong></td>
+        <td><code style="font-size:11px">${b.swift_bic||''}</code></td>
+        <td>${b.country||''}</td>
+        <td><span class="badge badge-gray">${b.tier||''}</span></td>
+        <td><span class="badge ${b.status==='ACTIVE'?'badge-green':'badge-gray'}">${b.status||''}</span></td>
+      </tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:#8b949e">No linked bank entities found</td></tr>'}
+    </tbody>
+  </table>
+  `, null);
+}
+async function deleteInstitutionBranch(instId, branchId) {
+  if(!confirm('Remove this branch?')) return;
+  await api(`/institutions/${instId}/branches/${branchId}`, {method:'DELETE'});
+  document.getElementById(`br-${branchId}`)?.remove();
+  toast('Branch removed', 'success');
+}
+function addInstitutionBranch(instId, instName) {
+  openModal(`Add Branch — ${instName}`, `
+  <div class="form-grid">
+    <div class="form-group full"><label>Branch Name *</label><input id="f-bname" placeholder="Cape Town Branch"/></div>
+    <div class="form-group"><label>Branch Code</label><input id="f-bcode" placeholder="051001"/></div>
+    <div class="form-group"><label>BIC</label><input id="f-bbic" placeholder="SARBZAJJ001"/></div>
+    <div class="form-group"><label>Country Code</label><input id="f-bcountry" placeholder="ZA" maxlength="2"/></div>
+    <div class="form-group full"><label>Address</label><input id="f-baddr" placeholder="60 St George's Mall, Cape Town"/></div>
+    <div class="form-group"><label>Contact Email</label><input id="f-bemail" type="email" placeholder="branch@institution.org"/></div>
+    <div class="form-group"><label>Contact Phone</label><input id="f-bphone" placeholder="+27 21 000 0000"/></div>
+  </div>`, async () => {
+    const bname = v('f-bname'); if(!bname) throw new Error('Branch name required');
+    await api(`/institutions/${instId}/branches`, {method:'POST', body:JSON.stringify({
+      branch_name:bname, branch_code:v('f-bcode'), bic:v('f-bbic'),
+      country:v('f-bcountry'), address:v('f-baddr'),
+      contact_email:v('f-bemail'), contact_phone:v('f-bphone')
+    })});
+    toast('Branch added', 'success');
+  });
 }
 function newInstitution() {
   openModal('New Institution', `
@@ -1242,7 +1439,7 @@ function newInstitution() {
       name:name, institution_type:v('f-itype'), country:v('f-cc'),
       region:v('f-reg'), bic:v('f-bic'), website:v('f-web')
     })});
-    toast('Institution created', 'success');
+    toast('Institution saved', 'success');
   });
 }
 
@@ -1304,55 +1501,85 @@ function newCorridor() {
 }
 
 // ═══════════════════════ INSTRUMENTS ═══════════════════════
+let _insQ='', _insType='', _insCcy='', _insStatus='', _insGroup='';
 async function renderInstruments() {
-  const data = await api('/instruments?limit=200');
+  const data = await api('/instruments?limit=500');
   const rows = data.instruments || [];
-  const ccys = [...new Set(rows.map(r=>r.currency).filter(Boolean))].sort();
+  const ccys  = [...new Set(rows.map(r=>r.currency).filter(Boolean))].sort();
   const types = [...new Set(rows.map(r=>r.instrument_type).filter(Boolean))].sort();
   document.getElementById('content').innerHTML = `
-  <div class="filter-bar">
-    <input type="text" placeholder="Search instruments…" oninput="filterTable('tbl-ins',this.value)"/>
-    <select onchange="filterTableCol('tbl-ins',2,this.value)">
+  <div class="filter-bar-advanced">
+    <input type="text" placeholder="&#128269; Search ID, name, ISIN, issuer…" value="${esc(_insQ)}" oninput="_insQ=this.value;filterTable('tbl-ins',this.value)" style="flex:1;min-width:200px"/>
+    <select onchange="_insType=this.value;filterTableCol('tbl-ins',2,this.value)">
       <option value="">All Types</option>
-      ${types.map(t=>`<option value="${t}">${t}</option>`).join('')}
+      ${types.map(t=>`<option value="${t}" ${_insType===t?'selected':''}>${t.replace(/_/g,' ')}</option>`).join('')}
     </select>
-    <select onchange="filterTableCol('tbl-ins',5,this.value)">
+    <select onchange="_insCcy=this.value;filterTableCol('tbl-ins',5,this.value)">
       <option value="">All Currencies</option>
-      ${ccys.map(c=>`<option value="${c}">${c}</option>`).join('')}
+      ${ccys.map(c=>`<option value="${c}" ${_insCcy===c?'selected':''}>${c}</option>`).join('')}
     </select>
-    <select onchange="filterTableCol('tbl-ins',8,this.value)">
+    <select onchange="_insStatus=this.value;filterTableCol('tbl-ins',8,this.value)">
       <option value="">All Status</option>
-      <option value="ACTIVE">Active</option><option value="MATURED">Matured</option><option value="CANCELLED">Cancelled</option>
+      <option value="ACTIVE" ${_insStatus==='ACTIVE'?'selected':''}>Active</option>
+      <option value="MATURED" ${_insStatus==='MATURED'?'selected':''}>Matured</option>
+      <option value="CANCELLED" ${_insStatus==='CANCELLED'?'selected':''}>Cancelled</option>
+      <option value="REGISTERED" ${_insStatus==='REGISTERED'?'selected':''}>Registered</option>
     </select>
+    <select onchange="_insGroup=this.value;groupTableByCol('tbl-ins',_insGroup===''?'':parseInt(_insGroup), _insGroup===''?'':['Type','Issuer','CCY','Status'][parseInt(_insGroup)-2]||'Group')">
+      <option value="">No Grouping</option>
+      <option value="2">Group by Type</option>
+      <option value="3">Group by Issuer</option>
+      <option value="5">Group by Currency</option>
+      <option value="8">Group by Status</option>
+    </select>
+    <div class="filter-bar-actions">
+      <button class="btn-black" onclick="generateBlackScreens('','')"><i class="fa-solid fa-terminal"></i> Black Screens</button>
+      <button class="export-btn" onclick="exportCSV('instruments',_insQ)"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+    </div>
   </div>
   <div class="card">
     <div class="card-header">
-      <h3><i class="fa-solid fa-file-invoice-dollar text-accent"></i>&nbsp; Instruments <span class="badge badge-gray">${rows.length}</span></h3>
-      <div class="card-actions"><button class="topbar-btn primary" onclick="newInstrument()"><i class="fa-solid fa-plus"></i> New</button></div>
+      <h3><i class="fa-solid fa-file-invoice-dollar text-accent"></i>&nbsp; Instruments &nbsp;<span class="badge badge-gray" id="tbl-ins-count">${rows.length}</span></h3>
+      <div class="card-actions">
+        <span class="text-muted text-sm">Total: ${rows.length}</span>
+        <button class="topbar-btn primary" onclick="newInstrument()"><i class="fa-solid fa-plus"></i> New</button>
+      </div>
     </div>
     <div style="overflow-x:auto">
     <table id="tbl-ins">
-      <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Issuer</th><th>Face Value</th><th>CCY</th><th>ISIN</th><th>Maturity</th><th>Status</th><th></th></tr></thead>
+      <thead><tr>
+        <th>ID</th><th>Name</th><th>Type</th><th>Issuer</th><th>Face Value</th>
+        <th>CCY</th><th>ISIN</th><th>Maturity</th><th>Status</th><th>Actions</th>
+      </tr></thead>
       <tbody>
         ${rows.length ? rows.map(r => `<tr>
-          <td><code style="font-size:11px">${r.instrument_id||''}</code></td>
-          <td><strong>${r.name||''}</strong></td>
-          <td><span class="badge badge-purple">${r.instrument_type||''}</span></td>
-          <td>${r.issuer_name||''}</td>
-          <td>${fmtNum(r.face_value)}</td>
-          <td>${r.currency||''}</td>
-          <td><code style="font-size:11px">${r.isin||''}</code></td>
+          <td><code style="font-size:10px">${r.instrument_id||''}</code></td>
+          <td><strong>${r.name||''}</strong>${r.omega777_id?`<br/><span class="tag tag-sm">${r.omega777_id}</span>`:''}</td>
+          <td><span class="badge ${r.instrument_type&&r.instrument_type.includes('ENTERPRISE')?'badge-purple':r.instrument_type&&r.instrument_type.includes('CORPORATE')?'badge-blue':'badge-gray'}" style="font-size:10px">${(r.instrument_type||'').replace(/_/g,' ')}</span></td>
+          <td style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.issuer||r.issuer_name||''}</td>
+          <td><strong>${fmtNum(r.face_value)}</strong></td>
+          <td><span class="badge badge-blue">${r.currency||''}</span></td>
+          <td><code style="font-size:10px">${r.isin||'—'}</code></td>
           <td class="text-muted">${fmtDate(r.maturity_date)}</td>
-          <td><span class="badge ${statusBadge(r.status)}">${r.status||''}</span></td>
-          <td><div class="btn-group">
-            <button class="btn-icon btn-green" title="Reprint PDF" onclick="reprintDoc('instrument','${r.instrument_id}')"><i class="fa-solid fa-file-pdf"></i></button>
-            <button class="btn-icon btn-info" title="Refresh Docs" onclick="refreshDoc('instrument','${r.instrument_id}')"><i class="fa-solid fa-rotate-right"></i></button>
-            <button class="btn-icon btn-primary" title="Edit" onclick="editInstrument('${r.instrument_id}')"><i class="fa-solid fa-pen-to-square"></i></button>
-          </div></td>
+          <td><span class="badge ${statusBadge((r.status||'').toLowerCase())}">${r.status||''}</span></td>
+          <td>
+            <div class="btn-group">
+              <button class="btn-icon" style="background:rgba(0,255,0,.08);border-color:#0f0;color:#0f0;font-family:monospace;font-size:9px" title="Generate Black Screens" onclick="generateBlackScreens('${r.instrument_id}','${esc(r.name)}','${esc(r.isin||'')}','${r.currency||'USD'}','${r.face_value||0}','${esc(r.issuer||r.issuer_name||'')}')">&gt;_ BS</button>
+              <button class="btn-icon btn-green" title="Reprint PDF" onclick="reprintDoc('instrument','${r.instrument_id}')"><i class="fa-solid fa-file-pdf"></i></button>
+              <button class="btn-icon btn-info" title="Refresh Docs" onclick="refreshDoc('instrument','${r.instrument_id}')"><i class="fa-solid fa-rotate-right"></i></button>
+              <button class="btn-icon btn-purple" title="Open in NCD Portal" onclick="openNcdPortal(${JSON.stringify(r.isin||r.instrument_id||'')})"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+              <button class="btn-icon btn-primary" title="Edit" onclick="editInstrument('${r.instrument_id}')"><i class="fa-solid fa-pen-to-square"></i></button>
+            </div>
+          </td>
         </tr>`).join('') : '<tr><td colspan="10"><div class="empty"><i class="fa-solid fa-file-invoice-dollar"></i><p>No instruments yet</p></div></td></tr>'}
       </tbody>
     </table></div>
   </div>`;
+  // Re-apply active filters after render
+  if(_insQ) filterTable('tbl-ins', _insQ);
+  if(_insType) filterTableCol('tbl-ins', 2, _insType);
+  if(_insCcy) filterTableCol('tbl-ins', 5, _insCcy);
+  if(_insStatus) filterTableCol('tbl-ins', 8, _insStatus);
 }
 function newInstrument() {
   openModal('New Instrument', `
@@ -1360,7 +1587,22 @@ function newInstrument() {
     <div class="form-group full"><label>Name *</label><input id="f-iname" placeholder="RSA 8.875% 2035 Bond"/></div>
     <div class="form-group"><label>Beneficiary *</label><input id="f-benid" list="dl-ben-ins" placeholder="Type name to search…" oninput="loadDL('dl-ben-ins','/lookup/beneficiaries',this.value,'name')"/><datalist id="dl-ben-ins"></datalist></div>
     <div class="form-group"><label>Instrument Type *</label>
-      <select id="f-itype"><option value="BOND">Bond</option><option value="FX_FORWARD">FX Forward</option><option value="LETTER_OF_CREDIT">Letter of Credit</option><option value="BANK_GUARANTEE">Bank Guarantee</option><option value="DERIVATIVE">Derivative</option><option value="EQUITY">Equity</option></select>
+      <select id="f-itype">
+        <optgroup label="NCD Instruments">
+          <option value="NCD">NCD — Negotiable Certificate of Deposit</option>
+          <option value="CORPORATE_NCD">Corporate NCD — Corporate Negotiable Certificate of Deposit</option>
+          <option value="SOVEREIGN_NCD">Sovereign NCD — Sovereign Negotiable Certificate of Deposit</option>
+          <option value="ENTERPRISE_SOVEREIGN_NCD">Enterprise Sovereign NCD — Enterprise Sovereign NCD</option>
+        </optgroup>
+        <optgroup label="Capital Markets">
+          <option value="BOND">Bond</option>
+          <option value="FX_FORWARD">FX Forward</option>
+          <option value="LETTER_OF_CREDIT">Letter of Credit</option>
+          <option value="BANK_GUARANTEE">Bank Guarantee</option>
+          <option value="DERIVATIVE">Derivative</option>
+          <option value="EQUITY">Equity</option>
+        </optgroup>
+      </select>
     </div>
     <div class="form-group"><label>Face Value</label><input id="f-fval" type="number" step="0.01" placeholder="1000000.00"/></div>
     <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
@@ -1387,7 +1629,7 @@ async function editInstrument(id) {
     <div class="form-group full"><label>Name *</label><input id="f-iname" value="${esc(r.name)}"/></div>
     <div class="form-group"><label>Beneficiary ID</label><input id="f-benid" value="${esc(r.beneficiary_id)}"/></div>
     <div class="form-group"><label>Type</label>
-      <select id="f-itype">${['BOND','FX_FORWARD','LETTER_OF_CREDIT','BANK_GUARANTEE','DERIVATIVE','EQUITY'].map(t=>`<option value="${t}" ${r.instrument_type===t?'selected':''}>${t}</option>`).join('')}</select>
+      <select id="f-itype">${['NCD','CORPORATE_NCD','SOVEREIGN_NCD','ENTERPRISE_SOVEREIGN_NCD','BOND','FX_FORWARD','LETTER_OF_CREDIT','BANK_GUARANTEE','DERIVATIVE','EQUITY'].map(t=>`<option value="${t}" ${r.instrument_type===t?'selected':''}>${t.replace(/_/g,' ')}</option>`).join('')}</select>
     </div>
     <div class="form-group"><label>Face Value</label><input id="f-fval" type="number" step="0.01" value="${r.face_value||''}"/></div>
     <div class="form-group"><label>Currency</label><input id="f-cur" value="${esc(r.currency)}" maxlength="3"/></div>
@@ -1435,8 +1677,8 @@ async function renderPayments() {
     <div class="stat-chip"><div class="sc-val" style="color:#34d399">${settledN}</div><div class="sc-lbl">Settled</div></div>
     <div class="stat-chip"><div class="sc-val">${swiftN}</div><div class="sc-lbl">SWIFT</div></div>
   </div>
-  <div class="filter-bar">
-    <input type="text" placeholder="Search payments, ref, narrative, beneficiary…" oninput="filterTable('tbl-pay',this.value)" style="flex:1"/>
+  <div class="filter-bar-advanced">
+    <input type="text" placeholder="&#128269; Search payments, ref, narrative, beneficiary…" oninput="filterTable('tbl-pay',this.value)" style="flex:1"/>
     <select onchange="filterTableCol('tbl-pay',4,this.value)">
       <option value="">All Types</option>
       ${types.map(t=>`<option value="${t}">${t}</option>`).join('')}
@@ -1450,10 +1692,19 @@ async function renderPayments() {
       <option value="PENDING">Pending</option><option value="SETTLED">Settled</option>
       <option value="FAILED">Failed</option><option value="CANCELLED">Cancelled</option><option value="PROCESSING">Processing</option>
     </select>
+    <select onchange="groupTableByCol('tbl-pay',this.value===''?'':parseInt(this.value),['Type','Currency','Status'][parseInt(this.value)-3]||'')">
+      <option value="">No Grouping</option>
+      <option value="4">Group by Type</option>
+      <option value="3">Group by Currency</option>
+      <option value="5">Group by Status</option>
+    </select>
+    <div class="filter-bar-actions">
+      <button class="export-btn" onclick="exportCSV('payments')"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+    </div>
   </div>
   <div class="card">
     <div class="card-header">
-      <h3><i class="fa-solid fa-money-bill-transfer text-accent"></i>&nbsp; Payments <span class="badge badge-gray">${rows.length}</span></h3>
+      <h3><i class="fa-solid fa-money-bill-transfer text-accent"></i>&nbsp; Payments <span class="badge badge-gray" id="tbl-pay-count">${rows.length}</span></h3>
       <div class="card-actions"><button class="topbar-btn primary" onclick="newPayment()"><i class="fa-solid fa-plus"></i> New</button></div>
     </div>
     <div style="overflow-x:auto">
@@ -1473,6 +1724,7 @@ async function renderPayments() {
           <td><div class="btn-group">
             <button class="btn-icon btn-green" title="Reprint Final Pack PDF" onclick="reprintDoc('payment','${r.id||r.payment_ref}')"><i class="fa-solid fa-file-pdf"></i></button>
             <button class="btn-icon btn-info" title="POP / Deposit Slip" onclick="reprintDoc('pop','${r.id||r.payment_ref}')"><i class="fa-solid fa-receipt"></i></button>
+            <button class="btn-icon btn-purple" title="Generate NCD Pack for this payment" onclick="generateNcdPack('payment','${r.id||r.payment_ref}',${JSON.stringify(r.beneficiary_name||r.payment_ref||'')})"><i class="fa-solid fa-file-contract"></i></button>
             <button class="btn-icon" title="Update Status" onclick="updatePaymentStatus('${r.id}','${r.status||'PENDING'}')"><i class="fa-solid fa-pen-to-square"></i></button>
           </div></td>
         </tr>`).join('') : '<tr><td colspan="10"><div class="empty"><i class="fa-solid fa-money-bill-transfer"></i><p>No payments yet</p></div></td></tr>'}
@@ -1508,30 +1760,40 @@ async function updatePaymentStatus(id, currentStatus) {
   });
 }
 async function newPayment() {
-  /* Load debit-account options: treasury accounts + operational banking accounts */
+  /* Time-window gate: debiting only allowed 06:00–20:00 local time */
+  const _now = new Date();
+  const _localHour = _now.getHours() + _now.getMinutes() / 60;
+  const _debitAllowed = _localHour >= 6 && _localHour < 20;
+  const _localTimeStr = _now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+
+  /* Load debit-account options: ACTIVE treasury accounts + ACTIVE operational banking accounts only */
   let debitOptions = '<option value="">— Select debit account —</option>';
+  let treasuries = [], accounts = [];
   try {
-    const [tData, aData] = await Promise.all([
-      api('/banking/treasuries?limit=200'),
-      api('/banking/accounts?limit=200')
-    ]);
-    const treasuries = tData.treasuries || [];
-    const accounts   = aData.accounts   || [];
-    if (treasuries.length) {
-      debitOptions += '<optgroup label="Treasury Accounts">' +
-        treasuries.map(t =>
-          `<option value="treasury:${t.id}" data-type="TREASURY" data-ccy="${t.currency||''}">`+
-          `${esc(t.name||t.treasury_id)} — ${t.currency||''} (${t.treasury_type||''})</option>`
-        ).join('') + '</optgroup>';
-    }
-    if (accounts.length) {
-      debitOptions += '<optgroup label="Operational Accounts">' +
-        accounts.map(a =>
-          `<option value="account:${a.id}" data-type="OPERATIONAL" data-ccy="${a.currency||''}">`+
-          `${esc(a.bank_name||'')} ${esc(a.account_number||'')} — ${a.currency||''} (${a.account_type||''})</option>`
-        ).join('') + '</optgroup>';
-    }
-  } catch(_) { debitOptions += '<option disabled>Failed to load accounts</option>'; }
+    const tData = await api('/banking/treasuries?limit=200&status=ACTIVE');
+    treasuries = tData.treasuries || [];
+  } catch(_) {}
+  try {
+    const aData = await api('/banking/accounts?limit=200&status=ACTIVE');
+    accounts = aData.accounts || [];
+  } catch(_) {}
+  if (treasuries.length) {
+    debitOptions += '<optgroup label="Treasury Accounts (Active)">' +
+      treasuries.map(t =>
+        `<option value="treasury:${t.id}" data-type="TREASURY" data-ccy="${t.currency||''}">`+
+        `${esc(t.name||t.treasury_id)} — ${t.currency||''} (${t.treasury_type||''})</option>`
+      ).join('') + '</optgroup>';
+  }
+  if (accounts.length) {
+    debitOptions += '<optgroup label="Operational Accounts (Active)">' +
+      accounts.map(a =>
+        `<option value="account:${a.id}" data-type="OPERATIONAL" data-ccy="${a.currency||''}">`+
+        `${esc(a.bank_name||'')} ${esc(a.account_number||'')} — ${a.currency||''} (${a.account_type||''})</option>`
+      ).join('') + '</optgroup>';
+  }
+  if (!treasuries.length && !accounts.length) {
+    debitOptions += '<option disabled>No active accounts found — activate accounts in Banking</option>';
+  }
 
   openModal('New Payment', `
   <style>
@@ -1546,7 +1808,17 @@ async function newPayment() {
     <!-- SECTION: Debit account -->
     <div class="form-group full">
       <label>Debit Account <span style="color:var(--danger)">*</span></label>
-      <select id="f-debit" onchange="payOnDebitChange(this)">${debitOptions}</select>
+      ${!_debitAllowed ? `
+        <div style="padding:10px 14px;border-radius:8px;border:1px solid var(--danger);background:rgba(239,68,68,.08);color:var(--danger);font-size:12px;margin-bottom:6px">
+          <strong>&#9888; Debiting Restricted</strong> — Debit account selection is only permitted between
+          <strong>06:00 and 20:00 local time</strong>. Current local time: <strong>${_localTimeStr}</strong>.
+          Please return during operating hours.
+        </div>
+        <select id="f-debit" disabled style="opacity:.4;cursor:not-allowed"><option>— Outside operating hours —</option></select>
+      ` : `
+        <select id="f-debit" onchange="payOnDebitChange(this)">${debitOptions}</select>
+        <p style="font-size:11px;color:var(--muted);margin-top:3px">Only active accounts shown &bull; Operating hours 06:00–20:00 local time &bull; ${_localTimeStr}</p>
+      `}
     </div>
 
     <!-- SECTION: Beneficiary (optional) -->
@@ -1624,18 +1896,27 @@ async function newPayment() {
       </select>
     </div>
     <div class="form-group">
-      <label>Payment Type</label>
-      <select id="f-ptype">
+      <label>Message Type</label>
+      <select id="f-ptype" onchange="payMsgTypeChange(this)">
         <option value="EFT">EFT</option>
         <option value="WIRE">Wire</option>
         <option value="RTGS">RTGS</option>
-        <option value="SWIFT">SWIFT</option>
+        <option value="SWIFT">SWIFT (MT103)</option>
+        <option value="SWIFT_MX">SWIFT MX (pacs.008)</option>
+        <option value="ISO20022">ISO 20022</option>
         <option value="INTERNAL">Internal</option>
         <option value="SALARY">Salary</option>
         <option value="SUPPLIER">Supplier</option>
         <option value="TAX">Tax</option>
         <option value="FX">FX Settlement</option>
       </select>
+    </div>
+    <div class="form-group" id="f-mt103wrap-group" style="display:none">
+      <label>&nbsp;</label>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:400;margin-top:4px">
+        <input type="checkbox" id="f-mt103wrap" style="width:auto;accent-color:var(--accent)"/>
+        Wrap with MT103 envelope
+      </label>
     </div>
     <div class="form-group">
       <label>Value Date</label>
@@ -1658,6 +1939,15 @@ async function newPayment() {
       <textarea id="f-purp" rows="2" placeholder="Payment for services rendered…"></textarea>
     </div>
   </div>`, async () => {
+    /* ── Time-window gate: debit accounts only 06:00–20:00 local ── */
+    const _submitHour = new Date().getHours() + new Date().getMinutes() / 60;
+    if (_submitHour < 6 || _submitHour >= 20) {
+      throw new Error(`Debit account operations are restricted to 06:00–20:00 local time. Current time: ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}. Please retry during operating hours.`);
+    }
+    /* Validate debit account selected */
+    const _debitVal = (document.getElementById('f-debit') || {}).value || '';
+    if (!_debitVal) throw new Error('Please select an active debit account.');
+
     /* ── Step 1: resolve or create beneficiary ── */
     let benId = v('f-benid-resolved');
     if (!benId) {
@@ -1716,10 +2006,13 @@ async function newPayment() {
       amount: amt,
       currency: (v('f-cur')||'ZAR').toUpperCase(),
       payment_type: v('f-ptype') || v('f-rail'),
+      message_type: v('f-ptype') || v('f-rail'),
       value_date: v('f-pdate') || null,
       settlement_date: v('f-sdate') || null,
       narrative: [v('f-purp'), v('f-ref') ? 'Ref: '+v('f-ref') : ''].filter(Boolean).join(' | ') || null,
     };
+    const wrapEl = document.getElementById('f-mt103wrap');
+    if (wrapEl && wrapEl.checked) payload.wrap_mt103 = true;
     if (uetr) payload.uetr = uetr;
     /* Attach debit account reference to narrative for traceability */
     const debitSel = document.getElementById('f-debit');
@@ -1771,6 +2064,11 @@ async function newPayment() {
 
 function payOnDebitChange(sel) {
   /* no-op placeholder for future debit-account balance display */
+}
+
+function payMsgTypeChange(sel) {
+  const g = document.getElementById('f-mt103wrap-group');
+  if (g) g.style.display = (sel.value === 'SWIFT_MX' || sel.value === 'ISO20022') ? '' : 'none';
 }
 
 let _payBenTimer = null;
@@ -1886,8 +2184,8 @@ async function renderRevenue() {
     ${kpi('Total Commission', fmtNum(s.total_commission), 'fa-percent', '')}
     ${kpi('Records', recs.length, 'fa-list', '')}
   </div>
-  <div class="filter-bar">
-    <input type="text" placeholder="Search ref, beneficiary, deal…" oninput="filterTable('tbl-rev',this.value)"/>
+  <div class="filter-bar-advanced">
+    <input type="text" placeholder="&#128269; Search ref, beneficiary, deal…" oninput="filterTable('tbl-rev',this.value)" style="flex:1"/>
     <select onchange="filterTableCol('tbl-rev',3,this.value)">
       <option value="">All Types</option>
       ${types.map(t=>`<option value="${t}">${t}</option>`).join('')}
@@ -1896,10 +2194,18 @@ async function renderRevenue() {
       <option value="">All Status</option>
       <option value="RECOGNIZED">Recognized</option><option value="PENDING">Pending</option><option value="REVERSED">Reversed</option>
     </select>
+    <select onchange="groupTableByCol('tbl-rev',this.value===''?'':parseInt(this.value),['Type','Status'][parseInt(this.value)-3]||'')">
+      <option value="">No Grouping</option>
+      <option value="3">Group by Type</option>
+      <option value="6">Group by Status</option>
+    </select>
+    <div class="filter-bar-actions">
+      <button class="export-btn" onclick="exportCSV('revenue')"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+    </div>
   </div>
   <div class="card">
     <div class="card-header">
-      <h3><i class="fa-solid fa-chart-line text-accent"></i>&nbsp; Revenue Records</h3>
+      <h3><i class="fa-solid fa-chart-line text-accent"></i>&nbsp; Revenue Records <span class="badge badge-gray" id="tbl-rev-count">${recs.length}</span></h3>
       <div class="card-actions"><button class="topbar-btn primary" onclick="newRevenue()"><i class="fa-solid fa-plus"></i> New</button></div>
     </div>
     <div style="overflow-x:auto">
@@ -1959,8 +2265,8 @@ async function renderEssl() {
     <div class="stat-chip"><div class="sc-val" style="color:#fbbf24">${pendingN}</div><div class="sc-lbl">Pending</div></div>
     <div class="stat-chip"><div class="sc-val">${dvpN}</div><div class="sc-lbl">DVP</div></div>
   </div>
-  <div class="filter-bar">
-    <input type="text" placeholder="Search ref, beneficiary, instrument…" oninput="filterTable('tbl-essl',this.value)" style="flex:1"/>
+  <div class="filter-bar-advanced">
+    <input type="text" placeholder="&#128269; Search ref, beneficiary, instrument…" oninput="filterTable('tbl-essl',this.value)" style="flex:1"/>
     <select onchange="filterTableCol('tbl-essl',3,this.value)">
       <option value="">All Stages</option>
       ${stages.map(s=>`<option value="${s}">${s}</option>`).join('')}
@@ -1970,10 +2276,18 @@ async function renderEssl() {
       <option value="SETTLED">Settled</option><option value="PENDING">Pending</option>
       <option value="FAILED">Failed</option><option value="CONFIRMED">Confirmed</option>
     </select>
+    <select onchange="groupTableByCol('tbl-essl',this.value===''?'':parseInt(this.value),['Stage','Status'][parseInt(this.value)-3]||'')">
+      <option value="">No Grouping</option>
+      <option value="3">Group by Stage</option>
+      <option value="8">Group by Status</option>
+    </select>
+    <div class="filter-bar-actions">
+      <button class="export-btn" onclick="exportCSV('essl')"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+    </div>
   </div>
   <div class="card">
     <div class="card-header">
-      <h3><i class="fa-solid fa-shield-halved text-accent"></i>&nbsp; ESSL Records <span class="badge badge-gray">${rows.length}</span></h3>
+      <h3><i class="fa-solid fa-shield-halved text-accent"></i>&nbsp; ESSL Records <span class="badge badge-gray" id="tbl-essl-count">${rows.length}</span></h3>
       <div class="card-actions"><button class="topbar-btn primary" onclick="newEssl()"><i class="fa-solid fa-plus"></i> New</button></div>
     </div>
     <div style="overflow-x:auto">
@@ -2124,7 +2438,7 @@ function newLiquidity() {
 
 // ═══════════════════════ NOSTROS ═══════════════════════
 async function renderNostros() {
-  const data = await api('/nostros?limit=200');
+  const data = await api('/nostros?limit=5000');
   const rows = data.nostros || [];
   const totBal = rows.reduce((a,r)=>a+(parseFloat(r.balance)||0),0);
   const totCl  = rows.reduce((a,r)=>a+(parseFloat(r.credit_line)||0),0);
@@ -2132,13 +2446,13 @@ async function renderNostros() {
   const banks = [...new Set(rows.map(r=>r.bank_name).filter(Boolean))].sort();
   document.getElementById('content').innerHTML = `
   <div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
-    ${kpi('Nostro Accounts', rows.length, 'fa-arrow-right-to-bracket', 'text-accent')}
+    ${kpi('Nostro Accounts', data.total??rows.length, 'fa-arrow-right-to-bracket', 'text-accent')}
     ${kpi('Total Balance', fmtNum(totBal), 'fa-coins', '')}
     ${kpi('Total Credit Lines', fmtNum(totCl), 'fa-scale-balanced', '')}
     ${kpi('Active', rows.filter(r=>r.status==='ACTIVE').length, 'fa-circle-check', 'badge-green')}
   </div>
-  <div class="filter-bar">
-    <input type="text" placeholder="Search ref, bank, SWIFT, account…" oninput="filterTable('tbl-nostros',this.value)"/>
+  <div class="filter-bar-advanced">
+    <input type="text" placeholder="&#128269; Search ref, bank, SWIFT, account…" oninput="filterTable('tbl-nostros',this.value)" style="flex:1"/>
     <select onchange="filterTableCol('tbl-nostros',4,this.value)">
       <option value="">All Currencies</option>
       ${ccys.map(c=>`<option value="${c}">${c}</option>`).join('')}
@@ -2151,10 +2465,19 @@ async function renderNostros() {
       <option value="">All Status</option>
       <option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option>
     </select>
+    <select onchange="groupTableByCol('tbl-nostros',this.value===''?'':parseInt(this.value),['Bank','Currency','Status'][parseInt(this.value)-2]||'')">
+      <option value="">No Grouping</option>
+      <option value="2">Group by Bank</option>
+      <option value="4">Group by Currency</option>
+      <option value="7">Group by Status</option>
+    </select>
+    <div class="filter-bar-actions">
+      <button class="export-btn" onclick="exportCSV('nostros')"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+    </div>
   </div>
   <div class="card">
     <div class="card-header">
-      <h3><i class="fa-solid fa-arrow-right-to-bracket text-accent"></i>&nbsp; Nostro Accounts <span class="badge badge-gray">${rows.length}</span></h3>
+      <h3><i class="fa-solid fa-arrow-right-to-bracket text-accent"></i>&nbsp; Nostro Accounts <span class="badge badge-gray" id="tbl-nostros-count">${data.total??rows.length}</span></h3>
       <div class="card-actions"><button class="topbar-btn primary" onclick="newNostro()"><i class="fa-solid fa-plus"></i> New</button></div>
     </div>
     <div style="overflow-x:auto">
@@ -2202,21 +2525,22 @@ function newNostro() {
 
 // ═══════════════════════ VOSTROS ═══════════════════════
 async function renderVostros() {
-  const data = await api('/vostros?limit=200');
+  const data = await api('/vostros?limit=5000');
   const rows = data.vostros || [];
+  const totalCount = data.total ?? rows.length;
   const totBal = rows.reduce((a,r)=>a+(parseFloat(r.balance)||0),0);
   const totCl  = rows.reduce((a,r)=>a+(parseFloat(r.credit_line)||0),0);
   const ccys = [...new Set(rows.map(r=>r.currency).filter(Boolean))].sort();
   const banks = [...new Set(rows.map(r=>r.bank_name).filter(Boolean))].sort();
   document.getElementById('content').innerHTML = `
   <div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
-    ${kpi('Vostro Accounts', rows.length, 'fa-arrow-right-from-bracket', 'text-accent')}
+    ${kpi('Vostro Accounts', totalCount, 'fa-arrow-right-from-bracket', 'text-accent')}
     ${kpi('Total Balance', fmtNum(totBal), 'fa-coins', '')}
     ${kpi('Total Credit Lines', fmtNum(totCl), 'fa-scale-balanced', '')}
     ${kpi('Active', rows.filter(r=>r.status==='ACTIVE').length, 'fa-circle-check', 'badge-green')}
   </div>
-  <div class="filter-bar">
-    <input type="text" placeholder="Search ref, bank, SWIFT, account…" oninput="filterTable('tbl-vostros',this.value)"/>
+  <div class="filter-bar-advanced">
+    <input type="text" placeholder="&#128269; Search ref, bank, SWIFT, account…" oninput="filterTable('tbl-vostros',this.value)" style="flex:1"/>
     <select onchange="filterTableCol('tbl-vostros',4,this.value)">
       <option value="">All Currencies</option>
       ${ccys.map(c=>`<option value="${c}">${c}</option>`).join('')}
@@ -2229,10 +2553,19 @@ async function renderVostros() {
       <option value="">All Status</option>
       <option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option>
     </select>
+    <select onchange="groupTableByCol('tbl-vostros',this.value===''?'':parseInt(this.value),['Bank','Currency','Status'][parseInt(this.value)-2]||'')">
+      <option value="">No Grouping</option>
+      <option value="2">Group by Bank</option>
+      <option value="4">Group by Currency</option>
+      <option value="7">Group by Status</option>
+    </select>
+    <div class="filter-bar-actions">
+      <button class="export-btn" onclick="exportCSV('vostros')"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+    </div>
   </div>
   <div class="card">
     <div class="card-header">
-      <h3><i class="fa-solid fa-arrow-right-from-bracket text-accent"></i>&nbsp; Vostro Accounts <span class="badge badge-gray">${rows.length}</span></h3>
+      <h3><i class="fa-solid fa-arrow-right-from-bracket text-accent"></i>&nbsp; Vostro Accounts <span class="badge badge-gray" id="tbl-vostros-count">${totalCount}</span></h3>
       <div class="card-actions"><button class="topbar-btn primary" onclick="newVostro()"><i class="fa-solid fa-plus"></i> New</button></div>
     </div>
     <div style="overflow-x:auto">
@@ -2278,6 +2611,291 @@ function newVostro() {
 }
 
 // ═══════════════════════ USERS ═══════════════════════
+async function renderPayroll() {
+  const [data, runsData, summaryData] = await Promise.all([
+    api('/payroll?limit=200'),
+    api('/payroll/runs').catch(() => ({ runs: [] })),
+    api('/payroll/benefits/summary').catch(() => ({ schemes: [], total_monthly_benefits_usd: 0 })),
+  ]);
+  const rows = data.employees || [];
+  const runs = runsData.runs || [];
+  const schemes = summaryData.schemes || [];
+  const totalSalary = data.total_monthly_salary_usd || 0;
+  const fmtUsd = v => '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const statusBadge = s => s === 'ACTIVE'
+    ? '<span class="badge badge-green">Active</span>'
+    : '<span class="badge badge-gray">' + (s||'') + '</span>';
+  const bankBadge = r => (r.account_number || r.beneficiary_id)
+    ? '<span class="badge badge-green"><i class="fa-solid fa-check"></i> Bank Set</span>'
+    : '<span class="badge badge-yellow"><i class="fa-solid fa-triangle-exclamation"></i> No Bank</span>';
+
+  const payableCount = rows.filter(r => r.status === 'ACTIVE' && (r.account_number || r.beneficiary_id)).length;
+  const noBankCount  = rows.filter(r => r.status === 'ACTIVE' && !r.account_number && !r.beneficiary_id).length;
+  const totalBenefits = summaryData.total_monthly_benefits_usd || 0;
+  const activeSchemes = schemes.filter(s => s.scheme_code !== null).length;
+
+  // Group schemes by category for the benefits tab
+  const catOrder = ['HEALTH','WELLNESS','RETIREMENT','INSURANCE','ALLOWANCE','BONUS','EQUITY','DEVELOPMENT','BANKING'];
+  const catIcon = {HEALTH:'fa-heart-pulse',WELLNESS:'fa-spa',RETIREMENT:'fa-piggy-bank',INSURANCE:'fa-shield-halved',ALLOWANCE:'fa-wallet',BONUS:'fa-star',EQUITY:'fa-chart-line',DEVELOPMENT:'fa-graduation-cap',BANKING:'fa-credit-card'};
+  const catColor = {HEALTH:'badge-green',WELLNESS:'badge-blue',RETIREMENT:'badge-yellow',INSURANCE:'badge-blue',ALLOWANCE:'badge-gray',BONUS:'badge-yellow',EQUITY:'badge-green',DEVELOPMENT:'badge-blue',BANKING:'badge-gray'};
+  const grouped = {};
+  for (const s of schemes) {
+    if (!grouped[s.category]) grouped[s.category] = [];
+    grouped[s.category].push(s);
+  }
+
+  document.getElementById('content').innerHTML = `
+  <div class="kpi-row" style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+    ${kpi('Employees', rows.length, 'fa-users', 'badge-blue')}
+    ${kpi('Monthly Payroll', fmtUsd(totalSalary), 'fa-money-check-dollar', 'badge-green')}
+    ${kpi('Payable Now', payableCount, 'fa-circle-check', payableCount > 0 ? 'badge-green' : 'badge-gray')}
+    ${kpi('Monthly Benefits', fmtUsd(totalBenefits), 'fa-gift', 'badge-yellow')}
+    ${kpi('Benefit Schemes', activeSchemes, 'fa-medal', 'badge-blue')}
+  </div>
+
+  <!-- Tab bar -->
+  <div style="display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px">
+    <button class="payroll-tab active" data-tab="register" onclick="switchPayrollTab(event,'register')" style="padding:8px 20px;background:none;border:none;border-bottom:2px solid var(--accent);margin-bottom:-2px;cursor:pointer;font-weight:600;color:var(--accent)"><i class="fa-solid fa-list"></i> Register</button>
+    <button class="payroll-tab" data-tab="benefits" onclick="switchPayrollTab(event,'benefits')" style="padding:8px 20px;background:none;border:none;cursor:pointer;color:var(--text-muted)"><i class="fa-solid fa-gift"></i> Benefits & Perks</button>
+    <button class="payroll-tab" data-tab="runs" onclick="switchPayrollTab(event,'runs')" style="padding:8px 20px;background:none;border:none;cursor:pointer;color:var(--text-muted)"><i class="fa-solid fa-history"></i> Run History</button>
+  </div>
+
+  <!-- TAB: Register -->
+  <div id="ptab-register">
+    <div class="card">
+      <div class="card-header">
+        <h3><i class="fa-solid fa-money-check-dollar text-accent"></i>&nbsp; Payroll Register <span class="badge badge-gray">${rows.length}</span></h3>
+        <div class="card-actions">
+          <button class="topbar-btn" onclick="dryRunPayroll()"><i class="fa-solid fa-flask"></i> Dry Run</button>
+          <button class="topbar-btn primary" onclick="confirmRunPayroll()" ${payableCount === 0 ? 'disabled title="No employees have bank details set"' : ''}><i class="fa-solid fa-play"></i> Run Payroll (${payableCount} employees)</button>
+          <button class="topbar-btn" onclick="openNewPayrollEmployee()"><i class="fa-solid fa-plus"></i> Add Employee</button>
+        </div>
+      </div>
+      ${noBankCount > 0 ? `<div style="background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:8px;padding:10px 14px;margin:0 0 12px;font-size:13px;color:var(--accent)"><i class="fa-solid fa-triangle-exclamation"></i> <strong>${noBankCount} employee${noBankCount>1?'s':''} cannot be paid</strong> — bank account details are missing. Click <strong>Set Bank</strong> on each employee row to add their account.</div>` : ''}
+      <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Name</th><th>Position</th><th>Dept</th>
+            <th style="text-align:right">Salary/mo (USD)</th><th>Banking</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.length ? rows.map(r => `<tr>
+            <td><code style="font-size:11px">${r.employee_id||''}</code></td>
+            <td><strong>${r.full_name||''}</strong></td>
+            <td style="font-size:12px">${r.position||''}</td>
+            <td>${r.department ? '<span class="badge badge-blue">'+r.department+'</span>' : ''}</td>
+            <td style="text-align:right;font-family:monospace">${fmtUsd(r.salary_usd||0)}</td>
+            <td>${bankBadge(r)}</td>
+            <td>${statusBadge(r.status)}</td>
+            <td><button class="topbar-btn" style="padding:3px 8px;font-size:11px" onclick="openSetBank('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}','${r.account_number||''}','${r.bank_name||''}','${r.branch_code||''}','${r.swift_bic||''}')"><i class="fa-solid fa-building-columns"></i> Set Bank</button>
+            <button class="topbar-btn" style="padding:3px 8px;font-size:11px;margin-left:4px" onclick="viewEmployeeBenefits('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}')"><i class="fa-solid fa-gift"></i></button></td>
+          </tr>`).join('') : '<tr><td colspan="8"><div class="empty"><i class="fa-solid fa-money-check-dollar"></i><p>No employees found</p></div></td></tr>'}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- TAB: Benefits -->
+  <div id="ptab-benefits" style="display:none">
+    <!-- Black Series KoreOne Banner -->
+    <div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);border-radius:12px;padding:20px 24px;margin-bottom:20px;display:flex;align-items:center;gap:20px;box-shadow:0 4px 20px rgba(0,0,0,.4)">
+      <div style="width:64px;height:40px;background:linear-gradient(135deg,#2d2d2d,#1a1a1a);border-radius:6px;border:1px solid #444;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <i class="fa-solid fa-credit-card" style="color:#c9a96e;font-size:22px"></i>
+      </div>
+      <div>
+        <div style="font-size:16px;font-weight:700;color:#c9a96e;letter-spacing:1px">BLACK SERIES GLOBAL KOREONE</div>
+        <div style="font-size:12px;color:#8899aa;margin-top:2px">Issued to all ${rows.filter(r=>r.status==='ACTIVE').length} KoreNet employees &nbsp;•&nbsp; Worldwide acceptance &nbsp;•&nbsp; Zero FX fees &nbsp;•&nbsp; Unlimited SWIFT/SEPA &nbsp;•&nbsp; Sovereign settlement privileges &nbsp;•&nbsp; Airport lounge access &nbsp;•&nbsp; Personal relationship manager</div>
+      </div>
+      <div style="margin-left:auto;text-align:right;flex-shrink:0">
+        <div style="font-size:11px;color:#8899aa">NETWORK</div>
+        <div style="font-size:14px;font-weight:700;color:#c9a96e">KORENET SOVEREIGN</div>
+      </div>
+    </div>
+
+    <!-- Benefit scheme cards by category -->
+    ${catOrder.filter(c => grouped[c] && grouped[c].length).map(cat => `
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-header"><h3><i class="fa-solid ${catIcon[cat]||'fa-star'} text-accent"></i>&nbsp; ${cat.charAt(0)+cat.slice(1).toLowerCase()} Benefits <span class="badge ${catColor[cat]||'badge-gray'}">${grouped[cat].length}</span></h3></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;padding:4px 0">
+        ${grouped[cat].map(s => {
+          const isKoreOne = s.scheme_code === 'KOREONE-BLACK';
+          const cardStyle = isKoreOne
+            ? 'background:linear-gradient(135deg,#1a1a2e,#16213e);border:1px solid #c9a96e;border-radius:10px;padding:14px;'
+            : 'background:var(--card-bg,rgba(255,255,255,.04));border:1px solid var(--border);border-radius:10px;padding:14px;';
+          const titleColor = isKoreOne ? 'color:#c9a96e;font-weight:700' : 'font-weight:600';
+          const valueLine = s.value_type === 'SERVICE' ? '<span class="badge badge-blue">Included</span>'
+            : s.value_type === 'TOKEN_GRANT' ? `<span class="badge badge-yellow">${Number(s.token_amount).toLocaleString()} KORE / yr</span>`
+            : s.value_type === 'PCT_SALARY' ? `<span class="badge badge-green">${s.pct_salary}% of salary</span>`
+            : s.value_type === 'ANNUAL_LUMP' ? `<span class="badge badge-green">$${Number(s.value_usd).toLocaleString()} / yr</span>`
+            : `<span class="badge badge-green">$${Number(s.value_usd).toLocaleString('en-US',{minimumFractionDigits:2})} / mo</span>`;
+          return `<div style="${cardStyle}">
+            <div style="${titleColor};font-size:13px;margin-bottom:4px">${isKoreOne?'<i class="fa-solid fa-credit-card" style="color:#c9a96e;margin-right:6px"></i>':''}${s.name}</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;line-height:1.4">${(s.description||'').substring(0,120)}${(s.description||'').length>120?'…':''}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              ${valueLine}
+              <span class="badge badge-gray" style="font-size:10px">${s.eligibility === 'ALL' ? 'All Staff' : s.eligibility.replace('_',' ')}</span>
+            </div>
+            <div style="font-size:10px;color:var(--text-muted);margin-top:6px"><i class="fa-solid fa-users" style="font-size:10px"></i> ${s.enrolled_count||0} enrolled</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`).join('')}
+
+    <div style="background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.2);border-radius:10px;padding:14px 18px;margin-top:4px;font-size:13px">
+      <i class="fa-solid fa-circle-info" style="color:#818cf8"></i>
+      <strong style="color:#818cf8"> Total Monthly Benefits Cost:</strong>
+      <span style="font-family:monospace;font-weight:700"> ${fmtUsd(totalBenefits)}</span>
+      &nbsp;·&nbsp; Total Monthly Cost of Employment (salary + benefits):
+      <span style="font-family:monospace;font-weight:700"> ${fmtUsd(Number(totalSalary)+Number(totalBenefits))}</span>
+    </div>
+  </div>
+
+  <!-- TAB: Run History -->
+  <div id="ptab-runs" style="display:none">
+    ${runs.length ? `
+    <div class="card">
+      <div class="card-header"><h3><i class="fa-solid fa-history text-accent"></i>&nbsp; Payroll Run History</h3></div>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Run Ref</th><th>Period</th><th>Value Date</th><th>Paid</th><th>Skipped</th><th style="text-align:right">Total USD</th><th>Status</th><th>Run By</th><th>At</th></tr></thead>
+        <tbody>${runs.map(r => `<tr>
+          <td><code style="font-size:11px">${r.run_ref||''}</code></td>
+          <td>${r.period_label||''}</td>
+          <td>${r.value_date||''}</td>
+          <td><span class="badge badge-green">${r.total_employees||0}</span></td>
+          <td>${r.skipped > 0 ? '<span class="badge badge-yellow">'+r.skipped+'</span>' : '<span class="badge badge-gray">0</span>'}</td>
+          <td style="text-align:right;font-family:monospace">$${Number(r.total_paid_usd||0).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+          <td><span class="badge badge-green">${r.status||''}</span></td>
+          <td class="text-muted text-sm">${r.run_by||''}</td>
+          <td class="text-muted text-sm">${fmtDate(r.created_at)}</td>
+        </tr>`).join('')}
+        </tbody>
+      </table></div>
+    </div>` : '<div class="card"><div class="empty"><i class="fa-solid fa-history"></i><p>No payroll runs recorded yet</p></div></div>'}
+  </div>`;
+}
+
+function switchPayrollTab(e, tab) {
+  document.querySelectorAll('.payroll-tab').forEach(b => {
+    b.style.borderBottom = 'none';
+    b.style.color = 'var(--text-muted)';
+    b.style.fontWeight = '400';
+  });
+  e.currentTarget.style.borderBottom = '2px solid var(--accent)';
+  e.currentTarget.style.color = 'var(--accent)';
+  e.currentTarget.style.fontWeight = '600';
+  ['register','benefits','runs'].forEach(t => {
+    const el = document.getElementById('ptab-' + t);
+    if (el) el.style.display = t === tab ? 'block' : 'none';
+  });
+}
+
+async function viewEmployeeBenefits(empId, name) {
+  let data;
+  try { data = await api('/payroll/' + empId + '/benefits'); } catch(e) { return; }
+  const benefits = data.benefits || [];
+  const fmtUsd = v => '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const rows = benefits.map(b => {
+    const val = b.value_type === 'SERVICE' ? '<span class="badge badge-blue">Included</span>'
+      : b.value_type === 'TOKEN_GRANT' ? `<span class="badge badge-yellow">${Number(b.token_amount||0).toLocaleString()} KORE/yr</span>`
+      : b.value_type === 'PCT_SALARY' ? `<span class="badge badge-green">${b.pct_salary}% salary = ${fmtUsd(b.effective_value_usd)}/mo</span>`
+      : b.value_type === 'ANNUAL_LUMP' ? `<span class="badge badge-green">${fmtUsd(b.effective_value_usd)}/yr</span>`
+      : `<span class="badge badge-green">${fmtUsd(b.effective_value_usd)}/mo</span>`;
+    return `<tr><td>${b.name||b.scheme_code}</td><td>${b.category||''}</td><td>${val}</td></tr>`;
+  }).join('');
+  openModal(`Benefits — ${name}`, `
+    <p style="margin-bottom:12px;color:var(--text-muted)">Monthly benefit value: <strong>$${Number(data.total_monthly_benefits_usd||0).toLocaleString('en-US',{minimumFractionDigits:2})}</strong></p>
+    <div style="overflow-x:auto;max-height:420px"><table>
+      <thead><tr><th>Benefit</th><th>Category</th><th>Value</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="3" style="text-align:center;color:var(--text-muted)">No benefits enrolled</td></tr>'}</tbody>
+    </table></div>`, null, {hideConfirm: true});
+}
+
+async function dryRunPayroll() {
+  toast('Running dry-run payroll check...', 'info');
+  try {
+    const r = await api('/payroll/run', {method:'POST', body:JSON.stringify({dry_run:true, run_by:'dry-run'})});
+    const msg = `DRY RUN — ${r.total_paid} payable / ${r.total_skipped} skipped / $${Number(r.total_amount_usd).toLocaleString('en-US',{minimumFractionDigits:2})} USD total`;
+    if (r.skipped && r.skipped.length) {
+      console.table(r.skipped);
+    }
+    toast(msg, r.total_skipped > 0 ? 'info' : 'success');
+  } catch(e) { /* already shown */ }
+}
+
+function confirmRunPayroll() {
+  openModal('Confirm Payroll Run', `
+    <p>This will create payment records for all <strong>active employees with bank details</strong> and record the payroll run.</p>
+    <div class="form-grid">
+      <div class="form-group"><label>Period Label</label><input id="pr-period" value="${new Date().toISOString().slice(0,7)}"/></div>
+      <div class="form-group"><label>Value Date</label><input id="pr-vdate" type="date" value="${new Date().toISOString().slice(0,10)}"/></div>
+      <div class="form-group"><label>Payment Type</label>
+        <select id="pr-ptype"><option value="EFT">EFT</option><option value="SWIFT">SWIFT</option></select>
+      </div>
+      <div class="form-group"><label>Run By</label><input id="pr-runby" value="Admin"/></div>
+    </div>`, async () => {
+    const r = await api('/payroll/run', {method:'POST', body:JSON.stringify({
+      period_label: v('pr-period'),
+      value_date: v('pr-vdate'),
+      payment_type: v('pr-ptype'),
+      run_by: v('pr-runby'),
+      dry_run: false,
+    })});
+    toast(`Payroll run ${r.run_ref} — ${r.total_paid} paid, ${r.total_skipped} skipped, $${Number(r.total_amount_usd).toLocaleString('en-US',{minimumFractionDigits:2})} USD`, 'success');
+    renderPage('payroll');
+  });
+}
+
+function openSetBank(empId, name, acct, bank, branch, bic) {
+  openModal(`Bank Details — ${name}`, `
+    <div class="form-grid">
+      <div class="form-group full"><label>Account Number *</label><input id="bk-acct" value="${acct}" placeholder="e.g. 62012345678"/></div>
+      <div class="form-group"><label>Bank Name *</label><input id="bk-bank" value="${bank}" placeholder="e.g. First National Bank"/></div>
+      <div class="form-group"><label>Branch Code</label><input id="bk-branch" value="${branch}" placeholder="e.g. 250655"/></div>
+      <div class="form-group"><label>SWIFT / BIC</label><input id="bk-bic" value="${bic}" placeholder="e.g. FIRNZAJJ"/></div>
+      <div class="form-group"><label>IBAN</label><input id="bk-iban" placeholder="Optional"/></div>
+      <div class="form-group"><label>Currency</label>
+        <select id="bk-ccy"><option value="USD">USD</option><option value="ZAR">ZAR</option><option value="EUR">EUR</option><option value="GBP">GBP</option></select>
+      </div>
+    </div>`, async () => {
+    const acctVal = v('bk-acct');
+    const bankVal = v('bk-bank');
+    if (!acctVal || !bankVal) throw new Error('Account number and bank name are required');
+    await api('/payroll/' + empId + '/bank', {method:'PUT', body:JSON.stringify({
+      account_number: acctVal, bank_name: bankVal,
+      branch_code: v('bk-branch'), swift_bic: v('bk-bic'),
+      iban: v('bk-iban'), currency: v('bk-ccy'),
+    })});
+    toast('Bank details saved', 'success');
+    renderPage('payroll');
+  });
+}
+
+function openNewPayrollEmployee() {
+  openModal('Add Payroll Employee', `
+    <div class="form-grid">
+      <div class="form-group"><label>Full Name *</label><input id="pr-name" placeholder="Full legal name"/></div>
+      <div class="form-group"><label>Position *</label><input id="pr-pos" placeholder="Job title / position"/></div>
+      <div class="form-group"><label>Department</label><input id="pr-dept" placeholder="e.g. Executive, Operations"/></div>
+      <div class="form-group"><label>Monthly Salary (USD) *</label><input id="pr-sal" type="number" min="0" step="0.01" placeholder="20000"/></div>
+      <div class="form-group"><label>Email</label><input id="pr-email" type="email" placeholder="name@korenet.cloud"/></div>
+      <div class="form-group"><label>Start Date</label><input id="pr-start" type="date"/></div>
+    </div>`, async () => {
+    const name = v('pr-name');
+    const pos  = v('pr-pos');
+    const sal  = v('pr-sal');
+    if (!name || !pos || !sal) throw new Error('Name, Position and Salary are required');
+    await api('/payroll', {method:'POST', body:JSON.stringify({
+      full_name: name, position: pos, department: v('pr-dept'),
+      salary_usd: parseFloat(sal), email: v('pr-email') || undefined,
+      start_date: v('pr-start') || undefined,
+    })});
+    toast('Employee added to payroll', 'success');
+    renderPage('payroll');
+  });
+}
+
 async function renderUsers() {
   const data = await api('/users?limit=200');
   const rows = data.users || [];
@@ -2472,20 +3090,125 @@ function statusBadge(s) {
 function filterTable(id, q) {
   const t = document.getElementById(id);
   if(!t) return;
-  const rows = t.querySelectorAll('tbody tr');
+  const rows = t.querySelectorAll('tbody tr:not(.group-header-row)');
   const lq = q.toLowerCase();
   rows.forEach(r => {
     r.style.display = r.textContent.toLowerCase().includes(lq) ? '' : 'none';
   });
+  _updateVisibleCount(id);
 }
 function filterTableCol(tblId, colIdx, val) {
   const t = document.getElementById(tblId);
   if(!t) return;
-  const rows = t.querySelectorAll('tbody tr');
+  const rows = t.querySelectorAll('tbody tr:not(.group-header-row)');
   rows.forEach(r => {
+    if(!r.style.display && r._hidden_cols) delete r._hidden_cols;
     const cell = r.cells[colIdx];
-    if(!val) { r.style.display = ''; return; }
-    r.style.display = cell && cell.textContent.includes(val) ? '' : 'none';
+    if(!val) { r._hidden_cols = (r._hidden_cols||new Set()); r._hidden_cols.delete(colIdx); }
+    else {
+      r._hidden_cols = r._hidden_cols||new Set();
+      if(cell && cell.textContent.includes(val)) r._hidden_cols.delete(colIdx);
+      else r._hidden_cols.add(colIdx);
+    }
+    r.style.display = (r._hidden_cols && r._hidden_cols.size) ? 'none' : '';
+  });
+  _updateVisibleCount(tblId);
+}
+function _updateVisibleCount(tblId) {
+  const t = document.getElementById(tblId);
+  if(!t) return;
+  const vis = [...t.querySelectorAll('tbody tr:not(.group-header-row)')].filter(r=>r.style.display!=='none').length;
+  const badge = document.getElementById(tblId+'-count');
+  if(badge) badge.textContent = vis;
+}
+
+// ═══════════════════════ EXPORT ═══════════════════════
+function exportCSV(entity, q='') {
+  const qs = q ? `?q=${encodeURIComponent(q)}` : '';
+  const url = `/api/export/${entity}${qs}`;
+  const a = document.createElement('a');
+  a.href = url; a.download = `korenet_crm_${entity}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  toast('CSV export downloading…', 'success');
+}
+
+// ═══════════════════════ GROUP BY ═══════════════════════
+function groupTableByCol(tblId, colIdx, label) {
+  const t = document.getElementById(tblId);
+  if(!t) return;
+  const tbody = t.querySelector('tbody');
+  const dataRows = [...tbody.querySelectorAll('tr:not(.group-header-row)')];
+  // Remove existing group headers
+  tbody.querySelectorAll('.group-header-row').forEach(r=>r.remove());
+  if(colIdx===''||colIdx===null) { dataRows.forEach(r=>tbody.appendChild(r)); return; }
+  // Sort rows by group column
+  const colCount = t.querySelectorAll('thead th').length;
+  const sorted = dataRows.slice().sort((a,b)=>{
+    const ta=(a.cells[colIdx]?.textContent||'').trim();
+    const tb=(b.cells[colIdx]?.textContent||'').trim();
+    return ta.localeCompare(tb);
+  });
+  let lastGroup=null;
+  sorted.forEach(r=>{
+    const grp=(r.cells[colIdx]?.textContent||'—').trim();
+    if(grp!==lastGroup){
+      const hr=document.createElement('tr');
+      hr.className='group-header-row';
+      hr.innerHTML=`<td colspan="${colCount}"><i class="fa-solid fa-layer-group" style="margin-right:6px"></i>${label}: ${grp}</td>`;
+      tbody.appendChild(hr);
+      lastGroup=grp;
+    }
+    tbody.appendChild(r);
+  });
+}
+
+// ═══════════════════════ BLACK SCREENS ═══════════════════════
+async function generateBlackScreens(instrumentId, instrumentName, isin, currency, faceValue, issuer) {
+  const ncdUrl = ncdPortalUrl();
+  // Show modal with options + direct NCD portal link
+  openModal('Generate Black Screens — ' + instrumentName, `
+  <div style="margin-bottom:14px">
+    <div class="sovereign-strip">
+      <i class="ss-icon fa-solid fa-terminal"></i>
+      <div><div class="ss-label">KoreNet Sovereign Treasury Black Screen Generator</div>
+      <div class="ss-val">4K hi-res Pre-Transfer + Post-Transfer confirmation screens for ${escAttr(instrumentName)}</div></div>
+    </div>
+  </div>
+  <div class="form-grid">
+    <div class="form-group"><label>Instrument ID</label><input id="bs-id" value="${escAttr(instrumentId)}" readonly style="opacity:.7"/></div>
+    <div class="form-group"><label>ISIN</label><input id="bs-isin" value="${escAttr(isin||'')}" placeholder="ISIN"/></div>
+    <div class="form-group"><label>Currency</label><input id="bs-ccy" value="${escAttr(currency||'USD')}" maxlength="3"/></div>
+    <div class="form-group"><label>Amount / Face Value</label><input id="bs-amt" type="number" value="${faceValue||''}"/></div>
+    <div class="form-group"><label>Issuer / Bank Name</label><input id="bs-issuer" value="${escAttr(issuer||'')}" placeholder="KoreNet Treasury"/></div>
+    <div class="form-group"><label>SWIFT / BIC</label><input id="bs-swift" value="KORENETZZ" placeholder="KORENETZZ"/></div>
+    <div class="form-group"><label>Beneficiary Name</label><input id="bs-benname" placeholder="Beneficiary"/></div>
+    <div class="form-group"><label>Beneficiary Bank</label><input id="bs-benbank" placeholder="Destination Bank"/></div>
+    <div class="form-group full"><label>Beneficiary Account</label><input id="bs-benacc" placeholder="Account Number"/></div>
+  </div>
+  <div style="margin-top:10px;padding:10px;background:rgba(0,255,0,.04);border:1px solid rgba(0,255,0,.15);border-radius:6px;font-family:monospace;font-size:11px;color:#0f0">
+    ▸ Will generate: BlackScreen_PreTransfer.png + BlackScreen.png (4K 3840×2160)<br/>
+    ▸ Matching the screens embedded in the Kore Nation Final NCD Pack v1.0
+  </div>`, async () => {
+    const payload = {
+      currency: v('bs-ccy') || currency || 'USD',
+      amount: v('bs-amt') || faceValue || '0',
+      bank_name: v('bs-issuer') || issuer || 'KoreNet Treasury',
+      swift_code: v('bs-swift') || 'KORENETZZ',
+      beneficiary_name: v('bs-benname'),
+      beneficiary_bank: v('bs-benbank'),
+      beneficiary_account_number: v('bs-benacc'),
+    };
+    toast('Generating black screens…', 'info');
+    const res = await api(`/instruments/${instrumentId}/generate-black-screens`, {method:'POST', body:JSON.stringify(payload)}, 90000);
+    if(res.ok && res.download_url) {
+      toast('Black screens generated — downloading…', 'success');
+      window.open(res.download_url, '_blank');
+    } else if(res.ncd_portal_url) {
+      toast('Opening NCD portal for manual black screen generation', 'info');
+      window.open(`${res.ncd_portal_url}/#generate`, '_blank');
+    } else {
+      toast('Black screens generated', 'success');
+    }
   });
 }
 // Navigate to beneficiary detail view and pre-filter
@@ -2923,17 +3646,19 @@ function newToggle() {
 async function renderVaults() {
   const data = await api('/vaults?limit=200');
   const rows = data.vaults || [];
-  const fiatVaults      = rows.filter(r => r.vault_type==='VAULT_FIAT');
-  const cryptoVaults    = rows.filter(r => r.vault_type==='VAULT_CRYPTO');
+  const _isVCrypto = r => r.vault_type==='VAULT_CRYPTO'||r.vault_type==='CRYPTO';
+  const fiatVaults      = rows.filter(r => !_isVCrypto(r));
+  const cryptoVaults    = rows.filter(r => _isVCrypto(r));
   const pairedVaults    = rows.filter(r => r.paired_vault_id);
   const tokenisedVaults = rows.filter(r => r.is_tokenised);
   const lockedVaults    = rows.filter(r => r.status==='LOCKED'||r.status==='FROZEN');
   const totalFiatBal    = fiatVaults.reduce((a,v) => a + (parseFloat(v.balance)||0), 0);
   const totalCryptoBal  = cryptoVaults.reduce((a,v) => a + (parseFloat(v.balance)||0), 0);
   const topCCYs         = [...new Set(rows.map(r=>r.currency).filter(Boolean))].sort();
+  function vtIsCrypto(r) { return r.vault_type==='VAULT_CRYPTO'||r.vault_type==='CRYPTO'; }
   function vtClass(r) {
     const c = ['vault-tile'];
-    c.push(r.vault_type==='VAULT_CRYPTO'?'vt-crypto':'vt-fiat');
+    c.push(vtIsCrypto(r)?'vt-crypto':'vt-fiat');
     if(r.status==='LOCKED'||r.status==='FROZEN') c.push('vt-locked');
     if(r.is_tokenised) c.push('vt-tokenised');
     return c.join(' ');
@@ -2961,9 +3686,9 @@ async function renderVaults() {
       <div class="vt-id">${(r.vault_id||r.id||'').slice(0,18)}…</div>
       <div class="vt-name">${esc(r.name||'Unnamed Vault')}</div>
       <div class="vt-bal">${fmtNum(r.balance)}</div>
-      <div class="vt-ccy">${r.currency||''}${r.vault_type==='VAULT_CRYPTO'?' &bull; CRYPTO':' &bull; FIAT'}</div>
+      <div class="vt-ccy">${r.currency||''}${vtIsCrypto(r)?' &bull; CRYPTO':' &bull; FIAT'}</div>
       <div class="vt-badges">
-        <span class="badge ${r.vault_type==='VAULT_CRYPTO'?'badge-yellow':'badge-blue'}" style="font-size:9px">${r.vault_type==='VAULT_CRYPTO'?'CRYPTO':'FIAT'}</span>
+        <span class="badge ${vtIsCrypto(r)?'badge-yellow':'badge-blue'}" style="font-size:9px">${vtIsCrypto(r)?'CRYPTO':'FIAT'}</span>
         ${r.is_tokenised?'<span class="quantum-badge qb-sovereign" style="font-size:8px;padding:1px 6px">&#9670; TOK</span>':''}
         ${r.paired_vault_id?'<span class="quantum-badge qb-green" style="font-size:8px;padding:1px 6px">&#8734; PAIRED</span>':''}
         <span class="badge ${r.status==='ACTIVE'?'badge-green':r.status==='LOCKED'?'badge-yellow':r.status==='FROZEN'?'badge-red':'badge-gray'}" style="font-size:9px">${r.status||''}</span>
@@ -2980,8 +3705,8 @@ async function renderVaults() {
     </div>`).join('')}
   </div>` : ''}
 
-  <div class="filter-bar">
-    <input type="text" placeholder="Search by name, ID, currency…" oninput="filterTable('tbl-vaults',this.value)" style="flex:1"/>
+  <div class="filter-bar-advanced">
+    <input type="text" placeholder="&#128269; Search by name, ID, currency…" oninput="filterTable('tbl-vaults',this.value)" style="flex:1"/>
     <select onchange="filterTableCol('tbl-vaults',2,this.value)">
       <option value="">All Types</option>
       <option value="VAULT_FIAT">Fiat</option>
@@ -2996,11 +3721,19 @@ async function renderVaults() {
       <option value="">All Status</option>
       <option value="ACTIVE">Active</option><option value="LOCKED">Locked</option><option value="FROZEN">Frozen</option><option value="INACTIVE">Inactive</option>
     </select>
-    <button class="export-btn" onclick="exportVaultsCSV()"><i class="fa-solid fa-download"></i> Export</button>
+    <select onchange="groupTableByCol('tbl-vaults',this.value===''?'':parseInt(this.value),['Type','Currency','Status'][parseInt(this.value)-2]||'')">
+      <option value="">No Grouping</option>
+      <option value="2">Group by Type</option>
+      <option value="4">Group by Currency</option>
+      <option value="8">Group by Status</option>
+    </select>
+    <div class="filter-bar-actions">
+      <button class="export-btn" onclick="exportCSV('vaults')"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+    </div>
   </div>
   <div class="card">
     <div class="card-header">
-      <h3><i class="fa-solid fa-vault text-accent"></i>&nbsp; Sovereign Vault Ledger <span class="badge badge-gray">${rows.length}</span></h3>
+      <h3><i class="fa-solid fa-vault text-accent"></i>&nbsp; Sovereign Vault Ledger <span class="badge badge-gray" id="tbl-vaults-count">${rows.length}</span></h3>
       <div class="card-actions">
         <span class="quantum-badge qb-omega"><i class="fa-solid fa-infinity"></i> KORENET FABRIC</span>
       </div>

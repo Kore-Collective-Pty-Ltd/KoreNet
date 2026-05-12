@@ -92,7 +92,7 @@ def generate_lick_signature(payload, timestamp):
         + str(timestamp)
     )
     signature = hmac.new(
-        lick_key.encode(), canonical_string.encode(), hashlib.sha256
+        lick_key, canonical_string.encode(), hashlib.sha256
     ).hexdigest()
     return signature
 

@@ -1,0 +1,219 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.19",
+  "version": "80.0.0",
+  "id": "e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "Copilot Prime",
+    "full": "Copilot Prime - Master Software Engineering & Architecture Intelligence"
+  },
+  "description": {
+    "short": "Sovereign software engineering, architecture, and code interpretation intelligence",
+    "full": "KoreNet's master software engineering and architecture intelligence agent. Powered by Claude Opus 4.7. Specialises in system design, distributed systems, cloud architecture (Azure/AKS), multi-language code review and refactoring, DevOps and CI/CD, security engineering, and real-time code interpretation. Integrates with the KoreNet fleet, EventBus, and Teams via Graph API."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#6B21A8",
+  "bots": [
+    {
+      "botId": "e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": true,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "review",
+              "description": "Run a full code review with OWASP and KoreNet doctrine checks"
+            },
+            {
+              "title": "architect",
+              "description": "Design or validate a system architecture decision"
+            },
+            {
+              "title": "interpret",
+              "description": "Interpret, trace, and explain code in any language"
+            },
+            {
+              "title": "refactor",
+              "description": "Refactor code with zero behavioral regression"
+            },
+            {
+              "title": "devops",
+              "description": "CI/CD pipeline, AKS deployment, or Bicep/IaC guidance"
+            },
+            {
+              "title": "security",
+              "description": "Security posture check and OWASP Top 10 scan"
+            },
+            {
+              "title": "status",
+              "description": "Get Copilot Prime and KoreNet platform status"
+            },
+            {
+              "title": "help",
+              "description": "Show available commands"
+            },
+            {
+              "title": "eventbus",
+              "description": "Query EventBus status and error routing"
+            },
+            {
+              "title": "errors",
+              "description": "Show recent infrastructure errors from EventBus"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "staticTabs": [
+    {
+      "entityId": "payments-dashboard",
+      "name": "Payments Dashboard",
+      "contentUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "koreops-dashboard",
+      "name": "KoreOps",
+      "contentUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "eventbus-dashboard",
+      "name": "EventBus",
+      "contentUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b",
+    "resource": "api://teams-bot.korenet.cloud/e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b"
+  },
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "korenet.cloud",
+    "api.korenet.cloud",
+    "teams-bot.korenet.cloud"
+  ],
+  "devicePermissions": [
+    "notifications"
+  ],
+  "graphConnector": {
+    "notificationUrl": "https://api.korenet.cloud/api/v1/callbacks/graph"
+  },
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "ChannelMessage.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChannelMessage.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamsActivity.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamMember.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Read.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "ChatMessage.Send.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "OnlineMeeting.ReadWrite.Chat",
+          "type": "Delegated"
+        }
+      ]
+    }
+  },
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://api.korenet.cloud/agent-config.html",
+      "canUpdateConfiguration": true,
+      "scopes": [
+        "team",
+        "groupChat"
+      ],
+      "context": [
+        "channelTab",
+        "privateChatTab"
+      ]
+    }
+  ],
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "da-e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b",
+        "file": "declarative-agent-manifest.json"
+      }
+    ]
+  },
+  "activities": {
+    "activityTypes": [
+      {
+        "type": "agentResponse",
+        "description": "KoreNet agent response with EventBus routing",
+        "templateText": "{actor} agent responded to {trigger}"
+      },
+      {
+        "type": "errorEvent",
+        "description": "Error routed to KoreNet EventBus",
+        "templateText": "{component} error: {errorCode} - {message}"
+      },
+      {
+        "type": "runtimeAccessPosture",
+        "description": "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
+        "templateText": "{agent} access posture: {status}"
+      },
+      {
+        "type": "trainingComplete",
+        "description": "Agent persona training contract and tool readiness are complete",
+        "templateText": "{agent} training complete for {capabilitySet}"
+      }
+    ]
+  }
+}

@@ -14,13 +14,11 @@ from datetime import datetime
 
 import requests
 
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-) or os.getenv("LICK_HMAC_SECRET")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 
 if not LICK_HMAC_KEY:
 
-    pass  # KORE_LICK_HMAC_KEY not required - using JWT_SECRET fallback
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 JWT_TOKEN = "FqZ4zNkaQ4eWOGNWsJsKHf2cdzYd7Dioa9Mf+/vAwlg="
 
 API_ENDPOINT = "http://korenet-korenet-api/api/Transfer/fnb-vault-transfer"

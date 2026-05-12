@@ -46,7 +46,7 @@ class Marjorie133MEntryToEntryWorkflow:
         )
         self.api_base_url = os.getenv("KORENET_API_URL", "http://api.korenet.cloud")
         self.fabric_grpc_url = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
-        self.lick_hmac_key = os.getenv("LICK_HMAC_SECRET", "KORE_LICK_HMAC_SECRET_2024")
+        self.lick_hmac_key = os.getenv("LICK_HMAC_SECRET")  # Must be set; no hardcoded fallback
         self.jwt_secret = os.environ["JWT_SECRET"]
 
         self.transfer_amount = 133000000.0

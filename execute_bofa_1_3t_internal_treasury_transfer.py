@@ -438,13 +438,11 @@ class TreasuryTransferResult:
 # LICK AUTHENTICATION
 # =============================================================================
 
-DEFAULT_LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-) or os.getenv("LICK_HMAC_SECRET")
+DEFAULT_LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 
 if not DEFAULT_LICK_HMAC_KEY:
 
-    pass  # KORE_LICK_HMAC_KEY not required - using JWT_SECRET fallback
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 
 
 def get_lick_key_bytes(secret: str = None) -> bytes:

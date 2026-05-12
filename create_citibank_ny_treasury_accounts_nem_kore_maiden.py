@@ -530,22 +530,21 @@ def get_azure_secret(
         return None
 
 
-def resolve_lick_secret() -> str:
-    """Resolve LICK HMAC secret from env → Azure Key Vault.  Fail-closed."""
-    secret = LICK_HMAC_SECRET or os.getenv("JWT_SECRET")
-    if not secret:
-        secret = get_azure_secret("KORE-LICK-HMAC-KEY")
-    fail_gate(bool(secret), "LICK_SECRET_RESOLUTION", "No LICK HMAC secret available")
+def resolve_lick_secret() -> bytes:
+    """Resolve LICK HMAC secret from sovereign Key Vault shim. Fail-closed."""
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    secret = _lick_shim()
+    fail_gate(bool(secret), "LICK_SECRET_RESOLUTION", "No LICK HMAC secret available from sovereign shim")
     return secret  # type: ignore[return-value]
 
 
 def generate_lick_signature(
-    payload_json: str, timestamp: str, lick_key: str, variant: str = "sovereign"
+    payload_json: str, timestamp: str, lick_key: bytes, variant: str = "sovereign"
 ) -> str:
     """Generate LICK HMAC-SHA256 signature for a given variant."""
     message = f"{variant}:{payload_json}\n{timestamp}"
     return hmac.new(
-        lick_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
+        lick_key, message.encode("utf-8"), hashlib.sha256
     ).hexdigest()
 
 

@@ -38,6 +38,7 @@ public class SettlementIntegrationService : ISettlementIntegrationService
 
         var response = new SettlementOrderResponse
         {
+            Trn = request.Trn,
             Uetr = request.Uetr,
             CorrelationId = request.CorrelationId
         };
@@ -62,11 +63,17 @@ public class SettlementIntegrationService : ISettlementIntegrationService
                 _ => await ExecuteSwiftSettlementAsync(request, settlementId, ct)
             };
 
-            response.Success = railResponse.Success;
-            response.SettlementStatus = railResponse.Status;
-            response.BankReference = railResponse.BankReference;
+            response.Status = railResponse.Status;
             response.SettlementTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            response.Rail = settlementRail;
+            response.LedgerEntries.Add($"SETTLEMENT_RAIL:{settlementRail}");
+            if (!string.IsNullOrWhiteSpace(railResponse.BankReference))
+            {
+                response.LedgerEntries.Add($"BANK_REFERENCE:{railResponse.BankReference}");
+                if (string.Equals(settlementRail, "SWIFT", StringComparison.OrdinalIgnoreCase))
+                {
+                    response.SwiftAck = railResponse.BankReference;
+                }
+            }
 
             if (railResponse.Success)
             {
@@ -83,9 +90,8 @@ public class SettlementIntegrationService : ISettlementIntegrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Settlement execution error for UETR: {Uetr}", request.Uetr);
-            response.Success = false;
             response.ErrorMessage = ex.Message;
-            response.SettlementStatus = "FAILED";
+            response.Status = "FAILED";
         }
 
         return response;
@@ -95,7 +101,7 @@ public class SettlementIntegrationService : ISettlementIntegrationService
     {
         // Determine rail based on currency and destination country
         var currency = request.Currency?.ToUpperInvariant() ?? "USD";
-        var destinationCountry = request.BeneficiaryCountry?.ToUpperInvariant() ?? "";
+        var destinationCountry = GetMetadataValue(request, "beneficiary_country").ToUpperInvariant();
 
         return (currency, destinationCountry) switch
         {
@@ -158,10 +164,10 @@ public class SettlementIntegrationService : ISettlementIntegrationService
                 currency = request.Currency,
                 beneficiary_account = request.BeneficiaryAccount,
                 beneficiary_name = request.BeneficiaryName,
-                beneficiary_bic = request.BeneficiaryBic,
-                ordering_account = request.OrderingAccount,
-                ordering_bic = request.OrderingBic,
-                remittance_info = request.RemittanceInfo
+                beneficiary_bic = request.BeneficiaryBankBic,
+                ordering_account = request.OriginatorAccount,
+                ordering_bic = GetMetadataValue(request, "ordering_bic"),
+                remittance_info = GetMetadataValue(request, "remittance_info")
             };
 
             var json = JsonSerializer.Serialize(payload);
@@ -199,8 +205,8 @@ public class SettlementIntegrationService : ISettlementIntegrationService
                 uetr = request.Uetr,
                 amount = request.Amount,
                 beneficiary_account = request.BeneficiaryAccount,
-                beneficiary_routing = request.BeneficiaryRoutingNumber,
-                ordering_account = request.OrderingAccount
+                beneficiary_routing = GetMetadataValue(request, "beneficiary_routing_number"),
+                ordering_account = request.OriginatorAccount
             };
 
             var json = JsonSerializer.Serialize(payload);
@@ -237,9 +243,9 @@ public class SettlementIntegrationService : ISettlementIntegrationService
                 settlement_id = settlementId,
                 uetr = request.Uetr,
                 amount = request.Amount,
-                beneficiary_iban = request.BeneficiaryIban,
-                beneficiary_bic = request.BeneficiaryBic,
-                ordering_iban = request.OrderingIban
+                beneficiary_iban = GetMetadataValue(request, "beneficiary_iban"),
+                beneficiary_bic = request.BeneficiaryBankBic,
+                ordering_iban = GetMetadataValue(request, "ordering_iban")
             };
 
             var json = JsonSerializer.Serialize(payload);
@@ -277,8 +283,8 @@ public class SettlementIntegrationService : ISettlementIntegrationService
                 uetr = request.Uetr,
                 amount = request.Amount,
                 beneficiary_account = request.BeneficiaryAccount,
-                beneficiary_branch = request.BeneficiaryBranchCode,
-                ordering_account = request.OrderingAccount
+                beneficiary_branch = GetMetadataValue(request, "beneficiary_branch_code"),
+                ordering_account = request.OriginatorAccount
             };
 
             var json = JsonSerializer.Serialize(payload);
@@ -302,5 +308,10 @@ public class SettlementIntegrationService : ISettlementIntegrationService
         {
             return (false, "FAILED", "", ex.Message);
         }
+    }
+
+    private static string GetMetadataValue(SettlementOrderRequest request, string key)
+    {
+        return request.Metadata.TryGetValue(key, out var value) ? value : string.Empty;
     }
 }

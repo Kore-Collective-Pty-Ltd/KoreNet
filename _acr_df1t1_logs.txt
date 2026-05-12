@@ -1,0 +1,8 @@
+﻿az : ERROR: Could not get logs for ID: df1t1
+At line:1 char:82
++ ...  = "utf-8"; az acr task logs -r korenetsacr --run-id df1t1 *>&1 | Out ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: Could not get logs for ID: 
+    df1t1:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

@@ -148,9 +148,10 @@ def get_auth_headers(payload: Dict[str, Any] = None) -> Dict[str, str]:
     jwt_token = os.getenv(
         "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
     ) or get_azure_secret("JWT-API-KEY")
-    lick_key = os.environ["JWT_SECRET"] or get_azure_secret(
-        "KORE-LICK-HMAC-KEY"
-    )
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
 
     headers = {
         "Content-Type": "application/json",

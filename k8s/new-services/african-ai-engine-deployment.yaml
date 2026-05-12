@@ -1,0 +1,104 @@
+---
+# African AI Engine — Shared ClusterIP Service
+# All agent/persona/bot pods reference this via http://african-ai-engine:8090
+apiVersion: v1
+kind: Service
+metadata:
+  name: african-ai-engine
+  namespace: default
+  labels:
+    app: african-ai-engine
+    korenet.cloud/layer: "ai"
+    korenet.cloud/component: "african-intelligence"
+    korenet.cloud/tier: "sovereign_apex"
+spec:
+  type: ClusterIP
+  selector:
+    app: african-ai-engine
+  ports:
+    - name: http
+      port: 8090
+      targetPort: 8090
+      protocol: TCP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: african-ai-engine
+  namespace: default
+  labels:
+    app: african-ai-engine
+    korenet.cloud/layer: "ai"
+    korenet.cloud/component: "african-intelligence"
+    korenet.cloud/tier: "sovereign_apex"
+  annotations:
+    korenet.cloud/description: "Pan-African AI Engine — 55 AU member states, 25+ languages, all African rails"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: african-ai-engine
+  template:
+    metadata:
+      labels:
+        app: african-ai-engine
+        korenet.cloud/layer: "ai"
+        korenet.cloud/tier: "sovereign_apex"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: african-ai-engine
+          image: korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8090
+              name: http
+          env:
+            - name: AFRICAN_AI_TIER
+              value: "sovereign_apex"
+            - name: UBUNTU_MODE
+              value: "enabled"
+            - name: PORT
+              value: "8090"
+            - name: KORENET_API_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-global-connector-config
+                  key: KORENET_API_URL
+                  optional: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8090
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8090
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: tmp
+          emptyDir: {}
