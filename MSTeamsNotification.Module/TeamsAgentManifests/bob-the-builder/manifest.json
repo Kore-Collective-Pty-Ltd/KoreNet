@@ -1,209 +1,303 @@
-{
-  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
-  "manifestVersion": "1.19",
-  "version": "80.0.0",
-  "id": "8c8a3bd1-bb93-45a6-a495-380783e62b49",
-  "developer": {
-    "name": "Kore Collective Pty Ltd",
-    "websiteUrl": "https://korenet.cloud",
-    "privacyUrl": "https://korenet.cloud/privacy",
-    "termsOfUseUrl": "https://korenet.cloud/terms"
-  },
-  "name": {
-    "short": "Bob The Builder",
-    "full": "Bob The Builder - Infrastructure Architecture & DevOps"
-  },
-  "description": {
-    "short": "Infrastructure architecture, cloud-native deployment, and DevOps pipelines",
-    "full": "Can we build it? Yes we can! Infrastructure architecture specialist handling cloud-native deployment, scalability engineering, DevOps pipeline mastery, security hardening, performance optimization, and disaster recovery planning."
-  },
-  "icons": {
-    "color": "color.png",
-    "outline": "outline.png"
-  },
-  "accentColor": "#E8A317",
-  "bots": [
-    {
-      "botId": "8c8a3bd1-bb93-45a6-a495-380783e62b49",
-      "scopes": [
-        "team",
-        "personal",
-        "groupChat"
-      ],
-      "supportsFiles": true,
-      "isNotificationOnly": false,
-      "commandLists": [
-        {
-          "scopes": [
-            "team",
-            "personal",
-            "groupChat"
-          ],
-          "commands": [
-            {
-              "title": "build",
-              "description": "Execute infrastructure build"
-            },
-            {
-              "title": "deploy",
-              "description": "Cloud-native deployment"
-            },
-            {
-              "title": "scale",
-              "description": "Scalability engineering"
-            },
-            {
-              "title": "pipeline",
-              "description": "DevOps pipeline operations"
-            },
-            {
-              "title": "status",
-              "description": "Get infrastructure status"
-            },
-            {
-              "title": "help",
-              "description": "Show available commands"
-            },
-            {
-              "title": "eventbus",
-              "description": "Query EventBus status and payment error routing"
-            },
-            {
-              "title": "errors",
-              "description": "Show recent payment errors from EventBus queue"
-            }
-          ]
-        }
-      ]
-    }
-  ],
-  "staticTabs": [
-    {
-      "entityId": "payments-dashboard",
-      "name": "Payments Dashboard",
-      "contentUrl": "https://api.korenet.cloud/payments-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/payments-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "koreops-dashboard",
-      "name": "KoreOps",
-      "contentUrl": "https://api.korenet.cloud/koreops-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/koreops-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "eventbus-dashboard",
-      "name": "EventBus",
-      "contentUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    }
-  ],
-  "webApplicationInfo": {
-    "id": "8c8a3bd1-bb93-45a6-a495-380783e62b49",
-    "resource": "api://teams-bot.korenet.cloud/8c8a3bd1-bb93-45a6-a495-380783e62b49"
-  },
-  "permissions": [
-    "identity",
-    "messageTeamMembers"
-  ],
-  "validDomains": [
-    "teams-bot.korenet.cloud",
-    "api.korenet.cloud",
-    "admin.korenet.cloud",
-    "payments.korenet.cloud",
-    "treasury.korenet.cloud",
-    "korenet.cloud",
-    "eventbus.korenet.cloud"
-  ],
-  "authorization": {
-    "permissions": {
-      "resourceSpecific": [
-        {
-          "name": "ChannelMessage.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "TeamsActivity.Send.Group",
-          "type": "Application"
-        },
-        {
-          "name": "TeamMember.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChatMessage.Read.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "ChannelMessage.Send.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChatMessage.Send.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "OnlineMeeting.ReadWrite.Chat",
-          "type": "Delegated"
-        }
-      ]
-    }
-  },
-  "configurableTabs": [
-    {
-      "configurationUrl": "https://api.korenet.cloud/agent-config.html",
-      "canUpdateConfiguration": true,
-      "scopes": [
-        "team",
-        "groupChat"
-      ],
-      "context": [
-        "channelTab",
-        "privateChatTab"
-      ]
-    }
-  ],
-  "copilotAgents": {
-    "declarativeAgents": [
-      {
-        "id": "da-8c8a3bd1-bb93-45a6-a495-380783e62b49",
-        "file": "declarative-agent-manifest.json"
-      }
-    ]
-  },
-  "activities": {
-    "activityTypes": [
-      {
-        "type": "agentResponse",
-        "description": "KoreNet agent response with EventBus routing",
-        "templateText": "{actor} agent responded to {trigger}"
-      },
-      {
-        "type": "errorEvent",
-        "description": "Error routed to KoreNet EventBus",
-        "templateText": "{component} error: {errorCode} - {message}"
-      },
-      {
-        "type": "runtimeAccessPosture",
-        "description": "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
-        "templateText": "{agent} access posture: {status}"
-      },
-      {
-        "type": "trainingComplete",
-        "description": "Agent persona training contract and tool readiness are complete",
-        "templateText": "{agent} training complete for {capabilitySet}"
-      }
-    ]
-  }
+﻿{
+    "$schema":  "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+    "manifestVersion":  "1.19",
+    "version":  "80.0.0",
+    "id":  "8c8a3bd1-bb93-45a6-a495-380783e62b49",
+    "developer":  {
+                      "name":  "Kore Collective Pty Ltd",
+                      "websiteUrl":  "https://korenet.cloud",
+                      "privacyUrl":  "https://korenet.cloud/privacy",
+                      "termsOfUseUrl":  "https://korenet.cloud/terms"
+                  },
+    "name":  {
+                 "short":  "Bob The Builder",
+                 "full":  "Bob The Builder - Infrastructure Architecture \u0026 DevOps"
+             },
+    "description":  {
+                        "short":  "Infrastructure architecture, cloud-native deployment, and DevOps pipelines",
+                        "full":  "Can we build it? Yes we can! Infrastructure architecture specialist handling cloud-native deployment, scalability engineering, DevOps pipeline mastery, security hardening, performance optimization, and disaster recovery planning."
+                    },
+    "icons":  {
+                  "color":  "color.png",
+                  "outline":  "outline.png"
+              },
+    "accentColor":  "#E8A317",
+    "bots":  [
+                 {
+                     "botId":  "8c8a3bd1-bb93-45a6-a495-380783e62b49",
+                     "scopes":  [
+                                    "team",
+                                    "personal",
+                                    "groupChat"
+                                ],
+                     "supportsFiles":  true,
+                     "isNotificationOnly":  false,
+                     "commandLists":  [
+                                          {
+                                              "scopes":  [
+                                                             "team",
+                                                             "personal",
+                                                             "groupChat"
+                                                         ],
+                                              "commands":  [
+                                                               {
+                                                                   "title":  "build",
+                                                                   "description":  "Execute infrastructure build"
+                                                               },
+                                                               {
+                                                                   "title":  "deploy",
+                                                                   "description":  "Cloud-native deployment"
+                                                               },
+                                                               {
+                                                                   "title":  "scale",
+                                                                   "description":  "Scalability engineering"
+                                                               },
+                                                               {
+                                                                   "title":  "pipeline",
+                                                                   "description":  "DevOps pipeline operations"
+                                                               },
+                                                               {
+                                                                   "title":  "status",
+                                                                   "description":  "Get infrastructure status"
+                                                               },
+                                                               {
+                                                                   "title":  "help",
+                                                                   "description":  "Show available commands"
+                                                               },
+                                                               {
+                                                                   "title":  "eventbus",
+                                                                   "description":  "Query EventBus status and payment error routing"
+                                                               },
+                                                               {
+                                                                   "title":  "errors",
+                                                                   "description":  "Show recent payment errors from EventBus queue"
+                                                               }
+                                                           ]
+                                          }
+                                      ]
+                 }
+             ],
+    "staticTabs":  [
+                       {
+                           "entityId":  "payments-dashboard",
+                           "name":  "Payments Dashboard",
+                           "contentUrl":  "https://api.korenet.cloud/payments-dashboard.html",
+                           "websiteUrl":  "https://api.korenet.cloud/payments-dashboard.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "koreops-dashboard",
+                           "name":  "KoreOps",
+                           "contentUrl":  "https://api.korenet.cloud/koreops-dashboard.html",
+                           "websiteUrl":  "https://api.korenet.cloud/koreops-dashboard.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "eventbus-dashboard",
+                           "name":  "EventBus",
+                           "contentUrl":  "https://api.korenet.cloud/eventbus-dashboard.html",
+                           "websiteUrl":  "https://api.korenet.cloud/eventbus-dashboard.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "admin-portal",
+                           "name":  "Admin Portal",
+                           "contentUrl":  "https://admin.korenet.cloud",
+                           "websiteUrl":  "https://admin.korenet.cloud",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "superadmin-portal",
+                           "name":  "SuperAdmin",
+                           "contentUrl":  "https://admin.korenet.cloud/superadmin",
+                           "websiteUrl":  "https://admin.korenet.cloud/superadmin",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "customer-portal",
+                           "name":  "Portal",
+                           "contentUrl":  "https://portal.korenet.cloud",
+                           "websiteUrl":  "https://portal.korenet.cloud",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "ncd-portal",
+                           "name":  "NCD Portal",
+                           "contentUrl":  "https://ncd.korenet.cloud",
+                           "websiteUrl":  "https://ncd.korenet.cloud",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "crm-portal",
+                           "name":  "CRM",
+                           "contentUrl":  "https://crm.korenet.cloud",
+                           "websiteUrl":  "https://crm.korenet.cloud",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "cards-dashboard",
+                           "name":  "Cards",
+                           "contentUrl":  "https://api.korenet.cloud/cards-dashboard.html",
+                           "websiteUrl":  "https://api.korenet.cloud/cards-dashboard.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "overdrafts-dashboard",
+                           "name":  "Overdrafts",
+                           "contentUrl":  "https://api.korenet.cloud/overdrafts-dashboard.html",
+                           "websiteUrl":  "https://api.korenet.cloud/overdrafts-dashboard.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "banking-dashboard",
+                           "name":  "Banking",
+                           "contentUrl":  "https://banking.korenet.cloud",
+                           "websiteUrl":  "https://banking.korenet.cloud",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       }
+                   ],
+    "webApplicationInfo":  {
+                               "id":  "8c8a3bd1-bb93-45a6-a495-380783e62b49",
+                               "resource":  "api://teams-bot.korenet.cloud/8c8a3bd1-bb93-45a6-a495-380783e62b49"
+                           },
+    "permissions":  [
+                        "identity",
+                        "messageTeamMembers"
+                    ],
+    "validDomains":  [
+                         "teams-bot.korenet.cloud",
+                         "api.korenet.cloud",
+                         "admin.korenet.cloud",
+                         "payments.korenet.cloud",
+                         "treasury.korenet.cloud",
+                         "korenet.cloud",
+                         "eventbus.korenet.cloud",
+                         "portal.korenet.cloud",
+                         "ncd.korenet.cloud",
+                         "crm.korenet.cloud",
+                         "cards.korenet.cloud",
+                         "banking.korenet.cloud",
+                         "superadmin.korenet.cloud"
+                     ],
+    "authorization":  {
+                          "permissions":  {
+                                              "resourceSpecific":  [
+                                                                       {
+                                                                           "name":  "ChannelMessage.Read.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "TeamsActivity.Send.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "TeamMember.Read.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "ChatMessage.Read.Chat",
+                                                                           "type":  "Delegated"
+                                                                       },
+                                                                       {
+                                                                           "name":  "ChannelMessage.Send.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "ChatMessage.Send.Chat",
+                                                                           "type":  "Delegated"
+                                                                       },
+                                                                       {
+                                                                           "name":  "OnlineMeeting.ReadWrite.Chat",
+                                                                           "type":  "Delegated"
+                                                                       },
+                                                                       {
+                                                                           "name":  "Sites.ReadWrite.All.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "Files.Read.Group",
+                                                                           "type":  "Delegated"
+                                                                       }
+                                                                   ]
+                                          }
+                      },
+    "configurableTabs":  [
+                             {
+                                 "configurationUrl":  "https://api.korenet.cloud/agent-config.html",
+                                 "canUpdateConfiguration":  true,
+                                 "scopes":  [
+                                                "team",
+                                                "groupChat"
+                                            ],
+                                 "context":  [
+                                                 "channelTab",
+                                                 "privateChatTab"
+                                             ]
+                             }
+                         ],
+    "copilotAgents":  {
+                          "declarativeAgents":  [
+                                                    {
+                                                        "id":  "da-8c8a3bd1-bb93-45a6-a495-380783e62b49",
+                                                        "file":  "declarative-agent-manifest.json"
+                                                    }
+                                                ]
+                      },
+    "activities":  {
+                       "activityTypes":  [
+                                             {
+                                                 "type":  "agentResponse",
+                                                 "description":  "KoreNet agent response with EventBus routing",
+                                                 "templateText":  "{actor} agent responded to {trigger}"
+                                             },
+                                             {
+                                                 "type":  "errorEvent",
+                                                 "description":  "Error routed to KoreNet EventBus",
+                                                 "templateText":  "{component} error: {errorCode} - {message}"
+                                             },
+                                             {
+                                                 "type":  "runtimeAccessPosture",
+                                                 "description":  "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
+                                                 "templateText":  "{agent} access posture: {status}"
+                                             },
+                                             {
+                                                 "type":  "trainingComplete",
+                                                 "description":  "Agent persona training contract and tool readiness are complete",
+                                                 "templateText":  "{agent} training complete for {capabilitySet}"
+                                             }
+                                         ]
+                   }
 }

@@ -44,7 +44,6 @@ tools:
   - mcp: eventbus-mcp
     tool: eventbus.publish
   - mcp: graph-mcp
-    tool: msgraph.postTeamsMessage
   - mcp: runbook-mcp
     tool: runbooks.execute
   # ── Azure MCP (full Azure control plane) ────────────────────────────────────
