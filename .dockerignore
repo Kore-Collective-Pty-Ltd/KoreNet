@@ -155,6 +155,10 @@
 !Watchdog.Module/**
 !GBCC.Module/
 !GBCC.Module/**
+!api/fastapi/
+!api/fastapi/**
+!korenet_infrastructure/
+!korenet_infrastructure/**
 **/*.log
 **/*.jsonl
 **/node_modules
