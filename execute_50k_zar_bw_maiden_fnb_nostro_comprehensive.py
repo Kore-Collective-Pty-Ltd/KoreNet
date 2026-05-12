@@ -82,12 +82,9 @@ def validate_environment() -> None:
     global JWT_SECRET, LICK_HMAC_KEY
 
     jwt_secret_str = os.getenv("JWT_SECRET", "")
-    lick_hmac_key_str = os.getenv("LICK_HMAC_KEY") or os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
-    if not lick_hmac_key_str:
-        lick_hmac_key_str = os.environ["JWT_SECRET"]
-
+    lick_hmac_key_str = os.getenv("LICK_HMAC_KEY") or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not lick_hmac_key_str:
+        lick_hmac_key_str = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
     if not jwt_secret_str:
         logger.error("❌ JWT_SECRET environment variable is required")
         sys.exit(1)

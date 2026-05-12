@@ -42,10 +42,12 @@ import requests
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_SECRET = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "korenet-jwt-secret-production")
+LICK_HMAC_SECRET = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not LICK_HMAC_SECRET:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+JWT_SECRET = os.environ.get("JWT_SECRET")
+if not JWT_SECRET:
+    raise RuntimeError("JWT_SECRET environment variable must be set.")
 
 # Transaction details
 TRANSACTION_ID = "BARC-TREAS-1768831111"

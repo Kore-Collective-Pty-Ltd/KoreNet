@@ -31,7 +31,7 @@ from reportlab.platypus import (
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", "kore-lick-hmac-secret-key-2024")
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")  # Must be set via Key Vault CSI or env injection
 OUTPUT_DIR = Path("/home/ubuntu/repos/KoreNet/barclays_3t_treasury_coreledger_output")
 
 # Barclays Treasury Account Configuration

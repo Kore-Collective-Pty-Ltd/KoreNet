@@ -18,10 +18,7 @@ API_BASE_URL = "https://api.korenet.cloud/api"
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 # LICK HMAC Key from secrets
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
-if not LICK_HMAC_KEY:
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not LICK_HMAC_KEY:
     print("⚠️  KORE_LICK_HMAC_KEY not found in environment, using fallback")
     LICK_HMAC_KEY = "kore-lick-production-hmac-key-2024"
 

@@ -64,11 +64,10 @@ if LICK_KEY:
     print(f"LICK Key: Found (length: {len(LICK_KEY)})")
 else:
     print("LICK Key: Not found")
-    LICK_KEY = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_KEY = _lick_shim()
     if not LICK_KEY:
-        LICK_KEY = os.environ["JWT_SECRET"]
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 
 # Generate JWT token
 try:

@@ -167,10 +167,8 @@ class ABSAThreePaymentsSettlement:
                 logger.info("✅ LICK HMAC key retrieved for gRPC fabric services")
 
             except Exception as vault_error:
-                logger.warning(f"⚠️ Azure Key Vault access failed: {vault_error}")
-                hmac_key = os.getenv("LICK_HMAC_SECRET", "default-hmac-key-for-testing")
-                self.hmac_key_bytes = hmac_key.encode("utf-8")
-                logger.info("✅ Using fallback HMAC key from environment")
+                logger.error(f"LICK HMAC key retrieval failed — refusing to proceed: {vault_error}")
+                raise RuntimeError(f"Sovereign key unavailable: {vault_error}") from vault_error
 
             logger.info("✅ Authentication configured successfully")
             return True

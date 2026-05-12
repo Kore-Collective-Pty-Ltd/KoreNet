@@ -108,12 +108,10 @@ ULL_API_URL = os.getenv("ULL_API_URL", f"{API_BASE_URL}/api/v1/ull")
 KORENET_PROD_TOKEN = os.getenv(
     "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
 )
-LICK_HMAC_SECRET = os.getenv(
-    "LICK_HMAC_SECRET",
-    os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]),
-)
+from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim_overdraft
+LICK_HMAC_SECRET = _lick_shim_overdraft()
 if not LICK_HMAC_SECRET:
-    pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 
 # JWT Configuration
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.environ["JWT_SECRET"])
@@ -284,13 +282,9 @@ def get_lick_hmac_secret() -> str:
 
 
 def get_lick_key_bytes(secret: str) -> bytes:
-    """Get LICK key bytes - try base64 decode first, fallback to UTF-8"""
-    if not secret:
-        return b"kore-lick-hmac-secret-key-v7-omega-celestial-ultra-sovereign"
-    try:
-        return base64.b64decode(secret)
-    except Exception:
-        return (secret or "fallback-key").encode("utf-8")
+    """Fail-closed — delegates to sovereign shim."""
+    from kore_lick_key_shim import get_lick_key_bytes as _shim
+    return _shim(secret)
 
 
 def canonicalize_json(body_str: str) -> str:

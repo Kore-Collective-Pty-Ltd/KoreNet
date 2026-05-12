@@ -240,10 +240,8 @@ class Deutsche120MEURProductionExecutor:
     def __init__(self):
         self.wise_api_token = WISE_API_TOKEN
         self.wise_profile_id = None
-        self.hmac_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
-        if not self.hmac_key:
+        self.hmac_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not self.hmac_key:
             self = os.environ["JWT_SECRET"]
         self.timestamp = int(datetime.now(timezone.utc).timestamp())
         self.execution_id = (

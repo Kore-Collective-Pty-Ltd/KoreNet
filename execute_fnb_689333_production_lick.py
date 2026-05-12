@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
+LICK_HMAC_KEY = None  # loaded lazily via kore_lick_key_shim
 
 PAYMENT = {
     "amount": 689333.00,

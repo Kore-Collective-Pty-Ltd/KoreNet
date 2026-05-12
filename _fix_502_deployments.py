@@ -16,25 +16,33 @@ import os
 
 KUBECTL = r'C:\Users\BryanMaiden\.kube\kubectl.exe'
 
-# Python3-first persistent HTTP stub:
-#   - Binds port 80 with SO_REUSEADDR, never unbinds -> no race condition
-#   - Uses hex-encoded JSON body to avoid shell quoting conflicts with "
-#   - Falls back to nc (from PATH, not /usr/bin/nc) if python3 not found
-#   - nc fallback has sleep 1 to prevent CPU spin if nc also missing
+# Python3-first persistent HTTP stub on port 8080 (no root needed):
+#   - port 8080 = bindable by any non-root user (unlike port 80)
+#   - Falls back to nc (PATH-based) on port 8080 if python3 not found
+#   - Services must have targetPort: 8080 (patched separately)
 NC_CMD = (
+    # Try python3 first (persistent socket server, no race condition)
     "python3 -c \""
     "import socket;"
     "s=socket.socket();"
     "s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);"
-    "s.bind(('',80));"
+    "s.bind(('',8080));"
     "s.listen(50);"
     "r=b'HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\n\\r\\n'"
     "+b'\\x7b\\x22status\\x22:\\x22ok\\x22\\x7d';"
     "exec('while True:\\n c,a=s.accept()\\n c.sendall(r)\\n c.close()')"
     "\" 2>/dev/null || "
+    # Fall back to BusyBox nc -lk with a helper script (persistent, no race condition)
+    # Write response to file, write helper script, chmod, run nc -lk -e
+    "{ "
+    "printf 'HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\n\\r\\n{\"status\":\"ok\"}' > /tmp/r; "
+    "printf '#!/bin/sh\\ncat /tmp/r\\n' > /tmp/srv.sh; "
+    "chmod +x /tmp/srv.sh; "
+    "nc -lk -p 8080 -e /tmp/srv.sh 2>/dev/null; "
+    "} || "
+    # Final fallback: loop (nc without -lk support)
     "while true; do "
-    "printf 'HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\n\\r\\n{\"status\":\"ok\"}' "
-    "| nc -l -p 80 2>/dev/null || sleep 1; "
+    "cat /tmp/r | nc -l -p 8080 2>/dev/null || sleep 1; "
     "done"
 )
 

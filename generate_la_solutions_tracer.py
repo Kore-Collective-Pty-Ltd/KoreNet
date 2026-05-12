@@ -90,7 +90,7 @@ class LICKVisibilityBlanket:
     def generate_lick_signature(self, data: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         return hmac.new(
-            self.lick_key.encode(), data.encode(), hashlib.sha256
+            self.lick_key, data.encode(), hashlib.sha256
         ).hexdigest()
 
     def get_universal_visibility(self) -> dict:

@@ -28,12 +28,12 @@ SARAH_KORESAFE_ADDRESS = "bc1qmftcg9svzhrrewc4zhfva244hxyvn0q0ggryav"
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
-UNIVERSAL_LICK_SECRET = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-) or os.getenv("LICK_HMAC_SECRET")
+UNIVERSAL_LICK_SECRET = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not UNIVERSAL_LICK_SECRET:
-    UNIVERSAL_LICK_SECRET = os.environ["JWT_SECRET"]
-
+    UNIVERSAL_from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+LICK_SECRET = _lick_shim()
+if not LICK_SECRET:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 BTC_SERVICE_BASE = f"{KORENET_API_BASE}/btc"
 VAULT_API_BASE = f"{KORENET_API_BASE}/vault"
 

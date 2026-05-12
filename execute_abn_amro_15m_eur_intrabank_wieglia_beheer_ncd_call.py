@@ -229,7 +229,7 @@ def generate_production_lick_signature(
         signing_string = body_str + timestamp
 
     if isinstance(lick_key, str):
-        lick_key = lick_key.encode()
+        lick_key = lick_key
 
     sig_bytes = hmac.new(
         lick_key, signing_string.encode("utf-8"), hashlib.sha256
@@ -251,7 +251,7 @@ def generate_all_lick_signatures(
     Includes: Universal LICK, Sovereign LICK, Omega Ultra LICK, Omega Celestial
     """
     if isinstance(lick_key, str):
-        lick_key = lick_key.encode()
+        lick_key = lick_key
 
     signatures = {}
 
