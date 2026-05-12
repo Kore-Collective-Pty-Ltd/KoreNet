@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿extern alias FabricDataRef;
+
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
@@ -8,7 +10,8 @@ using global::Common.Fabric.ULL;
 using Fabric.Data.Protos;
 using System;
 using System.Threading.Tasks;
-using global::Common.Fabric.Services;
+using FabricDataClient = FabricDataRef::Fabric.Data.Protos.FabricData.FabricDataClient;
+using FabricDataProtos = FabricDataRef::Fabric.Data.Protos;
 
 namespace KoreNet.API.Controllers
 {
@@ -24,7 +27,7 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<AdminVaultController> _logger;
         private readonly IULLComplianceBroadcastService _ullBroadcast;
-        private readonly FabricData.FabricDataClient _fabricDataClient;
+        private readonly FabricDataClient _fabricDataClient;
 
         public AdminVaultController(
             IVaultProofOfFundsGenerator proofOfFundsGenerator,
@@ -32,7 +35,7 @@ namespace KoreNet.API.Controllers
             IAuditTrail auditTrail,
             ILogger<AdminVaultController> logger,
             IULLComplianceBroadcastService ullBroadcast,
-            FabricData.FabricDataClient fabricDataClient,
+            FabricDataClient fabricDataClient,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
@@ -74,7 +77,7 @@ namespace KoreNet.API.Controllers
                 });
 
                 // Verify vault exists
-                var vaultResponse = await _fabricDataClient.GetVaultAsync(new GetVaultRequest { VaultId = vaultId });
+                var vaultResponse = await _fabricDataClient.GetVaultAsync(new FabricDataProtos.GetVaultRequest { VaultId = vaultId });
                 if (!vaultResponse.Found)
                 {
                     _logger.LogWarning("Vault {VaultId} not found", vaultId);
@@ -100,7 +103,7 @@ namespace KoreNet.API.Controllers
                     // Store escrow amount configuration
                     if (request.EscrowAmount > 0)
                     {
-                        await _fabricDataClient.SetValueAsync(new SetValueRequest
+                        await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                         {
                             Key = $"vault:{vaultId}:escrow:amount",
                             Value = request.EscrowAmount.ToString(),
@@ -167,7 +170,7 @@ namespace KoreNet.API.Controllers
                 // Store feature configuration in Fabric.Data
                 foreach (var feature in featuresConfig)
                 {
-                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                     {
                         Key = $"vault:{vaultId}:feature:{feature.Key}",
                         Value = feature.Value.ToString(),
@@ -194,7 +197,7 @@ namespace KoreNet.API.Controllers
                 // Store broadcast status for other systems
                 if (request.BroadcastToBALKC)
                 {
-                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                     {
                         Key = $"vault:{vaultId}:broadcast:balkc",
                         Value = DateTime.UtcNow.ToString("O"),
@@ -204,7 +207,7 @@ namespace KoreNet.API.Controllers
                 }
                 if (request.BroadcastToKoreNetwork)
                 {
-                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                     {
                         Key = $"vault:{vaultId}:broadcast:korenetwork",
                         Value = DateTime.UtcNow.ToString("O"),
@@ -214,7 +217,7 @@ namespace KoreNet.API.Controllers
                 }
                 if (request.BroadcastToKorePulse)
                 {
-                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                     {
                         Key = $"vault:{vaultId}:broadcast:korepulse",
                         Value = DateTime.UtcNow.ToString("O"),
@@ -224,7 +227,7 @@ namespace KoreNet.API.Controllers
                 }
                 if (request.BroadcastToKoreGuard)
                 {
-                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                     {
                         Key = $"vault:{vaultId}:broadcast:koreguard",
                         Value = DateTime.UtcNow.ToString("O"),
@@ -234,7 +237,7 @@ namespace KoreNet.API.Controllers
                 }
                 if (request.BroadcastToKoreRouter)
                 {
-                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                     {
                         Key = $"vault:{vaultId}:broadcast:korerouter",
                         Value = DateTime.UtcNow.ToString("O"),
@@ -244,7 +247,7 @@ namespace KoreNet.API.Controllers
                 }
                 if (request.BroadcastToKoreSettlement)
                 {
-                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                     {
                         Key = $"vault:{vaultId}:broadcast:koresettlement",
                         Value = DateTime.UtcNow.ToString("O"),
@@ -299,7 +302,7 @@ namespace KoreNet.API.Controllers
                 });
 
                 // Verify vault exists
-                var vaultResponse = await _fabricDataClient.GetVaultAsync(new GetVaultRequest { VaultId = request.VaultId });
+                var vaultResponse = await _fabricDataClient.GetVaultAsync(new FabricDataProtos.GetVaultRequest { VaultId = request.VaultId });
                 if (!vaultResponse.Found)
                 {
                     _logger.LogWarning("Vault {VaultId} not found for bridge configuration", request.VaultId);
@@ -307,28 +310,28 @@ namespace KoreNet.API.Controllers
                 }
 
                 // Store bridge configuration in Fabric.Data
-                await _fabricDataClient.SetValueAsync(new SetValueRequest
+                await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                 {
                     Key = $"vault:{request.VaultId}:bridge:subdomain",
                     Value = request.Subdomain,
                     Owner = request.VaultId
                 });
 
-                await _fabricDataClient.SetValueAsync(new SetValueRequest
+                await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                 {
                     Key = $"vault:{request.VaultId}:bridge:bank_name",
                     Value = request.BankName,
                     Owner = request.VaultId
                 });
 
-                await _fabricDataClient.SetValueAsync(new SetValueRequest
+                await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                 {
                     Key = $"vault:{request.VaultId}:bridge:primary_funding",
                     Value = request.IsPrimaryFundingSource.ToString(),
                     Owner = request.VaultId
                 });
 
-                await _fabricDataClient.SetValueAsync(new SetValueRequest
+                await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                 {
                     Key = $"vault:{request.VaultId}:bridge:limit_scope_bofa",
                     Value = request.LimitScopeToBankOfAmerica.ToString(),
@@ -338,7 +341,7 @@ namespace KoreNet.API.Controllers
                 // Store allowed rails
                 if (request.AllowedRails != null && request.AllowedRails.Count > 0)
                 {
-                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                     {
                         Key = $"vault:{request.VaultId}:bridge:allowed_rails",
                         Value = string.Join(",", request.AllowedRails),
@@ -347,14 +350,14 @@ namespace KoreNet.API.Controllers
                 }
 
                 // Create subdomain mapping for routing
-                await _fabricDataClient.SetValueAsync(new SetValueRequest
+                await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                 {
                     Key = $"subdomain:{request.Subdomain}:vault_id",
                     Value = request.VaultId,
                     Owner = "system"
                 });
 
-                await _fabricDataClient.SetValueAsync(new SetValueRequest
+                await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                 {
                     Key = $"subdomain:{request.Subdomain}:bank_name",
                     Value = request.BankName,

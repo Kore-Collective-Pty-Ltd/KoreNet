@@ -16,7 +16,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Security.Cryptography;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {

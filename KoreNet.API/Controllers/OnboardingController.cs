@@ -10,7 +10,6 @@ using global::Common.Fabric.Services;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using KoreNet.API.Services;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {

@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Logging;
+﻿extern alias AtomicSettlementRef;
+
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
@@ -7,9 +9,9 @@ using KoreNet.API.Models;
 using KoreNet.Treasury.SA.Application.Services;
 using KoreNet.Treasury.SA.Core.Entities;
 using KoreNet.Treasury.SA.Core.Enums;
-using CanonicalAtomicSettlementService = AtomicSettlement.Module.Services.IAtomicSettlementService;
-using CanonicalAtomicSettlementRequest = AtomicSettlement.Module.Services.AtomicSettlementRequest;
-using CanonicalSettlementLeg = AtomicSettlement.Module.Services.SettlementLeg;
+using CanonicalAtomicSettlementService = AtomicSettlementRef::AtomicSettlement.Module.Services.IAtomicSettlementService;
+using CanonicalAtomicSettlementRequest = AtomicSettlementRef::AtomicSettlement.Module.Services.AtomicSettlementRequest;
+using CanonicalSettlementLeg = AtomicSettlementRef::AtomicSettlement.Module.Services.SettlementLeg;
 using System;
 using System.Collections.Generic;
 using System.Linq;

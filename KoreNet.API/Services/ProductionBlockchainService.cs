@@ -93,7 +93,7 @@ namespace KoreNet.API.Services
                 if (string.IsNullOrEmpty(tronApiKey))
                 {
                     await _auditTrail.LogAsync("[TRON_API_KEY_MISSING]", new { toAddress, amount, error = "TRON_API_KEY env var and Blockchain:Tron:ApiKey config are both unset." });
-                    return new BlockchainTransferResult
+                    return new BlockchainTransactionResult
                     {
                         Success = false,
                         Error = "[TRON_API_KEY_MISSING] Tron API key is not configured.",

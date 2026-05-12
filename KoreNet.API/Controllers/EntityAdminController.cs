@@ -15,7 +15,6 @@ using global::Common.Fabric.Audit;
 using KoreNet.API.Models.EntityIntegration;
 using KoreNet.API.Services.EntityIntegration;
 using KoreNet.API.Models;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {

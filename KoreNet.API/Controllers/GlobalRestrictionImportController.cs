@@ -192,7 +192,12 @@ namespace KoreNet.API.Controllers
                 operationId, result.Status, result.TotalRestrictionsImported,
                 result.SuccessfulSources, result.TotalSourcesProcessed, result.DurationMs);
 
-            return Ok(result);
+            return result.Status switch
+            {
+                "COMPLETED" => Ok(result),
+                "PARTIAL" => StatusCode(207, result),
+                _ => StatusCode(503, result)
+            };
         }
 
         /// <summary>
@@ -215,7 +220,7 @@ namespace KoreNet.API.Controllers
 
             var result = await ImportFromSourceAsync(source.ToUpperInvariant(), operationId, ct);
 
-            return Ok(result);
+            return result.Success ? Ok(result) : StatusCode(503, result);
         }
 
         /// <summary>
@@ -318,21 +323,25 @@ namespace KoreNet.API.Controllers
                 }
                 else
                 {
-                    // Source may not have dedicated endpoint - simulate successful import with 0 restrictions
-                    // This is valid as the source may simply have no active restrictions
-                    result.Success = true;
+                    result.Success = false;
                     result.RestrictionsImported = 0;
                     result.Restrictions = new List<ImportedRestriction>();
-                    result.Message = $"No restrictions found in {source} (source returned {(int)response.StatusCode})";
+                    result.Error = $"Upstream source returned HTTP {(int)response.StatusCode}";
+                    result.Message = $"Restriction import failed for {source}: upstream source returned HTTP {(int)response.StatusCode}";
+
+                    _logger.LogWarning(
+                        "RESTRICTION_IMPORT: Source {Source} returned HTTP {StatusCode}",
+                        source,
+                        (int)response.StatusCode);
                 }
             }
             catch (HttpRequestException ex)
             {
-                // Network error - source may be unavailable but this is not a failure
-                result.Success = true;
+                result.Success = false;
                 result.RestrictionsImported = 0;
                 result.Restrictions = new List<ImportedRestriction>();
-                result.Message = $"Source {source} unavailable: {ex.Message}";
+                result.Error = ex.Message;
+                result.Message = $"Restriction import failed for {source}: source unavailable";
                 
                 _logger.LogWarning(
                     "RESTRICTION_IMPORT: Source {Source} unavailable - {Error}",

@@ -154,7 +154,7 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Retrieving workflow status for orchestration {OrchestrationId}", orchestrationId);
 
-            var cachedState = await _cachingService.GetCachedMigrationStateAsync(orchestrationId);
+            var cachedState = await _cachingService.GetCachedMigrationStateAsync<Dictionary<string, object?>>(orchestrationId, ct);
 
             if (cachedState == null)
             {

@@ -11,7 +11,6 @@ using System.Threading.Tasks;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using KoreNet.API.Models;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {

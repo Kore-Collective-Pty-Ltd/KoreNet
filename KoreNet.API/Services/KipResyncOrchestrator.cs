@@ -333,29 +333,36 @@ namespace KoreNet.API.Services
             var uetr = request.Uetrs?.FirstOrDefault() ?? request.Uetr ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
             // Generate and dispatch SWIFT MT103 / MX pacs.008 message
-            var swiftMessage = await _swiftService.GenerateMt103Async(new Mt103GenerationRequest
-            {
-                TransactionReference = request.Trn ?? request.ResyncId,
-                Amount = request.Amount ?? 0,
-                Currency = request.Currency ?? "ZAR",
-                SenderBic = request.SourceBic ?? "IVESZAJJ",
-                ReceiverBic = request.DestinationBic ?? "FIRNZAJJ",
-                BeneficiaryName = request.BeneficiaryName ?? string.Empty,
-                BeneficiaryAccount = request.BeneficiaryAccount ?? string.Empty
-            });
+            var swiftKoreId = request.KoreId ?? _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+            var swiftMessageContent = await _swiftService.GenerateMT103MessageAsync(
+                new KoreNet.API.Models.BankPaymentInstruction
+                {
+                    Amount = request.Amount ?? 0,
+                    Currency = request.Currency ?? "ZAR",
+                    Uetr = uetr,
+                    KoreId = swiftKoreId,
+                    Purpose = request.Trn ?? request.ResyncId,
+                    Beneficiary = new KoreNet.API.Models.BeneficiaryDetails
+                    {
+                        AccountNumber = request.BeneficiaryAccount ?? string.Empty,
+                        AccountName = request.BeneficiaryName ?? string.Empty,
+                        SwiftCode = request.DestinationBic ?? "FIRNZAJJ"
+                    }
+                }, swiftKoreId, ct);
+            var swiftMessageId = $"MT103-{swiftKoreId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
             await _auditTrail.LogAsync("KipResync_DispatchPhase", new
             {
                 resyncId = request.ResyncId,
                 uetr,
-                swiftMessageId = swiftMessage.MessageId,
+                swiftMessageId,
                 dispatchStatus = "DISPATCHED",
                 timestamp = DateTime.UtcNow
             });
 
             _logger.LogInformation(
                 "KIP resync DISPATCH: SWIFT MT103 dispatched, UETR={UETR}, MessageId={MessageId}",
-                uetr, swiftMessage.MessageId);
+                uetr, swiftMessageId);
         }
 
         private async Task ExecuteSettlementPhaseAsync(KipResyncRequest request, CancellationToken ct)
@@ -414,15 +421,15 @@ namespace KoreNet.API.Services
             }
 
             // Generate Final Pack PDF as posting evidence
-            var pdfId = await _pdfService.GenerateConfirmationAsync(new PdfConfirmationRequest
-            {
-                KoreId = koreId,
-                TransactionReference = request.Trn ?? request.ResyncId,
-                Amount = request.Amount ?? 0,
-                Currency = request.Currency ?? "ZAR",
-                BeneficiaryName = request.BeneficiaryName ?? string.Empty,
-                BeneficiaryAccount = request.BeneficiaryAccount ?? string.Empty
-            });
+            var uetrForPdf = request.Uetrs?.FirstOrDefault() ?? request.Uetr ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var pdfId = await _pdfService.GenerateComprehensiveEscrowPackAsync(
+                koreId, uetrForPdf, koreId,
+                request.Amount ?? 0,
+                request.Currency ?? "ZAR",
+                request.BeneficiaryName ?? string.Empty,
+                request.BeneficiaryAccount ?? string.Empty,
+                $"MT103/{request.Trn ?? request.ResyncId}",
+                ct);
 
             await _auditTrail.LogAsync("KipResync_PostingPhase", new
             {

@@ -11,7 +11,6 @@ using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using System.Security.Cryptography;
 using KoreNet.API.Models;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
