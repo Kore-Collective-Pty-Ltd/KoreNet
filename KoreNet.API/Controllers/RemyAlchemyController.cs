@@ -5,7 +5,6 @@ using global::Common.Fabric.Services;
 using KoreNet.API.Services;
 using System.Text.Json;
 using KoreNet.API.Models;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers;
 

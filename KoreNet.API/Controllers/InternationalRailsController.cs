@@ -28,7 +28,7 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/wise/transfer/submit
         /// </summary>
         [HttpPost("api/v1/wise/transfer/submit")]
-        public Task<IActionResult> WiseTransferSubmit([FromBody] WiseTransferRequest request)
+        public Task<IActionResult> WiseTransferSubmit([FromBody] IntlRailsWiseTransferRequest request)
         {
             _logger.LogInformation(
                 "[Wise] Transfer Submit: KoreId={KoreId} Amount={Amount} {SourceCurrency}->{TargetCurrency}",
@@ -67,7 +67,7 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/wise/quote
         /// </summary>
         [HttpPost("api/v1/wise/quote")]
-        public Task<IActionResult> WiseQuote([FromBody] WiseQuoteRequest request)
+        public Task<IActionResult> WiseQuote([FromBody] IntlRailsWiseQuoteRequest request)
         {
             _logger.LogInformation(
                 "[Wise] Quote: Amount={Amount} {SourceCurrency}->{TargetCurrency}",
@@ -405,7 +405,7 @@ namespace KoreNet.API.Controllers
 
     #region Request Models — International Rails
 
-    public class WiseTransferRequest
+    public class IntlRailsWiseTransferRequest
     {
         public string KoreId { get; set; } = string.Empty;
         public string Uetr { get; set; } = string.Empty;
@@ -421,7 +421,7 @@ namespace KoreNet.API.Controllers
         public bool SovereignOverride { get; set; }
     }
 
-    public class WiseQuoteRequest
+    public class IntlRailsWiseQuoteRequest
     {
         public decimal Amount { get; set; }
         public string SourceCurrency { get; set; } = "ZAR";

@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Audit;
 using System.Text.Json;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers;
 

@@ -5,7 +5,6 @@ using global::Common.Fabric.Security;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using System.Threading.Tasks;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {

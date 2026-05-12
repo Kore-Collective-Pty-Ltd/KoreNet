@@ -4,7 +4,6 @@ using global::Common.Fabric.Services;
 using KoreNet.API.Models;
 using System;
 using System.Threading.Tasks;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {

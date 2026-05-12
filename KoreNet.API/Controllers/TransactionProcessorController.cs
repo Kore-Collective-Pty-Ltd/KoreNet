@@ -5,7 +5,6 @@ using KoreNet.API.Models;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using System.ComponentModel.DataAnnotations;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -157,8 +156,8 @@ namespace KoreNet.API.Controllers
             try
             {
                 // Validate LICK authentication if present
-                if (HttpContext.Items.ContainsKey("LICKAuthenticated") && 
-                    (bool)HttpContext.Items["LICKAuthenticated"])
+                if (HttpContext.Items.TryGetValue("LICKAuthenticated", out var lickAuthenticated) &&
+                    lickAuthenticated is true)
                 {
                     await _processorService.HandleTransactionEventAsync(request);
                     return Ok(new { success = true, message = "Event processed" });

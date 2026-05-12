@@ -7,7 +7,7 @@ using global::Common.Fabric.Payments;
 using global::Common.Fabric.Payments.Adapters.Wise;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
-using WiseBeneficiaryRequest = global::Common.Fabric.Payments.WiseBeneficiaryRequest;
+using WiseBeneficiaryRequest = KoreNet.API.Services.WiseBeneficiaryRequest;
 
 namespace KoreNet.API.Services.Payments
 {

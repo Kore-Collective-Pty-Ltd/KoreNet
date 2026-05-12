@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Services;
 using System.Threading.Tasks;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
