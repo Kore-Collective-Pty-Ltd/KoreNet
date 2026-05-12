@@ -16,7 +16,86 @@
 			"type": "http",
 			"url": "http://localhost:9094/mcp"
 		},
-		"Azure AI Foundry MCP Server": {
+		"azure-mcp": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"@azure/mcp@latest",
+				"server",
+				"start"
+			]
+		},
+		"github": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"@modelcontextprotocol/server-github"
+			],
+			"env": {
+				"GITHUB_PERSONAL_ACCESS_TOKEN": "${input:github_pat}"
+			}
+		},
+		"filesystem": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"@modelcontextprotocol/server-filesystem",
+				"C:\\Code\\KoreNet\\KoreNet"
+			]
+		},
+		"memory": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"@modelcontextprotocol/server-memory"
+			]
+		},
+		"playwright": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"@playwright/mcp@latest"
+			]
+		},
+		"postgres": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"@modelcontextprotocol/server-postgres",
+				"${input:postgres_connection_string}"
+			]
+		},
+		"docker": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"@docker/mcp-server"
+			]
+		},
+		"kubernetes": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"mcp-server-kubernetes"
+			]
+		},
+		"sequential-thinking": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"@modelcontextprotocol/server-sequential-thinking"
+			]
+		},
+		"azure-ai-foundry": {
 			"type": "stdio",
 			"command": "uvx",
 			"args": [
@@ -26,10 +105,23 @@
 				"run-azure-ai-foundry-mcp"
 			]
 		},
-		"microsoft-sentinel-data-exploration": {
+		"microsoft-sentinel": {
 			"url": "https://sentinel.microsoft.com/mcp/data-exploration",
 			"type": "http"
 		}
 	},
-	"inputs": []
+	"inputs": [
+		{
+			"id": "github_pat",
+			"type": "promptString",
+			"description": "GitHub Personal Access Token (fine-grained, repo-scoped)",
+			"password": true
+		},
+		{
+			"id": "postgres_connection_string",
+			"type": "promptString",
+			"description": "PostgreSQL connection string",
+			"password": true
+		}
+	]
 }

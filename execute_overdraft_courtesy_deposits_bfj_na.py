@@ -102,11 +102,13 @@ TRANSFER_API_URL = os.getenv("TRANSFER_API_URL", f"{API_BASE_URL}/api/transfer")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
-    os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]),
+    __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure(),
 )
 if not LICK_HMAC_SECRET:
-    LICK_HMAC_SECRET = os.environ["JWT_SECRET"]
-
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_SECRET = _lick_shim()
+    if not LICK_HMAC_SECRET:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
@@ -318,13 +320,9 @@ def get_lick_hmac_secret() -> str:
 
 
 def get_lick_key_bytes(secret: str) -> bytes:
-    """Get LICK key bytes"""
-    if not secret:
-        return b"kore-lick-hmac-secret-key-v8-courtesy-deposits"
-    try:
-        return base64.b64decode(secret)
-    except Exception:
-        return secret.encode("utf-8")
+    """Fail-closed — delegates to sovereign shim."""
+    from kore_lick_key_shim import get_lick_key_bytes as _shim
+    return _shim(secret)
 
 
 def canonicalize_json(body_str: str) -> str:
@@ -1161,13 +1159,14 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "")
-    if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
-        lick_key.encode(), canonical.encode(), hashlib.sha256
+        lick_key, canonical.encode(), hashlib.sha256
     ).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",

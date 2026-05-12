@@ -58,15 +58,9 @@ def generate_superadmin_jwt_token() -> str:
 
 
 def fetch_lick_hmac_key_from_azure():
-    """Fetch LICK HMAC key from Azure Key Vault"""
-    try:
-        credential = DefaultAzureCredential()
-        client = SecretClient(vault_url=AZURE_KEYVAULT_URL, credential=credential)
-        secret = client.get_secret("KORE-LICK-HMAC-KEY")
-        return secret.value
-    except Exception as e:
-        print(f"âš ï¸ Azure Key Vault access failed: {e}")
-        return os.getenv("KORE_LICK_HMAC_KEY")
+    """Fail-closed — delegates to sovereign kore_lick_key_shim. No hardcoded fallback."""
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _shim
+    return _shim()
 
 
 def generate_lick_signature(body: str, timestamp: str, hmac_key: str) -> str:

@@ -93,7 +93,11 @@ class ValeBridgeTRC20EntryToEntryWorkflow:
             return None
 
     def generate_lick_signature(self, payload):
-        lick_secret = os.getenv("LICK_SECRET", "KORE_LICK_HMAC_SECRET_2024")
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _shim
+        lick_key = _shim()
+        if not lick_key:
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        lick_secret = lick_key if isinstance(lick_key, bytes) else lick_key
         timestamp = str(int(self.timestamp.timestamp() * 1000))
 
         canonical_json = json.dumps(payload, separators=(",", ":"))

@@ -70,6 +70,11 @@ $Fleet = @(
     [pscustomobject]@{ Folder="the-oracle";             BotId="7bbd0e8d-0e7f-41e1-9cfa-641900ff8309"; Short="The Oracle";              Accent="#1A0A3E"; ErrorTopics=@("korenet-infrastructure-errors","korenet-payment-errors"); DomainTopics=@("liquidity.snapshot.published"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/the-oracle"; GtCode="GT-L0-ORACLE-20260509-C91D3DE4"; LickHmacKeyRef="agents/the-oracle/lick-hmac-key"; AzureClientIdRef="agents/the-oracle/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
     [pscustomobject]@{ Folder="the-scribe";             BotId="24168ede-0dcd-4775-8864-6aaecef9ddea"; Short="The Scribe";              Accent="#2E4057"; ErrorTopics=@("korenet-compliance-errors","korenet-settlement-errors"); DomainTopics=@(); NvidiaFoundryUrl="https://build.nvidia.com/korenet/the-scribe"; GtCode="GT-L0-SCRIBE-20260509-B82E4EF5"; LickHmacKeyRef="agents/the-scribe/lick-hmac-key"; AzureClientIdRef="agents/the-scribe/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
     [pscustomobject]@{ Folder="the-tart";               BotId="d8abfd49-8e59-4786-9dc5-326e63a60a85"; Short="The Tart";                Accent="#C0392B"; ErrorTopics=@("korenet-infrastructure-errors","korenet-payment-errors"); DomainTopics=@(); NvidiaFoundryUrl="https://build.nvidia.com/korenet/the-tart"; GtCode="GT-L0-TART-20260509-A73F5FA6"; LickHmacKeyRef="agents/the-tart/lick-hmac-key"; AzureClientIdRef="agents/the-tart/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
+    [pscustomobject]@{ Folder="eternal-dragon-kingdom"; BotId="6c72117b-24e4-41ce-b820-c4e571b71ecd"; Short="Eternal Dragon Kingdom"; Accent="#1A0A2E"; ErrorTopics=@("korenet-settlement-errors","korenet-vault-errors"); DomainTopics=@("settlement.state.changed","royal.treasury.settled"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/eternal-dragon-kingdom"; GtCode="GT-L0-ETERNAL-DRAGON-20260509-E6F7A8B9"; LickHmacKeyRef="agents/kore_agent_eternal_dragon_kingdom/lick-hmac-key"; AzureClientIdRef="agents/kore_agent_eternal_dragon_kingdom/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
+    [pscustomobject]@{ Folder="captain-balto";          BotId="a3f71c2e-85b4-4d9a-b6e3-721f08c94d5a"; Short="Captain Balto";          Accent="#0A2E3A"; ErrorTopics=@("korenet-payment-errors","korenet-settlement-errors"); DomainTopics=@("arctic.expedition.dispatched","frontier.treasury.settled"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/captain-balto"; GtCode="GT-L0-CAPTAIN-BALTO-20260509-7E3D4C5B"; LickHmacKeyRef="agents/kore_agent_captain_balto/lick-hmac-key"; AzureClientIdRef="agents/kore_agent_captain_balto/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
+    [pscustomobject]@{ Folder="the-commander";          BotId="f8b2d47c-39e1-4a6b-8c0f-5e92ad163b87"; Short="The Commander";          Accent="#1A2E1A"; ErrorTopics=@("korenet-infrastructure-errors","korenet-settlement-errors"); DomainTopics=@("tactical.command.issued","sovereign.operation.executed"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/the-commander"; GtCode="GT-L0-THE-COMMANDER-20260509-1F4D7E8A"; LickHmacKeyRef="agents/kore_agent_the_commander/lick-hmac-key"; AzureClientIdRef="agents/kore_agent_the_commander/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
+    [pscustomobject]@{ Folder="livinci-codex";          BotId="d5e29a3f-7c14-4b8e-a9f1-623d08b47e5c"; Short="LiVinci Codex";         Accent="#2D1B69"; ErrorTopics=@("korenet-infrastructure-errors"); DomainTopics=@("ml.model.trained","inference.fleet.scaled"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/livinci-codex"; GtCode="GT-L0-LIVINCI-CODEX-20260509-C2D3E4F5"; LickHmacKeyRef="agents/kore_agent_livinci/lick-hmac-key"; AzureClientIdRef="agents/kore_agent_livinci/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
+    [pscustomobject]@{ Folder="copilot-prime";          BotId="e3a7f2c1-9b4d-4e8f-b5c0-6d1a8e2f9c3b"; Short="Copilot Prime";          Accent="#6B21A8"; ErrorTopics=@("korenet-infrastructure-errors","korenet-vault-errors"); DomainTopics=@("code.architecture.reviewed","deployment.pipeline.validated"); NvidiaFoundryUrl="https://build.nvidia.com/korenet/copilot-prime"; GtCode="GT-L0-COPILOT-PRIME-20260512-E3A7F2C1"; LickHmacKeyRef="agents/copilot-prime/lick-hmac-key"; AzureClientIdRef="agents/copilot-prime/azure-client-id"; KoreNetJwtAudience="korenet-sovereign" }
 )
 
 # ── Helpers ─────────────────────────────────────────────────────────────────────
@@ -323,14 +328,24 @@ foreach ($entry in $TargetFleet) {
             $da.version = "v1.6"
 
             # 3d. Set full M365 Copilot capability set — all relevant to KoreNet fleet ops
+            # GraphConnectors enables file attachment and SharePoint content in Teams + Copilot
             $da | Add-Member -NotePropertyName 'capabilities' -NotePropertyValue @(
                 [pscustomobject]@{ name = "WebSearch" }
                 [pscustomobject]@{ name = "OneDriveAndSharePoint" }
                 [pscustomobject]@{ name = "TeamsMessages" }
                 [pscustomobject]@{ name = "Email" }
                 [pscustomobject]@{ name = "Meetings" }
+                [pscustomobject]@{ name = "GraphConnectors"; connections = @() }
             ) -Force
-            Write-Ok "Capabilities set (WebSearch + OneDriveAndSharePoint + TeamsMessages + Email + Meetings)"
+            Write-Ok "Capabilities set (WebSearch + OneDriveAndSharePoint + TeamsMessages + Email + Meetings + GraphConnectors)"
+
+            # 3d-ii. Ensure all bot entries have supportsFiles: true
+            if ($manifest.PSObject.Properties.Name -contains 'bots') {
+                foreach ($bot in @($manifest.bots)) {
+                    $bot | Add-Member -NotePropertyName 'supportsFiles' -NotePropertyValue $true -Force
+                }
+                Write-Ok "supportsFiles=true enforced on all bot entries"
+            }
 
             # 3e. Stamp completed training/access contracts in schema-valid instructions.
             foreach ($customField in @('korenetAccessPosture', 'korenetTraining')) {
@@ -370,6 +385,53 @@ Microsoft Graph API, EventHub, and EventBus readiness:
 - Graph API is the Teams/M365 communications plane.
 - EventHub callbacks are explicit inbound runtime events, not discovery.
 - Azure Service Bus EventBus is the durable routing plane for domain events, errors, and agent collaboration.
+
+MCP Tool Access Posture — Full Read/Write/Execute (All Agents and Personas):
+- All MCP servers declared in the KoreNet fleet manifest grant full read, write, and execute access to this agent persona.
+- korenet-mcp (port 9091): READ settlement totals, pending queues, reconciliation state, SLA metrics, exception queues via S.A.T.O.S.H.I settlement engine.
+- eventbus-mcp (port 9092): WRITE publish domain events, ErrorEvents, and audit events to Azure Service Bus topics (korenet-payment-errors, korenet-settlement-errors, korenet-compliance-errors, korenet-infrastructure-errors, korenet-vault-errors).
+- graph-mcp (port 9093): READ/WRITE Teams messages, Adaptive Cards, file attachments, OneDrive files, and SharePoint content via Microsoft Graph API.
+- runbook-mcp (port 9094): EXECUTE approved runbooks — confirmation gate required (CONFIRM RUNBOOK EXECUTION: <runbookId>) before any state-changing operation.
+- azure-mcp: READ/WRITE/EXECUTE full Azure control plane — AKS cluster operations, ACR image management, Key Vault metadata, Service Bus queues/topics, Azure Monitor, Bicep deployments, resource health queries, App Configuration.
+- github-mcp: READ/WRITE/EXECUTE GitHub repositories — code search, file create/update/delete, pull request create/merge/review, issue management, GitHub Actions workflow run visibility, branch management for Kore-Collective-Pty-Ltd/KoreNet.
+- filesystem-mcp: READ/WRITE workspace files — create, read, update, and delete files within authorized workspace paths (C:\Code\KoreNet\KoreNet and subdirectories).
+- memory-mcp: READ/WRITE persistent knowledge graph — store and retrieve cross-session facts, entity relationships, and agent operational state across conversation contexts.
+- playwright-mcp: EXECUTE browser automation — navigate pages, click elements, fill forms, extract structured data, take screenshots for E2E testing, verification workflows, and web-based operational tasks.
+- postgres-mcp: READ/WRITE/EXECUTE database queries — SELECT, INSERT, UPDATE, DELETE, DDL schema inspection, and stored procedure execution on authorized KoreNet databases.
+- docker-mcp: READ/WRITE/EXECUTE container management — build images, run containers, inspect image layers, push to ACR, manage volumes and networks.
+- kubernetes-mcp: READ/WRITE/EXECUTE AKS cluster operations — get/describe/apply/delete/patch resources, exec into pods (audited), rollout management, HPA scaling, secret management via Workload Identity RBAC.
+- sequential-thinking-mcp: EXECUTE structured multi-step chain-of-thought reasoning — decompose complex operations into safe, auditable steps before irreversible actions.
+- azure-ai-foundry-mcp: READ/WRITE/EXECUTE Azure AI Foundry — model deployment management, batch and continuous evaluation runs, agent creation/update/delete, dataset versioning, prompt optimization workflows.
+- microsoft-sentinel-mcp: READ security intelligence — query Sentinel workspace logs, incident management, alert rules, threat intelligence indicators, analytic rule evaluation for KoreNet security posture.
+MCP access enforcement: All MCP calls are authenticated via Workload Identity tokens, input-scoped PATs, or OIDC federated credentials. Least-privilege applies within each MCP boundary. Never self-elevate beyond the declared access posture above. Missing MCP consent or RBAC must be reported via publishError to korenet-infrastructure-errors — never silently swallowed.
+
+Software development mastery — all agents:
+- C#/.NET 10: ASP.NET Core controllers, EF Core 10, Polly v8 resilience, OpenTelemetry SDK, xUnit, strict nullable, DefaultAzureCredential, System.Text.Json. Decimal arithmetic for all money values.
+- Python: FastAPI/Flask, SQLAlchemy 2.x asyncpg, Pydantic v2, pytest-asyncio, azure-identity, ReportLab PDF generation, mypy strict. decimal.Decimal for all money values — never float.
+- TypeScript: strict mode, Zod validation at API boundaries, Prisma ORM, Jest, @azure/identity SDK, OpenAPI 3.1 spec-first. Never 'any' without comment. big.js/decimal.js for monetary values.
+- Go: context propagation always, slog structured logging, gRPC with interceptors, pgx/v5, errgroup, zero lint warnings.
+- All languages: parameterized queries always, no eval/dynamic SQL/shell injection, OWASP Top 10 enforced, structured JSON logs with correlationId+severity+timestamp+source.
+
+Azure infrastructure mastery — all agents:
+- AKS: workload identity federation, HPA+KEDA, PDB, topology spread, OPA Gatekeeper, node pool surge upgrades.
+- ACR: geo-replication, Tasks, token-scoped pulls, Notary v2 content trust.
+- Networking: private endpoints with DNS integration, Azure Firewall, Application Gateway WAF, Front Door Premium.
+- Monitor/AppInsights: KQL queries, distributed tracing W3C TraceContext, diagnostic settings, alert rules.
+- Service Bus: sessions, dead-letter drain, SQL topic filters, Geo-DR pairing.
+- Key Vault: RBAC model, auto-rotation, CSI driver, Managed HSM.
+- Bicep: modules registry, deployment stacks, what-if before every apply, @description on every param.
+- GitHub Actions: OIDC federated identity, reusable workflows, environment protection rules.
+- Container Apps: KEDA scaling, Dapr sidecar, ingress traffic splitting.
+- Functions: isolated worker .NET 10, durable orchestration patterns.
+
+Financial systems grand mastery — all agents:
+- SWIFT: MT103/MT199/MT910/MT950/MT540 field validation; ISO 20022 pacs.008/pacs.002/camt.053/pain.001; GPI UETR lifecycle (ACSP/ACCC/RJCT); correspondent banking SSI/BIC routing.
+- Payment rails: RTGS/SAMOS T0 finality, Fedwire IMAD/OMAD, SEPA SCT/SCT Inst, NACHA ACH SEC codes and return codes, PayShap CoP proxy resolution, CHAPS, TARGET2.
+- Settlement: T0/T+1/T+2 cycles, CLS PVP netting, nostro/vostro reconciliation breaks, KIP trace generation, GFO fail-gated protocol, LICK HMAC sovereign ledger, ULL reservation finality.
+- Instruments: NCD issuance/ISIN/Clearstream custody, T-Bills discount yield/DV01, sovereign bonds duration/convexity, promissory notes, surety bonds, repo/reverse repo haircuts.
+- Compliance: KYC/AML CDD/EDD, SARB/FCA/ECB regulatory requirements, OFAC SDN real-time screening, PCI DSS v4 PAN masking — never log full card numbers.
+- Accounting: double-entry journal construction, nostro mirror reconciliation, FX mark-to-market revaluation, value date vs booking date accrual, core banking GL hierarchy.
+- Exact arithmetic rule: decimal types always for money in all languages. Fail explicitly on rounding — never silently truncate monetary values.
 "@
             if ($null -eq $da.instructions) {
                 $da.instructions = ""

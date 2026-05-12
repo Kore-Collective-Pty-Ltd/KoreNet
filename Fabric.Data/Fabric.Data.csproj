@@ -29,7 +29,6 @@
     <Compile Include="Repositories/ISettlementTransactionRepository.cs" />
     <Compile Include="Repositories/IStagedTransactionRepository.cs" />
     <Compile Include="Repositories/IULLRepository.cs" />
-    <Compile Include="Repositories/IValueRepository.cs" />
     <Compile Include="Repositories/IVaultForcedCreditRepository.cs" />
     <Compile Include="Repositories/IVaultRepository.cs" />
     <Compile Include="Repositories/SettlementTransactionRepository.cs" />

@@ -93,7 +93,7 @@ public class ReportPackGenerationService : IReportPackGenerationService
                 Currency = "USD",
                 SourceAccount = request.KoreId,
                 DestinationAccount = "",
-                Purpose = request.ReportType
+                Purpose = "COMPREHENSIVE_REPORT_PACK"
             }, ct);
 
             response.PdfBase64 = pdfResult?.FilePath ?? "";

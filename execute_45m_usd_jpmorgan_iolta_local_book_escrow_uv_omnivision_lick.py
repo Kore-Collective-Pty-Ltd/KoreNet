@@ -208,9 +208,7 @@ class TransferResult:
 # =============================================================================
 
 # Default LICK HMAC Key (from working scripts - can be overridden by env var)
-DEFAULT_LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-) or os.getenv("LICK_HMAC_SECRET")
+DEFAULT_LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not DEFAULT_LICK_HMAC_KEY:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 

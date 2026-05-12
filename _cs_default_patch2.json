@@ -1,0 +1,1 @@
+﻿{"spec":{"jobTemplate":{"spec":{"template":{"spec":{"containers":[{"name":"credit-settlement","image":"curlimages/curl:8.11.0","command":["/bin/sh","-c","curl -sf http://credit-settlement.korenet.svc.cluster.local:80/api/v1/health -o /dev/null\n"]}]}}}}}}

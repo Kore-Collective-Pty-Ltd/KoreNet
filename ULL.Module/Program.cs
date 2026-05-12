@@ -8,7 +8,6 @@ using Common.Fabric.Audit;
 using ULL.Module.Services;
 
 using Common.Fabric.Security;
-using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
 var builder = WebApplication.CreateBuilder(args);
 

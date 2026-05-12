@@ -167,8 +167,7 @@ ULL_BROADCAST_TARGETS = [
 def get_lick_hmac_secret() -> str:
     return (
         os.getenv("LICK_HMAC_SECRET")
-        or os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
-        or JWT_SECRET
+        or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()or JWT_SECRET
     )
 
 

@@ -33,12 +33,11 @@ HEALTH_ENDPOINT = f"{API_BASE_URL}/health"
 
 JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET") or os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
-if not LICK_HMAC_SECRET:
-    LICK_HMAC_SECRET = os.environ["JWT_SECRET"]
-
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET") or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not LICK_HMAC_SECRET:
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_SECRET = _lick_shim()
+    if not LICK_HMAC_SECRET:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 MAHKOTA_VAULT_ID = "MAHKOTA-VAULT-20251018225553"
 TRANSFER_AMOUNT = 1700000000000.00  # 1.7 Trillion EUR
 CURRENCY = "EUR"

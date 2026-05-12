@@ -166,10 +166,16 @@ class FNBBWMaiden4BProductionTransfer:
                     logger.warning(
                         f"⚠️ Failed to fetch HMAC key from Key Vault: {hmac_error}"
                     )
-                    self.lick_key = os.environ["JWT_SECRET"]
+                    self.from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
             else:
                 self.jwt_token = os.getenv("JWT_BEARER", "")
-                self.lick_key = os.environ["JWT_SECRET"]
+                self.from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
                 logger.info("⚠️ Azure SDK not available - using environment variables")
 
             if not self.jwt_token or not self.lick_key:
