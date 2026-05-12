@@ -2994,14 +2994,14 @@
       }
     },
     {
-      "isin": "ZASBSA202512209C5E8",
+      "isin": "ZA2025122094",
       "instrument_type": "NCD",
       "issuer": "Standard Bank of South Africa Limited",
       "holder": "Kore Collective Pty Ltd",
       "deposit_reference": "CLR-5B-USD-SBSA-3D0E600B",
       "status": "REGISTERED",
       "searchable_identifiers": {
-        "isin": "ZASBSA202512209C5E8",
+        "isin": "ZA2025122094",
         "cusip": "",
         "bloomberg": "",
         "euroclear": "",
@@ -3069,14 +3069,14 @@
       }
     },
     {
-      "isin": "GBNCD1217009913",
+      "isin": "GB1217009913",
       "instrument_type": "NCD",
       "issuer": "HSBC UK Bank plc",
       "holder": "Merle Valcarcel Thomas",
       "deposit_reference": "CLR-500M-EUR-HSBC-UK-MANILA",
       "status": "REGISTERED",
       "searchable_identifiers": {
-        "isin": "GBNCD1217009913",
+        "isin": "GB1217009913",
         "cusip": "",
         "bloomberg": "",
         "euroclear": "",

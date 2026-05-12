@@ -1,0 +1,179 @@
+#!/usr/bin/env node
+/**
+ * KoreNet Runbook Execution MCP Server — port 9094
+ * Executes approved state-changing runbooks with mandatory confirmation gate.
+ *
+ * SECURITY: Any tool call to executeRunbook MUST include the exact phrase:
+ *   "CONFIRM RUNBOOK EXECUTION: <runbookId>"
+ * If it does not match exactly, the call is rejected and an audit event is emitted.
+ */
+'use strict';
+const http = require('http');
+const { randomUUID } = require('crypto');
+
+const PORT = 9094;
+const SERVER_NAME = 'runbook-mcp';
+const SERVER_VERSION = '1.0.0';
+
+const APPROVED_RUNBOOKS = [
+  { id:'RB-SETTLEMENT-RETRY-001', name:'Settlement Retry', description:'Retry failed settlements in the current window', risk:'MEDIUM', requiresConfirmation: true },
+  { id:'RB-RECONCILIATION-FORCE-001', name:'Force Reconciliation', description:'Force a reconciliation run for a specific date', risk:'MEDIUM', requiresConfirmation: true },
+  { id:'RB-EXCEPTION-CLEAR-001', name:'Clear Exception Queue', description:'Mark exceptions as reviewed and clear the queue', risk:'LOW', requiresConfirmation: true },
+  { id:'RB-PAYMENT-HOLD-001', name:'Payment Hold', description:'Place a hold on a specific payment', risk:'HIGH', requiresConfirmation: true },
+  { id:'RB-PAYMENT-RELEASE-001', name:'Payment Release', description:'Release a held payment', risk:'HIGH', requiresConfirmation: true },
+  { id:'RB-CORRIDOR-SUSPEND-001', name:'Corridor Suspend', description:'Temporarily suspend a payment corridor', risk:'CRITICAL', requiresConfirmation: true },
+  { id:'RB-HEALTH-RESTART-001', name:'Service Health Restart', description:'Rolling restart of a named KoreNet service', risk:'MEDIUM', requiresConfirmation: true },
+];
+
+const TOOLS = [
+  {
+    name: 'runbooks.listRunbooks',
+    description: 'List all approved runbooks available for execution',
+    inputSchema: { type:'object', properties: {} }
+  },
+  {
+    name: 'runbooks.execute',
+    description: [
+      'Execute an approved KoreNet runbook. REQUIRES exact confirmation phrase.',
+      'The confirmationPhrase parameter MUST be exactly: "CONFIRM RUNBOOK EXECUTION: <runbookId>"',
+      'If the phrase does not match exactly, the call is rejected and an audit event is published.',
+      'Example: runbookId="RB-SETTLEMENT-RETRY-001", confirmationPhrase="CONFIRM RUNBOOK EXECUTION: RB-SETTLEMENT-RETRY-001"'
+    ].join(' '),
+    inputSchema: {
+      type: 'object',
+      required: ['runbookId', 'confirmationPhrase', 'correlationId'],
+      properties: {
+        runbookId: { type:'string', description:'Runbook ID from listRunbooks' },
+        confirmationPhrase: { type:'string', description:'Must be exactly: CONFIRM RUNBOOK EXECUTION: <runbookId>' },
+        correlationId: { type:'string', description:'Audit correlation ID (required)' },
+        parameters: { type:'object', description:'Runbook-specific parameters' },
+        operatorId: { type:'string', description:'Operator identity (optional, for audit trail)' }
+      }
+    }
+  }
+];
+
+const AUDIT_LOG = [];
+
+function auditEntry(action, runbookId, correlationId, outcome, detail, operatorId) {
+  const entry = { timestamp: new Date().toISOString(), action, runbookId, correlationId, outcome, detail, operatorId: operatorId||'unknown' };
+  AUDIT_LOG.push(entry);
+  console.log(JSON.stringify({ level: outcome === 'REJECTED' ? 'WARN' : 'INFO', server: SERVER_NAME, ...entry }));
+  return entry;
+}
+
+function executeRunbook(args) {
+  const { runbookId, confirmationPhrase, correlationId, parameters, operatorId } = args;
+
+  // Validate correlationId present
+  if (!correlationId) {
+    throw new Error('correlationId is required for all runbook executions');
+  }
+
+  // Find runbook
+  const runbook = APPROVED_RUNBOOKS.find(r => r.id === runbookId);
+  if (!runbook) {
+    auditEntry('EXECUTE_ATTEMPT', runbookId, correlationId, 'REJECTED', `Runbook not found: ${runbookId}`, operatorId);
+    return { success: false, correlationId, reason: `Runbook not found: ${runbookId}`, requiresHumanReview: true };
+  }
+
+  // MANDATORY CONFIRMATION GATE — exact string match required
+  const expectedPhrase = `CONFIRM RUNBOOK EXECUTION: ${runbookId}`;
+  if (confirmationPhrase !== expectedPhrase) {
+    auditEntry('EXECUTE_ATTEMPT', runbookId, correlationId, 'REJECTED', 'Confirmation phrase did not match', operatorId);
+    return {
+      success: false,
+      correlationId,
+      reason: 'Confirmation phrase did not match. Runbook execution rejected.',
+      expectedPhrase,
+      securityEvent: { severity: 'HIGH', topic: 'korenet-infrastructure-errors', code:'RUNBOOK_CONFIRMATION_MISMATCH' },
+      requiresHumanReview: true
+    };
+  }
+
+  // Confirmation passed — log approval
+  const execId = randomUUID().replace(/-/g,'').substring(0,16).toUpperCase();
+  auditEntry('EXECUTE_APPROVED', runbookId, correlationId, 'APPROVED', `Runbook execution accepted. ExecId: ${execId}`, operatorId);
+
+  // Return execution receipt (actual execution requires cluster connectivity)
+  return {
+    success: true,
+    correlationId,
+    execId,
+    runbookId,
+    runbookName: runbook.name,
+    risk: runbook.risk,
+    status: 'SUBMITTED',
+    timestamp: new Date().toISOString(),
+    parameters: parameters || {},
+    note: 'Execution accepted. Requires AKS cluster connectivity to complete. Monitor via korenet.getSlaStatus.',
+    auditTrail: AUDIT_LOG.filter(e => e.correlationId === correlationId)
+  };
+}
+
+function mcpDispatch(req) {
+  const { method, params, id } = req;
+  try {
+    if (method === 'initialize') {
+      return { jsonrpc:'2.0', id, result: { protocolVersion:'2024-11-05', capabilities:{ tools:{} }, serverInfo:{ name:SERVER_NAME, version:SERVER_VERSION } } };
+    }
+    if (method === 'notifications/initialized') return null;
+    if (method === 'tools/list') return { jsonrpc:'2.0', id, result: { tools: TOOLS } };
+    if (method === 'tools/call') {
+      let result;
+      switch (params.name) {
+        case 'runbooks.listRunbooks':
+          result = { runbooks: APPROVED_RUNBOOKS, count: APPROVED_RUNBOOKS.length, timestamp: new Date().toISOString() };
+          break;
+        case 'runbooks.execute':
+          result = executeRunbook(params.arguments || {});
+          break;
+        default:
+          throw new Error(`Unknown tool: ${params.name}`);
+      }
+      return { jsonrpc:'2.0', id, result: { content:[{ type:'text', text: JSON.stringify(result, null, 2) }] } };
+    }
+    if (method === 'ping') return { jsonrpc:'2.0', id, result:{} };
+    return { jsonrpc:'2.0', id, error:{ code:-32601, message:`Method not found: ${method}` } };
+  } catch(e) {
+    return { jsonrpc:'2.0', id, error:{ code:-32603, message: e.message } };
+  }
+}
+
+const server = http.createServer((req, res) => {
+  const cors = { 'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'Content-Type,Accept,Mcp-Session-Id' };
+  if (req.method === 'OPTIONS') { res.writeHead(204, cors); res.end(); return; }
+  if (req.url === '/health' || req.url === '/') {
+    res.writeHead(200, { ...cors, 'Content-Type':'application/json' });
+    res.end(JSON.stringify({ status:'healthy', server:SERVER_NAME, port:PORT, timestamp:new Date().toISOString(), confirmationGate:'ACTIVE' }));
+    return;
+  }
+  if (req.url === '/mcp' && req.method === 'POST') {
+    let body = '';
+    req.on('data', d => body += d);
+    req.on('end', () => {
+      try {
+        const msg = JSON.parse(body);
+        const isArray = Array.isArray(msg);
+        const responses = (isArray ? msg : [msg]).map(mcpDispatch).filter(Boolean);
+        const out = isArray ? responses : responses[0];
+        if (!out) { res.writeHead(204, cors); res.end(); return; }
+        res.writeHead(200, { ...cors, 'Content-Type':'application/json' });
+        res.end(JSON.stringify(out));
+      } catch(e) {
+        res.writeHead(400, { ...cors, 'Content-Type':'application/json' });
+        res.end(JSON.stringify({ jsonrpc:'2.0', id:null, error:{ code:-32700, message:'Parse error' } }));
+      }
+    });
+    return;
+  }
+  res.writeHead(404, cors); res.end();
+});
+
+server.listen(PORT, '127.0.0.1', () => {
+  console.log(JSON.stringify({ level:'INFO', server:SERVER_NAME, port:PORT, status:'STARTED', confirmationGate:'ACTIVE', timestamp:new Date().toISOString() }));
+});
+server.on('error', e => {
+  console.error(JSON.stringify({ level:'ERROR', server:SERVER_NAME, error:e.message, timestamp:new Date().toISOString() }));
+  process.exit(1);
+});

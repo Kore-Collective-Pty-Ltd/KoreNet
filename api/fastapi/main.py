@@ -136,6 +136,14 @@ try:
 except Exception as e:
     logger.warning(f"⚠️ Could not load GBCC & Sentinel endpoints: {e}")
 
+try:
+    from control_plane_endpoints import router as control_plane_router
+
+    app.include_router(control_plane_router)
+    logger.info("✅ Sovereign Control Plane Orchestrator loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Control Plane Orchestrator: {e}")
+
 # Security
 security = HTTPBearer()
 

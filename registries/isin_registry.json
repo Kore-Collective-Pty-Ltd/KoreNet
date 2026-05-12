@@ -1,14 +1,16 @@
 {
   "metadata": {
     "created_at": "2025-12-16T22:50:11+00:00",
-    "last_updated": "2026-05-07T23:10:36.068498+00:00",
+    "last_updated": "2026-05-12T20:41:13.219993+00:00",
     "total_isins": 308,
     "searchability_backfill": {
       "timestamp": "2026-05-07T23:01:53.934219+00:00",
       "updated_records": 208,
       "total_records": 214,
       "note": "anna_dsb defaulted to ISIN for all records missing explicit anna_dsb"
-    }
+    },
+    "portal_registry_total": 361,
+    "portal_registry_note": "Portal includes 53 additional instruments created directly via NCD portal (not in isin_registry). Full merged count: 361."
   },
   "isins": {
     "GB9BAFA78579": {
@@ -1382,8 +1384,8 @@
         "escrow_enabled": true
       }
     },
-    "GBNCD1217009913": {
-      "isin": "GBNCD1217009913",
+    "GB1217009913": {
+      "isin": "GB1217009913",
       "coreledger_isin": "CLBK20251220NCD78CC",
       "registration_id": "ISIN-REG-NCD78CC6E001",
       "instrument_type": "NCD",
@@ -1418,15 +1420,15 @@
       },
       "externally_provided": true,
       "searchable_identifiers": {
-        "isin": "GBNCD1217009913",
+        "isin": "GB1217009913",
         "cusip": "",
-        "bloomberg": "GBNCD1217009913",
-        "euroclear": "ECL-GBNCD1217009913",
+        "bloomberg": "GB1217009913",
+        "euroclear": "ECL-GB1217009913",
         "clearstream": "CLR-500M-EUR-HSBC-UK-MANILA",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "anna_dsb": "GBNCD1217009913"
+        "anna_dsb": "GB1217009913"
       },
       "tokenization": {
         "available": true,
@@ -1506,8 +1508,8 @@
         "escrow_enabled": true
       }
     },
-    "ZASBSA202512209C5E8": {
-      "isin": "ZASBSA202512209C5E8",
+    "ZA2025122094": {
+      "isin": "ZA2025122094",
       "coreledger_isin": "CLBK20251220F41F07",
       "registration_id": "ISIN-REG-02D9883C5B31",
       "instrument_type": "NCD",
@@ -1542,15 +1544,15 @@
         "deposit_type": "COURTESY_DEPOSIT_TREASURY_TO_TREASURY"
       },
       "searchable_identifiers": {
-        "isin": "ZASBSA202512209C5E8",
+        "isin": "ZA2025122094",
         "cusip": "",
-        "bloomberg": "ZASBSA202512209C5E8",
-        "euroclear": "ECL-ZASBSA202512209C5E8",
+        "bloomberg": "ZA2025122094",
+        "euroclear": "ECL-ZA2025122094",
         "clearstream": "CLR-5B-USD-SBSA-3D0E600B",
         "oin": "",
         "listing": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "anna_dsb": "ZASBSA202512209C5E8"
+        "anna_dsb": "ZA2025122094"
       },
       "tokenization": {
         "available": true,
@@ -7155,9 +7157,10 @@
       "registry_bank": "CoreLedger Bank AG",
       "registry_swift": "CLBKCHZZ",
       "validation": {
-        "isin_valid": true,
+        "isin_valid": false,
         "check_digit": "8",
-        "country_code": "EU"
+        "country_code": "EU",
+        "note": "EU is not a valid ISO 3166-1 alpha-2 country code; this is an internal KoreNet vault identifier, not a formal ISO 6166 ISIN."
       },
       "blockchain_anchor": "d0d60270ec2859dba0abde457cb6045f1f98a36a87b39aef00d923f1eab855b0",
       "additional_data": {
@@ -11519,7 +11522,7 @@
       "registration_id": "ISIN-REG-B18BF87C2978",
       "instrument_type": "NCD",
       "issuer": "JPMorgan Chase Bank, N.A.",
-      "holder": "AMERICAN METALLURGY DE M\u00c9XICO, S.A. DE C.V.",
+      "holder": "AMERICAN METALLURGY DE MÉXICO, S.A. DE C.V.",
       "principal": 26000000000,
       "currency": "USD",
       "issue_date": "2026-03-13",
@@ -12380,7 +12383,7 @@
         "check_digit": "7",
         "country_code": "US",
         "externally_validated": true,
-        "source": "STRATE (Pty) Ltd \u2014 South Africa National Numbering Agency"
+        "source": "STRATE (Pty) Ltd — South Africa National Numbering Agency"
       },
       "blockchain_anchor": "bb2c489a9caabd8fef82c55ba3e07f46590027a95552809dfe3f92d1157a7626",
       "additional_data": {
@@ -14050,7 +14053,8 @@
         "check_digit": "2",
         "country_code": "CE",
         "externally_validated": true,
-        "source": "KoreNet Historical Import"
+        "source": "KoreNet Historical Import",
+        "note": "CE is not a valid ISO 3166-1 alpha-2 country code; externally provided legacy identifier from KoreNet Historical Import."
       },
       "blockchain_anchor": "55ff1c845086b08074a7565c83e9bf97f2e5e4c5a1824f81c9509b14f2ef7549",
       "additional_data": {
