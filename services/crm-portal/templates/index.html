@@ -428,9 +428,16 @@ async function generateNcdPack(contextType, contextId, contextLabel) {
 }
 
 // ═══════════════════════ FETCH HELPERS ═══════════════════════
+// Track all in-flight controllers so navigation cancels stale requests
+const _pendingCtrls = new Set();
+function _cancelPendingRequests() {
+  _pendingCtrls.forEach(c => c.abort('navigation'));
+  _pendingCtrls.clear();
+}
 async function api(path, opts={}, timeoutMs=30000) {
   const ctrl = new AbortController();
-  const tid = setTimeout(() => ctrl.abort(), timeoutMs);
+  _pendingCtrls.add(ctrl);
+  const tid = setTimeout(() => ctrl.abort('timeout'), timeoutMs);
   try {
     const res = await fetch('/api' + path, {
       headers: {'Content-Type':'application/json'},
@@ -438,6 +445,7 @@ async function api(path, opts={}, timeoutMs=30000) {
       ...opts
     });
     clearTimeout(tid);
+    _pendingCtrls.delete(ctrl);
     if (!res.ok) {
       const err = await res.json().catch(() => ({error: res.statusText}));
       throw new Error(err.error || res.statusText);
@@ -445,7 +453,10 @@ async function api(path, opts={}, timeoutMs=30000) {
     return await res.json();
   } catch(e) {
     clearTimeout(tid);
+    _pendingCtrls.delete(ctrl);
     if (e.name === 'AbortError') {
+      const reason = ctrl.signal.reason;
+      if (reason === 'navigation') throw e; // silent — expected on page change
       const msg = 'Request timed out — server is taking too long';
       toast(msg, 'error');
       throw new Error(msg);
@@ -500,6 +511,7 @@ document.getElementById('modal-overlay').addEventListener('click', e => {
 
 // ═══════════════════════ RENDER PAGE ═══════════════════════
 async function renderPage(page) {
+  _cancelPendingRequests(); // abort all stale in-flight requests from previous page
   const c = document.getElementById('content');
   c.innerHTML = '<div class="loading"><span class="spinner"></span> Loading...</div>';
   try {
