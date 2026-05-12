@@ -42,7 +42,7 @@ if _USE_LIVE_RATES and not _LIVE_RATE_API_URL:
     )
 
 if not _USE_LIVE_RATES:
-    logger.warning(
+    logger.info(
         "[RATE_FEED_FALLBACK] Using hardcoded fallback exchange rates. "
         "Set KORENET_USE_LIVE_RATES=true and KORENET_EXCHANGE_RATE_API_URL "
         "to enable live rate feeds in production."
