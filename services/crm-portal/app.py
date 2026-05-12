@@ -653,6 +653,21 @@ DO $$ BEGIN
 EXCEPTION WHEN others THEN NULL;
 END $$;
 
+-- KoreOne Black card load ledger
+CREATE TABLE IF NOT EXISTS crm_card_loads (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    load_ref        TEXT UNIQUE NOT NULL,
+    employee_id     TEXT NOT NULL REFERENCES crm_payroll_employees(employee_id) ON DELETE CASCADE,
+    card_scheme     TEXT NOT NULL DEFAULT 'KOREONE-BLACK',
+    amount_usd      NUMERIC(18,2) NOT NULL,
+    currency        TEXT NOT NULL DEFAULT 'USD',
+    load_type       TEXT NOT NULL DEFAULT 'CREDIT',   -- CREDIT | DEBIT | ADJUSTMENT
+    status          TEXT NOT NULL DEFAULT 'ACTIVE',
+    loaded_by       TEXT DEFAULT 'system',
+    notes           TEXT,
+    loaded_at       TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- Seed default pipeline stages if empty
 INSERT INTO crm_pipeline_stages (name, position, stage_type, pipeline_name)
 SELECT * FROM (VALUES
@@ -855,6 +870,23 @@ VALUES
 ON CONFLICT (scheme_code) DO NOTHING;
 """
 
+SEED_CARD_LOADS_SQL = """
+INSERT INTO crm_card_loads (load_ref, employee_id, card_scheme, amount_usd, currency, load_type, status, loaded_by, notes)
+SELECT
+    'LOAD-INIT-' || e.employee_id,
+    e.employee_id,
+    'KOREONE-BLACK',
+    5000000.00,
+    'USD',
+    'CREDIT',
+    'ACTIVE',
+    'KoreNet Treasury',
+    'Initial $5,000,000 USD sovereign credit allocation — Black Series Global KoreOne'
+FROM crm_payroll_employees e
+WHERE e.status = 'ACTIVE'
+ON CONFLICT (load_ref) DO NOTHING;
+"""
+
 SEED_BENEFITS_ENROLLMENT_SQL = """
 -- Auto-enroll all employees in ALL-eligibility schemes
 INSERT INTO crm_employee_benefits (employee_id, scheme_code)
@@ -1029,6 +1061,7 @@ async def _run_schema(pool: asyncpg.Pool) -> None:
         + _split_sql_statements(SEED_PAYROLL_CONTACTS_SQL)
         + _split_sql_statements(SEED_BENEFITS_SQL)
         + _split_sql_statements(SEED_BENEFITS_ENROLLMENT_SQL)
+        + _split_sql_statements(SEED_CARD_LOADS_SQL)
     )
     ok = 0
     skipped = 0
