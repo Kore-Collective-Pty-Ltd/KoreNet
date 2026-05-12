@@ -43,12 +43,14 @@
 
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
-    <ProjectReference Include="../src/KoreNet.Messaging/KoreNet.Messaging.csproj" />
     <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Protobuf Include="../Fabric.Data/Protos/omniversal_integration.proto" GrpcServices="Server" Link="Protos/omniversal_integration.proto" />
+    <ProjectReference Include="../src/KoreNet.Messaging/KoreNet.Messaging.csproj" />
+    <ProjectReference Include="../SovereignEnvelope/SovereignEnvelope.csproj" />
+    <ProjectReference Include="../ControlPlaneEvents/ControlPlaneEvents.csproj" />
+    <ProjectReference Include="../FleetToolsClient/FleetToolsClient.csproj" />
+    <ProjectReference Include="../KorePraetor.Module/KorePraetor.Module.csproj" />
+    <ProjectReference Include="../KoreAegis.Module/KoreAegis.Module.csproj" />
+    <ProjectReference Include="../KoreVeritas.Module/KoreVeritas.Module.csproj" />
   </ItemGroup>
 
 </Project>

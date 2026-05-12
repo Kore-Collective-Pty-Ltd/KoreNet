@@ -269,10 +269,7 @@ class E2EPaymentOrchestrator:
         self.treasury_hold_id = None
         self.release_id = None
 
-        self.lick_hmac_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
-        if not self.lick_hmac_key:
+        self.lick_hmac_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not self.lick_hmac_key:
             print("⚠️  WARNING: KORE_LICK_HMAC_KEY environment variable not set")
             # Real operation
             self.lick_hmac_key = secrets.token_hex(32)
@@ -322,7 +319,10 @@ class E2EPaymentOrchestrator:
             raise RuntimeError(
                 "JWT_BEARER environment variable is required for production rail submission"
             )
-        lick_key = os.environ["JWT_SECRET"]
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        lick_key = _lick_shim()
+        if not lick_key:
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
         if not lick_key:
             raise RuntimeError(
                 "JWT_SECRET environment variable is required for LICK signature generation"
@@ -330,7 +330,7 @@ class E2EPaymentOrchestrator:
         lick_ts = str(int(_time.time()))
         canonical = payload.get("transferId", "") + "\n" + lick_ts
         lick_sig = hmac.new(
-            lick_key.encode(), canonical.encode(), hashlib.sha256
+            lick_key, canonical.encode(), hashlib.sha256
         ).hexdigest()
         headers = {
             "Authorization": f"Bearer {jwt_token}",

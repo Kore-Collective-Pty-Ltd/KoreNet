@@ -298,43 +298,15 @@ class TransferResult:
 
 
 def fetch_lick_hmac_key_from_azure() -> Optional[bytes]:
-    """Fetch LICK HMAC key from Azure Key Vault"""
-    if not AZURE_AVAILABLE:
-        return get_lick_key_bytes(LICK_HMAC_KEY)
-
-    try:
-        azure_sp = os.environ.get("Azure_Service_Principal")
-        if azure_sp:
-            try:
-                sp_config = json.loads(azure_sp)
-                credential = ClientSecretCredential(
-                    tenant_id=sp_config.get("tenantId"),
-                    client_id=sp_config.get("clientId"),
-                    client_secret=sp_config.get("clientSecret"),
-                )
-                kv_url = f"https://{AZURE_VAULT_NAME}.vault.azure.net"
-                client = SecretClient(vault_url=kv_url, credential=credential)
-                secret_value = client.get_secret(LICK_SECRET_NAME).value
-                try:
-                    return base64.b64decode(secret_value)
-                except Exception:
-                    return secret_value.encode("utf-8")
-            except Exception as e:
-                logger.warning(f"Service Principal auth failed: {e}")
-
-        return get_lick_key_bytes(LICK_HMAC_KEY)
-    except Exception as e:
-        logger.error(f"Failed to fetch LICK key: {e}")
-        return get_lick_key_bytes(LICK_HMAC_KEY)
+    """Fail-closed — delegates to sovereign kore_lick_key_shim. No hardcoded fallback."""
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _shim
+    return _shim()
 
 
 def get_lick_key_bytes(secret: str) -> bytes:
-    if not secret:
-        return b"kore-lick-hmac-secret-key-v7-omega-celestial-infinity"
-    try:
-        return base64.b64decode(secret)
-    except Exception:
-        return (secret or "fallback-key").encode("utf-8")
+    """Fail-closed — delegates to sovereign shim."""
+    from kore_lick_key_shim import get_lick_key_bytes as _shim
+    return _shim(secret)
 
 
 # =============================================================================
@@ -1174,7 +1146,7 @@ def main():
     # Fetch LICK HMAC key
     hmac_key_bytes = fetch_lick_hmac_key_from_azure()
     if not hmac_key_bytes:
-        hmac_key_bytes = b"kore-lick-hmac-secret-key-v7"
+        raise RuntimeError("LICK HMAC key unavailable — fetch_lick_hmac_key_from_azure returned None. Refusing to proceed.")
 
     results = []
 

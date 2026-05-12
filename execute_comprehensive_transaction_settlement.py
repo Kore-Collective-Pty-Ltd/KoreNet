@@ -66,10 +66,8 @@ class ComprehensiveTransactionSettlement:
                     self.hmac_key_bytes = (hmac_key or "fallback-key").encode("utf-8")
 
             except Exception as vault_error:
-                logger.warning(f"⚠️ Azure Key Vault access failed: {vault_error}")
-                hmac_key = os.getenv("LICK_HMAC_SECRET", "default-hmac-key-for-testing")
-                self.hmac_key_bytes = (hmac_key or "fallback-key").encode("utf-8")
-                logger.info("✅ Using fallback HMAC key from environment")
+                logger.error(f"LICK HMAC key retrieval failed — refusing to proceed: {vault_error}")
+                raise RuntimeError(f"Sovereign key unavailable: {vault_error}") from vault_error
 
             if not self.hmac_key_bytes:
                 logger.error("❌ Failed to obtain HMAC key")

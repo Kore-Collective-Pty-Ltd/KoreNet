@@ -37,7 +37,7 @@ def generate_lick_signature(payload, timestamp):
         
         canonical = json.dumps(payload, separators=(',', ':'), sort_keys=True) + '\n' + str(timestamp)
         signature = hmac.new(
-            lick_key.encode(),
+            lick_key,
             canonical.encode(),
             hashlib.sha256
         ).hexdigest()

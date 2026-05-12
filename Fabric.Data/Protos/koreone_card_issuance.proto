@@ -5,7 +5,6 @@ option csharp_namespace = "Fabric.Data.Protos.CardIssuance";
 package fabricdata.cardissuance;
 
 import "google/protobuf/timestamp.proto";
-import "google/protobuf/wrappers.proto";
 
 // ============================================================================
 // KoreOne Global Black Mastercard World Elite Card Issuance Service

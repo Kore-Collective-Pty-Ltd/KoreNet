@@ -187,6 +187,30 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Settlement.RoutePlanner.Tes
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Liquidity.Reservations.Tests", "src\Liquidity.Reservations.Tests\Liquidity.Reservations.Tests.csproj", "{CE000010-0000-0000-0000-000000000010}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SovereignEnvelope", "SovereignEnvelope\SovereignEnvelope.csproj", "{CE100001-0000-0000-0000-000000000001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ControlPlaneEvents", "ControlPlaneEvents\ControlPlaneEvents.csproj", "{CE100002-0000-0000-0000-000000000002}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FleetToolsClient", "FleetToolsClient\FleetToolsClient.csproj", "{CE100003-0000-0000-0000-000000000003}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KorePraetor.Module", "KorePraetor.Module\KorePraetor.Module.csproj", "{CE100004-0000-0000-0000-000000000004}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreAegis.Module", "KoreAegis.Module\KoreAegis.Module.csproj", "{CE100005-0000-0000-0000-000000000005}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreDiplomat.Module", "KoreDiplomat.Module\KoreDiplomat.Module.csproj", "{CE100006-0000-0000-0000-000000000006}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreVeritas.Module", "KoreVeritas.Module\KoreVeritas.Module.csproj", "{CE100007-0000-0000-0000-000000000007}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SovereignEnvelope.Tests", "SovereignEnvelope.Tests\SovereignEnvelope.Tests.csproj", "{CE110001-0000-0000-0000-000000000001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KorePraetor.Module.Tests", "KorePraetor.Module.Tests\KorePraetor.Module.Tests.csproj", "{CE110002-0000-0000-0000-000000000002}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreAegis.Module.Tests", "KoreAegis.Module.Tests\KoreAegis.Module.Tests.csproj", "{CE110003-0000-0000-0000-000000000003}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreDiplomat.Module.Tests", "KoreDiplomat.Module.Tests\KoreDiplomat.Module.Tests.csproj", "{CE110004-0000-0000-0000-000000000004}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreVeritas.Module.Tests", "KoreVeritas.Module.Tests\KoreVeritas.Module.Tests.csproj", "{CE110005-0000-0000-0000-000000000005}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU

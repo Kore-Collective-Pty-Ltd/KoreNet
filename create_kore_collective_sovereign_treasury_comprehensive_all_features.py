@@ -907,10 +907,11 @@ def get_auth_headers(
 ) -> Dict[str, str]:
     """Get authentication headers with JWT and all LICK variants"""
     jwt_token = os.getenv("KORENET_PROD_TOKEN") or get_azure_secret("JWT-API-KEY")
-    lick_key = os.getenv("JWT_SECRET") or get_azure_secret("KORE-LICK-HMAC-KEY")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
     if not lick_key:
         raise RuntimeError(
-            "[PRODUCTION ENFORCEMENT] JWT_SECRET or KORE-LICK-HMAC-KEY is required."
+            "[PRODUCTION ENFORCEMENT] LICK HMAC key unavailable from sovereign shim. Refusing to sign."
         )
 
     headers = {

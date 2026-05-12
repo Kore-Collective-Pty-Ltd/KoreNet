@@ -303,10 +303,12 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
 
         # Try environment variables first
         jwt_secret = os.environ["JWT_SECRET"]
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
-        if not lick_key:
-            lick_key = os.environ["JWT_SECRET"]
-
+        lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not lick_key:
+            from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+            lick_key = _lick_shim()
+            if not lick_key:
+                raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables")
             self.hmac_key_bytes = (

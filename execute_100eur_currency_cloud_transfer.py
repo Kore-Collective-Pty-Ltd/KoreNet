@@ -281,7 +281,7 @@ class CurrencyCloudTransfer:
     def generate_lick_signature(self, data: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         lick_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
-        return hmac.new(lick_key.encode(), data.encode(), hashlib.sha256).hexdigest()
+        return hmac.new(lick_key, data.encode(), hashlib.sha256).hexdigest()
 
     def generate_pdf_confirmation(self, payment_data):
         """Generate PDF confirmation document"""

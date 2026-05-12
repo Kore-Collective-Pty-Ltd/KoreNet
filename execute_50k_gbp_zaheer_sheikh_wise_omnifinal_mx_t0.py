@@ -67,7 +67,7 @@ WISE_API_TOKEN = os.environ.get("WISE_API")
 WISE_PROFILE_ID = os.environ.get("WISE_PROFILEID")
 
 # LICK Authentication
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("JWT_SECRET", "")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 JWT_SECRET = os.environ.get("JWT_SECRET", "")
 
 if not WISE_API_TOKEN:

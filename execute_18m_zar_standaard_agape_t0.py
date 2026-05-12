@@ -398,11 +398,9 @@ class StandardBankAgape18MZART0Transfer:
         import base64
 
         # ── LICK HMAC key ────────────────────────────────────────────────
-        lick_secret = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
-        if not lick_secret:
-            lick_secret = os.environ["JWT_SECRET"]
+        lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not lick_secret:
+            lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
         lick_source = "environment"
 
         if not lick_secret:

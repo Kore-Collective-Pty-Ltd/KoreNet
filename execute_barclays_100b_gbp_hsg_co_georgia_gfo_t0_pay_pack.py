@@ -60,8 +60,10 @@ ORCHESTRATOR_ENDPOINT = os.getenv(
     "ORCHESTRATOR_ENDPOINT", "https://orchestrator.korenet.cloud/api/v1"
 )
 JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_KEY = os.environ["JWT_SECRET"]
-
+from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+LICK_HMAC_KEY = _lick_shim()
+if not LICK_HMAC_KEY:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 # Timestamps
 TIMESTAMP = datetime.now(timezone.utc)
 TIMESTAMP_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")

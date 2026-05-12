@@ -22,4 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\KoreNet.Governance\KoreNet.Governance.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Blueprints\life-topology.blueprint.json" />
+  </ItemGroup>
 </Project>

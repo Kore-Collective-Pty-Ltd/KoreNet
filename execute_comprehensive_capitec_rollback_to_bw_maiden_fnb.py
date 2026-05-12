@@ -119,8 +119,7 @@ class CapitecRollbackToFNBWorkflow:
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC signature"""
         try:
-            lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
-            if not lick_key:
+            lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not lick_key:
                 logger.warning("LICK key not found, using fallback")
                 raise RuntimeError(
                     "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."

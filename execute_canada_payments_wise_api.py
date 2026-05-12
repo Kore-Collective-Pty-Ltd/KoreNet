@@ -31,9 +31,7 @@ class CanadaPaymentsWiseWorkflow:
     def __init__(self):
         self.wise_api_token = os.getenv("WISE_API")
         self.wise_profile_id = os.getenv("WISE_PROFILEID")
-        self.lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        ) or os.getenv("LICK_HMAC_SECRET")
+        self.lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
         if not self.lick_key:
             self = os.environ["JWT_SECRET"]
         self.user_email = os.getenv("KORENET_USER_EMAIL", "bryan@korechain.cloud")
