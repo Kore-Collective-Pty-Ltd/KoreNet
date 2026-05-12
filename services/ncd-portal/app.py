@@ -2419,11 +2419,11 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Platform Status</div><div style="font-size:22px;font-weight:700;color:#ffd700">APEX</div><div style="font-size:10px;color:#8b949e">Omega Prime sovereign</div></div>
 </div>
 <div class="tab-nav">
-  <button class="tab-btn active" id="tab-issue-btn" onclick="showTab('issue')">ISSUE INSTRUMENT</button>
-  <button class="tab-btn" id="tab-registry-btn" onclick="showTab('registry')">INSTRUMENT REGISTRY <span class="tab-badge" id="reg-badge">0</span></button>
+  <button class="tab-btn" id="tab-issue-btn" onclick="showTab('issue')">ISSUE INSTRUMENT</button>
+  <button class="tab-btn active" id="tab-registry-btn" onclick="showTab('registry')">INSTRUMENT REGISTRY <span class="tab-badge" id="reg-badge">0</span></button>
   <button class="tab-btn" id="tab-analytics-btn" onclick="showTab('analytics')">ANALYTICS</button>
 </div>
-<div id="tab-issue" class="container">
+<div id="tab-issue" class="container" style="display:none">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
     <h2 style="margin:0">&#128196; Issue Financial Instrument</h2>
     <div style="display:flex;gap:8px;align-items:center">
@@ -3249,10 +3249,10 @@ async function updateKPIsOnly() {
     if (kpiVostro) kpiVostro.textContent = crm.reachable ? crm.vostro_accounts : '—';
   } catch(e) { /* CRM unreachable — tiles stay as — */ }
 }
-window.addEventListener('DOMContentLoaded', function() { updateKPIsOnly(); });
+window.addEventListener('DOMContentLoaded', function() { updateKPIsOnly(); showTab('registry'); });
 </script>
 </div><!-- end tab-issue -->
-<div id="tab-registry" class="container" style="display:none">
+<div id="tab-registry" class="container">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
     <h2 style="margin:0">Instrument Registry</h2>
     <button class="btn btn-secondary" onclick="loadRegistry()" style="padding:8px 16px;font-size:12px">&#8635; REFRESH</button>

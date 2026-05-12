@@ -43,8 +43,14 @@ public sealed class InstrumentSearchabilityRecordDto
     public string Isin { get; init; } = string.Empty;
     public bool IsinImmutable { get; init; } = true;
     public string IsinMutabilityNote { get; init; } = string.Empty;
+    public bool IsinFormatValid { get; init; } = true;
+    public string? IsinFormatError { get; init; }
     public string Cusip { get; init; } = string.Empty;
+    public bool CusipFormatValid { get; init; } = true;
+    public string? CusipFormatError { get; init; }
     public string Cins { get; init; } = string.Empty;
+    public bool CinsFormatValid { get; init; } = true;
+    public string? CinsFormatError { get; init; }
     public string InstrumentType { get; init; } = string.Empty;
     public string Issuer { get; init; } = string.Empty;
     public string Holder { get; init; } = string.Empty;

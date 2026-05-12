@@ -1339,7 +1339,7 @@
       }
     },
     {
-      "isin": "GBNCD1217009913",
+      "isin": "GB1217009913",
       "clearstream_reference": "CLR-500M-EUR-HSBC-UK-MANILA",
       "issuer_name": "HSBC UK Bank plc",
       "issuer_lei": null,
@@ -4315,7 +4315,7 @@
       }
     },
     {
-      "isin": "ZASBSA202512209C5E8",
+      "isin": "ZA2025122094",
       "clearstream_reference": "CLR-5B-USD-SBSA-3D0E600B",
       "issuer_name": "Standard Bank of South Africa Limited",
       "issuer_lei": null,
