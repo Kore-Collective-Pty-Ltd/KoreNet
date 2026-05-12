@@ -196,9 +196,7 @@ class LICKAuthenticator:
     LICK_VERSIONS = ["universal", "sovereign", "omega", "omniversal", "infinity"]
 
     def __init__(self):
-        self.hmac_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        ).encode("utf-8")
+        self.hmac_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure().encode("utf-8")
         if not self.hmac_key:
             import secrets
 

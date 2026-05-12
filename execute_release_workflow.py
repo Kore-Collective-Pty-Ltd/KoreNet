@@ -120,10 +120,7 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 def get_lick_hmac_secret() -> str:
     """Get LICK HMAC secret from environment or Devin secrets"""
-    secret = os.getenv("LICK_HMAC_SECRET") or os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
-    if not secret:
+    secret = os.getenv("LICK_HMAC_SECRET") or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not secret:
         secret = "A1OlTzY1MKiGVM8FOYYHC+ZG/k5QBzRTp7cDu5kZZ0Bbrr7AoFDHqBi2evfsmblc"
     return secret
 

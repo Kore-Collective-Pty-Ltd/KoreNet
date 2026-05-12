@@ -1,0 +1,14 @@
+apiVersion: v2
+name: kore-veritas
+description: KoreVeritas - Public Truth and Verifiable Narrative Object Emission
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - veritas
+  - proof
+  - vno
+maintainers:
+  - name: KoreNet Team
+    email: devops@korenet.cloud

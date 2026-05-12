@@ -401,10 +401,10 @@ def generate_lick_signature(
     vault_id: str,
 ) -> str:
     """Generate LICK HMAC-SHA256 signature for a specific variant."""
-    secret = LICK_HMAC_SECRET or JWT_SECRET
-    if not secret:
-        return hashlib.sha256(f"{body_str}{timestamp}{variant}".encode()).hexdigest()
-    key_bytes = _get_lick_key_bytes(secret)
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    key_bytes = _lick_shim()
+    if not key_bytes:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     if variant in ("any", "standard"):
         message = f"{body_str}\n{timestamp}"
         return hmac.new(key_bytes, message.encode(), hashlib.sha256).hexdigest().lower()

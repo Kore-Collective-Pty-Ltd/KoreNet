@@ -20,7 +20,7 @@ Grouped by the other owning namespaces:
 | `korenet-umbrella` | 6 |
 | `korenet` | 5 |
 
-This is a strong namespace-drift signal. The already-verified portal/virtualcards slice is only one part of a broader stale public surface in `korenetprod`.
+This is a strong namespace-drift signal. The already-verified portal slice is only one part of a broader stale public surface in `korenetprod`.
 
 ## Verified Low-Risk First Slice
 
@@ -28,7 +28,6 @@ These hosts already have a narrower validated cleanup note at [docs/ops/korenetp
 
 - `card-pairing.korenet.cloud`
 - `cards-portal.korenet.cloud`
-- `virtualcards.korenet.cloud`
 
 For those hosts, active ownership was confirmed outside `korenetprod` and stale `korenetprod` duplicates were explicitly enumerated.
 
@@ -106,7 +105,6 @@ Execute the already-validated narrow retirement slice first:
 
 - `card-pairing.korenet.cloud`
 - `cards-portal.korenet.cloud`
-- `virtualcards.korenet.cloud`
 
 ### Phase 1A
 
@@ -125,6 +123,7 @@ The next verified multi-host batch is the default-owned stale duplicate set:
 - `cardportal.korenet.cloud`
 - `cryptohostservice.module.korenet.cloud`
 - `flashmint.korenet.cloud`
+- `korenet.korenet.cloud`
 - `korenet.data.korenet.cloud`
 
 For these hosts, namespace `default` has active authoritative workloads and `korenetprod` carries only stale `0/0` duplicates plus leftover services and ingresses.
@@ -158,29 +157,33 @@ The following candidates were checked and are not ready for retirement based on 
 	- `security.korenet.cloud`
 	- `smartcontract.korenet.cloud`
 	- `virtualcards.korenet.cloud`
-	- Result: the `korenet-umbrella` ingresses exist, but exact same-name services and deployments were not found in that namespace during this audit, so that slice is not yet safe to retire from `korenetprod` on ingress ownership evidence alone.
+	- Result: the `korenet-umbrella` ingresses exist, but the exact backend services named in those ingress specs do not exist in `korenet-umbrella`, and the matching endpoints are also absent. A follow-up check in `default` found similarly named but different hosts, `cardcorrespondence.korenet.cloud` and `korecardgateway.korenet.cloud`; those do not prove ownership for `correspondence.korenet.cloud` or `cardgateway.korenet.cloud`. Repo/chart evidence also points to a mixed partial-release state: sampled umbrella subcharts such as `admin`, `cardcorrespondence`, and `korevirtualcardmanager` only define ingress-side templates, while `security` and `smartcontract` do define workload templates in source. Rendered umbrella manifests expect backend objects such as `korenet-umbrella-security`, `korenet-umbrella-smartcontract`, and related service accounts, but no matching live deployments, services, endpoints, or service accounts were found under either the rendered `korenet-umbrella-*` names or the live ingress `korenet-akskoreneet-*` names. Argo ownership tracing strengthens the drift diagnosis: these umbrella ingresses carry `argocd.argoproj.io/tracking-id: korenet-akskoreneet:...`, but the visible Argo CD application `argocd/korenet-akskoreneet` targets destination namespace `korenet`, not `korenet-umbrella`, with source path `Infrastructure/helm/korenet-umbrella`, sync status `Unknown`, and health `Missing`. A focused inventory check against that app showed large numbers of `korenet` ingress resources but did not surface the blocked `korenet-umbrella` ingresses in the sampled Argo resource list. The app is also currently in `ComparisonError`, and the immediate local cause appears to be live drift in `deployment/sentinel-dashboard` in namespace `korenet`: the live object contains duplicate `KORENET_SIGNING_KEY` env entries even though the current umbrella chart template does not define that variable there. One of the extra secret-driven env patterns matches a separate legacy manifest source at `Infrastructure/k8s/korenet-infrastructure-fastapi.yaml`, which injects `KORENET_ADMIN_PASSWORD` and `KORENET_SIGNING_KEY` from `superadmin-credentials` and `kore-security-secrets`, respectively, but that manifest targets `deployment/korenet-infrastructure-fastapi`, not `sentinel-dashboard`. Local PowerShell history now provides a concrete out-of-band mutation path for at least part of that drift: repeated commands patched deployments in namespace `korenet` with `--patch-file "_kap.json"`, and the checked-in `_kap.json` appends `KORENET_ADMIN_PASSWORD` from secret `korenet-secrets`. Those history entries were bulk-oriented (`foreach ($name in $missing) { kubectl patch deployment $name -n korenet --type=json --patch-file "_kap.json" }`) and also included direct tests against `deployment/acquisition-bond`, so there is verified operator history of additive env patching outside Argo/Helm on the same cluster and namespace. Live managed fields make the out-of-band mutation path explicit: `argocd-controller` last applied `sentinel-dashboard` on `2026-05-01T23:25:05Z`, then `kubectl-set`, `kubectl-rollout`, and `kubectl-patch` updated the same deployment on `2026-05-10`. That makes the likely remediation path “remove the live drift from `korenet/sentinel-dashboard` so it matches intended Argo/Helm state,” not “teach the current chart to preserve duplicate env keys.” The remaining attribution gap is narrower: no matching workspace artifact or shell-history entry was found for the second `KORENET_SIGNING_KEY` injection from `kore-security-secrets`, so that extra entry remains attributable only to an out-of-band manual/live patch pattern, not yet to a named script file. No Helm release secrets were found in `korenet-umbrella`. `korenetprod` still has duplicate ingresses for the same umbrella hosts, but its related deployments and endpoints are also stale (`0/0` or `<none>` where checked), so this slice remains blocked as broken or unresolved on both sides rather than safe to retire.
 
 - `korenet` host group candidates with active duplicates on both sides
 	- `deployment-orchestrator.korenet.cloud`
 	- `omnifinal.korenet.cloud`
-	- Result: both `korenet` and `korenetprod` currently have running deployments and services for these hosts, so they remain ambiguous and are not safe retirement candidates yet.
+	- Result: both `korenet` and `korenetprod` currently have live ingresses, services, populated endpoints, and `1/1` deployments for these hosts. `deployment-orchestrator.korenet.cloud` is active in both namespaces, and `omnifinal.korenet.cloud` is active in both namespaces as well, so these remain true active-active duplicates rather than stale `korenetprod` copies.
 
 - `default` host group candidates not safe yet
 	- `korechain.validators.korenet.cloud`
 	- `s2siban.korenet.cloud`
 	- `lickcli.korenet.cloud`
 	- `sentinelcli.korenet.cloud`
-	- Result: the `default` namespace also shows `0/0` deployments for these services, so `korenetprod` cannot be retired as the stale side on current evidence alone.
+	- Result: both `default` and `korenetprod` have matching ingress and service objects for these hosts, but the backing deployments are `replicas: 0` on both sides, so `korenetprod` cannot be retired as the stale side on current evidence alone.
 
-- `korenet.korenet.cloud`
-	- Result: duplicate ingress ownership is confirmed and `korenetprod` shows a `0/0` deployment, but the authoritative `default` backing workload was not isolated cleanly in this pass, so this host is excluded from the current safe batch.
 
 ## Important Caveat
 
 This document proves duplicate public host ownership. It does not, by itself, prove that every non-`korenetprod` claimant is healthy for every host listed above.
 
-That is why the portal/virtualcards slice is the safest first execution set: those active owners were checked directly.
+That is why the portal slice is the safest first execution set: those active owners were checked directly.
 
 ## Safe Next Action
 
 Use [docs/ops/korenetprod-stale-public-ingress-retirement-2026-05-10.md](docs/ops/korenetprod-stale-public-ingress-retirement-2026-05-10.md) as the first live maintenance slice, then continue batch-by-batch using this broader host map.
+
+For the currently blocked umbrella-backed slice, use [docs/ops/korenetprod-post-argo-reassessment-2026-05-11.md](docs/ops/korenetprod-post-argo-reassessment-2026-05-11.md) after the `sentinel-dashboard` drift is removed and Argo comparison is healthy again.
+
+For the drift-recovery sequence itself, use [docs/ops/sentinel-dashboard-argo-comparison-recovery-2026-05-11.md](docs/ops/sentinel-dashboard-argo-comparison-recovery-2026-05-11.md).
+
+For a live operator execution note scoped only to `deployment/sentinel-dashboard`, use [docs/ops/sentinel-dashboard-live-maintenance-runbook-2026-05-11.md](docs/ops/sentinel-dashboard-live-maintenance-runbook-2026-05-11.md).

@@ -5,7 +5,7 @@ description: >
   Reads settlement totals, pending queues, reconciliation state,
   SLA status, and exceptions. Routes errors to Service Bus. Posts
   Teams alerts. Cannot trigger payments or settlements.
-model: gpt-4o
+model: gpt-5.4
 tools:
   - mcp: korenet-mcp
     tool: korenet.getSettlementTotals

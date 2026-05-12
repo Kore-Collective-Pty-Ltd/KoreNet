@@ -163,8 +163,7 @@ class ABNAmroGladiusT0EscrowSettlement:
             self.jwt_token = jwt_bearer
             # Get LICK key from environment
             lick_key = (
-                os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
-                or os.environ["JWT_SECRET"]
+                __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
             )
             if not lick_key:
                 pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
@@ -178,7 +177,7 @@ class ABNAmroGladiusT0EscrowSettlement:
         # Priority 2: Use JWT_SECRET to generate token
         jwt_secret = os.environ["JWT_SECRET"]
         lick_key = (
-            os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]) or jwt_secret
+            __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()or jwt_secret
         )
         if not lick_key:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

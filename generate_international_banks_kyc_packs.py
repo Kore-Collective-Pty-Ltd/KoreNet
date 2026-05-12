@@ -740,7 +740,7 @@ def generate_lick_signature(payload_str, variant="omega777"):
     timestamp = int(datetime.now(timezone.utc).timestamp())
     message = f"{variant}:{payload_str}\n{timestamp}"
     if lick_key:
-        signature = hmac.new(lick_key.encode(), message.encode(), hashlib.sha256).hexdigest()
+        signature = hmac.new(lick_key, message.encode(), hashlib.sha256).hexdigest()
     else:
         signature = hashlib.sha256(message.encode()).hexdigest()
     return signature, str(timestamp)

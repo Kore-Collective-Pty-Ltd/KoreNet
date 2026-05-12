@@ -45,11 +45,10 @@ print(f"Bank: FNB ({PAYMENT['swift_bic']})")
 JWT_TOKEN = os.getenv(
     "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 )
-LICK_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-) or os.getenv("LICK_HMAC_SECRET")
+from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+LICK_KEY = _lick_shim()
 if not LICK_KEY:
-    LICK_KEY = os.environ["JWT_SECRET"]
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 
 # API base URL
 API_BASE = "https://api.korenet.cloud/api"
@@ -77,9 +76,9 @@ body_json = json.dumps(payload, separators=(",", ":"))
 canonical = body_json + "\n" + timestamp
 
 try:
-    key_bytes = base64.b64decode(LICK_KEY)
-except:
-    key_bytes = LICK_KEY.encode()
+    key_bytes = LICK_KEY  # already bytes from sovereign shim
+except Exception:
+    raise RuntimeError("LICK_KEY must be bytes from sovereign shim.")
 
 signature = hmac.new(key_bytes, canonical.encode(), hashlib.sha256).hexdigest()
 

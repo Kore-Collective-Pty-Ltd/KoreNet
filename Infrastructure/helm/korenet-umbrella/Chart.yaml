@@ -173,6 +173,22 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/koreorchestrator
   condition: koreorchestrator.enabled
+- name: kore-praetor
+  version: 7.7.7
+  repository: file://./charts/kore-praetor
+  condition: kore-praetor.enabled
+- name: kore-aegis
+  version: 7.7.7
+  repository: file://./charts/kore-aegis
+  condition: kore-aegis.enabled
+- name: kore-diplomat
+  version: 7.7.7
+  repository: file://./charts/kore-diplomat
+  condition: kore-diplomat.enabled
+- name: kore-veritas
+  version: 7.7.7
+  repository: file://./charts/kore-veritas
+  condition: kore-veritas.enabled
 - name: extensions
   version: 7.7.7
   repository: file://../extensions

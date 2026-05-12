@@ -12,11 +12,9 @@ from datetime import datetime
 import requests
 
 API_BASE = "https://api.korenet.cloud"
-_lick_key_b64 = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-) or os.getenv("LICK_HMAC_SECRET")
+_lick_key_b64 = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not _lick_key_b64:
-    _lick_key_b64 = os.environ["JWT_SECRET"]
+    _lick_key_b64 = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 LICK_KEY = base64.b64decode(_lick_key_b64)
 
 

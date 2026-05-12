@@ -111,44 +111,19 @@ class CitibankT0Settlement:
         logger.info(f"✅ Generated TRN: {trn}")
         return trn
 
-    def fetch_authentication_secrets(self) -> Tuple[Optional[str], Optional[str]]:
-        """Fetch JWT and LICK secrets from environment or Azure Key Vault"""
+    def fetch_authentication_secrets(self) -> Tuple[Optional[str], Optional[bytes]]:
+        """Fetch JWT and LICK secrets from sovereign Key Vault shim"""
         logger.info("🔐 Fetching authentication secrets...")
-
-        jwt_secret = os.environ["JWT_SECRET"]
-        lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        lick_secret = _lick_shim()
         if not lick_secret:
-            lick_secret = os.environ["JWT_SECRET"]
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+        self.lick_secret = lick_secret
+        logger.info("✅ Retrieved LICK key from sovereign Key Vault shim")
 
-        if jwt_secret and lick_secret:
-            logger.info("✅ Using environment variables for authentication")
-            self.lick_secret = lick_secret
-            return jwt_secret, lick_secret
-
-        try:
-            from azure.identity import DefaultAzureCredential
-            from azure.keyvault.secrets import SecretClient
-
-            credential = DefaultAzureCredential()
-            vault_url = "https://koreconfigsa.vault.azure.net/"
-            client = SecretClient(vault_url=vault_url, credential=credential)
-
-            jwt_secret = client.get_secret("JWT-SECRET").value
-            lick_secret = client.get_secret("KORE-LICK-HMAC-KEY").value
-
-            logger.info("✅ Retrieved secrets from Azure Key Vault")
-            self.lick_secret = lick_secret
-            return jwt_secret, lick_secret
-
-        except Exception as e:
-            logger.warning(f"⚠️ Azure Key Vault access failed: {e}")
-            logger.warning("⚠️ Using development fallback secrets")
-
-            jwt_secret = "kore-development-jwt-secret-key-for-testing-purposes-only"
-            lick_secret = os.environ["KORE_LICK_HMAC_KEY"]
-
-            self.lick_secret = lick_secret
-            return jwt_secret, lick_secret
+        # JWT bearer token from env (set by runtime injection from KV)
+        jwt_secret = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+        return jwt_secret, lick_secret
 
     def generate_jwt_token(self, secret: str) -> Optional[str]:
         """Generate superadmin JWT token with enhanced permissions"""

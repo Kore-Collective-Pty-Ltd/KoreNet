@@ -123,8 +123,8 @@ AUTHORIZED_SIGNERS = ["bryan-maiden", "general-benjii"]
 MULTI_SIG_THRESHOLD = 2
 
 # LICK Authentication Configuration
-JWT_SECRET = os.environ["JWT_SECRET"]
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]) or os.getenv(
+_lick_shim_module = None  # loaded lazily from sovereign shim
+LICK_HMAC_KEY = None  # loaded lazily via kore_lick_key_shim
     "LICK_HMAC_SECRET"
 )
 if not LICK_HMAC_KEY:

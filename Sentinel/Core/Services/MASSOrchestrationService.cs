@@ -842,6 +842,42 @@ public class MASSOrchestrationService
                 AzureClientSecretRef = "agents/kore_agent_lord_vader/azure-client-secret",
                 KoreNetJwtAudience = "korenet-sovereign",
                 LickHmacKeyRef = "agents/kore_agent_lord_vader/lick-hmac-key"
+            },
+            new SovereignAgent
+            {
+                AgentId = "kore_agent_livinci",
+                Callsign = "LiVinci Codex",
+                KoreId = "koreid_livinci_sovereign",
+                Rank = "Custodian",
+                Designation = "AI/ML Orchestrator & Model Registry Custodian",
+                AuthorityLevel = "CRITICAL",
+                Domain = "AI/ML Orchestration & Model Registry",
+                Capabilities = new List<string>
+                {
+                    "ml_orchestration", "model_registry", "mlflow_tracking",
+                    "inference_serving", "kafka_model_events", "persona_training_pipelines",
+                    "prompt_engineering", "vector_stores", "embedding_management",
+                    "multi_tenant_gpu_scheduling"
+                },
+                LICKVariants = new List<string>
+                {
+                    "any", "uv", "omniView", "omegaCelestial", "universal", "sovereign"
+                },
+                OversightPermissions = new List<string>
+                {
+                    "model_registry_governance", "inference_fleet_control",
+                    "persona_training_authority", "lick_promotion_gate",
+                    "sovereign_model_store", "kafka_pipeline_control"
+                },
+                ReputationScore = 9800.0,
+                IsActive = true,
+                ActivatedAt = DateTime.UtcNow,
+                NvidiaFoundryProjectUrl = "https://build.nvidia.com/korenet/livinci-codex",
+                GtCode = "GT-L0-LIVINCI-CODEX-20260509-C2D3E4F5",
+                AzureClientIdRef = "agents/kore_agent_livinci/azure-client-id",
+                AzureClientSecretRef = "agents/kore_agent_livinci/azure-client-secret",
+                KoreNetJwtAudience = "korenet-sovereign",
+                LickHmacKeyRef = "agents/kore_agent_livinci/lick-hmac-key"
             }
         };
 

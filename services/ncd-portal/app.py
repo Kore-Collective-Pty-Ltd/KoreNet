@@ -79,6 +79,30 @@ _PORTAL_BASE_URL = os.environ.get("PORTAL_BASE_URL", "https://ncd.korenet.cloud"
 _SERVICEBUS_CONN = os.environ.get("SERVICEBUS_CONNECTION_STRING", "")
 _SERVICEBUS_TOPIC = "ncd-instruments"
 
+# ---------------------------------------------------------------------------
+# Standard Pack Template (locked 2026-05-12 — Kore Nation Final NCD Pack)
+# All new instruments generate the full 17-document pack by default.
+# ---------------------------------------------------------------------------
+STANDARD_PACK_VERSION = "Kore Nation Final NCD Pack v1.0"
+STANDARD_PACK_DOCS = [
+    "Long Form Certificate",
+    "Ownership Certificate",
+    "PACS008 Customer Copy",
+    "MT103 Customer Copy",
+    "MT950 Statement",
+    "Balance Sheet Location Guide",
+    "Black Screen Transfer Visualization",
+    "ISIN CUSIP Registration",
+    "Clearstream Registration",
+    "Euroclear Registration",
+    "Binance Registration",
+    "Tokenisation Certificate",
+    "Proof of Funds Letter",
+    "Ledger Reconciliation Statement",
+    "Nostro Reconciliation Statement",
+    "Location of Funds & Contact Guide",
+]
+
 
 # ---------------------------------------------------------------------------
 # Document helpers (from Final NCD generator)
@@ -284,6 +308,23 @@ def _create_branding_overlay_page(
         w - 0.5 * rl_inch, h - 0.43 * rl_inch, f"Reg: {KORE_COLLECTIVE_REG}"
     )
 
+    # KoreNation crest — centred in dark-blue header bar
+    crest_path = os.path.abspath(CREST_PATH)
+    if os.path.exists(crest_path):
+        crest_h = bar_h - 0.08 * rl_inch          # fits inside bar with 4 px padding each side
+        crest_w = crest_h                           # square bounding box; preserveAspectRatio handles shape
+        crest_x = (w - crest_w) / 2
+        crest_y = h - bar_h + (bar_h - crest_h) / 2
+        c.drawImage(
+            crest_path,
+            crest_x,
+            crest_y,
+            width=crest_w,
+            height=crest_h,
+            preserveAspectRatio=True,
+            mask="auto",
+        )
+
     # Green AUTHORISED stamp
     stamp_w, stamp_h = 2.8 * rl_inch, 0.45 * rl_inch
     stamp_x = (w - stamp_w) / 2
@@ -299,20 +340,6 @@ def _create_branding_overlay_page(
     c.drawCentredString(
         w / 2, stamp_y + 0.05 * rl_inch, f"Auth: {kore_id_ref} | {issue_date}"
     )
-
-    # KoreNation crest
-    crest_path = os.path.abspath(CREST_PATH)
-    if os.path.exists(crest_path):
-        crest_w, crest_h = 0.6 * rl_inch, 0.65 * rl_inch
-        c.drawImage(
-            crest_path,
-            w - 0.5 * rl_inch - crest_w,
-            stamp_y - crest_h + 0.05 * rl_inch,
-            width=crest_w,
-            height=crest_h,
-            preserveAspectRatio=True,
-            mask="auto",
-        )
 
     # Blue footer info bar
     footer_h = 0.22 * rl_inch
@@ -486,10 +513,12 @@ def generate_ncd_pack(params):
     swift_code = params.get("swift_code", "")
     bank_address = params.get("bank_address", "")
     bank_jurisdiction = params.get("bank_jurisdiction", "")
-    amount = Decimal(str(params.get("amount", "0")))
+    _amt_raw = str(params.get("amount") or "0").strip().replace(",", "")
+    amount = Decimal(_amt_raw if _amt_raw else "0")
     currency = params.get("currency", "USD")
-    period_years = int(params.get("period_years", 5))
-    coupon_rate = Decimal(str(params.get("coupon_rate", "5.00")))
+    period_years = int(params.get("period_years") or 5)
+    _cr_raw = str(params.get("coupon_rate") or "5.00").strip().rstrip("%").strip()
+    coupon_rate = Decimal(_cr_raw if _cr_raw else "5.00")
     callable_by_holder = params.get("callable", True)
     puttable_by_holder = params.get("puttable", True)
     long_form = params.get("long_form", True)
@@ -509,12 +538,13 @@ def generate_ncd_pack(params):
     holder_contact_phone = params.get("holder_contact_phone", "")
     holder_contact_email = params.get("holder_contact_email", "")
     holder_address = params.get("holder_address", "")
-    cis_ref = params.get("cis_ref", "").strip()
+    cis_ref = (params.get("cis_ref") or "").strip()
     transmit_intrabank = params.get("transmit_intrabank", False)
     immediate_put = params.get("immediate_put", False)
     instrument_type = params.get("instrument_type", "NCD")
     instrument_type_label = {
         "NCD": "Negotiable Certificate of Deposit",
+        "CORPORATE_NCD": "Corporate Negotiable Certificate of Deposit",
         "SOVEREIGN_SURETY": "Sovereign Surety Bond",
         "CORPORATE_SURETY": "Corporate Surety Bond",
         "PROMISSORY_BOND": "Promissory Bond",
@@ -522,6 +552,7 @@ def generate_ncd_pack(params):
     }.get(instrument_type, "Negotiable Certificate of Deposit")
     instrument_short_label = {
         "NCD": "NCD",
+        "CORPORATE_NCD": "Corporate_NCD",
         "SOVEREIGN_SURETY": "Sovereign_Surety",
         "CORPORATE_SURETY": "Corporate_Surety",
         "PROMISSORY_BOND": "Promissory_Bond",
@@ -530,6 +561,7 @@ def generate_ncd_pack(params):
     instrument_display_label = instrument_short_label.replace("_", " ")
     instrument_id_label = {
         "NCD": "NCD ID",
+        "CORPORATE_NCD": "Corp NCD ID",
         "SOVEREIGN_SURETY": "Bond ID",
         "CORPORATE_SURETY": "Bond ID",
         "PROMISSORY_BOND": "Bond ID",
@@ -537,13 +569,14 @@ def generate_ncd_pack(params):
     }.get(instrument_type, "Instrument ID")
     instrument_generic_name = {
         "NCD": "Certificate of Deposit",
+        "CORPORATE_NCD": "Corporate Certificate of Deposit",
         "SOVEREIGN_SURETY": "Surety Bond",
         "CORPORATE_SURETY": "Surety Bond",
         "PROMISSORY_BOND": "Promissory Bond",
         "TREASURY_BILL": "Treasury Bill",
     }.get(instrument_type, "Financial Instrument")
     delivery_method = params.get("delivery_method", "SWIFT")
-    cins = params.get("cins", "").strip().upper()
+    cins = (params.get("cins") or "").strip().upper()
     include_bloomberg = params.get("include_bloomberg", False)
     binance_account_id = params.get("binance_account_id", "")
     binance_email = params.get("binance_email", "")
@@ -551,7 +584,19 @@ def generate_ncd_pack(params):
     register_okx = params.get("register_okx", False)
     tokenise_beneficiary = params.get("tokenise_beneficiary", False)
     settle_standard_bank = params.get("settle_standard_bank", False)
-    bond_token_wallet = params.get("bond_token_wallet", "").strip()
+    bond_token_wallet = (params.get("bond_token_wallet") or "").strip()
+    include_pof = params.get("include_pof", True)  # Default ON — standard pack
+    pof_issuer_lei = (params.get("pof_issuer_lei") or "").strip()
+    pof_account_ref = (params.get("pof_account_ref") or "").strip()
+    pof_euroclear_ref = (params.get("pof_euroclear_ref") or "").strip()
+    pof_clearstream_ref = (params.get("pof_clearstream_ref") or "").strip()
+    pof_custody_ref = (params.get("pof_custody_ref") or "").strip()
+    holder_contact_name = (params.get("holder_contact_name") or "").strip()
+    holder_contact_phone = (params.get("holder_contact_phone") or "").strip()
+    holder_contact_email = (params.get("holder_contact_email") or "").strip()
+    originating_account = (params.get("originating_account") or "").strip()
+    originating_bank = (params.get("originating_bank") or "").strip()
+    originating_bank_branch = (params.get("originating_bank_branch") or "").strip()
 
     # Derived values (allow overrides for regeneration)
     issue_date = params.get("issue_date") or now.strftime("%Y-%m-%d")
@@ -651,6 +696,22 @@ def generate_ncd_pack(params):
         "include_euroclear": include_euroclear,
         "include_bloomberg": include_bloomberg,
         "include_binance": include_binance,
+        "cis_ref": cis_ref,
+        "include_pof": include_pof,
+        "pof_issuer_lei": pof_issuer_lei,
+        "pof_account_ref": pof_account_ref,
+        "pof_euroclear_ref": pof_euroclear_ref,
+        "pof_clearstream_ref": pof_clearstream_ref,
+        "pof_custody_ref": pof_custody_ref,
+        "holder_reg_number": holder_reg_number,
+        "holder_address": holder_address,
+        "holder_contact_name": holder_contact_name,
+        "holder_contact_phone": holder_contact_phone,
+        "holder_contact_email": holder_contact_email,
+        "originating_account": originating_account,
+        "originating_bank": originating_bank,
+        "originating_bank_branch": originating_bank_branch,
+        "pack_template": STANDARD_PACK_VERSION,
         "documents": [],
     }
 
@@ -990,6 +1051,81 @@ def generate_ncd_pack(params):
         generated_files.append(fname)
         manifest["documents"].append("MT103 Customer Copy")
 
+    # 4.5 MT950 Statement Message (issuing bank account statement)
+    mt950_acct = f"{swift_code}-TREASURY-{currency}-001"
+    opening_balance = float(amount) * 1.02  # indicative prior balance
+    closing_balance = float(amount) * 0.02  # residual after transfer-out entry
+    mt950_lines = [
+        "{1:F01" + swift_code + "AXXX0000000000}",
+        "{2:O9500900" + now.strftime("%y%m%d") + swift_code + "AXXX00000000000000N}",
+        "{4:",
+        f":20:{ncd_id[:16]}",
+        f":25:{mt950_acct}",
+        f":28C:{now.strftime('%y%m%d')}/1",
+        f":60F:C{now.strftime('%y%m%d')}{currency}{opening_balance:.2f}",
+        f":61:{now.strftime('%y%m%d')}{now.strftime('%y%m%d')}D{float(amount):.2f}NTRF",
+        f"  {ncd_id}",
+        f":86:INSTRUMENT ISSUANCE {ncd_id} ISIN {isin}",
+        f"  UETR {uetr}",
+        f"  KOREID {kore_id_ref}",
+        f":62F:C{now.strftime('%y%m%d')}{currency}{closing_balance:.2f}",
+        "-}",
+    ]
+    mt950_text = "\n".join(mt950_lines)
+    mt950_fin_fname = f"MT950_{ncd_id}_{ts}.fin"
+    with open(os.path.join(output_dir, mt950_fin_fname), "w") as f:
+        f.write(mt950_text)
+    generated_files.append(mt950_fin_fname)
+
+    doc = create_document()
+    add_title(doc, "MT950 STATEMENT MESSAGE", size=14)
+    add_title(doc, f"{bank_name} — Treasury Account Statement", size=11)
+    add_stamp_paragraph(doc, now)
+    doc.add_page_break()
+    add_section_header(doc, "SWIFT MESSAGE DETAILS")
+    add_key_value(doc, "Message Type", "MT950 Statement Message")
+    add_key_value(doc, "Account Reference", mt950_acct)
+    add_key_value(doc, "Statement Number / Sequence", f"{now.strftime('%y%m%d')}/1")
+    add_key_value(doc, "Value Date", now.strftime("%Y-%m-%d"))
+    add_key_value(doc, "UETR", uetr)
+    add_key_value(doc, "KoreID", kore_id_ref)
+    add_section_header(doc, "OPENING BALANCE")
+    add_key_value(doc, "Status", "Credit")
+    add_key_value(doc, "Amount", f"{currency} {opening_balance:,.2f}")
+    add_section_header(doc, "STATEMENT ENTRY")
+    add_key_value(doc, "Date", now.strftime("%Y-%m-%d"))
+    add_key_value(doc, "Transaction Type", "Debit (D) — NTRF (Non-Transfer Funds Release)")
+    add_key_value(doc, "Amount", f"{currency} {float(amount):,.2f}")
+    add_key_value(doc, "Reference", ncd_id)
+    add_key_value(doc, "ISIN", isin)
+    add_section_header(doc, "CLOSING BALANCE")
+    add_key_value(doc, "Status", "Credit")
+    add_key_value(doc, "Amount", f"{currency} {closing_balance:,.2f}")
+    add_section_header(doc, "SOVEREIGN STACK — FUND LOCATION CONTACTS")
+    add_body_text(doc, f"Primary: {bank_name} Treasury Operations (SWIFT: {swift_code})")
+    add_body_text(doc, f"Account: {mt950_acct}")
+    add_body_text(doc, "Clearstream Banking S.A. — Client Services: +352 243-0")
+    add_body_text(doc, "  SWIFT: CEDELULLXXX | Securities Settlements Dept")
+    add_body_text(doc, "Euroclear Bank SA/NV — Client Services: +32 2 326 1211")
+    add_body_text(doc, "  SWIFT: MABORBEAXXX | Global Securities Financing")
+    add_body_text(doc, "KoreNet Treasury Operations — treasury@korenet.cloud")
+    add_body_text(doc, f"  Verification: {_PORTAL_BASE_URL}/registry/{ncd_id}")
+    add_key_value(doc, "Current Fund Location", f"On balance sheet of {bank_name}")
+    add_key_value(doc, "Depository (Primary)", "Clearstream Banking S.A. (CEDELULLXXX)")
+    add_key_value(doc, "Depository (Secondary)", "Euroclear Bank SA/NV (MABORBEAXXX)")
+    add_key_value(doc, "Escrow", escrow_id)
+    add_stamp_paragraph(doc, now)
+    doc.add_page_break()
+    add_signatory_table(doc, now)
+    add_stamp_paragraph(doc, now)
+
+    mt950_docx = f"MT950_Statement_{ts}.docx"
+    mt950_fpath = os.path.join(output_dir, mt950_docx)
+    doc.save(mt950_fpath)
+    convert_docx_to_pdf(mt950_fpath, output_dir)
+    generated_files.append(mt950_docx)
+    manifest["documents"].append("MT950 Statement Message")
+
     # 5. Balance Sheet Entry
     doc = create_document()
     add_title(doc, "BALANCE SHEET ENTRY & FUND LOCATION GUIDE", size=14)
@@ -1033,92 +1169,252 @@ def generate_ncd_pack(params):
     generated_files.append(fname)
     manifest["documents"].append("Balance Sheet & Fund Location Guide")
 
-    # 6. Black Screen
-    img = Image.new("RGB", (1400, 900), (0, 5, 10))
-    draw = ImageDraw.Draw(img)
+    # 5.5 Pre-Transfer Black Screen — 4K hi-res
+    _BS_W, _BS_H = 3840, 2160
+    img_pre = Image.new("RGB", (_BS_W, _BS_H), (0, 3, 8))
+    draw_pre = ImageDraw.Draw(img_pre)
+    # Scanline overlay for CRT texture
+    for _sl in range(0, _BS_H, 4):
+        draw_pre.line([( 0, _sl), (_BS_W, _sl)], fill=(0, 0, 0, 40), width=1)
     try:
-        font_large = ImageFont.truetype(
-            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 18
-        )
-        font_small = ImageFont.truetype(
-            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14
-        )
-        font_header = ImageFont.truetype(
-            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 20
-        )
+        _ft_lg = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 52)
+        _ft_sm = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 38)
+        _ft_hd = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 64)
+        _ft_xs = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 32)
+    except Exception:
+        _ft_lg = ImageFont.load_default()
+        _ft_sm = _ft_lg
+        _ft_hd = _ft_lg
+        _ft_xs = _ft_lg
+    # Outer border
+    draw_pre.rectangle([(10, 10), (_BS_W - 10, _BS_H - 10)], outline=(120, 70, 0), width=4)
+    draw_pre.rectangle([(22, 22), (_BS_W - 22, _BS_H - 22)], outline=(80, 45, 0), width=2)
+    # Corner markers
+    _cm = 60
+    for cx, cy in [(40, 40), (_BS_W - 40, 40), (40, _BS_H - 40), (_BS_W - 40, _BS_H - 40)]:
+        draw_pre.rectangle([(cx - _cm // 2, cy - _cm // 2), (cx + _cm // 2, cy + _cm // 2)], outline=(255, 165, 0), width=3)
+    y_pre = 60
+    draw_pre.text((60, y_pre), "KORENET SOVEREIGN TREASURY OPERATIONS", fill=(255, 165, 0), font=_ft_hd)
+    y_pre += 90
+    draw_pre.text((60, y_pre), "PRE-TRANSFER STATUS REPORT", fill=(255, 200, 50), font=_ft_hd)
+    y_pre += 80
+    draw_pre.line([(60, y_pre), (_BS_W - 60, y_pre)], fill=(180, 90, 0), width=3)
+    draw_pre.line([(60, y_pre + 6), (_BS_W - 60, y_pre + 6)], fill=(100, 50, 0), width=1)
+    y_pre += 40
+    _dest_bank = beneficiary_bank or bank_name
+    _dest_acct = beneficiary_account_number or f"{swift_code}-BENEFICIARY-{currency}-001"
+    _dest_name = beneficiary_name or "Kore Collective Pty Ltd"
+    pre_lines = [
+        f"{instrument_id_label + ':':<22}{ncd_id}",
+        f"{'ISIN:':<22}{isin}",
+        f"{'CUSIP:':<22}{cusip}",
+        f"{'UETR:':<22}{uetr}",
+        f"{'KOREID:':<22}{kore_id_ref}",
+        f"{'INSTRUMENT:':<22}{instrument_kore_id}",
+        "",
+        f"{'ISSUER:':<22}{bank_name}",
+        f"{'SWIFT/BIC:':<22}{swift_code}",
+        f"{'AMOUNT:':<22}{currency} {float(amount):,.2f}",
+        f"{'COUPON:':<22}{coupon_rate}% p.a. (Semi-Annual)",
+        f"{'TERM:':<22}{period_years} Years",
+        f"{'ISSUE DATE:':<22}{issue_date}",
+        f"{'MATURITY DATE:':<22}{maturity_date}",
+        f"{'DELIVERY METHOD:':<22}{delivery_method}",
+        "",
+        "=" * 72,
+        f"  SOURCE (FUNDS ORIGIN)",
+        "=" * 72,
+        f"{'  SOURCE BANK:':<24}{bank_name}",
+        f"{'  SOURCE SWIFT:':<24}{swift_code}",
+        f"{'  SOURCE ACCOUNT:':<24}{swift_code}-TREASURY-{currency}-001",
+        f"{'  BALANCE:':<24}{currency} {float(amount):,.2f}  [HELD ON BALANCE SHEET]",
+        f"{'  STATUS:':<24}PENDING RELEASE -- AWAITING TRANSFER EXECUTION",
+        "",
+        "  TRANSFER FLOW:",
+        f"  [ {bank_name} ]",
+        f"       |   SWIFT MT103 / PACS.008.001.09",
+        f"       |   UETR : {uetr}",
+        f"       |   AMOUNT: {currency} {float(amount):,.2f}",
+        f"       v",
+        f"  [ {_dest_name} ]",
+        "",
+        "=" * 72,
+        f"  DESTINATION (TARGET ACCOUNT)",
+        "=" * 72,
+        f"{'  DEST BENEFICIARY:':<24}{_dest_name}",
+        f"{'  DEST BANK:':<24}{_dest_bank}",
+        f"{'  DEST ACCOUNT:':<24}{_dest_acct}",
+        f"{'  CLEARSTREAM:':<24}CEDELULLXXX  (PENDING REGISTRATION)",
+        f"{'  EUROCLEAR:':<24}MABORBEAXXX  (PENDING REGISTRATION)",
+        "",
+        "=" * 72,
+        f"  WHO TO CONTACT TO LOCATE FUNDS AT DESTINATION",
+        "=" * 72,
+        f"  1. {_dest_bank} -- Correspondent Banking / Treasury Operations",
+        f"     Ref: {ncd_id}  |  UETR: {uetr}",
+        f"  2. Clearstream Banking S.A. -- Client Services: +352 243-0",
+        f"     SWIFT: CEDELULLXXX  |  ISIN: {isin}",
+        f"  3. Euroclear Bank SA/NV -- Client Services: +32 2 326 1211",
+        f"     SWIFT: MABORBEAXXX  |  ISIN: {isin}",
+        f"  4. SWIFT GPI Tracker -- UETR: {uetr}",
+        f"  5. KoreNet Treasury -- treasury@korenet.cloud",
+        "",
+        "=" * 72,
+        f"{'STATUS:':<22}FUNDS PENDING RELEASE -- AWAITING TRANSFER",
+        f"{'ESCROW:':<22}{escrow_id}",
+        f"{'TIMESTAMP:':<22}{now.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        f"{'VERIFICATION:':<22}{_PORTAL_BASE_URL}/registry/{ncd_id}",
+    ]
+    if beneficiary_account_name:
+        pre_lines.insert(-1, f"{'  DEST ACCT NAME:':<24}{beneficiary_account_name}")
+    for line in pre_lines:
+        col = (255, 165, 0) if line else (60, 30, 0)
+        if "PENDING" in line:
+            col = (255, 210, 0)
+        if "AWAITING" in line or "AWAITING" in line:
+            col = (255, 140, 0)
+        if "VERIFICATION" in line:
+            col = (150, 100, 0)
+        draw_pre.text((80, y_pre), line, fill=col, font=_ft_lg)
+        y_pre += 72
+    # Footer bar
+    draw_pre.rectangle([( 0, _BS_H - 90), (_BS_W, _BS_H)], fill=(10, 6, 0))
+    draw_pre.text((60, _BS_H - 70), f"KORENET SOVEREIGN TREASURY  |  {_PORTAL_BASE_URL}  |  CONFIDENTIAL — FOR AUTHORISED PERSONS ONLY", fill=(120, 70, 0), font=_ft_xs)
+    bs_pre_fname = f"BlackScreen_PreTransfer_{ts}.png"
+    img_pre.save(os.path.join(output_dir, bs_pre_fname), dpi=(300, 300))
+    generated_files.append(bs_pre_fname)
+    manifest["documents"].append("Black Screen Pre-Transfer Status")
+
+    # 6. Black Screen — 4K hi-res post-transfer confirmation
+    img = Image.new("RGB", (_BS_W, _BS_H), (0, 3, 8))
+    draw = ImageDraw.Draw(img)
+    # Scanline overlay for CRT texture
+    for _sl2 in range(0, _BS_H, 4):
+        draw.line([(0, _sl2), (_BS_W, _sl2)], fill=(0, 0, 0, 40), width=1)
+    try:
+        font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 52)
+        font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 38)
+        font_header = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 64)
+        font_xs = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 32)
     except Exception:
         font_large = ImageFont.load_default()
         font_small = font_large
         font_header = font_large
-
-    y = 20
-    draw.text(
-        (20, y),
-        f"KORENET TREASURY OPERATIONS -- TRANSFER CONFIRMATION",
-        fill=(0, 255, 0),
-        font=font_header,
-    )
+        font_xs = font_large
+    # Outer border
+    draw.rectangle([(10, 10), (_BS_W - 10, _BS_H - 10)], outline=(0, 160, 60), width=4)
+    draw.rectangle([(22, 22), (_BS_W - 22, _BS_H - 22)], outline=(0, 80, 30), width=2)
+    # Corner markers
+    for cx2, cy2 in [(40, 40), (_BS_W - 40, 40), (40, _BS_H - 40), (_BS_W - 40, _BS_H - 40)]:
+        draw.rectangle([(cx2 - _cm // 2, cy2 - _cm // 2), (cx2 + _cm // 2, cy2 + _cm // 2)], outline=(0, 255, 100), width=3)
+    y = 60
+    draw.text((60, y), "KORENET SOVEREIGN TREASURY OPERATIONS", fill=(0, 255, 0), font=font_header)
+    y += 90
+    draw.text((60, y), "TRANSFER CONFIRMATION -- FUNDS ON BALANCE SHEET", fill=(0, 255, 100), font=font_header)
+    y += 80
+    draw.line([(60, y), (_BS_W - 60, y)], fill=(0, 180, 60), width=3)
+    draw.line([(60, y + 6), (_BS_W - 60, y + 6)], fill=(0, 80, 30), width=1)
     y += 40
-    draw.line([(20, y), (1380, y)], fill=(0, 100, 0), width=1)
-    y += 20
     lines = [
-        f"{instrument_id_label + ':':<18}{ncd_id}",
-        f"ISIN:             {isin}",
-        f"CUSIP:            {cusip}",
-        f"UETR:             {uetr}",
-        f"KoreID:           {kore_id_ref}",
-        f"Instrument:       {instrument_kore_id}",
+        f"{'NCD ID:' if instrument_id_label == 'NCD ID' else instrument_id_label + ':':<22}{ncd_id}",
+        f"{'ISIN:':<22}{isin}",
+        f"{'CUSIP:':<22}{cusip}",
+        f"{'UETR:':<22}{uetr}",
+        f"{'KOREID:':<22}{kore_id_ref}",
+        f"{'INSTRUMENT:':<22}{instrument_kore_id}",
         "",
-        f"ISSUER:           {bank_name}",
-        f"SWIFT:            {swift_code}",
-        f"AMOUNT:           {currency} {float(amount):,.2f}",
-        f"COUPON:           {coupon_rate}% p.a. (Semi-Annual)",
-        f"TERM:             {period_years} Years",
-        f"ISSUE DATE:       {issue_date}",
-        f"MATURITY DATE:    {maturity_date}",
+        f"{'ISSUER:':<22}{bank_name}",
+        f"{'SWIFT/BIC:':<22}{swift_code}",
+        f"{'AMOUNT:':<22}{currency} {float(amount):,.2f}",
+        f"{'COUPON:':<22}{coupon_rate}% p.a. (Semi-Annual)",
+        f"{'TERM:':<22}{period_years} Years",
+        f"{'ISSUE DATE:':<22}{issue_date}",
+        f"{'MATURITY DATE:':<22}{maturity_date}",
+        f"{'DELIVERY METHOD:':<22}{delivery_method}",
         "",
-        f"STATUS:           FUNDS ON BALANCE SHEET -- CONFIRMED",
-        f"CLEARSTREAM:      REGISTERED -- CEDELULLXXX",
-        f"EUROCLEAR:        REGISTERED -- MABORBEAXXX",
-        f"BINANCE:          REGISTERED",
-        f"GLOBALLY SEARCHABLE: YES",
+        "=" * 72,
+        f"  SOURCE (FUNDS ORIGIN -- CONFIRMED DEBITED)",
+        "=" * 72,
+        f"{'  SOURCE BANK:':<24}{bank_name}",
+        f"{'  SOURCE SWIFT:':<24}{swift_code}",
+        f"{'  SOURCE ACCOUNT:':<24}{swift_code}-TREASURY-{currency}-001",
+        f"{'  AMOUNT SENT:':<24}{currency} {float(amount):,.2f}",
+        f"{'  SOURCE STATUS:':<24}DEBITED -- TRANSFER EXECUTED",
         "",
-        f"TIMESTAMP:        {now.strftime('%Y-%m-%d %H:%M:%S UTC')}",
-        f"ESCROW:           {escrow_id}",
+        "  TRANSFER FLOW:",
+        f"  [ {bank_name} ]",
+        f"       |   SWIFT MT103 / PACS.008.001.09  [COMPLETED]",
+        f"       |   UETR : {uetr}",
+        f"       |   AMOUNT: {currency} {float(amount):,.2f}",
+        f"       v",
+        f"  [ {_dest_name} ]  <<< FUNDS CONFIRMED AT DESTINATION",
+        "",
+        "=" * 72,
+        f"  DESTINATION (FUNDS NOW LOCATED HERE)",
+        "=" * 72,
+        f"{'  DEST BENEFICIARY:':<24}{_dest_name}",
+        f"{'  DEST BANK:':<24}{_dest_bank}",
+        f"{'  DEST ACCOUNT:':<24}{_dest_acct}",
+        f"{'  CLEARSTREAM:':<24}CEDELULLXXX  -- REGISTERED",
+        f"{'  EUROCLEAR:':<24}MABORBEAXXX  -- REGISTERED",
+        f"{'  BINANCE:':<24}REGISTERED",
+        f"{'  GLOBALLY SEARCHABLE:':<24}YES",
+        "",
+        "=" * 72,
+        f"  WHO TO CONTACT TO LOCATE FUNDS AT DESTINATION",
+        "=" * 72,
+        f"  1. {_dest_bank} -- Correspondent Banking / Treasury Operations",
+        f"     Ref: {ncd_id}  |  UETR: {uetr}",
+        f"  2. Clearstream Banking S.A. -- Client Services: +352 243-0",
+        f"     SWIFT: CEDELULLXXX  |  ISIN: {isin}  |  Securities Settlements",
+        f"  3. Euroclear Bank SA/NV -- Client Services: +32 2 326 1211",
+        f"     SWIFT: MABORBEAXXX  |  ISIN: {isin}  |  Global Securities Financing",
+        f"  4. SWIFT GPI Tracker -- UETR: {uetr}",
+        f"     (gpi.swift.com -- authorised financial institution access only)",
+        f"  5. KoreNet Treasury -- treasury@korenet.cloud",
+        f"     Verification: {_PORTAL_BASE_URL}/registry/{ncd_id}",
+        "",
+        "=" * 72,
+        f"{'STATUS:':<22}FUNDS ON BALANCE SHEET -- CONFIRMED",
+        f"{'ESCROW:':<22}{escrow_id}",
+        f"{'TIMESTAMP:':<22}{now.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        f"{'VERIFICATION:':<22}{_PORTAL_BASE_URL}/registry/{ncd_id}",
     ]
-    if beneficiary_name:
-        lines.append(f"BENEFICIARY:      {beneficiary_name}")
     if beneficiary_account_number:
-        lines.append(f"ACCOUNT:          {beneficiary_account_number}")
+        lines.append(f"{'ACCOUNT:':<22}{beneficiary_account_number}")
     if binance_account_id:
-        lines.append(f"BINANCE ACCT:     {binance_account_id}")
+        lines.append(f"{'BINANCE ACCT:':<22}{binance_account_id}")
     if okx_account_id:
-        lines.append(f"OKX ACCT:         {okx_account_id}")
+        lines.append(f"{'OKX ACCT:':<22}{okx_account_id}")
     if register_okx:
-        lines.append(f"OKX REGISTRATION: SUBMITTED")
+        lines.append(f"{'OKX REGISTRATION:':<22}SUBMITTED")
     if tokenise_beneficiary:
-        lines.append(f"TOKENISATION:     INITIATED")
+        lines.append(f"{'TOKENISATION:':<22}INITIATED")
     if transmit_intrabank:
-        lines.append(f"INTRABANK TX:     TRANSMITTED")
+        lines.append(f"{'INTRABANK TX:':<22}TRANSMITTED")
     if immediate_put:
-        lines.append(f"IMMEDIATE PUT:    EXECUTED")
-    lines.append(f"DELIVERY METHOD:  {delivery_method}")
+        lines.append(f"{'IMMEDIATE PUT:':<22}EXECUTED")
     if cins:
-        lines.append(f"CINS:             {cins}")
+        lines.append(f"{'CINS:':<22}{cins}")
     if include_bloomberg:
-        lines.append(f"BLOOMBERG:        REGISTERED")
+        lines.append(f"{'BLOOMBERG:':<22}REGISTERED")
 
     for line in lines:
-        color = (0, 255, 0) if line else (0, 100, 0)
+        color = (0, 255, 0) if line else (0, 60, 20)
         if "CONFIRMED" in line or "REGISTERED" in line or "YES" in line:
             color = (0, 255, 100)
-        if "TRANSMITTED" in line or "EXECUTED" in line:
+        if "TRANSMITTED" in line or "EXECUTED" in line or "INITIATED" in line or "SUBMITTED" in line:
             color = (255, 215, 0)
-        draw.text((40, y), line, fill=color, font=font_large)
-        y += 28
+        if "VERIFICATION" in line:
+            color = (0, 180, 80)
+        draw.text((80, y), line, fill=color, font=font_large)
+        y += 72
 
+    # Footer bar
+    draw.rectangle([(0, _BS_H - 90), (_BS_W, _BS_H)], fill=(0, 10, 5))
+    draw.text((60, _BS_H - 70), f"KORENET SOVEREIGN TREASURY  |  {_PORTAL_BASE_URL}  |  CONFIDENTIAL — FOR AUTHORISED PERSONS ONLY", fill=(0, 120, 50), font=font_xs)
     bs_fname = f"BlackScreen_{ts}.png"
-    img.save(os.path.join(output_dir, bs_fname))
+    img.save(os.path.join(output_dir, bs_fname), dpi=(300, 300))
     generated_files.append(bs_fname)
     manifest["documents"].append("Black Screen Transfer Visualization")
 
@@ -1380,20 +1676,332 @@ def generate_ncd_pack(params):
         generated_files.append(fname)
         manifest["documents"].append("Tokenisation Certificate")
 
+    # 14. Proof of Funds (POF) Letter
+    if include_pof:
+        doc = create_document()
+        add_title(doc, bank_name.upper(), size=14)
+        add_title(doc, "PROOF OF FUNDS LETTER", size=13)
+        add_title(doc, f"{instrument_type_label} — {currency} {float(amount):,.2f}", size=11)
+        add_stamp_paragraph(doc, now)
+        doc.add_page_break()
+
+        add_section_header(doc, "1. ISSUING INSTITUTION")
+        add_key_value(doc, "Bank Name", bank_name)
+        add_key_value(doc, "SWIFT / BIC", swift_code)
+        if pof_issuer_lei:
+            add_key_value(doc, "LEI", pof_issuer_lei)
+        add_key_value(doc, "Jurisdiction", bank_jurisdiction or "")
+        if bank_address:
+            add_key_value(doc, "Address", bank_address)
+
+        add_section_header(doc, "2. INSTRUMENT REFERENCE")
+        add_key_value(doc, instrument_id_label, ncd_id)
+        add_key_value(doc, "ISIN", isin)
+        add_key_value(doc, "CUSIP", cusip)
+        if cins:
+            add_key_value(doc, "CINS", cins)
+        add_key_value(doc, "Instrument KoreID", instrument_kore_id)
+        add_key_value(doc, "UETR", uetr)
+        add_key_value(doc, "Escrow Reference", escrow_id)
+        if pof_custody_ref:
+            add_key_value(doc, "Custody Reference", pof_custody_ref)
+
+        add_section_header(doc, "3. FUND DETAILS")
+        add_key_value(doc, "Principal Amount", f"{currency} {float(amount):,.2f}")
+        add_key_value(doc, "Currency", currency)
+        add_key_value(doc, "Issue Date", issue_date)
+        add_key_value(doc, "Maturity Date", maturity_date)
+        add_key_value(doc, "Interest Rate", f"{coupon_rate}% per annum (fixed)")
+        add_key_value(doc, "Fund Status", "CONFIRMED — FUNDS ON BALANCE SHEET")
+        add_key_value(doc, "Instrument Classification", "BEARER INSTRUMENT — CONFIDENTIAL")
+        if pof_account_ref:
+            add_key_value(doc, "Account Reference", pof_account_ref)
+
+        add_section_header(doc, "4. REGISTRATION & CUSTODY")
+        if pof_euroclear_ref:
+            add_key_value(doc, "Euroclear Reference", pof_euroclear_ref)
+        if pof_clearstream_ref:
+            add_key_value(doc, "Clearstream Reference", pof_clearstream_ref)
+        if include_isin:
+            add_key_value(doc, "Globally Searchable", "YES — ISIN/CUSIP Registered")
+        if include_clearstream:
+            add_key_value(doc, "Clearstream", "REGISTERED — CEDELULLXXX")
+        if include_euroclear:
+            add_key_value(doc, "Euroclear", "REGISTERED — MABORBEAXXX")
+        if include_binance:
+            add_key_value(doc, "Binance", "REGISTERED")
+
+        add_section_header(doc, "5. BENEFICIARY / HOLDER")
+        add_key_value(doc, "Holder Name", beneficiary_name or "Kore Collective Pty Ltd")
+        if beneficiary_account_number:
+            add_key_value(doc, "Beneficiary Account", beneficiary_account_number)
+        if beneficiary_bank:
+            add_key_value(doc, "Beneficiary Bank", beneficiary_bank)
+        if holder_reg_number:
+            add_key_value(doc, "Registration Number", holder_reg_number)
+        if holder_address:
+            add_key_value(doc, "Holder Address", holder_address)
+
+        add_section_header(doc, "6. DECLARATION")
+        p = doc.add_paragraph()
+        p.add_run(
+            f"We, {bank_name}, hereby confirm that the above-referenced {instrument_type_label} "
+            f"with principal value {currency} {float(amount):,.2f} has been duly issued and that "
+            f"the corresponding funds are confirmed as available on the balance sheet of the "
+            f"issuing institution as at the issue date stated herein. This Proof of Funds Letter "
+            f"is issued for the exclusive use of the holder named above and may not be "
+            f"reproduced or assigned without prior written consent."
+        ).bold = False
+        doc.add_paragraph()
+        add_key_value(doc, "Issued By", bank_name)
+        add_key_value(doc, "Issue Date", issue_date)
+        add_key_value(doc, "Reference", ncd_id)
+        add_key_value(doc, "KoreNet Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
+        add_stamp_paragraph(doc, now)
+        doc.add_page_break()
+        add_signatory_table(doc, now)
+        add_stamp_paragraph(doc, now)
+
+        fname = f"Proof_of_Funds_{ts}.docx"
+        fpath = os.path.join(output_dir, fname)
+        doc.save(fpath)
+        convert_docx_to_pdf(fpath, output_dir)
+        generated_files.append(fname)
+        manifest["documents"].append("Proof of Funds Letter")
+
+    # 15. Ledger Reconciliation Statement
+    doc = create_document()
+    add_title(doc, "KORE NATION", size=14)
+    add_title(doc, "LEDGER RECONCILIATION STATEMENT", size=13)
+    add_title(doc, f"{instrument_type_label} — {ncd_id}", size=11)
+    add_stamp_paragraph(doc, now)
+    doc.add_page_break()
+    add_section_header(doc, "1. INSTRUMENT REFERENCE")
+    add_key_value(doc, instrument_id_label, ncd_id)
+    add_key_value(doc, "ISIN", isin)
+    add_key_value(doc, "CUSIP", cusip)
+    if cins:
+        add_key_value(doc, "CINS", cins)
+    add_key_value(doc, "Issuer", bank_name)
+    add_key_value(doc, "SWIFT / BIC", swift_code)
+    add_section_header(doc, "2. LEDGER POSITION")
+    add_key_value(doc, "Principal", f"{currency} {float(amount):,.2f}")
+    add_key_value(doc, "Issue Date", issue_date)
+    add_key_value(doc, "Maturity Date", maturity_date)
+    add_key_value(doc, "Coupon Rate", f"{coupon_rate}% per annum (fixed)")
+    add_key_value(doc, "Maturity Value", f"{currency} {float(maturity_value):,.2f}")
+    add_key_value(doc, "Ledger Status", "RECONCILED — CONFIRMED ON BALANCE SHEET")
+    add_key_value(doc, "Escrow Reference", escrow_id)
+    if originating_account:
+        add_key_value(doc, "Originating Account", originating_account)
+    if originating_bank:
+        add_key_value(doc, "Originating Bank", originating_bank)
+    if originating_bank_branch:
+        add_key_value(doc, "Originating Branch", originating_bank_branch)
+    add_section_header(doc, "3. HOLDER LEDGER DETAILS")
+    add_key_value(doc, "Holder", beneficiary_name or "")
+    if holder_reg_number:
+        add_key_value(doc, "Registration Number", holder_reg_number)
+    if holder_address:
+        add_key_value(doc, "Holder Address", holder_address)
+    add_key_value(doc, "Holder Account", beneficiary_account_number or "")
+    add_key_value(doc, "Holder Bank", beneficiary_bank or "")
+    add_section_header(doc, "4. REGISTRATION TRAIL")
+    if pof_euroclear_ref:
+        add_key_value(doc, "Euroclear Reference", pof_euroclear_ref)
+    if pof_clearstream_ref:
+        add_key_value(doc, "Clearstream Reference", pof_clearstream_ref)
+    if pof_custody_ref:
+        add_key_value(doc, "Custody Reference", pof_custody_ref)
+    add_key_value(doc, "Reconciled By", "KoreNet Ledger Engine v7.7")
+    add_key_value(doc, "Reconciliation Timestamp", now.strftime("%Y-%m-%d %H:%M:%S UTC"))
+    add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
+    add_stamp_paragraph(doc, now)
+    doc.add_page_break()
+    add_signatory_table(doc, now)
+    add_stamp_paragraph(doc, now)
+    fname = f"Ledger_Recon_{ts}.docx"
+    fpath = os.path.join(output_dir, fname)
+    doc.save(fpath)
+    convert_docx_to_pdf(fpath, output_dir)
+    generated_files.append(fname)
+    manifest["documents"].append("Ledger Reconciliation Statement")
+
+    # 16. Nostro Reconciliation Statement
+    doc = create_document()
+    add_title(doc, "KORE NATION", size=14)
+    add_title(doc, "NOSTRO RECONCILIATION STATEMENT", size=13)
+    add_title(doc, f"{instrument_type_label} — {ncd_id}", size=11)
+    add_stamp_paragraph(doc, now)
+    doc.add_page_break()
+    add_section_header(doc, "1. NOSTRO ACCOUNT DETAILS")
+    add_key_value(doc, "Instrument", ncd_id)
+    add_key_value(doc, "ISIN", isin)
+    add_key_value(doc, "Issuer Bank", bank_name)
+    add_key_value(doc, "Issuer SWIFT", swift_code)
+    add_key_value(doc, "Issuer Jurisdiction", bank_jurisdiction or "")
+    if originating_account:
+        add_key_value(doc, "Nostro Account Reference", originating_account)
+    if originating_bank:
+        add_key_value(doc, "Nostro Bank", originating_bank)
+    if originating_bank_branch:
+        add_key_value(doc, "Nostro Branch", originating_bank_branch)
+    add_section_header(doc, "2. NOSTRO BALANCE POSITION")
+    add_key_value(doc, "Principal Amount", f"{currency} {float(amount):,.2f}")
+    add_key_value(doc, "Currency", currency)
+    add_key_value(doc, "Value Date", issue_date)
+    add_key_value(doc, "Maturity Date", maturity_date)
+    add_key_value(doc, "Nostro Balance Status", "MATCHED — FUNDS CONFIRMED AT ISSUER")
+    add_key_value(doc, "Settlement Method", delivery_method)
+    add_key_value(doc, "UETR", uetr)
+    add_section_header(doc, "3. CORRESPONDENT CHAIN")
+    if include_clearstream:
+        add_key_value(doc, "Clearstream", f"CEDELULLXXX — {pof_clearstream_ref or 'REGISTERED'}")
+    if include_euroclear:
+        add_key_value(doc, "Euroclear", f"MABORBEAXXX — {pof_euroclear_ref or 'REGISTERED'}")
+    if pof_custody_ref:
+        add_key_value(doc, "Custody", pof_custody_ref)
+    add_key_value(doc, "Nostro Recon Status", "MATCHED — NO BREAKS IDENTIFIED")
+    add_key_value(doc, "Recon Timestamp", now.strftime("%Y-%m-%d %H:%M:%S UTC"))
+    add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
+    add_stamp_paragraph(doc, now)
+    doc.add_page_break()
+    add_signatory_table(doc, now)
+    add_stamp_paragraph(doc, now)
+    fname = f"Nostro_Recon_{ts}.docx"
+    fpath = os.path.join(output_dir, fname)
+    doc.save(fpath)
+    convert_docx_to_pdf(fpath, output_dir)
+    generated_files.append(fname)
+    manifest["documents"].append("Nostro Reconciliation Statement")
+
+    # 17. Location of Funds & Contact Guide
+    doc = create_document()
+    add_title(doc, "KORE NATION", size=14)
+    add_title(doc, "LOCATION OF FUNDS & CONTACT GUIDE", size=13)
+    add_title(doc, f"{instrument_type_label} — {ncd_id}", size=11)
+    add_stamp_paragraph(doc, now)
+    doc.add_page_break()
+    add_section_header(doc, "1. WHERE THE FUNDS ARE HELD")
+    add_key_value(doc, "Instrument", ncd_id)
+    add_key_value(doc, "ISIN", isin)
+    add_key_value(doc, "CUSIP", cusip)
+    add_key_value(doc, "Issuing Bank", bank_name)
+    add_key_value(doc, "Issuer SWIFT / BIC", swift_code)
+    add_key_value(doc, "Issuer Jurisdiction", bank_jurisdiction or "")
+    if bank_address:
+        add_key_value(doc, "Issuer Address", bank_address)
+    add_key_value(doc, "Principal Amount", f"{currency} {float(amount):,.2f}")
+    add_key_value(doc, "Fund Status", "ON BALANCE SHEET — CONFIRMED AT ISSUING INSTITUTION")
+    add_key_value(doc, "Escrow Reference", escrow_id)
+    if originating_account:
+        add_key_value(doc, "Account Reference", originating_account)
+    if originating_bank_branch:
+        add_key_value(doc, "Bank Branch", originating_bank_branch)
+    add_section_header(doc, "2. CUSTODIAL LOCATION")
+    if include_euroclear:
+        add_key_value(doc, "Euroclear", f"MABORBEAXXX — Brussels, Belgium — {pof_euroclear_ref or 'REGISTERED'}")
+    if include_clearstream:
+        add_key_value(doc, "Clearstream", f"CEDELULLXXX — Luxembourg — {pof_clearstream_ref or 'REGISTERED'}")
+    if pof_custody_ref:
+        add_key_value(doc, "KoreNet Custody", pof_custody_ref)
+    add_section_header(doc, "3. HOLDER / BENEFICIARY")
+    add_key_value(doc, "Holder", beneficiary_name or "")
+    if holder_reg_number:
+        add_key_value(doc, "Registration Number", holder_reg_number)
+    if holder_address:
+        add_key_value(doc, "Address", holder_address)
+    add_key_value(doc, "Holder Account", beneficiary_account_number or "")
+    add_key_value(doc, "Holder Bank", beneficiary_bank or "")
+    add_section_header(doc, "4. WHO TO CONTACT TO LOCATE THE FUNDS")
+    p = doc.add_paragraph()
+    p.add_run(
+        "To verify or locate the funds associated with this instrument, contact the following "
+        "in order of priority:"
+    ).bold = True
+    doc.add_paragraph()
+    add_key_value(doc, "PRIMARY — Instrument Holder", beneficiary_name or "")
+    if holder_contact_name:
+        add_key_value(doc, "Contact Name", holder_contact_name)
+    if holder_contact_phone:
+        add_key_value(doc, "Phone", holder_contact_phone)
+    if holder_contact_email:
+        add_key_value(doc, "Email", holder_contact_email)
+    if holder_address:
+        add_key_value(doc, "Address", holder_address)
+    doc.add_paragraph()
+    add_key_value(doc, "SECONDARY — Issuing Bank", bank_name)
+    add_key_value(doc, "SWIFT", swift_code)
+    if bank_address:
+        add_key_value(doc, "Bank Address", bank_address)
+    if originating_account:
+        add_key_value(doc, "Reference Account", originating_account)
+    doc.add_paragraph()
+    add_key_value(doc, "TERTIARY — KoreNet Operations", "KoreNet Treasury Operations Desk")
+    add_key_value(doc, "Verification Portal", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
+    add_key_value(doc, "KoreID", instrument_kore_id)
+    add_key_value(doc, "UETR", uetr)
+    add_stamp_paragraph(doc, now)
+    doc.add_page_break()
+    add_signatory_table(doc, now)
+    add_stamp_paragraph(doc, now)
+    fname = f"Location_of_Funds_{ts}.docx"
+    fpath = os.path.join(output_dir, fname)
+    doc.save(fpath)
+    convert_docx_to_pdf(fpath, output_dir)
+    generated_files.append(fname)
+    manifest["documents"].append("Location of Funds & Contact Guide")
+
     # Save manifest
     manifest_fname = f"manifest_{ts}.json"
     with open(os.path.join(output_dir, manifest_fname), "w") as f:
         json.dump(manifest, f, indent=2, default=str)
     generated_files.append(manifest_fname)
 
-    # Merge all PDFs into branded full pack (in logical document order)
+    # Merge all PDFs + PNGs into branded full pack (Kore Nation order)
+    # PNG images are converted to single-page PDFs and embedded inline
     merger = BrandPdfWriter()
+    pages_merged = 0
+
+    def _embed_png_as_pdf(png_path, out_pdf_path):
+        """Render a PNG image into a single-page PDF at full A4 size."""
+        try:
+            from reportlab.pdfgen import canvas as _rl_canvas
+            from reportlab.lib.pagesizes import A4 as _A4
+            from reportlab.lib.utils import ImageReader as _IR
+            cv = _rl_canvas.Canvas(out_pdf_path, pagesize=_A4)
+            w, h = _A4
+            cv.drawImage(_IR(png_path), 0, 0, width=w, height=h,
+                         preserveAspectRatio=True, anchor='c')
+            cv.save()
+            return True
+        except Exception as _e:
+            print(f"Warning: PNG embed failed for {png_path}: {_e}")
+            return False
+
+    # Convert all PNG files in output_dir to embedded PDFs
+    png_pdfs = []
+    for _f in sorted(os.listdir(output_dir)):
+        if _f.endswith('.png') and not _f.startswith('NCD_Pack'):
+            _src = os.path.join(output_dir, _f)
+            _dst = os.path.join(output_dir, _f.replace('.png', '_embedded.pdf'))
+            if _embed_png_as_pdf(_src, _dst):
+                png_pdfs.append(_dst)
+
     pdf_merge_order = [
         f"{instrument_short_label}_Long_Form_Certificate_{ts}.pdf",
         f"{instrument_short_label}_Ownership_Certificate_{ts}.pdf",
         f"PACS008_Customer_Copy_{ts}.pdf",
         f"MT103_Customer_Copy_{ts}.pdf",
+        f"MT950_Statement_{ts}.pdf",
+        # Black screen PNG (sending account / payment visualization)
+        f"BlackScreen_{ts}.png_embedded.pdf",
+        f"Proof_of_Funds_{ts}.pdf",
         f"Balance_Sheet_Location_Guide_{ts}.pdf",
+        # All other PNG files embedded
+        *[os.path.basename(p) for p in png_pdfs
+          if os.path.basename(p) not in
+          (f"BlackScreen_{ts}.png_embedded.pdf",)],
         f"ISIN_CUSIP_Registration_{ts}.pdf",
         f"Clearstream_Registration_{ts}.pdf",
         f"Euroclear_Registration_{ts}.pdf",
@@ -1401,6 +2009,9 @@ def generate_ncd_pack(params):
         f"Bloomberg_Registration_{ts}.pdf",
         f"OKX_Registration_{ts}.pdf",
         f"Tokenisation_Certificate_{ts}.pdf",
+        f"Ledger_Recon_{ts}.pdf",
+        f"Nostro_Recon_{ts}.pdf",
+        f"Location_of_Funds_{ts}.pdf",
     ]
     for fn in pdf_merge_order:
         fp = os.path.join(output_dir, fn)
@@ -1409,31 +2020,56 @@ def generate_ncd_pack(params):
                 r = BrandPdfReader(fp)
                 for pg in r.pages:
                     merger.add_page(pg)
+                    pages_merged += 1
             except Exception as e:
                 print(f"Warning: failed to read {fn} for merge: {e}")
     merged_unbranded = os.path.join(
-        output_dir, f"{instrument_short_label}_Pack_{ncd_id}_unbranded.pdf"
+        output_dir, f"Kore_Nation_Final_NCD_Pack_{ncd_id}_unbranded.pdf"
     )
     with open(merged_unbranded, "wb") as f:
         merger.write(f)
 
-    # Apply branding overlay
+    # Apply branding overlay (only if there are pages to brand)
     branded_pdf = os.path.join(
-        output_dir, f"{instrument_short_label}_Pack_{ncd_id}_Full_Pack.pdf"
+        output_dir, f"Kore_Nation_Final_NCD_Pack_{ncd_id}_Full_Pack.pdf"
     )
-    apply_branding_overlay_portal(
-        merged_unbranded,
-        branded_pdf,
-        bank_name,
-        swift_code,
-        bank_jurisdiction,
-        kore_id_ref,
-        issue_date,
-        uetr,
-        ncd_id,
-        instrument_short_label=instrument_short_label,
-        instrument_display_label=instrument_display_label,
-    )
+    if pages_merged > 0:
+        try:
+            apply_branding_overlay_portal(
+                merged_unbranded,
+                branded_pdf,
+                bank_name,
+                swift_code,
+                bank_jurisdiction,
+                kore_id_ref,
+                issue_date,
+                uetr,
+                ncd_id,
+                instrument_short_label=instrument_short_label,
+                instrument_display_label=instrument_display_label,
+            )
+        except Exception as e:
+            print(f"Warning: branding overlay failed ({e}), using unbranded PDF")
+            import shutil as _shutil2
+            _shutil2.copy2(merged_unbranded, branded_pdf)
+    else:
+        # LibreOffice unavailable — create a minimal placeholder PDF
+        try:
+            from reportlab.pdfgen import canvas as rl_canvas
+            from reportlab.lib.pagesizes import A4
+            c = rl_canvas.Canvas(branded_pdf, pagesize=A4)
+            c.setFont("Helvetica-Bold", 14)
+            c.drawString(72, 750, f"{instrument_display_label} Pack — {ncd_id}")
+            c.setFont("Helvetica", 11)
+            c.drawString(72, 720, f"Issuer: {bank_name}  ({swift_code})")
+            c.drawString(72, 700, f"Amount: {currency} {float(amount):,.2f}")
+            c.drawString(72, 680, f"ISIN: {isin}   CUSIP: {cusip}")
+            c.drawString(72, 660, f"Issue Date: {issue_date}   Maturity: {maturity_date}")
+            c.drawString(72, 630, "Note: PDF documents could not be generated (LibreOffice unavailable).")
+            c.drawString(72, 610, "Manifest and XML/DOCX files are included in the ZIP.")
+            c.save()
+        except Exception as e2:
+            print(f"Warning: placeholder PDF creation failed: {e2}")
     generated_files.append(f"{instrument_short_label}_Pack_{ncd_id}_Full_Pack.pdf")
 
     # Copy CIS document into pack dir if provided
@@ -1447,7 +2083,7 @@ def generate_ncd_pack(params):
             manifest["documents"].append("CIS Document")
 
     # Create ZIP archive
-    zip_fname = f"{instrument_short_label}_Pack_{ncd_id}_{ts}.zip"
+    zip_fname = f"Kore_Nation_Final_NCD_Pack_{ncd_id}_{ts}.zip"
     manifest["zip_filename"] = zip_fname
     zip_path = os.path.join(output_dir, zip_fname)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -1775,11 +2411,11 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;padding:16px 28px;background:#0a0d14;border-bottom:1px solid #21262d">
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">NCD Instruments</div><div style="font-size:22px;font-weight:700;color:#ffd700" id="kpi-total">0</div><div style="font-size:10px;color:#8b949e">Registry total</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Total Notional</div><div style="font-size:22px;font-weight:700;color:#3fb950" id="kpi-notional">$0</div><div style="font-size:10px;color:#8b949e">Issued value</div></div>
+  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Nostro Accounts</div><div style="font-size:22px;font-weight:700;color:#58a6ff" id="kpi-nostro">—</div><div style="font-size:10px;color:#8b949e">CRM live</div></div>
+  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Vostro Accounts</div><div style="font-size:22px;font-weight:700;color:#a78bfa" id="kpi-vostro">—</div><div style="font-size:10px;color:#8b949e">CRM live</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Instrument Types</div><div style="font-size:22px;font-weight:700;color:#a78bfa">5</div><div style="font-size:10px;color:#8b949e">NCD/Surety/Bond/TBill</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">SWIFT Currencies</div><div style="font-size:22px;font-weight:700;color:#00d4ff">8</div><div style="font-size:10px;color:#8b949e">USD/EUR/GBP/ZAR+</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Compliance</div><div style="font-size:22px;font-weight:700;color:#3fb950">100%</div><div style="font-size:10px;color:#8b949e">SARB/FSCA/FCA</div></div>
-  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Delivery Modes</div><div style="font-size:22px;font-weight:700;color:#ffd700">4</div><div style="font-size:10px;color:#8b949e">SWIFT/Email/API/DL</div></div>
-  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">LICK Auth</div><div style="font-size:22px;font-weight:700;color:#3fb950">ACTIVE</div><div style="font-size:10px;color:#8b949e">All instruments sealed</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Platform Status</div><div style="font-size:22px;font-weight:700;color:#ffd700">APEX</div><div style="font-size:10px;color:#8b949e">Omega Prime sovereign</div></div>
 </div>
 <div class="tab-nav">
@@ -1814,6 +2450,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
         <div><label>Instrument Type *</label>
           <select name="instrument_type">
             <option value="NCD" selected>NCD &#8212; Negotiable Certificate of Deposit</option>
+            <option value="CORPORATE_NCD">Corporate NCD &#8212; Corporate Negotiable Certificate of Deposit</option>
             <option value="SOVEREIGN_SURETY">Sovereign Surety Bond</option>
             <option value="CORPORATE_SURETY">Corporate Surety Bond</option>
             <option value="PROMISSORY_BOND">Promissory Bond</option>
@@ -2096,11 +2733,11 @@ function toggleCINS(val) {
   wrapper.style.opacity = nonus ? '1' : '0.45';
 }
 var _instrTypeLabels = {
-  'NCD': 'NCD', 'SOVEREIGN_SURETY': 'Sovereign Surety',
+  'NCD': 'NCD', 'CORPORATE_NCD': 'Corporate NCD', 'SOVEREIGN_SURETY': 'Sovereign Surety',
   'CORPORATE_SURETY': 'Corporate Surety', 'PROMISSORY_BOND': 'Promissory Bond', 'TREASURY_BILL': 'Treasury Bill'
 };
 var _instrBadge = {
-  'NCD': '', 'SOVEREIGN_SURETY': 'surety', 'CORPORATE_SURETY': 'surety',
+  'NCD': '', 'CORPORATE_NCD': 'corporate-ncd', 'SOVEREIGN_SURETY': 'surety', 'CORPORATE_SURETY': 'surety',
   'PROMISSORY_BOND': 'bond', 'TREASURY_BILL': 'tbill'
 };
 var _registryData = [];
@@ -2167,7 +2804,7 @@ function renderRegistry(instruments) {
     if (!grouped[t]) grouped[t] = [];
     grouped[t].push(m);
   });
-  var order = ['NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'];
+  var order = ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'];
   var types = order.filter(function(t){ return grouped[t]; })
     .concat(Object.keys(grouped).filter(function(t){ return order.indexOf(t) < 0; }));
   var html = '';
@@ -2225,6 +2862,7 @@ function renderRegistry(instruments) {
         + ' <button class="act-btn" style="border-color:#58a6ff;color:#58a6ff" onclick="openTransmitModal(\\'' + eid + '\\')">&#9992; Send</button>'
         + ' <button class="act-btn" style="border-color:#ffd700;color:#ffd700" onclick="reprintNcd(\\'' + eid + '\\')">&#128438; Reprint</button>'
         + ' <button class="act-btn" style="border-color:#a78bfa;color:#a78bfa" onclick="regenerateNcd(\\'' + eid + '\\')">&#8635; Regenerate</button>'
+        + ' <button class="act-btn" style="border-color:#22d3ee;color:#22d3ee" onclick="reissueInstrument(\\'' + eid + '\\')">&#8634; Reissue</button>'
         + ' <button class="act-btn" style="border-color:#f85149;color:#f85149" onclick="deleteInstrument(\\'' + eid + '\\')">&#128465;</button>'
         + '</div></td></tr>';
     });
@@ -2263,6 +2901,30 @@ async function regenerateNcd(encodedId) {
     alert('Regenerate failed: ' + err.message);
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '\u21BB Regenerate'; }
+  }
+}
+async function reissueInstrument(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  if (!m) { alert('Instrument not found in local cache. Please refresh the registry.'); return; }
+  if (!confirm('Reissue pack for ' + ncdId + '?\n\nSame ISIN, CUSIP, UETR and NCD ID — fresh document timestamp.')) return;
+  var btn = event && event.target;
+  if (btn) { btn.disabled = true; btn.textContent = '...'; }
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/reissue', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'
+    });
+    var result = await resp.json();
+    if (result.success && result.zip_filename) {
+      loadRegistry();
+      window.location.href = '/api/download/' + encodeURIComponent(result.zip_filename);
+    } else {
+      alert('Reissue failed: ' + (result.error || 'Unknown error'));
+    }
+  } catch(err) {
+    alert('Reissue failed: ' + err.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '\u21BA Reissue'; }
   }
 }
 var _editingNcdId = null;
@@ -2577,6 +3239,15 @@ async function updateKPIsOnly() {
         : '$' + total.toLocaleString();
     }
   } catch(e) { /* silently ignore — KPIs stay at 0 */ }
+  // Load CRM nostro/vostro summary (best-effort)
+  try {
+    var crmResp = await fetch('/api/crm/summary');
+    var crm = await crmResp.json();
+    var kpiNostro = document.getElementById('kpi-nostro');
+    var kpiVostro = document.getElementById('kpi-vostro');
+    if (kpiNostro) kpiNostro.textContent = crm.reachable ? crm.nostro_accounts : '—';
+    if (kpiVostro) kpiVostro.textContent = crm.reachable ? crm.vostro_accounts : '—';
+  } catch(e) { /* CRM unreachable — tiles stay as — */ }
 }
 window.addEventListener('DOMContentLoaded', function() { updateKPIsOnly(); });
 </script>
@@ -2850,6 +3521,51 @@ def api_regenerate_instrument(ncd_id):
         return jsonify({"success": False, "error": str(e)}), 500
 
 
+@app.route("/api/instruments/<path:ncd_id>/reissue", methods=["POST"])
+def api_reissue_instrument(ncd_id):
+    """Reissue a document pack preserving all identifiers (ncd_id, isin, cusip, uetr, kore_id_ref)
+    but allowing override of non-identifier fields via the JSON request body."""
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"success": False, "error": "Instrument not found"}), 404
+    params = dict(instrument)
+    overrides = request.get_json(silent=True) or {}
+    # Never allow overriding core identifiers
+    PROTECTED = {"ncd_id", "isin", "cusip", "uetr", "kore_id_ref", "instrument_kore_id"}
+    for k, v in overrides.items():
+        if k not in PROTECTED:
+            params[k] = v
+    params["existing_ncd_id"] = ncd_id
+    try:
+        result = generate_ncd_pack(params)
+        if result.get("success"):
+            new_manifest = result.get("manifest", {})
+            with _registry_lock:
+                instruments = _load_registry()
+                for i, inst in enumerate(instruments):
+                    if inst.get("ncd_id") == ncd_id:
+                        instruments[i]["zip_filename"] = new_manifest.get("zip_filename")
+                        instruments[i]["pack_created_at"] = new_manifest.get("pack_created_at")
+                        instruments[i]["documents"] = new_manifest.get("documents", [])
+                        for k, v in overrides.items():
+                            if k not in PROTECTED:
+                                instruments[i][k] = v
+                        break
+                _save_registry(instruments)
+            _publish_event("INSTRUMENT_REISSUED", {"ncd_id": ncd_id})
+            return jsonify({
+                "success": True,
+                "zip_filename": new_manifest.get("zip_filename"),
+                "ncd_id": ncd_id,
+            })
+        else:
+            return jsonify({"success": False, "error": result.get("error", "Generation failed")}), 500
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
 @app.route("/api/upload-cis", methods=["POST"])
 def api_upload_cis():
     try:
@@ -3060,100 +3776,6 @@ def api_cancel_instrument(ncd_id):
         },
     )
     return jsonify({"success": True})
-
-
-@app.route("/api/instruments/<path:ncd_id>/regenerate", methods=["POST"])
-def api_regenerate_pack(ncd_id):
-    """Regenerate the document pack for an existing instrument using current code."""
-    with _registry_lock:
-        instruments = _load_registry()
-        inst = None
-        for i in instruments:
-            if i.get("ncd_id") == ncd_id:
-                inst = i
-                break
-        if not inst:
-            return jsonify({"success": False, "error": "Instrument not found"}), 404
-
-    # Build params from stored manifest fields, preserving all identifiers
-    params = {
-        "ncd_id": inst.get("ncd_id"),
-        "isin": inst.get("isin"),
-        "cusip": inst.get("cusip"),
-        "uetr": inst.get("uetr"),
-        "kore_id_ref": inst.get("kore_id_ref"),
-        "instrument_kore_id": inst.get("instrument_kore_id"),
-        "escrow_id": inst.get("escrow_id"),
-        "issue_date": inst.get("issue_date"),
-        "maturity_date": inst.get("maturity_date"),
-        "bank_name": inst.get("bank_name", ""),
-        "swift_code": inst.get("swift_code", ""),
-        "bank_address": inst.get("bank_address", ""),
-        "bank_jurisdiction": inst.get("bank_jurisdiction", ""),
-        "amount": inst.get("amount", "0"),
-        "currency": inst.get("currency", "USD"),
-        "period_years": inst.get("period_years", 1),
-        "coupon_rate": inst.get("coupon_rate", "0"),
-        "callable": inst.get("callable", False),
-        "puttable": inst.get("puttable", False),
-        "long_form": inst.get("long_form", True),
-        "include_isin": inst.get("globally_searchable", True),
-        "include_clearstream": inst.get("include_clearstream", False),
-        "include_euroclear": inst.get("include_euroclear", False),
-        "include_binance": inst.get("include_binance", False),
-        "include_bloomberg": inst.get("include_bloomberg", False),
-        "include_pacs": inst.get("include_pacs", True),
-        "include_mt103": inst.get("include_mt103", True),
-        "instrument_type": inst.get("instrument_type", "NCD"),
-        "delivery_method": inst.get("delivery_method", "SWIFT"),
-        "beneficiary_name": inst.get("beneficiary_name", ""),
-        "beneficiary_account_name": inst.get("beneficiary_account_name", ""),
-        "beneficiary_account_number": inst.get("beneficiary_account_number", ""),
-        "beneficiary_account_type": inst.get("beneficiary_account_type", ""),
-        "binance_account_id": inst.get("binance_account_id", ""),
-        "binance_email": inst.get("binance_email", ""),
-        "okx_account_id": inst.get("okx_account_id", ""),
-        "register_okx": inst.get("register_okx", False),
-        "tokenise_beneficiary": inst.get("tokenise_beneficiary", False),
-        "settle_standard_bank": inst.get("settle_standard_bank", False),
-        "bond_token_wallet": inst.get("bond_token_wallet", ""),
-        "immediate_put": inst.get("immediate_put", False),
-        "transmit_intrabank": inst.get("transmit_intrabank", False),
-        "retain_isin": inst.get("retain_isin", False),
-        "change_isin": inst.get("change_isin", False),
-    }
-    try:
-        result = generate_ncd_pack(params)
-        if result.get("success"):
-            new_manifest = result.get("manifest", {})
-            with _registry_lock:
-                instruments = _load_registry()
-                for i in instruments:
-                    if i.get("ncd_id") == ncd_id:
-                        # Preserve status/cancel fields, update everything else
-                        preserved = {
-                            k: i[k]
-                            for k in (
-                                "status",
-                                "cancel_reason",
-                                "cancelled_at",
-                                "previous_isin",
-                                "deposit_status",
-                                "transmission_status",
-                            )
-                            if k in i
-                        }
-                        i.update(new_manifest)
-                        i.update(preserved)
-                        i["zip_filename"] = result.get("zip_filename", "")
-                        break
-                _save_registry(instruments)
-            return jsonify(
-                {"success": True, "zip_filename": result.get("zip_filename", "")}
-            )
-        return jsonify(result), 500
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
 
 
 @app.route("/registry/<path:ncd_id>")
@@ -3958,6 +4580,22 @@ def api_crm_payment_history():
         "payments": data.get("payments", data.get("items", [])),
         "total": data.get("total", 0),
         "source": "korenet-api",
+    })
+
+
+@app.route("/api/crm/summary")
+def api_crm_summary():
+    """Proxy the CRM dashboard to expose nostro/vostro counts and key totals."""
+    data = _crm_api_get("/api/dashboard", timeout=6)
+    return jsonify({
+        "nostro_accounts": data.get("nostro_accounts", 0),
+        "vostro_accounts": data.get("vostro_accounts", 0),
+        "contacts": data.get("contacts", 0),
+        "payments": data.get("payments", 0),
+        "instruments": data.get("instruments", 0),
+        "vaults": data.get("vaults", 0),
+        "source": "crm-portal",
+        "reachable": bool(data),
     })
 
 

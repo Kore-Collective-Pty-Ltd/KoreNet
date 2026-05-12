@@ -322,7 +322,7 @@ def generate_lick_signature(payload_str, variant="omega777"):
     timestamp = int(datetime.now(timezone.utc).timestamp())
     message = f"{variant}:{payload_str}\n{timestamp}"
     signature = hmac.new(
-        lick_key.encode(), message.encode(), hashlib.sha256
+        lick_key, message.encode(), hashlib.sha256
     ).hexdigest()
     return signature, str(timestamp)
 
