@@ -2612,16 +2612,20 @@ function newVostro() {
 
 // ═══════════════════════ USERS ═══════════════════════
 async function renderPayroll() {
-  const [data, runsData, summaryData] = await Promise.all([
+  const [data, runsData, summaryData, cardData] = await Promise.all([
     api('/payroll?limit=200'),
     api('/payroll/runs').catch(() => ({ runs: [] })),
     api('/payroll/benefits/summary').catch(() => ({ schemes: [], total_monthly_benefits_usd: 0 })),
+    api('/payroll/cards').catch(() => ({ cards: [], total_loaded_usd: 0 })),
   ]);
   const rows = data.employees || [];
   const runs = runsData.runs || [];
   const schemes = summaryData.schemes || [];
+  const cards = cardData.cards || [];
+  const totalLoaded = cardData.total_loaded_usd || 0;
   const totalSalary = data.total_monthly_salary_usd || 0;
   const fmtUsd = v => '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const fmtM = v => { const m = Number(v)/1000000; return m >= 1 ? '$' + m.toFixed(1) + 'M' : fmtUsd(v); };
   const statusBadge = s => s === 'ACTIVE'
     ? '<span class="badge badge-green">Active</span>'
     : '<span class="badge badge-gray">' + (s||'') + '</span>';
@@ -2633,6 +2637,10 @@ async function renderPayroll() {
   const noBankCount  = rows.filter(r => r.status === 'ACTIVE' && !r.account_number && !r.beneficiary_id).length;
   const totalBenefits = summaryData.total_monthly_benefits_usd || 0;
   const activeSchemes = schemes.filter(s => s.scheme_code !== null).length;
+
+  // Build a card balance lookup by employee_id
+  const cardMap = {};
+  for (const c of cards) cardMap[c.employee_id] = c;
 
   // Group schemes by category for the benefits tab
   const catOrder = ['HEALTH','WELLNESS','RETIREMENT','INSURANCE','ALLOWANCE','BONUS','EQUITY','DEVELOPMENT','BANKING'];
@@ -2650,13 +2658,14 @@ async function renderPayroll() {
     ${kpi('Monthly Payroll', fmtUsd(totalSalary), 'fa-money-check-dollar', 'badge-green')}
     ${kpi('Payable Now', payableCount, 'fa-circle-check', payableCount > 0 ? 'badge-green' : 'badge-gray')}
     ${kpi('Monthly Benefits', fmtUsd(totalBenefits), 'fa-gift', 'badge-yellow')}
-    ${kpi('Benefit Schemes', activeSchemes, 'fa-medal', 'badge-blue')}
+    ${kpi('KoreOne Loaded', fmtM(totalLoaded), 'fa-credit-card', 'badge-blue')}
   </div>
 
   <!-- Tab bar -->
   <div style="display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px">
     <button class="payroll-tab active" data-tab="register" onclick="switchPayrollTab(event,'register')" style="padding:8px 20px;background:none;border:none;border-bottom:2px solid var(--accent);margin-bottom:-2px;cursor:pointer;font-weight:600;color:var(--accent)"><i class="fa-solid fa-list"></i> Register</button>
-    <button class="payroll-tab" data-tab="benefits" onclick="switchPayrollTab(event,'benefits')" style="padding:8px 20px;background:none;border:none;cursor:pointer;color:var(--text-muted)"><i class="fa-solid fa-gift"></i> Benefits & Perks</button>
+    <button class="payroll-tab" data-tab="benefits" onclick="switchPayrollTab(event,'benefits')" style="padding:8px 20px;background:none;border:none;cursor:pointer;color:var(--text-muted)"><i class="fa-solid fa-gift"></i> Benefits &amp; Perks</button>
+    <button class="payroll-tab" data-tab="cards" onclick="switchPayrollTab(event,'cards')" style="padding:8px 20px;background:none;border:none;cursor:pointer;color:var(--text-muted)"><i class="fa-solid fa-credit-card"></i> KoreOne Cards</button>
     <button class="payroll-tab" data-tab="runs" onclick="switchPayrollTab(event,'runs')" style="padding:8px 20px;background:none;border:none;cursor:pointer;color:var(--text-muted)"><i class="fa-solid fa-history"></i> Run History</button>
   </div>
 
@@ -2706,41 +2715,39 @@ async function renderPayroll() {
       </div>
       <div>
         <div style="font-size:16px;font-weight:700;color:#c9a96e;letter-spacing:1px">BLACK SERIES GLOBAL KOREONE</div>
-        <div style="font-size:12px;color:#8899aa;margin-top:2px">Issued to all ${rows.filter(r=>r.status==='ACTIVE').length} KoreNet employees &nbsp;•&nbsp; Worldwide acceptance &nbsp;•&nbsp; Zero FX fees &nbsp;•&nbsp; Unlimited SWIFT/SEPA &nbsp;•&nbsp; Sovereign settlement privileges &nbsp;•&nbsp; Airport lounge access &nbsp;•&nbsp; Personal relationship manager</div>
+        <div style="font-size:12px;color:#8899aa;margin-top:2px">Issued to all ${rows.filter(r=>r.status==='ACTIVE').length} KoreNet employees &nbsp;·&nbsp; <strong style="color:#c9a96e">$5,000,000 USD</strong> loaded per card &nbsp;·&nbsp; Zero FX fees &nbsp;·&nbsp; Unlimited SWIFT/SEPA &nbsp;·&nbsp; Airport lounge &nbsp;·&nbsp; Personal RM</div>
       </div>
       <div style="margin-left:auto;text-align:right;flex-shrink:0">
-        <div style="font-size:11px;color:#8899aa">NETWORK</div>
-        <div style="font-size:14px;font-weight:700;color:#c9a96e">KORENET SOVEREIGN</div>
+        <div style="font-size:11px;color:#8899aa">TOTAL FLEET LOADED</div>
+        <div style="font-size:20px;font-weight:700;color:#c9a96e">${fmtM(totalLoaded)}</div>
+        <div style="font-size:10px;color:#8899aa">across ${cards.length} cards</div>
       </div>
     </div>
 
-    <!-- Benefit scheme cards by category -->
+    <!-- Full benefits list grouped by category -->
     ${catOrder.filter(c => grouped[c] && grouped[c].length).map(cat => `
     <div class="card" style="margin-bottom:16px">
       <div class="card-header"><h3><i class="fa-solid ${catIcon[cat]||'fa-star'} text-accent"></i>&nbsp; ${cat.charAt(0)+cat.slice(1).toLowerCase()} Benefits <span class="badge ${catColor[cat]||'badge-gray'}">${grouped[cat].length}</span></h3></div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;padding:4px 0">
-        ${grouped[cat].map(s => {
-          const isKoreOne = s.scheme_code === 'KOREONE-BLACK';
-          const cardStyle = isKoreOne
-            ? 'background:linear-gradient(135deg,#1a1a2e,#16213e);border:1px solid #c9a96e;border-radius:10px;padding:14px;'
-            : 'background:var(--card-bg,rgba(255,255,255,.04));border:1px solid var(--border);border-radius:10px;padding:14px;';
-          const titleColor = isKoreOne ? 'color:#c9a96e;font-weight:700' : 'font-weight:600';
-          const valueLine = s.value_type === 'SERVICE' ? '<span class="badge badge-blue">Included</span>'
-            : s.value_type === 'TOKEN_GRANT' ? `<span class="badge badge-yellow">${Number(s.token_amount).toLocaleString()} KORE / yr</span>`
-            : s.value_type === 'PCT_SALARY' ? `<span class="badge badge-green">${s.pct_salary}% of salary</span>`
-            : s.value_type === 'ANNUAL_LUMP' ? `<span class="badge badge-green">$${Number(s.value_usd).toLocaleString()} / yr</span>`
-            : `<span class="badge badge-green">$${Number(s.value_usd).toLocaleString('en-US',{minimumFractionDigits:2})} / mo</span>`;
-          return `<div style="${cardStyle}">
-            <div style="${titleColor};font-size:13px;margin-bottom:4px">${isKoreOne?'<i class="fa-solid fa-credit-card" style="color:#c9a96e;margin-right:6px"></i>':''}${s.name}</div>
-            <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;line-height:1.4">${(s.description||'').substring(0,120)}${(s.description||'').length>120?'…':''}</div>
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              ${valueLine}
-              <span class="badge badge-gray" style="font-size:10px">${s.eligibility === 'ALL' ? 'All Staff' : s.eligibility.replace('_',' ')}</span>
-            </div>
-            <div style="font-size:10px;color:var(--text-muted);margin-top:6px"><i class="fa-solid fa-users" style="font-size:10px"></i> ${s.enrolled_count||0} enrolled</div>
-          </div>`;
-        }).join('')}
-      </div>
+      <table style="width:100%">
+        <thead><tr><th>Benefit</th><th>Description</th><th>Value</th><th>Eligibility</th><th>Enrolled</th></tr></thead>
+        <tbody>
+          ${grouped[cat].map(s => {
+            const isKoreOne = s.scheme_code === 'KOREONE-BLACK';
+            const valueLine = s.value_type === 'SERVICE' ? '<span class="badge badge-blue">Included</span>'
+              : s.value_type === 'TOKEN_GRANT' ? `<span class="badge badge-yellow">${Number(s.token_amount).toLocaleString()} KORE / yr</span>`
+              : s.value_type === 'PCT_SALARY' ? `<span class="badge badge-green">${s.pct_salary}% of salary</span>`
+              : s.value_type === 'ANNUAL_LUMP' ? `<span class="badge badge-green">$${Number(s.value_usd).toLocaleString()} / yr</span>`
+              : `<span class="badge badge-green">$${Number(s.value_usd).toLocaleString('en-US',{minimumFractionDigits:2})} / mo</span>`;
+            return `<tr style="${isKoreOne?'background:rgba(201,169,110,.07)':''}">
+              <td><strong style="${isKoreOne?'color:#c9a96e':''}">${isKoreOne?'<i class="fa-solid fa-credit-card" style="color:#c9a96e;margin-right:6px"></i>':''}${s.name}</strong></td>
+              <td style="font-size:12px;color:var(--text-muted);max-width:340px">${s.description||''}</td>
+              <td>${isKoreOne ? '<span class="badge badge-yellow"><i class="fa-solid fa-coins"></i> $5,000,000 loaded</span>' : valueLine}</td>
+              <td><span class="badge badge-gray">${s.eligibility === 'ALL' ? 'All Staff' : s.eligibility.replace('_',' ')}</span></td>
+              <td>${s.enrolled_count||0}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
     </div>`).join('')}
 
     <div style="background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.2);border-radius:10px;padding:14px 18px;margin-top:4px;font-size:13px">
@@ -2749,6 +2756,41 @@ async function renderPayroll() {
       <span style="font-family:monospace;font-weight:700"> ${fmtUsd(totalBenefits)}</span>
       &nbsp;·&nbsp; Total Monthly Cost of Employment (salary + benefits):
       <span style="font-family:monospace;font-weight:700"> ${fmtUsd(Number(totalSalary)+Number(totalBenefits))}</span>
+      &nbsp;·&nbsp; Total Card Credit Fleet:
+      <span style="font-family:monospace;font-weight:700;color:#c9a96e"> ${fmtM(totalLoaded)}</span>
+    </div>
+  </div>
+
+  <!-- TAB: KoreOne Cards -->
+  <div id="ptab-cards" style="display:none">
+    <div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);border-radius:12px;padding:18px 24px;margin-bottom:20px;display:flex;align-items:center;gap:20px;box-shadow:0 4px 20px rgba(0,0,0,.4)">
+      <div>
+        <div style="font-size:15px;font-weight:700;color:#c9a96e;letter-spacing:1px"><i class="fa-solid fa-credit-card" style="margin-right:8px"></i>BLACK SERIES GLOBAL KOREONE — FLEET BALANCES</div>
+        <div style="font-size:12px;color:#8899aa;margin-top:4px">${cards.length} cards issued &nbsp;·&nbsp; $5,000,000 USD sovereign credit per card &nbsp;·&nbsp; Total fleet: <strong style="color:#c9a96e">${fmtM(totalLoaded)}</strong></div>
+      </div>
+      <div style="margin-left:auto">
+        <button class="topbar-btn" style="background:rgba(201,169,110,.15);border-color:#c9a96e;color:#c9a96e" onclick="issueCardLoad()"><i class="fa-solid fa-plus"></i> Issue Card Load</button>
+      </div>
+    </div>
+    <div class="card">
+      <div style="overflow-x:auto"><table>
+        <thead><tr>
+          <th>Employee</th><th>Position</th><th>Dept</th>
+          <th style="text-align:right">Card Balance (USD)</th>
+          <th>Load Ref</th><th>Loaded By</th><th>Loaded At</th>
+        </tr></thead>
+        <tbody>
+          ${cards.length ? cards.map(c => `<tr>
+            <td><strong>${c.full_name||''}</strong><br><code style="font-size:10px;color:var(--text-muted)">${c.employee_id||''}</code></td>
+            <td style="font-size:12px">${c.position||''}</td>
+            <td>${c.department ? '<span class="badge badge-blue">'+c.department+'</span>' : ''}</td>
+            <td style="text-align:right;font-family:monospace;font-size:14px;font-weight:700;color:#c9a96e">${fmtM(c.current_balance_usd||c.amount_usd||0)}</td>
+            <td><code style="font-size:10px">${c.load_ref||''}</code></td>
+            <td style="font-size:12px;color:var(--text-muted)">${c.loaded_by||''}</td>
+            <td style="font-size:12px;color:var(--text-muted)">${fmtDate(c.loaded_at)}</td>
+          </tr>`).join('') : `<tr><td colspan="7"><div class="empty"><i class="fa-solid fa-credit-card"></i><p>No card loads found — cards will be loaded on next schema migration</p></div></td></tr>`}
+        </tbody>
+      </table></div>
     </div>
   </div>
 
@@ -2785,9 +2827,31 @@ function switchPayrollTab(e, tab) {
   e.currentTarget.style.borderBottom = '2px solid var(--accent)';
   e.currentTarget.style.color = 'var(--accent)';
   e.currentTarget.style.fontWeight = '600';
-  ['register','benefits','runs'].forEach(t => {
+  ['register','benefits','cards','runs'].forEach(t => {
     const el = document.getElementById('ptab-' + t);
     if (el) el.style.display = t === tab ? 'block' : 'none';
+  });
+}
+
+function issueCardLoad() {
+  openModal('Issue Card Load', `
+    <p style="color:var(--text-muted);margin-bottom:12px">Load additional credit onto KoreOne Black cards. Leave Employee blank to apply to all active employees.</p>
+    <div class="form-grid">
+      <div class="form-group"><label>Amount (USD) *</label><input id="cl-amount" type="number" min="0" step="0.01" placeholder="5000000"/></div>
+      <div class="form-group"><label>Load Type</label>
+        <select id="cl-type"><option value="CREDIT">Credit (Add)</option><option value="DEBIT">Debit (Deduct)</option></select>
+      </div>
+      <div class="form-group full"><label>Loaded By</label><input id="cl-by" value="KoreNet Treasury"/></div>
+      <div class="form-group full"><label>Notes</label><input id="cl-notes" placeholder="e.g. Q2 2026 credit top-up"/></div>
+    </div>`, async () => {
+    const amt = parseFloat(v('cl-amount'));
+    if (!amt || amt <= 0) throw new Error('Amount must be greater than 0');
+    const r = await api('/payroll/cards/load', {method:'POST', body:JSON.stringify({
+      amount_usd: amt, load_type: v('cl-type'),
+      loaded_by: v('cl-by'), notes: v('cl-notes'),
+    })});
+    toast(`Card load issued — ${r.count} cards, total $${Number(r.total_usd).toLocaleString('en-US',{minimumFractionDigits:2})}`, 'success');
+    renderPage('payroll');
   });
 }
 

@@ -105,6 +105,8 @@
 **/*.jpg
 **/*.zip
 !src/**
+!artifacts/
+!artifacts/**
 !FinancialDataProviders.Module/
 !FinancialDataProviders.Module/**
 !KESF.Module/
