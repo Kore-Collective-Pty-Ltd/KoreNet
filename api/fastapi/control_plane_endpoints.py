@@ -62,6 +62,13 @@ class OrchestratorDomain(str, Enum):
     GUARD = "guard"
     RECONCILIATION = "reconciliation"
     CLEARING = "clearing"
+    BRIDGE = "bridge"
+    EXCHANGE = "exchange"
+    QUANTUM = "quantum"
+    JPM = "jpm"
+    AUDIT = "audit"
+    CASE_MANAGEMENT = "case_management"
+    ISO20022 = "iso20022"
 
 
 # Registry of every sovereign orchestrator / critical service.
@@ -73,8 +80,8 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     # ── Primary orchestrators ────────────────────────────────────────────
     {
         "name": "kore-orch",
-        "svc": "korenet-kore-orch",
-        "port": 80,
+        "svc": "kore-orch",
+        "port": 8085,
         "grpc_port": 50051,
         "domain": OrchestratorDomain.ORCHESTRATION,
         "description": "Primary KoreNet payment orchestrator",
@@ -82,7 +89,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     },
     {
         "name": "koreorchestrator",
-        "svc": "korenet-koreorchestrator",
+        "svc": "koreorchestrator",
         "port": 80,
         "grpc_port": 50051,
         "domain": OrchestratorDomain.ORCHESTRATION,
@@ -111,7 +118,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     {
         "name": "accounts-orchestrator",
         "svc": "korenet-accounts-orchestrator",
-        "port": 80,
+        "port": 8081,
         "grpc_port": None,
         "domain": OrchestratorDomain.ACCOUNTS,
         "description": "Account lifecycle and balance orchestration",
@@ -128,7 +135,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     },
     {
         "name": "central-orchestration-legacy",
-        "svc": "central-orchestration",
+        "svc": "korenet-central-orchestration",
         "port": 80,
         "grpc_port": None,
         "domain": OrchestratorDomain.CENTRAL,
@@ -182,7 +189,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     },
     {
         "name": "korecard-orchestrator",
-        "svc": "korecardorchestrator",
+        "svc": "cardorchestrator",
         "port": 80,
         "grpc_port": None,
         "domain": OrchestratorDomain.CARD,
@@ -258,7 +265,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     },
     {
         "name": "koreguard",
-        "svc": "korenet-koreguard",
+        "svc": "koreguard",
         "port": 80,
         "grpc_port": 50051,
         "domain": OrchestratorDomain.GUARD,
@@ -302,6 +309,292 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
         "domain": OrchestratorDomain.COMPLIANCE,
         "description": "QUEST — quantum enforcement & sovereign settlement trigger",
         "replica_count": None,
+    },
+    # ── Payment reconciliation ───────────────────────────────────────────
+    {
+        "name": "payment-reconciliation",
+        "svc": "korenet-paymentreconciliation",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.RECONCILIATION,
+        "description": "Payment reconciliation — position close and break detection",
+        "replica_count": 1,
+    },
+    # ── Atomic settlement ────────────────────────────────────────────────
+    {
+        "name": "atomic-settlement",
+        "svc": "korenet-atomic-settlement",
+        "port": 80,
+        "grpc_port": 50051,
+        "domain": OrchestratorDomain.SETTLEMENT,
+        "description": "Atomic settlement — DvP and PvP atomic finality engine",
+        "replica_count": 1,
+    },
+    {
+        "name": "atomic-settlement-service",
+        "svc": "korenet-atomic-settlement-service",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.SETTLEMENT,
+        "description": "Atomic settlement service — coordination layer",
+        "replica_count": 1,
+    },
+    # ── Service agents ───────────────────────────────────────────────────
+    {
+        "name": "clearing-sa",
+        "svc": "korenet-clearing-sa",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.CLEARING,
+        "description": "Clearing service agent — exchange clearing interface",
+        "replica_count": 2,
+    },
+    {
+        "name": "bankserv-sa",
+        "svc": "korenet-bankserv-sa",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.ROUTING,
+        "description": "BankServ South Africa agent — SAMOS/RTGS interface",
+        "replica_count": 2,
+    },
+    {
+        "name": "channel-sa",
+        "svc": "korenet-channel-sa",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.ROUTING,
+        "description": "Channel service agent — multi-channel payment routing",
+        "replica_count": 2,
+    },
+    {
+        "name": "compliance-sa",
+        "svc": "korenet-compliance-sa",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.COMPLIANCE,
+        "description": "Compliance service agent — AML/sanctions screening enforcer",
+        "replica_count": 2,
+    },
+    # ── Safety & audit ───────────────────────────────────────────────────
+    {
+        "name": "dead-man-switch",
+        "svc": "korenet-dead-man-switch",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.GUARD,
+        "description": "Dead man switch — automated circuit breaker & halt authority",
+        "replica_count": 2,
+    },
+    {
+        "name": "koreaudit",
+        "svc": "koreaudit",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.AUDIT,
+        "description": "KoreAudit — immutable sovereign audit trail service",
+        "replica_count": 2,
+    },
+    # ── Bridge layer ─────────────────────────────────────────────────────
+    {
+        "name": "korebridge",
+        "svc": "korenet-korebridge",
+        "port": 80,
+        "grpc_port": 50051,
+        "domain": OrchestratorDomain.BRIDGE,
+        "description": "KoreBridge — cross-chain asset bridge coordinator",
+        "replica_count": 1,
+    },
+    # ── Exchange & DEX ───────────────────────────────────────────────────
+    {
+        "name": "koreexchange",
+        "svc": "korenet-koreexchange",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.EXCHANGE,
+        "description": "KoreExchange — sovereign foreign exchange engine",
+        "replica_count": 1,
+    },
+    {
+        "name": "koredex",
+        "svc": "korenet-koredex",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.EXCHANGE,
+        "description": "KoreDEX — decentralised exchange and AMM liquidity pool",
+        "replica_count": 1,
+    },
+    # ── Quantum ──────────────────────────────────────────────────────────
+    {
+        "name": "korequantum",
+        "svc": "korequantum",
+        "port": 80,
+        "grpc_port": 50051,
+        "domain": OrchestratorDomain.QUANTUM,
+        "description": "KoreQuantum — post-quantum cryptography and key rotation service",
+        "replica_count": 3,
+    },
+    # ── Vault master ─────────────────────────────────────────────────────
+    {
+        "name": "korevault-master",
+        "svc": "korevault-master",
+        "port": 80,
+        "grpc_port": 50051,
+        "domain": OrchestratorDomain.VAULT,
+        "description": "KoreVault Master — sovereign vault allocation and custody controller",
+        "replica_count": 1,
+    },
+    # ── BALKC ledger ─────────────────────────────────────────────────────
+    {
+        "name": "balkc-ledger",
+        "svc": "korenet-balkc-ledger",
+        "port": 80,
+        "grpc_port": 50051,
+        "domain": OrchestratorDomain.LEDGER,
+        "description": "BALKC Ledger — bilateral asset-linked key custody journal",
+        "replica_count": 1,
+    },
+    # ── KoreChain components ─────────────────────────────────────────────
+    {
+        "name": "korechain-broadcaster",
+        "svc": "korechain-broadcaster",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.BLOCKCHAIN,
+        "description": "KoreChain broadcaster — block propagation and mempool relay",
+        "replica_count": 2,
+    },
+    {
+        "name": "korechain-rpc",
+        "svc": "korechain-rpc",
+        "port": 8545,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.BLOCKCHAIN,
+        "description": "KoreChain RPC — JSON-RPC node interface for chain queries",
+        "replica_count": 1,
+    },
+    {
+        "name": "korechain-validator",
+        "svc": "korechain-validator",
+        "port": 80,
+        "grpc_port": 50051,
+        "domain": OrchestratorDomain.BLOCKCHAIN,
+        "description": "KoreChain validator — consensus and block validation node",
+        "replica_count": 1,
+    },
+    # ── Corridor & compliance policy ─────────────────────────────────────
+    {
+        "name": "corridor-management",
+        "svc": "korenet-corridor-management",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.ROUTING,
+        "description": "Corridor management — FX corridor rules and rail selection",
+        "replica_count": 1,
+    },
+    {
+        "name": "compliance-policy",
+        "svc": "korenet-compliance-policy",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.COMPLIANCE,
+        "description": "Compliance policy engine — rule-set enforcement and policy versioning",
+        "replica_count": 1,
+    },
+    # ── JPM integration layer ────────────────────────────────────────────
+    {
+        "name": "jpm-genesis",
+        "svc": "korenet-jpm-genesis",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.JPM,
+        "description": "JPM Genesis — JP Morgan settlement genesis and account seeding",
+        "replica_count": 1,
+    },
+    {
+        "name": "jpm-gateway-v2",
+        "svc": "kore-jpm-gateway-v2",
+        "port": 80,
+        "grpc_port": 50051,
+        "domain": OrchestratorDomain.JPM,
+        "description": "JPM Gateway v2 — JP Morgan Onyx payment rail gateway",
+        "replica_count": 3,
+    },
+    {
+        "name": "jpm-ledger-oracle",
+        "svc": "kore-jpm-ledger-oracle",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.JPM,
+        "description": "JPM Ledger Oracle — JP Morgan position and ledger state feed",
+        "replica_count": 3,
+    },
+    {
+        "name": "jpm-liquidity-turbine",
+        "svc": "kore-jpm-liquidity-turbine",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.JPM,
+        "description": "JPM Liquidity Turbine — intraday liquidity optimisation engine",
+        "replica_count": 3,
+    },
+    {
+        "name": "jpm-visibility-godmode",
+        "svc": "kore-jpm-visibility-godmode",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.JPM,
+        "description": "JPM Visibility Godmode — full-spectrum JPM transaction visibility",
+        "replica_count": 3,
+    },
+    {
+        "name": "jpm-regulator-hologram",
+        "svc": "kore-jpm-regulator-hologram",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.JPM,
+        "description": "JPM Regulator Hologram — regulatory reporting projection surface",
+        "replica_count": 3,
+    },
+    # ── Case management ──────────────────────────────────────────────────
+    {
+        "name": "cases",
+        "svc": "korenet-cases",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.CASE_MANAGEMENT,
+        "description": "Case management — dispute, exception and investigation lifecycle",
+        "replica_count": 2,
+    },
+    # ── ISO 20022 ────────────────────────────────────────────────────────
+    {
+        "name": "koreiso20022",
+        "svc": "koreiso20022",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.ISO20022,
+        "description": "KoreISO20022 — ISO 20022 message translation and validation gateway",
+        "replica_count": 1,
+    },
+    # ── Activation ───────────────────────────────────────────────────────
+    {
+        "name": "activation",
+        "svc": "korenet-activation",
+        "port": 80,
+        "grpc_port": None,
+        "domain": OrchestratorDomain.ACCOUNTS,
+        "description": "Activation service — account and instrument lifecycle activation",
+        "replica_count": 1,
+    },
+    # ── GSSC ─────────────────────────────────────────────────────────────
+    {
+        "name": "gssc",
+        "svc": "korenet-gssc",
+        "port": 80,
+        "grpc_port": 50051,
+        "domain": OrchestratorDomain.SETTLEMENT,
+        "description": "GSSC — Global Sovereign Settlement Centre coordination hub",
+        "replica_count": 1,
     },
 ]
 

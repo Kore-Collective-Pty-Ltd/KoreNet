@@ -1,5 +1,5 @@
 FROM python:3.11-slim
-LABEL version="7.7.9"
+LABEL version="7.7.10"
 
 WORKDIR /app
 
@@ -9,14 +9,11 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy requirements first for better caching
-COPY api/fastapi/requirements.txt .
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy korenet_infrastructure package (needed by trade_finance_endpoints)
-COPY korenet_infrastructure/ korenet_infrastructure/
-
 # Copy application code
-COPY api/fastapi/ .
+COPY . .
 
 # Expose port
 EXPOSE 8080
