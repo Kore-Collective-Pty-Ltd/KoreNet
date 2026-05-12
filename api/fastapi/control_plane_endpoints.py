@@ -86,6 +86,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
         "domain": OrchestratorDomain.ORCHESTRATION,
         "description": "Primary KoreNet payment orchestrator",
         "replica_count": 2,
+        "path": "/",  # responds on / not /health
     },
     {
         "name": "koreorchestrator",
@@ -281,6 +282,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
         "domain": OrchestratorDomain.LEDGER,
         "description": "Sovereign ledger core — double-entry immutable journal",
         "replica_count": None,
+        "path": "/",  # /health returns 503; / returns 200
     },
     {
         "name": "ledgertruth",
@@ -676,7 +678,8 @@ async def _probe_service(
     """Probe a single sovereign service health endpoint."""
     svc = entry["svc"]
     port = entry["port"]
-    url = f"http://{svc}:{port}/health"
+    path = entry.get("path", "/health")
+    url = f"http://{svc}:{port}{path}"
     try:
         resp = await client.get(url, timeout=_HEALTH_PROBE_TIMEOUT_S)
         reachable = resp.status_code < 500
