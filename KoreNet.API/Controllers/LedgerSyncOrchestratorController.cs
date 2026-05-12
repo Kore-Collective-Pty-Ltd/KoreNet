@@ -5,7 +5,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
 using LedgerSyncModels = global::Common.Fabric.Services;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {

@@ -471,7 +471,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
         [AllowAnonymous]
-        [HttpPost("lick/authenticate")]
         public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
             var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
@@ -501,7 +500,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
         [AllowAnonymous]
-        [HttpPost("uv/visibility")]
         public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
             var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
@@ -530,7 +528,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
         [AllowAnonymous]
-        [HttpPost("gfo/execute")]
         public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
             _logger.LogInformation("[{Service}] GFO Execute", "Parallel10Execution");
@@ -550,7 +547,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
         [AllowAnonymous]
-        [HttpPost("cross-integration/sync")]
         public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
         {
             var targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" };
@@ -569,7 +565,6 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
         [AllowAnonymous]
-        [HttpPost("orchestrator/execute")]
         public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
         {
             var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });

@@ -15,7 +15,6 @@ using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using SettlementRequest = KoreNet.API.Services.SettlementRequest;
 using IRealTimeSettlementService = KoreNet.API.Services.IRealTimeSettlementService;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {

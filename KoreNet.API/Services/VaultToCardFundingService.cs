@@ -1,4 +1,6 @@
-﻿using System;
+﻿extern alias FabricDataRef;
+
+using System;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -11,6 +13,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.Services;
 using KoreNet.API.Handlers;
 using KoreNet.API.Models;
+using FabricDataClient = FabricDataRef::Fabric.Data.Protos.FabricData.FabricDataClient;
 
 namespace KoreNet.API.Services
 {
@@ -27,7 +30,7 @@ namespace KoreNet.API.Services
         private readonly IConfiguration _configuration;
         private readonly ILogger<VaultToCardFundingService> _logger;
         private readonly IKoreIdService _koreIdService;
-        private readonly Fabric.Data.Protos.FabricData.FabricDataClient _fabricClient;
+        private readonly FabricDataClient _fabricClient;
         private readonly INotificationOrchestrationService _notificationService;
         private readonly IMonitoringIntegrationService _monitoringService;
         private readonly ServiceBusClient _serviceBusClient;
@@ -38,7 +41,7 @@ namespace KoreNet.API.Services
             IConfiguration configuration,
             ILogger<VaultToCardFundingService> logger,
             IKoreIdService koreIdService,
-            Fabric.Data.Protos.FabricData.FabricDataClient fabricClient,
+            FabricDataClient fabricClient,
             INotificationOrchestrationService notificationService,
             IMonitoringIntegrationService monitoringService,
             ServiceBusClient serviceBusClient)

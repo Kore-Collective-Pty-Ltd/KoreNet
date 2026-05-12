@@ -202,7 +202,7 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpPost("api/sentinel/mode")]
         [HttpPost("api/v1/sentinel/mode")]
-        public IActionResult SetMode([FromBody] SentinelModeRequest request)
+        public async Task<IActionResult> SetMode([FromBody] SentinelModeRequest request)
         {
             _logger.LogInformation(
                 "SENTINEL_MODE: Mode change requested to {Mode} by {RequestedBy}: {Reason}",

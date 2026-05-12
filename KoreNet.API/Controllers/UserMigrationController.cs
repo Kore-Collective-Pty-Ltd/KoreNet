@@ -479,7 +479,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("metrics")]
+        [HttpGet("ops-metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
         {
