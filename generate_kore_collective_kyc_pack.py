@@ -142,7 +142,7 @@ BANKS = {
         "ncd_holdings": [
             {
                 "ncd_id": "SBSA-NCD-5BUSD-5Y-20251220-B8F5D64B",
-                "isin": "ZASBSA202512209C5E8",
+                "isin": "ZA2025122094",
                 "principal": Decimal("5000000000"),
                 "currency": "USD",
                 "maturity": "2030-12-19",

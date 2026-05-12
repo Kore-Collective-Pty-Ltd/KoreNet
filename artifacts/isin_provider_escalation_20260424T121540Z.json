@@ -1904,7 +1904,7 @@
     "body": "Please investigate searchability for instrument USB902DE0A08.\nInstrument type: NCD\nIssuer: Bank of America, N.A.\nHolder: Bank of America Corporation (Balance Sheet)\nDeposit reference: CLEARSTREAM-BOFA-5275D732\nBloomberg: MISSING\nEuroclear: MISSING\nClearstream: CLEARSTREAM-BOFA-5275D732\nOIN: MISSING\nSCBOPS is copied on our side. Add the requestor to cc before sending."
   },
   {
-    "isin": "ZASBSA202512209C5E8",
+    "isin": "ZA2025122094",
     "instrument_type": "NCD",
     "issuer": "Standard Bank of South Africa Limited",
     "holder": "Kore Collective Pty Ltd",
@@ -1915,9 +1915,9 @@
     "oin": "",
     "escalation_required": "YES",
     "missing_identifiers": "bloomberg|euroclear|oin",
-    "subject": "Searchability escalation: ZASBSA202512209C5E8 NCD Standard Bank of South Africa Limited",
+    "subject": "Searchability escalation: ZA2025122094 NCD Standard Bank of South Africa Limited",
     "cc": "SCBOPS|REQUESTOR",
-    "body": "Please investigate searchability for instrument ZASBSA202512209C5E8.\nInstrument type: NCD\nIssuer: Standard Bank of South Africa Limited\nHolder: Kore Collective Pty Ltd\nDeposit reference: CLR-5B-USD-SBSA-3D0E600B\nBloomberg: MISSING\nEuroclear: MISSING\nClearstream: CLR-5B-USD-SBSA-3D0E600B\nOIN: MISSING\nSCBOPS is copied on our side. Add the requestor to cc before sending."
+    "body": "Please investigate searchability for instrument ZA2025122094.\nInstrument type: NCD\nIssuer: Standard Bank of South Africa Limited\nHolder: Kore Collective Pty Ltd\nDeposit reference: CLR-5B-USD-SBSA-3D0E600B\nBloomberg: MISSING\nEuroclear: MISSING\nClearstream: CLR-5B-USD-SBSA-3D0E600B\nOIN: MISSING\nSCBOPS is copied on our side. Add the requestor to cc before sending."
   },
   {
     "isin": "GB19D1218573",
@@ -1952,7 +1952,7 @@
     "body": "Please investigate searchability for instrument GB80D1218898.\nInstrument type: NCD\nIssuer: Barclays Bank Plc\nHolder: Zayeed\nDeposit reference: CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251218-80D897D1\nBloomberg: MISSING\nEuroclear: MISSING\nClearstream: CLEARSTREAM-BARC-NCD-10BGBP-5Y-20251218-80D897D1\nOIN: MISSING\nSCBOPS is copied on our side. Add the requestor to cc before sending."
   },
   {
-    "isin": "GBNCD1217009913",
+    "isin": "GB1217009913",
     "instrument_type": "NCD",
     "issuer": "HSBC UK Bank plc",
     "holder": "Merle Valcarcel Thomas",
@@ -1963,9 +1963,9 @@
     "oin": "",
     "escalation_required": "YES",
     "missing_identifiers": "bloomberg|euroclear|oin",
-    "subject": "Searchability escalation: GBNCD1217009913 NCD HSBC UK Bank plc",
+    "subject": "Searchability escalation: GB1217009913 NCD HSBC UK Bank plc",
     "cc": "SCBOPS|REQUESTOR",
-    "body": "Please investigate searchability for instrument GBNCD1217009913.\nInstrument type: NCD\nIssuer: HSBC UK Bank plc\nHolder: Merle Valcarcel Thomas\nDeposit reference: CLR-500M-EUR-HSBC-UK-MANILA\nBloomberg: MISSING\nEuroclear: MISSING\nClearstream: CLR-500M-EUR-HSBC-UK-MANILA\nOIN: MISSING\nSCBOPS is copied on our side. Add the requestor to cc before sending."
+    "body": "Please investigate searchability for instrument GB1217009913.\nInstrument type: NCD\nIssuer: HSBC UK Bank plc\nHolder: Merle Valcarcel Thomas\nDeposit reference: CLR-500M-EUR-HSBC-UK-MANILA\nBloomberg: MISSING\nEuroclear: MISSING\nClearstream: CLR-500M-EUR-HSBC-UK-MANILA\nOIN: MISSING\nSCBOPS is copied on our side. Add the requestor to cc before sending."
   },
   {
     "isin": "ZANCDABS2513",

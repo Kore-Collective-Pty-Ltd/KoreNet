@@ -266,7 +266,11 @@ public sealed class InstrumentSearchabilityService : IInstrumentSearchabilitySer
             "gaps" => string.IsNullOrWhiteSpace(record.SearchableIdentifiers.Bloomberg)
                 || string.IsNullOrWhiteSpace(record.SearchableIdentifiers.Euroclear)
                 || string.IsNullOrWhiteSpace(record.SearchableIdentifiers.Clearstream)
-                || string.IsNullOrWhiteSpace(GetCusip(record, registry)),
+                || string.IsNullOrWhiteSpace(GetCusip(record, registry))
+                || string.IsNullOrWhiteSpace(GetCins(record, registry))
+                || (string.IsNullOrWhiteSpace(GetBinanceRef(record, registry)) && !HasExchangeFlag(record, registry, "BINANCE"))
+                || (string.IsNullOrWhiteSpace(GetOkxRef(record, registry)) && !HasExchangeFlag(record, registry, "OKX"))
+                || GetExchangeFlags(record, registry).Count == 0,
             _ => true,
         };
     }
@@ -284,6 +288,14 @@ public sealed class InstrumentSearchabilityService : IInstrumentSearchabilitySer
         var cusip = GetCusip(record, registry);
         var cins = GetCins(record, registry);
         var (isinImmutable, isinMutabilityNote) = GetIsinImmutability(record, registry);
+
+        // ISO 6166 format validation
+        var isinFormatValid = !string.IsNullOrWhiteSpace(record.Isin) && record.Isin.Length == 12;
+        string? isinFormatError = isinFormatValid ? null : $"ISIN '{record.Isin}' is {record.Isin?.Length ?? 0} chars; ISO 6166 requires exactly 12.";
+        var cusipFormatValid = string.IsNullOrWhiteSpace(cusip) || cusip.Length == 9;
+        string? cusipFormatError = cusipFormatValid ? null : $"CUSIP '{cusip}' is {cusip.Length} chars; standard requires exactly 9.";
+        var cinsFormatValid = string.IsNullOrWhiteSpace(cins) || cins.Length == 9;
+        string? cinsFormatError = cinsFormatValid ? null : $"CINS '{cins}' is {cins.Length} chars; standard requires exactly 9.";
 
         var isinStatus = BuildProofStatus(
             provider: "isin",
@@ -357,8 +369,14 @@ public sealed class InstrumentSearchabilityService : IInstrumentSearchabilitySer
             Isin = record.Isin,
             IsinImmutable = isinImmutable,
             IsinMutabilityNote = isinMutabilityNote,
+            IsinFormatValid = isinFormatValid,
+            IsinFormatError = isinFormatError,
             Cusip = cusip,
+            CusipFormatValid = cusipFormatValid,
+            CusipFormatError = cusipFormatError,
             Cins = cins,
+            CinsFormatValid = cinsFormatValid,
+            CinsFormatError = cinsFormatError,
             InstrumentType = record.InstrumentType,
             Issuer = record.Issuer,
             Holder = record.Holder,
