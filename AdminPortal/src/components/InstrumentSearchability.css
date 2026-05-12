@@ -63,7 +63,7 @@
 
 .instrument-searchability__metrics {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 1rem;
 }
 
@@ -247,7 +247,7 @@
 
 .instrument-searchability__provider-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 0.9rem;
 }
 
@@ -298,11 +298,6 @@
 }
 
 @media (max-width: 1100px) {
-  .instrument-searchability__metrics,
-  .instrument-searchability__provider-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .instrument-searchability__hero,
   .instrument-searchability__statusbar {
     flex-direction: column;
@@ -310,12 +305,11 @@
 }
 
 @media (max-width: 720px) {
-  .instrument-searchability__metrics,
-  .instrument-searchability__provider-grid {
-    grid-template-columns: 1fr;
+  .instrument-searchability__card-header {
+    flex-direction: column;
   }
 
-  .instrument-searchability__card-header {
+  .instrument-searchability__detail-row {
     flex-direction: column;
   }
 

@@ -8,31 +8,65 @@
 
 $BASE_URL = "https://api.korenet.cloud"
 
+function Resolve-JwtSigningSecret([string]$kubectlPath = "kubectl") {
+    foreach ($secretRef in @(
+        @{ Name = 'korenet-secrets'; Namespace = 'default'; Key = 'jwt-secret-key' },
+        @{ Name = 'korenet-secrets'; Namespace = 'korenet'; Key = 'jwt-secret-key' },
+        @{ Name = 'jwt-secret-key'; Namespace = 'korenet'; Key = 'JWT__SecretKey' }
+    )) {
+        try {
+            $encoded = (& $kubectlPath get secret $secretRef.Name -n $secretRef.Namespace -o "jsonpath={.data.$($secretRef.Key)}" 2>&1) | Out-String
+            $encoded = $encoded.Trim()
+            if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($encoded)) {
+                return [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($encoded))
+            }
+        } catch {
+        }
+    }
+
+    foreach ($name in @('KORENET_JWT_SECRET', 'JWT__SecretKey', 'JWT_SECRET_KEY', 'JWT_SECRET')) {
+        $value = [Environment]::GetEnvironmentVariable($name)
+        if (-not [string]::IsNullOrWhiteSpace($value)) {
+            return $value
+        }
+    }
+
+    return $null
+}
+
+function New-KoreNetJwt([string]$secret) {
+    $jwtKeyBytes = [System.Text.Encoding]::UTF8.GetBytes($secret)
+    $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+    $exp = $now + 7200
+
+    $jwtHeaderJson = '{"alg":"HS256","typ":"JWT"}'
+    $jwtHeaderB64  = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($jwtHeaderJson)).TrimEnd('=').Replace('+','-').Replace('/','_')
+    $jwtPayloadJson = "{`"iss`":`"korenet.cloud`",`"aud`":`"api.korenet.cloud`",`"iat`":$now,`"nbf`":$now,`"exp`":$exp,`"sub`":`"bryan@korenet.cloud`",`"email`":`"bryan@korenet.cloud`",`"name`":`"Bryan Maiden`",`"preferred_username`":`"bryan@korenet.cloud`",`"purpose`":`"session`",`"auth_time`":`"$now`",`"mfa_verified`":`"true`",`"role`":`"superadmin`",`"roles`":`"superadmin,transfers.read,transfers.write,vault.read,vault.write,accounts.read,accounts.write,monitoring.read,orchestration.read,blockchain:production`",`"permissions`":`"transfer:execute,vault:read,vault:update,admin:all`"}"
+    $jwtPayloadB64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($jwtPayloadJson)).TrimEnd('=').Replace('+','-').Replace('/','_')
+
+    $jwtSigInput = "$jwtHeaderB64.$jwtPayloadB64"
+    $hmacJwt = New-Object System.Security.Cryptography.HMACSHA256
+    $hmacJwt.Key = $jwtKeyBytes
+    $jwtSig = [Convert]::ToBase64String($hmacJwt.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($jwtSigInput))).TrimEnd('=').Replace('+','-').Replace('/','_')
+    return "$jwtSigInput.$jwtSig"
+}
+
 # =========================================================
 # STEP 0 : GENERATE CREDENTIALS
 # =========================================================
 Write-Host "=== STEP 0: GENERATING CREDENTIALS ==="
 
 # --- JWT ----------------------------------------------------
-$JWT_SECRET     = "KoreNet-JWT-Secret-Key-2025-Production"
-$jwtKeyBytes    = [System.Text.Encoding]::UTF8.GetBytes($JWT_SECRET)
+$JWT_SECRET = Resolve-JwtSigningSecret 'C:\Users\BryanMaiden\.kube\kubectl.exe'
+if ([string]::IsNullOrWhiteSpace($JWT_SECRET)) {
+    $JWT_SECRET = "KoreNet-JWT-Secret-Key-2025-Production"
+    Write-Host "  [JWT] Signing secret not available from cluster/env, using local fallback"
+} else {
+    Write-Host "  [JWT] Signing secret loaded from cluster/env"
+}
 
-$now  = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-$exp  = $now + 7200
-
-$jwtHeaderJson  = '{"alg":"HS256","typ":"JWT"}'
-$jwtHeaderB64   = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($jwtHeaderJson)).TrimEnd('=').Replace('+','-').Replace('/','_')
-
-$jwtPayloadJson = "{`"iss`":`"korenet.cloud`",`"aud`":`"api.korenet.cloud`",`"iat`":$now,`"nbf`":$now,`"exp`":$exp,`"sub`":`"bryan@korenet.cloud`",`"name`":`"Bryan Maiden`",`"email`":`"bryan@korenet.cloud`",`"role`":`"superadmin`",`"roles`":[`"superadmin`",`"transfers.write`",`"transfers.read`"],`"permissions`":[`"transfer:execute`",`"vault:read`",`"vault:update`",`"admin:all`"]}"
-$jwtPayloadB64  = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($jwtPayloadJson)).TrimEnd('=').Replace('+','-').Replace('/','_')
-
-$jwtSigInput    = "$jwtHeaderB64.$jwtPayloadB64"
-$hmacJwt        = New-Object System.Security.Cryptography.HMACSHA256
-$hmacJwt.Key    = $jwtKeyBytes
-$jwtSig         = [Convert]::ToBase64String($hmacJwt.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($jwtSigInput))).TrimEnd('=').Replace('+','-').Replace('/','_')
-$JWT            = "$jwtSigInput.$jwtSig"
-
-Write-Host "  [JWT] Generated, length=$($JWT.Length), exp=$exp"
+$JWT = New-KoreNetJwt $JWT_SECRET
+Write-Host "  [JWT] Generated fresh session token, length=$($JWT.Length)"
 
 # --- LICK ---------------------------------------------------
 $LICK_B64_ENV   = "Tm90TXlDaXJjdSRfTm90TXlNb25rZXkk"   # from LICK__HmacKey pod env

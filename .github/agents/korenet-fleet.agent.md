@@ -20,9 +20,10 @@ tools:
   - mcp: eventbus-mcp
     tool: eventbus.publish
   - mcp: graph-mcp
-    tool: msgraph.postTeamsMessage
   - mcp: runbook-mcp
     tool: runbooks.execute
+  - mcp: azure-mcp
+  - mcp: postgres
 ---
 
 ## Role
