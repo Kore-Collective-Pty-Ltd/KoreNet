@@ -25,12 +25,12 @@ function Test-Endpoint {
             Write-Host "  [PASS] $Label ($($resp.StatusCode))" -ForegroundColor Green
             $script:passed++
         } else {
-            Write-Host "  [FAIL] $Label — HTTP $($resp.StatusCode)" -ForegroundColor Red
+            Write-Host "  [FAIL] $Label - HTTP $($resp.StatusCode)" -ForegroundColor Red
             $script:failed++
             $script:errors += "$Label HTTP $($resp.StatusCode)"
         }
     } catch {
-        Write-Host "  [FAIL] $Label — $($_.Exception.Message)" -ForegroundColor Red
+        Write-Host "  [FAIL] $Label - $($_.Exception.Message)" -ForegroundColor Red
         $script:failed++
         $script:errors += "$Label $($_.Exception.Message)"
     }
