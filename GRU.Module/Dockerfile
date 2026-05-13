@@ -14,10 +14,11 @@ COPY ["FleetToolsClient/FleetToolsClient.csproj", "FleetToolsClient/"]
 RUN dotnet restore "GRU.Module/GRU.Module.csproj"
 COPY . .
 WORKDIR "/src/GRU.Module"
-RUN dotnet build "GRU.Module.csproj" -c $BUILD_CONFIGURATION -o /app/build
+RUN dotnet build "GRU.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "GRU.Module.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+ARG BUILD_CONFIGURATION=Release
+RUN dotnet publish "GRU.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app

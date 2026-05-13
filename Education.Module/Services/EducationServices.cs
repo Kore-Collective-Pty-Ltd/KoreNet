@@ -50,7 +50,7 @@ public sealed class EducationCredentialService : IEducationCredentialService
         };
         _credentials[credential.CredentialId] = issued;
 
-        _logger.LogInformation("{\"event\":\"education.credential.issued\",\"credentialId\":\"{CredentialId}\",\"studentId\":\"{StudentId}\",\"type\":\"{Type}\",\"level\":\"{Level}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("education.credential.issued credentialId={CredentialId} studentId={StudentId} type={Type} level={Level} timestamp={Timestamp}",
             credential.CredentialId, credential.StudentId, credential.CredentialType, credential.QualificationLevel, DateTimeOffset.UtcNow);
 
         return Task.FromResult(issued);
@@ -96,7 +96,7 @@ public sealed class LearningRecordService : ILearningRecordService
     {
         var stamped = record with { EnrolledAt = DateTimeOffset.UtcNow, EnrolmentStatus = "ACTIVE" };
         _records[record.RecordId] = stamped;
-        _logger.LogInformation("{\"event\":\"education.learner.enrolled\",\"recordId\":\"{RecordId}\",\"studentId\":\"{StudentId}\",\"institution\":\"{Institution}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("education.learner.enrolled recordId={RecordId} studentId={StudentId} institution={Institution} timestamp={Timestamp}",
             record.RecordId, record.StudentId, record.InstitutionId, DateTimeOffset.UtcNow);
         return Task.FromResult(stamped);
     }
