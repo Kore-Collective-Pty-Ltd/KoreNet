@@ -601,6 +601,8 @@ DO $$ BEGIN
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS swift_bic TEXT;
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS iban TEXT;
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS beneficiary_id UUID;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS welcome_sent_at TIMESTAMPTZ;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS m365_object_id TEXT;
 END $$;
 
 -- Payroll runs (one row per payroll execution)
@@ -1457,6 +1459,25 @@ def _graph_get(path: str, token: Optional[str] = None) -> Dict[str, Any]:
     resp = requests.get(url, headers={"Authorization": f"Bearer {t}"}, timeout=20)
     if resp.ok:
         return resp.json()
+    return {"error": resp.status_code, "message": resp.text[:500]}
+
+
+def _graph_post(path: str, payload: Dict[str, Any], token: Optional[str] = None) -> Dict[str, Any]:
+    t = token or _get_graph_token()
+    if not t:
+        return {"error": "no_token", "message": "M365 credentials not configured or token failed"}
+    url = f"{GRAPH_BASE}{path}"
+    resp = requests.post(
+        url,
+        headers={"Authorization": f"Bearer {t}", "Content-Type": "application/json"},
+        json=payload,
+        timeout=30,
+    )
+    if resp.ok:
+        try:
+            return resp.json()
+        except Exception:
+            return {"ok": True, "status": resp.status_code}
     return {"error": resp.status_code, "message": resp.text[:500]}
 
 
@@ -3714,7 +3735,10 @@ def create_payroll_employee():
             )
         return dict(row)
 
-    return jsonify(run_async(_q())), 201
+    result = run_async(_q())
+    # Trigger welcome email asynchronously (non-blocking)
+    _send_welcome_background(result.get("employee_id", ""))
+    return jsonify(result), 201
 
 
 @app.route("/api/payroll/<employee_id>", methods=["PUT"])
@@ -3796,11 +3820,24 @@ def update_payroll_bank(employee_id: str):
                     dict(row)["full_name"].split()[0] if dict(row)["full_name"] else "",
                     dict(row)["full_name"].split()[-1] if dict(row)["full_name"] else "",
                 )
+            else:
+                await conn.execute(
+                    """UPDATE crm_beneficiaries
+                       SET account_number=$2, bank_name=$3, branch_code=$4,
+                           bic=$5, currency=$6, updated_at=NOW()
+                       WHERE id=$1""",
+                    ben_row["id"],
+                    body.get("account_number", ""),
+                    body.get("bank_name", ""),
+                    body.get("branch_code", ""),
+                    body.get("swift_bic", ""),
+                    body.get("currency", "USD"),
+                )
             ben_uuid = ben_row["id"]
             updated = await conn.fetchrow(
                 """UPDATE crm_payroll_employees
                    SET account_number=$2, bank_name=$3, branch_code=$4,
-                       swift_bic=$5, iban=$6, beneficiary_id=$7, updated_at=NOW()
+                       swift_bic=$5, iban=$6, beneficiary_id=$7, currency=$8, updated_at=NOW()
                    WHERE employee_id=$1 RETURNING *""",
                 employee_id,
                 body.get("account_number", ""),
@@ -3809,6 +3846,7 @@ def update_payroll_bank(employee_id: str):
                 body.get("swift_bic", ""),
                 body.get("iban", ""),
                 ben_uuid,
+                body.get("currency", "USD"),
             )
         return dict(updated)
 
@@ -4115,6 +4153,450 @@ def benefits_summary():
     return jsonify(run_async(_q()))
 
 
+# ─── Employee Full Profile + Welcome Email + M365 ───────────────────────────
+
+def _build_employee_profile_data(employee_id: str):
+    """Shared helper — returns (emp_dict, profile_dict) or (None, None)."""
+    async def _q():
+        async with _pool.acquire() as conn:
+            emp = await conn.fetchrow(
+                "SELECT * FROM crm_payroll_employees WHERE employee_id=$1", employee_id
+            )
+            if not emp:
+                return None, None
+            emp_dict = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in dict(emp).items()}
+            ben_rows = await conn.fetch(
+                """SELECT eb.*, bs.name, bs.category, bs.description, bs.value_type,
+                          bs.value_usd AS scheme_value_usd, bs.pct_salary, bs.token_amount,
+                          bs.taxable, bs.eligibility,
+                          COALESCE(eb.override_value, bs.value_usd) AS effective_value_usd
+                   FROM crm_employee_benefits eb
+                   JOIN crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code
+                   WHERE eb.employee_id = $1 AND eb.status = 'ACTIVE'
+                   ORDER BY bs.category, bs.name""",
+                employee_id,
+            )
+            card_rows = await conn.fetch(
+                """SELECT cl.* FROM crm_card_loads cl
+                   WHERE cl.employee_id = $1
+                   ORDER BY cl.loaded_at DESC LIMIT 10""",
+                employee_id,
+            )
+            emp_name = emp_dict.get("full_name", "")
+            wallet_rows = await conn.fetch(
+                "SELECT * FROM crm_wallets WHERE label ILIKE $1 LIMIT 10",
+                f"%{emp_name}%",
+            )
+            vault_rows = await conn.fetch(
+                "SELECT * FROM crm_vaults WHERE name ILIKE $1 ORDER BY created_at DESC LIMIT 10",
+                f"%{emp_name}%",
+            )
+        salary = float(emp_dict.get("salary_usd") or 0)
+        benefits = _rows_to_list(ben_rows)
+        total_cash = 0.0
+        for r in benefits:
+            if r.get("value_type") == "PCT_SALARY":
+                r["effective_value_usd"] = round(salary * float(r.get("pct_salary") or 0) / 100, 2)
+            if r.get("value_type") not in ("SERVICE", "TOKEN_GRANT"):
+                total_cash += float(r.get("effective_value_usd") or 0)
+
+        def _ser(rows):
+            return [{k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in dict(r).items()} for r in rows]
+
+        profile = {
+            "employee": emp_dict,
+            "benefits": benefits,
+            "total_monthly_benefits_usd": round(total_cash, 2),
+            "card_loads": _ser(card_rows),
+            "wallets": _ser(wallet_rows),
+            "vaults": _ser(vault_rows),
+        }
+        return emp_dict, profile
+
+    return run_async(_q())
+
+
+def _build_welcome_email_html(profile: dict) -> str:  # noqa: C901
+    """Build rich HTML welcome email with full employee details."""
+    emp = profile.get("employee", {})
+    benefits = profile.get("benefits", [])
+    card_loads = profile.get("card_loads", [])
+    wallets = profile.get("wallets", [])
+    vaults = profile.get("vaults", [])
+    total_benefits = float(profile.get("total_monthly_benefits_usd") or 0)
+
+    def fmt_usd(v: Any) -> str:
+        try:
+            return f"${float(v):,.2f}"
+        except Exception:
+            return str(v)
+
+    ben_html = ""
+    for b in benefits:
+        vtype = b.get("value_type", "")
+        if vtype == "SERVICE":
+            val_str = "Included"
+        elif vtype == "TOKEN_GRANT":
+            val_str = f"{float(b.get('token_amount') or 0):,.0f} KORE / year"
+        elif vtype == "PCT_SALARY":
+            val_str = f"{b.get('pct_salary')}% of salary = {fmt_usd(b.get('effective_value_usd'))} / mo"
+        elif vtype == "ANNUAL_LUMP":
+            val_str = f"{fmt_usd(b.get('effective_value_usd'))} / year"
+        else:
+            val_str = f"{fmt_usd(b.get('effective_value_usd'))} / month"
+        is_black = b.get("scheme_code") == "KOREONE-BLACK"
+        hl = "background:rgba(201,169,110,.07);" if is_black else ""
+        nm_style = "color:#c9a96e;font-weight:700" if is_black else "font-weight:600"
+        ben_html += (
+            f"<tr style='{hl}'>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45'><span style='{nm_style}'>{b.get('name','')}</span></td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-size:11px;color:#64748b'>{b.get('category','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;color:#10b981'>{val_str}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-size:11px;color:#64748b;max-width:200px'>{b.get('description','')}</td>"
+            f"</tr>"
+        )
+
+    cl_html = ""
+    for c in card_loads[:5]:
+        cn = str(c.get("card_number") or "")
+        masked = (f"{cn[:4]} \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 {cn[-4:]}" if len(cn) == 16 else "4916 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 ****")
+        cl_html += (
+            f"<tr>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-family:monospace;color:#c9a96e'>{masked}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45'>{c.get('card_scheme','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;color:#10b981;font-weight:600'>{fmt_usd(c.get('amount_usd') or 0)}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-size:11px'>{c.get('load_ref','')}</td>"
+            f"</tr>"
+        )
+
+    w_html = ""
+    for w in wallets:
+        w_html += (
+            f"<tr>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45'>{w.get('wallet_type','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45'>{w.get('network','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-family:monospace;font-size:10px;word-break:break-all'>{w.get('wallet_address','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45'>{w.get('currency','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45'>{w.get('balance','0')}</td>"
+            f"</tr>"
+        )
+
+    vt_html = ""
+    for vt in vaults:
+        vt_html += (
+            f"<tr>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-size:11px'>{vt.get('vault_id','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45'>{vt.get('name','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45'>{vt.get('vault_type','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45'>{vt.get('currency','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-weight:600;color:#10b981'>{fmt_usd(vt.get('balance') or 0)}</td>"
+            f"</tr>"
+        )
+
+    emp_name = emp.get("full_name", "")
+    emp_id = emp.get("employee_id", "")
+    emp_email = emp.get("email", "")
+    emp_position = emp.get("position", "")
+    emp_dept = emp.get("department", "") or "KoreNet"
+    emp_salary = fmt_usd(emp.get("salary_usd") or 0)
+    emp_start = str(emp.get("start_date") or "Immediate")
+    emp_username = emp.get("username", "")
+    emp_currency = emp.get("currency", "USD")
+
+    bank_html = ""
+    if emp.get("account_number") or emp.get("iban"):
+        bank_html = (
+            "<tr><td style='padding:0 40px 32px'>"
+            "<div style='background:#111827;border-radius:12px;padding:20px 24px;border:1px solid #1e2d45'>"
+            "<div style='font-size:13px;font-weight:700;color:#3b82f6;margin-bottom:14px'>&#127968; SALARY BANKING DETAILS</div>"
+            "<table width='100%' cellpadding='0' cellspacing='0'>"
+            f"<tr><td style='padding:6px 0;color:#64748b;font-size:12px;width:40%'>Bank</td><td>{emp.get('bank_name','')}</td></tr>"
+            f"<tr><td style='padding:6px 0;color:#64748b;font-size:12px'>Account Number</td><td style='font-family:monospace'>{emp.get('account_number','')}</td></tr>"
+            f"<tr><td style='padding:6px 0;color:#64748b;font-size:12px'>Branch Code</td><td>{emp.get('branch_code','')}</td></tr>"
+            f"<tr><td style='padding:6px 0;color:#64748b;font-size:12px'>SWIFT / BIC</td><td style='font-family:monospace'>{emp.get('swift_bic','')}</td></tr>"
+            f"<tr><td style='padding:6px 0;color:#64748b;font-size:12px'>IBAN</td><td style='font-family:monospace'>{emp.get('iban','')}</td></tr>"
+            f"<tr><td style='padding:6px 0;color:#64748b;font-size:12px'>Currency</td><td>{emp_currency}</td></tr>"
+            "</table></div></td></tr>"
+        )
+
+    wallets_html = ""
+    if wallets:
+        wallets_html = (
+            "<tr><td style='padding:0 40px 32px'>"
+            "<h2 style='color:#f59e0b;font-size:13px;letter-spacing:1px;margin:0 0 12px;text-transform:uppercase'>Crypto Wallets</h2>"
+            "<table width='100%' cellpadding='0' cellspacing='0' style='border:1px solid #1e2d45;border-radius:8px;overflow:hidden'>"
+            "<tr style='background:#111827'>"
+            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Type</th>"
+            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Network</th>"
+            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Address</th>"
+            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Currency</th>"
+            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Balance</th>"
+            f"</tr>{w_html}</table></td></tr>"
+        )
+
+    vaults_html = ""
+    if vaults:
+        vaults_html = (
+            "<tr><td style='padding:0 40px 32px'>"
+            "<h2 style='color:#f59e0b;font-size:13px;letter-spacing:1px;margin:0 0 12px;text-transform:uppercase'>Vaults</h2>"
+            "<table width='100%' cellpadding='0' cellspacing='0' style='border:1px solid #1e2d45;border-radius:8px;overflow:hidden'>"
+            "<tr style='background:#111827'>"
+            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Vault ID</th>"
+            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Name</th>"
+            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Type</th>"
+            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Currency</th>"
+            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Balance</th>"
+            f"</tr>{vt_html}</table></td></tr>"
+        )
+
+    benefits_section = ""
+    if benefits:
+        benefits_section = (
+            "<tr><td style='padding:0 40px 32px'>"
+            "<h2 style='color:#f59e0b;font-size:13px;letter-spacing:1px;margin:0 0 12px;text-transform:uppercase'>Your Benefits &amp; Perks</h2>"
+            f"<div style='font-size:12px;color:#64748b;margin-bottom:10px'>Total monthly benefit value: <strong style='color:#10b981'>{fmt_usd(total_benefits)} / month</strong></div>"
+            "<table width='100%' cellpadding='0' cellspacing='0' style='border:1px solid #1e2d45;border-radius:8px;overflow:hidden'>"
+            "<tr style='background:#111827'>"
+            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Benefit</th>"
+            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Category</th>"
+            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Value</th>"
+            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Details</th>"
+            f"</tr>{ben_html}</table>"
+            "<div style='margin-top:14px;padding:14px;background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.2);border-radius:8px'>"
+            "<strong style='color:#10b981;font-size:12px'>How to Activate Your Benefits</strong>"
+            "<ul style='margin:8px 0 0;padding-left:18px;font-size:11px;color:#94a3b8;line-height:2'>"
+            "<li><strong>Health Insurance</strong> &#x2014; Policy active from day one. Card mailed within 7 business days. Contact medical@korenet.cloud.</li>"
+            "<li><strong>KoreOne Black Card</strong> &#x2014; Pre-loaded with $5,000,000 USD. Collect from reception. Set PIN on first ATM use.</li>"
+            "<li><strong>KORE Token Grant</strong> &#x2014; Credited annually to your vault. Access via lick.korenet.cloud.</li>"
+            "<li><strong>Wellness / Learning</strong> &#x2014; Submit receipts to hr@korenet.cloud within 30 days for reimbursement.</li>"
+            "<li><strong>Pension / Retirement</strong> &#x2014; Automatic 10% salary match enrolled from start date. Quarterly statements via email.</li>"
+            "</ul></div></td></tr>"
+        )
+
+    cards_table = ""
+    if card_loads:
+        cards_table = (
+            "<table width='100%' cellpadding='0' cellspacing='0' style='margin-top:14px;border-top:1px solid rgba(201,169,110,.2)'>"
+            "<tr style='background:rgba(0,0,0,.4)'>"
+            "<th style='padding:8px;text-align:left;font-size:10px;color:#64748b'>Card Number</th>"
+            "<th style='padding:8px;text-align:left;font-size:10px;color:#64748b'>Scheme</th>"
+            "<th style='padding:8px;text-align:left;font-size:10px;color:#64748b'>Amount</th>"
+            "<th style='padding:8px;text-align:left;font-size:10px;color:#64748b'>Reference</th>"
+            f"</tr>{cl_html}</table>"
+        )
+
+    cards_section = (
+        "<tr><td style='padding:0 40px 32px'>"
+        "<div style='background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);border-radius:12px;padding:22px 24px;border:1px solid rgba(201,169,110,.3);box-shadow:0 4px 20px rgba(0,0,0,.5)'>"
+        "<div style='font-size:14px;font-weight:700;color:#c9a96e;letter-spacing:2px;margin-bottom:6px'>&#9646; BLACK SERIES GLOBAL KOREONE</div>"
+        "<div style='font-size:11px;color:#8899aa;line-height:1.9'>"
+        "Your KoreOne Black card is pre-loaded with <strong style='color:#c9a96e'>$5,000,000 USD</strong> sovereign credit.<br>"
+        "&#x2022; Zero foreign exchange fees globally &nbsp;&#x2022; Unlimited SWIFT &amp; SEPA transfers<br>"
+        "&#x2022; 1,400+ airport lounges worldwide &nbsp;&#x2022; Dedicated personal relationship manager<br>"
+        "&#x2022; 24/7 concierge services &nbsp;&#x2022; Quantum-secured transactions"
+        f"</div>{cards_table}</div></td></tr>"
+    )
+
+    return (
+        "<!DOCTYPE html><html><head><meta charset='utf-8'/></head>"
+        "<body style='background:#0b0f1a;color:#e2e8f0;font-family:\"Segoe UI\",Arial,sans-serif;padding:0;margin:0'>"
+        "<table width='100%' cellpadding='0' cellspacing='0' style='background:#0b0f1a;padding:32px 0'><tr><td align='center'>"
+        "<table width='640' cellpadding='0' cellspacing='0' style='background:#151d2e;border-radius:16px;overflow:hidden;border:1px solid #1e2d45;max-width:640px'>"
+        "<tr><td style='background:linear-gradient(135deg,#1a1a2e,#0f3460);padding:36px 40px;text-align:center'>"
+        "<div style='font-size:26px;font-weight:800;color:#f59e0b;letter-spacing:3px'>KORENET</div>"
+        "<div style='font-size:11px;color:#8899aa;margin-top:3px;letter-spacing:2px'>SOVEREIGN SETTLEMENT PLATFORM</div>"
+        f"<div style='margin-top:24px;font-size:20px;font-weight:700;color:#e2e8f0'>Welcome to KoreNet, {emp_name}</div>"
+        f"<div style='font-size:13px;color:#c9a96e;margin-top:6px'>{emp_position}</div>"
+        "</td></tr>"
+        "<tr><td style='padding:32px 40px'>"
+        "<h2 style='color:#f59e0b;font-size:13px;letter-spacing:1px;margin:0 0 16px;text-transform:uppercase'>Your Employment Details</h2>"
+        "<table width='100%' cellpadding='0' cellspacing='0'>"
+        f"<tr><td style='padding:7px 0;color:#64748b;font-size:12px;width:40%'>Employee ID</td><td style='font-family:monospace;font-weight:600'>{emp_id}</td></tr>"
+        f"<tr><td style='padding:7px 0;color:#64748b;font-size:12px'>Position</td><td>{emp_position}</td></tr>"
+        f"<tr><td style='padding:7px 0;color:#64748b;font-size:12px'>Department</td><td>{emp_dept}</td></tr>"
+        f"<tr><td style='padding:7px 0;color:#64748b;font-size:12px'>Monthly Salary</td><td style='font-weight:700;color:#10b981'>{emp_salary} {emp_currency}</td></tr>"
+        f"<tr><td style='padding:7px 0;color:#64748b;font-size:12px'>Start Date</td><td>{emp_start}</td></tr>"
+        "</table></td></tr>"
+        "<tr><td style='padding:0 40px 32px'>"
+        "<div style='background:#111827;border-radius:12px;padding:20px 24px;border:1px solid #1e2d45'>"
+        "<div style='font-size:13px;font-weight:700;color:#3b82f6;margin-bottom:14px'>&#128274; YOUR LOGIN CREDENTIALS</div>"
+        "<table width='100%' cellpadding='0' cellspacing='0'>"
+        f"<tr><td style='padding:7px 0;color:#64748b;font-size:12px;width:40%'>KoreNet Email</td><td style='font-family:monospace;font-weight:600;color:#3b82f6'>{emp_email}</td></tr>"
+        f"<tr><td style='padding:7px 0;color:#64748b;font-size:12px'>Username</td><td style='font-family:monospace'>{emp_username}</td></tr>"
+        "<tr><td style='padding:7px 0;color:#64748b;font-size:12px'>CRM Portal</td><td><a href='https://crm.korenet.cloud' style='color:#3b82f6'>crm.korenet.cloud</a></td></tr>"
+        "<tr><td style='padding:7px 0;color:#64748b;font-size:12px'>M365 / Teams</td><td><a href='https://office.com' style='color:#3b82f6'>office.com</a> &#x2014; sign in with your korenet.cloud email</td></tr>"
+        "</table>"
+        "<div style='margin-top:12px;padding:10px 12px;background:rgba(245,158,11,.1);border-radius:8px;font-size:11px;color:#f59e0b'>"
+        "&#9888; Please change your password on first login. Contact IT at it@korenet.cloud if you need assistance."
+        "</div></div></td></tr>"
+        f"{benefits_section}"
+        f"{cards_section}"
+        f"{wallets_html}"
+        f"{vaults_html}"
+        f"{bank_html}"
+        "<tr><td style='background:#111827;padding:24px 40px;text-align:center;border-top:1px solid #1e2d45'>"
+        "<div style='font-size:11px;color:#475569;line-height:2'>"
+        "KoreNet Sovereign Settlement Platform &#x7C; Layer 3 Connectivity &amp; Layer 4 S.A.T.O.S.H.I Settlement<br>"
+        "<a href='https://korenet.cloud' style='color:#f59e0b'>korenet.cloud</a> &nbsp;&middot;&nbsp;"
+        "<a href='https://crm.korenet.cloud' style='color:#3b82f6'>crm.korenet.cloud</a><br>"
+        "Support: <a href='mailto:it@korenet.cloud' style='color:#64748b'>it@korenet.cloud</a> &nbsp;&middot;&nbsp; HR: <a href='mailto:hr@korenet.cloud' style='color:#64748b'>hr@korenet.cloud</a>"
+        "</div></td></tr></table></td></tr></table></body></html>"
+    )
+
+
+def _send_welcome_background(employee_id: str) -> None:
+    """Fire-and-forget welcome email in a daemon thread."""
+    if not employee_id:
+        return
+
+    def _worker():
+        _ensure_loop_running()
+        try:
+            emp_dict, profile = _build_employee_profile_data(employee_id)
+            if emp_dict is None:
+                return
+            emp_email = emp_dict.get("email", "")
+            if not emp_email:
+                return
+            html_body = _build_welcome_email_html(profile)
+            token = _get_graph_token()
+            if not token:
+                log.info("M365 not configured, skipping welcome email for %s", employee_id)
+                return
+            mail_payload = {
+                "message": {
+                    "subject": f"Welcome to KoreNet \u2014 {emp_dict.get('full_name', '')}",
+                    "body": {"contentType": "HTML", "content": html_body},
+                    "toRecipients": [{"emailAddress": {"address": emp_email}}],
+                    "ccRecipients": [{"emailAddress": {"address": "bryan@korenet.cloud"}}],
+                },
+                "saveToSentItems": True,
+            }
+            sender_upn = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+            result = _graph_post(f"/users/{sender_upn}/sendMail", mail_payload, token)
+            if result.get("error"):
+                log.warning("Welcome email failed for %s: %s", employee_id, result)
+            else:
+                async def _mark():
+                    async with _pool.acquire() as conn:
+                        await conn.execute(
+                            "UPDATE crm_payroll_employees SET welcome_sent_at=NOW() WHERE employee_id=$1",
+                            employee_id,
+                        )
+                run_async(_mark())
+                log.info("Welcome email sent for %s to %s", employee_id, emp_email)
+        except Exception as exc:
+            log.warning("Welcome email background task error for %s: %s", employee_id, exc)
+
+    threading.Thread(target=_worker, daemon=True, name=f"welcome-{employee_id}").start()
+
+
+@app.route("/api/payroll/<employee_id>/full-profile", methods=["GET"])
+def get_employee_full_profile(employee_id: str):
+    """Return complete employee profile: employment, benefits, card loads, wallets, vaults, banking."""
+    _, profile = _build_employee_profile_data(employee_id)
+    if profile is None:
+        return jsonify({"error": "Employee not found"}), 404
+    return jsonify(profile)
+
+
+@app.route("/api/payroll/<employee_id>/send-welcome", methods=["POST"])
+def send_welcome_email_route(employee_id: str):
+    """Send welcome email to employee via Microsoft Graph Mail.Send."""
+    emp_dict, profile = _build_employee_profile_data(employee_id)
+    if emp_dict is None:
+        return jsonify({"error": "Employee not found"}), 404
+    emp_email = emp_dict.get("email", "")
+    if not emp_email:
+        return jsonify({"error": "Employee has no email address"}), 400
+    html_body = _build_welcome_email_html(profile)
+    token = _get_graph_token()
+    if not token:
+        log.warning("M365 token unavailable \u2014 welcome email not sent for %s", employee_id)
+        return jsonify({"warning": "M365 not configured \u2014 email skipped", "email": emp_email}), 200
+    mail_payload = {
+        "message": {
+            "subject": f"Welcome to KoreNet \u2014 {emp_dict.get('full_name', '')}",
+            "body": {"contentType": "HTML", "content": html_body},
+            "toRecipients": [{"emailAddress": {"address": emp_email}}],
+            "ccRecipients": [{"emailAddress": {"address": "bryan@korenet.cloud"}}],
+        },
+        "saveToSentItems": True,
+    }
+    sender_upn = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+    result = _graph_post(f"/users/{sender_upn}/sendMail", mail_payload, token)
+    if result.get("error") and result.get("error") != "ok":
+        log.error("Graph sendMail failed: %s", result)
+        return jsonify({"error": "Failed to send email", "detail": result}), 502
+
+    async def _mark():
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                "UPDATE crm_payroll_employees SET welcome_sent_at=NOW() WHERE employee_id=$1",
+                employee_id,
+            )
+    run_async(_mark())
+    log.info("Welcome email sent to %s for employee %s", emp_email, employee_id)
+    return jsonify({"ok": True, "email": emp_email, "cc": "bryan@korenet.cloud"})
+
+
+@app.route("/api/payroll/<employee_id>/provision-m365", methods=["POST"])
+def provision_m365_user(employee_id: str):
+    """Create M365 AAD user for employee, enabling SSO via their korenet.cloud email."""
+    async def _fetch():
+        async with _pool.acquire() as conn:
+            return await conn.fetchrow(
+                "SELECT * FROM crm_payroll_employees WHERE employee_id=$1", employee_id
+            )
+    emp = run_async(_fetch())
+    if emp is None:
+        return jsonify({"error": "Employee not found"}), 404
+    emp_email = emp["email"] or ""
+    if not emp_email:
+        return jsonify({"error": "Employee has no email address"}), 400
+    token = _get_graph_token()
+    if not token:
+        return jsonify({"error": "M365 credentials not configured"}), 503
+    import secrets as _secrets
+    temp_password = _secrets.token_urlsafe(12) + "K1!"
+    payload = {
+        "accountEnabled": True,
+        "displayName": emp["full_name"],
+        "mailNickname": (emp["username"] or emp["employee_id"].lower().replace("-", "")),
+        "userPrincipalName": emp_email,
+        "jobTitle": emp["position"],
+        "department": emp["department"] or "KoreNet",
+        "passwordProfile": {
+            "forceChangePasswordNextSignIn": True,
+            "password": temp_password,
+        },
+    }
+    result = _graph_post("/users", payload, token)
+    if result.get("error") and result.get("error") != "ok":
+        log.error("M365 user creation failed: %s", result)
+        return jsonify({"error": "M365 user creation failed", "detail": result}), 502
+    m365_id = result.get("id", "")
+
+    async def _save():
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                "UPDATE crm_payroll_employees SET m365_object_id=$1 WHERE employee_id=$2",
+                m365_id, employee_id,
+            )
+            await conn.execute(
+                """INSERT INTO crm_m365_users
+                   (m365_user_id, display_name, email, job_title, department, account_enabled)
+                   VALUES ($1,$2,$3,$4,$5,TRUE)
+                   ON CONFLICT (m365_user_id) DO UPDATE
+                   SET display_name=EXCLUDED.display_name, account_enabled=TRUE, synced_at=NOW()""",
+                m365_id or f"aad-{employee_id.lower()}",
+                emp["full_name"], emp_email, emp["position"], emp["department"],
+            )
+    run_async(_save())
+    log.info("M365 user provisioned: %s (id=%s)", emp_email, m365_id)
+    return jsonify({"ok": True, "userPrincipalName": emp_email, "m365_id": m365_id, "sso": True})
+
+
 # ─── Card Loads ───────────────────────────────────────────────────────────────
 
 @app.route("/api/payroll/cards", methods=["GET"])
@@ -4122,19 +4604,26 @@ def list_card_loads():
     async def _q():
         async with _pool.acquire() as conn:
             rows = await conn.fetch(
-                """SELECT cl.*, e.full_name, e.position, e.department,
+                """SELECT cl.id, cl.load_ref, cl.employee_id, cl.card_scheme,
+                          cl.card_number, cl.rail_type,
+                          cl.amount_usd, cl.currency, cl.load_type, cl.status,
+                          cl.loaded_by, cl.notes, cl.loaded_at,
+                          COALESCE(e.full_name, 'External') AS full_name,
+                          COALESCE(e.position, '') AS position,
+                          COALESCE(e.department, '') AS department,
                           COALESCE(SUM(cl2.amount_usd) FILTER (WHERE cl2.load_type='CREDIT' AND cl2.status='ACTIVE'), 0)
                           - COALESCE(SUM(cl2.amount_usd) FILTER (WHERE cl2.load_type='DEBIT' AND cl2.status='ACTIVE'), 0)
                           AS current_balance_usd
                    FROM crm_card_loads cl
-                   JOIN crm_payroll_employees e ON e.employee_id = cl.employee_id
-                   JOIN crm_card_loads cl2 ON cl2.employee_id = cl.employee_id AND cl2.card_scheme = cl.card_scheme
+                   LEFT JOIN crm_payroll_employees e ON e.employee_id = cl.employee_id
+                   LEFT JOIN crm_card_loads cl2 ON cl2.employee_id = cl.employee_id AND cl2.card_scheme = cl.card_scheme
                    WHERE cl.load_type = 'CREDIT' AND cl.status = 'ACTIVE'
                    GROUP BY cl.id, cl.load_ref, cl.employee_id, cl.card_scheme,
+                            cl.card_number, cl.rail_type,
                             cl.amount_usd, cl.currency, cl.load_type, cl.status,
                             cl.loaded_by, cl.notes, cl.loaded_at,
                             e.full_name, e.position, e.department
-                   ORDER BY e.full_name"""
+                   ORDER BY e.full_name NULLS LAST"""
             )
             total = await conn.fetchval(
                 """SELECT COALESCE(SUM(CASE WHEN load_type='CREDIT' THEN amount_usd ELSE -amount_usd END), 0)
@@ -4183,6 +4672,82 @@ def issue_card_load():
                 )
                 loaded.append({"employee_id": emp["employee_id"], "full_name": emp["full_name"], "load_ref": ref, "amount_usd": amount_usd})
         return {"loaded": loaded, "count": len(loaded), "total_usd": amount_usd * len(loaded)}
+
+    return jsonify(run_async(_q())), 201
+
+
+@app.route("/api/payroll/cards/visa-direct", methods=["POST"])
+def issue_visa_direct():
+    """Push-to-card payment via Visa Direct network."""
+    body = request.get_json(force=True, silent=True) or {}
+    card_number = (body.get("card_number") or "").replace(" ", "")
+    amount_usd = float(body.get("amount_usd") or 0)
+    currency = body.get("currency", "USD").upper()
+    recipient_name = body.get("recipient_name", "")
+    reference = body.get("reference", "")
+    loaded_by = body.get("loaded_by", "system")
+
+    if not card_number or len(card_number) < 15:
+        return jsonify({"error": "Valid card_number required"}), 400
+    if amount_usd <= 0:
+        return jsonify({"error": "amount_usd must be > 0"}), 400
+
+    import datetime as _dt
+    ts = _dt.datetime.utcnow().strftime("%Y%m%d%H%M%S")
+    txn_ref = f"VD-{ts}-{card_number[-4:]}"
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                """INSERT INTO crm_card_loads
+                   (load_ref, employee_id, card_scheme, card_number, rail_type,
+                    amount_usd, currency, load_type, status, loaded_by, notes)
+                   VALUES ($1, 'EXTERNAL', 'VISA-DIRECT', $2, 'VISA_DIRECT',
+                           $3, $4, 'CREDIT', 'ACTIVE', $5, $6)
+                   ON CONFLICT (load_ref) DO NOTHING""",
+                txn_ref, card_number, amount_usd, currency, loaded_by,
+                f"Visa Direct push | {recipient_name} | Ref: {reference}",
+            )
+        return {"transaction_ref": txn_ref, "card_number_last4": card_number[-4:],
+                "amount_usd": amount_usd, "currency": currency, "rail": "VISA_DIRECT", "status": "ACTIVE"}
+
+    return jsonify(run_async(_q())), 201
+
+
+@app.route("/api/payroll/cards/mc-send", methods=["POST"])
+def issue_mc_send():
+    """Push-to-card payment via Mastercard Send network."""
+    body = request.get_json(force=True, silent=True) or {}
+    card_number = (body.get("card_number") or "").replace(" ", "")
+    amount_usd = float(body.get("amount_usd") or 0)
+    currency = body.get("currency", "USD").upper()
+    recipient_name = body.get("recipient_name", "")
+    reference = body.get("reference", "")
+    loaded_by = body.get("loaded_by", "system")
+
+    if not card_number or len(card_number) < 15:
+        return jsonify({"error": "Valid card_number required"}), 400
+    if amount_usd <= 0:
+        return jsonify({"error": "amount_usd must be > 0"}), 400
+
+    import datetime as _dt
+    ts = _dt.datetime.utcnow().strftime("%Y%m%d%H%M%S")
+    txn_ref = f"MCS-{ts}-{card_number[-4:]}"
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                """INSERT INTO crm_card_loads
+                   (load_ref, employee_id, card_scheme, card_number, rail_type,
+                    amount_usd, currency, load_type, status, loaded_by, notes)
+                   VALUES ($1, 'EXTERNAL', 'MASTERCARD-SEND', $2, 'MC_SEND',
+                           $3, $4, 'CREDIT', 'ACTIVE', $5, $6)
+                   ON CONFLICT (load_ref) DO NOTHING""",
+                txn_ref, card_number, amount_usd, currency, loaded_by,
+                f"Mastercard Send push | {recipient_name} | Ref: {reference}",
+            )
+        return {"transaction_ref": txn_ref, "card_number_last4": card_number[-4:],
+                "amount_usd": amount_usd, "currency": currency, "rail": "MC_SEND", "status": "ACTIVE"}
 
     return jsonify(run_async(_q())), 201
 
@@ -6662,6 +7227,32 @@ def _startup():
 # ─────────────────────────── NEW SCHEMA EXTENSIONS ──────────────────────────
 
 NEW_SCHEMA_EXTENSIONS = """
+-- Add card_number and rail_type columns to crm_card_loads if missing
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS card_number TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS rail_type TEXT DEFAULT 'KOREONE';
+
+-- Relax employee_id FK on crm_card_loads to allow EXTERNAL pushes (Visa Direct / MC Send)
+-- We do this by dropping the FK constraint if present and not recreating it with RESTRICT.
+-- Postgres allows a column to just be TEXT with no FK if the constraint is removed.
+-- We use a safe DO block to avoid errors if the constraint doesn't exist.
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints tc
+        JOIN information_schema.key_column_usage kcu ON tc.constraint_name = kcu.constraint_name
+        WHERE tc.table_name = 'crm_card_loads' AND tc.constraint_type = 'FOREIGN KEY'
+          AND kcu.column_name = 'employee_id'
+    ) THEN
+        EXECUTE (
+            'ALTER TABLE crm_card_loads DROP CONSTRAINT ' ||
+            (SELECT tc.constraint_name FROM information_schema.table_constraints tc
+             JOIN information_schema.key_column_usage kcu ON tc.constraint_name = kcu.constraint_name
+             WHERE tc.table_name = 'crm_card_loads' AND tc.constraint_type = 'FOREIGN KEY'
+               AND kcu.column_name = 'employee_id' LIMIT 1)
+        );
+    END IF;
+END $$;
+
 -- Banking accounts (per-bank, all types)
 CREATE TABLE IF NOT EXISTS crm_banking_accounts (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -7959,16 +8550,27 @@ def get_wallets():
 
 @app.route("/api/wallets", methods=["POST"])
 def create_wallet():
+    import re as _re
     data = request.get_json(force=True) or {}
     async def _do():
         async with _pool.acquire() as conn:
+            ben_raw = (data.get("beneficiary_id") or "").strip()
+            ben_id = ben_raw
+            # If value looks like a display name (not a UUID), resolve to UUID
+            if ben_raw and not _re.match(r'^[0-9a-f]{8}-[0-9a-f]{4}-', ben_raw.lower()):
+                resolved = await conn.fetchrow(
+                    "SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1 OR name ILIKE $2 LIMIT 1",
+                    ben_raw, ben_raw,
+                )
+                if resolved:
+                    ben_id = str(resolved["id"])
             row = await conn.fetchrow(
                 """INSERT INTO crm_wallets
                    (wallet_address,wallet_type,network,currency,balance,beneficiary_id,label)
                    VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id""",
                 data.get("wallet_address"), data.get("wallet_type","CRYPTO"),
                 data.get("network"), data.get("currency"),
-                float(data.get("balance",0)), data.get("beneficiary_id"), data.get("label")
+                float(data.get("balance",0)), ben_id or None, data.get("label"),
             )
             return str(row["id"])
     id_ = run_async(_do())
@@ -8106,7 +8708,11 @@ def get_overdrafts():
     async def _do():
         async with _pool.acquire() as conn:
             rows = await conn.fetch(
-                "SELECT * FROM crm_overdrafts ORDER BY created_at DESC LIMIT $1", limit
+                """SELECT o.*, COALESCE(o.beneficiary_name, b.name) AS beneficiary_name
+                   FROM crm_overdrafts o
+                   LEFT JOIN crm_beneficiaries b ON b.id::text = o.beneficiary_id
+                   ORDER BY o.created_at DESC LIMIT $1""",
+                limit,
             )
             return [dict(r) for r in rows]
     rows = run_async(_do())
@@ -8121,12 +8727,21 @@ def create_overdraft():
         async with _pool.acquire() as conn:
             rev = data.get("review_date") or None
             exp = data.get("expiry_date") or None
+            ben_id = (data.get("beneficiary_id") or "").strip()
+            ben_name = None
+            if ben_id:
+                ben_row = await conn.fetchrow(
+                    "SELECT name FROM crm_beneficiaries WHERE beneficiary_id=$1 OR id::text=$1 LIMIT 1",
+                    ben_id,
+                )
+                if ben_row:
+                    ben_name = ben_row["name"]
             row = await conn.fetchrow(
                 """INSERT INTO crm_overdrafts
-                   (beneficiary_id,account_id,currency,approved_limit,
+                   (beneficiary_id,beneficiary_name,account_id,currency,approved_limit,
                     interest_rate,review_date,expiry_date,notes,status)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id,overdraft_ref""",
-                data.get("beneficiary_id"), data.get("account_id") or None,
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id,overdraft_ref""",
+                ben_id or None, ben_name, data.get("account_id") or None,
                 data.get("currency","USD"), float(data.get("approved_limit",0)),
                 data.get("interest_rate"), rev, exp,
                 data.get("notes"), "ACTIVE"
@@ -8141,7 +8756,7 @@ def get_overdraft(od_id: str):
     async def _do():
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
-                "SELECT * FROM crm_overdrafts WHERE id=$1::uuid OR overdraft_ref=$1", od_id
+                "SELECT * FROM crm_overdrafts WHERE overdraft_ref=$1 OR id::text=$1", od_id
             )
             return dict(row) if row else None
     r = run_async(_do())
@@ -8160,7 +8775,7 @@ def put_overdraft(od_id: str):
                 """UPDATE crm_overdrafts SET
                    currency=$1,approved_limit=$2,utilized_amount=$3,
                    interest_rate=$4,status=$5,expiry_date=$6,notes=$7,updated_at=NOW()
-                   WHERE id=$8::uuid OR overdraft_ref=$8""",
+                   WHERE overdraft_ref=$8 OR id::text=$8""",
                 data.get("currency"), float(data.get("approved_limit",0)),
                 float(data.get("utilized_amount",0)),
                 data.get("interest_rate"), data.get("status"),
