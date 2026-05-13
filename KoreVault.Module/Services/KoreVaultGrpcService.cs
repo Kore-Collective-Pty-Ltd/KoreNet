@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 
 namespace KoreVault.Module.Services;
 
@@ -10,10 +11,12 @@ namespace KoreVault.Module.Services;
     public class KoreVaultGrpcService : KoreVaultService.KoreVaultServiceBase
 {
     private readonly IKoreVaultService _service;
+    private readonly ILogger<KoreVaultGrpcService> _logger;
 
-    public KoreVaultGrpcService(IKoreVaultService service)
+    public KoreVaultGrpcService(IKoreVaultService service, ILogger<KoreVaultGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<VaultOperationResponse> CreateVault(CreateVaultRequest request, ServerCallContext context)

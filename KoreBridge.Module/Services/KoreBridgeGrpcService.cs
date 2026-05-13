@@ -7,10 +7,12 @@ namespace KoreBridge.Module.Services;
 public class KoreBridgeGrpcService : KoreBridgeServiceBase
 {
     private readonly IKoreBridgeService _service;
+    private readonly ILogger<KoreBridgeGrpcService> _logger;
 
-    public KoreBridgeGrpcService(IKoreBridgeService service)
+    public KoreBridgeGrpcService(IKoreBridgeService service, ILogger<KoreBridgeGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

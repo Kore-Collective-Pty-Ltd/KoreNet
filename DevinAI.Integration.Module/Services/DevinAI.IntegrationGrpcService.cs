@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using DevinAI.Integration.Module;
 
 namespace DevinAI.Integration.Module.Services;
@@ -11,10 +12,12 @@ namespace DevinAI.Integration.Module.Services;
     public class DevinAIIntegrationGrpcService : global::DevinAI.Integration.Module.DevinAIIntegrationService.DevinAIIntegrationServiceBase
 {
     private readonly IDevinAIIntegrationService _service;
+    private readonly ILogger<DevinAIIntegrationGrpcService> _logger;
 
-    public DevinAIIntegrationGrpcService(IDevinAIIntegrationService service)
+    public DevinAIIntegrationGrpcService(IDevinAIIntegrationService service, ILogger<DevinAIIntegrationGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)
