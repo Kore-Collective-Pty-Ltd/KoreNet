@@ -221,3 +221,6 @@
 !Treaty.Module/**
 !UBI.Module/
 !UBI.Module/**
+# Re-exclude build artifacts for all new modules (last rule wins)
+**/bin
+**/obj
