@@ -2717,7 +2717,9 @@ async function renderPayroll() {
             <td>
               <button class="topbar-btn" style="padding:3px 8px;font-size:11px" onclick="openEditEmployee('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}','${(r.position||'').replace(/'/g,"\\'")}','${(r.department||'').replace(/'/g,"\\'")}',${r.salary_usd||0},'${r.email||''}','${r.status||'ACTIVE'}')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
               <button class="topbar-btn" style="padding:3px 8px;font-size:11px;margin-left:4px" onclick="openSetBank('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}','${r.account_number||''}','${r.bank_name||''}','${r.branch_code||''}','${r.swift_bic||''}','${r.iban||''}','${r.currency||'USD'}')"><i class="fa-solid fa-building-columns"></i> Set Bank</button>
-              <button class="topbar-btn" style="padding:3px 8px;font-size:11px;margin-left:4px" onclick="viewEmployeeBenefits('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}')"><i class="fa-solid fa-gift"></i></button>
+              <button class="topbar-btn" style="padding:3px 8px;font-size:11px;margin-left:4px" onclick="viewEmployeeProfile('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}')"><i class="fa-solid fa-id-card"></i></button>
+              <button class="topbar-btn" style="padding:3px 8px;font-size:11px;margin-left:4px" onclick="sendWelcomeEmail('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\\'")}')" title="Send welcome email">${r.welcome_sent_at ? '<i class="fa-solid fa-envelope-circle-check" style="color:#10b981"></i>' : '<i class="fa-solid fa-envelope"></i>'}</button>
+              <span title="${r.m365_object_id ? 'M365 provisioned: '+r.m365_object_id : 'M365 not provisioned'}" style="display:inline-flex;align-items:center;margin-left:4px;cursor:pointer" onclick="provisionM365('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}')"><i class="fa-brands fa-microsoft" style="font-size:12px;color:${r.m365_object_id ? '#0078d4' : '#4b5563'}" title="${r.m365_object_id ? 'M365 ✓' : 'Click to provision M365'}"></i></span>
             </td>
           </tr>`).join('') : '<tr><td colspan="8"><div class="empty"><i class="fa-solid fa-money-check-dollar"></i><p>No employees found</p></div></td></tr>'}
         </tbody>
@@ -3014,6 +3016,13 @@ async function viewEmployeeProfile(empId, name) {
   const safePos = (emp.position||'').replace(/'/g,"\\'");
   const safeDept = (emp.department||'').replace(/'/g,"\\'");
   const safeEmail = (emp.email||'').replace(/'/g,"\\'");
+  const safeCcy = (emp.currency||'USD').replace(/'/g,"\\'");
+  const safeAcct = (emp.account_number||'').replace(/'/g,"\\'");
+  const safeBank = (emp.bank_name||'').replace(/'/g,"\\'");
+  const safeBranch = (emp.branch_code||'').replace(/'/g,"\\'");
+  const safeBic = (emp.swift_bic||'').replace(/'/g,"\\'");
+  const safeIban = (emp.iban||'').replace(/'/g,"\\'");
+  const safeStatus = (emp.status||'ACTIVE').replace(/'/g,"\\'");
 
   document.getElementById('modal-title').textContent = `Employee Profile — ${emp.full_name||name}`;
   document.getElementById('modal-body').innerHTML = `
@@ -3032,6 +3041,7 @@ async function viewEmployeeProfile(empId, name) {
     <button class="ep-tab" onclick="epTab(this,'ep-wallets')"><i class="fa-solid fa-coins"></i> Crypto Wallets <span class="badge badge-gray" style="font-size:10px">${wallets.length}</span></button>
     <button class="ep-tab" onclick="epTab(this,'ep-vaults')"><i class="fa-solid fa-vault"></i> Vaults <span class="badge badge-gray" style="font-size:10px">${vaults.length}</span></button>
     <button class="ep-tab" onclick="epTab(this,'ep-banking')"><i class="fa-solid fa-building-columns"></i> Banking</button>
+    <button class="ep-tab" onclick="epTab(this,'ep-m365')"><i class="fa-brands fa-microsoft" style="color:#0078d4"></i> M365</button>
   </div>
 
   <!-- Overview -->
@@ -3071,8 +3081,8 @@ async function viewEmployeeProfile(empId, name) {
         <div style="display:flex;flex-direction:column;gap:8px">
           <button class="topbar-btn primary" onclick="sendWelcomeEmail('${safeEmpId}','${safeName}')"><i class="fa-solid fa-envelope"></i> Send Welcome Email</button>
           <button class="topbar-btn" onclick="provisionM365('${safeEmpId}','${safeName}')"><i class="fa-brands fa-microsoft"></i> Provision M365 / SSO</button>
-          <button class="topbar-btn" onclick="openEditEmployee('${safeEmpId}','${safeName}','${safePos}','${safeDept}',${emp.salary_usd||0},'${safeEmail}','${emp.status||'ACTIVE}'}\')"><i class="fa-solid fa-pen-to-square"></i> Edit Details</button>
-          <button class="topbar-btn" onclick="openSetBank('${safeEmpId}','${safeName}','${emp.account_number||''}','${emp.bank_name||''}','${emp.branch_code||''}','${emp.swift_bic||''}','${emp.iban||''}','${emp.currency||'USD}'}\')"><i class="fa-solid fa-building-columns"></i> Set Bank Account</button>
+          <button class="topbar-btn" onclick="openEditEmployee('${safeEmpId}','${safeName}','${safePos}','${safeDept}',${emp.salary_usd||0},'${safeEmail}','${safeStatus}')"><i class="fa-solid fa-pen-to-square"></i> Edit Details</button>
+          <button class="topbar-btn" onclick="openSetBank('${safeEmpId}','${safeName}','${safeAcct}','${safeBank}','${safeBranch}','${safeBic}','${safeIban}','${safeCcy}')"><i class="fa-solid fa-building-columns"></i> Set Bank Account</button>
         </div>
         ${emp.notes ? `<div style="margin-top:10px;padding:10px;background:var(--card2);border-radius:8px;font-size:12px;color:var(--muted)">${emp.notes}</div>` : ''}
       </div>
@@ -3159,8 +3169,46 @@ async function viewEmployeeProfile(empId, name) {
           </table>
         </div>`
       : `<div class="empty" style="padding:40px"><i class="fa-solid fa-building-columns"></i><p>No bank account set</p>
-          <button class="topbar-btn primary" style="margin-top:12px" onclick="openSetBank('${safeEmpId}','${safeName}','','','','','','USD')"><i class="fa-solid fa-plus"></i> Set Bank Account</button>
+          <button class="topbar-btn primary" style="margin-top:12px" onclick="openSetBank('${safeEmpId}','${safeName}','','','','','','${safeCcy}')"><i class="fa-solid fa-plus"></i> Set Bank Account</button>
         </div>`}
+  </div>
+
+  <!-- M365 Tab -->
+  <div id="ep-m365" class="ep-section">
+    <div class="ep-grid">
+      <div class="card" style="padding:20px">
+        <div style="font-size:10px;color:#0078d4;letter-spacing:1px;margin-bottom:14px;text-transform:uppercase;font-weight:700"><i class="fa-brands fa-microsoft"></i> Microsoft 365 Identity</div>
+        <table style="width:100%">
+          <tr><td style="color:var(--muted);font-size:12px;padding:6px 0;width:45%">Provisioning Status</td>
+              <td>${emp.m365_object_id ? '<span style="background:#0a3d0a;color:#3fb950;padding:3px 10px;border-radius:4px;font-size:12px;font-weight:700">✓ PROVISIONED</span>' : '<span style="background:#2b1500;color:#f0b429;padding:3px 10px;border-radius:4px;font-size:12px;font-weight:700">⏳ NOT PROVISIONED</span>'}</td></tr>
+          <tr><td style="color:var(--muted);font-size:12px;padding:6px 0">M365 Object ID</td>
+              <td><code style="font-size:10px;color:${emp.m365_object_id ? '#58a6ff' : 'var(--muted)'}">${emp.m365_object_id||'—'}</code></td></tr>
+          <tr><td style="color:var(--muted);font-size:12px;padding:6px 0">UPN / Email</td>
+              <td style="font-family:monospace;font-size:11px">${emp.email||'—'}</td></tr>
+          <tr><td style="color:var(--muted);font-size:12px;padding:6px 0">Welcome Email</td>
+              <td>${emp.welcome_sent_at ? '<span style="color:#3fb950;font-size:12px">✓ Sent ' + fmtDate(emp.welcome_sent_at) + '</span>' : '<span style="color:var(--muted);font-size:12px">Not sent</span>'}</td></tr>
+          <tr><td style="color:var(--muted);font-size:12px;padding:6px 0">SSO Domain</td>
+              <td style="font-size:12px">korenet.cloud</td></tr>
+        </table>
+      </div>
+      <div class="card" style="padding:20px">
+        <div style="font-size:10px;color:#0078d4;letter-spacing:1px;margin-bottom:14px;text-transform:uppercase;font-weight:700"><i class="fa-solid fa-bolt"></i> M365 Actions</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button class="topbar-btn" style="border-color:#0078d4;color:#0078d4;padding:8px 14px" onclick="provisionM365('${safeEmpId}','${safeName}')">
+            <i class="fa-brands fa-microsoft"></i> ${emp.m365_object_id ? 'Re-Provision M365' : 'Provision M365 Account'}
+          </button>
+          <button class="topbar-btn" style="border-color:#10b981;color:#10b981;padding:8px 14px" onclick="sendWelcomeEmail('${safeEmpId}','${safeName}')">
+            <i class="fa-solid fa-envelope"></i> Send Welcome Email
+          </button>
+          <button class="topbar-btn" style="border-color:#a78bfa;color:#a78bfa;padding:8px 14px" onclick="m365AssignLicense('${safeEmpId}','${safeName}')">
+            <i class="fa-solid fa-tag"></i> Assign M365 License
+          </button>
+          <button class="topbar-btn" style="border-color:#5b5ea6;color:#a8a8f0;padding:8px 14px" onclick="m365SendTeamsMsg('${safeEmpId}','${safeName}')">
+            <i class="fa-brands fa-microsoft"></i> Send Teams Message
+          </button>
+        </div>
+      </div>
+    </div>
   </div>`;
 }
 
@@ -3170,6 +3218,35 @@ function epTab(btn, sectionId) {
   btn.classList.add('active');
   const el = document.getElementById(sectionId);
   if (el) el.classList.add('active');
+}
+
+async function m365AssignLicense(empId, name) {
+  // First fetch available SKUs
+  try {
+    const r = await api('/payroll/' + empId + '/assign-m365-license', {method:'POST', body:'{}'}); 
+    if (r.available_licenses) {
+      const skuList = r.available_licenses.map(s => s.skuPartNumber + ' (' + s.skuId + ') — ' + (s.consumedUnits||0) + '/' + (s.prepaidUnits||'?') + ' used').join('\n');
+      const skuId = prompt('Available M365 Licenses:\n\n' + skuList + '\n\nEnter the SKU ID (GUID) to assign:');
+      if (!skuId) return;
+      const r2 = await api('/payroll/' + empId + '/assign-m365-license', {method:'POST', body:JSON.stringify({sku_id: skuId.trim()})});
+      if (r2.ok) { toast('License assigned to ' + name, 'success'); }
+      else throw new Error(r2.error || JSON.stringify(r2));
+    } else if (r.ok) {
+      toast('License assigned to ' + name, 'success');
+    } else {
+      throw new Error(r.error || JSON.stringify(r));
+    }
+  } catch(e) { /* toast shown */ }
+}
+
+async function m365SendTeamsMsg(empId, name) {
+  const msg = prompt('Message to send to ' + name + ' via Teams/email:');
+  if (!msg) return;
+  try {
+    const r = await api('/payroll/' + empId + '/send-teams-message', {method:'POST', body:JSON.stringify({message: msg})});
+    if (r.ok) toast('Teams message sent to ' + name + ' (' + r.channel + ')', 'success');
+    else throw new Error(r.error || JSON.stringify(r));
+  } catch(e) { /* toast shown */ }
 }
 
 async function sendWelcomeEmail(empId, name) {
