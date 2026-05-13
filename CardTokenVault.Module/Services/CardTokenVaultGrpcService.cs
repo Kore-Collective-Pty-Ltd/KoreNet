@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 
 namespace CardTokenVault.Module.Services;
 
@@ -10,10 +11,12 @@ namespace CardTokenVault.Module.Services;
     public class CardTokenVaultGrpcService : CardTokenVault.Module.CardTokenVaultService.CardTokenVaultServiceBase
 {
     private readonly ICardTokenVaultService _service;
+    private readonly ILogger<CardTokenVaultGrpcService> _logger;
 
-    public CardTokenVaultGrpcService(ICardTokenVaultService service)
+    public CardTokenVaultGrpcService(ICardTokenVaultService service, ILogger<CardTokenVaultGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

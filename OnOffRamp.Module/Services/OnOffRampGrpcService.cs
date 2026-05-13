@@ -1,14 +1,17 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 
 namespace OnOffRamp.Module.Services;
 
 public class OnOffRampGrpcService : global::OnOffRamp.Module.OnOffRampService.OnOffRampServiceBase
 {
     private readonly IOnOffRampService _service;
+    private readonly ILogger<OnOffRampGrpcService> _logger;
 
-    public OnOffRampGrpcService(IOnOffRampService service)
+    public OnOffRampGrpcService(IOnOffRampService service, ILogger<OnOffRampGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using FX.Module.Protos;
 
 namespace FX.Module.Services;
@@ -11,10 +12,12 @@ namespace FX.Module.Services;
     public class FXGrpcService : Protos.FXService.FXServiceBase
 {
     private readonly IFXService _service;
+    private readonly ILogger<FXGrpcService> _logger;
 
-    public FXGrpcService(IFXService service)
+    public FXGrpcService(IFXService service, ILogger<FXGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

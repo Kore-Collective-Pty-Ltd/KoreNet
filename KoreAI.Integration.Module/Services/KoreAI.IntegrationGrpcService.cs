@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using KoreAI.Integration.Module;
 
 namespace KoreAI.Integration.Module.Services;
@@ -11,10 +12,12 @@ namespace KoreAI.Integration.Module.Services;
     public class KoreAIIntegrationGrpcService : global::KoreAI.Integration.Module.KoreAIIntegrationService.KoreAIIntegrationServiceBase
 {
     private readonly IKoreAIIntegrationService _service;
+    private readonly ILogger<KoreAIIntegrationGrpcService> _logger;
 
-    public KoreAIIntegrationGrpcService(IKoreAIIntegrationService service)
+    public KoreAIIntegrationGrpcService(IKoreAIIntegrationService service, ILogger<KoreAIIntegrationGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

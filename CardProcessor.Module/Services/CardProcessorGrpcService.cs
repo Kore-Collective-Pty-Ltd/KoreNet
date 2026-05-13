@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 
 namespace CardProcessor.Module.Services;
 
@@ -10,10 +11,12 @@ namespace CardProcessor.Module.Services;
     public class CardProcessorGrpcService : CardProcessor.Module.CardProcessorService.CardProcessorServiceBase
 {
     private readonly ICardProcessorService _service;
+    private readonly ILogger<CardProcessorGrpcService> _logger;
 
-    public CardProcessorGrpcService(ICardProcessorService service)
+    public CardProcessorGrpcService(ICardProcessorService service, ILogger<CardProcessorGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)
