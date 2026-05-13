@@ -27,12 +27,14 @@ public sealed class EternalDragonDbContext : DbContext
             e.HasKey(x => x.DoctrineId);
             e.HasIndex(x => new { x.DoctrineKey, x.Version }).IsUnique();
             e.HasIndex(x => x.Status);
+            e.Ignore(x => x.IsActive);
         });
 
         modelBuilder.Entity<ContinuityCustodian>(e =>
         {
             e.HasKey(x => x.CustodianId);
             e.HasIndex(x => x.Role);
+            e.Ignore(x => x.IsActive);
         });
     }
 }
