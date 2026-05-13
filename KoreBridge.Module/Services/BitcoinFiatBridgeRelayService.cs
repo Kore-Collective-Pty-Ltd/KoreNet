@@ -60,7 +60,7 @@ namespace KoreBridge.Module.Services
         private readonly ConcurrentDictionary<string, BridgeTransferStatus> _transfers;
         /// <summary>
         /// Tracks transferIds currently being reconciled so the fire-and-forget
-        /// <see cref="Task.Run"/> in <see cref="InitiateBridgeTransferAsync"/>
+        /// <c>Task.Run</c> in <see cref="InitiateBridgeTransferAsync"/>
         /// cannot race with <see cref="ProcessReconciliationCycleAsync"/> on
         /// the same transfer. Unsynchronised concurrent writes to
         /// <see cref="BridgeTransferStatus"/> were flagged in Devin Review

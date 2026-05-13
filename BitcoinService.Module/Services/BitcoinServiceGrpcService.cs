@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using static BitcoinService.Module.BitcoinServiceService;
 
 namespace BitcoinService.Module.Services;
@@ -6,10 +7,12 @@ namespace BitcoinService.Module.Services;
 public class BitcoinServiceGrpcService : BitcoinServiceServiceBase
 {
     private readonly IBitcoinServiceService _service;
+    private readonly ILogger<BitcoinServiceGrpcService> _logger;
 
-    public BitcoinServiceGrpcService(IBitcoinServiceService service)
+    public BitcoinServiceGrpcService(IBitcoinServiceService service, ILogger<BitcoinServiceGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)
