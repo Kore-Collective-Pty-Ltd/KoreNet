@@ -2144,7 +2144,13 @@ def _save_registry(instruments: list) -> None:
         with open(_REGISTRY_FILE, "w") as _f:
             json.dump(instruments, _f, indent=2, default=str)
     except Exception as _e:
-        print(f"Warning: failed to save registry: {_e}")
+        logging.error(json.dumps({
+            "event": "registry_save_failed",
+            "severity": "HIGH",
+            "error": str(_e),
+            "registry_file": _REGISTRY_FILE,
+        }))
+        raise RuntimeError(f"Registry save failed: {_e}") from _e
 
 
 def _publish_event(event_type: str, instrument: dict) -> None:
@@ -2715,14 +2721,26 @@ async function submitNCD(e) {
 function showTab(tab) {
   var issue = document.getElementById('tab-issue');
   var registry = document.getElementById('tab-registry');
+  var analytics = document.getElementById('tab-analytics');
   var issueBtn = document.getElementById('tab-issue-btn');
   var regBtn = document.getElementById('tab-registry-btn');
+  var analyticsBtn = document.getElementById('tab-analytics-btn');
+  if (issue) issue.style.display = 'none';
+  if (registry) registry.style.display = 'none';
+  if (analytics) analytics.style.display = 'none';
+  if (issueBtn) issueBtn.classList.remove('active');
+  if (regBtn) regBtn.classList.remove('active');
+  if (analyticsBtn) analyticsBtn.classList.remove('active');
   if (tab === 'issue') {
-    issue.style.display = ''; registry.style.display = 'none';
-    issueBtn.classList.add('active'); regBtn.classList.remove('active');
+    if (issue) issue.style.display = '';
+    if (issueBtn) issueBtn.classList.add('active');
+  } else if (tab === 'analytics') {
+    if (analytics) analytics.style.display = '';
+    if (analyticsBtn) analyticsBtn.classList.add('active');
+    loadAnalytics();
   } else {
-    issue.style.display = 'none'; registry.style.display = '';
-    regBtn.classList.add('active'); issueBtn.classList.remove('active');
+    if (registry) registry.style.display = '';
+    if (regBtn) regBtn.classList.add('active');
     loadRegistry();
   }
 }
@@ -2752,6 +2770,8 @@ async function loadRegistry() {
     var kpiTotal = document.getElementById('kpi-total');
     var kpiNotional = document.getElementById('kpi-notional');
     if (kpiTotal) kpiTotal.textContent = _registryData.length;
+    var regBadge = document.getElementById('reg-badge');
+    if (regBadge) regBadge.textContent = _registryData.length;
     if (kpiNotional) {
       var total = _registryData.reduce(function(s,m){ return s + (parseFloat(m.amount)||0); }, 0);
       kpiNotional.textContent = total >= 1e9 ? '$' + (total/1e9).toFixed(1) + 'B' : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M' : '$' + total.toLocaleString();
@@ -2761,6 +2781,48 @@ async function loadRegistry() {
   } catch(err) {
     wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load registry: ' + err.message + '</div>';
   }
+}
+async function loadAnalytics() {
+  var wrap = document.getElementById('analytics-content');
+  if (!wrap) return;
+  wrap.innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner"></div><p style="color:#ffd700;font-weight:600">Loading analytics...</p></div>';
+  try {
+    var resp = await fetch('/api/sovereign/apex-report');
+    var d = await resp.json();
+    var s = d.summary || {};
+    var fv = s.total_face_value_by_currency || {};
+    var rr = s.registry_registrations || {};
+    var sc = s.status_breakdown || {};
+    var fvRows = Object.keys(fv).map(function(c){ return '<tr><td style="color:#8b949e;padding:6px 12px">' + escHtml(c) + '</td><td style="color:#e6edf3;padding:6px 12px;text-align:right;font-family:monospace">' + parseFloat(fv[c]).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + '</td></tr>'; }).join('');
+    var scRows = Object.keys(sc).map(function(k){ return '<tr><td style="color:#8b949e;padding:6px 12px">' + escHtml(k) + '</td><td style="color:#e6edf3;padding:6px 12px;text-align:right">' + sc[k] + '</td></tr>'; }).join('');
+    var gradeColor = d.omega777_apex_grade === 'SOVEREIGN_APEX' ? '#3fb950' : '#d29922';
+    wrap.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px">'
+      + _aKpi('Total Instruments', s.total_instruments || 0, '#ffd700')
+      + _aKpi('Sovereign Certified', s.sovereign_certified || 0, '#3fb950')
+      + _aKpi('Certification Rate', s.certification_rate || 'N/A', '#58a6ff')
+      + _aKpi('Apex Grade', d.omega777_apex_grade || '—', gradeColor)
+      + _aKpi('Euroclear', rr.euroclear || 0, '#7eb8f7')
+      + _aKpi('Clearstream', rr.clearstream || 0, '#7eda7e')
+      + _aKpi('Bloomberg', rr.bloomberg || 0, '#f0a000')
+      + _aKpi('Binance', rr.binance || 0, '#f0b90b')
+      + '</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">'
+      + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">NOTIONAL BY CURRENCY</h3>'
+      + (fvRows ? '<table style="width:100%;border-collapse:collapse"><tbody>' + fvRows + '</tbody></table>' : '<p style="color:#8b949e;font-size:13px">No data</p>')
+      + '</div>'
+      + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">STATUS BREAKDOWN</h3>'
+      + (scRows ? '<table style="width:100%;border-collapse:collapse"><tbody>' + scRows + '</tbody></table>' : '<p style="color:#8b949e;font-size:13px">No data</p>')
+      + '</div></div>'
+      + '<p style="color:#484f58;font-size:10px;margin-top:20px">Report: ' + escHtml(d.report_id||'') + '  |  ' + escHtml(d.generated_at||'') + '</p>';
+  } catch(err) {
+    wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load analytics: ' + err.message + '</div>';
+  }
+}
+function _aKpi(label, val, color) {
+  return '<div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:16px;text-align:center">'
+    + '<div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">' + escHtml(String(label)) + '</div>'
+    + '<div style="font-size:22px;font-weight:700;color:' + color + '">' + escHtml(String(val)) + '</div>'
+    + '</div>';
 }
 function matchesSearch(m, q) {
   if ((m.ncd_id||'').toLowerCase().indexOf(q) >= 0) return true;
@@ -2981,7 +3043,8 @@ async function saveInstrument() {
     'coupon_rate','period_years','maturity_date','delivery_method','beneficiary_name',
     'beneficiary_bank','beneficiary_account_name','beneficiary_account_number',
     'beneficiary_account_type','binance_account_id','binance_email','okx_account_id','notes',
-    'holder_reg_number','holder_contact_person','holder_contact_phone','holder_contact_email','holder_address'];
+    'bond_token_wallet','holder_reg_number','holder_contact_person','holder_contact_phone',
+    'holder_contact_email','holder_address'];
   var data = {};
   fields.forEach(function(f) {
     var el = document.getElementById('edit-' + f);
@@ -3360,6 +3423,13 @@ window.addEventListener('DOMContentLoaded', function() { updateKPIsOnly(); showT
     <input type="text" id="registry-search" placeholder="Search by ISIN, CUSIP, NCD ID, bank name, beneficiary, or currency..." oninput="filterRegistry(this.value)" style="width:100%;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:10px 14px;font-size:13px;transition:border-color .2s" onfocus="this.style.borderColor='#ffd700'" onblur="this.style.borderColor='#30363d'">
   </div>
   <div id="registry-content"><div class="empty-registry">Switch to this tab to load instruments.</div></div>
+</div>
+<div id="tab-analytics" class="container" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+    <h2 style="margin:0">&#128202; Analytics &amp; Apex Report</h2>
+    <button class="btn btn-secondary" onclick="loadAnalytics()" style="padding:8px 16px;font-size:12px">&#8635; REFRESH</button>
+  </div>
+  <div id="analytics-content"><div class="empty-registry">Switch to this tab to load analytics.</div></div>
 </div>
 <div id="edit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;overflow-y:auto">
   <div style="background:#161b22;border:1px solid #30363d;border-radius:10px;max-width:720px;margin:40px auto;padding:28px">

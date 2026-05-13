@@ -42,7 +42,7 @@ var app = builder.Build();
 app.Use(async (ctx, next) =>
 {
     var pub = ctx.RequestServices.GetRequiredService<IEventPublisher>();
-    var log = (ILogger)ctx.RequestServices.GetRequiredService<ILogger<Program>>();
+    var log = (Microsoft.Extensions.Logging.ILogger)ctx.RequestServices.GetRequiredService<Microsoft.Extensions.Logging.ILogger<Program>>();
     var mw  = new ErrorEventMiddleware(next, pub, log, "Explorer.ApiGateway", ServiceBusTopics.InfrastructureErrors);
     await mw.InvokeAsync(ctx);
 });

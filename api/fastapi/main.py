@@ -1175,6 +1175,8 @@ async def list_webhooks(user: dict = Depends(verify_token)):
 # Error Handlers
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request, exc):
+    if isinstance(exc.detail, dict):
+        return JSONResponse(status_code=exc.status_code, content=exc.detail)
     return create_error_response(
         error="HTTP_ERROR", message=exc.detail, code=exc.status_code
     )
