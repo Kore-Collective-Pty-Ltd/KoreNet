@@ -2863,6 +2863,10 @@ function renderRegistry(instruments) {
         + ' <button class="act-btn" style="border-color:#ffd700;color:#ffd700" onclick="reprintNcd(\\'' + eid + '\\')">&#128438; Reprint</button>'
         + ' <button class="act-btn" style="border-color:#a78bfa;color:#a78bfa" onclick="regenerateNcd(\\'' + eid + '\\')">&#8635; Regenerate</button>'
         + ' <button class="act-btn" style="border-color:#22d3ee;color:#22d3ee" onclick="reissueInstrument(\\'' + eid + '\\')">&#8634; Reissue</button>'
+        + ' <button class="act-btn" style="border-color:#0078d4;color:#0078d4" title="Send M365 Email Notification" onclick="ncdSendEmail(\\'' + eid + '\\')">&#9993; M365 Mail</button>'
+        + ' <button class="act-btn" style="border-color:#5b5ea6;color:#a8a8f0" title="Post Teams Alert" onclick="ncdTeamsAlert(\\'' + eid + '\\')">&#128172; Teams</button>'
+        + ' <button class="act-btn" style="border-color:#36b37e;color:#36b37e" title="Share NCD Pack to OneDrive" onclick="ncdShareDoc(\\'' + eid + '\\')">&#128279; Share</button>'
+        + ' <button class="act-btn" style="border-color:#f0b429;color:#f0b429" title="Add Maturity Date to M365 Calendar" onclick="ncdCalendarEvent(\\'' + eid + '\\')">&#128197; Calendar</button>'
         + ' <button class="act-btn" style="border-color:#f85149;color:#f85149" onclick="deleteInstrument(\\'' + eid + '\\')">&#128465;</button>'
         + '</div></td></tr>';
     });
@@ -3033,6 +3037,101 @@ async function deleteInstrument(encodedId) {
     alert('Delete failed: ' + err.message);
   }
 }
+
+// ── M365 Integration Functions ──────────────────────────────────────────────
+async function ncdSendEmail(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  if (!m) { alert('Instrument not found in local cache. Please refresh.'); return; }
+  var recipient = prompt('Recipient email address:', m.beneficiary_email || '');
+  if (!recipient) return;
+  var event = prompt('Event type (ISSUED / MATURED / CANCELLED / CERTIFIED / REISSUED):', 'ISSUED');
+  if (!event) return;
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/notify-m365', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ recipient_email: recipient, event: event.toUpperCase() })
+    });
+    var result = await resp.json();
+    if (result.success) {
+      alert('\\u2705 M365 email sent to ' + result.recipient + ' (event: ' + result.event + ')');
+    } else {
+      alert('M365 email failed: ' + (result.error || JSON.stringify(result)));
+    }
+  } catch(err) { alert('M365 email error: ' + err.message); }
+}
+
+async function ncdTeamsAlert(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  if (!m) { alert('Instrument not found. Please refresh.'); return; }
+  var event = prompt('Event type (ISSUED / MATURED / CANCELLED / CERTIFIED / REISSUED):', 'CERTIFIED');
+  if (!event) return;
+  var msg = prompt('Optional note (leave blank to skip):', '');
+  try {
+    var body = { event: event.toUpperCase() };
+    if (msg) body.message = msg;
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/teams-alert', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    });
+    var result = await resp.json();
+    if (result.success) {
+      alert('\\u2705 Teams alert posted (event: ' + result.event + ')');
+    } else {
+      alert('Teams alert failed: ' + (result.error || JSON.stringify(result)));
+    }
+  } catch(err) { alert('Teams alert error: ' + err.message); }
+}
+
+async function ncdShareDoc(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  if (!m) { alert('Instrument not found. Please refresh.'); return; }
+  if (!m.zip_filename) { alert('No pack available — generate the pack first.'); return; }
+  if (!confirm('Upload "' + m.zip_filename + '" to OneDrive/SharePoint and create a sharing link?')) return;
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/share-document', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'
+    });
+    var result = await resp.json();
+    if (result.success) {
+      var shareUrl = result.share_url || result.web_url || 'uploaded';
+      alert('\\u2705 Document shared!\\n\\nShare URL: ' + shareUrl);
+      loadRegistry();
+    } else {
+      alert('Share failed: ' + (result.error || JSON.stringify(result)));
+    }
+  } catch(err) { alert('Share document error: ' + err.message); }
+}
+
+async function ncdCalendarEvent(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  if (!m) { alert('Instrument not found. Please refresh.'); return; }
+  if (!m.maturity_date) { alert('Instrument has no maturity_date — set it before creating a calendar event.'); return; }
+  var organizer = prompt('Organizer email:', 'bryan@korenet.cloud');
+  if (!organizer) return;
+  var attendeesStr = prompt('Additional attendee emails (comma-separated, or leave blank):', m.beneficiary_email || '');
+  var attendees = attendeesStr ? attendeesStr.split(',').map(function(s){ return s.trim(); }).filter(Boolean) : [];
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/calendar-event', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ organizer_email: organizer, attendees: attendees })
+    });
+    var result = await resp.json();
+    if (result.success) {
+      alert('\\u2705 M365 Calendar event created for maturity: ' + result.maturity_date + '\\n' + (result.event_url ? 'URL: ' + result.event_url : ''));
+      loadRegistry();
+    } else {
+      alert('Calendar event failed: ' + (result.error || JSON.stringify(result)));
+    }
+  } catch(err) { alert('Calendar event error: ' + err.message); }
+}
+// ── End M365 Integration Functions ─────────────────────────────────────────
 // ISIN checkbox mutual exclusion
 document.addEventListener('change', function(e) {
   if (e.target.name === 'retain_isin' && e.target.checked) {
@@ -4092,6 +4191,173 @@ def _crm_api_get(path: str, timeout: int = 6) -> dict:
     return {}
 
 
+# ─────────────────────────── Microsoft 365 Integration ─────────────────────
+
+_M365_TENANT_ID = os.environ.get("M365_TENANT_ID", "")
+_M365_CLIENT_ID = os.environ.get("M365_CLIENT_ID", "")
+_M365_CLIENT_SECRET = os.environ.get("M365_CLIENT_SECRET", "")
+_GRAPH_BASE = "https://graph.microsoft.com/v1.0"
+_MAIL_SENDER_UPN = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+_NCD_TEAMS_CHANNEL_WEBHOOK = os.environ.get("NCD_TEAMS_CHANNEL_WEBHOOK", "")
+_SHAREPOINT_SITE_ID = os.environ.get("SHAREPOINT_SITE_ID", "")
+_SHAREPOINT_DRIVE_ID = os.environ.get("SHAREPOINT_DRIVE_ID", "")
+
+_m365_token_cache: dict = {}
+_m365_token_lock = threading.Lock()
+
+
+def _ncd_get_graph_token() -> str:
+    """Acquire (and cache) a Microsoft Graph access token via MSAL client credentials."""
+    if not (_M365_TENANT_ID and _M365_CLIENT_ID and _M365_CLIENT_SECRET):
+        return ""
+    with _m365_token_lock:
+        cached = _m365_token_cache
+        if cached.get("token") and time.time() < cached.get("expires_at", 0) - 60:
+            return cached["token"]
+        try:
+            import msal
+            ca = msal.ConfidentialClientApplication(
+                _M365_CLIENT_ID,
+                authority=f"https://login.microsoftonline.com/{_M365_TENANT_ID}",
+                client_credential=_M365_CLIENT_SECRET,
+            )
+            result = ca.acquire_token_for_client(
+                scopes=["https://graph.microsoft.com/.default"]
+            )
+        except Exception as exc:
+            logging.error("NCD M365 token request failed: %s", exc)
+            return ""
+        if "access_token" in result:
+            _m365_token_cache["token"] = result["access_token"]
+            _m365_token_cache["expires_at"] = time.time() + result.get("expires_in", 3600)
+            return result["access_token"]
+        logging.error("NCD M365 token failed: %s", result.get("error_description", "unknown"))
+        return ""
+
+
+def _ncd_graph_get(path: str) -> dict:
+    """GET from Microsoft Graph (best-effort)."""
+    token = _ncd_get_graph_token()
+    if not token:
+        return {"error": "no_token"}
+    try:
+        import requests as _req
+        r = _req.get(
+            f"{_GRAPH_BASE}{path}",
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=15,
+        )
+        if r.ok:
+            return r.json()
+        return {"error": r.status_code, "message": r.text[:400]}
+    except Exception as exc:
+        return {"error": str(exc)}
+
+
+def _ncd_graph_post(path: str, payload: dict) -> dict:
+    """POST to Microsoft Graph (best-effort)."""
+    token = _ncd_get_graph_token()
+    if not token:
+        return {"error": "no_token"}
+    try:
+        import requests as _req
+        r = _req.post(
+            f"{_GRAPH_BASE}{path}",
+            json=payload,
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+            timeout=20,
+        )
+        if r.ok:
+            try:
+                return r.json()
+            except Exception:
+                return {"ok": True, "status": r.status_code}
+        return {"error": r.status_code, "message": r.text[:400]}
+    except Exception as exc:
+        return {"error": str(exc)}
+
+
+def _ncd_graph_put_bytes(path: str, data: bytes, content_type: str = "application/octet-stream") -> dict:
+    """PUT binary content to Microsoft Graph (for OneDrive uploads)."""
+    token = _ncd_get_graph_token()
+    if not token:
+        return {"error": "no_token"}
+    try:
+        import requests as _req
+        r = _req.put(
+            f"{_GRAPH_BASE}{path}",
+            data=data,
+            headers={"Authorization": f"Bearer {token}", "Content-Type": content_type},
+            timeout=60,
+        )
+        if r.ok:
+            try:
+                return r.json()
+            except Exception:
+                return {"ok": True, "status": r.status_code}
+        return {"error": r.status_code, "message": r.text[:400]}
+    except Exception as exc:
+        return {"error": str(exc)}
+
+
+def _ncd_build_instrument_email_html(instrument: dict, event: str) -> str:
+    """Build an HTML email body for an NCD instrument lifecycle event."""
+    ncd_id = instrument.get("ncd_id", "N/A")
+    isin = instrument.get("isin", "N/A")
+    bank = instrument.get("bank_name", "N/A")
+    amount = instrument.get("amount", 0)
+    currency = instrument.get("currency", "USD")
+    maturity = instrument.get("maturity_date", "N/A")
+    coupon = instrument.get("coupon_rate", "N/A")
+    ben_name = instrument.get("beneficiary_name", "N/A")
+    cert_id = instrument.get("sovereign_cert_id", "")
+    omega_id = instrument.get("omega777_id", "")
+    portal_url = f"https://ncd.korenet.cloud"
+
+    event_label = {
+        "ISSUED": "has been issued",
+        "MATURED": "has reached maturity",
+        "CANCELLED": "has been cancelled",
+        "CERTIFIED": "has received sovereign certification",
+        "REISSUED": "has been reissued",
+    }.get(event, "has been updated")
+
+    cert_row = f"<tr><td><b>Cert ID</b></td><td>{cert_id}</td></tr>" if cert_id else ""
+    omega_row = f"<tr><td><b>Omega777 ID</b></td><td>{omega_id}</td></tr>" if omega_id else ""
+
+    return f"""
+<html><body style="font-family:Segoe UI,Arial,sans-serif;background:#0d1117;color:#e6edf3;padding:24px">
+<div style="max-width:640px;margin:0 auto;background:#161b22;border-radius:12px;padding:32px;border:1px solid #30363d">
+  <div style="text-align:center;margin-bottom:24px">
+    <div style="font-size:32px;margin-bottom:8px">🏦</div>
+    <h1 style="color:#f0b429;margin:0;font-size:22px">KoreNet — NCD Instrument Notification</h1>
+    <p style="color:#8b949e;margin:8px 0 0">Sovereign Certificate of Deposit</p>
+  </div>
+  <div style="background:#0d1117;border-radius:8px;padding:20px;margin-bottom:24px">
+    <p style="color:#58a6ff;font-weight:bold;margin:0 0 12px">NCD <b>{ncd_id}</b> {event_label}</p>
+    <table style="width:100%;border-collapse:collapse;font-size:14px">
+      <tr><td style="padding:6px 0;color:#8b949e;width:40%"><b>ISIN</b></td><td style="color:#e6edf3">{isin}</td></tr>
+      <tr><td style="padding:6px 0;color:#8b949e"><b>Issuing Bank</b></td><td style="color:#e6edf3">{bank}</td></tr>
+      <tr><td style="padding:6px 0;color:#8b949e"><b>Amount</b></td><td style="color:#f0b429;font-weight:bold">{currency} {float(amount):,.2f}</td></tr>
+      <tr><td style="padding:6px 0;color:#8b949e"><b>Coupon Rate</b></td><td style="color:#e6edf3">{coupon}%</td></tr>
+      <tr><td style="padding:6px 0;color:#8b949e"><b>Maturity Date</b></td><td style="color:#e6edf3">{maturity}</td></tr>
+      <tr><td style="padding:6px 0;color:#8b949e"><b>Beneficiary</b></td><td style="color:#e6edf3">{ben_name}</td></tr>
+      {cert_row}
+      {omega_row}
+    </table>
+  </div>
+  <div style="text-align:center;margin-top:20px">
+    <a href="{portal_url}" style="background:#1f6feb;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:bold">View NCD Portal →</a>
+  </div>
+  <p style="color:#484f58;font-size:11px;text-align:center;margin-top:24px">
+    KoreNet Sovereign Authority · OneKore Framework · Omega777 Protocol<br>
+    This is an automated notification from the NCD Issuance Platform.
+  </p>
+</div>
+</body></html>
+"""
+
+
 # ── Sovereign Audit Log ────────────────────────────────────────────────────
 
 _AUDIT_LOG_PATH = os.path.join(
@@ -4596,6 +4862,421 @@ def api_crm_summary():
         "vaults": data.get("vaults", 0),
         "source": "crm-portal",
         "reachable": bool(data),
+    })
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# M365 ROUTES
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.route("/api/m365/status")
+def api_m365_status():
+    """Return M365 Graph connectivity status."""
+    token = _ncd_get_graph_token()
+    if not token:
+        return jsonify({
+            "m365_configured": False,
+            "message": "M365_TENANT_ID / M365_CLIENT_ID / M365_CLIENT_SECRET not set",
+        })
+    # Validate token by calling /organization
+    org = _ncd_graph_get("/organization?$select=displayName,id")
+    if org.get("error"):
+        return jsonify({"m365_configured": True, "graph_reachable": False, "detail": org})
+    orgs = org.get("value", [{}])
+    return jsonify({
+        "m365_configured": True,
+        "graph_reachable": True,
+        "tenant": orgs[0].get("displayName", ""),
+        "tenant_id": orgs[0].get("id", ""),
+        "sharepoint_site_id": _SHAREPOINT_SITE_ID or "not configured",
+        "sharepoint_drive_id": _SHAREPOINT_DRIVE_ID or "not configured",
+        "teams_webhook_configured": bool(_NCD_TEAMS_CHANNEL_WEBHOOK),
+        "mail_sender": _MAIL_SENDER_UPN,
+    })
+
+
+@app.route("/api/instruments/<path:ncd_id>/notify-m365", methods=["POST"])
+def api_notify_m365(ncd_id):
+    """Send M365 email notification for an NCD instrument lifecycle event.
+
+    Body JSON: { "event": "ISSUED"|"MATURED"|"CANCELLED"|"CERTIFIED"|"REISSUED",
+                 "recipient_email": "...", "cc_email": "..." }
+    """
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"success": False, "error": "Instrument not found"}), 404
+
+    body = request.get_json(silent=True) or {}
+    event = body.get("event", "ISSUED").upper()
+    recipient = body.get("recipient_email") or instrument.get("beneficiary_email", "")
+    cc = body.get("cc_email", "bryan@korenet.cloud")
+
+    if not recipient:
+        return jsonify({"success": False, "error": "recipient_email required (or set beneficiary_email on instrument)"}), 400
+
+    html_body = _ncd_build_instrument_email_html(instrument, event)
+    subject_map = {
+        "ISSUED": f"NCD Issued — {instrument.get('isin', ncd_id)}",
+        "MATURED": f"NCD Maturity — {instrument.get('isin', ncd_id)}",
+        "CANCELLED": f"NCD Cancelled — {instrument.get('isin', ncd_id)}",
+        "CERTIFIED": f"NCD Sovereign Certification — {instrument.get('isin', ncd_id)}",
+        "REISSUED": f"NCD Reissued — {instrument.get('isin', ncd_id)}",
+    }
+    subject = subject_map.get(event, f"NCD Update — {instrument.get('isin', ncd_id)}")
+
+    mail_payload = {
+        "message": {
+            "subject": subject,
+            "body": {"contentType": "HTML", "content": html_body},
+            "toRecipients": [{"emailAddress": {"address": recipient}}],
+            "ccRecipients": [{"emailAddress": {"address": cc}}],
+        },
+        "saveToSentItems": True,
+    }
+    result = _ncd_graph_post(f"/users/{_MAIL_SENDER_UPN}/sendMail", mail_payload)
+
+    if result.get("error") and result.get("error") not in ("ok", True):
+        logging.error("NCD M365 email failed for %s: %s", ncd_id, result)
+        return jsonify({"success": False, "error": "Graph sendMail failed", "detail": result}), 502
+
+    _audit_log("M365_EMAIL_SENT", _MAIL_SENDER_UPN, {
+        "ncd_id": ncd_id, "event": event, "recipient": recipient,
+    })
+    logging.info("NCD M365 email sent: ncd=%s event=%s to=%s", ncd_id, event, recipient)
+    return jsonify({"success": True, "event": event, "recipient": recipient, "cc": cc})
+
+
+@app.route("/api/instruments/<path:ncd_id>/share-document", methods=["POST"])
+def api_share_document(ncd_id):
+    """Upload NCD pack ZIP to OneDrive/SharePoint and return a sharing link.
+
+    Requires SHAREPOINT_SITE_ID and SHAREPOINT_DRIVE_ID env vars (or uses personal drive).
+    Body JSON (optional): { "filename": "..." }  — override which file to share.
+    """
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"success": False, "error": "Instrument not found"}), 404
+
+    body = request.get_json(silent=True) or {}
+    target_filename = body.get("filename") or instrument.get("zip_filename", "")
+    if not target_filename:
+        return jsonify({"success": False, "error": "No zip_filename on instrument — generate pack first"}), 400
+
+    # Locate the file on disk
+    file_data: bytes | None = None
+    for d in os.listdir(_PACKS_DIR):
+        if d.startswith("ncd_pack_"):
+            fpath = os.path.join(_PACKS_DIR, d, os.path.basename(target_filename))
+            if os.path.exists(fpath):
+                with open(fpath, "rb") as fh:
+                    file_data = fh.read()
+                break
+
+    if file_data is None:
+        return jsonify({"success": False, "error": "Pack file not found on disk — regenerate first"}), 404
+
+    token = _ncd_get_graph_token()
+    if not token:
+        return jsonify({"success": False, "error": "M365 not configured"}), 503
+
+    safe_name = os.path.basename(target_filename)
+
+    # Upload to OneDrive (site drive if configured, else sender's drive)
+    if _SHAREPOINT_SITE_ID and _SHAREPOINT_DRIVE_ID:
+        upload_path = f"/sites/{_SHAREPOINT_SITE_ID}/drives/{_SHAREPOINT_DRIVE_ID}/root:/NCD-Packs/{safe_name}:/content"
+    else:
+        upload_path = f"/users/{_MAIL_SENDER_UPN}/drive/root:/NCD-Packs/{safe_name}:/content"
+
+    upload_result = _ncd_graph_put_bytes(upload_path, file_data, "application/zip")
+    if upload_result.get("error"):
+        return jsonify({"success": False, "error": "OneDrive upload failed", "detail": upload_result}), 502
+
+    drive_item_id = upload_result.get("id", "")
+    share_link_result: dict = {}
+    if drive_item_id:
+        # Create anonymous view link valid for 30 days
+        if _SHAREPOINT_SITE_ID and _SHAREPOINT_DRIVE_ID:
+            link_path = f"/sites/{_SHAREPOINT_SITE_ID}/drives/{_SHAREPOINT_DRIVE_ID}/items/{drive_item_id}/createLink"
+        else:
+            link_path = f"/users/{_MAIL_SENDER_UPN}/drive/items/{drive_item_id}/createLink"
+        share_link_result = _ncd_graph_post(link_path, {
+            "type": "view",
+            "scope": "organization",
+            "expirationDateTime": (datetime.now(timezone.utc) + timedelta(days=30)).isoformat(),
+        })
+
+    share_url = (share_link_result.get("link") or {}).get("webUrl", upload_result.get("webUrl", ""))
+
+    _audit_log("DOCUMENT_SHARED_M365", "ncd-portal", {
+        "ncd_id": ncd_id, "filename": safe_name, "drive_item_id": drive_item_id,
+        "share_url": share_url,
+    })
+
+    # Store share URL on the instrument
+    with _registry_lock:
+        inst_list = _load_registry()
+        for inst in inst_list:
+            if inst.get("ncd_id") == ncd_id:
+                inst["m365_share_url"] = share_url
+                inst["m365_drive_item_id"] = drive_item_id
+                break
+        _save_registry(inst_list)
+
+    return jsonify({
+        "success": True,
+        "filename": safe_name,
+        "drive_item_id": drive_item_id,
+        "share_url": share_url,
+        "web_url": upload_result.get("webUrl", ""),
+    })
+
+
+@app.route("/api/instruments/<path:ncd_id>/teams-alert", methods=["POST"])
+def api_teams_alert(ncd_id):
+    """Post a Teams channel message/card for an NCD instrument event.
+
+    Body JSON (optional): { "event": "CERTIFIED", "message": "..." }
+    Uses NCD_TEAMS_CHANNEL_WEBHOOK env var if set (Incoming Webhook).
+    Falls back to Graph chat message if SHAREPOINT_SITE_ID is set.
+    """
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"success": False, "error": "Instrument not found"}), 404
+
+    body = request.get_json(silent=True) or {}
+    event = body.get("event", "UPDATE").upper()
+    custom_message = body.get("message", "")
+
+    ncd_id_val = instrument.get("ncd_id", ncd_id)
+    isin = instrument.get("isin", "N/A")
+    bank = instrument.get("bank_name", "N/A")
+    amount = float(instrument.get("amount", 0))
+    currency = instrument.get("currency", "USD")
+    maturity = instrument.get("maturity_date", "N/A")
+    cert_id = instrument.get("sovereign_cert_id", "")
+    omega_id = instrument.get("omega777_id", "")
+
+    event_colour = {
+        "ISSUED": "00b4d8",
+        "MATURED": "f0b429",
+        "CANCELLED": "e03e3e",
+        "CERTIFIED": "2ea043",
+        "REISSUED": "7c3aed",
+    }.get(event, "58a6ff")
+
+    facts = [
+        {"name": "NCD ID", "value": ncd_id_val},
+        {"name": "ISIN", "value": isin},
+        {"name": "Bank", "value": bank},
+        {"name": "Amount", "value": f"{currency} {amount:,.2f}"},
+        {"name": "Maturity", "value": maturity},
+    ]
+    if cert_id:
+        facts.append({"name": "Cert ID", "value": cert_id})
+    if omega_id:
+        facts.append({"name": "Omega777 ID", "value": omega_id})
+    if custom_message:
+        facts.append({"name": "Note", "value": custom_message})
+
+    # Microsoft Teams Adaptive Card payload for Incoming Webhook
+    card_payload = {
+        "type": "message",
+        "attachments": [{
+            "contentType": "application/vnd.microsoft.card.adaptive",
+            "content": {
+                "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                "type": "AdaptiveCard",
+                "version": "1.4",
+                "body": [
+                    {
+                        "type": "TextBlock",
+                        "text": f"🏦 NCD {event} — {isin}",
+                        "weight": "bolder",
+                        "size": "medium",
+                        "color": "accent",
+                        "wrap": True,
+                    },
+                    {
+                        "type": "FactSet",
+                        "facts": facts,
+                    },
+                ],
+                "actions": [{
+                    "type": "Action.OpenUrl",
+                    "title": "View in NCD Portal",
+                    "url": f"https://ncd.korenet.cloud",
+                }],
+            },
+        }],
+    }
+
+    if _NCD_TEAMS_CHANNEL_WEBHOOK:
+        try:
+            import requests as _req
+            r = _req.post(_NCD_TEAMS_CHANNEL_WEBHOOK, json=card_payload, timeout=10)
+            if r.ok:
+                _audit_log("TEAMS_ALERT_SENT", "ncd-portal", {
+                    "ncd_id": ncd_id, "event": event, "channel": "webhook",
+                })
+                return jsonify({"success": True, "channel": "webhook", "event": event})
+            return jsonify({"success": False, "error": f"Webhook returned {r.status_code}", "body": r.text[:200]}), 502
+        except Exception as exc:
+            return jsonify({"success": False, "error": str(exc)}), 502
+
+    # No webhook configured
+    return jsonify({
+        "success": False,
+        "error": "NCD_TEAMS_CHANNEL_WEBHOOK not configured",
+        "hint": "Set NCD_TEAMS_CHANNEL_WEBHOOK env var to a Teams Incoming Webhook URL",
+    }), 503
+
+
+@app.route("/api/instruments/<path:ncd_id>/calendar-event", methods=["POST"])
+def api_create_calendar_event(ncd_id):
+    """Create an M365 calendar event for the NCD maturity date.
+
+    Body JSON (optional): { "organizer_email": "...", "attendees": ["..."] }
+    """
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"success": False, "error": "Instrument not found"}), 404
+
+    maturity_str = instrument.get("maturity_date", "")
+    if not maturity_str:
+        return jsonify({"success": False, "error": "Instrument has no maturity_date"}), 400
+
+    # Parse maturity date — accept YYYY-MM-DD or full ISO
+    try:
+        from dateutil import parser as _dp
+        maturity_dt = _dp.parse(maturity_str).replace(tzinfo=timezone.utc)
+    except Exception:
+        return jsonify({"success": False, "error": f"Cannot parse maturity_date: {maturity_str}"}), 400
+
+    body_req = request.get_json(silent=True) or {}
+    organizer = body_req.get("organizer_email", _MAIL_SENDER_UPN)
+    extra_attendees = body_req.get("attendees", [])
+
+    # Build attendee list: organizer + any beneficiary email + extras
+    attendees = [{"emailAddress": {"address": organizer}, "type": "required"}]
+    ben_email = instrument.get("beneficiary_email", "")
+    if ben_email and ben_email not in [a["emailAddress"]["address"] for a in attendees]:
+        attendees.append({"emailAddress": {"address": ben_email}, "type": "required"})
+    for addr in extra_attendees:
+        if addr and addr not in [a["emailAddress"]["address"] for a in attendees]:
+            attendees.append({"emailAddress": {"address": addr}, "type": "optional"})
+
+    isin = instrument.get("isin", ncd_id)
+    amount = float(instrument.get("amount", 0))
+    currency = instrument.get("currency", "USD")
+    bank = instrument.get("bank_name", "N/A")
+
+    event_start = maturity_dt.strftime("%Y-%m-%dT09:00:00")
+    event_end = maturity_dt.strftime("%Y-%m-%dT10:00:00")
+
+    event_payload = {
+        "subject": f"NCD Maturity — {isin} ({currency} {amount:,.0f})",
+        "body": {
+            "contentType": "HTML",
+            "content": (
+                f"<b>NCD Maturity Date Event</b><br><br>"
+                f"<b>NCD ID:</b> {ncd_id}<br>"
+                f"<b>ISIN:</b> {isin}<br>"
+                f"<b>Issuing Bank:</b> {bank}<br>"
+                f"<b>Face Value:</b> {currency} {amount:,.2f}<br>"
+                f"<b>Maturity Date:</b> {maturity_str}<br>"
+                f"<b>Beneficiary:</b> {instrument.get('beneficiary_name', 'N/A')}<br><br>"
+                f"This event was automatically created by the KoreNet NCD Issuance Platform.<br>"
+                f"<a href='https://ncd.korenet.cloud'>View NCD Portal</a>"
+            ),
+        },
+        "start": {"dateTime": event_start, "timeZone": "UTC"},
+        "end": {"dateTime": event_end, "timeZone": "UTC"},
+        "attendees": attendees,
+        "isReminderOn": True,
+        "reminderMinutesBeforeStart": 10080,  # 7 days
+        "categories": ["NCD", "KoreNet", "Sovereign"],
+        "importance": "high",
+    }
+
+    result = _ncd_graph_post(f"/users/{organizer}/events", event_payload)
+    if result.get("error"):
+        logging.error("NCD calendar event failed for %s: %s", ncd_id, result)
+        return jsonify({"success": False, "error": "Graph event creation failed", "detail": result}), 502
+
+    event_id = result.get("id", "")
+    event_web_url = result.get("webLink", "")
+
+    # Store calendar event ID on instrument
+    with _registry_lock:
+        inst_list = _load_registry()
+        for inst in inst_list:
+            if inst.get("ncd_id") == ncd_id:
+                inst["m365_calendar_event_id"] = event_id
+                inst["m365_calendar_event_url"] = event_web_url
+                break
+        _save_registry(inst_list)
+
+    _audit_log("CALENDAR_EVENT_CREATED", organizer, {
+        "ncd_id": ncd_id, "isin": isin, "maturity": maturity_str, "event_id": event_id,
+    })
+
+    return jsonify({
+        "success": True,
+        "event_id": event_id,
+        "event_url": event_web_url,
+        "maturity_date": maturity_str,
+        "attendees": [a["emailAddress"]["address"] for a in attendees],
+    })
+
+
+@app.route("/api/m365/user-lookup")
+def api_m365_user_lookup():
+    """Proxy Microsoft Graph user search for NCD beneficiary matching.
+
+    Query params: email= or name= or q= (searches displayName and mail)
+    """
+    q = request.args.get("email") or request.args.get("name") or request.args.get("q", "")
+    if not q:
+        return jsonify({"error": "email or name or q query parameter required"}), 400
+
+    # Prefer exact email match first
+    email_q = q if "@" in q else None
+    results = []
+
+    if email_q:
+        r = _ncd_graph_get(f"/users/{email_q}?$select=id,displayName,mail,jobTitle,department,userPrincipalName")
+        if not r.get("error"):
+            results = [r]
+
+    if not results:
+        # Search by displayName or mail
+        filter_q = f"startswith(displayName,'{q}') or startswith(mail,'{q}')"
+        r = _ncd_graph_get(
+            f"/users?$filter={filter_q}&$select=id,displayName,mail,jobTitle,department,userPrincipalName&$top=10"
+        )
+        results = r.get("value", []) if not r.get("error") else []
+
+    return jsonify({
+        "query": q,
+        "count": len(results),
+        "users": [
+            {
+                "id": u.get("id"),
+                "displayName": u.get("displayName"),
+                "email": u.get("mail") or u.get("userPrincipalName"),
+                "jobTitle": u.get("jobTitle"),
+                "department": u.get("department"),
+            }
+            for u in results
+        ],
     })
 
 
