@@ -6,8 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Reconciliation.Engine\Reconciliation.Engine.csproj" />
-    <ProjectReference Include="..\..\Common.Eventing\Common.Eventing.csproj" />
+    <ProjectReference Include="..\Reconciliation.Engine\Reconciliation.Engine.csproj" />
+    <ProjectReference Include="..\Common.Eventing\Common.Eventing.csproj" />
   </ItemGroup>
 
   <ItemGroup>
