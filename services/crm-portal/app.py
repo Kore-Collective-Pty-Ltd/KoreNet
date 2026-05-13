@@ -1484,8 +1484,24 @@ def _graph_post(path: str, payload: Dict[str, Any], token: Optional[str] = None)
 # ─────────────────────────── Route Helpers ──────────────────────────────────
 
 
+def _serialize_row(row) -> Dict:
+    """Convert an asyncpg Record (or plain dict) to a JSON-safe dict."""
+    import decimal, uuid as _uuid
+    out = {}
+    for k, v in dict(row).items():
+        if isinstance(v, decimal.Decimal):
+            out[k] = float(v)
+        elif isinstance(v, _uuid.UUID):
+            out[k] = str(v)
+        elif hasattr(v, 'isoformat'):
+            out[k] = v.isoformat()
+        else:
+            out[k] = v
+    return out
+
+
 def _rows_to_list(rows) -> List[Dict]:
-    return [dict(r) for r in rows] if rows else []
+    return [_serialize_row(r) for r in rows] if rows else []
 
 
 def _err(msg: str, code: int = 400) -> tuple:
@@ -3684,13 +3700,15 @@ def create_payroll_employee():
         return jsonify({"error": f"Missing required fields: {', '.join(missing)}"}), 400
 
     async def _q():
-        import re
+        import re, datetime as _dt
         raw_name = body["full_name"].strip()
         slug = re.sub(r"[^a-z0-9]+", ".", raw_name.lower()).strip(".")
         auto_emp_id = f"EMP-{abs(hash(raw_name)) % 900000 + 100000:06d}"
         emp_id = body.get("employee_id") or auto_emp_id
         email = body.get("email") or f"{slug}@korenet.cloud"
         username = body.get("username") or slug
+        sd_raw = body.get("start_date")
+        start_date = _dt.date.fromisoformat(sd_raw) if sd_raw else None
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
                 """INSERT INTO crm_payroll_employees
@@ -3711,7 +3729,7 @@ def create_payroll_employee():
                 email,
                 username,
                 body.get("status", "ACTIVE").upper(),
-                body.get("start_date"),
+                start_date,
                 body.get("notes"),
             )
             # Also upsert into crm_m365_users so they appear in the Users page
@@ -3733,7 +3751,7 @@ def create_payroll_employee():
                    WHERE NOT EXISTS (SELECT 1 FROM crm_contacts WHERE email=$2)""",
                 raw_name, email,
             )
-        return dict(row)
+        return _serialize_row(row)
 
     result = run_async(_q())
     # Trigger welcome email asynchronously (non-blocking)
@@ -4595,6 +4613,309 @@ def provision_m365_user(employee_id: str):
     run_async(_save())
     log.info("M365 user provisioned: %s (id=%s)", emp_email, m365_id)
     return jsonify({"ok": True, "userPrincipalName": emp_email, "m365_id": m365_id, "sso": True})
+
+
+@app.route("/api/payroll/m365-status", methods=["GET"])
+def list_m365_status():
+    """Return M365 provisioning status for all employees (provisioned / pending)."""
+    async def _q():
+        async with _pool.acquire() as conn:
+            return await conn.fetch(
+                """SELECT employee_id, full_name, email, m365_object_id,
+                          welcome_sent_at, position, department
+                   FROM crm_payroll_employees
+                   ORDER BY full_name"""
+            )
+    rows = run_async(_q())
+    provisioned = []
+    pending = []
+    for r in rows:
+        d = _serialize_row(r)
+        entry = {
+            "employee_id": d.get("employee_id"),
+            "full_name": d.get("full_name"),
+            "email": d.get("email"),
+            "position": d.get("position"),
+            "department": d.get("department"),
+            "m365_object_id": d.get("m365_object_id"),
+            "welcome_sent_at": d.get("welcome_sent_at"),
+            "provisioned": bool(d.get("m365_object_id")),
+        }
+        if entry["provisioned"]:
+            provisioned.append(entry)
+        else:
+            pending.append(entry)
+    return jsonify({
+        "total": len(rows),
+        "provisioned": len(provisioned),
+        "pending": len(pending),
+        "provisioned_employees": provisioned,
+        "pending_employees": pending,
+    })
+
+
+@app.route("/api/payroll/bulk-provision-m365", methods=["POST"])
+def bulk_provision_m365():
+    """Provision M365 accounts for all employees that don't have m365_object_id yet."""
+    token = _get_graph_token()
+    if not token:
+        return jsonify({"error": "M365 credentials not configured"}), 503
+
+    async def _fetch_unprov():
+        async with _pool.acquire() as conn:
+            return await conn.fetch(
+                "SELECT * FROM crm_payroll_employees WHERE m365_object_id IS NULL AND email IS NOT NULL AND email <> ''"
+            )
+    employees = run_async(_fetch_unprov())
+    if not employees:
+        return jsonify({"ok": True, "provisioned": 0, "message": "All employees already provisioned"})
+
+    results = []
+    for emp in employees:
+        emp_email = emp["email"] or ""
+        if not emp_email:
+            continue
+        import secrets as _secrets
+        temp_password = _secrets.token_urlsafe(12) + "K1!"
+        payload = {
+            "accountEnabled": True,
+            "displayName": emp["full_name"],
+            "mailNickname": (emp["username"] or emp["employee_id"].lower().replace("-", "")),
+            "userPrincipalName": emp_email,
+            "jobTitle": emp["position"],
+            "department": emp["department"] or "KoreNet",
+            "passwordProfile": {
+                "forceChangePasswordNextSignIn": True,
+                "password": temp_password,
+            },
+        }
+        result = _graph_post("/users", payload, token)
+        if result.get("error") and result.get("error") != "ok":
+            results.append({"employee_id": emp["employee_id"], "email": emp_email, "status": "failed", "detail": result})
+            continue
+        m365_id = result.get("id", "")
+
+        async def _save(eid=emp["employee_id"], mid=m365_id, name=emp["full_name"], mail=emp_email, pos=emp["position"], dept=emp["department"]):
+            async with _pool.acquire() as conn:
+                await conn.execute(
+                    "UPDATE crm_payroll_employees SET m365_object_id=$1 WHERE employee_id=$2",
+                    mid, eid,
+                )
+                if mid:
+                    await conn.execute(
+                        """INSERT INTO crm_m365_users
+                           (m365_user_id, display_name, email, job_title, department, account_enabled)
+                           VALUES ($1,$2,$3,$4,$5,TRUE)
+                           ON CONFLICT (m365_user_id) DO UPDATE
+                           SET display_name=EXCLUDED.display_name, account_enabled=TRUE, synced_at=NOW()""",
+                        mid, name, mail, pos, dept,
+                    )
+        run_async(_save())
+        results.append({"employee_id": emp["employee_id"], "email": emp_email, "status": "ok", "m365_id": m365_id})
+        log.info("Bulk M365 provision: %s (id=%s)", emp_email, m365_id)
+
+    success_count = sum(1 for r in results if r["status"] == "ok")
+    fail_count = sum(1 for r in results if r["status"] == "failed")
+    return jsonify({
+        "ok": True,
+        "total_processed": len(results),
+        "provisioned": success_count,
+        "failed": fail_count,
+        "results": results,
+    })
+
+
+@app.route("/api/payroll/<employee_id>/assign-m365-license", methods=["POST"])
+def assign_m365_license(employee_id: str):
+    """Assign an M365 license to an already-provisioned employee.
+
+    Body JSON: { "sku_id": "<license SKU GUID>" }
+    If sku_id is omitted, returns the list of available SKUs for selection.
+    """
+    token = _get_graph_token()
+    if not token:
+        return jsonify({"error": "M365 credentials not configured"}), 503
+
+    body = request.get_json(silent=True) or {}
+    sku_id = body.get("sku_id", "")
+
+    # If no SKU provided, return available licenses
+    if not sku_id:
+        skus_result = _graph_get("/subscribedSkus", token)
+        skus = [
+            {
+                "skuId": s.get("skuId"),
+                "skuPartNumber": s.get("skuPartNumber"),
+                "consumedUnits": s.get("consumedUnits"),
+                "prepaidUnits": (s.get("prepaidUnits") or {}).get("enabled"),
+            }
+            for s in skus_result.get("value", [])
+        ]
+        return jsonify({"available_licenses": skus, "hint": "POST with {\"sku_id\": \"<skuId>\"} to assign"})
+
+    async def _fetch():
+        async with _pool.acquire() as conn:
+            return await conn.fetchrow(
+                "SELECT * FROM crm_payroll_employees WHERE employee_id=$1", employee_id
+            )
+    emp = run_async(_fetch())
+    if emp is None:
+        return jsonify({"error": "Employee not found"}), 404
+    m365_id = emp.get("m365_object_id") or ""
+    if not m365_id:
+        return jsonify({"error": "Employee not provisioned in M365 — call provision-m365 first"}), 400
+
+    result = _graph_post(
+        f"/users/{m365_id}/assignLicense",
+        {"addLicenses": [{"skuId": sku_id, "disabledPlans": []}], "removeLicenses": []},
+        token,
+    )
+    if result.get("error") and result.get("error") != "ok":
+        log.error("License assignment failed for %s: %s", employee_id, result)
+        return jsonify({"error": "License assignment failed", "detail": result}), 502
+
+    log.info("License %s assigned to employee %s (m365=%s)", sku_id, employee_id, m365_id)
+    return jsonify({"ok": True, "employee_id": employee_id, "m365_id": m365_id, "sku_id": sku_id})
+
+
+@app.route("/api/payroll/<employee_id>/send-teams-message", methods=["POST"])
+def send_teams_message(employee_id: str):
+    """Post a Teams chat message to the employee's M365 account via Graph.
+
+    Body JSON: { "message": "...", "channel_id": "optional Teams channel ID" }
+    Uses Graph chatMessage API if channel_id provided, else Graph send-mail fallback.
+    """
+    token = _get_graph_token()
+    if not token:
+        return jsonify({"error": "M365 credentials not configured"}), 503
+
+    body = request.get_json(silent=True) or {}
+    message_text = body.get("message", "")
+    channel_id = body.get("channel_id", "")
+    team_id = body.get("team_id", "")
+
+    if not message_text:
+        return jsonify({"error": "message field required"}), 400
+
+    emp_dict, _ = _build_employee_profile_data(employee_id)
+    if emp_dict is None:
+        return jsonify({"error": "Employee not found"}), 404
+
+    if team_id and channel_id:
+        # Post to a specific Teams channel
+        payload = {
+            "body": {"contentType": "html", "content": message_text}
+        }
+        result = _graph_post(f"/teams/{team_id}/channels/{channel_id}/messages", payload, token)
+    else:
+        # Fall back to sending as an email via Graph (Teams-style notification)
+        emp_email = emp_dict.get("email", "")
+        if not emp_email:
+            return jsonify({"error": "Employee has no email and no team_id/channel_id provided"}), 400
+        sender_upn = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+        mail_payload = {
+            "message": {
+                "subject": f"KoreNet Teams Message — {emp_dict.get('full_name', '')}",
+                "body": {"contentType": "HTML", "content": f"<p>{message_text}</p>"},
+                "toRecipients": [{"emailAddress": {"address": emp_email}}],
+            },
+            "saveToSentItems": True,
+        }
+        result = _graph_post(f"/users/{sender_upn}/sendMail", mail_payload, token)
+
+    if result.get("error") and result.get("error") != "ok":
+        log.error("Teams message failed for %s: %s", employee_id, result)
+        return jsonify({"error": "Graph message failed", "detail": result}), 502
+
+    log.info("Teams message sent for employee %s", employee_id)
+    return jsonify({"ok": True, "employee_id": employee_id, "channel": "teams" if (team_id and channel_id) else "email-fallback"})
+
+
+@app.route("/api/m365/users/search", methods=["GET"])
+def search_m365_users():
+    """Search Microsoft Graph users — for beneficiary auto-fill in NCD / CRM cross-module use.
+
+    Query params: q=<search term> (searches displayName and mail), limit=<int>
+    """
+    q = request.args.get("q", "").strip()
+    limit = min(int(request.args.get("limit", 10)), 25)
+    if not q:
+        return jsonify({"error": "q parameter required"}), 400
+
+    token = _get_graph_token()
+    if not token:
+        return jsonify({"error": "M365 not configured", "users": []}), 200
+
+    # Try exact email first
+    results = []
+    if "@" in q:
+        r = _graph_get(f"/users/{q}?$select=id,displayName,mail,jobTitle,department,userPrincipalName", token)
+        if not r.get("error"):
+            results = [r]
+
+    if not results:
+        filter_q = f"startswith(displayName,'{q}') or startswith(mail,'{q}')"
+        r = _graph_get(
+            f"/users?$filter={filter_q}&$select=id,displayName,mail,jobTitle,department,userPrincipalName&$top={limit}",
+            token,
+        )
+        results = r.get("value", []) if not r.get("error") else []
+
+    return jsonify({
+        "query": q,
+        "count": len(results),
+        "users": [
+            {
+                "id": u.get("id"),
+                "displayName": u.get("displayName"),
+                "email": u.get("mail") or u.get("userPrincipalName"),
+                "jobTitle": u.get("jobTitle"),
+                "department": u.get("department"),
+            }
+            for u in results
+        ],
+    })
+
+
+@app.route("/api/m365/status", methods=["GET"])
+def m365_portal_status():
+    """Return CRM M365 configuration and Graph connectivity status."""
+    token = _get_graph_token()
+    if not token:
+        return jsonify({
+            "m365_configured": False,
+            "message": "M365_TENANT_ID / M365_CLIENT_ID / M365_CLIENT_SECRET not set",
+        })
+    org = _graph_get("/organization?$select=displayName,id", token)
+    if org.get("error"):
+        return jsonify({"m365_configured": True, "graph_reachable": False, "detail": org})
+    orgs = org.get("value", [{}])
+
+    async def _counts():
+        async with _pool.acquire() as conn:
+            total = await conn.fetchval("SELECT COUNT(*) FROM crm_payroll_employees")
+            provisioned = await conn.fetchval(
+                "SELECT COUNT(*) FROM crm_payroll_employees WHERE m365_object_id IS NOT NULL"
+            )
+            welcomed = await conn.fetchval(
+                "SELECT COUNT(*) FROM crm_payroll_employees WHERE welcome_sent_at IS NOT NULL"
+            )
+            return total, provisioned, welcomed
+    total, provisioned, welcomed = run_async(_counts())
+
+    return jsonify({
+        "m365_configured": True,
+        "graph_reachable": True,
+        "tenant": orgs[0].get("displayName", ""),
+        "tenant_id": orgs[0].get("id", ""),
+        "mail_sender": os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud"),
+        "employees": {
+            "total": total,
+            "m365_provisioned": provisioned,
+            "welcome_sent": welcomed,
+            "pending_provision": total - provisioned,
+        },
+    })
 
 
 # ─── Card Loads ───────────────────────────────────────────────────────────────
