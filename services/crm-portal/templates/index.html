@@ -4467,12 +4467,22 @@ async function renderCards() {
   const data = await api('/cards?limit=200');
   const rows = data.cards || [];
   const networks = [...new Set(rows.map(r=>r.network).filter(Boolean))].sort();
+  const totalLimit = rows.reduce((a,r)=>a+Number(r.credit_limit||0),0);
+  const totalBal   = rows.reduce((a,r)=>a+Number(r.available_balance||0),0);
+  const utilPct    = totalLimit > 0 ? ((1 - totalBal/totalLimit)*100).toFixed(1) : '0.0';
+  const activeCards = rows.filter(r=>r.status==='ACTIVE').length;
   document.getElementById('content').innerHTML = `
   <div class="stats-bar">
     <div class="stat-chip"><div class="sc-val">${rows.length}</div><div class="sc-lbl">Cards</div></div>
     <div class="stat-chip"><div class="sc-val">${rows.filter(r=>r.card_type==='DEBIT').length}</div><div class="sc-lbl">Debit</div></div>
     <div class="stat-chip"><div class="sc-val">${rows.filter(r=>r.card_type==='CREDIT').length}</div><div class="sc-lbl">Credit</div></div>
     <div class="stat-chip"><div class="sc-val">${rows.filter(r=>r.card_type==='PREPAID').length}</div><div class="sc-lbl">Prepaid</div></div>
+    <div class="stat-chip"><div class="sc-val">${fmtNum(totalLimit)}</div><div class="sc-lbl">Total Limit</div></div>
+    <div class="stat-chip" style="background:${parseFloat(utilPct)>80?'rgba(248,81,73,0.12)':parseFloat(utilPct)>50?'rgba(210,153,34,0.12)':'rgba(63,185,80,0.08)'}">
+      <div class="sc-val" style="color:${parseFloat(utilPct)>80?'#f85149':parseFloat(utilPct)>50?'#d29922':'#3fb950'}">${utilPct}%</div>
+      <div class="sc-lbl">Utilisation</div>
+    </div>
+    <div class="stat-chip"><div class="sc-val" style="color:#3fb950">${activeCards}</div><div class="sc-lbl">Active</div></div>
   </div>
   <div class="filter-bar">
     <input type="text" placeholder="Search cards…" oninput="filterTable('tbl-cards',this.value)"/>
@@ -4496,9 +4506,14 @@ async function renderCards() {
     </div>
     <div style="overflow-x:auto">
     <table id="tbl-cards">
-      <thead><tr><th>Card Number</th><th>Type</th><th>Network</th><th>Holder</th><th>CCY</th><th>Limit</th><th>Balance</th><th>Expiry</th><th>Status</th><th></th></tr></thead>
+      <thead><tr><th>Card Number</th><th>Type</th><th>Network</th><th>Holder</th><th>CCY</th><th>Limit</th><th>Balance</th><th>Utilisation</th><th>Expiry</th><th>Status</th><th></th></tr></thead>
       <tbody>
-        ${rows.length ? rows.map(r => `<tr>
+        ${rows.length ? rows.map(r => {
+          const lim = Number(r.credit_limit||0);
+          const bal = Number(r.available_balance||0);
+          const cpct = lim > 0 ? ((1 - bal/lim)*100) : 0;
+          const cbar = cpct > 80 ? '#f85149' : cpct > 50 ? '#d29922' : '#3fb950';
+          return `<tr>
           <td><code style="font-size:11px">**** **** **** ${r.last_four||'????'}</code></td>
           <td><span class="badge badge-blue">${r.card_type||''}</span></td>
           <td><span class="badge badge-gray">${r.network||''}</span></td>
@@ -4506,10 +4521,14 @@ async function renderCards() {
           <td>${r.currency||''}</td>
           <td>${fmtNum(r.credit_limit)}</td>
           <td>${fmtNum(r.available_balance)}</td>
+          <td style="min-width:80px">
+            <div style="background:#21262d;border-radius:3px;height:5px;margin-bottom:2px"><div style="width:${Math.min(cpct,100).toFixed(0)}%;height:5px;background:${cbar};border-radius:3px"></div></div>
+            <span style="font-size:10px;color:${cbar}">${cpct.toFixed(1)}%</span>
+          </td>
           <td class="text-muted">${r.expiry_month&&r.expiry_year?`${String(r.expiry_month).padStart(2,'0')}/${r.expiry_year}`:''}</td>
           <td><span class="badge ${r.status==='ACTIVE'?'badge-green':r.status==='BLOCKED'?'badge-red':'badge-gray'}">${r.status||''}</span></td>
           <td><button class="btn-icon btn-primary" title="Edit" onclick="editCard('${r.id}')"><i class="fa-solid fa-pen-to-square"></i></button></td>
-        </tr>`).join('') : '<tr><td colspan="10"><div class="empty"><i class="fa-solid fa-credit-card"></i><p>No cards yet</p></div></td></tr>'}
+        </tr>`;}).join('') : '<tr><td colspan="11"><div class="empty"><i class="fa-solid fa-credit-card"></i><p>No cards yet</p></div></td></tr>'}
       </tbody>
     </table></div>
   </div>`;
@@ -4588,11 +4607,24 @@ async function editCard(id) {
 async function renderOverdrafts() {
   const data = await api('/overdrafts?limit=200');
   const rows = data.overdrafts || [];
+  const totalLimit = rows.reduce((a,r)=>a+Number(r.approved_limit||0),0);
+  const totalUtil  = rows.reduce((a,r)=>a+Number(r.utilized_amount||0),0);
+  const utilPct    = totalLimit > 0 ? (totalUtil/totalLimit*100).toFixed(1) : '0.0';
+  const now = Date.now();
+  const expiring30 = rows.filter(r => { if(!r.expiry_date) return false; const d=(new Date(r.expiry_date)-now)/86400000; return d>=0&&d<=30; }).length;
   document.getElementById('content').innerHTML = `
   <div class="stats-bar">
     <div class="stat-chip"><div class="sc-val">${rows.length}</div><div class="sc-lbl">Overdrafts</div></div>
-    <div class="stat-chip"><div class="sc-val">${fmtNum(rows.reduce((a,r)=>a+Number(r.approved_limit||0),0))}</div><div class="sc-lbl">Total Limit</div></div>
-    <div class="stat-chip"><div class="sc-val">${fmtNum(rows.reduce((a,r)=>a+Number(r.utilized_amount||0),0))}</div><div class="sc-lbl">Utilised</div></div>
+    <div class="stat-chip"><div class="sc-val">${fmtNum(totalLimit)}</div><div class="sc-lbl">Total Limit</div></div>
+    <div class="stat-chip"><div class="sc-val">${fmtNum(totalUtil)}</div><div class="sc-lbl">Utilised</div></div>
+    <div class="stat-chip" style="background:${parseFloat(utilPct)>80?'rgba(248,81,73,0.12)':parseFloat(utilPct)>50?'rgba(210,153,34,0.12)':'rgba(63,185,80,0.08)'}">
+      <div class="sc-val" style="color:${parseFloat(utilPct)>80?'#f85149':parseFloat(utilPct)>50?'#d29922':'#3fb950'}">${utilPct}%</div>
+      <div class="sc-lbl">Utilisation</div>
+    </div>
+    <div class="stat-chip" style="${expiring30>0?'background:rgba(248,81,73,0.12)':''}">
+      <div class="sc-val" style="${expiring30>0?'color:#f85149':''}">${expiring30}</div>
+      <div class="sc-lbl">Expiring &lt;30d</div>
+    </div>
   </div>
   <div class="card">
     <div class="card-header">
@@ -4601,20 +4633,36 @@ async function renderOverdrafts() {
     </div>
     <div style="overflow-x:auto">
     <table id="tbl-od">
-      <thead><tr><th>Ref</th><th>Beneficiary</th><th>Account</th><th>CCY</th><th>Approved Limit</th><th>Utilised</th><th>Interest Rate %</th><th>Expiry</th><th>Status</th><th></th></tr></thead>
+      <thead><tr><th>Ref</th><th>Beneficiary</th><th>Account</th><th>CCY</th><th>Approved Limit</th><th>Utilised</th><th>Utilisation</th><th>Rate %</th><th>Expiry</th><th>Days Left</th><th>Status</th><th></th></tr></thead>
       <tbody>
-        ${rows.length ? rows.map(r => `<tr>
+        ${rows.length ? rows.map(r => {
+          const limit = Number(r.approved_limit||0);
+          const util  = Number(r.utilized_amount||0);
+          const pct   = limit > 0 ? (util/limit*100) : 0;
+          const barColor = pct > 80 ? '#f85149' : pct > 50 ? '#d29922' : '#3fb950';
+          let daysLeft = '—', daysStyle = '';
+          if (r.expiry_date) {
+            const diff = Math.ceil((new Date(r.expiry_date) - now) / 86400000);
+            daysLeft = diff < 0 ? 'OVERDUE' : diff + 'd';
+            daysStyle = diff < 0 ? 'color:#f85149;font-weight:700' : diff <= 30 ? 'color:#d29922;font-weight:700' : 'color:#8b949e';
+          }
+          return `<tr>
           <td><code style="font-size:11px">${r.overdraft_ref||r.id||''}</code></td>
           <td>${r.beneficiary_name||r.beneficiary_id||''}</td>
           <td><code style="font-size:11px">${r.account_number||''}</code></td>
           <td>${r.currency||''}</td>
           <td><strong class="text-accent">${fmtNum(r.approved_limit)}</strong></td>
           <td>${fmtNum(r.utilized_amount)}</td>
+          <td style="min-width:90px">
+            <div style="background:#21262d;border-radius:3px;height:5px;margin-bottom:2px"><div style="width:${Math.min(pct,100).toFixed(0)}%;height:5px;background:${barColor};border-radius:3px"></div></div>
+            <span style="font-size:10px;color:${barColor}">${pct.toFixed(1)}%</span>
+          </td>
           <td>${r.interest_rate!=null?Number(r.interest_rate).toFixed(2)+'%':'—'}</td>
           <td class="text-muted">${fmtDate(r.expiry_date)}</td>
+          <td style="${daysStyle}">${daysLeft}</td>
           <td><span class="badge ${r.status==='ACTIVE'?'badge-green':r.status==='OVERDUE'?'badge-red':'badge-gray'}">${r.status||''}</span></td>
           <td><button class="btn-icon btn-primary" title="Edit" onclick="editOverdraft('${r.id}')"><i class="fa-solid fa-pen-to-square"></i></button></td>
-        </tr>`).join('') : '<tr><td colspan="10"><div class="empty"><i class="fa-solid fa-arrow-trend-down"></i><p>No overdrafts yet</p></div></td></tr>'}
+        </tr>`;}).join('') : '<tr><td colspan="12"><div class="empty"><i class="fa-solid fa-arrow-trend-down"></i><p>No overdrafts yet</p></div></td></tr>'}
       </tbody>
     </table></div>
   </div>`;
@@ -4672,13 +4720,45 @@ async function renderCrypto() {
   const data = await api('/crypto/transactions?limit=200');
   const rows = data.transactions || [];
   const tots = rows.reduce((a,r)=>{ a.total++; if(r.tx_type==='SEND')a.sends++; if(r.tx_type==='RECEIVE')a.receives++; if(r.tx_type==='SWAP')a.swaps++; return a; },{total:0,sends:0,receives:0,swaps:0});
+
+  // Portfolio summary: group by asset
+  const portfolioMap = {};
+  rows.forEach(r => {
+    const asset = r.asset || 'UNKNOWN';
+    if (!portfolioMap[asset]) portfolioMap[asset] = {sent:0, received:0, count:0};
+    portfolioMap[asset].count++;
+    if (r.tx_type === 'SEND') portfolioMap[asset].sent += Number(r.amount||0);
+    if (r.tx_type === 'RECEIVE') portfolioMap[asset].received += Number(r.amount||0);
+  });
+  const portfolioAssets = Object.keys(portfolioMap).sort();
+  const portfolioHtml = portfolioAssets.length ? `
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-header"><h3><i class="fa-solid fa-chart-pie text-accent"></i>&nbsp; Portfolio Summary</h3></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:12px">
+        ${portfolioAssets.map(a => {
+          const p = portfolioMap[a];
+          const net = p.received - p.sent;
+          const netColor = net >= 0 ? '#3fb950' : '#f85149';
+          return `<div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center">
+            <div style="font-size:11px;font-weight:700;color:#ffd700;margin-bottom:6px">${esc(a)}</div>
+            <div style="font-size:10px;color:#8b949e">${p.count} txns</div>
+            <div style="font-size:11px;color:#3fb950">&#8593; ${fmtNum(p.received)}</div>
+            <div style="font-size:11px;color:#f85149">&#8595; ${fmtNum(p.sent)}</div>
+            <div style="font-size:12px;font-weight:700;color:${netColor};margin-top:4px;border-top:1px solid #21262d;padding-top:4px">${net>=0?'+':''}${fmtNum(Math.abs(net))} Net</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>` : '';
+
   document.getElementById('content').innerHTML = `
   <div class="stats-bar">
     <div class="stat-chip"><div class="sc-val">${tots.total}</div><div class="sc-lbl">Total Txns</div></div>
     <div class="stat-chip"><div class="sc-val">${tots.sends}</div><div class="sc-lbl">Sends</div></div>
     <div class="stat-chip"><div class="sc-val">${tots.receives}</div><div class="sc-lbl">Receives</div></div>
     <div class="stat-chip"><div class="sc-val">${tots.swaps}</div><div class="sc-lbl">Swaps</div></div>
+    <div class="stat-chip"><div class="sc-val">${portfolioAssets.length}</div><div class="sc-lbl">Assets</div></div>
   </div>
+  ${portfolioHtml}
   <div class="filter-bar">
     <input type="text" placeholder="Search crypto transactions…" oninput="filterTable('tbl-crypto',this.value)"/>
     <select onchange="filterTableCol('tbl-crypto',2,this.value)">
@@ -4697,7 +4777,7 @@ async function renderCrypto() {
       <div class="card-actions"><button class="topbar-btn primary" onclick="newCryptoTx()"><i class="fa-solid fa-plus"></i> New Txn</button></div>
     </div>
     <div style="overflow-x:auto">
-    <table id="tbl-crypto">
+    <table id="tbl-crypto"
       <thead><tr><th>Tx Hash</th><th>Wallet</th><th>Type</th><th>Asset</th><th>Amount</th><th>To / From</th><th>Network</th><th>Fee</th><th>Block</th><th>Status</th><th></th></tr></thead>
       <tbody>
         ${rows.length ? rows.map(r => `<tr>
