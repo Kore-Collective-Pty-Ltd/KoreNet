@@ -40,7 +40,7 @@ public sealed class WorkflowEngineService : IWorkflowEngineService
     public Task<WorkflowDefinition> RegisterWorkflowAsync(WorkflowDefinition definition, CancellationToken ct)
     {
         _workflows[definition.WorkflowId] = definition;
-        _logger.LogInformation("{\"event\":\"laura.workflow.registered\",\"workflowId\":\"{WorkflowId}\",\"steps\":{Steps},\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("laura.workflow.registered workflowId={WorkflowId} steps={Steps} timestamp={Timestamp}",
             definition.WorkflowId, definition.Steps.Count, DateTimeOffset.UtcNow);
         return Task.FromResult(definition);
     }
@@ -56,7 +56,7 @@ public sealed class WorkflowEngineService : IWorkflowEngineService
         var status = "RUNNING";
         string? errorMsg = null;
 
-        _logger.LogInformation("{\"event\":\"laura.workflow.started\",\"correlationId\":\"{CorrelationId}\",\"executionId\":\"{ExecutionId}\",\"workflowId\":\"{WorkflowId}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("laura.workflow.started correlationId={CorrelationId} executionId={ExecutionId} workflowId={WorkflowId} timestamp={Timestamp}",
             correlationId, request.ExecutionId, request.WorkflowId, DateTimeOffset.UtcNow);
 
         foreach (var step in workflow.Steps.OrderBy(s => s.StepOrder))
@@ -128,7 +128,7 @@ public sealed class AutomationService : IAutomationService
     public Task<AutomationRule> RegisterRuleAsync(AutomationRule rule, CancellationToken ct)
     {
         _rules.Add(rule);
-        _logger.LogInformation("{\"event\":\"laura.automation.rule.registered\",\"ruleId\":\"{RuleId}\",\"eventType\":\"{EventType}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("laura.automation.rule.registered ruleId={RuleId} eventType={EventType} timestamp={Timestamp}",
             rule.RuleId, rule.EventType, DateTimeOffset.UtcNow);
         return Task.FromResult(rule);
     }
@@ -162,7 +162,7 @@ public sealed class InterfaceAdapterService : IInterfaceAdapterService
 
     public Task<string> InvokeServiceAsync(string targetService, string endpoint, IDictionary<string, string> parameters, CancellationToken ct)
     {
-        _logger.LogInformation("{\"event\":\"laura.interface.invoke\",\"targetService\":\"{Service}\",\"endpoint\":\"{Endpoint}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("laura.interface.invoke targetService={Service} endpoint={Endpoint} timestamp={Timestamp}",
             targetService, endpoint, DateTimeOffset.UtcNow);
         // HTTP call to target service — implemented via HttpClientFactory in production
         return Task.FromResult($"ADAPTER_INVOKED:{targetService}:{endpoint}");
@@ -181,7 +181,7 @@ public sealed class NotificationService : INotificationService
         var stamped = notification with { CorrelationId = Guid.NewGuid().ToString("N"), DispatchedAt = DateTimeOffset.UtcNow };
         _log.Add(stamped);
 
-        _logger.LogInformation("{\"event\":\"laura.notification.dispatched\",\"correlationId\":\"{CorrelationId}\",\"recipient\":\"{Recipient}\",\"channel\":\"{Channel}\",\"subject\":\"{Subject}\",\"priority\":\"{Priority}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("laura.notification.dispatched correlationId={CorrelationId} recipient={Recipient} channel={Channel} subject={Subject} priority={Priority} timestamp={Timestamp}",
             stamped.CorrelationId, stamped.RecipientId, stamped.Channel, stamped.Subject, stamped.Priority, DateTimeOffset.UtcNow);
 
         return Task.FromResult(stamped);

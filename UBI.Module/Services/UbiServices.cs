@@ -36,7 +36,7 @@ public sealed class UbiRecipientService : IUbiRecipientService
     {
         var stamped = recipient with { EnrolledAt = DateTimeOffset.UtcNow, Status = "PENDING_VERIFICATION" };
         _recipients[recipient.RecipientId] = stamped;
-        _logger.LogInformation("{\"event\":\"ubi.recipient.enrolled\",\"recipientId\":\"{RecipientId}\",\"nation\":\"{Nation}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("ubi.recipient.enrolled recipientId={RecipientId} nation={Nation} timestamp={Timestamp}",
             recipient.RecipientId, recipient.NationCode, DateTimeOffset.UtcNow);
         return Task.FromResult(stamped);
     }
@@ -116,7 +116,7 @@ public sealed class UbiDistributionService : IUbiDistributionService
             CompletedAt = DateTimeOffset.UtcNow
         };
 
-        _logger.LogInformation("{\"event\":\"ubi.cycle.executed\",\"correlationId\":\"{CorrelationId}\",\"cycleId\":\"{CycleId}\",\"recipients\":{Recipients},\"total\":{Total},\"currency\":\"{Currency}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("ubi.cycle.executed correlationId={CorrelationId} cycleId={CycleId} recipients={Recipients} total={Total} currency={Currency} timestamp={Timestamp}",
             correlationId, cycleId, disbursements.Count, total, cycle.Currency, DateTimeOffset.UtcNow);
 
         return disbursements;
@@ -138,7 +138,7 @@ public sealed class UbiContractService : IUbiContractService
         var stamped = contract with { CreatedAt = DateTimeOffset.UtcNow, Status = "ACTIVE",
             ChainRef = $"CHAIN:UBI:{contract.ContractId}:{Guid.NewGuid():N8}" };
         _contracts[contract.ContractId] = stamped;
-        _logger.LogInformation("{\"event\":\"ubi.contract.registered\",\"contractId\":\"{ContractId}\",\"nation\":\"{Nation}\",\"type\":\"{Type}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("ubi.contract.registered contractId={ContractId} nation={Nation} type={Type} timestamp={Timestamp}",
             contract.ContractId, contract.NationCode, contract.ContractType, DateTimeOffset.UtcNow);
         return Task.FromResult(stamped);
     }

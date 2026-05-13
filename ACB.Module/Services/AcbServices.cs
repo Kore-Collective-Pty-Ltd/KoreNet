@@ -14,7 +14,7 @@ public sealed class ClearingService : IClearingService
     public Task<ClearingResult> ProcessClearingAsync(ClearingInstruction instruction, CancellationToken ct)
     {
         var correlationId = Guid.NewGuid().ToString("N");
-        _logger.LogInformation("{\"event\":\"acb.clearing.processing\",\"correlationId\":\"{CorrelationId}\",\"instructionId\":\"{InstructionId}\",\"corridor\":\"{Corridor}\",\"amount\":{Amount},\"currency\":\"{Currency}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("acb.clearing.processing correlationId={CorrelationId} instructionId={InstructionId} corridor={Corridor} amount={Amount} currency={Currency} timestamp={Timestamp}",
             correlationId, instruction.InstructionId, instruction.Corridor, instruction.Amount, instruction.Currency, DateTimeOffset.UtcNow);
 
         // Validate: no unbacked clearing
@@ -34,7 +34,7 @@ public sealed class ClearingService : IClearingService
 
         _store[instruction.InstructionId] = result;
 
-        _logger.LogInformation("{\"event\":\"acb.clearing.cleared\",\"correlationId\":\"{CorrelationId}\",\"clearingRef\":\"{ClearingRef}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("acb.clearing.cleared correlationId={CorrelationId} clearingRef={ClearingRef} timestamp={Timestamp}",
             correlationId, result.ClearingRef, DateTimeOffset.UtcNow);
 
         return Task.FromResult(result);
@@ -106,7 +106,7 @@ public sealed class CorridorLiquidityService : ICorridorLiquidityService
             _ => new CorridorLiquidityPosition { CorridorId = corridorId, AvailableLiquidity = delta, Currency = currency, LiquidityStatus = delta > 0 ? "LIQUID" : "ILLIQUID", AsAt = DateTimeOffset.UtcNow },
             (_, existing) => existing with { AvailableLiquidity = existing.AvailableLiquidity + delta, LiquidityStatus = (existing.AvailableLiquidity + delta) > 0 ? "LIQUID" : "ILLIQUID", AsAt = DateTimeOffset.UtcNow });
 
-        _logger.LogInformation("{\"event\":\"acb.liquidity.adjusted\",\"corridorId\":\"{CorridorId}\",\"delta\":{Delta},\"currency\":\"{Currency}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("acb.liquidity.adjusted corridorId={CorridorId} delta={Delta} currency={Currency} timestamp={Timestamp}",
             corridorId, delta, currency, DateTimeOffset.UtcNow);
         return Task.CompletedTask;
     }
@@ -126,7 +126,7 @@ public sealed class SovereignSettlementCoordinatorService : ISovereignSettlement
     public async Task<ClearingResult> CoordinateSovereignSettlementAsync(SovereignCoordinationRequest request, CancellationToken ct)
     {
         var correlationId = Guid.NewGuid().ToString("N");
-        _logger.LogInformation("{\"event\":\"acb.sovereign.coordination\",\"correlationId\":\"{CorrelationId}\",\"nation\":\"{Nation}\",\"centralBank\":\"{CentralBank}\",\"type\":\"{Type}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("acb.sovereign.coordination correlationId={CorrelationId} nation={Nation} centralBank={CentralBank} type={Type} timestamp={Timestamp}",
             correlationId, request.NationCode, request.CentralBankBic, request.SettlementType, DateTimeOffset.UtcNow);
 
         var instruction = new ClearingInstruction

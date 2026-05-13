@@ -57,7 +57,7 @@ public sealed class ExtinguishmentLedgerService : IExtinguishmentLedgerService
         if (!_ledger.TryAdd(recordId, record))
             throw new InvalidOperationException($"BLOCK07-LEDGER-001: Duplicate recordId collision — {recordId}");
 
-        _logger.LogInformation("{\"event\":\"block07.extinguishment.recorded\",\"correlationId\":\"{CorrelationId}\",\"recordId\":\"{RecordId}\",\"obligationId\":\"{ObligationId}\",\"amount\":{Amount},\"currency\":\"{Currency}\",\"method\":\"{Method}\",\"auditHash\":\"{AuditHash}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("block07.extinguishment.recorded correlationId={CorrelationId} recordId={RecordId} obligationId={ObligationId} amount={Amount} currency={Currency} method={Method} auditHash={AuditHash} timestamp={Timestamp}",
             correlationId, recordId, request.ObligationId, request.AmountToExtinguish, request.Currency, request.ExtinguishmentMethod, auditHash, DateTimeOffset.UtcNow);
 
         return Task.FromResult(record);
