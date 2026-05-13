@@ -2628,11 +2628,12 @@ function newVostro() {
 
 // ═══════════════════════ USERS ═══════════════════════
 async function renderPayroll() {
-  const [data, runsData, summaryData, cardData] = await Promise.all([
+  const [data, runsData, summaryData, cardData, fundingData] = await Promise.all([
     api('/payroll?limit=200'),
     api('/payroll/runs').catch(() => ({ runs: [] })),
     api('/payroll/benefits/summary').catch(() => ({ schemes: [], total_monthly_benefits_usd: 0 })),
     api('/payroll/cards').catch(() => ({ cards: [], total_loaded_usd: 0 })),
+    api('/payroll/funding-account').catch(() => null),
   ]);
   const rows = data.employees || [];
   const runs = runsData.runs || [];
@@ -2640,6 +2641,11 @@ async function renderPayroll() {
   const cards = cardData.cards || [];
   const totalLoaded = cardData.total_loaded_usd || 0;
   const totalSalary = data.total_monthly_salary_usd || 0;
+  const fundingExists = fundingData && fundingData.exists;
+  const fundingBalance = fundingExists ? Number(fundingData.balance || 0) : null;
+  const fundingCcy = fundingExists ? (fundingData.currency || 'USD') : null;
+  const fundingName = fundingExists ? (fundingData.name || 'Payroll Account') : null;
+  const isFunded = fundingExists && fundingBalance >= totalSalary;
   const fmtUsd = v => '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
   const fmtM = v => { const m = Number(v)/1000000; return m >= 1 ? '$' + m.toFixed(1) + 'M' : fmtUsd(v); };
   const statusBadge = s => s === 'ACTIVE'
@@ -2668,6 +2674,13 @@ async function renderPayroll() {
     grouped[s.category].push(s);
   }
 
+  const fundingKpiLabel = fundingExists ? `Funding (${fundingCcy})` : 'Funding Account';
+  const fundingKpiValue = fundingExists ? fmtM(fundingBalance) : '<span style="color:var(--text-muted);font-size:12px">Not linked</span>';
+  const fundingKpiClass = !fundingExists ? 'badge-gray' : isFunded ? 'badge-green' : 'badge-red';
+  const underfundedBanner = fundingExists && !isFunded
+    ? `<div style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:8px;padding:10px 14px;margin:0 0 12px;font-size:13px;color:#ef4444"><i class="fa-solid fa-circle-exclamation"></i> <strong>Funding shortfall:</strong> ${fundingName} balance ${fmtUsd(fundingBalance)} ${fundingCcy} is below monthly payroll ${fmtUsd(totalSalary)} USD — top up before running payroll.</div>`
+    : '';
+
   document.getElementById('content').innerHTML = `
   <div class="kpi-row" style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
     ${kpi('Employees', rows.length, 'fa-users', 'badge-blue')}
@@ -2675,7 +2688,9 @@ async function renderPayroll() {
     ${kpi('Payable Now', payableCount, 'fa-circle-check', payableCount > 0 ? 'badge-green' : 'badge-gray')}
     ${kpi('Monthly Benefits', fmtUsd(totalBenefits), 'fa-gift', 'badge-yellow')}
     ${kpi('KoreOne Loaded', fmtM(totalLoaded), 'fa-credit-card', 'badge-blue')}
+    ${kpi(fundingKpiLabel, fundingKpiValue, 'fa-building-columns', fundingKpiClass)}
   </div>
+  ${underfundedBanner}
 
   <!-- Tab bar -->
   <div style="display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px">
@@ -2715,7 +2730,7 @@ async function renderPayroll() {
             <td>${bankBadge(r)}</td>
             <td>${statusBadge(r.status)}</td>
             <td>
-              <button class="topbar-btn" style="padding:3px 8px;font-size:11px" onclick="openEditEmployee('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}','${(r.position||'').replace(/'/g,"\\'")}','${(r.department||'').replace(/'/g,"\\'")}',${r.salary_usd||0},'${r.email||''}','${r.status||'ACTIVE'}')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+              <button class="topbar-btn" style="padding:3px 8px;font-size:11px" onclick="openEditEmployee('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}','${(r.position||'').replace(/'/g,"\\'")}','${(r.department||'').replace(/'/g,"\\'")}',${r.salary_usd||0},'${r.email||''}','${r.status||'ACTIVE'}','${r.currency||'USD'}')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
               <button class="topbar-btn" style="padding:3px 8px;font-size:11px;margin-left:4px" onclick="openSetBank('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}','${r.account_number||''}','${r.bank_name||''}','${r.branch_code||''}','${r.swift_bic||''}','${r.iban||''}','${r.currency||'USD'}')"><i class="fa-solid fa-building-columns"></i> Set Bank</button>
               <button class="topbar-btn" style="padding:3px 8px;font-size:11px;margin-left:4px" onclick="viewEmployeeProfile('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}')"><i class="fa-solid fa-id-card"></i></button>
               <button class="topbar-btn" style="padding:3px 8px;font-size:11px;margin-left:4px" onclick="sendWelcomeEmail('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\\'")}')" title="Send welcome email">${r.welcome_sent_at ? '<i class="fa-solid fa-envelope-circle-check" style="color:#10b981"></i>' : '<i class="fa-solid fa-envelope"></i>'}</button>
@@ -2804,7 +2819,7 @@ async function renderPayroll() {
         </tr></thead>
         <tbody>
           ${cards.length ? cards.map(c => {
-            const cardNum = c.card_number ? c.card_number.replace(/(\d{4})(\d{4})(\d{4})(\d{4})/,'$1 •••• •••• $4') : ('4916 •••• •••• ' + String(Math.abs(c.employee_id.split('').reduce((a,ch)=>a+ch.charCodeAt(0),0)) % 9000 + 1000).slice(-4));
+            const cardNum = c.card_number ? c.card_number.replace(/(\d{4})(\d{4})(\d{4})(\d{4})/,'$1 $2 $3 $4') : '—';
             const railBadge = c.rail_type === 'VISA_DIRECT' ? '<span class="badge" style="background:rgba(26,115,232,.15);color:#1a73e8">Visa Direct</span>' : c.rail_type === 'MC_SEND' ? '<span class="badge" style="background:rgba(235,0,27,.1);color:#eb001b">MC Send</span>' : '<span class="badge badge-yellow">KoreOne Black</span>';
             return `<tr>
             <td><strong>${c.full_name||''}</strong><br><code style="font-size:10px;color:var(--text-muted)">${c.employee_id||''}</code></td>
@@ -2981,7 +2996,7 @@ async function viewEmployeeProfile(empId, name) {
 
   const clRows = cardLoads.map(c => {
     const cn = String(c.card_number||'');
-    const masked = cn.length===16 ? cn.slice(0,4)+' •••• •••• '+cn.slice(-4) : '4916 •••• •••• '+String(Math.abs((emp.employee_id||'').split('').reduce((a,ch)=>a+ch.charCodeAt(0),0))%9000+1000).slice(-4);
+    const masked = cn.length>=16 ? cn.replace(/(\d{4})(\d{4})(\d{4})(\d{4})/,'$1 $2 $3 $4') : (cn||'—');
     const railBadge = c.rail_type==='VISA_DIRECT'?'<span class="badge" style="background:rgba(26,115,232,.15);color:#1a73e8">Visa Direct</span>':c.rail_type==='MC_SEND'?'<span class="badge" style="background:rgba(235,0,27,.1);color:#eb001b">MC Send</span>':'<span class="badge badge-yellow">KoreOne Black</span>';
     return `<tr>
       <td style="font-family:monospace;font-size:12px;letter-spacing:1px;color:#c9a96e">${masked}</td>
@@ -3065,7 +3080,7 @@ async function viewEmployeeProfile(empId, name) {
           <tr><td style="color:var(--muted);font-size:12px;padding:5px 0">Currency</td><td>${emp.currency||'USD'}</td></tr>
           <tr><td style="color:var(--muted);font-size:12px;padding:5px 0">Benefits / mo</td><td style="font-weight:700;color:var(--accent)">${fmtUsd(totalBenefits)}</td></tr>
           <tr><td style="color:var(--muted);font-size:12px;padding:5px 0">Total CTC / mo</td><td style="font-weight:700">${fmtUsd(Number(emp.salary_usd||0)+Number(totalBenefits))}</td></tr>
-          <tr><td style="color:var(--muted);font-size:12px;padding:5px 0">Card Credit</td><td style="font-weight:700;color:#c9a96e">$5,000,000.00</td></tr>
+          <tr><td style="color:var(--muted);font-size:12px;padding:5px 0">Card Credit</td><td style="font-weight:700;color:#c9a96e">${emp.card_credit_limit ? fmtUsd(emp.card_credit_limit) : '—'}</td></tr>
         </table>
       </div>
       <div class="card" style="padding:16px">
@@ -3081,7 +3096,7 @@ async function viewEmployeeProfile(empId, name) {
         <div style="display:flex;flex-direction:column;gap:8px">
           <button class="topbar-btn primary" onclick="sendWelcomeEmail('${safeEmpId}','${safeName}')"><i class="fa-solid fa-envelope"></i> Send Welcome Email</button>
           <button class="topbar-btn" onclick="provisionM365('${safeEmpId}','${safeName}')"><i class="fa-brands fa-microsoft"></i> Provision M365 / SSO</button>
-          <button class="topbar-btn" onclick="openEditEmployee('${safeEmpId}','${safeName}','${safePos}','${safeDept}',${emp.salary_usd||0},'${safeEmail}','${safeStatus}')"><i class="fa-solid fa-pen-to-square"></i> Edit Details</button>
+          <button class="topbar-btn" onclick="openEditEmployee('${safeEmpId}','${safeName}','${safePos}','${safeDept}',${emp.salary_usd||0},'${safeEmail}','${safeStatus}','${emp.currency||'USD'}')"><i class="fa-solid fa-pen-to-square"></i> Edit Details</button>
           <button class="topbar-btn" onclick="openSetBank('${safeEmpId}','${safeName}','${safeAcct}','${safeBank}','${safeBranch}','${safeBic}','${safeIban}','${safeCcy}')"><i class="fa-solid fa-building-columns"></i> Set Bank Account</button>
         </div>
         ${emp.notes ? `<div style="margin-top:10px;padding:10px;background:var(--card2);border-radius:8px;font-size:12px;color:var(--muted)">${emp.notes}</div>` : ''}
@@ -3339,13 +3354,16 @@ function openSetBank(empId, name, acct, bank, branch, bic, iban, ccy) {
   });
 }
 
-function openEditEmployee(empId, name, pos, dept, sal, email, status) {
+function openEditEmployee(empId, name, pos, dept, sal, email, status, currency) {
+  const ccyVal = currency || 'USD';
+  const ccyOpts = ['USD','ZAR','EUR','GBP','AED','NGN','KES','GHS','ZMW','MWK','TZS','UGX'].map(c => `<option value="${c}"${c===ccyVal?' selected':''}>${c}</option>`).join('');
   openModal(`Edit Employee — ${name}`, `
     <div class="form-grid">
       <div class="form-group"><label>Full Name *</label><input id="ee-name" value="${name||''}" placeholder="Full legal name"/></div>
       <div class="form-group"><label>Position *</label><input id="ee-pos" value="${pos||''}" placeholder="Job title"/></div>
       <div class="form-group"><label>Department</label><input id="ee-dept" value="${dept||''}" placeholder="e.g. Executive"/></div>
-      <div class="form-group"><label>Monthly Salary (USD) *</label><input id="ee-sal" type="number" min="0" step="0.01" value="${sal||''}"/></div>
+      <div class="form-group"><label>Monthly Salary *</label><input id="ee-sal" type="number" min="0" step="0.01" value="${sal||''}"/></div>
+      <div class="form-group"><label>Salary Currency</label><select id="ee-ccy">${ccyOpts}</select></div>
       <div class="form-group"><label>Email</label><input id="ee-email" type="email" value="${email||''}"/></div>
       <div class="form-group"><label>Status</label>
         <select id="ee-status">
@@ -3362,8 +3380,8 @@ function openEditEmployee(empId, name, pos, dept, sal, email, status) {
     if (!newName || !newPos || !newSal) throw new Error('Name, Position and Salary are required');
     await api('/payroll/' + empId, {method:'PUT', body:JSON.stringify({
       full_name: newName, position: newPos, department: v('ee-dept'),
-      salary_usd: parseFloat(newSal), email: v('ee-email') || undefined,
-      status: v('ee-status'),
+      salary_usd: parseFloat(newSal), currency: v('ee-ccy') || 'USD',
+      email: v('ee-email') || undefined, status: v('ee-status'),
     })});
     toast('Employee updated', 'success');
     renderPage('payroll');
@@ -3371,12 +3389,14 @@ function openEditEmployee(empId, name, pos, dept, sal, email, status) {
 }
 
 function openNewPayrollEmployee() {
+  const ccyOpts = ['USD','ZAR','EUR','GBP','AED','NGN','KES','GHS','ZMW','MWK','TZS','UGX'].map(c => `<option value="${c}"${c==='USD'?' selected':''}>${c}</option>`).join('');
   openModal('Add Payroll Employee', `
     <div class="form-grid">
       <div class="form-group"><label>Full Name *</label><input id="pr-name" placeholder="Full legal name"/></div>
       <div class="form-group"><label>Position *</label><input id="pr-pos" placeholder="Job title / position"/></div>
       <div class="form-group"><label>Department</label><input id="pr-dept" placeholder="e.g. Executive, Operations"/></div>
-      <div class="form-group"><label>Monthly Salary (USD) *</label><input id="pr-sal" type="number" min="0" step="0.01" placeholder="20000"/></div>
+      <div class="form-group"><label>Monthly Salary *</label><input id="pr-sal" type="number" min="0" step="0.01" placeholder="20000"/></div>
+      <div class="form-group"><label>Salary Currency</label><select id="pr-ccy">${ccyOpts}</select></div>
       <div class="form-group"><label>Email</label><input id="pr-email" type="email" placeholder="name@korenet.cloud"/></div>
       <div class="form-group"><label>Start Date</label><input id="pr-start" type="date"/></div>
     </div>`, async () => {
@@ -3386,7 +3406,7 @@ function openNewPayrollEmployee() {
     if (!name || !pos || !sal) throw new Error('Name, Position and Salary are required');
     await api('/payroll', {method:'POST', body:JSON.stringify({
       full_name: name, position: pos, department: v('pr-dept'),
-      salary_usd: parseFloat(sal), email: v('pr-email') || undefined,
+      salary_usd: parseFloat(sal), currency: v('pr-ccy') || 'USD', email: v('pr-email') || undefined,
       start_date: v('pr-start') || undefined,
     })});
     toast('Employee added to payroll', 'success');
@@ -4571,8 +4591,8 @@ async function renderOverdrafts() {
   document.getElementById('content').innerHTML = `
   <div class="stats-bar">
     <div class="stat-chip"><div class="sc-val">${rows.length}</div><div class="sc-lbl">Overdrafts</div></div>
-    <div class="stat-chip"><div class="sc-val">${fmtNum(rows.reduce((a,r)=>a+(r.approved_limit||0),0))}</div><div class="sc-lbl">Total Limit</div></div>
-    <div class="stat-chip"><div class="sc-val">${fmtNum(rows.reduce((a,r)=>a+(r.utilized_amount||0),0))}</div><div class="sc-lbl">Utilised</div></div>
+    <div class="stat-chip"><div class="sc-val">${fmtNum(rows.reduce((a,r)=>a+Number(r.approved_limit||0),0))}</div><div class="sc-lbl">Total Limit</div></div>
+    <div class="stat-chip"><div class="sc-val">${fmtNum(rows.reduce((a,r)=>a+Number(r.utilized_amount||0),0))}</div><div class="sc-lbl">Utilised</div></div>
   </div>
   <div class="card">
     <div class="card-header">
@@ -4590,7 +4610,7 @@ async function renderOverdrafts() {
           <td>${r.currency||''}</td>
           <td><strong class="text-accent">${fmtNum(r.approved_limit)}</strong></td>
           <td>${fmtNum(r.utilized_amount)}</td>
-          <td>${r.interest_rate!=null?r.interest_rate.toFixed(2)+'%':'—'}</td>
+          <td>${r.interest_rate!=null?Number(r.interest_rate).toFixed(2)+'%':'—'}</td>
           <td class="text-muted">${fmtDate(r.expiry_date)}</td>
           <td><span class="badge ${r.status==='ACTIVE'?'badge-green':r.status==='OVERDUE'?'badge-red':'badge-gray'}">${r.status||''}</span></td>
           <td><button class="btn-icon btn-primary" title="Edit" onclick="editOverdraft('${r.id}')"><i class="fa-solid fa-pen-to-square"></i></button></td>

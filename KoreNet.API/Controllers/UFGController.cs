@@ -91,56 +91,30 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new
+        public IActionResult Health()
         {
-            service = "UFG",
-            status = "HEALTHY",
-            version = "7.7.7",
-            crossIntegration = new
-            {
-                sentinel = true,
-                lick = true,
-                uv = true,
-                escrow = true
-            },
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+            return ProductionEndpointUnavailable("health");
+        }
 
         /// <summary>
         /// Readiness.
         /// </summary>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new
+        public IActionResult Readiness()
         {
-            ready = true,
-            service = "UFG",
-            version = "7.7.7",
-            dependencies = new
-            {
-                database = "CONNECTED",
-                serviceBus = "CONNECTED",
-                redis = "CONNECTED",
-                keyVault = "CONNECTED"
-            },
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+            return ProductionEndpointUnavailable("readiness");
+        }
 
         /// <summary>
         /// Metrics.
         /// </summary>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new
+        public IActionResult Metrics()
         {
-            service = "UFG",
-            version = "7.7.7",
-            uptime = "operational",
-            requestCount = 0,
-            errorCount = 0,
-            averageLatencyMs = 0,
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+            return ProductionEndpointUnavailable("metrics");
+        }
 
         /// <summary>
         /// Lick Authenticate.

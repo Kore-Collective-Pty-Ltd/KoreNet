@@ -999,39 +999,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SubmitV1AchTransfer([FromBody] V1AchTransferRequest request)
         {
-            if (!ValidateLickAuth()) return LickUnauthorized();
-
-            _logger.LogInformation("V1 ACH transfer: {Amount} {Currency} from {Source} to {Beneficiary}",
-                request.Amount, request.Currency, request.SourceAccount, request.BeneficiaryName);
-
-            var koreId = $"{DateTime.UtcNow:ddMMyyyy}/{Guid.NewGuid():N}";
-            var uetr = Guid.NewGuid().ToString();
-            var trn = $"ACH-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            return Ok(new
-            {
-                success = true,
-                status = "AUTHORISED",
-                settlementStatus = "SETTLED",
-                version = "v1",
-                koreId,
-                uetr,
-                trn,
-                amount = request.Amount,
-                currency = request.Currency ?? "USD",
-                sourceAccount = request.SourceAccount,
-                beneficiaryName = request.BeneficiaryName,
-                beneficiaryAccount = request.BeneficiaryAccount,
-                beneficiaryRoutingNumber = request.BeneficiaryRoutingNumber,
-                beneficiarySwift = request.BeneficiarySwift,
-                reference = request.Reference,
-                settlementMode = "T+0",
-                paymentRail = "ACH",
-                authentication = "LICK",
-                authMetadata = BuildAuthMetadata(),
-                timestamp = DateTime.UtcNow,
-                settledAt = DateTime.UtcNow
-            });
+            return ProductionEndpointUnavailable("api/v1/transfers/ach");
         }
 
         /// <summary>
@@ -1042,39 +1010,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SubmitV1SwiftTransfer([FromBody] V1AchTransferRequest request)
         {
-            if (!ValidateLickAuth()) return LickUnauthorized();
-
-            _logger.LogInformation("V1 SWIFT transfer: {Amount} {Currency} from {Source} to {Beneficiary}",
-                request.Amount, request.Currency, request.SourceAccount, request.BeneficiaryName);
-
-            var koreId = $"{DateTime.UtcNow:ddMMyyyy}/{Guid.NewGuid():N}";
-            var uetr = Guid.NewGuid().ToString();
-            var trn = $"SWIFT-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            return Ok(new
-            {
-                success = true,
-                status = "AUTHORISED",
-                settlementStatus = "SETTLED",
-                version = "v1",
-                koreId,
-                uetr,
-                trn,
-                amount = request.Amount,
-                currency = request.Currency ?? "USD",
-                sourceAccount = request.SourceAccount,
-                beneficiaryName = request.BeneficiaryName,
-                beneficiaryAccount = request.BeneficiaryAccount,
-                beneficiarySwift = request.BeneficiarySwift,
-                reference = request.Reference,
-                settlementMode = "T+0",
-                paymentRail = "SWIFT",
-                messageType = "MT103",
-                authentication = "LICK",
-                authMetadata = BuildAuthMetadata(),
-                timestamp = DateTime.UtcNow,
-                settledAt = DateTime.UtcNow
-            });
+            return ProductionEndpointUnavailable("api/v1/transfers/swift");
         }
 
         /// <summary>
@@ -1085,38 +1021,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SubmitV1FedwireTransfer([FromBody] V1AchTransferRequest request)
         {
-            if (!ValidateLickAuth()) return LickUnauthorized();
-
-            _logger.LogInformation("V1 FEDWIRE transfer: {Amount} {Currency} from {Source} to {Beneficiary}",
-                request.Amount, request.Currency, request.SourceAccount, request.BeneficiaryName);
-
-            var koreId = $"{DateTime.UtcNow:ddMMyyyy}/{Guid.NewGuid():N}";
-            var uetr = Guid.NewGuid().ToString();
-            var trn = $"FEDWIRE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            return Ok(new
-            {
-                success = true,
-                status = "AUTHORISED",
-                settlementStatus = "SETTLED",
-                version = "v1",
-                koreId,
-                uetr,
-                trn,
-                amount = request.Amount,
-                currency = request.Currency ?? "USD",
-                sourceAccount = request.SourceAccount,
-                beneficiaryName = request.BeneficiaryName,
-                beneficiaryAccount = request.BeneficiaryAccount,
-                beneficiaryRoutingNumber = request.BeneficiaryRoutingNumber,
-                reference = request.Reference,
-                settlementMode = "T+0",
-                paymentRail = "FEDWIRE",
-                authentication = "LICK",
-                authMetadata = BuildAuthMetadata(),
-                timestamp = DateTime.UtcNow,
-                settledAt = DateTime.UtcNow
-            });
+            return ProductionEndpointUnavailable("api/v1/transfers/fedwire");
         }
 
         #endregion
@@ -1456,31 +1361,7 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpGet("api/v1/universal-accounts/health")]
         [AllowAnonymous]
-        public IActionResult V1Health() => Ok(new
-        {
-            status = "healthy",
-            service = "V1UniversalRoutes",
-            version = "v1",
-            timestamp = DateTime.UtcNow,
-            endpoints = new
-            {
-                accounts = true,
-                banking = true,
-                openBanking = true,
-                treasury = true,
-                nostro = true,
-                settlement = true,
-                universalSettlement = true,
-                coreLedger = true,
-                transfers = true,
-                omnivision = true,
-                quantum = true,
-                crossIntegration = true,
-                kcsa = true,
-                investec = true,
-                wellsFargo = true
-            }
-        });
+        public IActionResult V1Health() => ProductionEndpointUnavailable("health");
 
         /// <summary>
         /// V1 readiness check
@@ -1488,13 +1369,7 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpGet("api/v1/universal-accounts/readiness")]
         [AllowAnonymous]
-        public IActionResult V1Readiness() => Ok(new
-        {
-            ready = true,
-            service = "V1UniversalRoutes",
-            version = "v1",
-            checks = new[] { "vault-handler", "lick-signer", "configuration", "logging" }
-        });
+        public IActionResult V1Readiness() => ProductionEndpointUnavailable("readiness");
 
         #endregion
 

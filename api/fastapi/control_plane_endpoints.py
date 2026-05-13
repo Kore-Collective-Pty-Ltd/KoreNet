@@ -18,10 +18,12 @@ Auth: LICK HMAC-SHA256 on X-LICK-TS / X-LICK-SIG headers.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import hmac
 import logging
 import os
+import random
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
@@ -37,8 +39,13 @@ router = APIRouter(prefix="/control-plane", tags=["Control Plane"])
 
 _LICK_HMAC_KEY: Optional[str] = os.getenv("KORE_LICK_HMAC_KEY")
 _RUNBOOK_GATE_PREFIX = "CONFIRM RUNBOOK EXECUTION: "
-_HEALTH_PROBE_TIMEOUT_S = 3.0
-_CP_VERSION = "1.0.0"
+_HEALTH_PROBE_TIMEOUT_S: float = float(os.getenv("HEALTH_PROBE_TIMEOUT_S", "5.0"))
+_PROBE_CONCURRENCY: int = int(os.getenv("HEALTH_PROBE_CONCURRENCY", "50"))
+_PROBE_RETRIES: int = int(os.getenv("HEALTH_PROBE_RETRIES", "3"))
+_PROBE_RETRY_DELAY_S: float = float(os.getenv("HEALTH_PROBE_RETRY_DELAY_S", "0.5"))
+_PROBE_RETRY_BACKOFF_FACTOR: float = float(os.getenv("HEALTH_PROBE_RETRY_BACKOFF_FACTOR", "1.5"))
+_PROBE_JITTER_MS: int = int(os.getenv("HEALTH_PROBE_JITTER_MS", "100"))
+_CP_VERSION: str = os.getenv("CP_VERSION", "1.0.0")
 
 
 # ─── Sovereign Stack Service Registry ────────────────────────────────────────
@@ -354,7 +361,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     {
         "name": "bankserv-sa",
         "svc": "korenet-bankserv-sa",
-        "port": 80,
+        "port": 8090,
         "grpc_port": None,
         "domain": OrchestratorDomain.ROUTING,
         "description": "BankServ South Africa agent — SAMOS/RTGS interface",
@@ -363,7 +370,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     {
         "name": "channel-sa",
         "svc": "korenet-channel-sa",
-        "port": 80,
+        "port": 8095,
         "grpc_port": None,
         "domain": OrchestratorDomain.ROUTING,
         "description": "Channel service agent — multi-channel payment routing",
@@ -372,7 +379,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     {
         "name": "compliance-sa",
         "svc": "korenet-compliance-sa",
-        "port": 80,
+        "port": 8093,
         "grpc_port": None,
         "domain": OrchestratorDomain.COMPLIANCE,
         "description": "Compliance service agent — AML/sanctions screening enforcer",
@@ -382,7 +389,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     {
         "name": "dead-man-switch",
         "svc": "korenet-dead-man-switch",
-        "port": 80,
+        "port": 8080,
         "grpc_port": None,
         "domain": OrchestratorDomain.GUARD,
         "description": "Dead man switch — automated circuit breaker & halt authority",
@@ -401,7 +408,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     {
         "name": "korebridge",
         "svc": "korenet-korebridge",
-        "port": 80,
+        "port": 8008,
         "grpc_port": 50051,
         "domain": OrchestratorDomain.BRIDGE,
         "description": "KoreBridge — cross-chain asset bridge coordinator",
@@ -469,7 +476,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     {
         "name": "korechain-rpc",
         "svc": "korechain-rpc",
-        "port": 8545,
+        "port": 80,
         "grpc_port": None,
         "domain": OrchestratorDomain.BLOCKCHAIN,
         "description": "KoreChain RPC — JSON-RPC node interface for chain queries",
@@ -507,7 +514,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     {
         "name": "jpm-genesis",
         "svc": "korenet-jpm-genesis",
-        "port": 80,
+        "port": 8080,
         "grpc_port": None,
         "domain": OrchestratorDomain.JPM,
         "description": "JPM Genesis — JP Morgan settlement genesis and account seeding",
@@ -516,7 +523,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     {
         "name": "jpm-gateway-v2",
         "svc": "kore-jpm-gateway-v2",
-        "port": 80,
+        "port": 8080,
         "grpc_port": 50051,
         "domain": OrchestratorDomain.JPM,
         "description": "JPM Gateway v2 — JP Morgan Onyx payment rail gateway",
@@ -525,7 +532,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     {
         "name": "jpm-ledger-oracle",
         "svc": "kore-jpm-ledger-oracle",
-        "port": 80,
+        "port": 8080,
         "grpc_port": None,
         "domain": OrchestratorDomain.JPM,
         "description": "JPM Ledger Oracle — JP Morgan position and ledger state feed",
@@ -534,7 +541,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     {
         "name": "jpm-liquidity-turbine",
         "svc": "kore-jpm-liquidity-turbine",
-        "port": 80,
+        "port": 8080,
         "grpc_port": None,
         "domain": OrchestratorDomain.JPM,
         "description": "JPM Liquidity Turbine — intraday liquidity optimisation engine",
@@ -543,7 +550,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     {
         "name": "jpm-visibility-godmode",
         "svc": "kore-jpm-visibility-godmode",
-        "port": 80,
+        "port": 8080,
         "grpc_port": None,
         "domain": OrchestratorDomain.JPM,
         "description": "JPM Visibility Godmode — full-spectrum JPM transaction visibility",
@@ -552,7 +559,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     {
         "name": "jpm-regulator-hologram",
         "svc": "kore-jpm-regulator-hologram",
-        "port": 80,
+        "port": 8080,
         "grpc_port": None,
         "domain": OrchestratorDomain.JPM,
         "description": "JPM Regulator Hologram — regulatory reporting projection surface",
@@ -562,7 +569,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     {
         "name": "cases",
         "svc": "korenet-cases",
-        "port": 80,
+        "port": 8097,
         "grpc_port": None,
         "domain": OrchestratorDomain.CASE_MANAGEMENT,
         "description": "Case management — dispute, exception and investigation lifecycle",
@@ -582,7 +589,7 @@ _SOVEREIGN_REGISTRY: List[Dict[str, Any]] = [
     {
         "name": "activation",
         "svc": "korenet-activation",
-        "port": 80,
+        "port": 8080,
         "grpc_port": None,
         "domain": OrchestratorDomain.ACCOUNTS,
         "description": "Activation service — account and instrument lifecycle activation",
@@ -640,8 +647,13 @@ def _structured_log(
 def _verify_lick_signature(body: str, timestamp: str, signature: str) -> bool:
     """Verify LICK HMAC-SHA256 on control-plane requests."""
     if not _LICK_HMAC_KEY:
-        logger.warning("LICK_HMAC_KEY not configured — skipping signature verification")
-        return True
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={
+                "error": "LICK_KEY_NOT_CONFIGURED",
+                "message": "KORE_LICK_HMAC_KEY environment variable is not set. Control plane is not operational.",
+            },
+        )
     try:
         canonical = f"{body}{timestamp}"
         expected = hmac.new(
@@ -674,35 +686,65 @@ def _check_runbook_gate(runbook_id: str, confirmation_phrase: str) -> None:
 async def _probe_service(
     client: httpx.AsyncClient,
     entry: Dict[str, Any],
+    sem: asyncio.Semaphore,
 ) -> Dict[str, Any]:
-    """Probe a single sovereign service health endpoint."""
+    """
+    Probe a single sovereign service health endpoint with retry.
+    Acquires the shared semaphore per attempt to cap total concurrency.
+    Returns only after all retries are exhausted or a healthy response is received.
+    """
     svc = entry["svc"]
     port = entry["port"]
     path = entry.get("path", "/health")
     url = f"http://{svc}:{port}{path}"
-    try:
-        resp = await client.get(url, timeout=_HEALTH_PROBE_TIMEOUT_S)
-        reachable = resp.status_code < 500
-        http_status = resp.status_code
-    except Exception as exc:
-        reachable = False
-        http_status = None
-        _structured_log(
-            "warning",
-            f"Health probe failed for {svc}",
-            _new_correlation_id(),
-            severity="MEDIUM",
-            svc=svc,
-            error=str(exc),
-        )
+    last_error: Optional[str] = None
+    last_status: Optional[int] = None
+
+    for attempt in range(1, _PROBE_RETRIES + 1):
+        try:
+            async with sem:
+                resp = await client.get(url, timeout=_HEALTH_PROBE_TIMEOUT_S)
+            last_status = resp.status_code
+            if resp.status_code < 500:
+                return {
+                    "name": entry["name"],
+                    "svc": svc,
+                    "domain": entry["domain"],
+                    "description": entry["description"],
+                    "reachable": True,
+                    "http_status": resp.status_code,
+                    "replica_count": entry.get("replica_count"),
+                    "attempts": attempt,
+                }
+            last_error = f"HTTP {resp.status_code}"
+        except Exception as exc:
+            last_error = str(exc)
+            last_status = None
+
+        if attempt < _PROBE_RETRIES:
+            delay = _PROBE_RETRY_DELAY_S * (_PROBE_RETRY_BACKOFF_FACTOR ** (attempt - 1))
+            jitter = random.uniform(0, _PROBE_JITTER_MS / 1000)
+            await asyncio.sleep(delay + jitter)
+
+    _structured_log(
+        "warning",
+        f"Health probe FAILED for {svc} after {_PROBE_RETRIES} attempts",
+        _new_correlation_id(),
+        severity="HIGH",
+        svc=svc,
+        error=last_error,
+        attempts=_PROBE_RETRIES,
+    )
     return {
         "name": entry["name"],
         "svc": svc,
         "domain": entry["domain"],
         "description": entry["description"],
-        "reachable": reachable,
-        "http_status": http_status,
+        "reachable": False,
+        "http_status": last_status,
         "replica_count": entry.get("replica_count"),
+        "attempts": _PROBE_RETRIES,
+        "error": last_error,
     }
 
 
@@ -808,33 +850,31 @@ async def fleet_topology() -> Dict[str, Any]:
 
 @router.get("/fleet/health")
 async def fleet_health(
-    x_lick_ts: Optional[str] = Header(None),
-    x_lick_sig: Optional[str] = Header(None),
+    x_lick_ts: str = Header(..., alias="x-lick-ts"),
+    x_lick_sig: str = Header(..., alias="x-lick-sig"),
 ) -> Dict[str, Any]:
     """
     Aggregate health probe across all registered sovereign services.
     Probes each service's /health endpoint with a 3-second timeout.
-    Requires LICK signature if KORE_LICK_HMAC_KEY is configured.
+    Requires valid LICK HMAC-SHA256 signature on every request.
     """
     correlation_id = _new_correlation_id()
 
-    if x_lick_ts and x_lick_sig:
-        if not _verify_lick_signature("fleet_health", x_lick_ts, x_lick_sig):
-            _structured_log(
-                "warning",
-                "Fleet health: invalid LICK signature",
-                correlation_id,
-                severity="HIGH",
-            )
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid LICK signature")
+    if not _verify_lick_signature("fleet_health", x_lick_ts, x_lick_sig):
+        _structured_log(
+            "warning",
+            "Fleet health: invalid LICK signature",
+            correlation_id,
+            severity="HIGH",
+        )
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid LICK signature")
 
     _structured_log("info", "Fleet health probe initiated", correlation_id)
 
-    results: List[Dict[str, Any]] = []
+    sem = asyncio.Semaphore(_PROBE_CONCURRENCY)
     async with httpx.AsyncClient() as client:
-        import asyncio
-        tasks = [_probe_service(client, entry) for entry in _SOVEREIGN_REGISTRY]
-        results = await asyncio.gather(*tasks)
+        tasks = [_probe_service(client, entry, sem) for entry in _SOVEREIGN_REGISTRY]
+        results: List[Dict[str, Any]] = list(await asyncio.gather(*tasks))
 
     healthy = [r for r in results if r["reachable"]]
     degraded = [r for r in results if not r["reachable"]]
@@ -848,16 +888,16 @@ async def fleet_health(
     )
 
     _structured_log(
-        "info",
+        "info" if not degraded else "error",
         f"Fleet health complete — {overall}",
         correlation_id,
-        severity="INFO",
+        severity="INFO" if not degraded else "CRITICAL",
         healthy=len(healthy),
         degraded=len(degraded),
         overall=overall,
     )
 
-    return {
+    payload: Dict[str, Any] = {
         "correlation_id": correlation_id,
         "timestamp": _utcnow(),
         "overall_status": overall,
@@ -867,12 +907,28 @@ async def fleet_health(
         "results": results,
     }
 
+    if degraded:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={
+                **payload,
+                "error": "FLEET_HEALTH_GATE_FAILED",
+                "message": (
+                    f"{len(degraded)} service(s) unreachable after {_PROBE_RETRIES} retries each — "
+                    "sovereign stack is NOT fully operational"
+                ),
+                "degraded_services": [r["name"] for r in degraded],
+            },
+        )
+
+    return payload
+
 
 @router.post("/command", response_model=ControlPlaneCommandResponse)
 async def dispatch_command(
     request: ControlPlaneCommandRequest,
-    x_lick_ts: Optional[str] = Header(None),
-    x_lick_sig: Optional[str] = Header(None),
+    x_lick_ts: str = Header(..., alias="x-lick-ts"),
+    x_lick_sig: str = Header(..., alias="x-lick-sig"),
 ) -> ControlPlaneCommandResponse:
     """
     Dispatch a gated command to a specific sovereign orchestrator.
@@ -880,26 +936,27 @@ async def dispatch_command(
     MANDATORY: confirmation_phrase must equal:
         'CONFIRM RUNBOOK EXECUTION: <runbook_id>'
 
+    MANDATORY: X-LICK-TS and X-LICK-SIG headers must be present and valid.
+
     The command is forwarded to the target orchestrator's
     POST /internal/control-plane/command endpoint.
     """
     correlation_id = _new_correlation_id()
 
-    # 1. Verify LICK signature
-    if x_lick_ts and x_lick_sig:
-        body_str = request.model_dump_json()
-        if not _verify_lick_signature(body_str, x_lick_ts, x_lick_sig):
-            _structured_log(
-                "warning",
-                "Command dispatch: invalid LICK signature",
-                correlation_id,
-                severity="HIGH",
-                operator_id=request.operator_id,
-            )
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid LICK signature",
-            )
+    # 1. Verify LICK signature — mandatory, no bypass
+    body_str = request.model_dump_json()
+    if not _verify_lick_signature(body_str, x_lick_ts, x_lick_sig):
+        _structured_log(
+            "warning",
+            "Command dispatch: invalid LICK signature",
+            correlation_id,
+            severity="HIGH",
+            operator_id=request.operator_id,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid LICK signature",
+        )
 
     # 2. Enforce runbook confirmation gate
     _check_runbook_gate(request.runbook_id, request.confirmation_phrase)
@@ -947,47 +1004,64 @@ async def dispatch_command(
         "payload": request.payload or {},
         "timestamp": _utcnow(),
     }
-    dispatch_accepted = False
-    dispatch_error: Optional[str] = None
     try:
         async with httpx.AsyncClient() as client:
             resp = await client.post(dispatch_url, json=dispatch_body, timeout=10.0)
-            dispatch_accepted = resp.status_code < 500
-            if not dispatch_accepted:
-                dispatch_error = f"HTTP {resp.status_code}: {resp.text[:256]}"
     except Exception as exc:
-        dispatch_error = str(exc)
         _structured_log(
             "error",
             f"Command dispatch failed for {request.target_orchestrator}",
             correlation_id,
             severity="HIGH",
-            error=dispatch_error,
+            error=str(exc),
             operator_id=request.operator_id,
         )
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={
+                "error": "TARGET_UNREACHABLE",
+                "target": request.target_orchestrator,
+                "correlation_id": correlation_id,
+                "message": f"Target orchestrator '{request.target_orchestrator}' is unreachable: {exc}",
+            },
+        )
 
-    message = (
-        f"Command '{request.command}' dispatched to '{request.target_orchestrator}'"
-        if dispatch_accepted
-        else f"Dispatch sent (target unreachable — recorded for retry): {dispatch_error}"
-    )
+    if resp.status_code >= 500:
+        _structured_log(
+            "error",
+            f"Command rejected by {request.target_orchestrator}",
+            correlation_id,
+            severity="HIGH",
+            http_status=resp.status_code,
+            operator_id=request.operator_id,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={
+                "error": "TARGET_REJECTED_COMMAND",
+                "target": request.target_orchestrator,
+                "correlation_id": correlation_id,
+                "http_status": resp.status_code,
+                "response": resp.text[:256],
+            },
+        )
 
     return ControlPlaneCommandResponse(
-        status="DISPATCHED" if dispatch_accepted else "QUEUED_FOR_RETRY",
+        status="DISPATCHED",
         correlation_id=correlation_id,
         runbook_id=request.runbook_id,
         target_orchestrator=request.target_orchestrator,
         command=request.command,
         dispatched_at=_utcnow(),
-        message=message,
+        message=f"Command '{request.command}' dispatched to '{request.target_orchestrator}'",
     )
 
 
 @router.post("/fleet/sync")
 async def fleet_sync(
     request: FleetSyncRequest,
-    x_lick_ts: Optional[str] = Header(None),
-    x_lick_sig: Optional[str] = Header(None),
+    x_lick_ts: str = Header(..., alias="x-lick-ts"),
+    x_lick_sig: str = Header(..., alias="x-lick-sig"),
 ) -> Dict[str, Any]:
     """
     Trigger fleet-wide state synchronisation across all domain orchestrators
@@ -995,17 +1069,18 @@ async def fleet_sync(
 
     MANDATORY: confirmation_phrase must equal:
         'CONFIRM RUNBOOK EXECUTION: <runbook_id>'
+
+    MANDATORY: X-LICK-TS and X-LICK-SIG headers must be present and valid.
     """
     correlation_id = _new_correlation_id()
 
-    # Verify LICK signature
-    if x_lick_ts and x_lick_sig:
-        body_str = request.model_dump_json()
-        if not _verify_lick_signature(body_str, x_lick_ts, x_lick_sig):
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid LICK signature",
-            )
+    # Verify LICK signature — mandatory, no bypass
+    body_str = request.model_dump_json()
+    if not _verify_lick_signature(body_str, x_lick_ts, x_lick_sig):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid LICK signature",
+        )
 
     # Enforce runbook gate
     _check_runbook_gate(request.runbook_id, request.confirmation_phrase)
@@ -1039,13 +1114,14 @@ async def fleet_sync(
     }
 
     sync_results: List[Dict[str, Any]] = []
+    sem = asyncio.Semaphore(_PROBE_CONCURRENCY)
     async with httpx.AsyncClient() as client:
-        import asyncio
 
         async def _sync_one(entry: Dict[str, Any]) -> Dict[str, Any]:
             url = f"http://{entry['svc']}:{entry['port']}/internal/control-plane/sync"
             try:
-                resp = await client.post(url, json=sync_body, timeout=10.0)
+                async with sem:
+                    resp = await client.post(url, json=sync_body, timeout=10.0)
                 return {
                     "name": entry["name"],
                     "domain": entry["domain"],
@@ -1060,7 +1136,7 @@ async def fleet_sync(
                     "error": str(exc),
                 }
 
-        sync_results = await asyncio.gather(*[_sync_one(t) for t in targets])
+        sync_results = list(await asyncio.gather(*[_sync_one(t) for t in targets]))
 
     synced = [r for r in sync_results if r["status"] == "SYNCED"]
     failed = [r for r in sync_results if r["status"] != "SYNCED"]
