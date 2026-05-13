@@ -43,7 +43,7 @@ public sealed class UnResolutionService : IUnResolutionService
     {
         var filed = resolution with { CorrelationId = Guid.NewGuid().ToString("N"), FiledAt = DateTimeOffset.UtcNow, Status = "FILED" };
         _resolutions[resolution.ResolutionId] = filed;
-        _logger.LogInformation("{\"event\":\"sovereign.un.resolution.filed\",\"correlationId\":\"{CorrelationId}\",\"resolutionId\":\"{ResolutionId}\",\"body\":\"{Body}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("sovereign.un.resolution.filed correlationId={CorrelationId} resolutionId={ResolutionId} body={Body} timestamp={Timestamp}",
             filed.CorrelationId, resolution.ResolutionId, resolution.Body, DateTimeOffset.UtcNow);
         return Task.FromResult(filed);
     }
@@ -75,7 +75,7 @@ public sealed class ImfDebtService : IImfDebtService
     {
         var stamped = record with { CorrelationId = Guid.NewGuid().ToString("N"), AsAt = DateTimeOffset.UtcNow };
         _records[record.RecordId] = stamped;
-        _logger.LogInformation("{\"event\":\"sovereign.imf.debt.recorded\",\"correlationId\":\"{CorrelationId}\",\"nation\":\"{Nation}\",\"amount\":{Amount},\"currency\":\"{Currency}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("sovereign.imf.debt.recorded correlationId={CorrelationId} nation={Nation} amount={Amount} currency={Currency} timestamp={Timestamp}",
             stamped.CorrelationId, record.MemberNationCode, record.OutstandingDebt, record.Currency, DateTimeOffset.UtcNow);
         return Task.FromResult(stamped);
     }
@@ -103,7 +103,7 @@ public sealed class BisAlignmentService : IBisAlignmentService
         var assessed = alignment with { ComplianceStatus = status, CorrelationId = Guid.NewGuid().ToString("N"), AssessedAt = DateTimeOffset.UtcNow };
         _alignments[alignment.AlignmentId] = assessed;
 
-        _logger.LogInformation("{\"event\":\"sovereign.bis.alignment.assessed\",\"correlationId\":\"{CorrelationId}\",\"nation\":\"{Nation}\",\"framework\":\"{Framework}\",\"status\":\"{Status}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("sovereign.bis.alignment.assessed correlationId={CorrelationId} nation={Nation} framework={Framework} status={Status} timestamp={Timestamp}",
             assessed.CorrelationId, alignment.NationCode, alignment.Framework, status, DateTimeOffset.UtcNow);
 
         return Task.FromResult(assessed);
@@ -128,7 +128,7 @@ public sealed class CentralBankInteropService : ICentralBankInteropService
     {
         var stamped = request with { CorrelationId = Guid.NewGuid().ToString("N"), Status = "PENDING", RequestedAt = DateTimeOffset.UtcNow };
         _requests[request.InteropId] = stamped;
-        _logger.LogInformation("{\"event\":\"sovereign.centralbank.interop.initiated\",\"correlationId\":\"{CorrelationId}\",\"type\":\"{Type}\",\"from\":\"{From}\",\"to\":\"{To}\",\"amount\":{Amount},\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("sovereign.centralbank.interop.initiated correlationId={CorrelationId} type={Type} from={From} to={To} amount={Amount} timestamp={Timestamp}",
             stamped.CorrelationId, request.InteropType, request.OriginatingNationCode, request.DestinationNationCode, request.Amount, DateTimeOffset.UtcNow);
         return Task.FromResult(stamped);
     }
