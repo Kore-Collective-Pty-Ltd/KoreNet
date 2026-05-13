@@ -332,6 +332,111 @@ try:
 except Exception as e:
     logger.warning(f"⚠️ Could not load Africa Dashboard endpoints: {e}")
 
+try:
+    from lick_dashboard_endpoints import router as lick_dashboard_router
+    app.include_router(lick_dashboard_router)
+    logger.info("✅ LICK Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load LICK Dashboard endpoints: {e}")
+
+try:
+    from koreaudit_endpoints import router as koreaudit_router
+    app.include_router(koreaudit_router)
+    logger.info("✅ KoreAudit endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load KoreAudit endpoints: {e}")
+
+try:
+    from treasury_dashboard_endpoints import router as treasury_dashboard_router
+    app.include_router(treasury_dashboard_router)
+    logger.info("✅ Treasury Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Treasury Dashboard endpoints: {e}")
+
+try:
+    from onekore_endpoints import router as onekore_router
+    app.include_router(onekore_router)
+    logger.info("✅ OneKore endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load OneKore endpoints: {e}")
+
+try:
+    from gbcc_dashboard_endpoints import router as gbcc_dashboard_router
+    app.include_router(gbcc_dashboard_router)
+    logger.info("✅ GBCC Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load GBCC Dashboard endpoints: {e}")
+
+try:
+    from kip_dashboard_endpoints import router as kip_dashboard_router
+    app.include_router(kip_dashboard_router)
+    logger.info("✅ KIP Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load KIP Dashboard endpoints: {e}")
+
+try:
+    from quantum_endpoints import router as quantum_router
+    app.include_router(quantum_router)
+    logger.info("✅ Quantum endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Quantum endpoints: {e}")
+
+try:
+    from korenation_endpoints import router as korenation_router
+    app.include_router(korenation_router)
+    logger.info("✅ KoreNation endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load KoreNation endpoints: {e}")
+
+try:
+    from blockchain_monitor_endpoints import router as blockchain_monitor_router
+    app.include_router(blockchain_monitor_router)
+    logger.info("✅ Blockchain Monitor endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Blockchain Monitor endpoints: {e}")
+
+try:
+    from atomic_settlement_endpoints import router as atomic_settlement_router
+    app.include_router(atomic_settlement_router)
+    logger.info("✅ Atomic Settlement endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Atomic Settlement endpoints: {e}")
+
+try:
+    from bonds_dashboard_endpoints import router as bonds_dashboard_router
+    app.include_router(bonds_dashboard_router)
+    logger.info("✅ Bonds Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Bonds Dashboard endpoints: {e}")
+
+try:
+    from card_portal_endpoints import router as card_portal_router
+    app.include_router(card_portal_router)
+    logger.info("✅ Card Portal endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Card Portal endpoints: {e}")
+
+try:
+    from stablecoin_endpoints import router as stablecoin_router
+    app.include_router(stablecoin_router)
+    logger.info("✅ Stablecoin endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Stablecoin endpoints: {e}")
+
+try:
+    from forex_dashboard_endpoints import router as forex_dashboard_router
+    app.include_router(forex_dashboard_router)
+    logger.info("✅ FX Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load FX Dashboard endpoints: {e}")
+
+try:
+    from globalpassport_endpoints import router as globalpassport_router
+    app.include_router(globalpassport_router)
+    logger.info("✅ Global Passport endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Global Passport endpoints: {e}")
+
 # Security
 security = HTTPBearer()
 
