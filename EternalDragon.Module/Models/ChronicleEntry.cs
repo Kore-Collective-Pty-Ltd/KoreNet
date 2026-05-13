@@ -42,7 +42,8 @@ public sealed class ChronicleEntry
 
     public DateTimeOffset? SupersededAt { get; private set; }
 
-    public bool IsActive => SupersededBy is null;
+    private bool _isActive;
+    public bool IsActive { get => _isActive; private set => _isActive = value; }
 
     public void Supersede(Guid successorId, string reason)
     {
