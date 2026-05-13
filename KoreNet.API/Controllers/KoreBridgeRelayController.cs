@@ -174,20 +174,7 @@ public class KoreBridgeRelayController : ControllerBase
     [HttpGet("status")]
     public IActionResult GetStatus()
     {
-        return Ok(new
-        {
-            status = "healthy",
-            module = "KoreBridge Relay",
-            version = "7.7.7",
-            state = "omega-celestial-sovereign",
-            lickVariants = AllLickVariants.Length,
-            uvVariants = AllUvVariants.Length,
-            targetGateways = new[]
-            {
-                new { name = "FNB SWIFT Gateway", url = FnbSwiftGateway, swift = "FIABORNJXXX" },
-                new { name = "ABSA SWIFT Gateway", url = AbsaSwiftGateway, swift = "ABSAZAJJXXX" }
-            }
-        });
+        return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
     }
 
     /// <summary>
@@ -625,7 +612,7 @@ public class KoreBridgeRelayController : ControllerBase
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "KoreBridgeRelay", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Readiness.
@@ -637,7 +624,7 @@ public class KoreBridgeRelayController : ControllerBase
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "KoreBridgeRelay", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Metrics.

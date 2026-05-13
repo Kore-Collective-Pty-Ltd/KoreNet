@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
@@ -374,7 +374,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/wise/health")]
         [AllowAnonymous]
-        public IActionResult WiseHealth() => Ok(new { service = "Wise", status = "HEALTHY", version = "7.7.7", supportedCurrencies = new[] { "ZAR", "EUR", "GBP", "USD" }, timestamp = DateTime.UtcNow });
+        public IActionResult WiseHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Revolut Health.
@@ -386,7 +386,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/revolut/health")]
         [AllowAnonymous]
-        public IActionResult RevolutHealth() => Ok(new { service = "Revolut", status = "HEALTHY", version = "7.7.7", supportedCurrencies = new[] { "ZAR", "EUR", "GBP", "USD", "CHF" }, timestamp = DateTime.UtcNow });
+        public IActionResult RevolutHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Abn Amro Health.
@@ -398,7 +398,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/abnamro/health")]
         [AllowAnonymous]
-        public IActionResult AbnAmroHealth() => Ok(new { service = "ABN AMRO", status = "HEALTHY", version = "7.7.7", supportedProducts = new[] { "SEPA_CREDIT_TRANSFER", "CROSS_BORDER", "INSTANT" }, timestamp = DateTime.UtcNow });
+        public IActionResult AbnAmroHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         #endregion
     }

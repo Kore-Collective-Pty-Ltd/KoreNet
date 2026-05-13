@@ -154,21 +154,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-            return Ok(new
-            {
-                service = "KoreNet Payment Gateway",
-                status = "healthy",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow,
-                capabilities = new[]
-                {
-                    "escrow_settlement",
-                    "wire_transfer",
-                    "swift_payment",
-                    "sepa_instant",
-                    "forced_operations"
-                }
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -294,20 +280,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "PaymentGateway",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 

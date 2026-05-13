@@ -432,26 +432,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(200)]
         public IActionResult GetHealth()
         {
-            return Ok(new
-            {
-                service = "GFO Protocol Controller",
-                status = "healthy",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow,
-                operations = GfoOperationNames,
-                operationCount = 16,
-                tailOperations = new[] { "FORCED_INDEX_RESET", "FORCED_NODE_RECALIBRATE", "FORCED_FINALIZE" },
-                features = new[]
-                {
-                    "Full GFO protocol execution (25 LICK operations)",
-                    "Single operation execution",
-                    "GFO replay for failed transactions (MODE=PATCH)",
-                    "ULL broadcast verification (6 hub nodes)",
-                    "Visibility repair with GFO",
-                    "PASA rail crossing confirmation",
-                    "Node desk verification"
-                }
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -656,20 +637,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "GfoProtocol",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 

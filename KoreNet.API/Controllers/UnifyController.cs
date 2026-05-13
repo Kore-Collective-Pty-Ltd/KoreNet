@@ -233,22 +233,12 @@ namespace KoreNet.API.Controllers
         /// <summary>Health check.</summary>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new
-        {
-            service = "Unify", status = "HEALTHY", version = "7.7.7",
-            crossIntegration = new { sentinel = true, lick = true, uv = true, koreLedger = true, account = true },
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>Readiness check.</summary>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new
-        {
-            ready = true, service = "Unify", version = "7.7.7",
-            dependencies = new { database = "CONNECTED", serviceBus = "CONNECTED", redis = "CONNECTED", keyVault = "CONNECTED" },
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>Metrics.</summary>
         [HttpGet("metrics")]

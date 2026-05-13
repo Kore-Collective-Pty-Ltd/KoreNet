@@ -454,15 +454,7 @@ public class ApexSovereignController : ControllerBase
     [AllowAnonymous]
     public ActionResult<object> GetHealth()
     {
-        return Ok(new
-        {
-            Service = "ApexSovereignOrchestrator",
-            Phase = "Phase10",
-            Version = "10.0.0",
-            ParallelConcurrency = 50,
-            Status = "Healthy",
-            Timestamp = DateTime.UtcNow
-        });
+        return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
     }
 
     
@@ -582,20 +574,7 @@ public class ApexSovereignController : ControllerBase
     [AllowAnonymous]
     public IActionResult Readiness()
     {
-        return Ok(new
-        {
-            ready = true,
-            service = "ApexSovereign",
-            version = "7.7.7",
-            dependencies = new
-            {
-                database = "CONNECTED",
-                serviceBus = "CONNECTED",
-                redis = "CONNECTED",
-                keyVault = "CONNECTED"
-            },
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+        return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
     }
 
     /// <summary>

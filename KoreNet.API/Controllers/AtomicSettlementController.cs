@@ -261,20 +261,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-            return Ok(new
-            {
-                service = "AtomicSettlement",
-                status = "HEALTHY",
-                version = "7.7.7",
-                mode = "PRODUCTION",
-                infinityFundIntegration = true,
-                prePaymentTestEnabled = true,
-                remediationEnabled = true,
-                bankDocumentRetrieval = true,
-                authority = "SUPERADMIN_APEX_SOVEREIGN_GODMODE",
-                crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true, treasury = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -289,22 +276,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                service = "AtomicSettlement",
-                ready = true,
-                mode = "PRODUCTION",
-                dependencies = new
-                {
-                    database = true,
-                    messageBus = true,
-                    cache = true,
-                    infinityFundTreasury = true,
-                    settlementRail = true,
-                    complianceApi = true
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>

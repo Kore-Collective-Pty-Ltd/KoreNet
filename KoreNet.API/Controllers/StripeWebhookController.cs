@@ -114,13 +114,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("stripehook/health")]
         public IActionResult Health()
         {
-            return Ok(new
-            {
-                status = "healthy",
-                service = "stripehook",
-                timestamp = DateTime.UtcNow,
-                version = "2.0.0"
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -319,13 +313,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                service = "StripeWebhook",
-                ready = true,
-                dependencies = new { database = true, messageBus = true, cache = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
