@@ -2787,16 +2787,78 @@ async function loadAnalytics() {
   if (!wrap) return;
   wrap.innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner"></div><p style="color:#ffd700;font-weight:600">Loading analytics...</p></div>';
   try {
-    var resp = await fetch('/api/sovereign/apex-report');
-    var d = await resp.json();
+    var [apexResp, instrResp] = await Promise.all([
+      fetch('/api/sovereign/apex-report'),
+      fetch('/api/instruments')
+    ]);
+    var d = await apexResp.json();
+    var instrData = await instrResp.json();
+    var instruments = instrData.instruments || instrData || [];
     var s = d.summary || {};
     var fv = s.total_face_value_by_currency || {};
     var rr = s.registry_registrations || {};
     var sc = s.status_breakdown || {};
+
+    /* ── Issuer breakdown ── */
+    var issuerMap = {};
+    instruments.forEach(function(m) {
+      var k = m.bank_name || 'Unknown';
+      if (!issuerMap[k]) issuerMap[k] = {count:0, fv:0, certified:0};
+      issuerMap[k].count++;
+      issuerMap[k].fv += parseFloat(m.face_value || m.amount || 0);
+      if (m.sovereign_certified || m.status === 'CERTIFIED') issuerMap[k].certified++;
+    });
+    var issuerKeys = Object.keys(issuerMap).sort(function(a,b){return issuerMap[b].count - issuerMap[a].count;});
+    var issuerRows = issuerKeys.map(function(k) {
+      var iss = issuerMap[k];
+      var certPct = iss.count ? Math.round(iss.certified/iss.count*100) : 0;
+      var barColor = certPct >= 80 ? '#3fb950' : certPct >= 50 ? '#d29922' : '#f85149';
+      return '<tr>'
+        + '<td style="padding:6px 10px;font-weight:600;color:#e6edf3">' + escHtml(k) + '</td>'
+        + '<td style="padding:6px 10px;text-align:right;color:#ffd700">' + iss.count + '</td>'
+        + '<td style="padding:6px 10px;text-align:right;color:#00d4ff;font-family:monospace">' + iss.fv.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + '</td>'
+        + '<td style="padding:6px 10px;min-width:100px">'
+          + '<div style="background:#161b22;border-radius:3px;height:5px;overflow:hidden">'
+          + '<div style="width:' + certPct + '%;height:5px;background:' + barColor + ';border-radius:3px"></div></div>'
+          + '<span style="font-size:10px;color:' + barColor + '">' + certPct + '% cert.</span>'
+        + '</td>'
+        + '</tr>';
+    }).join('');
+
+    /* ── Maturity analysis ── */
+    var now_ms = Date.now();
+    var within30 = 0, within60 = 0, within90 = 0, overdue = 0;
+    instruments.forEach(function(m) {
+      var mat = m.maturity_date || m.expiry_date;
+      if (!mat) return;
+      var diff = (new Date(mat).getTime() - now_ms) / 86400000;
+      if (diff < 0) overdue++;
+      else if (diff <= 30) within30++;
+      else if (diff <= 60) within60++;
+      else if (diff <= 90) within90++;
+    });
+
+    /* ── Coupon/rate distribution ── */
+    var rates = instruments.map(function(m){return parseFloat(m.coupon_rate||m.interest_rate||0);}).filter(function(r){return r>0;});
+    var avgRate = rates.length ? (rates.reduce(function(a,b){return a+b;},0)/rates.length).toFixed(2) : 'N/A';
+    var maxRate = rates.length ? Math.max.apply(null,rates).toFixed(2) : 'N/A';
+    var minRate = rates.length ? Math.min.apply(null,rates).toFixed(2) : 'N/A';
+
     var fvRows = Object.keys(fv).map(function(c){ return '<tr><td style="color:#8b949e;padding:6px 12px">' + escHtml(c) + '</td><td style="color:#e6edf3;padding:6px 12px;text-align:right;font-family:monospace">' + parseFloat(fv[c]).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + '</td></tr>'; }).join('');
-    var scRows = Object.keys(sc).map(function(k){ return '<tr><td style="color:#8b949e;padding:6px 12px">' + escHtml(k) + '</td><td style="color:#e6edf3;padding:6px 12px;text-align:right">' + sc[k] + '</td></tr>'; }).join('');
+    var scRows = Object.keys(sc).map(function(k){
+      var total = Object.values(sc).reduce(function(a,b){return a+b;},0);
+      var pct = total ? Math.round(sc[k]/total*100) : 0;
+      var c = k==='CERTIFIED'||k==='ACTIVE' ? '#3fb950' : k==='PENDING'||k==='DRAFT' ? '#d29922' : k==='CANCELLED'||k==='MATURED' ? '#8b949e' : '#e6edf3';
+      return '<tr><td style="color:#8b949e;padding:6px 12px">' + escHtml(k) + '</td>'
+        + '<td style="padding:6px 12px;text-align:right;color:' + c + ';font-weight:700">' + sc[k] + '</td>'
+        + '<td style="padding:6px 12px;min-width:80px"><div style="background:#161b22;border-radius:3px;height:4px"><div style="width:' + pct + '%;height:4px;background:' + c + ';border-radius:3px"></div></div></td>'
+        + '</tr>';
+    }).join('');
     var gradeColor = d.omega777_apex_grade === 'SOVEREIGN_APEX' ? '#3fb950' : '#d29922';
-    wrap.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px">'
+
+    wrap.innerHTML =
+      /* KPI row */
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px">'
       + _aKpi('Total Instruments', s.total_instruments || 0, '#ffd700')
       + _aKpi('Sovereign Certified', s.sovereign_certified || 0, '#3fb950')
       + _aKpi('Certification Rate', s.certification_rate || 'N/A', '#58a6ff')
@@ -2806,20 +2868,47 @@ async function loadAnalytics() {
       + _aKpi('Bloomberg', rr.bloomberg || 0, '#f0a000')
       + _aKpi('Binance', rr.binance || 0, '#f0b90b')
       + '</div>'
-      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">'
-      + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">NOTIONAL BY CURRENCY</h3>'
+      /* Maturity + coupon strip */
+      + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px;padding:14px;background:#0a0f1a;border:1px solid #1a2a4a;border-radius:10px">'
+      + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Maturing &lt;30d</div><div style="font-size:20px;font-weight:700;color:#f85149">' + within30 + '</div></div>'
+      + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Maturing 30–60d</div><div style="font-size:20px;font-weight:700;color:#d29922">' + within60 + '</div></div>'
+      + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Maturing 60–90d</div><div style="font-size:20px;font-weight:700;color:#ffd700">' + within90 + '</div></div>'
+      + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Overdue</div><div style="font-size:20px;font-weight:700;color:#f85149">' + overdue + '</div></div>'
+      + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Avg Coupon</div><div style="font-size:20px;font-weight:700;color:#a78bfa">' + avgRate + '%</div></div>'
+      + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Range</div><div style="font-size:14px;font-weight:700;color:#8b949e">' + minRate + '% – ' + maxRate + '%</div></div>'
+      + '</div>'
+      /* 3-column bottom grid */
+      + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px">'
+      + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">&#127974; NOTIONAL BY CURRENCY</h3>'
       + (fvRows ? '<table style="width:100%;border-collapse:collapse"><tbody>' + fvRows + '</tbody></table>' : '<p style="color:#8b949e;font-size:13px">No data</p>')
       + '</div>'
-      + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">STATUS BREAKDOWN</h3>'
+      + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">&#9989; STATUS BREAKDOWN</h3>'
       + (scRows ? '<table style="width:100%;border-collapse:collapse"><tbody>' + scRows + '</tbody></table>' : '<p style="color:#8b949e;font-size:13px">No data</p>')
-      + '</div></div>'
-      + '<p style="color:#484f58;font-size:10px;margin-top:20px">Report: ' + escHtml(d.report_id||'') + '  |  ' + escHtml(d.generated_at||'') + '</p>';
+      + '</div>'
+      + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">&#127968; ISSUER BREAKDOWN</h3>'
+      + (issuerRows ? '<table style="width:100%;border-collapse:collapse"><thead><tr><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:left">Issuer</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">#</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">Face Value</th><th style="font-size:10px;color:#8b949e;padding:4px 10px">Cert.</th></tr></thead><tbody>' + issuerRows + '</tbody></table>'
+         : '<p style="color:#8b949e;font-size:13px">No issuers</p>')
+      + '<div style="margin-top:12px;text-align:center"><button class="btn btn-primary" onclick="certifyAll()" style="padding:6px 18px;font-size:11px;font-weight:700">&#9989; Certify All Pending</button></div>'
+      + '</div>'
+      + '</div>'
+      + '<p style="color:#484f58;font-size:10px;margin-top:20px">Report: ' + escHtml(d.report_id||'') + '  |  Generated: ' + escHtml(d.generated_at||'') + '  |  Instruments loaded: ' + instruments.length + '</p>';
   } catch(err) {
     wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load analytics: ' + err.message + '</div>';
   }
 }
+async function certifyAll() {
+  if (!confirm('Certify all pending instruments?')) return;
+  try {
+    var r = await fetch('/api/sovereign/certify-all', {method:'POST', headers:{'Content-Type':'application/json'}});
+    var d = await r.json();
+    alert('Certify-all completed. Certified: ' + (d.certified || 0) + '  Skipped: ' + (d.skipped || 0));
+    loadAnalytics();
+  } catch(e) {
+    alert('Error: ' + e.message);
+  }
+}
 function _aKpi(label, val, color) {
-  return '<div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:16px;text-align:center">'
+  return '<div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:14px;text-align:center">'
     + '<div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">' + escHtml(String(label)) + '</div>'
     + '<div style="font-size:22px;font-weight:700;color:' + color + '">' + escHtml(String(val)) + '</div>'
     + '</div>';

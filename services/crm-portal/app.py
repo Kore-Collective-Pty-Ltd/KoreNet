@@ -3780,6 +3780,7 @@ def update_payroll_employee(employee_id: str):
                        email=COALESCE($7, email),
                        status=COALESCE($8, status),
                        notes=COALESCE($9, notes),
+                       username=COALESCE($10, username),
                        updated_at=NOW()
                    WHERE employee_id=$1 RETURNING *""",
                 employee_id,
@@ -3791,6 +3792,7 @@ def update_payroll_employee(employee_id: str):
                 body.get("email") or None,
                 body.get("status", "").upper() or None,
                 body.get("notes"),
+                body.get("username") or None,
             )
         return dict(updated)
 
