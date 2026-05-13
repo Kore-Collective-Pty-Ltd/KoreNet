@@ -1,5 +1,5 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS base
-LABEL version="77.7.37"
+LABEL version="77.7.38"
 WORKDIR /app
 EXPOSE 80
 EXPOSE 443
