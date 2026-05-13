@@ -14,6 +14,7 @@ Generates the complete "Final NCD" document pack as PDF.
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import threading
@@ -498,6 +499,18 @@ def generate_isin(country_code="FR"):
             return candidate
     # Extremely unlikely fallback — return the last candidate anyway
     return candidate
+
+
+# SWIFT/BIC format: 4-alpha bank code + 2-alpha country + 2-alphanum location
+# + optional 3-alphanum branch code. Total 8 or 11 characters (ISO 9362).
+_SWIFT_BIC_RE = re.compile(r'^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$')
+
+
+def _validate_swift_bic(code: str) -> bool:
+    """Return True if *code* is a structurally valid SWIFT/BIC (ISO 9362)."""
+    if not code:
+        return False
+    return bool(_SWIFT_BIC_RE.match(code.strip().upper()))
 
 
 # ---------------------------------------------------------------------------
@@ -2628,10 +2641,6 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
     </div>
   </div>
 </div>
-<footer>
-  NCD.korenet.cloud -- KoreNet Treasury Operations -- Kore Collective Pty Ltd (Reg: 2020/118214/07)<br>
-  Final NCD Template -- Production Grade -- No Simulations or Placeholders
-</footer>
 <script>
 async function handleCisUpload(input) {
   const file = input.files[0];
@@ -3501,8 +3510,27 @@ async function updateKPIsOnly() {
   } catch(e) { /* CRM unreachable — tiles stay as — */ }
 }
 window.addEventListener('DOMContentLoaded', function() { updateKPIsOnly(); showTab('registry'); });
+function livePreviewUpdate() { /* real-time preview placeholder — no-op */ }
+function loadDraft() {
+  try {
+    var d = JSON.parse(localStorage.getItem('ncd_draft') || 'null');
+    if (!d) { alert('No saved draft found.'); return; }
+    var form = document.getElementById('ncdForm');
+    Object.keys(d).forEach(function(k) {
+      var el = form ? form.querySelector('[name="' + k + '"]') : null;
+      if (!el) return;
+      if (el.type === 'checkbox') el.checked = !!d[k];
+      else el.value = d[k];
+    });
+    alert('Draft loaded.');
+  } catch(e) { alert('Failed to load draft: ' + e.message); }
+}
 </script>
 </div><!-- end tab-issue -->
+<footer>
+  NCD.korenet.cloud -- KoreNet Treasury Operations -- Kore Collective Pty Ltd (Reg: 2020/118214/07)<br>
+  Final NCD Template -- Production Grade -- No Simulations or Placeholders
+</footer>
 <div id="tab-registry" class="container">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
     <h2 style="margin:0">Instrument Registry</h2>
@@ -3856,6 +3884,15 @@ def api_generate():
             return jsonify({"success": False, "error": "Bank name is required"}), 400
         if not params.get("swift_code"):
             return jsonify({"success": False, "error": "SWIFT code is required"}), 400
+        if not _validate_swift_bic(params["swift_code"]):
+            return jsonify({
+                "success": False,
+                "error": (
+                    f"Invalid SWIFT/BIC code '{params['swift_code']}'. "
+                    "Must be 8 or 11 uppercase characters: 4 bank + 2 country + "
+                    "2 location [+ 3 branch] (e.g. AAAABBCC or AAAABBCCDDD)."
+                ),
+            }), 400
         if not params.get("amount") or float(params["amount"]) <= 0:
             return jsonify({"success": False, "error": "Valid amount is required"}), 400
 
@@ -3928,6 +3965,30 @@ def api_update_instrument(ncd_id):
     data = request.get_json()
     if not data:
         return jsonify({"success": False, "error": "No data provided"}), 400
+    # Fields that MUST NOT be modified after issuance.
+    IMMUTABLE_FIELDS = {"ncd_id", "isin", "cusip", "uetr", "instrument_kore_id", "kore_id_ref"}
+    attempted_mutations = [k for k in data if k in IMMUTABLE_FIELDS]
+    if attempted_mutations:
+        return jsonify({
+            "success": False,
+            "error": (
+                f"Fields {attempted_mutations} are immutable after issuance "
+                "and cannot be modified via this endpoint."
+            ),
+        }), 400
+
+    # Validate SWIFT/BIC format when updating the swift_code field.
+    if "swift_code" in data:
+        if not _validate_swift_bic(data.get("swift_code", "")):
+            return jsonify({
+                "success": False,
+                "error": (
+                    f"Invalid SWIFT/BIC code '{data['swift_code']}'. "
+                    "Must be 8 or 11 uppercase characters: 4 bank + 2 country + "
+                    "2 location [+ 3 branch] (e.g. AAAABBCC or AAAABBCCDDD)."
+                ),
+            }), 400
+
     EDITABLE_FIELDS = {
         "bank_name",
         "bank_address",
