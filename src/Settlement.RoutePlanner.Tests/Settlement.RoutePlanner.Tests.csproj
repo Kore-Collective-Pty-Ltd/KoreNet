@@ -6,8 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Settlement.RoutePlanner\Settlement.RoutePlanner.csproj" />
-    <ProjectReference Include="..\..\Common.Eventing\Common.Eventing.csproj" />
+    <ProjectReference Include="..\Settlement.RoutePlanner\Settlement.RoutePlanner.csproj" />
+    <ProjectReference Include="..\Common.Eventing\Common.Eventing.csproj" />
   </ItemGroup>
 
   <ItemGroup>

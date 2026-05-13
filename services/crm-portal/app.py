@@ -3776,8 +3776,10 @@ def update_payroll_employee(employee_id: str):
                        position=COALESCE($3, position),
                        department=COALESCE($4, department),
                        salary_usd=COALESCE($5, salary_usd),
-                       status=COALESCE($6, status),
-                       notes=COALESCE($7, notes),
+                       currency=COALESCE($6, currency),
+                       email=COALESCE($7, email),
+                       status=COALESCE($8, status),
+                       notes=COALESCE($9, notes),
                        updated_at=NOW()
                    WHERE employee_id=$1 RETURNING *""",
                 employee_id,
@@ -3785,6 +3787,8 @@ def update_payroll_employee(employee_id: str):
                 body.get("position"),
                 body.get("department"),
                 float(body["salary_usd"]) if body.get("salary_usd") else None,
+                body.get("currency", "").upper() or None,
+                body.get("email") or None,
                 body.get("status", "").upper() or None,
                 body.get("notes"),
             )
@@ -4012,6 +4016,71 @@ def list_payroll_runs():
             )
         return _rows_to_list(rows)
     return jsonify({"runs": run_async(_q())})
+
+
+@app.route("/api/payroll/funding-account", methods=["GET"])
+def get_payroll_funding_account():
+    """Return the vault designated as the payroll funding account (vault_type='VAULT_PAYROLL')."""
+    async def _q():
+        async with _pool.acquire() as conn:
+            vault = await conn.fetchrow(
+                "SELECT * FROM crm_vaults WHERE vault_type='VAULT_PAYROLL' AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1"
+            )
+            total_salary = await conn.fetchval(
+                "SELECT COALESCE(SUM(salary_usd),0) FROM crm_payroll_employees WHERE status='ACTIVE'"
+            )
+        if not vault:
+            return {"exists": False, "total_monthly_salary_usd": float(total_salary)}
+        v = dict(vault)
+        return {
+            "exists": True,
+            "vault_id": v.get("vault_id"),
+            "name": v.get("name"),
+            "balance": float(v.get("balance") or 0),
+            "currency": v.get("currency"),
+            "status": v.get("status"),
+            "total_monthly_salary_usd": float(total_salary),
+            "is_funded": float(v.get("balance") or 0) >= float(total_salary),
+        }
+    return jsonify(run_async(_q()))
+
+
+@app.route("/api/payroll/funding-account", methods=["PUT"])
+def set_payroll_funding_account():
+    """
+    Link a vault as the payroll funding account.
+    Body: { "vault_id": "VLT-..." }
+    Clears previous VAULT_PAYROLL vaults and sets the new one.
+    """
+    body = request.get_json(force=True, silent=True) or {}
+    vault_id = body.get("vault_id", "").strip()
+    if not vault_id:
+        return jsonify({"error": "vault_id is required"}), 400
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            # Clear any existing payroll designation
+            await conn.execute(
+                "UPDATE crm_vaults SET vault_type='VAULT_FIAT' WHERE vault_type='VAULT_PAYROLL'"
+            )
+            updated = await conn.fetchrow(
+                "UPDATE crm_vaults SET vault_type='VAULT_PAYROLL', updated_at=NOW() "
+                "WHERE (vault_id=$1 OR id::text=$1) AND status='ACTIVE' RETURNING *",
+                vault_id,
+            )
+            if not updated:
+                return None
+            v = dict(updated)
+            return {
+                "vault_id": v.get("vault_id"),
+                "name": v.get("name"),
+                "balance": float(v.get("balance") or 0),
+                "currency": v.get("currency"),
+            }
+    result = run_async(_q())
+    if result is None:
+        return jsonify({"error": "Vault not found or not active"}), 404
+    return jsonify({"ok": True, "vault": result})
 
 
 @app.route("/api/payroll/benefits/schemes", methods=["GET"])
