@@ -227,14 +227,7 @@ namespace KoreNet.API.Controllers
         public IActionResult Health()
         {
             var caps = new[] { "t0_settlement", "forced_operations", "escrow_settlement", "wire_transfer", "swift_payment", "sepa_instant", "mt103_generation", "pacs008_generation" };
-            return Ok(new
-            {
-                service = "KoreNet Universal Settlement",
-                status = "healthy",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow,
-                capabilities = caps
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         private string GenerateMt103Message(UniversalSettlementRequest request, string uetr, UniversalPidCodes pidCodes)
@@ -447,20 +440,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "UniversalSettlement",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 

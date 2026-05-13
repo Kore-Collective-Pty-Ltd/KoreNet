@@ -161,7 +161,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
-    public IActionResult Readiness() => Ok(new { ready = true, service = "OmniViewApi", checks = new[] { "database", "cache", "messaging" } });
+    public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
     /// <summary>
     /// Metrics.

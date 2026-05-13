@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using global::Common.Fabric.Services;
 using KoreNet.API.Services;
 using System.Collections.Generic;
@@ -44,7 +44,7 @@ public class GbccAuthorityController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", controller = "GbccAuthorityController", timestamp = DateTime.UtcNow });
+    public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
     /// <summary>
     /// Readiness.
@@ -55,7 +55,7 @@ public class GbccAuthorityController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
-    public IActionResult Readiness() => Ok(new { ready = true, controller = "GbccAuthorityController" });
+    public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
     /// <summary>
     /// Metrics.

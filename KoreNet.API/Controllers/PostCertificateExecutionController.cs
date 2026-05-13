@@ -508,14 +508,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(200)]
         public IActionResult HealthCheck()
         {
-            return Ok(new
-            {
-                Status = "Healthy",
-                Service = "KoreCollective.PCEL.PostCertificateExecutionLayer",
-                Version = "7.7.7",
-                Description = "Post-Certificate Execution Layer - Automated local bank posting after Global Final Release",
-                Timestamp = DateTime.UtcNow
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         private static string SanitizeForLog(string? input)
@@ -539,7 +532,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
-    public IActionResult Readiness() => Ok(new { ready = true, service = "PostCertificateExecution", checks = new[] { "database", "cache", "messaging" } });
+    public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
 
     /// <summary>

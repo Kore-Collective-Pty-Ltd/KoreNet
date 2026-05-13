@@ -434,7 +434,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { status = "healthy", service = "Parallel30Execution", maxParallelism = MaxParallelism, timestamp = DateTime.UtcNow, version = "7.7.7" });
+        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Readiness.
@@ -446,7 +446,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "Parallel30Execution", maxParallelism = MaxParallelism, version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Metrics.

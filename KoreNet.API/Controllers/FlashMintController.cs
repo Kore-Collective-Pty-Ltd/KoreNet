@@ -238,21 +238,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         public IActionResult GetHealth()
         {
-            return Ok(new
-            {
-                status = "healthy",
-                module = "FlashMint",
-                version = "7.7.7",
-                features = new
-                {
-                    koreCoinMinting = true,
-                    kusdMinting = true,
-                    ullBroadcast = true,
-                    auditTrail = true,
-                    lickAuthentication = true
-                },
-                timestamp = DateTime.UtcNow
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
     
 
@@ -373,20 +359,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "FlashMint",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 

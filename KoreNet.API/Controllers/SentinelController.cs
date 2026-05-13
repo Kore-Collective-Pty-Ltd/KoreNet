@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
@@ -429,19 +429,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Health()
         {
-            return Ok(new
-            {
-                service = "Sentinel",
-                status = "HEALTHY",
-                version = "7.7.7",
-                mode = "LIVE",
-                activeTriggers = 20,
-                escalationTiers = 6,
-                pendingEscalations = 0,
-                crossIntegration = new { lick = true, uv = true, orchestrator = true, koreRouter = true, koreOracle = true },
-                monitoringEnabled = true,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         private static (string name, string[] actions, int slaHours, bool requiresHumanAck) GetTierConfig(int tier) => tier switch
@@ -1026,20 +1014,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "Sentinel",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 

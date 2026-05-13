@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
@@ -540,19 +540,7 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
 
         [HttpGet("health")]
-        public IActionResult Health() => Ok(new
-        {
-            service           = "SovereignAgent",
-            status            = "HEALTHY",
-            version           = "7.7.7",
-            availableTypes    = AgentTypes.Length,
-            capabilities      = AgentCapabilities.Length,
-            maxParallelism    = 40,
-            maxBatchSize      = 50,
-            sovereignLevel    = "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
-            omniversalBinding = "OMEGA-777",
-            timestamp         = DateTime.UtcNow
-        });
+        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         [HttpGet("types")]
         public IActionResult GetTypes() => Ok(new

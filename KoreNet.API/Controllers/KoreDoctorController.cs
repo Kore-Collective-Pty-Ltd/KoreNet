@@ -211,15 +211,7 @@ namespace KoreNet.API.Controllers
         public IActionResult Health()
         {
             var gatewayState = _gatewayResolver.GetCurrentState();
-            return Ok(new
-            {
-                service = "KoreDoctor", status = "HEALTHY", version = "7.7.7",
-                gatewayMode = gatewayState.Mode,
-                activeOverrides = gatewayState.Overrides.Count,
-                crossIntegration = new { sentinel = true, lick = true, uv = true, korePulse = true, koreGuard = true, watchdog = true },
-                monitoring = new { metricsEnabled = true, tracingEnabled = true, loggingEnabled = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -235,14 +227,7 @@ namespace KoreNet.API.Controllers
         public IActionResult Readiness()
         {
             var gatewayState = _gatewayResolver.GetCurrentState();
-            return Ok(new
-            {
-                ready = true, service = "KoreDoctor", version = "7.7.7",
-                gatewayMode = gatewayState.Mode,
-                defaultGateways = gatewayState.DefaultGateways.Count,
-                dependencies = new { database = "CONNECTED", serviceBus = "CONNECTED", redis = "CONNECTED", keyVault = "CONNECTED" },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>

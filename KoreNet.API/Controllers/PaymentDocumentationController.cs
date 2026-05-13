@@ -288,13 +288,6 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new
-        {
-            service = "PaymentDocumentation",
-            status = "HEALTHY",
-            version = "7.7.7",
-            failGated = true,
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
     }
 }

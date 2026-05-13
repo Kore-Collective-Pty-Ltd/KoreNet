@@ -209,31 +209,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(200)]
         public IActionResult GetHealth()
         {
-            return Ok(new
-            {
-                service = "Treasury Booking Controller",
-                status = "healthy",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow,
-                features = new[]
-                {
-                    "Booking post query to all ledgers",
-                    "Vault-to-account transfers",
-                    "Multi-ledger visibility sync",
-                    "APO state management (SPENDABLE)",
-                    "Portal visibility updates"
-                },
-                supportedLedgers = new[]
-                {
-                    "CustomerLedger",
-                    "BeneficiaryLedger",
-                    "CoreLedger",
-                    "KoreLedger",
-                    "ULL",
-                    "GovernanceLedger",
-                    "ComplianceLedger"
-                }
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         private string ComputeHash(string input)
@@ -365,20 +341,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "TreasuryBooking",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 

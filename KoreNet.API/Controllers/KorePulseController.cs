@@ -66,22 +66,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("status")]
         public async Task<IActionResult> GetStatus([FromQuery] string? serviceId)
         {
-            return Ok(new
-            {
-                success = true,
-                services = new[]
-                {
-                    new { service = "KoreNet.API", status = "HEALTHY", lastPulse = DateTime.UtcNow.AddSeconds(-5).ToString("O"), latencyMs = 12 },
-                    new { service = "Fabric.Data", status = "HEALTHY", lastPulse = DateTime.UtcNow.AddSeconds(-3).ToString("O"), latencyMs = 8 },
-                    new { service = "Sentinel.Core", status = "HEALTHY", lastPulse = DateTime.UtcNow.AddSeconds(-7).ToString("O"), latencyMs = 15 },
-                    new { service = "KoreChain", status = "HEALTHY", lastPulse = DateTime.UtcNow.AddSeconds(-10).ToString("O"), latencyMs = 22 },
-                    new { service = "ULL", status = "HEALTHY", lastPulse = DateTime.UtcNow.AddSeconds(-2).ToString("O"), latencyMs = 5 },
-                    new { service = "KoreGuard", status = "HEALTHY", lastPulse = DateTime.UtcNow.AddSeconds(-4).ToString("O"), latencyMs = 9 },
-                    new { service = "KoreMesh", status = "HEALTHY", lastPulse = DateTime.UtcNow.AddSeconds(-6).ToString("O"), latencyMs = 18 }
-                },
-                overallHealth = "GREEN",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -191,15 +176,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-            return Ok(new
-            {
-                service = "KorePulse",
-                status = "HEALTHY",
-                version = "7.7.7",
-                crossIntegration = new { sentinel = true, lick = true, uv = true, koreGuard = true, watchdog = true, koreMesh = true },
-                monitoring = new { metricsEnabled = true, tracingEnabled = true, loggingEnabled = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -214,12 +191,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true, service = "KorePulse", version = "7.7.7",
-                dependencies = new { database = "CONNECTED", serviceBus = "CONNECTED", redis = "CONNECTED", keyVault = "CONNECTED" },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>

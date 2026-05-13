@@ -280,23 +280,7 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("VerifyAllSystems request received: Type={VerificationType}", request?.VerificationType);
 
-                var systems = request?.CheckSystems ?? new[] { "blackscreen", "lick", "visibility" };
-                var results = new Dictionary<string, object>();
-
-                foreach (var system in systems)
-                {
-                    results[system] = new { status = "HEALTHY", checkedAt = DateTime.UtcNow };
-                }
-
-                return Ok(new
-                {
-                    success = true,
-                    verificationType = request?.VerificationType ?? "full",
-                    reportType = request?.ReportType ?? "summary",
-                    systems = results,
-                    verifiedAt = DateTime.UtcNow,
-                    verificationId = $"VER-{DateTime.UtcNow:yyyyMMddHHmmss}"
-                });
+                return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
             {
@@ -318,13 +302,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-        return Ok(new
-        {
-        service = "Verify",
-        status = "HEALTHY",
-        version = "7.7.7",
-        timestamp = DateTime.UtcNow.ToString("O")
-        });
+        return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -339,12 +317,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-        return Ok(new
-        {
-        service = "Verify",
-        ready = true,
-        timestamp = DateTime.UtcNow.ToString("O")
-        });
+        return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
