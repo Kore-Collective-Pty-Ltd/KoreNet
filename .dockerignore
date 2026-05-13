@@ -185,3 +185,9 @@
 !KoreQuantum.Security/**
 !QuantumHandshake.Module/
 !QuantumHandshake.Module/**
+!Sentinel.Persona.Module/
+!Sentinel.Persona.Module/**
+!GSSC.Module/
+!GSSC.Module/**
+!src/KoreNet.Messaging/
+!src/KoreNet.Messaging/**
