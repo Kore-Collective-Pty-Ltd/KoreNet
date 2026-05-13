@@ -4,9 +4,9 @@
     "net10.0": {
       "Microsoft.AspNetCore.App.Internal.Assets": {
         "type": "Direct",
-        "requested": "[10.0.3, )",
-        "resolved": "10.0.3",
-        "contentHash": "mr3Zn+ht8lijYvlMIasftw9opU9hsLKDdnOgQMmYI3RjWPJLOF9l8+YHDseRkTs97wOrULmJgo/NDCmzL/EGDg=="
+        "requested": "[10.0.8, )",
+        "resolved": "10.0.8",
+        "contentHash": "v6KocthydFtUHBIRI29YsOHKOgsqcQubkNywVOxiYr4GSDSv+XO/AeyMJywlX+1tGUTGdydu/X7V+Tzeq4SsoA=="
       },
       "Microsoft.AspNetCore.SignalR.Client": {
         "type": "Direct",
@@ -123,8 +123,8 @@
       },
       "OpenTelemetry.Api": {
         "type": "Transitive",
-        "resolved": "1.10.0",
-        "contentHash": "HcmxppwGFna1oY8cLX6hZ/nU1dw07UutfOVCltrbVE3RNYwRD7qFdQRtQQAoKZnbXE9yW4QMdtohcLClNFOk8w=="
+        "resolved": "1.15.3",
+        "contentHash": "fX+fkCysfPut+qCcT3bKqyX4QN9Saf4CgX8HLOHywEVD+Xr7sULtfuypITpoDysjx8R59dn/3mWhgimMH8cm/g=="
       },
       "System.ClientModel": {
         "type": "Transitive",
@@ -146,27 +146,27 @@
         "type": "Project",
         "dependencies": {
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
-          "KoreNet.Common": "[77.7.7, )",
-          "KoreNet.Shared": "[77.7.7, )",
+          "KoreNet.Common": "[7.7.7, )",
+          "KoreNet.Shared": "[7.7.7, )",
           "Microsoft.ApplicationInsights": "[2.*, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )",
-          "OpenTelemetry.Api": "[1.10.*, )"
+          "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
       "korenet.shared": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Common": "[77.7.7, )"
+          "KoreNet.Common": "[7.7.7, )"
         }
       },
       "korenet.topology": {
         "type": "Project",
         "dependencies": {
           "Dapper": "[2.*, )",
-          "KoreNet.Governance": "[77.7.7, )",
+          "KoreNet.Governance": "[7.7.7, )",
           "Npgsql": "[10.0.0, )",
-          "OpenTelemetry.Api": "[1.10.*, )"
+          "OpenTelemetry.Api": "[1.15.3, )"
         }
       }
     }
