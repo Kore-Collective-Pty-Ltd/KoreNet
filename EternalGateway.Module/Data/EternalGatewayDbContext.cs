@@ -18,6 +18,7 @@ public sealed class EternalGatewayDbContext : DbContext
             e.HasKey(x => x.TreatyId);
             e.HasIndex(x => new { x.ParticipantASovereignId, x.ParticipantBSovereignId, x.Status });
             e.HasMany(x => x.Signatures).WithOne().HasForeignKey(s => s.TreatyId);
+            e.Ignore(x => x.IsActive);
         });
 
         modelBuilder.Entity<TreatySignature>(e =>
