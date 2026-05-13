@@ -22,6 +22,7 @@ public sealed class FastPassDbContext : DbContext
             e.HasIndex(x => x.SubmittedAt);
             e.Property(x => x.Amount).HasPrecision(28, 8);
             e.HasMany(x => x.TransitLog).WithOne().HasForeignKey(t => t.InstructionId);
+            e.Ignore(x => x.IsFinal);
         });
 
         modelBuilder.Entity<TransitEnvelope>(e =>
