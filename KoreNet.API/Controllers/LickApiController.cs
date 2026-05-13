@@ -44,22 +44,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("api/v1/lick/health")]
         public IActionResult GetHealth()
         {
-            return Ok(new
-            {
-                service = "LICK Sovereign",
-                status = "healthy",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow,
-                authentication_modes = new[]
-                {
-                    "LICK_STANDARD",
-                    "LICK_ENHANCED",
-                    "LICK_SOVEREIGN",
-                    "LICK_GENESIS",
-                    "LICK_OMNIVISION"
-                },
-                variants_supported = 17
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -338,20 +323,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "LickApi",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 

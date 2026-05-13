@@ -298,30 +298,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(200)]
         public IActionResult Health()
         {
-            return Ok(new
-            {
-                status = "healthy",
-                service = "Wells Fargo ACH Integration Service",
-                apiEndpoint = "https://api.wellsfargo.com/ach/v2/payments/direct-debits",
-                swift = "WFBIUS6SXXX",
-                routing = "121000248",
-                vaultId = "WELLSFARGO-INST-100B",
-                paymentRails = new[] { "ACH", "FEDWIRE", "SWIFT", "CHIPS" },
-                timestamp = DateTime.UtcNow,
-                endpoints = new[]
-                {
-                    "/api/wells-fargo-ach/submit-direct-debit",
-                    "/api/wells-fargo-ach/payment-status",
-                    "/api/wells-fargo-ach/submit-batch",
-                    "/api/wells-fargo-ach/vault-to-account",
-                    "/api/wells-fargo-ach/webhook",
-                    "/api/wells-fargo-ach/lick/authenticate",
-                    "/api/wells-fargo-ach/uv/visibility",
-                    "/api/wells-fargo-ach/gfo/execute",
-                    "/api/wells-fargo-ach/cross-integration/sync",
-                    "/api/wells-fargo-ach/orchestrator/execute"
-                }
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -439,20 +416,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "WellsFargoAch",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -817,21 +781,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/ach/health")]
         [AllowAnonymous]
-        public IActionResult AchHealth() => Ok(new
-        {
-            service = "ACH Transactions",
-            status = "HEALTHY",
-            version = "7.7.7",
-            paymentRails = new[] { "ACH", "WIRE", "FEDWIRE", "SWIFT" },
-            endpoints = new[]
-            {
-                "api/v1/ach/submit",
-                "api/v1/ach/status",
-                "api/v1/ach/wire/submit",
-                "api/v1/ach/fedwire/submit"
-            },
-            timestamp = DateTime.UtcNow
-        });
+        public IActionResult AchHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         #endregion
     }

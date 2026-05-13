@@ -1307,30 +1307,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/universal-accounts/health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new
-        {
-            status = "healthy",
-            service = "UniversalAccounts",
-            timestamp = DateTime.UtcNow,
-            version = "7.7.7",
-            endpoints = new
-            {
-                openBanking = true,
-                universalSettlement = true,
-                settlement = true,
-                treasury = true,
-                nostro = true,
-                coreLedger = true,
-                accounts = true,
-                banking = true,
-                kcsa = true,
-                transfer = true,
-                investec = true,
-                omnivision = true,
-                quantum = true,
-                crossIntegration = true
-            }
-        });
+        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Readiness.
@@ -1342,12 +1319,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/universal-accounts/readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new
-        {
-            ready = true,
-            service = "UniversalAccounts",
-            checks = new[] { "vault-handler", "lick-signer", "configuration", "logging" }
-        });
+        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Metrics.

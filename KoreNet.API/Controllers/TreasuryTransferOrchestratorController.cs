@@ -433,13 +433,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(200)]
         public IActionResult HealthCheck()
         {
-            return Ok(new
-            {
-                Status = "Healthy",
-                Service = "KoreCollective.TreasuryTransfer.Orchestrator",
-                Version = "7.7.7",
-                Timestamp = DateTime.UtcNow
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
     /// <summary>
@@ -451,7 +445,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
-    public IActionResult Readiness() => Ok(new { ready = true, service = "TreasuryTransferOrchestrator", checks = new[] { "database", "cache", "messaging" } });
+    public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
     /// <summary>
     /// Metrics.

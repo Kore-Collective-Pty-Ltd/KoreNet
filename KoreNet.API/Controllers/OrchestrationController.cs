@@ -81,23 +81,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         public IActionResult Health()
         {
-            return Ok(new
-            {
-                status = "healthy",
-                integrations = new[]
-                {
-                    "Benjii AI",
-                    "Sentinel Personas",
-                    "Nvidia AI Foundry",
-                    "Kore Services (Router, Treasury, Governance, Compliance, KoreNow, KoreId, KorePulse, KoreHQ, Quest)",
-                    "LICK & Universal LICK",
-                    "Blockchain & Escrow Smart Contracts",
-                    "ML Data Integration",
-                    "Kore Orchestrator"
-                },
-                securityLevels = new[] { "Basic", "Advanced", "Expert", "Master", "Enterprise", "WorldExpert", "Military" },
-                timestamp = DateTime.UtcNow
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
     
 
@@ -222,20 +206,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "Orchestration",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 

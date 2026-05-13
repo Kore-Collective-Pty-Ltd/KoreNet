@@ -505,27 +505,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public ActionResult<object> HealthCheck()
         {
-            return Ok(new
-            {
-                service = "GlobalRestrictionRemovalOrchestrator",
-                version = "7.7.7",
-                status = "healthy",
-                timestamp = DateTime.UtcNow,
-                capabilities = new[]
-                {
-                    "global_restriction_removal",
-                    "entity_restriction_removal",
-                    "batch_restriction_removal",
-                    "specific_type_removal",
-                    "gbcc_authority_check",
-                    "sentinel_escalation",
-                    "ull_broadcast",
-                    "lick_authentication",
-                    "documentation_generation",
-                    "notarization_support"
-                },
-                supportedRestrictionTypes = Enum.GetNames<GlobalRestrictionType>()
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         private List<GlobalRestrictionType>? MapRestrictionTypes(List<string>? types)
@@ -665,20 +645,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "GlobalRestrictionRemoval",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 

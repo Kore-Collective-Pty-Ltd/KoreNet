@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
@@ -564,18 +564,7 @@ namespace KoreNet.API.Controllers
         // ════════════════════════════════════════════════════════════════════════
 
         [HttpGet("health")]
-        public IActionResult Health() => Ok(new
-        {
-            service          = "Parallel40Execution",
-            status           = "HEALTHY",
-            version          = "7.7.7",
-            maxParallelism   = MaxParallelism,
-            maxItemsPerBatch = MaxItemsPerBatch,
-            sovereignLevel   = "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
-            omniversalBinding = "OMEGA-777",
-            ecosystemModules = SovereignModules,
-            timestamp        = DateTime.UtcNow
-        });
+        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
     }
 
     // ════════════════════════════════════════════════════════════════════════════

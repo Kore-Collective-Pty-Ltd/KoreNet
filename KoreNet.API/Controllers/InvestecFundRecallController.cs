@@ -366,32 +366,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(200)]
         public IActionResult HealthCheck()
         {
-            return Ok(new
-            {
-                service = "InvestecFundRecallService",
-                status = "healthy",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow,
-                masterVault = "INVESTEC-NOSTRO-MARJORIE-20B",
-                swift = "IVESZAJJ",
-                features = new[]
-                {
-                    "Recall Investec/nostro-held funds only (exclude other bank payouts)",
-                    "Dissolve all Investec escrows with LICK signatures",
-                    "Cancel all credit lines",
-                    "Cancel all liquidity pools",
-                    "Cancel all cards",
-                    "Close all accounts (excluding preserved)",
-                    "GFO protocol (25 forced operations)",
-                    "ULL broadcast to 15 targets",
-                    "Master vault synchronization",
-                    "Multi-ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain)",
-                    "Account preservation (Investec Nostro 50023258486)",
-                    "Other-bank fund exclusion (BOC, ABSA, STD, FNB, NED, CAPITEC, CITI, JPM, WELLS, HSBC)",
-                    "All 11 LICK authentication variants",
-                    "Comprehensive audit trail"
-                }
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
     
     /// <summary>
@@ -581,20 +556,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "InvestecFundRecall",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 
