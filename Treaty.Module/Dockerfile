@@ -14,10 +14,11 @@ COPY ["FleetToolsClient/FleetToolsClient.csproj", "FleetToolsClient/"]
 RUN dotnet restore "Treaty.Module/Treaty.Module.csproj"
 COPY . .
 WORKDIR "/src/Treaty.Module"
-RUN dotnet build "Treaty.Module.csproj" -c $BUILD_CONFIGURATION -o /app/build
+RUN dotnet build "Treaty.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "Treaty.Module.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+ARG BUILD_CONFIGURATION=Release
+RUN dotnet publish "Treaty.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app

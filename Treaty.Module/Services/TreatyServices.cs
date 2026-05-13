@@ -57,7 +57,7 @@ public sealed class TreatyRegistryService : ITreatyRegistryService
 
         await _audit.RecordAuditEventAsync(treaty.TreatyId, "REGISTERED", "SYSTEM", correlationId, ct);
 
-        _logger.LogInformation("{\"event\":\"treaty.registered\",\"correlationId\":\"{CorrelationId}\",\"treatyId\":\"{TreatyId}\",\"type\":\"{Type}\",\"parties\":{Parties},\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("treaty.registered correlationId={CorrelationId} treatyId={TreatyId} type={Type} parties={Parties} timestamp={Timestamp}",
             correlationId, treaty.TreatyId, treaty.TreatyType, treaty.Parties.Count, DateTimeOffset.UtcNow);
 
         return registered;
@@ -98,7 +98,7 @@ public sealed class TreatyEnforcementService : ITreatyEnforcementService
         var filed = request with { Status = "FILED", CorrelationId = correlationId, FiledAt = DateTimeOffset.UtcNow };
         _enforcements[request.EnforcementId] = filed;
 
-        _logger.LogWarning("{\"event\":\"treaty.enforcement.filed\",\"correlationId\":\"{CorrelationId}\",\"enforcementId\":\"{EnforcementId}\",\"treatyId\":\"{TreatyId}\",\"severity\":\"{Severity}\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogWarning("treaty.enforcement.filed correlationId={CorrelationId} enforcementId={EnforcementId} treatyId={TreatyId} severity={Severity} timestamp={Timestamp}",
             correlationId, request.EnforcementId, request.TreatyId, request.Severity, DateTimeOffset.UtcNow);
         return Task.FromResult(filed);
     }

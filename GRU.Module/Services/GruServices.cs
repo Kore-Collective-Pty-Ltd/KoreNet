@@ -36,7 +36,7 @@ public sealed class OracleInputService : IOracleInputService
         var stamped = input with { ReceivedAt = DateTimeOffset.UtcNow };
         _inputs.Enqueue(stamped);
 
-        _logger.LogInformation("{\"event\":\"gru.oracle.input.accepted\",\"oracleId\":\"{OracleId}\",\"assetCode\":\"{AssetCode}\",\"valueUsd\":{ValueUsd},\"source\":\"{Source}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("gru.oracle.input.accepted oracleId={OracleId} assetCode={AssetCode} valueUsd={ValueUsd} source={Source} timestamp={Timestamp}",
             input.OracleId, input.AssetCode, input.ValueUsd, input.OracleSource, DateTimeOffset.UtcNow);
 
         return Task.FromResult(stamped);
@@ -135,7 +135,7 @@ public sealed class GruValuationEngine : IGruValuationEngine
             CorrelationId = correlationId
         }, ct);
 
-        _logger.LogInformation("{\"event\":\"gru.valuation.computed\",\"correlationId\":\"{CorrelationId}\",\"gruUnitValue\":{GruUnitValue},\"totalReserve\":{TotalReserve},\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("gru.valuation.computed correlationId={CorrelationId} gruUnitValue={GruUnitValue} totalReserve={TotalReserve} timestamp={Timestamp}",
             correlationId, result.ComputedGruUnitValue, result.TotalReserveBackingUsd, DateTimeOffset.UtcNow);
 
         return result;

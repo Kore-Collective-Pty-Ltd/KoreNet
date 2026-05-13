@@ -13,7 +13,7 @@ public sealed class ResourceRegistryService : IResourceRegistryService
     public Task<ResourceAsset> RegisterAssetAsync(ResourceAsset asset, CancellationToken ct)
     {
         var correlationId = Guid.NewGuid().ToString("N");
-        _logger.LogInformation("{\"event\":\"afra.asset.registered\",\"correlationId\":\"{CorrelationId}\",\"assetId\":\"{AssetId}\",\"nation\":\"{Nation}\",\"type\":\"{Type}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("afra.asset.registered correlationId={CorrelationId} assetId={AssetId} nation={Nation} type={Type} timestamp={Timestamp}",
             correlationId, asset.AssetId, asset.NationCode, asset.ResourceType, DateTimeOffset.UtcNow);
 
         var stamped = asset with { RegisteredAt = DateTimeOffset.UtcNow, Status = "REGISTERED" };
@@ -87,7 +87,7 @@ public sealed class ReserveBackingService : IReserveBackingService
         var stamped = contribution with { CorrelationId = correlationId, SubmittedAt = DateTimeOffset.UtcNow, Status = "PENDING" };
         _contributions.Add(stamped);
 
-        _logger.LogInformation("{\"event\":\"afra.reserve.backing.submitted\",\"correlationId\":\"{CorrelationId}\",\"contributionId\":\"{ContributionId}\",\"amountUsd\":{Amount},\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("afra.reserve.backing.submitted correlationId={CorrelationId} contributionId={ContributionId} amountUsd={Amount} timestamp={Timestamp}",
             correlationId, stamped.ContributionId, stamped.ContributionAmountUsd, DateTimeOffset.UtcNow);
 
         return Task.FromResult(stamped);

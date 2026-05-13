@@ -90,7 +90,7 @@ public sealed class RiskScoringEngine : IRiskScoringEngine
             _ => new List<RiskScore> { riskScore },
             (_, list) => { list.Add(riskScore); return list; });
 
-        _logger.LogInformation("{\"event\":\"bryan.risk.scored\",\"correlationId\":\"{CorrelationId}\",\"entityId\":\"{EntityId}\",\"score\":{Score},\"band\":\"{Band}\",\"factors\":{FactorCount},\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("bryan.risk.scored correlationId={CorrelationId} entityId={EntityId} score={Score} band={Band} factors={FactorCount} timestamp={Timestamp}",
             correlationId, request.EntityId, score, band, factors.Count, DateTimeOffset.UtcNow);
 
         return Task.FromResult(riskScore);
@@ -152,7 +152,7 @@ public sealed class DecisionEngine : IDecisionEngine
             DecidedAt = DateTimeOffset.UtcNow
         };
 
-        _logger.LogInformation("{\"event\":\"bryan.decision.made\",\"correlationId\":\"{CorrelationId}\",\"decisionId\":\"{DecisionId}\",\"outcome\":\"{Outcome}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("bryan.decision.made correlationId={CorrelationId} decisionId={DecisionId} outcome={Outcome} timestamp={Timestamp}",
             correlationId, request.DecisionId, outcome, DateTimeOffset.UtcNow);
 
         return Task.FromResult(decision);
@@ -205,7 +205,7 @@ public sealed class SystemIntelligenceService : ISystemIntelligenceService
             GeneratedAt = DateTimeOffset.UtcNow
         };
 
-        _logger.LogInformation("{\"event\":\"bryan.intelligence.response\",\"correlationId\":\"{CorrelationId}\",\"queryId\":\"{QueryId}\",\"domain\":\"{Domain}\",\"confidence\":\"{Confidence}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("bryan.intelligence.response correlationId={CorrelationId} queryId={QueryId} domain={Domain} confidence={Confidence} timestamp={Timestamp}",
             correlationId, query.QueryId, query.Domain, confidence, DateTimeOffset.UtcNow);
 
         return Task.FromResult(response);
