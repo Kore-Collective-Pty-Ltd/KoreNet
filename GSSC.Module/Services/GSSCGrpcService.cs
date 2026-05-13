@@ -1,6 +1,7 @@
 using Grpc.Core;
 using GSSC.Module.Models;
 using GSSC.Module.Protos;
+using Microsoft.Extensions.Logging;
 
 namespace GSSC.Module.Services;
 
@@ -13,6 +14,7 @@ public sealed class GSSCGrpcService : GSSCGrpc.GSSCGrpcBase
     private readonly IDecisionEngineService _decision;
     private readonly IDirectiveDispatcherService _dispatcher;
     private readonly ISimulationService _simulation;
+    private readonly ILogger<GSSCGrpcService> _logger;
 
     public GSSCGrpcService(
         IGSSCOrchestratorService orchestrator,
@@ -21,7 +23,8 @@ public sealed class GSSCGrpcService : GSSCGrpc.GSSCGrpcBase
         IModeTransitionService mode,
         IDecisionEngineService decision,
         IDirectiveDispatcherService dispatcher,
-        ISimulationService simulation)
+        ISimulationService simulation,
+        ILogger<GSSCGrpcService> logger)
     {
         _orchestrator = orchestrator;
         _ingestion = ingestion;
@@ -30,6 +33,7 @@ public sealed class GSSCGrpcService : GSSCGrpc.GSSCGrpcBase
         _decision = decision;
         _dispatcher = dispatcher;
         _simulation = simulation;
+        _logger = logger;
     }
 
     public override async Task<GSSCHealthReply> GetHealth(GSSCHealthRequest request, ServerCallContext context)
