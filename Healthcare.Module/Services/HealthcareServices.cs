@@ -48,7 +48,7 @@ public sealed class HealthcareClaimService : IHealthcareClaimService
         };
         _claims[claim.ClaimId] = stamped;
 
-        _logger.LogInformation("{\"event\":\"healthcare.claim.submitted\",\"correlationId\":\"{CorrelationId}\",\"claimId\":\"{ClaimId}\",\"patientId\":\"{PatientId}\",\"amount\":{Amount},\"currency\":\"{Currency}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("healthcare.claim.submitted correlationId={CorrelationId} claimId={ClaimId} patientId={PatientId} amount={Amount} currency={Currency} timestamp={Timestamp}",
             correlationId, claim.ClaimId, claim.PatientId, claim.ClaimAmount, claim.Currency, DateTimeOffset.UtcNow);
 
         return Task.FromResult(stamped);
@@ -83,7 +83,7 @@ public sealed class HealthcareProviderService : IHealthcareProviderService
     public Task<HealthcareProvider> RegisterAsync(HealthcareProvider provider, CancellationToken ct)
     {
         _providers[provider.ProviderId] = provider with { RegisteredAt = DateTimeOffset.UtcNow };
-        _logger.LogInformation("{\"event\":\"healthcare.provider.registered\",\"providerId\":\"{ProviderId}\",\"nation\":\"{Nation}\",\"type\":\"{Type}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("healthcare.provider.registered providerId={ProviderId} nation={Nation} type={Type} timestamp={Timestamp}",
             provider.ProviderId, provider.NationCode, provider.ProviderType, DateTimeOffset.UtcNow);
         return Task.FromResult(provider);
     }
@@ -112,7 +112,7 @@ public sealed class PatientIdentityService : IPatientIdentityService
     {
         var stamped = identity with { CreatedAt = DateTimeOffset.UtcNow };
         _identities[identity.PatientId] = stamped;
-        _logger.LogInformation("{\"event\":\"healthcare.patient.identity.created\",\"patientId\":\"{PatientId}\",\"koreIdRef\":\"{KoreIdRef}\",\"nation\":\"{Nation}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("healthcare.patient.identity.created patientId={PatientId} koreIdRef={KoreIdRef} nation={Nation} timestamp={Timestamp}",
             identity.PatientId, identity.KoreIdRef, identity.NationCode, DateTimeOffset.UtcNow);
         return Task.FromResult(stamped);
     }

@@ -71,7 +71,7 @@ public sealed class LaneRouter : ILaneRouter
 
         var enriched = request with { CorrelationId = correlationId, ReceivedAt = DateTimeOffset.UtcNow };
 
-        _logger.LogInformation("{\"event\":\"life.lane.routing.start\",\"correlationId\":\"{CorrelationId}\",\"lane\":\"{Lane}\",\"origin\":\"{Origin}\",\"target\":\"{Target}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("life.lane.routing.start correlationId={CorrelationId} lane={Lane} origin={Origin} target={Target} timestamp={Timestamp}",
             correlationId, enriched.Lane, enriched.OriginCode, enriched.TargetCode, DateTimeOffset.UtcNow);
 
         var counters = _laneCounters.GetOrAdd(enriched.Lane.ToUpperInvariant(), _ => new long[4]);
@@ -114,7 +114,7 @@ public sealed class LaneRouter : ILaneRouter
                 ExecutedAt = DateTimeOffset.UtcNow,
             });
 
-            _logger.LogInformation("{\"event\":\"life.lane.step.ok\",\"correlationId\":\"{CorrelationId}\",\"step\":\"{Step}\",\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+            _logger.LogInformation("life.lane.step.ok correlationId={CorrelationId} step={Step} timestamp={Timestamp}",
                 correlationId, step, DateTimeOffset.UtcNow);
         }
 
@@ -122,7 +122,7 @@ public sealed class LaneRouter : ILaneRouter
         _results[enriched.RequestId] = result;
         System.Threading.Interlocked.Increment(ref counters[1]); // routed
 
-        _logger.LogInformation("{\"event\":\"life.lane.routing.complete\",\"correlationId\":\"{CorrelationId}\",\"lane\":\"{Lane}\",\"steps\":{Steps},\"severity\":\"INFO\",\"timestamp\":\"{Timestamp}\"}",
+        _logger.LogInformation("life.lane.routing.complete correlationId={CorrelationId} lane={Lane} steps={Steps} timestamp={Timestamp}",
             correlationId, enriched.Lane, stepResults.Count, DateTimeOffset.UtcNow);
 
         return result;
