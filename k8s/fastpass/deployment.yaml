@@ -1,0 +1,98 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kore-settlement
+  labels:
+    korenet.io/layer: fastpass
+    korenet.io/managed-by: argo
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fastpass
+  namespace: kore-settlement
+  labels:
+    app: fastpass
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: fastpass
+  template:
+    metadata:
+      labels:
+        app: fastpass
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: fastpass-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: fastpass
+          image: korenet.azurecr.io/fastpass:latest
+          ports:
+            - containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          env:
+            - name: FASTPASS_DB_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: fastpass-secrets
+                  key: db-connection-string
+            - name: SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-servicebus-secrets
+                  key: connection-string
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fastpass
+  namespace: kore-settlement
+spec:
+  selector:
+    app: fastpass
+  ports:
+    - port: 80
+      targetPort: 8080
+  type: ClusterIP
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: fastpass-sa
+  namespace: kore-settlement
+  annotations:
+    azure.workload.identity/client-id: "$(FASTPASS_UAMI_CLIENT_ID)"
