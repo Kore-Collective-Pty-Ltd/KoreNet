@@ -138,14 +138,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Health()
         {
-            return Ok(new
-            {
-                service = "KoreOracle",
-                status = "HEALTHY",
-                version = "7.7.7",
-                dataSources = new[] { "Bloomberg", "Reuters", "CoinGecko", "Chainlink", "Internal" },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -271,20 +264,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "KoreOracle",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 

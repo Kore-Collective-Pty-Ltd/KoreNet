@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using KoreNet.API.Services;
@@ -81,14 +81,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-            return Ok(new
-            {
-                service = "WorldExpert",
-                status = "HEALTHY",
-                version = "7.7.7",
-                crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -103,13 +96,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                service = "WorldExpert",
-                ready = true,
-                dependencies = new { database = true, messageBus = true, cache = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>

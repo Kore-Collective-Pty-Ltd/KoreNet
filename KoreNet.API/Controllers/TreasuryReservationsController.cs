@@ -280,12 +280,12 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health()
-            => Ok(new { service = "TreasuryReservations", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+            => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         [HttpGet("readiness")]
         [AllowAnonymous]
         public IActionResult Readiness()
-            => Ok(new { service = "TreasuryReservations", ready = true, timestamp = DateTime.UtcNow.ToString("O") });
+            => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         [HttpGet("metrics")]
         [AllowAnonymous]

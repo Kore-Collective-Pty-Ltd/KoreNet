@@ -78,13 +78,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public ActionResult<object> HealthCheck()
         {
-            return Ok(new
-            {
-                service = "GlobalPaymentEscrowOrchestrator",
-                version = "7.7.7",
-                status = "healthy",
-                timestamp = DateTime.UtcNow
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -184,20 +178,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "GlobalPaymentEscrow",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>

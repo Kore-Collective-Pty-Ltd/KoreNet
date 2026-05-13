@@ -388,13 +388,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-        return Ok(new
-        {
-        service = "KoreNow",
-        status = "HEALTHY",
-        version = "7.7.7",
-        timestamp = DateTime.UtcNow.ToString("O")
-        });
+        return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -409,12 +403,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-        return Ok(new
-        {
-        service = "KoreNow",
-        ready = true,
-        timestamp = DateTime.UtcNow.ToString("O")
-        });
+        return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>

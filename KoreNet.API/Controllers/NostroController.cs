@@ -188,20 +188,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Health()
         {
-            return Ok(new
-            {
-                service = "Nostro",
-                status = "HEALTHY",
-                version = "7.7.7",
-                crossIntegration = new
-                {
-                    sentinel = true, lick = true, uv = true, orchestrator = true,
-                    koreRouter = true, koreOracle = true, flashloan = true, flashmint = true,
-                    escrow = true, nostro = true, stablecoin = true, smartContracts = true
-                },
-                monitoring = new { metricsEnabled = true, tracingEnabled = true, loggingEnabled = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -216,20 +203,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "Nostro",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using KoreNet.API.Data;
@@ -124,13 +124,7 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new
-        {
-            service = "EscrowSettlement",
-            status = "HEALTHY",
-            version = "7.7.7",
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         [HttpGet("readiness")]
         [AllowAnonymous]
@@ -139,14 +133,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var count = await _dbContext.EscrowSettlements.CountAsync(ct);
-                return Ok(new
-                {
-                    ready = true,
-                    service = "EscrowSettlement",
-                    version = "7.7.7",
-                    escrowRecords = count,
-                    timestamp = DateTime.UtcNow.ToString("O")
-                });
+                return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
             {

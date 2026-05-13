@@ -364,23 +364,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         public IActionResult GetHealth()
         {
-            return Ok(new
-            {
-                status = "healthy",
-                module = "KoreTransfer",
-                version = "7.7.7",
-                features = new
-                {
-                    koreTransfer = true,
-                    escrowIntegration = true,
-                    koreChainAnchoring = true,
-                    ullBroadcast = true,
-                    auditTrail = true,
-                    lickAuthentication = true,
-                    routerIntegration = true
-                },
-                timestamp = DateTime.UtcNow
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         private static string GenerateComplianceHash(KoreTransferRequest request)
@@ -516,20 +500,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "KoreTransfer",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 

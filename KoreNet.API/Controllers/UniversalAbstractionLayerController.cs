@@ -613,25 +613,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-            return Ok(new
-            {
-                status = "healthy",
-                service = "Universal Abstraction Layer (UAL)",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow,
-                capabilities = new[]
-                {
-                    "payments",
-                    "settlements",
-                    "escrow",
-                    "authentication",
-                    "visibility",
-                    "compliance",
-                    "reconciliation",
-                    "ull-broadcast",
-                    "orchestration"
-                }
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         #endregion
@@ -751,20 +733,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "UniversalAbstractionLayer",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 
