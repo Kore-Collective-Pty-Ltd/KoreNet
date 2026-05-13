@@ -144,6 +144,46 @@ try:
 except Exception as e:
     logger.warning(f"⚠️ Could not load Control Plane Orchestrator: {e}")
 
+try:
+    from ops_dashboard_endpoints import router as ops_dashboard_router
+
+    app.include_router(ops_dashboard_router)
+    logger.info("✅ Ops Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Ops Dashboard endpoints: {e}")
+
+try:
+    from treasury_hub_endpoints import router as treasury_hub_router
+
+    app.include_router(treasury_hub_router)
+    logger.info("✅ Treasury Hub endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Treasury Hub endpoints: {e}")
+
+try:
+    from admin_endpoints import router as admin_router
+
+    app.include_router(admin_router)
+    logger.info("✅ Admin endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Admin endpoints: {e}")
+
+try:
+    from superadmin_endpoints import router as superadmin_router
+
+    app.include_router(superadmin_router)
+    logger.info("✅ Super Admin endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Super Admin endpoints: {e}")
+
+try:
+    from unified_endpoints import router as unified_router
+
+    app.include_router(unified_router)
+    logger.info("✅ Unified Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Unified Dashboard endpoints: {e}")
+
 # Security
 security = HTTPBearer()
 
