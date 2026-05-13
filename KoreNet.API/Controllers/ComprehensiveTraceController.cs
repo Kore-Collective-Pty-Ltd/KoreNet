@@ -32,7 +32,7 @@ public class ComprehensiveTraceController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", controller = "ComprehensiveTraceController" });
+    public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
     /// <summary>
     /// Hummingbird Trace.
@@ -249,20 +249,7 @@ public class ComprehensiveTraceController : ControllerBase
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "ComprehensiveTrace",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 

@@ -949,17 +949,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Health()
         {
-            return Ok(new
-            {
-                service = "LICK Authentication",
-                status = "HEALTHY",
-                version = "7.7.7",
-                algorithm = "HMAC-SHA256",
-                totalVariants = 34,
-                crossIntegrationStatus= "ACTIVE",
-                monitoringEnabled = true,
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         private static string[] GetVariantPermissions(string? variant) => variant?.ToLower() switch
@@ -1279,20 +1269,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "LickAuth",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 

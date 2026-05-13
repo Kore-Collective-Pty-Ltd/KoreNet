@@ -677,12 +677,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-        return Ok(new
-        {
-        service = "Settlement",
-        ready = true,
-        timestamp = DateTime.UtcNow.ToString("O")
-        });
+        return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>

@@ -526,32 +526,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(200)]
         public IActionResult HealthCheck()
         {
-            return Ok(new
-            {
-                service = "GlobalLastMileClosingOrchestrator",
-                status = "healthy",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow,
-                features = new[]
-                {
-                    "Global closing across 10 jurisdictions",
-                    "GFO protocol with 25 LICK operations",
-                    "Multi-ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain)",
-                    "ULL broadcast to 10 targets",
-                    "Escrow conclusion with smart contract finalization",
-                    "Individual vault release documentation (PDF)",
-                    "Comprehensive global closing report pack",
-                    "Escrow preservation (BOC 20B, Investec 20B)",
-                    "Tamper lock anchoring",
-                    "Global release workflow (8-step)",
-                    "Four-signatory digital notarization",
-                    "Standard Settlement Instructions (SSI)",
-                    "Comprehensive trace documentation (Hummingbird, SniffSniff, Deep Ledger)",
-                    "KIP Report Pack on Kore Collective template"
-                },
-                jurisdictions = new[] { "ZA", "US", "GB", "EU", "AE", "UG", "CN", "SG", "HK", "AU" },
-                preservedEscrowValue = "40B USD (BOC 20B + Investec 20B)"
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
     
     /// <summary>
@@ -671,20 +646,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "GlobalLastMileClosing",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 }

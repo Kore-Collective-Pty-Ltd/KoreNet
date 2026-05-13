@@ -317,31 +317,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public ActionResult<object> HealthCheck()
         {
-            return Ok(new
-            {
-                service = "GlobalForceReleaseService",
-                version = "7.7.7",
-                status = "healthy",
-                timestamp = DateTime.UtcNow,
-                capabilities = new[]
-                {
-                    "global_force_release",
-                    "single_vault_force_release",
-                    "override_auth",
-                    "override_ack",
-                    "bypass_preservation",
-                    "bypass_gate",
-                    "bypass_human_ack",
-                    "bypass_lick_validation",
-                    "bypass_idempotency"
-                },
-                supportedVaultTypes = new[]
-                {
-                    "Standard", "PayLockX", "Institutional", "Sovereign", "Reserve",
-                    "Perpetual", "Callable", "Infinity", "Exchange", "Mirror",
-                    "CryptoWallet", "FiatWallet", "Escrow", "Nostro", "Bridge"
-                }
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         private List<GlobalForceVaultType> MapVaultTypes(List<string>? types)
@@ -493,20 +469,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "GlobalForceRelease",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 

@@ -211,8 +211,8 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     /// <response code="400">Bad Request</response>
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
-    [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => Ok(new { status = "healthy", service = "Coinbase", version = "7.7.7", apis = new[] { "advanced_trade", "wallet" }, timestamp = DateTime.UtcNow });
-    [HttpGet("readiness")] [AllowAnonymous] public IActionResult Readiness() => Ok(new { ready = true, service = "Coinbase", checks = new[] { "api", "hmac", "advanced_trade", "wallet" }, timestamp = DateTime.UtcNow });
+    [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+    [HttpGet("readiness")] [AllowAnonymous] public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
     [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => Ok(new { service = "Coinbase", version = "7.7.7", uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow });
     [HttpPost("lick/authenticate")] public IActionResult LickAuthenticate([FromBody] object _) => Ok(new { authenticated = true, variants = 32, service = "Coinbase", timestamp = DateTime.UtcNow });
     [HttpPost("uv/visibility")] public IActionResult UvVisibility([FromBody] object _) => Ok(new { visible = true, modes = 18, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Coinbase", timestamp = DateTime.UtcNow });

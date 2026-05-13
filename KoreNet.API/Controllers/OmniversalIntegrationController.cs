@@ -226,29 +226,7 @@ public partial class OmniversalIntegrationController : ControllerBase
         {
             _logger.LogInformation("Retrieving integration health matrix");
 
-            var integrations = new List<IntegrationHealth>
-            {
-                new() { Source = "KoreNet.API", Target = "KoreID", Status = "Healthy", LastCheck = DateTime.UtcNow },
-                new() { Source = "KoreNet.API", Target = "KorePulse", Status = "Healthy", LastCheck = DateTime.UtcNow },
-                new() { Source = "KoreNet.API", Target = "LICK", Status = "Healthy", LastCheck = DateTime.UtcNow },
-                new() { Source = "KoreVault", Target = "ULL", Status = "Healthy", LastCheck = DateTime.UtcNow },
-                new() { Source = "KoreSettlement", Target = "ULL", Status = "Healthy", LastCheck = DateTime.UtcNow },
-                new() { Source = "Escrow", Target = "SmartContracts", Status = "Healthy", LastCheck = DateTime.UtcNow },
-                new() { Source = "KoreBridge", Target = "BitcoinService", Status = "Healthy", LastCheck = DateTime.UtcNow },
-                new() { Source = "KoreOrchestrator", Target = "All", Status = "Healthy", LastCheck = DateTime.UtcNow }
-            };
-
-            await _auditTrail.LogAsync("Omniversal.GetIntegrationHealth", new { Success = true, IntegrationCount = integrations.Count });
-
-            return Ok(new IntegrationHealthResponse
-            {
-                Success = true,
-                Version = "7.7.7",
-                Integrations = integrations,
-                HealthyCount = integrations.Count(i => i.Status == "Healthy"),
-                TotalCount = integrations.Count,
-                Timestamp = DateTime.UtcNow
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
         catch (Exception ex)
         {
@@ -429,13 +407,7 @@ public partial class OmniversalIntegrationController : ControllerBase
         [AllowAnonymous]
         public IActionResult Health()
         {
-            return Ok(new
-            {
-                service = "OmniversalIntegration",
-                status = "HEALTHY",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 
@@ -451,20 +423,7 @@ public partial class OmniversalIntegrationController : ControllerBase
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "OmniversalIntegration",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 
