@@ -77,3 +77,155 @@ jobs:
         run: |
           pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy || true
           pytest -q || true
+
+  # ─── Security scan (Trivy) ────────────────────────────────────────────────
+  security-scan:
+    name: Security Scan (Trivy)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Trivy filesystem scan
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: sarif
+          output: trivy-results.sarif
+          severity: CRITICAL,HIGH
+          exit-code: 0
+
+      - name: Upload Trivy SARIF to GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-results.sarif
+
+  # ─── Build & push Docker images to ACR ───────────────────────────────────
+  build-push-images:
+    name: Build & Push Images (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    needs: [test]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    permissions:
+      id-token: write   # OIDC token for az login
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: crm-portal
+            context: services/crm-portal
+            dockerfile: services/crm-portal/Dockerfile
+            image: crm-portal
+          - service: ncd-portal
+            context: services/ncd-portal
+            dockerfile: services/ncd-portal/Dockerfile
+            image: ncd-portal
+          - service: korenet-api
+            context: .
+            dockerfile: KoreNet.API/Dockerfile
+            image: korenet-api
+          - service: lick-module
+            context: .
+            dockerfile: LICK.Module/Dockerfile
+            image: lick-module
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Azure login (OIDC — no long-lived secrets)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build and push ${{ matrix.service }} to ACR
+        run: |
+          IMAGE_TAG="${{ vars.ACR_LOGIN_SERVER }}/${{ matrix.image }}:${{ github.sha }}"
+          IMAGE_LATEST="${{ vars.ACR_LOGIN_SERVER }}/${{ matrix.image }}:latest"
+
+          az acr build \
+            --registry "${{ vars.ACR_NAME }}" \
+            --image "${{ matrix.image }}:${{ github.sha }}" \
+            --image "${{ matrix.image }}:latest" \
+            --file "${{ matrix.dockerfile }}" \
+            "${{ matrix.context }}"
+
+      - name: Logout
+        if: always()
+        run: az logout
+
+  # ─── Deploy to AKS ────────────────────────────────────────────────────────
+  deploy:
+    name: Deploy to AKS
+    runs-on: ubuntu-latest
+    needs: [build-push-images]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    permissions:
+      id-token: write
+      contents: read
+    environment: production
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials \
+            --resource-group "${{ vars.AKS_RESOURCE_GROUP }}" \
+            --name "${{ vars.AKS_CLUSTER_NAME }}" \
+            --overwrite-existing
+
+      - name: Deploy CRM Portal
+        run: |
+          # Update image tag to the SHA-pinned digest
+          kubectl set image deployment/crm-portal \
+            crm-portal="${{ vars.ACR_LOGIN_SERVER }}/crm-portal:${{ github.sha }}" \
+            -n default
+          kubectl rollout status deployment/crm-portal -n default --timeout=120s
+
+      - name: Deploy NCD Portal
+        run: |
+          kubectl set image deployment/ncd-portal \
+            ncd-portal="${{ vars.ACR_LOGIN_SERVER }}/ncd-portal:${{ github.sha }}" \
+            -n default
+          kubectl rollout status deployment/ncd-portal -n default --timeout=120s
+
+      - name: Deploy KoreNet API
+        run: |
+          kubectl set image deployment/korenet-api \
+            korenet-api="${{ vars.ACR_LOGIN_SERVER }}/korenet-api:${{ github.sha }}" \
+            -n default
+          kubectl rollout status deployment/korenet-api -n default --timeout=180s
+
+      - name: Deploy LICK Module
+        run: |
+          kubectl set image deployment/lick-module \
+            lick-module="${{ vars.ACR_LOGIN_SERVER }}/lick-module:${{ github.sha }}" \
+            -n kore-orch
+          kubectl rollout status deployment/lick-module -n kore-orch --timeout=180s
+
+      - name: Verify pod health
+        run: |
+          echo "### Deployed pods (default)" >> "$GITHUB_STEP_SUMMARY"
+          kubectl get pods -n default -l "app.kubernetes.io/part-of=korenet" \
+            -o wide >> "$GITHUB_STEP_SUMMARY"
+          echo "### Deployed pods (kore-orch)" >> "$GITHUB_STEP_SUMMARY"
+          kubectl get pods -n kore-orch -l "app.kubernetes.io/part-of=korenet" \
+            -o wide >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Logout
+        if: always()
+        run: az logout
