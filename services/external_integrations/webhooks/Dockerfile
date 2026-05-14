@@ -16,7 +16,7 @@ COPY webhook-requirements.txt .
 RUN pip install --no-cache-dir -r webhook-requirements.txt
 
 # Copy application code
-COPY services/external_integrations/webhooks/ services/external_integrations/webhooks/
+COPY webhooks/ ./webhooks/
 
 # Create necessary directories
 RUN mkdir -p /app/fabric /app/logs /app/webhook-secrets
@@ -36,4 +36,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
 EXPOSE 3000
 
 # Run the application
-CMD ["python", "-m", "services.external_integrations.webhooks.webhook_handler"]
+CMD ["python", "-m", "webhooks.webhook_handler"]

@@ -192,6 +192,12 @@ namespace KorePerformance.Benchmarking.Benchmarks
             return Task.CompletedTask;
         }
 
+        public Task LogAsync(AuditEntry entry)
+        {
+            _logs.Add($"{entry.Action}: {entry.Details}");
+            return Task.CompletedTask;
+        }
+
         public Task LogSecurityEventAsync(string eventType, string userId, object details)
         {
             _logs.Add($"Security: {eventType} - User: {userId}");
