@@ -69,7 +69,7 @@ namespace KorePerformance.Benchmarking.Benchmarks
         {
             var stopwatch = System.Diagnostics.Stopwatch.StartNew();
             var successCount = 0;
-            var totalLatency = 0.0;
+            var totalLatency = 0L;
 
             var tasks = new List<Task<SettlementResponse>>();
             
@@ -80,7 +80,7 @@ namespace KorePerformance.Benchmarking.Benchmarks
                 {
                     var taskEnd = stopwatch.Elapsed;
                     var latency = (taskEnd - taskStart).TotalMilliseconds;
-                    Interlocked.Add(ref totalLatency, latency);
+                    Interlocked.Add(ref totalLatency, (long)latency);
                     if (t.Result.Success) Interlocked.Increment(ref successCount);
                     return t.Result;
                 });
@@ -91,7 +91,7 @@ namespace KorePerformance.Benchmarking.Benchmarks
             stopwatch.Stop();
 
             var tps = (double)successCount / stopwatch.Elapsed.TotalSeconds;
-            var avgLatency = totalLatency / successCount;
+            var avgLatency = (double)totalLatency / successCount;
 
             return new PerformanceMetrics
             {
