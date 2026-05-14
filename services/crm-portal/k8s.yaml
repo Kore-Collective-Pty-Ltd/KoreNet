@@ -127,11 +127,43 @@ spec:
   type: ClusterIP
 ---
 apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: crm-portal-ingress-nginx-only
+  namespace: default
+  labels:
+    app: crm-portal
+    app.kubernetes.io/name: crm-portal
+    app.kubernetes.io/part-of: korenet
+    korenet.io/guardrail: single-crm-route-only
+spec:
+  podSelector:
+    matchLabels:
+      app: crm-portal
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: ingress-nginx
+              app.kubernetes.io/component: controller
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: crm-portal
   namespace: default
   annotations:
+    korenet.io/canonical-route: ingress-nginx-controller-172.191.98.135
+    korenet.io/retired-routes: app-routing-system-nginx-51.8.44.138,korecrm-helm-ingress
+    korenet.io/guardrail: single-crm-route-only
     kubernetes.io/ingress.class: nginx
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
