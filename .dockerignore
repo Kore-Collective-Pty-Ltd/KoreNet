@@ -378,6 +378,8 @@
 !UFG.Module/**
 !UMA.Module/
 !UMA.Module/**
+!BitcoinService.Module/
+!BitcoinService.Module/**
 !UniversalBridges.Service/
 !UniversalBridges.Service/**
 # Re-exclude build artifacts for all new modules (last rule wins)
