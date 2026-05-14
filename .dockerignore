@@ -352,6 +352,10 @@
 !RTGSConnector.Module/**
 !Sentinel.Core/
 !Sentinel.Core/**
+!Sentinel.Core.Client/
+!Sentinel.Core.Client/**
+!Sentinel.Core.Client/
+!Sentinel.Core.Client/**
 !Sentinel.Inbound.Module/
 !Sentinel.Inbound.Module/**
 !Sentinel.Inbound.Worker/
@@ -384,7 +388,18 @@
 !UniversalBridges.Service/**
 # Re-exclude build artifacts for all new modules (last rule wins)
 **/bin
+**/bin/**
 **/obj
+**/obj/**
+**/.vs
+**/.vs/**
+**/node_modules
+**/node_modules/**
+**/*.dll
+**/*.pdb
+**/*.exe
+**/*.nupkg
+**/*.snupkg
 # Auto-added missing Dockerfile directories 2026-05-14
 !CryptoHostService.Module/
 !CryptoHostService.Module/**
