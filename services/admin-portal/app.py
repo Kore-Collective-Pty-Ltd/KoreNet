@@ -23,6 +23,14 @@ CORS(app)
 # ─────────── Authentication ─────────────────────────────────────────────
 register_auth(app, service_name="Admin Portal · admin.korenet.cloud")
 
+# ─────────── Sovereign Observability ─────────────────────────────────────────
+try:
+    from korenet_observability import KoreObservability
+    _obs = KoreObservability(service_name="admin-portal", service_version="77.7.41")
+    _obs.init_app(app)
+except Exception:
+    pass
+
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
 
 TEMPLATE = """<!DOCTYPE html>

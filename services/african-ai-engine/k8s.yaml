@@ -45,7 +45,7 @@ spec:
         image: korenetsacr.azurecr.io/african-ai-engine:latest
         imagePullPolicy: Always
         ports:
-        - containerPort: 8080
+        - containerPort: 8090
           name: http
           protocol: TCP
         env:
@@ -63,7 +63,7 @@ spec:
         livenessProbe:
           httpGet:
             path: /health
-            port: 8080
+            port: 8090
           initialDelaySeconds: 20
           periodSeconds: 30
           timeoutSeconds: 5
@@ -71,7 +71,7 @@ spec:
         readinessProbe:
           httpGet:
             path: /health
-            port: 8080
+            port: 8090
           initialDelaySeconds: 10
           periodSeconds: 10
           timeoutSeconds: 5
@@ -79,7 +79,7 @@ spec:
         startupProbe:
           httpGet:
             path: /health
-            port: 8080
+            port: 8090
           initialDelaySeconds: 5
           periodSeconds: 10
           failureThreshold: 18
@@ -117,8 +117,8 @@ spec:
     app: african-ai-engine
   ports:
   - name: http
-    port: 8080
-    targetPort: 8080
+    port: 8090
+    targetPort: 8090
     protocol: TCP
 ---
 apiVersion: networking.k8s.io/v1
