@@ -1,21 +1,17 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS base
-LABEL version="77.7.38"
+LABEL version="77.7.38" \
+      org.opencontainers.image.title="KoreNet API" \
+      org.opencontainers.image.vendor="KoreNet" \
+      org.opencontainers.image.licenses="Proprietary"
 WORKDIR /app
-EXPOSE 80
-EXPOSE 443
 EXPOSE 8080
 
-# Install debugging tools
-RUN apt-get update && apt-get install -y \
-    curl \
-    wget \
-    netcat-openbsd \
-    dnsutils \
-    iputils-ping \
+# curl is needed for the HEALTHCHECK instruction and k8s probe fallback
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Install grpcurl for gRPC debugging
-RUN curl -sSL "https://github.com/fullstorydev/grpcurl/releases/download/v1.8.9/grpcurl_1.8.9_linux_x86_64.tar.gz" | tar -xz -C /usr/local/bin
+# Create non-root user (UID 1000) — matches securityContext in k8s.yaml
+RUN groupadd -r korenet && useradd -r -g korenet -u 1000 korenet
 
 # Set environment variables for .NET
 ENV DOTNET_RUNNING_IN_CONTAINER=true
@@ -56,4 +52,8 @@ RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish -p:ErrorOnDup
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+# Drop to non-root user before process starts
+USER 1000
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD curl -f http://localhost:8080/health/live || exit 1
 ENTRYPOINT ["dotnet", "KoreNet.API.dll"]
