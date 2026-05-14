@@ -21,7 +21,7 @@ RUN dotnet publish "KoreDiplomat.Module.csproj" -c Release -o /app/publish /p:Us
 
 FROM base AS final
 WORKDIR /app
-RUN adduser --disabled-password --gecos "" appuser && chown -R appuser /app
+RUN groupadd -r appgroup && useradd -r -g appgroup appuser && chown -R appuser:appgroup /app
 USER appuser
 COPY --from=publish /app/publish .
 ENTRYPOINT ["dotnet", "KoreDiplomat.Module.dll"]
