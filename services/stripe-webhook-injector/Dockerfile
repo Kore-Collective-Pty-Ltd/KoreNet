@@ -9,3 +9,5 @@ COPY Scripts/stripe_webhook_injector_production.py /app/
 RUN pip install --no-cache-dir requests azure-identity azure-keyvault-secrets
 
 USER appuser
+
+CMD ["python", "stripe_webhook_injector_production.py"]
