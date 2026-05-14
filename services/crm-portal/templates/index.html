@@ -1190,7 +1190,7 @@ async function renderAccounts(reset) {
     <input type="text" placeholder="&#128269; Search accounts, beneficiary, bank…" value="${esc(_acctQ)}" oninput="_acctQ=this.value;renderAccounts(true)" style="flex:1;min-width:200px"/>
     <select onchange="_acctCcy=this.value;renderAccounts(true)">
       <option value="">All Currencies</option>
-      ${['ZAR','USD','EUR','GBP','CHF','JPY','CNY'].map(c=>`<option value="${c}" ${_acctCcy===c?'selected':''}>${c}</option>`).join('')}
+      ${['ZAR','USD','EUR','GBP','CAD','CHF','JPY','CNY'].map(c=>`<option value="${c}" ${_acctCcy===c?'selected':''}>${c}</option>`).join('')}
     </select>
     <select onchange="_acctType=this.value;renderAccounts(true)">
       <option value="">All Types</option>
@@ -2765,7 +2765,7 @@ async function renderPayroll() {
     <div class="card" style="margin-bottom:16px">
       <div class="card-header"><h3><i class="fa-solid ${catIcon[cat]||'fa-star'} text-accent"></i>&nbsp; ${cat.charAt(0)+cat.slice(1).toLowerCase()} Benefits <span class="badge ${catColor[cat]||'badge-gray'}">${grouped[cat].length}</span></h3></div>
       <table style="width:100%">
-        <thead><tr><th>Benefit</th><th>Description</th><th>Value</th><th>Eligibility</th><th>Enrolled</th></tr></thead>
+        <thead><tr><th>Benefit</th><th>Description</th><th>Value</th><th>Eligibility</th><th>Enrolled</th><th>Whitepaper</th></tr></thead>
         <tbody>
           ${grouped[cat].map(s => {
             const isKoreOne = s.scheme_code === 'KOREONE-BLACK';
@@ -2780,6 +2780,7 @@ async function renderPayroll() {
               <td>${isKoreOne ? '<span class="badge badge-yellow"><i class="fa-solid fa-coins"></i> $5,000,000 loaded</span>' : valueLine}</td>
               <td><span class="badge badge-gray">${s.eligibility === 'ALL' ? 'All Staff' : s.eligibility.replace('_',' ')}</span></td>
               <td>${s.enrolled_count||0}</td>
+              <td><a href="/api/payroll/benefits/${s.scheme_code}/whitepaper" target="_blank" class="topbar-btn" style="font-size:11px;padding:4px 9px;white-space:nowrap"><i class="fa-solid fa-file-pdf"></i> Whitepaper</a></td>
             </tr>`;
           }).join('')}
         </tbody>
@@ -2909,7 +2910,7 @@ function issueVisaDirectLoad() {
       <div class="form-group full"><label>Recipient Card Number *</label><input id="vd-card" placeholder="16-digit Visa card number" maxlength="19" oninput="this.value=this.value.replace(/[^0-9 ]/g,'')"/></div>
       <div class="form-group"><label>Amount *</label><input id="vd-amt" type="number" min="0.01" step="0.01" placeholder="0.00"/></div>
       <div class="form-group"><label>Currency</label>
-        <select id="vd-ccy"><option value="USD">USD</option><option value="ZAR">ZAR</option><option value="EUR">EUR</option><option value="GBP">GBP</option></select>
+        <select id="vd-ccy"><option value="USD">USD</option><option value="ZAR">ZAR</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD</option></select>
       </div>
       <div class="form-group"><label>Recipient Name</label><input id="vd-name" placeholder="Cardholder name"/></div>
       <div class="form-group"><label>Reference</label><input id="vd-ref" placeholder="e.g. Salary May 2026"/></div>
@@ -2938,7 +2939,7 @@ function issueMastercardSendLoad() {
       <div class="form-group full"><label>Recipient Card Number *</label><input id="mc-card" placeholder="16-digit Mastercard number" maxlength="19" oninput="this.value=this.value.replace(/[^0-9 ]/g,'')"/></div>
       <div class="form-group"><label>Amount *</label><input id="mc-amt" type="number" min="0.01" step="0.01" placeholder="0.00"/></div>
       <div class="form-group"><label>Currency</label>
-        <select id="mc-ccy"><option value="USD">USD</option><option value="ZAR">ZAR</option><option value="EUR">EUR</option><option value="GBP">GBP</option></select>
+        <select id="mc-ccy"><option value="USD">USD</option><option value="ZAR">ZAR</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD</option></select>
       </div>
       <div class="form-group"><label>Recipient Name</label><input id="mc-name" placeholder="Cardholder name"/></div>
       <div class="form-group"><label>Reference</label><input id="mc-ref" placeholder="e.g. Salary May 2026"/></div>
@@ -3329,7 +3330,7 @@ function _bkToggleRequired() {
 
 function openSetBank(empId, name, acct, bank, branch, bic, iban, ccy) {
   const ccyVal = ccy || 'USD';
-  const ccyOpts = ['USD','ZAR','EUR','GBP','AED','NGN','KES','GHS','ZMW','MWK','TZS','UGX'].map(c => `<option value="${c}"${c===ccyVal?' selected':''}>${c}</option>`).join('');
+  const ccyOpts = ['USD','ZAR','EUR','GBP','CAD','AED','NGN','KES','GHS','ZMW','MWK','TZS','UGX'].map(c => `<option value="${c}"${c===ccyVal?' selected':''}>${c}</option>`).join('');
   openModal(`Bank Details — ${name}`, `
     <div class="form-grid">
       <div class="form-group full"><label>IBAN <span style="color:var(--text-muted);font-size:11px">(if present, account number &amp; branch become optional)</span></label><input id="bk-iban" value="${iban||''}" placeholder="e.g. GB29NWBK60161331926819" oninput="_bkToggleRequired()"/></div>
@@ -3356,7 +3357,7 @@ function openSetBank(empId, name, acct, bank, branch, bic, iban, ccy) {
 
 function openEditEmployee(empId, name, pos, dept, sal, email, status, currency) {
   const ccyVal = currency || 'USD';
-  const ccyOpts = ['USD','ZAR','EUR','GBP','AED','NGN','KES','GHS','ZMW','MWK','TZS','UGX'].map(c => `<option value="${c}"${c===ccyVal?' selected':''}>${c}</option>`).join('');
+  const ccyOpts = ['USD','ZAR','EUR','GBP','CAD','AED','NGN','KES','GHS','ZMW','MWK','TZS','UGX'].map(c => `<option value="${c}"${c===ccyVal?' selected':''}>${c}</option>`).join('');
   openModal(`Edit Employee — ${name}`, `
     <div class="form-grid">
       <div class="form-group"><label>Full Name *</label><input id="ee-name" value="${name||''}" placeholder="Full legal name"/></div>
@@ -3389,7 +3390,7 @@ function openEditEmployee(empId, name, pos, dept, sal, email, status, currency) 
 }
 
 function openNewPayrollEmployee() {
-  const ccyOpts = ['USD','ZAR','EUR','GBP','AED','NGN','KES','GHS','ZMW','MWK','TZS','UGX'].map(c => `<option value="${c}"${c==='USD'?' selected':''}>${c}</option>`).join('');
+  const ccyOpts = ['USD','ZAR','EUR','GBP','CAD','AED','NGN','KES','GHS','ZMW','MWK','TZS','UGX'].map(c => `<option value="${c}"${c==='USD'?' selected':''}>${c}</option>`).join('');
   openModal('Add Payroll Employee', `
     <div class="form-grid">
       <div class="form-group"><label>Full Name *</label><input id="pr-name" placeholder="Full legal name"/></div>
