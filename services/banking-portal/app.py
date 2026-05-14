@@ -1,6 +1,6 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
-KoreNet Banking Portal — banking.korenet.cloud
+KoreNet Banking Portal â€” banking.korenet.cloud
 ===============================================
 Employee-facing personal banking dashboard.
 
@@ -14,7 +14,7 @@ Intent & Invariants:
   - JWT_SECRET_KEY must be set; no insecure default permitted.
   - AUTHORIZED_EMAILS and WHITELISTED_IPS come from env vars only.
   - All data reads (accounts, transactions, FX, cards) proxy to
-    the KoreNet API — no local caching, no fallback returns.
+    the KoreNet API â€” no local caching, no fallback returns.
   - Every outbound request carries: X-LICK-Signature, X-LICK-Timestamp,
     X-Correlation-ID, X-Source.
   - Errors propagate as structured HTTP responses; no silent swallowing.
@@ -39,9 +39,9 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Structured JSON Logger
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 class _JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
@@ -76,9 +76,9 @@ def slog(level: str, msg: str, **ctx: object) -> None:
     logger.handle(record)
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# Startup Config Validation — fail fast, never start with missing secrets
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Startup Config Validation â€” fail fast, never start with missing secrets
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 _REQUIRED_ENV = [
     "KORENET_API_URL",
@@ -102,9 +102,9 @@ def _validate_startup_config() -> None:
 _validate_startup_config()
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# Config — from environment variables exclusively
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Config â€” from environment variables exclusively
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 API_BASE_URL       = os.environ["KORENET_API_URL"].rstrip("/")
 LICK_HMAC_KEY      = os.environ["LICK_HMAC_KEY"]
@@ -134,9 +134,9 @@ slog("info", "config_loaded",
      whitelisted_ip_count=len(WHITELISTED_IPS))
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # KoreNet Sovereign API Client
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 class KoreNetAPIError(Exception):
     """Raised when the KoreNet backend returns an error or is unreachable."""
@@ -157,7 +157,7 @@ class KoreNetClient:
       - Tagged with a correlation ID (X-Correlation-ID).
       - Retried with exponential back-off on safe (idempotent) methods only.
 
-    Errors are never swallowed — KoreNetAPIError is raised on any failure.
+    Errors are never swallowed â€” KoreNetAPIError is raised on any failure.
     """
 
     _RETRY_STATUSES = frozenset([429, 500, 502, 503, 504])
@@ -242,10 +242,16 @@ class KoreNetClient:
 _api = KoreNetClient()
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Flask Application
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 
 CORS(
@@ -263,12 +269,12 @@ CORS(
 )
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # JWT Helpers
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def _decode_jwt_signing_key(raw: str) -> bytes:
-    """Decode the JWT signing key — supports double-base64, single-base64, or raw bytes."""
+    """Decode the JWT signing key â€” supports double-base64, single-base64, or raw bytes."""
     try:
         decoded   = base64.b64decode(raw)
         inner     = decoded.decode("utf-8")
@@ -319,9 +325,9 @@ def validate_token(token: str) -> dict | None:
         return None
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Auth Helpers
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def _client_ip() -> str:
     xff = request.headers.get("X-Forwarded-For", "")
@@ -423,9 +429,9 @@ def _api_error(exc: KoreNetAPIError):  # type: ignore[no-untyped-def]
     }), exc.status_code
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # HTML Templates
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 _BRAND_GOLD  = "#c9a96e"
 _BRAND_DARK  = "#0d1117"
@@ -526,7 +532,7 @@ LOGIN_TEMPLATE = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — Sign In</title>
+<title>KoreNet Banking â€” Sign In</title>
 <style>
 *{{margin:0;padding:0;box-sizing:border-box}}
 body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:{_BRAND_DARK};color:#e6edf3;min-height:100vh;display:flex;align-items:center;justify-content:center}}
@@ -577,7 +583,7 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — Overview</title>
+<title>KoreNet Banking â€” Overview</title>
 <style>""" + _BASE_CSS + """</style>
 </head>
 <body>
@@ -585,17 +591,17 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
 """ + _SIDEBAR + """
 <div class="main">
   <div class="page-title">Account Overview</div>
-  <div class="page-subtitle">Your banking summary — all balances and positions sourced live.</div>
+  <div class="page-subtitle">Your banking summary â€” all balances and positions sourced live.</div>
   <div class="stat-grid">
     {% for acct in accounts %}
     <div class="stat-card">
-      <div class="num" style="color:""" + _BRAND_GOLD + """">{{ acct.balance|default('—') }}</div>
-      <div class="lbl">{{ acct.currency|default('—') }}</div>
+      <div class="num" style="color:""" + _BRAND_GOLD + """">{{ acct.balance|default('â€”') }}</div>
+      <div class="lbl">{{ acct.currency|default('â€”') }}</div>
       <div class="sub">{{ acct.account_type|default(acct.type, default='Account') }}</div>
     </div>
     {% else %}
     <div class="stat-card">
-      <div class="num" style="color:""" + _TEXT_MUTED + """">—</div>
+      <div class="num" style="color:""" + _TEXT_MUTED + """">â€”</div>
       <div class="lbl">No accounts returned</div>
     </div>
     {% endfor %}
@@ -610,8 +616,8 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
           <tbody>
             {% for t in recent_txns %}
             <tr>
-              <td style="color:#8b949e;font-size:12px">{{ t.date|default(t.created_at, default='—') }}</td>
-              <td>{{ t.description|default(t.reference, default='—') }}</td>
+              <td style="color:#8b949e;font-size:12px">{{ t.date|default(t.created_at, default='â€”') }}</td>
+              <td>{{ t.description|default(t.reference, default='â€”') }}</td>
               <td style="font-weight:600;color:""" + _BRAND_GOLD + """">{{ t.amount }} {{ t.currency|default('') }}</td>
               <td><span class="badge-status s-{{ t.status|default('settled') }}">{{ t.status|default('settled') }}</span></td>
             </tr>
@@ -642,8 +648,8 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
         <div class="fx-grid">
           {% for rate in fx_snapshot %}
           <div class="fx-card">
-            <div class="pair">{{ rate.pair|default(rate.currency, default='—') }}</div>
-            <div class="rate">{{ rate.rate|default('—') }}</div>
+            <div class="pair">{{ rate.pair|default(rate.currency, default='â€”') }}</div>
+            <div class="rate">{{ rate.rate|default('â€”') }}</div>
           </div>
           {% else %}
           <div style="color:#8b949e;font-size:13px">No FX data.</div>
@@ -661,7 +667,7 @@ TRANSACTIONS_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — Transactions</title>
+<title>KoreNet Banking â€” Transactions</title>
 <style>""" + _BASE_CSS + """</style>
 </head>
 <body>
@@ -688,10 +694,10 @@ TRANSACTIONS_TEMPLATE = """<!DOCTYPE html>
       <tbody>
         {% for t in transactions %}
         <tr>
-          <td style="font-family:monospace;font-size:11px;color:#a78bfa">{{ t.reference|default(t.id, default='—') }}</td>
-          <td style="color:#8b949e;font-size:12px">{{ t.date|default(t.created_at, default='—') }}</td>
-          <td>{{ t.description|default('—') }}</td>
-          <td style="font-size:12px;color:#8b949e">{{ t.rail|default(t.payment_rail, default='—') }}</td>
+          <td style="font-family:monospace;font-size:11px;color:#a78bfa">{{ t.reference|default(t.id, default='â€”') }}</td>
+          <td style="color:#8b949e;font-size:12px">{{ t.date|default(t.created_at, default='â€”') }}</td>
+          <td>{{ t.description|default('â€”') }}</td>
+          <td style="font-size:12px;color:#8b949e">{{ t.rail|default(t.payment_rail, default='â€”') }}</td>
           <td>{{ t.currency }}</td>
           <td style="font-weight:600;color:""" + _BRAND_GOLD + """">{{ t.amount }}</td>
           <td><span class="badge-status s-{{ t.status|default('settled') }}">{{ t.status|default('settled') }}</span></td>
@@ -711,7 +717,7 @@ TRANSFER_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — Transfer</title>
+<title>KoreNet Banking â€” Transfer</title>
 <style>""" + _BASE_CSS + """</style>
 </head>
 <body>
@@ -721,7 +727,7 @@ TRANSFER_TEMPLATE = """<!DOCTYPE html>
   <div class="page-title">Initiate Transfer</div>
   <div class="page-subtitle">SWIFT, SEPA, and domestic wire transfers via KoreNet rails.</div>
   {% if flash_ok %}
-  <div class="alert alert-ok">Transfer submitted — reference: <strong>{{ flash_ok }}</strong></div>
+  <div class="alert alert-ok">Transfer submitted â€” reference: <strong>{{ flash_ok }}</strong></div>
   {% endif %}
   {% if flash_err %}
   <div class="alert alert-error">{{ flash_err }}</div>
@@ -784,7 +790,7 @@ TRANSFER_TEMPLATE = """<!DOCTYPE html>
         {% for rail in rails %}
         <div style="padding:10px 0;border-bottom:1px solid #0d1117">
           <div style="font-weight:500;color:#e6edf3">{{ rail.name }}</div>
-          <div style="font-size:12px;color:#8b949e;margin-top:3px">{{ rail.protocol }} &bull; {{ rail.type|default('—') }}</div>
+          <div style="font-size:12px;color:#8b949e;margin-top:3px">{{ rail.protocol }} &bull; {{ rail.type|default('â€”') }}</div>
           {% if rail.description %}<div style="font-size:11px;color:#8b949e;margin-top:2px">{{ rail.description }}</div>{% endif %}
         </div>
         {% else %}
@@ -811,7 +817,7 @@ FX_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — FX Desk</title>
+<title>KoreNet Banking â€” FX Desk</title>
 <style>""" + _BASE_CSS + """</style>
 </head>
 <body>
@@ -827,7 +833,7 @@ FX_TEMPLATE = """<!DOCTYPE html>
       {% for rate in fx_rates %}
       <div class="fx-card">
         <div class="pair">{{ rate.pair|default(rate.from_currency, default='') }}/{{ rate.to_currency|default('') if not rate.pair else '' }}</div>
-        <div class="rate">{{ rate.rate|default('—') }}</div>
+        <div class="rate">{{ rate.rate|default('â€”') }}</div>
         {% if rate.updated_at or rate.timestamp %}
         <div class="ts">{{ rate.updated_at|default(rate.timestamp, default='') }}</div>
         {% endif %}
@@ -912,7 +918,7 @@ CARDS_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — KoreOne Black</title>
+<title>KoreNet Banking â€” KoreOne Black</title>
 <style>""" + _BASE_CSS + """
 .black-card{background:linear-gradient(135deg,#1a1a1a 0%,#2d2007 50%,#1a1a1a 100%);border:1px solid #c9a96e;border-radius:14px;padding:28px 32px;max-width:460px;position:relative;overflow:hidden}
 .black-card::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a96e' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");opacity:.3}
@@ -929,13 +935,13 @@ CARDS_TEMPLATE = """<!DOCTYPE html>
 """ + _SIDEBAR + """
 <div class="main">
   <div class="page-title">KoreOne Black</div>
-  <div class="page-subtitle">Your sovereign payment card — unlimited global access.</div>
+  <div class="page-subtitle">Your sovereign payment card â€” unlimited global access.</div>
   <div class="col2">
     <div>
       {% if card %}
       <div class="black-card" style="margin-bottom:20px">
         <div class="chip"></div>
-        <div class="card-num">{{ card.masked_number|default('•••• •••• •••• ****') }}</div>
+        <div class="card-num">{{ card.masked_number|default('â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ ****') }}</div>
         <div class="card-meta">
           <div class="item">
             <div class="lbl">Card Holder</div>
@@ -943,12 +949,12 @@ CARDS_TEMPLATE = """<!DOCTYPE html>
           </div>
           <div class="item">
             <div class="lbl">Expires</div>
-            <div class="val">{{ card.expiry|default('—') }}</div>
+            <div class="val">{{ card.expiry|default('â€”') }}</div>
           </div>
           <div class="item">
             <div class="lbl">Status</div>
             <div class="val" style="color:{% if card.status == 'active' %}#3fb950{% else %}#f85149{% endif %}">
-              {{ card.status|default('—')|upper }}
+              {{ card.status|default('â€”')|upper }}
             </div>
           </div>
         </div>
@@ -970,7 +976,7 @@ CARDS_TEMPLATE = """<!DOCTYPE html>
         </div>
         <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d1117">
           <span class="row-key">Available Credit</span>
-          <span class="row-val" style="color:#3fb950">{{ card.available_credit|default('—') }}</span>
+          <span class="row-val" style="color:#3fb950">{{ card.available_credit|default('â€”') }}</span>
         </div>
         <div style="display:flex;justify-content:space-between;padding:9px 0">
           <span class="row-key">Currency</span>
@@ -980,10 +986,10 @@ CARDS_TEMPLATE = """<!DOCTYPE html>
       {% else %}
       <div class="black-card" style="margin-bottom:20px;opacity:.5">
         <div class="chip"></div>
-        <div class="card-num">•••• •••• •••• ••••</div>
+        <div class="card-num">â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢</div>
         <div class="card-meta">
           <div class="item"><div class="lbl">Card Holder</div><div class="val">{{ user_email }}</div></div>
-          <div class="item"><div class="lbl">Expires</div><div class="val">—</div></div>
+          <div class="item"><div class="lbl">Expires</div><div class="val">â€”</div></div>
           <div class="item"><div class="lbl">Status</div><div class="val">NOT ISSUED</div></div>
         </div>
         <div class="korenet-brand">KORENET</div>
@@ -1023,9 +1029,9 @@ CARDS_TEMPLATE = """<!DOCTYPE html>
 </html>"""
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Request / Response Lifecycle
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 @app.before_request
 def _before_request() -> None:
@@ -1072,9 +1078,9 @@ def _after_request(response):  # type: ignore[no-untyped-def]
     return response
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Auth Routes
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 @app.route("/login", methods=["GET"])
 def login_page():
@@ -1118,9 +1124,9 @@ def logout():
     return response
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# Page Routes — all data sourced live from KoreNet API
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Page Routes â€” all data sourced live from KoreNet API
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 @app.route("/")
 @require_auth
@@ -1201,7 +1207,7 @@ def transfer_submit():
     reference     = (request.form.get("reference") or "").strip()
     swift_bic     = (request.form.get("swift_bic") or "").strip()
 
-    # Validate at the boundary — never auto-correct amounts
+    # Validate at the boundary â€” never auto-correct amounts
     try:
         amount = float(amount_str)
         if amount <= 0:
@@ -1313,9 +1319,9 @@ def cards():
     )
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # API Routes (JSON)
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 @app.route("/api/fx/convert")
 @require_auth
@@ -1344,9 +1350,9 @@ def api_fx_convert():
     return jsonify(result)
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Health / Readiness Probes
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 @app.route("/health")
 def health():

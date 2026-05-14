@@ -1,4 +1,4 @@
-from flask import Flask, jsonify
+﻿from flask import Flask, jsonify
 from flask_cors import CORS
 from datetime import datetime, timezone
 
@@ -10,15 +10,24 @@ logging.basicConfig(
     level=logging.INFO,
 )
 
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 CORS(app)
+
+# ─────────── Authentication ─────────────────────────────────────────────
+register_auth(app, service_name="AILE Dashboard · aile.korenet.cloud")
 
 TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KoreNet AILE — AI Liquidity Engine</title>
+<title>KoreNet AILE â€” AI Liquidity Engine</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#050810;color:#e6edf3;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
@@ -93,7 +102,7 @@ tr:hover td{background:#0a0f1a}
 <body>
 <div class="topbar">
   <div class="topbar-left">
-    <div class="logo">KORE<span>NET</span> · AILE</div>
+    <div class="logo">KORE<span>NET</span> Â· AILE</div>
     <span class="badge badge-live">LIVE</span>
     <span class="badge badge-quantum">QUANTUM</span>
     <span class="badge badge-expert">WORLD EXPERT</span>
@@ -183,8 +192,8 @@ tr:hover td{background:#0a0f1a}
   <select id="risk-filter" onchange="filterAILE()" style="background:#001628;border:1px solid #0a2a4a;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
     <option value="">All Risk Levels</option><option>LOW</option><option>MEDIUM</option><option>HIGH</option>
   </select>
-  <button onclick="runOptimization()" style="background:#0ea5e9;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">▶ Optimize Now</button>
-  <button onclick="exportAILECSV()" style="background:#a78bfa;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">⬇ Export CSV</button>
+  <button onclick="runOptimization()" style="background:#0ea5e9;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">â–¶ Optimize Now</button>
+  <button onclick="exportAILECSV()" style="background:#a78bfa;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">â¬‡ Export CSV</button>
 </div>
 
 <div class="grid">
@@ -212,12 +221,12 @@ tr:hover td{background:#0a0f1a}
 <table>
 <thead><tr><th>Rec ID</th><th>Action</th><th>Pool</th><th>Impact</th><th>AI Confidence</th><th>Priority</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7241</td><td style="font-weight:700;color:#3fb950">↑ Increase allocation</td><td>POOL-C482</td><td style="color:#3fb950">+$84M yield</td><td><span style="color:#0ea5e9;font-weight:700">97%</span></td><td><span style="color:#f85149;font-weight:700">HIGH</span></td><td><span class="dot dot-green"></span>Pending</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7242</td><td style="font-weight:700;color:#f85149">↓ Reduce exposure</td><td>POOL-D714</td><td style="color:#ffd700">-$24M risk</td><td><span style="color:#0ea5e9;font-weight:700">84%</span></td><td><span style="color:#ffd700;font-weight:700">MED</span></td><td><span class="dot dot-yellow"></span>Review</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7243</td><td style="font-weight:700;color:#0ea5e9">⇄ Rebalance</td><td>POOL-A841</td><td style="color:#3fb950">+$12M opt</td><td><span style="color:#0ea5e9;font-weight:700">91%</span></td><td><span style="color:#ffd700;font-weight:700">MED</span></td><td><span class="dot dot-green"></span>Applied</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7244</td><td style="font-weight:700;color:#a78bfa">★ New pool open</td><td>POOL-I (new)</td><td style="color:#a78bfa">+$48M est.</td><td><span style="color:#ffd700;font-weight:700">72%</span></td><td><span style="color:#3fb950;font-weight:700">LOW</span></td><td><span class="dot dot-yellow"></span>Review</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7245</td><td style="font-weight:700;color:#3fb950">↑ Increase allocation</td><td>POOL-G542</td><td style="color:#3fb950">+$124M cap</td><td><span style="color:#0ea5e9;font-weight:700">99%</span></td><td><span style="color:#f85149;font-weight:700">HIGH</span></td><td><span class="dot dot-green"></span>Applied</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7246</td><td style="font-weight:700;color:#f85149">⚠ Hedge FX risk</td><td>POOL-E921</td><td style="color:#ffd700">-$18M VaR</td><td><span style="color:#ffd700;font-weight:700">78%</span></td><td><span style="color:#ffd700;font-weight:700">MED</span></td><td><span class="dot dot-yellow"></span>Pending</td></tr>
+<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7241</td><td style="font-weight:700;color:#3fb950">â†‘ Increase allocation</td><td>POOL-C482</td><td style="color:#3fb950">+$84M yield</td><td><span style="color:#0ea5e9;font-weight:700">97%</span></td><td><span style="color:#f85149;font-weight:700">HIGH</span></td><td><span class="dot dot-green"></span>Pending</td></tr>
+<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7242</td><td style="font-weight:700;color:#f85149">â†“ Reduce exposure</td><td>POOL-D714</td><td style="color:#ffd700">-$24M risk</td><td><span style="color:#0ea5e9;font-weight:700">84%</span></td><td><span style="color:#ffd700;font-weight:700">MED</span></td><td><span class="dot dot-yellow"></span>Review</td></tr>
+<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7243</td><td style="font-weight:700;color:#0ea5e9">â‡„ Rebalance</td><td>POOL-A841</td><td style="color:#3fb950">+$12M opt</td><td><span style="color:#0ea5e9;font-weight:700">91%</span></td><td><span style="color:#ffd700;font-weight:700">MED</span></td><td><span class="dot dot-green"></span>Applied</td></tr>
+<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7244</td><td style="font-weight:700;color:#a78bfa">â˜… New pool open</td><td>POOL-I (new)</td><td style="color:#a78bfa">+$48M est.</td><td><span style="color:#ffd700;font-weight:700">72%</span></td><td><span style="color:#3fb950;font-weight:700">LOW</span></td><td><span class="dot dot-yellow"></span>Review</td></tr>
+<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7245</td><td style="font-weight:700;color:#3fb950">â†‘ Increase allocation</td><td>POOL-G542</td><td style="color:#3fb950">+$124M cap</td><td><span style="color:#0ea5e9;font-weight:700">99%</span></td><td><span style="color:#f85149;font-weight:700">HIGH</span></td><td><span class="dot dot-green"></span>Applied</td></tr>
+<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7246</td><td style="font-weight:700;color:#f85149">âš  Hedge FX risk</td><td>POOL-E921</td><td style="color:#ffd700">-$18M VaR</td><td><span style="color:#ffd700;font-weight:700">78%</span></td><td><span style="color:#ffd700;font-weight:700">MED</span></td><td><span class="dot dot-yellow"></span>Pending</td></tr>
 </tbody>
 </table>
 </div>
@@ -293,13 +302,13 @@ tr:hover td{background:#0a0f1a}
 <div class="quantum-card">
 <h3>AI ENGINE METRICS <span class="badge-quantum">QUANTUM</span></h3>
 <div class="q-metric"><span class="q-label">Neural Architecture</span><span class="q-val q-blue">Quantum-Transformer Hybrid</span></div>
-<div class="q-metric"><span class="q-label">Active Models</span><span class="q-val q-blue">8 models — all healthy</span></div>
+<div class="q-metric"><span class="q-label">Active Models</span><span class="q-val q-blue">8 models â€” all healthy</span></div>
 <div class="q-metric"><span class="q-label">Training Frequency</span><span class="q-val q-green">Continuous online learning</span></div>
 <div class="q-metric"><span class="q-label">Avg Inference</span><span class="q-val q-cyan">1.2ms per allocation</span></div>
 <div class="q-metric"><span class="q-label">Optimization Cycles</span><span class="q-val q-blue">48,291 (24h)</span></div>
 <div class="q-metric"><span class="q-label">Ensemble Accuracy</span><span class="q-val q-green">99.1% Ensemble-v6</span></div>
-<div class="q-metric"><span class="q-label">GPU Cluster</span><span class="q-val q-cyan">NVIDIA A100 × 8 active</span></div>
-<div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">ALL MODELS OPTIMAL — __TIMESTAMP__</span></div>
+<div class="q-metric"><span class="q-label">GPU Cluster</span><span class="q-val q-cyan">NVIDIA A100 Ã— 8 active</span></div>
+<div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">ALL MODELS OPTIMAL â€” __TIMESTAMP__</span></div>
 </div>
 <div class="quantum-card">
 <h3>SOVEREIGN ALLOCATION MATRIX <span class="badge-apex">APEX</span></h3>
@@ -315,7 +324,7 @@ tr:hover td{background:#0a0f1a}
 <div class="quantum-card">
 <h3>MILITARY-GRADE SECURITY <span class="badge-military">MIL-SPEC</span></h3>
 <div class="q-metric"><span class="q-label">Model Encryption</span><span class="q-val q-green">AES-256-GCM at rest</span></div>
-<div class="q-metric"><span class="q-label">Inference Channel</span><span class="q-val q-green">mTLS — all endpoints</span></div>
+<div class="q-metric"><span class="q-label">Inference Channel</span><span class="q-val q-green">mTLS â€” all endpoints</span></div>
 <div class="q-metric"><span class="q-label">Model Integrity</span><span class="q-val q-green">SHA3-512 signed weights</span></div>
 <div class="q-metric"><span class="q-label">RBAC</span><span class="q-val q-green">Role-based access enforced</span></div>
 <div class="q-metric"><span class="q-label">Adversarial Shield</span><span class="q-val q-green">Input validation active</span></div>
@@ -327,14 +336,14 @@ tr:hover td{background:#0a0f1a}
 <div class="quantum-card" style="grid-column:1/-1">
 <h3>AI LIQUIDITY ORCHESTRATION PIPELINE <span class="badge-quantum">SOVEREIGN</span></h3>
 <div class="orchestration-flow">
-<span class="flow-step">MARKET DATA</span><span class="flow-arrow">→</span>
-<span class="flow-step">FEATURE ENG.</span><span class="flow-arrow">→</span>
-<span class="flow-step">INFERENCE</span><span class="flow-arrow">→</span>
-<span class="flow-step">RISK CHECK</span><span class="flow-arrow">→</span>
-<span class="flow-step">OPTIMISE</span><span class="flow-arrow">→</span>
-<span class="flow-step">ALLOCATE</span><span class="flow-arrow">→</span>
-<span class="flow-step">REBALANCE</span><span class="flow-arrow">→</span>
-<span class="flow-step">LICK SETTLE</span><span class="flow-arrow">→</span>
+<span class="flow-step">MARKET DATA</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">FEATURE ENG.</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">INFERENCE</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">RISK CHECK</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">OPTIMISE</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">ALLOCATE</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">REBALANCE</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">LICK SETTLE</span><span class="flow-arrow">â†’</span>
 <span class="flow-step" style="color:#3fb950;border-color:#1b4332">LEDGER COMMIT</span>
 </div>
 </div>
@@ -343,7 +352,7 @@ tr:hover td{background:#0a0f1a}
 </div>
 </div>
 <div class="page-footer">
-  <span>KoreNet AILE — AI Liquidity Engine v7.7.8 — Sovereign Production</span>
+  <span>KoreNet AILE â€” AI Liquidity Engine v7.7.8 â€” Sovereign Production</span>
   <div class="footer-badges">
     <span class="f-badge" style="background:#001628;color:#0ea5e9;border:1px solid #0a2a4a">WORLD EXPERT</span>
     <span class="f-badge" style="background:#120a00;color:#ffd700;border:1px solid #2a1a00">PRIMEVAL GRANDMASTER</span>
@@ -359,9 +368,9 @@ function updateClock(){const n=new Date();document.getElementById('live-clock').
 setInterval(updateClock,1000);updateClock();
 function toast(msg,type='ok'){const c=document.getElementById('toast-container');const t=document.createElement('div');t.className='toast t-'+type;t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),4000);}
 function filterAILE(){const s=document.getElementById('aile-search').value.toLowerCase();document.querySelectorAll('.aile-row').forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(s)?'':'none';});}
-function runOptimization(){toast('AI Optimization cycle triggered — Ensemble-v6 running...','warn');}
+function runOptimization(){toast('AI Optimization cycle triggered â€” Ensemble-v6 running...','warn');}
 function exportAILECSV(){toast('Exporting AI allocation data CSV...','ok');}
-window.addEventListener('load',()=>{setTimeout(()=>toast('AILE online — 284 pools AI-managed, 8 models active','ok'),800);setTimeout(()=>toast('REC-7241: Increase POOL-C482 — 97% AI confidence','warn'),2000);});
+window.addEventListener('load',()=>{setTimeout(()=>toast('AILE online â€” 284 pools AI-managed, 8 models active','ok'),800);setTimeout(()=>toast('REC-7241: Increase POOL-C482 â€” 97% AI confidence','warn'),2000);});
 </script>
 <style>
 .kore-fab{position:fixed;bottom:24px;right:24px;z-index:9999;background:linear-gradient(135deg,#0a1628,#0d1f3c);border:1px solid #00d4ff50;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px #00d4ff15;transition:all .2s;color:#00d4ff;font-size:18px;text-decoration:none;font-weight:700}

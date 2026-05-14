@@ -1,4 +1,4 @@
-import os
+﻿import os
 from datetime import datetime, timezone
 
 from flask import Flask, jsonify, render_template_string
@@ -12,8 +12,17 @@ logging.basicConfig(
     level=logging.INFO,
 )
 
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 CORS(app)
+
+# ─────────── Authentication ─────────────────────────────────────────────
+register_auth(app, service_name="LICK Dashboard · lick.korenet.cloud")
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
@@ -139,7 +148,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
         <span style="font-weight:800;color:#a855f7;font-size:13px">LICK-STD</span>
         <span style="font-size:9px;padding:2px 8px;border-radius:10px;background:#1a0a3a;color:#a855f7;border:1px solid #2d1b69;font-weight:700">STANDARD</span>
       </div>
-      <div style="font-size:11px;color:#8b949e;margin-bottom:8px">Base ledger integration layer — core settlement</div>
+      <div style="font-size:11px;color:#8b949e;margin-bottom:8px">Base ledger integration layer â€” core settlement</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
         <div style="font-size:10px;color:#8b949e">Entries/24h</div><div style="font-size:10px;color:#a855f7;font-weight:600">48,291</div>
         <div style="font-size:10px;color:#8b949e">Latency</div><div style="font-size:10px;color:#00ff88;font-weight:600">2ms</div>
@@ -181,7 +190,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
         <span style="font-weight:800;color:#ffd700;font-size:13px">LICK-PG</span>
         <span style="font-size:9px;padding:2px 8px;border-radius:10px;background:#120a00;color:#ffd700;border:1px solid #2a1a00;font-weight:700">PRIMEVAL GRANDMASTER</span>
       </div>
-      <div style="font-size:11px;color:#8b949e;margin-bottom:8px">Genesis-tier authentication cascade — root authority</div>
+      <div style="font-size:11px;color:#8b949e;margin-bottom:8px">Genesis-tier authentication cascade â€” root authority</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
         <div style="font-size:10px;color:#8b949e">Entries/24h</div><div style="font-size:10px;color:#ffd700;font-weight:600">8,412</div>
         <div style="font-size:10px;color:#8b949e">Latency</div><div style="font-size:10px;color:#00ff88;font-weight:600">0.5ms</div>
@@ -195,7 +204,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
         <span style="font-weight:800;color:#ff6b6b;font-size:13px">LICK-CSQ</span>
         <span style="font-size:9px;padding:2px 8px;border-radius:10px;background:#120000;color:#ff6b6b;border:1px solid #2a0a0a;font-weight:700">CELESTIAL SOVEREIGN</span>
       </div>
-      <div style="font-size:11px;color:#8b949e;margin-bottom:8px">Quantum state orchestration — celestial authority</div>
+      <div style="font-size:11px;color:#8b949e;margin-bottom:8px">Quantum state orchestration â€” celestial authority</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
         <div style="font-size:10px;color:#8b949e">Entries/24h</div><div style="font-size:10px;color:#ff6b6b;font-weight:600">12,847</div>
         <div style="font-size:10px;color:#8b949e">Latency</div><div style="font-size:10px;color:#00ff88;font-weight:600">0.9ms</div>
@@ -209,7 +218,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
         <span style="font-weight:800;color:#58a6ff;font-size:13px">LICK-GEN</span>
         <span style="font-size:9px;padding:2px 8px;border-radius:10px;background:#0a1020;color:#58a6ff;border:1px solid #1a2a4a;font-weight:700">GENESIS</span>
       </div>
-      <div style="font-size:11px;color:#8b949e;margin-bottom:8px">Root-level chain anchor — genesis block authority</div>
+      <div style="font-size:11px;color:#8b949e;margin-bottom:8px">Root-level chain anchor â€” genesis block authority</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
         <div style="font-size:10px;color:#8b949e">Entries/24h</div><div style="font-size:10px;color:#58a6ff;font-weight:600">1,912</div>
         <div style="font-size:10px;color:#8b949e">Latency</div><div style="font-size:10px;color:#00ff88;font-weight:600">0.3ms</div>
@@ -253,14 +262,14 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
           <div style="font-size:9px;color:#8b949e">ERRORS (24h)</div>
         </div>
       </div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[KRN]</span> Clearing batch #12847 — 247 entries processed in 1.2s | $4.82M cleared</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[LDG]</span> ULL reconciliation complete — 0 discrepancies | chain: 0xA82F...C41D</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[INT]</span> SWIFT integration sync — 89 messages queued | ISO20022 active</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[HMC]</span> HMAC token rotated — new key active | KORE-LICK-HMAC-KEY v241</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[KRN]</span> Clearing batch #12847 â€” 247 entries processed in 1.2s | $4.82M cleared</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[LDG]</span> ULL reconciliation complete â€” 0 discrepancies | chain: 0xA82F...C41D</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[INT]</span> SWIFT integration sync â€” 89 messages queued | ISO20022 active</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[HMC]</span> HMAC token rotated â€” new key active | KORE-LICK-HMAC-KEY v241</div>
       <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-warn">[FIX]</span> AutoFix: corrected stale entry in UAL batch #12801 | self-healed</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[SOV]</span> Sovereign clearing — 42 cross-border entries settled | LICK-CSQ</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[FND]</span> Fund dissolution batch #891 completed — $12.4M processed | LICK-GEN</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[BLK]</span> Blockchain anchor confirmed — block #18,241,847 | hash: 0xD711...F84B</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[SOV]</span> Sovereign clearing â€” 42 cross-border entries settled | LICK-CSQ</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[FND]</span> Fund dissolution batch #891 completed â€” $12.4M processed | LICK-GEN</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[BLK]</span> Blockchain anchor confirmed â€” block #18,241,847 | hash: 0xD711...F84B</div>
     </div>
   </div>
   <div class="grid">
@@ -292,11 +301,11 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
           <tr><td>Algorithm</td><td style="color:#a855f7;font-weight:600">HMAC-SHA256 + BLAKE3</td></tr>
           <tr><td>Key Source</td><td>Azure Key Vault (koreconfigsa)</td></tr>
           <tr><td>Key Name</td><td><span style="font-family:monospace;color:#58a6ff">KORE-LICK-HMAC-KEY</span></td></tr>
-          <tr><td>Rotation Policy</td><td>Automatic (24h) — RSA-4096</td></tr>
+          <tr><td>Rotation Policy</td><td>Automatic (24h) â€” RSA-4096</td></tr>
           <tr><td>Auth Requests (24h)</td><td style="color:#00ff88;font-weight:600">248,912</td></tr>
           <tr><td>Failed Auth (24h)</td><td style="color:#00ff88;font-weight:600">0 (100% success)</td></tr>
           <tr><td>Signature Length</td><td>256-bit (Base64 encoded)</td></tr>
-          <tr><td>mTLS Status</td><td><span class="dot dot-green"></span>Active — cert valid 364d</td></tr>
+          <tr><td>mTLS Status</td><td><span class="dot dot-green"></span>Active â€” cert valid 364d</td></tr>
           <tr><td>Last Rotation</td><td>{{ timestamp }}</td></tr>
           <tr><td>Status</td><td style="color:#00ff88;font-weight:700">ACTIVE &amp; VERIFIED</td></tr>
         </tbody>

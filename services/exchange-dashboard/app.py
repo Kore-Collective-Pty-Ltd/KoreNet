@@ -1,4 +1,4 @@
-import os
+﻿import os
 from datetime import datetime, timezone
 
 from flask import Flask, jsonify, render_template_string
@@ -12,8 +12,17 @@ logging.basicConfig(
     level=logging.INFO,
 )
 
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 CORS(app)
+
+# ─────────── Authentication ─────────────────────────────────────────────
+register_auth(app, service_name="Exchange Dashboard · exchange.korenet.cloud")
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
@@ -141,14 +150,14 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <div style="background:linear-gradient(90deg,#ffd700,#00d4ff,#a78bfa,#ff6b6b,#3fb950,#ffd700);height:3px;border-radius:2px;margin-bottom:16px;animation:pulse 3s ease-in-out infinite"></div>
 <div id="ticker-bar" style="background:#0a1628;border:1px solid #1a2a4a;border-radius:8px;padding:8px 14px;margin-bottom:16px;overflow:hidden;white-space:nowrap">
   <span style="font-size:10px;color:#8b949e;margin-right:10px;font-weight:700">MARKETS</span>
-  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">BTC/USD</span> <span style="color:#00ff88">$97,421 ▲2.4%</span></span>
-  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">ETH/USD</span> <span style="color:#00ff88">$3,842 ▲1.8%</span></span>
-  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">EUR/USD</span> <span style="color:#ff6b6b">1.0847 ▼0.05%</span></span>
-  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">GBP/USD</span> <span style="color:#00ff88">1.2714 ▲0.12%</span></span>
-  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">USD/ZAR</span> <span style="color:#ff6b6b">18.42 ▼0.08%</span></span>
-  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">SOL/USD</span> <span style="color:#00ff88">$198.44 ▲3.2%</span></span>
-  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">XAU/USD</span> <span style="color:#ffd700">$2,724.80 ▲0.3%</span></span>
-  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">KRC/USD</span> <span style="color:#00ff88">$4.88 ▲5.7%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">BTC/USD</span> <span style="color:#00ff88">$97,421 â–²2.4%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">ETH/USD</span> <span style="color:#00ff88">$3,842 â–²1.8%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">EUR/USD</span> <span style="color:#ff6b6b">1.0847 â–¼0.05%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">GBP/USD</span> <span style="color:#00ff88">1.2714 â–²0.12%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">USD/ZAR</span> <span style="color:#ff6b6b">18.42 â–¼0.08%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">SOL/USD</span> <span style="color:#00ff88">$198.44 â–²3.2%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">XAU/USD</span> <span style="color:#ffd700">$2,724.80 â–²0.3%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">KRC/USD</span> <span style="color:#00ff88">$4.88 â–²5.7%</span></span>
 </div>
   <div class="stats-row">
 <div class="stat-card"><div class="label">24h Volume</div><div class="value" style="color:#ffd700">$847.3M</div><div class="sub">Total exchange volume</div></div>
@@ -167,7 +176,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
       <option value="">All Types</option>
       <option>Crypto</option><option>FX</option><option>Commodities</option><option>Indices</option>
     </select>
-    <button onclick="exportMarketCSV()" style="background:#ffd700;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">⬇ Export CSV</button>
+    <button onclick="exportMarketCSV()" style="background:#ffd700;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">â¬‡ Export CSV</button>
   </div>
 
   <div class="grid">
@@ -176,18 +185,18 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <table id="markets-table">
 <thead><tr><th>Pair</th><th>Type</th><th>Last Price</th><th>24h Change</th><th>24h High</th><th>24h Low</th><th>Volume</th><th>Status</th></tr></thead>
 <tbody>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">BTC/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$97,421</td><td style="color:#00ff88;font-weight:600">▲ 2.41%</td><td>$98,200</td><td>$94,800</td><td>$284M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">ETH/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$3,842</td><td style="color:#00ff88;font-weight:600">▲ 1.84%</td><td>$3,912</td><td>$3,764</td><td>$142M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">SOL/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$198.44</td><td style="color:#00ff88;font-weight:600">▲ 3.21%</td><td>$204.10</td><td>$191.80</td><td>$48M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">BNB/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$634.80</td><td style="color:#00ff88;font-weight:600">▲ 0.92%</td><td>$641.20</td><td>$628.40</td><td>$38M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">EUR/USD</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>1.08470</td><td style="color:#ff6b6b;font-weight:600">▼ 0.05%</td><td>1.0862</td><td>1.0831</td><td>$124M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">GBP/USD</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>1.27140</td><td style="color:#00ff88;font-weight:600">▲ 0.12%</td><td>1.2748</td><td>1.2682</td><td>$82M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">USD/ZAR</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>18.4200</td><td style="color:#ff6b6b;font-weight:600">▼ 0.08%</td><td>18.48</td><td>18.36</td><td>$24M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">USD/JPY</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>148.420</td><td style="color:#00ff88;font-weight:600">▲ 0.22%</td><td>149.10</td><td>147.82</td><td>$98M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">XAU/USD</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">COMM</span></td><td>$2,724.80</td><td style="color:#00ff88;font-weight:600">▲ 0.31%</td><td>$2,741</td><td>$2,710</td><td>$42M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">KRC/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00ff88">KORE</span></td><td>$4.8820</td><td style="color:#00ff88;font-weight:600">▲ 5.72%</td><td>$5.12</td><td>$4.62</td><td>$18M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">TRX/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$0.2847</td><td style="color:#00ff88;font-weight:600">▲ 0.84%</td><td>$0.2892</td><td>$0.2804</td><td>$14M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="market-row"><td style="font-weight:700;color:#ffd700">AVAX/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$38.21</td><td style="color:#ff6b6b;font-weight:600">▼ 0.44%</td><td>$39.10</td><td>$37.84</td><td>$12M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">BTC/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$97,421</td><td style="color:#00ff88;font-weight:600">â–² 2.41%</td><td>$98,200</td><td>$94,800</td><td>$284M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">ETH/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$3,842</td><td style="color:#00ff88;font-weight:600">â–² 1.84%</td><td>$3,912</td><td>$3,764</td><td>$142M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">SOL/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$198.44</td><td style="color:#00ff88;font-weight:600">â–² 3.21%</td><td>$204.10</td><td>$191.80</td><td>$48M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">BNB/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$634.80</td><td style="color:#00ff88;font-weight:600">â–² 0.92%</td><td>$641.20</td><td>$628.40</td><td>$38M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">EUR/USD</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>1.08470</td><td style="color:#ff6b6b;font-weight:600">â–¼ 0.05%</td><td>1.0862</td><td>1.0831</td><td>$124M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">GBP/USD</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>1.27140</td><td style="color:#00ff88;font-weight:600">â–² 0.12%</td><td>1.2748</td><td>1.2682</td><td>$82M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">USD/ZAR</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>18.4200</td><td style="color:#ff6b6b;font-weight:600">â–¼ 0.08%</td><td>18.48</td><td>18.36</td><td>$24M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">USD/JPY</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>148.420</td><td style="color:#00ff88;font-weight:600">â–² 0.22%</td><td>149.10</td><td>147.82</td><td>$98M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">XAU/USD</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">COMM</span></td><td>$2,724.80</td><td style="color:#00ff88;font-weight:600">â–² 0.31%</td><td>$2,741</td><td>$2,710</td><td>$42M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">KRC/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00ff88">KORE</span></td><td>$4.8820</td><td style="color:#00ff88;font-weight:600">â–² 5.72%</td><td>$5.12</td><td>$4.62</td><td>$18M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">TRX/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$0.2847</td><td style="color:#00ff88;font-weight:600">â–² 0.84%</td><td>$0.2892</td><td>$0.2804</td><td>$14M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">AVAX/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$38.21</td><td style="color:#ff6b6b;font-weight:600">â–¼ 0.44%</td><td>$39.10</td><td>$37.84</td><td>$12M</td><td><span class="dot dot-green"></span>Active</td></tr>
 </tbody>
 </table>
 </div>
@@ -213,10 +222,10 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 
   <div class="grid" style="margin-top:20px">
 <div class="card">
-<h2>Order Book — BTC/USDT <span class="badge badge-active">DEPTH</span></h2>
+<h2>Order Book â€” BTC/USDT <span class="badge badge-active">DEPTH</span></h2>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
   <div>
-    <div style="font-size:11px;color:#ff6b6b;font-weight:700;margin-bottom:6px">▼ ASKS</div>
+    <div style="font-size:11px;color:#ff6b6b;font-weight:700;margin-bottom:6px">â–¼ ASKS</div>
     <table style="width:100%">
     <thead><tr><th>Price (USD)</th><th>Amount (BTC)</th><th>Total</th></tr></thead>
     <tbody>
@@ -229,7 +238,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
     </table>
   </div>
   <div>
-    <div style="font-size:11px;color:#00ff88;font-weight:700;margin-bottom:6px">▲ BIDS</div>
+    <div style="font-size:11px;color:#00ff88;font-weight:700;margin-bottom:6px">â–² BIDS</div>
     <table style="width:100%">
     <thead><tr><th>Price (USD)</th><th>Amount (BTC)</th><th>Total</th></tr></thead>
     <tbody>
@@ -255,11 +264,11 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <tbody>
 <tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88291</td><td>BTC/USDT</td><td style="color:#00ff88;font-weight:700">BUY</td><td>0.241 BTC</td><td>$97,421</td><td>$23,478</td><td>Just now</td></tr>
 <tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88290</td><td>ETH/USDT</td><td style="color:#ff6b6b;font-weight:700">SELL</td><td>2.841 ETH</td><td>$3,842</td><td>$10,912</td><td>2s ago</td></tr>
-<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88289</td><td>EUR/USD</td><td style="color:#00ff88;font-weight:700">BUY</td><td>€142,000</td><td>1.08470</td><td>$154,027</td><td>4s ago</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88289</td><td>EUR/USD</td><td style="color:#00ff88;font-weight:700">BUY</td><td>â‚¬142,000</td><td>1.08470</td><td>$154,027</td><td>4s ago</td></tr>
 <tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88288</td><td>KRC/USDT</td><td style="color:#00ff88;font-weight:700">BUY</td><td>4,820 KRC</td><td>$4.882</td><td>$23,531</td><td>6s ago</td></tr>
 <tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88287</td><td>SOL/USDT</td><td style="color:#ff6b6b;font-weight:700">SELL</td><td>84.2 SOL</td><td>$198.44</td><td>$16,708</td><td>8s ago</td></tr>
 <tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88286</td><td>XAU/USD</td><td style="color:#00ff88;font-weight:700">BUY</td><td>12.4 oz</td><td>$2,724.80</td><td>$33,788</td><td>11s ago</td></tr>
-<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88285</td><td>GBP/USD</td><td style="color:#ff6b6b;font-weight:700">SELL</td><td>£84,000</td><td>1.27140</td><td>$106,798</td><td>14s ago</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88285</td><td>GBP/USD</td><td style="color:#ff6b6b;font-weight:700">SELL</td><td>Â£84,000</td><td>1.27140</td><td>$106,798</td><td>14s ago</td></tr>
 <tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88284</td><td>BNB/USDT</td><td style="color:#00ff88;font-weight:700">BUY</td><td>182 BNB</td><td>$634.80</td><td>$115,534</td><td>18s ago</td></tr>
 </tbody>
 </table>
