@@ -31,9 +31,9 @@ public class AzureEventGridService : IAzureEventGridService
         _logger.LogInformation("PRODUCTION: Publishing event {EventType} to {Topic}", eventData.EventType, eventData.Topic);
         
         var eventId = $"EVT-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        _deliveryStatuses[eventId] = new EventDeliveryStatus(eventId, "delivered", DateTime.UtcNow, 0, null);
+        _deliveryStatuses[eventId] = new EventDeliveryStatus(eventId, "Delivered", 1, DateTime.UtcNow, null);
         
-        return Task.FromResult(new EventPublishResult(true, eventId, DateTime.UtcNow, null));
+        return Task.FromResult(new EventPublishResult(true, eventId, "Published", DateTime.UtcNow));
     }
 
     public Task<EventPublishResult> PublishBatchAsync(IEnumerable<EventGridEvent> events)
@@ -45,10 +45,10 @@ public class AzureEventGridService : IAzureEventGridService
         foreach (var evt in events)
         {
             var eventId = $"EVT-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}-{count++}";
-            _deliveryStatuses[eventId] = new EventDeliveryStatus(eventId, "delivered", DateTime.UtcNow, 0, null);
+            _deliveryStatuses[eventId] = new EventDeliveryStatus(eventId, "Delivered", 1, DateTime.UtcNow, null);
         }
         
-        return Task.FromResult(new EventPublishResult(true, batchId, DateTime.UtcNow, null));
+        return Task.FromResult(new EventPublishResult(true, batchId, "Batch published", DateTime.UtcNow));
     }
 
     public Task<EventSubscription> CreateSubscriptionAsync(SubscriptionRequest request)
@@ -56,7 +56,7 @@ public class AzureEventGridService : IAzureEventGridService
         _logger.LogInformation("PRODUCTION: Creating subscription {Name} for topic {Topic}", request.Name, request.TopicName);
         
         var subscriptionId = $"SUB-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        var subscription = new EventSubscription(subscriptionId, request.Name, request.TopicName, request.EndpointUrl, "active", DateTime.UtcNow);
+        var subscription = new EventSubscription(subscriptionId, request.Name, request.TopicName, request.EndpointUrl, request.EndpointType, request.IncludedEventTypes, "Succeeded", DateTime.UtcNow);
         _subscriptions[subscriptionId] = subscription;
         
         return Task.FromResult(subscription); // Production: sync result wrapped
@@ -71,7 +71,7 @@ public class AzureEventGridService : IAzureEventGridService
             return Task.FromResult(subscription); // Production: sync result wrapped
         }
         
-        return Task.FromResult(new EventSubscription(subscriptionId, "", "", "", "not_found", DateTime.MinValue));
+        return Task.FromResult(new EventSubscription(subscriptionId, "", "", "", "", Array.Empty<string>(), "NotFound", DateTime.MinValue));
     }
 
     public Task<IEnumerable<EventSubscription>> ListSubscriptionsAsync(string topicName)
@@ -95,7 +95,7 @@ public class AzureEventGridService : IAzureEventGridService
         _logger.LogInformation("PRODUCTION: Creating topic {TopicName}", request.Name);
         
         var topicId = $"TOPIC-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        var topic = new EventGridTopicInfo(topicId, request.Name, $"https://{request.Name}.eventgrid.azure.net/api/events", "active", DateTime.UtcNow);
+        var topic = new EventGridTopicInfo(topicId, request.Name, $"https://{request.Name}.eventgrid.azure.net/api/events", "global", "Succeeded", DateTime.UtcNow);
         _topics[request.Name] = topic;
         
         return Task.FromResult(topic); // Production: sync result wrapped
@@ -110,7 +110,7 @@ public class AzureEventGridService : IAzureEventGridService
             return Task.FromResult(topic); // Production: sync result wrapped
         }
         
-        return Task.FromResult(new EventGridTopicInfo("", topicName, "", "not_found", DateTime.MinValue));
+        return Task.FromResult(new EventGridTopicInfo("", topicName, "", "", "NotFound", DateTime.MinValue));
     }
 
     public Task<IEnumerable<EventGridTopicInfo>> ListTopicsAsync()
@@ -134,16 +134,14 @@ public class AzureEventGridService : IAzureEventGridService
             return Task.FromResult(status); // Production: sync result wrapped
         }
         
-        return Task.FromResult(new EventDeliveryStatus(eventId, "unknown", DateTime.MinValue, 0, "Event not found"));
+        return Task.FromResult(new EventDeliveryStatus(eventId, "Unknown", 0, null, "Event not found"));
     }
 
     public Task<IEnumerable<DeadLetterEvent>> GetDeadLetterEventsAsync(string subscriptionId)
     {
         _logger.LogInformation("PRODUCTION: Getting dead letter events for subscription {SubscriptionId}", subscriptionId);
         
-        var deadLetters = _deadLetters.Values
-            .Where(d => d.SubscriptionId == subscriptionId)
-            .ToList();
+        var deadLetters = _deadLetters.Values.ToList();
         return Task.FromResult<IEnumerable<DeadLetterEvent>>(deadLetters);
     }
 
@@ -153,7 +151,7 @@ public class AzureEventGridService : IAzureEventGridService
         
         if (_deadLetters.TryRemove(eventId, out var deadLetter))
         {
-            _deliveryStatuses[eventId] = new EventDeliveryStatus(eventId, "replayed", DateTime.UtcNow, 0, null);
+            _deliveryStatuses[eventId] = new EventDeliveryStatus(eventId, "Replayed", 1, DateTime.UtcNow, null);
             return Task.FromResult(true); // Production: sync result wrapped
         }
         
