@@ -8,6 +8,7 @@ WORKDIR /src
 
 COPY ["src/KoreNet.Forensics/KoreNet.Forensics.csproj", "src/KoreNet.Forensics/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["src/KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj", "src/KoreNet.Persistence.Postgres/"]
 COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Host/KoreNet.PreGenesisReadiness.Host.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Host/"]
 COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Application/KoreNet.PreGenesisReadiness.Application.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Application/"]
@@ -28,6 +29,7 @@ RUN dotnet restore "src/KoreNet.Forensics/KoreNet.Forensics.csproj"
 
 COPY ["src/KoreNet.Forensics/", "src/KoreNet.Forensics/"]
 COPY Common.Fabric/ Common.Fabric/
+COPY Fabric.Data/ Fabric.Data/
 COPY src/KoreNet.Persistence.Postgres/ src/KoreNet.Persistence.Postgres/
 COPY src/modules/ src/modules/
 COPY src/KoreNet.Config/ src/KoreNet.Config/
