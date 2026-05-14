@@ -3,9 +3,11 @@ LABEL version="7.7.7"
 WORKDIR /src
 COPY ["SentinelWebApp/SentinelWebApp.csproj", "SentinelWebApp/"]
 COPY ["Sentinel.Core/Sentinel.Core.csproj", "Sentinel.Core/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 RUN dotnet restore "SentinelWebApp/SentinelWebApp.csproj"
 COPY SentinelWebApp/ SentinelWebApp/
 COPY Sentinel.Core/ Sentinel.Core/
+COPY Fabric.Data/ Fabric.Data/
 WORKDIR "/src/SentinelWebApp"
 RUN dotnet publish "SentinelWebApp.csproj" -c Release -o /app/publish
 
