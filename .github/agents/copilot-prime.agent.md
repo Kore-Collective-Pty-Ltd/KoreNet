@@ -12,61 +12,7 @@ description: >
 model: claude-opus-4-7
 tools:
   # ── VS Code built-in tools (full autonomous coding) ─────────────────────────
-  - type: vscode
-    tool: codebase
-  - type: vscode
-    tool: editFiles
-  - type: vscode
-    tool: runInTerminal
-  - type: vscode
-    tool: problems
-  - type: vscode
-    tool: search
-  - type: vscode
-    tool: usages
-  - type: vscode
-    tool: fetch
-  - type: vscode
-    tool: githubRepo
-  - type: vscode
-    tool: extensions
-  # ── KoreNet operational MCPs ─────────────────────────────────────────────────
-  - mcp: korenet-mcp
-    tool: korenet.getSettlementTotals
-  - mcp: korenet-mcp
-    tool: korenet.getPendingSettlements
-  - mcp: korenet-mcp
-    tool: korenet.getReconciliationSummary
-  - mcp: korenet-mcp
-    tool: korenet.getExceptionSummary
-  - mcp: korenet-mcp
-    tool: korenet.getSlaStatus
-  - mcp: eventbus-mcp
-    tool: eventbus.publish
-  - mcp: graph-mcp
-  - mcp: runbook-mcp
-    tool: runbooks.execute
-  # ── Azure MCP (full Azure control plane) ────────────────────────────────────
-  - mcp: azure-mcp
-  # ── GitHub MCP (repos, PRs, issues, actions, code search) ───────────────────
-  - mcp: github
-  # ── Filesystem MCP (read/write files in workspace) ──────────────────────────
-  - mcp: filesystem
-  # ── Memory MCP (persistent knowledge graph across sessions) ─────────────────
-  - mcp: memory
-  # ── Playwright MCP (browser automation, E2E testing) ────────────────────────
-  - mcp: playwright
-  # ── Database MCPs ────────────────────────────────────────────────────────────
-  - mcp: postgres
-  # ── Container & Cluster MCPs ─────────────────────────────────────────────────
-  - mcp: docker
-  - mcp: kubernetes
-  # ── Reasoning MCP (structured multi-step chain-of-thought) ───────────────────
-  - mcp: sequential-thinking
-  # ── Azure AI Foundry MCP ────────────────────────────────────────────────────
-  - mcp: azure-ai-foundry
-  # ── Microsoft Sentinel ───────────────────────────────────────────────────────
-  - mcp: microsoft-sentinel
+[eventbus-mcp/eventbus_publish, filesystem/create_directory, filesystem/directory_tree, filesystem/edit_file, filesystem/get_file_info, filesystem/list_allowed_directories, filesystem/list_directory, filesystem/list_directory_with_sizes, filesystem/move_file, filesystem/read_file, filesystem/read_media_file, filesystem/read_multiple_files, filesystem/read_text_file, filesystem/search_files, filesystem/write_file, github/add_issue_comment, github/create_branch, github/create_issue, github/create_or_update_file, github/create_pull_request, github/create_pull_request_review, github/create_repository, github/fork_repository, github/get_file_contents, github/get_issue, github/get_pull_request, github/get_pull_request_comments, github/get_pull_request_files, github/get_pull_request_reviews, github/get_pull_request_status, github/list_commits, github/list_issues, github/list_pull_requests, github/merge_pull_request, github/push_files, github/search_code, github/search_issues, github/search_repositories, github/search_users, github/update_issue, github/update_pull_request_branch, graph-mcp/msgraph_postTeamsMessage, korenet-mcp/korenet_getExceptionSummary, korenet-mcp/korenet_getPendingSettlements, korenet-mcp/korenet_getReconciliationSummary, korenet-mcp/korenet_getSettlementTotals, korenet-mcp/korenet_getSlaStatus, kubernetes/cleanup, kubernetes/exec_in_pod, kubernetes/explain_resource, kubernetes/install_helm_chart, kubernetes/kubectl_apply, kubernetes/kubectl_context, kubernetes/kubectl_create, kubernetes/kubectl_delete, kubernetes/kubectl_describe, kubernetes/kubectl_generic, kubernetes/kubectl_get, kubernetes/kubectl_logs, kubernetes/kubectl_patch, kubernetes/kubectl_reconnect, kubernetes/kubectl_rollout, kubernetes/kubectl_scale, kubernetes/list_api_resources, kubernetes/node_management, kubernetes/ping, kubernetes/port_forward, kubernetes/stop_port_forward, kubernetes/uninstall_helm_chart, kubernetes/upgrade_helm_chart, memory/add_observations, memory/create_entities, memory/create_relations, memory/delete_entities, memory/delete_observations, memory/delete_relations, memory/open_nodes, memory/read_graph, memory/search_nodes, playwright/browser_click, playwright/browser_close, playwright/browser_console_messages, playwright/browser_drag, playwright/browser_drop, playwright/browser_evaluate, playwright/browser_file_upload, playwright/browser_fill_form, playwright/browser_handle_dialog, playwright/browser_hover, playwright/browser_navigate, playwright/browser_navigate_back, playwright/browser_network_request, playwright/browser_network_requests, playwright/browser_press_key, playwright/browser_resize, playwright/browser_run_code_unsafe, playwright/browser_select_option, playwright/browser_snapshot, playwright/browser_tabs, playwright/browser_take_screenshot, playwright/browser_type, playwright/browser_wait_for, runbook-mcp/runbooks_execute, runbook-mcp/runbooks_listRunbooks, sequential-thinking/sequentialthinking, world-bank-mcp-server/wb_compare_countries, world-bank-mcp-server/wb_get_country, world-bank-mcp-server/wb_get_data, world-bank-mcp-server/wb_get_indicator, world-bank-mcp-server/wb_get_regional_data, world-bank-mcp-server/wb_get_timeseries, world-bank-mcp-server/wb_get_topic_indicators, world-bank-mcp-server/wb_list_countries, world-bank-mcp-server/wb_list_topics, world-bank-mcp-server/wb_search_indicators, pylance-mcp-server/pylanceDocString, pylance-mcp-server/pylanceDocuments, pylance-mcp-server/pylanceFileSyntaxErrors, pylance-mcp-server/pylanceImports, pylance-mcp-server/pylanceInstalledTopLevelModules, pylance-mcp-server/pylanceInvokeRefactoring, pylance-mcp-server/pylancePythonEnvironments, pylance-mcp-server/pylanceRunCodeSnippet, pylance-mcp-server/pylanceSettings, pylance-mcp-server/pylanceSyntaxErrors, pylance-mcp-server/pylanceUpdatePythonEnvironment, pylance-mcp-server/pylanceWorkspaceRoots, pylance-mcp-server/pylanceWorkspaceUserFiles, ms-azure-load-testing.microsoft-testing/create_load_test_script, ms-azure-load-testing.microsoft-testing/select_azure_load_testing_resource, ms-azure-load-testing.microsoft-testing/run_load_test_in_azure, ms-azure-load-testing.microsoft-testing/select_azure_load_test_run, ms-azure-load-testing.microsoft-testing/get_azure_load_test_run_insights, ms-azuretools.vscode-azure-github-copilot/azure_query_azure_resource_graph, ms-azuretools.vscode-azure-github-copilot/azure_get_auth_context, ms-azuretools.vscode-azure-github-copilot/azure_set_auth_context, ms-azuretools.vscode-azure-github-copilot/azure_get_dotnet_template_tags, ms-azuretools.vscode-azure-github-copilot/azure_get_dotnet_templates_for_tag, ms-azuretools.vscode-azureresourcegroups/azureActivityLog, ms-azuretools.vscode-containers/containerToolsConfig, ms-python.python/getPythonEnvironmentInfo, ms-python.python/getPythonExecutableCommand, ms-python.python/installPythonPackage, ms-python.python/configurePythonEnvironment, ms-windows-ai-studio.windows-ai-studio/aitk_get_agent_code_gen_best_practices, ms-windows-ai-studio.windows-ai-studio/aitk_get_ai_model_guidance, ms-windows-ai-studio.windows-ai-studio/aitk_get_tracing_code_gen_best_practices, ms-windows-ai-studio.windows-ai-studio/aitk_get_evaluation_code_gen_best_practices, ms-windows-ai-studio.windows-ai-studio/aitk_convert_declarative_agent_to_code, ms-windows-ai-studio.windows-ai-studio/aitk_evaluation_agent_runner_best_practices, ms-windows-ai-studio.windows-ai-studio/aitk_evaluation_planner, ms-windows-ai-studio.windows-ai-studio/aitk_get_custom_evaluator_guidance, ms-windows-ai-studio.windows-ai-studio/check_panel_open, ms-windows-ai-studio.windows-ai-studio/get_table_schema, ms-windows-ai-studio.windows-ai-studio/data_analysis_best_practice, ms-windows-ai-studio.windows-ai-studio/read_rows, ms-windows-ai-studio.windows-ai-studio/read_cell, ms-windows-ai-studio.windows-ai-studio/export_panel_data, ms-windows-ai-studio.windows-ai-studio/get_trend_data, ms-windows-ai-studio.windows-ai-studio/aitk_list_foundry_models, ms-windows-ai-studio.windows-ai-studio/aitk_add_agent_debug, ms-windows-ai-studio.windows-ai-studio/aitk_usage_guidance, ms-windows-ai-studio.windows-ai-studio/aitk_gen_windows_ml_web_demo]
 ---
 
 ## Identity
