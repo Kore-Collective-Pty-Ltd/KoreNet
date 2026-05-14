@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Security.Cryptography;
@@ -15,7 +15,7 @@ public class AzureEventGridService : IAzureEventGridService
 {
     private readonly ILogger<AzureEventGridService> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
-    private readonly ConcurrentDictionary<string, TopicInfo> _topics = new();
+    private readonly ConcurrentDictionary<string, EventGridTopicInfo> _topics = new();
     private readonly ConcurrentDictionary<string, EventSubscription> _subscriptions = new();
     private readonly ConcurrentDictionary<string, EventDeliveryStatus> _deliveryStatuses = new();
     private readonly ConcurrentDictionary<string, DeadLetterEvent> _deadLetters = new();
@@ -90,18 +90,18 @@ public class AzureEventGridService : IAzureEventGridService
         return Task.FromResult(_subscriptions.TryRemove(subscriptionId, out _));
     }
 
-    public Task<TopicInfo> CreateTopicAsync(TopicRequest request)
+    public Task<EventGridTopicInfo> CreateTopicAsync(TopicRequest request)
     {
         _logger.LogInformation("PRODUCTION: Creating topic {TopicName}", request.Name);
         
         var topicId = $"TOPIC-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-        var topic = new TopicInfo(topicId, request.Name, $"https://{request.Name}.eventgrid.azure.net/api/events", "active", DateTime.UtcNow);
+        var topic = new EventGridTopicInfo(topicId, request.Name, $"https://{request.Name}.eventgrid.azure.net/api/events", "active", DateTime.UtcNow);
         _topics[request.Name] = topic;
         
         return Task.FromResult(topic); // Production: sync result wrapped
     }
 
-    public Task<TopicInfo> GetTopicAsync(string topicName)
+    public Task<EventGridTopicInfo> GetTopicAsync(string topicName)
     {
         _logger.LogInformation("PRODUCTION: Getting topic {TopicName}", topicName);
         
@@ -110,13 +110,13 @@ public class AzureEventGridService : IAzureEventGridService
             return Task.FromResult(topic); // Production: sync result wrapped
         }
         
-        return Task.FromResult(new TopicInfo("", topicName, "", "not_found", DateTime.MinValue));
+        return Task.FromResult(new EventGridTopicInfo("", topicName, "", "not_found", DateTime.MinValue));
     }
 
-    public Task<IEnumerable<TopicInfo>> ListTopicsAsync()
+    public Task<IEnumerable<EventGridTopicInfo>> ListTopicsAsync()
     {
         _logger.LogInformation("PRODUCTION: Listing all topics");
-        return Task.FromResult<IEnumerable<TopicInfo>>(_topics.Values.ToList());
+        return Task.FromResult<IEnumerable<EventGridTopicInfo>>(_topics.Values.ToList());
     }
 
     public Task<bool> DeleteTopicAsync(string topicName)
