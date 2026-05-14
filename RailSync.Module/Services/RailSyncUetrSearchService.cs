@@ -493,3 +493,9 @@ public class RailSyncUetrSearchService : IRailSyncUetrSearchService
         return new LedgerSyncStatus(serviceName, false, DateTime.UtcNow, 0, 0, "UNKNOWN");
     }
 }
+
+public record UetrSyncStatus(string ServiceName, bool IsSynced, DateTime LastSync, int PendingCount, int SyncedCount, int FailedCount, string Status);
+public record UvSyncStatus(string ServiceName, bool IsSynced, DateTime LastSync, string State, int PendingCount, string Status);
+public record RailSyncStatus(string ServiceName, bool IsSynced, DateTime LastSync, Dictionary<string, bool> RailStatuses, string Status);
+public record LedgerSyncStatus(string ServiceName, bool IsSynced, DateTime LastSync, decimal DriftScore, int UnreconciledCount, string Status);
+public record TopologySyncValidation(string ServiceName, bool TopologyValid, bool UetrSyncValid, bool UvSyncValid, bool RailSyncValid, bool LedgerSyncValid, DateTime ValidationTime, Dictionary<string, string> Details);
