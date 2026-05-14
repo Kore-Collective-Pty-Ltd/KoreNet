@@ -11993,7 +11993,7 @@ def _omega777_compliance_score(entity: dict, entity_type: str) -> dict:
 
 @app.route("/api/enterprise-passport/beneficiary/<ben_id>")
 def api_enterprise_passport_beneficiary(ben_id):
-    """Full Enterprise Passport for a beneficiary — aggregates CRM + KoreNet + NCD data."""
+    """Full Enterprise Passport for a beneficiary -- aggregates CRM + KoreNet + NCD data."""
 
     async def _fetch():
         async with _pool.acquire() as conn:
