@@ -18,7 +18,7 @@ WORKDIR "/src/KoreOrchestrator.Module"
 RUN dotnet build "KoreOrchestrator.Module.csproj" -c Release -o /app/build /p:TreatWarningsAsErrors=false
 
 FROM build AS publish
-RUN dotnet publish "KoreOrchestrator.Module.csproj" -c Release -o /app/publish /p:TreatWarningsAsErrors=false
+RUN dotnet publish "KoreOrchestrator.Module.csproj" -c Release -o /app/publish /p:TreatWarningsAsErrors=false /p:ErrorOnDuplicatePublishOutputFiles=false
 
 FROM base AS final
 WORKDIR /app
