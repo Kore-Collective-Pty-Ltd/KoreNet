@@ -34,6 +34,5 @@ public class BitcoinServiceGrpcService : BitcoinServiceServiceBase
         {
             throw new RpcException(new Status(StatusCode.Internal, $"Health check failed: {ex.Message}"));
         }
-    };
     }
 }
