@@ -1,4 +1,4 @@
-import hashlib
+﻿import hashlib
 import os
 from datetime import datetime, timezone
 
@@ -13,8 +13,17 @@ logging.basicConfig(
     level=logging.INFO,
 )
 
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 CORS(app)
+
+# ─────────── Authentication ─────────────────────────────────────────────
+register_auth(app, service_name="Treasury Dashboard · treasury.korenet.cloud")
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
@@ -147,7 +156,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
     <select style="background:#0a1628;border:1px solid #21262d;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
       <option>All Currencies</option><option>Fiat</option><option>Crypto</option><option>Metals</option>
     </select>
-    <button style="background:#ffd700;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">⬇ Export CSV</button>
+    <button style="background:#ffd700;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">â¬‡ Export CSV</button>
   </div>
   <div class="grid">
     <div class="card" style="grid-column:1/-1">
@@ -156,10 +165,10 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
         <thead><tr><th>Currency</th><th>Balance</th><th>Inflow (24h)</th><th>Outflow (24h)</th><th>Net Flow</th><th>Rate vs USD</th><th>Hedge</th><th>LICK Anchor</th><th>Status</th></tr></thead>
         <tbody>
           <tr><td style="font-weight:700;color:#ffd700">USD</td><td style="font-weight:600">$2,450,000,000</td><td style="color:#3fb950">+$142M</td><td style="color:#f85149">-$98M</td><td style="color:#3fb950;font-weight:700">+$44M</td><td>1.0000</td><td style="color:#3fb950">Hedged</td><td style="font-family:monospace;font-size:10px;color:#a78bfa">LICK-PG</td><td><span class="dot dot-green"></span>Balanced</td></tr>
-          <tr><td style="font-weight:700;color:#e6edf3">EUR</td><td style="font-weight:600">€1,890,000,000</td><td style="color:#3fb950">+€87M</td><td style="color:#f85149">-€64M</td><td style="color:#3fb950;font-weight:700">+€23M</td><td>1.0842</td><td style="color:#3fb950">Hedged</td><td style="font-family:monospace;font-size:10px;color:#a78bfa">LICK-STD</td><td><span class="dot dot-green"></span>Balanced</td></tr>
-          <tr><td style="font-weight:700;color:#e6edf3">GBP</td><td style="font-weight:600">£980,000,000</td><td style="color:#3fb950">+£45M</td><td style="color:#f85149">-£38M</td><td style="color:#ffd700;font-weight:700">+£7M</td><td>1.2714</td><td style="color:#ffd700">Partial</td><td style="font-family:monospace;font-size:10px;color:#a78bfa">LICK-UV</td><td><span class="dot dot-yellow"></span>Watch</td></tr>
+          <tr><td style="font-weight:700;color:#e6edf3">EUR</td><td style="font-weight:600">â‚¬1,890,000,000</td><td style="color:#3fb950">+â‚¬87M</td><td style="color:#f85149">-â‚¬64M</td><td style="color:#3fb950;font-weight:700">+â‚¬23M</td><td>1.0842</td><td style="color:#3fb950">Hedged</td><td style="font-family:monospace;font-size:10px;color:#a78bfa">LICK-STD</td><td><span class="dot dot-green"></span>Balanced</td></tr>
+          <tr><td style="font-weight:700;color:#e6edf3">GBP</td><td style="font-weight:600">Â£980,000,000</td><td style="color:#3fb950">+Â£45M</td><td style="color:#f85149">-Â£38M</td><td style="color:#ffd700;font-weight:700">+Â£7M</td><td>1.2714</td><td style="color:#ffd700">Partial</td><td style="font-family:monospace;font-size:10px;color:#a78bfa">LICK-UV</td><td><span class="dot dot-yellow"></span>Watch</td></tr>
           <tr><td style="font-weight:700;color:#e6edf3">ZAR</td><td style="font-weight:600">R4,200,000,000</td><td style="color:#3fb950">+R312M</td><td style="color:#f85149">-R287M</td><td style="color:#3fb950;font-weight:700">+R25M</td><td>0.0543</td><td style="color:#3fb950">Hedged</td><td style="font-family:monospace;font-size:10px;color:#a78bfa">LICK-PG</td><td><span class="dot dot-green"></span>Balanced</td></tr>
-          <tr><td style="font-weight:700;color:#e6edf3">JPY</td><td style="font-weight:600">¥84,200,000,000</td><td style="color:#3fb950">+¥2.4B</td><td style="color:#f85149">-¥1.8B</td><td style="color:#3fb950;font-weight:700">+¥0.6B</td><td>0.0065</td><td style="color:#3fb950">Hedged</td><td style="font-family:monospace;font-size:10px;color:#a78bfa">LICK-OV</td><td><span class="dot dot-green"></span>Balanced</td></tr>
+          <tr><td style="font-weight:700;color:#e6edf3">JPY</td><td style="font-weight:600">Â¥84,200,000,000</td><td style="color:#3fb950">+Â¥2.4B</td><td style="color:#f85149">-Â¥1.8B</td><td style="color:#3fb950;font-weight:700">+Â¥0.6B</td><td>0.0065</td><td style="color:#3fb950">Hedged</td><td style="font-family:monospace;font-size:10px;color:#a78bfa">LICK-OV</td><td><span class="dot dot-green"></span>Balanced</td></tr>
           <tr><td style="font-weight:700;color:#e6edf3">CHF</td><td style="font-weight:600">CHF 420,000,000</td><td style="color:#3fb950">+CHF 18M</td><td style="color:#f85149">-CHF 12M</td><td style="color:#3fb950;font-weight:700">+CHF 6M</td><td>1.1024</td><td style="color:#3fb950">Hedged</td><td style="font-family:monospace;font-size:10px;color:#a78bfa">LICK-CSQ</td><td><span class="dot dot-green"></span>Balanced</td></tr>
           <tr><td style="font-weight:700;color:#ffd700">BTC</td><td style="font-weight:600">1,247.83 BTC</td><td style="color:#3fb950">+12.4</td><td style="color:#f85149">-8.7</td><td style="color:#3fb950;font-weight:700">+3.7</td><td>$96,842</td><td style="color:#3fb950">Hedged</td><td style="font-family:monospace;font-size:10px;color:#a78bfa">LICK-PG</td><td><span class="dot dot-green"></span>Balanced</td></tr>
           <tr><td style="font-weight:700;color:#a78bfa">ETH</td><td style="font-weight:600">24,891.42 ETH</td><td style="color:#3fb950">+187.3</td><td style="color:#f85149">-142.1</td><td style="color:#3fb950;font-weight:700">+45.2</td><td>$3,412</td><td style="color:#3fb950">Hedged</td><td style="font-family:monospace;font-size:10px;color:#a78bfa">LICK-STD</td><td><span class="dot dot-green"></span>Balanced</td></tr>
@@ -177,13 +186,13 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
           <tr><td style="font-weight:600;color:#ffd700">ABSA Bank SA</td><td>Nostro</td><td>ZAR</td><td>R1.24B</td><td>Today 09:00</td><td style="font-family:monospace;font-size:10px">ABSAZAJJ</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
           <tr><td style="font-weight:600;color:#ffd700">FNB Reserve</td><td>Nostro</td><td>ZAR</td><td>R890M</td><td>Today 09:00</td><td style="font-family:monospace;font-size:10px">FIRNZAJJ</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
           <tr><td style="font-weight:600;color:#ffd700">Standard Bank</td><td>Nostro</td><td>ZAR</td><td>R624M</td><td>Today 09:00</td><td style="font-family:monospace;font-size:10px">SBZAZAJJ</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Barclays London</td><td>Nostro</td><td>GBP</td><td>£240M</td><td>Today 08:30</td><td style="font-family:monospace;font-size:10px">BARCGB22</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">Barclays London</td><td>Nostro</td><td>GBP</td><td>Â£240M</td><td>Today 08:30</td><td style="font-family:monospace;font-size:10px">BARCGB22</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
           <tr><td style="font-weight:600;color:#e6edf3">Citi New York</td><td>Nostro</td><td>USD</td><td>$580M</td><td>Today 08:00</td><td style="font-family:monospace;font-size:10px">CITIUS33</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ABN AMRO</td><td>Nostro</td><td>EUR</td><td>€310M</td><td>Today 09:30</td><td style="font-family:monospace;font-size:10px">ABNANLNL</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Deutsche Bank</td><td>Nostro</td><td>EUR</td><td>€184M</td><td>Today 09:30</td><td style="font-family:monospace;font-size:10px">DEUTDEDB</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">MUFG Tokyo</td><td>Nostro</td><td>JPY</td><td>¥8.4B</td><td>Today 07:00</td><td style="font-family:monospace;font-size:10px">BOTKJPJT</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ABN AMRO</td><td>Nostro</td><td>EUR</td><td>â‚¬310M</td><td>Today 09:30</td><td style="font-family:monospace;font-size:10px">ABNANLNL</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">Deutsche Bank</td><td>Nostro</td><td>EUR</td><td>â‚¬184M</td><td>Today 09:30</td><td style="font-family:monospace;font-size:10px">DEUTDEDB</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">MUFG Tokyo</td><td>Nostro</td><td>JPY</td><td>Â¥8.4B</td><td>Today 07:00</td><td style="font-family:monospace;font-size:10px">BOTKJPJT</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
           <tr><td style="font-weight:600;color:#e6edf3">UBS Zurich</td><td>Nostro</td><td>CHF</td><td>CHF 84M</td><td>Today 09:15</td><td style="font-family:monospace;font-size:10px">UBSWCHZH</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">QNB Doha</td><td>Vostro</td><td>QAR</td><td>﷼180M</td><td>Today 08:45</td><td style="font-family:monospace;font-size:10px">QNBAQAQQ</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">QNB Doha</td><td>Vostro</td><td>QAR</td><td>ï·¼180M</td><td>Today 08:45</td><td style="font-family:monospace;font-size:10px">QNBAQAQQ</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
         </tbody>
       </table>
     </div>
@@ -197,7 +206,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
           <tr><td style="font-weight:600;color:#e6edf3">LCR</td><td>142%</td><td>110%</td><td>100%</td><td><div style="background:#161b22;border-radius:3px;height:5px;overflow:hidden"><div style="width:100%;background:#3fb950;height:5px"></div></div><span style="font-size:10px;color:#3fb950">Above min</span></td><td><span class="dot dot-green"></span>Strong</td></tr>
           <tr><td style="font-weight:600;color:#e6edf3">Counterparty</td><td>$180M</td><td>$250M</td><td>$300M</td><td><div style="background:#161b22;border-radius:3px;height:5px;overflow:hidden"><div style="width:60%;background:#3fb950;height:5px"></div></div><span style="font-size:10px;color:#3fb950">60%</span></td><td><span class="dot dot-green"></span>OK</td></tr>
           <tr><td style="font-weight:600;color:#e6edf3">Settlement Risk</td><td>$45M</td><td>$80M</td><td>$100M</td><td><div style="background:#161b22;border-radius:3px;height:5px;overflow:hidden"><div style="width:45%;background:#3fb950;height:5px"></div></div><span style="font-size:10px;color:#3fb950">45%</span></td><td><span class="dot dot-green"></span>OK</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">GBP Exposure</td><td>£840M</td><td>£900M</td><td>£1B</td><td><div style="background:#161b22;border-radius:3px;height:5px;overflow:hidden"><div style="width:84%;background:#e3b341;height:5px"></div></div><span style="font-size:10px;color:#e3b341">84%</span></td><td><span class="dot dot-yellow"></span>Watch</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">GBP Exposure</td><td>Â£840M</td><td>Â£900M</td><td>Â£1B</td><td><div style="background:#161b22;border-radius:3px;height:5px;overflow:hidden"><div style="width:84%;background:#e3b341;height:5px"></div></div><span style="font-size:10px;color:#e3b341">84%</span></td><td><span class="dot dot-yellow"></span>Watch</td></tr>
           <tr><td style="font-weight:600;color:#e6edf3">CVaR (99%, 1D)</td><td>$38.4M</td><td>$50M</td><td>$60M</td><td><div style="background:#161b22;border-radius:3px;height:5px;overflow:hidden"><div style="width:64%;background:#3fb950;height:5px"></div></div><span style="font-size:10px;color:#3fb950">64%</span></td><td><span class="dot dot-green"></span>OK</td></tr>
         </tbody>
       </table>
@@ -209,8 +218,8 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
       <table>
         <thead><tr><th>Pair</th><th>Type</th><th>Notional</th><th>Strike/Rate</th><th>Expiry</th><th>MTM P&amp;L</th><th>Status</th></tr></thead>
         <tbody>
-          <tr><td style="font-weight:600;color:#ffd700">EUR/USD</td><td>Forward</td><td>€200M</td><td>1.0820</td><td>2026-06-30</td><td style="color:#3fb950">+$0.44M</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#ffd700">GBP/USD</td><td>Option</td><td>£150M</td><td>1.2700</td><td>2026-05-31</td><td style="color:#3fb950">+$0.21M</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#ffd700">EUR/USD</td><td>Forward</td><td>â‚¬200M</td><td>1.0820</td><td>2026-06-30</td><td style="color:#3fb950">+$0.44M</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#ffd700">GBP/USD</td><td>Option</td><td>Â£150M</td><td>1.2700</td><td>2026-05-31</td><td style="color:#3fb950">+$0.21M</td><td><span class="dot dot-green"></span>Active</td></tr>
           <tr><td style="font-weight:600;color:#e6edf3">USD/ZAR</td><td>Forward</td><td>$100M</td><td>18.20</td><td>2026-07-31</td><td style="color:#f85149">-$0.24M</td><td><span class="dot dot-green"></span>Active</td></tr>
           <tr><td style="font-weight:600;color:#e6edf3">USD/JPY</td><td>Swap</td><td>$80M</td><td>152.00</td><td>2026-09-30</td><td style="color:#3fb950">+$0.14M</td><td><span class="dot dot-green"></span>Active</td></tr>
           <tr><td style="font-weight:600;color:#e6edf3">XAU/USD</td><td>Forward</td><td>5,000oz</td><td>$3,200</td><td>2026-12-31</td><td style="color:#3fb950">+$0.42M</td><td><span class="dot dot-green"></span>Active</td></tr>
@@ -220,16 +229,16 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
     </div>
     <div class="card">
       <h2>Treasury Activity Feed <span class="badge badge-active">Live</span></h2>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[FLW]</span> Inbound RTGS — ZAR 45M from ABSA nostro settled</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[FX]</span> FX swap executed — USD/ZAR $10M @ 18.42 via KoreRouter</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[LIQ]</span> Liquidity buffer replenished — EUR pool +€50M LICK-STD</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-warn">[RSK]</span> GBP exposure 84% of soft limit — hedge review triggered</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[AST]</span> Treasury assert check — all 28 nostro balances verified</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[HDG]</span> EUR/USD forward +€20M adjusted — MTM +$0.44M</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[NOS]</span> Nostro recon complete — FNB, ABSA, Standard Bank matched</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[RES]</span> Reserve requirement met — SARB 14.2% CET1 confirmed</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[BTC]</span> BTC treasury position — 1,247.83 BTC valued $120.7M</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[XAU]</span> Gold reserves — 8,421.4oz valued $27.7M added to vault</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[FLW]</span> Inbound RTGS â€” ZAR 45M from ABSA nostro settled</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[FX]</span> FX swap executed â€” USD/ZAR $10M @ 18.42 via KoreRouter</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[LIQ]</span> Liquidity buffer replenished â€” EUR pool +â‚¬50M LICK-STD</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-warn">[RSK]</span> GBP exposure 84% of soft limit â€” hedge review triggered</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[AST]</span> Treasury assert check â€” all 28 nostro balances verified</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[HDG]</span> EUR/USD forward +â‚¬20M adjusted â€” MTM +$0.44M</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[NOS]</span> Nostro recon complete â€” FNB, ABSA, Standard Bank matched</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[RES]</span> Reserve requirement met â€” SARB 14.2% CET1 confirmed</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[BTC]</span> BTC treasury position â€” 1,247.83 BTC valued $120.7M</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[XAU]</span> Gold reserves â€” 8,421.4oz valued $27.7M added to vault</div>
     </div>
   </div>
 
@@ -640,7 +649,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #161b22}
 </html>"""
 
 
-# ──── Positions Page ────
+# â”€â”€â”€â”€ Positions Page â”€â”€â”€â”€
 @app.route("/positions")
 def positions_page():
     body = '''
@@ -679,7 +688,7 @@ def positions_page():
     return _tpage("Positions", "/positions", body)
 
 
-# ──── Liquidity Page ────
+# â”€â”€â”€â”€ Liquidity Page â”€â”€â”€â”€
 @app.route("/liquidity")
 def liquidity_page():
     body = '''
@@ -726,7 +735,7 @@ def liquidity_page():
     return _tpage("Liquidity", "/liquidity", body)
 
 
-# ──── Cash Flows Page ────
+# â”€â”€â”€â”€ Cash Flows Page â”€â”€â”€â”€
 @app.route("/flows")
 def flows_page():
     body = '''
@@ -776,7 +785,7 @@ def flows_page():
     return _tpage("Cash Flows", "/flows", body)
 
 
-# ──── FX Management Page ────
+# â”€â”€â”€â”€ FX Management Page â”€â”€â”€â”€
 @app.route("/fx")
 def fx_page():
     body = '''
@@ -825,7 +834,7 @@ def fx_page():
     return _tpage("FX Management", "/fx", body)
 
 
-# ──── Nostro/Vostro Page ────
+# â”€â”€â”€â”€ Nostro/Vostro Page â”€â”€â”€â”€
 @app.route("/nostro")
 def nostro_page():
     body = '''
@@ -863,7 +872,7 @@ def nostro_page():
     return _tpage("Nostro/Vostro", "/nostro", body)
 
 
-# ──── Reserves Page ────
+# â”€â”€â”€â”€ Reserves Page â”€â”€â”€â”€
 @app.route("/reserves")
 def reserves_page():
     body = '''
@@ -889,7 +898,7 @@ def reserves_page():
     return _tpage("Reserves", "/reserves", body)
 
 
-# ──── Risk Dashboard Page ────
+# â”€â”€â”€â”€ Risk Dashboard Page â”€â”€â”€â”€
 @app.route("/risk")
 def risk_page():
     body = '''
@@ -917,7 +926,7 @@ def risk_page():
     return _tpage("Risk Dashboard", "/risk", body)
 
 
-# ──── Limits Page ────
+# â”€â”€â”€â”€ Limits Page â”€â”€â”€â”€
 @app.route("/limits")
 def limits_page():
     body = '''
@@ -938,7 +947,7 @@ def limits_page():
     return _tpage("Limits", "/limits", body)
 
 
-# ──── Hedging Page ────
+# â”€â”€â”€â”€ Hedging Page â”€â”€â”€â”€
 @app.route("/hedging")
 def hedging_page():
     body = '''
@@ -965,7 +974,7 @@ def hedging_page():
     return _tpage("Hedging", "/hedging", body)
 
 
-# ──── Bonds Page ────
+# â”€â”€â”€â”€ Bonds Page â”€â”€â”€â”€
 @app.route("/bonds")
 def bonds_page():
     body = '''
@@ -1013,7 +1022,7 @@ def bonds_page():
     return _tpage("Bonds", "/bonds", body)
 
 
-# ──── Investments Page ────
+# â”€â”€â”€â”€ Investments Page â”€â”€â”€â”€
 @app.route("/investments")
 def investments_page():
     body = '''
@@ -1041,7 +1050,7 @@ def investments_page():
     return _tpage("Investments", "/investments", body)
 
 
-# ──── Forecasting Page ────
+# â”€â”€â”€â”€ Forecasting Page â”€â”€â”€â”€
 @app.route("/forecasting")
 def forecasting_page():
     body = '''
@@ -1076,7 +1085,7 @@ def forecasting_page():
     return _tpage("Forecasting", "/forecasting", body)
 
 
-# ──── Reporting Page ────
+# â”€â”€â”€â”€ Reporting Page â”€â”€â”€â”€
 @app.route("/reporting")
 def reporting_page():
     body = '''
@@ -1100,7 +1109,7 @@ def reporting_page():
     return _tpage("Reporting", "/reporting", body)
 
 
-# ──── Audit Trail Page ────
+# â”€â”€â”€â”€ Audit Trail Page â”€â”€â”€â”€
 @app.route("/audit")
 def audit_page():
     body = '''
@@ -1130,7 +1139,7 @@ def audit_page():
     return _tpage("Audit Trail", "/audit", body)
 
 
-# ──── Assert Checks Page ────
+# â”€â”€â”€â”€ Assert Checks Page â”€â”€â”€â”€
 @app.route("/assertions")
 def assertions_page():
     body = '''
@@ -1154,7 +1163,7 @@ def assertions_page():
     return _tpage("Assert Checks", "/assertions", body)
 
 
-# ──── Compliance Page ────
+# â”€â”€â”€â”€ Compliance Page â”€â”€â”€â”€
 @app.route("/compliance")
 def compliance_page():
     body = '''
@@ -1184,13 +1193,13 @@ def compliance_page():
     return _tpage("Compliance", "/compliance", body)
 
 
-# ──── Cash Management Page ────
+# â”€â”€â”€â”€ Cash Management Page â”€â”€â”€â”€
 @app.route("/cash-management")
 def cash_management_page():
     return _tpage("Cash Management", "/flows", '<div class="page-header">Cash Management</div><p style="color:#8b949e">Redirecting to Cash Flows...</p><script>window.location="/flows";</script>')
 
 
-# ──── API Endpoints ────
+# â”€â”€â”€â”€ API Endpoints â”€â”€â”€â”€
 @app.route("/api/v1/treasury/liquidity", methods=["POST"])
 def api_liquidity():
     data = request.get_json() or {}

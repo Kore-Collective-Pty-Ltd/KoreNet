@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 KoreNet Customer Portal - Enhanced with AI Chat, Payments, and Comprehensive Features
 Displays settlements, payments, proof of reserves, and provides payment creation functionality
@@ -48,6 +48,12 @@ logging.basicConfig(
     level=logging.INFO,
 )
 
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 CORS(
@@ -191,7 +197,7 @@ def fetch_live_settlements():
         response.raise_for_status()
         return response.json()
     except RequestException as e:
-        print(f"⚠ Failed to fetch settlements from API: {e}")
+        print(f"âš  Failed to fetch settlements from API: {e}")
         return FALLBACK_SETTLEMENTS
 
 
@@ -204,7 +210,7 @@ def fetch_proof_of_reserves():
         data = response.json()
         return data
     except RequestException as e:
-        print(f"⚠ Failed to fetch proof of reserves: {e}")
+        print(f"âš  Failed to fetch proof of reserves: {e}")
         return {
             "total_vaults": 114,
             "grand_total_usd_equivalent": 99001669894893744,
@@ -580,7 +586,7 @@ HOME_TEMPLATE = """
     </style>
 </head>
 <body>
-    <button class="chat-toggle" onclick="toggleChat()">💬 AI Chat</button>
+    <button class="chat-toggle" onclick="toggleChat()">ðŸ’¬ AI Chat</button>
 
     <div class="container">
         <div class="header">
@@ -632,14 +638,14 @@ HOME_TEMPLATE = """
     <!-- Chat Sidebar -->
     <div class="chat-sidebar" id="chatSidebar">
         <div class="chat-header">
-            <h3>🤖 AI Assistants</h3>
-            <button class="chat-close" onclick="toggleChat()">×</button>
+            <h3>ðŸ¤– AI Assistants</h3>
+            <button class="chat-close" onclick="toggleChat()">Ã—</button>
         </div>
 
         <div class="personas-section">
             <h3>Select AI Persona</h3>
             <div class="persona-item active" data-persona="settlement-expert">
-                <div class="persona-avatar" style="background: #28a745;">💰</div>
+                <div class="persona-avatar" style="background: #28a745;">ðŸ’°</div>
                 <div class="persona-info">
                     <div class="persona-name">Settlement Expert</div>
                     <div class="persona-role">Payment Processing & Escrow</div>
@@ -647,7 +653,7 @@ HOME_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="compliance-officer">
-                <div class="persona-avatar" style="background: #dc3545;">📋</div>
+                <div class="persona-avatar" style="background: #dc3545;">ðŸ“‹</div>
                 <div class="persona-info">
                     <div class="persona-name">Compliance Officer</div>
                     <div class="persona-role">AML/KYC & Regulatory</div>
@@ -655,7 +661,7 @@ HOME_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="blockchain-analyst">
-                <div class="persona-avatar" style="background: #007bff;">⛓️</div>
+                <div class="persona-avatar" style="background: #007bff;">â›“ï¸</div>
                 <div class="persona-info">
                     <div class="persona-name">Blockchain Analyst</div>
                     <div class="persona-role">DLT & Smart Contracts</div>
@@ -663,7 +669,7 @@ HOME_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="risk-manager">
-                <div class="persona-avatar" style="background: #ffc107;">⚠️</div>
+                <div class="persona-avatar" style="background: #ffc107;">âš ï¸</div>
                 <div class="persona-info">
                     <div class="persona-name">Risk Manager</div>
                     <div class="persona-role">Risk Assessment & Mitigation</div>
@@ -671,7 +677,7 @@ HOME_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="operations-lead">
-                <div class="persona-avatar" style="background: #17a2b8;">⚙️</div>
+                <div class="persona-avatar" style="background: #17a2b8;">âš™ï¸</div>
                 <div class="persona-info">
                     <div class="persona-name">Operations Lead</div>
                     <div class="persona-role">System Operations & Support</div>
@@ -679,7 +685,7 @@ HOME_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="fraud-detective">
-                <div class="persona-avatar" style="background: #e83e8c;">🕵️</div>
+                <div class="persona-avatar" style="background: #e83e8c;">ðŸ•µï¸</div>
                 <div class="persona-info">
                     <div class="persona-name">Fraud Detective</div>
                     <div class="persona-role">Fraud Detection & Investigation</div>
@@ -811,21 +817,21 @@ HOME_TEMPLATE = """
                     addMessage(data.message, 'ai', personaName);
 
                     if (data.predictions && data.predictions.length > 0) {
-                        addMessage('📊 Predictions: ' + data.predictions.map(p => `${p.metric}: ${p.value}`).join(', '), 'ai', personaName);
+                        addMessage('ðŸ“Š Predictions: ' + data.predictions.map(p => `${p.metric}: ${p.value}`).join(', '), 'ai', personaName);
                     }
 
                     if (data.recommendations && data.recommendations.length > 0) {
-                        addMessage('💡 Recommendations: ' + data.recommendations.join(', '), 'ai', personaName);
+                        addMessage('ðŸ’¡ Recommendations: ' + data.recommendations.join(', '), 'ai', personaName);
                     }
 
                     if (data.risk_score !== undefined) {
                         const riskLevel = data.risk_score < 0.3 ? 'LOW' : data.risk_score < 0.7 ? 'MEDIUM' : 'HIGH';
-                        const riskEmoji = data.risk_score < 0.3 ? '✅' : data.risk_score < 0.7 ? '⚠️' : '🚨';
+                        const riskEmoji = data.risk_score < 0.3 ? 'âœ…' : data.risk_score < 0.7 ? 'âš ï¸' : 'ðŸš¨';
                         addMessage(`${riskEmoji} Risk Score: ${(data.risk_score * 100).toFixed(1)}% (${riskLevel})`, 'ai', personaName);
                     }
 
                     if (data.confidence !== undefined) {
-                        addMessage(`🎯 Confidence: ${(data.confidence * 100).toFixed(1)}%`, 'ai', personaName);
+                        addMessage(`ðŸŽ¯ Confidence: ${(data.confidence * 100).toFixed(1)}%`, 'ai', personaName);
                     }
                 } else {
                     addMessage('Sorry, I encountered an error: ' + (data.error || 'Unknown error'), 'ai', 'System');
@@ -891,7 +897,7 @@ PAYMENTS_TEMPLATE = """
 <body>
     <div class="container">
         <div class="header">
-            <h1>💳 KoreNet Payments</h1>
+            <h1>ðŸ’³ KoreNet Payments</h1>
             <p>Create and manage payments across all asset types</p>
         </div>
 
@@ -902,10 +908,10 @@ PAYMENTS_TEMPLATE = """
         </div>
 
         <div class="tabs">
-            <button class="tab active" onclick="switchTab('bank')">🏦 Bank Transfer</button>
-            <button class="tab" onclick="switchTab('bonds')">📜 Bonds</button>
-            <button class="tab" onclick="switchTab('cards')">💳 Cards</button>
-            <button class="tab" onclick="switchTab('crypto')">₿ Crypto</button>
+            <button class="tab active" onclick="switchTab('bank')">ðŸ¦ Bank Transfer</button>
+            <button class="tab" onclick="switchTab('bonds')">ðŸ“œ Bonds</button>
+            <button class="tab" onclick="switchTab('cards')">ðŸ’³ Cards</button>
+            <button class="tab" onclick="switchTab('crypto')">â‚¿ Crypto</button>
         </div>
 
         <!-- Bank Transfer Tab -->
