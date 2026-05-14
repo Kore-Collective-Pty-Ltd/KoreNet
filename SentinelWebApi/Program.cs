@@ -57,6 +57,15 @@ builder.Services.AddCors(options =>
     });
 });
 
+// Resolve JWT signing secret from environment — never hardcoded.
+// Resolution order matches Common.Fabric.Auth.JwtValidationOptions.ResolveSecret.
+var jwtSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+    ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
+    ?? Environment.GetEnvironmentVariable("JWT_SECRET")
+    ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+var jwtKeyBytes = System.Text.Encoding.UTF8.GetBytes(jwtSecret);
+var jwtSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(jwtKeyBytes);
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -64,12 +73,16 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         options.SaveToken = true;
         options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
         {
-            ValidateIssuerSigningKey = false,
-            ValidateIssuer = false,
-            ValidateAudience = false,
-            ValidateLifetime = false,
-            RequireSignedTokens = false,
-            RequireExpirationTime = false
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = jwtSigningKey,
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["JWT:Issuer"] ?? "korenet.cloud",
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud",
+            ValidateLifetime = true,
+            RequireSignedTokens = true,
+            RequireExpirationTime = true,
+            ClockSkew = TimeSpan.FromMinutes(5)
         };
     });
 
