@@ -8,6 +8,7 @@ COPY ["src/KoreNet/KoreNet.csproj", "src/KoreNet/"]
 COPY ["src/Kore.Shared/Kore.Shared.csproj", "src/Kore.Shared/"]
 COPY ["src/Kore.ISO20022/Kore.ISO20022.csproj", "src/Kore.ISO20022/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["src/KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj", "src/KoreNet.Persistence.Postgres/"]
 COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Host/KoreNet.PreGenesisReadiness.Host.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Host/"]
 COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Application/KoreNet.PreGenesisReadiness.Application.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Application/"]
@@ -32,6 +33,7 @@ COPY src/KoreNet/ src/KoreNet/
 COPY src/Kore.Shared/ src/Kore.Shared/
 COPY src/Kore.ISO20022/ src/Kore.ISO20022/
 COPY Common.Fabric/ Common.Fabric/
+COPY Fabric.Data/ Fabric.Data/
 COPY src/KoreNet.Persistence.Postgres/ src/KoreNet.Persistence.Postgres/
 COPY src/KoreNet.Config/ src/KoreNet.Config/
 COPY src/KoreNet.Shared.Contracts/ src/KoreNet.Shared.Contracts/

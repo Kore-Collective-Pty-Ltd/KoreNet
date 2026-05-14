@@ -4187,7 +4187,15 @@ def update_payroll_bank(employee_id: str):
 def run_payroll():
     """
     Execute a payroll run for all ACTIVE employees that have bank details set.
-    Creates a crm_payments record per employee and a crm_payroll_runs summary row.
+
+    Flow (sovereign mandate):
+      1. Generate run_ref + correlation_id for the entire batch.
+      2. For each eligible employee:
+         a. Send MT199 salary pre-notification to the receiving bank
+            (sovereign funds fully compensated — no payment stubs).
+         b. Log MT199 to crm_payroll_mt199_log regardless of SWIFT API status.
+         c. Only after MT199 is logged, create the crm_payments record.
+      3. Insert crm_payroll_runs summary row.
 
     Body (all optional):
       period_label  – e.g. '2026-05'  (defaults to current YYYY-MM)
@@ -4195,7 +4203,7 @@ def run_payroll():
       payment_type  – 'EFT'|'SWIFT'   (default 'EFT')
       currency      – override currency (default uses employee currency)
       run_by        – operator name
-      dry_run       – true/false       (default false; skips DB writes)
+      dry_run       – true/false       (default false; skips DB writes + MT199 dispatch)
     """
     body = request.get_json(force=True, silent=True) or {}
     from datetime import date as _date
@@ -4207,6 +4215,10 @@ def run_payroll():
     run_by = body.get("run_by", "system")
     dry_run = bool(body.get("dry_run", False))
     override_ccy = body.get("currency")
+
+    # One correlation_id and run_ref span the entire payroll batch
+    correlation_id = str(uuid.uuid4())
+    run_ref = f"PR-{period_label}-{uuid.uuid4().hex[:6].upper()}"
 
     async def _q():
         async with _pool.acquire() as conn:
@@ -4257,10 +4269,43 @@ def run_payroll():
 
                 currency = override_ccy or emp.get("currency") or "USD"
                 payment_ref = f"PAY-PR-{period_label}-{emp['employee_id']}"
+                receiver_bic = emp.get("swift_bic") or ""
                 narrative = (
-                    f"Salary {period_label} — {emp['full_name']} ({emp['position']})"
+                    f"Salary {period_label} — {emp['full_name']} ({emp['position']}) "
+                    f"| SOVEREIGN FUNDS FULLY COMPENSATED | NO STUBS"
                 )
 
+                # ── Step 1: MT199 pre-notification (before payment record) ───────
+                mt199_ref = None
+                if not dry_run:
+                    mt199_ref, raw_mt199, api_status, api_response = _send_payroll_mt199(
+                        run_ref=run_ref,
+                        employee_id=emp["employee_id"],
+                        employee_name=emp["full_name"],
+                        position=emp.get("position") or "",
+                        amount=amount,
+                        currency=currency,
+                        value_date=value_date,
+                        period_label=period_label,
+                        receiver_bic=receiver_bic,
+                        correlation_id=correlation_id,
+                    )
+                    await _log_mt199_to_db(
+                        conn,
+                        run_ref=run_ref,
+                        employee_id=emp["employee_id"],
+                        mt199_ref=mt199_ref,
+                        sender_bic=_KORENET_SENDER_BIC,
+                        receiver_bic=receiver_bic,
+                        amount=amount,
+                        currency=currency,
+                        value_date=value_date,
+                        raw_mt199=raw_mt199,
+                        api_status=api_status,
+                        api_response=api_response,
+                    )
+
+                # ── Step 2: Create payment record (after MT199 logged) ───────────
                 if not dry_run:
                     await conn.execute(
                         """INSERT INTO crm_payments
@@ -4284,11 +4329,13 @@ def run_payroll():
                         "amount": amount,
                         "currency": currency,
                         "payment_ref": payment_ref,
+                        "mt199_ref": mt199_ref,
+                        "sovereign_compensated": True,
+                        "stubs_emitted": False,
                     }
                 )
 
             total_paid = sum(p["amount"] for p in paid)
-            run_ref = f"PR-{period_label}-{uuid.uuid4().hex[:6].upper()}"
 
             if not dry_run:
                 await conn.execute(
@@ -4304,22 +4351,34 @@ def run_payroll():
                     total_paid,
                     len(skipped),
                     run_by,
-                    f"dry_run={dry_run}",
+                    f"dry_run={dry_run} sovereign_compensated=True stubs_emitted=False",
                 )
+
+        log.info(
+            '{"event":"payroll_run_complete","run_ref":"%s","correlation_id":"%s",'
+            '"total_paid":%d,"total_skipped":%d,"total_amount_usd":%.2f,'
+            '"sovereign_compensated":true,"stubs_emitted":false,'
+            '"dry_run":%s,"severity":"INFO","source":"crm.payroll.run"}',
+            run_ref, correlation_id, len(paid), len(skipped), total_paid,
+            str(dry_run).lower(),
+        )
 
         return {
             "run_ref": run_ref,
+            "correlation_id": correlation_id,
             "period_label": period_label,
             "value_date": value_date,
             "dry_run": dry_run,
             "total_paid": len(paid),
             "total_skipped": len(skipped),
             "total_amount_usd": total_paid,
+            "sovereign_compensated": True,
+            "stubs_emitted": False,
             "paid": paid,
             "skipped": skipped,
         }
 
-    return jsonify(run_async(_q(), timeout=30.0))
+    return jsonify(run_async(_q(), timeout=60.0))
 
 
 @app.route("/api/payroll/runs", methods=["GET"])
@@ -5641,14 +5700,20 @@ def _build_employee_profile_data(employee_id: str):
     return run_async(_q())
 
 
-def _build_welcome_email_html(profile: dict) -> str:  # noqa: C901
-    """Build rich HTML welcome email with full employee details."""
+def _build_welcome_email_html(profile: dict) -> str:
+    """
+    Build the KoreNet employee onboarding welcome email.
+
+    Security policy: salary, banking details, benefits values, card loads,
+    wallets, and vault data are NEVER included in this email.
+    """
     emp = profile.get("employee", {})
-    benefits = profile.get("benefits", [])
-    card_loads = profile.get("card_loads", [])
-    wallets = profile.get("wallets", [])
-    vaults = profile.get("vaults", [])
-    total_benefits = float(profile.get("total_monthly_benefits_usd") or 0)
+    # Intentionally unused — sensitive financial data not emitted in welcome email
+    _ = profile.get("benefits", [])
+    _ = profile.get("card_loads", [])
+    _ = profile.get("wallets", [])
+    _ = profile.get("vaults", [])
+    _ = float(profile.get("total_monthly_benefits_usd") or 0)
 
     def fmt_usd(v: Any) -> str:
         try:
@@ -5723,154 +5788,141 @@ def _build_welcome_email_html(profile: dict) -> str:  # noqa: C901
         )
 
     emp_name = emp.get("full_name", "")
-    emp_id = emp.get("employee_id", "")
+    first_name = emp_name.split()[0] if emp_name else ""
+    last_name = " ".join(emp_name.split()[1:]) if emp_name and " " in emp_name else ""
     emp_email = emp.get("email", "")
     emp_position = emp.get("position", "")
     emp_dept = emp.get("department", "") or "KoreNet"
-    emp_salary = fmt_usd(emp.get("salary_usd") or 0)
     emp_start = str(emp.get("start_date") or "Immediate")
-    emp_username = emp.get("username", "")
-    emp_currency = emp.get("currency", "USD")
+    emp_username = emp.get("username", "") or emp_email
 
-    bank_html = ""
-    if emp.get("account_number") or emp.get("iban"):
-        bank_html = (
-            "<tr><td style='padding:0 40px 32px'>"
-            "<div style='background:#111827;border-radius:12px;padding:20px 24px;border:1px solid #1e2d45'>"
-            "<div style='font-size:13px;font-weight:700;color:#3b82f6;margin-bottom:14px'>&#127968; SALARY BANKING DETAILS</div>"
-            "<table width='100%' cellpadding='0' cellspacing='0'>"
-            f"<tr><td style='padding:6px 0;color:#64748b;font-size:12px;width:40%'>Bank</td><td>{emp.get('bank_name','')}</td></tr>"
-            f"<tr><td style='padding:6px 0;color:#64748b;font-size:12px'>Account Number</td><td style='font-family:monospace'>{emp.get('account_number','')}</td></tr>"
-            f"<tr><td style='padding:6px 0;color:#64748b;font-size:12px'>Branch Code</td><td>{emp.get('branch_code','')}</td></tr>"
-            f"<tr><td style='padding:6px 0;color:#64748b;font-size:12px'>SWIFT / BIC</td><td style='font-family:monospace'>{emp.get('swift_bic','')}</td></tr>"
-            f"<tr><td style='padding:6px 0;color:#64748b;font-size:12px'>IBAN</td><td style='font-family:monospace'>{emp.get('iban','')}</td></tr>"
-            f"<tr><td style='padding:6px 0;color:#64748b;font-size:12px'>Currency</td><td>{emp_currency}</td></tr>"
-            "</table></div></td></tr>"
+    # Colour palette
+    BG       = "#0b0f1a"
+    CARD_BG  = "#111827"
+    BORDER   = "#1e2d45"
+    GOLD     = "#f59e0b"
+    BLUE     = "#3b82f6"
+    MUTED    = "#64748b"
+    SUBTLE   = "#94a3b8"
+    WHITE    = "#e2e8f0"
+
+    def _row(label: str, value: str, mono: bool = False) -> str:
+        vs = "font-family:monospace;" if mono else ""
+        return (
+            f"<tr>"
+            f"<td style='padding:7px 0;color:{MUTED};font-size:12px;width:40%;vertical-align:top'>{label}</td>"
+            f"<td style='{vs}font-size:13px'>{value}</td>"
+            f"</tr>"
         )
 
-    wallets_html = ""
-    if wallets:
-        wallets_html = (
-            "<tr><td style='padding:0 40px 32px'>"
-            "<h2 style='color:#f59e0b;font-size:13px;letter-spacing:1px;margin:0 0 12px;text-transform:uppercase'>Crypto Wallets</h2>"
-            "<table width='100%' cellpadding='0' cellspacing='0' style='border:1px solid #1e2d45;border-radius:8px;overflow:hidden'>"
-            "<tr style='background:#111827'>"
-            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Type</th>"
-            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Network</th>"
-            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Address</th>"
-            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Currency</th>"
-            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Balance</th>"
-            f"</tr>{w_html}</table></td></tr>"
+    def _checklist_item(n: int, text: str) -> str:
+        return (
+            f"<tr><td style='padding:6px 0;vertical-align:top;width:28px'>"
+            f"<span style='display:inline-block;width:22px;height:22px;border-radius:50%;"
+            f"background:{BLUE};color:#fff;font-size:11px;font-weight:700;"
+            f"text-align:center;line-height:22px'>{n}</span></td>"
+            f"<td style='padding:6px 0;font-size:13px;color:{WHITE}'>{text}</td></tr>"
         )
 
-    vaults_html = ""
-    if vaults:
-        vaults_html = (
-            "<tr><td style='padding:0 40px 32px'>"
-            "<h2 style='color:#f59e0b;font-size:13px;letter-spacing:1px;margin:0 0 12px;text-transform:uppercase'>Vaults</h2>"
-            "<table width='100%' cellpadding='0' cellspacing='0' style='border:1px solid #1e2d45;border-radius:8px;overflow:hidden'>"
-            "<tr style='background:#111827'>"
-            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Vault ID</th>"
-            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Name</th>"
-            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Type</th>"
-            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Currency</th>"
-            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Balance</th>"
-            f"</tr>{vt_html}</table></td></tr>"
-        )
+    return f"""<!DOCTYPE html>
+<html><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width,initial-scale=1'/></head>
+<body style='background:{BG};color:{WHITE};font-family:"Segoe UI",Arial,sans-serif;margin:0;padding:0'>
+<table width='100%' cellpadding='0' cellspacing='0' style='background:{BG};padding:32px 0'>
+<tr><td align='center'>
+<table width='620' cellpadding='0' cellspacing='0' style='background:#151d2e;border-radius:16px;overflow:hidden;border:1px solid {BORDER};max-width:620px'>
 
-    benefits_section = ""
-    if benefits:
-        benefits_section = (
-            "<tr><td style='padding:0 40px 32px'>"
-            "<h2 style='color:#f59e0b;font-size:13px;letter-spacing:1px;margin:0 0 12px;text-transform:uppercase'>Your Benefits &amp; Perks</h2>"
-            f"<div style='font-size:12px;color:#64748b;margin-bottom:10px'>Total monthly benefit value: <strong style='color:#10b981'>{fmt_usd(total_benefits)} / month</strong></div>"
-            "<table width='100%' cellpadding='0' cellspacing='0' style='border:1px solid #1e2d45;border-radius:8px;overflow:hidden'>"
-            "<tr style='background:#111827'>"
-            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Benefit</th>"
-            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Category</th>"
-            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Value</th>"
-            "<th style='padding:8px;text-align:left;font-size:11px;color:#64748b'>Details</th>"
-            f"</tr>{ben_html}</table>"
-            "<div style='margin-top:14px;padding:14px;background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.2);border-radius:8px'>"
-            "<strong style='color:#10b981;font-size:12px'>How to Activate Your Benefits</strong>"
-            "<ul style='margin:8px 0 0;padding-left:18px;font-size:11px;color:#94a3b8;line-height:2'>"
-            "<li><strong>Health Insurance</strong> &#x2014; Policy active from day one. Card mailed within 7 business days. Contact medical@korenet.cloud.</li>"
-            "<li><strong>KoreOne Black Card</strong> &#x2014; Pre-loaded with $5,000,000 USD. Collect from reception. Set PIN on first ATM use.</li>"
-            "<li><strong>KORE Token Grant</strong> &#x2014; Credited annually to your vault. Access via lick.korenet.cloud.</li>"
-            "<li><strong>Wellness / Learning</strong> &#x2014; Submit receipts to hr@korenet.cloud within 30 days for reimbursement.</li>"
-            "<li><strong>Pension / Retirement</strong> &#x2014; Automatic 10% salary match enrolled from start date. Quarterly statements via email.</li>"
-            "</ul></div></td></tr>"
-        )
+<!-- HEADER -->
+<tr><td style='background:linear-gradient(135deg,#1a1a2e,#0f3460);padding:36px 40px;text-align:center'>
+  <div style='font-size:10px;color:{MUTED};letter-spacing:3px;text-transform:uppercase;margin-bottom:4px'>KORE COLLECTIVE (Pty) Ltd</div>
+  <div style='font-size:22px;font-weight:800;color:{GOLD};letter-spacing:4px'>KORENET</div>
+  <div style='font-size:9px;color:{MUTED};letter-spacing:2px;margin-top:2px'>SOVEREIGN SETTLEMENT PLATFORM</div>
+  <div style='font-size:9px;color:{MUTED};letter-spacing:2px;margin-top:1px'>KORENATION — SOVEREIGN OPERATING CANON</div>
+  <div style='margin-top:28px;font-size:21px;font-weight:700;color:{WHITE}'>Welcome to KoreNet, {first_name} {last_name}</div>
+</td></tr>
 
-    cards_table = ""
-    if card_loads:
-        cards_table = (
-            "<table width='100%' cellpadding='0' cellspacing='0' style='margin-top:14px;border-top:1px solid rgba(201,169,110,.2)'>"
-            "<tr style='background:rgba(0,0,0,.4)'>"
-            "<th style='padding:8px;text-align:left;font-size:10px;color:#64748b'>Card Number</th>"
-            "<th style='padding:8px;text-align:left;font-size:10px;color:#64748b'>Scheme</th>"
-            "<th style='padding:8px;text-align:left;font-size:10px;color:#64748b'>Amount</th>"
-            "<th style='padding:8px;text-align:left;font-size:10px;color:#64748b'>Reference</th>"
-            f"</tr>{cl_html}</table>"
-        )
+<!-- ROLE SUMMARY -->
+<tr><td style='padding:28px 40px 0'>
+  <table width='100%' cellpadding='0' cellspacing='0'>
+    {_row('Role', emp_position)}
+    {_row('Department', emp_dept)}
+    {_row('Start Date', emp_start)}
+  </table>
+</td></tr>
 
-    cards_section = (
-        "<tr><td style='padding:0 40px 32px'>"
-        "<div style='background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);border-radius:12px;padding:22px 24px;border:1px solid rgba(201,169,110,.3);box-shadow:0 4px 20px rgba(0,0,0,.5)'>"
-        "<div style='font-size:14px;font-weight:700;color:#c9a96e;letter-spacing:2px;margin-bottom:6px'>&#9646; BLACK SERIES GLOBAL KOREONE</div>"
-        "<div style='font-size:11px;color:#8899aa;line-height:1.9'>"
-        "Your KoreOne Black card is pre-loaded with <strong style='color:#c9a96e'>$5,000,000 USD</strong> sovereign credit.<br>"
-        "&#x2022; Zero foreign exchange fees globally &nbsp;&#x2022; Unlimited SWIFT &amp; SEPA transfers<br>"
-        "&#x2022; 1,400+ airport lounges worldwide &nbsp;&#x2022; Dedicated personal relationship manager<br>"
-        "&#x2022; 24/7 concierge services &nbsp;&#x2022; Quantum-secured transactions"
-        f"</div>{cards_table}</div></td></tr>"
-    )
+<!-- YOUR ACCESS -->
+<tr><td style='padding:24px 40px 0'>
+  <div style='background:{CARD_BG};border-radius:10px;padding:20px 22px;border:1px solid {BORDER}'>
+    <div style='font-size:11px;font-weight:700;color:{BLUE};letter-spacing:2px;text-transform:uppercase;margin-bottom:14px'>&#128274; Your Access (Secure)</div>
+    <table width='100%' cellpadding='0' cellspacing='0'>
+      {_row('KoreNet Email', f'<span style="font-family:monospace;color:{BLUE}">{emp_email}</span>')}
+      {_row('Username / UPN', f'<span style="font-family:monospace">{emp_username}</span>')}
+    </table>
+    <div style='margin-top:14px;border-top:1px solid {BORDER};padding-top:14px'>
+      <div style='font-size:11px;color:{MUTED};margin-bottom:8px'>Sign-in portals:</div>
+      <div style='font-size:13px;line-height:2.2'>
+        &#x2022;&nbsp; <strong>Microsoft 365 / Teams:</strong>
+          <a href='https://office.com' style='color:{BLUE}'>https://office.com</a>
+          <span style='color:{MUTED};font-size:11px'>&nbsp;(sign in with your KoreNet email)</span><br/>
+        &#x2022;&nbsp; <strong>CRM Portal:</strong>
+          <a href='https://crm.korenet.cloud' style='color:{BLUE}'>https://crm.korenet.cloud</a><br/>
+        &#x2022;&nbsp; <strong>Core Platform:</strong>
+          <a href='https://korenet.cloud' style='color:{BLUE}'>https://korenet.cloud</a>
+      </div>
+    </div>
+  </div>
+</td></tr>
 
-    return (
-        "<!DOCTYPE html><html><head><meta charset='utf-8'/></head>"
-        "<body style='background:#0b0f1a;color:#e2e8f0;font-family:\"Segoe UI\",Arial,sans-serif;padding:0;margin:0'>"
-        "<table width='100%' cellpadding='0' cellspacing='0' style='background:#0b0f1a;padding:32px 0'><tr><td align='center'>"
-        "<table width='640' cellpadding='0' cellspacing='0' style='background:#151d2e;border-radius:16px;overflow:hidden;border:1px solid #1e2d45;max-width:640px'>"
-        "<tr><td style='background:linear-gradient(135deg,#1a1a2e,#0f3460);padding:36px 40px;text-align:center'>"
-        "<div style='font-size:26px;font-weight:800;color:#f59e0b;letter-spacing:3px'>KORENET</div>"
-        "<div style='font-size:11px;color:#8899aa;margin-top:3px;letter-spacing:2px'>SOVEREIGN SETTLEMENT PLATFORM</div>"
-        f"<div style='margin-top:24px;font-size:20px;font-weight:700;color:#e2e8f0'>Welcome to KoreNet, {emp_name}</div>"
-        f"<div style='font-size:13px;color:#c9a96e;margin-top:6px'>{emp_position}</div>"
-        "</td></tr>"
-        "<tr><td style='padding:32px 40px'>"
-        "<h2 style='color:#f59e0b;font-size:13px;letter-spacing:1px;margin:0 0 16px;text-transform:uppercase'>Your Employment Details</h2>"
-        "<table width='100%' cellpadding='0' cellspacing='0'>"
-        f"<tr><td style='padding:7px 0;color:#64748b;font-size:12px;width:40%'>Employee ID</td><td style='font-family:monospace;font-weight:600'>{emp_id}</td></tr>"
-        f"<tr><td style='padding:7px 0;color:#64748b;font-size:12px'>Position</td><td>{emp_position}</td></tr>"
-        f"<tr><td style='padding:7px 0;color:#64748b;font-size:12px'>Department</td><td>{emp_dept}</td></tr>"
-        f"<tr><td style='padding:7px 0;color:#64748b;font-size:12px'>Monthly Salary</td><td style='font-weight:700;color:#10b981'>{emp_salary} {emp_currency}</td></tr>"
-        f"<tr><td style='padding:7px 0;color:#64748b;font-size:12px'>Start Date</td><td>{emp_start}</td></tr>"
-        "</table></td></tr>"
-        "<tr><td style='padding:0 40px 32px'>"
-        "<div style='background:#111827;border-radius:12px;padding:20px 24px;border:1px solid #1e2d45'>"
-        "<div style='font-size:13px;font-weight:700;color:#3b82f6;margin-bottom:14px'>&#128274; YOUR LOGIN CREDENTIALS</div>"
-        "<table width='100%' cellpadding='0' cellspacing='0'>"
-        f"<tr><td style='padding:7px 0;color:#64748b;font-size:12px;width:40%'>KoreNet Email</td><td style='font-family:monospace;font-weight:600;color:#3b82f6'>{emp_email}</td></tr>"
-        f"<tr><td style='padding:7px 0;color:#64748b;font-size:12px'>Username</td><td style='font-family:monospace'>{emp_username}</td></tr>"
-        "<tr><td style='padding:7px 0;color:#64748b;font-size:12px'>CRM Portal</td><td><a href='https://crm.korenet.cloud' style='color:#3b82f6'>crm.korenet.cloud</a></td></tr>"
-        "<tr><td style='padding:7px 0;color:#64748b;font-size:12px'>M365 / Teams</td><td><a href='https://office.com' style='color:#3b82f6'>office.com</a> &#x2014; sign in with your korenet.cloud email</td></tr>"
-        "</table>"
-        "<div style='margin-top:12px;padding:10px 12px;background:rgba(245,158,11,.1);border-radius:8px;font-size:11px;color:#f59e0b'>"
-        "&#9888; Please change your password on first login. Contact IT at it@korenet.cloud if you need assistance."
-        "</div></div></td></tr>"
-        f"{benefits_section}"
-        f"{cards_section}"
-        f"{wallets_html}"
-        f"{vaults_html}"
-        f"{bank_html}"
-        "<tr><td style='background:#111827;padding:24px 40px;text-align:center;border-top:1px solid #1e2d45'>"
-        "<div style='font-size:11px;color:#475569;line-height:2'>"
-        "KoreNet Sovereign Settlement Platform &#x7C; Layer 3 Connectivity &amp; Layer 4 S.A.T.O.S.H.I Settlement<br>"
-        "<a href='https://korenet.cloud' style='color:#f59e0b'>korenet.cloud</a> &nbsp;&middot;&nbsp;"
-        "<a href='https://crm.korenet.cloud' style='color:#3b82f6'>crm.korenet.cloud</a><br>"
-        "Support: <a href='mailto:it@korenet.cloud' style='color:#64748b'>it@korenet.cloud</a> &nbsp;&middot;&nbsp; HR: <a href='mailto:hr@korenet.cloud' style='color:#64748b'>hr@korenet.cloud</a>"
-        "</div></td></tr></table></td></tr></table></body></html>"
-    )
+<!-- SECURITY REQUIREMENTS -->
+<tr><td style='padding:20px 40px 0'>
+  <div style='background:rgba(245,158,11,.07);border-radius:10px;padding:18px 22px;border:1px solid rgba(245,158,11,.25)'>
+    <div style='font-size:11px;font-weight:700;color:{GOLD};letter-spacing:2px;text-transform:uppercase;margin-bottom:12px'>&#9888; Security Requirements (Fail-Closed)</div>
+    <ul style='margin:0;padding-left:18px;font-size:13px;color:{WHITE};line-height:2.2'>
+      <li>You will be required to set or reset your password during first sign-in.</li>
+      <li>Do not share credentials over email or chat.</li>
+      <li>If you need access help, contact IT: <a href='mailto:it@korenet.cloud' style='color:{BLUE}'>it@korenet.cloud</a></li>
+    </ul>
+  </div>
+</td></tr>
+
+<!-- DAY-ONE CHECKLIST -->
+<tr><td style='padding:20px 40px 0'>
+  <div style='font-size:11px;font-weight:700;color:{GOLD};letter-spacing:2px;text-transform:uppercase;margin-bottom:14px'>Getting Started (Day-One Checklist)</div>
+  <table width='100%' cellpadding='0' cellspacing='0'>
+    {_checklist_item(1, 'Sign in to Microsoft 365 and Teams using your KoreNet email.')}
+    {_checklist_item(2, 'Open the CRM portal and confirm you can access your assigned workspace.')}
+    {_checklist_item(3, 'Confirm MFA is enabled and your recovery options are set.')}
+    {_checklist_item(4, 'Review the onboarding pack shared by HR (policies, required acknowledgements).')}
+  </table>
+</td></tr>
+
+<!-- SUPPORT -->
+<tr><td style='padding:20px 40px 0'>
+  <div style='background:{CARD_BG};border-radius:10px;padding:16px 22px;border:1px solid {BORDER}'>
+    <div style='font-size:11px;font-weight:700;color:{SUBTLE};letter-spacing:2px;text-transform:uppercase;margin-bottom:10px'>Support</div>
+    <div style='font-size:13px;line-height:2.2'>
+      &#x2022;&nbsp; <strong>IT:</strong> <a href='mailto:it@korenet.cloud' style='color:{BLUE}'>it@korenet.cloud</a><br/>
+      &#x2022;&nbsp; <strong>HR:</strong> <a href='mailto:hr@korenet.cloud' style='color:{BLUE}'>hr@korenet.cloud</a>
+    </div>
+  </div>
+</td></tr>
+
+<!-- FOOTER -->
+<tr><td style='padding:28px 40px;text-align:center;border-top:1px solid {BORDER};margin-top:24px'>
+  <div style='font-size:11px;color:{MUTED};line-height:1.9'>
+    &mdash; Kore Collective (Pty) Ltd | KoreNation<br/>
+    <a href='https://korenet.cloud' style='color:{GOLD}'>korenet.cloud</a>
+    &nbsp;&middot;&nbsp;
+    <a href='https://crm.korenet.cloud' style='color:{BLUE}'>crm.korenet.cloud</a>
+  </div>
+  <div style='margin-top:12px;padding:10px 16px;background:rgba(100,116,139,.08);border-radius:8px;font-size:10px;color:{MUTED};font-style:italic'>
+    This message contains onboarding information only.
+    Credentials and sensitive payroll details are never distributed by email.
+  </div>
+</td></tr>
+
+</table>
+</td></tr></table>
+</body></html>"""
 
 
 def _send_welcome_background(employee_id: str) -> None:
@@ -5896,7 +5948,7 @@ def _send_welcome_background(employee_id: str) -> None:
                 return
             mail_payload = {
                 "message": {
-                    "subject": f"Welcome to KoreNet \u2014 {emp_dict.get('full_name', '')}",
+                    "subject": "Welcome to KoreNet \u2014 Your Onboarding Starts Now",
                     "body": {"contentType": "HTML", "content": html_body},
                     "toRecipients": [{"emailAddress": {"address": emp_email}}],
                     "ccRecipients": [
@@ -9832,6 +9884,31 @@ CREATE INDEX IF NOT EXISTS crm_enterprise_sovereign_ncd_status_idx
     ON crm_enterprise_sovereign_ncd (status, instrument_type);
 CREATE INDEX IF NOT EXISTS crm_enterprise_sovereign_ncd_isin_idx
     ON crm_enterprise_sovereign_ncd (isin) WHERE isin IS NOT NULL;
+
+-- Payroll MT199 pre-notification log
+-- Records every MT199 sent to a receiving bank before a salary payment is executed.
+CREATE TABLE IF NOT EXISTS crm_payroll_mt199_log (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    run_ref         TEXT NOT NULL,
+    employee_id     TEXT NOT NULL,
+    mt199_ref       TEXT UNIQUE NOT NULL,
+    sender_bic      TEXT NOT NULL,
+    receiver_bic    TEXT,
+    amount          NUMERIC(14,2) NOT NULL,
+    currency        TEXT NOT NULL DEFAULT 'USD',
+    value_date      DATE NOT NULL,
+    narrative       TEXT,
+    raw_mt199       TEXT,
+    api_status      TEXT,           -- 'SENT' | 'LOGGED_ONLY' | 'FAILED'
+    api_response    TEXT,
+    sovereign_compensated BOOLEAN NOT NULL DEFAULT TRUE,
+    stubs_emitted   BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at      TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS crm_payroll_mt199_log_run_ref_idx
+    ON crm_payroll_mt199_log (run_ref);
+CREATE INDEX IF NOT EXISTS crm_payroll_mt199_log_employee_idx
+    ON crm_payroll_mt199_log (employee_id);
 """
 
 
@@ -11900,6 +11977,198 @@ def _crm_ncd_get(path: str, timeout: int = 6) -> dict:
     except Exception:
         pass
     return {}
+
+
+# ── Payroll MT199 Pre-notification Helpers ────────────────────────────────────
+
+_KORENET_SENDER_BIC = os.environ.get("KORENET_SENDER_BIC", "KORENETXXXX")
+
+
+def _build_mt199_payroll_notification(
+    *,
+    sender_bic: str,
+    receiver_bic: str,
+    mt199_ref: str,
+    employee_id: str,
+    employee_name: str,
+    position: str,
+    amount: float,
+    currency: str,
+    value_date: str,
+    period_label: str,
+    run_ref: str,
+    correlation_id: str,
+) -> str:
+    """
+    Build a SWIFT MT199 free-format salary pre-notification message (ISO 15022).
+    Notifies the receiving bank that a sovereign payroll payment is inbound:
+      - Payment type: SALARY/PAYROLL
+      - Sovereign funds fully compensated
+      - No payment stubs will follow
+    """
+    ts = datetime.now(timezone.utc).strftime("%y%m%d%H%M")
+    formatted_amount = f"{amount:,.2f}"
+    safe_ref = employee_id[:16].upper()
+
+    narrative_lines = "\n".join([
+        f"SALARY PAYMENT PRE-NOTIFICATION",
+        f"PAYMENT TYPE  : PAYROLL/SALARY",
+        f"EMPLOYEE REF  : {employee_id}",
+        f"EMPLOYEE NAME : {employee_name}",
+        f"POSITION      : {position}",
+        f"PAY PERIOD    : {period_label}",
+        f"AMOUNT        : {currency} {formatted_amount}",
+        f"VALUE DATE    : {value_date}",
+        f"RUN REF       : {run_ref}",
+        f"",
+        f"SOVEREIGN FUNDS FULLY COMPENSATED.",
+        f"NO PAYMENT STUBS WILL FOLLOW.",
+        f"FUNDS ARE CLEARED AND UNENCUMBERED.",
+        f"FULL GROSS SALARY — DEDUCTIONS NIL.",
+        f"",
+        f"CORRELATION ID: {correlation_id}",
+        f"ORIGINATOR    : KORENET SOVEREIGN SETTLEMENT PLATFORM",
+        f"AUTHORITY     : S.A.T.O.S.H.I LAYER 4 / LICK LEDGER",
+    ])
+
+    mt199 = "\n".join([
+        f"{{1:F01{sender_bic}0000000000}}",
+        f"{{2:I199{receiver_bic}N}}",
+        f"{{3:{{108:{correlation_id[:16]}}}}}",
+        f"{{4:",
+        f":20:{mt199_ref}",
+        f":21:{safe_ref}",
+        f":79:{narrative_lines}",
+        f"-}}",
+    ])
+    return mt199
+
+
+async def _log_mt199_to_db(
+    conn,
+    *,
+    run_ref: str,
+    employee_id: str,
+    mt199_ref: str,
+    sender_bic: str,
+    receiver_bic: str,
+    amount: float,
+    currency: str,
+    value_date: str,
+    raw_mt199: str,
+    api_status: str,
+    api_response: str,
+) -> None:
+    """Persist MT199 log record to crm_payroll_mt199_log."""
+    await conn.execute(
+        """INSERT INTO crm_payroll_mt199_log
+           (run_ref, employee_id, mt199_ref, sender_bic, receiver_bic,
+            amount, currency, value_date, raw_mt199, narrative,
+            api_status, api_response, sovereign_compensated, stubs_emitted)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,TRUE,FALSE)
+           ON CONFLICT (mt199_ref) DO NOTHING""",
+        run_ref,
+        employee_id,
+        mt199_ref,
+        sender_bic,
+        receiver_bic or "",
+        amount,
+        currency,
+        value_date,
+        raw_mt199,
+        f"SALARY PRE-NOTIFICATION {employee_id} {currency} {amount:,.2f} VD={value_date}",
+        api_status,
+        api_response,
+    )
+
+
+def _send_payroll_mt199(
+    *,
+    run_ref: str,
+    employee_id: str,
+    employee_name: str,
+    position: str,
+    amount: float,
+    currency: str,
+    value_date: str,
+    period_label: str,
+    receiver_bic: str,
+    correlation_id: str,
+) -> tuple[str, str, str]:
+    """
+    Build MT199 salary pre-notification, attempt to send via KoreNet API SWIFT bridge,
+    and return (mt199_ref, raw_mt199, api_status).
+
+    Always succeeds — on API failure, status is 'LOGGED_ONLY' so payroll
+    is not blocked by SWIFT bridge unavailability.  The raw message is
+    persisted in crm_payroll_mt199_log regardless.
+    """
+    mt199_ref = f"MT199-PR-{run_ref[-6:]}-{employee_id[:6].upper()}-{uuid.uuid4().hex[:4].upper()}"
+    sender_bic = _KORENET_SENDER_BIC
+
+    raw_mt199 = _build_mt199_payroll_notification(
+        sender_bic=sender_bic,
+        receiver_bic=receiver_bic or "XXXXXX",
+        mt199_ref=mt199_ref,
+        employee_id=employee_id,
+        employee_name=employee_name,
+        position=position,
+        amount=amount,
+        currency=currency,
+        value_date=value_date,
+        period_label=period_label,
+        run_ref=run_ref,
+        correlation_id=correlation_id,
+    )
+
+    api_status = "LOGGED_ONLY"
+    api_response = ""
+
+    # Attempt to dispatch via KoreNet API SWIFT bridge (non-blocking on failure)
+    try:
+        resp = _crm_korenet_post(
+            "/api/v1/swift/send",
+            {
+                "message_type": "MT199",
+                "raw_message": raw_mt199,
+                "sender_bic": sender_bic,
+                "receiver_bic": receiver_bic or "",
+                "reference": mt199_ref,
+                "correlation_id": correlation_id,
+                "metadata": {
+                    "payment_type": "SALARY",
+                    "sovereign_compensated": True,
+                    "stubs_emitted": False,
+                    "employee_id": employee_id,
+                    "run_ref": run_ref,
+                },
+            },
+            timeout=8,
+        )
+        if resp:
+            api_status = resp.get("status", "SENT")
+            api_response = str(resp)
+        else:
+            api_status = "LOGGED_ONLY"
+    except Exception as exc:
+        log.warning(
+            "MT199 SWIFT dispatch non-critical failure — logged only | "
+            "mt199_ref=%s employee=%s error=%s",
+            mt199_ref, employee_id, exc,
+        )
+        api_status = "LOGGED_ONLY"
+        api_response = str(exc)
+
+    log.info(
+        '{"event":"payroll_mt199_sent","mt199_ref":"%s","employee_id":"%s",'
+        '"currency":"%s","amount":%.2f,"receiver_bic":"%s","api_status":"%s",'
+        '"run_ref":"%s","correlation_id":"%s","sovereign_compensated":true,'
+        '"stubs_emitted":false,"severity":"INFO","source":"crm.payroll.mt199"}',
+        mt199_ref, employee_id, currency, amount,
+        receiver_bic or "", api_status, run_ref, correlation_id,
+    )
+
+    return mt199_ref, raw_mt199, api_status, api_response
 
 
 def _crm_omega_stamp(entity_id: str, entity_type: str, name: str) -> dict:
