@@ -1,4 +1,4 @@
-import os
+﻿import os
 from datetime import datetime, timezone
 
 from flask import Flask, jsonify, render_template_string
@@ -12,8 +12,17 @@ logging.basicConfig(
     level=logging.INFO,
 )
 
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 CORS(app)
+
+# ─────────── Authentication ─────────────────────────────────────────────
+register_auth(app, service_name="IRR Dashboard · irr.korenet.cloud")
 
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
 
@@ -145,7 +154,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <tbody>
 <tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">IRR-FRN-001</td><td>Floating Rate Note</td><td>$500M</td><td style="color:#ffd700">SOFR+120bps</td><td>SOFR 5.32%</td><td>2026-06-01</td><td><span class="dot dot-green"></span>Active</td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">IRR-IRS-002</td><td>Interest Rate Swap</td><td>$1.2B</td><td style="color:#ffd700">JIBAR+85bps</td><td>JIBAR 8.74%</td><td>2026-05-15</td><td><span class="dot dot-yellow"></span>Reset Due</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">IRR-FRN-003</td><td>Euribor FRN</td><td>€800M</td><td style="color:#ffd700">EURIBOR+65bps</td><td>EURIBOR 3.91%</td><td>2026-07-01</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">IRR-FRN-003</td><td>Euribor FRN</td><td>â‚¬800M</td><td style="color:#ffd700">EURIBOR+65bps</td><td>EURIBOR 3.91%</td><td>2026-07-01</td><td><span class="dot dot-green"></span>Active</td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">IRR-CCS-004</td><td>Cross-Currency Swap</td><td>$400M</td><td style="color:#ffd700">SONIA+95bps</td><td>SONIA 5.19%</td><td>2026-05-20</td><td><span class="dot dot-yellow"></span>Reset Due</td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">IRR-FRN-005</td><td>SAIBOR Note</td><td>SAR 2B</td><td style="color:#ffd700">SAIBOR+110bps</td><td>SAIBOR 6.12%</td><td>2026-08-01</td><td><span class="dot dot-green"></span>Active</td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">IRR-IRS-006</td><td>ZAR IRS Receiver</td><td>R4.8B</td><td style="color:#ffd700">ZARREPO+50bps</td><td>ZARREPO 8.25%</td><td>2026-05-31</td><td><span class="dot dot-green"></span>Active</td></tr>

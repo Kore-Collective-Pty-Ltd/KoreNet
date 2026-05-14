@@ -35,7 +35,14 @@ from typing import Any, Dict, List, Optional
 import asyncpg
 import msal
 import requests
-from flask import Flask, jsonify, render_template, request, send_file
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
+
+from flask import Flask, g, jsonify, render_template, request, send_file
 from flask_cors import CORS
 from reportlab.lib import colors as rl_colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
@@ -62,6 +69,9 @@ log = logging.getLogger("crm-portal")
 
 app = Flask(__name__)
 CORS(app)
+
+# ─────────────────────────── Authentication ─────────────────────────────────
+register_auth(app, service_name="CRM Portal · crm.korenet.cloud")
 
 # ─────────────────────────── Configuration ──────────────────────────────────
 

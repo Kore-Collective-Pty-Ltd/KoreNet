@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, render_template_string
+﻿from flask import Flask, jsonify, render_template_string
 from flask_cors import CORS
 from datetime import datetime, timezone
 
@@ -10,8 +10,17 @@ logging.basicConfig(
     level=logging.INFO,
 )
 
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 CORS(app)
+
+# ─────────── Authentication ─────────────────────────────────────────────
+register_auth(app, service_name="Overdraft Dashboard · overdraft.korenet.cloud")
 
 TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
@@ -89,7 +98,7 @@ tr:hover td{background:#0a0f1a}
 <body>
 <div class="topbar">
   <div class="topbar-left">
-    <div class="logo">KORE<span>NET</span> · OVERDRAFT HUB</div>
+    <div class="logo">KORE<span>NET</span> Â· OVERDRAFT HUB</div>
     <span class="badge badge-live">LIVE</span>
     <span class="badge badge-quantum">QUANTUM</span>
     <span class="badge badge-expert">WORLD EXPERT</span>
@@ -149,7 +158,7 @@ tr:hover td{background:#0a0f1a}
   <select id="status-filter" onchange="filterOD()" style="background:#0a1628;border:1px solid #1a2a4a;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
     <option value="">All Statuses</option><option>Active</option><option>Pending</option><option>Suspended</option><option>Expired</option>
   </select>
-  <button onclick="exportODCSV()" style="background:#ff6b35;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">⬇ Export CSV</button>
+  <button onclick="exportODCSV()" style="background:#ff6b35;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">â¬‡ Export CSV</button>
 </div>
 
 <div class="grid">
@@ -160,8 +169,8 @@ tr:hover td{background:#0a0f1a}
 <tbody id="od-tbody">
 <tr class="od-row"><td style="font-family:monospace;color:#ff6b35;font-size:10px">ODF-001847</td><td style="font-weight:700;color:#e6edf3">Sovereign Capital Ltd</td><td>FNB</td><td>ZAR</td><td>R500M</td><td>R124M</td><td>R376M</td><td><div style="width:100%;max-width:80px"><div class="util-bar-bg"><div class="util-bar" style="width:24.8%;background:#3fb950"></div></div><span style="font-size:10px;color:#3fb950">24.8%</span></div></td><td>2026-03-31</td><td><span style="color:#ffd700;font-size:10px">LICK-PG</span></td><td><span class="dot dot-green"></span>Active</td></tr>
 <tr class="od-row"><td style="font-family:monospace;color:#ff6b35;font-size:10px">ODF-001848</td><td style="font-weight:700;color:#e6edf3">KoreNet Holdings</td><td>Standard Bank</td><td>USD</td><td>$200M</td><td>$84M</td><td>$116M</td><td><div style="width:100%;max-width:80px"><div class="util-bar-bg"><div class="util-bar" style="width:42%;background:#ffd700"></div></div><span style="font-size:10px;color:#ffd700">42.0%</span></div></td><td>2025-12-31</td><td><span style="color:#a855f7;font-size:10px">LICK-STD</span></td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="od-row"><td style="font-family:monospace;color:#ff6b35;font-size:10px">ODF-001849</td><td style="font-weight:700;color:#e6edf3">Apex Treasury Corp</td><td>ABSA</td><td>EUR</td><td>€150M</td><td>€18M</td><td>€132M</td><td><div style="width:100%;max-width:80px"><div class="util-bar-bg"><div class="util-bar" style="width:12%;background:#3fb950"></div></div><span style="font-size:10px;color:#3fb950">12.0%</span></div></td><td>2026-06-30</td><td><span style="color:#ff6b6b;font-size:10px">LICK-CSQ</span></td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="od-row"><td style="font-family:monospace;color:#ff6b35;font-size:10px">ODF-001850</td><td style="font-weight:700;color:#e6edf3">Global Finance Group</td><td>Nedbank</td><td>GBP</td><td>£100M</td><td>£72M</td><td>£28M</td><td><div style="width:100%;max-width:80px"><div class="util-bar-bg"><div class="util-bar" style="width:72%;background:#f85149"></div></div><span style="font-size:10px;color:#f85149">72.0%</span></div></td><td>2025-09-30</td><td><span style="color:#00d4ff;font-size:10px">LICK-OV</span></td><td><span class="dot dot-orange"></span>Warning</td></tr>
+<tr class="od-row"><td style="font-family:monospace;color:#ff6b35;font-size:10px">ODF-001849</td><td style="font-weight:700;color:#e6edf3">Apex Treasury Corp</td><td>ABSA</td><td>EUR</td><td>â‚¬150M</td><td>â‚¬18M</td><td>â‚¬132M</td><td><div style="width:100%;max-width:80px"><div class="util-bar-bg"><div class="util-bar" style="width:12%;background:#3fb950"></div></div><span style="font-size:10px;color:#3fb950">12.0%</span></div></td><td>2026-06-30</td><td><span style="color:#ff6b6b;font-size:10px">LICK-CSQ</span></td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="od-row"><td style="font-family:monospace;color:#ff6b35;font-size:10px">ODF-001850</td><td style="font-weight:700;color:#e6edf3">Global Finance Group</td><td>Nedbank</td><td>GBP</td><td>Â£100M</td><td>Â£72M</td><td>Â£28M</td><td><div style="width:100%;max-width:80px"><div class="util-bar-bg"><div class="util-bar" style="width:72%;background:#f85149"></div></div><span style="font-size:10px;color:#f85149">72.0%</span></div></td><td>2025-09-30</td><td><span style="color:#00d4ff;font-size:10px">LICK-OV</span></td><td><span class="dot dot-orange"></span>Warning</td></tr>
 <tr class="od-row"><td style="font-family:monospace;color:#ff6b35;font-size:10px">ODF-001851</td><td style="font-weight:700;color:#e6edf3">Premier Asset Mgmt</td><td>Investec</td><td>USD</td><td>$50M</td><td>$4.2M</td><td>$45.8M</td><td><div style="width:100%;max-width:80px"><div class="util-bar-bg"><div class="util-bar" style="width:8.4%;background:#3fb950"></div></div><span style="font-size:10px;color:#3fb950">8.4%</span></div></td><td>2026-09-30</td><td><span style="color:#a78bfa;font-size:10px">LICK-UV</span></td><td><span class="dot dot-green"></span>Active</td></tr>
 <tr class="od-row"><td style="font-family:monospace;color:#ff6b35;font-size:10px">ODF-001852</td><td style="font-weight:700;color:#e6edf3">Continental Resources</td><td>FirstRand</td><td>ZAR</td><td>R200M</td><td>R0</td><td>R200M</td><td><div style="width:100%;max-width:80px"><div class="util-bar-bg"><div class="util-bar" style="width:0%;background:#3fb950"></div></div><span style="font-size:10px;color:#3fb950">0.0%</span></div></td><td>2026-12-31</td><td><span style="color:#ffd700;font-size:10px">LICK-PG</span></td><td><span class="dot dot-green"></span>Active</td></tr>
 <tr class="od-row"><td style="font-family:monospace;color:#ff6b35;font-size:10px">ODF-001853</td><td style="font-weight:700;color:#e6edf3">Meridian Bank Corp</td><td>Capitec Business</td><td>ZAR</td><td>R80M</td><td>R68M</td><td>R12M</td><td><div style="width:100%;max-width:80px"><div class="util-bar-bg"><div class="util-bar" style="width:85%;background:#f85149"></div></div><span style="font-size:10px;color:#f85149">85.0%</span></div></td><td>2025-06-30</td><td><span style="color:#58a6ff;font-size:10px">LICK-GEN</span></td><td><span class="dot dot-red"></span>Critical</td></tr>
@@ -178,11 +187,11 @@ tr:hover td{background:#0a0f1a}
 <thead><tr><th>Request ID</th><th>Facility</th><th>Amount</th><th>Purpose</th><th>Governor</th><th>Submitted</th><th>Status</th></tr></thead>
 <tbody>
 <tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">DDR-4821</td><td>ODF-001847</td><td>R25M</td><td>Working Capital</td><td><span class="dot dot-green"></span>Released</td><td>Today 08:42</td><td><span style="color:#00ff88;font-weight:700">APPROVED</span></td></tr>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">DDR-4822</td><td>ODF-001848</td><td>$8M</td><td>Bridge Finance</td><td><span style="color:#ffd700">⏳</span>Pending</td><td>Today 09:14</td><td><span style="color:#ffd700;font-weight:700">PENDING GOV</span></td></tr>
+<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">DDR-4822</td><td>ODF-001848</td><td>$8M</td><td>Bridge Finance</td><td><span style="color:#ffd700">â³</span>Pending</td><td>Today 09:14</td><td><span style="color:#ffd700;font-weight:700">PENDING GOV</span></td></tr>
 <tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">DDR-4823</td><td>ODF-001851</td><td>$2.5M</td><td>Cash Flow Mgmt</td><td><span class="dot dot-green"></span>Released</td><td>Today 09:47</td><td><span style="color:#00ff88;font-weight:700">APPROVED</span></td></tr>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">DDR-4824</td><td>ODF-001854</td><td>$15M</td><td>Trade Finance</td><td><span style="color:#ffd700">⏳</span>Pending</td><td>Today 10:21</td><td><span style="color:#ffd700;font-weight:700">PENDING GOV</span></td></tr>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">DDR-4825</td><td>ODF-001849</td><td>€5M</td><td>FX Settlement</td><td><span class="dot dot-green"></span>Released</td><td>Today 10:58</td><td><span style="color:#00ff88;font-weight:700">APPROVED</span></td></tr>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">DDR-4826</td><td>ODF-001853</td><td>R4M</td><td>Emergency Liquidity</td><td><span style="color:#f85149">✗</span>Blocked</td><td>Today 11:12</td><td><span style="color:#f85149;font-weight:700">BLOCKED</span></td></tr>
+<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">DDR-4824</td><td>ODF-001854</td><td>$15M</td><td>Trade Finance</td><td><span style="color:#ffd700">â³</span>Pending</td><td>Today 10:21</td><td><span style="color:#ffd700;font-weight:700">PENDING GOV</span></td></tr>
+<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">DDR-4825</td><td>ODF-001849</td><td>â‚¬5M</td><td>FX Settlement</td><td><span class="dot dot-green"></span>Released</td><td>Today 10:58</td><td><span style="color:#00ff88;font-weight:700">APPROVED</span></td></tr>
+<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">DDR-4826</td><td>ODF-001853</td><td>R4M</td><td>Emergency Liquidity</td><td><span style="color:#f85149">âœ—</span>Blocked</td><td>Today 11:12</td><td><span style="color:#f85149;font-weight:700">BLOCKED</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -191,11 +200,11 @@ tr:hover td{background:#0a0f1a}
 <table>
 <thead><tr><th>Release ID</th><th>Facility</th><th>Amount</th><th>Auth Level</th><th>LICK Sig</th><th>Time</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">REL-9241</td><td>ODF-001847</td><td>R25M</td><td>L2 — Senior</td><td><span style="font-family:monospace;color:#a855f7;font-size:10px">HMAC-A82F</span></td><td>08:43:12</td><td><span class="dot dot-green"></span>Released</td></tr>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">REL-9242</td><td>ODF-001851</td><td>$2.5M</td><td>L1 — Auto</td><td><span style="font-family:monospace;color:#a855f7;font-size:10px">HMAC-B947</span></td><td>09:48:01</td><td><span class="dot dot-green"></span>Released</td></tr>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">REL-9243</td><td>ODF-001849</td><td>€5M</td><td>L2 — Senior</td><td><span style="font-family:monospace;color:#a855f7;font-size:10px">HMAC-C482</span></td><td>10:58:47</td><td><span class="dot dot-green"></span>Released</td></tr>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">REL-9244</td><td>ODF-001850</td><td>£8M</td><td>L3 — Director</td><td><span style="font-family:monospace;color:#a855f7;font-size:10px">HMAC-D711</span></td><td>11:02:22</td><td><span style="color:#ffd700">⏳</span>Awaiting</td></tr>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">REL-9245</td><td>ODF-001853</td><td>R4M</td><td>L4 — Board</td><td><span style="font-family:monospace;color:#a855f7;font-size:10px">HMAC-E293</span></td><td>11:12:41</td><td><span class="dot dot-red"></span>Blocked</td></tr>
+<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">REL-9241</td><td>ODF-001847</td><td>R25M</td><td>L2 â€” Senior</td><td><span style="font-family:monospace;color:#a855f7;font-size:10px">HMAC-A82F</span></td><td>08:43:12</td><td><span class="dot dot-green"></span>Released</td></tr>
+<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">REL-9242</td><td>ODF-001851</td><td>$2.5M</td><td>L1 â€” Auto</td><td><span style="font-family:monospace;color:#a855f7;font-size:10px">HMAC-B947</span></td><td>09:48:01</td><td><span class="dot dot-green"></span>Released</td></tr>
+<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">REL-9243</td><td>ODF-001849</td><td>â‚¬5M</td><td>L2 â€” Senior</td><td><span style="font-family:monospace;color:#a855f7;font-size:10px">HMAC-C482</span></td><td>10:58:47</td><td><span class="dot dot-green"></span>Released</td></tr>
+<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">REL-9244</td><td>ODF-001850</td><td>Â£8M</td><td>L3 â€” Director</td><td><span style="font-family:monospace;color:#a855f7;font-size:10px">HMAC-D711</span></td><td>11:02:22</td><td><span style="color:#ffd700">â³</span>Awaiting</td></tr>
+<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">REL-9245</td><td>ODF-001853</td><td>R4M</td><td>L4 â€” Board</td><td><span style="font-family:monospace;color:#a855f7;font-size:10px">HMAC-E293</span></td><td>11:12:41</td><td><span class="dot dot-red"></span>Blocked</td></tr>
 </tbody>
 </table>
 </div>
@@ -230,9 +239,9 @@ tr:hover td{background:#0a0f1a}
 <div class="q-metric"><span class="q-label">Hash Algorithm</span><span class="q-val q-purple">SHA3-512 + BLAKE3</span></div>
 <div class="q-metric"><span class="q-label">Post-Quantum</span><span class="q-val q-green">CRYSTALS-Kyber-1024</span></div>
 <div class="q-metric"><span class="q-label">LICK Variant</span><span class="q-val q-orange">LICK-PG Primeval Grandmaster</span></div>
-<div class="q-metric"><span class="q-label">HMAC Auth</span><span class="q-val q-green">SHA-256 — 248,912 req (0 fail)</span></div>
+<div class="q-metric"><span class="q-label">HMAC Auth</span><span class="q-val q-green">SHA-256 â€” 248,912 req (0 fail)</span></div>
 <div class="q-metric"><span class="q-label">Governor Auth</span><span class="q-val q-green">4-level hierarchy active</span></div>
-<div class="q-metric"><span class="q-label">Audit Status</span><span class="q-val q-green">VERIFIED — __TIMESTAMP__</span></div>
+<div class="q-metric"><span class="q-label">Audit Status</span><span class="q-val q-green">VERIFIED â€” __TIMESTAMP__</span></div>
 </div>
 <div class="quantum-card">
 <h3>CREDIT RISK ENGINE <span class="badge-apex">APEX</span></h3>
@@ -242,14 +251,14 @@ tr:hover td{background:#0a0f1a}
 <div class="q-metric"><span class="q-label">Warning Level</span><span class="q-val q-gold">1 (ODF-001850 &gt;70%)</span></div>
 <div class="q-metric"><span class="q-label">Impaired Facilities</span><span class="q-val q-green">0 (0% impairment rate)</span></div>
 <div class="q-metric"><span class="q-label">Provision Coverage</span><span class="q-val q-green">$48.2M (3.9% of exposure)</span></div>
-<div class="q-metric"><span class="q-label">Basel IV Capital</span><span class="q-val q-green">Compliant — RWA $124M</span></div>
-<div class="q-metric"><span class="q-label">Risk Score</span><span class="q-val q-green">LOW RISK — 97.2/100</span></div>
+<div class="q-metric"><span class="q-label">Basel IV Capital</span><span class="q-val q-green">Compliant â€” RWA $124M</span></div>
+<div class="q-metric"><span class="q-label">Risk Score</span><span class="q-val q-green">LOW RISK â€” 97.2/100</span></div>
 </div>
 <div class="quantum-card">
 <h3>MILITARY-GRADE SECURITY <span class="badge-military">MIL-SPEC</span></h3>
 <div class="q-metric"><span class="q-label">Classification</span><span class="q-val q-green">NATO STANAG 4774 Compliant</span></div>
-<div class="q-metric"><span class="q-label">mTLS Certificates</span><span class="q-val q-green">Active — All rotated 30d</span></div>
-<div class="q-metric"><span class="q-label">Governor Auth</span><span class="q-val q-green">4-Level — Board, Director, Senior, Auto</span></div>
+<div class="q-metric"><span class="q-label">mTLS Certificates</span><span class="q-val q-green">Active â€” All rotated 30d</span></div>
+<div class="q-metric"><span class="q-label">Governor Auth</span><span class="q-val q-green">4-Level â€” Board, Director, Senior, Auto</span></div>
 <div class="q-metric"><span class="q-label">Data Sovereignty</span><span class="q-val q-green">POPIA + GDPR + SOX Compliant</span></div>
 <div class="q-metric"><span class="q-label">Fraud Detection</span><span class="q-val q-green">0 fraud incidents (24h)</span></div>
 <div class="q-metric"><span class="q-label">Security Rating</span><span class="q-val q-gold">AAA+ SOVEREIGN APEX</span></div>
@@ -260,13 +269,13 @@ tr:hover td{background:#0a0f1a}
 <div class="quantum-card" style="grid-column:1/-1">
 <h3>ORCHESTRATION PIPELINE <span class="badge-quantum">SOVEREIGN</span></h3>
 <div class="orchestration-flow">
-<span class="flow-step">REQUEST</span><span class="flow-arrow">→</span>
-<span class="flow-step">CREDIT CHECK</span><span class="flow-arrow">→</span>
-<span class="flow-step">LICK VALIDATE</span><span class="flow-arrow">→</span>
-<span class="flow-step">GOVERNOR AUTH</span><span class="flow-arrow">→</span>
-<span class="flow-step">HMAC SIGN</span><span class="flow-arrow">→</span>
-<span class="flow-step">DRAWDOWN</span><span class="flow-arrow">→</span>
-<span class="flow-step">LEDGER ENTRY</span><span class="flow-arrow">→</span>
+<span class="flow-step">REQUEST</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">CREDIT CHECK</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">LICK VALIDATE</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">GOVERNOR AUTH</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">HMAC SIGN</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">DRAWDOWN</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">LEDGER ENTRY</span><span class="flow-arrow">â†’</span>
 <span class="flow-step" style="color:#3fb950;border-color:#1b4332">SETTLED</span>
 </div>
 </div>
@@ -275,7 +284,7 @@ tr:hover td{background:#0a0f1a}
 </div>
 </div>
 <div class="page-footer">
-  <span>KoreNet Overdraft Hub v7.7.8 — Sovereign Production</span>
+  <span>KoreNet Overdraft Hub v7.7.8 â€” Sovereign Production</span>
   <div class="footer-badges">
     <span class="f-badge" style="background:#1a0a00;color:#ff6b35;border:1px solid #2a1a00">WORLD EXPERT</span>
     <span class="f-badge" style="background:#120a00;color:#ffd700;border:1px solid #2a1a00">PRIMEVAL GRANDMASTER</span>
@@ -292,7 +301,7 @@ setInterval(updateClock,1000);updateClock();
 function toast(msg,type='ok'){const c=document.getElementById('toast-container');const t=document.createElement('div');t.className='toast t-'+type;t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),4000);}
 function filterOD(){const s=document.getElementById('od-search').value.toLowerCase();document.querySelectorAll('.od-row').forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(s)?'':'none';});}
 function exportODCSV(){toast('Exporting OD facilities CSV...','ok');}
-window.addEventListener('load',()=>{setTimeout(()=>toast('Overdraft Hub online — 284 facilities active','ok'),800);setTimeout(()=>toast('Governor Engine: 2 pending releases','warn'),2000);});
+window.addEventListener('load',()=>{setTimeout(()=>toast('Overdraft Hub online â€” 284 facilities active','ok'),800);setTimeout(()=>toast('Governor Engine: 2 pending releases','warn'),2000);});
 fetch('/health').then(r=>r.json()).then(d=>console.log('overdraft-dashboard',d)).catch(e=>console.log(e));
 </script>
 </body>
@@ -308,7 +317,7 @@ def dashboard():
 
 def _page(title, active, body_html):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    return f"""<!DOCTYPE html><html><head><meta charset="UTF-8"><title>{title} — KoreNet Overdraft</title>
+    return f"""<!DOCTYPE html><html><head><meta charset="UTF-8"><title>{title} â€” KoreNet Overdraft</title>
 <style>*{{margin:0;padding:0;box-sizing:border-box}}body{{background:#050810;color:#e6edf3;font-family:'Segoe UI',sans-serif}}
 .topbar{{background:#0d1117;border-bottom:1px solid #21262d;padding:0 20px;height:52px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}}
 .logo{{font-size:15px;font-weight:800;color:#ff6b35}}.logo span{{color:#ffd700}}
@@ -327,7 +336,7 @@ def _page(title, active, body_html):
 .dot{{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}}.dot-green{{background:#3fb950}}.dot-yellow{{background:#e3b341}}.dot-red{{background:#f85149}}
 table{{width:100%;border-collapse:collapse;font-size:12px}}th{{text-align:left;padding:8px 10px;color:#8b949e;font-weight:600;font-size:10px;border-bottom:1px solid #21262d}}td{{padding:8px 10px;border-bottom:1px solid #161b22;color:#c9d1d9}}
 </style></head><body>
-<div class="topbar"><div class="logo">KORE<span>NET</span></div><span style="color:#8b949e;font-size:13px">Overdraft Hub — {title}</span><span style="margin-left:auto;color:#8b949e;font-size:11px">{now}</span></div>
+<div class="topbar"><div class="logo">KORE<span>NET</span></div><span style="color:#8b949e;font-size:13px">Overdraft Hub â€” {title}</span><span style="margin-left:auto;color:#8b949e;font-size:11px">{now}</span></div>
 <div class="layout">
 <div class="sidebar">
   <div class="section">Dashboard</div><a href="/">Overdraft Hub</a>
@@ -396,7 +405,7 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th{{text-align:left;p
 def facilities_page():
     body = '''<div class="page-header">OD Facilities <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div></div><div class="stat-card"><div class="label">Facilities</div><div class="value gold">284</div></div></div>
-    <div class="card"><h2>Facilities</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Overdraft facilities module — LICK-PG verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Facilities</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Overdraft facilities module â€” LICK-PG verified. Sovereign production.</p></div>'''
     return _page("Facilities", "/facilities", body)
 
 
@@ -404,7 +413,7 @@ def facilities_page():
 def drawdowns_page():
     body = '''<div class="page-header">Drawdowns <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div></div><div class="stat-card"><div class="label">Pending</div><div class="value gold">47</div></div></div>
-    <div class="card"><h2>Drawdowns</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Drawdown requests module — Governor auth required. Sovereign production.</p></div>'''
+    <div class="card"><h2>Drawdowns</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Drawdown requests module â€” Governor auth required. Sovereign production.</p></div>'''
     return _page("Drawdowns", "/drawdowns", body)
 
 
@@ -412,7 +421,7 @@ def drawdowns_page():
 def governor_page():
     body = '''<div class="page-header">Governor Engine <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div></div><div class="stat-card"><div class="label">Holds</div><div class="value gold">12</div></div></div>
-    <div class="card"><h2>Governor Engine</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Governor Engine — 4-level authority. LICK-PG primeval grandmaster cascade active.</p></div>'''
+    <div class="card"><h2>Governor Engine</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Governor Engine â€” 4-level authority. LICK-PG primeval grandmaster cascade active.</p></div>'''
     return _page("Governor", "/governor", body)
 
 
@@ -420,7 +429,7 @@ def governor_page():
 def reporting_page():
     body = '''<div class="page-header">Reporting <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div></div><div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div></div></div>
-    <div class="card"><h2>Reporting</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Reporting module — LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Reporting</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Reporting module â€” LICK verified. Sovereign production.</p></div>'''
     return _page("Reporting", "/reporting", body)
 
 
@@ -428,7 +437,7 @@ def reporting_page():
 def audit_page():
     body = '''<div class="page-header">Audit <span class="badge badge-live">Live</span></div>
     <div class="stats-row"><div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div></div><div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div></div></div>
-    <div class="card"><h2>Audit</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Audit module — LICK verified. Sovereign production.</p></div>'''
+    <div class="card"><h2>Audit</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Audit module â€” LICK verified. Sovereign production.</p></div>'''
     return _page("Audit", "/audit", body)
 
 

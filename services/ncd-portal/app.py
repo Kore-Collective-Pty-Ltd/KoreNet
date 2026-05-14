@@ -49,6 +49,12 @@ from reportlab.pdfgen import canvas as rl_canvas
 
 import logging
 import uuid
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 
 logging.basicConfig(
     format='%(asctime)s %(levelname)s %(message)s',
@@ -57,6 +63,9 @@ logging.basicConfig(
 
 app = Flask(__name__)
 CORS(app)
+
+# ─────────────────────────── Authentication ─────────────────────────────────
+register_auth(app, service_name="NCD Portal · ncd.korenet.cloud")
 
 # ---------------------------------------------------------------------------
 # Configuration

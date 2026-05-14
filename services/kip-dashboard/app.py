@@ -1,4 +1,4 @@
-import os
+﻿import os
 from datetime import datetime, timezone
 
 from flask import Flask, jsonify
@@ -12,8 +12,17 @@ logging.basicConfig(
     level=logging.INFO,
 )
 
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 CORS(app)
+
+# ─────────── Authentication ─────────────────────────────────────────────
+register_auth(app, service_name="KIP Dashboard · kip.korenet.cloud")
 
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
 
@@ -147,9 +156,9 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <tbody>
 <tr><td style="font-family:monospace;font-size:10px;color:#3fb950">KIP_TXN-2847-A</td><td style="font-size:10px">PAY-8421847</td><td style="color:#ffd700">$248,000</td><td style="font-size:9px;color:#8b949e">9f2c-4e8a</td><td style="color:#3fb950;font-size:10px">LICK-PG</td><td><span style="color:#3fb950">&#10003;</span>Clear</td><td><span class="dot dot-green"></span>Confirmed</td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#3fb950">KIP_TXN-2846-B</td><td style="font-size:10px">PAY-8421846</td><td style="color:#ffd700">$1,240,000</td><td style="font-size:9px;color:#8b949e">7a3d-1f9c</td><td style="color:#3fb950;font-size:10px">LICK-UV</td><td><span style="color:#3fb950">&#10003;</span>Clear</td><td><span class="dot dot-green"></span>Confirmed</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#3fb950">KIP_TXN-2845-C</td><td style="font-size:10px">PAY-8421845</td><td style="color:#ffd700">€84,000</td><td style="font-size:9px;color:#8b949e">3b8e-2c7f</td><td style="color:#3fb950;font-size:10px">LICK-STD</td><td><span style="color:#3fb950">&#10003;</span>Clear</td><td><span class="dot dot-yellow"></span>Resyncing</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#3fb950">KIP_TXN-2845-C</td><td style="font-size:10px">PAY-8421845</td><td style="color:#ffd700">â‚¬84,000</td><td style="font-size:9px;color:#8b949e">3b8e-2c7f</td><td style="color:#3fb950;font-size:10px">LICK-STD</td><td><span style="color:#3fb950">&#10003;</span>Clear</td><td><span class="dot dot-yellow"></span>Resyncing</td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#3fb950">KIP_TXN-2844-A</td><td style="font-size:10px">PAY-8421844</td><td style="color:#ffd700">R2,847,000</td><td style="font-size:9px;color:#8b949e">5d1a-8b4e</td><td style="color:#3fb950;font-size:10px">LICK-PQ</td><td><span style="color:#3fb950">&#10003;</span>Clear</td><td><span class="dot dot-green"></span>Confirmed</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#3fb950">KIP_TXN-2843-D</td><td style="font-size:10px">PAY-8421843</td><td style="color:#ffd700">£420,000</td><td style="font-size:9px;color:#8b949e">2c9f-6d3a</td><td style="color:#3fb950;font-size:10px">LICK-CSQ</td><td><span style="color:#3fb950">&#10003;</span>Clear</td><td><span class="dot dot-green"></span>Confirmed</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#3fb950">KIP_TXN-2843-D</td><td style="font-size:10px">PAY-8421843</td><td style="color:#ffd700">Â£420,000</td><td style="font-size:9px;color:#8b949e">2c9f-6d3a</td><td style="color:#3fb950;font-size:10px">LICK-CSQ</td><td><span style="color:#3fb950">&#10003;</span>Clear</td><td><span class="dot dot-green"></span>Confirmed</td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#3fb950">KIP_TXN-2842-B</td><td style="font-size:10px">PAY-8421842</td><td style="color:#ffd700">$84,210</td><td style="font-size:9px;color:#8b949e">8e4c-7f2b</td><td style="color:#3fb950;font-size:10px">LICK-OV</td><td><span style="color:#3fb950">&#10003;</span>Clear</td><td><span class="dot dot-green"></span>Confirmed</td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#3fb950">KIP_TXN-2841-A</td><td style="font-size:10px">PAY-8421841</td><td style="color:#ffd700">$4,812,000</td><td style="font-size:9px;color:#8b949e">4a7d-9e1c</td><td style="color:#3fb950;font-size:10px">LICK-PG</td><td><span style="color:#3fb950">&#10003;</span>Clear</td><td><span class="dot dot-yellow"></span>Resyncing</td></tr>
 </tbody>
