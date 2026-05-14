@@ -2647,6 +2647,8 @@ async function renderPayroll() {
   const fundingName = fundingExists ? (fundingData.name || 'Payroll Account') : null;
   const isFunded = fundingExists && fundingBalance >= totalSalary;
   const fmtUsd = v => '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const _CCY_SYMBOLS = {USD:'$',ZAR:'R\u00a0',GBP:'\u00a3',EUR:'\u20ac',HKD:'HK$',AUD:'A$',CAD:'C$',CHF:'CHF\u00a0',JPY:'\u00a5',CNY:'\u00a5',NGN:'\u20a6',KES:'KSh\u00a0',GHS:'GH\u20b5',ZMW:'ZMW\u00a0',BWP:'P\u00a0',MZN:'MT\u00a0',TZS:'TSh\u00a0',UGX:'USh\u00a0',RWF:'RWF\u00a0',MUR:'\u20a8',ETB:'Br\u00a0',XOF:'CFA\u00a0',XAF:'FCFA\u00a0'};
+  const fmtCcy = (v, ccy) => (_CCY_SYMBOLS[ccy] || (ccy + '\u00a0')) + Number(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
   const fmtM = v => { const m = Number(v)/1000000; return m >= 1 ? '$' + m.toFixed(1) + 'M' : fmtUsd(v); };
   const statusBadge = s => s === 'ACTIVE'
     ? '<span class="badge badge-green">Active</span>'
@@ -2717,7 +2719,7 @@ async function renderPayroll() {
         <thead>
           <tr>
             <th>ID</th><th>Name</th><th>Position</th><th>Dept</th>
-            <th style="text-align:right">Salary/mo (USD)</th><th>Banking</th><th>Status</th><th>Actions</th>
+            <th style="text-align:right">Salary/mo</th><th>Banking</th><th>Status</th><th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -2726,7 +2728,7 @@ async function renderPayroll() {
             <td><strong>${r.full_name||''}</strong></td>
             <td style="font-size:12px">${r.position||''}</td>
             <td>${r.department ? '<span class="badge badge-blue">'+r.department+'</span>' : ''}</td>
-            <td style="text-align:right;font-family:monospace">${fmtUsd(r.salary_usd||0)}</td>
+            <td style="text-align:right;font-family:monospace">${fmtCcy(r.salary_usd||0, r.currency||'USD')}</td>
             <td>${bankBadge(r)}</td>
             <td>${statusBadge(r.status)}</td>
             <td>
@@ -2735,6 +2737,7 @@ async function renderPayroll() {
               <button class="topbar-btn" style="padding:3px 8px;font-size:11px;margin-left:4px" onclick="viewEmployeeProfile('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}')"><i class="fa-solid fa-id-card"></i></button>
               <button class="topbar-btn" style="padding:3px 8px;font-size:11px;margin-left:4px" onclick="sendWelcomeEmail('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\\'")}')" title="Send welcome email">${r.welcome_sent_at ? '<i class="fa-solid fa-envelope-circle-check" style="color:#10b981"></i>' : '<i class="fa-solid fa-envelope"></i>'}</button>
               <span title="${r.m365_object_id ? 'M365 provisioned: '+r.m365_object_id : 'M365 not provisioned'}" style="display:inline-flex;align-items:center;margin-left:4px;cursor:pointer" onclick="provisionM365('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}')"><i class="fa-brands fa-microsoft" style="font-size:12px;color:${r.m365_object_id ? '#0078d4' : '#4b5563'}" title="${r.m365_object_id ? 'M365 ✓' : 'Click to provision M365'}"></i></span>
+              <button class="topbar-btn" style="padding:3px 8px;font-size:11px;margin-left:4px" onclick="generatePayslip('${r.employee_id}','${(r.full_name||'').replace(/'/g,"\\'")}')" title="Generate payslip from Kore Collective"><i class="fa-solid fa-file-invoice-dollar"></i> Payslip</button>
             </td>
           </tr>`).join('') : '<tr><td colspan="8"><div class="empty"><i class="fa-solid fa-money-check-dollar"></i><p>No employees found</p></div></td></tr>'}
         </tbody>
@@ -3273,6 +3276,11 @@ async function sendWelcomeEmail(empId, name) {
     if (r.warning) { toast('Email skipped — M365 not configured', 'info'); return; }
     toast('Welcome email sent to ' + r.email, 'success');
   } catch(e) { /* toast already shown */ }
+}
+
+function generatePayslip(empId, name) {
+  const url = '/api/payroll/' + encodeURIComponent(empId) + '/payslip';
+  window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 async function provisionM365(empId, name) {

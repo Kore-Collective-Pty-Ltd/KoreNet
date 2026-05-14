@@ -4068,6 +4068,7 @@ def update_payroll_employee(employee_id: str):
                        status=COALESCE($8, status),
                        notes=COALESCE($9, notes),
                        username=COALESCE($10, username),
+                       m365_object_id=COALESCE($11, m365_object_id),
                        updated_at=NOW()
                    WHERE employee_id=$1 RETURNING *""",
                 employee_id,
@@ -4080,6 +4081,7 @@ def update_payroll_employee(employee_id: str):
                 body.get("status", "").upper() or None,
                 body.get("notes"),
                 body.get("username") or None,
+                body.get("m365_object_id") or None,
             )
         return dict(updated)
 
@@ -5925,6 +5927,164 @@ def get_employee_full_profile(employee_id: str):
     return jsonify(profile)
 
 
+@app.route("/api/payroll/<employee_id>/payslip", methods=["GET"])
+def generate_payslip(employee_id: str):
+    """Generate an HTML payslip for an employee, branded as Kore Collective."""
+    import datetime as _dt
+
+    emp_dict, profile = _build_employee_profile_data(employee_id)
+    if emp_dict is None:
+        return jsonify({"error": "Employee not found"}), 404
+
+    emp = profile["employee"]
+    benefits = profile.get("benefits", [])
+
+    ccy = emp.get("currency") or "USD"
+    _ccy_symbols = {
+        "USD": "$", "ZAR": "R\u00a0", "GBP": "\u00a3", "EUR": "\u20ac",
+        "HKD": "HK$", "AUD": "A$", "CAD": "C$", "CHF": "CHF\u00a0",
+        "JPY": "\u00a5", "CNY": "\u00a5", "NGN": "\u20a6", "KES": "KSh\u00a0",
+        "GHS": "GH\u20b5", "ZMW": "ZMW\u00a0", "BWP": "P\u00a0",
+        "MZN": "MT\u00a0", "TZS": "TSh\u00a0", "UGX": "USh\u00a0",
+        "RWF": "RWF\u00a0", "MUR": "\u20a8", "ETB": "Br\u00a0",
+        "XOF": "CFA\u00a0", "XAF": "FCFA\u00a0",
+    }
+    sym = _ccy_symbols.get(ccy, ccy + "\u00a0")
+
+    def _fmt(v):
+        return f"{sym}{float(v or 0):,.2f}"
+
+    salary = float(emp.get("salary_usd") or 0)
+    now = _dt.datetime.utcnow()
+    period_label = now.strftime("%B %Y")
+
+    cash_benefits = [b for b in benefits if b.get("value_type") not in ("SERVICE", "TOKEN_GRANT")]
+    service_benefits = [b for b in benefits if b.get("value_type") == "SERVICE"]
+    token_benefits = [b for b in benefits if b.get("value_type") == "TOKEN_GRANT"]
+
+    total_benefits_cash = sum(float(b.get("effective_value_usd") or 0) for b in cash_benefits)
+    gross = salary + total_benefits_cash
+
+    ben_rows_html = ""
+    for b in cash_benefits:
+        val = float(b.get("effective_value_usd") or 0)
+        ben_rows_html += f"<tr><td>{b.get('name','')}</td><td style='text-align:right'>{_fmt(val)}</td></tr>"
+    for b in service_benefits:
+        ben_rows_html += f"<tr><td>{b.get('name','')} <em style='color:#888;font-size:11px'>(non-cash)</em></td><td style='text-align:right;color:#888'>Included</td></tr>"
+    for b in token_benefits:
+        amt = b.get("token_amount") or 0
+        ben_rows_html += f"<tr><td>{b.get('name','')} <em style='color:#888;font-size:11px'>(token)</em></td><td style='text-align:right;color:#888'>{int(amt):,} KORE / yr</td></tr>"
+
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payslip — {emp.get('full_name','')} — {period_label}</title>
+<style>
+  * {{ box-sizing:border-box; margin:0; padding:0; }}
+  body {{ font-family:'Segoe UI',Arial,sans-serif; background:#f4f6fb; color:#1e293b; }}
+  .page {{ max-width:780px; margin:32px auto; background:#fff; border-radius:12px; box-shadow:0 4px 24px rgba(0,0,0,.1); overflow:hidden; }}
+  .header {{ background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 60%,#1a56a0 100%); padding:32px 40px 24px; color:#fff; display:flex; justify-content:space-between; align-items:flex-start; }}
+  .header .logo {{ font-size:22px; font-weight:800; letter-spacing:2px; color:#c9a96e; }}
+  .header .sub {{ font-size:12px; color:#94a3b8; margin-top:2px; letter-spacing:1px; }}
+  .header .payslip-label {{ text-align:right; }}
+  .header .payslip-label h1 {{ font-size:18px; font-weight:700; color:#fff; }}
+  .header .payslip-label p {{ font-size:12px; color:#94a3b8; margin-top:4px; }}
+  .body {{ padding:32px 40px; }}
+  .info-grid {{ display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:28px; }}
+  .info-block h4 {{ font-size:10px; text-transform:uppercase; letter-spacing:1px; color:#64748b; margin-bottom:6px; }}
+  .info-block p {{ font-size:14px; font-weight:600; color:#1e293b; }}
+  .info-block .sub {{ font-size:12px; font-weight:400; color:#64748b; margin-top:2px; }}
+  table {{ width:100%; border-collapse:collapse; margin-bottom:24px; }}
+  th {{ background:#f8fafc; font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:#64748b; padding:10px 14px; text-align:left; border-bottom:2px solid #e2e8f0; }}
+  th:last-child {{ text-align:right; }}
+  td {{ padding:10px 14px; font-size:13px; border-bottom:1px solid #f1f5f9; }}
+  .total-row td {{ font-weight:700; background:#f8fafc; font-size:14px; border-top:2px solid #e2e8f0; }}
+  .total-row td:last-child {{ text-align:right; color:#1a56a0; }}
+  .gross-row td {{ font-weight:700; background:#eff6ff; font-size:14px; color:#1a56a0; }}
+  .gross-row td:last-child {{ text-align:right; }}
+  .footer {{ background:#f8fafc; border-top:1px solid #e2e8f0; padding:16px 40px; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#94a3b8; }}
+  .badge {{ display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; }}
+  .badge-green {{ background:#d1fae5; color:#065f46; }}
+  .divider {{ height:1px; background:#e2e8f0; margin:0 0 24px; }}
+  @media print {{ body{{background:#fff}} .page{{box-shadow:none;border-radius:0;margin:0}} }}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div>
+      <div class="logo">KORE COLLECTIVE</div>
+      <div class="sub">Sovereign Employer of Record</div>
+    </div>
+    <div class="payslip-label">
+      <h1>PAYSLIP</h1>
+      <p>{period_label}</p>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="info-grid">
+      <div class="info-block">
+        <h4>Employee</h4>
+        <p>{emp.get('full_name','')}</p>
+        <div class="sub">{emp.get('employee_id','')}</div>
+      </div>
+      <div class="info-block">
+        <h4>Position</h4>
+        <p>{emp.get('position','')}</p>
+        <div class="sub">{emp.get('department','') or '—'}</div>
+      </div>
+      <div class="info-block">
+        <h4>Pay Currency</h4>
+        <p>{ccy}</p>
+        <div class="sub">Pay Date: {now.strftime("%-d %B %Y") if hasattr(now,'day') else now.strftime("%d %B %Y")}</div>
+      </div>
+      <div class="info-block">
+        <h4>Status</h4>
+        <p><span class="badge badge-green">{emp.get('status','ACTIVE')}</span></p>
+        <div class="sub">Start: {emp.get('start_date','—')}</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <table>
+      <thead><tr><th>Earnings</th><th style="text-align:right">Amount</th></tr></thead>
+      <tbody>
+        <tr><td>Base Salary</td><td style="text-align:right">{_fmt(salary)}</td></tr>
+        {ben_rows_html}
+      </tbody>
+      <tfoot>
+        <tr class="gross-row"><td>Gross Total</td><td>{_fmt(gross)}</td></tr>
+      </tfoot>
+    </table>
+
+    <table>
+      <thead><tr><th>Net Pay</th><th style="text-align:right">Amount</th></tr></thead>
+      <tbody>
+        <tr class="total-row"><td>Total Net Pay (this period)</td><td>{_fmt(salary)}</td></tr>
+      </tbody>
+    </table>
+
+    <p style="font-size:11px;color:#94a3b8;margin-top:8px">
+      <i>Benefits are paid separately per benefit schedule. Net pay reflects base salary only. This payslip is generated by Kore Collective on behalf of KoreNet.</i>
+    </p>
+  </div>
+
+  <div class="footer">
+    <span>Kore Collective &nbsp;&bull;&nbsp; Sovereign Employer of Record &nbsp;&bull;&nbsp; korenet.cloud</span>
+    <span>Generated {now.strftime("%d %b %Y %H:%M")} UTC</span>
+  </div>
+</div>
+<script>window.onload = () => window.print();</script>
+</body>
+</html>"""
+
+    return html, 200, {"Content-Type": "text/html; charset=utf-8"}
+
+
 @app.route("/api/payroll/<employee_id>/send-welcome", methods=["POST"])
 def send_welcome_email_route(employee_id: str):
     """Send welcome email to employee via Microsoft Graph Mail.Send."""
@@ -6086,6 +6246,81 @@ def list_m365_status():
             "pending_employees": pending,
         }
     )
+
+
+@app.route("/api/payroll/sync-m365-ids", methods=["POST"])
+def sync_m365_ids():
+    """Sync M365 object IDs from Graph for all employees that have existing AAD accounts.
+
+    For each employee without m365_object_id, looks up the user in Microsoft Graph by email.
+    If found, saves the AAD object ID (does NOT create a new account).
+    Returns a summary of matched / not-found / already-synced.
+    """
+    token = _get_graph_token()
+    if not token:
+        return jsonify({"error": "M365 credentials not configured"}), 503
+
+    async def _fetch_all():
+        async with _pool.acquire() as conn:
+            return await conn.fetch(
+                """SELECT employee_id, full_name, email, m365_object_id
+                   FROM crm_payroll_employees
+                   WHERE email IS NOT NULL AND email <> ''
+                   ORDER BY full_name"""
+            )
+
+    employees = run_async(_fetch_all())
+    matched, already_synced, not_found, failed = [], [], [], []
+
+    for emp in employees:
+        email = emp["email"] or ""
+        if not email:
+            continue
+        if emp["m365_object_id"]:
+            already_synced.append({"employee_id": emp["employee_id"], "email": email, "m365_object_id": emp["m365_object_id"]})
+            continue
+        # Look up by UPN / email in Graph
+        r = _graph_get(
+            f"/users/{email}?$select=id,displayName,mail,userPrincipalName,jobTitle,department,accountEnabled",
+            token,
+        )
+        if r.get("error"):
+            not_found.append({"employee_id": emp["employee_id"], "email": email, "detail": str(r.get("message", ""))[:120]})
+            continue
+        aad_id = r.get("id", "")
+        if not aad_id:
+            not_found.append({"employee_id": emp["employee_id"], "email": email})
+            continue
+
+        async def _save(eid=emp["employee_id"], mid=aad_id, name=r.get("displayName", emp["full_name"]), mail=email, jt=r.get("jobTitle"), dept=r.get("department")):
+            async with _pool.acquire() as conn:
+                await conn.execute(
+                    "UPDATE crm_payroll_employees SET m365_object_id=$1 WHERE employee_id=$2",
+                    mid, eid,
+                )
+                await conn.execute(
+                    """INSERT INTO crm_m365_users
+                       (m365_user_id, display_name, email, job_title, department, account_enabled)
+                       VALUES ($1,$2,$3,$4,$5,TRUE)
+                       ON CONFLICT (m365_user_id) DO UPDATE
+                       SET display_name=EXCLUDED.display_name, account_enabled=TRUE, synced_at=NOW()""",
+                    mid, name, mail, jt, dept,
+                )
+
+        run_async(_save())
+        matched.append({"employee_id": emp["employee_id"], "email": email, "m365_object_id": aad_id, "displayName": r.get("displayName")})
+        log.info("M365 ID synced: %s -> %s", email, aad_id)
+
+    return jsonify({
+        "ok": True,
+        "total_employees": len(employees),
+        "matched": len(matched),
+        "already_synced": len(already_synced),
+        "not_found_in_m365": len(not_found),
+        "matched_employees": matched,
+        "already_synced_employees": already_synced,
+        "not_found_employees": not_found,
+    })
 
 
 @app.route("/api/payroll/bulk-provision-m365", methods=["POST"])
@@ -10547,7 +10782,7 @@ def get_crm_vault(vault_id: str):
     async def _do():
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
-                "SELECT * FROM crm_vaults WHERE id=$1::uuid OR vault_id=$1", vault_id
+                "SELECT * FROM crm_vaults WHERE id::text=$1 OR vault_id=$1", vault_id
             )
             return dict(row) if row else None
 
@@ -10568,7 +10803,7 @@ def put_crm_vault(vault_id: str):
                 """UPDATE crm_vaults SET
                    name=$1,currency=$2,balance=$3,status=$4,
                    paired_vault_id=$5,is_tokenised=$6,updated_at=NOW()
-                   WHERE id=$7::uuid OR vault_id=$7""",
+                   WHERE id::text=$7 OR vault_id=$7""",
                 data.get("name"),
                 data.get("currency"),
                 float(data.get("balance", 0)),
@@ -10593,10 +10828,10 @@ def pair_vaults():
         async with _pool.acquire() as conn:
             # Look up both vaults by vault_id or UUID
             row_a = await conn.fetchrow(
-                "SELECT id FROM crm_vaults WHERE vault_id=$1 OR id=$1::uuid", va
+                "SELECT id FROM crm_vaults WHERE vault_id=$1 OR id::text=$1", va
             )
             row_b = await conn.fetchrow(
-                "SELECT id FROM crm_vaults WHERE vault_id=$1 OR id=$1::uuid", vb
+                "SELECT id FROM crm_vaults WHERE vault_id=$1 OR id::text=$1", vb
             )
             if not row_a or not row_b:
                 return False
