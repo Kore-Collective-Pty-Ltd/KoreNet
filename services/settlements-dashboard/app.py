@@ -1,4 +1,4 @@
-import os
+﻿import os
 from datetime import datetime, timezone
 
 from flask import Flask, jsonify, render_template_string
@@ -12,8 +12,17 @@ logging.basicConfig(
     level=logging.INFO,
 )
 
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 CORS(app)
+
+# ─────────── Authentication ─────────────────────────────────────────────
+register_auth(app, service_name="Settlements Dashboard · settlements.korenet.cloud")
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
@@ -157,7 +166,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <tbody>
 <tr><td style="font-family:monospace;font-size:10px;color:#667eea">BTH-8421</td><td>SWIFT MT202</td><td>142</td><td>$2.4M</td><td>FNB Treasury</td><td style="font-size:10px;color:#a78bfa">LICK-PG</td><td>2ms</td><td><span class="dot dot-green"></span>Settled</td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#667eea">BTH-8422</td><td>RTGS (SAMOS)</td><td>847</td><td>R8.2M</td><td>ABSA Treasury</td><td style="font-size:10px;color:#a78bfa">LICK-STD</td><td>1ms</td><td><span class="dot dot-green"></span>Settled</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#667eea">BTH-8423</td><td>SEPA CT</td><td>312</td><td>€1.2M</td><td>Deutsche Bank</td><td style="font-size:10px;color:#a78bfa">LICK-UV</td><td>3ms</td><td><span class="dot dot-yellow"></span>Processing</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#667eea">BTH-8423</td><td>SEPA CT</td><td>312</td><td>â‚¬1.2M</td><td>Deutsche Bank</td><td style="font-size:10px;color:#a78bfa">LICK-UV</td><td>3ms</td><td><span class="dot dot-yellow"></span>Processing</td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#667eea">BTH-8424</td><td>Blockchain DLT</td><td>1,247</td><td>$4.2M</td><td>Crypto Desk</td><td style="font-size:10px;color:#a78bfa">LICK-PG</td><td>5ms</td><td><span class="dot dot-green"></span>Settled</td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#667eea">BTH-8425</td><td>CBDC Rail</td><td>48</td><td>R800K</td><td>e-Rand Bridge</td><td style="font-size:10px;color:#a78bfa">LICK-OV</td><td>2ms</td><td><span class="dot dot-yellow"></span>Processing</td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#667eea">BTH-8426</td><td>ACH (NACHA)</td><td>284</td><td>$1.8M</td><td>Citibank NY</td><td style="font-size:10px;color:#a78bfa">LICK-STD</td><td>2ms</td><td><span class="dot dot-green"></span>Settled</td></tr>
@@ -171,11 +180,11 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <thead><tr><th>Account</th><th>Type</th><th>Currency</th><th>Expected</th><th>Actual</th><th>Variance</th><th>Status</th></tr></thead>
 <tbody>
 <tr><td style="font-weight:600;color:#3fb950">Nostro-JPM</td><td>Nostro</td><td>USD</td><td>$4,200,000</td><td>$4,200,000</td><td style="color:#3fb950">$0</td><td><span class="dot dot-green"></span>Matched</td></tr>
-<tr><td style="font-weight:600;color:#3fb950">Nostro-DB</td><td>Nostro</td><td>EUR</td><td>€3,100,000</td><td>€3,100,000</td><td style="color:#3fb950">€0</td><td><span class="dot dot-green"></span>Matched</td></tr>
+<tr><td style="font-weight:600;color:#3fb950">Nostro-DB</td><td>Nostro</td><td>EUR</td><td>â‚¬3,100,000</td><td>â‚¬3,100,000</td><td style="color:#3fb950">â‚¬0</td><td><span class="dot dot-green"></span>Matched</td></tr>
 <tr><td style="font-weight:600;color:#3fb950">Nostro-ABSA</td><td>Nostro</td><td>ZAR</td><td>R12,400,000</td><td>R12,400,000</td><td style="color:#3fb950">R0</td><td><span class="dot dot-green"></span>Matched</td></tr>
 <tr><td style="font-weight:600;color:#3fb950">Vostro-SB</td><td>Vostro</td><td>ZAR</td><td>R8,700,000</td><td>R8,700,000</td><td style="color:#3fb950">R0</td><td><span class="dot dot-green"></span>Matched</td></tr>
 <tr><td style="font-weight:600;color:#3fb950">Nostro-Citi</td><td>Nostro</td><td>USD</td><td>$2,840,000</td><td>$2,840,000</td><td style="color:#3fb950">$0</td><td><span class="dot dot-green"></span>Matched</td></tr>
-<tr><td style="font-weight:600;color:#3fb950">Nostro-Barclays</td><td>Nostro</td><td>GBP</td><td>£1,240,000</td><td>£1,240,000</td><td style="color:#3fb950">£0</td><td><span class="dot dot-green"></span>Matched</td></tr>
+<tr><td style="font-weight:600;color:#3fb950">Nostro-Barclays</td><td>Nostro</td><td>GBP</td><td>Â£1,240,000</td><td>Â£1,240,000</td><td style="color:#3fb950">Â£0</td><td><span class="dot dot-green"></span>Matched</td></tr>
 </tbody>
 </table>
 </div>
@@ -188,7 +197,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <tbody>
 <tr><td style="font-weight:600;color:#ffd700">SWIFT</td><td>8,421</td><td>$42M</td><td>T+0</td><td>Atomic</td><td style="color:#3fb950">99.9%</td></tr>
 <tr><td style="font-weight:600;color:#ffd700">RTGS/SAMOS</td><td>4,284</td><td>R84M</td><td>T+0</td><td>Atomic</td><td style="color:#3fb950">99.99%</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">SEPA CT</td><td>2,841</td><td>€28M</td><td>T+0</td><td>Atomic</td><td style="color:#3fb950">99.8%</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">SEPA CT</td><td>2,841</td><td>â‚¬28M</td><td>T+0</td><td>Atomic</td><td style="color:#3fb950">99.8%</td></tr>
 <tr><td style="font-weight:600;color:#e6edf3">ACH (NACHA)</td><td>1,847</td><td>$18M</td><td>T+0</td><td>Atomic</td><td style="color:#3fb950">99.7%</td></tr>
 <tr><td style="font-weight:600;color:#a78bfa">Blockchain DLT</td><td>12,847</td><td>$4.2M</td><td>&lt;5ms</td><td>Instant</td><td style="color:#3fb950">100%</td></tr>
 <tr><td style="font-weight:600;color:#00d4ff">CBDC Rail</td><td>847</td><td>R8M</td><td>&lt;2ms</td><td>Instant</td><td style="color:#3fb950">100%</td></tr>
@@ -203,7 +212,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <tbody>
 <tr><td style="font-family:monospace;font-size:10px;color:#3fb950">NET-8421</td><td>28</td><td>$84.2M</td><td>$12.4M</td><td style="color:#3fb950">85.3%</td><td><span class="dot dot-green"></span>Complete</td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#3fb950">NET-8420</td><td>14</td><td>R284M</td><td>R42M</td><td style="color:#3fb950">85.2%</td><td><span class="dot dot-green"></span>Complete</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#3fb950">NET-8419</td><td>8</td><td>€24M</td><td>€3.2M</td><td style="color:#3fb950">86.7%</td><td><span class="dot dot-green"></span>Complete</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#3fb950">NET-8419</td><td>8</td><td>â‚¬24M</td><td>â‚¬3.2M</td><td style="color:#3fb950">86.7%</td><td><span class="dot dot-green"></span>Complete</td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#3fb950">NET-8418</td><td>42</td><td>$124M</td><td>$18M</td><td style="color:#3fb950">85.5%</td><td><span class="dot dot-yellow"></span>Processing</td></tr>
 </tbody>
 </table>

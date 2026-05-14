@@ -1,4 +1,4 @@
-import os
+﻿import os
 from datetime import datetime, timezone
 
 from flask import Flask, jsonify, render_template_string
@@ -12,8 +12,17 @@ logging.basicConfig(
     level=logging.INFO,
 )
 
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 CORS(app)
+
+# ─────────── Authentication ─────────────────────────────────────────────
+register_auth(app, service_name="GBCC Dashboard · gbcc.korenet.cloud")
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
@@ -160,12 +169,12 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
     <div class="card">
       <h2>Recent Clearing Activity <span class="badge badge-active">Live</span></h2>
       <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[CLR]</span> RTGS batch #8821 settled - ZAR 145M via SARB</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[CLR]</span> CHAPS payment cleared - GBP 2.1M Barclays→HSBC</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[CLR]</span> CHAPS payment cleared - GBP 2.1M Barclaysâ†’HSBC</div>
       <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[CLR]</span> EFT batch #4412 completed - 2,847 transactions</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[SWT]</span> MT103 routed - USD 500K BofA→Citi via Fedwire</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[SWT]</span> MT103 routed - USD 500K BofAâ†’Citi via Fedwire</div>
       <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-warn">[REC]</span> Reconciliation advisory - ABSA nostro T+1 pending</div>
       <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[AML]</span> AML scan completed - 0 flags on batch #8820</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[CLR]</span> TARGET2 settlement - EUR 890K ABN AMRO→Barclays</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[CLR]</span> TARGET2 settlement - EUR 890K ABN AMROâ†’Barclays</div>
       <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[AUT]</span> Per-bank automation: FNB daily EFT cycle complete</div>
     </div>
   </div>
