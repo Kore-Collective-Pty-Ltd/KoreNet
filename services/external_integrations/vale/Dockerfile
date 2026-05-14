@@ -16,8 +16,8 @@ COPY vale-requirements.txt .
 RUN pip install --no-cache-dir -r vale-requirements.txt
 
 # Copy application code
-COPY services/external_integrations/vale_generic_bridge.py services/external_integrations/
-COPY services/external_integrations/vale_webhook_endpoint.py services/external_integrations/
+COPY vale_webhook_endpoint.py .
+COPY fabric_first_external_integration_service.py .
 
 # Create necessary directories
 RUN mkdir -p /app/fabric /app/logs
@@ -37,4 +37,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
 EXPOSE 5000
 
 # Run the application
-CMD ["python", "-m", "services.external_integrations.vale_webhook_endpoint"]
+CMD ["python", "vale_webhook_endpoint.py"]
