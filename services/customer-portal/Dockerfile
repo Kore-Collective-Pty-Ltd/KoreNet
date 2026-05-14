@@ -3,6 +3,8 @@ LABEL version="7.7.7" \
       org.opencontainers.image.title="customer-portal" \
       org.opencontainers.image.vendor="KoreNet"
 
+ENV PYTHONIOENCODING=utf-8
+
 WORKDIR /app
 
 # Copy requirements first for better caching
@@ -14,8 +16,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd -r korenet && useradd -r -g korenet -u 1000 appuser
 
-# Copy application
-COPY --chown=appuser:korenet app.py orchestrator.py /app/
+# Copy application (includes korenet_auth.py)
+COPY --chown=appuser:korenet . /app/
 
 # Run as non-root
 USER 1000
