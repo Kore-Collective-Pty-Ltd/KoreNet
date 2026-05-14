@@ -33,9 +33,12 @@ service:
     port: 50051
     targetPort: 50051
 ingress:
-  enabled: true
+  enabled: false
+  singleRouteGuardrail: crm-portal-default-namespace
   className: nginx
   annotations:
+    korenet.io/guardrail: single-crm-route-only
+    korenet.io/retired-route: korecrm-helm-ingress
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/enable-http2: 'true'
