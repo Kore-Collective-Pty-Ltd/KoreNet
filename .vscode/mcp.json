@@ -68,7 +68,7 @@
 			"args": [
 				"-y",
 				"@modelcontextprotocol/server-postgres",
-				"${input:postgres_connection_string}"
+				"postgresql://bryanadmin:S!exy!%40%2312345@korenetprog.postgres.database.azure.com:5432/postgres?sslmode=require"
 			]
 		},
 		"docker": {
