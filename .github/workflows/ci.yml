@@ -1,4 +1,4 @@
-name: CI
+﻿name: CI
 
 on:
   push:
@@ -42,7 +42,7 @@ jobs:
           BASE_REF="${{ github.base_ref }}"
           BASE_REF="${BASE_REF:-main}"
           if ! git fetch origin "${BASE_REF}"; then
-            echo "WARNING: git fetch origin ${BASE_REF} failed — lint steps may produce errors (continue-on-error will suppress)"
+            echo "WARNING: git fetch origin ${BASE_REF} failed â€” lint steps may produce errors (continue-on-error will suppress)"
           fi
           echo "BASE_REF=${BASE_REF}" >> "$GITHUB_ENV"
 
@@ -78,7 +78,7 @@ jobs:
           pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy || true
           pytest -q || true
 
-  # ─── Security scan (Trivy) ────────────────────────────────────────────────
+  # â”€â”€â”€ Security scan (Trivy) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   security-scan:
     name: Security Scan (Trivy)
     runs-on: ubuntu-latest
@@ -102,7 +102,7 @@ jobs:
         with:
           sarif_file: trivy-results.sarif
 
-  # ─── Build & push Docker images to ACR ───────────────────────────────────
+  # â”€â”€â”€ Build & push Docker images to ACR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   build-push-images:
     name: Build & Push Images (${{ matrix.service }})
     runs-on: ubuntu-latest
@@ -131,12 +131,1045 @@ jobs:
             context: .
             dockerfile: LICK.Module/Dockerfile
             image: lick-module
+          # -- Remaining modules (auto-generated) --------------------
+          - service: aile-dashboard
+            context: services/aile-dashboard
+            dockerfile: services/aile-dashboard/Dockerfile
+            image: aile-dashboard
+          - service: dex-dashboard
+            context: services/dex-dashboard
+            dockerfile: services/dex-dashboard/Dockerfile
+            image: dex-dashboard
+          - service: irr-dashboard
+            context: services/irr-dashboard
+            dockerfile: services/irr-dashboard/Dockerfile
+            image: irr-dashboard
+          - service: kip-dashboard
+            context: services/kip-dashboard
+            dockerfile: services/kip-dashboard/Dockerfile
+            image: kip-dashboard
+          - service: lick-dashboard
+            context: services/lick-dashboard
+            dockerfile: services/lick-dashboard/Dockerfile
+            image: lick-dashboard
+          - service: overdraft-dashboard
+            context: services/overdraft-dashboard
+            dockerfile: services/overdraft-dashboard/Dockerfile
+            image: overdraft-dashboard
+          - service: superadmin-dashboard
+            context: services/superadmin-dashboard
+            dockerfile: services/superadmin-dashboard/Dockerfile
+            image: superadmin-dashboard
+          - service: treasury-dashboard
+            context: services/treasury-dashboard
+            dockerfile: services/treasury-dashboard/Dockerfile
+            image: treasury-dashboard
+          - service: vault-dashboard
+            context: services/vault-dashboard
+            dockerfile: services/vault-dashboard/Dockerfile
+            image: vault-dashboard
+          - service: ecostress-lab
+            context: services/ecostress-lab
+            dockerfile: services/ecostress-lab/Dockerfile
+            image: ecostress-lab
+          - service: admin-portal
+            context: services/admin-portal
+            dockerfile: services/admin-portal/Dockerfile
+            image: admin-portal
+          - service: african-ai-engine
+            context: services/african-ai-engine
+            dockerfile: services/african-ai-engine/Dockerfile
+            image: african-ai-engine
+          - service: auth-dashboard
+            context: services/auth-dashboard
+            dockerfile: services/auth-dashboard/Dockerfile
+            image: auth-dashboard
+          - service: bank-dashboard
+            context: services/bank-dashboard
+            dockerfile: services/bank-dashboard/Dockerfile
+            image: bank-dashboard
+          - service: banking-portal
+            context: services/banking-portal
+            dockerfile: services/banking-portal/Dockerfile
+            image: banking-portal
+          - service: benjii-dashboard
+            context: services/benjii-dashboard
+            dockerfile: services/benjii-dashboard/Dockerfile
+            image: benjii-dashboard
+          - service: command-dashboard
+            context: services/command-dashboard
+            dockerfile: services/command-dashboard/Dockerfile
+            image: command-dashboard
+          - service: compliance-dashboard
+            context: services/compliance-dashboard
+            dockerfile: services/compliance-dashboard/Dockerfile
+            image: compliance-dashboard
+          - service: customer-portal
+            context: services/customer-portal
+            dockerfile: services/customer-portal/Dockerfile
+            image: customer-portal
+          - service: elite-bank
+            context: services/elite-bank
+            dockerfile: services/elite-bank/Dockerfile
+            image: elite-bank
+          - service: escrow-webhook
+            context: services/escrow-webhook
+            dockerfile: services/escrow-webhook/Dockerfile
+            image: escrow-webhook
+          - service: exchange-dashboard
+            context: services/exchange-dashboard
+            dockerfile: services/exchange-dashboard/Dockerfile
+            image: exchange-dashboard
+          - service: gbcc-dashboard
+            context: services/gbcc-dashboard
+            dockerfile: services/gbcc-dashboard/Dockerfile
+            image: gbcc-dashboard
+          - service: governance-dashboard
+            context: services/governance-dashboard
+            dockerfile: services/governance-dashboard/Dockerfile
+            image: governance-dashboard
+          - service: ledger-dashboard
+            context: services/ledger-dashboard
+            dockerfile: services/ledger-dashboard/Dockerfile
+            image: ledger-dashboard
+          - service: onboarding-portal
+            context: services/onboarding-portal
+            dockerfile: services/onboarding-portal/Dockerfile
+            image: onboarding-portal
+          - service: one-dashboard
+            context: services/one-dashboard
+            dockerfile: services/one-dashboard/Dockerfile
+            image: one-dashboard
+          - service: sentinel-dashboard
+            context: services/sentinel-dashboard
+            dockerfile: services/sentinel-dashboard/Dockerfile
+            image: sentinel-dashboard
+          - service: settlements-dashboard
+            context: services/settlements-dashboard
+            dockerfile: services/settlements-dashboard/Dockerfile
+            image: settlements-dashboard
+          - service: swift-dashboard
+            context: services/swift-dashboard
+            dockerfile: services/swift-dashboard/Dockerfile
+            image: swift-dashboard
+          - service: verification-portal
+            context: services/verification-portal
+            dockerfile: services/verification-portal/Dockerfile
+            image: verification-portal
+          - service: omniview
+            context: services/omniview
+            dockerfile: services/omniview/Dockerfile
+            image: omniview
+          - service: sentinel-krpt-api
+            context: services/sentinel-krpt-api
+            dockerfile: services/sentinel-krpt-api/Dockerfile
+            image: sentinel-krpt-api
+          - service: sentinel-omniview
+            context: services/sentinel-omniview
+            dockerfile: services/sentinel-omniview/Dockerfile
+            image: sentinel-omniview
+          - service: external-integrations
+            context: .
+            dockerfile: services/external_integrations/Dockerfile
+            image: external-integrations
+          - service: mt910-force-api
+            context: services/mt910-force-api
+            dockerfile: services/mt910-force-api/Dockerfile
+            image: mt910-force-api
+          # -- New modules (repo-root context for .NET cross-references) ------
+          - service: extensions
+            context: .
+            dockerfile: Extensions.Module/Dockerfile
+            image: extensions
+          - service: globalmesh
+            context: .
+            dockerfile: GlobalMesh.Module/Dockerfile
+            image: globalmesh
+          - service: globalmesh-dashboard
+            context: .
+            dockerfile: GlobalMesh.Dashboard/Dockerfile
+            image: globalmesh-dashboard
+          - service: inspectorgadget
+            context: .
+            dockerfile: InspectorGadget.Module/Dockerfile
+            image: inspectorgadget
+          - service: integrations
+            context: .
+            dockerfile: Integrations.Module/Dockerfile
+            image: integrations
+          - service: korenet-data
+            context: .
+            dockerfile: KoreNet.Data/Dockerfile
+            image: korenet-data
+          - service: korerecognition
+            context: .
+            dockerfile: KoreRecognition.Module/Dockerfile
+            image: korerecognition
+          - service: koresentinel
+            context: .
+            dockerfile: KoreSentinel.Module/Dockerfile
+            image: koresentinel
+          - service: korevault-credit-reconciliation
+            context: .
+            dockerfile: KoreVault.CreditReconciliation/Dockerfile
+            image: korevault-credit-reconciliation
+          - service: lickcli
+            context: .
+            dockerfile: LICKCLI/Dockerfile
+            image: lickcli
+          - service: monitoring
+            context: .
+            dockerfile: Monitoring.Module/Dockerfile
+            image: monitoring
+          - service: regulatory-gateway
+            context: .
+            dockerfile: RegulatoryGateway.Module/Dockerfile
+            image: regulatory-gateway
+          - service: sentinelcli
+            context: .
+            dockerfile: SentinelCLI/Dockerfile
+            image: sentinelcli
+          - service: swift-gateway
+            context: .
+            dockerfile: SwiftGateway.Module/Dockerfile
+            image: swift-gateway
+          - service: validation
+            context: .
+            dockerfile: Validation.Module/Dockerfile
+            image: validation
+          - service: itt-dashboard
+            context: .
+            dockerfile: itt-dashboard/Dockerfile
+            image: itt-dashboard
+          # -- New modules (self-contained context) ---------------------------
+          - service: cryptohostservice
+            context: CryptoHostService.Module
+            dockerfile: CryptoHostService.Module/Dockerfile
+            image: cryptohostservice
+          - service: email-service
+            context: email-service
+            dockerfile: email-service/Dockerfile
+            image: email-service
+          - service: inspectorgadget-web
+            context: InspectorGadget.Web
+            dockerfile: InspectorGadget.Web/Dockerfile
+            image: inspectorgadget-web
+          - service: koreid-portal
+            context: koreid-portal
+            dockerfile: koreid-portal/Dockerfile
+            image: koreid-portal
+          - service: orchestration-service
+            context: orchestration-service
+            dockerfile: orchestration-service/Dockerfile
+            image: orchestration-service
+          - service: treasury-dashboard-build
+            context: treasury-dashboard-build
+            dockerfile: treasury-dashboard-build/Dockerfile
+            image: treasury-dashboard-build
+          - service: v13api
+            context: v13api
+            dockerfile: v13api/Dockerfile
+            image: v13api
+          - service: verify
+            context: Verify.Service
+            dockerfile: Verify.Service/Dockerfile
+            image: verify
+          # -- .NET settlement modules (repo-root context) --------------------
+          - service: apikoremesh
+            context: .
+            dockerfile: ApiKoreMesh.Module/Dockerfile
+            image: apikoremesh
+          - service: card-processor
+            context: .
+            dockerfile: CardProcessor.Module/Dockerfile
+            image: card-processor
+          - service: card-token-vault
+            context: .
+            dockerfile: CardTokenVault.Module/Dockerfile
+            image: card-token-vault
+          - service: azure-eventgrid-integration
+            context: .
+            dockerfile: AzureEventGrid.Integration.Module/Dockerfile
+            image: azure-eventgrid-integration
+          # -- All modules.json services (auto-generated) ------------
+          - service: korecard
+            context: .
+            dockerfile: KoreCard.Module/Dockerfile
+            image: korecard
+          - service: korecardgateway
+            context: .
+            dockerfile: KoreCardGateway.Module/Dockerfile
+            image: korecardgateway
+          - service: korevirtualcardmanager
+            context: .
+            dockerfile: KoreVirtualCardManager.Module/Dockerfile
+            image: korevirtualcardmanager
+          - service: cardcorrespondence
+            context: .
+            dockerfile: CardCorrespondence.Module/Dockerfile
+            image: cardcorrespondence
+          - service: korecardorchestrator
+            context: .
+            dockerfile: KoreCardOrchestrator.Module/Dockerfile
+            image: korecardorchestrator
+          - service: sentinel-persona
+            context: .
+            dockerfile: Sentinel.Persona.Module/Dockerfile
+            image: sentinel-persona
+          - service: korenet-ns-api
+            context: .
+            dockerfile: KoreNet.API/Dockerfile
+            image: korenet/api
+          - service: credential-lifecycle
+            context: .
+            dockerfile: CredentialLifecycle.Host/Dockerfile
+            image: credential-lifecycle
+          - service: korenet-ns-cardportal
+            context: .
+            dockerfile: CardManagementPortal.Module/Dockerfile
+            image: korenet/cardportal
+          - service: uma
+            context: .
+            dockerfile: UMA.Module/Dockerfile
+            image: uma
+          - service: korenet-ns-sentinel
+            context: .
+            dockerfile: Sentinel.Module/Dockerfile
+            image: korenet/sentinel
+          - service: korenet-ns-teams-integration
+            context: .
+            dockerfile: Teams.Integration.Module/Dockerfile
+            image: korenet/teams-integration
+          - service: koresshdelivery
+            context: .
+            dockerfile: KoreSshDelivery.Module/Dockerfile
+            image: koresshdelivery
+          - service: korenet-ns-kma
+            context: .
+            dockerfile: KMA.Module/Dockerfile
+            image: korenet/kma
+          - service: korenet-ns-treasury
+            context: .
+            dockerfile: Treasury.Module/Dockerfile
+            image: korenet/treasury
+          - service: korenet-ns-settlement-authority
+            context: .
+            dockerfile: KoreSettlement.Module/Dockerfile
+            image: korenet/settlement-authority
+          - service: korenet-ns-controlcenter
+            context: charts/controlcenter
+            dockerfile: charts/controlcenter/Dockerfile
+            image: korenet/controlcenter
+          - service: korenet-ns-gbcc
+            context: .
+            dockerfile: GBCC.PerBankAutomation.Module/Dockerfile
+            image: korenet/gbcc
+          - service: korenet-ns-unify
+            context: charts/unify
+            dockerfile: charts/unify/Dockerfile
+            image: korenet/unify
+          - service: international-receptors
+            context: .
+            dockerfile: InternationalReceptors.Module/Dockerfile
+            image: international-receptors
+          - service: korenet-ns-customer-portal
+            context: services/customer-portal
+            dockerfile: services/customer-portal/Dockerfile
+            image: korenet/customer-portal
+          - service: alie
+            context: .
+            dockerfile: ALIE.Module/Dockerfile
+            image: alie
+          - service: gssc
+            context: .
+            dockerfile: GSSC.Module/Dockerfile
+            image: gssc
+          - service: korenet-ns-fabric-data
+            context: .
+            dockerfile: Fabric.Data/Dockerfile
+            image: korenet/fabric-data
+          - service: sniffsniff
+            context: .
+            dockerfile: SniffSniff.Module/Dockerfile
+            image: sniffsniff
+          - service: hummingbird
+            context: .
+            dockerfile: Hummingbird.Module/Dockerfile
+            image: hummingbird
+          - service: koreai-integration
+            context: .
+            dockerfile: KoreAI.Integration.Module/Dockerfile
+            image: koreai-integration
+          - service: devinai-integration
+            context: .
+            dockerfile: DevinAI.Integration.Module/Dockerfile
+            image: devinai-integration
+          - service: nvidiaaifoundry-integration
+            context: .
+            dockerfile: NvidiaAIFoundry.Integration.Module/Dockerfile
+            image: nvidiaaifoundry-integration
+          - service: enterprise-orchestration
+            context: .
+            dockerfile: Enterprise.Orchestration.Module/Dockerfile
+            image: enterprise-orchestration
+          - service: koreguard
+            context: .
+            dockerfile: KoreGuard.Module/Dockerfile
+            image: koreguard
+          - service: koredoctor
+            context: .
+            dockerfile: KoreDoctor.Module/Dockerfile
+            image: koredoctor
+          - service: korepulse
+            context: .
+            dockerfile: KorePulse.Module/Dockerfile
+            image: korepulse
+          - service: korerouter
+            context: .
+            dockerfile: KoreRouter.Module/Dockerfile
+            image: korerouter
+          - service: koretunnel
+            context: .
+            dockerfile: KoreTunnel.Module/Dockerfile
+            image: koretunnel
+          - service: koremesh
+            context: .
+            dockerfile: KoreMesh.Module/Dockerfile
+            image: koremesh
+          - service: korebridge
+            context: .
+            dockerfile: KoreBridge.Module/Dockerfile
+            image: korebridge
+          - service: koreid
+            context: .
+            dockerfile: KoreID.Module/Dockerfile
+            image: koreid
+          - service: korevalues
+            context: .
+            dockerfile: KoreValues.Module/Dockerfile
+            image: korevalues
+          - service: koreoracle
+            context: .
+            dockerfile: KoreOracle.Module/Dockerfile
+            image: koreoracle
+          - service: escrow
+            context: .
+            dockerfile: Escrow.Module/Dockerfile
+            image: escrow
+          - service: fx
+            context: .
+            dockerfile: FX.Module/Dockerfile
+            image: fx
+          - service: onofframp
+            context: .
+            dockerfile: OnOffRamp.Module/Dockerfile
+            image: onofframp
+          - service: paymentreconciliation
+            context: .
+            dockerfile: PaymentReconciliation.Module/Dockerfile
+            image: paymentreconciliation
+          - service: liquiditycard
+            context: .
+            dockerfile: LiquidityCard.Module/Dockerfile
+            image: liquiditycard
+          - service: korevaultdao
+            context: .
+            dockerfile: KoreVaultDAO.Module/Dockerfile
+            image: korevaultdao
+          - service: kcsa
+            context: .
+            dockerfile: KCSA.Module/Dockerfile
+            image: kcsa
+          - service: lick
+            context: .
+            dockerfile: LICK.Module/Dockerfile
+            image: lick
+          - service: stablecoin
+            context: .
+            dockerfile: Stablecoin.Module/Dockerfile
+            image: stablecoin
+          - service: tokenization
+            context: .
+            dockerfile: Tokenization.Module/Dockerfile
+            image: tokenization
+          - service: ucc
+            context: .
+            dockerfile: UCC.Module/Dockerfile
+            image: ucc
+          - service: ull
+            context: .
+            dockerfile: ULL.Module/Dockerfile
+            image: ull
+          - service: ufg
+            context: .
+            dockerfile: UFG.Module/Dockerfile
+            image: ufg
+          - service: morrison
+            context: Morrison.Module
+            dockerfile: Morrison.Module/Dockerfile
+            image: morrison
+          - service: signalr-integration
+            context: .
+            dockerfile: SignalR.Integration.Module/Dockerfile
+            image: signalr-integration
+          - service: microsoftfabric-integration
+            context: .
+            dockerfile: MicrosoftFabric.Integration.Module/Dockerfile
+            image: microsoftfabric-integration
+          - service: watchdog
+            context: .
+            dockerfile: Watchdog.Module/Dockerfile
+            image: watchdog
+          - service: bitcoinservice
+            context: .
+            dockerfile: BitcoinService.Module/Dockerfile
+            image: bitcoinservice
+          - service: blockchainmonitor
+            context: .
+            dockerfile: BlockchainMonitor.Module/Dockerfile
+            image: blockchainmonitor
+          - service: grafana-dashboard
+            context: charts/grafana-dashboard
+            dockerfile: charts/grafana-dashboard/Dockerfile
+            image: grafana-dashboard
+          - service: prometheus
+            context: charts/prometheus
+            dockerfile: charts/prometheus/Dockerfile
+            image: prometheus
+          - service: autoheal-monitoring
+            context: charts/autoheal-monitoring
+            dockerfile: charts/autoheal-monitoring/Dockerfile
+            image: autoheal-monitoring
+          - service: bridge-eth-btc
+            context: charts/bridge-eth-btc
+            dockerfile: charts/bridge-eth-btc/Dockerfile
+            image: bridge-eth-btc
+          - service: bridge-tron-eth
+            context: charts/bridge-tron-eth
+            dockerfile: charts/bridge-tron-eth/Dockerfile
+            image: bridge-tron-eth
+          - service: bridge-bsc-polygon
+            context: charts/bridge-bsc-polygon
+            dockerfile: charts/bridge-bsc-polygon/Dockerfile
+            image: bridge-bsc-polygon
+          - service: ethereum-node
+            context: charts/ethereum-node
+            dockerfile: charts/ethereum-node/Dockerfile
+            image: ethereum-node
+          - service: balkc-ledger
+            context: charts/balkc-ledger
+            dockerfile: charts/balkc-ledger/Dockerfile
+            image: balkc-ledger
+          - service: physical-storage-network
+            context: charts/physical-storage-network
+            dockerfile: charts/physical-storage-network/Dockerfile
+            image: physical-storage-network
+          - service: shadow-balancing
+            context: charts/shadow-balancing
+            dockerfile: charts/shadow-balancing/Dockerfile
+            image: shadow-balancing
+          - service: africa-dashboard
+            context: charts/africa-dashboard
+            dockerfile: charts/africa-dashboard/Dockerfile
+            image: africa-dashboard
+          - service: spot-commodity-exchange
+            context: charts/spot-commodity-exchange
+            dockerfile: charts/spot-commodity-exchange/Dockerfile
+            image: spot-commodity-exchange
+          - service: gold-tourism
+            context: charts/gold-tourism
+            dockerfile: charts/gold-tourism/Dockerfile
+            image: gold-tourism
+          - service: sustainable-gold
+            context: charts/sustainable-gold
+            dockerfile: charts/sustainable-gold/Dockerfile
+            image: sustainable-gold
+          - service: vale
+            context: charts/vale
+            dockerfile: charts/vale/Dockerfile
+            image: vale
+          - service: fux-token
+            context: charts/fux-token
+            dockerfile: charts/fux-token/Dockerfile
+            image: fux-token
+          - service: help-token
+            context: charts/help-token
+            dockerfile: charts/help-token/Dockerfile
+            image: help-token
+          - service: afri-token
+            context: charts/afri-token
+            dockerfile: charts/afri-token/Dockerfile
+            image: afri-token
+          - service: nomfc-community
+            context: charts/nomfc-community
+            dockerfile: charts/nomfc-community/Dockerfile
+            image: nomfc-community
+          - service: afri-commodity-nexus
+            context: charts/afri-commodity-nexus
+            dockerfile: charts/afri-commodity-nexus/Dockerfile
+            image: afri-commodity-nexus
+          - service: satellite-verification
+            context: charts/satellite-verification
+            dockerfile: charts/satellite-verification/Dockerfile
+            image: satellite-verification
+          - service: diamond-certification
+            context: charts/diamond-certification
+            dockerfile: charts/diamond-certification/Dockerfile
+            image: diamond-certification
+          - service: form-43-101
+            context: charts/form-43-101
+            dockerfile: charts/form-43-101/Dockerfile
+            image: form-43-101
+          - service: skr-issuance
+            context: charts/skr-issuance
+            dockerfile: charts/skr-issuance/Dockerfile
+            image: skr-issuance
+          - service: iot-rfid-tracking
+            context: charts/iot-rfid-tracking
+            dockerfile: charts/iot-rfid-tracking/Dockerfile
+            image: iot-rfid-tracking
+          - service: carbon-credits
+            context: charts/carbon-credits
+            dockerfile: charts/carbon-credits/Dockerfile
+            image: carbon-credits
+          - service: energy-credits
+            context: charts/energy-credits
+            dockerfile: charts/energy-credits/Dockerfile
+            image: energy-credits
+          - service: green-bonds
+            context: charts/green-bonds
+            dockerfile: charts/green-bonds/Dockerfile
+            image: green-bonds
+          - service: bullion-backed-carbon
+            context: charts/bullion-backed-carbon
+            dockerfile: charts/bullion-backed-carbon/Dockerfile
+            image: bullion-backed-carbon
+          - service: community-projects-tax
+            context: charts/community-projects-tax
+            dockerfile: charts/community-projects-tax/Dockerfile
+            image: community-projects-tax
+          - service: gfv-tokens
+            context: charts/gfv-tokens
+            dockerfile: charts/gfv-tokens/Dockerfile
+            image: gfv-tokens
+          - service: migration-runner
+            context: charts/migration-runner
+            dockerfile: charts/migration-runner/Dockerfile
+            image: migration-runner
+          - service: workflow-job
+            context: charts/workflow-job
+            dockerfile: charts/workflow-job/Dockerfile
+            image: workflow-job
+          - service: deploy-job
+            context: charts/deploy-job
+            dockerfile: charts/deploy-job/Dockerfile
+            image: deploy-job
+          - service: kors-golive
+            context: .
+            dockerfile: KORS.GoLive.Module/Dockerfile
+            image: kors-golive
+          - service: atomicswap
+            context: .
+            dockerfile: AtomicSwap.Module/Dockerfile
+            image: atomicswap
+          - service: azureaifoundry
+            context: .
+            dockerfile: AzureAIFoundry.Module/Dockerfile
+            image: azureaifoundry
+          - service: common-fabric
+            context: .
+            dockerfile: Common.Fabric/Dockerfile
+            image: common-fabric
+          - service: gbcc-transaction-flow
+            context: .
+            dockerfile: GBCC.TransactionFlow/Dockerfile
+            image: gbcc-transaction-flow
+          - service: genesis-reconcile
+            context: .
+            dockerfile: Genesis.Reconcile.Service/Dockerfile
+            image: genesis-reconcile
+          - service: bitcoin-node
+            context: Infrastructure/bitcoin-node
+            dockerfile: Infrastructure/bitcoin-node/Dockerfile
+            image: bitcoin-node
+          - service: migration-runner-infra
+            context: Infrastructure/migration-runner
+            dockerfile: Infrastructure/migration-runner/Dockerfile
+            image: migration-runner-infra
+          - service: supersonic-injector
+            context: Infrastructure/supersonic-injector
+            dockerfile: Infrastructure/supersonic-injector/Dockerfile
+            image: supersonic-injector
+          - service: jpm
+            context: .
+            dockerfile: JPM.Module/Dockerfile
+            image: jpm
+          - service: jpm-primeval-source
+            context: .
+            dockerfile: JPMPrimevalSource.Module/Dockerfile
+            image: jpm-primeval-source
+          - service: koreaudit
+            context: .
+            dockerfile: KoreAudit.Module/Dockerfile
+            image: koreaudit
+          - service: korechain-validators
+            context: .
+            dockerfile: KoreChain.Validators/Dockerfile
+            image: korechain-validators
+          - service: koreconsensus-rootmetric
+            context: .
+            dockerfile: KoreConsensus.Rootmetric/Dockerfile
+            image: koreconsensus-rootmetric
+          - service: koreexchange
+            context: .
+            dockerfile: KoreExchange.Module/Dockerfile
+            image: koreexchange
+          - service: koreglobal
+            context: .
+            dockerfile: KoreGlobal.Module/Dockerfile
+            image: koreglobal
+          - service: koreiso20022
+            context: .
+            dockerfile: KoreISO20022.Module/Dockerfile
+            image: koreiso20022
+          - service: koreledger
+            context: .
+            dockerfile: KoreLedger.Module/Dockerfile
+            image: koreledger
+          - service: korenation
+            context: .
+            dockerfile: KoreNation.Module/Dockerfile
+            image: korenation
+          - service: korenet-accounts-orchestrator
+            context: .
+            dockerfile: KoreNet.AccountsOrchestrator.Module/Dockerfile
+            image: korenet-accounts-orchestrator
+          - service: korenet-blockchain-server
+            context: KoreNet.Blockchain/server
+            dockerfile: KoreNet.Blockchain/server/Dockerfile
+            image: korenet-blockchain-server
+          - service: korenet-jpm-genesis
+            context: .
+            dockerfile: KoreNet.JPM.Genesis.Module/Dockerfile
+            image: korenet-jpm-genesis
+          - service: kore-jpm-callback-unifier
+            context: .
+            dockerfile: KoreNet.JPM.Totality/kore-jpm-callback-unifier/Dockerfile
+            image: kore-jpm-callback-unifier
+          - service: kore-jpm-gateway-v2
+            context: .
+            dockerfile: KoreNet.JPM.Totality/kore-jpm-gateway-v2/Dockerfile
+            image: kore-jpm-gateway-v2
+          - service: kore-jpm-ledger-oracle
+            context: .
+            dockerfile: KoreNet.JPM.Totality/kore-jpm-ledger-oracle/Dockerfile
+            image: kore-jpm-ledger-oracle
+          - service: kore-jpm-liquidity-turbine
+            context: .
+            dockerfile: KoreNet.JPM.Totality/kore-jpm-liquidity-turbine/Dockerfile
+            image: kore-jpm-liquidity-turbine
+          - service: kore-jpm-regulator-hologram
+            context: .
+            dockerfile: KoreNet.JPM.Totality/kore-jpm-regulator-hologram/Dockerfile
+            image: kore-jpm-regulator-hologram
+          - service: kore-jpm-visibility-godmode
+            context: .
+            dockerfile: KoreNet.JPM.Totality/kore-jpm-visibility-godmode/Dockerfile
+            image: kore-jpm-visibility-godmode
+          - service: korenet-ledger-core
+            context: .
+            dockerfile: KoreNet.Ledger.Core/Dockerfile
+            image: korenet-ledger-core
+          - service: korenet-sa-payment-visibility
+            context: .
+            dockerfile: KoreNet.SAPaymentVisibility.Module/Dockerfile
+            image: korenet-sa-payment-visibility
+          - service: korenet-sovereign-core
+            context: .
+            dockerfile: KoreNet.Sovereign.Core/Dockerfile
+            image: korenet-sovereign-core
+          - service: stripehook
+            context: .
+            dockerfile: KoreNet.StripeWebhook/Dockerfile
+            image: stripehook
+          - service: korenow
+            context: .
+            dockerfile: KoreNow.Module/Dockerfile
+            image: korenow
+          - service: koreorch
+            context: .
+            dockerfile: KoreOrch.Module/Dockerfile
+            image: koreorch
+          - service: koreorchestrator
+            context: .
+            dockerfile: KoreOrchestrator.Module/Dockerfile
+            image: koreorchestrator
+          - service: korepassport
+            context: .
+            dockerfile: KorePassport.Module/Dockerfile
+            image: korepassport
+          - service: korepay
+            context: .
+            dockerfile: KorePay.Module/Dockerfile
+            image: korepay
+          - service: koreperformance-benchmarking
+            context: .
+            dockerfile: KorePerformance.Benchmarking/Dockerfile
+            image: koreperformance-benchmarking
+          - service: koreperformance-monitoring
+            context: .
+            dockerfile: KorePerformance.Monitoring/Dockerfile
+            image: koreperformance-monitoring
+          - service: korequantum
+            context: .
+            dockerfile: KoreQuantum.Module/Dockerfile
+            image: korequantum
+          - service: korequantum-security
+            context: .
+            dockerfile: KoreQuantum.Security/Dockerfile
+            image: korequantum-security
+          - service: korereconcile
+            context: .
+            dockerfile: KoreReconcile.Services/Dockerfile
+            image: korereconcile
+          - service: kores2siban
+            context: .
+            dockerfile: KoreS2SIBAN.Module/Dockerfile
+            image: kores2siban
+          - service: koresafe
+            context: .
+            dockerfile: KoreSafe.Module/Dockerfile
+            image: koresafe
+          - service: koreswiftnet
+            context: .
+            dockerfile: KoreSwiftNet.Module/Dockerfile
+            image: koreswiftnet
+          - service: korevault-master
+            context: .
+            dockerfile: KoreVault.Master/Dockerfile
+            image: korevault-master
+          - service: korevault
+            context: .
+            dockerfile: KoreVault.Module/Dockerfile
+            image: korevault
+          - service: licksovereign
+            context: .
+            dockerfile: LICKSovereign.Module/Dockerfile
+            image: licksovereign
+          - service: msteams-notification
+            context: .
+            dockerfile: MSTeamsNotification.Module/Dockerfile
+            image: msteams-notification
+          - service: omniview-krpt-listener
+            context: .
+            dockerfile: OmniView/OmniView.KrptListener/Dockerfile
+            image: omniview-krpt-listener
+          - service: one-korenet
+            context: .
+            dockerfile: One.KoreNet.Module/Dockerfile
+            image: one-korenet
+          - service: quantum-handshake
+            context: .
+            dockerfile: QuantumHandshake.Module/Dockerfile
+            image: quantum-handshake
+          - service: quest
+            context: .
+            dockerfile: Quest.Module/Dockerfile
+            image: quest
+          - service: rtgs-connector
+            context: .
+            dockerfile: RTGSConnector.Module/Dockerfile
+            image: rtgs-connector
+          - service: sentinel-forceclear-engine
+            context: .
+            dockerfile: Sentinel.ForceClear.Engine/Dockerfile
+            image: sentinel-forceclear-engine
+          - service: sentinel-forceclear-service
+            context: .
+            dockerfile: Sentinel.ForceClear.Service/Dockerfile
+            image: sentinel-forceclear-service
+          - service: sentinel-inbound-worker
+            context: .
+            dockerfile: Sentinel.Inbound.Worker/Dockerfile
+            image: sentinel-inbound-worker
+          - service: sentinel-ledger-finality
+            context: .
+            dockerfile: Sentinel.LedgerFinality/Dockerfile
+            image: sentinel-ledger-finality
+          - service: sentinel-api
+            context: .
+            dockerfile: Sentinel/API/Dockerfile
+            image: sentinel-api
+          - service: sentinel-web
+            context: .
+            dockerfile: Sentinel/Web/Dockerfile
+            image: sentinel-web
+          - service: sentinel-live-monitor
+            context: .
+            dockerfile: SentinelLiveMonitor.Module/Dockerfile
+            image: sentinel-live-monitor
+          - service: sentinel-web-api
+            context: .
+            dockerfile: SentinelWebApi/Dockerfile
+            image: sentinel-web-api
+          - service: sentinel-web-app
+            context: .
+            dockerfile: SentinelWebApp/Dockerfile
+            image: sentinel-web-app
+          - service: smart-contracts
+            context: .
+            dockerfile: SmartContracts.Module/Dockerfile
+            image: smart-contracts
+          - service: ual
+            context: .
+            dockerfile: UAL.Module/Dockerfile
+            image: ual
+          - service: universal-bridges
+            context: .
+            dockerfile: UniversalBridges.Service/Dockerfile
+            image: universal-bridges
+          - service: fastapi
+            context: api/fastapi
+            dockerfile: api/fastapi/Dockerfile
+            image: fastapi
+          - service: korechain-api
+            context: charts/korechain-api
+            dockerfile: charts/korechain-api/Dockerfile
+            image: korechain-api
+          - service: korechain-listener
+            context: charts/korechain-listener
+            dockerfile: charts/korechain-listener/Dockerfile
+            image: korechain-listener
+          - service: korevault-ledger
+            context: charts/korevault-ledger
+            dockerfile: charts/korevault-ledger/Dockerfile
+            image: korevault-ledger
+          - service: reconciliation-cron
+            context: charts/reconciliation-cron
+            dockerfile: charts/reconciliation-cron/Dockerfile
+            image: reconciliation-cron
+          - service: frontend
+            context: frontend
+            dockerfile: frontend/Dockerfile
+            image: frontend
+          - service: nostro-fx-monitor
+            context: nostro-operations/nostro-services/fx-monitor
+            dockerfile: nostro-operations/nostro-services/fx-monitor/Dockerfile
+            image: nostro-fx-monitor
+          - service: nostro-reconcile
+            context: nostro-operations/nostro-services/nostro-reconcile
+            dockerfile: nostro-operations/nostro-services/nostro-reconcile/Dockerfile
+            image: nostro-reconcile
+          - service: nostro-stuck-retry
+            context: nostro-operations/nostro-services/stuck-retry
+            dockerfile: nostro-operations/nostro-services/stuck-retry/Dockerfile
+            image: nostro-stuck-retry
+          - service: korenet-sentinel-worker
+            context: .
+            dockerfile: sentinel/KoreNet.Sentinel.Worker/Dockerfile
+            image: korenet-sentinel-worker
+          - service: external-integrations-diagnostics
+            context: services/external_integrations/diagnostics
+            dockerfile: services/external_integrations/diagnostics/Dockerfile
+            image: external-integrations-diagnostics
+          - service: external-integrations-vale
+            context: services/external_integrations/vale
+            dockerfile: services/external_integrations/vale/Dockerfile
+            image: external-integrations-vale
+          - service: external-integrations-webhooks
+            context: services/external_integrations/webhooks
+            dockerfile: services/external_integrations/webhooks/Dockerfile
+            image: external-integrations-webhooks
+          - service: services-omniview
+            context: services/omniview
+            dockerfile: services/omniview/Dockerfile
+            image: services-omniview
+          - service: korenet-activation
+            context: .
+            dockerfile: src/KoreNet.Activation/Dockerfile
+            image: korenet-activation
+          - service: korenet-api-client
+            context: .
+            dockerfile: src/KoreNet.Api.Client/Dockerfile
+            image: korenet-api-client
+          - service: korenet-forensicpack
+            context: .
+            dockerfile: src/KoreNet.ForensicPack/Dockerfile
+            image: korenet-forensicpack
+          - service: korenet-forensics
+            context: .
+            dockerfile: src/KoreNet.Forensics/Dockerfile
+            image: korenet-forensics
+          - service: korenet-ledgertruth
+            context: .
+            dockerfile: src/KoreNet.LedgerTruth/Dockerfile
+            image: korenet-ledgertruth
+          - service: korenet-posting
+            context: .
+            dockerfile: src/KoreNet.Posting/Dockerfile
+            image: korenet-posting
+          - service: korenet-sentinel
+            context: .
+            dockerfile: src/KoreNet.Sentinel/Dockerfile
+            image: korenet-sentinel
+          - service: korenet-sentinel-enforce
+            context: .
+            dockerfile: src/KoreNet.SentinelEnforce/Dockerfile
+            image: korenet-sentinel-enforce
+          - service: korenet-test-client
+            context: .
+            dockerfile: src/KoreNet.TestClient/Dockerfile
+            image: korenet-test-client
+          - service: korenet-treasury-assert
+            context: .
+            dockerfile: src/KoreNet.TreasuryAssert/Dockerfile
+            image: korenet-treasury-assert
+          - service: korenet-core
+            context: .
+            dockerfile: src/KoreNet/Dockerfile
+            image: korenet-core
+          - service: korenet-payments-sa
+            context: .
+            dockerfile: src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Host/Dockerfile
+            image: korenet-payments-sa
+          - service: korenet-workflow
+            context: src/services/workflow
+            dockerfile: src/services/workflow/Dockerfile
+            image: korenet-workflow
+          - service: umbrella-api
+            context: umbrella-services/api
+            dockerfile: umbrella-services/api/Dockerfile
+            image: umbrella-api
+          - service: umbrella-dashboard
+            context: umbrella-services/dashboard
+            dockerfile: umbrella-services/dashboard/Dockerfile
+            image: umbrella-dashboard
+          - service: umbrella-evidence-worker
+            context: umbrella-services/evidence-worker
+            dockerfile: umbrella-services/evidence-worker/Dockerfile
+            image: umbrella-evidence-worker
+          - service: umbrella-pdf-renderer
+            context: umbrella-services/pdf-renderer
+            dockerfile: umbrella-services/pdf-renderer/Dockerfile
+            image: umbrella-pdf-renderer
+          - service: umbrella-snapshotter
+            context: umbrella-services/snapshotter
+            dockerfile: umbrella-services/snapshotter/Dockerfile
+            image: umbrella-snapshotter
+          - service: korenet-ns-cards-portal
+            context: portals/cards-portal
+            dockerfile: portals/cards-portal/Dockerfile
+            image: korenet/cards-portal
+          - service: korenet-ns-card-pairing-portal
+            context: portals/card-pairing-portal
+            dockerfile: portals/card-pairing-portal/Dockerfile
+            image: korenet/card-pairing-portal
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Azure login (OIDC — no long-lived secrets)
+      - name: Azure login (OIDC -- no long-lived secrets)
         uses: azure/login@v2
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -159,7 +1192,7 @@ jobs:
         if: always()
         run: az logout
 
-  # ─── Deploy to AKS ────────────────────────────────────────────────────────
+  # â”€â”€â”€ Deploy to AKS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   deploy:
     name: Deploy to AKS
     runs-on: ubuntu-latest
@@ -216,6 +1249,329 @@ jobs:
             lick-module="${{ vars.ACR_LOGIN_SERVER }}/lick-module:${{ github.sha }}" \
             -n kore-orch
           kubectl rollout status deployment/lick-module -n kore-orch --timeout=180s
+
+      - name: Deploy dashboards
+        run: |
+          DASHBOARDS=(
+            aile-dashboard
+            dex-dashboard
+            irr-dashboard
+            kip-dashboard
+            lick-dashboard
+            overdraft-dashboard
+            superadmin-dashboard
+            treasury-dashboard
+            vault-dashboard
+            ecostress-lab
+          )
+          for svc in "${DASHBOARDS[@]}"; do
+            kubectl set image "deployment/$svc" \
+              "$svc=${{ vars.ACR_LOGIN_SERVER }}/$svc:${{ github.sha }}" \
+              -n default || echo "WARNING: $svc deployment not found, skipping"
+            kubectl rollout status "deployment/$svc" -n default --timeout=90s || echo "WARNING: $svc rollout failed"
+          done
+
+      - name: Deploy new dashboards
+        run: |
+          NEW_DASHBOARDS=(
+            auth-dashboard
+            bank-dashboard
+            benjii-dashboard
+            command-dashboard
+            compliance-dashboard
+            exchange-dashboard
+            gbcc-dashboard
+            governance-dashboard
+            ledger-dashboard
+            one-dashboard
+            sentinel-dashboard
+            settlements-dashboard
+            swift-dashboard
+          )
+          for svc in "${NEW_DASHBOARDS[@]}"; do
+            kubectl set image "deployment/$svc" \
+              "$svc=${{ vars.ACR_LOGIN_SERVER }}/$svc:${{ github.sha }}" \
+              -n default || echo "WARNING: $svc deployment not found, skipping"
+            kubectl rollout status "deployment/$svc" -n default --timeout=90s || echo "WARNING: $svc rollout failed"
+          done
+
+      - name: Deploy portals
+        run: |
+          PORTALS=(
+            admin-portal
+            african-ai-engine
+            banking-portal
+            customer-portal
+            elite-bank
+            escrow-webhook
+            onboarding-portal
+            verification-portal
+          )
+          for svc in "${PORTALS[@]}"; do
+            kubectl set image "deployment/$svc" \
+              "$svc=${{ vars.ACR_LOGIN_SERVER }}/$svc:${{ github.sha }}" \
+              -n default || echo "WARNING: $svc deployment not found, skipping"
+            kubectl rollout status "deployment/$svc" -n default --timeout=120s || echo "WARNING: $svc rollout failed"
+          done
+
+      - name: Deploy infrastructure services
+        run: |
+          INFRA=(
+            omniview
+            sentinel-krpt-api
+            sentinel-omniview
+            external-integrations
+            mt910-force-api
+          )
+          for svc in "${INFRA[@]}"; do
+            kubectl set image "deployment/$svc" \
+              "$svc=${{ vars.ACR_LOGIN_SERVER }}/$svc:${{ github.sha }}" \
+              -n default || echo "WARNING: $svc deployment not found, skipping"
+            kubectl rollout status "deployment/$svc" -n default --timeout=120s || echo "WARNING: $svc rollout failed"
+          done
+
+      - name: Deploy extended modules
+        run: |
+          EXT_MODULES=(
+            extensions
+            globalmesh
+            globalmesh-dashboard
+            inspectorgadget
+            inspectorgadget-web
+            integrations
+            korenet-data
+            korerecognition
+            koresentinel
+            korevault-credit-reconciliation
+            lickcli
+            monitoring
+            regulatory-gateway
+            sentinelcli
+            swift-gateway
+            validation
+            itt-dashboard
+            cryptohostservice
+            email-service
+            koreid-portal
+            orchestration-service
+            treasury-dashboard-build
+            v13api
+            verify
+            apikoremesh
+            card-processor
+            card-token-vault
+            azure-eventgrid-integration
+          )
+          for svc in "${EXT_MODULES[@]}"; do
+            kubectl set image "deployment/$svc" \
+              "$svc=${{ vars.ACR_LOGIN_SERVER }}/$svc:${{ github.sha }}" \
+              -n default || echo "WARNING: $svc deployment not found, skipping"
+            kubectl rollout status "deployment/$svc" -n default --timeout=120s || echo "WARNING: $svc rollout failed"
+          done
+
+      - name: Deploy modules.json services
+        run: |
+          MODULES=(
+            korecard
+            korecardgateway
+            korevirtualcardmanager
+            cardcorrespondence
+            korecardorchestrator
+            sentinel-persona
+            korenet-ns-api
+            credential-lifecycle
+            korenet-ns-cardportal
+            uma
+            korenet-ns-sentinel
+            korenet-ns-teams-integration
+            koresshdelivery
+            korenet-ns-kma
+            korenet-ns-treasury
+            korenet-ns-settlement-authority
+            korenet-ns-controlcenter
+            korenet-ns-gbcc
+            korenet-ns-unify
+            international-receptors
+            korenet-ns-customer-portal
+            alie
+            gssc
+            korenet-ns-fabric-data
+            sniffsniff
+            hummingbird
+            koreai-integration
+            devinai-integration
+            nvidiaaifoundry-integration
+            enterprise-orchestration
+            koreguard
+            koredoctor
+            korepulse
+            korerouter
+            koretunnel
+            koremesh
+            korebridge
+            koreid
+            korevalues
+            koreoracle
+            escrow
+            fx
+            onofframp
+            paymentreconciliation
+            liquiditycard
+            korevaultdao
+            kcsa
+            lick
+            stablecoin
+            tokenization
+            ucc
+            ull
+            ufg
+            morrison
+            signalr-integration
+            microsoftfabric-integration
+            watchdog
+            bitcoinservice
+            blockchainmonitor
+            grafana-dashboard
+            prometheus
+            autoheal-monitoring
+            bridge-eth-btc
+            bridge-tron-eth
+            bridge-bsc-polygon
+            ethereum-node
+            balkc-ledger
+            physical-storage-network
+            shadow-balancing
+            africa-dashboard
+            spot-commodity-exchange
+            gold-tourism
+            sustainable-gold
+            vale
+            fux-token
+            help-token
+            afri-token
+            nomfc-community
+            afri-commodity-nexus
+            satellite-verification
+            diamond-certification
+            form-43-101
+            skr-issuance
+            iot-rfid-tracking
+            carbon-credits
+            energy-credits
+            green-bonds
+            bullion-backed-carbon
+            community-projects-tax
+            gfv-tokens
+            migration-runner
+            workflow-job
+            deploy-job
+            kors-golive
+            atomicswap
+            azureaifoundry
+            common-fabric
+            gbcc-transaction-flow
+            genesis-reconcile
+            bitcoin-node
+            migration-runner-infra
+            supersonic-injector
+            jpm
+            jpm-primeval-source
+            koreaudit
+            korechain-validators
+            koreconsensus-rootmetric
+            koreexchange
+            koreglobal
+            koreiso20022
+            koreledger
+            korenation
+            korenet-accounts-orchestrator
+            korenet-blockchain-server
+            korenet-jpm-genesis
+            kore-jpm-callback-unifier
+            kore-jpm-gateway-v2
+            kore-jpm-ledger-oracle
+            kore-jpm-liquidity-turbine
+            kore-jpm-regulator-hologram
+            kore-jpm-visibility-godmode
+            korenet-ledger-core
+            korenet-sa-payment-visibility
+            korenet-sovereign-core
+            stripehook
+            korenow
+            koreorch
+            koreorchestrator
+            korepassport
+            korepay
+            koreperformance-benchmarking
+            koreperformance-monitoring
+            korequantum
+            korequantum-security
+            korereconcile
+            kores2siban
+            koresafe
+            koreswiftnet
+            korevault-master
+            korevault
+            licksovereign
+            msteams-notification
+            omniview-krpt-listener
+            one-korenet
+            quantum-handshake
+            quest
+            rtgs-connector
+            sentinel-forceclear-engine
+            sentinel-forceclear-service
+            sentinel-inbound-worker
+            sentinel-ledger-finality
+            sentinel-api
+            sentinel-web
+            sentinel-live-monitor
+            sentinel-web-api
+            sentinel-web-app
+            smart-contracts
+            ual
+            universal-bridges
+            fastapi
+            korechain-api
+            korechain-listener
+            korevault-ledger
+            reconciliation-cron
+            frontend
+            nostro-fx-monitor
+            nostro-reconcile
+            nostro-stuck-retry
+            korenet-sentinel-worker
+            external-integrations-diagnostics
+            external-integrations-vale
+            external-integrations-webhooks
+            services-omniview
+            korenet-activation
+            korenet-api-client
+            korenet-forensicpack
+            korenet-forensics
+            korenet-ledgertruth
+            korenet-posting
+            korenet-sentinel
+            korenet-sentinel-enforce
+            korenet-test-client
+            korenet-treasury-assert
+            korenet-core
+            korenet-payments-sa
+            korenet-workflow
+            umbrella-api
+            umbrella-dashboard
+            umbrella-evidence-worker
+            umbrella-pdf-renderer
+            umbrella-snapshotter
+            korenet-ns-cards-portal
+            korenet-ns-card-pairing-portal
+          )
+          for svc in "${MODULES[@]}"; do
+            kubectl set image "deployment/$svc" \
+              "$svc=${{ vars.ACR_LOGIN_SERVER }}/$svc:${{ github.sha }}" \
+              -n default || echo "WARNING: $svc deployment not found, skipping"
+            kubectl rollout status "deployment/$svc" -n default --timeout=120s || echo "WARNING: $svc rollout failed"
+          done
 
       - name: Verify pod health
         run: |
