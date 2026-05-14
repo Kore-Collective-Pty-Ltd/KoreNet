@@ -171,15 +171,17 @@ spec:
           image: korenetsacr.azurecr.io/sentinel-module:77.7.38
           imagePullPolicy: Always
           ports:
-            - { containerPort: 8080, name: http }
+            - { containerPort: 5000, name: http }
             - { containerPort: 50051, name: grpc }
           securityContext: { readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 512Mi } }
           env:
             - { name: ASPNETCORE_ENVIRONMENT, value: Production }
-            - { name: ASPNETCORE_URLS, value: "http://+:8080" }
-          livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 15, periodSeconds: 30 }
-          readinessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+            - name: ConnectionStrings__SentinelDb
+              valueFrom:
+                secretKeyRef: { name: sentinel-db-secret, key: POSTGRES_CONNECTION_STRING }
+          livenessProbe: { httpGet: { path: /health, port: 5000 }, initialDelaySeconds: 30, periodSeconds: 30 }
+          readinessProbe: { httpGet: { path: /health, port: 5000 }, initialDelaySeconds: 10, periodSeconds: 10 }
           volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: logs, mountPath: /app/logs }]
       volumes: [{ name: tmp, emptyDir: {} }, { name: logs, emptyDir: {} }]
 ---
@@ -189,7 +191,7 @@ metadata: { name: sentinel-module }
 spec:
   selector: { app: sentinel-module }
   ports:
-    - { name: http, port: 80, targetPort: 8080 }
+    - { name: http, port: 80, targetPort: 5000 }
     - { name: grpc, port: 50051, targetPort: 50051 }
   type: ClusterIP
 ---
