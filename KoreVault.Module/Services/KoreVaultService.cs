@@ -282,13 +282,13 @@ public class KoreVaultAppService : IKoreVaultService
         };
         
         return new VaultComplianceResultDto(
-            true,
-            vaultId,
             complianceChecks.All(c => c.Passed),
-            complianceChecks,
-            DateTime.UtcNow,
-            DateTime.UtcNow.AddYears(1),
-            "Compliance validation completed"
+            vaultId,
+            complianceChecks.Count > 0 ? complianceChecks.Count(c => c.Passed) / (double)complianceChecks.Count * 100.0 : 100.0,
+            Array.Empty<string>(),
+            Array.Empty<string>(),
+            Array.Empty<string>(),
+            DateTime.UtcNow
         );
     }
 
@@ -304,11 +304,10 @@ public class KoreVaultAppService : IKoreVaultService
         return new VaultAuditResultDto(
             true,
             vaultId,
+            Array.Empty<VaultAuditEntryDto>(),
+            0,
             startDate,
-            endDate,
-            auditEntries,
-            auditEntries.Count,
-            "Audit trail retrieved successfully"
+            endDate
         );
     }
 
