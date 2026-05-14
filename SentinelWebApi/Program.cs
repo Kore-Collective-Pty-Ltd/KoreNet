@@ -6,7 +6,6 @@ using Sentinel.Core.Extensions;
 using Sentinel.Core.Data;
 using Sentinel.Core.Services;
 using SentinelWebApi.Services;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -57,15 +56,6 @@ builder.Services.AddCors(options =>
         }
     });
 });
-
-var sentinelJwtOptions = new Common.Fabric.Auth.JwtValidationOptions();
-builder.Configuration.GetSection("JwtValidation").Bind(sentinelJwtOptions);
-if (string.IsNullOrEmpty(sentinelJwtOptions.Issuer))
-    sentinelJwtOptions.Issuer = builder.Configuration["JWT:Issuer"] ?? "korenet.cloud";
-if (string.IsNullOrEmpty(sentinelJwtOptions.Audience))
-    sentinelJwtOptions.Audience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud";
-if (string.IsNullOrEmpty(sentinelJwtOptions.SecretKey))
-    sentinelJwtOptions.SecretKey = builder.Configuration["JWT:SecretKey"] ?? string.Empty;
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

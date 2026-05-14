@@ -17,6 +17,8 @@ COPY ["src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Host/
 COPY ["src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Application/KoreNet.GenesisFinalization.Application.csproj", "src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Application/"]
 COPY ["src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Infrastructure/KoreNet.GenesisFinalization.Infrastructure.csproj", "src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Infrastructure/"]
 COPY ["src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Core/KoreNet.GenesisFinalization.Core.csproj", "src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Core/"]
+COPY ["src/KoreNet.Config/KoreNet.Config.csproj", "src/KoreNet.Config/"]
+COPY ["src/KoreNet.Shared.Contracts/KoreNet.Shared.Contracts.csproj", "src/KoreNet.Shared.Contracts/"]
 COPY ["src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Host/KoreNet.PostGenesisVerification.Host.csproj", "src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Host/"]
 COPY ["src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Application/KoreNet.PostGenesisVerification.Application.csproj", "src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Application/"]
 COPY ["src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Infrastructure/KoreNet.PostGenesisVerification.Infrastructure.csproj", "src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Infrastructure/"]
@@ -28,6 +30,8 @@ COPY ["src/KoreNet.Forensics/", "src/KoreNet.Forensics/"]
 COPY Common.Fabric/ Common.Fabric/
 COPY src/KoreNet.Persistence.Postgres/ src/KoreNet.Persistence.Postgres/
 COPY src/modules/ src/modules/
+COPY src/KoreNet.Config/ src/KoreNet.Config/
+COPY src/KoreNet.Shared.Contracts/ src/KoreNet.Shared.Contracts/
 WORKDIR "/src/src/KoreNet.Forensics"
 RUN dotnet build "KoreNet.Forensics.csproj" -c Release -o /app/build
 

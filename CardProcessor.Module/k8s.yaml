@@ -60,7 +60,7 @@ spec:
               app: card-processor
       containers:
         - name: card-processor
-          image: korenetsacr.azurecr.io/card-processor:latest
+          image: korenetsacr.azurecr.io/card-processor:77.7.38
           imagePullPolicy: Always
           ports:
             - name: http
