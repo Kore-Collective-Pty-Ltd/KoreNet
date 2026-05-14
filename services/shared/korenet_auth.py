@@ -585,6 +585,20 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
     app.register_blueprint(auth_bp)
 
+    # ── Sovereign Observability: wire korenet_observability if available ───────
+    try:
+        import sys as _sys
+        import os as _os
+        _shared_dir = _os.path.dirname(__file__)
+        if _shared_dir not in _sys.path:
+            _sys.path.insert(0, _shared_dir)
+        from korenet_observability import KoreObservability, CorrelationContext as _CorCtx
+        _obs_service = service_name.lower().replace(" ", "-").replace("·", "").replace(".", "-").strip("-")
+        _obs = KoreObservability(service_name=_obs_service, service_version="77.7.38")
+        _obs.init_app(app)
+    except Exception:
+        pass  # Observability is enhancement-only — never break auth
+
     # ── Before-request enforcement ────────────────────────────────────────────
     @app.before_request
     def enforce_auth():

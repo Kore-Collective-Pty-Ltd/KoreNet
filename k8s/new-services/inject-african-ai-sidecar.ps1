@@ -50,7 +50,7 @@ $TARGETS = @(
     "korenet-elite-bank", "sentinel-krpt-api"
 )
 
-$SIDECAR_IMAGE = "korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.0"
+$SIDECAR_IMAGE = "korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.4"
 $AFRICAN_AI_URL = "http://african-ai-engine:8090"
 
 $results = @{ patched = 0; skipped = 0; failed = 0 }
