@@ -51,7 +51,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: african-ai-engine
-          image: korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.0
+          image: korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.4
           imagePullPolicy: Always
           ports:
             - containerPort: 8090

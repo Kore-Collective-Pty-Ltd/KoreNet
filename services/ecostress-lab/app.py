@@ -1,3 +1,10 @@
+import os as _os
+import sys as _sys
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
+
 from flask import Flask, jsonify, render_template_string
 from flask_cors import CORS
 from datetime import datetime, timezone
@@ -12,6 +19,7 @@ logging.basicConfig(
 
 app = Flask(__name__)
 CORS(app)
+register_auth(app, service_name="Eco Stress Lab · ecostress.korenet.cloud")
 
 TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
