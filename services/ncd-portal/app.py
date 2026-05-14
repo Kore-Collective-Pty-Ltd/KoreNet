@@ -3528,10 +3528,6 @@ function loadDraft() {
 }
 </script>
 </div><!-- end tab-issue -->
-<footer>
-  NCD.korenet.cloud -- KoreNet Treasury Operations -- Kore Collective Pty Ltd (Reg: 2020/118214/07)<br>
-  Final NCD Template -- Production Grade -- No Simulations or Placeholders
-</footer>
 <div id="tab-registry" class="container">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
     <h2 style="margin:0">Instrument Registry</h2>
@@ -3549,6 +3545,10 @@ function loadDraft() {
   </div>
   <div id="analytics-content"><div class="empty-registry">Switch to this tab to load analytics.</div></div>
 </div>
+<footer>
+  NCD.korenet.cloud -- KoreNet Treasury Operations -- Kore Collective Pty Ltd (Reg: 2020/118214/07)<br>
+  Final NCD Template -- Production Grade -- No Simulations or Placeholders
+</footer>
 <div id="edit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;overflow-y:auto">
   <div style="background:#161b22;border:1px solid #30363d;border-radius:10px;max-width:720px;margin:40px auto;padding:28px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
