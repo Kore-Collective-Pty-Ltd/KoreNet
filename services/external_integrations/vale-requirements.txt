@@ -7,8 +7,5 @@ pyjwt==2.8.0
 requests==2.31.0
 python-dateutil==2.8.2
 
-# Fabric SDK
-hfc==0.12.0
-
 # Utilities
 python-dotenv==1.0.0
