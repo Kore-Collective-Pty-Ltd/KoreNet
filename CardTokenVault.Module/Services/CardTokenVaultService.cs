@@ -340,7 +340,7 @@ public class CardTokenVaultService : ICardTokenVaultService
                 var operation = audit.TryGetProperty("operation", out var op) ? op.GetString() ?? "UNKNOWN" : "UNKNOWN";
                 var timestamp = audit.TryGetProperty("timestamp", out var ts) ? ts.GetDateTime() : card.LastModified;
                 if ((!from.HasValue || timestamp >= from.Value) && (!to.HasValue || timestamp <= to.Value))
-                    logs.Add(new TokenAccessLog(token, operation, "system", timestamp, "audit_trail"));
+                    logs.Add(new TokenAccessLog(token, operation, "system", "audit_trail", timestamp, "0.0.0.0", true));
             }
             catch { /* skip malformed audit trail */ }
         }
