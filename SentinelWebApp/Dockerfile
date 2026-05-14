@@ -4,6 +4,7 @@ WORKDIR /src
 COPY ["SentinelWebApp/SentinelWebApp.csproj", "SentinelWebApp/"]
 COPY ["Sentinel.Core/Sentinel.Core.csproj", "Sentinel.Core/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+RUN dotnet workload install wasm-tools
 RUN dotnet restore "SentinelWebApp/SentinelWebApp.csproj"
 COPY SentinelWebApp/ SentinelWebApp/
 COPY Sentinel.Core/ Sentinel.Core/
