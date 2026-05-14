@@ -8,7 +8,7 @@ builder.Services.AddHttpClient();
 builder.Services.AddCardCorrespondence();
 builder.Services.AddScoped<ICardCorrespondenceService, CardCorrespondenceService>();
 
-builder.WebHost.UseUrls("http://0.0.0.0:80");
+builder.WebHost.UseUrls("http://0.0.0.0:8080");
 
 var app = builder.Build();
 
