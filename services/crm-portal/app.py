@@ -8970,7 +8970,7 @@ def import_korenet_data():
         }
 
     try:
-        result = run_async(_do_import(), timeout=28)
+        result = run_async(_do_import(), timeout=270)
         return jsonify(result)
     except Exception as ex:
         log.error("KoreNet import failed: %s", ex)
