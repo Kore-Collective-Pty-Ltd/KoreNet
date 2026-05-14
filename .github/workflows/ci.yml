@@ -1073,11 +1073,11 @@ jobs:
             dockerfile: services/external_integrations/diagnostics/Dockerfile
             image: external-integrations-diagnostics
           - service: external-integrations-vale
-            context: services/external_integrations/vale
+            context: services/external_integrations
             dockerfile: services/external_integrations/vale/Dockerfile
             image: external-integrations-vale
           - service: external-integrations-webhooks
-            context: services/external_integrations/webhooks
+            context: services/external_integrations
             dockerfile: services/external_integrations/webhooks/Dockerfile
             image: external-integrations-webhooks
           - service: services-omniview
