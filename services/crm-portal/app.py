@@ -37,6 +37,14 @@ import msal
 import requests
 from flask import Flask, jsonify, render_template, request, send_file
 from flask_cors import CORS
+from reportlab.lib import colors as rl_colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import cm
+from reportlab.platypus import (
+    HRFlowable, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle,
+)
 
 # ─────────────────────────── App Setup ──────────────────────────────────────
 
@@ -4199,6 +4207,791 @@ def unenroll_employee_benefit(employee_id: str, scheme_code: str):
         return {"ok": True}
 
     return jsonify(run_async(_q()))
+
+
+@app.route("/api/payroll/benefits/<scheme_code>/whitepaper", methods=["GET"])
+def benefit_whitepaper(scheme_code: str):
+    """Generate and stream a detailed PDF whitepaper for a benefit scheme."""
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_benefit_schemes WHERE scheme_code=$1",
+                scheme_code.upper(),
+            )
+        return dict(row) if row else None
+
+    scheme = run_async(_q())
+    if not scheme:
+        return jsonify({"error": "Benefit scheme not found"}), 404
+
+    buf = io.BytesIO()
+    _generate_benefit_whitepaper_pdf(buf, scheme)
+    buf.seek(0)
+    safe_code = scheme_code.upper().replace("/", "-")
+    return send_file(
+        buf,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=f"KoreNet-Benefit-Whitepaper-{safe_code}.pdf",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Benefit whitepaper content registry
+# ---------------------------------------------------------------------------
+_BENEFIT_WHITEPAPERS: dict[str, dict] = {
+    "MED-AID": {
+        "subtitle": "Comprehensive Medical Aid Coverage",
+        "overview": (
+            "KoreNet provides every employee with full employer-paid medical cover "
+            "under the Medical Aid scheme, equivalent to the Discovery Health Executive Plan. "
+            "The scheme covers the employee and all direct dependants, including a spouse/partner "
+            "and up to four dependent children under 21 years of age (or 25 if full-time students)."
+        ),
+        "how_to_access": [
+            "Enrolment is automatic on your first day of employment. HR will register your membership within 5 business days.",
+            "Receive your digital medical aid card and member number by email from the scheme administrator.",
+            "Present your member card or quote your member number at any registered healthcare provider for immediate cashless treatment.",
+            "For hospital admissions, contact the 24-hour pre-authorisation line printed on your member card at least 48 hours before a planned admission.",
+            "Emergency admissions must be reported to the scheme within 48 hours of the event.",
+            "Submit claims via the member portal at aid.korenet.cloud/medical or through the mobile app.",
+            "To add a dependant, complete the Dependant Registration Form (HR-BEN-001) on the employee portal and submit it to hr@korenet.cloud.",
+        ],
+        "key_terms": [
+            ("Employer Contribution", "$500.00 USD per month (full premium paid by KoreNet)"),
+            ("Employee Contribution", "$0.00 — fully employer-funded"),
+            ("Scheme Equivalent", "Discovery Health Executive Plan (or comparable at your location)"),
+            ("Dependants Covered", "Spouse/partner + up to 4 dependent children"),
+            ("Waiting Period", "Nil for accidental injury; 3 months for pre-existing conditions"),
+            ("Annual Threshold", "Refer to current benefit schedule issued at annual review"),
+            ("Network", "Worldwide — all registered healthcare providers accepted"),
+        ],
+        "policy_ref": "HR-POL-MED-001",
+        "contact": "hr@korenet.cloud | +1 800 KORENET",
+    },
+    "WELLNESS": {
+        "subtitle": "Monthly Wellness & Mental Health Allowance",
+        "overview": (
+            "KoreNet values the holistic wellbeing of its employees. The Wellness Allowance "
+            "is a monthly tax-free benefit of $100 USD, credited to your corporate wellness account "
+            "each month. It may be used for gym memberships, fitness classes, meditation and mental "
+            "health applications, sports equipment (up to $200 per item), nutritional coaching, or "
+            "approved wellness retreats."
+        ),
+        "how_to_access": [
+            "Your wellness account is provisioned automatically on joining. Access via wellness.korenet.cloud.",
+            "Browse the KoreNet Wellness Marketplace and pay directly using your wellness balance.",
+            "For services not on the marketplace, pay out-of-pocket and submit a reimbursement claim with a receipt within 30 days.",
+            "Unused monthly balance does not roll over; it is forfeited at month-end.",
+            "Claims above $100 in a single month require line-manager pre-approval via the employee portal.",
+            "Mental health support: free access to the Employee Assistance Programme (EAP) is in addition to this allowance — see HR-POL-EAP-001.",
+        ],
+        "key_terms": [
+            ("Monthly Allowance", "$100.00 USD"),
+            ("Eligible Expenses", "Gym, fitness, meditation apps, mental health coaching, nutrition, retreats"),
+            ("Rollover", "None — use it or lose it monthly"),
+            ("Tax Treatment", "Non-taxable benefit per KoreNet benefit tax framework"),
+            ("Claim Deadline", "30 days from date of expense"),
+        ],
+        "policy_ref": "HR-POL-WEL-001",
+        "contact": "wellness@korenet.cloud",
+    },
+    "DENTAL-VIS": {
+        "subtitle": "Employer-Paid Dental & Vision Cover",
+        "overview": (
+            "The Dental & Vision scheme provides comprehensive annual cover for dental treatment and "
+            "optical expenses. The employer pays the full premium of $80 USD per month. "
+            "The scheme covers routine checkups, restorations, orthodontics, prescription eyewear, "
+            "contact lenses, and laser eye surgery pre-assessments."
+        ),
+        "how_to_access": [
+            "Enrolment is automatic from day one; your member card will arrive within 5 business days.",
+            "For dental: visit any registered dental practice and present your member card. Routine checkups and two fillings per year are fully covered.",
+            "For orthodontic treatment, obtain pre-authorisation from the scheme administrator before commencing.",
+            "For vision: visit any registered optometrist. One pair of frames per 24 months is covered up to $300. Contact lenses are covered up to $200 per annum.",
+            "Laser surgery assessments are covered; surgery itself is subject to medical necessity sign-off.",
+            "Submit claims via the portal at aid.korenet.cloud/dental-vision or email claims@korenet.cloud.",
+        ],
+        "key_terms": [
+            ("Employer Contribution", "$80.00 USD per month"),
+            ("Dental Cover", "Annual checkups, x-rays, 2 fillings, extractions, root canal (with pre-auth)"),
+            ("Orthodontics", "Up to $3,000 lifetime benefit with pre-authorisation"),
+            ("Optical Cover", "Frames up to $300 / 24 months; contacts up to $200 / year"),
+            ("Laser Assessment", "Covered; surgery subject to medical necessity"),
+            ("Network", "All registered dental and optical providers"),
+        ],
+        "policy_ref": "HR-POL-DV-001",
+        "contact": "hr@korenet.cloud",
+    },
+    "PENSION": {
+        "subtitle": "Employer Pension & Retirement Fund Contributions",
+        "overview": (
+            "KoreNet is committed to your long-term financial security. The Pension scheme sees "
+            "the employer contribute 10% of your gross monthly salary to an approved pension/provident "
+            "fund on your behalf each month. This is in addition to any voluntary employee contributions "
+            "you choose to make. Funds are invested in a diversified sovereign-grade portfolio managed "
+            "by the KoreNet Treasury in partnership with a registered fund administrator."
+        ),
+        "how_to_access": [
+            "Your pension fund account is opened automatically on your start date.",
+            "Receive your fund membership certificate and investment choices by email within 10 business days.",
+            "Review your fund statement quarterly via the member portal at pensions.korenet.cloud.",
+            "To select or change your investment portfolio, log in to the pension portal and complete the Investment Choice Form.",
+            "To nominate beneficiaries, complete the Beneficiary Nomination Form (HR-BEN-003) immediately on joining — this ensures your fund is paid to the correct persons on your death.",
+            "On resignation or retirement, contact hr@korenet.cloud to initiate a fund withdrawal or transfer.",
+            "Withdrawal before retirement age is subject to applicable tax and fund rules.",
+        ],
+        "key_terms": [
+            ("Employer Contribution", "10% of gross monthly salary"),
+            ("Employee Voluntary Contribution", "Optional — up to a further 7.5% pre-tax"),
+            ("Vesting", "Employer contributions vest 25% after year 1, 50% after year 2, 100% after year 3"),
+            ("Retirement Age", "55 (early) or 65 (normal)"),
+            ("Fund Type", "Approved Pension & Provident Fund"),
+            ("Investment Default", "Balanced Sovereign Portfolio (80% bonds / 20% equity)"),
+            ("Tax Treatment", "Employer contributions are non-taxable; employee voluntary contributions may be tax-deductible per local law"),
+        ],
+        "policy_ref": "HR-POL-PEN-001",
+        "contact": "pensions@korenet.cloud",
+    },
+    "LIFE-COVER": {
+        "subtitle": "Group Life Insurance — 4× Annual Salary",
+        "overview": (
+            "KoreNet provides all permanent employees with group life cover equal to four times "
+            "annual salary. The full premium is paid by the employer. In the event of the employee's "
+            "death while in service, the lump sum benefit is paid to nominated beneficiaries "
+            "within 30 days of a valid claim. The scheme also includes an accidental death benefit "
+            "doubling the payout to 8× salary in the event of accidental death."
+        ),
+        "how_to_access": [
+            "Cover commences automatically from your first day of permanent employment (no waiting period for accidental death).",
+            "Nominate your beneficiaries immediately by completing Form HR-BEN-004 on the employee portal.",
+            "In the event of a claim, the nominee should contact hr@korenet.cloud with the death certificate, ID documents, and bank details within 30 days.",
+            "KoreNet HR will liaise with the insurer and ensure funds are transferred to nominees within 30 days of receiving all documentation.",
+            "Review and update beneficiary nominations annually or after any major life event (marriage, birth of child, divorce).",
+        ],
+        "key_terms": [
+            ("Cover Amount", "4× gross annual salary (8× for accidental death)"),
+            ("Employer Premium", "$200.00 USD per month (full cost)"),
+            ("Waiting Period", "None — cover commences day one"),
+            ("Claim Window", "Must be lodged within 12 months of death"),
+            ("Payout Timeline", "30 days from receipt of complete documentation"),
+            ("Beneficiary Update", "Annually or on major life event"),
+        ],
+        "policy_ref": "HR-POL-LIFE-001",
+        "contact": "hr@korenet.cloud",
+    },
+    "DISABILITY": {
+        "subtitle": "Disability Income Protection — 75% Salary Replacement",
+        "overview": (
+            "Should you become temporarily or permanently unable to work due to disability, "
+            "KoreNet's Disability Income Protection scheme replaces 75% of your last gross monthly "
+            "salary for the duration of disability, up to normal retirement age. "
+            "The employer pays the full premium of $120 USD per month. Both short-term disability "
+            "(waiting period 3 months) and long-term total and permanent disability are covered."
+        ),
+        "how_to_access": [
+            "Cover is automatic from day one for accidental disability; 3-month waiting period for illness-related disability.",
+            "To initiate a claim, notify HR within 30 days of the disabling event and request Form HR-DIS-001.",
+            "Submit completed claim form with medical reports from your treating physician and a signed declaration.",
+            "KoreNet HR will submit to the insurer and coordinate assessment by the scheme's medical officer.",
+            "If approved, benefit payments commence after the 3-month elimination period and are paid monthly to your nominated bank account.",
+            "Ongoing entitlement is subject to annual medical review.",
+            "Return-to-work assistance and vocational rehabilitation are included at no cost.",
+        ],
+        "key_terms": [
+            ("Benefit Amount", "75% of last gross monthly salary"),
+            ("Employer Premium", "$120.00 USD per month"),
+            ("Elimination Period", "3 months (benefits start after 90 days of continuous disability)"),
+            ("Maximum Benefit Period", "To normal retirement age (65)"),
+            ("Definition of Disability", "Unable to perform own occupation (first 24 months); unable to perform any suitable occupation thereafter"),
+            ("Exclusions", "Self-inflicted injury, war, existing condition (3-month waiting period)"),
+        ],
+        "policy_ref": "HR-POL-DIS-001",
+        "contact": "hr@korenet.cloud",
+    },
+    "TECH-ALLOW": {
+        "subtitle": "Monthly Technology & Home-Office Equipment Allowance",
+        "overview": (
+            "To support modern, flexible working, KoreNet provides all employees with a monthly "
+            "Technology Allowance of $150 USD. This allowance covers work-from-home equipment, "
+            "personal devices used for work, internet connectivity, software licences, and peripherals. "
+            "Note: this benefit is taxable per the KoreNet benefit tax framework."
+        ),
+        "how_to_access": [
+            "The allowance is credited to your corporate expense account on the 1st of each month.",
+            "Purchase eligible items and log the expense in the KoreNet expense portal at expenses.korenet.cloud.",
+            "Attach an invoice/receipt for any item over $50.",
+            "Eligible items: laptop accessories, monitors, keyboards, mice, webcams, headsets, ergonomic furniture (up to $300 once per year), internet service (up to $80/month), licensed software subscriptions.",
+            "Ineligible items: personal entertainment, gaming hardware, household appliances not related to work.",
+            "Claims must be submitted within 30 days of purchase.",
+            "Unused monthly balance does not roll over.",
+        ],
+        "key_terms": [
+            ("Monthly Allowance", "$150.00 USD"),
+            ("Tax Treatment", "Taxable — included in monthly payslip as a benefit in kind"),
+            ("Eligible Items", "Devices, peripherals, internet, software, ergonomic furniture (annual limit $300)"),
+            ("Receipt Required", "Yes for items >$50"),
+            ("Rollover", "None"),
+        ],
+        "policy_ref": "HR-POL-TECH-001",
+        "contact": "expenses@korenet.cloud",
+    },
+    "TRAVEL": {
+        "subtitle": "Executive Travel Allowance (C-Suite)",
+        "overview": (
+            "C-Suite employees receive a monthly Executive Travel Allowance of $500 USD to cover "
+            "business travel, client entertainment, and senior leadership mobility costs. "
+            "This allowance is in addition to corporate travel bookings made via the KoreNet "
+            "travel desk, which covers flights, hotels, and ground transportation for approved trips. "
+            "The allowance is taxable."
+        ),
+        "how_to_access": [
+            "The allowance is credited to your corporate card on the 1st of each month.",
+            "Use the KoreNet Black Series KoreOne card for all travel expenses.",
+            "Log expenses in the executive expense portal at expenses.korenet.cloud/executive.",
+            "For travel bookings above $2,000, obtain pre-approval from the CFO via the approval workflow.",
+            "Retain all receipts; submit a monthly expense report by the 5th of the following month.",
+            "International travel requires travel insurance activation via hr@korenet.cloud at least 48 hours before departure.",
+            "Unused balance is forfeited monthly (not rolled over).",
+        ],
+        "key_terms": [
+            ("Monthly Allowance", "$500.00 USD"),
+            ("Eligibility", "C-Suite executives (EMP-001 to EMP-007) only"),
+            ("Tax Treatment", "Taxable — benefit in kind"),
+            ("Pre-Approval", "Required for single items >$2,000"),
+            ("International Travel Insurance", "Activated on request via HR"),
+        ],
+        "policy_ref": "HR-POL-TRAV-001",
+        "contact": "executive-services@korenet.cloud",
+    },
+    "TRAVEL-STD": {
+        "subtitle": "Standard Monthly Travel Allowance",
+        "overview": (
+            "All employees below C-Suite level receive a Standard Travel Allowance of $200 USD "
+            "per month toward business-related commute, client visits, and local travel. "
+            "This allowance is taxable and intended to offset the cost of travelling to "
+            "client sites, attending meetings, and work-related errands."
+        ),
+        "how_to_access": [
+            "The allowance is credited to your expense account on the 1st of each month.",
+            "Submit travel claims via expenses.korenet.cloud with mileage logs or transport receipts.",
+            "Public transport costs are fully reimbursable up to the monthly cap.",
+            "Private vehicle use is reimbursed at the KoreNet standard rate of $0.25/km.",
+            "Claims must be submitted by the 5th of the following month.",
+            "Unused balance does not roll over.",
+        ],
+        "key_terms": [
+            ("Monthly Allowance", "$200.00 USD"),
+            ("Vehicle Reimbursement Rate", "$0.25 per km"),
+            ("Tax Treatment", "Taxable — benefit in kind"),
+            ("Claim Deadline", "5th of following month"),
+        ],
+        "policy_ref": "HR-POL-TRAV-002",
+        "contact": "expenses@korenet.cloud",
+    },
+    "HOME-OFFICE": {
+        "subtitle": "Monthly Home Office Allowance",
+        "overview": (
+            "KoreNet recognises that remote and hybrid work is a core part of how our team operates. "
+            "The Home Office Allowance of $200 USD per month is provided to all employees to help "
+            "cover rent/utilities attributable to the dedicated home workspace, additional heating "
+            "and cooling costs, and consumables. The allowance is taxable."
+        ),
+        "how_to_access": [
+            "Credited to your expense account on the 1st of each month.",
+            "No receipt required for amounts up to $100 per month — treated as a flat-rate contribution.",
+            "For claims between $100–$200, retain a utility bill or rent apportionment calculation.",
+            "Submit via expenses.korenet.cloud under category 'Home Office'.",
+            "Employees must have a dedicated workspace (a separate room or clearly demarcated area) to qualify.",
+            "Submit a one-time Home Office Declaration (Form HR-HO-001) to HR to activate the benefit.",
+        ],
+        "key_terms": [
+            ("Monthly Allowance", "$200.00 USD"),
+            ("Tax Treatment", "Taxable — benefit in kind"),
+            ("Receipt Threshold", "No receipt for ≤$100; retain proof for $100–$200"),
+            ("Activation", "One-time Home Office Declaration form required"),
+        ],
+        "policy_ref": "HR-POL-HO-001",
+        "contact": "expenses@korenet.cloud",
+    },
+    "PERF-BONUS": {
+        "subtitle": "Discretionary Quarterly Performance Bonus",
+        "overview": (
+            "The Performance Bonus scheme rewards exceptional individual, team, and company-wide "
+            "achievement each quarter. Bonuses are entirely discretionary and may be up to 20% "
+            "of the employee's monthly salary per quarter. Eligibility requires a minimum of three "
+            "months' continuous service in the quarter and a performance rating of 'Meets Expectations' "
+            "or above in the quarterly review cycle."
+        ),
+        "how_to_access": [
+            "Performance reviews are conducted at the end of each quarter (March, June, September, December).",
+            "Your line manager submits a performance rating and bonus nomination via the HR portal by the 10th of the month following quarter-end.",
+            "The Remuneration Committee reviews all nominations and approves the final bonus pool by the 20th.",
+            "Approved bonuses are paid in the salary run on the last business day of the month following quarter-end.",
+            "You will receive a bonus letter from HR confirming the amount and the performance rationale.",
+            "Bonuses are subject to standard income tax withholding.",
+        ],
+        "key_terms": [
+            ("Maximum Bonus", "20% of monthly salary per quarter"),
+            ("Frequency", "Quarterly — March, June, September, December payroll"),
+            ("Eligibility", "Minimum 3 months continuous service in the quarter; performance ≥ Meets Expectations"),
+            ("Discretion", "The Remuneration Committee retains full discretion over bonus awards"),
+            ("Tax Treatment", "Taxable — withheld at payroll"),
+        ],
+        "policy_ref": "HR-POL-BONUS-001",
+        "contact": "hr@korenet.cloud",
+    },
+    "CSUITE-BONUS": {
+        "subtitle": "C-Suite Annual Performance Bonus — Up to 50% of Annual Salary",
+        "overview": (
+            "The C-Suite Annual Bonus is a strategic retention and performance incentive for senior "
+            "leadership. It awards up to 50% of annual salary, paid once per year upon attainment of "
+            "board-approved KPIs and corporate targets. The bonus is governed by the Executive Compensation "
+            "Framework and is subject to a 12-month clawback clause if the executive departs within "
+            "one year of payment."
+        ),
+        "how_to_access": [
+            "The Board Remuneration Committee agrees KPIs for each C-Suite member at the start of each financial year.",
+            "Year-end performance assessment is conducted by the CEO and Board in January.",
+            "Bonus letters are issued by the 15th of February for the preceding year.",
+            "Payment is made in the February payroll run.",
+            "Executive must be in good standing and not under a performance improvement plan to receive the bonus.",
+            "A 12-month clawback applies: if you resign within 12 months of bonus payment, a pro-rata portion is repayable.",
+        ],
+        "key_terms": [
+            ("Maximum Bonus", "50% of gross annual salary"),
+            ("Frequency", "Annual — February payroll"),
+            ("Eligibility", "C-Suite executives (EMP-001 to EMP-007) only"),
+            ("Clawback Period", "12 months from payment date"),
+            ("Governing Framework", "Executive Compensation Framework (ECF-001)"),
+            ("Tax Treatment", "Taxable — withheld at payroll"),
+        ],
+        "policy_ref": "HR-POL-EXEC-BONUS-001",
+        "contact": "ceo@korenet.cloud | board-secretary@korenet.cloud",
+    },
+    "KORE-TOKEN": {
+        "subtitle": "Annual KORE Sovereign Token Grant — 50,000 KORE per Year",
+        "overview": (
+            "Every KoreNet employee receives an annual grant of 50,000 KORE tokens, the sovereign "
+            "digital asset of the KoreNet ecosystem. Tokens vest over three years with a 12-month "
+            "cliff: 0% after year 1 (cliff), 33% at end of year 1, 67% at end of year 2, 100% at "
+            "end of year 3. KORE tokens can be held in your institutional wallet, traded on the "
+            "KoreNet exchange, or staked for yield within the ecosystem."
+        ),
+        "how_to_access": [
+            "Your token grant account is provisioned automatically on joining. Access via tokens.korenet.cloud.",
+            "Review your vesting schedule and unvested balance on the token portal.",
+            "At the 12-month cliff, your first tranche (16,667 KORE) unlocks and is transferred to your institutional wallet.",
+            "Subsequent tranches vest monthly on a pro-rata basis after the cliff.",
+            "To withdraw vested tokens to an external wallet, complete the Token Withdrawal Request on the portal with your verified wallet address.",
+            "KORE tokens may be staked in the KoreNet Sovereign Vault for an annual yield of up to 12% (variable).",
+            "On resignation before cliff, unvested tokens are forfeited. On resignation after cliff, vested tokens are retained.",
+        ],
+        "key_terms": [
+            ("Annual Grant", "50,000 KORE tokens"),
+            ("Vesting Schedule", "3-year vest, 12-month cliff"),
+            ("Cliff Date", "12 months from employment start date"),
+            ("Post-Cliff Vesting", "Pro-rata monthly over remaining 24 months"),
+            ("Staking Yield", "Up to 12% p.a. (variable, sovereign yield rate)"),
+            ("Tax Treatment", "Taxable at time of vesting at prevailing KORE/USD rate"),
+            ("Forfeiture", "Unvested tokens forfeited on resignation before cliff"),
+        ],
+        "policy_ref": "HR-POL-TOKEN-001",
+        "contact": "tokens@korenet.cloud",
+    },
+    "EQUITY-OPT": {
+        "subtitle": "Employee Share Option Plan (ESOP) — C-Suite & Senior Leadership",
+        "overview": (
+            "The KoreNet Employee Share Option Plan (ESOP) allocates options over 1% of the equity "
+            "pool to C-Suite and senior leadership. Options are granted at the fair market value at "
+            "the date of grant and vest over four years with a 12-month cliff. On exercise, shares "
+            "are issued from the authorised but unissued share capital of KoreNet Holdings Ltd."
+        ),
+        "how_to_access": [
+            "ESOP grants are approved by the Board Remuneration Committee and communicated via an Option Grant Certificate.",
+            "Your vesting schedule is provided in your Option Grant Certificate. Review on the equity portal at equity.korenet.cloud.",
+            "After the 12-month cliff, 25% of your options vest. A further 25% vest each year thereafter.",
+            "To exercise vested options, submit an Option Exercise Notice on the equity portal during an exercise window (opens quarterly for 10 business days).",
+            "The exercise price is fixed at the grant-date fair market value. You pay the exercise price and receive shares.",
+            "Shares acquired on exercise are subject to a 6-month lock-up before they may be transferred.",
+            "On a liquidity event (IPO or acquisition), all unvested options may accelerate per the Board's discretion.",
+        ],
+        "key_terms": [
+            ("Pool Allocation", "1% of equity pool (C-Suite and senior leadership)"),
+            ("Vesting Schedule", "4-year vest, 12-month cliff"),
+            ("Exercise Price", "Fair market value at date of grant"),
+            ("Exercise Windows", "Quarterly, 10 business days each"),
+            ("Lock-up on Exercise", "6 months before shares may be transferred"),
+            ("Acceleration", "Board-discretionary on liquidity event"),
+            ("Governing Document", "KoreNet ESOP Rules v2.0 (legal@korenet.cloud)"),
+        ],
+        "policy_ref": "HR-POL-ESOP-001",
+        "contact": "equity@korenet.cloud | legal@korenet.cloud",
+    },
+    "TRAINING": {
+        "subtitle": "Annual Training & Professional Development Budget — $2,000",
+        "overview": (
+            "KoreNet invests $2,000 USD per employee per year in professional growth. "
+            "This budget may be used for external courses, professional certifications, "
+            "conference attendance, industry memberships, and coaching. There is no approval "
+            "required for individual items under $500; amounts between $500 and $2,000 require "
+            "line-manager approval."
+        ),
+        "how_to_access": [
+            "Access your training budget via the Learning Portal at learn.korenet.cloud.",
+            "Browse the KoreNet-curated course catalogue or propose an external course.",
+            "For items under $500: purchase and submit receipt via the Learning Portal for reimbursement within 30 days.",
+            "For items $500–$2,000: submit a Training Approval Request (Form HR-LRN-001) to your line manager at least 5 business days before the course start date.",
+            "Once approved, KoreNet will pay directly where possible; otherwise you will be reimbursed after attendance is confirmed.",
+            "Post-completion, upload your certificate or proof of attendance to your employee record.",
+            "Unused annual budget does not roll over to the following year.",
+        ],
+        "key_terms": [
+            ("Annual Budget", "$2,000.00 USD"),
+            ("Tax Treatment", "Non-taxable — professional development"),
+            ("Approval Threshold", "No approval needed <$500; line-manager approval for $500–$2,000"),
+            ("Eligible Spend", "Courses, certifications, conferences, memberships, coaching"),
+            ("Claim Deadline", "30 days from purchase; within the same calendar year"),
+            ("Rollover", "None — budget resets 1 January each year"),
+        ],
+        "policy_ref": "HR-POL-LRN-001",
+        "contact": "learning@korenet.cloud",
+    },
+    "STUDY-AID": {
+        "subtitle": "Tertiary Study Aid Reimbursement — Up to $5,000 per Year",
+        "overview": (
+            "KoreNet supports employees pursuing approved tertiary qualifications relevant to their "
+            "role or career development within the organisation. Study Aid reimburses tuition fees, "
+            "prescribed textbooks, and examination fees up to $5,000 USD per academic year. "
+            "A minimum pass mark is required for reimbursement, and a service commitment applies."
+        ),
+        "how_to_access": [
+            "Submit a Study Aid Application (Form HR-SA-001) before the start of the academic year or semester to hr@korenet.cloud.",
+            "Applications must include: course description, accreditation details, relevance to role, and fee schedule.",
+            "HR will notify you of approval within 10 business days.",
+            "On approval, KoreNet pays fees directly to the institution where possible. Otherwise, you pay and are reimbursed on submission of proof of payment and pass results.",
+            "A minimum result of 60% (or pass equivalent) is required for reimbursement.",
+            "A service commitment of 12 months per $1,000 of benefit applies; departure within this window triggers pro-rata repayment.",
+            "Approved qualifications include: degrees, diplomas, professional certificates (CFA, CPA, ACCA, CIMA, Prince2, AWS, Azure, etc.).",
+        ],
+        "key_terms": [
+            ("Annual Benefit", "Up to $5,000.00 USD per academic year"),
+            ("Tax Treatment", "Non-taxable — professional development"),
+            ("Minimum Pass Mark", "60% or equivalent"),
+            ("Service Commitment", "12 months per $1,000 received"),
+            ("Eligible Expenses", "Tuition, prescribed textbooks, examination fees"),
+            ("Application Deadline", "Before academic year / semester commencement"),
+        ],
+        "policy_ref": "HR-POL-SA-001",
+        "contact": "hr@korenet.cloud",
+    },
+    "VIP-BANKING": {
+        "subtitle": "KoreNet Elite Banking — Zero-Fee Sovereign Financial Services",
+        "overview": (
+            "All KoreNet employees have full access to KoreNet Elite Banking, the sovereign banking "
+            "layer of the KoreNet ecosystem. Elite Banking provides zero-fee SWIFT and SEPA transfers "
+            "in all supported currencies, a dedicated private vault, FX conversions at interbank rates "
+            "with zero spread, a platinum physical and virtual card, and a personal relationship manager "
+            "for premium financial concierge services."
+        ),
+        "how_to_access": [
+            "Your KoreNet Elite Banking account is opened automatically within 3 business days of your start date.",
+            "You will receive your account credentials, IBAN, and SWIFT details by secure email.",
+            "Access your account via banking.korenet.cloud or the KoreNet mobile app.",
+            "Your personal Relationship Manager (RM) will contact you within 5 business days of account opening to introduce their services.",
+            "For SWIFT transfers: initiate via the banking portal. Transfers processed same business day if submitted before 14:00 UTC.",
+            "For FX conversion: use the FX desk at banking.korenet.cloud/fx or call your RM. Interbank rate guaranteed.",
+            "For vault access: log in to vault.korenet.cloud using your employee SSO credentials.",
+            "Your platinum card (physical and virtual) will be shipped to your registered address within 7–10 business days.",
+        ],
+        "key_terms": [
+            ("Account Type", "KoreNet Elite — Sovereign Tier"),
+            ("SWIFT / SEPA Fees", "$0.00 — unlimited zero-fee transfers"),
+            ("FX Rate", "Interbank rate (zero spread)"),
+            ("Card Type", "Platinum — physical and virtual"),
+            ("Relationship Manager", "Personal RM assigned within 5 business days"),
+            ("Vault Access", "Read/write access to personal sovereign vault on S.A.T.O.S.H.I layer"),
+            ("Support", "24/7 RM line + elite@korenet.cloud"),
+        ],
+        "policy_ref": "HR-POL-BANK-001",
+        "contact": "elite@korenet.cloud | your personal RM",
+    },
+    "VAULT-ACCESS": {
+        "subtitle": "Personal Sovereign Vault on the S.A.T.O.S.H.I Settlement Layer",
+        "overview": (
+            "Every KoreNet employee is allocated a personal sovereign vault on the KoreNet "
+            "S.A.T.O.S.H.I (Sovereign Autonomous Transaction and Settlement Orchestration System "
+            "with Hyperledger Integration) settlement layer. The vault provides a cryptographically "
+            "secured, immutable store of value supporting multi-currency holdings, digital securities, "
+            "tokenised assets, and sovereign settlement credits."
+        ),
+        "how_to_access": [
+            "Your vault is provisioned automatically within 24 hours of your employment start date.",
+            "Access via vault.korenet.cloud using your employee SSO (Single Sign-On) credentials.",
+            "For initial setup, complete the Vault KYC verification (upload government-issued ID and a selfie) — this takes 10–30 minutes.",
+            "Once verified, you can deposit, withdraw, and transfer any supported asset class from your vault dashboard.",
+            "Vault activity is fully auditable and forms part of the KoreNet immutable ledger.",
+            "For large vault operations (>$1,000,000 USD equivalent), a dual-approval workflow is triggered. Nominate a second approver in your vault settings.",
+            "Vault support: vault-support@korenet.cloud or call your dedicated RM.",
+        ],
+        "key_terms": [
+            ("Platform", "KoreNet S.A.T.O.S.H.I Settlement Layer"),
+            ("Supported Assets", "Fiat (USD, EUR, GBP, ZAR, CAD, AED+), KORE tokens, digital securities, tokenised commodities"),
+            ("Security", "HSM-backed, multi-sig, fully encrypted at rest and in transit"),
+            ("Audit Trail", "Immutable — every transaction recorded on the KoreNet sovereign ledger"),
+            ("Large-Transaction Approval", "Dual-approval for operations >$1,000,000 USD"),
+            ("Access", "vault.korenet.cloud via employee SSO"),
+        ],
+        "policy_ref": "HR-POL-VAULT-001",
+        "contact": "vault-support@korenet.cloud",
+    },
+    "CRYPTO-WALLET": {
+        "subtitle": "Managed Institutional-Grade Multi-Chain Crypto Wallet",
+        "overview": (
+            "KoreNet employees are issued an institutional-grade managed crypto wallet supporting "
+            "Bitcoin (BTC), Ethereum (ETH), and the KORE native chain. The wallet is custodied by "
+            "KoreNet's sovereign crypto infrastructure, secured by hardware security modules (HSMs), "
+            "and insured against custodial loss up to $10,000,000 per employee. "
+            "The wallet integrates directly with the KoreNet S.A.T.O.S.H.I settlement layer and "
+            "the KoreNet Exchange for instant in-network transfers."
+        ),
+        "how_to_access": [
+            "Your wallet is provisioned automatically within 24 hours of your start date.",
+            "Access via wallet.korenet.cloud or the KoreNet mobile app.",
+            "Complete wallet KYC (if not already done for vault) within 7 days to unlock full functionality.",
+            "Your wallet addresses for BTC, ETH, and KORE are displayed on the wallet dashboard.",
+            "To receive crypto: share your wallet address or QR code from the dashboard.",
+            "To send crypto: initiate a transfer from the wallet portal. Transactions above $50,000 require HR sign-off for compliance.",
+            "DeFi integrations: your KORE wallet can be connected to approved DeFi protocols on the KoreNet network.",
+            "For recovery: KoreNet uses a 3-of-5 multi-sig key recovery. Contact vault-support@korenet.cloud if you lose access.",
+        ],
+        "key_terms": [
+            ("Supported Chains", "BTC, ETH, KORE native chain"),
+            ("Custody Model", "Institutional managed custody — HSM-backed"),
+            ("Insurance", "Up to $10,000,000 USD per employee against custodial loss"),
+            ("Large Transfer Threshold", ">$50,000 USD equivalent requires HR compliance sign-off"),
+            ("DeFi", "Approved KoreNet DeFi protocols only"),
+            ("Key Recovery", "3-of-5 multi-sig — contact vault-support@korenet.cloud"),
+        ],
+        "policy_ref": "HR-POL-CRYPTO-001",
+        "contact": "wallet@korenet.cloud",
+    },
+    "KOREONE-BLACK": {
+        "subtitle": "Black Series Global KoreOne — Sovereign Credit Card",
+        "overview": (
+            "The Black Series Global KoreOne is KoreNet's most prestigious employee benefit — "
+            "a physical black titanium card with a $5,000,000 USD sovereign credit allocation, "
+            "worldwide acceptance across all major networks (Visa, Mastercard, UnionPay), zero "
+            "foreign exchange fees, unlimited SWIFT/SEPA payment capability, full airport lounge "
+            "access worldwide (Priority Pass Prestige), a dedicated personal relationship manager, "
+            "24/7 concierge, and sovereign settlement privileges on the KoreNet network. "
+            "Every permanent KoreNet employee receives one card."
+        ),
+        "how_to_access": [
+            "Your card is automatically issued on your first day of permanent employment.",
+            "The physical black titanium card is shipped to your registered address within 7–10 business days.",
+            "Your virtual card is available immediately via the KoreNet banking app (banking.korenet.cloud or mobile app).",
+            "Activate your physical card via the banking app or by calling your personal RM.",
+            "Your $5,000,000 USD sovereign credit line is pre-loaded and available from day one.",
+            "For SWIFT/SEPA payments from the card: navigate to Payments in the banking portal and select 'KoreOne Black SWIFT'. Unlimited amounts, zero fees.",
+            "For airport lounge access: download the Priority Pass app and link your KoreOne Black card. Show the app at any of 1,400+ partner lounges globally.",
+            "For concierge services: call the 24/7 concierge line printed on the back of your card or email concierge@korenet.cloud.",
+            "To report a lost or stolen card: call +1 800 KORENET immediately. A replacement card is dispatched within 24 hours (virtual) and 3 business days (physical).",
+        ],
+        "key_terms": [
+            ("Credit Allocation", "$5,000,000 USD sovereign credit (pre-loaded)"),
+            ("Card Material", "Physical black titanium + virtual"),
+            ("Networks", "Visa, Mastercard, UnionPay — global acceptance"),
+            ("FX Fees", "$0.00 — zero foreign exchange fees on all currencies"),
+            ("SWIFT / SEPA", "Unlimited — zero fees — same business day"),
+            ("Airport Lounges", "Priority Pass Prestige — 1,400+ lounges globally"),
+            ("Concierge", "24/7 — concierge@korenet.cloud | +1 800 KORENET"),
+            ("Replacement", "24h virtual, 3 business days physical"),
+            ("Eligibility", "All permanent KoreNet employees from day one"),
+        ],
+        "policy_ref": "HR-POL-KOREONE-001",
+        "contact": "concierge@korenet.cloud | +1 800 KORENET | your personal RM",
+    },
+}
+
+_CATEGORY_DISPLAY = {
+    "HEALTH": "Health & Wellness",
+    "WELLNESS": "Wellness",
+    "RETIREMENT": "Retirement & Pension",
+    "INSURANCE": "Insurance",
+    "ALLOWANCE": "Allowances",
+    "BONUS": "Performance & Bonus",
+    "EQUITY": "Equity & Token",
+    "DEVELOPMENT": "Learning & Development",
+    "BANKING": "Banking & Sovereign Perks",
+}
+
+
+def _generate_benefit_whitepaper_pdf(buf: io.BytesIO, scheme: dict) -> None:
+    """Build a branded KoreNet benefit whitepaper PDF into *buf*."""
+    code = (scheme.get("scheme_code") or "").upper()
+    wp = _BENEFIT_WHITEPAPERS.get(code, {})
+
+    doc = SimpleDocTemplate(
+        buf,
+        pagesize=A4,
+        leftMargin=2 * cm,
+        rightMargin=2 * cm,
+        topMargin=2.5 * cm,
+        bottomMargin=2.5 * cm,
+    )
+
+    # ── Styles ──────────────────────────────────────────────────────────────
+    base = getSampleStyleSheet()
+    GOLD = rl_colors.HexColor("#c9a96e")
+    DARK = rl_colors.HexColor("#0d1117")
+    MUTED = rl_colors.HexColor("#555555")
+    ACCENT = rl_colors.HexColor("#1a73e8")
+
+    h1 = ParagraphStyle("h1", parent=base["Title"], fontSize=22, textColor=GOLD,
+                         spaceAfter=4, alignment=TA_CENTER, leading=28)
+    h2 = ParagraphStyle("h2", parent=base["Heading2"], fontSize=13, textColor=DARK,
+                         spaceBefore=14, spaceAfter=4, leading=17)
+    subtitle_style = ParagraphStyle("sub", parent=base["Normal"], fontSize=11,
+                                     textColor=MUTED, alignment=TA_CENTER, spaceAfter=2)
+    cat_style = ParagraphStyle("cat", parent=base["Normal"], fontSize=9,
+                                textColor=ACCENT, alignment=TA_CENTER, spaceAfter=10)
+    body = ParagraphStyle("body", parent=base["Normal"], fontSize=10, leading=15,
+                           textColor=DARK, spaceAfter=6, alignment=TA_JUSTIFY)
+    bullet = ParagraphStyle("bullet", parent=base["Normal"], fontSize=10, leading=14,
+                              textColor=DARK, leftIndent=14, spaceAfter=3,
+                              bulletIndent=4, bulletText="•")
+    footer_style = ParagraphStyle("footer", parent=base["Normal"], fontSize=8,
+                                   textColor=MUTED, alignment=TA_CENTER)
+    label_style = ParagraphStyle("label", parent=base["Normal"], fontSize=9,
+                                  textColor=MUTED, leading=12)
+    value_style = ParagraphStyle("value", parent=base["Normal"], fontSize=9,
+                                  textColor=DARK, leading=12, fontName="Helvetica-Bold")
+
+    # ── Content ─────────────────────────────────────────────────────────────
+    story = []
+
+    # Header bar (simulated with a coloured table)
+    header_data = [[Paragraph("<font color='#c9a96e'><b>KoreNet Sovereign</b></font>  "
+                               "<font color='white'>Employee Benefits</font>", 
+                               ParagraphStyle("hdr", parent=base["Normal"], fontSize=14,
+                                               textColor=rl_colors.white, leading=18))]]
+    header_tbl = Table(header_data, colWidths=[doc.width])
+    header_tbl.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), DARK),
+        ("TOPPADDING", (0, 0), (-1, -1), 10),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+        ("LEFTPADDING", (0, 0), (-1, -1), 14),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 14),
+        ("ROUNDEDCORNERS", [6, 6, 6, 6]),
+    ]))
+    story.append(header_tbl)
+    story.append(Spacer(1, 0.4 * cm))
+
+    # Title block
+    story.append(Paragraph(scheme.get("name", code), h1))
+    if wp.get("subtitle"):
+        story.append(Paragraph(wp["subtitle"], subtitle_style))
+    cat_label = _CATEGORY_DISPLAY.get(scheme.get("category", ""), scheme.get("category", ""))
+    story.append(Paragraph(f"Benefit Category: {cat_label}  ·  Scheme Code: {code}  ·  "
+                             f"Status: {scheme.get('status','ACTIVE')}  ·  "
+                             f"Eligibility: {'All Employees' if scheme.get('eligibility')=='ALL' else 'C-Suite & Senior Leadership'}",
+                             cat_style))
+    story.append(HRFlowable(width="100%", thickness=1, color=GOLD, spaceAfter=10))
+
+    # Key facts strip
+    vt = scheme.get("value_type", "")
+    if vt == "FIXED_MONTHLY":
+        val_str = f"${float(scheme.get('value_usd') or 0):,.2f} USD per month"
+    elif vt == "PCT_SALARY":
+        val_str = f"{float(scheme.get('pct_salary') or 0):.1f}% of gross monthly salary"
+    elif vt == "TOKEN_GRANT":
+        val_str = f"{int(scheme.get('token_amount') or 0):,} KORE tokens per year"
+    elif vt == "ANNUAL_LUMP":
+        val_str = f"${float(scheme.get('value_usd') or 0):,.2f} USD per year"
+    elif vt == "SERVICE":
+        val_str = "Included — no monetary ceiling"
+    else:
+        val_str = "See details below"
+
+    facts = [
+        [Paragraph("Benefit Value", label_style), Paragraph(val_str, value_style)],
+        [Paragraph("Tax Status", label_style),
+         Paragraph("Taxable" if scheme.get("taxable") else "Non-taxable", value_style)],
+        [Paragraph("Eligibility", label_style),
+         Paragraph("All permanent employees" if scheme.get("eligibility") == "ALL"
+                    else "C-Suite & Senior Leadership", value_style)],
+        [Paragraph("Policy Reference", label_style),
+         Paragraph(wp.get("policy_ref", f"HR-POL-{code}-001"), value_style)],
+    ]
+    facts_tbl = Table(facts, colWidths=[4 * cm, doc.width - 4 * cm])
+    facts_tbl.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), rl_colors.HexColor("#f7f7f7")),
+        ("ROWBACKGROUNDS", (0, 0), (-1, -1),
+         [rl_colors.HexColor("#f7f7f7"), rl_colors.HexColor("#efefef")]),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ("GRID", (0, 0), (-1, -1), 0.3, rl_colors.HexColor("#dddddd")),
+    ]))
+    story.append(facts_tbl)
+    story.append(Spacer(1, 0.4 * cm))
+
+    # Overview
+    story.append(Paragraph("Overview", h2))
+    overview_text = wp.get("overview") or (scheme.get("description") or "")
+    story.append(Paragraph(overview_text, body))
+
+    # How to Access
+    access_steps = wp.get("how_to_access", [])
+    if access_steps:
+        story.append(Spacer(1, 0.2 * cm))
+        story.append(Paragraph("How to Access This Benefit", h2))
+        for step in access_steps:
+            story.append(Paragraph(step, bullet))
+
+    # Key Terms
+    key_terms = wp.get("key_terms", [])
+    if key_terms:
+        story.append(Spacer(1, 0.2 * cm))
+        story.append(Paragraph("Key Terms & Conditions", h2))
+        terms_data = [[Paragraph(f"<b>{k}</b>", ParagraphStyle(
+                           "kl", parent=base["Normal"], fontSize=9, leading=12)),
+                        Paragraph(v, ParagraphStyle(
+                           "kv", parent=base["Normal"], fontSize=9, leading=12))]
+                       for k, v in key_terms]
+        terms_tbl = Table(terms_data, colWidths=[5 * cm, doc.width - 5 * cm])
+        terms_tbl.setStyle(TableStyle([
+            ("ROWBACKGROUNDS", (0, 0), (-1, -1),
+             [rl_colors.white, rl_colors.HexColor("#f5f5f5")]),
+            ("GRID", (0, 0), (-1, -1), 0.3, rl_colors.HexColor("#dddddd")),
+            ("LEFTPADDING", (0, 0), (-1, -1), 8),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+            ("TOPPADDING", (0, 0), (-1, -1), 5),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ]))
+        story.append(terms_tbl)
+
+    # Contact
+    contact = wp.get("contact", "hr@korenet.cloud")
+    story.append(Spacer(1, 0.4 * cm))
+    story.append(HRFlowable(width="100%", thickness=0.5, color=rl_colors.HexColor("#cccccc"),
+                              spaceAfter=8))
+    story.append(Paragraph(
+        f"<b>Contact & Queries:</b> {contact}",
+        ParagraphStyle("ct", parent=base["Normal"], fontSize=9, textColor=MUTED, leading=13),
+    ))
+    story.append(Spacer(1, 0.15 * cm))
+    ts = datetime.now(timezone.utc).strftime("%d %B %Y %H:%M UTC")
+    story.append(Paragraph(
+        f"KoreNet Sovereign Employee Benefits Programme  ·  Generated {ts}  ·  "
+        f"Confidential — for internal use only  ·  {wp.get('policy_ref', '')}",
+        footer_style,
+    ))
+
+    doc.build(story)
 
 
 @app.route("/api/payroll/benefits/summary", methods=["GET"])
