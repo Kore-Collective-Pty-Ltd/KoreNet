@@ -343,6 +343,7 @@ public class NowPaymentsController : ControllerBase
 
 
             var operationId = $"OP-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
+            return Ok(new { operationId, status = "processing" });
         }
         catch (Exception ex)
         {

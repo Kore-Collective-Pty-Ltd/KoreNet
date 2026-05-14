@@ -60,7 +60,7 @@ spec:
               app: azure-eventgrid-integration
       containers:
         - name: azure-eventgrid-integration
-          image: korenetsacr.azurecr.io/azure-eventgrid-integration:latest
+          image: korenetsacr.azurecr.io/azure-event-grid-integration:77.7.38
           imagePullPolicy: Always
           ports:
             - name: http

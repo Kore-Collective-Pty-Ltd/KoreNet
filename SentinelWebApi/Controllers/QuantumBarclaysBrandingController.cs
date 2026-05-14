@@ -34,8 +34,8 @@ public class QuantumBarclaysBrandingController : ControllerBase
         {
             var brandingConfig = await _quantumBarclaysService.GetBrandingConfigAsync(brandName);
             
-            Response.Headers.Add("Cache-Control", "public, max-age=3600");
-            Response.Headers.Add("Vary", "Accept-Encoding");
+            Response.Headers.Append("Cache-Control", "public, max-age=3600");
+            Response.Headers.Append("Vary", "Accept-Encoding");
             
             return Ok(brandingConfig);
         }
@@ -60,9 +60,9 @@ public class QuantumBarclaysBrandingController : ControllerBase
     {
         try
         {
-            Response.Headers.Add("Cache-Control", "no-cache, no-store, must-revalidate");
-            Response.Headers.Add("Pragma", "no-cache");
-            Response.Headers.Add("Expires", "0");
+            Response.Headers.Append("Cache-Control", "no-cache, no-store, must-revalidate");
+            Response.Headers.Append("Pragma", "no-cache");
+            Response.Headers.Append("Expires", "0");
             
             return Ok(new { message = $"Cache purged for {brandName} branding" });
         }

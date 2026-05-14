@@ -60,7 +60,7 @@ spec:
               app: card-token-vault
       containers:
         - name: card-token-vault
-          image: korenetsacr.azurecr.io/card-token-vault:latest
+          image: korenetsacr.azurecr.io/card-token-vault:77.7.38
           imagePullPolicy: Always
           ports:
             - name: http
