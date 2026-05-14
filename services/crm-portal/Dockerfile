@@ -42,5 +42,4 @@ CMD ["python", "-m", "gunicorn", \
      "--workers", "4", \
      "--worker-connections", "200", \
      "--keep-alive", "5", \
-     "--tmp-upload-dir", "/tmp/gunicorn", \
      "app:app"]
