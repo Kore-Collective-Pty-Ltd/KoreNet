@@ -2481,6 +2481,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
             <option value="USD" selected>USD - US Dollar</option>
             <option value="EUR">EUR - Euro</option>
             <option value="GBP">GBP - British Pound</option>
+            <option value="CAD">CAD - Canadian Dollar</option>
             <option value="ZAR">ZAR - South African Rand</option>
             <option value="QAR">QAR - Qatari Riyal</option>
             <option value="CHF">CHF - Swiss Franc</option>
