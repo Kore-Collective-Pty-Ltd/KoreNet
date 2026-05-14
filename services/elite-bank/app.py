@@ -892,7 +892,7 @@ def _before_request() -> None:
 def _after_request(response):  # type: ignore[no-untyped-def]
     response.headers["X-Content-Type-Options"]    = "nosniff"
     response.headers["X-Frame-Options"]           = "SAMEORIGIN"
-    response.headers["X-XSS-Protection"]          = "1; mode=block"
+    response.headers["X-XSS-Protection"]          = "0"
     response.headers["Referrer-Policy"]           = "strict-origin-when-cross-origin"
     response.headers["Content-Security-Policy"]   = (
         "default-src 'self'; "
