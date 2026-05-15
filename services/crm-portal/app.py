@@ -4294,7 +4294,7 @@ def run_payroll():
                     continue
 
                 uetr = (
-                    str(uuid.uuid4()) if route["payment_type"] == "SWIFT_MX" else None
+                    _new_payroll_uetr() if route["payment_type"] == "SWIFT_MX" else None
                 )
                 sovereign_stack = _payroll_sovereign_stack(correlation_id)
                 narrative = (
@@ -12175,6 +12175,10 @@ def _resolve_payroll_route(currency: str, requested_payment_type: str = "AUTO") 
         "rail": "SWIFT_MX",
         "settlement_type": "T+0_SWIFT_MX",
     }
+
+
+def _new_payroll_uetr() -> str:
+    return uuid.uuid4().hex + uuid.uuid4().hex[:4]
 
 
 def _payroll_sovereign_stack(correlation_id: str) -> dict:
