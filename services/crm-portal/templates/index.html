@@ -2017,14 +2017,16 @@ async function newPayment() {
     }
 
     /* ── Step 4: create payment ── */
+    const valueDate = optionalIsoDate('f-pdate', 'Value Date');
+    const settlementDate = optionalIsoDate('f-sdate', 'Settlement Date');
     const payload = {
       beneficiary_id: benId,
       amount: amt,
       currency: (v('f-cur')||'ZAR').toUpperCase(),
       payment_type: v('f-ptype') || v('f-rail'),
       message_type: v('f-ptype') || v('f-rail'),
-      value_date: v('f-pdate') || null,
-      settlement_date: v('f-sdate') || null,
+      value_date: valueDate,
+      settlement_date: settlementDate,
       narrative: [v('f-purp'), v('f-ref') ? 'Ref: '+v('f-ref') : ''].filter(Boolean).join(' | ') || null,
     };
     const wrapEl = document.getElementById('f-mt103wrap');
@@ -3321,7 +3323,7 @@ function confirmRunPayroll() {
     </div>`, async () => {
     const r = await api('/payroll/run', {method:'POST', body:JSON.stringify({
       period_label: v('pr-period'),
-      value_date: v('pr-vdate'),
+      value_date: requiredIsoDate('pr-vdate', 'Value Date'),
       payment_type: v('pr-ptype'),
       run_by: v('pr-runby'),
       dry_run: false,
@@ -3420,7 +3422,7 @@ function openNewPayrollEmployee() {
     await api('/payroll', {method:'POST', body:JSON.stringify({
       full_name: name, position: pos, department: v('pr-dept'),
       salary_usd: parseFloat(sal), currency: v('pr-ccy') || 'USD', email: v('pr-email') || undefined,
-      start_date: v('pr-start') || undefined,
+      start_date: optionalIsoDate('pr-start', 'Start Date') || undefined,
     })});
     toast('Employee added to payroll', 'success');
     renderPage('payroll');
@@ -3604,13 +3606,35 @@ async function loadM365Pane(tab) {
 // ═══════════════════════ HELPERS ═══════════════════════
 function v(id) { const el=document.getElementById(id); return el?el.value.trim():''; }
 function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function parseIsoDate(d) {
+  if(!d) return null;
+  const raw = String(d).trim();
+  const isoMatch = raw.match(/^(\d{4}-\d{2}-\d{2})(?:$|[T ]\d{2}:\d{2})/);
+  if(!isoMatch) return null;
+  const iso = isoMatch[1];
+  const dt = new Date(iso + 'T00:00:00Z');
+  if(Number.isNaN(dt.getTime()) || dt.toISOString().slice(0, 10) !== iso) return null;
+  return dt;
+}
+function optionalIsoDate(id, label) {
+  const value = v(id);
+  if(!value) return null;
+  if(!parseIsoDate(value)) throw new Error(`${label} must use YYYY-MM-DD format.`);
+  return value;
+}
+function requiredIsoDate(id, label) {
+  const value = optionalIsoDate(id, label);
+  if(!value) throw new Error(`${label} is required.`);
+  return value;
+}
 function fmtDate(d) {
-  if(!d) return '';
-  try { return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
-  catch{return d;}
+  if(!d) return '—';
+  const dt = parseIsoDate(d);
+  if(!dt) return 'Invalid date';
+  return dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
 }
 function fmtNum(n) {
-  if(n==null||n==='') return '';
+  if(n==null||n===''||n===undefined) return '—';
   return Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 }
 function statusBadge(s) {
@@ -3757,11 +3781,6 @@ async function loadDL(dlId, endpoint, q, labelField) {
     dl.innerHTML = (r.results||[]).map(item => `<option value="${esc(item[labelField]||item.name||'')}"/>`).join('');
   } catch(_) {}
 }
-function esc(s) { return (s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
-function v(id) { const el=document.getElementById(id); return el?el.value.trim():''; }
-function fmtDate(d) { if(!d) return '—'; try { return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); } catch(_){ return d; } }
-function fmtNum(n) { if(n==null||n===''||n===undefined) return '—'; return Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
-
 // ═══════════════════════ REPRINT / REFRESH DOCS ═══════════════════════
 async function reprintDoc(docType, id) {
   toast(`Generating ${docType} PDF for ${id}…`, 'info');

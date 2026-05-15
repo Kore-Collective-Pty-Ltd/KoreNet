@@ -31,7 +31,7 @@ import time
 import traceback
 import uuid
 import zipfile
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import asyncpg
@@ -215,6 +215,30 @@ def run_async(coro, timeout: float = 15.0):
     except concurrent.futures.TimeoutError:
         future.cancel()
         raise RuntimeError(f"Async operation timed out after {timeout}s")
+
+
+def _parse_iso_date_field(body: Dict, field: str) -> Optional[date]:
+    raw = body.get(field)
+    if raw in (None, ""):
+        return None
+    if isinstance(raw, date) and not isinstance(raw, datetime):
+        return raw
+    if not isinstance(raw, str):
+        raise ValueError(f"{field} must be an ISO date in YYYY-MM-DD format")
+    raw = raw.strip()
+    if len(raw) != 10:
+        raise ValueError(f"{field} must be an ISO date in YYYY-MM-DD format")
+    try:
+        return date.fromisoformat(raw)
+    except ValueError as exc:
+        raise ValueError(f"{field} must be an ISO date in YYYY-MM-DD format") from exc
+
+
+def _parse_required_iso_date_field(body: Dict, field: str, fallback: str) -> date:
+    parsed = _parse_iso_date_field({field: body.get(field) or fallback}, field)
+    if parsed is None:
+        raise ValueError(f"{field} is required")
+    return parsed
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Database Init â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -3335,6 +3359,11 @@ def create_payment():
         return _err("amount must be numeric")
     if amount <= 0:
         return _err("amount must be positive")
+    try:
+        value_date = _parse_iso_date_field(body, "value_date")
+        settlement_date = _parse_iso_date_field(body, "settlement_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
         payment_ref = f"PAY-{uuid.uuid4().hex[:10].upper()}"
@@ -3364,8 +3393,8 @@ def create_payment():
                 body.get("currency", "ZAR"),
                 body.get("status", "PENDING"),
                 body.get("payment_type", "EFT"),
-                body.get("value_date"),
-                body.get("settlement_date"),
+                value_date,
+                settlement_date,
                 body.get("narrative"),
                 body.get("uetr") or None,
                 body.get("message_type") or body.get("payment_type", "EFT"),
@@ -3381,7 +3410,7 @@ def create_payment():
                 amount,
                 _try_uuid(beneficiary_id),
             )
-        return dict(row)
+        return _serialize_row(row)
 
     try:
         result = run_async(_q())
@@ -4002,9 +4031,12 @@ def create_payroll_employee():
     missing = [f for f in required if not body.get(f)]
     if missing:
         return jsonify({"error": f"Missing required fields: {', '.join(missing)}"}), 400
+    try:
+        start_date = _parse_iso_date_field(body, "start_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
-        import datetime as _dt
         import re
 
         raw_name = body["full_name"].strip()
@@ -4013,8 +4045,6 @@ def create_payroll_employee():
         emp_id = body.get("employee_id") or auto_emp_id
         email = body.get("email") or f"{slug}@korenet.cloud"
         username = body.get("username") or slug
-        sd_raw = body.get("start_date")
-        start_date = _dt.date.fromisoformat(sd_raw) if sd_raw else None
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
                 """INSERT INTO crm_payroll_employees
@@ -4216,11 +4246,14 @@ def run_payroll():
       dry_run       â€“ true/false       (default false; skips DB writes + MT199 dispatch)
     """
     body = request.get_json(force=True, silent=True) or {}
-    from datetime import date as _date
 
-    today = _date.today().isoformat()
+    today = date.today().isoformat()
     period_label = body.get("period_label") or today[:7]
-    value_date = body.get("value_date") or today
+    try:
+        value_date = _parse_required_iso_date_field(body, "value_date", today)
+    except ValueError as exc:
+        return _err(str(exc))
+    value_date_iso = value_date.isoformat()
     requested_payment_type = str(body.get("payment_type") or "AUTO").upper()
     run_by = body.get("run_by", "system")
     dry_run = bool(body.get("dry_run", False))
@@ -4317,7 +4350,7 @@ def run_payroll():
                                 position=emp.get("position") or "",
                                 amount=amount,
                                 currency=currency,
-                                value_date=value_date,
+                                value_date=value_date_iso,
                                 period_label=period_label,
                                 receiver_bic=receiver_bic,
                                 correlation_id=correlation_id,
@@ -4333,7 +4366,7 @@ def run_payroll():
                             employee_name=emp["full_name"],
                             amount=amount,
                             currency=currency,
-                            value_date=value_date,
+                            value_date=value_date_iso,
                             period_label=period_label,
                             account_number=emp.get("account_number") or "",
                             branch_code=emp.get("branch_code") or "",
@@ -4352,7 +4385,7 @@ def run_payroll():
                         receiver_bic=receiver_bic,
                         amount=amount,
                         currency=currency,
-                        value_date=value_date,
+                        value_date=value_date_iso,
                         raw_mt199=raw_message,
                         api_status=dispatch_status,
                         api_response=api_response,
@@ -4447,7 +4480,7 @@ def run_payroll():
             "run_ref": run_ref,
             "correlation_id": correlation_id,
             "period_label": period_label,
-            "value_date": value_date,
+            "value_date": value_date_iso,
             "dry_run": dry_run,
             "total_paid": len(paid),
             "total_skipped": len(skipped),
