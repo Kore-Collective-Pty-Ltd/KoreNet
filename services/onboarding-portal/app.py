@@ -28,6 +28,14 @@ CORS(app)
 # ─────────── Authentication ─────────────────────────────────────────────
 register_auth(app, service_name="Onboarding Portal · onboarding.korenet.cloud")
 
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+try:
+    from korenet_observability import KoreObservability
+    _obs = KoreObservability(service_name="onboarding-portal", service_version="77.7.41")
+    _obs.init_app(app)
+except Exception:
+    pass
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
 PORTAL_TYPES = {

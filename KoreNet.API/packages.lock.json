@@ -2190,7 +2190,7 @@
       "korenet.messaging": {
         "type": "Project",
         "dependencies": {
-          "Azure.Messaging.ServiceBus": "[7.18.1, )",
+          "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.Net.Client": "[2.71.0, )",
           "Microsoft.ApplicationInsights": "[2.22.0, )",
@@ -2334,7 +2334,7 @@
         "type": "Project",
         "dependencies": {
           "Azure.Identity": "[1.14.1, )",
-          "Azure.Messaging.ServiceBus": "[7.18.1, )",
+          "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Azure.Security.KeyVault.Certificates": "[4.8.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Azure.Storage.Blobs": "[12.21.2, )",
