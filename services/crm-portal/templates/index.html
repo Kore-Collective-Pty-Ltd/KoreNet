@@ -1034,7 +1034,7 @@ function newBeneficiary() {
         <select id="f-cotype"><option value="">—</option><option value="Ltd">Ltd</option><option value="PLC">PLC</option><option value="LLC">LLC</option><option value="PTY">PTY</option><option value="Inc">Inc</option><option value="GmbH">GmbH</option><option value="SA">SA</option><option value="NV">NV</option><option value="BV">BV</option><option value="AG">AG</option></select>
       </div>
       <div class="form-group"><label>Incorporation Country</label><input id="f-inccountry" placeholder="GB" maxlength="2"/></div>
-      <div class="form-group"><label>Incorporation Date</label><input id="f-incdate" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
+      <div class="form-group"><label>Incorporation Date</label>${dateInputHtml('f-incdate')}</div>
       <div class="form-group full"><label>Registered Address</label><input id="f-regaddr" placeholder="345 Park Avenue, London"/></div>
       <div class="form-group"><label>City</label><input id="f-regcity" placeholder="London"/></div>
       <div class="form-group"><label>Postcode</label><input id="f-regpost" placeholder="EC2A 2LB"/></div>
@@ -1054,7 +1054,7 @@ function newBeneficiary() {
       <div class="form-group"><label>ID Type</label>
         <select id="f-idtype"><option value="NATIONAL_ID">National ID</option><option value="PASSPORT">Passport</option><option value="DRIVERS_LICENSE">Driver's License</option></select>
       </div>
-      <div class="form-group"><label>Date of Birth</label><input id="f-dob" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
+      <div class="form-group"><label>Date of Birth</label>${dateInputHtml('f-dob')}</div>
       <div class="form-group"><label>Nationality</label><input id="f-nat" placeholder="ZA" maxlength="2"/></div>
     </div>
 
@@ -1624,7 +1624,7 @@ function newInstrument() {
     <div class="form-group"><label>Face Value</label><input id="f-fval" type="number" step="0.01" placeholder="1000000.00"/></div>
     <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
     <div class="form-group"><label>ISIN</label><input id="f-isin" placeholder="ZAG000109012"/></div>
-    <div class="form-group"><label>Maturity Date</label><input id="f-mat" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
+    <div class="form-group"><label>Maturity Date</label>${dateInputHtml('f-mat')}</div>
     <div class="form-group"><label>Status</label>
       <select id="f-stat"><option value="ACTIVE">Active</option><option value="MATURED">Matured</option><option value="CANCELLED">Cancelled</option></select>
     </div>
@@ -1651,7 +1651,7 @@ async function editInstrument(id) {
     <div class="form-group"><label>Face Value</label><input id="f-fval" type="number" step="0.01" value="${r.face_value||''}"/></div>
     <div class="form-group"><label>Currency</label><input id="f-cur" value="${esc(r.currency)}" maxlength="3"/></div>
     <div class="form-group"><label>ISIN</label><input id="f-isin" value="${esc(r.isin)}"/></div>
-    <div class="form-group"><label>Maturity Date</label><input id="f-mat" placeholder="dd/mm/yyyy" inputmode="numeric" value="${esc(formatDateInput(r.maturity_date))}"/></div>
+    <div class="form-group"><label>Maturity Date</label>${dateInputHtml('f-mat', r.maturity_date)}</div>
     <div class="form-group"><label>Status</label>
       <select id="f-stat">${['ACTIVE','MATURED','CANCELLED'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
     </div>
@@ -1937,11 +1937,11 @@ async function newPayment() {
     </div>
     <div class="form-group">
       <label>Value Date</label>
-      <input id="f-pdate" placeholder="dd/mm/yyyy" inputmode="numeric"/>
+      ${dateInputHtml('f-pdate')}
     </div>
     <div class="form-group">
       <label>Settlement Date</label>
-      <input id="f-sdate" placeholder="dd/mm/yyyy" inputmode="numeric"/>
+      ${dateInputHtml('f-sdate')}
     </div>
     <div class="form-group">
       <label>Payment Reference</label>
@@ -2172,7 +2172,7 @@ function newDeal() {
     <div class="form-group"><label>Contact ID</label><input id="f-cid" placeholder="contact uuid"/></div>
     <div class="form-group"><label>Deal Value</label><input id="f-dval" type="number" step="0.01" placeholder="2000000"/></div>
     <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
-    <div class="form-group"><label>Expected Close Date</label><input id="f-close" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
+    <div class="form-group"><label>Expected Close Date</label>${dateInputHtml('f-close')}</div>
     <div class="form-group full"><label>Notes</label><textarea id="f-notes" placeholder="Deal notes..."></textarea></div>
   </div>`, async () => {
     const name = v('f-dname'); if(!name) throw new Error('Deal name required');
@@ -2254,7 +2254,7 @@ function newRevenue() {
     </div>
     <div class="form-group"><label>Amount *</label><input id="f-amt" type="number" step="0.01" placeholder="500.00"/></div>
     <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
-    <div class="form-group"><label>Recognition Date</label><input id="f-rdate" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
+    <div class="form-group"><label>Recognition Date</label>${dateInputHtml('f-rdate')}</div>
     <div class="form-group full"><label>Notes</label><textarea id="f-notes" placeholder="Notes..."></textarea></div>
   </div>`, async () => {
     const benid = v('f-benid'); if(!benid) throw new Error('Beneficiary ID required');
@@ -2352,8 +2352,8 @@ function newEssl() {
     </div>
     <div class="form-group"><label>Amount</label><input id="f-amt" type="number" step="0.01" placeholder="1000000"/></div>
     <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
-    <div class="form-group"><label>Trade Date</label><input id="f-tdate" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
-    <div class="form-group"><label>Settlement Date</label><input id="f-sdate" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
+    <div class="form-group"><label>Trade Date</label>${dateInputHtml('f-tdate')}</div>
+    <div class="form-group"><label>Settlement Date</label>${dateInputHtml('f-sdate')}</div>
     <div class="form-group"><label>Counterparty BIC</label><input id="f-cbic" placeholder="SBZAZAJJ"/></div>
     <div class="form-group"><label>CSD Reference</label><input id="f-cref" placeholder="STRATE-REF"/></div>
   </div>`, async () => {
@@ -3326,7 +3326,7 @@ function confirmRunPayroll() {
     <p>This will create payment records for all <strong>active employees with bank details</strong> and record the payroll run. Routing is automatic: <strong>ZAR uses EFT</strong>; every non-ZAR salary uses <strong>SWIFT MX pacs.008</strong> with the full sovereign stack.</p>
     <div class="form-grid">
       <div class="form-group"><label>Period Label</label><input id="pr-period" value="${new Date().toISOString().slice(0,7)}"/></div>
-      <div class="form-group"><label>Value Date</label><input id="pr-vdate" placeholder="dd/mm/yyyy" inputmode="numeric" value="${formatDateInput(new Date())}"/></div>
+      <div class="form-group"><label>Value Date</label>${dateInputHtml('pr-vdate', new Date())}</div>
       <div class="form-group"><label>Routing Policy</label>
         <select id="pr-ptype"><option value="AUTO">AUTO — ZAR EFT / non-ZAR SWIFT MX</option></select>
       </div>
@@ -3424,7 +3424,7 @@ function openNewPayrollEmployee() {
       <div class="form-group"><label>Monthly Salary *</label><input id="pr-sal" type="number" min="0" step="0.01" placeholder="20000"/></div>
       <div class="form-group"><label>Salary Currency</label><select id="pr-ccy">${ccyOpts}</select></div>
       <div class="form-group"><label>Email</label><input id="pr-email" type="email" placeholder="name@korenet.cloud"/></div>
-      <div class="form-group"><label>Start Date</label><input id="pr-start" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
+      <div class="form-group"><label>Start Date</label>${dateInputHtml('pr-start')}</div>
     </div>`, async () => {
     const name = v('pr-name');
     const pos  = v('pr-pos');
@@ -3632,6 +3632,45 @@ function formatDateInput(d) {
   const dt = d instanceof Date ? (Number.isNaN(d.getTime()) ? null : d) : parseDateValue(d);
   if(!dt) return '';
   return dt.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
+}
+function isoDateInputValue(d) {
+  const dt = d instanceof Date ? (Number.isNaN(d.getTime()) ? null : d) : parseDateValue(d);
+  if(!dt) return '';
+  const yyyy = dt.getUTCFullYear();
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getUTCDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+function syncDatePickerFromText(id) {
+  const field = document.getElementById(id);
+  const picker = document.getElementById(id + '-picker');
+  if(!field || !picker) return;
+  const iso = isoDateInputValue(field.value);
+  if(iso) picker.value = iso;
+}
+function syncDateTextFromPicker(id) {
+  const field = document.getElementById(id);
+  const picker = document.getElementById(id + '-picker');
+  if(!field || !picker || !picker.value) return;
+  field.value = formatDateInput(picker.value);
+  field.dispatchEvent(new Event('input', {bubbles:true}));
+  field.focus();
+}
+function openNativeDatePicker(id) {
+  syncDatePickerFromText(id);
+  const picker = document.getElementById(id + '-picker');
+  if(!picker) return;
+  if(typeof picker.showPicker === 'function') picker.showPicker();
+  else picker.click();
+}
+function dateInputHtml(id, value) {
+  const display = escAttr(formatDateInput(value));
+  const iso = escAttr(isoDateInputValue(value));
+  return `<div style="display:flex;gap:6px;align-items:center">
+    <input id="${id}" placeholder="dd/mm/yyyy" inputmode="numeric" value="${display}" oninput="syncDatePickerFromText('${id}')" style="flex:1"/>
+    <button type="button" class="topbar-btn" style="padding:7px 10px" title="Pick date" onclick="openNativeDatePicker('${id}')"><i class="fa-solid fa-calendar-days"></i></button>
+    <input id="${id}-picker" type="date" value="${iso}" onchange="syncDateTextFromPicker('${id}')" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"/>
+  </div>`;
 }
 function formatCardExpiry(month, year) {
   const mm = Number(month);
@@ -4637,7 +4676,7 @@ function newCard() {
     <div class="form-group"><label>Account ID</label><input id="f-cacct" placeholder="account uuid"/></div>
     <div class="form-group"><label>Currency</label><input id="f-ccur" placeholder="USD" maxlength="3"/></div>
     <div class="form-group"><label>Credit Limit</label><input id="f-climit" type="number" step="0.01" placeholder="5000.00"/></div>
-    <div class="form-group"><label>Expiry Date</label><input id="f-cexp" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
+    <div class="form-group"><label>Expiry Date</label>${dateInputHtml('f-cexp')}</div>
   </div>`, async () => {
     await api('/cards', {method:'POST', body:JSON.stringify({
       card_type:v('f-ctype'), network:v('f-cnet'), holder_name:v('f-cholder'),
@@ -4661,7 +4700,7 @@ async function editCard(id) {
     <div class="form-group"><label>Status</label>
       <select id="f-cstat">${['ACTIVE','BLOCKED','EXPIRED','CANCELLED'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
     </div>
-    <div class="form-group"><label>Expiry Date</label><input id="f-cexp" placeholder="dd/mm/yyyy" inputmode="numeric" value="${formatCardExpiry(r.expiry_month, r.expiry_year)}"/></div>
+    <div class="form-group"><label>Expiry Date</label>${dateInputHtml('f-cexp', formatCardExpiry(r.expiry_month, r.expiry_year))}</div>
   </div>`, async () => {
     await api(`/cards/${id}`, {method:'PUT', body:JSON.stringify({
       card_type:v('f-ctype'), holder_name:v('f-cholder'), currency:v('f-ccur'),
@@ -4745,8 +4784,8 @@ function newOverdraft() {
     <div class="form-group"><label>Currency *</label><input id="f-ocur" placeholder="ZAR" maxlength="3"/></div>
     <div class="form-group"><label>Approved Limit *</label><input id="f-olim" type="number" step="0.01" placeholder="500000"/></div>
     <div class="form-group"><label>Interest Rate % pa</label><input id="f-orate" type="number" step="0.01" placeholder="12.5"/></div>
-    <div class="form-group"><label>Review Date</label><input id="f-orev" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
-    <div class="form-group"><label>Expiry Date</label><input id="f-oexp" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
+    <div class="form-group"><label>Review Date</label>${dateInputHtml('f-orev')}</div>
+    <div class="form-group"><label>Expiry Date</label>${dateInputHtml('f-oexp')}</div>
     <div class="form-group full"><label>Notes</label><textarea id="f-onotes" placeholder="Facility terms and conditions…"></textarea></div>
   </div>`, async () => {
     if(!v('f-oben')) throw new Error('Beneficiary ID required');
@@ -4772,7 +4811,7 @@ async function editOverdraft(id) {
     <div class="form-group"><label>Status</label>
       <select id="f-ostat">${['ACTIVE','SUSPENDED','OVERDUE','CLOSED'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
     </div>
-    <div class="form-group"><label>Expiry Date</label><input id="f-oexp" placeholder="dd/mm/yyyy" inputmode="numeric" value="${formatDateInput(r.expiry_date)}"/></div>
+    <div class="form-group"><label>Expiry Date</label>${dateInputHtml('f-oexp', r.expiry_date)}</div>
     <div class="form-group full"><label>Notes</label><textarea id="f-onotes">${esc(r.notes)}</textarea></div>
   </div>`, async () => {
     await api(`/overdrafts/${id}`, {method:'PUT', body:JSON.stringify({
