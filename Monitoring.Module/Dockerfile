@@ -5,9 +5,10 @@ EXPOSE 5029
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY ["Monitoring.Module.csproj", "./"]
-RUN dotnet restore "./Monitoring.Module.csproj"
+COPY ["Monitoring.Module/Monitoring.Module.csproj", "Monitoring.Module/"]
+RUN dotnet restore "Monitoring.Module/Monitoring.Module.csproj"
 COPY . .
+WORKDIR /src/Monitoring.Module
 RUN dotnet build "Monitoring.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
