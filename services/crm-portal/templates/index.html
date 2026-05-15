@@ -972,12 +972,13 @@ async function viewBeneficiary(benId) {
       <div class="form-group"><label>VAT Number</label>${r.vat_number||'—'}</div>
       <div class="form-group"><label>LEI</label><code>${r.lei_code||'—'}</code></div>
       <div class="form-group"><label>Company Type</label>${r.company_type||'—'}</div>
-      <div class="form-group"><label>Incorporated</label>${r.incorporation_country||''} ${r.incorporation_date||''}</div>
+      <div class="form-group"><label>Incorporated</label>${r.incorporation_country||''} ${fmtDate(r.incorporation_date)}</div>
       ` : `
       <div class="form-group"><label>First Name</label>${r.first_name||'—'}</div>
       <div class="form-group"><label>Last Name</label>${r.last_name||'—'}</div>
       <div class="form-group"><label>ID Number</label><code>${r.id_number||'—'}</code></div>
       <div class="form-group"><label>ID Type</label>${r.id_type||'—'}</div>
+      <div class="form-group"><label>Date of Birth</label>${fmtDate(r.date_of_birth)}</div>
       <div class="form-group"><label>Nationality</label>${r.nationality||'—'}</div>
       `}
     </div>
@@ -1033,7 +1034,7 @@ function newBeneficiary() {
         <select id="f-cotype"><option value="">—</option><option value="Ltd">Ltd</option><option value="PLC">PLC</option><option value="LLC">LLC</option><option value="PTY">PTY</option><option value="Inc">Inc</option><option value="GmbH">GmbH</option><option value="SA">SA</option><option value="NV">NV</option><option value="BV">BV</option><option value="AG">AG</option></select>
       </div>
       <div class="form-group"><label>Incorporation Country</label><input id="f-inccountry" placeholder="GB" maxlength="2"/></div>
-      <div class="form-group"><label>Incorporation Date</label><input id="f-incdate" type="date"/></div>
+      <div class="form-group"><label>Incorporation Date</label>${dateInputHtml('f-incdate')}</div>
       <div class="form-group full"><label>Registered Address</label><input id="f-regaddr" placeholder="345 Park Avenue, London"/></div>
       <div class="form-group"><label>City</label><input id="f-regcity" placeholder="London"/></div>
       <div class="form-group"><label>Postcode</label><input id="f-regpost" placeholder="EC2A 2LB"/></div>
@@ -1053,7 +1054,7 @@ function newBeneficiary() {
       <div class="form-group"><label>ID Type</label>
         <select id="f-idtype"><option value="NATIONAL_ID">National ID</option><option value="PASSPORT">Passport</option><option value="DRIVERS_LICENSE">Driver's License</option></select>
       </div>
-      <div class="form-group"><label>Date of Birth</label><input id="f-dob" type="date"/></div>
+      <div class="form-group"><label>Date of Birth</label>${dateInputHtml('f-dob')}</div>
       <div class="form-group"><label>Nationality</label><input id="f-nat" placeholder="ZA" maxlength="2"/></div>
     </div>
 
@@ -1094,7 +1095,7 @@ function newBeneficiary() {
       lei_code:(v('f-lei')||'').toUpperCase()||null,
       company_type:v('f-cotype'),
       incorporation_country:(v('f-inccountry')||'').toUpperCase()||null,
-      incorporation_date:v('f-incdate')||null,
+      incorporation_date:optionalDateValue('f-incdate', 'Incorporation Date'),
       registered_address:v('f-regaddr'), registered_city:v('f-regcity'),
       registered_postcode:v('f-regpost'), registered_country:(v('f-regcountry')||'').toUpperCase()||null,
       contact_person:v('f-cpname'), contact_person_role:v('f-cprole'),
@@ -1103,7 +1104,7 @@ function newBeneficiary() {
       // individual
       first_name:v('f-fname'), last_name:v('f-surname'),
       id_number:v('f-idnum'), id_type:v('f-idtype'),
-      date_of_birth:v('f-dob')||null, nationality:(v('f-nat')||'').toUpperCase()||null,
+      date_of_birth:optionalDateValue('f-dob', 'Date of Birth'), nationality:(v('f-nat')||'').toUpperCase()||null,
     })});
     toast('Beneficiary created', 'success');
     await renderBeneficiaries();
@@ -1623,7 +1624,7 @@ function newInstrument() {
     <div class="form-group"><label>Face Value</label><input id="f-fval" type="number" step="0.01" placeholder="1000000.00"/></div>
     <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
     <div class="form-group"><label>ISIN</label><input id="f-isin" placeholder="ZAG000109012"/></div>
-    <div class="form-group"><label>Maturity Date</label><input id="f-mat" type="date"/></div>
+    <div class="form-group"><label>Maturity Date</label>${dateInputHtml('f-mat')}</div>
     <div class="form-group"><label>Status</label>
       <select id="f-stat"><option value="ACTIVE">Active</option><option value="MATURED">Matured</option><option value="CANCELLED">Cancelled</option></select>
     </div>
@@ -1633,7 +1634,7 @@ function newInstrument() {
     await api('/instruments', {method:'POST', body:JSON.stringify({
       name:iname, instrument_type:v('f-itype'), beneficiary_id:benid,
       face_value:parseFloat(v('f-fval'))||null, currency:v('f-cur'),
-      isin:v('f-isin')||null, maturity_date:v('f-mat')||null, status:v('f-stat')
+      isin:v('f-isin')||null, maturity_date:optionalDateValue('f-mat', 'Maturity Date'), status:v('f-stat')
     })});
     toast('Instrument created', 'success');
   });
@@ -1650,7 +1651,7 @@ async function editInstrument(id) {
     <div class="form-group"><label>Face Value</label><input id="f-fval" type="number" step="0.01" value="${r.face_value||''}"/></div>
     <div class="form-group"><label>Currency</label><input id="f-cur" value="${esc(r.currency)}" maxlength="3"/></div>
     <div class="form-group"><label>ISIN</label><input id="f-isin" value="${esc(r.isin)}"/></div>
-    <div class="form-group"><label>Maturity Date</label><input id="f-mat" type="date" value="${r.maturity_date?r.maturity_date.slice(0,10):''}"/></div>
+    <div class="form-group"><label>Maturity Date</label>${dateInputHtml('f-mat', r.maturity_date)}</div>
     <div class="form-group"><label>Status</label>
       <select id="f-stat">${['ACTIVE','MATURED','CANCELLED'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
     </div>
@@ -1658,7 +1659,7 @@ async function editInstrument(id) {
     await api(`/instruments/${id}`, {method:'PUT', body:JSON.stringify({
       name:v('f-iname'), instrument_type:v('f-itype'), beneficiary_id:v('f-benid'),
       face_value:parseFloat(v('f-fval'))||null, currency:v('f-cur'),
-      isin:v('f-isin')||null, maturity_date:v('f-mat')||null, status:v('f-stat')
+      isin:v('f-isin')||null, maturity_date:optionalDateValue('f-mat', 'Maturity Date'), status:v('f-stat')
     })});
     toast('Instrument updated', 'success');
   });
@@ -1936,11 +1937,11 @@ async function newPayment() {
     </div>
     <div class="form-group">
       <label>Value Date</label>
-      <input id="f-pdate" type="date"/>
+      ${dateInputHtml('f-pdate')}
     </div>
     <div class="form-group">
       <label>Settlement Date</label>
-      <input id="f-sdate" type="date"/>
+      ${dateInputHtml('f-sdate')}
     </div>
     <div class="form-group">
       <label>Payment Reference</label>
@@ -2017,14 +2018,16 @@ async function newPayment() {
     }
 
     /* ── Step 4: create payment ── */
+    const valueDate = optionalDateValue('f-pdate', 'Value Date');
+    const settlementDate = optionalDateValue('f-sdate', 'Settlement Date');
     const payload = {
       beneficiary_id: benId,
       amount: amt,
       currency: (v('f-cur')||'ZAR').toUpperCase(),
       payment_type: v('f-ptype') || v('f-rail'),
       message_type: v('f-ptype') || v('f-rail'),
-      value_date: v('f-pdate') || null,
-      settlement_date: v('f-sdate') || null,
+      value_date: valueDate,
+      settlement_date: settlementDate,
       narrative: [v('f-purp'), v('f-ref') ? 'Ref: '+v('f-ref') : ''].filter(Boolean).join(' | ') || null,
     };
     const wrapEl = document.getElementById('f-mt103wrap');
@@ -2042,7 +2045,7 @@ async function newPayment() {
   });
 
   /* Pre-fill today's date */
-  const today = new Date().toISOString().split('T')[0];
+  const today = formatDateInput(new Date());
   const pd = document.getElementById('f-pdate');
   const sd = document.getElementById('f-sdate');
   if (pd) pd.value = today;
@@ -2169,7 +2172,7 @@ function newDeal() {
     <div class="form-group"><label>Contact ID</label><input id="f-cid" placeholder="contact uuid"/></div>
     <div class="form-group"><label>Deal Value</label><input id="f-dval" type="number" step="0.01" placeholder="2000000"/></div>
     <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
-    <div class="form-group"><label>Expected Close Date</label><input id="f-close" type="date"/></div>
+    <div class="form-group"><label>Expected Close Date</label>${dateInputHtml('f-close')}</div>
     <div class="form-group full"><label>Notes</label><textarea id="f-notes" placeholder="Deal notes..."></textarea></div>
   </div>`, async () => {
     const name = v('f-dname'); if(!name) throw new Error('Deal name required');
@@ -2179,7 +2182,7 @@ function newDeal() {
     await api('/pipelines/deals', {method:'POST', body:JSON.stringify({
       title:name, beneficiary_id:v('f-benid')||null, contact_id:v('f-cid')||null,
       value:parseFloat(v('f-dval'))||null, currency:v('f-cur'),
-      stage_id:stageId, expected_close:v('f-close')||null, notes:v('f-notes')
+      stage_id:stageId, expected_close:optionalDateValue('f-close', 'Expected Close Date'), notes:v('f-notes')
     })});
     toast('Deal created', 'success');
   });
@@ -2251,14 +2254,14 @@ function newRevenue() {
     </div>
     <div class="form-group"><label>Amount *</label><input id="f-amt" type="number" step="0.01" placeholder="500.00"/></div>
     <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
-    <div class="form-group"><label>Recognition Date</label><input id="f-rdate" type="date"/></div>
+    <div class="form-group"><label>Recognition Date</label>${dateInputHtml('f-rdate')}</div>
     <div class="form-group full"><label>Notes</label><textarea id="f-notes" placeholder="Notes..."></textarea></div>
   </div>`, async () => {
     const benid = v('f-benid'); if(!benid) throw new Error('Beneficiary ID required');
     await api('/revenue', {method:'POST', body:JSON.stringify({
       beneficiary_id:benid, revenue_type:v('f-rtype'),
       amount:parseFloat(v('f-amt'))||0, currency:v('f-cur')||'ZAR',
-      recognition_date:v('f-rdate')||null, notes:v('f-notes')||null
+      recognition_date:optionalDateValue('f-rdate', 'Recognition Date'), notes:v('f-notes')||null
     })});
     toast('Revenue record created', 'success');
   });
@@ -2349,8 +2352,8 @@ function newEssl() {
     </div>
     <div class="form-group"><label>Amount</label><input id="f-amt" type="number" step="0.01" placeholder="1000000"/></div>
     <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
-    <div class="form-group"><label>Trade Date</label><input id="f-tdate" type="date"/></div>
-    <div class="form-group"><label>Settlement Date</label><input id="f-sdate" type="date"/></div>
+    <div class="form-group"><label>Trade Date</label>${dateInputHtml('f-tdate')}</div>
+    <div class="form-group"><label>Settlement Date</label>${dateInputHtml('f-sdate')}</div>
     <div class="form-group"><label>Counterparty BIC</label><input id="f-cbic" placeholder="SBZAZAJJ"/></div>
     <div class="form-group"><label>CSD Reference</label><input id="f-cref" placeholder="STRATE-REF"/></div>
   </div>`, async () => {
@@ -2359,7 +2362,7 @@ function newEssl() {
       beneficiary_id:benid, instrument_id:v('f-insid')||null,
       lifecycle_stage:v('f-stage'), settlement_type:v('f-stype'),
       amount:parseFloat(v('f-amt'))||null, currency:v('f-cur')||'ZAR',
-      trade_date:v('f-tdate')||null, settlement_date:v('f-sdate')||null,
+      trade_date:optionalDateValue('f-tdate', 'Trade Date'), settlement_date:optionalDateValue('f-sdate', 'Settlement Date'),
       counterparty_bic:v('f-cbic')||null, csd_reference:v('f-cref')||null
     })});
     toast('ESSL record created', 'success');
@@ -2708,6 +2711,7 @@ async function renderPayroll() {
       <div class="card-header">
         <h3><i class="fa-solid fa-money-check-dollar text-accent"></i>&nbsp; Payroll Register <span class="badge badge-gray">${rows.length}</span></h3>
         <div class="card-actions">
+          <button class="export-btn" onclick="exportCSV('employees')"><i class="fa-solid fa-file-csv"></i> Export Employees</button>
           <button class="topbar-btn" onclick="dryRunPayroll()"><i class="fa-solid fa-flask"></i> Dry Run</button>
           <button class="topbar-btn primary" onclick="confirmRunPayroll()" ${payableCount === 0 ? 'disabled title="No employees have bank details set"' : ''}><i class="fa-solid fa-play"></i> Run Payroll (${payableCount} employees)</button>
           <button class="topbar-btn" onclick="openNewPayrollEmployee()"><i class="fa-solid fa-plus"></i> Add Employee</button>
@@ -2848,22 +2852,80 @@ async function renderPayroll() {
     <div class="card">
       <div class="card-header"><h3><i class="fa-solid fa-history text-accent"></i>&nbsp; Payroll Run History</h3></div>
       <div style="overflow-x:auto"><table>
-        <thead><tr><th>Run Ref</th><th>Period</th><th>Value Date</th><th>Paid</th><th>Skipped</th><th style="text-align:right">Total USD</th><th>Status</th><th>Run By</th><th>At</th></tr></thead>
+        <thead><tr><th>Run Ref</th><th>Period</th><th>Value Date</th><th>Paid</th><th>Skipped</th><th style="text-align:right">Total USD</th><th>Status</th><th>Run By</th><th>At</th><th></th></tr></thead>
         <tbody>${runs.map(r => `<tr>
-          <td><code style="font-size:11px">${r.run_ref||''}</code></td>
-          <td>${r.period_label||''}</td>
-          <td>${r.value_date||''}</td>
+          <td><code style="font-size:11px">${escAttr(r.run_ref||'')}</code></td>
+          <td>${escAttr(r.period_label||'')}</td>
+          <td>${fmtDate(r.value_date)}</td>
           <td><span class="badge badge-green">${r.total_employees||0}</span></td>
           <td>${r.skipped > 0 ? '<span class="badge badge-yellow">'+r.skipped+'</span>' : '<span class="badge badge-gray">0</span>'}</td>
           <td style="text-align:right;font-family:monospace">$${Number(r.total_paid_usd||0).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
-          <td><span class="badge badge-green">${r.status||''}</span></td>
-          <td class="text-muted text-sm">${r.run_by||''}</td>
+          <td><span class="badge badge-green">${escAttr(r.status||'')}</span></td>
+          <td class="text-muted text-sm">${escAttr(r.run_by||'')}</td>
           <td class="text-muted text-sm">${fmtDate(r.created_at)}</td>
+          <td><div class="btn-group" style="justify-content:flex-end">
+            <button class="btn-icon btn-info" title="Drill down" onclick="openPayrollRunDetail(${escAttr(JSON.stringify(String(r.run_ref||'')))})"><i class="fa-solid fa-folder-open"></i></button>
+            <button class="btn-icon btn-danger" title="Delete run" onclick="deletePayrollRun(${escAttr(JSON.stringify(String(r.run_ref||'')))})"><i class="fa-solid fa-trash"></i></button>
+          </div></td>
         </tr>`).join('')}
         </tbody>
       </table></div>
     </div>` : '<div class="card"><div class="empty"><i class="fa-solid fa-history"></i><p>No payroll runs recorded yet</p></div></div>'}
   </div>`;
+}
+
+async function openPayrollRunDetail(runRef) {
+  if (!runRef) return;
+  const detail = await api(`/payroll/runs/${encodeURIComponent(runRef)}`, {}, 60000);
+  const run = detail.run || {};
+  const payments = detail.payments || [];
+  const docs = detail.supporting_documents || [];
+  const audit = detail.audit_trail || [];
+  const jsonBlock = raw => `<pre style="white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:11px">${escAttr(raw || 'No document captured')}</pre>`;
+  const docRows = docs.length ? docs.map((d, idx) => `<details style="margin-bottom:10px" ${idx===0?'open':''}>
+    <summary style="cursor:pointer"><strong>${escAttr(d.dispatch_ref || d.payment_ref || 'Document')}</strong> — ${escAttr(d.message_type || d.payment_type || '')} <span class="badge badge-gray">${escAttr(d.api_status || '')}</span></summary>
+    <div class="text-muted text-sm" style="margin:8px 0">Employee: ${escAttr(d.employee_name || d.employee_id || '')} · Created: ${fmtDate(d.created_at)}</div>
+    ${jsonBlock(d.raw_document)}
+  </details>`).join('') : '<p class="text-muted">No supporting documents captured for this run.</p>';
+  const paymentRows = payments.length ? payments.map(p => `<tr>
+    <td><code style="font-size:11px">${escAttr(p.payment_ref || '')}</code></td>
+    <td>${escAttr(p.employee_id || '')}<br><span class="text-muted text-sm">${escAttr(p.full_name || '')}</span></td>
+    <td>${escAttr(p.payment_type || '')}<br><span class="text-muted text-sm">${escAttr(p.message_type || '')}</span></td>
+    <td style="text-align:right;font-family:monospace">${escAttr(p.currency || '')} ${Number(p.amount || 0).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+    <td>${fmtDate(p.value_date)}</td>
+    <td><span class="badge badge-green">${escAttr(p.status || '')}</span><br><span class="text-muted text-sm">${escAttr(p.dispatch_status || '')}</span></td>
+    <td><code style="font-size:11px">${escAttr(p.dispatch_ref || p.uetr || '')}</code></td>
+  </tr>`).join('') : '<tr><td colspan="7" class="text-muted">No payments linked to this run.</td></tr>';
+  const auditRows = audit.length ? audit.map(a => `<tr>
+    <td>${fmtDate(a.created_at)}</td>
+    <td>${escAttr(a.event || '')}</td>
+    <td>${escAttr(a.employee_id || '')}</td>
+    <td><code style="font-size:11px">${escAttr(a.payment_ref || '')}</code></td>
+    <td>${escAttr(a.status || '')}</td>
+    <td>${escAttr(a.narrative || '')}</td>
+  </tr>`).join('') : '<tr><td colspan="6" class="text-muted">No audit trail entries captured.</td></tr>';
+  openModal(`Payroll Run ${runRef}`, `
+    <div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:14px">
+      <div class="kpi"><div class="label">Period</div><div class="value" style="font-size:20px">${escAttr(run.period_label || '')}</div></div>
+      <div class="kpi"><div class="label">Value Date</div><div class="value" style="font-size:20px">${fmtDate(run.value_date)}</div></div>
+      <div class="kpi"><div class="label">Paid</div><div class="value" style="font-size:20px">${payments.length || run.total_employees || 0}</div></div>
+      <div class="kpi"><div class="label">Total USD</div><div class="value" style="font-size:20px">$${Number(run.total_paid_usd || 0).toLocaleString('en-US',{minimumFractionDigits:2})}</div></div>
+    </div>
+    <h3 style="margin:10px 0"><i class="fa-solid fa-money-check-dollar text-accent"></i>&nbsp; Payments</h3>
+    <div style="overflow-x:auto"><table><thead><tr><th>Payment Ref</th><th>Employee</th><th>Rail</th><th style="text-align:right">Amount</th><th>Value Date</th><th>Status</th><th>Dispatch / UETR</th></tr></thead><tbody>${paymentRows}</tbody></table></div>
+    <h3 style="margin:18px 0 10px"><i class="fa-solid fa-file-shield text-accent"></i>&nbsp; Supporting Documents</h3>
+    ${docRows}
+    <h3 style="margin:18px 0 10px"><i class="fa-solid fa-timeline text-accent"></i>&nbsp; Audit Trail</h3>
+    <div style="overflow-x:auto"><table><thead><tr><th>At</th><th>Event</th><th>Employee</th><th>Payment Ref</th><th>Status</th><th>Narrative</th></tr></thead><tbody>${auditRows}</tbody></table></div>
+  `, null, {wide:true, hideConfirm:true});
+}
+
+async function deletePayrollRun(runRef) {
+  if (!runRef) return;
+  if (!confirm(`Delete payroll run ${runRef}?`)) return;
+  await api(`/payroll/runs/${encodeURIComponent(runRef)}`, {method:'DELETE'});
+  toast('Payroll run deleted', 'success');
+  renderPage('payroll');
 }
 
 function switchPayrollTab(e, tab) {
@@ -3072,7 +3134,7 @@ async function viewEmployeeProfile(empId, name) {
           <tr><td style="color:var(--muted);font-size:12px;padding:5px 0;width:45%">ID</td><td><code style="font-size:11px">${emp.employee_id||''}</code></td></tr>
           <tr><td style="color:var(--muted);font-size:12px;padding:5px 0">Position</td><td>${emp.position||''}</td></tr>
           <tr><td style="color:var(--muted);font-size:12px;padding:5px 0">Department</td><td>${emp.department?badge(emp.department,'blue'):''}</td></tr>
-          <tr><td style="color:var(--muted);font-size:12px;padding:5px 0">Start Date</td><td>${emp.start_date||''}</td></tr>
+          <tr><td style="color:var(--muted);font-size:12px;padding:5px 0">Start Date</td><td>${fmtDate(emp.start_date)}</td></tr>
           <tr><td style="color:var(--muted);font-size:12px;padding:5px 0">Status</td><td>${emp.status==='ACTIVE'?badge('Active','green'):badge(emp.status||'','gray')}</td></tr>
           ${emp.welcome_sent_at ? `<tr><td style="color:var(--muted);font-size:12px;padding:5px 0">Welcome Sent</td><td style="font-size:11px;color:var(--accent3)">✓ ${fmtDate(emp.welcome_sent_at)}</td></tr>` : ''}
         </table>
@@ -3313,7 +3375,7 @@ function confirmRunPayroll() {
     <p>This will create payment records for all <strong>active employees with bank details</strong> and record the payroll run. Routing is automatic: <strong>ZAR uses EFT</strong>; every non-ZAR salary uses <strong>SWIFT MX pacs.008</strong> with the full sovereign stack.</p>
     <div class="form-grid">
       <div class="form-group"><label>Period Label</label><input id="pr-period" value="${new Date().toISOString().slice(0,7)}"/></div>
-      <div class="form-group"><label>Value Date</label><input id="pr-vdate" type="date" value="${new Date().toISOString().slice(0,10)}"/></div>
+      <div class="form-group"><label>Value Date</label>${dateInputHtml('pr-vdate', new Date())}</div>
       <div class="form-group"><label>Routing Policy</label>
         <select id="pr-ptype"><option value="AUTO">AUTO — ZAR EFT / non-ZAR SWIFT MX</option></select>
       </div>
@@ -3321,7 +3383,7 @@ function confirmRunPayroll() {
     </div>`, async () => {
     const r = await api('/payroll/run', {method:'POST', body:JSON.stringify({
       period_label: v('pr-period'),
-      value_date: v('pr-vdate'),
+      value_date: requiredDateValue('pr-vdate', 'Value Date'),
       payment_type: v('pr-ptype'),
       run_by: v('pr-runby'),
       dry_run: false,
@@ -3411,7 +3473,7 @@ function openNewPayrollEmployee() {
       <div class="form-group"><label>Monthly Salary *</label><input id="pr-sal" type="number" min="0" step="0.01" placeholder="20000"/></div>
       <div class="form-group"><label>Salary Currency</label><select id="pr-ccy">${ccyOpts}</select></div>
       <div class="form-group"><label>Email</label><input id="pr-email" type="email" placeholder="name@korenet.cloud"/></div>
-      <div class="form-group"><label>Start Date</label><input id="pr-start" type="date"/></div>
+      <div class="form-group"><label>Start Date</label>${dateInputHtml('pr-start')}</div>
     </div>`, async () => {
     const name = v('pr-name');
     const pos  = v('pr-pos');
@@ -3420,7 +3482,7 @@ function openNewPayrollEmployee() {
     await api('/payroll', {method:'POST', body:JSON.stringify({
       full_name: name, position: pos, department: v('pr-dept'),
       salary_usd: parseFloat(sal), currency: v('pr-ccy') || 'USD', email: v('pr-email') || undefined,
-      start_date: v('pr-start') || undefined,
+      start_date: optionalDateValue('pr-start', 'Start Date') || undefined,
     })});
     toast('Employee added to payroll', 'success');
     renderPage('payroll');
@@ -3604,13 +3666,102 @@ async function loadM365Pane(tab) {
 // ═══════════════════════ HELPERS ═══════════════════════
 function v(id) { const el=document.getElementById(id); return el?el.value.trim():''; }
 function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function parseDateValue(d) {
+  if(!d) return null;
+  const raw = String(d).trim();
+  const displayMatch = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  const isoMatch = raw.match(/^(\d{4}-\d{2}-\d{2})(?:$|[T ]\d{2}:\d{2})/);
+  const iso = displayMatch ? `${displayMatch[3]}-${displayMatch[2]}-${displayMatch[1]}` : (isoMatch||[])[1];
+  if(!iso) return null;
+  const dt = new Date(iso + 'T00:00:00Z');
+  if(Number.isNaN(dt.getTime()) || dt.toISOString().slice(0, 10) !== iso) return null;
+  return dt;
+}
+function formatDateInput(d) {
+  const dt = d instanceof Date ? (Number.isNaN(d.getTime()) ? null : d) : parseDateValue(d);
+  if(!dt) return '';
+  return dt.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
+}
+function isoDateInputValue(d) {
+  const dt = d instanceof Date ? (Number.isNaN(d.getTime()) ? null : d) : parseDateValue(d);
+  if(!dt) return '';
+  const yyyy = dt.getUTCFullYear();
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getUTCDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+function syncDatePickerFromText(id) {
+  const field = document.getElementById(id);
+  const picker = document.getElementById(id + '-picker');
+  if(!field || !picker) return;
+  const iso = isoDateInputValue(field.value);
+  if(iso) picker.value = iso;
+}
+function syncDateTextFromPicker(id) {
+  const field = document.getElementById(id);
+  const picker = document.getElementById(id + '-picker');
+  if(!field || !picker || !picker.value) return;
+  field.value = formatDateInput(picker.value);
+  field.dispatchEvent(new Event('input', {bubbles:true}));
+  field.focus();
+}
+function openNativeDatePicker(id) {
+  syncDatePickerFromText(id);
+  const picker = document.getElementById(id + '-picker');
+  if(!picker) return;
+  if(typeof picker.showPicker === 'function') picker.showPicker();
+  else picker.click();
+}
+function dateInputHtml(id, value) {
+  const display = escAttr(formatDateInput(value));
+  const iso = escAttr(isoDateInputValue(value));
+  return `<div style="display:flex;gap:6px;align-items:center">
+    <input id="${id}" placeholder="dd/mm/yyyy" inputmode="numeric" value="${display}" oninput="syncDatePickerFromText('${id}')" style="flex:1"/>
+    <button type="button" class="topbar-btn" style="padding:7px 10px" title="Pick date" onclick="openNativeDatePicker('${id}')"><i class="fa-solid fa-calendar-days"></i></button>
+    <input id="${id}-picker" type="date" value="${iso}" onchange="syncDateTextFromPicker('${id}')" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"/>
+  </div>`;
+}
+function formatCardExpiry(month, year) {
+  const mm = Number(month);
+  const yyyy = Number(year);
+  if(!Number.isInteger(mm) || !Number.isInteger(yyyy) || mm < 1 || mm > 12 || yyyy < 1) return '';
+  const lastDay = new Date(Date.UTC(yyyy, mm, 0)).getUTCDate();
+  return `${String(lastDay).padStart(2,'0')}/${String(mm).padStart(2,'0')}/${yyyy}`;
+}
+function parseCardExpiry(value, label='Expiry Date') {
+  if(!value) return {month:null, year:null};
+  const dt = parseDateValue(value);
+  if(!dt) throw new Error(`${label} must use dd/mm/yyyy format.`);
+  return {month: dt.getUTCMonth() + 1, year: dt.getUTCFullYear()};
+}
+function cardExpiryValue(id, label='Expiry Date') {
+  try {
+    return parseCardExpiry(v(id), label);
+  } catch(e) {
+    toast(e.message, 'error');
+    throw e;
+  }
+}
+function optionalDateValue(id, label) {
+  const value = v(id);
+  if(!value) return null;
+  const dt = parseDateValue(value);
+  if(!dt) throw new Error(`${label} must use dd/mm/yyyy format.`);
+  return formatDateInput(dt);
+}
+function requiredDateValue(id, label) {
+  const value = optionalDateValue(id, label);
+  if(!value) throw new Error(`${label} is required.`);
+  return value;
+}
 function fmtDate(d) {
-  if(!d) return '';
-  try { return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
-  catch{return d;}
+  if(!d) return '—';
+  const dt = parseDateValue(d);
+  if(!dt) return 'Invalid date';
+  return formatDateInput(dt);
 }
 function fmtNum(n) {
-  if(n==null||n==='') return '';
+  if(n==null||n===''||n===undefined) return '—';
   return Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 }
 function statusBadge(s) {
@@ -3757,11 +3908,6 @@ async function loadDL(dlId, endpoint, q, labelField) {
     dl.innerHTML = (r.results||[]).map(item => `<option value="${esc(item[labelField]||item.name||'')}"/>`).join('');
   } catch(_) {}
 }
-function esc(s) { return (s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
-function v(id) { const el=document.getElementById(id); return el?el.value.trim():''; }
-function fmtDate(d) { if(!d) return '—'; try { return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); } catch(_){ return d; } }
-function fmtNum(n) { if(n==null||n===''||n===undefined) return '—'; return Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
-
 // ═══════════════════════ REPRINT / REFRESH DOCS ═══════════════════════
 async function reprintDoc(docType, id) {
   toast(`Generating ${docType} PDF for ${id}…`, 'info');
@@ -4507,7 +4653,7 @@ async function renderCards() {
       <option value="">All Networks</option>
       ${networks.map(n=>`<option value="${n}">${n}</option>`).join('')}
     </select>
-    <select onchange="filterTableCol('tbl-cards',8,this.value)">
+    <select onchange="filterTableCol('tbl-cards',9,this.value)">
       <option value="">All Status</option>
       <option value="ACTIVE">Active</option><option value="BLOCKED">Blocked</option><option value="EXPIRED">Expired</option><option value="CANCELLED">Cancelled</option>
     </select>
@@ -4538,7 +4684,7 @@ async function renderCards() {
             <div style="background:#21262d;border-radius:3px;height:5px;margin-bottom:2px"><div style="width:${Math.min(cpct,100).toFixed(0)}%;height:5px;background:${cbar};border-radius:3px"></div></div>
             <span style="font-size:10px;color:${cbar}">${cpct.toFixed(1)}%</span>
           </td>
-          <td class="text-muted">${r.expiry_month&&r.expiry_year?`${String(r.expiry_month).padStart(2,'0')}/${r.expiry_year}`:''}</td>
+          <td class="text-muted">${formatCardExpiry(r.expiry_month, r.expiry_year)}</td>
           <td><span class="badge ${r.status==='ACTIVE'?'badge-green':r.status==='BLOCKED'?'badge-red':'badge-gray'}">${r.status||''}</span></td>
           <td><button class="btn-icon btn-primary" title="Edit" onclick="editCard('${r.id}')"><i class="fa-solid fa-pen-to-square"></i></button></td>
         </tr>`;}).join('') : '<tr><td colspan="11"><div class="empty"><i class="fa-solid fa-credit-card"></i><p>No cards yet</p></div></td></tr>'}
@@ -4579,14 +4725,13 @@ function newCard() {
     <div class="form-group"><label>Account ID</label><input id="f-cacct" placeholder="account uuid"/></div>
     <div class="form-group"><label>Currency</label><input id="f-ccur" placeholder="USD" maxlength="3"/></div>
     <div class="form-group"><label>Credit Limit</label><input id="f-climit" type="number" step="0.01" placeholder="5000.00"/></div>
-    <div class="form-group"><label>Expiry Month (MM)</label><input id="f-cemm" type="number" min="1" max="12" placeholder="12"/></div>
-    <div class="form-group"><label>Expiry Year (YYYY)</label><input id="f-ceyy" type="number" min="2025" placeholder="2027"/></div>
+    <div class="form-group"><label>Expiry Date</label>${dateInputHtml('f-cexp')}</div>
   </div>`, async () => {
     await api('/cards', {method:'POST', body:JSON.stringify({
       card_type:v('f-ctype'), network:v('f-cnet'), holder_name:v('f-cholder'),
       beneficiary_id:v('f-cben-id')||null, account_id:v('f-cacct')||null,
       currency:v('f-ccur')||'USD', credit_limit:parseFloat(v('f-climit'))||0,
-      expiry_month:parseInt(v('f-cemm'))||null, expiry_year:parseInt(v('f-ceyy'))||null
+      ...(() => { const expiry = cardExpiryValue('f-cexp'); return {expiry_month:expiry.month, expiry_year:expiry.year}; })()
     })});
     toast('Card created', 'success');
   });
@@ -4604,13 +4749,12 @@ async function editCard(id) {
     <div class="form-group"><label>Status</label>
       <select id="f-cstat">${['ACTIVE','BLOCKED','EXPIRED','CANCELLED'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
     </div>
-    <div class="form-group"><label>Expiry Month</label><input id="f-cemm" type="number" min="1" max="12" value="${r.expiry_month||''}"/></div>
-    <div class="form-group"><label>Expiry Year</label><input id="f-ceyy" type="number" value="${r.expiry_year||''}"/></div>
+    <div class="form-group"><label>Expiry Date</label>${dateInputHtml('f-cexp', formatCardExpiry(r.expiry_month, r.expiry_year))}</div>
   </div>`, async () => {
     await api(`/cards/${id}`, {method:'PUT', body:JSON.stringify({
       card_type:v('f-ctype'), holder_name:v('f-cholder'), currency:v('f-ccur'),
       credit_limit:parseFloat(v('f-climit'))||0, status:v('f-cstat'),
-      expiry_month:parseInt(v('f-cemm'))||null, expiry_year:parseInt(v('f-ceyy'))||null
+      ...(() => { const expiry = cardExpiryValue('f-cexp'); return {expiry_month:expiry.month, expiry_year:expiry.year}; })()
     })});
     toast('Card updated', 'success');
   });
@@ -4624,7 +4768,7 @@ async function renderOverdrafts() {
   const totalUtil  = rows.reduce((a,r)=>a+Number(r.utilized_amount||0),0);
   const utilPct    = totalLimit > 0 ? (totalUtil/totalLimit*100).toFixed(1) : '0.0';
   const now = Date.now();
-  const expiring30 = rows.filter(r => { if(!r.expiry_date) return false; const d=(new Date(r.expiry_date)-now)/86400000; return d>=0&&d<=30; }).length;
+  const expiring30 = rows.filter(r => { const exp=parseDateValue(r.expiry_date); if(!exp) return false; const d=(exp.getTime()-now)/86400000; return d>=0&&d<=30; }).length;
   document.getElementById('content').innerHTML = `
   <div class="stats-bar">
     <div class="stat-chip"><div class="sc-val">${rows.length}</div><div class="sc-lbl">Overdrafts</div></div>
@@ -4654,8 +4798,9 @@ async function renderOverdrafts() {
           const pct   = limit > 0 ? (util/limit*100) : 0;
           const barColor = pct > 80 ? '#f85149' : pct > 50 ? '#d29922' : '#3fb950';
           let daysLeft = '—', daysStyle = '';
-          if (r.expiry_date) {
-            const diff = Math.ceil((new Date(r.expiry_date) - now) / 86400000);
+          const expiryDate = parseDateValue(r.expiry_date);
+          if (expiryDate) {
+            const diff = Math.ceil((expiryDate.getTime() - now) / 86400000);
             daysLeft = diff < 0 ? 'OVERDUE' : diff + 'd';
             daysStyle = diff < 0 ? 'color:#f85149;font-weight:700' : diff <= 30 ? 'color:#d29922;font-weight:700' : 'color:#8b949e';
           }
@@ -4688,8 +4833,8 @@ function newOverdraft() {
     <div class="form-group"><label>Currency *</label><input id="f-ocur" placeholder="ZAR" maxlength="3"/></div>
     <div class="form-group"><label>Approved Limit *</label><input id="f-olim" type="number" step="0.01" placeholder="500000"/></div>
     <div class="form-group"><label>Interest Rate % pa</label><input id="f-orate" type="number" step="0.01" placeholder="12.5"/></div>
-    <div class="form-group"><label>Review Date</label><input id="f-orev" type="date"/></div>
-    <div class="form-group"><label>Expiry Date</label><input id="f-oexp" type="date"/></div>
+    <div class="form-group"><label>Review Date</label>${dateInputHtml('f-orev')}</div>
+    <div class="form-group"><label>Expiry Date</label>${dateInputHtml('f-oexp')}</div>
     <div class="form-group full"><label>Notes</label><textarea id="f-onotes" placeholder="Facility terms and conditions…"></textarea></div>
   </div>`, async () => {
     if(!v('f-oben')) throw new Error('Beneficiary ID required');
@@ -4699,7 +4844,7 @@ function newOverdraft() {
       beneficiary_id:v('f-oben'), account_id:v('f-oacct')||null,
       currency:v('f-ocur'), approved_limit:parseFloat(v('f-olim')),
       interest_rate:parseFloat(v('f-orate'))||null,
-      review_date:v('f-orev')||null, expiry_date:v('f-oexp')||null, notes:v('f-onotes')
+      review_date:optionalDateValue('f-orev','Review date'), expiry_date:optionalDateValue('f-oexp','Expiry date'), notes:v('f-onotes')
     })});
     toast('Overdraft facility created', 'success');
   });
@@ -4715,14 +4860,14 @@ async function editOverdraft(id) {
     <div class="form-group"><label>Status</label>
       <select id="f-ostat">${['ACTIVE','SUSPENDED','OVERDUE','CLOSED'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
     </div>
-    <div class="form-group"><label>Expiry Date</label><input id="f-oexp" type="date" value="${r.expiry_date?r.expiry_date.slice(0,10):''}"/></div>
+    <div class="form-group"><label>Expiry Date</label>${dateInputHtml('f-oexp', r.expiry_date)}</div>
     <div class="form-group full"><label>Notes</label><textarea id="f-onotes">${esc(r.notes)}</textarea></div>
   </div>`, async () => {
     await api(`/overdrafts/${id}`, {method:'PUT', body:JSON.stringify({
       currency:v('f-ocur'), approved_limit:parseFloat(v('f-olim'))||0,
       utilized_amount:parseFloat(v('f-outil'))||0,
       interest_rate:parseFloat(v('f-orate'))||null,
-      status:v('f-ostat'), expiry_date:v('f-oexp')||null, notes:v('f-onotes')
+      status:v('f-ostat'), expiry_date:optionalDateValue('f-oexp','Expiry date'), notes:v('f-onotes')
     })});
     toast('Overdraft updated', 'success');
   });
