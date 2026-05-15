@@ -2044,7 +2044,7 @@ async function newPayment() {
   });
 
   /* Pre-fill today's date */
-  const today = new Date().toISOString().split('T')[0];
+  const today = formatDateInput(new Date());
   const pd = document.getElementById('f-pdate');
   const sd = document.getElementById('f-sdate');
   if (pd) pd.value = today;
@@ -3413,7 +3413,7 @@ function openNewPayrollEmployee() {
       <div class="form-group"><label>Monthly Salary *</label><input id="pr-sal" type="number" min="0" step="0.01" placeholder="20000"/></div>
       <div class="form-group"><label>Salary Currency</label><select id="pr-ccy">${ccyOpts}</select></div>
       <div class="form-group"><label>Email</label><input id="pr-email" type="email" placeholder="name@korenet.cloud"/></div>
-      <div class="form-group"><label>Start Date</label><input id="pr-start" type="date"/></div>
+      <div class="form-group"><label>Start Date</label><input id="pr-start" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
     </div>`, async () => {
     const name = v('pr-name');
     const pos  = v('pr-pos');
@@ -3618,7 +3618,7 @@ function parseDateValue(d) {
   return dt;
 }
 function formatDateInput(d) {
-  const dt = parseDateValue(d);
+  const dt = d instanceof Date ? (Number.isNaN(d.getTime()) ? null : d) : parseDateValue(d);
   if(!dt) return '';
   return dt.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
 }
