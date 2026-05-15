@@ -2710,6 +2710,7 @@ async function renderPayroll() {
       <div class="card-header">
         <h3><i class="fa-solid fa-money-check-dollar text-accent"></i>&nbsp; Payroll Register <span class="badge badge-gray">${rows.length}</span></h3>
         <div class="card-actions">
+          <button class="export-btn" onclick="exportCSV('employees')"><i class="fa-solid fa-file-csv"></i> Export Employees</button>
           <button class="topbar-btn" onclick="dryRunPayroll()"><i class="fa-solid fa-flask"></i> Dry Run</button>
           <button class="topbar-btn primary" onclick="confirmRunPayroll()" ${payableCount === 0 ? 'disabled title="No employees have bank details set"' : ''}><i class="fa-solid fa-play"></i> Run Payroll (${payableCount} employees)</button>
           <button class="topbar-btn" onclick="openNewPayrollEmployee()"><i class="fa-solid fa-plus"></i> Add Employee</button>
