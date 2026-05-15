@@ -1,6 +1,6 @@
 ﻿{
-    "runbook-mcp":  30112,
-    "korenet-mcp":  23248,
-    "eventbus-mcp":  54992,
-    "graph-mcp":  64472
+    "runbook-mcp":  24320,
+    "korenet-mcp":  3548,
+    "eventbus-mcp":  17212,
+    "graph-mcp":  22432
 }
