@@ -2,6 +2,7 @@ FROM python:3.11-slim
 LABEL version="7.7.7"
 
 WORKDIR /app
+ENV PYTHONIOENCODING=utf-8
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \

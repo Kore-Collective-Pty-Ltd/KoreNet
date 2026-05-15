@@ -3,6 +3,7 @@ using BenchmarkDotNet.Running;
 using KoreSettlement.Module.Services;
 using KoreSettlement.Module.Protos;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Configuration;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using System.Collections.Concurrent;
@@ -27,7 +28,7 @@ namespace KorePerformance.Benchmarking.Benchmarks
             var auditTrail = new InMemoryAuditTrail();
             var encryption = new AesEncryptionService();
 
-            _settlementService = new RealTimeSettlementService(logger, auditTrail, encryption);
+            _settlementService = new RealTimeSettlementService(logger, auditTrail, encryption, null!, new ConfigurationBuilder().Build(), null!);
 
             _testRequests = GenerateTestRequests(BATCH_SIZE);
         }
