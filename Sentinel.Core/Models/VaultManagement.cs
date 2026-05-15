@@ -1237,3 +1237,14 @@ public class SentinelOperatorApprovalRequest
     public List<string> ApprovedRoles { get; set; } = new();
     public byte[] CeoSignature { get; set; } = Array.Empty<byte>();
 }
+
+public class SuspiciousActivity
+{
+    public Guid Id { get; set; }
+    public Guid EntityId { get; set; }
+    public string ActivityType { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string RiskLevel { get; set; } = string.Empty;
+    public DateTime DetectedAt { get; set; } = DateTime.UtcNow;
+    public string Status { get; set; } = string.Empty;
+}
