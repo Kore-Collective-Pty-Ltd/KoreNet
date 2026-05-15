@@ -366,7 +366,7 @@ def _build_msal_app(
 
 
 def _get_m365_scopes() -> list:
-    return ["openid", "profile", "email", "User.Read"]
+    return ["User.Read"]
 
 
 # ──────────────────────────── Main Auth Blueprint ────────────────────────────
@@ -427,6 +427,19 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             ):
                 return True
         return False
+
+    def _safe_ui_next_url(raw_next: str) -> str:
+        if not raw_next:
+            return "/"
+        parsed = urlparse(raw_next)
+        if parsed.scheme or parsed.netloc:
+            return "/"
+        path = parsed.path or "/"
+        if not path.startswith("/"):
+            return "/"
+        if path.startswith("/api/") or path.startswith("/auth/"):
+            return "/"
+        return raw_next
 
     # ── Helper: build identity dict from M365 claims ─────────────────────────
     def _grant_crm_admin_roles(email: str, roles: list) -> list:
@@ -489,7 +502,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
         state = secrets.token_urlsafe(24)
         session["auth_state"] = state
-        session["auth_next"] = request.args.get("next", "/")
+        session["auth_next"] = _safe_ui_next_url(request.args.get("next", "/"))
 
         # Build callback URL — use current host
         callback_url = _get_callback_url(request)
@@ -555,7 +568,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         session["user"] = identity
         session.pop("auth_state", None)
 
-        next_url = session.pop("auth_next", "/")
+        next_url = _safe_ui_next_url(session.pop("auth_next", "/"))
         log.info(
             "M365 login OK — %s [%s]",
             identity["email"],
@@ -601,7 +614,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             return jsonify({"ok": False, "error": "Invalid or expired token"}), 401
 
         session["user"] = identity
-        next_url = body.get("next", "/")
+        next_url = _safe_ui_next_url(body.get("next", "/"))
         log.info("JWT login OK — %s [%s]", identity["email"], identity["auth_method"])
         return jsonify({"ok": True, "redirect": next_url, "user": identity["name"]})
 
