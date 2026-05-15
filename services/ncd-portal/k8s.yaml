@@ -11,7 +11,7 @@ metadata:
     app.kubernetes.io/component: ncd
     korenet.io/layer: layer3
 spec:
-  serviceName: ncd-portal
+  serviceName: ncd-portal-headless
   replicas: 2
   selector:
     matchLabels:
@@ -39,8 +39,29 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
+        - name: african-ai-sidecar
+          image: korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.4
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: african-ai
+              containerPort: 8090
+              protocol: TCP
+          env:
+            - name: AFRICAN_AI_TIER
+              value: sovereign_apex
+            - name: UBUNTU_MODE
+              value: enabled
+            - name: AGENT_NAME
+              value: ncd-portal
+            - name: PORT
+              value: "8090"
+            - name: AFRICAN_AI_URL
+              value: http://african-ai-engine:8090
+          volumeMounts:
+            - name: ncd-data
+              mountPath: /data
         - name: ncd-portal
-          image: korenetsacr.azurecr.io/ncd-portal:latest
+          image: korenetsacr.azurecr.io/korenet/ncd-portal:livefix-20260512-corpncd1
           imagePullPolicy: Always
           ports:
             - name: http
@@ -110,6 +131,25 @@ spec:
         resources:
           requests:
             storage: 10Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ncd-portal-headless
+  namespace: default
+  labels:
+    app: ncd-portal
+    app.kubernetes.io/name: ncd-portal
+    app.kubernetes.io/part-of: korenet
+spec:
+  clusterIP: None
+  selector:
+    app: ncd-portal
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
 ---
 apiVersion: v1
 kind: ServiceAccount
