@@ -25,6 +25,7 @@ Configuration (environment variables):
                                (default: /health,/metrics,/auth,/static)
   AUTH_REQUIRE_M365_DOMAIN    If set (e.g. "korenet.cloud"), only allow users
                                whose UPN ends in that domain
+  CRM_ADMIN_EMAILS            Comma-separated M365 UPNs granted CRM admin roles
 """
 
 from __future__ import annotations
@@ -75,6 +76,18 @@ _DEFAULT_BYPASS = {
     "/static",
     "/auth",
 }
+_DEFAULT_CRM_ADMIN_EMAILS = {
+    "bryan@korenet.cloud",
+    "buddyf@korenet.cloud",
+    "guy@korenet.cloud",
+    "millicent@korenet.cloud",
+}
+_CRM_ADMIN_ROLES = ["admin", "superadmin", "crm_admin"]
+
+
+def _parse_email_set(raw: str) -> set[str]:
+    return {item.strip().lower() for item in raw.split(",") if item.strip()}
+
 
 # ──────────────────────────── Login Page HTML ────────────────────────────────
 
@@ -369,6 +382,9 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     jwt_secret = os.environ.get("KORENET_JWT_SECRET", "")
     service_key = os.environ.get("KORENET_SERVICE_SECRET", "")
     required_domain = os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "")
+    crm_admin_emails = _DEFAULT_CRM_ADMIN_EMAILS | _parse_email_set(
+        os.environ.get("CRM_ADMIN_EMAILS", "")
+    )
     session_secret = os.environ.get(
         "AUTH_SESSION_SECRET",
         secrets.token_hex(32),  # regenerated on restart if not set
@@ -398,14 +414,18 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
     # ── Helper: build identity dict from M365 claims ─────────────────────────
     def _m365_identity(claims: Dict) -> Dict:
+        email = claims.get(
+            "preferred_username", claims.get("email", claims.get("upn", ""))
+        )
+        roles = list(claims.get("roles", []))
+        if email.lower() in crm_admin_emails:
+            roles = sorted(set(roles) | set(_CRM_ADMIN_ROLES))
         return {
             "sub": claims.get("oid", claims.get("sub", "")),
             "name": claims.get("name", claims.get("preferred_username", "")),
-            "email": claims.get(
-                "preferred_username", claims.get("email", claims.get("upn", ""))
-            ),
+            "email": email,
             "auth_method": "m365",
-            "roles": claims.get("roles", []),
+            "roles": roles,
             "tenant": claims.get("tid", tenant_id),
             "claims": claims,
         }
