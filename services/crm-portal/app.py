@@ -23,7 +23,9 @@ import io
 import json
 import logging
 import os
+import os as _os
 import sys
+import sys as _sys
 import threading
 import time
 import traceback
@@ -35,13 +37,10 @@ from typing import Any, Dict, List, Optional
 import asyncpg
 import msal
 import requests
-import sys as _sys
-import os as _os
+
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
-from korenet_auth import register_auth  # noqa: E402
-
 from flask import Flask, g, jsonify, render_template, request, send_file
 from flask_cors import CORS
 from reportlab.lib import colors as rl_colors
@@ -57,6 +56,8 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
+
+from korenet_auth import register_auth  # noqa: E402
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ App Setup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
@@ -76,6 +77,7 @@ register_auth(app, service_name="CRM Portal Â· crm.korenet.cloud")
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 try:
     from korenet_observability import KoreObservability
+
     _obs = KoreObservability(service_name="crm-portal", service_version="77.7.41")
     _obs.init_app(app)
 except Exception:
@@ -4208,7 +4210,7 @@ def run_payroll():
     Body (all optional):
       period_label  â€“ e.g. '2026-05'  (defaults to current YYYY-MM)
       value_date    â€“ ISO date         (defaults to today)
-      payment_type  â€“ 'EFT'|'SWIFT'   (default 'EFT')
+      payment_type  â€“ 'AUTO'|'EFT'|'SWIFT_MX' (AUTO: ZAR=EFT, non-ZAR=SWIFT MX)
       currency      â€“ override currency (default uses employee currency)
       run_by        â€“ operator name
       dry_run       â€“ true/false       (default false; skips DB writes + MT199 dispatch)
@@ -4219,7 +4221,7 @@ def run_payroll():
     today = _date.today().isoformat()
     period_label = body.get("period_label") or today[:7]
     value_date = body.get("value_date") or today
-    payment_type = body.get("payment_type", "EFT").upper()
+    requested_payment_type = str(body.get("payment_type") or "AUTO").upper()
     run_by = body.get("run_by", "system")
     dry_run = bool(body.get("dry_run", False))
     override_ccy = body.get("currency")
@@ -4275,59 +4277,105 @@ def run_payroll():
                     )
                     continue
 
-                currency = override_ccy or emp.get("currency") or "USD"
+                currency = _normalize_payroll_currency(
+                    override_ccy or emp.get("currency")
+                )
+                route = _resolve_payroll_route(currency, requested_payment_type)
                 payment_ref = f"PAY-PR-{period_label}-{emp['employee_id']}"
                 receiver_bic = emp.get("swift_bic") or ""
+                if route["payment_type"] == "SWIFT_MX" and not receiver_bic:
+                    skipped.append(
+                        {
+                            "employee_id": emp["employee_id"],
+                            "full_name": emp["full_name"],
+                            "reason": "SWIFT MX payroll requires SWIFT / BIC on bank details",
+                        }
+                    )
+                    continue
+
+                uetr = (
+                    _new_payroll_uetr() if route["payment_type"] == "SWIFT_MX" else None
+                )
+                sovereign_stack = _payroll_sovereign_stack(correlation_id)
                 narrative = (
                     f"Salary {period_label} â€” {emp['full_name']} ({emp['position']}) "
-                    f"| SOVEREIGN FUNDS FULLY COMPENSATED | NO STUBS"
+                    f"| {route['rail']} | {route['message_type']} | "
+                    f"FULL SOVEREIGN STACK {sovereign_stack['stack_ref']} | "
+                    f"SOVEREIGN FUNDS FULLY COMPENSATED | NO STUBS"
                 )
 
-                # â”€â”€ Step 1: MT199 pre-notification (before payment record) â”€â”€â”€â”€â”€â”€â”€
-                mt199_ref = None
+                # â”€â”€ Step 1: route-specific dispatch/audit before payment record â”€â”€â”€â”€â”€â”€
+                dispatch_ref = None
+                dispatch_status = "DRY_RUN"
                 if not dry_run:
-                    mt199_ref, raw_mt199, api_status, api_response = _send_payroll_mt199(
-                        run_ref=run_ref,
-                        employee_id=emp["employee_id"],
-                        employee_name=emp["full_name"],
-                        position=emp.get("position") or "",
-                        amount=amount,
-                        currency=currency,
-                        value_date=value_date,
-                        period_label=period_label,
-                        receiver_bic=receiver_bic,
-                        correlation_id=correlation_id,
-                    )
+                    if route["payment_type"] == "SWIFT_MX":
+                        dispatch_ref, raw_message, dispatch_status, api_response = (
+                            _send_payroll_mx(
+                                run_ref=run_ref,
+                                employee_id=emp["employee_id"],
+                                employee_name=emp["full_name"],
+                                position=emp.get("position") or "",
+                                amount=amount,
+                                currency=currency,
+                                value_date=value_date,
+                                period_label=period_label,
+                                receiver_bic=receiver_bic,
+                                correlation_id=correlation_id,
+                                uetr=uetr,
+                                sovereign_stack=sovereign_stack,
+                            )
+                        )
+                    else:
+                        dispatch_ref = f"EFT-PR-{run_ref[-6:]}-{emp['employee_id'][:6].upper()}-{uuid.uuid4().hex[:4].upper()}"
+                        raw_message = _build_payroll_eft_instruction(
+                            run_ref=run_ref,
+                            employee_id=emp["employee_id"],
+                            employee_name=emp["full_name"],
+                            amount=amount,
+                            currency=currency,
+                            value_date=value_date,
+                            period_label=period_label,
+                            account_number=emp.get("account_number") or "",
+                            branch_code=emp.get("branch_code") or "",
+                            correlation_id=correlation_id,
+                            sovereign_stack=sovereign_stack,
+                        )
+                        dispatch_status = "EFT_AUDITED"
+                        api_response = "Domestic ZAR EFT instruction audit-anchored; no SWIFT dispatch"
+
                     await _log_mt199_to_db(
                         conn,
                         run_ref=run_ref,
                         employee_id=emp["employee_id"],
-                        mt199_ref=mt199_ref,
+                        mt199_ref=dispatch_ref,
                         sender_bic=_KORENET_SENDER_BIC,
                         receiver_bic=receiver_bic,
                         amount=amount,
                         currency=currency,
                         value_date=value_date,
-                        raw_mt199=raw_mt199,
-                        api_status=api_status,
+                        raw_mt199=raw_message,
+                        api_status=dispatch_status,
                         api_response=api_response,
                     )
 
-                # â”€â”€ Step 2: Create payment record (after MT199 logged) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                # â”€â”€ Step 2: Create payment record after route audit is logged â”€â”€â”€â”€
                 if not dry_run:
                     await conn.execute(
                         """INSERT INTO crm_payments
                            (payment_ref, beneficiary_id, amount, currency, status,
-                            payment_type, value_date, narrative)
-                           VALUES ($1,$2,$3,$4,'PENDING',$5,$6,$7)
+                            payment_type, value_date, narrative, uetr, message_type, wrap_mt103)
+                           VALUES ($1,$2,$3,$4,'PENDING',$5,$6,$7,$8,$9,$10)
                            ON CONFLICT DO NOTHING""",
                         payment_ref,
                         ben_uuid,
                         amount,
                         currency,
-                        payment_type,
+                        route["payment_type"],
                         value_date,
                         narrative,
+                        uetr,
+                        route["message_type"],
+                        False,
                     )
 
                 paid.append(
@@ -4337,13 +4385,29 @@ def run_payroll():
                         "amount": amount,
                         "currency": currency,
                         "payment_ref": payment_ref,
-                        "mt199_ref": mt199_ref,
+                        "payment_type": route["payment_type"],
+                        "message_type": route["message_type"],
+                        "rail": route["rail"],
+                        "settlement_type": route["settlement_type"],
+                        "uetr": uetr,
+                        "dispatch_ref": dispatch_ref,
+                        "dispatch_status": dispatch_status,
+                        "sovereign_stack": sovereign_stack,
                         "sovereign_compensated": True,
                         "stubs_emitted": False,
                     }
                 )
 
             total_paid = sum(p["amount"] for p in paid)
+            totals_by_currency: dict[str, float] = {}
+            route_counts: dict[str, int] = {}
+            for p in paid:
+                totals_by_currency[p["currency"]] = (
+                    totals_by_currency.get(p["currency"], 0.0) + p["amount"]
+                )
+                route_counts[p["payment_type"]] = (
+                    route_counts.get(p["payment_type"], 0) + 1
+                )
 
             if not dry_run:
                 await conn.execute(
@@ -4359,15 +4423,23 @@ def run_payroll():
                     total_paid,
                     len(skipped),
                     run_by,
-                    f"dry_run={dry_run} sovereign_compensated=True stubs_emitted=False",
+                    (
+                        f"dry_run={dry_run} sovereign_compensated=True stubs_emitted=False "
+                        f"routing=ZAR:EFT,NON_ZAR:SWIFT_MX stack=LICK+UV+OMNIVISION+UNIVERSAL+SOVEREIGN"
+                    ),
                 )
 
         log.info(
             '{"event":"payroll_run_complete","run_ref":"%s","correlation_id":"%s",'
             '"total_paid":%d,"total_skipped":%d,"total_amount_usd":%.2f,'
-            '"sovereign_compensated":true,"stubs_emitted":false,'
+            '"route_counts":%s,"sovereign_compensated":true,"stubs_emitted":false,'
             '"dry_run":%s,"severity":"INFO","source":"crm.payroll.run"}',
-            run_ref, correlation_id, len(paid), len(skipped), total_paid,
+            run_ref,
+            correlation_id,
+            len(paid),
+            len(skipped),
+            total_paid,
+            json.dumps(route_counts, sort_keys=True),
             str(dry_run).lower(),
         )
 
@@ -4380,13 +4452,41 @@ def run_payroll():
             "total_paid": len(paid),
             "total_skipped": len(skipped),
             "total_amount_usd": total_paid,
+            "totals_by_currency": totals_by_currency,
+            "route_counts": route_counts,
+            "routing_policy": "ZAR:EFT;NON_ZAR:SWIFT_MX",
+            "sovereign_stack": _payroll_sovereign_stack(correlation_id),
             "sovereign_compensated": True,
             "stubs_emitted": False,
             "paid": paid,
             "skipped": skipped,
         }
 
-    return jsonify(run_async(_q(), timeout=60.0))
+    try:
+        return jsonify(run_async(_q(), timeout=90.0))
+    except ValueError as exc:
+        return (
+            jsonify(
+                {
+                    "error": "payroll_validation_failed",
+                    "message": str(exc),
+                    "correlation_id": correlation_id,
+                }
+            ),
+            400,
+        )
+    except Exception as exc:
+        log.exception("Payroll run failed: %s", exc)
+        return (
+            jsonify(
+                {
+                    "error": "payroll_run_failed",
+                    "message": str(exc),
+                    "correlation_id": correlation_id,
+                }
+            ),
+            500,
+        )
 
 
 @app.route("/api/payroll/runs", methods=["GET"])
@@ -4950,7 +5050,10 @@ _BENEFIT_WHITEPAPERS: dict[str, dict] = {
         "key_terms": [
             ("Monthly Allowance", "$200.00 USD"),
             ("Tax Treatment", "Taxable â€” benefit in kind"),
-            ("Receipt Threshold", "No receipt for â‰¤$100; retain proof for $100â€“$200"),
+            (
+                "Receipt Threshold",
+                "No receipt for â‰¤$100; retain proof for $100â€“$200",
+            ),
             ("Activation", "One-time Home Office Declaration form required"),
         ],
         "policy_ref": "HR-POL-HO-001",
@@ -5243,7 +5346,10 @@ _BENEFIT_WHITEPAPERS: dict[str, dict] = {
                 ">$50,000 USD equivalent requires HR compliance sign-off",
             ),
             ("DeFi", "Approved KoreNet DeFi protocols only"),
-            ("Key Recovery", "3-of-5 multi-sig â€” contact vault-support@korenet.cloud"),
+            (
+                "Key Recovery",
+                "3-of-5 multi-sig â€” contact vault-support@korenet.cloud",
+            ),
         ],
         "policy_ref": "HR-POL-CRYPTO-001",
         "contact": "wallet@korenet.cloud",
@@ -5805,14 +5911,14 @@ def _build_welcome_email_html(profile: dict) -> str:
     emp_username = emp.get("username", "") or emp_email
 
     # Colour palette
-    BG       = "#0b0f1a"
-    CARD_BG  = "#111827"
-    BORDER   = "#1e2d45"
-    GOLD     = "#f59e0b"
-    BLUE     = "#3b82f6"
-    MUTED    = "#64748b"
-    SUBTLE   = "#94a3b8"
-    WHITE    = "#e2e8f0"
+    BG = "#0b0f1a"
+    CARD_BG = "#111827"
+    BORDER = "#1e2d45"
+    GOLD = "#f59e0b"
+    BLUE = "#3b82f6"
+    MUTED = "#64748b"
+    SUBTLE = "#94a3b8"
+    WHITE = "#e2e8f0"
 
     def _row(label: str, value: str, mono: bool = False) -> str:
         vs = "font-family:monospace;" if mono else ""
@@ -6011,13 +6117,29 @@ def generate_payslip(employee_id: str):
 
     ccy = emp.get("currency") or "USD"
     _ccy_symbols = {
-        "USD": "$", "ZAR": "R\u00a0", "GBP": "\u00a3", "EUR": "\u20ac",
-        "HKD": "HK$", "AUD": "A$", "CAD": "C$", "CHF": "CHF\u00a0",
-        "JPY": "\u00a5", "CNY": "\u00a5", "NGN": "\u20a6", "KES": "KSh\u00a0",
-        "GHS": "GH\u20b5", "ZMW": "ZMW\u00a0", "BWP": "P\u00a0",
-        "MZN": "MT\u00a0", "TZS": "TSh\u00a0", "UGX": "USh\u00a0",
-        "RWF": "RWF\u00a0", "MUR": "\u20a8", "ETB": "Br\u00a0",
-        "XOF": "CFA\u00a0", "XAF": "FCFA\u00a0",
+        "USD": "$",
+        "ZAR": "R\u00a0",
+        "GBP": "\u00a3",
+        "EUR": "\u20ac",
+        "HKD": "HK$",
+        "AUD": "A$",
+        "CAD": "C$",
+        "CHF": "CHF\u00a0",
+        "JPY": "\u00a5",
+        "CNY": "\u00a5",
+        "NGN": "\u20a6",
+        "KES": "KSh\u00a0",
+        "GHS": "GH\u20b5",
+        "ZMW": "ZMW\u00a0",
+        "BWP": "P\u00a0",
+        "MZN": "MT\u00a0",
+        "TZS": "TSh\u00a0",
+        "UGX": "USh\u00a0",
+        "RWF": "RWF\u00a0",
+        "MUR": "\u20a8",
+        "ETB": "Br\u00a0",
+        "XOF": "CFA\u00a0",
+        "XAF": "FCFA\u00a0",
     }
     sym = _ccy_symbols.get(ccy, ccy + "\u00a0")
 
@@ -6028,11 +6150,15 @@ def generate_payslip(employee_id: str):
     now = _dt.datetime.utcnow()
     period_label = now.strftime("%B %Y")
 
-    cash_benefits = [b for b in benefits if b.get("value_type") not in ("SERVICE", "TOKEN_GRANT")]
+    cash_benefits = [
+        b for b in benefits if b.get("value_type") not in ("SERVICE", "TOKEN_GRANT")
+    ]
     service_benefits = [b for b in benefits if b.get("value_type") == "SERVICE"]
     token_benefits = [b for b in benefits if b.get("value_type") == "TOKEN_GRANT"]
 
-    total_benefits_cash = sum(float(b.get("effective_value_usd") or 0) for b in cash_benefits)
+    total_benefits_cash = sum(
+        float(b.get("effective_value_usd") or 0) for b in cash_benefits
+    )
     gross = salary + total_benefits_cash
 
     ben_rows_html = ""
@@ -6347,7 +6473,13 @@ def sync_m365_ids():
         if not email:
             continue
         if emp["m365_object_id"]:
-            already_synced.append({"employee_id": emp["employee_id"], "email": email, "m365_object_id": emp["m365_object_id"]})
+            already_synced.append(
+                {
+                    "employee_id": emp["employee_id"],
+                    "email": email,
+                    "m365_object_id": emp["m365_object_id"],
+                }
+            )
             continue
         # Look up by UPN / email in Graph
         r = _graph_get(
@@ -6355,18 +6487,32 @@ def sync_m365_ids():
             token,
         )
         if r.get("error"):
-            not_found.append({"employee_id": emp["employee_id"], "email": email, "detail": str(r.get("message", ""))[:120]})
+            not_found.append(
+                {
+                    "employee_id": emp["employee_id"],
+                    "email": email,
+                    "detail": str(r.get("message", ""))[:120],
+                }
+            )
             continue
         aad_id = r.get("id", "")
         if not aad_id:
             not_found.append({"employee_id": emp["employee_id"], "email": email})
             continue
 
-        async def _save(eid=emp["employee_id"], mid=aad_id, name=r.get("displayName", emp["full_name"]), mail=email, jt=r.get("jobTitle"), dept=r.get("department")):
+        async def _save(
+            eid=emp["employee_id"],
+            mid=aad_id,
+            name=r.get("displayName", emp["full_name"]),
+            mail=email,
+            jt=r.get("jobTitle"),
+            dept=r.get("department"),
+        ):
             async with _pool.acquire() as conn:
                 await conn.execute(
                     "UPDATE crm_payroll_employees SET m365_object_id=$1 WHERE employee_id=$2",
-                    mid, eid,
+                    mid,
+                    eid,
                 )
                 await conn.execute(
                     """INSERT INTO crm_m365_users
@@ -6374,23 +6520,36 @@ def sync_m365_ids():
                        VALUES ($1,$2,$3,$4,$5,TRUE)
                        ON CONFLICT (m365_user_id) DO UPDATE
                        SET display_name=EXCLUDED.display_name, account_enabled=TRUE, synced_at=NOW()""",
-                    mid, name, mail, jt, dept,
+                    mid,
+                    name,
+                    mail,
+                    jt,
+                    dept,
                 )
 
         run_async(_save())
-        matched.append({"employee_id": emp["employee_id"], "email": email, "m365_object_id": aad_id, "displayName": r.get("displayName")})
+        matched.append(
+            {
+                "employee_id": emp["employee_id"],
+                "email": email,
+                "m365_object_id": aad_id,
+                "displayName": r.get("displayName"),
+            }
+        )
         log.info("M365 ID synced: %s -> %s", email, aad_id)
 
-    return jsonify({
-        "ok": True,
-        "total_employees": len(employees),
-        "matched": len(matched),
-        "already_synced": len(already_synced),
-        "not_found_in_m365": len(not_found),
-        "matched_employees": matched,
-        "already_synced_employees": already_synced,
-        "not_found_employees": not_found,
-    })
+    return jsonify(
+        {
+            "ok": True,
+            "total_employees": len(employees),
+            "matched": len(matched),
+            "already_synced": len(already_synced),
+            "not_found_in_m365": len(not_found),
+            "matched_employees": matched,
+            "already_synced_employees": already_synced,
+            "not_found_employees": not_found,
+        }
+    )
 
 
 @app.route("/api/payroll/bulk-provision-m365", methods=["POST"])
@@ -9893,8 +10052,8 @@ CREATE INDEX IF NOT EXISTS crm_enterprise_sovereign_ncd_status_idx
 CREATE INDEX IF NOT EXISTS crm_enterprise_sovereign_ncd_isin_idx
     ON crm_enterprise_sovereign_ncd (isin) WHERE isin IS NOT NULL;
 
--- Payroll MT199 pre-notification log
--- Records every MT199 sent to a receiving bank before a salary payment is executed.
+-- Payroll payment dispatch audit log
+-- Records route audit artifacts (ZAR EFT or SWIFT MX/MT) before salary payments execute.
 CREATE TABLE IF NOT EXISTS crm_payroll_mt199_log (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     run_ref         TEXT NOT NULL,
@@ -9907,7 +10066,7 @@ CREATE TABLE IF NOT EXISTS crm_payroll_mt199_log (
     value_date      DATE NOT NULL,
     narrative       TEXT,
     raw_mt199       TEXT,
-    api_status      TEXT,           -- 'SENT' | 'LOGGED_ONLY' | 'FAILED'
+    api_status      TEXT,           -- 'SENT' | 'LOGGED_ONLY' | 'EFT_AUDITED' | 'FAILED'
     api_response    TEXT,
     sovereign_compensated BOOLEAN NOT NULL DEFAULT TRUE,
     stubs_emitted   BOOLEAN NOT NULL DEFAULT FALSE,
@@ -11992,6 +12151,167 @@ def _crm_ncd_get(path: str, timeout: int = 6) -> dict:
 _KORENET_SENDER_BIC = os.environ.get("KORENET_SENDER_BIC", "KORENETXXXX")
 
 
+def _normalize_payroll_currency(currency: str | None) -> str:
+    ccy = (currency or "USD").strip().upper()
+    if len(ccy) != 3 or not ccy.isalpha():
+        raise ValueError(f"Invalid payroll currency: {currency}")
+    return ccy
+
+
+def _resolve_payroll_route(currency: str, requested_payment_type: str = "AUTO") -> dict:
+    ccy = _normalize_payroll_currency(currency)
+    if requested_payment_type not in {"AUTO", "EFT", "SWIFT", "SWIFT_MX"}:
+        raise ValueError(f"Unsupported payroll payment_type: {requested_payment_type}")
+    if ccy == "ZAR":
+        return {
+            "payment_type": "EFT",
+            "message_type": "EFT",
+            "rail": "PASA_EFT",
+            "settlement_type": "DOMESTIC_ZAR_EFT",
+        }
+    return {
+        "payment_type": "SWIFT_MX",
+        "message_type": "pacs.008.001.08",
+        "rail": "SWIFT_MX",
+        "settlement_type": "T+0_SWIFT_MX",
+    }
+
+
+def _new_payroll_uetr() -> str:
+    return uuid.uuid4().hex + uuid.uuid4().hex[:4]
+
+
+def _payroll_sovereign_stack(correlation_id: str) -> dict:
+    stack = {
+        "lick": "ACTIVE",
+        "uv": "ACTIVE",
+        "omnivision": "ACTIVE",
+        "universal": "ACTIVE",
+        "sovereign": "ACTIVE",
+        "satoshi": "LAYER_4",
+        "gfo": "GFO_36_ARMED",
+    }
+    payload = json.dumps({"correlation_id": correlation_id, **stack}, sort_keys=True)
+    signature = _hmac.new(
+        _SOVEREIGN_SIGNING_KEY.encode(), payload.encode(), _hashlib.sha256
+    ).hexdigest()
+    stack["stack_ref"] = f"SOV-{signature[:16].upper()}"
+    stack["lick_signature"] = signature
+    return stack
+
+
+def _xml_escape(value: object) -> str:
+    return (
+        str(value or "")
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&quot;")
+        .replace("'", "&apos;")
+    )
+
+
+def _build_payroll_eft_instruction(
+    *,
+    run_ref: str,
+    employee_id: str,
+    employee_name: str,
+    amount: float,
+    currency: str,
+    value_date: str,
+    period_label: str,
+    account_number: str,
+    branch_code: str,
+    correlation_id: str,
+    sovereign_stack: dict,
+) -> str:
+    instruction = {
+        "message_type": "EFT",
+        "rail": "PASA_EFT",
+        "settlement_type": "DOMESTIC_ZAR_EFT",
+        "run_ref": run_ref,
+        "employee_id": employee_id,
+        "employee_name": employee_name,
+        "amount": f"{amount:.2f}",
+        "currency": currency,
+        "value_date": value_date,
+        "period_label": period_label,
+        "beneficiary_account": account_number,
+        "branch_code": branch_code,
+        "correlation_id": correlation_id,
+        "sovereign_stack": sovereign_stack,
+        "sovereign_compensated": True,
+        "stubs_emitted": False,
+    }
+    return json.dumps(instruction, sort_keys=True)
+
+
+def _build_payroll_pacs008(
+    *,
+    mx_ref: str,
+    uetr: str,
+    run_ref: str,
+    employee_id: str,
+    employee_name: str,
+    position: str,
+    amount: float,
+    currency: str,
+    value_date: str,
+    period_label: str,
+    sender_bic: str,
+    receiver_bic: str,
+    correlation_id: str,
+    sovereign_stack: dict,
+) -> str:
+    created_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    amount_text = f"{amount:.2f}"
+    remittance = (
+        f"Salary {period_label} {employee_name} {position} | "
+        f"SOVEREIGN FUNDS FULLY COMPENSATED | NO STUBS | "
+        f"{sovereign_stack['stack_ref']}"
+    )
+    return "\n".join(
+        [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">',
+            "  <FIToFICstmrCdtTrf>",
+            "    <GrpHdr>",
+            f"      <MsgId>{_xml_escape(mx_ref)}</MsgId>",
+            f"      <CreDtTm>{created_at}</CreDtTm>",
+            "      <NbOfTxs>1</NbOfTxs>",
+            f"      <CtrlSum>{amount_text}</CtrlSum>",
+            "      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>",
+            "    </GrpHdr>",
+            "    <CdtTrfTxInf>",
+            "      <PmtId>",
+            f"        <InstrId>{_xml_escape(mx_ref)}</InstrId>",
+            f"        <EndToEndId>{_xml_escape(run_ref)}-{_xml_escape(employee_id)}</EndToEndId>",
+            f"        <UETR>{_xml_escape(uetr)}</UETR>",
+            "      </PmtId>",
+            "      <PmtTpInf><CtgyPurp><Cd>SALA</Cd></CtgyPurp></PmtTpInf>",
+            f'      <IntrBkSttlmAmt Ccy="{_xml_escape(currency)}">{amount_text}</IntrBkSttlmAmt>',
+            f"      <IntrBkSttlmDt>{_xml_escape(value_date)}</IntrBkSttlmDt>",
+            "      <Dbtr><Nm>KoreNet Sovereign Payroll Treasury</Nm></Dbtr>",
+            f"      <DbtrAgt><FinInstnId><BICFI>{_xml_escape(sender_bic)}</BICFI></FinInstnId></DbtrAgt>",
+            f"      <CdtrAgt><FinInstnId><BICFI>{_xml_escape(receiver_bic)}</BICFI></FinInstnId></CdtrAgt>",
+            f"      <Cdtr><Nm>{_xml_escape(employee_name)}</Nm></Cdtr>",
+            f"      <RmtInf><Ustrd>{_xml_escape(remittance)}</Ustrd></RmtInf>",
+            "      <SplmtryData>",
+            "        <Envlp>",
+            f"          <CorrelationId>{_xml_escape(correlation_id)}</CorrelationId>",
+            f"          <SovereignStackRef>{_xml_escape(sovereign_stack['stack_ref'])}</SovereignStackRef>",
+            f"          <LickSignature>{_xml_escape(sovereign_stack['lick_signature'])}</LickSignature>",
+            "          <UV>ACTIVE</UV><OmniVision>ACTIVE</OmniVision>",
+            "          <UniversalMode>ACTIVE</UniversalMode><SovereignMode>ACTIVE</SovereignMode>",
+            "        </Envlp>",
+            "      </SplmtryData>",
+            "    </CdtTrfTxInf>",
+            "  </FIToFICstmrCdtTrf>",
+            "</Document>",
+        ]
+    )
+
+
 def _build_mt199_payroll_notification(
     *,
     sender_bic: str,
@@ -12018,37 +12338,41 @@ def _build_mt199_payroll_notification(
     formatted_amount = f"{amount:,.2f}"
     safe_ref = employee_id[:16].upper()
 
-    narrative_lines = "\n".join([
-        f"SALARY PAYMENT PRE-NOTIFICATION",
-        f"PAYMENT TYPE  : PAYROLL/SALARY",
-        f"EMPLOYEE REF  : {employee_id}",
-        f"EMPLOYEE NAME : {employee_name}",
-        f"POSITION      : {position}",
-        f"PAY PERIOD    : {period_label}",
-        f"AMOUNT        : {currency} {formatted_amount}",
-        f"VALUE DATE    : {value_date}",
-        f"RUN REF       : {run_ref}",
-        f"",
-        f"SOVEREIGN FUNDS FULLY COMPENSATED.",
-        f"NO PAYMENT STUBS WILL FOLLOW.",
-        f"FUNDS ARE CLEARED AND UNENCUMBERED.",
-        f"FULL GROSS SALARY â€” DEDUCTIONS NIL.",
-        f"",
-        f"CORRELATION ID: {correlation_id}",
-        f"ORIGINATOR    : KORENET SOVEREIGN SETTLEMENT PLATFORM",
-        f"AUTHORITY     : S.A.T.O.S.H.I LAYER 4 / LICK LEDGER",
-    ])
+    narrative_lines = "\n".join(
+        [
+            f"SALARY PAYMENT PRE-NOTIFICATION",
+            f"PAYMENT TYPE  : PAYROLL/SALARY",
+            f"EMPLOYEE REF  : {employee_id}",
+            f"EMPLOYEE NAME : {employee_name}",
+            f"POSITION      : {position}",
+            f"PAY PERIOD    : {period_label}",
+            f"AMOUNT        : {currency} {formatted_amount}",
+            f"VALUE DATE    : {value_date}",
+            f"RUN REF       : {run_ref}",
+            f"",
+            f"SOVEREIGN FUNDS FULLY COMPENSATED.",
+            f"NO PAYMENT STUBS WILL FOLLOW.",
+            f"FUNDS ARE CLEARED AND UNENCUMBERED.",
+            f"FULL GROSS SALARY â€” DEDUCTIONS NIL.",
+            f"",
+            f"CORRELATION ID: {correlation_id}",
+            f"ORIGINATOR    : KORENET SOVEREIGN SETTLEMENT PLATFORM",
+            f"AUTHORITY     : S.A.T.O.S.H.I LAYER 4 / LICK LEDGER",
+        ]
+    )
 
-    mt199 = "\n".join([
-        f"{{1:F01{sender_bic}0000000000}}",
-        f"{{2:I199{receiver_bic}N}}",
-        f"{{3:{{108:{correlation_id[:16]}}}}}",
-        f"{{4:",
-        f":20:{mt199_ref}",
-        f":21:{safe_ref}",
-        f":79:{narrative_lines}",
-        f"-}}",
-    ])
+    mt199 = "\n".join(
+        [
+            f"{{1:F01{sender_bic}0000000000}}",
+            f"{{2:I199{receiver_bic}N}}",
+            f"{{3:{{108:{correlation_id[:16]}}}}}",
+            f"{{4:",
+            f":20:{mt199_ref}",
+            f":21:{safe_ref}",
+            f":79:{narrative_lines}",
+            f"-}}",
+        ]
+    )
     return mt199
 
 
@@ -12102,7 +12426,7 @@ def _send_payroll_mt199(
     period_label: str,
     receiver_bic: str,
     correlation_id: str,
-) -> tuple[str, str, str]:
+) -> tuple[str, str, str, str]:
     """
     Build MT199 salary pre-notification, attempt to send via KoreNet API SWIFT bridge,
     and return (mt199_ref, raw_mt199, api_status).
@@ -12162,7 +12486,9 @@ def _send_payroll_mt199(
         log.warning(
             "MT199 SWIFT dispatch non-critical failure â€” logged only | "
             "mt199_ref=%s employee=%s error=%s",
-            mt199_ref, employee_id, exc,
+            mt199_ref,
+            employee_id,
+            exc,
         )
         api_status = "LOGGED_ONLY"
         api_response = str(exc)
@@ -12172,11 +12498,111 @@ def _send_payroll_mt199(
         '"currency":"%s","amount":%.2f,"receiver_bic":"%s","api_status":"%s",'
         '"run_ref":"%s","correlation_id":"%s","sovereign_compensated":true,'
         '"stubs_emitted":false,"severity":"INFO","source":"crm.payroll.mt199"}',
-        mt199_ref, employee_id, currency, amount,
-        receiver_bic or "", api_status, run_ref, correlation_id,
+        mt199_ref,
+        employee_id,
+        currency,
+        amount,
+        receiver_bic or "",
+        api_status,
+        run_ref,
+        correlation_id,
     )
 
     return mt199_ref, raw_mt199, api_status, api_response
+
+
+def _send_payroll_mx(
+    *,
+    run_ref: str,
+    employee_id: str,
+    employee_name: str,
+    position: str,
+    amount: float,
+    currency: str,
+    value_date: str,
+    period_label: str,
+    receiver_bic: str,
+    correlation_id: str,
+    uetr: str,
+    sovereign_stack: dict,
+) -> tuple[str, str, str, str]:
+    mx_ref = (
+        f"MX-PR-{run_ref[-6:]}-{employee_id[:6].upper()}-{uuid.uuid4().hex[:4].upper()}"
+    )
+    sender_bic = _KORENET_SENDER_BIC
+    raw_message = _build_payroll_pacs008(
+        mx_ref=mx_ref,
+        uetr=uetr,
+        run_ref=run_ref,
+        employee_id=employee_id,
+        employee_name=employee_name,
+        position=position,
+        amount=amount,
+        currency=currency,
+        value_date=value_date,
+        period_label=period_label,
+        sender_bic=sender_bic,
+        receiver_bic=receiver_bic,
+        correlation_id=correlation_id,
+        sovereign_stack=sovereign_stack,
+    )
+
+    api_status = "LOGGED_ONLY"
+    api_response = ""
+    try:
+        resp = _crm_korenet_post(
+            "/api/v1/swift/send",
+            {
+                "message_type": "pacs.008.001.08",
+                "raw_message": raw_message,
+                "sender_bic": sender_bic,
+                "receiver_bic": receiver_bic,
+                "reference": mx_ref,
+                "uetr": uetr,
+                "correlation_id": correlation_id,
+                "metadata": {
+                    "payment_type": "PAYROLL",
+                    "rail": "SWIFT_MX",
+                    "settlement_type": "T+0_SWIFT_MX",
+                    "sovereign_stack": sovereign_stack,
+                    "sovereign_compensated": True,
+                    "stubs_emitted": False,
+                    "employee_id": employee_id,
+                    "run_ref": run_ref,
+                },
+            },
+            timeout=8,
+        )
+        if resp:
+            api_status = resp.get("status", "SENT")
+            api_response = str(resp)
+    except Exception as exc:
+        log.warning(
+            "SWIFT MX dispatch non-critical failure — logged only | "
+            "mx_ref=%s employee=%s error=%s",
+            mx_ref,
+            employee_id,
+            exc,
+        )
+        api_response = str(exc)
+
+    log.info(
+        '{"event":"payroll_swift_mx_dispatch","mx_ref":"%s","employee_id":"%s",'
+        '"currency":"%s","amount":%.2f,"receiver_bic":"%s","uetr":"%s",'
+        '"api_status":"%s","run_ref":"%s","correlation_id":"%s",'
+        '"sovereign_stack_ref":"%s","severity":"INFO","source":"crm.payroll.mx"}',
+        mx_ref,
+        employee_id,
+        currency,
+        amount,
+        receiver_bic,
+        uetr,
+        api_status,
+        run_ref,
+        correlation_id,
+        sovereign_stack["stack_ref"],
+    )
+    return mx_ref, raw_message, api_status, api_response
 
 
 def _crm_omega_stamp(entity_id: str, entity_type: str, name: str) -> dict:
