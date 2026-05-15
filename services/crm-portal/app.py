@@ -545,9 +545,12 @@ DO $$ BEGIN
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS message_type TEXT;
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS wrap_mt103 BOOLEAN DEFAULT FALSE;
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS payroll_run_ref TEXT;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS payroll_employee_id UUID;
 END $$;
 CREATE INDEX IF NOT EXISTS crm_payments_payroll_run_ref_idx
     ON crm_payments (payroll_run_ref);
+CREATE INDEX IF NOT EXISTS crm_payments_payroll_employee_id_idx
+    ON crm_payments (payroll_employee_id);
 
 -- CRM pipeline stages
 CREATE TABLE IF NOT EXISTS crm_pipeline_stages (
@@ -695,6 +698,8 @@ DO $$ BEGIN
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS welcome_sent_at TIMESTAMPTZ;
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS m365_object_id TEXT;
 END $$;
+CREATE INDEX IF NOT EXISTS crm_payroll_employees_id_idx
+    ON crm_payroll_employees (id);
 
 -- Payroll runs (one row per payroll execution)
 CREATE TABLE IF NOT EXISTS crm_payroll_runs (
@@ -4483,8 +4488,8 @@ def run_payroll():
                         """INSERT INTO crm_payments
                            (payment_ref, beneficiary_id, amount, currency, status,
                             payment_type, value_date, narrative, uetr, message_type,
-                            wrap_mt103, payroll_run_ref)
-                           VALUES ($1,$2,$3,$4,'PENDING',$5,$6,$7,$8,$9,$10,$11)
+                            wrap_mt103, payroll_run_ref, payroll_employee_id)
+                           VALUES ($1,$2,$3,$4,'PENDING',$5,$6,$7,$8,$9,$10,$11,$12)
                            ON CONFLICT DO NOTHING""",
                         payment_ref,
                         ben_uuid,
@@ -4497,6 +4502,7 @@ def run_payroll():
                         route["message_type"],
                         False,
                         run_ref,
+                        emp["id"],
                     )
 
                 paid.append(
@@ -4624,6 +4630,7 @@ def list_payroll_runs():
 
 
 @app.route("/api/payroll/runs/<run_ref>", methods=["GET"])
+@require_role("admin", "superadmin", "crm_admin")
 def get_payroll_run_detail(run_ref: str):
     async def _q():
         async with _pool.acquire() as conn:
@@ -4636,8 +4643,23 @@ def get_payroll_run_detail(run_ref: str):
             if not run:
                 return None
             payment_prefix = f"PAY-PR-{run['period_label']}-"
+            legacy_payment_filter = (
+                "OR (p.payroll_run_ref IS NULL AND p.payment_ref LIKE $3)"
+                if run["notes"]
+                and "legacy payroll run detail import" in str(run["notes"]).lower()
+                else ""
+            )
             payments = await conn.fetch(
-                """SELECT p.payment_ref, p.amount, p.currency, p.status,
+                f"""WITH latest_dispatch AS (
+                       SELECT DISTINCT ON (run_ref, employee_id)
+                              run_ref, employee_id, mt199_ref, sender_bic, receiver_bic,
+                              api_status, api_response, raw_mt199, narrative,
+                              sovereign_compensated, stubs_emitted, created_at
+                         FROM crm_payroll_mt199_log
+                        WHERE run_ref = $1
+                        ORDER BY run_ref, employee_id, created_at DESC, id DESC
+                   )
+                   SELECT p.payment_ref, p.amount, p.currency, p.status,
                           p.payment_type, p.value_date, p.settlement_date,
                           p.narrative, p.uetr, p.message_type, p.wrap_mt103,
                           p.created_at, p.updated_at,
@@ -4651,12 +4673,13 @@ def get_payroll_run_detail(run_ref: str):
                           l.created_at AS audit_created_at
                    FROM crm_payments p
                    LEFT JOIN crm_payroll_employees e
-                     ON p.payment_ref = $2 || e.employee_id
-                   LEFT JOIN crm_payroll_mt199_log l
+                     ON e.id = p.payroll_employee_id
+                     OR (p.payroll_employee_id IS NULL AND p.payment_ref = $2 || e.employee_id)
+                   LEFT JOIN latest_dispatch l
                      ON l.run_ref = $1
                     AND l.employee_id = e.employee_id
                    WHERE p.payroll_run_ref = $1
-                      OR (p.payroll_run_ref IS NULL AND p.payment_ref LIKE $3)
+                      {legacy_payment_filter}
                    ORDER BY e.employee_id NULLS LAST, p.created_at ASC""",
                 run_ref,
                 payment_prefix,
@@ -10291,6 +10314,8 @@ CREATE TABLE IF NOT EXISTS crm_payroll_mt199_log (
     stubs_emitted   BOOLEAN NOT NULL DEFAULT FALSE,
     created_at      TIMESTAMPTZ DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS crm_payroll_mt199_log_run_employee_created_idx
+    ON crm_payroll_mt199_log (run_ref, employee_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS crm_payroll_mt199_log_run_ref_idx
     ON crm_payroll_mt199_log (run_ref);
 CREATE INDEX IF NOT EXISTS crm_payroll_mt199_log_employee_idx
