@@ -5,9 +5,10 @@ EXPOSE 5030
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY ["Validation.Module.csproj", "./"]
-RUN dotnet restore "./Validation.Module.csproj"
+COPY ["Validation.Module/Validation.Module.csproj", "Validation.Module/"]
+RUN dotnet restore "Validation.Module/Validation.Module.csproj"
 COPY . .
+WORKDIR /src/Validation.Module
 RUN dotnet build "Validation.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
