@@ -698,8 +698,6 @@ DO $$ BEGIN
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS welcome_sent_at TIMESTAMPTZ;
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS m365_object_id TEXT;
 END $$;
-CREATE INDEX IF NOT EXISTS crm_payroll_employees_id_idx
-    ON crm_payroll_employees (id);
 
 -- Payroll runs (one row per payroll execution)
 CREATE TABLE IF NOT EXISTS crm_payroll_runs (
@@ -4649,6 +4647,9 @@ def get_payroll_run_detail(run_ref: str):
                 and "legacy payroll run detail import" in str(run["notes"]).lower()
                 else ""
             )
+            query_args = [run_ref, payment_prefix]
+            if legacy_payment_filter:
+                query_args.append(f"{payment_prefix}%")
             payments = await conn.fetch(
                 f"""WITH latest_dispatch AS (
                        SELECT DISTINCT ON (run_ref, employee_id)
@@ -4681,9 +4682,7 @@ def get_payroll_run_detail(run_ref: str):
                    WHERE p.payroll_run_ref = $1
                       {legacy_payment_filter}
                    ORDER BY e.employee_id NULLS LAST, p.created_at ASC""",
-                run_ref,
-                payment_prefix,
-                f"{payment_prefix}%",
+                *query_args,
             )
         payment_rows = _rows_to_list(payments)
         supporting_documents = [
