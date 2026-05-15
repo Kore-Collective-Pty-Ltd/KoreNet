@@ -327,10 +327,6 @@
 ### 9.1 Primary Settlement Confirmation
 ```
 EMIRATES BANK SETTLEMENT CONFIRMATION
-<<<<<<< HEAD
-=======
-========================================
->>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 Payment Reference: EMIRATES_5M_USD_KIP_T0_20250923
 Bank: Emirates Bank PJSC
 SWIFT Code: EBILAEADXXX
@@ -350,10 +346,6 @@ Blockchain Hash: 0x7a8f9b2c...d4e6f1a3 (SHA-256)
 ### 9.2 Correspondent Bank Confirmation
 ```
 JPMORGAN CHASE CORRESPONDENT CONFIRMATION
-<<<<<<< HEAD
-=======
-==========================================
->>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 Reference: JPM-CORR-20250923-EMIRATES-5M
 Originating Bank: KoreNet Payment Systems
 Beneficiary Bank: Emirates Bank PJSC (EBILAEADXXX)
@@ -369,10 +361,6 @@ Next Settlement Window: N/A (Real-time processed)
 ### 9.3 Federal Reserve Fedwire Confirmation
 ```
 FEDERAL RESERVE FEDWIRE SETTLEMENT CONFIRMATION
-<<<<<<< HEAD
-=======
-===============================================
->>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 Fedwire Reference: FW25267EMI5M
 Originating Institution: KoreNet Systems
 Receiving Institution: JPMorgan Chase & Co.
