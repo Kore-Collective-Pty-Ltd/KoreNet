@@ -972,12 +972,13 @@ async function viewBeneficiary(benId) {
       <div class="form-group"><label>VAT Number</label>${r.vat_number||'—'}</div>
       <div class="form-group"><label>LEI</label><code>${r.lei_code||'—'}</code></div>
       <div class="form-group"><label>Company Type</label>${r.company_type||'—'}</div>
-      <div class="form-group"><label>Incorporated</label>${r.incorporation_country||''} ${r.incorporation_date||''}</div>
+      <div class="form-group"><label>Incorporated</label>${r.incorporation_country||''} ${fmtDate(r.incorporation_date)}</div>
       ` : `
       <div class="form-group"><label>First Name</label>${r.first_name||'—'}</div>
       <div class="form-group"><label>Last Name</label>${r.last_name||'—'}</div>
       <div class="form-group"><label>ID Number</label><code>${r.id_number||'—'}</code></div>
       <div class="form-group"><label>ID Type</label>${r.id_type||'—'}</div>
+      <div class="form-group"><label>Date of Birth</label>${fmtDate(r.date_of_birth)}</div>
       <div class="form-group"><label>Nationality</label>${r.nationality||'—'}</div>
       `}
     </div>
@@ -1033,7 +1034,7 @@ function newBeneficiary() {
         <select id="f-cotype"><option value="">—</option><option value="Ltd">Ltd</option><option value="PLC">PLC</option><option value="LLC">LLC</option><option value="PTY">PTY</option><option value="Inc">Inc</option><option value="GmbH">GmbH</option><option value="SA">SA</option><option value="NV">NV</option><option value="BV">BV</option><option value="AG">AG</option></select>
       </div>
       <div class="form-group"><label>Incorporation Country</label><input id="f-inccountry" placeholder="GB" maxlength="2"/></div>
-      <div class="form-group"><label>Incorporation Date</label><input id="f-incdate" type="date"/></div>
+      <div class="form-group"><label>Incorporation Date</label><input id="f-incdate" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
       <div class="form-group full"><label>Registered Address</label><input id="f-regaddr" placeholder="345 Park Avenue, London"/></div>
       <div class="form-group"><label>City</label><input id="f-regcity" placeholder="London"/></div>
       <div class="form-group"><label>Postcode</label><input id="f-regpost" placeholder="EC2A 2LB"/></div>
@@ -1053,7 +1054,7 @@ function newBeneficiary() {
       <div class="form-group"><label>ID Type</label>
         <select id="f-idtype"><option value="NATIONAL_ID">National ID</option><option value="PASSPORT">Passport</option><option value="DRIVERS_LICENSE">Driver's License</option></select>
       </div>
-      <div class="form-group"><label>Date of Birth</label><input id="f-dob" type="date"/></div>
+      <div class="form-group"><label>Date of Birth</label><input id="f-dob" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
       <div class="form-group"><label>Nationality</label><input id="f-nat" placeholder="ZA" maxlength="2"/></div>
     </div>
 
@@ -1094,7 +1095,7 @@ function newBeneficiary() {
       lei_code:(v('f-lei')||'').toUpperCase()||null,
       company_type:v('f-cotype'),
       incorporation_country:(v('f-inccountry')||'').toUpperCase()||null,
-      incorporation_date:v('f-incdate')||null,
+      incorporation_date:optionalDateValue('f-incdate', 'Incorporation Date'),
       registered_address:v('f-regaddr'), registered_city:v('f-regcity'),
       registered_postcode:v('f-regpost'), registered_country:(v('f-regcountry')||'').toUpperCase()||null,
       contact_person:v('f-cpname'), contact_person_role:v('f-cprole'),
@@ -1103,7 +1104,7 @@ function newBeneficiary() {
       // individual
       first_name:v('f-fname'), last_name:v('f-surname'),
       id_number:v('f-idnum'), id_type:v('f-idtype'),
-      date_of_birth:v('f-dob')||null, nationality:(v('f-nat')||'').toUpperCase()||null,
+      date_of_birth:optionalDateValue('f-dob', 'Date of Birth'), nationality:(v('f-nat')||'').toUpperCase()||null,
     })});
     toast('Beneficiary created', 'success');
     await renderBeneficiaries();
@@ -1623,7 +1624,7 @@ function newInstrument() {
     <div class="form-group"><label>Face Value</label><input id="f-fval" type="number" step="0.01" placeholder="1000000.00"/></div>
     <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
     <div class="form-group"><label>ISIN</label><input id="f-isin" placeholder="ZAG000109012"/></div>
-    <div class="form-group"><label>Maturity Date</label><input id="f-mat" type="date"/></div>
+    <div class="form-group"><label>Maturity Date</label><input id="f-mat" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
     <div class="form-group"><label>Status</label>
       <select id="f-stat"><option value="ACTIVE">Active</option><option value="MATURED">Matured</option><option value="CANCELLED">Cancelled</option></select>
     </div>
@@ -1633,7 +1634,7 @@ function newInstrument() {
     await api('/instruments', {method:'POST', body:JSON.stringify({
       name:iname, instrument_type:v('f-itype'), beneficiary_id:benid,
       face_value:parseFloat(v('f-fval'))||null, currency:v('f-cur'),
-      isin:v('f-isin')||null, maturity_date:v('f-mat')||null, status:v('f-stat')
+      isin:v('f-isin')||null, maturity_date:optionalDateValue('f-mat', 'Maturity Date'), status:v('f-stat')
     })});
     toast('Instrument created', 'success');
   });
@@ -1650,7 +1651,7 @@ async function editInstrument(id) {
     <div class="form-group"><label>Face Value</label><input id="f-fval" type="number" step="0.01" value="${r.face_value||''}"/></div>
     <div class="form-group"><label>Currency</label><input id="f-cur" value="${esc(r.currency)}" maxlength="3"/></div>
     <div class="form-group"><label>ISIN</label><input id="f-isin" value="${esc(r.isin)}"/></div>
-    <div class="form-group"><label>Maturity Date</label><input id="f-mat" type="date" value="${r.maturity_date?r.maturity_date.slice(0,10):''}"/></div>
+    <div class="form-group"><label>Maturity Date</label><input id="f-mat" placeholder="dd/mm/yyyy" inputmode="numeric" value="${esc(formatDateInput(r.maturity_date))}"/></div>
     <div class="form-group"><label>Status</label>
       <select id="f-stat">${['ACTIVE','MATURED','CANCELLED'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
     </div>
@@ -1658,7 +1659,7 @@ async function editInstrument(id) {
     await api(`/instruments/${id}`, {method:'PUT', body:JSON.stringify({
       name:v('f-iname'), instrument_type:v('f-itype'), beneficiary_id:v('f-benid'),
       face_value:parseFloat(v('f-fval'))||null, currency:v('f-cur'),
-      isin:v('f-isin')||null, maturity_date:v('f-mat')||null, status:v('f-stat')
+      isin:v('f-isin')||null, maturity_date:optionalDateValue('f-mat', 'Maturity Date'), status:v('f-stat')
     })});
     toast('Instrument updated', 'success');
   });
@@ -2171,7 +2172,7 @@ function newDeal() {
     <div class="form-group"><label>Contact ID</label><input id="f-cid" placeholder="contact uuid"/></div>
     <div class="form-group"><label>Deal Value</label><input id="f-dval" type="number" step="0.01" placeholder="2000000"/></div>
     <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
-    <div class="form-group"><label>Expected Close Date</label><input id="f-close" type="date"/></div>
+    <div class="form-group"><label>Expected Close Date</label><input id="f-close" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
     <div class="form-group full"><label>Notes</label><textarea id="f-notes" placeholder="Deal notes..."></textarea></div>
   </div>`, async () => {
     const name = v('f-dname'); if(!name) throw new Error('Deal name required');
@@ -2181,7 +2182,7 @@ function newDeal() {
     await api('/pipelines/deals', {method:'POST', body:JSON.stringify({
       title:name, beneficiary_id:v('f-benid')||null, contact_id:v('f-cid')||null,
       value:parseFloat(v('f-dval'))||null, currency:v('f-cur'),
-      stage_id:stageId, expected_close:v('f-close')||null, notes:v('f-notes')
+      stage_id:stageId, expected_close:optionalDateValue('f-close', 'Expected Close Date'), notes:v('f-notes')
     })});
     toast('Deal created', 'success');
   });
@@ -2253,14 +2254,14 @@ function newRevenue() {
     </div>
     <div class="form-group"><label>Amount *</label><input id="f-amt" type="number" step="0.01" placeholder="500.00"/></div>
     <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
-    <div class="form-group"><label>Recognition Date</label><input id="f-rdate" type="date"/></div>
+    <div class="form-group"><label>Recognition Date</label><input id="f-rdate" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
     <div class="form-group full"><label>Notes</label><textarea id="f-notes" placeholder="Notes..."></textarea></div>
   </div>`, async () => {
     const benid = v('f-benid'); if(!benid) throw new Error('Beneficiary ID required');
     await api('/revenue', {method:'POST', body:JSON.stringify({
       beneficiary_id:benid, revenue_type:v('f-rtype'),
       amount:parseFloat(v('f-amt'))||0, currency:v('f-cur')||'ZAR',
-      recognition_date:v('f-rdate')||null, notes:v('f-notes')||null
+      recognition_date:optionalDateValue('f-rdate', 'Recognition Date'), notes:v('f-notes')||null
     })});
     toast('Revenue record created', 'success');
   });
@@ -2351,8 +2352,8 @@ function newEssl() {
     </div>
     <div class="form-group"><label>Amount</label><input id="f-amt" type="number" step="0.01" placeholder="1000000"/></div>
     <div class="form-group"><label>Currency</label><input id="f-cur" placeholder="ZAR" maxlength="3"/></div>
-    <div class="form-group"><label>Trade Date</label><input id="f-tdate" type="date"/></div>
-    <div class="form-group"><label>Settlement Date</label><input id="f-sdate" type="date"/></div>
+    <div class="form-group"><label>Trade Date</label><input id="f-tdate" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
+    <div class="form-group"><label>Settlement Date</label><input id="f-sdate" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
     <div class="form-group"><label>Counterparty BIC</label><input id="f-cbic" placeholder="SBZAZAJJ"/></div>
     <div class="form-group"><label>CSD Reference</label><input id="f-cref" placeholder="STRATE-REF"/></div>
   </div>`, async () => {
@@ -2361,7 +2362,7 @@ function newEssl() {
       beneficiary_id:benid, instrument_id:v('f-insid')||null,
       lifecycle_stage:v('f-stage'), settlement_type:v('f-stype'),
       amount:parseFloat(v('f-amt'))||null, currency:v('f-cur')||'ZAR',
-      trade_date:v('f-tdate')||null, settlement_date:v('f-sdate')||null,
+      trade_date:optionalDateValue('f-tdate', 'Trade Date'), settlement_date:optionalDateValue('f-sdate', 'Settlement Date'),
       counterparty_bic:v('f-cbic')||null, csd_reference:v('f-cref')||null
     })});
     toast('ESSL record created', 'success');
@@ -3084,7 +3085,7 @@ async function viewEmployeeProfile(empId, name) {
           <tr><td style="color:var(--muted);font-size:12px;padding:5px 0;width:45%">ID</td><td><code style="font-size:11px">${emp.employee_id||''}</code></td></tr>
           <tr><td style="color:var(--muted);font-size:12px;padding:5px 0">Position</td><td>${emp.position||''}</td></tr>
           <tr><td style="color:var(--muted);font-size:12px;padding:5px 0">Department</td><td>${emp.department?badge(emp.department,'blue'):''}</td></tr>
-          <tr><td style="color:var(--muted);font-size:12px;padding:5px 0">Start Date</td><td>${emp.start_date||''}</td></tr>
+          <tr><td style="color:var(--muted);font-size:12px;padding:5px 0">Start Date</td><td>${fmtDate(emp.start_date)}</td></tr>
           <tr><td style="color:var(--muted);font-size:12px;padding:5px 0">Status</td><td>${emp.status==='ACTIVE'?badge('Active','green'):badge(emp.status||'','gray')}</td></tr>
           ${emp.welcome_sent_at ? `<tr><td style="color:var(--muted);font-size:12px;padding:5px 0">Welcome Sent</td><td style="font-size:11px;color:var(--accent3)">✓ ${fmtDate(emp.welcome_sent_at)}</td></tr>` : ''}
         </table>
@@ -4679,7 +4680,7 @@ async function renderOverdrafts() {
   const totalUtil  = rows.reduce((a,r)=>a+Number(r.utilized_amount||0),0);
   const utilPct    = totalLimit > 0 ? (totalUtil/totalLimit*100).toFixed(1) : '0.0';
   const now = Date.now();
-  const expiring30 = rows.filter(r => { if(!r.expiry_date) return false; const d=(new Date(r.expiry_date)-now)/86400000; return d>=0&&d<=30; }).length;
+  const expiring30 = rows.filter(r => { const exp=parseDateValue(r.expiry_date); if(!exp) return false; const d=(exp.getTime()-now)/86400000; return d>=0&&d<=30; }).length;
   document.getElementById('content').innerHTML = `
   <div class="stats-bar">
     <div class="stat-chip"><div class="sc-val">${rows.length}</div><div class="sc-lbl">Overdrafts</div></div>
@@ -4709,8 +4710,9 @@ async function renderOverdrafts() {
           const pct   = limit > 0 ? (util/limit*100) : 0;
           const barColor = pct > 80 ? '#f85149' : pct > 50 ? '#d29922' : '#3fb950';
           let daysLeft = '—', daysStyle = '';
-          if (r.expiry_date) {
-            const diff = Math.ceil((new Date(r.expiry_date) - now) / 86400000);
+          const expiryDate = parseDateValue(r.expiry_date);
+          if (expiryDate) {
+            const diff = Math.ceil((expiryDate.getTime() - now) / 86400000);
             daysLeft = diff < 0 ? 'OVERDUE' : diff + 'd';
             daysStyle = diff < 0 ? 'color:#f85149;font-weight:700' : diff <= 30 ? 'color:#d29922;font-weight:700' : 'color:#8b949e';
           }
