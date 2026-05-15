@@ -22,6 +22,14 @@ CORS(app)
 # ─────────── Authentication ─────────────────────────────────────────────
 register_auth(app, service_name="Overdraft Dashboard · overdraft.korenet.cloud")
 
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+try:
+    from korenet_observability import KoreObservability
+    _obs = KoreObservability(service_name="overdraft-dashboard", service_version="77.7.41")
+    _obs.init_app(app)
+except Exception:
+    pass
+
 TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>

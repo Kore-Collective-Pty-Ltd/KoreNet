@@ -19,13 +19,13 @@ ENV SENTINEL_CONFIG_PATH=/app/config/sentinel
 ENV SENTINEL_ARTIFACTS_PATH=/app/artifacts
 
 # Create non-root user and directories
-RUN groupadd -r korenet && useradd -r -g korenet -u 1000 korenet \
+RUN groupadd -r korenet && useradd -r -g korenet -u 10001 korenet \
     && mkdir -p /app/config/sentinel /app/artifacts/pdfs /app/artifacts/hashes /app/artifacts/exports \
     && chown -R korenet:korenet /app
 
 COPY --from=build --chown=korenet:korenet /app/publish .
 
-USER 1000
+USER 10001
 
 EXPOSE 8080
 

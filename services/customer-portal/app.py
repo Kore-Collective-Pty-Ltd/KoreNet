@@ -50,11 +50,22 @@ logging.basicConfig(
 
 import sys as _sys
 import os as _os
-_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
-if _shared not in _sys.path:
-    _sys.path.insert(0, _shared)
+_here = _os.path.abspath(_os.path.dirname(__file__) or _os.getcwd())
+_shared = _os.path.abspath(_os.path.join(_here, "..", "shared"))
+for _p in (_here, _shared):
+    if _p not in _sys.path:
+        _sys.path.insert(0, _p)
 from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
+
+# ──────────── Sovereign Observability ────────────────────────────────────────
+try:
+    from korenet_observability import KoreObservability
+    _obs = KoreObservability(service_name="customer-portal", service_version="77.7.41")
+    _obs.init_app(app)
+except Exception:
+    pass
+
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 CORS(
     app,
