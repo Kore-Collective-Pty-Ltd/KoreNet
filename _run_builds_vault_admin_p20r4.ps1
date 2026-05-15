@@ -1,15 +1,14 @@
 <#
 .SYNOPSIS
     KoreNet ACR Parallel Build - Vault/Admin/Payment/Blockchain scope
-    Tag: 77.7.41 | Concurrency: 20 | Max retries: 4
+    Tag: 77.7.41 | Chunk size: 20 | Max retries: 4
+    Strategy: fire-and-forget az acr build --no-wait in chunks of 20.
+    Each chunk waits for all jobs before starting next chunk.
 #>
-
-Set-StrictMode -Version Latest
-$ErrorActionPreference = "Stop"
 
 $tag      = "77.7.41"
 $reg      = "korenetsacr"
-$maxJobs  = 20
+$chunkSz  = 20
 $maxRetry = 4
 $root     = $PSScriptRoot
 
@@ -90,153 +89,85 @@ Write-Host " KoreNet ACR Build  v$tag" -ForegroundColor Cyan
 Write-Host "=============================" -ForegroundColor Cyan
 Write-Host " Registry  : $reg.azurecr.io"
 Write-Host " Buildable : $($buildable.Count) / $($modules.Count)"
-Write-Host " Max jobs  : $maxJobs"
+Write-Host " Chunk     : $chunkSz"
 Write-Host " Max retry : $maxRetry"
 Write-Host ""
 
-# ── State tracking ────────────────────────────────────────────────────────────
-$results   = [System.Collections.Concurrent.ConcurrentBag[hashtable]]::new()
-$semaphore = [System.Threading.SemaphoreSlim]::new($maxJobs, $maxJobs)
-
-# ── Build function (single image, with retries) ───────────────────────────────
-function Invoke-AcrBuild {
-    param(
-        [string]$Image,
-        [string]$DockerfilePath,
-        [string]$Tag,
-        [string]$Registry,
-        [int]$MaxRetry
-    )
-
-    $dockerfileDir  = Split-Path $DockerfilePath -Parent
-    $dockerfileName = Split-Path $DockerfilePath -Leaf
-    $attempt        = 0
-    $success        = $false
-    $lastError      = ""
-
+# ── Job script block (runs inside Start-Job) ──────────────────────────────────
+$buildBlock = {
+    param($Image, $DockerfilePath, $Tag, $Registry, $MaxRetry, $Root)
+    $attempt   = 0
+    $success   = $false
+    $lastError = ""
     while ($attempt -lt $MaxRetry -and -not $success) {
         $attempt++
         try {
-            $output = az acr build `
+            $out = & az acr build `
                 --registry $Registry `
                 --image "${Image}:${Tag}" `
                 --image "${Image}:latest" `
                 --file $DockerfilePath `
                 --no-wait `
-                $PSScriptRoot `
-                2>&1
-
-            if ($LASTEXITCODE -eq 0) {
-                $success = $true
-            } else {
-                $lastError = $output | Out-String
-                if ($attempt -lt $MaxRetry) {
-                    Start-Sleep -Seconds (5 * $attempt)
-                }
+                $Root 2>&1 | Out-String
+            if ($LASTEXITCODE -eq 0) { $success = $true }
+            else {
+                $lastError = $out
+                if ($attempt -lt $MaxRetry) { Start-Sleep -Seconds ([Math]::Pow(2, $attempt)) }
             }
         } catch {
             $lastError = $_.Exception.Message
-            if ($attempt -lt $MaxRetry) {
-                Start-Sleep -Seconds (5 * $attempt)
-            }
+            if ($attempt -lt $MaxRetry) { Start-Sleep -Seconds ([Math]::Pow(2, $attempt)) }
         }
     }
-
-    return @{
-        Image    = $Image
-        Success  = $success
-        Attempts = $attempt
-        Error    = if ($success) { "" } else { $lastError }
-    }
+    [PSCustomObject]@{ Image = $Image; Success = $success; Attempts = $attempt; Error = $lastError }
 }
 
-# ── Parallel build dispatch ───────────────────────────────────────────────────
-$jobs = @()
-
-foreach ($m in $buildable) {
-    $semaphore.Wait()
-
-    $img = $m.img
-    $df  = Join-Path $root $m.f
-
-    $job = Start-Job -ScriptBlock {
-        param($Image, $DockerfilePath, $Tag, $Registry, $MaxRetry, $Root)
-
-        $attempt    = 0
-        $success    = $false
-        $lastError  = ""
-
-        while ($attempt -lt $MaxRetry -and -not $success) {
-            $attempt++
-            try {
-                $out = & az acr build `
-                    --registry $Registry `
-                    --image "${Image}:${Tag}" `
-                    --image "${Image}:latest" `
-                    --file $DockerfilePath `
-                    --no-wait `
-                    $Root `
-                    2>&1 | Out-String
-
-                if ($LASTEXITCODE -eq 0) {
-                    $success = $true
-                } else {
-                    $lastError = $out
-                    if ($attempt -lt $MaxRetry) { Start-Sleep -Seconds (5 * $attempt) }
-                }
-            } catch {
-                $lastError = $_.Exception.Message
-                if ($attempt -lt $MaxRetry) { Start-Sleep -Seconds (5 * $attempt) }
-            }
-        }
-
-        [PSCustomObject]@{
-            Image    = $Image
-            Success  = $success
-            Attempts = $attempt
-            Error    = if ($success) { "" } else { $lastError }
-        }
-    } -ArgumentList $img, $df, $tag, $reg, $maxRetry, $root
-
-    $jobs += [PSCustomObject]@{ Job = $job; Image = $img; Semaphore = $semaphore }
-    Write-Host "QUEUED  $img" -ForegroundColor DarkCyan
-}
-
-# ── Wait and release semaphore ────────────────────────────────────────────────
-Write-Host "`nWaiting for all builds to complete..." -ForegroundColor Yellow
-
+# ── Chunked parallel dispatch ─────────────────────────────────────────────────
 $succeeded = @()
 $failed    = @()
+$total     = $buildable.Count
+$chunkNum  = 0
 
-foreach ($entry in $jobs) {
-    $result = Receive-Job -Job $entry.Job -Wait -AutoRemoveJob
-    $entry.Semaphore.Release() | Out-Null
+for ($i = 0; $i -lt $total; $i += $chunkSz) {
+    $chunkNum++
+    $chunk = $buildable[$i..[Math]::Min($i + $chunkSz - 1, $total - 1)]
+    Write-Host "-- Chunk $chunkNum ($($chunk.Count) images) --" -ForegroundColor Yellow
 
-    if ($result.Success) {
-        $succeeded += $result.Image
-        Write-Host "  OK  ($($result.Attempts)x) $($result.Image)" -ForegroundColor Green
-    } else {
-        $failed += $result.Image
-        Write-Warning "  FAIL($($result.Attempts)x) $($result.Image): $($result.Error | Select-String '.' | Select-Object -First 1)"
+    $chunkJobs = @()
+    foreach ($m in $chunk) {
+        $df  = Join-Path $root $m.f
+        Write-Host "  QUEUED  $($m.img)" -ForegroundColor DarkCyan
+        $j = Start-Job -ScriptBlock $buildBlock -ArgumentList $m.img, $df, $tag, $reg, $maxRetry, $root
+        $chunkJobs += [PSCustomObject]@{ Job = $j; Image = $m.img }
     }
+
+    foreach ($entry in $chunkJobs) {
+        $result = Receive-Job -Job $entry.Job -Wait -AutoRemoveJob
+        if ($result -and $result.Success) {
+            $succeeded += $result.Image
+            Write-Host "  OK  ($($result.Attempts)x) $($result.Image)" -ForegroundColor Green
+        } else {
+            $failed += $entry.Image
+            $errMsg = if ($result) { ($result.Error -split "`n")[0] } else { "No result returned" }
+            Write-Warning "  FAIL $($entry.Image): $errMsg"
+        }
+    }
+    Write-Host ""
 }
 
 # ── Summary ───────────────────────────────────────────────────────────────────
-Write-Host ""
 Write-Host "=============================" -ForegroundColor Cyan
 Write-Host " BUILD SUMMARY  v$tag" -ForegroundColor Cyan
 Write-Host "=============================" -ForegroundColor Cyan
-Write-Host " Total    : $($buildable.Count)"
+Write-Host " Total    : $total"
 Write-Host " Passed   : $($succeeded.Count)" -ForegroundColor Green
 Write-Host " Failed   : $($failed.Count)" -ForegroundColor $(if ($failed.Count -gt 0) { "Red" } else { "Green" })
 
 if ($failed.Count -gt 0) {
-    Write-Host ""
-    Write-Host "Failed builds:" -ForegroundColor Red
+    Write-Host "`nFailed builds:" -ForegroundColor Red
     $failed | ForEach-Object { Write-Host "  - $_" -ForegroundColor Red }
     exit 1
 }
 
-Write-Host ""
-Write-Host "All builds submitted successfully." -ForegroundColor Green
+Write-Host "`nAll $total builds submitted to ACR." -ForegroundColor Green
 exit 0
