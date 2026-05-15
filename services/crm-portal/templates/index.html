@@ -1936,11 +1936,11 @@ async function newPayment() {
     </div>
     <div class="form-group">
       <label>Value Date</label>
-      <input id="f-pdate" type="date"/>
+      <input id="f-pdate" placeholder="dd/mm/yyyy" inputmode="numeric"/>
     </div>
     <div class="form-group">
       <label>Settlement Date</label>
-      <input id="f-sdate" type="date"/>
+      <input id="f-sdate" placeholder="dd/mm/yyyy" inputmode="numeric"/>
     </div>
     <div class="form-group">
       <label>Payment Reference</label>
@@ -2017,8 +2017,8 @@ async function newPayment() {
     }
 
     /* ── Step 4: create payment ── */
-    const valueDate = optionalIsoDate('f-pdate', 'Value Date');
-    const settlementDate = optionalIsoDate('f-sdate', 'Settlement Date');
+    const valueDate = optionalDateValue('f-pdate', 'Value Date');
+    const settlementDate = optionalDateValue('f-sdate', 'Settlement Date');
     const payload = {
       beneficiary_id: benId,
       amount: amt,
@@ -3315,7 +3315,7 @@ function confirmRunPayroll() {
     <p>This will create payment records for all <strong>active employees with bank details</strong> and record the payroll run. Routing is automatic: <strong>ZAR uses EFT</strong>; every non-ZAR salary uses <strong>SWIFT MX pacs.008</strong> with the full sovereign stack.</p>
     <div class="form-grid">
       <div class="form-group"><label>Period Label</label><input id="pr-period" value="${new Date().toISOString().slice(0,7)}"/></div>
-      <div class="form-group"><label>Value Date</label><input id="pr-vdate" type="date" value="${new Date().toISOString().slice(0,10)}"/></div>
+      <div class="form-group"><label>Value Date</label><input id="pr-vdate" placeholder="dd/mm/yyyy" inputmode="numeric" value="${formatDateInput(new Date())}"/></div>
       <div class="form-group"><label>Routing Policy</label>
         <select id="pr-ptype"><option value="AUTO">AUTO — ZAR EFT / non-ZAR SWIFT MX</option></select>
       </div>
@@ -3323,7 +3323,7 @@ function confirmRunPayroll() {
     </div>`, async () => {
     const r = await api('/payroll/run', {method:'POST', body:JSON.stringify({
       period_label: v('pr-period'),
-      value_date: requiredIsoDate('pr-vdate', 'Value Date'),
+      value_date: requiredDateValue('pr-vdate', 'Value Date'),
       payment_type: v('pr-ptype'),
       run_by: v('pr-runby'),
       dry_run: false,
@@ -3422,7 +3422,7 @@ function openNewPayrollEmployee() {
     await api('/payroll', {method:'POST', body:JSON.stringify({
       full_name: name, position: pos, department: v('pr-dept'),
       salary_usd: parseFloat(sal), currency: v('pr-ccy') || 'USD', email: v('pr-email') || undefined,
-      start_date: optionalIsoDate('pr-start', 'Start Date') || undefined,
+      start_date: optionalDateValue('pr-start', 'Start Date') || undefined,
     })});
     toast('Employee added to payroll', 'success');
     renderPage('payroll');
@@ -3606,32 +3606,39 @@ async function loadM365Pane(tab) {
 // ═══════════════════════ HELPERS ═══════════════════════
 function v(id) { const el=document.getElementById(id); return el?el.value.trim():''; }
 function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
-function parseIsoDate(d) {
+function parseDateValue(d) {
   if(!d) return null;
   const raw = String(d).trim();
+  const displayMatch = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
   const isoMatch = raw.match(/^(\d{4}-\d{2}-\d{2})(?:$|[T ]\d{2}:\d{2})/);
-  if(!isoMatch) return null;
-  const iso = isoMatch[1];
+  const iso = displayMatch ? `${displayMatch[3]}-${displayMatch[2]}-${displayMatch[1]}` : (isoMatch||[])[1];
+  if(!iso) return null;
   const dt = new Date(iso + 'T00:00:00Z');
   if(Number.isNaN(dt.getTime()) || dt.toISOString().slice(0, 10) !== iso) return null;
   return dt;
 }
-function optionalIsoDate(id, label) {
+function formatDateInput(d) {
+  const dt = parseDateValue(d);
+  if(!dt) return '';
+  return dt.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
+}
+function optionalDateValue(id, label) {
   const value = v(id);
   if(!value) return null;
-  if(!parseIsoDate(value)) throw new Error(`${label} must use YYYY-MM-DD format.`);
-  return value;
+  const dt = parseDateValue(value);
+  if(!dt) throw new Error(`${label} must use dd/mm/yyyy format.`);
+  return formatDateInput(dt);
 }
-function requiredIsoDate(id, label) {
-  const value = optionalIsoDate(id, label);
+function requiredDateValue(id, label) {
+  const value = optionalDateValue(id, label);
   if(!value) throw new Error(`${label} is required.`);
   return value;
 }
 function fmtDate(d) {
   if(!d) return '—';
-  const dt = parseIsoDate(d);
+  const dt = parseDateValue(d);
   if(!dt) return 'Invalid date';
-  return dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
+  return formatDateInput(dt);
 }
 function fmtNum(n) {
   if(n==null||n===''||n===undefined) return '—';
