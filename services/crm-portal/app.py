@@ -4582,7 +4582,7 @@ def delete_payroll_run(run_ref: str):
                 """UPDATE crm_payroll_runs
                    SET status='DELETED',
                        notes=CONCAT(COALESCE(notes, ''), CASE WHEN notes IS NULL OR notes = '' THEN '' ELSE E'\n' END, 'Deleted from CRM Payroll Run History')
-                   WHERE (run_ref=$1 OR id::text=$1)
+                   WHERE run_ref=$1
                      AND status <> 'DELETED'
                    RETURNING run_ref""",
                 run_ref,
