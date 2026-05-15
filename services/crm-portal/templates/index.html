@@ -2863,12 +2863,61 @@ async function renderPayroll() {
           <td><span class="badge badge-green">${escAttr(r.status||'')}</span></td>
           <td class="text-muted text-sm">${escAttr(r.run_by||'')}</td>
           <td class="text-muted text-sm">${fmtDate(r.created_at)}</td>
-          <td><button class="btn-icon btn-danger" title="Delete run" onclick="deletePayrollRun(${escAttr(JSON.stringify(String(r.run_ref||'')))})"><i class="fa-solid fa-trash"></i></button></td>
+          <td><div class="btn-group" style="justify-content:flex-end">
+            <button class="btn-icon btn-info" title="Drill down" onclick="openPayrollRunDetail(${escAttr(JSON.stringify(String(r.run_ref||'')))})"><i class="fa-solid fa-folder-open"></i></button>
+            <button class="btn-icon btn-danger" title="Delete run" onclick="deletePayrollRun(${escAttr(JSON.stringify(String(r.run_ref||'')))})"><i class="fa-solid fa-trash"></i></button>
+          </div></td>
         </tr>`).join('')}
         </tbody>
       </table></div>
     </div>` : '<div class="card"><div class="empty"><i class="fa-solid fa-history"></i><p>No payroll runs recorded yet</p></div></div>'}
   </div>`;
+}
+
+async function openPayrollRunDetail(runRef) {
+  if (!runRef) return;
+  const detail = await api(`/payroll/runs/${encodeURIComponent(runRef)}`, {}, 60000);
+  const run = detail.run || {};
+  const payments = detail.payments || [];
+  const docs = detail.supporting_documents || [];
+  const audit = detail.audit_trail || [];
+  const jsonBlock = raw => `<pre style="white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:11px">${escAttr(raw || 'No document captured')}</pre>`;
+  const docRows = docs.length ? docs.map((d, idx) => `<details style="margin-bottom:10px" ${idx===0?'open':''}>
+    <summary style="cursor:pointer"><strong>${escAttr(d.dispatch_ref || d.payment_ref || 'Document')}</strong> — ${escAttr(d.message_type || d.payment_type || '')} <span class="badge badge-gray">${escAttr(d.api_status || '')}</span></summary>
+    <div class="text-muted text-sm" style="margin:8px 0">Employee: ${escAttr(d.employee_name || d.employee_id || '')} · Created: ${fmtDate(d.created_at)}</div>
+    ${jsonBlock(d.raw_document)}
+  </details>`).join('') : '<p class="text-muted">No supporting documents captured for this run.</p>';
+  const paymentRows = payments.length ? payments.map(p => `<tr>
+    <td><code style="font-size:11px">${escAttr(p.payment_ref || '')}</code></td>
+    <td>${escAttr(p.employee_id || '')}<br><span class="text-muted text-sm">${escAttr(p.full_name || '')}</span></td>
+    <td>${escAttr(p.payment_type || '')}<br><span class="text-muted text-sm">${escAttr(p.message_type || '')}</span></td>
+    <td style="text-align:right;font-family:monospace">${escAttr(p.currency || '')} ${Number(p.amount || 0).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+    <td>${fmtDate(p.value_date)}</td>
+    <td><span class="badge badge-green">${escAttr(p.status || '')}</span><br><span class="text-muted text-sm">${escAttr(p.dispatch_status || '')}</span></td>
+    <td><code style="font-size:11px">${escAttr(p.dispatch_ref || p.uetr || '')}</code></td>
+  </tr>`).join('') : '<tr><td colspan="7" class="text-muted">No payments linked to this run.</td></tr>';
+  const auditRows = audit.length ? audit.map(a => `<tr>
+    <td>${fmtDate(a.created_at)}</td>
+    <td>${escAttr(a.event || '')}</td>
+    <td>${escAttr(a.employee_id || '')}</td>
+    <td><code style="font-size:11px">${escAttr(a.payment_ref || '')}</code></td>
+    <td>${escAttr(a.status || '')}</td>
+    <td>${escAttr(a.narrative || '')}</td>
+  </tr>`).join('') : '<tr><td colspan="6" class="text-muted">No audit trail entries captured.</td></tr>';
+  openModal(`Payroll Run ${runRef}`, `
+    <div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:14px">
+      <div class="kpi"><div class="label">Period</div><div class="value" style="font-size:20px">${escAttr(run.period_label || '')}</div></div>
+      <div class="kpi"><div class="label">Value Date</div><div class="value" style="font-size:20px">${fmtDate(run.value_date)}</div></div>
+      <div class="kpi"><div class="label">Paid</div><div class="value" style="font-size:20px">${payments.length || run.total_employees || 0}</div></div>
+      <div class="kpi"><div class="label">Total USD</div><div class="value" style="font-size:20px">$${Number(run.total_paid_usd || 0).toLocaleString('en-US',{minimumFractionDigits:2})}</div></div>
+    </div>
+    <h3 style="margin:10px 0"><i class="fa-solid fa-money-check-dollar text-accent"></i>&nbsp; Payments</h3>
+    <div style="overflow-x:auto"><table><thead><tr><th>Payment Ref</th><th>Employee</th><th>Rail</th><th style="text-align:right">Amount</th><th>Value Date</th><th>Status</th><th>Dispatch / UETR</th></tr></thead><tbody>${paymentRows}</tbody></table></div>
+    <h3 style="margin:18px 0 10px"><i class="fa-solid fa-file-shield text-accent"></i>&nbsp; Supporting Documents</h3>
+    ${docRows}
+    <h3 style="margin:18px 0 10px"><i class="fa-solid fa-timeline text-accent"></i>&nbsp; Audit Trail</h3>
+    <div style="overflow-x:auto"><table><thead><tr><th>At</th><th>Event</th><th>Employee</th><th>Payment Ref</th><th>Status</th><th>Narrative</th></tr></thead><tbody>${auditRows}</tbody></table></div>
+  `, null, {wide:true, hideConfirm:true});
 }
 
 async function deletePayrollRun(runRef) {
