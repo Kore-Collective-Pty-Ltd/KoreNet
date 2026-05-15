@@ -2851,22 +2851,31 @@ async function renderPayroll() {
     <div class="card">
       <div class="card-header"><h3><i class="fa-solid fa-history text-accent"></i>&nbsp; Payroll Run History</h3></div>
       <div style="overflow-x:auto"><table>
-        <thead><tr><th>Run Ref</th><th>Period</th><th>Value Date</th><th>Paid</th><th>Skipped</th><th style="text-align:right">Total USD</th><th>Status</th><th>Run By</th><th>At</th></tr></thead>
+        <thead><tr><th>Run Ref</th><th>Period</th><th>Value Date</th><th>Paid</th><th>Skipped</th><th style="text-align:right">Total USD</th><th>Status</th><th>Run By</th><th>At</th><th></th></tr></thead>
         <tbody>${runs.map(r => `<tr>
           <td><code style="font-size:11px">${r.run_ref||''}</code></td>
           <td>${r.period_label||''}</td>
-          <td>${r.value_date||''}</td>
+          <td>${fmtDate(r.value_date)}</td>
           <td><span class="badge badge-green">${r.total_employees||0}</span></td>
           <td>${r.skipped > 0 ? '<span class="badge badge-yellow">'+r.skipped+'</span>' : '<span class="badge badge-gray">0</span>'}</td>
           <td style="text-align:right;font-family:monospace">$${Number(r.total_paid_usd||0).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
           <td><span class="badge badge-green">${r.status||''}</span></td>
           <td class="text-muted text-sm">${r.run_by||''}</td>
           <td class="text-muted text-sm">${fmtDate(r.created_at)}</td>
+          <td><button class="btn-icon btn-danger" title="Delete run" onclick="deletePayrollRun('${r.run_ref||''}')"><i class="fa-solid fa-trash"></i></button></td>
         </tr>`).join('')}
         </tbody>
       </table></div>
     </div>` : '<div class="card"><div class="empty"><i class="fa-solid fa-history"></i><p>No payroll runs recorded yet</p></div></div>'}
   </div>`;
+}
+
+async function deletePayrollRun(runRef) {
+  if (!runRef) return;
+  if (!confirm(`Delete payroll run ${runRef}?`)) return;
+  await api(`/payroll/runs/${encodeURIComponent(runRef)}`, {method:'DELETE'});
+  toast('Payroll run deleted', 'success');
+  renderPage('payroll');
 }
 
 function switchPayrollTab(e, tab) {
