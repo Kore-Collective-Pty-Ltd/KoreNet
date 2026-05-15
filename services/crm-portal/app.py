@@ -544,7 +544,10 @@ DO $$ BEGIN
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS uetr TEXT;
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS message_type TEXT;
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS wrap_mt103 BOOLEAN DEFAULT FALSE;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS payroll_run_ref TEXT;
 END $$;
+CREATE INDEX IF NOT EXISTS crm_payments_payroll_run_ref_idx
+    ON crm_payments (payroll_run_ref);
 
 -- CRM pipeline stages
 CREATE TABLE IF NOT EXISTS crm_pipeline_stages (
@@ -4479,8 +4482,9 @@ def run_payroll():
                     await conn.execute(
                         """INSERT INTO crm_payments
                            (payment_ref, beneficiary_id, amount, currency, status,
-                            payment_type, value_date, narrative, uetr, message_type, wrap_mt103)
-                           VALUES ($1,$2,$3,$4,'PENDING',$5,$6,$7,$8,$9,$10)
+                            payment_type, value_date, narrative, uetr, message_type,
+                            wrap_mt103, payroll_run_ref)
+                           VALUES ($1,$2,$3,$4,'PENDING',$5,$6,$7,$8,$9,$10,$11)
                            ON CONFLICT DO NOTHING""",
                         payment_ref,
                         ben_uuid,
@@ -4492,6 +4496,7 @@ def run_payroll():
                         uetr,
                         route["message_type"],
                         False,
+                        run_ref,
                     )
 
                 paid.append(
@@ -4616,6 +4621,90 @@ def list_payroll_runs():
         return _rows_to_list(rows)
 
     return jsonify({"runs": run_async(_q())})
+
+
+@app.route("/api/payroll/runs/<run_ref>", methods=["GET"])
+def get_payroll_run_detail(run_ref: str):
+    async def _q():
+        async with _pool.acquire() as conn:
+            run = await conn.fetchrow(
+                """SELECT *
+                   FROM crm_payroll_runs
+                   WHERE run_ref=$1 AND status <> 'DELETED'""",
+                run_ref,
+            )
+            if not run:
+                return None
+            payment_prefix = f"PAY-PR-{run['period_label']}-"
+            payments = await conn.fetch(
+                """SELECT p.payment_ref, p.amount, p.currency, p.status,
+                          p.payment_type, p.value_date, p.settlement_date,
+                          p.narrative, p.uetr, p.message_type, p.wrap_mt103,
+                          p.created_at, p.updated_at,
+                          e.employee_id, e.full_name, e.position, e.department,
+                          e.email, e.bank_name, e.branch_code, e.swift_bic,
+                          l.mt199_ref AS dispatch_ref, l.sender_bic, l.receiver_bic,
+                          l.api_status AS dispatch_status, l.api_response,
+                          l.raw_mt199 AS supporting_document,
+                          l.narrative AS audit_narrative,
+                          l.sovereign_compensated, l.stubs_emitted,
+                          l.created_at AS audit_created_at
+                   FROM crm_payments p
+                   LEFT JOIN crm_payroll_employees e
+                     ON p.payment_ref = $2 || e.employee_id
+                   LEFT JOIN crm_payroll_mt199_log l
+                     ON l.run_ref = $1
+                    AND l.employee_id = e.employee_id
+                   WHERE p.payroll_run_ref = $1
+                      OR (p.payroll_run_ref IS NULL AND p.payment_ref LIKE $3)
+                   ORDER BY e.employee_id NULLS LAST, p.created_at ASC""",
+                run_ref,
+                payment_prefix,
+                f"{payment_prefix}%",
+            )
+        payment_rows = _rows_to_list(payments)
+        supporting_documents = [
+            {
+                "employee_id": p.get("employee_id"),
+                "employee_name": p.get("full_name"),
+                "payment_ref": p.get("payment_ref"),
+                "dispatch_ref": p.get("dispatch_ref"),
+                "message_type": p.get("message_type"),
+                "payment_type": p.get("payment_type"),
+                "api_status": p.get("dispatch_status"),
+                "api_response": p.get("api_response"),
+                "raw_document": p.get("supporting_document"),
+                "created_at": p.get("audit_created_at"),
+            }
+            for p in payment_rows
+            if p.get("supporting_document")
+        ]
+        audit_trail = [
+            {
+                "event": "PAYROLL_PAYMENT_DISPATCH_AUDIT",
+                "run_ref": run_ref,
+                "employee_id": p.get("employee_id"),
+                "payment_ref": p.get("payment_ref"),
+                "dispatch_ref": p.get("dispatch_ref"),
+                "status": p.get("dispatch_status") or p.get("status"),
+                "narrative": p.get("audit_narrative"),
+                "sovereign_compensated": p.get("sovereign_compensated"),
+                "stubs_emitted": p.get("stubs_emitted"),
+                "created_at": p.get("audit_created_at") or p.get("created_at"),
+            }
+            for p in payment_rows
+        ]
+        return {
+            "run": _serialize_row(run),
+            "payments": payment_rows,
+            "supporting_documents": supporting_documents,
+            "audit_trail": audit_trail,
+        }
+
+    detail = run_async(_q())
+    if detail is None:
+        return jsonify({"error": "not_found", "message": "Payroll run not found"}), 404
+    return jsonify(detail)
 
 
 @app.route("/api/payroll/runs/<run_ref>", methods=["DELETE"])
