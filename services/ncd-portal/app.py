@@ -14,6 +14,7 @@ Generates the complete "Final NCD" document pack as PDF.
 import hashlib
 import json
 import logging
+import mimetypes
 import os
 import os as _os
 import re
@@ -2222,7 +2223,9 @@ def generate_ncd_pack(params):
             c.save()
         except Exception as e2:
             print(f"Warning: placeholder PDF creation failed: {e2}")
-    generated_files.append(f"{instrument_short_label}_Pack_{ncd_id}_Full_Pack.pdf")
+    final_pack_pdf = os.path.basename(branded_pdf)
+    generated_files.append(final_pack_pdf)
+    manifest["final_pack_pdf"] = final_pack_pdf
 
     # Copy CIS document into pack dir if provided
     if cis_ref:
@@ -2259,6 +2262,7 @@ def generate_ncd_pack(params):
         "uetr": uetr,
         "instrument_kore_id": instrument_kore_id,
         "delivery_method": delivery_method,
+        "final_pack_pdf": final_pack_pdf,
         "zip_filename": zip_fname,
         "documents": manifest["documents"],
         "files": generated_files,
@@ -2781,7 +2785,8 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
     <h3>Generated Documents</h3>
     <ul class="doc-list" id="docList"></ul>
     <div class="btn-row" style="margin-top:16px">
-      <a id="downloadLink" class="btn btn-primary" href="#" download>DOWNLOAD NCD PACK (ZIP)</a>
+      <a id="downloadPdfLink" class="btn btn-primary" href="#" download>DOWNLOAD FINAL NCD PACK PDF</a>
+      <a id="downloadLink" class="btn btn-secondary" href="#" download>DOWNLOAD FULL EVIDENCE ZIP</a>
     </div>
   </div>
 </div>
@@ -2859,7 +2864,11 @@ async function submitNCD(e) {
         li.textContent = d;
         dl.appendChild(li);
       });
-      document.getElementById('downloadLink').href = '/api/download/' + result.zip_filename;
+      var finalPdf = result.final_pack_pdf || result.files.find(function(f) {
+        return /^Kore_Nation_Final_NCD_Pack_.*_Full_Pack\.pdf$/.test(f);
+      });
+      document.getElementById('downloadPdfLink').href = '/api/download/' + encodeURIComponent(finalPdf || result.zip_filename);
+      document.getElementById('downloadLink').href = '/api/download/' + encodeURIComponent(result.zip_filename);
       document.getElementById('resultPanel').classList.add('visible');
     } else {
       alert('Error: ' + (result.error || 'Unknown error'));
@@ -3123,8 +3132,11 @@ function renderRegistry(instruments) {
       var cinsStr = m.cins ? '<br><span style="color:#58a6ff;font-size:10px">CINS: ' + m.cins + '</span>' : '';
       var amt = m.amount ? parseFloat(m.amount).toLocaleString() : '-';
       var _packAge = m.pack_created_at ? (Date.now() / 1000 - m.pack_created_at) : 999999;
-      var dlBtn = (!(_packAge > 86400) && m.zip_filename)
-        ? '<a class="act-btn primary" href="/api/download/' + m.zip_filename + '" download>&#8659; Pack</a>'
+      var _finalPackPdf = m.final_pack_pdf || '';
+      var _downloadFile = _finalPackPdf || m.zip_filename;
+      var _downloadLabel = _finalPackPdf ? 'Final PDF' : 'Evidence ZIP';
+      var dlBtn = (!(_packAge > 86400) && _downloadFile)
+        ? '<a class="act-btn primary" href="/api/download/' + encodeURIComponent(_downloadFile) + '" download>&#8659; ' + _downloadLabel + '</a>'
         : '<span class="act-btn" style="opacity:.4;cursor:default">Expired</span>';
       var eid = encodeURIComponent(m.ncd_id||'');
       var uetStr = m.uetr ? '<br><span style="color:#8b949e;font-size:10px">UETR: ' + escHtml(m.uetr) + '</span>' : '';
@@ -3183,8 +3195,9 @@ async function reprintNcd(encodedId) {
   var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
   if (!m) { alert('Instrument not found in local cache. Please refresh the registry.'); return; }
   var packAge = m.pack_created_at ? (Date.now() / 1000 - m.pack_created_at) : 999999;
-  if (packAge <= 86400 && m.zip_filename) {
-    window.location.href = '/api/download/' + encodeURIComponent(m.zip_filename);
+  var downloadFile = m.final_pack_pdf || m.zip_filename;
+  if (packAge <= 86400 && downloadFile) {
+    window.location.href = '/api/download/' + encodeURIComponent(downloadFile);
   } else {
     // Pack expired â€” regenerate then download
     await regenerateNcd(encodedId);
@@ -3199,9 +3212,9 @@ async function regenerateNcd(encodedId) {
       method: 'POST', headers: {'Content-Type': 'application/json'}
     });
     var result = await resp.json();
-    if (result.success && result.zip_filename) {
+    if (result.success && (result.final_pack_pdf || result.zip_filename)) {
       loadRegistry();
-      window.location.href = '/api/download/' + encodeURIComponent(result.zip_filename);
+      window.location.href = '/api/download/' + encodeURIComponent(result.final_pack_pdf || result.zip_filename);
     } else {
       alert('Regenerate failed: ' + (result.error || 'Unknown error'));
     }
@@ -3223,9 +3236,9 @@ async function reissueInstrument(encodedId) {
       method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'
     });
     var result = await resp.json();
-    if (result.success && result.zip_filename) {
+    if (result.success && (result.final_pack_pdf || result.zip_filename)) {
       loadRegistry();
-      window.location.href = '/api/download/' + encodeURIComponent(result.zip_filename);
+      window.location.href = '/api/download/' + encodeURIComponent(result.final_pack_pdf || result.zip_filename);
     } else {
       alert('Reissue failed: ' + (result.error || 'Unknown error'));
     }
@@ -3316,7 +3329,7 @@ async function regeneratePack(encodedId) {
     var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/regenerate', { method: 'POST' });
     var result = await resp.json();
     if (result.success) {
-      alert('Pack regenerated successfully.\\nNew file: ' + (result.zip_filename || ''));
+      alert('Pack regenerated successfully.\\nNew file: ' + (result.final_pack_pdf || result.zip_filename || ''));
       loadRegistry();
     } else {
       alert('Regenerate failed: ' + (result.error || 'Unknown error'));
@@ -3395,8 +3408,9 @@ async function ncdShareDoc(encodedId) {
   var ncdId = decodeURIComponent(encodedId);
   var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
   if (!m) { alert('Instrument not found. Please refresh.'); return; }
-  if (!m.zip_filename) { alert('No pack available â€” generate the pack first.'); return; }
-  if (!confirm('Upload "' + m.zip_filename + '" to OneDrive/SharePoint and create a sharing link?')) return;
+  var shareFile = m.final_pack_pdf || m.zip_filename;
+  if (!shareFile) { alert('No pack available â€” generate the pack first.'); return; }
+  if (!confirm('Upload "' + shareFile + '" to OneDrive/SharePoint and create a sharing link?')) return;
   try {
     var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/share-document', {
       method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'
@@ -3923,6 +3937,9 @@ def api_regenerate_instrument(ncd_id):
                         instruments[i]["zip_filename"] = new_manifest.get(
                             "zip_filename"
                         )
+                        instruments[i]["final_pack_pdf"] = new_manifest.get(
+                            "final_pack_pdf"
+                        )
                         instruments[i]["pack_created_at"] = new_manifest.get(
                             "pack_created_at"
                         )
@@ -3934,6 +3951,7 @@ def api_regenerate_instrument(ncd_id):
                 {
                     "success": True,
                     "zip_filename": new_manifest.get("zip_filename"),
+                    "final_pack_pdf": new_manifest.get("final_pack_pdf"),
                     "ncd_id": ncd_id,
                 }
             )
@@ -3979,6 +3997,9 @@ def api_reissue_instrument(ncd_id):
                         instruments[i]["zip_filename"] = new_manifest.get(
                             "zip_filename"
                         )
+                        instruments[i]["final_pack_pdf"] = new_manifest.get(
+                            "final_pack_pdf"
+                        )
                         instruments[i]["pack_created_at"] = new_manifest.get(
                             "pack_created_at"
                         )
@@ -3993,6 +4014,7 @@ def api_reissue_instrument(ncd_id):
                 {
                     "success": True,
                     "zip_filename": new_manifest.get("zip_filename"),
+                    "final_pack_pdf": new_manifest.get("final_pack_pdf"),
                     "ncd_id": ncd_id,
                 }
             )
@@ -4292,7 +4314,11 @@ def public_registry_lookup(ncd_id):
             or (inst.get("escrow_id") or "") == search_key
             or (inst.get("instrument_kore_id") or "") == search_key
         ):
-            safe = {k: v for k, v in inst.items() if k not in ("zip_filename",)}
+            safe = {
+                k: v
+                for k, v in inst.items()
+                if k not in ("zip_filename", "final_pack_pdf")
+            }
             inst_status = inst.get("status", "ACTIVE")
             pub_status = (
                 "CANCELLED" if inst_status == "CANCELLED" else "REGISTERED_AND_ACTIVE"
@@ -5547,7 +5573,7 @@ def api_notify_m365(ncd_id):
 
 @app.route("/api/instruments/<path:ncd_id>/share-document", methods=["POST"])
 def api_share_document(ncd_id):
-    """Upload NCD pack ZIP to OneDrive/SharePoint and return a sharing link.
+    """Upload the NCD Final Pack PDF to OneDrive/SharePoint and return a sharing link.
 
     Requires SHAREPOINT_SITE_ID and SHAREPOINT_DRIVE_ID env vars (or uses personal drive).
     Body JSON (optional): { "filename": "..." }  â€” override which file to share.
@@ -5559,13 +5585,17 @@ def api_share_document(ncd_id):
         return jsonify({"success": False, "error": "Instrument not found"}), 404
 
     body = request.get_json(silent=True) or {}
-    target_filename = body.get("filename") or instrument.get("zip_filename", "")
+    target_filename = (
+        body.get("filename")
+        or instrument.get("final_pack_pdf", "")
+        or instrument.get("zip_filename", "")
+    )
     if not target_filename:
         return (
             jsonify(
                 {
                     "success": False,
-                    "error": "No zip_filename on instrument â€” generate pack first",
+                    "error": "No pack file on instrument â€” generate pack first",
                 }
             ),
             400,
@@ -5606,7 +5636,8 @@ def api_share_document(ncd_id):
             f"/users/{_MAIL_SENDER_UPN}/drive/root:/NCD-Packs/{safe_name}:/content"
         )
 
-    upload_result = _ncd_graph_put_bytes(upload_path, file_data, "application/zip")
+    content_type = mimetypes.guess_type(safe_name)[0] or "application/octet-stream"
+    upload_result = _ncd_graph_put_bytes(upload_path, file_data, content_type)
     if upload_result.get("error"):
         return (
             jsonify(
