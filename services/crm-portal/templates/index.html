@@ -3623,6 +3623,27 @@ function formatDateInput(d) {
   if(!dt) return '';
   return dt.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
 }
+function formatCardExpiry(month, year) {
+  const mm = Number(month);
+  const yyyy = Number(year);
+  if(!Number.isInteger(mm) || !Number.isInteger(yyyy) || mm < 1 || mm > 12 || yyyy < 1) return '';
+  const lastDay = new Date(Date.UTC(yyyy, mm, 0)).getUTCDate();
+  return `${String(lastDay).padStart(2,'0')}/${String(mm).padStart(2,'0')}/${yyyy}`;
+}
+function parseCardExpiry(value, label='Expiry Date') {
+  if(!value) return {month:null, year:null};
+  const dt = parseDateValue(value);
+  if(!dt) throw new Error(`${label} must use dd/mm/yyyy format.`);
+  return {month: dt.getUTCMonth() + 1, year: dt.getUTCFullYear()};
+}
+function cardExpiryValue(id, label='Expiry Date') {
+  try {
+    return parseCardExpiry(v(id), label);
+  } catch(e) {
+    toast(e.message, 'error');
+    throw e;
+  }
+}
 function optionalDateValue(id, label) {
   const value = v(id);
   if(!value) return null;
@@ -4534,7 +4555,7 @@ async function renderCards() {
       <option value="">All Networks</option>
       ${networks.map(n=>`<option value="${n}">${n}</option>`).join('')}
     </select>
-    <select onchange="filterTableCol('tbl-cards',8,this.value)">
+    <select onchange="filterTableCol('tbl-cards',9,this.value)">
       <option value="">All Status</option>
       <option value="ACTIVE">Active</option><option value="BLOCKED">Blocked</option><option value="EXPIRED">Expired</option><option value="CANCELLED">Cancelled</option>
     </select>
@@ -4565,7 +4586,7 @@ async function renderCards() {
             <div style="background:#21262d;border-radius:3px;height:5px;margin-bottom:2px"><div style="width:${Math.min(cpct,100).toFixed(0)}%;height:5px;background:${cbar};border-radius:3px"></div></div>
             <span style="font-size:10px;color:${cbar}">${cpct.toFixed(1)}%</span>
           </td>
-          <td class="text-muted">${r.expiry_month&&r.expiry_year?`${String(r.expiry_month).padStart(2,'0')}/${r.expiry_year}`:''}</td>
+          <td class="text-muted">${formatCardExpiry(r.expiry_month, r.expiry_year)}</td>
           <td><span class="badge ${r.status==='ACTIVE'?'badge-green':r.status==='BLOCKED'?'badge-red':'badge-gray'}">${r.status||''}</span></td>
           <td><button class="btn-icon btn-primary" title="Edit" onclick="editCard('${r.id}')"><i class="fa-solid fa-pen-to-square"></i></button></td>
         </tr>`;}).join('') : '<tr><td colspan="11"><div class="empty"><i class="fa-solid fa-credit-card"></i><p>No cards yet</p></div></td></tr>'}
@@ -4606,14 +4627,13 @@ function newCard() {
     <div class="form-group"><label>Account ID</label><input id="f-cacct" placeholder="account uuid"/></div>
     <div class="form-group"><label>Currency</label><input id="f-ccur" placeholder="USD" maxlength="3"/></div>
     <div class="form-group"><label>Credit Limit</label><input id="f-climit" type="number" step="0.01" placeholder="5000.00"/></div>
-    <div class="form-group"><label>Expiry Month (MM)</label><input id="f-cemm" type="number" min="1" max="12" placeholder="12"/></div>
-    <div class="form-group"><label>Expiry Year (YYYY)</label><input id="f-ceyy" type="number" min="2025" placeholder="2027"/></div>
+    <div class="form-group"><label>Expiry Date</label><input id="f-cexp" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
   </div>`, async () => {
     await api('/cards', {method:'POST', body:JSON.stringify({
       card_type:v('f-ctype'), network:v('f-cnet'), holder_name:v('f-cholder'),
       beneficiary_id:v('f-cben-id')||null, account_id:v('f-cacct')||null,
       currency:v('f-ccur')||'USD', credit_limit:parseFloat(v('f-climit'))||0,
-      expiry_month:parseInt(v('f-cemm'))||null, expiry_year:parseInt(v('f-ceyy'))||null
+      ...(() => { const expiry = cardExpiryValue('f-cexp'); return {expiry_month:expiry.month, expiry_year:expiry.year}; })()
     })});
     toast('Card created', 'success');
   });
@@ -4631,13 +4651,12 @@ async function editCard(id) {
     <div class="form-group"><label>Status</label>
       <select id="f-cstat">${['ACTIVE','BLOCKED','EXPIRED','CANCELLED'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
     </div>
-    <div class="form-group"><label>Expiry Month</label><input id="f-cemm" type="number" min="1" max="12" value="${r.expiry_month||''}"/></div>
-    <div class="form-group"><label>Expiry Year</label><input id="f-ceyy" type="number" value="${r.expiry_year||''}"/></div>
+    <div class="form-group"><label>Expiry Date</label><input id="f-cexp" placeholder="dd/mm/yyyy" inputmode="numeric" value="${formatCardExpiry(r.expiry_month, r.expiry_year)}"/></div>
   </div>`, async () => {
     await api(`/cards/${id}`, {method:'PUT', body:JSON.stringify({
       card_type:v('f-ctype'), holder_name:v('f-cholder'), currency:v('f-ccur'),
       credit_limit:parseFloat(v('f-climit'))||0, status:v('f-cstat'),
-      expiry_month:parseInt(v('f-cemm'))||null, expiry_year:parseInt(v('f-ceyy'))||null
+      ...(() => { const expiry = cardExpiryValue('f-cexp'); return {expiry_month:expiry.month, expiry_year:expiry.year}; })()
     })});
     toast('Card updated', 'success');
   });
@@ -4715,8 +4734,8 @@ function newOverdraft() {
     <div class="form-group"><label>Currency *</label><input id="f-ocur" placeholder="ZAR" maxlength="3"/></div>
     <div class="form-group"><label>Approved Limit *</label><input id="f-olim" type="number" step="0.01" placeholder="500000"/></div>
     <div class="form-group"><label>Interest Rate % pa</label><input id="f-orate" type="number" step="0.01" placeholder="12.5"/></div>
-    <div class="form-group"><label>Review Date</label><input id="f-orev" type="date"/></div>
-    <div class="form-group"><label>Expiry Date</label><input id="f-oexp" type="date"/></div>
+    <div class="form-group"><label>Review Date</label><input id="f-orev" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
+    <div class="form-group"><label>Expiry Date</label><input id="f-oexp" placeholder="dd/mm/yyyy" inputmode="numeric"/></div>
     <div class="form-group full"><label>Notes</label><textarea id="f-onotes" placeholder="Facility terms and conditions…"></textarea></div>
   </div>`, async () => {
     if(!v('f-oben')) throw new Error('Beneficiary ID required');
@@ -4726,7 +4745,7 @@ function newOverdraft() {
       beneficiary_id:v('f-oben'), account_id:v('f-oacct')||null,
       currency:v('f-ocur'), approved_limit:parseFloat(v('f-olim')),
       interest_rate:parseFloat(v('f-orate'))||null,
-      review_date:v('f-orev')||null, expiry_date:v('f-oexp')||null, notes:v('f-onotes')
+      review_date:optionalDateValue('f-orev','Review date'), expiry_date:optionalDateValue('f-oexp','Expiry date'), notes:v('f-onotes')
     })});
     toast('Overdraft facility created', 'success');
   });
@@ -4742,14 +4761,14 @@ async function editOverdraft(id) {
     <div class="form-group"><label>Status</label>
       <select id="f-ostat">${['ACTIVE','SUSPENDED','OVERDUE','CLOSED'].map(s=>`<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
     </div>
-    <div class="form-group"><label>Expiry Date</label><input id="f-oexp" type="date" value="${r.expiry_date?r.expiry_date.slice(0,10):''}"/></div>
+    <div class="form-group"><label>Expiry Date</label><input id="f-oexp" placeholder="dd/mm/yyyy" inputmode="numeric" value="${formatDateInput(r.expiry_date)}"/></div>
     <div class="form-group full"><label>Notes</label><textarea id="f-onotes">${esc(r.notes)}</textarea></div>
   </div>`, async () => {
     await api(`/overdrafts/${id}`, {method:'PUT', body:JSON.stringify({
       currency:v('f-ocur'), approved_limit:parseFloat(v('f-olim'))||0,
       utilized_amount:parseFloat(v('f-outil'))||0,
       interest_rate:parseFloat(v('f-orate'))||null,
-      status:v('f-ostat'), expiry_date:v('f-oexp')||null, notes:v('f-onotes')
+      status:v('f-ostat'), expiry_date:optionalDateValue('f-oexp','Expiry date'), notes:v('f-onotes')
     })});
     toast('Overdraft updated', 'success');
   });
