@@ -6,14 +6,14 @@ LABEL version="7.7.7" \
 WORKDIR /app
 
 # Install dependencies and create non-root user
-COPY services/escrow-webhook/requirements.txt .
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt \
     && apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd -r korenet && useradd -r -g korenet -u 1000 appuser
 
 # Copy application
-COPY --chown=appuser:korenet services/escrow-webhook/app.py .
+COPY --chown=appuser:korenet app.py .
 
 # Run as non-root
 USER 1000
