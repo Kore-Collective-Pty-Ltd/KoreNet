@@ -366,7 +366,7 @@ def _build_msal_app(
 
 
 def _get_m365_scopes() -> list:
-    return ["User.Read"]
+    return ["openid", "profile", "email", "User.Read"]
 
 
 # ──────────────────────────── Main Auth Blueprint ────────────────────────────
@@ -394,10 +394,17 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     service_key = os.environ.get("KORENET_SERVICE_SECRET", "")
     required_domain = os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "")
     crm_admin_emails = _crm_admin_emails_from_env()
-    session_secret = os.environ.get(
-        "AUTH_SESSION_SECRET",
-        secrets.token_hex(32),  # regenerated on restart if not set
+    session_secret = (
+        os.environ.get("AUTH_SESSION_SECRET")
+        or os.environ.get("KORENET_SIGNING_KEY")
+        or os.environ.get("KORENET_JWT_SECRET")
     )
+    if not session_secret:
+        session_secret = secrets.token_hex(32)  # regenerated on restart if not set
+        log.warning(
+            "AUTH_SESSION_SECRET is not set; OAuth sessions will not survive "
+            "worker restarts or multi-worker routing"
+        )
 
     extra_bypass_raw = os.environ.get("AUTH_BYPASS_PATHS", "")
     extra_bypass = {p.strip() for p in extra_bypass_raw.split(",") if p.strip()}
