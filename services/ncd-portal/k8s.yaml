@@ -61,7 +61,7 @@ spec:
             - name: ncd-data
               mountPath: /data
         - name: ncd-portal
-          image: korenetsacr.azurecr.io/korenet/ncd-portal:livefix-20260512-corpncd1
+          image: korenetsacr.azurecr.io/korenet/ncd-portal:1.0.1-tabfix
           imagePullPolicy: Always
           ports:
             - name: http
@@ -85,6 +85,8 @@ spec:
           env:
             - name: KORENET_API_URL
               value: "http://korenet-api.default.svc.cluster.local:8080"
+            - name: AUTH_BYPASS_PATHS
+              value: "/,/api"
           livenessProbe:
             httpGet:
               path: /health
