@@ -57,7 +57,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from korenet_auth import register_auth  # noqa: E402
+from korenet_auth import register_auth, require_role  # noqa: E402
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ App Setup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
@@ -4566,7 +4566,7 @@ def list_payroll_runs():
     async def _q():
         async with _pool.acquire() as conn:
             rows = await conn.fetch(
-                "SELECT * FROM crm_payroll_runs ORDER BY created_at DESC LIMIT 50"
+                "SELECT * FROM crm_payroll_runs WHERE status <> 'DELETED' ORDER BY created_at DESC LIMIT 50"
             )
         return _rows_to_list(rows)
 
@@ -4574,12 +4574,16 @@ def list_payroll_runs():
 
 
 @app.route("/api/payroll/runs/<run_ref>", methods=["DELETE"])
+@require_role("admin", "superadmin", "crm_admin")
 def delete_payroll_run(run_ref: str):
     async def _q():
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
-                """DELETE FROM crm_payroll_runs
-                   WHERE run_ref=$1 OR id::text=$1
+                """UPDATE crm_payroll_runs
+                   SET status='DELETED',
+                       notes=CONCAT(COALESCE(notes, ''), CASE WHEN notes IS NULL OR notes = '' THEN '' ELSE E'\n' END, 'Deleted from CRM Payroll Run History')
+                   WHERE (run_ref=$1 OR id::text=$1)
+                     AND status <> 'DELETED'
                    RETURNING run_ref""",
                 run_ref,
             )

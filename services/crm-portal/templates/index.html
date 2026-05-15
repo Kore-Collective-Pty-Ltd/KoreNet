@@ -2853,16 +2853,16 @@ async function renderPayroll() {
       <div style="overflow-x:auto"><table>
         <thead><tr><th>Run Ref</th><th>Period</th><th>Value Date</th><th>Paid</th><th>Skipped</th><th style="text-align:right">Total USD</th><th>Status</th><th>Run By</th><th>At</th><th></th></tr></thead>
         <tbody>${runs.map(r => `<tr>
-          <td><code style="font-size:11px">${r.run_ref||''}</code></td>
-          <td>${r.period_label||''}</td>
+          <td><code style="font-size:11px">${escAttr(r.run_ref||'')}</code></td>
+          <td>${escAttr(r.period_label||'')}</td>
           <td>${fmtDate(r.value_date)}</td>
           <td><span class="badge badge-green">${r.total_employees||0}</span></td>
           <td>${r.skipped > 0 ? '<span class="badge badge-yellow">'+r.skipped+'</span>' : '<span class="badge badge-gray">0</span>'}</td>
           <td style="text-align:right;font-family:monospace">$${Number(r.total_paid_usd||0).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
-          <td><span class="badge badge-green">${r.status||''}</span></td>
-          <td class="text-muted text-sm">${r.run_by||''}</td>
+          <td><span class="badge badge-green">${escAttr(r.status||'')}</span></td>
+          <td class="text-muted text-sm">${escAttr(r.run_by||'')}</td>
           <td class="text-muted text-sm">${fmtDate(r.created_at)}</td>
-          <td><button class="btn-icon btn-danger" title="Delete run" onclick="deletePayrollRun('${r.run_ref||''}')"><i class="fa-solid fa-trash"></i></button></td>
+          <td><button class="btn-icon btn-danger" title="Delete run" onclick="deletePayrollRun(${escAttr(JSON.stringify(String(r.run_ref||'')))})"><i class="fa-solid fa-trash"></i></button></td>
         </tr>`).join('')}
         </tbody>
       </table></div>
