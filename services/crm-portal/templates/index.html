@@ -449,7 +449,7 @@ async function api(path, opts={}, timeoutMs=30000) {
     _pendingCtrls.delete(ctrl);
     if (!res.ok) {
       const err = await res.json().catch(() => ({error: res.statusText}));
-      throw new Error(err.error || res.statusText);
+      throw new Error(err.message || err.error || res.statusText);
     }
     return await res.json();
   } catch(e) {
@@ -3242,7 +3242,7 @@ function epTab(btn, sectionId) {
 async function m365AssignLicense(empId, name) {
   // First fetch available SKUs
   try {
-    const r = await api('/payroll/' + empId + '/assign-m365-license', {method:'POST', body:'{}'}); 
+    const r = await api('/payroll/' + empId + '/assign-m365-license', {method:'POST', body:'{}'});
     if (r.available_licenses) {
       const skuList = r.available_licenses.map(s => s.skuPartNumber + ' (' + s.skuId + ') — ' + (s.consumedUnits||0) + '/' + (s.prepaidUnits||'?') + ' used').join('\n');
       const skuId = prompt('Available M365 Licenses:\n\n' + skuList + '\n\nEnter the SKU ID (GUID) to assign:');
@@ -3297,8 +3297,10 @@ async function provisionM365(empId, name) {
 async function dryRunPayroll() {
   toast('Running dry-run payroll check...', 'info');
   try {
-    const r = await api('/payroll/run', {method:'POST', body:JSON.stringify({dry_run:true, run_by:'dry-run'})});
-    const msg = `DRY RUN — ${r.total_paid} payable / ${r.total_skipped} skipped / $${Number(r.total_amount_usd).toLocaleString('en-US',{minimumFractionDigits:2})} USD total`;
+    const r = await api('/payroll/run', {method:'POST', body:JSON.stringify({dry_run:true, run_by:'dry-run', payment_type:'AUTO'})}, 90000);
+    const routes = r.route_counts ? Object.entries(r.route_counts).map(([k,v]) => `${k}:${v}`).join(' / ') : 'AUTO';
+    const totals = r.totals_by_currency ? Object.entries(r.totals_by_currency).map(([k,v]) => `${k} ${Number(v).toLocaleString('en-US',{minimumFractionDigits:2})}`).join(' / ') : `$${Number(r.total_amount_usd).toLocaleString('en-US',{minimumFractionDigits:2})} USD`;
+    const msg = `DRY RUN — ${r.total_paid} payable / ${r.total_skipped} skipped / ${totals} total / routes ${routes}`;
     if (r.skipped && r.skipped.length) {
       console.table(r.skipped);
     }
@@ -3308,12 +3310,12 @@ async function dryRunPayroll() {
 
 function confirmRunPayroll() {
   openModal('Confirm Payroll Run', `
-    <p>This will create payment records for all <strong>active employees with bank details</strong> and record the payroll run.</p>
+    <p>This will create payment records for all <strong>active employees with bank details</strong> and record the payroll run. Routing is automatic: <strong>ZAR uses EFT</strong>; every non-ZAR salary uses <strong>SWIFT MX pacs.008</strong> with the full sovereign stack.</p>
     <div class="form-grid">
       <div class="form-group"><label>Period Label</label><input id="pr-period" value="${new Date().toISOString().slice(0,7)}"/></div>
       <div class="form-group"><label>Value Date</label><input id="pr-vdate" type="date" value="${new Date().toISOString().slice(0,10)}"/></div>
-      <div class="form-group"><label>Payment Type</label>
-        <select id="pr-ptype"><option value="EFT">EFT</option><option value="SWIFT">SWIFT</option></select>
+      <div class="form-group"><label>Routing Policy</label>
+        <select id="pr-ptype"><option value="AUTO">AUTO — ZAR EFT / non-ZAR SWIFT MX</option></select>
       </div>
       <div class="form-group"><label>Run By</label><input id="pr-runby" value="Admin"/></div>
     </div>`, async () => {
@@ -3323,8 +3325,10 @@ function confirmRunPayroll() {
       payment_type: v('pr-ptype'),
       run_by: v('pr-runby'),
       dry_run: false,
-    })});
-    toast(`Payroll run ${r.run_ref} — ${r.total_paid} paid, ${r.total_skipped} skipped, $${Number(r.total_amount_usd).toLocaleString('en-US',{minimumFractionDigits:2})} USD`, 'success');
+    })}, 90000);
+    const routes = r.route_counts ? Object.entries(r.route_counts).map(([k,v]) => `${k}:${v}`).join(' / ') : 'AUTO';
+    const totals = r.totals_by_currency ? Object.entries(r.totals_by_currency).map(([k,v]) => `${k} ${Number(v).toLocaleString('en-US',{minimumFractionDigits:2})}`).join(' / ') : `$${Number(r.total_amount_usd).toLocaleString('en-US',{minimumFractionDigits:2})} USD`;
+    toast(`Payroll run ${r.run_ref} — ${r.total_paid} paid, ${r.total_skipped} skipped, ${totals}, routes ${routes}`, 'success');
     renderPage('payroll');
   });
 }
