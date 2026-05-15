@@ -3636,6 +3636,14 @@ function parseCardExpiry(value, label='Expiry Date') {
   if(!dt) throw new Error(`${label} must use dd/mm/yyyy format.`);
   return {month: dt.getUTCMonth() + 1, year: dt.getUTCFullYear()};
 }
+function cardExpiryValue(id, label='Expiry Date') {
+  try {
+    return parseCardExpiry(v(id), label);
+  } catch(e) {
+    toast(e.message, 'error');
+    throw e;
+  }
+}
 function optionalDateValue(id, label) {
   const value = v(id);
   if(!value) return null;
@@ -4547,7 +4555,7 @@ async function renderCards() {
       <option value="">All Networks</option>
       ${networks.map(n=>`<option value="${n}">${n}</option>`).join('')}
     </select>
-    <select onchange="filterTableCol('tbl-cards',8,this.value)">
+    <select onchange="filterTableCol('tbl-cards',9,this.value)">
       <option value="">All Status</option>
       <option value="ACTIVE">Active</option><option value="BLOCKED">Blocked</option><option value="EXPIRED">Expired</option><option value="CANCELLED">Cancelled</option>
     </select>
@@ -4625,7 +4633,7 @@ function newCard() {
       card_type:v('f-ctype'), network:v('f-cnet'), holder_name:v('f-cholder'),
       beneficiary_id:v('f-cben-id')||null, account_id:v('f-cacct')||null,
       currency:v('f-ccur')||'USD', credit_limit:parseFloat(v('f-climit'))||0,
-      ...(() => { const expiry = parseCardExpiry(v('f-cexp')); return {expiry_month:expiry.month, expiry_year:expiry.year}; })()
+      ...(() => { const expiry = cardExpiryValue('f-cexp'); return {expiry_month:expiry.month, expiry_year:expiry.year}; })()
     })});
     toast('Card created', 'success');
   });
@@ -4648,7 +4656,7 @@ async function editCard(id) {
     await api(`/cards/${id}`, {method:'PUT', body:JSON.stringify({
       card_type:v('f-ctype'), holder_name:v('f-cholder'), currency:v('f-ccur'),
       credit_limit:parseFloat(v('f-climit'))||0, status:v('f-cstat'),
-      ...(() => { const expiry = parseCardExpiry(v('f-cexp')); return {expiry_month:expiry.month, expiry_year:expiry.year}; })()
+      ...(() => { const expiry = cardExpiryValue('f-cexp'); return {expiry_month:expiry.month, expiry_year:expiry.year}; })()
     })});
     toast('Card updated', 'success');
   });
