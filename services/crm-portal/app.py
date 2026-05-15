@@ -31,7 +31,7 @@ import time
 import traceback
 import uuid
 import zipfile
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import asyncpg
@@ -57,7 +57,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from korenet_auth import register_auth  # noqa: E402
+from korenet_auth import register_auth, require_role  # noqa: E402
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ App Setup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
@@ -215,6 +215,56 @@ def run_async(coro, timeout: float = 15.0):
     except concurrent.futures.TimeoutError:
         future.cancel()
         raise RuntimeError(f"Async operation timed out after {timeout}s")
+
+
+def _parse_iso_date_field(body: Dict, field: str) -> Optional[date]:
+    raw = body.get(field)
+    if raw in (None, ""):
+        return None
+    if isinstance(raw, date) and not isinstance(raw, datetime):
+        return raw
+    if not isinstance(raw, str):
+        raise ValueError(f"{field} must be a valid date in DD/MM/YYYY format")
+    raw = raw.strip()
+    if "/" in raw:
+        parts = raw.split("/")
+        if len(parts) == 3:
+            day, month, year = parts
+            if (
+                len(day) == 2
+                and len(month) == 2
+                and len(year) == 4
+                and day.isdigit()
+                and month.isdigit()
+                and year.isdigit()
+            ):
+                try:
+                    return date(int(year), int(month), int(day))
+                except ValueError as exc:
+                    raise ValueError(
+                        f"{field} must be a valid date in DD/MM/YYYY format"
+                    ) from exc
+        raise ValueError(f"{field} must be a valid date in DD/MM/YYYY format")
+    if len(raw) != 10:
+        raise ValueError(f"{field} must be a valid date in DD/MM/YYYY format")
+    try:
+        return date.fromisoformat(raw)
+    except ValueError as exc:
+        raise ValueError(f"{field} must be a valid date in DD/MM/YYYY format") from exc
+
+
+def _display_date(value: date) -> str:
+    return value.strftime("%d/%m/%Y")
+
+
+def _parse_required_iso_date_field(body: Dict, field: str, fallback: str) -> date:
+    raw = body.get(field)
+    parsed = _parse_iso_date_field(
+        {field: fallback if raw in (None, "") else raw}, field
+    )
+    if parsed is None:
+        raise ValueError(f"{field} is required")
+    return parsed
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Database Init â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -494,7 +544,13 @@ DO $$ BEGIN
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS uetr TEXT;
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS message_type TEXT;
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS wrap_mt103 BOOLEAN DEFAULT FALSE;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS payroll_run_ref TEXT;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS payroll_employee_id UUID;
 END $$;
+CREATE INDEX IF NOT EXISTS crm_payments_payroll_run_ref_idx
+    ON crm_payments (payroll_run_ref);
+CREATE INDEX IF NOT EXISTS crm_payments_payroll_employee_id_idx
+    ON crm_payments (payroll_employee_id);
 
 -- CRM pipeline stages
 CREATE TABLE IF NOT EXISTS crm_pipeline_stages (
@@ -1580,22 +1636,24 @@ def _graph_post(
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Route Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
-def _serialize_row(row) -> Dict:
-    """Convert an asyncpg Record (or plain dict) to a JSON-safe dict."""
+def _serialize_value(value: Any) -> Any:
     import decimal
     import uuid as _uuid
 
-    out = {}
-    for k, v in dict(row).items():
-        if isinstance(v, decimal.Decimal):
-            out[k] = float(v)
-        elif isinstance(v, _uuid.UUID):
-            out[k] = str(v)
-        elif hasattr(v, "isoformat"):
-            out[k] = v.isoformat()
-        else:
-            out[k] = v
-    return out
+    if isinstance(value, decimal.Decimal):
+        return float(value)
+    if isinstance(value, _uuid.UUID):
+        return str(value)
+    if isinstance(value, date) and not isinstance(value, datetime):
+        return _display_date(value)
+    if isinstance(value, datetime):
+        return value.isoformat()
+    return value
+
+
+def _serialize_row(row) -> Dict:
+    """Convert an asyncpg Record (or plain dict) to a JSON-safe dict."""
+    return {k: _serialize_value(v) for k, v in dict(row).items()}
 
 
 def _rows_to_list(rows) -> List[Dict]:
@@ -2063,6 +2121,11 @@ def create_beneficiary():
         return _err(
             f"LEI code must be exactly 20 alphanumeric characters (got '{lei}')", 422
         )
+    try:
+        incorporation_date = _parse_iso_date_field(body, "incorporation_date")
+        date_of_birth = _parse_iso_date_field(body, "date_of_birth")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
         beneficiary_id = f"BEN-{uuid.uuid4().hex[:10].upper()}"
@@ -2107,7 +2170,7 @@ def create_beneficiary():
                 lei or None,
                 body.get("company_type"),
                 body.get("incorporation_country"),
-                body.get("incorporation_date"),
+                incorporation_date,
                 body.get("registered_address"),
                 body.get("registered_city"),
                 body.get("registered_postcode"),
@@ -2117,7 +2180,7 @@ def create_beneficiary():
                 body.get("last_name"),
                 body.get("id_number"),
                 body.get("id_type"),
-                body.get("date_of_birth"),
+                date_of_birth,
                 body.get("nationality"),
                 # extended contact
                 body.get("secondary_email"),
@@ -2128,7 +2191,7 @@ def create_beneficiary():
                 body.get("contact_person_phone"),
                 body.get("contact_person_role"),
             )
-        return dict(row)
+        return _serialize_row(row)
 
     return jsonify(run_async(_q())), 201
 
@@ -2174,6 +2237,12 @@ def get_beneficiary(ben_id):
 @app.route("/api/beneficiaries/<ben_id>", methods=["PATCH"])
 def update_beneficiary(ben_id):
     body = request.get_json(force=True) or {}
+    try:
+        for field in ("incorporation_date", "date_of_birth"):
+            if field in body:
+                body[field] = _parse_iso_date_field(body, field)
+    except ValueError as exc:
+        return _err(str(exc))
 
     # BIC validation if being updated
     if "bic" in body:
@@ -2256,7 +2325,7 @@ def update_beneficiary(ben_id):
                 *vals,
                 existing["id"],
             )
-        return dict(row) if row else None
+        return _serialize_row(row) if row else None
 
     result = run_async(_q())
     if not result:
@@ -2906,6 +2975,10 @@ def create_instrument():
     beneficiary_id = body.get("beneficiary_id", "").strip()
     if not name or not instrument_type or not beneficiary_id:
         return _err("name, instrument_type, and beneficiary_id are required")
+    try:
+        maturity_date = _parse_iso_date_field(body, "maturity_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
         instrument_id = f"INS-{uuid.uuid4().hex[:8].upper()}"
@@ -2926,11 +2999,11 @@ def create_instrument():
                 _try_uuid(beneficiary_id),
                 body.get("currency", "ZAR"),
                 body.get("face_value"),
-                body.get("maturity_date"),
+                maturity_date,
                 body.get("isin"),
                 body.get("status", "ACTIVE"),
             )
-        return dict(row)
+        return _serialize_row(row)
 
     return jsonify(run_async(_q())), 201
 
@@ -3099,6 +3172,23 @@ def export_entity(entity):
                 "value_date",
                 "settlement_date",
                 "created_at",
+            ],
+        ),
+        "employees": (
+            "crm_payroll_employees",
+            [
+                "employee_id",
+                "full_name",
+                "position",
+                "department",
+                "currency",
+                "email",
+                "username",
+                "status",
+                "start_date",
+                "welcome_sent_at",
+                "created_at",
+                "updated_at",
             ],
         ),
         "vaults": (
@@ -3335,6 +3425,11 @@ def create_payment():
         return _err("amount must be numeric")
     if amount <= 0:
         return _err("amount must be positive")
+    try:
+        value_date = _parse_iso_date_field(body, "value_date")
+        settlement_date = _parse_iso_date_field(body, "settlement_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
         payment_ref = f"PAY-{uuid.uuid4().hex[:10].upper()}"
@@ -3364,8 +3459,8 @@ def create_payment():
                 body.get("currency", "ZAR"),
                 body.get("status", "PENDING"),
                 body.get("payment_type", "EFT"),
-                body.get("value_date"),
-                body.get("settlement_date"),
+                value_date,
+                settlement_date,
                 body.get("narrative"),
                 body.get("uetr") or None,
                 body.get("message_type") or body.get("payment_type", "EFT"),
@@ -3381,7 +3476,7 @@ def create_payment():
                 amount,
                 _try_uuid(beneficiary_id),
             )
-        return dict(row)
+        return _serialize_row(row)
 
     try:
         result = run_async(_q())
@@ -3425,10 +3520,7 @@ def update_payment(payment_id):
 
     try:
         result = run_async(_q())
-        result = {
-            k: (str(v) if hasattr(v, "isoformat") else v) for k, v in result.items()
-        }
-        return jsonify(result)
+        return jsonify(_serialize_row(result))
     except ValueError as e:
         return _err(str(e), 404)
 
@@ -3514,6 +3606,10 @@ def create_deal():
     stage_id = body.get("stage_id", "").strip()
     if not title or not stage_id:
         return _err("title and stage_id are required")
+    try:
+        expected_close = _parse_iso_date_field(body, "expected_close")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
         deal_ref = f"DEAL-{uuid.uuid4().hex[:8].upper()}"
@@ -3535,12 +3631,12 @@ def create_deal():
                 body.get("value", 0),
                 body.get("currency", "ZAR"),
                 body.get("probability", 0),
-                body.get("expected_close"),
+                expected_close,
                 body.get("owner_m365_id"),
                 body.get("status", "OPEN"),
                 body.get("notes"),
             )
-        return dict(row)
+        return _serialize_row(row)
 
     return jsonify(run_async(_q())), 201
 
@@ -3548,6 +3644,11 @@ def create_deal():
 @app.route("/api/pipelines/deals/<deal_id>", methods=["PATCH"])
 def update_deal(deal_id):
     body = request.get_json(force=True) or {}
+    try:
+        if "expected_close" in body:
+            body["expected_close"] = _parse_iso_date_field(body, "expected_close")
+    except ValueError as exc:
+        return _err(str(exc))
     allowed = [
         "title",
         "stage_id",
@@ -3570,7 +3671,7 @@ def update_deal(deal_id):
                 f"UPDATE crm_pipeline_deals SET {', '.join(set_clauses)}, updated_at=NOW() WHERE id=${len(params)} RETURNING *",
                 *params,
             )
-        return dict(row) if row else None
+        return _serialize_row(row) if row else None
 
     result = run_async(_q())
     if not result:
@@ -3637,6 +3738,12 @@ def create_revenue():
     beneficiary_id = body.get("beneficiary_id", "").strip()
     if amount is None or not beneficiary_id:
         return _err("amount and beneficiary_id are required")
+    try:
+        period_start = _parse_iso_date_field(body, "period_start")
+        period_end = _parse_iso_date_field(body, "period_end")
+        recognition_date = _parse_iso_date_field(body, "recognition_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
         revenue_ref = f"REV-{uuid.uuid4().hex[:8].upper()}"
@@ -3653,13 +3760,13 @@ def create_revenue():
                 float(amount),
                 body.get("currency", "ZAR"),
                 body.get("revenue_type", "FEE"),
-                body.get("period_start"),
-                body.get("period_end"),
-                body.get("recognition_date"),
+                period_start,
+                period_end,
+                recognition_date,
                 body.get("status", "RECOGNIZED"),
                 body.get("notes"),
             )
-        return dict(row)
+        return _serialize_row(row)
 
     return jsonify(run_async(_q())), 201
 
@@ -3746,6 +3853,11 @@ def create_essl():
         return _err(
             "beneficiary_id is required â€” ESSL records must resolve to a beneficiary"
         )
+    try:
+        trade_date = _parse_iso_date_field(body, "trade_date")
+        settlement_date = _parse_iso_date_field(body, "settlement_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
         essl_ref = f"ESSL-{uuid.uuid4().hex[:8].upper()}"
@@ -3772,15 +3884,15 @@ def create_essl():
                 _try_uuid(body.get("corridor_id")) if body.get("corridor_id") else None,
                 body.get("lifecycle_stage", "INITIATED"),
                 settlement_type,
-                body.get("trade_date"),
-                body.get("settlement_date"),
+                trade_date,
+                settlement_date,
                 body.get("amount"),
                 body.get("currency", "ZAR"),
                 body.get("counterparty_bic"),
                 body.get("csd_reference"),
                 body.get("status", "PENDING"),
             )
-        return dict(row)
+        return _serialize_row(row)
 
     try:
         return jsonify(run_async(_q())), 201
@@ -3791,6 +3903,11 @@ def create_essl():
 @app.route("/api/essl/<essl_id>", methods=["PATCH"])
 def update_essl(essl_id):
     body = request.get_json(force=True) or {}
+    try:
+        if "settlement_date" in body:
+            body["settlement_date"] = _parse_iso_date_field(body, "settlement_date")
+    except ValueError as exc:
+        return _err(str(exc))
     allowed = ["lifecycle_stage", "status", "settlement_date", "csd_reference"]
     updates = {k: v for k, v in body.items() if k in allowed}
     if not updates:
@@ -3804,7 +3921,7 @@ def update_essl(essl_id):
                 f"UPDATE crm_essl_records SET {', '.join(set_clauses)}, updated_at=NOW() WHERE id=${len(params)} RETURNING *",
                 *params,
             )
-        return dict(row) if row else None
+        return _serialize_row(row) if row else None
 
     result = run_async(_q())
     if not result:
@@ -4002,9 +4119,12 @@ def create_payroll_employee():
     missing = [f for f in required if not body.get(f)]
     if missing:
         return jsonify({"error": f"Missing required fields: {', '.join(missing)}"}), 400
+    try:
+        start_date = _parse_iso_date_field(body, "start_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
-        import datetime as _dt
         import re
 
         raw_name = body["full_name"].strip()
@@ -4013,8 +4133,6 @@ def create_payroll_employee():
         emp_id = body.get("employee_id") or auto_emp_id
         email = body.get("email") or f"{slug}@korenet.cloud"
         username = body.get("username") or slug
-        sd_raw = body.get("start_date")
-        start_date = _dt.date.fromisoformat(sd_raw) if sd_raw else None
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
                 """INSERT INTO crm_payroll_employees
@@ -4103,7 +4221,7 @@ def update_payroll_employee(employee_id: str):
                 body.get("username") or None,
                 body.get("m365_object_id") or None,
             )
-        return dict(updated)
+        return _serialize_row(updated)
 
     result = run_async(_q())
     if result is None:
@@ -4209,18 +4327,22 @@ def run_payroll():
 
     Body (all optional):
       period_label  â€“ e.g. '2026-05'  (defaults to current YYYY-MM)
-      value_date    â€“ ISO date         (defaults to today)
+      value_date    â€“ DD/MM/YYYY date  (defaults to today)
       payment_type  â€“ 'AUTO'|'EFT'|'SWIFT_MX' (AUTO: ZAR=EFT, non-ZAR=SWIFT MX)
       currency      â€“ override currency (default uses employee currency)
       run_by        â€“ operator name
       dry_run       â€“ true/false       (default false; skips DB writes + MT199 dispatch)
     """
     body = request.get_json(force=True, silent=True) or {}
-    from datetime import date as _date
 
-    today = _date.today().isoformat()
+    today = date.today().isoformat()
     period_label = body.get("period_label") or today[:7]
-    value_date = body.get("value_date") or today
+    try:
+        value_date = _parse_required_iso_date_field(body, "value_date", today)
+    except ValueError as exc:
+        return _err(str(exc))
+    value_date_iso = value_date.isoformat()
+    value_date_display = _display_date(value_date)
     requested_payment_type = str(body.get("payment_type") or "AUTO").upper()
     run_by = body.get("run_by", "system")
     dry_run = bool(body.get("dry_run", False))
@@ -4317,7 +4439,7 @@ def run_payroll():
                                 position=emp.get("position") or "",
                                 amount=amount,
                                 currency=currency,
-                                value_date=value_date,
+                                value_date=value_date_iso,
                                 period_label=period_label,
                                 receiver_bic=receiver_bic,
                                 correlation_id=correlation_id,
@@ -4333,7 +4455,7 @@ def run_payroll():
                             employee_name=emp["full_name"],
                             amount=amount,
                             currency=currency,
-                            value_date=value_date,
+                            value_date=value_date_iso,
                             period_label=period_label,
                             account_number=emp.get("account_number") or "",
                             branch_code=emp.get("branch_code") or "",
@@ -4363,8 +4485,9 @@ def run_payroll():
                     await conn.execute(
                         """INSERT INTO crm_payments
                            (payment_ref, beneficiary_id, amount, currency, status,
-                            payment_type, value_date, narrative, uetr, message_type, wrap_mt103)
-                           VALUES ($1,$2,$3,$4,'PENDING',$5,$6,$7,$8,$9,$10)
+                            payment_type, value_date, narrative, uetr, message_type,
+                            wrap_mt103, payroll_run_ref, payroll_employee_id)
+                           VALUES ($1,$2,$3,$4,'PENDING',$5,$6,$7,$8,$9,$10,$11,$12)
                            ON CONFLICT DO NOTHING""",
                         payment_ref,
                         ben_uuid,
@@ -4376,6 +4499,8 @@ def run_payroll():
                         uetr,
                         route["message_type"],
                         False,
+                        run_ref,
+                        emp["id"],
                     )
 
                 paid.append(
@@ -4389,6 +4514,7 @@ def run_payroll():
                         "message_type": route["message_type"],
                         "rail": route["rail"],
                         "settlement_type": route["settlement_type"],
+                        "value_date": value_date_display,
                         "uetr": uetr,
                         "dispatch_ref": dispatch_ref,
                         "dispatch_status": dispatch_status,
@@ -4447,7 +4573,7 @@ def run_payroll():
             "run_ref": run_ref,
             "correlation_id": correlation_id,
             "period_label": period_label,
-            "value_date": value_date,
+            "value_date": _display_date(value_date),
             "dry_run": dry_run,
             "total_paid": len(paid),
             "total_skipped": len(skipped),
@@ -4494,11 +4620,135 @@ def list_payroll_runs():
     async def _q():
         async with _pool.acquire() as conn:
             rows = await conn.fetch(
-                "SELECT * FROM crm_payroll_runs ORDER BY created_at DESC LIMIT 50"
+                "SELECT * FROM crm_payroll_runs WHERE status <> 'DELETED' ORDER BY created_at DESC LIMIT 50"
             )
         return _rows_to_list(rows)
 
     return jsonify({"runs": run_async(_q())})
+
+
+@app.route("/api/payroll/runs/<run_ref>", methods=["GET"])
+@require_role("admin", "superadmin", "crm_admin")
+def get_payroll_run_detail(run_ref: str):
+    async def _q():
+        async with _pool.acquire() as conn:
+            run = await conn.fetchrow(
+                """SELECT *
+                   FROM crm_payroll_runs
+                   WHERE run_ref=$1 AND status <> 'DELETED'""",
+                run_ref,
+            )
+            if not run:
+                return None
+            payment_prefix = f"PAY-PR-{run['period_label']}-"
+            legacy_payment_filter = (
+                "OR (p.payroll_run_ref IS NULL AND p.payment_ref LIKE $3)"
+                if run["notes"]
+                and "legacy payroll run detail import" in str(run["notes"]).lower()
+                else ""
+            )
+            query_args = [run_ref, payment_prefix]
+            if legacy_payment_filter:
+                query_args.append(f"{payment_prefix}%")
+            payments = await conn.fetch(
+                f"""WITH latest_dispatch AS (
+                       SELECT DISTINCT ON (run_ref, employee_id)
+                              run_ref, employee_id, mt199_ref, sender_bic, receiver_bic,
+                              api_status, api_response, raw_mt199, narrative,
+                              sovereign_compensated, stubs_emitted, created_at
+                         FROM crm_payroll_mt199_log
+                        WHERE run_ref = $1
+                        ORDER BY run_ref, employee_id, created_at DESC, id DESC
+                   )
+                   SELECT p.payment_ref, p.amount, p.currency, p.status,
+                          p.payment_type, p.value_date, p.settlement_date,
+                          p.narrative, p.uetr, p.message_type, p.wrap_mt103,
+                          p.created_at, p.updated_at,
+                          e.employee_id, e.full_name, e.position, e.department,
+                          e.email, e.bank_name, e.branch_code, e.swift_bic,
+                          l.mt199_ref AS dispatch_ref, l.sender_bic, l.receiver_bic,
+                          l.api_status AS dispatch_status, l.api_response,
+                          l.raw_mt199 AS supporting_document,
+                          l.narrative AS audit_narrative,
+                          l.sovereign_compensated, l.stubs_emitted,
+                          l.created_at AS audit_created_at
+                   FROM crm_payments p
+                   LEFT JOIN crm_payroll_employees e
+                     ON e.id = p.payroll_employee_id
+                     OR (p.payroll_employee_id IS NULL AND p.payment_ref = $2 || e.employee_id)
+                   LEFT JOIN latest_dispatch l
+                     ON l.run_ref = $1
+                    AND l.employee_id = e.employee_id
+                   WHERE p.payroll_run_ref = $1
+                      {legacy_payment_filter}
+                   ORDER BY e.employee_id NULLS LAST, p.created_at ASC""",
+                *query_args,
+            )
+        payment_rows = _rows_to_list(payments)
+        supporting_documents = [
+            {
+                "employee_id": p.get("employee_id"),
+                "employee_name": p.get("full_name"),
+                "payment_ref": p.get("payment_ref"),
+                "dispatch_ref": p.get("dispatch_ref"),
+                "message_type": p.get("message_type"),
+                "payment_type": p.get("payment_type"),
+                "api_status": p.get("dispatch_status"),
+                "api_response": p.get("api_response"),
+                "raw_document": p.get("supporting_document"),
+                "created_at": p.get("audit_created_at"),
+            }
+            for p in payment_rows
+            if p.get("supporting_document")
+        ]
+        audit_trail = [
+            {
+                "event": "PAYROLL_PAYMENT_DISPATCH_AUDIT",
+                "run_ref": run_ref,
+                "employee_id": p.get("employee_id"),
+                "payment_ref": p.get("payment_ref"),
+                "dispatch_ref": p.get("dispatch_ref"),
+                "status": p.get("dispatch_status") or p.get("status"),
+                "narrative": p.get("audit_narrative"),
+                "sovereign_compensated": p.get("sovereign_compensated"),
+                "stubs_emitted": p.get("stubs_emitted"),
+                "created_at": p.get("audit_created_at") or p.get("created_at"),
+            }
+            for p in payment_rows
+        ]
+        return {
+            "run": _serialize_row(run),
+            "payments": payment_rows,
+            "supporting_documents": supporting_documents,
+            "audit_trail": audit_trail,
+        }
+
+    detail = run_async(_q())
+    if detail is None:
+        return jsonify({"error": "not_found", "message": "Payroll run not found"}), 404
+    return jsonify(detail)
+
+
+@app.route("/api/payroll/runs/<run_ref>", methods=["DELETE"])
+@require_role("admin", "superadmin", "crm_admin")
+def delete_payroll_run(run_ref: str):
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """UPDATE crm_payroll_runs
+                   SET status='DELETED',
+                       notes=CONCAT(COALESCE(notes, ''), CASE WHEN notes IS NULL OR notes = '' THEN '' ELSE E'\n' END, 'Deleted from CRM Payroll Run History')
+                   WHERE run_ref=$1
+                     AND status <> 'DELETED'
+                   RETURNING run_ref""",
+                run_ref,
+            )
+            return dict(row) if row else None
+
+    deleted = run_async(_q())
+    if deleted is None:
+        return jsonify({"error": "not_found", "message": "Payroll run not found"}), 404
+    return jsonify({"ok": True, "deleted": deleted["run_ref"]})
 
 
 @app.route("/api/payroll/funding-account", methods=["GET"])
@@ -5751,10 +6001,7 @@ def _build_employee_profile_data(employee_id: str):
             )
             if not emp:
                 return None, None
-            emp_dict = {
-                k: (str(v) if hasattr(v, "isoformat") else v)
-                for k, v in dict(emp).items()
-            }
+            emp_dict = _serialize_row(emp)
             ben_rows = await conn.fetch(
                 """SELECT eb.*, bs.name, bs.category, bs.description, bs.value_type,
                           bs.value_usd AS scheme_value_usd, bs.pct_salary, bs.token_amount,
@@ -5793,13 +6040,7 @@ def _build_employee_profile_data(employee_id: str):
                 total_cash += float(r.get("effective_value_usd") or 0)
 
         def _ser(rows):
-            return [
-                {
-                    k: (str(v) if hasattr(v, "isoformat") else v)
-                    for k, v in dict(r).items()
-                }
-                for r in rows
-            ]
+            return _rows_to_list(rows)
 
         profile = {
             "employee": emp_dict,
@@ -10072,6 +10313,8 @@ CREATE TABLE IF NOT EXISTS crm_payroll_mt199_log (
     stubs_emitted   BOOLEAN NOT NULL DEFAULT FALSE,
     created_at      TIMESTAMPTZ DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS crm_payroll_mt199_log_run_employee_created_idx
+    ON crm_payroll_mt199_log (run_ref, employee_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS crm_payroll_mt199_log_run_ref_idx
     ON crm_payroll_mt199_log (run_ref);
 CREATE INDEX IF NOT EXISTS crm_payroll_mt199_log_employee_idx
@@ -10250,13 +10493,16 @@ def get_instrument(inst_id: str):
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/instruments/<inst_id>", methods=["PUT"])
 def put_instrument(inst_id: str):
     data = request.get_json(force=True) or {}
+    try:
+        md = _parse_iso_date_field(data, "maturity_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _do():
         async with _pool.acquire() as conn:
@@ -10268,7 +10514,6 @@ def put_instrument(inst_id: str):
                 return None
             fv = data.get("face_value")
             fv = float(fv) if fv else None
-            md = data.get("maturity_date") or None
             await conn.execute(
                 """UPDATE crm_instruments SET
                    name=$1,instrument_type=$2,beneficiary_id=$3,face_value=$4,
@@ -10577,10 +10822,7 @@ def get_banking_accounts():
             return [dict(r) for r in rows]
 
     rows = run_async(_do())
-    rows = [
-        {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-        for r in rows
-    ]
+    rows = _rows_to_list(rows)
     return jsonify({"accounts": rows})
 
 
@@ -10624,8 +10866,7 @@ def get_banking_account(acct_id: str):
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/banking/accounts/<acct_id>", methods=["PUT"])
@@ -10696,10 +10937,7 @@ def get_treasuries():
             return [dict(r) for r in rows]
 
     rows = run_async(_do())
-    rows = [
-        {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-        for r in rows
-    ]
+    rows = _rows_to_list(rows)
     return jsonify({"treasuries": rows})
 
 
@@ -10741,8 +10979,7 @@ def get_treasury(tid: str):
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/banking/treasuries/<tid>", methods=["PUT"])
@@ -10784,15 +11021,13 @@ def get_rails():
     def _ser(r):
         out = {}
         for k, v in r.items():
-            if hasattr(v, "isoformat"):
-                out[k] = str(v)
-            elif isinstance(v, str) and v.startswith("["):
+            if isinstance(v, str) and v.startswith("["):
                 try:
                     out[k] = json.loads(v)
                 except:
                     out[k] = v
             else:
-                out[k] = v
+                out[k] = _serialize_value(v)
         return out
 
     return jsonify({"rails": [_ser(r) for r in rows]})
@@ -10840,15 +11075,13 @@ def get_rail(rail_id: str):
         return jsonify({"error": "Not found"}), 404
     out = {}
     for k, v in r.items():
-        if hasattr(v, "isoformat"):
-            out[k] = str(v)
-        elif isinstance(v, str) and v.startswith("["):
+        if isinstance(v, str) and v.startswith("["):
             try:
                 out[k] = json.loads(v)
             except:
                 out[k] = v
         else:
-            out[k] = v
+            out[k] = _serialize_value(v)
     return jsonify(out)
 
 
@@ -10918,15 +11151,13 @@ def get_toggles():
     def _ser(r):
         out = {}
         for k, v in r.items():
-            if hasattr(v, "isoformat"):
-                out[k] = str(v)
-            elif isinstance(v, str) and v.startswith("["):
+            if isinstance(v, str) and v.startswith("["):
                 try:
                     out[k] = json.loads(v)
                 except:
                     out[k] = v
             else:
-                out[k] = v
+                out[k] = _serialize_value(v)
         return out
 
     return jsonify({"toggles": [_ser(r) for r in rows]})
@@ -10996,10 +11227,7 @@ def get_crm_vaults():
             return [dict(r) for r in rows]
 
     rows = run_async(_do())
-    rows = [
-        {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-        for r in rows
-    ]
+    rows = _rows_to_list(rows)
     return jsonify({"vaults": rows})
 
 
@@ -11043,8 +11271,7 @@ def get_crm_vault(vault_id: str):
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/vaults/<vault_id>", methods=["PUT"])
@@ -11149,10 +11376,7 @@ def get_wallets():
             return [dict(r) for r in rows]
 
     rows = run_async(_do())
-    rows = [
-        {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-        for r in rows
-    ]
+    rows = _rows_to_list(rows)
     return jsonify({"wallets": rows})
 
 
@@ -11205,8 +11429,7 @@ def get_wallet(wallet_id: str):
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/wallets/<wallet_id>", methods=["PUT"])
@@ -11279,10 +11502,7 @@ def get_cards():
             return [dict(r) for r in rows]
 
     rows = run_async(_do())
-    rows = [
-        {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-        for r in rows
-    ]
+    rows = _rows_to_list(rows)
     return jsonify({"cards": rows})
 
 
@@ -11326,8 +11546,7 @@ def get_card(card_id: str):
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/cards/<card_id>", methods=["PUT"])
@@ -11374,21 +11593,21 @@ def get_overdrafts():
             return [dict(r) for r in rows]
 
     rows = run_async(_do())
-    rows = [
-        {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-        for r in rows
-    ]
+    rows = _rows_to_list(rows)
     return jsonify({"overdrafts": rows})
 
 
 @app.route("/api/overdrafts", methods=["POST"])
 def create_overdraft():
     data = request.get_json(force=True) or {}
+    try:
+        review_date = _parse_iso_date_field(data, "review_date")
+        expiry_date = _parse_iso_date_field(data, "expiry_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _do():
         async with _pool.acquire() as conn:
-            rev = data.get("review_date") or None
-            exp = data.get("expiry_date") or None
             ben_id = (data.get("beneficiary_id") or "").strip()
             ben_name = None
             if ben_id:
@@ -11409,8 +11628,8 @@ def create_overdraft():
                 data.get("currency", "USD"),
                 float(data.get("approved_limit", 0)),
                 data.get("interest_rate"),
-                rev,
-                exp,
+                review_date,
+                expiry_date,
                 data.get("notes"),
                 "ACTIVE",
             )
@@ -11433,13 +11652,16 @@ def get_overdraft(od_id: str):
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/overdrafts/<od_id>", methods=["PUT"])
 def put_overdraft(od_id: str):
     data = request.get_json(force=True) or {}
+    try:
+        expiry_date = _parse_iso_date_field(data, "expiry_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _do():
         async with _pool.acquire() as conn:
@@ -11453,7 +11675,7 @@ def put_overdraft(od_id: str):
                 float(data.get("utilized_amount", 0)),
                 data.get("interest_rate"),
                 data.get("status"),
-                data.get("expiry_date") or None,
+                expiry_date,
                 data.get("notes"),
                 od_id,
             )
@@ -11524,10 +11746,7 @@ def list_nostro_accounts():
             return total, all_rows
 
     total, rows = run_async(_do())
-    rows = [
-        {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-        for r in rows
-    ]
+    rows = _rows_to_list(rows)
     return jsonify({"nostros": rows, "total": total})
 
 
@@ -11576,8 +11795,7 @@ def create_nostro_account():
     result = run_async(_do())
     if result is None:
         return jsonify({"message": "duplicate nostro_ref"}), 409
-    result = {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in result.items()}
-    return jsonify(result), 201
+    return jsonify(_serialize_row(result)), 201
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ VOSTRO ACCOUNTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -11642,10 +11860,7 @@ def list_vostro_accounts():
             return total, all_rows
 
     total, rows = run_async(_do())
-    rows = [
-        {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-        for r in rows
-    ]
+    rows = _rows_to_list(rows)
     return jsonify({"vostros": rows, "total": total})
 
 
@@ -11694,8 +11909,7 @@ def create_vostro_account():
     result = run_async(_do())
     if result is None:
         return jsonify({"message": "duplicate vostro_ref"}), 409
-    result = {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in result.items()}
-    return jsonify(result), 201
+    return jsonify(_serialize_row(result)), 201
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ CRYPTO TRANSACTIONS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -11714,10 +11928,7 @@ def get_crypto_transactions():
             return [dict(r) for r in rows]
 
     rows = run_async(_do())
-    rows = [
-        {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-        for r in rows
-    ]
+    rows = _rows_to_list(rows)
     return jsonify({"transactions": rows})
 
 
@@ -12386,7 +12597,7 @@ async def _log_mt199_to_db(
     receiver_bic: str,
     amount: float,
     currency: str,
-    value_date: str,
+    value_date: date,
     raw_mt199: str,
     api_status: str,
     api_response: str,
