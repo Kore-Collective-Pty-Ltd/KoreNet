@@ -25,6 +25,9 @@ Configuration (environment variables):
                                (default: /health,/metrics,/auth,/static)
   AUTH_REQUIRE_M365_DOMAIN    If set (e.g. "korenet.cloud"), only allow users
                                whose UPN ends in that domain
+  CRM_ADMIN_EMAILS            Comma-separated M365 UPNs granted CRM admin roles;
+                               replaces the built-in CRM default list when set
+  CRM_ADMIN_EXTRA_EMAILS      Comma-separated M365 UPNs added to default admins
 """
 
 from __future__ import annotations
@@ -75,6 +78,27 @@ _DEFAULT_BYPASS = {
     "/static",
     "/auth",
 }
+_DEFAULT_CRM_ADMIN_EMAILS = {
+    "bryan@korenet.cloud",
+    "buddyf@korenet.cloud",
+    "guy@korenet.cloud",
+    "millicent@korenet.cloud",
+}
+_CRM_ADMIN_ROLES = ["admin", "superadmin", "crm_admin"]
+
+
+def _parse_email_set(raw: str) -> set[str]:
+    return {item.strip().lower() for item in raw.split(",") if item.strip()}
+
+
+def _crm_admin_emails_from_env() -> set[str]:
+    configured_admins = os.environ.get("CRM_ADMIN_EMAILS")
+    if configured_admins is not None:
+        return _parse_email_set(configured_admins)
+    return _DEFAULT_CRM_ADMIN_EMAILS | _parse_email_set(
+        os.environ.get("CRM_ADMIN_EXTRA_EMAILS", "")
+    )
+
 
 # ──────────────────────────── Login Page HTML ────────────────────────────────
 
@@ -369,6 +393,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     jwt_secret = os.environ.get("KORENET_JWT_SECRET", "")
     service_key = os.environ.get("KORENET_SERVICE_SECRET", "")
     required_domain = os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "")
+    crm_admin_emails = _crm_admin_emails_from_env()
     session_secret = os.environ.get(
         "AUTH_SESSION_SECRET",
         secrets.token_hex(32),  # regenerated on restart if not set
@@ -397,29 +422,40 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         return False
 
     # ── Helper: build identity dict from M365 claims ─────────────────────────
+    def _grant_crm_admin_roles(email: str, roles: list) -> list:
+        if email.lower() in crm_admin_emails:
+            return sorted(set(roles) | set(_CRM_ADMIN_ROLES))
+        return roles
+
     def _m365_identity(claims: Dict) -> Dict:
+        email = claims.get(
+            "preferred_username", claims.get("email", claims.get("upn", ""))
+        )
+        roles = _grant_crm_admin_roles(email, list(claims.get("roles", [])))
         return {
             "sub": claims.get("oid", claims.get("sub", "")),
             "name": claims.get("name", claims.get("preferred_username", "")),
-            "email": claims.get(
-                "preferred_username", claims.get("email", claims.get("upn", ""))
-            ),
+            "email": email,
             "auth_method": "m365",
-            "roles": claims.get("roles", []),
+            "roles": roles,
             "tenant": claims.get("tid", tenant_id),
             "claims": claims,
         }
 
     # ── Helper: build identity dict from JWT claims ───────────────────────────
     def _jwt_identity(claims: Dict, method: str) -> Dict:
+        email = claims.get(
+            "email", claims.get("preferred_username", claims.get("upn", ""))
+        )
+        roles = list(claims.get("roles", []))
+        if method == "aad_jwt":
+            roles = _grant_crm_admin_roles(email, roles)
         return {
             "sub": claims.get("sub", claims.get("oid", "")),
             "name": claims.get("name", claims.get("sub", "")),
-            "email": claims.get(
-                "email", claims.get("preferred_username", claims.get("upn", ""))
-            ),
+            "email": email,
             "auth_method": method,
-            "roles": claims.get("roles", []),
+            "roles": roles,
             "claims": claims,
         }
 
