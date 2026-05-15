@@ -224,18 +224,40 @@ def _parse_iso_date_field(body: Dict, field: str) -> Optional[date]:
     if isinstance(raw, date) and not isinstance(raw, datetime):
         return raw
     if not isinstance(raw, str):
-        raise ValueError(f"{field} must be an ISO date in YYYY-MM-DD format")
+        raise ValueError(f"{field} must be a valid date in DD/MM/YYYY format")
     raw = raw.strip()
+    if "/" in raw:
+        parts = raw.split("/")
+        if len(parts) == 3:
+            day, month, year = parts
+            if (
+                len(day) == 2
+                and len(month) == 2
+                and len(year) == 4
+                and day.isdigit()
+                and month.isdigit()
+                and year.isdigit()
+            ):
+                try:
+                    return date(int(year), int(month), int(day))
+                except ValueError as exc:
+                    raise ValueError(
+                        f"{field} must be a valid date in DD/MM/YYYY format"
+                    ) from exc
+        raise ValueError(f"{field} must be a valid date in DD/MM/YYYY format")
     if len(raw) != 10:
-        raise ValueError(f"{field} must be an ISO date in YYYY-MM-DD format")
+        raise ValueError(f"{field} must be a valid date in DD/MM/YYYY format")
     try:
         return date.fromisoformat(raw)
     except ValueError as exc:
-        raise ValueError(f"{field} must be an ISO date in YYYY-MM-DD format") from exc
+        raise ValueError(f"{field} must be a valid date in DD/MM/YYYY format") from exc
 
 
 def _parse_required_iso_date_field(body: Dict, field: str, fallback: str) -> date:
-    parsed = _parse_iso_date_field({field: body.get(field) or fallback}, field)
+    raw = body.get(field)
+    parsed = _parse_iso_date_field(
+        {field: fallback if raw in (None, "") else raw}, field
+    )
     if parsed is None:
         raise ValueError(f"{field} is required")
     return parsed
@@ -4239,7 +4261,7 @@ def run_payroll():
 
     Body (all optional):
       period_label  â€“ e.g. '2026-05'  (defaults to current YYYY-MM)
-      value_date    â€“ ISO date         (defaults to today)
+      value_date    â€“ DD/MM/YYYY date  (defaults to today)
       payment_type  â€“ 'AUTO'|'EFT'|'SWIFT_MX' (AUTO: ZAR=EFT, non-ZAR=SWIFT MX)
       currency      â€“ override currency (default uses employee currency)
       run_by        â€“ operator name
