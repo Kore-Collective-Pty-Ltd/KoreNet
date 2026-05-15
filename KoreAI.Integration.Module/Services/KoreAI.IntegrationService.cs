@@ -50,14 +50,14 @@ public class KoreAIIntegrationService : IKoreAIIntegrationService
     public Task<TextGenerationResult> GenerateTextAsync(TextGenerationRequest request)
         => Task.FromResult(new TextGenerationResult(false, null, 0, "Not implemented"));
 
-    public Task<CompletionResult> CompleteTextAsync(CompletionRequest request)
-        => Task.FromResult(new CompletionResult(false, null, 0, "Not implemented"));
+    public Task<IntegrationCompletionResult> CompleteTextAsync(IntegrationCompletionRequest request)
+        => Task.FromResult(new IntegrationCompletionResult(false, null, 0, "Not implemented"));
 
-    public Task<SummarizationResult> SummarizeTextAsync(SummarizationRequest request)
-        => Task.FromResult(new SummarizationResult(false, null, "Not implemented"));
+    public Task<IntegrationSummarizationResult> SummarizeTextAsync(IntegrationSummarizationRequest request)
+        => Task.FromResult(new IntegrationSummarizationResult(false, null, "Not implemented"));
 
-    public Task<EmbeddingResult> GenerateEmbeddingsAsync(EmbeddingRequest request)
-        => Task.FromResult(new EmbeddingResult(false, null, 0, "Not implemented"));
+    public Task<IntegrationEmbeddingResult> GenerateEmbeddingsAsync(IntegrationEmbeddingRequest request)
+        => Task.FromResult(new IntegrationEmbeddingResult(false, null, 0, "Not implemented"));
 
     public Task<SimilarityResult> ComputeSimilarityAsync(SimilarityRequest request)
         => Task.FromResult(new SimilarityResult(false, null, "Not implemented"));
@@ -65,8 +65,8 @@ public class KoreAIIntegrationService : IKoreAIIntegrationService
     public Task<SemanticSearchResult> SemanticSearchAsync(SemanticSearchRequest request)
         => Task.FromResult(new SemanticSearchResult(false, Array.Empty<SearchMatch>(), "Not implemented"));
 
-    public Task<ClassificationResult> ClassifyAsync(ClassificationRequest request)
-        => Task.FromResult(new ClassificationResult(false, null, null, null, "Not implemented"));
+    public Task<IntegrationClassificationResult> ClassifyAsync(IntegrationClassificationRequest request)
+        => Task.FromResult(new IntegrationClassificationResult(false, null, null, null, "Not implemented"));
 
     public Task<SentimentResult> AnalyzeSentimentAsync(SentimentRequest request)
         => Task.FromResult(new SentimentResult(false, null, null, null, "Not implemented"));
