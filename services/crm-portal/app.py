@@ -4335,6 +4335,7 @@ def run_payroll():
         value_date = _parse_required_iso_date_field(body, "value_date", today)
     except ValueError as exc:
         return _err(str(exc))
+    value_date_iso = value_date.isoformat()
     value_date_display = _display_date(value_date)
     requested_payment_type = str(body.get("payment_type") or "AUTO").upper()
     run_by = body.get("run_by", "system")
@@ -4432,7 +4433,7 @@ def run_payroll():
                                 position=emp.get("position") or "",
                                 amount=amount,
                                 currency=currency,
-                                value_date=value_date_display,
+                                value_date=value_date_iso,
                                 period_label=period_label,
                                 receiver_bic=receiver_bic,
                                 correlation_id=correlation_id,
@@ -4448,7 +4449,7 @@ def run_payroll():
                             employee_name=emp["full_name"],
                             amount=amount,
                             currency=currency,
-                            value_date=value_date_display,
+                            value_date=value_date_iso,
                             period_label=period_label,
                             account_number=emp.get("account_number") or "",
                             branch_code=emp.get("branch_code") or "",
@@ -12483,7 +12484,7 @@ async def _log_mt199_to_db(
     receiver_bic: str,
     amount: float,
     currency: str,
-    value_date: str,
+    value_date: date,
     raw_mt199: str,
     api_status: str,
     api_response: str,
