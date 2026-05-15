@@ -253,6 +253,10 @@ def _parse_iso_date_field(body: Dict, field: str) -> Optional[date]:
         raise ValueError(f"{field} must be a valid date in DD/MM/YYYY format") from exc
 
 
+def _display_date(value: date) -> str:
+    return value.strftime("%d/%m/%Y")
+
+
 def _parse_required_iso_date_field(body: Dict, field: str, fallback: str) -> date:
     raw = body.get(field)
     parsed = _parse_iso_date_field(
@@ -1626,22 +1630,24 @@ def _graph_post(
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Route Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
-def _serialize_row(row) -> Dict:
-    """Convert an asyncpg Record (or plain dict) to a JSON-safe dict."""
+def _serialize_value(value: Any) -> Any:
     import decimal
     import uuid as _uuid
 
-    out = {}
-    for k, v in dict(row).items():
-        if isinstance(v, decimal.Decimal):
-            out[k] = float(v)
-        elif isinstance(v, _uuid.UUID):
-            out[k] = str(v)
-        elif hasattr(v, "isoformat"):
-            out[k] = v.isoformat()
-        else:
-            out[k] = v
-    return out
+    if isinstance(value, decimal.Decimal):
+        return float(value)
+    if isinstance(value, _uuid.UUID):
+        return str(value)
+    if isinstance(value, date) and not isinstance(value, datetime):
+        return _display_date(value)
+    if isinstance(value, datetime):
+        return value.isoformat()
+    return value
+
+
+def _serialize_row(row) -> Dict:
+    """Convert an asyncpg Record (or plain dict) to a JSON-safe dict."""
+    return {k: _serialize_value(v) for k, v in dict(row).items()}
 
 
 def _rows_to_list(rows) -> List[Dict]:
@@ -2109,6 +2115,11 @@ def create_beneficiary():
         return _err(
             f"LEI code must be exactly 20 alphanumeric characters (got '{lei}')", 422
         )
+    try:
+        incorporation_date = _parse_iso_date_field(body, "incorporation_date")
+        date_of_birth = _parse_iso_date_field(body, "date_of_birth")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
         beneficiary_id = f"BEN-{uuid.uuid4().hex[:10].upper()}"
@@ -2153,7 +2164,7 @@ def create_beneficiary():
                 lei or None,
                 body.get("company_type"),
                 body.get("incorporation_country"),
-                body.get("incorporation_date"),
+                incorporation_date,
                 body.get("registered_address"),
                 body.get("registered_city"),
                 body.get("registered_postcode"),
@@ -2163,7 +2174,7 @@ def create_beneficiary():
                 body.get("last_name"),
                 body.get("id_number"),
                 body.get("id_type"),
-                body.get("date_of_birth"),
+                date_of_birth,
                 body.get("nationality"),
                 # extended contact
                 body.get("secondary_email"),
@@ -2174,7 +2185,7 @@ def create_beneficiary():
                 body.get("contact_person_phone"),
                 body.get("contact_person_role"),
             )
-        return dict(row)
+        return _serialize_row(row)
 
     return jsonify(run_async(_q())), 201
 
@@ -2220,6 +2231,12 @@ def get_beneficiary(ben_id):
 @app.route("/api/beneficiaries/<ben_id>", methods=["PATCH"])
 def update_beneficiary(ben_id):
     body = request.get_json(force=True) or {}
+    try:
+        for field in ("incorporation_date", "date_of_birth"):
+            if field in body:
+                body[field] = _parse_iso_date_field(body, field)
+    except ValueError as exc:
+        return _err(str(exc))
 
     # BIC validation if being updated
     if "bic" in body:
@@ -2302,7 +2319,7 @@ def update_beneficiary(ben_id):
                 *vals,
                 existing["id"],
             )
-        return dict(row) if row else None
+        return _serialize_row(row) if row else None
 
     result = run_async(_q())
     if not result:
@@ -2952,6 +2969,10 @@ def create_instrument():
     beneficiary_id = body.get("beneficiary_id", "").strip()
     if not name or not instrument_type or not beneficiary_id:
         return _err("name, instrument_type, and beneficiary_id are required")
+    try:
+        maturity_date = _parse_iso_date_field(body, "maturity_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
         instrument_id = f"INS-{uuid.uuid4().hex[:8].upper()}"
@@ -2972,11 +2993,11 @@ def create_instrument():
                 _try_uuid(beneficiary_id),
                 body.get("currency", "ZAR"),
                 body.get("face_value"),
-                body.get("maturity_date"),
+                maturity_date,
                 body.get("isin"),
                 body.get("status", "ACTIVE"),
             )
-        return dict(row)
+        return _serialize_row(row)
 
     return jsonify(run_async(_q())), 201
 
@@ -3493,10 +3514,7 @@ def update_payment(payment_id):
 
     try:
         result = run_async(_q())
-        result = {
-            k: (str(v) if hasattr(v, "isoformat") else v) for k, v in result.items()
-        }
-        return jsonify(result)
+        return jsonify(_serialize_row(result))
     except ValueError as e:
         return _err(str(e), 404)
 
@@ -3582,6 +3600,10 @@ def create_deal():
     stage_id = body.get("stage_id", "").strip()
     if not title or not stage_id:
         return _err("title and stage_id are required")
+    try:
+        expected_close = _parse_iso_date_field(body, "expected_close")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
         deal_ref = f"DEAL-{uuid.uuid4().hex[:8].upper()}"
@@ -3603,12 +3625,12 @@ def create_deal():
                 body.get("value", 0),
                 body.get("currency", "ZAR"),
                 body.get("probability", 0),
-                body.get("expected_close"),
+                expected_close,
                 body.get("owner_m365_id"),
                 body.get("status", "OPEN"),
                 body.get("notes"),
             )
-        return dict(row)
+        return _serialize_row(row)
 
     return jsonify(run_async(_q())), 201
 
@@ -3616,6 +3638,11 @@ def create_deal():
 @app.route("/api/pipelines/deals/<deal_id>", methods=["PATCH"])
 def update_deal(deal_id):
     body = request.get_json(force=True) or {}
+    try:
+        if "expected_close" in body:
+            body["expected_close"] = _parse_iso_date_field(body, "expected_close")
+    except ValueError as exc:
+        return _err(str(exc))
     allowed = [
         "title",
         "stage_id",
@@ -3638,7 +3665,7 @@ def update_deal(deal_id):
                 f"UPDATE crm_pipeline_deals SET {', '.join(set_clauses)}, updated_at=NOW() WHERE id=${len(params)} RETURNING *",
                 *params,
             )
-        return dict(row) if row else None
+        return _serialize_row(row) if row else None
 
     result = run_async(_q())
     if not result:
@@ -3705,6 +3732,12 @@ def create_revenue():
     beneficiary_id = body.get("beneficiary_id", "").strip()
     if amount is None or not beneficiary_id:
         return _err("amount and beneficiary_id are required")
+    try:
+        period_start = _parse_iso_date_field(body, "period_start")
+        period_end = _parse_iso_date_field(body, "period_end")
+        recognition_date = _parse_iso_date_field(body, "recognition_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
         revenue_ref = f"REV-{uuid.uuid4().hex[:8].upper()}"
@@ -3721,13 +3754,13 @@ def create_revenue():
                 float(amount),
                 body.get("currency", "ZAR"),
                 body.get("revenue_type", "FEE"),
-                body.get("period_start"),
-                body.get("period_end"),
-                body.get("recognition_date"),
+                period_start,
+                period_end,
+                recognition_date,
                 body.get("status", "RECOGNIZED"),
                 body.get("notes"),
             )
-        return dict(row)
+        return _serialize_row(row)
 
     return jsonify(run_async(_q())), 201
 
@@ -3814,6 +3847,11 @@ def create_essl():
         return _err(
             "beneficiary_id is required â€” ESSL records must resolve to a beneficiary"
         )
+    try:
+        trade_date = _parse_iso_date_field(body, "trade_date")
+        settlement_date = _parse_iso_date_field(body, "settlement_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
         essl_ref = f"ESSL-{uuid.uuid4().hex[:8].upper()}"
@@ -3840,15 +3878,15 @@ def create_essl():
                 _try_uuid(body.get("corridor_id")) if body.get("corridor_id") else None,
                 body.get("lifecycle_stage", "INITIATED"),
                 settlement_type,
-                body.get("trade_date"),
-                body.get("settlement_date"),
+                trade_date,
+                settlement_date,
                 body.get("amount"),
                 body.get("currency", "ZAR"),
                 body.get("counterparty_bic"),
                 body.get("csd_reference"),
                 body.get("status", "PENDING"),
             )
-        return dict(row)
+        return _serialize_row(row)
 
     try:
         return jsonify(run_async(_q())), 201
@@ -3859,6 +3897,11 @@ def create_essl():
 @app.route("/api/essl/<essl_id>", methods=["PATCH"])
 def update_essl(essl_id):
     body = request.get_json(force=True) or {}
+    try:
+        if "settlement_date" in body:
+            body["settlement_date"] = _parse_iso_date_field(body, "settlement_date")
+    except ValueError as exc:
+        return _err(str(exc))
     allowed = ["lifecycle_stage", "status", "settlement_date", "csd_reference"]
     updates = {k: v for k, v in body.items() if k in allowed}
     if not updates:
@@ -3872,7 +3915,7 @@ def update_essl(essl_id):
                 f"UPDATE crm_essl_records SET {', '.join(set_clauses)}, updated_at=NOW() WHERE id=${len(params)} RETURNING *",
                 *params,
             )
-        return dict(row) if row else None
+        return _serialize_row(row) if row else None
 
     result = run_async(_q())
     if not result:
@@ -4172,7 +4215,7 @@ def update_payroll_employee(employee_id: str):
                 body.get("username") or None,
                 body.get("m365_object_id") or None,
             )
-        return dict(updated)
+        return _serialize_row(updated)
 
     result = run_async(_q())
     if result is None:
@@ -4519,7 +4562,7 @@ def run_payroll():
             "run_ref": run_ref,
             "correlation_id": correlation_id,
             "period_label": period_label,
-            "value_date": value_date_iso,
+            "value_date": _display_date(value_date),
             "dry_run": dry_run,
             "total_paid": len(paid),
             "total_skipped": len(skipped),
@@ -5845,10 +5888,7 @@ def _build_employee_profile_data(employee_id: str):
             )
             if not emp:
                 return None, None
-            emp_dict = {
-                k: (str(v) if hasattr(v, "isoformat") else v)
-                for k, v in dict(emp).items()
-            }
+            emp_dict = _serialize_row(emp)
             ben_rows = await conn.fetch(
                 """SELECT eb.*, bs.name, bs.category, bs.description, bs.value_type,
                           bs.value_usd AS scheme_value_usd, bs.pct_salary, bs.token_amount,
@@ -5887,13 +5927,7 @@ def _build_employee_profile_data(employee_id: str):
                 total_cash += float(r.get("effective_value_usd") or 0)
 
         def _ser(rows):
-            return [
-                {
-                    k: (str(v) if hasattr(v, "isoformat") else v)
-                    for k, v in dict(r).items()
-                }
-                for r in rows
-            ]
+            return _rows_to_list(rows)
 
         profile = {
             "employee": emp_dict,
@@ -10344,13 +10378,16 @@ def get_instrument(inst_id: str):
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/instruments/<inst_id>", methods=["PUT"])
 def put_instrument(inst_id: str):
     data = request.get_json(force=True) or {}
+    try:
+        md = _parse_iso_date_field(data, "maturity_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _do():
         async with _pool.acquire() as conn:
@@ -10362,7 +10399,6 @@ def put_instrument(inst_id: str):
                 return None
             fv = data.get("face_value")
             fv = float(fv) if fv else None
-            md = data.get("maturity_date") or None
             await conn.execute(
                 """UPDATE crm_instruments SET
                    name=$1,instrument_type=$2,beneficiary_id=$3,face_value=$4,
@@ -10671,10 +10707,7 @@ def get_banking_accounts():
             return [dict(r) for r in rows]
 
     rows = run_async(_do())
-    rows = [
-        {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-        for r in rows
-    ]
+    rows = _rows_to_list(rows)
     return jsonify({"accounts": rows})
 
 
@@ -10718,8 +10751,7 @@ def get_banking_account(acct_id: str):
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/banking/accounts/<acct_id>", methods=["PUT"])
@@ -10790,10 +10822,7 @@ def get_treasuries():
             return [dict(r) for r in rows]
 
     rows = run_async(_do())
-    rows = [
-        {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-        for r in rows
-    ]
+    rows = _rows_to_list(rows)
     return jsonify({"treasuries": rows})
 
 
@@ -10835,8 +10864,7 @@ def get_treasury(tid: str):
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/banking/treasuries/<tid>", methods=["PUT"])
@@ -10878,15 +10906,13 @@ def get_rails():
     def _ser(r):
         out = {}
         for k, v in r.items():
-            if hasattr(v, "isoformat"):
-                out[k] = str(v)
-            elif isinstance(v, str) and v.startswith("["):
+            if isinstance(v, str) and v.startswith("["):
                 try:
                     out[k] = json.loads(v)
                 except:
                     out[k] = v
             else:
-                out[k] = v
+                out[k] = _serialize_value(v)
         return out
 
     return jsonify({"rails": [_ser(r) for r in rows]})
@@ -10934,15 +10960,13 @@ def get_rail(rail_id: str):
         return jsonify({"error": "Not found"}), 404
     out = {}
     for k, v in r.items():
-        if hasattr(v, "isoformat"):
-            out[k] = str(v)
-        elif isinstance(v, str) and v.startswith("["):
+        if isinstance(v, str) and v.startswith("["):
             try:
                 out[k] = json.loads(v)
             except:
                 out[k] = v
         else:
-            out[k] = v
+            out[k] = _serialize_value(v)
     return jsonify(out)
 
 
@@ -11012,15 +11036,13 @@ def get_toggles():
     def _ser(r):
         out = {}
         for k, v in r.items():
-            if hasattr(v, "isoformat"):
-                out[k] = str(v)
-            elif isinstance(v, str) and v.startswith("["):
+            if isinstance(v, str) and v.startswith("["):
                 try:
                     out[k] = json.loads(v)
                 except:
                     out[k] = v
             else:
-                out[k] = v
+                out[k] = _serialize_value(v)
         return out
 
     return jsonify({"toggles": [_ser(r) for r in rows]})
@@ -11090,10 +11112,7 @@ def get_crm_vaults():
             return [dict(r) for r in rows]
 
     rows = run_async(_do())
-    rows = [
-        {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-        for r in rows
-    ]
+    rows = _rows_to_list(rows)
     return jsonify({"vaults": rows})
 
 
@@ -11137,8 +11156,7 @@ def get_crm_vault(vault_id: str):
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/vaults/<vault_id>", methods=["PUT"])
@@ -11243,10 +11261,7 @@ def get_wallets():
             return [dict(r) for r in rows]
 
     rows = run_async(_do())
-    rows = [
-        {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-        for r in rows
-    ]
+    rows = _rows_to_list(rows)
     return jsonify({"wallets": rows})
 
 
@@ -11299,8 +11314,7 @@ def get_wallet(wallet_id: str):
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/wallets/<wallet_id>", methods=["PUT"])
@@ -11373,10 +11387,7 @@ def get_cards():
             return [dict(r) for r in rows]
 
     rows = run_async(_do())
-    rows = [
-        {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-        for r in rows
-    ]
+    rows = _rows_to_list(rows)
     return jsonify({"cards": rows})
 
 
@@ -11420,8 +11431,7 @@ def get_card(card_id: str):
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/cards/<card_id>", methods=["PUT"])
@@ -11468,10 +11478,7 @@ def get_overdrafts():
             return [dict(r) for r in rows]
 
     rows = run_async(_do())
-    rows = [
-        {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-        for r in rows
-    ]
+    rows = _rows_to_list(rows)
     return jsonify({"overdrafts": rows})
 
 
@@ -11530,8 +11537,7 @@ def get_overdraft(od_id: str):
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/overdrafts/<od_id>", methods=["PUT"])
@@ -11625,10 +11631,7 @@ def list_nostro_accounts():
             return total, all_rows
 
     total, rows = run_async(_do())
-    rows = [
-        {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-        for r in rows
-    ]
+    rows = _rows_to_list(rows)
     return jsonify({"nostros": rows, "total": total})
 
 
@@ -11677,8 +11680,7 @@ def create_nostro_account():
     result = run_async(_do())
     if result is None:
         return jsonify({"message": "duplicate nostro_ref"}), 409
-    result = {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in result.items()}
-    return jsonify(result), 201
+    return jsonify(_serialize_row(result)), 201
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ VOSTRO ACCOUNTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -11743,10 +11745,7 @@ def list_vostro_accounts():
             return total, all_rows
 
     total, rows = run_async(_do())
-    rows = [
-        {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-        for r in rows
-    ]
+    rows = _rows_to_list(rows)
     return jsonify({"vostros": rows, "total": total})
 
 
@@ -11795,8 +11794,7 @@ def create_vostro_account():
     result = run_async(_do())
     if result is None:
         return jsonify({"message": "duplicate vostro_ref"}), 409
-    result = {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in result.items()}
-    return jsonify(result), 201
+    return jsonify(_serialize_row(result)), 201
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ CRYPTO TRANSACTIONS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -11815,10 +11813,7 @@ def get_crypto_transactions():
             return [dict(r) for r in rows]
 
     rows = run_async(_do())
-    rows = [
-        {k: (str(v) if hasattr(v, "isoformat") else v) for k, v in r.items()}
-        for r in rows
-    ]
+    rows = _rows_to_list(rows)
     return jsonify({"transactions": rows})
 
 
