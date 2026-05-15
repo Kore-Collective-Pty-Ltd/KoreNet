@@ -260,12 +260,15 @@ namespace Common.Fabric.Services
             ForceOverrideContext forceContext,
             CancellationToken ct = default)
         {
+            var koreVaultId = _koreIdService.ValidateKoreId(vaultId)
+                ? vaultId
+                : ToStableKoreId("VLT", vaultId);
             var preservedAccounts = forceContext.BypassPreservation
                 ? new List<string>()
                 : DefaultPreservedAccounts;
 
             return await ExecuteSingleVaultReleaseInternalAsync(
-                vaultId, vaultType, currency, amount, forceContext, preservedAccounts, ct);
+                koreVaultId, vaultType, currency, amount, forceContext, preservedAccounts, ct);
         }
 
         public async Task<GlobalForceReleaseOperationResult?> GetOperationStatusAsync(
