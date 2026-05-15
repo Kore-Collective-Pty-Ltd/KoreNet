@@ -366,7 +366,7 @@ def _build_msal_app(
 
 
 def _get_m365_scopes() -> list:
-    return ["openid", "profile", "email", "User.Read"]
+    return ["User.Read"]
 
 
 # ──────────────────────────── Main Auth Blueprint ────────────────────────────
