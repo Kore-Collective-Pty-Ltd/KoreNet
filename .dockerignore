@@ -352,6 +352,8 @@
 !RTGSConnector.Module/**
 !Sentinel.Core/
 !Sentinel.Core/**
+!Sentinel.Core.Client/
+!Sentinel.Core.Client/**
 !Sentinel.Inbound.Module/
 !Sentinel.Inbound.Module/**
 !Sentinel.Inbound.Worker/
