@@ -14,6 +14,7 @@ Generates the complete "Final NCD" document pack as PDF.
 import hashlib
 import json
 import logging
+import mimetypes
 import os
 import os as _os
 import re
@@ -3133,8 +3134,9 @@ function renderRegistry(instruments) {
       var _packAge = m.pack_created_at ? (Date.now() / 1000 - m.pack_created_at) : 999999;
       var _finalPackPdf = m.final_pack_pdf || '';
       var _downloadFile = _finalPackPdf || m.zip_filename;
+      var _downloadLabel = _finalPackPdf ? 'Final PDF' : 'Evidence ZIP';
       var dlBtn = (!(_packAge > 86400) && _downloadFile)
-        ? '<a class="act-btn primary" href="/api/download/' + encodeURIComponent(_downloadFile) + '" download>&#8659; Final PDF</a>'
+        ? '<a class="act-btn primary" href="/api/download/' + encodeURIComponent(_downloadFile) + '" download>&#8659; ' + _downloadLabel + '</a>'
         : '<span class="act-btn" style="opacity:.4;cursor:default">Expired</span>';
       var eid = encodeURIComponent(m.ncd_id||'');
       var uetStr = m.uetr ? '<br><span style="color:#8b949e;font-size:10px">UETR: ' + escHtml(m.uetr) + '</span>' : '';
@@ -5634,7 +5636,8 @@ def api_share_document(ncd_id):
             f"/users/{_MAIL_SENDER_UPN}/drive/root:/NCD-Packs/{safe_name}:/content"
         )
 
-    upload_result = _ncd_graph_put_bytes(upload_path, file_data, "application/zip")
+    content_type = mimetypes.guess_type(safe_name)[0] or "application/octet-stream"
+    upload_result = _ncd_graph_put_bytes(upload_path, file_data, content_type)
     if upload_result.get("error"):
         return (
             jsonify(
