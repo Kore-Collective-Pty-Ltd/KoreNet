@@ -11456,11 +11456,14 @@ def get_overdrafts():
 @app.route("/api/overdrafts", methods=["POST"])
 def create_overdraft():
     data = request.get_json(force=True) or {}
+    try:
+        review_date = _parse_iso_date_field(data, "review_date")
+        expiry_date = _parse_iso_date_field(data, "expiry_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _do():
         async with _pool.acquire() as conn:
-            rev = data.get("review_date") or None
-            exp = data.get("expiry_date") or None
             ben_id = (data.get("beneficiary_id") or "").strip()
             ben_name = None
             if ben_id:
@@ -11481,8 +11484,8 @@ def create_overdraft():
                 data.get("currency", "USD"),
                 float(data.get("approved_limit", 0)),
                 data.get("interest_rate"),
-                rev,
-                exp,
+                review_date,
+                expiry_date,
                 data.get("notes"),
                 "ACTIVE",
             )
@@ -11512,6 +11515,10 @@ def get_overdraft(od_id: str):
 @app.route("/api/overdrafts/<od_id>", methods=["PUT"])
 def put_overdraft(od_id: str):
     data = request.get_json(force=True) or {}
+    try:
+        expiry_date = _parse_iso_date_field(data, "expiry_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _do():
         async with _pool.acquire() as conn:
@@ -11525,7 +11532,7 @@ def put_overdraft(od_id: str):
                 float(data.get("utilized_amount", 0)),
                 data.get("interest_rate"),
                 data.get("status"),
-                data.get("expiry_date") or None,
+                expiry_date,
                 data.get("notes"),
                 od_id,
             )
