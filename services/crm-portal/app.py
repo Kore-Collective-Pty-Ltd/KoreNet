@@ -4335,7 +4335,7 @@ def run_payroll():
         value_date = _parse_required_iso_date_field(body, "value_date", today)
     except ValueError as exc:
         return _err(str(exc))
-    value_date_iso = value_date.isoformat()
+    value_date_display = _display_date(value_date)
     requested_payment_type = str(body.get("payment_type") or "AUTO").upper()
     run_by = body.get("run_by", "system")
     dry_run = bool(body.get("dry_run", False))
@@ -4432,7 +4432,7 @@ def run_payroll():
                                 position=emp.get("position") or "",
                                 amount=amount,
                                 currency=currency,
-                                value_date=value_date_iso,
+                                value_date=value_date_display,
                                 period_label=period_label,
                                 receiver_bic=receiver_bic,
                                 correlation_id=correlation_id,
@@ -4448,7 +4448,7 @@ def run_payroll():
                             employee_name=emp["full_name"],
                             amount=amount,
                             currency=currency,
-                            value_date=value_date_iso,
+                            value_date=value_date_display,
                             period_label=period_label,
                             account_number=emp.get("account_number") or "",
                             branch_code=emp.get("branch_code") or "",
@@ -4467,7 +4467,7 @@ def run_payroll():
                         receiver_bic=receiver_bic,
                         amount=amount,
                         currency=currency,
-                        value_date=value_date_iso,
+                        value_date=value_date,
                         raw_mt199=raw_message,
                         api_status=dispatch_status,
                         api_response=api_response,
@@ -4504,6 +4504,7 @@ def run_payroll():
                         "message_type": route["message_type"],
                         "rail": route["rail"],
                         "settlement_type": route["settlement_type"],
+                        "value_date": value_date_display,
                         "uetr": uetr,
                         "dispatch_ref": dispatch_ref,
                         "dispatch_status": dispatch_status,
