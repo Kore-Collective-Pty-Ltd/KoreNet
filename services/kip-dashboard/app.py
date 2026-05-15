@@ -24,6 +24,14 @@ CORS(app)
 # ─────────── Authentication ─────────────────────────────────────────────
 register_auth(app, service_name="KIP Dashboard · kip.korenet.cloud")
 
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+try:
+    from korenet_observability import KoreObservability
+    _obs = KoreObservability(service_name="kip-dashboard", service_version="77.7.41")
+    _obs.init_app(app)
+except Exception:
+    pass
+
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
 
 TEMPLATE = """<!DOCTYPE html>

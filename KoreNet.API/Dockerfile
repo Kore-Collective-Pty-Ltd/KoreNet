@@ -10,8 +10,8 @@ EXPOSE 8080
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Create non-root user (UID 1000) — matches securityContext in k8s.yaml
-RUN groupadd -r korenet && useradd -r -g korenet -u 1000 korenet
+# Create non-root user (UID 10001) — avoids conflict with dotnet base image app user (UID 1000)
+RUN groupadd -r korenet && useradd -r -g korenet -u 10001 korenet
 
 # Set environment variables for .NET
 ENV DOTNET_RUNNING_IN_CONTAINER=true
@@ -53,7 +53,7 @@ FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 # Drop to non-root user before process starts
-USER 1000
+USER 10001
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
   CMD curl -f http://localhost:8080/health/live || exit 1
 ENTRYPOINT ["dotnet", "KoreNet.API.dll"]

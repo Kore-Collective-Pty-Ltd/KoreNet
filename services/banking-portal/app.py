@@ -254,6 +254,14 @@ if _shared not in _sys.path:
 from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 
+# ──────────── Sovereign Observability ────────────────────────────────────────
+try:
+    from korenet_observability import KoreObservability
+    _obs = KoreObservability(service_name="banking-portal", service_version="77.7.41")
+    _obs.init_app(app)
+except Exception:
+    pass
+
 CORS(
     app,
     resources={
