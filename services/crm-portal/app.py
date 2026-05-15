@@ -4573,6 +4573,24 @@ def list_payroll_runs():
     return jsonify({"runs": run_async(_q())})
 
 
+@app.route("/api/payroll/runs/<run_ref>", methods=["DELETE"])
+def delete_payroll_run(run_ref: str):
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """DELETE FROM crm_payroll_runs
+                   WHERE run_ref=$1 OR id::text=$1
+                   RETURNING run_ref""",
+                run_ref,
+            )
+            return dict(row) if row else None
+
+    deleted = run_async(_q())
+    if deleted is None:
+        return jsonify({"error": "not_found", "message": "Payroll run not found"}), 404
+    return jsonify({"ok": True, "deleted": deleted["run_ref"]})
+
+
 @app.route("/api/payroll/funding-account", methods=["GET"])
 def get_payroll_funding_account():
     """Return the vault designated as the payroll funding account (vault_type='VAULT_PAYROLL')."""
