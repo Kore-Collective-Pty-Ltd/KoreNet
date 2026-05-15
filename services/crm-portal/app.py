@@ -3147,6 +3147,23 @@ def export_entity(entity):
                 "created_at",
             ],
         ),
+        "employees": (
+            "crm_payroll_employees",
+            [
+                "employee_id",
+                "full_name",
+                "position",
+                "department",
+                "currency",
+                "email",
+                "username",
+                "status",
+                "start_date",
+                "welcome_sent_at",
+                "created_at",
+                "updated_at",
+            ],
+        ),
         "vaults": (
             "crm_vaults",
             [
