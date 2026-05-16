@@ -6,6 +6,8 @@ EXPOSE 5030
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["Validation.Module/Validation.Module.csproj", "Validation.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 RUN dotnet restore "Validation.Module/Validation.Module.csproj"
 COPY . .
 WORKDIR /src/Validation.Module

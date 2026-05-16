@@ -128,10 +128,13 @@ public class KoreVaultAppService : IKoreVaultService
         return new VaultBalanceResultDto(
             true,
             vaultId,
-            0m, // Balance would be retrieved from Fabric.Data
+            0m,
+            0m,
+            0m,
+            0m,
             "EUR",
-            DateTime.UtcNow,
-            "Balance retrieved successfully"
+            new Dictionary<string, decimal>(),
+            DateTime.UtcNow
         );
     }
 
@@ -146,10 +149,13 @@ public class KoreVaultAppService : IKoreVaultService
         return new VaultBalanceResultDto(
             true,
             string.Join(",", vaultIds),
-            0m, // Aggregated balance would be calculated from Fabric.Data
+            0m,
+            0m,
+            0m,
+            0m,
             "EUR",
-            DateTime.UtcNow,
-            "Aggregated balance retrieved successfully"
+            new Dictionary<string, decimal>(),
+            DateTime.UtcNow
         );
     }
 
@@ -327,4 +333,6 @@ public class KoreVaultAppService : IKoreVaultService
         public string Status { get; set; } = "";
         public DateTime CreatedAt { get; set; }
     }
+
+    private record ComplianceCheck(string CheckId, string CheckType, bool Passed, string? Message, DateTime CheckedAt);
 }
