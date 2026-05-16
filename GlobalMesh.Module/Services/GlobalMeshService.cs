@@ -65,14 +65,14 @@ public class GlobalMeshService : IGlobalMeshService
         {
             using var httpClient = _httpClientFactory.CreateClient();
             var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
-            var payload = new { node_id = request.NodeId, node_type = request.NodeType, region = request.Region, operation = "register_node", service_type = "GLOBALMESH" };
+            var payload = new { node_name = request.NodeName, node_type = request.NodeType, region = request.Region, operation = "register_node", service_type = "GLOBALMESH" };
             var json = System.Text.Json.JsonSerializer.Serialize(payload);
             var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
             var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
             if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
             var response = await httpClient.PostAsync($"{fabricEndpoint}/mesh/node/register", content, cancellationToken);
-            if (response.IsSuccessStatusCode) { _logger.LogInformation("Node registered: {NodeId}", request.NodeId); return new NodeOperationResult(true, string.Empty, string.Empty, string.Empty, DateTime.UtcNow, new Dictionary<string, object>()); }
+            if (response.IsSuccessStatusCode) { _logger.LogInformation("Node registered: {NodeName}", request.NodeName); return new NodeOperationResult(true, string.Empty, string.Empty, string.Empty, DateTime.UtcNow, new Dictionary<string, object>()); }
             return new NodeOperationResult(false, string.Empty, string.Empty, string.Empty, DateTime.UtcNow, new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogError(ex, "Node registration failed"); return new NodeOperationResult(false, string.Empty, string.Empty, string.Empty, DateTime.UtcNow, new Dictionary<string, object>()); }
