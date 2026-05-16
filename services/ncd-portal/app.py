@@ -700,7 +700,7 @@ def generate_ncd_pack(params):
         "period_years": period_years,
         "callable": callable_by_holder,
         "puttable": puttable_by_holder,
-        "globally_searchable": include_isin,
+        "include_isin": include_isin,
         "long_form": long_form,
         "include_pacs": include_pacs,
         "include_mt103": include_mt103,
@@ -2554,6 +2554,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
       <div class="checkbox-row">
         <label class="checkbox-item"><input type="checkbox" name="include_pacs" checked> Official PACS008.009 with Barcode</label>
         <label class="checkbox-item"><input type="checkbox" name="include_mt103" checked> Official MT103 with Barcode</label>
+        <label class="checkbox-item"><input type="checkbox" name="include_pof" checked> Proof of Funds Letter</label>
       </div>
       <div class="checkbox-row" style="margin-top:8px;padding-top:8px;border-top:1px solid #30363d">
         <label class="checkbox-item"><input type="checkbox" name="retain_isin" checked> Retain Existing ISIN (keep current ISIN on reissue)</label>
@@ -2693,7 +2694,7 @@ async function submitNCD(e) {
   fd.forEach((v, k) => { data[k] = v; });
   // Handle checkboxes (they only appear in FormData if checked)
   ['callable','puttable','long_form','include_isin','include_clearstream','include_euroclear',
-   'include_binance','include_bloomberg','include_pacs','include_mt103','transmit_intrabank',
+   'include_binance','include_bloomberg','include_pacs','include_mt103','include_pof','transmit_intrabank',
    'immediate_put','register_okx','tokenise_beneficiary','retain_isin','change_isin','settle_standard_bank'].forEach(cb => {
     data[cb] = form.querySelector('[name="'+cb+'"]').checked;
   });
@@ -2894,6 +2895,7 @@ async function loadAnalytics() {
       + _aKpi('Clearstream', rr.clearstream || 0, '#7eda7e')
       + _aKpi('Bloomberg', rr.bloomberg || 0, '#f0a000')
       + _aKpi('Binance', rr.binance || 0, '#f0b90b')
+      + _aKpi('ISIN Reg', rr.isin || 0, '#3fb950')
       + '</div>'
       /* Maturity + coupon strip */
       + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px;padding:14px;background:#0a0f1a;border:1px solid #1a2a4a;border-radius:10px">'
@@ -2956,6 +2958,7 @@ function matchesSearch(m, q) {
   if (m.include_bloomberg && 'bloomberg'.indexOf(q) >= 0) return true;
   if (m.include_binance && 'binance'.indexOf(q) >= 0) return true;
   if ((m.register_okx || m.okx_account_id) && 'okx'.indexOf(q) >= 0) return true;
+  if ((m.include_isin || m.globally_searchable) && 'isin'.indexOf(q) >= 0) return true;
   if ((m.binance_account_id||'').toLowerCase().indexOf(q) >= 0) return true;
   if ((m.okx_account_id||'').toLowerCase().indexOf(q) >= 0) return true;
   if ((m.bond_token_wallet||'').toLowerCase().indexOf(q) >= 0) return true;
@@ -3019,6 +3022,7 @@ function renderRegistry(instruments) {
       if (m.include_bloomberg) exchBadges += '<span style="background:#3b2a00;color:#f0a000;font-size:9px;padding:1px 4px;border-radius:3px;margin-right:2px">BB</span>';
       if (m.include_binance) exchBadges += '<span style="background:#2b2500;color:#f0b90b;font-size:9px;padding:1px 4px;border-radius:3px;margin-right:2px">BNB</span>';
       if (m.register_okx || m.okx_account_id) exchBadges += '<span style="background:#1a1a2e;color:#a78bfa;font-size:9px;padding:1px 4px;border-radius:3px;margin-right:2px">OKX</span>';
+      if (m.include_isin || m.globally_searchable) exchBadges += '<span style="background:#1a3a2e;color:#3fb950;font-size:9px;padding:1px 4px;border-radius:3px;margin-right:2px">ISIN</span>';
       var walletBadge = m.bond_token_wallet ? '<br><span style="color:#a78bfa;font-size:9px" title="' + escHtml(m.bond_token_wallet) + '">&#128279; ' + escHtml(m.bond_token_wallet.length > 16 ? m.bond_token_wallet.slice(0,8) + '...' + m.bond_token_wallet.slice(-6) : m.bond_token_wallet) + '</span>' : '';
       var settleBadge = m.settle_standard_bank ? '<br><span style="background:#1a2b1a;color:#3fb950;font-size:9px;padding:1px 6px;border-radius:3px;font-weight:700">&#127974; STD BANK</span>' : '';
       var exchStr = exchBadges ? '<br>' + exchBadges : '';
@@ -4265,7 +4269,7 @@ def api_import_from_isin_registry():
                     "beneficiary_bank": additional.get("beneficiary_bank") or "",
                     "beneficiary_account_number": additional.get("beneficiary_account_number") or "",
                     "beneficiary_account_type": additional.get("beneficiary_account_type") or "",
-                    "globally_searchable": True,
+                    "include_isin": True,
                     "pack_created_at": time.time(),
                     "status": rec.get("status") or "ACTIVE",
                     "verification_url": f"https://ncd.korenet.cloud/registry/{nid}",
@@ -5010,7 +5014,7 @@ def api_apex_report():
 
     total_face_value: dict = {}
     certified_count = 0
-    registry_breakdown = {"euroclear": 0, "clearstream": 0, "bloomberg": 0, "binance": 0}
+    registry_breakdown = {"euroclear": 0, "clearstream": 0, "bloomberg": 0, "binance": 0, "isin": 0}
     status_counts: dict = {}
 
     for inst in instruments:
@@ -5027,6 +5031,8 @@ def api_apex_report():
             registry_breakdown["bloomberg"] += 1
         if inst.get("include_binance"):
             registry_breakdown["binance"] += 1
+        if inst.get("include_isin") or inst.get("globally_searchable"):
+            registry_breakdown["isin"] += 1
         st = inst.get("status", "ACTIVE")
         status_counts[st] = status_counts.get(st, 0) + 1
 
