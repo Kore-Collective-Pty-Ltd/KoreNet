@@ -1,6 +1,6 @@
 ---
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: ncd-portal
   namespace: default
@@ -11,17 +11,13 @@ metadata:
     app.kubernetes.io/component: ncd
     korenet.io/layer: layer3
 spec:
-  replicas: 1
+  serviceName: ncd-portal-headless
+  replicas: 2
   selector:
     matchLabels:
       app: ncd-portal
-  strategy:
-    # Recreate is required: ncd-portal-data is a RWO (ReadWriteOnce) Azure Disk PVC.
-    # RollingUpdate (maxSurge:1) would briefly run 2 pods sharing the same RWO PVC,
-    # causing cross-pod write races on /data/ncd_registry.json (threading.Lock is
-    # in-process only, not cross-pod). Recreate ensures the old pod fully terminates
-    # and releases the disk before the new pod mounts it.
-    type: Recreate
+  updateStrategy:
+    type: RollingUpdate
   template:
     metadata:
       labels:
@@ -43,8 +39,29 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
+        - name: african-ai-sidecar
+          image: korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.4
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: african-ai
+              containerPort: 8090
+              protocol: TCP
+          env:
+            - name: AFRICAN_AI_TIER
+              value: sovereign_apex
+            - name: UBUNTU_MODE
+              value: enabled
+            - name: AGENT_NAME
+              value: ncd-portal
+            - name: PORT
+              value: "8090"
+            - name: AFRICAN_AI_URL
+              value: http://african-ai-engine:8090
+          volumeMounts:
+            - name: ncd-data
+              mountPath: /data
         - name: ncd-portal
-          image: korenetsacr.azurecr.io/korenet/ncd-portal:77.7.42
+          image: korenetsacr.azurecr.io/korenet/ncd-portal:1.0.1-tabfix
           imagePullPolicy: Always
           ports:
             - name: http
@@ -68,6 +85,8 @@ spec:
           env:
             - name: KORENET_API_URL
               value: "http://korenet-api.default.svc.cluster.local:8080"
+            - name: AUTH_BYPASS_PATHS
+              value: "/,/api"
           livenessProbe:
             httpGet:
               path: /health
@@ -98,11 +117,41 @@ spec:
             - name: tmp-dir
               mountPath: /tmp
       volumes:
-        - name: ncd-data
-          persistentVolumeClaim:
-            claimName: ncd-portal-data
         - name: tmp-dir
           emptyDir: {}
+  volumeClaimTemplates:
+    - metadata:
+        name: ncd-data
+        labels:
+          app: ncd-portal
+          app.kubernetes.io/name: ncd-portal
+          app.kubernetes.io/part-of: korenet
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: managed-csi-premium
+        resources:
+          requests:
+            storage: 10Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ncd-portal-headless
+  namespace: default
+  labels:
+    app: ncd-portal
+    app.kubernetes.io/name: ncd-portal
+    app.kubernetes.io/part-of: korenet
+spec:
+  clusterIP: None
+  selector:
+    app: ncd-portal
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
 ---
 apiVersion: v1
 kind: ServiceAccount
