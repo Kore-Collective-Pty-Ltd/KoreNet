@@ -18,6 +18,7 @@ public sealed class PnrGoLiveArmingService : IPnrGoLiveArmingService
     private readonly IPnrShadowAttestationValidator _shadowValidator;
     private readonly IPnrEventBusPublisher _eventBus;
     private readonly IPnrExecutionGateService _gates;
+    private readonly IPnrCrmGoLiveAnchoringClient _crm;
     private readonly IAuditTrail _auditTrail;
     private readonly IConfiguration _configuration;
     private readonly ILogger<PnrGoLiveArmingService> _logger;
@@ -27,6 +28,7 @@ public sealed class PnrGoLiveArmingService : IPnrGoLiveArmingService
         IPnrShadowAttestationValidator shadowValidator,
         IPnrEventBusPublisher eventBus,
         IPnrExecutionGateService gates,
+        IPnrCrmGoLiveAnchoringClient crm,
         IAuditTrail auditTrail,
         IConfiguration configuration,
         ILogger<PnrGoLiveArmingService> logger)
@@ -35,6 +37,7 @@ public sealed class PnrGoLiveArmingService : IPnrGoLiveArmingService
         _shadowValidator = shadowValidator;
         _eventBus = eventBus;
         _gates = gates;
+        _crm = crm;
         _auditTrail = auditTrail;
         _configuration = configuration;
         _logger = logger;
@@ -107,6 +110,12 @@ public sealed class PnrGoLiveArmingService : IPnrGoLiveArmingService
         var published = await _eventBus.PublishAsync(envelope, ct);
         _state.ArmGoLive(request.SignedByName, correlationId);
 
+        var crmAnchored = await _crm.SetGoLiveStatusAsync(
+            "ARMED",
+            correlationId,
+            new { armingId, request.SignedByName, request.SignedByRole },
+            ct);
+
         await _auditTrail.LogAsync("PnrGoLiveArmed", new
         {
             armingId,
@@ -114,6 +123,7 @@ public sealed class PnrGoLiveArmingService : IPnrGoLiveArmingService
             causationId,
             request.SignedByName,
             published,
+            crmAnchored,
             sovereign = true
         });
 
@@ -130,6 +140,7 @@ public sealed class PnrGoLiveArmingService : IPnrGoLiveArmingService
             State = PnrGoLiveState.Armed,
             ArmedAtUtc = DateTime.UtcNow,
             EventBusPublished = published,
+            CrmAnchored = crmAnchored,
             CorridorsUnlocked = true
         };
     }
@@ -154,7 +165,13 @@ public sealed class PnrGoLiveArmingService : IPnrGoLiveArmingService
 
         _state.RevokeGoLive(revokedBy);
 
-        await _auditTrail.LogAsync("PnrGoLiveRevoked", new { revokedBy, reason, correlationId, published });
+        var crmAnchored = await _crm.SetGoLiveStatusAsync(
+            "REVOKED",
+            correlationId,
+            new { revokedBy, reason },
+            ct);
+
+        await _auditTrail.LogAsync("PnrGoLiveRevoked", new { revokedBy, reason, correlationId, published, crmAnchored });
 
         return new PnrGoLiveArmingResult
         {
@@ -163,6 +180,7 @@ public sealed class PnrGoLiveArmingService : IPnrGoLiveArmingService
             CausationId = causationId,
             State = PnrGoLiveState.Revoked,
             EventBusPublished = published,
+            CrmAnchored = crmAnchored,
             CorridorsUnlocked = false
         };
     }
