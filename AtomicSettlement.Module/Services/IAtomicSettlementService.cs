@@ -2,6 +2,15 @@ namespace AtomicSettlement.Module.Services;
 
 public interface IAtomicSettlementService
 {
+    Task<SettlementResult> InitiateAtomicSwapAsync(AtomicSwapRequest request, CancellationToken ct = default);
+    Task<SettlementResult> CompleteAtomicSwapAsync(string swapId, string secret, string lickSignature, CancellationToken ct = default);
+    Task<SettlementResult> RefundAtomicSwapAsync(string swapId, string lickSignature, CancellationToken ct = default);
+    Task<SettlementResult> InitiateAtomicSettlementAsync(AtomicSettlementRequest request, CancellationToken ct = default);
+    Task<SettlementResult> FinalizeSettlementAsync(string settlementId, string lickSignature, CancellationToken ct = default);
+    Task<SwapInfo?> GetSwapAsync(string swapId, CancellationToken ct = default);
+    Task<List<SwapInfo>> GetActiveSwapsAsync(CancellationToken ct = default);
+    Task<bool> GetHealthAsync();
+
     Task<LockFundsResultDto> LockFundsAsync(LockFundsRequestDto request, CancellationToken ct = default);
     Task<VerifyLockResultDto> VerifyLockAsync(VerifyLockRequestDto request, CancellationToken ct = default);
     Task<SettleAtomicResultDto> SettleAsync(SettleAtomicRequestDto request, CancellationToken ct = default);

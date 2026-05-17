@@ -420,6 +420,8 @@
 !korenet_portal/**
 !KoreOps.Module/
 !KoreOps.Module/**
+!KoreOps.PNR.Module/
+!KoreOps.PNR.Module/**
 !KoreRecognition.Module/
 !KoreRecognition.Module/**
 !KoreSentinel.Module/
