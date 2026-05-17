@@ -63,7 +63,7 @@ namespace KoreNet.API.Controllers
 
                 // Validate credentials against configured admin users
                 var isValid = await ValidateCredentialsAsync(request.Email, request.Password);
-                
+
                 if (!isValid)
                 {
                     _logger.LogWarning("Failed login attempt for {Email}", request.Email);
@@ -80,7 +80,7 @@ namespace KoreNet.API.Controllers
                 var sessionToken = GenerateSessionToken(userId, request.Email);
 
                 _logger.LogInformation("Successful login for {Email}", request.Email);
-                
+
                 try
                 {
                     await _auditTrail.LogAsync("LOGIN_SUCCESS", new
@@ -113,28 +113,42 @@ namespace KoreNet.API.Controllers
 
         private Task<bool> ValidateCredentialsAsync(string email, string password)
         {
-            // Check configured admin users from appsettings
+            var normalizedEmail = email.ToLowerInvariant();
             var adminUsers = _configuration.GetSection("AdminUsers").Get<Dictionary<string, string>>() ?? new Dictionary<string, string>();
-            
-            if (adminUsers.TryGetValue(email.ToLowerInvariant(), out var storedPassword))
+
+            if (adminUsers.TryGetValue(normalizedEmail, out var storedPassword))
             {
                 return Task.FromResult(password == storedPassword); // Production: sync result wrapped
             }
 
-            // Fallback: Check for superadmin credentials — must be explicitly configured.
-            // Fail-closed: if SuperAdmin:Password is not set, deny access.
-            if (email.ToLowerInvariant() == "bryan@korenet.cloud")
+            var superAdminEmail = ResolveSuperAdminEmail();
+            if (normalizedEmail == superAdminEmail)
             {
-                var superadminPassword = _configuration["SuperAdmin:Password"];
+                var superadminPassword = ResolveSuperAdminPassword();
                 if (string.IsNullOrWhiteSpace(superadminPassword))
                 {
-                    _logger.LogError("[SUPERADMIN_AUTH_MISCONFIGURED] SuperAdmin:Password is not configured — denying superadmin login");
+                    _logger.LogError("[SUPERADMIN_AUTH_MISCONFIGURED] SuperAdmin password secret is not configured — denying superadmin login");
                     return Task.FromResult(false);
                 }
                 return Task.FromResult(password == superadminPassword); // Production: sync result wrapped
             }
 
             return Task.FromResult(false); // Production: sync result wrapped
+        }
+
+        private string ResolveSuperAdminEmail()
+        {
+            return (_configuration["SuperAdmin:Email"]
+                    ?? Environment.GetEnvironmentVariable("SUPERADMIN_EMAIL")
+                    ?? "bryan@korenet.cloud")
+                .ToLowerInvariant();
+        }
+
+        private string? ResolveSuperAdminPassword()
+        {
+            return _configuration["SuperAdmin:Password"]
+                   ?? Environment.GetEnvironmentVariable("KORENET_ADMIN_PASSWORD")
+                   ?? Environment.GetEnvironmentVariable("SUPERADMIN_PASSWORD");
         }
 
         /// <summary>
@@ -153,7 +167,7 @@ namespace KoreNet.API.Controllers
             {
                 var tokenHandler = new JwtSecurityTokenHandler();
                 tokenHandler.MapInboundClaims = false;
-                
+
                 var secretKey = _configuration["JWT:SecretKey"];
                 var key = Encoding.UTF8.GetBytes(secretKey);
 
@@ -172,7 +186,7 @@ namespace KoreNet.API.Controllers
                 };
 
                 var principal = tokenHandler.ValidateToken(request.Token, validationParameters, out var validatedToken);
-                
+
                 var purposeClaim = principal.FindFirst("purpose")?.Value;
                 if (purposeClaim != "activate_user")
                 {
@@ -232,7 +246,7 @@ namespace KoreNet.API.Controllers
             {
                 var tokenHandler = new JwtSecurityTokenHandler();
                 tokenHandler.MapInboundClaims = false;
-                
+
                 var secretKey = _configuration["JWT:SecretKey"];
                 var key = Encoding.UTF8.GetBytes(secretKey);
 
@@ -251,7 +265,7 @@ namespace KoreNet.API.Controllers
                 };
 
                 var principal = tokenHandler.ValidateToken(request.Token, validationParameters, out var validatedToken);
-                
+
                 var purposeClaim = principal.FindFirst("purpose")?.Value;
                 if (purposeClaim != "activate_user")
                 {
@@ -360,7 +374,7 @@ namespace KoreNet.API.Controllers
 
             // Use the same key derivation as JwtValidationOptions for consistency
             var key = JwtValidationOptions.GetKeyBytes(secret);
-            
+
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(new[]
@@ -404,7 +418,7 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = "Email and password are required" });
 
             // Only allow configured superadmin emails to generate superadmin tokens
-            var superAdminEmail = (_configuration["SuperAdmin:Email"] ?? "bryan@korenet.cloud").ToLowerInvariant();
+            var superAdminEmail = ResolveSuperAdminEmail();
             if (request.Email.ToLowerInvariant() != superAdminEmail)
             {
                 _logger.LogWarning("[SuperAdmin] Rejected non-superadmin email {Email}", request.Email);
@@ -492,12 +506,12 @@ namespace KoreNet.API.Controllers
             if (parts.Length != 2) return "****";
             var localPart = parts[0];
             var domain = parts[1];
-            var maskedLocal = localPart.Length > 2 
-                ? localPart.Substring(0, 2) + "****" 
+            var maskedLocal = localPart.Length > 2
+                ? localPart.Substring(0, 2) + "****"
                 : "****";
             return $"{maskedLocal}@{domain}";
         }
-    
+
 
         /// <summary>
         /// Lick Authenticate.
