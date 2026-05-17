@@ -87,7 +87,7 @@ if ([string]::IsNullOrWhiteSpace($conn)) {
     if ($LASTEXITCODE -eq 0) {
         Write-Host "Emitted pnr.go_live.armed to Service Bus queue $queue"
     } else {
-        Write-Warning "Could not emit via az servicebus ù deploy API and POST /api/v1/campaigns/arm"
+        Write-Warning "Could not emit via az servicebus ù deploy API and POST /api/v1/pnr/go-live/arm"
     }
 }
 
