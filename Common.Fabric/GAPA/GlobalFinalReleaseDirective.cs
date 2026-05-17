@@ -11,7 +11,7 @@ namespace Common.Fabric.GAPA
     /// <summary>
     /// Global Final Release Directive Generator
     /// Generates bank-ops-ready directives suitable for email/ticket copy-paste and PDF export.
-    /// Version: 777.7.7
+    /// Version: 7.7.7
     /// </summary>
     public interface IGlobalFinalReleaseDirective
     {
@@ -33,7 +33,7 @@ namespace Common.Fabric.GAPA
                    Military-Sovereign Omniversal Universal
 ================================================================================
                       GLOBAL FINAL RELEASE DIRECTIVE
-                           Version 777.7.7
+                           Version 7.7.7
 ================================================================================";
 
         private const string DIRECTIVE_FOOTER = @"
@@ -249,7 +249,7 @@ Digital Signatures Required:
             sb.AppendLine("    <h2>Global Treasury Operations Division</h2>");
             sb.AppendLine("    <h2>Military-Sovereign Omniversal Universal</h2>");
             sb.AppendLine("    <h1 style=\"margin-top: 15px;\">GLOBAL FINAL RELEASE DIRECTIVE</h1>");
-            sb.AppendLine("    <p>Version 777.7.7</p>");
+            sb.AppendLine("    <p>Version 7.7.7</p>");
             sb.AppendLine("  </div>");
 
             sb.AppendLine("  <div class=\"section\">");

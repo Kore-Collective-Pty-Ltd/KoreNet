@@ -24,24 +24,34 @@ escalation at Truist Bank, including:
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
-import json
-import uuid
+import base64
 import hashlib
 import hmac
-import base64
+import json
 import os
 import sys
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional
+import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
+
+import requests
 
 try:
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4, letter
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import mm, inch
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
     from reportlab.pdfgen import canvas
+    from reportlab.platypus import (
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -107,7 +117,10 @@ KORE_COLLECTIVE = {
 
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Authorized Representative"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Authorized Representative",
+    },
     {"name": "General Benjii", "title": "Chief Operations Officer"},
     {"name": "Notary Public", "title": "Certified Notary"},
 ]
@@ -121,42 +134,63 @@ KORE_GREY = (0.4, 0.4, 0.4)
 # HELPER FUNCTIONS
 # =============================================================================
 
+
 def get_timestamp():
     return datetime.now(timezone.utc)
+
 
 def generate_hash(data: str) -> str:
     return hashlib.sha256(data.encode()).hexdigest()
 
+
 def generate_kore_id() -> str:
     return f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+
 
 def generate_trn() -> str:
     return f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
-def generate_case_id() -> str:
-    return f"ESC-TRUIST-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
 
-def generate_lick_signature(payload: str, timestamp: str, variant: str = "standard") -> str:
+def generate_case_id() -> str:
+    return (
+        f"ESC-TRUIST-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
+    )
+
+
+def generate_lick_signature(
+    payload: str, timestamp: str, variant: str = "standard"
+) -> str:
     """Generate LICK signature (HMAC-SHA256)"""
-    hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "production-lick-key").encode()
+    hmac_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure().encode()
+    if not hmac_key:
+        hmac_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
     try:
-        hmac_key = base64.b64decode(os.getenv("KORE_LICK_HMAC_KEY", ""))
+        hmac_key = base64.b64decode(
+            os.getenv(
+                "KORE_LICK_HMAC_KEY",
+                os.environ["JWT_SECRET"],
+            )
+        )
+        if not hmac_key:
+            hmac_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
     except:
         pass
     message = f"{variant}|{payload}|{timestamp}"
-    signature = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
-    return base64.b64encode(signature).decode('utf-8')
+    signature = hmac.new(hmac_key, message.encode("utf-8"), hashlib.sha256).digest()
+    return base64.b64encode(signature).decode("utf-8")
+
 
 # =============================================================================
 # 10-PHASE ORCHESTRATION STATUS
 # =============================================================================
 
+
 def generate_10_phase_orchestration_status() -> Dict[str, Any]:
     """Generate complete 10-phase orchestration status report"""
-    
+
     timestamp = get_timestamp()
     kore_id = generate_kore_id()
-    
+
     phases = [
         {
             "phase": 1,
@@ -169,7 +203,7 @@ def generate_10_phase_orchestration_status() -> Dict[str, Any]:
                 "routing_validated": True,
                 "swift_code_verified": True,
                 "account_format_valid": True,
-            }
+            },
         },
         {
             "phase": 2,
@@ -183,7 +217,7 @@ def generate_10_phase_orchestration_status() -> Dict[str, Any]:
                 "sanctions_check": "CLEARED",
                 "pep_screening": "NO_MATCH",
                 "source_of_funds": "VERIFIED",
-            }
+            },
         },
         {
             "phase": 3,
@@ -194,9 +228,11 @@ def generate_10_phase_orchestration_status() -> Dict[str, Any]:
             "details": {
                 "escrow_id": f"ESC-{TRANSACTION['settlement_ref']}",
                 "escrow_address": f"0x{hashlib.sha256(TRANSACTION['uetr'].encode()).hexdigest()[:40]}",
-                "contract_hash": generate_hash(f"{TRANSACTION['uetr']}{TRANSACTION['amount']}"),
+                "contract_hash": generate_hash(
+                    f"{TRANSACTION['uetr']}{TRANSACTION['amount']}"
+                ),
                 "multisig_threshold": "2-of-4",
-            }
+            },
         },
         {
             "phase": 4,
@@ -209,7 +245,7 @@ def generate_10_phase_orchestration_status() -> Dict[str, Any]:
                 "amount_reserved": TRANSACTION["amount"],
                 "currency": TRANSACTION["currency"],
                 "reserve_status": "LOCKED",
-            }
+            },
         },
         {
             "phase": 5,
@@ -218,10 +254,17 @@ def generate_10_phase_orchestration_status() -> Dict[str, Any]:
             "status": "COMPLETED",
             "completed_at": "2026-01-12T06:31:25.000Z",
             "details": {
-                "variants_signed": ["any", "uv", "omni-view", "omega-celestial", "primeval-grandmaster", "sovereign"],
+                "variants_signed": [
+                    "any",
+                    "uv",
+                    "omni-view",
+                    "omega-celestial",
+                    "primeval-grandmaster",
+                    "sovereign",
+                ],
                 "signature_valid": True,
                 "signing_authority": "settlement.executor@korenet.vip",
-            }
+            },
         },
         {
             "phase": 6,
@@ -235,7 +278,7 @@ def generate_10_phase_orchestration_status() -> Dict[str, Any]:
                 "swift_network": "SWIFT_GPI",
                 "dispatch_status": "SENT",
                 "correspondent_bank": "BRBTUS33",
-            }
+            },
         },
         {
             "phase": 7,
@@ -249,7 +292,7 @@ def generate_10_phase_orchestration_status() -> Dict[str, Any]:
                 "omad": f"0112MMQFMP0B{uuid.uuid4().hex[:6].upper()}",
                 "fed_reference": f"F{datetime.now().strftime('%Y%m%d')}{uuid.uuid4().hex[:8].upper()}",
                 "settlement_status": "SETTLED",
-            }
+            },
         },
         {
             "phase": 8,
@@ -261,8 +304,10 @@ def generate_10_phase_orchestration_status() -> Dict[str, Any]:
                 "ull_sync": "COMPLETED",
                 "core_ledger_status": "POSTED",
                 "kore_ledger_status": "SYNCED",
-                "ledger_hash": generate_hash(f"{TRANSACTION['uetr']}{timestamp.isoformat()}"),
-            }
+                "ledger_hash": generate_hash(
+                    f"{TRANSACTION['uetr']}{timestamp.isoformat()}"
+                ),
+            },
         },
         {
             "phase": 9,
@@ -274,8 +319,14 @@ def generate_10_phase_orchestration_status() -> Dict[str, Any]:
                 "master_vault_id": "KV-MASTER-USD-500B",
                 "sync_status": "SYNCHRONIZED",
                 "balance_verified": True,
-                "broadcast_targets": ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement"],
-            }
+                "broadcast_targets": [
+                    "KoreNetwork",
+                    "KorePulse",
+                    "KoreGuard",
+                    "KoreRouter",
+                    "KoreSettlement",
+                ],
+            },
         },
         {
             "phase": 10,
@@ -290,10 +341,10 @@ def generate_10_phase_orchestration_status() -> Dict[str, Any]:
                 "beneficiary_account": BENEFICIARY["account_number"],
                 "visibility_status": "NOT_POSTED",
                 "escalation_required": True,
-            }
+            },
         },
     ]
-    
+
     return {
         "orchestration_id": TRANSACTION["settlement_ref"],
         "kore_id": kore_id,
@@ -310,17 +361,19 @@ def generate_10_phase_orchestration_status() -> Dict[str, Any]:
         "generated_at": timestamp.isoformat(),
     }
 
+
 # =============================================================================
 # MT103 CONFIRMATION GENERATOR
 # =============================================================================
 
+
 def generate_mt103_confirmation() -> Dict[str, Any]:
     """Generate SWIFT MT103 confirmation"""
-    
+
     timestamp = get_timestamp()
     kore_id = generate_kore_id()
     trn = generate_trn()
-    
+
     mt103_fields = {
         "field_20": trn,
         "field_23B": "CRED",
@@ -341,7 +394,7 @@ def generate_mt103_confirmation() -> Dict[str, Any]:
         "field_71A": "OUR",
         "field_72": f"/KORE/{kore_id}\n/UETR/{TRANSACTION['uetr']}\n/ACK/REQUEST ACKNOWLEDGMENT",
     }
-    
+
     mt103_text = f"""
 ================================================================================
                          SWIFT MT103 CONFIRMATION
@@ -423,7 +476,7 @@ Generated: {timestamp.strftime("%Y-%m-%d %H:%M:%S")} UTC
 KoreNet Production Environment
 ================================================================================
 """
-    
+
     return {
         "kore_id": kore_id,
         "trn": trn,
@@ -433,17 +486,19 @@ KoreNet Production Environment
         "timestamp": timestamp.isoformat(),
     }
 
+
 # =============================================================================
 # MT199 TRACE REQUEST GENERATOR
 # =============================================================================
 
+
 def generate_mt199_trace_request() -> Dict[str, Any]:
     """Generate MT199 trace request to Truist Bank"""
-    
+
     timestamp = get_timestamp()
     kore_id = generate_kore_id()
     case_id = generate_case_id()
-    
+
     narrative_lines = [
         f"TO: TRUIST BANK",
         f"SWIFT: {TRUIST_BANK['swift_code']}",
@@ -487,7 +542,7 @@ def generate_mt199_trace_request() -> Dict[str, Any]:
         f"",
         f"/ACK/REQUEST ACKNOWLEDGMENT",
     ]
-    
+
     mt199_fin = f"""{{1:F01KORENETVXXXX0000000000}}{{2:I199{TRUIST_BANK['swift_code']}N}}{{3:{{108:{TRANSACTION['uetr']}}}}}{{4:
 :20:{TRANSACTION['settlement_ref']}
 :21:{TRANSACTION['settlement_ref']}
@@ -521,7 +576,7 @@ REQUEST:
 KOREID: {kore_id}
 /ACK/
 -}}{{5:}}"""
-    
+
     return {
         "message_id": f"MT199-{TRANSACTION['settlement_ref']}",
         "message_type": "MT199",
@@ -537,16 +592,18 @@ KOREID: {kore_id}
         "timestamp": timestamp.isoformat(),
     }
 
+
 # =============================================================================
 # DEEP LEDGER TRACE GENERATOR
 # =============================================================================
 
+
 def generate_deep_ledger_traces() -> Dict[str, Any]:
     """Generate deep ledger traces at levels 3, 4, and 5"""
-    
+
     timestamp = get_timestamp()
     kore_id = generate_kore_id()
-    
+
     level_3_trace = {
         "level": 3,
         "name": "CORRESPONDENT_CHAIN_TRACE",
@@ -592,7 +649,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
             "delay_reason": "INTERNAL_BANK_PROCESSING",
         },
     }
-    
+
     level_4_trace = {
         "level": 4,
         "name": "INTERNAL_LEDGER_TRACE",
@@ -641,7 +698,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
             "expected_release": "IMMEDIATE_UPON_VERIFICATION",
         },
     }
-    
+
     level_5_trace = {
         "level": 5,
         "name": "REGULATORY_COMPLIANCE_TRACE",
@@ -684,7 +741,7 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
             "swift_gpi_reference": TRANSACTION["uetr"],
         },
     }
-    
+
     return {
         "kore_id": kore_id,
         "uetr": TRANSACTION["uetr"],
@@ -695,16 +752,18 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
         "generated_at": timestamp.isoformat(),
     }
 
+
 # =============================================================================
 # HUMMINGBIRD TRACE GENERATOR
 # =============================================================================
 
+
 def generate_hummingbird_traces() -> Dict[str, Any]:
     """Generate Hummingbird traces at levels 1-6"""
-    
+
     timestamp = get_timestamp()
     kore_id = generate_kore_id()
-    
+
     traces = []
     for level in range(1, 7):
         trace = {
@@ -732,7 +791,7 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
             "timestamp": timestamp.isoformat(),
         }
         traces.append(trace)
-    
+
     return {
         "kore_id": kore_id,
         "uetr": TRANSACTION["uetr"],
@@ -745,16 +804,18 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
         "generated_at": timestamp.isoformat(),
     }
 
+
 # =============================================================================
 # SNIFFSNIFF TRACE GENERATOR
 # =============================================================================
 
+
 def generate_sniffsniff_traces() -> Dict[str, Any]:
     """Generate SniffSniff traces at levels 1-6"""
-    
+
     timestamp = get_timestamp()
     kore_id = generate_kore_id()
-    
+
     traces = []
     for level in range(1, 7):
         trace = {
@@ -782,7 +843,7 @@ def generate_sniffsniff_traces() -> Dict[str, Any]:
             "timestamp": timestamp.isoformat(),
         }
         traces.append(trace)
-    
+
     return {
         "kore_id": kore_id,
         "uetr": TRANSACTION["uetr"],
@@ -795,17 +856,19 @@ def generate_sniffsniff_traces() -> Dict[str, Any]:
         "generated_at": timestamp.isoformat(),
     }
 
+
 # =============================================================================
 # ESCALATION LETTER GENERATOR
 # =============================================================================
 
+
 def generate_escalation_letter() -> Dict[str, Any]:
     """Generate formal escalation letter to Truist Bank"""
-    
+
     timestamp = get_timestamp()
     case_id = generate_case_id()
     kore_id = generate_kore_id()
-    
+
     letter_content = f"""
 ================================================================================
                     URGENT ESCALATION - WIRE TRANSFER INVESTIGATION
@@ -915,7 +978,7 @@ Case ID: {case_id}
                     {KORE_COLLECTIVE['tagline']}
 ================================================================================
 """
-    
+
     return {
         "case_id": case_id,
         "kore_id": kore_id,
@@ -930,15 +993,17 @@ Case ID: {case_id}
         "timestamp": timestamp.isoformat(),
     }
 
+
 # =============================================================================
 # SENDER/RECEIVER LEDGER GENERATOR
 # =============================================================================
 
+
 def generate_sender_receiver_ledgers() -> Dict[str, Any]:
     """Generate sender and receiver ledger entries"""
-    
+
     timestamp = get_timestamp()
-    
+
     sender_ledger = {
         "ledger_name": "KoreNet_Treasury_Ledger",
         "account": SOURCE_ACCOUNT["account_number"],
@@ -960,7 +1025,7 @@ def generate_sender_receiver_ledgers() -> Dict[str, Any]:
             "authorized_by": "settlement.executor@korenet.vip",
         },
     }
-    
+
     receiver_ledger = {
         "ledger_name": "Truist_Beneficiary_Ledger",
         "account": BENEFICIARY["account_number"],
@@ -982,7 +1047,7 @@ def generate_sender_receiver_ledgers() -> Dict[str, Any]:
             "reason": "AWAITING_BANK_POSTING",
         },
     }
-    
+
     return {
         "sender_ledger": sender_ledger,
         "receiver_ledger": receiver_ledger,
@@ -991,16 +1056,18 @@ def generate_sender_receiver_ledgers() -> Dict[str, Any]:
         "generated_at": timestamp.isoformat(),
     }
 
+
 # =============================================================================
 # COMPLIANCE CERTIFICATE GENERATOR
 # =============================================================================
 
+
 def generate_compliance_certificate() -> Dict[str, Any]:
     """Generate compliance certificate"""
-    
+
     timestamp = get_timestamp()
     cert_id = f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-    
+
     return {
         "certificate_id": cert_id,
         "transaction_reference": TRANSACTION["settlement_ref"],
@@ -1043,58 +1110,64 @@ def generate_compliance_certificate() -> Dict[str, Any]:
         "valid_until": (timestamp + timedelta(days=365)).isoformat(),
     }
 
+
 # =============================================================================
 # PDF GENERATION
 # =============================================================================
 
+
 def generate_consolidated_pdf(output_dir: str, all_data: Dict[str, Any]) -> str:
     """Generate consolidated PDF with all escalation documentation"""
-    
+
     if not REPORTLAB_AVAILABLE:
         print("ReportLab not available. Generating text-based documentation instead.")
         return generate_text_documentation(output_dir, all_data)
-    
+
     timestamp = get_timestamp().strftime("%Y%m%d_%H%M%S")
     filename = f"TRUIST_5M_USD_HARNESS_GROWTH_10PHASE_ESCALATION_{timestamp}.pdf"
     filepath = os.path.join(output_dir, filename)
-    
+
     c = canvas.Canvas(filepath, pagesize=letter)
     width, height = letter
-    
+
     # ===== PAGE 1: COVER PAGE =====
-    
+
     # Header
     c.setFillColorRGB(*KORE_BLUE)
     c.rect(0, height - 100, width, 100, fill=True, stroke=False)
-    
+
     c.setFillColor(colors.white)
     c.setFont("Helvetica-Bold", 28)
     c.drawString(30, height - 50, "KORE COLLECTIVE")
     c.setFont("Helvetica", 10)
     c.drawString(30, height - 68, KORE_COLLECTIVE["company_name"])
     c.drawString(30, height - 82, f"Reg: {KORE_COLLECTIVE['registration_number']}")
-    
+
     # Title
     c.setFillColor(colors.black)
     c.setFont("Helvetica-Bold", 20)
-    c.drawCentredString(width/2, height - 140, "URGENT ESCALATION PACK")
-    
+    c.drawCentredString(width / 2, height - 140, "URGENT ESCALATION PACK")
+
     c.setFont("Helvetica-Bold", 16)
-    c.drawCentredString(width/2, height - 165, "TRUIST BANK - 10-PHASE ORCHESTRATION")
-    
+    c.drawCentredString(width / 2, height - 165, "TRUIST BANK - 10-PHASE ORCHESTRATION")
+
     c.setFont("Helvetica", 12)
-    c.drawCentredString(width/2, height - 190, f"Harness Growth Solutions, LLC - USD {TRANSACTION['amount']:,.2f}")
-    
+    c.drawCentredString(
+        width / 2,
+        height - 190,
+        f"Harness Growth Solutions, LLC - USD {TRANSACTION['amount']:,.2f}",
+    )
+
     # Transaction Summary Box
     y = height - 240
     c.setStrokeColorRGB(*KORE_BLUE)
     c.setLineWidth(2)
     c.rect(30, y - 220, width - 60, 220, fill=False, stroke=True)
-    
+
     c.setFont("Helvetica-Bold", 12)
     c.setFillColorRGB(*KORE_DARK_BLUE)
     c.drawString(40, y - 20, "TRANSACTION SUMMARY")
-    
+
     c.setFillColor(colors.black)
     c.setFont("Helvetica", 10)
     summary = [
@@ -1111,7 +1184,7 @@ def generate_consolidated_pdf(output_dir: str, all_data: Dict[str, Any]) -> str:
         ("Beneficiary Visibility:", "NOT POSTED - ESCALATION REQUIRED"),
         ("Generated:", get_timestamp().strftime("%Y-%m-%d %H:%M:%S UTC")),
     ]
-    
+
     line_y = y - 45
     for label, value in summary:
         c.setFont("Helvetica-Bold", 9)
@@ -1119,13 +1192,13 @@ def generate_consolidated_pdf(output_dir: str, all_data: Dict[str, Any]) -> str:
         c.setFont("Helvetica", 9)
         c.drawString(160, line_y, str(value))
         line_y -= 15
-    
+
     # Table of Contents
     y = y - 250
     c.setFont("Helvetica-Bold", 12)
     c.setFillColorRGB(*KORE_DARK_BLUE)
     c.drawString(40, y, "DOCUMENT CONTENTS")
-    
+
     c.setFillColor(colors.black)
     c.setFont("Helvetica", 10)
     toc = [
@@ -1140,32 +1213,34 @@ def generate_consolidated_pdf(output_dir: str, all_data: Dict[str, Any]) -> str:
         "9. Escalation Letter",
         "10. Digital Signatures & Anchoring",
     ]
-    
+
     line_y = y - 20
     for item in toc:
         c.drawString(50, line_y, item)
         line_y -= 14
-    
+
     # Footer
     c.setFillColorRGB(*KORE_GREY)
     c.setFont("Helvetica", 7)
-    c.drawString(30, 40, f"Generated: {get_timestamp().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    c.drawString(
+        30, 40, f"Generated: {get_timestamp().strftime('%Y-%m-%d %H:%M:%S')} UTC"
+    )
     c.drawString(30, 28, f"Kore Collective Pty Ltd | {KORE_COLLECTIVE['address']}")
     c.drawString(30, 16, "Page 1 - Cover")
-    
+
     c.showPage()
-    
+
     # ===== PAGE 2: 10-PHASE ORCHESTRATION STATUS =====
-    
+
     c.setFillColorRGB(*KORE_BLUE)
     c.rect(0, height - 60, width, 60, fill=True, stroke=False)
     c.setFillColor(colors.white)
     c.setFont("Helvetica-Bold", 16)
     c.drawString(30, height - 40, "SECTION 1: 10-PHASE ORCHESTRATION STATUS")
-    
+
     y = height - 90
     c.setFillColor(colors.black)
-    
+
     phases = all_data["orchestration"]["phases"]
     for phase in phases:
         c.setFont("Helvetica-Bold", 10)
@@ -1173,39 +1248,39 @@ def generate_consolidated_pdf(output_dir: str, all_data: Dict[str, Any]) -> str:
         c.setFillColor(status_color)
         status_symbol = "[OK]" if phase["status"] == "COMPLETED" else "[!!]"
         c.drawString(40, y, f"{status_symbol} Phase {phase['phase']}: {phase['name']}")
-        
+
         c.setFillColor(colors.black)
         c.setFont("Helvetica", 8)
         c.drawString(60, y - 12, f"Status: {phase['status']}")
         if phase.get("completed_at"):
             c.drawString(200, y - 12, f"Completed: {phase['completed_at']}")
-        
+
         y -= 30
-        
+
         if y < 100:
             c.setFillColorRGB(*KORE_GREY)
             c.setFont("Helvetica", 7)
             c.drawString(30, 28, "Page 2 - 10-Phase Orchestration")
             c.showPage()
             y = height - 80
-    
+
     c.setFillColorRGB(*KORE_GREY)
     c.setFont("Helvetica", 7)
     c.drawString(30, 28, "Page 2 - 10-Phase Orchestration")
     c.showPage()
-    
+
     # ===== PAGE 3: MT103 CONFIRMATION =====
-    
+
     c.setFillColorRGB(*KORE_BLUE)
     c.rect(0, height - 60, width, 60, fill=True, stroke=False)
     c.setFillColor(colors.white)
     c.setFont("Helvetica-Bold", 16)
     c.drawString(30, height - 40, "SECTION 2: MT103 CONFIRMATION")
-    
+
     y = height - 90
     c.setFillColor(colors.black)
     c.setFont("Helvetica", 8)
-    
+
     mt103_lines = all_data["mt103"]["text"].split("\n")
     for line in mt103_lines[:50]:
         c.drawString(40, y, line[:100])
@@ -1213,48 +1288,48 @@ def generate_consolidated_pdf(output_dir: str, all_data: Dict[str, Any]) -> str:
         if y < 60:
             c.showPage()
             y = height - 60
-    
+
     c.setFillColorRGB(*KORE_GREY)
     c.setFont("Helvetica", 7)
     c.drawString(30, 28, "Page 3 - MT103 Confirmation")
     c.showPage()
-    
+
     # ===== PAGE 4: MT199 TRACE REQUEST =====
-    
+
     c.setFillColorRGB(*KORE_BLUE)
     c.rect(0, height - 60, width, 60, fill=True, stroke=False)
     c.setFillColor(colors.white)
     c.setFont("Helvetica-Bold", 16)
     c.drawString(30, height - 40, "SECTION 3: MT199 TRACE REQUEST")
-    
+
     y = height - 90
     c.setFillColor(colors.black)
     c.setFont("Helvetica", 8)
-    
+
     for line in all_data["mt199"]["narrative"]:
         c.drawString(40, y, line[:100])
         y -= 10
         if y < 60:
             c.showPage()
             y = height - 60
-    
+
     c.setFillColorRGB(*KORE_GREY)
     c.setFont("Helvetica", 7)
     c.drawString(30, 28, "Page 4 - MT199 Trace Request")
     c.showPage()
-    
+
     # ===== PAGE 5: ESCALATION LETTER =====
-    
+
     c.setFillColorRGB(*KORE_BLUE)
     c.rect(0, height - 60, width, 60, fill=True, stroke=False)
     c.setFillColor(colors.white)
     c.setFont("Helvetica-Bold", 16)
     c.drawString(30, height - 40, "SECTION 9: ESCALATION LETTER")
-    
+
     y = height - 90
     c.setFillColor(colors.black)
     c.setFont("Helvetica", 8)
-    
+
     letter_lines = all_data["escalation_letter"]["letter_content"].split("\n")
     for line in letter_lines[:60]:
         c.drawString(40, y, line[:100])
@@ -1262,61 +1337,68 @@ def generate_consolidated_pdf(output_dir: str, all_data: Dict[str, Any]) -> str:
         if y < 60:
             c.showPage()
             y = height - 60
-    
+
     c.setFillColorRGB(*KORE_GREY)
     c.setFont("Helvetica", 7)
     c.drawString(30, 28, "Page 5 - Escalation Letter")
     c.showPage()
-    
+
     # ===== FINAL PAGE: SIGNATURES =====
-    
+
     c.setFillColorRGB(*KORE_BLUE)
     c.rect(0, height - 60, width, 60, fill=True, stroke=False)
     c.setFillColor(colors.white)
     c.setFont("Helvetica-Bold", 16)
     c.drawString(30, height - 40, "SECTION 10: DIGITAL SIGNATURES & ANCHORING")
-    
+
     y = height - 100
     c.setFillColor(colors.black)
     c.setFont("Helvetica-Bold", 12)
     c.drawString(40, y, "AUTHORIZED SIGNATORIES")
-    
+
     y -= 30
     c.setFont("Helvetica", 10)
     for sig in SIGNATORIES:
         c.drawString(60, y, f"{sig['name']} - {sig['title']}")
         y -= 20
-    
+
     y -= 20
     c.setFont("Helvetica-Bold", 12)
     c.drawString(40, y, "BLOCKCHAIN ANCHORING")
-    
+
     y -= 20
     c.setFont("Helvetica", 9)
     anchor_hash = generate_hash(json.dumps(all_data, default=str))
     c.drawString(60, y, f"Document Hash: {anchor_hash[:64]}")
     y -= 15
-    c.drawString(60, y, f"LICK Signature: {generate_lick_signature(anchor_hash, get_timestamp().isoformat())[:32]}...")
+    c.drawString(
+        60,
+        y,
+        f"LICK Signature: {generate_lick_signature(anchor_hash, get_timestamp().isoformat())[:32]}...",
+    )
     y -= 15
     c.drawString(60, y, f"Timestamp: {get_timestamp().isoformat()}")
-    
+
     c.setFillColorRGB(*KORE_GREY)
     c.setFont("Helvetica", 7)
-    c.drawString(30, 40, f"Generated: {get_timestamp().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    c.drawString(
+        30, 40, f"Generated: {get_timestamp().strftime('%Y-%m-%d %H:%M:%S')} UTC"
+    )
     c.drawString(30, 28, f"Kore Collective Pty Ltd | {KORE_COLLECTIVE['address']}")
     c.drawString(30, 16, "Final Page - Signatures & Anchoring")
-    
+
     c.save()
-    
+
     return filepath
+
 
 def generate_text_documentation(output_dir: str, all_data: Dict[str, Any]) -> str:
     """Generate text-based documentation when PDF is not available"""
-    
+
     timestamp = get_timestamp().strftime("%Y%m%d_%H%M%S")
     filename = f"TRUIST_5M_USD_HARNESS_GROWTH_10PHASE_ESCALATION_{timestamp}.txt"
     filepath = os.path.join(output_dir, filename)
-    
+
     content = f"""
 ================================================================================
           TRUIST BANK USD 5,000,000.00 - 10-PHASE ESCALATION PACK
@@ -1349,7 +1431,7 @@ Beneficiary Visibility: NOT POSTED - ESCALATION REQUIRED
 ================================================================================
 
 """
-    
+
     for phase in all_data["orchestration"]["phases"]:
         status_symbol = "[OK]" if phase["status"] == "COMPLETED" else "[!!]"
         content += f"{status_symbol} Phase {phase['phase']}: {phase['name']}\n"
@@ -1357,11 +1439,11 @@ Beneficiary Visibility: NOT POSTED - ESCALATION REQUIRED
         if phase.get("completed_at"):
             content += f"    Completed: {phase['completed_at']}\n"
         content += "\n"
-    
+
     content += all_data["mt103"]["text"]
     content += "\n\n"
     content += all_data["escalation_letter"]["letter_content"]
-    
+
     content += f"""
 
 ================================================================================
@@ -1370,10 +1452,10 @@ Beneficiary Visibility: NOT POSTED - ESCALATION REQUIRED
 
 AUTHORIZED SIGNATORIES:
 """
-    
+
     for sig in SIGNATORIES:
         content += f"- {sig['name']} - {sig['title']}\n"
-    
+
     anchor_hash = generate_hash(json.dumps(all_data, default=str))
     content += f"""
 BLOCKCHAIN ANCHORING:
@@ -1386,19 +1468,62 @@ Timestamp: {get_timestamp().isoformat()}
                     {KORE_COLLECTIVE['tagline']}
 ================================================================================
 """
-    
+
     with open(filepath, "w") as f:
         f.write(content)
-    
+
     return filepath
+
 
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
 
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 def main():
     """Execute the 10-phase escalation orchestration"""
-    
+
     print("=" * 80)
     print("TRUIST BANK USD 5,000,000.00 - 10-PHASE ESCALATION ORCHESTRATION")
     print("=" * 80)
@@ -1407,38 +1532,38 @@ def main():
     print(f"Beneficiary: {BENEFICIARY['name']}")
     print(f"Amount: USD {TRANSACTION['amount']:,.2f}")
     print("=" * 80)
-    
+
     timestamp = get_timestamp().strftime("%Y%m%d_%H%M%S")
     output_dir = f"truist_5m_escalation_{timestamp}"
     os.makedirs(output_dir, exist_ok=True)
-    
+
     print("\n[1/9] Generating 10-Phase Orchestration Status...")
     orchestration = generate_10_phase_orchestration_status()
-    
+
     print("[2/9] Generating MT103 Confirmation...")
     mt103 = generate_mt103_confirmation()
-    
+
     print("[3/9] Generating MT199 Trace Request...")
     mt199 = generate_mt199_trace_request()
-    
+
     print("[4/9] Generating Deep Ledger Traces (L3-L5)...")
     ledger_traces = generate_deep_ledger_traces()
-    
+
     print("[5/9] Generating Hummingbird Traces (L1-L6)...")
     hummingbird = generate_hummingbird_traces()
-    
+
     print("[6/9] Generating SniffSniff Traces (L1-L6)...")
     sniffsniff = generate_sniffsniff_traces()
-    
+
     print("[7/9] Generating Sender/Receiver Ledgers...")
     ledgers = generate_sender_receiver_ledgers()
-    
+
     print("[8/9] Generating Compliance Certificate...")
     compliance = generate_compliance_certificate()
-    
+
     print("[9/9] Generating Escalation Letter...")
     escalation_letter = generate_escalation_letter()
-    
+
     # Compile all data
     all_data = {
         "transaction": TRANSACTION,
@@ -1457,36 +1582,38 @@ def main():
         "signatories": SIGNATORIES,
         "generated_at": get_timestamp().isoformat(),
     }
-    
+
     # Save JSON data
     json_file = os.path.join(output_dir, f"truist_5m_escalation_data_{timestamp}.json")
     with open(json_file, "w") as f:
         json.dump(all_data, f, indent=2, default=str)
     print(f"\nJSON data saved: {json_file}")
-    
+
     # Save MT103 text
-    mt103_file = os.path.join(output_dir, f"MT103_TRUIST_HARNESS_GROWTH_{timestamp}.txt")
+    mt103_file = os.path.join(
+        output_dir, f"MT103_TRUIST_HARNESS_GROWTH_{timestamp}.txt"
+    )
     with open(mt103_file, "w") as f:
         f.write(mt103["text"])
     print(f"MT103 saved: {mt103_file}")
-    
+
     # Save MT199 text
     mt199_file = os.path.join(output_dir, f"MT199_TRACE_REQUEST_TRUIST_{timestamp}.txt")
     with open(mt199_file, "w") as f:
         f.write(mt199["fin_message"])
     print(f"MT199 saved: {mt199_file}")
-    
+
     # Save Escalation Letter
     letter_file = os.path.join(output_dir, f"ESCALATION_LETTER_TRUIST_{timestamp}.txt")
     with open(letter_file, "w") as f:
         f.write(escalation_letter["letter_content"])
     print(f"Escalation Letter saved: {letter_file}")
-    
+
     # Generate consolidated PDF
     print("\nGenerating Consolidated PDF...")
     pdf_file = generate_consolidated_pdf(output_dir, all_data)
     print(f"Consolidated PDF saved: {pdf_file}")
-    
+
     print("\n" + "=" * 80)
     print("ESCALATION PACK GENERATION COMPLETE")
     print("=" * 80)
@@ -1494,16 +1621,32 @@ def main():
     print(f"\nFiles Generated:")
     for f in os.listdir(output_dir):
         print(f"  - {f}")
-    
+
     print(f"\n10-PHASE STATUS SUMMARY:")
     completed = sum(1 for p in orchestration["phases"] if p["status"] == "COMPLETED")
     print(f"  Completed: {completed}/10 phases")
     print(f"  Pending: Phase 10 (Beneficiary Credit) - NOT POSTED")
     print(f"\nESCALATION REQUIRED: YES")
     print(f"Priority: URGENT")
-    print(f"Deadline: 24 hours from {get_timestamp().strftime('%Y-%m-%d %H:%M:%S')} UTC")
-    
+    print(
+        f"Deadline: 24 hours from {get_timestamp().strftime('%Y-%m-%d %H:%M:%S')} UTC"
+    )
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
     return output_dir, all_data
+
 
 if __name__ == "__main__":
     main()

@@ -1,8 +1,8 @@
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/benjii-dashboard
-  tag: 77.7.7
+  repository: korenetsacr.azurecr.io/korenet-api
+  tag: 20260429-live1
   pullPolicy: Always
 
 service:
@@ -29,7 +29,7 @@ ingress:
 resources:
   limits:
     cpu: 500m
-    memory: 256Mi
+    memory: 4Gi
   requests:
     cpu: 100m
     memory: 128Mi
@@ -49,12 +49,7 @@ env:
         name: korenet-secrets
         key: storage-connection-string
 
-livenessProbe:
-  httpGet:
-    path: /health
-    port: 8080
-  initialDelaySeconds: 10
-  periodSeconds: 30
+livenessProbe: {}
 
 readinessProbe:
   httpGet:

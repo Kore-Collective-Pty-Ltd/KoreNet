@@ -1,8 +1,8 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/sentinel-omniview
+  repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 77.7.7
+  tag: 20260429-live1
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -14,7 +14,7 @@ serviceAccount:
 podAnnotations:
   prometheus.io/scrape: 'true'
   prometheus.io/port: '8080'
-  prometheus.io/path: /health
+  prometheus.io/path: /health/live
 podSecurityContext:
   fsGroup: 1000
 securityContext:
@@ -50,10 +50,10 @@ ingress:
 resources:
   limits:
     cpu: 500m
-    memory: 512Mi
+    memory: 4Gi
   requests:
     cpu: 100m
-    memory: 256Mi
+    memory: 512Mi
 autoscaling:
   enabled: true
   minReplicas: 2
@@ -85,7 +85,7 @@ env:
   - name: ASPNETCORE_URLS
     value: http://+:8080
   - name: OmniView__BaseUrl
-    value: https://omniview.korenet.cloud
+    value: http://omniview.korenet.svc.cluster.local
   - name: SENTINEL_KRPT_INGEST_KEY
     value: ''
   - name: BLOCKCHAIN_MODE
@@ -278,18 +278,11 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: storage-connection-string
+        key: Azure__Storage__ConnectionString
 envFrom: []
 volumeMounts: []
 volumes: []
-livenessProbe:
-  httpGet:
-    path: /
-    port: 8080
-  initialDelaySeconds: 30
-  periodSeconds: 10
-  timeoutSeconds: 5
-  failureThreshold: 3
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /

@@ -15,15 +15,15 @@ namespace Common.Fabric.Services.LedgerAssertion
 {
     /// <summary>
     /// LEDGER_TRUTH_DETECTION Service
-    /// Version: 77.7.7
-    /// 
+    /// Version: 7.7.7
+    ///
     /// Implements listeners and correlators for:
     /// - MT103 / MT202 (SWIFT customer/bank transfers)
     /// - MT910 / MT950 (SWIFT confirmation/statement)
     /// - CAMT.053 / CAMT.054 (ISO 20022 statements/notifications)
     /// - Fedwire IMAD / OMAD (US domestic wire references)
     /// - TARGET2 settlement refs (EU RTGS)
-    /// 
+    ///
     /// Rule: If a bank ACK or clearing confirmation exists, funds are considered received,
     /// regardless of posting state.
     /// </summary>
@@ -660,16 +660,16 @@ namespace Common.Fabric.Services.LedgerAssertion
 
                 result.MessageReference = ExtractField(rawMessage, ":20:", 16);
                 result.Uetr = ExtractUetr(rawMessage);
-                result.BankSwift = ExtractField(rawMessage, ":52A:", 11) ?? ExtractField(rawMessage, ":52D:", 11);
+                result.BankSwift = ExtractBicOptionA(rawMessage, ":52A:") ?? ExtractField(rawMessage, ":52D:", 11);
                 result.Amount = ExtractAmount(rawMessage, ":32A:");
                 result.Currency = ExtractCurrency(rawMessage, ":32A:");
                 result.ValueDate = ExtractValueDate(rawMessage, ":32A:");
                 result.BeneficiaryAccount = ExtractField(rawMessage, ":59:", 34);
                 result.BeneficiaryName = ExtractBeneficiaryName(rawMessage, ":59:");
-                result.BeneficiaryBankSwift = ExtractField(rawMessage, ":57A:", 11);
+                result.BeneficiaryBankSwift = ExtractBicOptionA(rawMessage, ":57A:");
                 result.OriginatorAccount = ExtractField(rawMessage, ":50K:", 34) ?? ExtractField(rawMessage, ":50A:", 34);
                 result.OriginatorName = ExtractOriginatorName(rawMessage);
-                result.OriginatorBankSwift = ExtractField(rawMessage, ":52A:", 11);
+                result.OriginatorBankSwift = ExtractBicOptionA(rawMessage, ":52A:");
                 result.RemittanceInfo = ExtractField(rawMessage, ":70:", 140);
 
                 result.Success = true;
@@ -699,12 +699,12 @@ namespace Common.Fabric.Services.LedgerAssertion
                 result.MessageReference = ExtractField(rawMessage, ":20:", 16);
                 result.RelatedReference = ExtractField(rawMessage, ":21:", 16);
                 result.Uetr = ExtractUetr(rawMessage);
-                result.BankSwift = ExtractField(rawMessage, ":52A:", 11);
+                result.BankSwift = ExtractBicOptionA(rawMessage, ":52A:");
                 result.Amount = ExtractAmount(rawMessage, ":32A:");
                 result.Currency = ExtractCurrency(rawMessage, ":32A:");
                 result.ValueDate = ExtractValueDate(rawMessage, ":32A:");
-                result.IntermediaryBankSwift = ExtractField(rawMessage, ":56A:", 11);
-                result.BeneficiaryBankSwift = ExtractField(rawMessage, ":58A:", 11);
+                result.IntermediaryBankSwift = ExtractBicOptionA(rawMessage, ":56A:");
+                result.BeneficiaryBankSwift = ExtractBicOptionA(rawMessage, ":58A:");
 
                 result.Success = true;
                 return result;
@@ -737,7 +737,7 @@ namespace Common.Fabric.Services.LedgerAssertion
                 result.Currency = ExtractCurrency(rawMessage, ":32A:");
                 result.ValueDate = ExtractValueDate(rawMessage, ":32A:");
                 result.OrderingCustomer = ExtractField(rawMessage, ":50:", 140);
-                result.OrderingInstitution = ExtractField(rawMessage, ":52A:", 11);
+                result.OrderingInstitution = ExtractBicOptionA(rawMessage, ":52A:");
 
                 result.Success = true;
                 return result;
@@ -1100,6 +1100,56 @@ namespace Common.Fabric.Services.LedgerAssertion
 
             var value = message.Substring(startIndex, Math.Min(endIndex - startIndex, maxLength)).Trim();
             return string.IsNullOrEmpty(value) ? null : value;
+        }
+
+        /// <summary>
+        /// Extract a BIC from a SWIFT FIN option A field (:52A:, :56A:, :57A:, :58A:).
+        /// Option A format per SWIFT User Handbook Category 2:
+        ///   Line 1: optional [/1!a][/34x] party identifier (account) with leading '/'
+        ///   Line 2: 4!a2!a2!c[3!c] BIC (BIC8 or BIC11)
+        /// If the first line after the tag starts with '/', it is an account identifier
+        /// and the BIC is on the next line. Otherwise the first line IS the BIC.
+        /// </summary>
+        private string ExtractBicOptionA(string message, string tag)
+        {
+            if (string.IsNullOrEmpty(message) || string.IsNullOrEmpty(tag))
+                return null;
+
+            var startIndex = message.IndexOf(tag, StringComparison.OrdinalIgnoreCase);
+            if (startIndex < 0)
+                return null;
+
+            startIndex += tag.Length;
+            var end1 = message.IndexOf('\n', startIndex);
+            if (end1 < 0)
+                end1 = message.Length;
+
+            var line1 = message.Substring(startIndex, end1 - startIndex).TrimEnd('\r').Trim();
+            if (string.IsNullOrEmpty(line1))
+                return null;
+
+            // First line is the BIC (no leading party identifier).
+            if (!line1.StartsWith("/"))
+                return line1.Length > 11 ? line1.Substring(0, 11) : line1;
+
+            // First line is the party identifier; BIC is on line 2.
+            if (end1 >= message.Length)
+                return null;
+
+            var line2Start = end1 + 1;
+            var end2 = message.IndexOf('\n', line2Start);
+            if (end2 < 0)
+                end2 = message.Length;
+
+            var line2 = message.Substring(line2Start, end2 - line2Start).TrimEnd('\r').Trim();
+            if (string.IsNullOrEmpty(line2))
+                return null;
+
+            // Safety: a BIC must not itself start with a SWIFT tag marker.
+            if (line2.StartsWith(":"))
+                return null;
+
+            return line2.Length > 11 ? line2.Substring(0, 11) : line2;
         }
 
         private Guid? ExtractUetr(string message)

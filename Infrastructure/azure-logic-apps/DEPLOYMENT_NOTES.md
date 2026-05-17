@@ -1,6 +1,6 @@
 # GAPA Release Logic App - Deployment Notes
 
-## Version: 77.7.7
+## Version: 7.7.7
 
 ## Overview
 
@@ -153,6 +153,6 @@ For support, contact the KoreNet Treasury Operations team.
 
 ---
 
-**Document Version**: 77.7.7
+**Document Version**: 7.7.7
 **Last Updated**: 2025-12-19
 **Author**: KoreNet Global GAPA Suite

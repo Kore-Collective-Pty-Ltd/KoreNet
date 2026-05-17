@@ -4,11 +4,15 @@ Execute 50,000 ZAR payment to BW Maiden via internal pod execution
 Using kubectl exec to run internal transfer commands within the korenet-api pod
 """
 
-import subprocess
+import hashlib
+import hmac
 import json
-import sys
 import os
+import subprocess
+import sys
 from datetime import datetime
+
+import requests
 
 
 def run_kubectl_exec(command):
@@ -50,7 +54,7 @@ def execute_internal_transfer():
     print(f"   Beneficiary: {payment_data['beneficiary_name']}")
     print(f"   Account: {payment_data['beneficiary_account']}")
     print(f"   Bank: {payment_data['bank']} ({payment_data['swift_code']})")
-    print(f"   Reference: {payment_data['reference']}")
+    print(f"   Reference: {payment_data.get('reference', '')}")
 
     print("\n🔍 Checking for internal transfer tools...")
 
@@ -60,7 +64,7 @@ def execute_internal_transfer():
 
         print("\n💰 Attempting transfer via dotnet CLI...")
 
-        json_payload = json.dumps(payment_data, indent=2)
+        json_payload = json.dumps(payment_data, indent=2, default=str)
 
         write_cmd = f"echo '{json_payload}' > /tmp/transfer_payload.json"
         write_result = run_kubectl_exec(write_cmd)
@@ -79,7 +83,7 @@ def execute_internal_transfer():
 
     print("\n💰 Attempting internal HTTP call...")
 
-    http_payload = json.dumps(payment_data)
+    http_payload = json.dumps(payment_data, default=str)
 
     wget_cmd = f"""wget --post-data='{http_payload}' --header='Content-Type: application/json' --header='Authorization: Bearer INTERNAL_POD_EXECUTION' -O - http://api.korenet.cloud/api/transfer/fnb-from-vault"""
 
@@ -195,7 +199,7 @@ def generate_comprehensive_kip_report():
         f"/tmp/kip_comprehensive_report_50k_zar_bw_maiden_{timestamp}.json"
     )
     with open(report_filename, "w") as f:
-        json.dump(kip_report, f, indent=2)
+        json.dump(kip_report, f, indent=2, default=str)
 
     print(f"✅ Comprehensive KIP Report generated: {report_filename}")
 
@@ -214,6 +218,57 @@ def generate_comprehensive_kip_report():
     return report_filename
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 def main():
     """Main execution function"""
     print("🏦 KoreNet 50K ZAR Payment Execution - Internal Pod Mode")
@@ -226,6 +281,19 @@ def main():
 
         print(f"\n🎉 Payment execution and documentation completed!")
         print(f"📄 KIP Report: {report_file}")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
         return True
     else:

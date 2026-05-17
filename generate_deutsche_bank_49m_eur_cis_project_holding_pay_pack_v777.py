@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PAY PACK PDF v77.7.7 - SENDER BRANDED (DEUTSCHE BANK AG)
+PAY PACK PDF v7.7.7 - SENDER BRANDED (DEUTSCHE BANK AG)
 EUR 49,000,000 TARGET2 Transfer to CIS Project Holding AS
 Deutsche Bank AG Treasury -> Den Norske Bank ASA (DNB), Oslo, Norway
 
@@ -33,7 +33,7 @@ Pages:
 21: Deep Root Trace
 22: Compliance & Digital Signatures
 
-Version: 77.7.7 LOCKED
+Version: 7.7.7 LOCKED
 """
 
 import hashlib
@@ -1174,7 +1174,7 @@ if __name__ == "__main__":
     output_dir.mkdir(parents=True, exist_ok=True)
 
     print("=" * 80)
-    print("PAY PACK PDF v77.7.7 - SENDER BRANDED (DEUTSCHE BANK AG)")
+    print("PAY PACK PDF v7.7.7 - SENDER BRANDED (DEUTSCHE BANK AG)")
     print("EUR 49,000,000.00 -> CIS Project Holding AS (DNB, Oslo, Norway)")
     print("=" * 80)
 

@@ -12,7 +12,7 @@ KOREORCH_URL="${KOREORCH_URL:-https://kore-orch.korenet.cloud}"
 OP_JWT="${OP_JWT:-}"
 POST_ID="${1:-}"
 REASON="${2:-rollback}"
-OPERATOR="${3:-ops@korenet.cloud}"
+OPERATOR="${3:-acbops@korenet.cloud}"
 
 # Colors for output
 RED='\033[0;31m'
@@ -33,7 +33,7 @@ Usage: $0 <POST_ID> [REASON] [OPERATOR]
 Arguments:
   POST_ID     Post ID to revoke (required)
   REASON      Reason for revocation (default: rollback)
-  OPERATOR    Operator email (default: ops@korenet.cloud)
+  OPERATOR    Operator email (default: acbops@korenet.cloud)
 
 Environment Variables:
   KOREORCH_URL  KoreOrch service URL (default: https://kore-orch.korenet.cloud)
@@ -77,9 +77,9 @@ confirm_revocation() {
     log_warn "Legal/regulatory constraints may apply!"
     log_warn "=============================================="
     echo ""
-    
+
     read -p "Are you sure you want to proceed? (yes/no): " confirm
-    
+
     if [[ "$confirm" != "yes" ]]; then
         log_info "Revocation cancelled"
         exit 0
@@ -88,7 +88,7 @@ confirm_revocation() {
 
 revoke_post() {
     log_info "Initiating post revocation..."
-    
+
     local response
     response=$(curl -s -w "\n%{http_code}" -X POST "${KOREORCH_URL}/api/v1/revoke" \
         -H "Authorization: Bearer ${OP_JWT}" \
@@ -98,25 +98,25 @@ revoke_post() {
             \"reason\": \"${REASON}\",
             \"operator\": \"${OPERATOR}\"
         }")
-    
+
     local http_code
     http_code=$(echo "$response" | tail -n1)
     local body
     body=$(echo "$response" | sed '$d')
-    
+
     if [[ "$http_code" -ne 200 && "$http_code" -ne 201 && "$http_code" -ne 202 ]]; then
         log_error "Revocation failed. HTTP $http_code"
         echo "$body" | jq . 2>/dev/null || echo "$body"
         exit 1
     fi
-    
+
     local revocation_id
     revocation_id=$(echo "$body" | jq -r '.revocation_id // .id')
     local status
     status=$(echo "$body" | jq -r '.status')
     local auto_recoil
     auto_recoil=$(echo "$body" | jq -r '.auto_recoil_triggered // false')
-    
+
     log_success "Revocation initiated!"
     log_success "  Revocation ID: $revocation_id"
     log_success "  Status: $status"
@@ -132,19 +132,19 @@ main() {
     echo "Version: 7.7.7"
     echo "=============================================="
     echo ""
-    
+
     validate_inputs
-    
+
     log_info "Configuration:"
     log_info "  KOREORCH_URL: $KOREORCH_URL"
     log_info "  POST_ID: $POST_ID"
     log_info "  REASON: $REASON"
     log_info "  OPERATOR: $OPERATOR"
-    
+
     confirm_revocation
-    
+
     revoke_post
-    
+
     echo ""
     log_info "Monitor revocation status in the revocations table"
     log_info "Check counterparty responses for reversal confirmation"

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 REAL EMERGENCY TRANSFERS - CORRECTED LICK AUTHENTICATION
 Using the exact LICK signature format from working examples
@@ -12,6 +12,7 @@ import json
 import os
 import subprocess
 import uuid
+from datetime import timezone
 
 import jwt
 import requests
@@ -20,13 +21,13 @@ from azure.keyvault.secrets import SecretClient
 
 API_BASE_URL = "https://api.korenet.cloud/api"
 
-PRODUCTION_JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+PRODUCTION_JWT_SECRET = os.environ["JWT_SECRET"]
 
 
 def setup_azure_authentication():
     """Setup Azure Service Principal authentication"""
     try:
-        azure_sp_json = os.getenv("Azure_Service_Principal", "")
+        azure_sp_json = os.getenv("Azure_Service_Principal")
         if not azure_sp_json:
             print("âŒ Azure Service Principal credentials not available")
             return None
@@ -180,7 +181,7 @@ def execute_luke_eur_transfer_wise_gbp_corrected(jwt_token, hmac_key):
             "dryRun": False,
         }
 
-        timestamp = str(int(datetime.datetime.utcnow().timestamp()))
+        timestamp = str(int(datetime.datetime.now(timezone.utc).timestamp()))
         body_json = json.dumps(payload, separators=(",", ":"))
         signatures = generate_corrected_lick_signature(body_json, timestamp, hmac_key)
 
@@ -293,7 +294,7 @@ def execute_lara_usd_transfer_nostro_corrected(jwt_token, hmac_key):
             "beneficiaryCountry": "UNITED STATES",
         }
 
-        timestamp = str(int(datetime.datetime.utcnow().timestamp()))
+        timestamp = str(int(datetime.datetime.now(timezone.utc).timestamp()))
         body_json = json.dumps(payload, separators=(",", ":"))
         signatures = generate_corrected_lick_signature(body_json, timestamp, hmac_key)
 

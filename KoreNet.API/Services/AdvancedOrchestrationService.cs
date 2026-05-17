@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Orchestration.Adapters;
 
@@ -22,20 +23,44 @@ namespace KoreNet.API.Services
         private readonly ICrossModuleIntegrationService _crossModuleService;
         private readonly IMLDataIntegrationAdapter _mlAdapter;
         private readonly INvidiaFoundryAdapter _nvidiaAdapter;
-        private readonly Dictionary<string, AdvancedWorkflowExecution> _workflowExecutions = new();
+        private readonly IDistributedCache _cache;
+
+        private static readonly DistributedCacheEntryOptions ExecTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) };
+        private static string ExecKey(string id) => $"adv:exec:{id}";
+        private static string WorkflowIndexKey(string workflowId) => $"adv:idx:wf:{workflowId}";
+
+        private async Task<AdvancedWorkflowExecution> GetExecAsync(string id)
+        {
+            var raw = await _cache.GetStringAsync(ExecKey(id));
+            return raw != null ? System.Text.Json.JsonSerializer.Deserialize<AdvancedWorkflowExecution>(raw) : null;
+        }
+
+        private async Task SaveExecAsync(AdvancedWorkflowExecution e)
+            => await _cache.SetStringAsync(ExecKey(e.ExecutionId), System.Text.Json.JsonSerializer.Serialize(e), ExecTtl);
+
+        private async Task IndexExecutionAsync(string workflowId, string executionId)
+        {
+            var raw = await _cache.GetStringAsync(WorkflowIndexKey(workflowId));
+            var ids = raw != null ? System.Text.Json.JsonSerializer.Deserialize<List<string>>(raw) ?? new() : new List<string>();
+            ids.Add(executionId);
+            await _cache.SetStringAsync(WorkflowIndexKey(workflowId), System.Text.Json.JsonSerializer.Serialize(ids), ExecTtl);
+        }
 
         public AdvancedOrchestrationService(
             ILogger<AdvancedOrchestrationService> logger,
             IValidationMonitoringService validationService,
             ICrossModuleIntegrationService crossModuleService,
             IMLDataIntegrationAdapter mlAdapter,
-            INvidiaFoundryAdapter nvidiaAdapter)
+            INvidiaFoundryAdapter nvidiaAdapter,
+            IDistributedCache cache)
         {
             _logger = logger;
             _validationService = validationService;
             _crossModuleService = crossModuleService;
             _mlAdapter = mlAdapter;
             _nvidiaAdapter = nvidiaAdapter;
+            _cache = cache;
         }
 
         public async Task<AdvancedOrchestrationResult> ExecuteComplexWorkflowAsync(AdvancedWorkflowDefinition workflow)
@@ -52,7 +77,8 @@ namespace KoreNet.API.Services
                 Steps = new List<StepExecution>()
             };
 
-            _workflowExecutions[executionId] = execution;
+            await SaveExecAsync(execution);
+            await IndexExecutionAsync(workflow.WorkflowId, executionId);
 
             try
             {
@@ -61,6 +87,7 @@ namespace KoreNet.API.Services
                 {
                     execution.Status = "failed";
                     execution.Error = "Workflow validation failed";
+                    await SaveExecAsync(execution);
                     return new AdvancedOrchestrationResult { Success = false, ExecutionId = executionId, Error = "Validation failed" };
                 }
 
@@ -73,6 +100,7 @@ namespace KoreNet.API.Services
                     {
                         execution.Status = "failed";
                         execution.Error = $"Step {step.StepId} failed: {stepExecution.Error}";
+                        await SaveExecAsync(execution);
                         break;
                     }
                 }
@@ -84,6 +112,7 @@ namespace KoreNet.API.Services
 
                 execution.EndTime = DateTime.UtcNow;
                 execution.Duration = (execution.EndTime.Value - execution.StartTime).TotalSeconds;
+                await SaveExecAsync(execution);
 
                 return new AdvancedOrchestrationResult
                 {
@@ -236,33 +265,40 @@ namespace KoreNet.API.Services
 
         public async Task<AdvancedWorkflowStatus> GetWorkflowStatusAsync(string workflowId)
         {
-            var execution = _workflowExecutions.Values.FirstOrDefault(e => e.WorkflowId == workflowId);
-            
-            if (execution == null)
-            {
-                return new AdvancedWorkflowStatus { Found = false };
-            }
+            var raw = await _cache.GetStringAsync(WorkflowIndexKey(workflowId));
+            if (raw == null) return new AdvancedWorkflowStatus { Found = false };
 
-            return await Task.FromResult(new AdvancedWorkflowStatus
+            var ids = System.Text.Json.JsonSerializer.Deserialize<List<string>>(raw) ?? new();
+            var latestId = ids.LastOrDefault();
+            if (latestId == null) return new AdvancedWorkflowStatus { Found = false };
+
+            var exec = await GetExecAsync(latestId);
+            if (exec == null) return new AdvancedWorkflowStatus { Found = false };
+
+            return new AdvancedWorkflowStatus
             {
                 Found = true,
-                ExecutionId = execution.ExecutionId,
-                Status = execution.Status,
-                CompletedSteps = execution.Steps.Count(s => s.Success),
-                TotalSteps = execution.Steps.Count,
-                Duration = execution.Duration
-            });
+                ExecutionId = exec.ExecutionId,
+                WorkflowId = exec.WorkflowId,
+                Status = exec.Status,
+                StartTime = exec.StartTime,
+                EndTime = exec.EndTime,
+                Duration = exec.Duration,
+                CompletedSteps = exec.Steps?.Count(s => s.Success) ?? 0,
+                TotalSteps = exec.Steps?.Count ?? 0,
+                Error = exec.Error
+            };
         }
 
         public async Task<List<AdvancedWorkflowExecution>> GetWorkflowHistoryAsync(string workflowId, int limit = 100)
         {
-            var executions = _workflowExecutions.Values
-                .Where(e => e.WorkflowId == workflowId)
-                .OrderByDescending(e => e.StartTime)
-                .Take(limit)
-                .ToList();
+            var raw = await _cache.GetStringAsync(WorkflowIndexKey(workflowId));
+            if (raw == null) return new List<AdvancedWorkflowExecution>();
 
-            return await Task.FromResult(executions);
+            var ids = System.Text.Json.JsonSerializer.Deserialize<List<string>>(raw) ?? new();
+            var tasks = ids.TakeLast(limit).Select(GetExecAsync);
+            var results = await System.Threading.Tasks.Task.WhenAll(tasks);
+            return results.Where(e => e != null).OrderByDescending(e => e.StartTime).ToList();
         }
     }
 
@@ -324,9 +360,13 @@ namespace KoreNet.API.Services
     {
         public bool Found { get; set; }
         public string ExecutionId { get; set; }
+        public string WorkflowId { get; set; }
         public string Status { get; set; }
         public int CompletedSteps { get; set; }
         public int TotalSteps { get; set; }
         public double Duration { get; set; }
+        public DateTime StartTime { get; set; }
+        public DateTime? EndTime { get; set; }
+        public string Error { get; set; }
     }
 }

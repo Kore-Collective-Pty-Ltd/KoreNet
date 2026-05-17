@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/controlcenter
   pullPolicy: Always
-  tag: 77.7.7
+  tag: 7.7.7
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -20,6 +20,9 @@ securityContext:
     - ALL
     add:
     - NET_BIND_SERVICE
+    - CHOWN
+    - SETUID
+    - SETGID
   readOnlyRootFilesystem: false
   runAsNonRoot: false
   runAsUser: 0
@@ -76,6 +79,10 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
+  - host: admin.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
   - secretName: wildcardcloudcert
     hosts:
@@ -88,6 +95,7 @@ ingress:
     - assets.korenet.cloud
     - entitires.korenet.cloud
     - entities.korenet.cloud
+    - admin.korenet.cloud
   backend:
     service:
       name: '{{ include "controlcenter.fullname" . }}'
@@ -96,10 +104,10 @@ ingress:
 resources:
   limits:
     cpu: 500m
-    memory: 512Mi
+    memory: 4Gi
   requests:
     cpu: 250m
-    memory: 256Mi
+    memory: 4Gi
 autoscaling:
   enabled: true
   minReplicas: 1
@@ -114,6 +122,8 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
+  - name: VITE_API_BASE_URL
+    value: https://api.korenet.cloud
   - name: VITE_API_URL
     value: https://admin.korenet.cloud
   - name: VITE_AUTH_TOKEN
@@ -319,15 +329,10 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-livenessProbe:
-  httpGet:
-    path: /health
-    port: 8000
-  initialDelaySeconds: 30
-  periodSeconds: 10
+livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: 8000
   initialDelaySeconds: 5
   periodSeconds: 5

@@ -3,7 +3,7 @@
 
 ---
 
-**Document Version:** 77.7.7  
+**Document Version:** 7.7.7  
 **Classification:** CONFIDENTIAL - INFRASTRUCTURE  
 **Prepared by:** Kore Collective Pty Ltd (Reg: 2020/118214/07)  
 **Date:** December 2024
@@ -337,7 +337,7 @@ kubectl exec -n korenet <pod-name> -- env | grep JPM
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 77.7.7 | Dec 2024 | Kore Collective | Initial release |
+| 7.7.7 | Dec 2024 | Kore Collective | Initial release |
 
 ---
 

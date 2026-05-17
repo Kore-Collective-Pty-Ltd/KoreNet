@@ -33,8 +33,33 @@ namespace KoreNet.API.Services
             string currency, 
             string beneficiaryAccount, 
             string beneficiaryName,
-            string reference)
+            string reference,
+            string? reservationId = null)
         {
+            // Invariant I1: no vault debit is permitted without a prior COMMITTED reservation.
+            // Callers MUST pass a reservationId that has been committed via PrepareReservationAsync
+            // + CommitReservationAsync before invoking this method.
+            if (string.IsNullOrWhiteSpace(reservationId))
+            {
+                await _auditTrail.LogAsync("VaultWithdrawalRejected_NoReservation", new
+                {
+                    vaultId = LogSanitizer.MaskVaultId(vaultId),
+                    amount,
+                    currency,
+                    reason    = "MISSING_RESERVATION_ID",
+                    reference = LogSanitizer.SanitizeForLog(reference),
+                });
+                return new VaultWithdrawalResult
+                {
+                    Success       = false,
+                    VaultId       = vaultId,
+                    Amount        = amount,
+                    Currency      = currency,
+                    Error         = "MISSING_RESERVATION_ID: A committed reservation is required before debiting a vault.",
+                    Timestamp     = DateTime.UtcNow,
+                };
+            }
+
             var transactionId = _koreIdService.GenerateTransactionKoreId();
             var timestamp = DateTime.UtcNow;
 
@@ -43,6 +68,7 @@ namespace KoreNet.API.Services
                 await _auditTrail.LogAsync("VaultWithdrawalInitiated", new
                 {
                     transactionId,
+                    reservationId,
                     vaultId = LogSanitizer.MaskVaultId(vaultId),
                     amount,
                     currency,

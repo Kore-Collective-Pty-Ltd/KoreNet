@@ -15,7 +15,7 @@ namespace KMA.Module.Controllers
     /// KMA (Kore Money Access) API Controller
     /// Universal Money Address System for KoreNet - Similar to UMA.me
     /// Provides money visibility, infinity/treasury pulls, and crypto conversion
-    /// Version: 77.7.7 - Genesis Celestial Quantum State
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]

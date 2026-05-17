@@ -39,7 +39,7 @@ namespace Common.Fabric.SettlementTruth
     /// 7. OTT (One Time Token)
     /// 8. Remittance Advice
     /// 9. Release Notes with Codes
-    /// 10. Settlement Information & Confirmation
+    /// 10. Settlement Information &amp; Confirmation
     /// 11. Escrow Information
     /// 12. MT103 Official Customer Copy (with barcode)
     /// 13. Black Screen SWIFT Terminal
@@ -48,7 +48,7 @@ namespace Common.Fabric.SettlementTruth
     /// 16. Nostro Reconciliation
     /// 17. GPI Tracker
     /// 18. Deep Root Trace (Hummingbird L1-6, Deep Ledger L3-5, SniffSniff L1-6)
-    /// 19. Compliance & Digital Signatures (4 signatories)
+    /// 19. Compliance &amp; Digital Signatures (4 signatories)
     /// 
     /// SIGNATORIES:
     /// - BW Maiden Governor

@@ -4,6 +4,7 @@
     "batch_id": "KORE-TBILL-BMO-20260325-5B",
     "isin": "ZAKN4TBILL71",
     "cusip": "KN4TBILL7",
+    "cins": "SKN4TBIL3",
     "total_bills": 1,
     "denomination": 5000000000,
     "total_value": 5000000000,

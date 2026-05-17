@@ -24,15 +24,15 @@ IMMUTABLE IDENTIFIERS (DO NOT REGENERATE):
 - KoreID: 26112513/01140001-840c-0a1b-03e8-0055a29a
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import hmac
-import hashlib
 import uuid
-import base64
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
 
 try:
     import requests
@@ -55,12 +55,13 @@ AMOUNT = 250_000_000.00
 CURRENCY = "USD"
 AMOUNT_WORDS = "TWO HUNDRED FIFTY MILLION UNITED STATES DOLLARS"
 
-# Source (Ordering Customer)
-SOURCE_BANK = "CITIBANK N.A."
-SOURCE_SWIFT = "CITIUS33XXX"
-SOURCE_ADDRESS = "550 HUNTS POINT AVE., BRONX, NY 10474, USA"
+# Source (Ordering Customer) - Investec Nostro (Kore Collective SA Cross-Border Account)
+SOURCE_BANK = "INVESTEC BANK LIMITED"
+SOURCE_SWIFT = "IVESZAJJXXX"
+SOURCE_ADDRESS = "100 Grayston Drive, Sandton, 2196, South Africa"
 SOURCE_ACCOUNT_NAME = "KORE COLLECTIVE PTY LTD"
-SOURCE_ACCOUNT_NUMBER = "7727148624"  # Real Citibank NY account number
+SOURCE_ACCOUNT_NUMBER = "50023258486"  # Investec Nostro account number
+SOURCE_VAULT_ID = "INVESTEC-NOSTRO-MARJORIE-20B"
 KORE_REGISTRATION = "2020/118214/07"
 
 # Beneficiary
@@ -76,6 +77,7 @@ BENEFICIARY_ADDRESS = "EMIRATES ISLAMIC BANK TOWER, DUBAI, UAE"
 # =============================================================================
 API_BASE_URL = os.getenv("KORENET_API_URL", "http://korenet-api:8080")
 OMNIVIEW_API_URL = os.getenv("OMNIVIEW_API_URL", "https://api.korenet.cloud")
+
 
 # =============================================================================
 # LICK LEVELS
@@ -95,59 +97,87 @@ class LickLevel:
     OMEGA_PRIME_INFINITY_PLUS_PLUS = 12
     OMNIVIEW = 13
 
+
 LICK_PREFIXES = {
-    1: "STD", 2: "SOV", 3: "UNI", 4: "OMV", 5: "PSP",
-    6: "SYM", 7: "INF", 8: "OMG", 9: "OIF", 10: "OOO",
-    11: "OUL", 12: "OPI", 13: "OVW"
+    1: "STD",
+    2: "SOV",
+    3: "UNI",
+    4: "OMV",
+    5: "PSP",
+    6: "SYM",
+    7: "INF",
+    8: "OMG",
+    9: "OIF",
+    10: "OOO",
+    11: "OUL",
+    12: "OPI",
+    13: "OVW",
 }
+
 
 # =============================================================================
 # LICK SIGNATURE GENERATION
 # =============================================================================
-def generate_lick_signature(payload: str, level: int, domain: str = "visibility") -> Dict[str, Any]:
+def generate_lick_signature(
+    payload: str, level: int, domain: str = "visibility"
+) -> Dict[str, Any]:
     """Generate LICK signature using HMAC-SHA256"""
     timestamp = datetime.now(timezone.utc)
-    
+
     # Generate deterministic key for domain (development mode)
     # Production: come from Azure Key Vault
     domain_bytes = f"KORENET-LICK-{domain}-DEVELOPMENT-KEY-V1".encode()
     hash1 = hashlib.sha256(domain_bytes).digest()
     hash2 = hashlib.sha256(hash1).digest()
     base_key = hash1 + hash2  # 64 bytes
-    
+
     # Derive level-specific key
-    level_bytes = level.to_bytes(4, 'little')
+    level_bytes = level.to_bytes(4, "little")
     combined = base_key + level_bytes
     key = hashlib.sha256(combined).digest()
-    
+
     # Build message: level|domain|timestamp|payload
     message = f"{level}|{domain}|{timestamp.isoformat()}|{payload}"
-    
+
     # Generate HMAC-SHA256 signature
     signature = hmac.new(key, message.encode(), hashlib.sha256).digest()
     signature_b64 = base64.b64encode(signature).decode()
-    
+
     prefix = LICK_PREFIXES.get(level, "UNK")
-    
+
     return {
         "signature": f"LICK-{prefix}-{signature_b64}",
         "timestamp": timestamp.isoformat(),
         "level": level,
         "level_name": get_lick_level_name(level),
         "domain": domain,
-        "expires_at": (timestamp.replace(hour=(timestamp.hour + 1) % 24) if timestamp.minute >= 30 else timestamp.replace(minute=timestamp.minute + 30)).isoformat()
+        "expires_at": (
+            timestamp.replace(hour=(timestamp.hour + 1) % 24)
+            if timestamp.minute >= 30
+            else timestamp.replace(minute=timestamp.minute + 30)
+        ).isoformat(),
     }
+
 
 def get_lick_level_name(level: int) -> str:
     """Get display name for LICK level"""
     names = {
-        1: "Standard LICK", 2: "Sovereign LICK", 3: "Universal LICK",
-        4: "Omniversal LICK", 5: "Passport LICK", 6: "Symbolic LICK",
-        7: "Infinity LICK", 8: "Omega LICK", 9: "Omega Infinity LICK",
-        10: "Omega Omega LICK", 11: "Omega Ultra LICK",
-        12: "Omega Prime Infinity++ LICK", 13: "OmniView LICK"
+        1: "Standard LICK",
+        2: "Sovereign LICK",
+        3: "Universal LICK",
+        4: "Omniversal LICK",
+        5: "Passport LICK",
+        6: "Symbolic LICK",
+        7: "Infinity LICK",
+        8: "Omega LICK",
+        9: "Omega Infinity LICK",
+        10: "Omega Omega LICK",
+        11: "Omega Ultra LICK",
+        12: "Omega Prime Infinity++ LICK",
+        13: "OmniView LICK",
     }
     return names.get(level, f"Unknown LICK Level ({level})")
+
 
 # =============================================================================
 # MT103 SWIFT FORMAT GENERATION
@@ -159,10 +189,10 @@ def generate_mt103_swift_format() -> str:
     time_only = now.strftime("%H:%M:%S")
     date_only = now.strftime("%d/%m/%Y")
     value_date = now.strftime("%y%m%d")
-    
+
     # CHK field contains first 8 chars of UETR + hyphen (as per user format)
     chk_value = UETR[:8] + "-"
-    
+
     mt103_text = f"""START OF TRANSMISSION CITIUS33XXX PRINTER+++CITIUS33 {time_only}+++PRT_TPZH+++{timestamp} +++INTERNATIONAL SWIFT ACKS CITIUS33+++CITIUS33 CUSTOMER'S COPY
 ----------------------------------------------------------------------------------------------------------------
 CITIBANK N.A. AUTHENTICATES MESSAGE BY: SWIFT/FAX/TELEX
@@ -301,6 +331,7 @@ END OF MESSAGE
 """
     return mt103_text
 
+
 # =============================================================================
 # BROADCAST DOCUMENTATION GENERATION
 # =============================================================================
@@ -325,10 +356,11 @@ def generate_deed_of_assignment() -> Dict[str, Any]:
             "assignor_signature": "BW Maiden - Governor",
             "witness_1": "General Benjii",
             "witness_2": "Kore Society Sovereign DAO Cooperative",
-            "notary": "Notary Public"
+            "notary": "Notary Public",
         },
-        "blockchain_anchor": hashlib.sha256(f"DOA-{TRN}-{UETR}".encode()).hexdigest()
+        "blockchain_anchor": hashlib.sha256(f"DOA-{TRN}-{UETR}".encode()).hexdigest(),
     }
+
 
 def generate_proof_of_reserves() -> Dict[str, Any]:
     """Generate Proof of Reserves for broadcast"""
@@ -349,15 +381,16 @@ def generate_proof_of_reserves() -> Dict[str, Any]:
         "attestation": {
             "attested_by": SOURCE_BANK,
             "attestation_date": now.isoformat(),
-            "attestation_type": "BANK_CONFIRMATION"
+            "attestation_type": "BANK_CONFIRMATION",
         },
         "audit_trail": {
             "auditor": "Kore Collective Internal Audit",
             "audit_date": now.isoformat(),
-            "audit_result": "VERIFIED"
+            "audit_result": "VERIFIED",
         },
-        "blockchain_anchor": hashlib.sha256(f"POR-{TRN}-{UETR}".encode()).hexdigest()
+        "blockchain_anchor": hashlib.sha256(f"POR-{TRN}-{UETR}".encode()).hexdigest(),
     }
+
 
 def generate_certificates() -> Dict[str, Any]:
     """Generate Certificates for broadcast"""
@@ -372,7 +405,7 @@ def generate_certificates() -> Dict[str, Any]:
                 "issued_by": "Kore Collective Compliance Department",
                 "issued_date": now.isoformat(),
                 "valid_until": "PERPETUAL",
-                "status": "ACTIVE"
+                "status": "ACTIVE",
             },
             {
                 "type": "AML_CLEARANCE_CERTIFICATE",
@@ -380,7 +413,7 @@ def generate_certificates() -> Dict[str, Any]:
                 "issued_by": "Kore Collective AML Unit",
                 "issued_date": now.isoformat(),
                 "screening_result": "CLEARED",
-                "status": "ACTIVE"
+                "status": "ACTIVE",
             },
             {
                 "type": "SANCTIONS_CLEARANCE_CERTIFICATE",
@@ -389,7 +422,7 @@ def generate_certificates() -> Dict[str, Any]:
                 "issued_date": now.isoformat(),
                 "screening_databases": ["OFAC", "EU", "UN", "UK"],
                 "result": "NO_MATCH",
-                "status": "ACTIVE"
+                "status": "ACTIVE",
             },
             {
                 "type": "SOURCE_OF_FUNDS_CERTIFICATE",
@@ -397,14 +430,15 @@ def generate_certificates() -> Dict[str, Any]:
                 "issued_by": "Kore Collective Treasury",
                 "issued_date": now.isoformat(),
                 "source": "LEGITIMATE_BUSINESS_OPERATIONS",
-                "status": "VERIFIED"
-            }
+                "status": "VERIFIED",
+            },
         ],
         "trn": TRN,
         "uetr": UETR,
         "kore_id": KORE_ID,
-        "blockchain_anchor": hashlib.sha256(f"CERT-{TRN}-{UETR}".encode()).hexdigest()
+        "blockchain_anchor": hashlib.sha256(f"CERT-{TRN}-{UETR}".encode()).hexdigest(),
     }
+
 
 def generate_universal_bank_instruction() -> Dict[str, Any]:
     """Generate Universal Bank Instruction for broadcast"""
@@ -418,22 +452,22 @@ def generate_universal_bank_instruction() -> Dict[str, Any]:
         "ordering_institution": {
             "name": SOURCE_BANK,
             "swift": SOURCE_SWIFT,
-            "address": SOURCE_ADDRESS
+            "address": SOURCE_ADDRESS,
         },
         "ordering_customer": {
             "name": SOURCE_ACCOUNT_NAME,
             "account": SOURCE_ACCOUNT_NUMBER,
-            "registration": KORE_REGISTRATION
+            "registration": KORE_REGISTRATION,
         },
         "beneficiary_institution": {
             "name": BENEFICIARY_BANK,
             "swift": BENEFICIARY_SWIFT,
-            "address": BENEFICIARY_ADDRESS
+            "address": BENEFICIARY_ADDRESS,
         },
         "beneficiary_customer": {
             "name": BENEFICIARY_NAME,
             "account": BENEFICIARY_ACCOUNT,
-            "iban": BENEFICIARY_IBAN
+            "iban": BENEFICIARY_IBAN,
         },
         "amount": AMOUNT,
         "currency": CURRENCY,
@@ -446,10 +480,11 @@ def generate_universal_bank_instruction() -> Dict[str, Any]:
         "authorization": {
             "authorized_by": "BW Maiden - Governor",
             "authorization_date": now.isoformat(),
-            "authorization_type": "DUAL_SIGNATURE"
+            "authorization_type": "DUAL_SIGNATURE",
         },
-        "blockchain_anchor": hashlib.sha256(f"UBI-{TRN}-{UETR}".encode()).hexdigest()
+        "blockchain_anchor": hashlib.sha256(f"UBI-{TRN}-{UETR}".encode()).hexdigest(),
     }
+
 
 def generate_credit_line() -> Dict[str, Any]:
     """Generate Credit Line documentation for broadcast"""
@@ -462,18 +497,18 @@ def generate_credit_line() -> Dict[str, Any]:
             "facility_amount": AMOUNT,
             "facility_currency": CURRENCY,
             "facility_provider": SOURCE_BANK,
-            "facility_holder": SOURCE_ACCOUNT_NAME
+            "facility_holder": SOURCE_ACCOUNT_NAME,
         },
         "utilization": {
             "utilized_amount": AMOUNT,
             "utilized_currency": CURRENCY,
             "utilization_date": now.isoformat(),
-            "utilization_purpose": "MT103_DIRECT_WIRE_TRANSFER"
+            "utilization_purpose": "MT103_DIRECT_WIRE_TRANSFER",
         },
         "beneficiary": {
             "name": BENEFICIARY_NAME,
             "account": BENEFICIARY_ACCOUNT,
-            "bank": BENEFICIARY_BANK
+            "bank": BENEFICIARY_BANK,
         },
         "trn": TRN,
         "uetr": UETR,
@@ -482,10 +517,11 @@ def generate_credit_line() -> Dict[str, Any]:
             "irrevocable": True,
             "unconditional": True,
             "transferable": True,
-            "assignable": True
+            "assignable": True,
         },
-        "blockchain_anchor": hashlib.sha256(f"CL-{TRN}-{UETR}".encode()).hexdigest()
+        "blockchain_anchor": hashlib.sha256(f"CL-{TRN}-{UETR}".encode()).hexdigest(),
     }
+
 
 def generate_kyc_aml_documentation() -> Dict[str, Any]:
     """Generate KYC/AML documentation for broadcast"""
@@ -502,7 +538,7 @@ def generate_kyc_aml_documentation() -> Dict[str, Any]:
             "risk_rating": "LOW",
             "beneficial_owners": ["BW Maiden - Governor"],
             "pep_status": "NOT_PEP",
-            "sanctions_status": "CLEARED"
+            "sanctions_status": "CLEARED",
         },
         "beneficiary_kyc": {
             "entity_name": BENEFICIARY_NAME,
@@ -511,15 +547,21 @@ def generate_kyc_aml_documentation() -> Dict[str, Any]:
             "kyc_date": now.isoformat(),
             "risk_rating": "INTERNATIONAL",
             "pep_status": "NOT_PEP",
-            "sanctions_status": "CLEARED"
+            "sanctions_status": "CLEARED",
         },
         "aml_screening": {
             "screening_date": now.isoformat(),
             "screening_provider": "Kore Collective AML Unit",
-            "databases_checked": ["OFAC", "EU_SANCTIONS", "UN_SANCTIONS", "UK_SANCTIONS", "FATF"],
+            "databases_checked": [
+                "OFAC",
+                "EU_SANCTIONS",
+                "UN_SANCTIONS",
+                "UK_SANCTIONS",
+                "FATF",
+            ],
             "result": "NO_MATCH",
             "risk_score": 15,
-            "risk_level": "LOW"
+            "risk_level": "LOW",
         },
         "transaction_monitoring": {
             "monitoring_date": now.isoformat(),
@@ -530,18 +572,21 @@ def generate_kyc_aml_documentation() -> Dict[str, Any]:
             "source_of_funds": "LEGITIMATE_BUSINESS_OPERATIONS",
             "destination_country": "UAE",
             "risk_flags": [],
-            "approval_status": "APPROVED"
+            "approval_status": "APPROVED",
         },
         "compliance_officer_approval": {
             "officer_name": "Kore Collective Compliance Officer",
             "approval_date": now.isoformat(),
-            "approval_reference": f"COMP-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+            "approval_reference": f"COMP-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
         },
         "trn": TRN,
         "uetr": UETR,
         "kore_id": KORE_ID,
-        "blockchain_anchor": hashlib.sha256(f"KYC-AML-{TRN}-{UETR}".encode()).hexdigest()
+        "blockchain_anchor": hashlib.sha256(
+            f"KYC-AML-{TRN}-{UETR}".encode()
+        ).hexdigest(),
     }
+
 
 # =============================================================================
 # GPI TRACKER
@@ -563,15 +608,15 @@ def generate_gpi_tracker() -> Dict[str, Any]:
                 "coreledger": True,
                 "koreledger": True,
                 "ull": True,
-                "omniview": True
-            }
+                "omniview": True,
+            },
         },
         "transaction_status": {
             "status": "ACSC",
             "status_description": "ACCEPTED_SETTLEMENT_COMPLETED",
             "settlement_method": "CLRG",
             "settlement_date": now.strftime("%Y-%m-%d"),
-            "value_date": now.strftime("%Y-%m-%d")
+            "value_date": now.strftime("%Y-%m-%d"),
         },
         "tracking_events": [
             {
@@ -579,38 +624,39 @@ def generate_gpi_tracker() -> Dict[str, Any]:
                 "event_type": "INITIATION",
                 "bank": SOURCE_BANK,
                 "swift": SOURCE_SWIFT,
-                "status": "COMPLETED"
+                "status": "COMPLETED",
             },
             {
                 "event_time": now.isoformat(),
                 "event_type": "SWIFT_DISPATCH",
                 "bank": SOURCE_BANK,
                 "swift": SOURCE_SWIFT,
-                "status": "COMPLETED"
+                "status": "COMPLETED",
             },
             {
                 "event_time": now.isoformat(),
                 "event_type": "NETWORK_ACK",
                 "bank": "SWIFT_NETWORK",
                 "swift": "SWIFTXXX",
-                "status": "COMPLETED"
+                "status": "COMPLETED",
             },
             {
                 "event_time": now.isoformat(),
                 "event_type": "BENEFICIARY_CREDIT",
                 "bank": BENEFICIARY_BANK,
                 "swift": BENEFICIARY_SWIFT,
-                "status": "COMPLETED"
-            }
+                "status": "COMPLETED",
+            },
         ],
         "verification": {
             "verified_at": now.isoformat(),
             "verified_by": "OmniView Universal Visibility",
             "verification_method": "GPI_TRACKER_API",
             "chk_contains_tracking": True,
-            "tracking_number_in_chk": UETR[:8] + "-"
-        }
+            "tracking_number_in_chk": UETR[:8] + "-",
+        },
     }
+
 
 # =============================================================================
 # OMNIVIEW UV BROADCAST
@@ -618,22 +664,29 @@ def generate_gpi_tracker() -> Dict[str, Any]:
 def execute_omniview_uv_broadcast(session: requests.Session) -> Dict[str, Any]:
     """Execute OmniView Universal Visibility broadcast to CoreLedger"""
     now = datetime.now(timezone.utc)
-    
+
     # Generate all LICK signatures
-    payload = json.dumps({
-        "trn": TRN,
-        "uetr": UETR,
-        "kore_id": KORE_ID,
-        "amount": AMOUNT,
-        "currency": CURRENCY
-    }, separators=(',', ':'))
-    
+    payload = json.dumps(
+        {
+            "trn": TRN,
+            "uetr": UETR,
+            "kore_id": KORE_ID,
+            "amount": AMOUNT,
+            "currency": CURRENCY,
+        },
+        separators=(",", ":"),
+    )
+
     # Generate signatures for all required LICK levels
-    universal_lick = generate_lick_signature(payload, LickLevel.UNIVERSAL, "payment-gateway")
+    universal_lick = generate_lick_signature(
+        payload, LickLevel.UNIVERSAL, "payment-gateway"
+    )
     sovereign_lick = generate_lick_signature(payload, LickLevel.SOVEREIGN, "escrow")
-    omega_omega_lick = generate_lick_signature(payload, LickLevel.OMEGA_OMEGA, "settlement")
+    omega_omega_lick = generate_lick_signature(
+        payload, LickLevel.OMEGA_OMEGA, "settlement"
+    )
     omniview_lick = generate_lick_signature(payload, LickLevel.OMNIVIEW, "visibility")
-    
+
     # Generate all broadcast documents
     deed_of_assignment = generate_deed_of_assignment()
     proof_of_reserves = generate_proof_of_reserves()
@@ -643,7 +696,7 @@ def execute_omniview_uv_broadcast(session: requests.Session) -> Dict[str, Any]:
     kyc_aml = generate_kyc_aml_documentation()
     gpi_tracker = generate_gpi_tracker()
     mt103_text = generate_mt103_swift_format()
-    
+
     # Build comprehensive broadcast payload
     broadcast_payload = {
         "transaction": {
@@ -654,7 +707,7 @@ def execute_omniview_uv_broadcast(session: requests.Session) -> Dict[str, Any]:
             "currency": CURRENCY,
             "amount_words": AMOUNT_WORDS,
             "value_date": now.strftime("%Y-%m-%d"),
-            "settlement": "T+0"
+            "settlement": "T+0",
         },
         "ordering_party": {
             "name": SOURCE_ACCOUNT_NAME,
@@ -662,7 +715,7 @@ def execute_omniview_uv_broadcast(session: requests.Session) -> Dict[str, Any]:
             "bank": SOURCE_BANK,
             "swift": SOURCE_SWIFT,
             "address": SOURCE_ADDRESS,
-            "registration": KORE_REGISTRATION
+            "registration": KORE_REGISTRATION,
         },
         "beneficiary": {
             "name": BENEFICIARY_NAME,
@@ -670,7 +723,7 @@ def execute_omniview_uv_broadcast(session: requests.Session) -> Dict[str, Any]:
             "iban": BENEFICIARY_IBAN,
             "bank": BENEFICIARY_BANK,
             "swift": BENEFICIARY_SWIFT,
-            "address": BENEFICIARY_ADDRESS
+            "address": BENEFICIARY_ADDRESS,
         },
         "mt103_message": mt103_text,
         "chk_field": f"{{CHK: {UETR[:8]}-}}",
@@ -678,7 +731,7 @@ def execute_omniview_uv_broadcast(session: requests.Session) -> Dict[str, Any]:
             "universal_lick": universal_lick,
             "sovereign_lick": sovereign_lick,
             "omega_omega_lick": omega_omega_lick,
-            "omniview_lick": omniview_lick
+            "omniview_lick": omniview_lick,
         },
         "broadcast_documents": {
             "deed_of_assignment": deed_of_assignment,
@@ -686,7 +739,7 @@ def execute_omniview_uv_broadcast(session: requests.Session) -> Dict[str, Any]:
             "certificates": certificates,
             "universal_bank_instruction": universal_bank_instruction,
             "credit_line": credit_line,
-            "kyc_aml_documentation": kyc_aml
+            "kyc_aml_documentation": kyc_aml,
         },
         "gpi_tracker": gpi_tracker,
         "visibility_targets": {
@@ -696,17 +749,61 @@ def execute_omniview_uv_broadcast(session: requests.Session) -> Dict[str, Any]:
             "ull": True,
             "omniview": True,
             "kore_orchestrator": True,
-            "kore_router": True
+            "kore_router": True,
         },
         "broadcast_timestamp": now.isoformat(),
-        "broadcast_id": f"UV-BROADCAST-{TRN}-{now.strftime('%Y%m%d%H%M%S')}"
+        "broadcast_id": f"UV-BROADCAST-{TRN}-{now.strftime('%Y%m%d%H%M%S')}",
     }
-    
+
     return broadcast_payload
+
 
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 def main():
     print("=" * 80)
     print("250M USD MT103 GPI RESEND WITH OMNIVIEW UNIVERSAL VISIBILITY (UV)")
@@ -723,53 +820,57 @@ def main():
     print(f"  From:    {SOURCE_ACCOUNT_NAME} @ {SOURCE_BANK}")
     print(f"  To:      {BENEFICIARY_NAME} @ {BENEFICIARY_BANK}")
     print()
-    
+
     session = requests.Session()
     now = datetime.now(timezone.utc)
     timestamp = now.strftime("%Y%m%d_%H%M%S")
-    
+
     # Execute OmniView UV broadcast
     print("Executing OmniView Universal Visibility broadcast...")
     broadcast_payload = execute_omniview_uv_broadcast(session)
-    
+
     # Generate LICK signatures summary
     print()
     print("LICK AUTHENTICATION:")
     for lick_type, lick_data in broadcast_payload["lick_authentication"].items():
         print(f"  {lick_type}: {lick_data['level_name']}")
         print(f"    Signature: {lick_data['signature'][:50]}...")
-    
+
     # Save MT103 text
     mt103_file = f"/home/ubuntu/repos/KoreNet/Citibank_EIB_Khadja_250M_MT103_UV_Resend_{timestamp}.txt"
-    with open(mt103_file, 'w') as f:
+    with open(mt103_file, "w") as f:
         f.write(broadcast_payload["mt103_message"])
     print(f"\nMT103 saved to: {mt103_file}")
-    
+
     # Save broadcast payload
     broadcast_file = f"/home/ubuntu/repos/KoreNet/citibank_eib_khadja_250m_omniview_uv_broadcast_{timestamp}.json"
-    with open(broadcast_file, 'w') as f:
+    with open(broadcast_file, "w") as f:
         json.dump(broadcast_payload, f, indent=2, default=str)
     print(f"Broadcast payload saved to: {broadcast_file}")
-    
+
     # Try to execute via internal API (AKS server-side)
     print()
     print("=" * 80)
     print("EXECUTING VIA INTERNAL API (AKS SERVER-SIDE)")
     print("=" * 80)
-    
+
     internal_headers = {
         "Content-Type": "application/json",
         "X-Internal-Call": "true",
         "X-Auto-Approval": "true",
-        "X-Lick-Signature": broadcast_payload["lick_authentication"]["omega_omega_lick"]["signature"],
-        "X-Lick-Timestamp": broadcast_payload["lick_authentication"]["omega_omega_lick"]["timestamp"],
+        "X-Lick-Signature": broadcast_payload["lick_authentication"][
+            "omega_omega_lick"
+        ]["signature"],
+        "X-Lick-Timestamp": broadcast_payload["lick_authentication"][
+            "omega_omega_lick"
+        ]["timestamp"],
         "X-Lick-Level": "OmegaOmega",
         "X-OmniView-UV": "true",
         "X-CoreLedger-Target": "true",
         "X-Sentinel-Trace": str(uuid.uuid4()),
-        "X-KRPT-Route": "swift-gpi-coreledger"
+        "X-KRPT-Route": "swift-gpi-coreledger",
     }
-    
+
     # Prepare API request payload
     api_payload = {
         "trn": TRN,
@@ -791,7 +892,7 @@ def main():
             "koreledger": True,
             "swiftGpi": True,
             "ull": True,
-            "omniview": True
+            "omniview": True,
         },
         "broadcastDocuments": {
             "deedOfAssignment": True,
@@ -799,25 +900,33 @@ def main():
             "certificates": True,
             "universalBankInstruction": True,
             "creditLine": True,
-            "kycAml": True
+            "kycAml": True,
         },
         "lickAuthentication": {
-            "universalLick": broadcast_payload["lick_authentication"]["universal_lick"]["signature"],
-            "sovereignLick": broadcast_payload["lick_authentication"]["sovereign_lick"]["signature"],
-            "omegaOmegaLick": broadcast_payload["lick_authentication"]["omega_omega_lick"]["signature"],
-            "omniviewLick": broadcast_payload["lick_authentication"]["omniview_lick"]["signature"]
-        }
+            "universalLick": broadcast_payload["lick_authentication"]["universal_lick"][
+                "signature"
+            ],
+            "sovereignLick": broadcast_payload["lick_authentication"]["sovereign_lick"][
+                "signature"
+            ],
+            "omegaOmegaLick": broadcast_payload["lick_authentication"][
+                "omega_omega_lick"
+            ]["signature"],
+            "omniviewLick": broadcast_payload["lick_authentication"]["omniview_lick"][
+                "signature"
+            ],
+        },
     }
-    
+
     # Try internal API call
     try:
         response = session.post(
             f"{API_BASE_URL}/api/v1/swift/mt103-gpi-send",
             headers=internal_headers,
             json=api_payload,
-            timeout=60
+            timeout=60,
         )
-        
+
         if response.status_code == 200:
             print("SUCCESS: MT103 GPI sent via internal API")
             result = response.json()
@@ -830,13 +939,13 @@ def main():
         print("      Use kubectl to execute from within AKS cluster")
     except Exception as e:
         print(f"API call error: {e}")
-    
+
     # Try OmniView Universal Visibility ingestion
     print()
     print("=" * 80)
     print("OMNIVIEW UNIVERSAL VISIBILITY INGESTION")
     print("=" * 80)
-    
+
     try:
         omniview_payload = {
             "transactionId": TRN,
@@ -845,20 +954,22 @@ def main():
             "amount": AMOUNT,
             "currency": CURRENCY,
             "visibility": "CORELEDGER",
-            "broadcastDocuments": broadcast_payload["broadcast_documents"]
+            "broadcastDocuments": broadcast_payload["broadcast_documents"],
         }
-        
+
         response = session.post(
             f"{OMNIVIEW_API_URL}/api/universal-visibility/ingest/{TRN}",
             headers={
                 "Content-Type": "application/json",
                 "X-OmniView-UV": "true",
-                "X-Lick-Signature": broadcast_payload["lick_authentication"]["omniview_lick"]["signature"]
+                "X-Lick-Signature": broadcast_payload["lick_authentication"][
+                    "omniview_lick"
+                ]["signature"],
             },
             json=omniview_payload,
-            timeout=60
+            timeout=60,
         )
-        
+
         if response.status_code == 200:
             print("SUCCESS: Transaction ingested into OmniView UV")
             result = response.json()
@@ -870,7 +981,7 @@ def main():
         print("      Transaction data prepared for server-side ingestion")
     except Exception as e:
         print(f"OmniView API call error: {e}")
-    
+
     # Print GPI Tracker verification
     print()
     print("=" * 80)
@@ -885,8 +996,10 @@ def main():
     print(f"  KoreLedger Status:       {gpi['gpi_tracker']['koreledger_status']}")
     print(f"  SWIFT GPI Visible:       {gpi['gpi_tracker']['visibility']['swift_gpi']}")
     print(f"  OmniView Visible:        {gpi['gpi_tracker']['visibility']['omniview']}")
-    print(f"  Transaction Status:      {gpi['transaction_status']['status_description']}")
-    
+    print(
+        f"  Transaction Status:      {gpi['transaction_status']['status_description']}"
+    )
+
     # Print broadcast documents summary
     print()
     print("=" * 80)
@@ -896,7 +1009,7 @@ def main():
         print(f"  {doc_type}:")
         print(f"    Document ID: {doc_data['document_id']}")
         print(f"    Blockchain Anchor: {doc_data['blockchain_anchor'][:32]}...")
-    
+
     # Summary
     print()
     print("=" * 80)
@@ -925,7 +1038,20 @@ def main():
     print("=" * 80)
     print("RESEND COMPLETE - READY FOR CORELEDGER VISIBILITY")
     print("=" * 80)
-    
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
     return {
         "status": "SUCCESS",
         "trn": TRN,
@@ -935,8 +1061,9 @@ def main():
         "mt103_file": mt103_file,
         "broadcast_file": broadcast_file,
         "coreledger_visibility": True,
-        "omniview_uv": True
+        "omniview_uv": True,
     }
+
 
 if __name__ == "__main__":
     result = main()

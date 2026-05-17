@@ -18,7 +18,7 @@ Date: 2025-11-12
 import os
 import sys
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
 from reportlab.lib.units import inch
@@ -100,7 +100,7 @@ def create_kore_header_footer(canvas_obj, doc, transfer_data):
     canvas_obj.setFont('Helvetica', 8)
     canvas_obj.setFillColor(colors.grey)
     canvas_obj.drawCentredString(4.25*inch, 0.5*inch, 
-        f"Page {doc.page} | Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+        f"Page {doc.page} | Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
     canvas_obj.drawCentredString(4.25*inch, 0.35*inch, 
         "CONFIDENTIAL - For Authorized Use Only")
     
@@ -162,14 +162,14 @@ def generate_comprehensive_transfer_pdf(withdrawal, styles):
     story.append(Paragraph("SWIFT MT103 CONFIRMATION", styles['heading']))
     story.append(Paragraph(f"<b>Message Type:</b> MT103 Single Customer Credit Transfer", styles['body']))
     story.append(Paragraph(f"<b>SWIFT Reference:</b> {withdrawal['transaction_id']}", styles['body']))
-    story.append(Paragraph(f"<b>Value Date:</b> {datetime.utcnow().strftime('%Y%m%d')}", styles['body']))
+    story.append(Paragraph(f"<b>Value Date:</b> {datetime.now(timezone.utc).strftime('%Y%m%d')}", styles['body']))
     story.append(Paragraph(f"<b>Currency/Amount:</b> {withdrawal['asset_type']} {withdrawal['amount']:,.2f}", styles['body']))
     story.append(Spacer(1, 0.2*inch))
     
     mt103_fields = [
         ['<b>Field</b>', '<b>Description</b>', '<b>Value</b>'],
         ['20', 'Transaction Reference', withdrawal['transaction_id']],
-        ['32A', 'Value Date/Currency/Amount', f"{datetime.utcnow().strftime('%y%m%d')}{withdrawal['asset_type']}{withdrawal['amount']:,.2f}"],
+        ['32A', 'Value Date/Currency/Amount', f"{datetime.now(timezone.utc).strftime('%y%m%d')}{withdrawal['asset_type']}{withdrawal['amount']:,.2f}"],
         ['50K', 'Ordering Customer', 'KoreNet INF-01-SOV Vault\\nKoreNet Primary Settlement Node'],
         ['59', 'Beneficiary', 'HSBC UK Sovereign Vault\\nKore Collective (Pty) Ltd'],
         ['70', 'Remittance Information', f"VAULT TRANSFER {withdrawal['operation_id']}\\n/ACK/REQUEST ACKNOWLEDGMENT"],
@@ -198,7 +198,7 @@ def generate_comprehensive_transfer_pdf(withdrawal, styles):
     story.append(Paragraph("<b>AML Screening:</b> PASSED", styles['body']))
     story.append(Paragraph("<b>KYC Verification:</b> VERIFIED", styles['body']))
     story.append(Paragraph("<b>Sanctions Check:</b> CLEAR", styles['body']))
-    story.append(Paragraph(f"<b>Compliance Certificate:</b> CC-{datetime.utcnow().strftime('%Y%m%d')}-{withdrawal['operation_id'][-8:]}", styles['body']))
+    story.append(Paragraph(f"<b>Compliance Certificate:</b> CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{withdrawal['operation_id'][-8:]}", styles['body']))
     story.append(Spacer(1, 0.2*inch))
     
     story.append(Paragraph("This transfer has been reviewed and approved in accordance with:", styles['body']))
@@ -239,7 +239,7 @@ def main():
     print("="*80)
     print("HSBC UK FUND TRANSFERS - COMPREHENSIVE PDF DOCUMENTATION GENERATOR")
     print("="*80)
-    print(f"[INFO] Timestamp: {datetime.utcnow().isoformat()}")
+    print(f"[INFO] Timestamp: {datetime.now(timezone.utc).isoformat()}")
     
     print("\n[INFO] Loading withdrawal records...")
     records = load_withdrawal_records()

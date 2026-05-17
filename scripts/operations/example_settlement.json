@@ -1,7 +1,7 @@
 {
   "settlement_id": "SETTLEMENT-20251021-EXAMPLE",
   "created_at": "2025-10-21T19:15:00Z",
-  "version": "77.7.7",
+  "version": "7.7.7",
   "settlement_type": "multi_koreid_batch",
   "total_transactions": 6,
   "total_amount": {
@@ -218,7 +218,7 @@
   "release_gate": true,
   "resync_pass": 2,
   "resync_timestamp": "2026-03-12T10:02:34.580361+00:00",
-  "resync_version": "77.7.7",
+  "resync_version": "7.7.7",
   "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
   "visibility_visible": true,
   "visibility_visible_timestamp": "2026-03-12T10:02:34.580361+00:00",

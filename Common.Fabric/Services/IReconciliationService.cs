@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Reconciliation Service - Version 77.7.7
+    /// Reconciliation Service - Version 7.7.7
     /// Handles continuous reconciliation loops for coherence activation.
     /// Ensures acknowledged value converges to posted state.
     /// Part of Phase 3: Coherence Activation in the Omega Prompt.

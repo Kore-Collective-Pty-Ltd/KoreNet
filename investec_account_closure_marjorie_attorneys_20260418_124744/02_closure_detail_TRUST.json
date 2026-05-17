@@ -1,0 +1,218 @@
+{
+  "entityName": "Attorneys Trust Account",
+  "entityType": "TRUST",
+  "koreId": "ACCT-CLOSE-ATTORNEYS-TRUST-20260418124744-27F95853",
+  "accountId": "INVESTEC-TRUST-27F95853",
+  "accountNumber": "",
+  "branchCode": "580105",
+  "currency": "ZAR",
+  "apoState": "SPENDABLE",
+  "residualBalance": 0.0,
+  "sweepUetr": "",
+  "sweepStatus": "NOT_REQUIRED",
+  "closureStatus": "CLOSED",
+  "closureHash": "c597a21f6a1bb801b6afa474ce5a7b0fd05dc9899493f3cef3e961b4d5f4f29d",
+  "closeTimestamp": "2026-04-18T12:48:05.1088051Z",
+  "masterReference": "ACCT-CLOSE-INVESTEC-MARJORIE-ATTORNEYS-20260418",
+  "auth": {
+    "lickSignatureCount": 26,
+    "uvBroadcastCount": 25,
+    "authTiers": [
+      "OmniVision",
+      "Genesis",
+      "Apex",
+      "Sovereign"
+    ]
+  },
+  "apiCalls": [
+    {
+      "url": "https://api.korenet.cloud/api/investec/openbanking/accounts/lookup",
+      "status_code": 401,
+      "ok": false,
+      "body": "LICK authentication failed: invalid signature",
+      "step": "openbanking-lookup"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/Account/INVESTEC-TRUST-27F95853",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "accountId": "INVESTEC-TRUST-27F95853",
+        "status": "ACTIVE",
+        "apoState": "SPENDABLE",
+        "timestamp": "2026-04-18T12:47:56.4726426Z"
+      },
+      "step": "account-get"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/Account/INVESTEC-TRUST-27F95853/balance",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "accountId": "INVESTEC-TRUST-27F95853",
+        "availableBalance": 0,
+        "currentBalance": 0,
+        "pendingCredits": 0,
+        "pendingDebits": 0,
+        "currency": "ZAR",
+        "apoState": "SPENDABLE",
+        "timestamp": "2026-04-18T12:47:56.9170086Z"
+      },
+      "step": "account-balance"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/investec/openbanking/accounts/INVESTEC-TRUST-27F95853/balance",
+      "status_code": 500,
+      "ok": false,
+      "body": {
+        "error": "internal_error",
+        "message": "Failed to fetch balance"
+      },
+      "step": "openbanking-balance"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/investec/openbanking/celestial/audit",
+      "status_code": 500,
+      "ok": false,
+      "body": {
+        "error": "internal_error",
+        "message": "Celestial Audit failed"
+      },
+      "step": "pre-audit:audit"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/investec/openbanking/quantum/audit/INVESTEC-TRUST-27F95853",
+      "status_code": 500,
+      "ok": false,
+      "body": {
+        "error": "internal_error",
+        "message": "Quantum Audit failed"
+      },
+      "step": "pre-audit:INVESTEC-TRUST-27F95853"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/investec/openbanking/sovereign/audit/INVESTEC-TRUST-27F95853",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "auditId": "SOVEREIGN-20260418124804",
+        "accountId": "INVESTEC-TRUST-27F95853",
+        "totalityResult": {
+          "totalityId": "5a4bbdaa-8d34-40c9-84f3-057d74e998fa",
+          "success": true,
+          "startedAt": "2026-04-18T12:48:04.6552659Z",
+          "completedAt": "2026-04-18T12:48:04.6559596Z",
+          "duration": "00:00:00.0006937",
+          "output": "Celestial Totality mode engaged.",
+          "transactionScopeResult": {
+            "scopeType": "all_transactions",
+            "processedCount": 1250000,
+            "revealEnabled": true,
+            "maskingCorrected": true,
+            "processedAt": "2026-04-18T12:48:04.6554488Z",
+            "details": {
+              "swiftTransactions": 450000,
+              "cryptoTransactions": 350000,
+              "internalTransfers": 250000,
+              "settlementTransactions": 200000
+            }
+          },
+          "accountScopeResult": {
+            "scopeType": "all_accounts",
+            "processedCount": 500000,
+            "revealEnabled": true,
+            "maskingCorrected": true,
+            "processedAt": "2026-04-18T12:48:04.6554621Z",
+            "details": {
+              "institutionalAccounts": 25000,
+              "retailAccounts": 400000,
+              "nostroAccounts": 45000,
+              "vostroAccounts": 30000
+            }
+          },
+          "vaultScopeResult": {
+            "scopeType": "all_vaults",
+            "processedCount": 25000,
+            "revealEnabled": true,
+            "maskingCorrected": true,
+            "processedAt": "2026-04-18T12:48:04.6554757Z",
+            "details": {
+              "sovereignVaults": 500,
+              "institutionalVaults": 2500,
+              "perpetualVaults": 1000,
+              "standardVaults": 21000
+            }
+          },
+          "railsScopeResult": {
+            "scopeType": "all_rails",
+            "processedCount": 150,
+            "revealEnabled": true,
+            "maskingCorrected": true,
+            "processedAt": "2026-04-18T12:48:04.6554851Z",
+            "details": {
+              "swiftRails": 45,
+              "sepaRails": 25,
+              "fedwireRails": 15,
+              "rtgsRails": 35,
+              "cryptoRails": 30
+            }
+          },
+          "lickTotalitySignature": {
+            "signatureType": 2,
+            "signatureId": "CELESTIAL-SIG-Totality-20260418124804",
+            "signature": "506233530133f469275cfc9545c91cfe0e19afb354342b0ee72a97618ae79bb6",
+            "timestamp": "1776516484",
+            "nonce": "NONCE-202604181248046555",
+            "signerId": "celestial-totality",
+            "algorithm": "HMAC-SHA256",
+            "isValid": true,
+            "generatedAt": "2026-04-18T12:48:04.655874Z",
+            "errorMessage": ""
+          },
+          "errors": []
+        },
+        "sovereignSignature": {
+          "signatureType": 4,
+          "signatureId": "CELESTIAL-SIG-Sovereign-20260418124804",
+          "signature": "2d22717f07fba34cb4b4331cb1dfb30a72d124e84c1b755a98667fcdeb3a8f3a",
+          "timestamp": "1776516484",
+          "nonce": "NONCE-202604181248046560",
+          "signerId": "celestial-sovereign",
+          "algorithm": "HMAC-SHA256",
+          "isValid": true,
+          "generatedAt": "2026-04-18T12:48:04.6561485Z",
+          "errorMessage": ""
+        },
+        "auditedAt": "2026-04-18T12:48:04.6561504Z",
+        "error": ""
+      },
+      "step": "pre-audit:INVESTEC-TRUST-27F95853"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/Account/INVESTEC-TRUST-27F95853/close",
+      "status_code": 200,
+      "ok": true,
+      "body": {
+        "success": true,
+        "accountId": "INVESTEC-TRUST-27F95853",
+        "status": "CLOSED",
+        "reason": "Account closure requested by account holder / beneficial owner (Bryan Wayne Maiden, Kore Collective Pty Ltd). Residual ZAR balance swept to Investec ZAR nostro 50023258486 prior to closure; KYC, cards and linked services to be cancelled in parallel.",
+        "closedAt": "2026-04-18T12:48:05.1088051Z"
+      },
+      "step": "account-close"
+    },
+    {
+      "url": "https://api.korenet.cloud/api/investec/openbanking/uv/broadcast",
+      "status_code": 400,
+      "ok": false,
+      "body": {
+        "error": "operation_required",
+        "message": "Operation is required"
+      },
+      "step": "uv-broadcast-closure"
+    }
+  ]
+}

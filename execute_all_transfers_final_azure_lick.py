@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 
-import requests
-import json
-import time
-import subprocess
-import hmac
-import hashlib
 import base64
-from datetime import datetime
+import hashlib
+import hmac
+import json
+import subprocess
+import time
+from datetime import datetime, timezone
+
 import jwt
+import requests
 
 VAULT_NAME = "koreconfigsa"
 JWT_SECRET_NAME = "JWT-API-KEY"
@@ -59,7 +60,7 @@ def generate_jwt_token(jwt_secret):
         "blockchain_mode": "PRODUCTION",
     }
 
-    key_bytes = jwt_secret.encode("utf-8")
+    key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
     return jwt.encode(payload, key_bytes, algorithm="HS256")
 
 
@@ -192,7 +193,7 @@ def execute_blackstone_transfer(jwt_token, lick_secret):
     }
 
     body_str = json.dumps(payload, separators=(",", ":"))
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
 
     lick_signature = sign_lick_request(lick_secret.encode(), body_str, timestamp, "hex")
 
@@ -307,13 +308,13 @@ def main():
             if result["success"]:
                 successful_transfers += 1
                 print(f"✅ {transfer_name}: SUCCESS")
-                print(f"   Transaction ID: {result['transaction_id']}")
-                print(f"   Status: {result['status']}")
+                print(f"   Transaction ID: {result.get('transaction_id', '')}")
+                print(f"   Status: {result.get('status', 'unknown')}")
                 print(f"   Endpoint: {result['endpoint']}")
             else:
                 failed_transfers += 1
                 print(f"❌ {transfer_name}: FAILED")
-                print(f"   Error: {result['error']}")
+                print(f"   Error: {result.get('error', '')}")
 
         print(
             f"\nSUMMARY: {successful_transfers} successful, {failed_transfers} failed"

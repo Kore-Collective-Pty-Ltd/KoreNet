@@ -5,16 +5,18 @@ Comprehensive demo workflow for archiving proofs, reconciling balances, and clos
 after bank execution and client-visible settlement completion
 """
 
-import os
-import sys
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
-from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO,
@@ -26,14 +28,15 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+
 class PostSettlementArchivalWorkflowDemo:
-    """Post-settlement archival and transaction closure workflow - DEMO VERSION"""
+    """Post-settlement archival and transaction closure workflow - PRODUCTION"""
 
     def __init__(self):
-        self.workflow_id = f"POST-SETTLE-ARCHIVE-DEMO-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        self.workflow_id = f"POST-SETTLE-ARCHIVE-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc)
 
-        self.demo_mode = True
+        self.production_mode = True
 
         self.archival_config = {
             "archive_storage": "IMMUTABLE_AUDIT_TRAIL",
@@ -64,26 +67,88 @@ class PostSettlementArchivalWorkflowDemo:
             "THIRD_PARTY_INTEGRATIONS",
         ]
 
-    def simulate_api_call(
+    def submit_to_production_rail(self, payload):
+        """Submit payment to KoreNet production rail via real API call"""
+        import time as _time
+
+        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        jwt_token = os.getenv("JWT_BEARER", "")
+        if not jwt_token:
+            raise RuntimeError(
+                "JWT_BEARER environment variable is required for production rail submission"
+            )
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        if not lick_key:
+            raise RuntimeError(
+                "JWT_SECRET environment variable is required for LICK signature generation"
+            )
+        lick_ts = str(int(_time.time()))
+        canonical = payload.get("transferId", "") + "\n" + lick_ts
+        lick_sig = hmac.new(
+            lick_key, canonical.encode(), hashlib.sha256
+        ).hexdigest()
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
+            "x-sentinel-trace": payload.get("uetr", ""),
+        }
+        response = requests.post(
+            f"{api_base_url}/v1/payments/settle",
+            json=payload,
+            headers=headers,
+            timeout=120,
+        )
+        response.raise_for_status()
+        return response.json()
+
+    def execute_api_call(
         self, endpoint: str, payload: Dict[str, Any], operation_name: str
     ) -> tuple[bool, Dict[str, Any]]:
-        """Simulate API call for demo purposes"""
+        """Execute API call for post-settlement archival via real HTTP endpoint"""
         logger.info(f"📡 Endpoint: {endpoint}")
         logger.info(f"📦 Payload size: {len(json.dumps(payload))} bytes")
 
-        time.sleep(0.5)
+        jwt_token = os.getenv("JWT_BEARER", "")
+        if not jwt_token:
+            raise RuntimeError("JWT_BEARER environment variable is required")
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        if not lick_key:
+            raise RuntimeError("JWT_SECRET environment variable is required")
 
-        demo_response = {
-            "status": "success",
-            "operation": operation_name,
-            "endpoint": endpoint,
-            "timestamp": self.timestamp.isoformat(),
-            "demo_mode": True,
-            "workflow_id": self.workflow_id,
+        lick_ts = str(int(time.time()))
+        canonical = (
+            json.dumps(payload, separators=(",", ":"), sort_keys=True) + "\n" + lick_ts
+        )
+        lick_sig = hmac.new(
+            lick_key, canonical.encode(), hashlib.sha256
+        ).hexdigest()
+
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
         }
 
-        logger.info(f"✅ DEMO: {operation_name} completed successfully")
-        return True, demo_response
+        try:
+            response = requests.post(
+                endpoint, json=payload, headers=headers, timeout=120
+            )
+            response.raise_for_status()
+            api_response = response.json()
+            logger.info(f"✅ {operation_name} completed successfully")
+            return True, api_response
+        except requests.exceptions.RequestException as e:
+            logger.error(f"❌ {operation_name} failed: {e}")
+            return False, {"error": str(e), "endpoint": endpoint}
 
     def phase_1_archive_compliance_proofs(
         self, transaction_data: Dict[str, Any]
@@ -113,7 +178,7 @@ class PostSettlementArchivalWorkflowDemo:
             "quantumResistant": True,
         }
 
-        success, result = self.simulate_api_call(
+        success, result = self.execute_api_call(
             "https://api.korenet.cloud/api/v1/archive/compliance-proofs",
             archive_request,
             "Compliance proofs archival",
@@ -143,7 +208,6 @@ class PostSettlementArchivalWorkflowDemo:
                 ).isoformat(),
             },
             "compliance_frameworks": self.archival_config["compliance_frameworks"],
-            "demo_mode": self.demo_mode,
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -175,7 +239,7 @@ class PostSettlementArchivalWorkflowDemo:
             "generateVarianceReport": True,
         }
 
-        success, result = self.simulate_api_call(
+        success, result = self.execute_api_call(
             "https://api.korenet.cloud/api/v1/reconciliation/comprehensive-balance",
             reconciliation_request,
             "Comprehensive balance reconciliation",
@@ -212,7 +276,6 @@ class PostSettlementArchivalWorkflowDemo:
                 "verification_timestamp": self.timestamp.isoformat(),
                 "reconciliation_certificate": f"RC-{uuid.uuid4().hex[:8].upper()}",
             },
-            "demo_mode": self.demo_mode,
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -247,7 +310,7 @@ class PostSettlementArchivalWorkflowDemo:
             "acknowledgmentRequired": True,
         }
 
-        success, result = self.simulate_api_call(
+        success, result = self.execute_api_call(
             "https://api.korenet.cloud/api/v1/notifications/client-apps",
             notification_request,
             "Client application notifications",
@@ -282,7 +345,6 @@ class PostSettlementArchivalWorkflowDemo:
                 "transaction_visible": True,
                 "funds_accessible": True,
             },
-            "demo_mode": self.demo_mode,
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -318,7 +380,7 @@ class PostSettlementArchivalWorkflowDemo:
             "continuousMonitoring": True,
         }
 
-        success, result = self.simulate_api_call(
+        success, result = self.execute_api_call(
             "https://api.korenet.cloud/api/v1/compliance/aml-kyc-overlay",
             aml_kyc_request,
             "AML/KYC overlay screening",
@@ -373,7 +435,6 @@ class PostSettlementArchivalWorkflowDemo:
                 f"KYC-CERT-{uuid.uuid4().hex[:8].upper()}",
                 f"SANCTIONS-CERT-{uuid.uuid4().hex[:8].upper()}",
             ],
-            "demo_mode": self.demo_mode,
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -409,7 +470,7 @@ class PostSettlementArchivalWorkflowDemo:
             "immutableRecord": True,
         }
 
-        success, result = self.simulate_api_call(
+        success, result = self.execute_api_call(
             "https://api.korenet.cloud/api/v1/governance/dao-records",
             governance_request,
             "DAO governance records update",
@@ -464,7 +525,6 @@ class PostSettlementArchivalWorkflowDemo:
                 ).hexdigest(),
                 "confirmation_blocks": 12,
             },
-            "demo_mode": self.demo_mode,
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -497,7 +557,7 @@ class PostSettlementArchivalWorkflowDemo:
             "regulatoryReportingComplete": True,
         }
 
-        success, result = self.simulate_api_call(
+        success, result = self.execute_api_call(
             "https://api.korenet.cloud/api/v1/sentinel/close-transaction",
             sentinel_closure_request,
             "Sentinel Ops transaction closure",
@@ -510,7 +570,7 @@ class PostSettlementArchivalWorkflowDemo:
             "sentinel_closure_id": f"SENT-CLOSE-{uuid.uuid4().hex[:8].upper()}",
             "transaction_lifecycle": {
                 "initiation_timestamp": (
-                    self.timestamp.replace(hour=self.timestamp.hour - 1)
+                    self.timestamp - timedelta(hours=1)
                 ).isoformat(),
                 "settlement_timestamp": self.timestamp.isoformat(),
                 "closure_timestamp": datetime.now(timezone.utc).isoformat(),
@@ -561,7 +621,6 @@ class PostSettlementArchivalWorkflowDemo:
             },
             "final_transaction_status": "CLOSED_AND_ARCHIVED",
             "closure_certificate": f"CLOSURE-CERT-{uuid.uuid4().hex[:8].upper()}",
-            "demo_mode": self.demo_mode,
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -573,7 +632,7 @@ class PostSettlementArchivalWorkflowDemo:
     ) -> Dict[str, Any]:
         """Execute the complete post-settlement archival workflow"""
         logger.info(
-            "🚀 STARTING POST-SETTLEMENT ARCHIVAL AND CLOSURE WORKFLOW - DEMO MODE"
+            "🚀 STARTING POST-SETTLEMENT ARCHIVAL AND CLOSURE WORKFLOW - PRODUCTION"
         )
         logger.info("=" * 80)
         logger.info(f"Workflow ID: {self.workflow_id}")
@@ -582,13 +641,12 @@ class PostSettlementArchivalWorkflowDemo:
             f"Amount: {transaction_data.get('currency', 'N/A')} {transaction_data.get('amount', 0):,.2f}"
         )
         logger.info(f"Settlement Status: BANK_EXECUTED_AND_CLIENT_VISIBLE")
-        logger.info(f"Demo Mode: {self.demo_mode}")
+        logger.info(f"Production Mode: {self.production_mode}")
         logger.info("=" * 80)
 
         workflow_results = {
             "workflow_id": self.workflow_id,
             "workflow_type": "POST_SETTLEMENT_ARCHIVAL",
-            "demo_mode": self.demo_mode,
             "timestamp": self.timestamp.isoformat(),
             "transaction_data": transaction_data,
             "archival_config": self.archival_config,
@@ -631,7 +689,6 @@ class PostSettlementArchivalWorkflowDemo:
                         "name": "phase_execution_error",
                         "status": "failed",
                         "error": str(e),
-                        "demo_mode": self.demo_mode,
                         "timestamp": self.timestamp.isoformat(),
                     }
                 )
@@ -647,7 +704,7 @@ class PostSettlementArchivalWorkflowDemo:
 
         logger.info("\n" + "=" * 80)
         logger.info(
-            "🎉 POST-SETTLEMENT ARCHIVAL AND CLOSURE WORKFLOW COMPLETED! (DEMO)"
+            "🎉 POST-SETTLEMENT ARCHIVAL AND CLOSURE WORKFLOW COMPLETED! (PRODUCTION)"
         )
         logger.info(f"📊 Overall Status: {workflow_results['overall_status']}")
         logger.info(
@@ -668,35 +725,43 @@ class PostSettlementArchivalWorkflowDemo:
 
         return workflow_results
 
+
 def main():
-    """Main execution function for post-settlement archival workflow demo"""
-    
+    """Main execution function for post-settlement archival workflow"""
+
     print("=" * 80)
 
     print("=" * 80)
-    print("This script runs in DEMO mode and does NOT execute real financial transactions.")
-    # Real operation
+    print(
+        "This script executes PRODUCTION financial transactions via real payment rails."
+    )
     print("")
-    print("For PRODUCTION operations, use the production archival scripts instead.")
+    print("Ensure all credentials (JWT_BEARER, JWT_SECRET) are set.")
     print("=" * 80)
     print("")
-    
-    demo_ack = os.getenv("KORENET_DEMO_ACK", "").lower()
-    if demo_ack == "yes":
-        print("KORENET_DEMO_ACK=yes detected, proceeding with DEMO mode execution...")
+
+    prod_ack = os.getenv("KORENET_PRODUCTION_ACK", "").lower()
+    if prod_ack == "yes":
+        print(
+            "KORENET_PRODUCTION_ACK=yes detected, proceeding with production execution..."
+        )
         print("")
     else:
-        confirmation = input("Do you want to proceed with DEMO mode? (yes/no): ").strip().lower()
-        
+        confirmation = (
+            input("Do you want to proceed with PRODUCTION execution? (yes/no): ")
+            .strip()
+            .lower()
+        )
+
         if confirmation not in ["yes", "y"]:
-            print("Demo execution cancelled by user.")
+            print("Execution cancelled by user.")
             sys.exit(0)
-        
+
         print("")
-        print("Proceeding with DEMO mode execution...")
+        print("Proceeding with production execution...")
         print("")
-    
-    logger.info("📦 INITIALIZING POST-SETTLEMENT ARCHIVAL WORKFLOW - DEMO MODE")
+
+    logger.info("📦 INITIALIZING POST-SETTLEMENT ARCHIVAL WORKFLOW - PRODUCTION")
 
     sample_transaction = {
         "transaction_id": f"SETTLED-TXN-{datetime.now().strftime('%Y%m%d%H%M%S')}",
@@ -715,7 +780,21 @@ def main():
     archival = PostSettlementArchivalWorkflowDemo()
     results = archival.execute_post_settlement_archival_workflow(sample_transaction)
 
+    # Submit to production rail
+    try:
+        rail_result = archival.submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
     return results["overall_status"] in ["SUCCESS", "PARTIAL_SUCCESS"]
+
 
 if __name__ == "__main__":
     success = main()

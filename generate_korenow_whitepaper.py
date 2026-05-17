@@ -200,7 +200,7 @@ def generate_korenow_whitepaper():
     story.append(Spacer(1, 0.5*inch))
     story.append(Paragraph("Technical Whitepaper", styles['KoreSubtitle']))
     story.append(Spacer(1, 0.8*inch))
-    story.append(Paragraph("Version 77.7.7 - Genesis Celestial Quantum State", styles['KoreBody']))
+    story.append(Paragraph("Version 7.7.7 - Genesis Celestial Quantum State", styles['KoreBody']))
     story.append(Paragraph(f"Publication Date: {TIMESTAMP.strftime('%B %d, %Y')}", styles['KoreBody']))
     story.append(Paragraph("https://korenow.korenet.cloud", styles['KoreBody']))
     story.append(Spacer(1, 1*inch))
@@ -881,7 +881,7 @@ def generate_korenow_whitepaper():
         ["Kubernetes Cluster", "akskoreneet (Azure AKS)"],
         ["Namespace", "korenow"],
         ["Replicas", "5\u201320 (auto-scaling on CPU/memory)"],
-        ["Image Registry", "korenetsacr.azurecr.io/korenow:77.7.7"],
+        ["Image Registry", "korenetsacr.azurecr.io/korenow:7.7.7"],
         ["Ingress", "Nginx with TLS termination (korenetcloud cert)"],
         ["DNS", "korenow.korenet.cloud"],
         ["Database", "PostgreSQL (korenetprog.postgres.database.azure.com)"],

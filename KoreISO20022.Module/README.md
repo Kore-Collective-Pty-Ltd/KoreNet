@@ -225,15 +225,15 @@ SwiftNet__GatewayUrl=https://api.korenet.cloud/api/swiftnet
 
 ### Docker
 ```bash
-docker build -t korenetsacr.azurecr.io/korenet/koreiso20022-module:77.7.7 .
-docker push korenetsacr.azurecr.io/korenet/koreiso20022-module:77.7.7
+docker build -t korenetsacr.azurecr.io/korenet/koreiso20022-module:7.7.7 .
+docker push korenetsacr.azurecr.io/korenet/koreiso20022-module:7.7.7
 ```
 
 ### Kubernetes (Helm)
 ```bash
 helm install koreiso20022 ./Infrastructure/helm/korenet-umbrella/charts/koreiso20022-module \
   --namespace korenet \
-  --set image.tag=77.7.7
+  --set image.tag=7.7.7
 ```
 
 ### Access

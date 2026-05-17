@@ -4,16 +4,17 @@ Execute 4 x 1.7 Trillion EUR S2S IBAN Transfers - Try Base64 Signature
 Testing if server accepts base64-encoded HMAC signature instead of hex
 """
 
-import requests
-import json
-import hmac
+import base64
 import hashlib
+import hmac
+import json
+import logging
+import os
 import time
 import uuid
-import os
-import base64
 from datetime import datetime, timezone
-import logging
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -29,10 +30,12 @@ JWT_TOKEN = os.getenv("JWT_BEARER", "")
 LICK_KEY_BRYAN_MAIDEN = (
     "306acec422fb5697854f89bce9cf2829f243bd6a7df7aca781ad7654a47e6885"
 )
-KORE_LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+KORE_LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not KORE_LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
-
+    KORE_from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+LICK_HMAC_KEY = _lick_shim()
+if not LICK_HMAC_KEY:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 MAHKOTA_VAULT_ID = "MAHKOTA-VAULT-20251018225553"
 INVESTEC_NOSTRO = "INVESTEC-NOSTRO-MARJORIE-20B"
 TRANSFER_AMOUNT = 1700000000000
@@ -222,7 +225,7 @@ def main():
     logger.info("=" * 80)
 
     successful = [r for r in results if r["status"] == "SUCCESS"]
-    failed = [r for r in results if r["status"] != "SUCCESS"]
+    failed = [r for r in results if r.get("status", "") != "SUCCESS"]
 
     logger.info(f"✅ Successful: {len(successful)}/8")
     logger.info(f"❌ Failed: {len(failed)}/8")

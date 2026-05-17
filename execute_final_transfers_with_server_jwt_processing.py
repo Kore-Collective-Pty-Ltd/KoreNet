@@ -13,14 +13,15 @@ Author: Devin AI
 Date: September 3, 2025
 """
 
-import requests
-import jwt
+import base64
+import hashlib
 import json
 import time
 import uuid
-import base64
-import hashlib
 from datetime import datetime
+
+import jwt
+import requests
 
 API_BASE_URL = "https://api.korenet.cloud"
 HEALTH_ENDPOINT = f"{API_BASE_URL}/health"
@@ -28,7 +29,7 @@ CRYPTO_TRANSFER_ENDPOINT = f"{API_BASE_URL}/api/transfer/crypto-transfer"
 NOSTRO_TRANSFER_ENDPOINT = f"{API_BASE_URL}/api/transfer/nostro-transfer"
 WISE_TRANSFER_ENDPOINT = f"{API_BASE_URL}/api/transfer/wise-gbp"
 
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 SPECTROCOIN_API_KEY = (
     "080dcb335426fe26c886818bcce3d9017865b322d9d861508895062d393be9d3f4b01ddbfa482c77"
@@ -75,7 +76,7 @@ def process_jwt_secret_server_logic(jwt_secret: str) -> bytes:
         except Exception as ex2:
             print(f"❌ Failed to decode single base64: {ex2}")
             print("🔄 Using UTF8 encoding...")
-            key_bytes = jwt_secret.encode("utf-8")
+            key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
             print(f"✅ Using UTF8 secret, length: {len(key_bytes)} bytes")
 
     if len(key_bytes) != 16 and len(key_bytes) != 24 and len(key_bytes) != 32:
@@ -400,12 +401,12 @@ def main():
         print(
             f"  {i}. {result['recipient']}: {result['amount']:,} {result['currency']} - {result['status']}"
         )
-        if result["result"]:
+        if result.get("result", None):
             print(
                 f"     Transaction ID: {result['result'].get('transactionId', 'N/A')}"
             )
             print(f"     Status: {result['result'].get('status', 'N/A')}")
-            if "swiftReference" in result["result"]:
+            if "swiftReference" in result.get("result", None):
                 print(
                     f"     SWIFT Reference: {result['result'].get('swiftReference', 'N/A')}"
                 )

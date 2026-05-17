@@ -6,7 +6,7 @@ global:
 
   region: "westeurope"
 
-  imageTag: "77.7.7"
+  imageTag: "7.7.7"
 
 
 
@@ -108,7 +108,7 @@ globalmeshDashboard:
 
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
 
-    tag: "77.7.7"
+    tag: "7.7.7"
 
     pullPolicy: Always
 
@@ -138,7 +138,7 @@ mesh:
 
     repository: korenetsacr.azurecr.io/korenet/api
 
-    tag: "77.7.7"
+    tag: "7.7.7"
 
   env:
 
@@ -253,6 +253,8 @@ replication:
   enabled: true
 
   regions:
+
+    - "eastus"
 
     - "australiaeast"
 

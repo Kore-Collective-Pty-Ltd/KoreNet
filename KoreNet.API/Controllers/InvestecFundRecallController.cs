@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -15,12 +15,18 @@ namespace KoreNet.API.Controllers
     public class InvestecFundRecallController : ControllerBase
     {
         private readonly IInvestecFundRecallService _recallService;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<InvestecFundRecallController> _logger;
 
         public InvestecFundRecallController(
             IInvestecFundRecallService recallService,
-            ILogger<InvestecFundRecallController> logger)
+            ILogger<InvestecFundRecallController> logger,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
             _recallService = recallService;
             _logger = logger;
         }
@@ -360,32 +366,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(200)]
         public IActionResult HealthCheck()
         {
-            return Ok(new
-            {
-                service = "InvestecFundRecallService",
-                status = "healthy",
-                version = "77.7.7",
-                timestamp = DateTime.UtcNow,
-                masterVault = "INVESTEC-NOSTRO-MARJORIE-20B",
-                swift = "IVESZAJJ",
-                features = new[]
-                {
-                    "Recall Investec/nostro-held funds only (exclude other bank payouts)",
-                    "Dissolve all Investec escrows with LICK signatures",
-                    "Cancel all credit lines",
-                    "Cancel all liquidity pools",
-                    "Cancel all cards",
-                    "Close all accounts (excluding preserved)",
-                    "GFO protocol (16 forced operations)",
-                    "ULL broadcast to 15 targets",
-                    "Master vault synchronization",
-                    "Multi-ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain)",
-                    "Account preservation (Investec Nostro 50023258486)",
-                    "Other-bank fund exclusion (BOC, ABSA, STD, FNB, NED, CAPITEC, CITI, JPM, WELLS, HSBC)",
-                    "All 11 LICK authentication variants",
-                    "Comprehensive audit trail"
-                }
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
     
     /// <summary>
@@ -398,11 +379,23 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("lick/authenticate")]
-    public IActionResult LickAuthenticate([FromBody] object request)
-    {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "InvestecFundRecall", timestamp = DateTime.UtcNow });
-    }
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
+        {
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "InvestecFundRecall-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("InvestecFundRecall", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "InvestecFundRecall",
+                timestamp = DateTime.UtcNow
+            });
+        }
 
     /// <summary>
     /// Uv Visibility.
@@ -414,11 +407,22 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("uv/visibility")]
-    public IActionResult UvVisibility([FromBody] object request)
-    {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "InvestecFundRecall", timestamp = DateTime.UtcNow });
-    }
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
+        {
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "InvestecFundRecall",
+                timestamp = DateTime.UtcNow
+            });
+        }
 
     /// <summary>
     /// Gfo Execute.
@@ -430,11 +434,13 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("gfo/execute")]
-    public IActionResult GfoExecute([FromBody] object request)
-    {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "InvestecFundRecall", timestamp = DateTime.UtcNow });
-    }
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+        {
+            _logger.LogInformation("[{Service}] GFO Execute", "InvestecFundRecall");
+            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "InvestecFundRecall", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, operations = ops.Length, service = "InvestecFundRecall", timestamp = DateTime.UtcNow });
+        }
 
 
     /// <summary>
@@ -550,20 +556,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "InvestecFundRecall",
-                version = "77.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 
@@ -582,7 +575,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "InvestecFundRecall",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

@@ -16,7 +16,7 @@ namespace Common.Fabric.Services.LedgerAssertion
 {
     /// <summary>
     /// TREASURY_OVERRIDE_POSTING Service
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Implements KoreNet Treasury Credit Assertion:
     /// - Signed internal posting once receipt is proven

@@ -110,7 +110,7 @@ def deploy_module(module_info):
         if not os.path.exists(chart_path):
             return f"⚠️ {name}: Chart not found at {chart_path}"
 
-        helm_cmd = f"helm template {chart_name} {chart_path} --namespace {namespace} --set image.tag=77.7.7"
+        helm_cmd = f"helm template {chart_name} {chart_path} --namespace {namespace} --set image.tag=7.7.7"
         result = subprocess.run(helm_cmd, shell=True, capture_output=True, text=True)
 
         if result.returncode != 0:
@@ -170,7 +170,7 @@ def deploy_infrastructure_first():
                     f"./Infrastructure/helm/korenet-umbrella/charts/{module_name}"
                 )
                 if os.path.exists(chart_path):
-                    cmd = f"helm upgrade --install {module_name} {chart_path} -n korenet --set image.tag=77.7.7"
+                    cmd = f"helm upgrade --install {module_name} {chart_path} -n korenet --set image.tag=7.7.7"
                     result = subprocess.run(
                         cmd, shell=True, capture_output=True, text=True
                     )

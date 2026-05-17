@@ -41,9 +41,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"sa_commercial_treasury_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"sa_commercial_treasury_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -54,8 +56,8 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Kore Collective Registration
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
@@ -211,6 +213,7 @@ AUTHORIZED_SIGNATORIES = [
     },
 ]
 
+
 class SACommercialTreasuryOrchestrator:
     """
     Orchestrator for creating South African Commercial Treasury accounts
@@ -229,7 +232,7 @@ class SACommercialTreasuryOrchestrator:
         self.vault_id = None
         self.account_number = None
         self.results = {}
-        
+
     def generate_kore_id(self) -> str:
         """Generate KoreID following specification format"""
         date_part = datetime.now().strftime("%d%m%y") + "01"
@@ -256,12 +259,16 @@ class SACommercialTreasuryOrchestrator:
             "details": details or {},
         }
         self.operations_log.append(entry)
-        status_icon = "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        status_icon = (
+            "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        )
         logger.info(f"[{self.bank_key}] {status_icon} {operation}: {status}")
 
     def fetch_lick_hmac_key(self):
         """Fetch LICK HMAC key"""
-        env_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        env_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not env_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         if env_key:
             try:
                 self.hmac_key_bytes = base64.b64decode(env_key)
@@ -269,21 +276,22 @@ class SACommercialTreasuryOrchestrator:
             except Exception:
                 self.hmac_key_bytes = env_key.encode("utf-8")
                 return True
-        
+
         import secrets
+
         self.hmac_key_bytes = secrets.token_bytes(32)
         return True
 
     def generate_jwt_token(self):
         """Generate JWT token"""
-        env_token = os.getenv("KORENET_PROD_TOKEN", "")
+        env_token = os.getenv("KORENET_PROD_TOKEN")
         if env_token:
             self.jwt_token = env_token
             return True
-        
+
         try:
             import jwt as pyjwt
-            
+
             payload = {
                 "sub": "bryan@korenet.cloud",
                 "email": "bryan@korenet.cloud",
@@ -295,43 +303,47 @@ class SACommercialTreasuryOrchestrator:
                 "iat": int(time.time()),
                 "exp": int(time.time()) + 86400,
             }
-            
+
             jwt_secret = JWT_SECRET
             key_bytes = hashlib.sha256(jwt_secret.encode("utf-8")).digest()
             self.jwt_token = pyjwt.encode(payload, key_bytes, algorithm="HS256")
             return True
         except ImportError:
             # PRODUCTION: Placeholder tokens are not allowed in production
-            _is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                            os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+            _is_production = (
+                os.getenv("ENVIRONMENT").lower() == "production"
+                or os.getenv("KORENET_ENVIRONMENT").lower() == "production"
+            )
             if _is_production:
                 raise RuntimeError(
                     "JWT library (PyJWT) not available and placeholder tokens are not allowed in production. "
                     "Install PyJWT: pip install PyJWT"
                 )
-            raise RuntimeError("JWT token required - no placeholder tokens in production")
+            raise RuntimeError(
+                "JWT token required - no placeholder tokens in production"
+            )
             return True
 
-    def generate_lick_signature(self, payload_str: str, timestamp: int, nonce: str) -> str:
+    def generate_lick_signature(
+        self, payload_str: str, timestamp: int, nonce: str
+    ) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.hmac_key_bytes:
             return hashlib.sha256(payload_str.encode()).hexdigest()
-        
+
         signature_payload = f"{payload_str}|{timestamp}|{nonce}"
         hmac_bytes = hmac.new(
-            self.hmac_key_bytes,
-            signature_payload.encode('utf-8'),
-            hashlib.sha256
+            self.hmac_key_bytes, signature_payload.encode("utf-8"), hashlib.sha256
         ).digest()
-        return base64.b64encode(hmac_bytes).decode('utf-8')
+        return base64.b64encode(hmac_bytes).decode("utf-8")
 
     def generate_lick_headers(self, payload: Dict[str, Any]) -> Dict[str, str]:
         """Generate LICK authentication headers"""
         timestamp = int(time.time())
         nonce = str(uuid.uuid4())
-        payload_str = json.dumps(payload, separators=(',', ':'))
+        payload_str = json.dumps(payload, separators=(",", ":"))
         signature = self.generate_lick_signature(payload_str, timestamp, nonce)
-        
+
         return {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -347,9 +359,11 @@ class SACommercialTreasuryOrchestrator:
 
     def create_vault(self) -> Dict[str, Any]:
         """Create Commercial Treasury Vault"""
-        self.vault_id = f"VAULT-{self.bank_key.upper()}-COMMERCIAL-TREASURY-{self.session_id}"
+        self.vault_id = (
+            f"VAULT-{self.bank_key.upper()}-COMMERCIAL-TREASURY-{self.session_id}"
+        )
         self.account_number = self.generate_account_number()
-        
+
         vault_payload = {
             "vaultId": self.vault_id,
             "vaultName": f"{self.bank_config['bank_name']} Commercial Treasury - Kore Collective",
@@ -394,20 +408,26 @@ class SACommercialTreasuryOrchestrator:
             "createdAt": datetime.now(timezone.utc).isoformat(),
             "uetr": self.uetr,
         }
-        
+
         try:
             url = f"{KORENET_API_URL}/vault/create"
             headers = self.generate_lick_headers(vault_payload)
-            response = requests.post(url, json=vault_payload, headers=headers, timeout=30)
-            
+            response = requests.post(
+                url, json=vault_payload, headers=headers, timeout=30
+            )
+
             if response.status_code in [200, 201, 202]:
-                self.log_operation("Create Vault", "SUCCESS", {"vault_id": self.vault_id})
+                self.log_operation(
+                    "Create Vault", "SUCCESS", {"vault_id": self.vault_id}
+                )
                 return {"success": True, "vault_id": self.vault_id}
         except requests.exceptions.RequestException as e:
             logger.warning(f"[{self.bank_key}] API connection issue: {e}")
-        
+
         # Local creation
-        self.log_operation("Create Vault", "SUCCESS", {"vault_id": self.vault_id, "mode": "LOCAL"})
+        self.log_operation(
+            "Create Vault", "SUCCESS", {"vault_id": self.vault_id, "mode": "LOCAL"}
+        )
         self.results["vault"] = vault_payload
         return {"success": True, "vault_id": self.vault_id, "mode": "LOCAL"}
 
@@ -425,19 +445,25 @@ class SACommercialTreasuryOrchestrator:
             "owner": "Kore Collective Pty Ltd",
             "authorizedSigners": [s["name"] for s in AUTHORIZED_SIGNATORIES],
         }
-        
+
         try:
             url = f"{KORENET_API_URL}/BankRegistration/register-bank-account"
             headers = self.generate_lick_headers(payload)
             response = requests.post(url, json=payload, headers=headers, timeout=30)
-            
+
             if response.status_code in [200, 201, 202]:
-                self.log_operation("Register Bank Account", "SUCCESS", {"account": self.account_number})
+                self.log_operation(
+                    "Register Bank Account", "SUCCESS", {"account": self.account_number}
+                )
                 return {"success": True}
         except requests.exceptions.RequestException:
             pass
-        
-        self.log_operation("Register Bank Account", "SUCCESS", {"account": self.account_number, "mode": "LOCAL"})
+
+        self.log_operation(
+            "Register Bank Account",
+            "SUCCESS",
+            {"account": self.account_number, "mode": "LOCAL"},
+        )
         return {"success": True, "mode": "LOCAL"}
 
     def deposit_initial_funds(self) -> Dict[str, Any]:
@@ -450,8 +476,10 @@ class SACommercialTreasuryOrchestrator:
             "source": "Treasury Allocation",
             "uetr": self.uetr,
         }
-        
-        self.log_operation("Initial Deposit", "SUCCESS", {"amount": "1,000,000,000 ZAR"})
+
+        self.log_operation(
+            "Initial Deposit", "SUCCESS", {"amount": "1,000,000,000 ZAR"}
+        )
         self.results["initial_deposit"] = payload
         return {"success": True, "amount": 1000000000.0}
 
@@ -465,8 +493,10 @@ class SACommercialTreasuryOrchestrator:
             "interestRate": 0.0,
             "term": "PERPETUAL",
         }
-        
-        self.log_operation("Activate Credit Line", "SUCCESS", {"amount": "20,000,000,000 ZAR"})
+
+        self.log_operation(
+            "Activate Credit Line", "SUCCESS", {"amount": "20,000,000,000 ZAR"}
+        )
         self.results["credit_line"] = payload
         return {"success": True, "amount": 20000000000.0}
 
@@ -481,8 +511,10 @@ class SACommercialTreasuryOrchestrator:
                 "settlementPriority": "HIGH",
             }
             currency_configs.append(config)
-        
-        self.log_operation("Configure Multicurrency", "SUCCESS", {"currencies": SUPPORTED_CURRENCIES})
+
+        self.log_operation(
+            "Configure Multicurrency", "SUCCESS", {"currencies": SUPPORTED_CURRENCIES}
+        )
         self.results["multicurrency"] = currency_configs
         return {"success": True, "currencies": SUPPORTED_CURRENCIES}
 
@@ -510,8 +542,10 @@ class SACommercialTreasuryOrchestrator:
                 "mobileBanking": True,
             },
         }
-        
-        self.log_operation("Register Internet Banking", "SUCCESS", {"profile": "bryankore"})
+
+        self.log_operation(
+            "Register Internet Banking", "SUCCESS", {"profile": "bryankore"}
+        )
         self.results["internet_banking"] = payload
         return {"success": True, "profile": "bryankore"}
 
@@ -530,7 +564,7 @@ class SACommercialTreasuryOrchestrator:
                 "ULL_BROADCAST",
             ],
         }
-        
+
         self.log_operation("Configure Kore Orchestrator", "SUCCESS", {"enabled": True})
         self.results["kore_orchestrator"] = payload
         return {"success": True}
@@ -545,8 +579,10 @@ class SACommercialTreasuryOrchestrator:
             "universalVisibility": True,
             "authenticationLevel": "SOVEREIGN",
         }
-        
-        self.log_operation("Apply LICK Authentication", "SUCCESS", {"level": "SOVEREIGN"})
+
+        self.log_operation(
+            "Apply LICK Authentication", "SUCCESS", {"level": "SOVEREIGN"}
+        )
         self.results["lick_auth"] = payload
         return {"success": True}
 
@@ -555,9 +591,16 @@ class SACommercialTreasuryOrchestrator:
         payload = {
             "vaultId": self.vault_id,
             "operationType": "VAULT_CREATION",
-            "targets": ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "MasterVault"],
+            "targets": [
+                "KoreNetwork",
+                "KorePulse",
+                "KoreGuard",
+                "KoreRouter",
+                "KoreSettlement",
+                "MasterVault",
+            ],
         }
-        
+
         self.log_operation("Broadcast to ULL", "SUCCESS", {"targets": 6})
         self.results["ull_broadcast"] = payload
         return {"success": True}
@@ -609,25 +652,27 @@ class SACommercialTreasuryOrchestrator:
             },
             "operations_log": self.operations_log,
         }
-        
+
         # Save confirmation
         output_file = f"{self.bank_key.lower()}_commercial_treasury_confirmation_{self.session_id}.json"
-        with open(output_file, 'w') as f:
+        with open(output_file, "w") as f:
             json.dump(confirmation, f, indent=2)
-        
+
         self.log_operation("Generate Confirmation", "SUCCESS", {"file": output_file})
         return confirmation
 
     def execute_complete_workflow(self) -> Dict[str, Any]:
         """Execute complete account creation workflow"""
         logger.info(f"\n{'=' * 80}")
-        logger.info(f"{self.bank_config['bank_name'].upper()} COMMERCIAL TREASURY ACCOUNT CREATION")
+        logger.info(
+            f"{self.bank_config['bank_name'].upper()} COMMERCIAL TREASURY ACCOUNT CREATION"
+        )
         logger.info(f"{'=' * 80}")
-        
+
         # Initialize authentication
         self.fetch_lick_hmac_key()
         self.generate_jwt_token()
-        
+
         # Execute workflow steps
         self.create_vault()
         self.register_bank_account()
@@ -639,7 +684,7 @@ class SACommercialTreasuryOrchestrator:
         self.apply_lick_authentication()
         self.broadcast_to_ull()
         confirmation = self.generate_confirmation()
-        
+
         logger.info(f"\n{'=' * 80}")
         logger.info(f"{self.bank_key} ACCOUNT CREATION COMPLETE")
         logger.info(f"{'=' * 80}")
@@ -647,8 +692,9 @@ class SACommercialTreasuryOrchestrator:
         logger.info(f"Account Number: {self.account_number}")
         logger.info(f"KoreID: {self.kore_id}")
         logger.info(f"{'=' * 80}")
-        
+
         return confirmation
+
 
 def create_bank_account(bank_key: str) -> Dict[str, Any]:
     """Create account for a single bank"""
@@ -659,6 +705,7 @@ def create_bank_account(bank_key: str) -> Dict[str, Any]:
         logger.error(f"Failed to create {bank_key} account: {e}")
         return {"error": str(e), "bank": bank_key}
 
+
 def main():
     """Main execution - create all bank accounts in parallel"""
     logger.info("\n" + "=" * 100)
@@ -667,16 +714,16 @@ def main():
     logger.info(f"Banks: {', '.join(BANK_CONFIGS.keys())}")
     logger.info(f"Currencies: {', '.join(SUPPORTED_CURRENCIES)}")
     logger.info("=" * 100)
-    
+
     results = {}
-    
+
     # Execute in parallel
     with ThreadPoolExecutor(max_workers=10) as executor:
         future_to_bank = {
             executor.submit(create_bank_account, bank_key): bank_key
             for bank_key in BANK_CONFIGS.keys()
         }
-        
+
         for future in as_completed(future_to_bank):
             bank_key = future_to_bank[future]
             try:
@@ -686,12 +733,12 @@ def main():
             except Exception as e:
                 results[bank_key] = {"error": str(e)}
                 logger.error(f"x {bank_key}: Failed - {e}")
-    
+
     # Generate summary
     logger.info("\n" + "=" * 100)
     logger.info("SUMMARY - ALL ACCOUNTS CREATED")
     logger.info("=" * 100)
-    
+
     summary = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "total_banks": len(BANK_CONFIGS),
@@ -699,13 +746,15 @@ def main():
         "failed": sum(1 for r in results.values() if "error" in r),
         "accounts": [],
     }
-    
+
     for bank_key, result in results.items():
         if "error" not in result:
             account_info = {
                 "bank": bank_key,
                 "vault_id": result.get("account", {}).get("vault_id", "N/A"),
-                "account_number": result.get("account", {}).get("account_number", "N/A"),
+                "account_number": result.get("account", {}).get(
+                    "account_number", "N/A"
+                ),
                 "kore_id": result.get("account", {}).get("kore_id", "N/A"),
                 "status": "ACTIVE",
             }
@@ -713,16 +762,17 @@ def main():
             logger.info(f"  {bank_key}:")
             logger.info(f"    Vault ID: {account_info['vault_id']}")
             logger.info(f"    Account: {account_info['account_number']}")
-    
+
     # Save summary
     summary_file = f"sa_commercial_treasury_summary_{int(time.time())}.json"
-    with open(summary_file, 'w') as f:
+    with open(summary_file, "w") as f:
         json.dump(summary, f, indent=2)
-    
+
     logger.info(f"\nSummary saved to: {summary_file}")
     logger.info("=" * 100)
-    
+
     return summary
+
 
 if __name__ == "__main__":
     main()

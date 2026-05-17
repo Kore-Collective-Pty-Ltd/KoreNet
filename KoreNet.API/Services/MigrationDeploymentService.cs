@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 
@@ -24,19 +26,23 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly ICrossModuleIntegrationService _crossModuleService;
         private readonly IMigrationMonitoringService _monitoringService;
-
-        private static readonly List<DeploymentHistory> _deploymentHistory = new();
+        private readonly IDistributedCache _cache;
+        private const string HistoryKey = "deployment:history";
+        private static readonly DistributedCacheEntryOptions HistoryTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(365) };
 
         public MigrationDeploymentService(
             ILogger<MigrationDeploymentService> logger,
             IAuditTrail auditTrail,
             ICrossModuleIntegrationService crossModuleService,
-            IMigrationMonitoringService monitoringService)
+            IMigrationMonitoringService monitoringService,
+            IDistributedCache cache)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _crossModuleService = crossModuleService;
             _monitoringService = monitoringService;
+            _cache = cache;
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
@@ -75,7 +81,9 @@ namespace KoreNet.API.Services
                     CompletedAt = DateTime.UtcNow,
                     Steps = steps
                 };
-                _deploymentHistory.Insert(0, history);
+                var historyList = await ReadHistoryAsync();
+                historyList.Insert(0, history);
+                await WriteHistoryAsync(historyList);
 
                 await _auditTrail.LogAsync("DEPLOYMENT_COMPLETED", new
                 {
@@ -194,8 +202,8 @@ namespace KoreNet.API.Services
 
         public async Task<DeploymentStatus> GetDeploymentStatusAsync(string deploymentId, CancellationToken ct = default)
         {
-            
-            var history = _deploymentHistory.FirstOrDefault(h => h.DeploymentId == deploymentId);
+            var historyList = await ReadHistoryAsync();
+            var history = historyList.FirstOrDefault(h => h.DeploymentId == deploymentId);
             
             if (history == null)
             {
@@ -223,7 +231,8 @@ namespace KoreNet.API.Services
         {
             _logger.LogWarning("Rollback requested for deployment {DeploymentId}", deploymentId);
             
-            var history = _deploymentHistory.FirstOrDefault(h => h.DeploymentId == deploymentId);
+            var historyList = await ReadHistoryAsync();
+            var history = historyList.FirstOrDefault(h => h.DeploymentId == deploymentId);
             if (history == null)
             {
                 return false;
@@ -242,7 +251,21 @@ namespace KoreNet.API.Services
 
         public async Task<List<DeploymentHistory>> GetDeploymentHistoryAsync(int limit = 10, CancellationToken ct = default)
         {
-            return _deploymentHistory.Take(limit).ToList();
+            var historyList = await ReadHistoryAsync();
+            return historyList.Take(limit).ToList();
+        }
+
+        private async Task<List<DeploymentHistory>> ReadHistoryAsync()
+        {
+            var json = await _cache.GetStringAsync(HistoryKey);
+            if (string.IsNullOrEmpty(json)) return new List<DeploymentHistory>();
+            return JsonSerializer.Deserialize<List<DeploymentHistory>>(json) ?? new List<DeploymentHistory>();
+        }
+
+        private async Task WriteHistoryAsync(List<DeploymentHistory> history)
+        {
+            if (history.Count > 500) history = history.Take(500).ToList();
+            await _cache.SetStringAsync(HistoryKey, JsonSerializer.Serialize(history), HistoryTtl);
         }
     }
 

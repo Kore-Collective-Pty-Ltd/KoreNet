@@ -112,7 +112,7 @@ public class MonitoringService : IMonitoringService
                     Status = response.IsSuccessStatusCode ? "HEALTHY" : $"HTTP_{(int)response.StatusCode}",
                     ResponseTimeMs = sw.Elapsed.TotalMilliseconds,
                     Healthy = response.IsSuccessStatusCode,
-                    Version = "77.7.7"
+                    Version = "7.7.7"
                 };
             }
             catch (Exception ex)

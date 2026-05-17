@@ -1,6 +1,6 @@
 # Multi-stage build for KoreNet VIP Portal Frontend
 FROM node:18-alpine AS builder
-LABEL version="77.7.7"
+LABEL version="7.7.7"
 
 WORKDIR /app
 
@@ -8,7 +8,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install dependencies
-RUN npm ci --only=production
+RUN npm ci
 
 # Copy source code
 COPY . .

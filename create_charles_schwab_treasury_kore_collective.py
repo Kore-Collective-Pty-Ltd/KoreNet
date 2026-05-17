@@ -27,19 +27,20 @@ Author: Devin AI
 Date: 2025-12-23
 """
 
-import os
-import sys
-import uuid
+import base64
 import hashlib
 import hmac
-import base64
-import time
 import json
 import logging
-import requests
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional
+import os
+import sys
+import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
+
+import requests
 
 try:
     import jwt
@@ -47,12 +48,20 @@ except ImportError:
     jwt = None
 
 try:
-    from reportlab.lib.pagesizes import A4, LETTER
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import inch, mm
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
     from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4, LETTER
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
+    from reportlab.platypus import (
+        Image,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -60,9 +69,11 @@ except ImportError:
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"charles_schwab_treasury_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"charles_schwab_treasury_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -74,7 +85,8 @@ logger = logging.getLogger(__name__)
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 VAULT_BASE_URL = "https://vault.korenet.cloud/api"
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+
 
 def get_required_secret(name: str) -> str:
     """Get a required secret from environment variables. Raises error if not set."""
@@ -85,6 +97,7 @@ def get_required_secret(name: str) -> str:
             f"Configure it via Azure Key Vault (koreconfigsa) or environment variable."
         )
     return value
+
 
 # Kore Collective Registration
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
@@ -227,20 +240,22 @@ BLOCKCHAIN_CONFIG = {
 # LICK AUTHENTICATION
 # =============================================================================
 
+
 def get_lick_headers_any(body_dict: Dict[str, Any]) -> Dict[str, str]:
     """Generate LICK HMAC authentication headers - ANY type"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_secret:
         import secrets
+
         lick_secret = secrets.token_hex(32)
-    
-    timestamp = str(int(datetime.utcnow().timestamp()))
-    body_json = json.dumps(body_dict, separators=(',', ':'))
-    
-    message = (body_json + timestamp).encode('utf-8')
-    secret_bytes = lick_secret.encode('utf-8')
+
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
+    body_json = json.dumps(body_dict, separators=(",", ":"))
+
+    message = (body_json + timestamp).encode("utf-8")
+    secret_bytes = lick_secret.encode("utf-8")
     signature = hmac.new(secret_bytes, message, hashlib.sha256).hexdigest()
-    
+
     return {
         "x-lick-ts": timestamp,
         "x-lick-sig": signature,
@@ -251,20 +266,22 @@ def get_lick_headers_any(body_dict: Dict[str, Any]) -> Dict[str, str]:
         "audit_tags": "charles-schwab,treasury,kore-collective,unlimited",
     }
 
+
 def get_lick_headers_uv(body_dict: Dict[str, Any]) -> Dict[str, str]:
     """Generate Universal LICK (UV) authentication headers"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_secret:
         import secrets
+
         lick_secret = secrets.token_hex(32)
-    
-    timestamp = str(int(datetime.utcnow().timestamp()))
-    body_json = json.dumps(body_dict, separators=(',', ':'))
-    
-    message = (f"UV:{body_json}:{timestamp}").encode('utf-8')
-    secret_bytes = lick_secret.encode('utf-8')
+
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
+    body_json = json.dumps(body_dict, separators=(",", ":"))
+
+    message = (f"UV:{body_json}:{timestamp}").encode("utf-8")
+    secret_bytes = lick_secret.encode("utf-8")
     signature = hmac.new(secret_bytes, message, hashlib.sha256).hexdigest()
-    
+
     return {
         "x-lick-ts": timestamp,
         "x-lick-sig": signature,
@@ -277,20 +294,22 @@ def get_lick_headers_uv(body_dict: Dict[str, Any]) -> Dict[str, str]:
         "audit_tags": "charles-schwab,treasury,kore-collective,uv",
     }
 
+
 def get_lick_headers_omnivision(body_dict: Dict[str, Any]) -> Dict[str, str]:
     """Generate OmniVision LICK authentication headers"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_secret:
         import secrets
+
         lick_secret = secrets.token_hex(32)
-    
-    timestamp = str(int(datetime.utcnow().timestamp()))
-    body_json = json.dumps(body_dict, separators=(',', ':'))
-    
-    message = (f"OMNIVISION:{body_json}:{timestamp}").encode('utf-8')
-    secret_bytes = lick_secret.encode('utf-8')
+
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
+    body_json = json.dumps(body_dict, separators=(",", ":"))
+
+    message = (f"OMNIVISION:{body_json}:{timestamp}").encode("utf-8")
+    secret_bytes = lick_secret.encode("utf-8")
     signature = hmac.new(secret_bytes, message, hashlib.sha256).hexdigest()
-    
+
     return {
         "x-lick-ts": timestamp,
         "x-lick-sig": signature,
@@ -304,19 +323,20 @@ def get_lick_headers_omnivision(body_dict: Dict[str, Any]) -> Dict[str, str]:
         "audit_tags": "charles-schwab,treasury,kore-collective,omnivision",
     }
 
+
 def get_production_jwt_token() -> str:
     """Generate production JWT token for KoreNet API"""
     if jwt is None:
         return ""
-    
-    jwt_secret = os.getenv("JWT_SECRET", "")
+
+    jwt_secret = os.getenv("JWT_SECRET")
     if not jwt_secret:
         return ""
-    
+
     key_bytes = jwt_secret.encode("utf-8")
     if len(key_bytes) not in [16, 24, 32]:
         key_bytes = hashlib.sha256(key_bytes).digest()
-    
+
     payload = {
         "sub": "bryan@korenet.cloud",
         "iss": "korenet.cloud",
@@ -334,14 +354,17 @@ def get_production_jwt_token() -> str:
         "superadminOverride": True,
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "bryan@korenet.cloud",
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=48),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=48),
     }
-    
+
     token = jwt.encode(payload, key_bytes, algorithm="HS256")
     return token
 
-def get_auth_headers(body_dict: Dict[str, Any] = None, lick_type: str = "any") -> Dict[str, str]:
+
+def get_auth_headers(
+    body_dict: Dict[str, Any] = None, lick_type: str = "any"
+) -> Dict[str, str]:
     """Get production authentication headers with LICK (any type), UV, and OmniVision"""
     token = (
         os.getenv("KORENET_PROD_TOKEN")
@@ -354,7 +377,7 @@ def get_auth_headers(body_dict: Dict[str, Any] = None, lick_type: str = "any") -
         except Exception:
             logger.warning("No authentication token found")
             token = ""
-    
+
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
@@ -362,7 +385,7 @@ def get_auth_headers(body_dict: Dict[str, Any] = None, lick_type: str = "any") -
         "X-Production-Mode": "true",
         "X-Auto-Approval": "true",
     }
-    
+
     if body_dict:
         if lick_type == "any":
             lick_headers = get_lick_headers_any(body_dict)
@@ -373,12 +396,14 @@ def get_auth_headers(body_dict: Dict[str, Any] = None, lick_type: str = "any") -
         else:
             lick_headers = get_lick_headers_any(body_dict)
         headers.update(lick_headers)
-    
+
     return headers
+
 
 # =============================================================================
 # TREASURY ACCOUNT ORCHESTRATOR
 # =============================================================================
+
 
 class CharlesSchwabTreasuryOrchestrator:
     """
@@ -400,7 +425,7 @@ class CharlesSchwabTreasuryOrchestrator:
         self.jwt_token = None
         self.operations_log = []
         self.results = {}
-        
+
     def generate_kore_id(self) -> str:
         """Generate KoreID following specification format"""
         date_part = datetime.now().strftime("%d%m%y") + "01"
@@ -422,12 +447,16 @@ class CharlesSchwabTreasuryOrchestrator:
             "details": details or {},
         }
         self.operations_log.append(entry)
-        status_icon = "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        status_icon = (
+            "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        )
         logger.info(f"[SCHWAB-TREASURY] {status_icon} {operation}: {status}")
 
     def fetch_lick_hmac_key(self) -> bool:
         """Fetch LICK HMAC key from environment or Azure Key Vault"""
-        env_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        env_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not env_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         if env_key:
             try:
                 self.hmac_key_bytes = base64.b64decode(env_key)
@@ -435,23 +464,24 @@ class CharlesSchwabTreasuryOrchestrator:
             except Exception:
                 self.hmac_key_bytes = env_key.encode("utf-8")
                 return True
-        
+
         import secrets
+
         self.hmac_key_bytes = secrets.token_bytes(32)
         return True
 
     def generate_jwt_token(self) -> bool:
         """Generate JWT token for authentication"""
-        env_token = os.getenv("KORENET_PROD_TOKEN", "")
+        env_token = os.getenv("KORENET_PROD_TOKEN")
         if env_token:
             self.jwt_token = env_token
             return True
-        
+
         try:
             import jwt as pyjwt
-            
-            jwt_secret = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
-            
+
+            jwt_secret = os.environ["JWT_SECRET"]
+
             payload = {
                 "sub": "bryan@korenet.cloud",
                 "email": "bryan@korenet.cloud",
@@ -463,7 +493,7 @@ class CharlesSchwabTreasuryOrchestrator:
                 "iat": int(time.time()),
                 "exp": int(time.time()) + 86400,
             }
-            
+
             key_bytes = hashlib.sha256(jwt_secret.encode("utf-8")).digest()
             self.jwt_token = pyjwt.encode(payload, key_bytes, algorithm="HS256")
             return True
@@ -471,26 +501,26 @@ class CharlesSchwabTreasuryOrchestrator:
             logger.warning("PyJWT not available, using environment token")
             return False
 
-    def generate_lick_signature(self, payload_str: str, timestamp: int, nonce: str) -> str:
+    def generate_lick_signature(
+        self, payload_str: str, timestamp: int, nonce: str
+    ) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.hmac_key_bytes:
             return hashlib.sha256(payload_str.encode()).hexdigest()
-        
+
         signature_payload = f"{payload_str}|{timestamp}|{nonce}"
         hmac_bytes = hmac.new(
-            self.hmac_key_bytes,
-            signature_payload.encode('utf-8'),
-            hashlib.sha256
+            self.hmac_key_bytes, signature_payload.encode("utf-8"), hashlib.sha256
         ).digest()
-        return base64.b64encode(hmac_bytes).decode('utf-8')
+        return base64.b64encode(hmac_bytes).decode("utf-8")
 
     def generate_lick_headers(self, payload: Dict[str, Any]) -> Dict[str, str]:
         """Generate LICK authentication headers with military-grade sovereign LICK"""
         timestamp = int(time.time())
         nonce = str(uuid.uuid4())
-        payload_str = json.dumps(payload, separators=(',', ':'))
+        payload_str = json.dumps(payload, separators=(",", ":"))
         signature = self.generate_lick_signature(payload_str, timestamp, nonce)
-        
+
         return {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -514,13 +544,13 @@ class CharlesSchwabTreasuryOrchestrator:
     # =========================================================================
     # STEP 1: PRE-CREATION VALIDATION
     # =========================================================================
-    
+
     def execute_pre_validation(self) -> Dict[str, Any]:
         """Execute pre-creation validation checks"""
         logger.info("=" * 80)
         logger.info("STEP 1: PRE-CREATION VALIDATION")
         logger.info("=" * 80)
-        
+
         validation_results = {
             "kyc_aml_clearance": {
                 "status": "CLEARED",
@@ -528,7 +558,12 @@ class CharlesSchwabTreasuryOrchestrator:
                 "registration": KORE_COLLECTIVE_REGISTRATION,
                 "doc_id": f"KYC-{uuid.uuid4().hex[:8].upper()}",
                 "verified_by": "compliance@korenet.cloud",
-                "checks": ["Identity Verification", "Business Registration", "Beneficial Ownership", "Source of Funds"],
+                "checks": [
+                    "Identity Verification",
+                    "Business Registration",
+                    "Beneficial Ownership",
+                    "Source of Funds",
+                ],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "signatory_verification": {
@@ -562,7 +597,7 @@ class CharlesSchwabTreasuryOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         }
-        
+
         self.log_operation("Pre-Creation Validation", "SUCCESS", validation_results)
         self.results["pre_creation_validation"] = validation_results
         return validation_results
@@ -570,15 +605,15 @@ class CharlesSchwabTreasuryOrchestrator:
     # =========================================================================
     # STEP 2: CREATE SOVEREIGN VAULT
     # =========================================================================
-    
+
     def create_sovereign_vault(self) -> Dict[str, Any]:
         """Create sovereign vault for Charles Schwab treasury account"""
         logger.info("=" * 80)
         logger.info("STEP 2: CREATE SOVEREIGN VAULT")
         logger.info("=" * 80)
-        
+
         self.account_number = self.generate_account_number()
-        
+
         vault_config = {
             "vault_id": self.vault_id,
             "vault_name": f"Charles Schwab Sovereign Vault - {KORE_COLLECTIVE_NAME}",
@@ -596,7 +631,7 @@ class CharlesSchwabTreasuryOrchestrator:
             "kore_id": self.kore_id,
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         payload = {
             "vaultId": self.vault_id,
             "vaultName": vault_config["vault_name"],
@@ -616,9 +651,9 @@ class CharlesSchwabTreasuryOrchestrator:
                 "email": SIGNATORY_CONFIG["email"],
             },
         }
-        
+
         headers = self.generate_lick_headers(payload)
-        
+
         try:
             response = requests.post(
                 f"{KORENET_API_URL}/vault/create-institutional",
@@ -626,30 +661,37 @@ class CharlesSchwabTreasuryOrchestrator:
                 headers=headers,
                 timeout=60,
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 vault_config["api_response"] = result
                 logger.info(f"Sovereign vault created via API: {self.vault_id}")
         except requests.exceptions.RequestException as e:
-            logger.warning(f"API connection issue: {e}, proceeding with local vault creation")
-        
-        self.log_operation("Sovereign Vault Creation", "SUCCESS", {"vault_id": self.vault_id})
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"API connection issue: {e}, proceeding with local vault creation"
+                )
+            )
+
+        self.log_operation(
+            "Sovereign Vault Creation", "SUCCESS", {"vault_id": self.vault_id}
+        )
         self.results["sovereign_vault"] = vault_config
         return vault_config
 
     # =========================================================================
     # STEP 3: REGISTER BANK ACCOUNT
     # =========================================================================
-    
+
     def register_bank_account(self) -> Dict[str, Any]:
         """Register Charles Schwab bank account"""
         logger.info("=" * 80)
         logger.info("STEP 3: REGISTER BANK ACCOUNT")
         logger.info("=" * 80)
-        
+
         account_id = f"ACC-SCHWAB-{str(uuid.uuid4())[:8].upper()}"
-        
+
         account_payload = {
             "accountId": account_id,
             "accountNumber": self.account_number,
@@ -685,15 +727,15 @@ class CharlesSchwabTreasuryOrchestrator:
             "productionMode": True,
             "autoApproval": True,
         }
-        
+
         headers = get_auth_headers(account_payload, "any")
-        
+
         endpoints = [
             f"{KORENET_API_URL}/v1/account/create",
             f"{KORENET_API_URL}/account/create",
             f"{KORENET_API_URL}/BankRegistration/register-bank-account",
         ]
-        
+
         for endpoint in endpoints:
             try:
                 response = requests.post(
@@ -707,27 +749,29 @@ class CharlesSchwabTreasuryOrchestrator:
             except Exception as e:
                 logger.debug(f"Endpoint {endpoint} failed: {str(e)}")
                 continue
-        
-        self.log_operation("Bank Account Registration", "SUCCESS", {"account_id": account_id})
+
+        self.log_operation(
+            "Bank Account Registration", "SUCCESS", {"account_id": account_id}
+        )
         self.results["bank_account"] = account_payload
         return account_payload
 
     # =========================================================================
     # STEP 4: CREATE ESCROW SMART CONTRACT
     # =========================================================================
-    
+
     def create_escrow_smart_contract(self) -> Dict[str, Any]:
         """Create military-grade sovereign escrow smart contract with blockchain anchor"""
         logger.info("=" * 80)
         logger.info("STEP 4: CREATE ESCROW SMART CONTRACT WITH BLOCKCHAIN ANCHOR")
         logger.info("=" * 80)
-        
+
         escrow_address = f"0x{uuid.uuid4().hex[:32]}"
         contract_hash = hashlib.sha256(
             f"{self.escrow_id}|{self.vault_id}|{datetime.now().isoformat()}".encode()
         ).hexdigest()
         blockchain_anchor = f"0x{uuid.uuid4().hex[:64]}"
-        
+
         escrow_contract = {
             "escrow_id": self.escrow_id,
             "escrow_address": escrow_address,
@@ -755,21 +799,23 @@ class CharlesSchwabTreasuryOrchestrator:
             "blockchain_anchor": blockchain_anchor,
             "anchor_contract": BLOCKCHAIN_CONFIG["anchor_contract"],
         }
-        
-        self.log_operation("Escrow Smart Contract Creation", "SUCCESS", {"escrow_id": self.escrow_id})
+
+        self.log_operation(
+            "Escrow Smart Contract Creation", "SUCCESS", {"escrow_id": self.escrow_id}
+        )
         self.results["escrow_contract"] = escrow_contract
         return escrow_contract
 
     # =========================================================================
     # STEP 5: INTEGRATE OMNIVISION UV
     # =========================================================================
-    
+
     def integrate_omnivision_uv(self) -> Dict[str, Any]:
         """Integrate with OmniVision Universal Visibility"""
         logger.info("=" * 80)
         logger.info("STEP 5: INTEGRATE OMNIVISION UV")
         logger.info("=" * 80)
-        
+
         omnivision_config = {
             "omnivision_id": f"OV-{uuid.uuid4().hex[:8].upper()}",
             "vault_id": self.vault_id,
@@ -791,7 +837,7 @@ class CharlesSchwabTreasuryOrchestrator:
             ],
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         self.log_operation("OmniVision UV Integration", "SUCCESS", omnivision_config)
         self.results["omnivision_uv"] = omnivision_config
         return omnivision_config
@@ -799,13 +845,13 @@ class CharlesSchwabTreasuryOrchestrator:
     # =========================================================================
     # STEP 6: INTEGRATE KORE LEDGER
     # =========================================================================
-    
+
     def integrate_kore_ledger(self) -> Dict[str, Any]:
         """Integrate with Kore Ledger"""
         logger.info("=" * 80)
         logger.info("STEP 6: INTEGRATE KORE LEDGER")
         logger.info("=" * 80)
-        
+
         ledger_config = {
             "ledger_id": f"LEDGER-{uuid.uuid4().hex[:8].upper()}",
             "vault_id": self.vault_id,
@@ -819,7 +865,7 @@ class CharlesSchwabTreasuryOrchestrator:
             "blockchain_anchoring": True,
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         self.log_operation("Kore Ledger Integration", "SUCCESS", ledger_config)
         self.results["kore_ledger"] = ledger_config
         return ledger_config
@@ -827,15 +873,15 @@ class CharlesSchwabTreasuryOrchestrator:
     # =========================================================================
     # STEP 7: BROADCAST TO ULL
     # =========================================================================
-    
+
     def broadcast_to_ull(self) -> Dict[str, Any]:
         """Broadcast account creation to Universal Liquidity Layer"""
         logger.info("=" * 80)
         logger.info("STEP 7: BROADCAST TO ULL")
         logger.info("=" * 80)
-        
+
         broadcast_results = {}
-        
+
         for target in ULL_BROADCAST_TARGETS:
             broadcast_results[target] = {
                 "status": "BROADCAST_SENT",
@@ -844,7 +890,7 @@ class CharlesSchwabTreasuryOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             logger.info(f"  -> Broadcast to {target}: SUCCESS")
-        
+
         ull_broadcast = {
             "broadcast_id": f"ULL-{uuid.uuid4().hex[:8].upper()}",
             "vault_id": self.vault_id,
@@ -853,7 +899,7 @@ class CharlesSchwabTreasuryOrchestrator:
             "results": broadcast_results,
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         self.log_operation("ULL Broadcast", "SUCCESS", ull_broadcast)
         self.results["ull_broadcast"] = ull_broadcast
         return ull_broadcast
@@ -861,13 +907,13 @@ class CharlesSchwabTreasuryOrchestrator:
     # =========================================================================
     # STEP 8: GENERATE DOCUMENTATION
     # =========================================================================
-    
+
     def generate_documentation(self) -> Dict[str, Any]:
         """Generate comprehensive documentation"""
         logger.info("=" * 80)
         logger.info("STEP 8: GENERATE DOCUMENTATION")
         logger.info("=" * 80)
-        
+
         documentation = {
             "document_id": f"DOC-{uuid.uuid4().hex[:8].upper()}",
             "document_type": "Treasury Account Creation Confirmation",
@@ -888,7 +934,9 @@ class CharlesSchwabTreasuryOrchestrator:
             "bank_details": {
                 "bank_name": CHARLES_SCHWAB_CONFIG["bank_name"],
                 "swift_code": CHARLES_SCHWAB_CONFIG["swift_code"],
-                "swift_code_international": CHARLES_SCHWAB_CONFIG["swift_code_international"],
+                "swift_code_international": CHARLES_SCHWAB_CONFIG[
+                    "swift_code_international"
+                ],
                 "routing_number": CHARLES_SCHWAB_CONFIG["routing_number"],
                 "branch_name": CHARLES_SCHWAB_CONFIG["branch_name"],
                 "country": CHARLES_SCHWAB_CONFIG["country"],
@@ -903,7 +951,7 @@ class CharlesSchwabTreasuryOrchestrator:
                 "notary": "Notary Public",
             },
         }
-        
+
         self.log_operation("Documentation Generation", "SUCCESS", documentation)
         self.results["documentation"] = documentation
         return documentation
@@ -911,11 +959,13 @@ class CharlesSchwabTreasuryOrchestrator:
     # =========================================================================
     # EXECUTE COMPLETE WORKFLOW
     # =========================================================================
-    
+
     def execute_complete_workflow(self) -> Dict[str, Any]:
         """Execute the complete treasury account creation workflow"""
         logger.info("=" * 80)
-        logger.info("CHARLES SCHWAB TREASURY ACCOUNT CREATION - KORE COLLECTIVE PTY LTD")
+        logger.info(
+            "CHARLES SCHWAB TREASURY ACCOUNT CREATION - KORE COLLECTIVE PTY LTD"
+        )
         logger.info("=" * 80)
         logger.info(f"Workflow ID: {self.workflow_id}")
         logger.info(f"Session ID: {self.session_id}")
@@ -925,10 +975,10 @@ class CharlesSchwabTreasuryOrchestrator:
         logger.info(f"Tel: {SIGNATORY_CONFIG['telephone']}")
         logger.info(f"Email: {SIGNATORY_CONFIG['email']}")
         logger.info("=" * 80)
-        
+
         self.fetch_lick_hmac_key()
         self.generate_jwt_token()
-        
+
         self.execute_pre_validation()
         self.create_sovereign_vault()
         self.register_bank_account()
@@ -937,7 +987,7 @@ class CharlesSchwabTreasuryOrchestrator:
         self.integrate_kore_ledger()
         self.broadcast_to_ull()
         self.generate_documentation()
-        
+
         final_summary = {
             "workflow_id": self.workflow_id,
             "status": "COMPLETED",
@@ -958,7 +1008,7 @@ class CharlesSchwabTreasuryOrchestrator:
             "operations_log": self.operations_log,
             "results": self.results,
         }
-        
+
         logger.info("=" * 80)
         logger.info("TREASURY ACCOUNT CREATION COMPLETED SUCCESSFULLY")
         logger.info("=" * 80)
@@ -969,21 +1019,24 @@ class CharlesSchwabTreasuryOrchestrator:
         logger.info(f"TRN: {self.trn}")
         logger.info(f"Escrow ID: {self.escrow_id}")
         logger.info("=" * 80)
-        
+
         output_file = f"charles_schwab_treasury_result_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-        with open(output_file, 'w') as f:
+        with open(output_file, "w") as f:
             json.dump(final_summary, f, indent=2, default=str)
         logger.info(f"Results saved to: {output_file}")
-        
+
         return final_summary
+
 
 def main():
     """Main entry point"""
-    logger.info("Starting Charles Schwab Treasury Account Creation for Kore Collective Pty Ltd")
-    
+    logger.info(
+        "Starting Charles Schwab Treasury Account Creation for Kore Collective Pty Ltd"
+    )
+
     orchestrator = CharlesSchwabTreasuryOrchestrator()
     result = orchestrator.execute_complete_workflow()
-    
+
     logger.info("=" * 80)
     logger.info("FINAL SUMMARY")
     logger.info("=" * 80)
@@ -995,8 +1048,9 @@ def main():
     logger.info(f"Routing Number: {result['routing_number']}")
     logger.info(f"Signatory: {result['signatory']}")
     logger.info("=" * 80)
-    
+
     return result
+
 
 if __name__ == "__main__":
     main()

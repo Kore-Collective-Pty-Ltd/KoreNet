@@ -19,13 +19,12 @@ from datetime import datetime, timezone
 import requests
 
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-FABRIC_GRPC_BASE = "https://fabric.korenet.com"
+FABRIC_GRPC_BASE = "https://fabric.korenet.cloud"
 BITCOIN_SERVICE_BASE = "http://korenet-bitcoinservice.korenet.svc.cluster.local:80"
 
-LICK_HMAC_KEY_B64 = os.getenv("KORE_LICK_HMAC_KEY", "")
-LICK_HMAC_KEY = base64.b64decode(LICK_HMAC_KEY_B64)
-JWT_SECRET = os.getenv("JWT_SECRET", "")
-WISE_API_TOKEN = os.getenv("WISE_API_TOKEN", "")
+LICK_HMAC_KEY_B64 = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()LICK_HMAC_KEY = base64.b64decode(LICK_HMAC_KEY_B64)
+JWT_SECRET = os.environ["JWT_SECRET"]
+WISE_API_TOKEN = os.getenv("WISE_API_TOKEN")
 
 SARAH_PAYMENTS = [
     {
@@ -198,7 +197,7 @@ def execute_bitcoin_transfer_lick(payment, jwt_token):
                     response_data = response.json()
                     print(f"Response data: {json.dumps(response_data, indent=2)[:500]}")
                     return {
-                        "payment_id": payment["payment_id"],
+                        "payment_id": payment.get("payment_id", None),
                         "status": "SUCCESS",
                         "http_status": response.status_code,
                         "response": response_data,
@@ -207,7 +206,7 @@ def execute_bitcoin_transfer_lick(payment, jwt_token):
                     }
                 except:
                     return {
-                        "payment_id": payment["payment_id"],
+                        "payment_id": payment.get("payment_id", None),
                         "status": "SUCCESS",
                         "http_status": response.status_code,
                         "response": response.text,
@@ -222,7 +221,7 @@ def execute_bitcoin_transfer_lick(payment, jwt_token):
             continue
 
     return {
-        "payment_id": payment["payment_id"],
+        "payment_id": payment.get("payment_id", None),
         "status": "FAILED",
         "reason": "All Bitcoin endpoints failed",
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -282,7 +281,7 @@ def execute_wise_transfer_lick(payment, jwt_token):
                 try:
                     response_data = response.json()
                     return {
-                        "payment_id": payment["payment_id"],
+                        "payment_id": payment.get("payment_id", None),
                         "status": "SUCCESS",
                         "http_status": response.status_code,
                         "response": response_data,
@@ -291,7 +290,7 @@ def execute_wise_transfer_lick(payment, jwt_token):
                     }
                 except:
                     return {
-                        "payment_id": payment["payment_id"],
+                        "payment_id": payment.get("payment_id", None),
                         "status": "SUCCESS",
                         "http_status": response.status_code,
                         "response": response.text,
@@ -306,7 +305,7 @@ def execute_wise_transfer_lick(payment, jwt_token):
             continue
 
     return {
-        "payment_id": payment["payment_id"],
+        "payment_id": payment.get("payment_id", None),
         "status": "FAILED",
         "reason": "All Wise endpoints failed",
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -372,7 +371,7 @@ def execute_treasury_transfer_lick(payment, jwt_token):
                 try:
                     response_data = response.json()
                     return {
-                        "payment_id": payment["payment_id"],
+                        "payment_id": payment.get("payment_id", None),
                         "status": "SUCCESS",
                         "http_status": response.status_code,
                         "response": response_data,
@@ -381,7 +380,7 @@ def execute_treasury_transfer_lick(payment, jwt_token):
                     }
                 except:
                     return {
-                        "payment_id": payment["payment_id"],
+                        "payment_id": payment.get("payment_id", None),
                         "status": "SUCCESS",
                         "http_status": response.status_code,
                         "response": response.text,
@@ -396,7 +395,7 @@ def execute_treasury_transfer_lick(payment, jwt_token):
             continue
 
     return {
-        "payment_id": payment["payment_id"],
+        "payment_id": payment.get("payment_id", None),
         "status": "FAILED",
         "reason": "All Treasury endpoints failed",
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -484,7 +483,7 @@ def main():
     else:
         print("\n⚠️  All payments failed. Check infrastructure accessibility:")
         print("   - api.korenet.cloud")
-        print("   - fabric.korenet.com")
+        print("   - fabric.korenet.cloud")
         print("   - Internal cluster services")
 
     return 0 if success_count > 0 else 1

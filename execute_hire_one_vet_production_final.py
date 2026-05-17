@@ -3,11 +3,11 @@
 Production execution of $2B USD escrow settlement for Hire One Vet
 Using production JWT secret from Helm values
 """
-import os
 import base64
 import hashlib
 import hmac
 import json
+import os
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -15,13 +15,15 @@ import jwt
 import requests
 
 # Production JWT secret from Helm values (prod-values-akskoreneet.yaml)
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # LICK HMAC secret from Azure Key Vault
-LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+LICK_HMAC_SECRET = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not LICK_HMAC_SECRET:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
-
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_SECRET = _lick_shim()
+    if not LICK_HMAC_SECRET:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 API_BASE_URL = "https://api.korenet.cloud"
 
 

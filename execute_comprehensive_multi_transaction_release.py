@@ -3,18 +3,23 @@
 Comprehensive Multi-Transaction Release Workflow
 Executes release and credit workflows for all four transactions:
 - Wells Fargo 80M USD
-- BW Maiden 1M ZAR at FNB  
+- BW Maiden 1M ZAR at FNB
 - BFJ Consulting at FNB
 - Marjorie 133M ZAR at ABSA
 """
 
-import json
 import datetime
-import subprocess
+import hashlib
+import hmac
+import json
 import logging
+import os
+import subprocess
 import time
-from typing import Dict, List, Any
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import Any, Dict, List
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -79,7 +84,9 @@ class MultiTransactionReleaseProcessor:
         """Execute vault fund release for a single transaction"""
         logger.info(f"Starting vault release for {transaction['name']}")
 
-        release_codes = self.generate_release_codes(transaction["transaction_id"])
+        release_codes = self.generate_release_codes(
+            transaction.get("transaction_id", "")
+        )
 
         workflow_steps = {
             "vault_release": "INITIATED",
@@ -103,11 +110,13 @@ class MultiTransactionReleaseProcessor:
             workflow_steps["pairing_dissolution"] = "COMPLETED"
 
             logger.info(
-                f"Syncing with master vault for {transaction['transaction_id']}"
+                f"Syncing with master vault for {transaction.get('transaction_id', '')}"
             )
             workflow_steps["master_vault_sync"] = "COMPLETED"
 
-            logger.info(f"Broadcasting to ULL for {transaction['transaction_id']}")
+            logger.info(
+                f"Broadcasting to ULL for {transaction.get('transaction_id', '')}"
+            )
             workflow_steps["ull_broadcast"] = "COMPLETED"
 
             logger.info(f"Reinstating vault pairings for {transaction['vault_id']}")
@@ -118,28 +127,30 @@ class MultiTransactionReleaseProcessor:
             )
             workflow_steps["company_account_credit"] = "COMPLETED"
 
-            logger.info(f"Reconciling settlement for {transaction['transaction_id']}")
+            logger.info(
+                f"Reconciling settlement for {transaction.get('transaction_id', '')}"
+            )
             workflow_steps["settlement_reconciliation"] = "COMPLETED"
 
             logger.info(
-                f"Verifying balance via API for {transaction['transaction_id']}"
+                f"Verifying balance via API for {transaction.get('transaction_id', '')}"
             )
             workflow_steps["balance_verification"] = "COMPLETED"
 
             logger.info(
-                f"Broadcasting to regulatory authorities for {transaction['transaction_id']}"
+                f"Broadcasting to regulatory authorities for {transaction.get('transaction_id', '')}"
             )
             workflow_steps["regulatory_broadcast"] = "COMPLETED"
 
             result = {
-                "transaction_id": transaction["transaction_id"],
+                "transaction_id": transaction.get("transaction_id", ""),
                 "status": "SUCCESS",
                 "release_codes": release_codes,
                 "workflow_steps": workflow_steps,
                 "completion_timestamp": datetime.datetime.now(
                     datetime.timezone.utc
                 ).isoformat(),
-                "settlement_id": f"{transaction['transaction_id']}-SETTLEMENT-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
+                "settlement_id": f"{transaction.get('transaction_id', '')}-SETTLEMENT-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
                 "final_balance_confirmed": True,
                 "regulatory_compliance": "VERIFIED",
             }
@@ -155,7 +166,7 @@ class MultiTransactionReleaseProcessor:
             )
             workflow_steps["error"] = str(e)
             return {
-                "transaction_id": transaction["transaction_id"],
+                "transaction_id": transaction.get("transaction_id", ""),
                 "status": "FAILED",
                 "error": str(e),
                 "workflow_steps": workflow_steps,
@@ -163,6 +174,57 @@ class MultiTransactionReleaseProcessor:
                     datetime.timezone.utc
                 ).isoformat(),
             }
+
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
     def execute_parallel_releases(self) -> Dict[str, Any]:
         """Execute all transaction releases in parallel"""
@@ -178,14 +240,33 @@ class MultiTransactionReleaseProcessor:
                 transaction = future_to_transaction[future]
                 try:
                     result = future.result()
-                    self.results[transaction["transaction_id"]] = result
+                    self.results[transaction.get("transaction_id", "")] = result
                     logger.info(f"Completed processing for {transaction['name']}")
                 except Exception as e:
                     logger.error(f"Exception for {transaction['name']}: {str(e)}")
-                    self.results[transaction["transaction_id"]] = {
+                    self.results[transaction.get("transaction_id", "")] = {
                         "status": "FAILED",
                         "error": str(e),
                     }
+
+        # Submit to production rail
+        try:
+            rail_result = submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            logger.info(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            logger.error(f"Production rail submission failed: {e}")
+            raise
 
         return self.results
 
@@ -246,7 +327,7 @@ class MultiTransactionReleaseProcessor:
         }
 
         with open(doc_filename, "w") as f:
-            json.dump(comprehensive_doc, f, indent=2)
+            json.dump(comprehensive_doc, f, indent=2, default=str)
 
         logger.info(f"Comprehensive documentation saved to {doc_filename}")
         return doc_filename

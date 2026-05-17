@@ -1,8 +1,8 @@
 enabled: true
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/koreglobal
-  tag: 77.7.7
+  repository: korenetsacr.azurecr.io/korenet-api
+  tag: 20260429-live1
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret
@@ -278,7 +278,7 @@ envFrom:
 resources:
   limits:
     cpu: 2000m
-    memory: 2Gi
+    memory: 4Gi
   requests:
     cpu: 250m
     memory: 512Mi
@@ -291,15 +291,15 @@ autoscaling:
 healthCheck:
   enabled: true
   liveness:
-    path: /health/liveness
-    port: 8081
+    path: /health/live
+    port: 8080
     initialDelaySeconds: 30
     periodSeconds: 10
     timeoutSeconds: 5
     failureThreshold: 3
   readiness:
-    path: /health/readiness
-    port: 8081
+    path: /health/ready
+    port: 8080
     initialDelaySeconds: 5
     periodSeconds: 5
     timeoutSeconds: 3

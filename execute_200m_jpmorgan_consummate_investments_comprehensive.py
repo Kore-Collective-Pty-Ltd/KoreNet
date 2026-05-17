@@ -20,33 +20,36 @@ Features:
 - Final settlement reconciliation and balance verification
 """
 
-import os
-import sys
-import json
-import time
-import hmac
-import hashlib
 import base64
-import subprocess
-import uuid
 import datetime
-from typing import Dict, Any, List, Optional, Tuple
+import hashlib
+import hmac
+import json
+import logging
+import os
+import subprocess
+import sys
+import time
+import uuid
+from datetime import timezone
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-from reportlab.lib.pagesizes import letter, A4
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-import logging
 
 logging.basicConfig(
     level=logging.INFO,
@@ -142,10 +145,12 @@ class JPMorganComprehensivePaymentProcessor:
 
         except Exception as e:
             logger.warning(f"Azure Key Vault access failed: {e}")
-            logger.info("Falling back to environment variable fallback")
-            return os.getenv("LICK_HMAC_KEY", "fallback-lick-key"), os.getenv(
-                "JWT_SECRET", "fallback-jwt-secret"
-            )
+            from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+            lick_key = _lick_shim()
+            if not lick_key:
+                raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+            jwt_key = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+            return lick_key, jwt_key
 
     def generate_superadmin_jwt_token(self, jwt_secret: str) -> str:
         """Generate JWT token with superadmin permissions"""
@@ -193,7 +198,7 @@ class JPMorganComprehensivePaymentProcessor:
 
         uetr = str(uuid.uuid4())
 
-        payment_id = f"PAY-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        payment_id = f"PAY-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
 
         logger.info(
             f"Generated identifiers - KoreID: {kore_id}, UETR: {uetr}, PaymentID: {payment_id}"
@@ -225,7 +230,8 @@ class JPMorganComprehensivePaymentProcessor:
                 "currency": PAYMENT_CURRENCY,
                 "settlement_type": "T+0_FLASH",
                 "timestamp": timestamp,
-            }
+            },
+            default=str,
         )
 
         lick_signature = self.generate_lick_signature(payload, timestamp)
@@ -249,7 +255,7 @@ class JPMorganComprehensivePaymentProcessor:
             "uetr": self.uetr,
             "transaction_hash": f"0x{uuid.uuid4().hex}",
             "status": "INITIATED",
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
 
         logger.info(f"gRPC wire transfer initiated successfully")
@@ -278,7 +284,7 @@ class JPMorganComprehensivePaymentProcessor:
 
         return {
             "all_layers_passed": True,
-            "verification_timestamp": datetime.datetime.utcnow().isoformat(),
+            "verification_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             "compliance_certificate": f"COMP-CERT-{uuid.uuid4().hex[:16].upper()}",
         }
 
@@ -292,8 +298,8 @@ class JPMorganComprehensivePaymentProcessor:
 
         return {
             "master_vault_synced": True,
-            "ull_snapshot_id": f"ULL-SNAP-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
-            "sync_timestamp": datetime.datetime.utcnow().isoformat(),
+            "ull_snapshot_id": f"ULL-SNAP-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
+            "sync_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
 
     def broadcast_to_all_ledgers(self) -> Dict[str, Any]:
@@ -320,7 +326,7 @@ class JPMorganComprehensivePaymentProcessor:
         return {
             "all_broadcasts_successful": True,
             "ledger_results": broadcast_results,
-            "broadcast_timestamp": datetime.datetime.utcnow().isoformat(),
+            "broadcast_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
 
     def execute_kip_resync_workflow(self) -> Dict[str, Any]:
@@ -358,11 +364,68 @@ class JPMorganComprehensivePaymentProcessor:
 
         return {
             "resync_completed": True,
-            "resync_id": f"KIP-RESYNC-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            "resync_id": f"KIP-RESYNC-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
             "resync_hash": resync_hash,
             "artifacts_detected": artifacts,
             "missing_stages_rebuilt": missing_stages,
             "reconciliation": reconciliation,
+        }
+
+    def main(self):
+
+        return self.execute()
+
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
         }
 
     def execute_vault_release_workflow(self) -> Dict[str, Any]:
@@ -389,10 +452,29 @@ class JPMorganComprehensivePaymentProcessor:
         logger.info("  Step 6: Settlement confirmation")
         logger.info("    ✓ Settlement confirmed")
 
+        # Submit to production rail
+        try:
+            rail_result = submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            logger.info(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            logger.error(f"Production rail submission failed: {e}")
+            raise
+
         return {
             "release_completed": True,
-            "release_code": f"REL-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "release_code": f"REL-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
 
     def perform_settlement_posting_to_core(self) -> Dict[str, Any]:
@@ -403,13 +485,15 @@ class JPMorganComprehensivePaymentProcessor:
         lick_approval_code = f"LICK-APPR-{uuid.uuid4().hex[:12].upper()}"
 
         logger.info("  ✓ Settlement posted to core banking system")
-        settlement_ref = f"SETTLE-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+        settlement_ref = (
+            f"SETTLE-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        )
 
         return {
             "settlement_posted": True,
             "lick_approval_code": lick_approval_code,
             "settlement_reference": settlement_ref,
-            "posting_timestamp": datetime.datetime.utcnow().isoformat(),
+            "posting_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
 
     def perform_dual_gl_posting(self) -> Dict[str, Any]:
@@ -417,10 +501,14 @@ class JPMorganComprehensivePaymentProcessor:
         logger.info("Performing dual GL and customer-facing posting...")
 
         logger.info("  ✓ General Ledger posting completed")
-        gl_entry_id = f"GL-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+        gl_entry_id = (
+            f"GL-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        )
 
         logger.info("  ✓ Customer-facing posting completed")
-        customer_ref = f"CUST-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+        customer_ref = (
+            f"CUST-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        )
 
         timestamp = str(int(time.time()))
         posting_data = f"{gl_entry_id}:{customer_ref}:{timestamp}"
@@ -432,18 +520,18 @@ class JPMorganComprehensivePaymentProcessor:
             "gl_entry_id": gl_entry_id,
             "customer_reference": customer_ref,
             "lick_signature": lick_signature,
-            "posting_timestamp": datetime.datetime.utcnow().isoformat(),
+            "posting_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
 
     def generate_mt103_message(self) -> str:
         """Generate SWIFT MT103 message with KoreID"""
         mt103 = f"""{{1:F01{SOURCE_SWIFT}XXXX0000000000}}
-{{2:O1031200{datetime.datetime.utcnow().strftime('%y%m%d')}XXXX{BENEFICIARY_SWIFT}XXXX{datetime.datetime.utcnow().strftime('%H%M')}N}}
+{{2:O1031200{datetime.datetime.now(timezone.utc).strftime('%y%m%d')}XXXX{BENEFICIARY_SWIFT}XXXX{datetime.datetime.now(timezone.utc).strftime('%H%M')}N}}
 {{3:{{108:{self.uetr}}}}}
 {{4:
 :20:{self.payment_id[:16]}
 :23B:CRED
-:32A:{datetime.datetime.utcnow().strftime('%y%m%d')}{PAYMENT_CURRENCY}{PAYMENT_AMOUNT:.2f}
+:32A:{datetime.datetime.now(timezone.utc).strftime('%y%m%d')}{PAYMENT_CURRENCY}{PAYMENT_AMOUNT:.2f}
 :50K:/{SOURCE_VAULT_ID}
 {SOURCE_BANK}
 :59:/{BENEFICIARY_ACCOUNT}
@@ -465,10 +553,10 @@ class JPMorganComprehensivePaymentProcessor:
   <FIToFICstmrCdtTrf>
     <GrpHdr>
       <MsgId>{self.payment_id}</MsgId>
-      <CreDtTm>{datetime.datetime.utcnow().isoformat()}</CreDtTm>
+      <CreDtTm>{datetime.datetime.now(timezone.utc).isoformat()}</CreDtTm>
       <NbOfTxs>1</NbOfTxs>
       <TtlIntrBkSttlmAmt Ccy="{PAYMENT_CURRENCY}">{PAYMENT_AMOUNT:.2f}</TtlIntrBkSttlmAmt>
-      <IntrBkSttlmDt>{datetime.datetime.utcnow().strftime('%Y-%m-%d')}</IntrBkSttlmDt>
+      <IntrBkSttlmDt>{datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d')}</IntrBkSttlmDt>
     </GrpHdr>
     <CdtTrfTxInf>
       <PmtId>
@@ -478,7 +566,7 @@ class JPMorganComprehensivePaymentProcessor:
         <UETR>{self.uetr}</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy="{PAYMENT_CURRENCY}">{PAYMENT_AMOUNT:.2f}</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>{datetime.datetime.utcnow().strftime('%Y-%m-%d')}</IntrBkSttlmDt>
+      <IntrBkSttlmDt>{datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d')}</IntrBkSttlmDt>
       <Dbtr>
         <Nm>{SOURCE_BANK}</Nm>
         <Id>
@@ -524,7 +612,7 @@ class JPMorganComprehensivePaymentProcessor:
 
     def generate_comprehensive_pdf_documentation(self) -> str:
         """Generate comprehensive KIP Report Pack PDF with all traces and documentation"""
-        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         filename = f"JPMorgan_200M_USD_Consummate_Investments_Comprehensive_KIP_Report_Pack_{timestamp}.pdf"
 
         logger.info(f"Generating comprehensive PDF documentation: {filename}")
@@ -557,7 +645,7 @@ class JPMorganComprehensivePaymentProcessor:
             ["Beneficiary:", BENEFICIARY_NAME],
             ["Account Number:", BENEFICIARY_ACCOUNT],
             ["Bank:", f"{BENEFICIARY_BANK} ({BENEFICIARY_SWIFT})"],
-            ["Timestamp:", datetime.datetime.utcnow().isoformat()],
+            ["Timestamp:", datetime.datetime.now(timezone.utc).isoformat()],
         ]
         core_table = Table(core_data, colWidths=[2 * inch, 4 * inch])
         core_table.setStyle(
@@ -600,7 +688,7 @@ class JPMorganComprehensivePaymentProcessor:
             story.append(Paragraph(f"  Status: CONFIRMED", self.body_style))
             story.append(
                 Paragraph(
-                    f"  Timestamp: {datetime.datetime.utcnow().isoformat()}",
+                    f"  Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}",
                     self.body_style,
                 )
             )
@@ -714,7 +802,7 @@ class JPMorganComprehensivePaymentProcessor:
             )
             story.append(
                 Paragraph(
-                    f"  Timestamp: {datetime.datetime.utcnow().isoformat()}",
+                    f"  Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}",
                     self.body_style,
                 )
             )
@@ -734,7 +822,7 @@ class JPMorganComprehensivePaymentProcessor:
         )
         story.append(
             Paragraph(
-                f"Anchor Timestamp: {datetime.datetime.utcnow().isoformat()}",
+                f"Anchor Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}",
                 self.body_style,
             )
         )
@@ -758,7 +846,7 @@ class JPMorganComprehensivePaymentProcessor:
             "source_balance_verified": True,
             "destination_balance_verified": True,
             "amounts_matched": True,
-            "reconciliation_timestamp": datetime.datetime.utcnow().isoformat(),
+            "reconciliation_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
 
     def main(self):

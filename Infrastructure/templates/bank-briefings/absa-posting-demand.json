@@ -1,6 +1,6 @@
 {
   "templateId": "ABSA_POSTING_DEMAND_V1",
-  "templateVersion": "77.7.7",
+  "templateVersion": "7.7.7",
   "bankCode": "ABSA",
   "bankName": "Absa Bank Limited",
   "bankSwiftCode": "ABSAZAJJ",
@@ -93,6 +93,6 @@
   "metadata": {
     "createdAt": "2026-01-13T00:00:00Z",
     "createdBy": "KoreNet Ledger Assertion Engine",
-    "version": "77.7.7"
+    "version": "7.7.7"
   }
 }

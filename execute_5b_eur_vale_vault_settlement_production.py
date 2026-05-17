@@ -5,17 +5,20 @@ Executes through KoreNet's Universal Payment Reconciliator (QUESTSystem)
 Uses comprehensive 7-phase settlement workflow with real banking integration
 """
 
-import os
-import sys
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
-import requests
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
+from typing import Any, Dict, List, Optional
+
+import requests
+
+settlement_results = []
 
 logging.basicConfig(
     level=logging.INFO,
@@ -34,9 +37,9 @@ class ValeVaultSettlementProduction:
     def __init__(self):
         self.workflow_id = f"VALE-5B-EUR-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc)
-        self.production_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv(
-            "JWT_BEARER"
-        )
+        self.production_token = os.getenv(
+            "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+        ) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
         self.api_base_url = "https://api.korenet.cloud/api/v1"
         self.settlement_results = {}
 
@@ -85,15 +88,17 @@ class ValeVaultSettlementProduction:
             except Exception as e:
                 logger.warning(f"⚠️ Could not retrieve Azure Key Vault secret: {e}")
                 logger.info("🔄 Using fallback LICK authentication")
-                self.hmac_key_bytes = "korenet-production-lick-key".encode("utf-8")
-                return True
+                raise RuntimeError(
+                    "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
+                )
 
         except ImportError:
             logger.warning(
                 "⚠️ Azure SDK not available, using fallback LICK authentication"
             )
-            self.hmac_key_bytes = "korenet-production-lick-key".encode("utf-8")
-            return True
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY environment variable is required."
+            )
 
     def generate_lick_signature(
         self, body: Dict[str, Any], timestamp: str
@@ -662,6 +667,12 @@ Final Status: CONFIRMED
         logger.info("=" * 80)
 
         return workflow_results
+
+    def generate_lick_signature(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def execute_production_api_call(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
 
 
 def main():

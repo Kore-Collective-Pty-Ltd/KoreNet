@@ -13,7 +13,7 @@ namespace Common.Fabric.Services
     /// OmniView Visibility Service - Unified LICK-Authenticated Visibility Layer
     /// Combines UniversalVisibilityService + OmegaUltraVisibilityService with LICK authentication
     /// Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
-    /// Version 77.7.7 - GLOBALLY ACTIVATED
+    /// Version 7.7.7 - GLOBALLY ACTIVATED
     /// </summary>
     public interface IOmniviewVisibilityService
     {

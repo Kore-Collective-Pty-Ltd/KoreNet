@@ -140,7 +140,7 @@ class APIVersioningManager:
                 "sarb_pasa_certification",
             },
             changelog=[
-                {"version": "77.7.7", "date": "2026-03-01", "type": "STABLE", "description": "Production release with all SA banking features"},
+                {"version": "7.7.7", "date": "2026-03-01", "type": "STABLE", "description": "Production release with all SA banking features"},
             ],
         )
         v1.endpoints = [

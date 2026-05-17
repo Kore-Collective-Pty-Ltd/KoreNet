@@ -38,8 +38,14 @@ from decimal import Decimal
 
 from reportlab.lib.pagesizes import A4
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-    PageBreak, KeepTogether, HRFlowable,
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    PageBreak,
+    KeepTogether,
+    HRFlowable,
 )
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch, mm
@@ -88,10 +94,26 @@ DIRECTOR_SECONDARY = {
 }
 
 DIGITAL_SIGNATORIES = [
-    {"name": "Bryan Wayne Maiden", "title": "Governor & Sovereign Architect", "role": "BW Maiden Governor"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Sovereign Entity", "role": "DAO Cooperative"},
-    {"name": "General Benjii", "title": "General & Security Officer", "role": "Security Authority"},
-    {"name": "Notary Public", "title": "Certified Notary Public", "role": "Notary Authority"},
+    {
+        "name": "Bryan Wayne Maiden",
+        "title": "Governor & Sovereign Architect",
+        "role": "BW Maiden Governor",
+    },
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Sovereign Entity",
+        "role": "DAO Cooperative",
+    },
+    {
+        "name": "General Benjii",
+        "title": "General & Security Officer",
+        "role": "Security Authority",
+    },
+    {
+        "name": "Notary Public",
+        "title": "Certified Notary Public",
+        "role": "Notary Authority",
+    },
 ]
 
 # =============================================================================
@@ -118,12 +140,39 @@ BANKS = {
         "credit_line": Decimal("20000000000.00"),
         "reserve_capacity": Decimal("90000000000.00"),
         "ncd_holdings": [
-            {"ncd_id": "SBSA-NCD-5BUSD-5Y-20251220-B8F5D64B", "isin": "ZASBSA202512209C5E8", "principal": Decimal("5000000000"), "currency": "USD", "maturity": "2030-12-19"},
-            {"ncd_id": "NCD-STANDARD-BANK-20251228", "isin": "ZA97E9C86EA0", "principal": Decimal("260000000000"), "currency": "ZAR", "maturity": "2030-12-27"},
+            {
+                "ncd_id": "SBSA-NCD-5BUSD-5Y-20251220-B8F5D64B",
+                "isin": "ZA2025122094",
+                "principal": Decimal("5000000000"),
+                "currency": "USD",
+                "maturity": "2030-12-19",
+            },
+            {
+                "ncd_id": "NCD-STANDARD-BANK-20251228",
+                "isin": "ZA97E9C86EA0",
+                "principal": Decimal("260000000000"),
+                "currency": "ZAR",
+                "maturity": "2030-12-27",
+            },
         ],
-        "relationship_manager": {"name": "James Sobel", "title": "Senior Relationship Manager", "email": "james.sobel@standardbank.co.za", "phone": "+27 11 636 9234"},
-        "bank_officer": {"name": "Precious Ndlovu", "title": "Treasury Operations Manager", "email": "precious.ndlovu@standardbank.co.za", "phone": "+27 11 636 9456"},
-        "compliance_officer": {"name": "Michael Thompson", "title": "Senior Compliance Officer", "email": "michael.thompson@standardbank.co.za", "phone": "+27 11 636 9567"},
+        "relationship_manager": {
+            "name": "James Sobel",
+            "title": "Senior Relationship Manager",
+            "email": "james.sobel@standardbank.co.za",
+            "phone": "+27 11 636 9234",
+        },
+        "bank_officer": {
+            "name": "Precious Ndlovu",
+            "title": "Treasury Operations Manager",
+            "email": "precious.ndlovu@standardbank.co.za",
+            "phone": "+27 11 636 9456",
+        },
+        "compliance_officer": {
+            "name": "Michael Thompson",
+            "title": "Senior Compliance Officer",
+            "email": "michael.thompson@standardbank.co.za",
+            "phone": "+27 11 636 9567",
+        },
         "country": "ZA",
         "regulator": "SARB",
     },
@@ -146,12 +195,39 @@ BANKS = {
         "credit_line": Decimal("0"),
         "reserve_capacity": Decimal("5500000000.00"),
         "ncd_holdings": [
-            {"ncd_id": "NCD-ZA-00059-500M_USD", "isin": "ZAC532319038", "principal": Decimal("500000000"), "currency": "USD", "maturity": "2030-12-19"},
-            {"ncd_id": "NCD-ZA-00059-5B_ZAR", "isin": "ZA44EF9EB439", "principal": Decimal("5000000000"), "currency": "ZAR", "maturity": "2030-12-19"},
+            {
+                "ncd_id": "NCD-ZA-00059-500M_USD",
+                "isin": "ZAC532319038",
+                "principal": Decimal("500000000"),
+                "currency": "USD",
+                "maturity": "2030-12-19",
+            },
+            {
+                "ncd_id": "NCD-ZA-00059-5B_ZAR",
+                "isin": "ZA44EF9EB439",
+                "principal": Decimal("5000000000"),
+                "currency": "ZAR",
+                "maturity": "2030-12-19",
+            },
         ],
-        "relationship_manager": {"name": "Stanlib Client Services", "title": "Client Relationship Manager", "email": "clientservices@stanlib.com", "phone": "+27 11 448 6000"},
-        "bank_officer": {"name": "Stanlib Operations", "title": "Operations Manager", "email": "operations@stanlib.com", "phone": "+27 11 448 6000"},
-        "compliance_officer": {"name": "Stanlib Compliance", "title": "Chief Compliance Officer", "email": "compliance@stanlib.com", "phone": "+27 11 448 6000"},
+        "relationship_manager": {
+            "name": "Stanlib Client Services",
+            "title": "Client Relationship Manager",
+            "email": "clientservices@stanlib.com",
+            "phone": "+27 11 448 6000",
+        },
+        "bank_officer": {
+            "name": "Stanlib Operations",
+            "title": "Operations Manager",
+            "email": "operations@stanlib.com",
+            "phone": "+27 11 448 6000",
+        },
+        "compliance_officer": {
+            "name": "Stanlib Compliance",
+            "title": "Chief Compliance Officer",
+            "email": "compliance@stanlib.com",
+            "phone": "+27 11 448 6000",
+        },
         "country": "ZA",
         "regulator": "FSCA",
     },
@@ -174,12 +250,39 @@ BANKS = {
         "credit_line": Decimal("20000000000.00"),
         "reserve_capacity": Decimal("100000000000.00"),
         "ncd_holdings": [
-            {"ncd_id": "NCD-ABSA-2025-350B-001", "isin": "ZANCDABS3503", "principal": Decimal("350000000000"), "currency": "EUR", "maturity": "2030-12-17"},
-            {"ncd_id": "NCD-ABSA-2025-500M-ZAR-001", "isin": "ZANCDABS5001", "principal": Decimal("500000000"), "currency": "ZAR", "maturity": "2030-10-31"},
+            {
+                "ncd_id": "NCD-ABSA-2025-350B-001",
+                "isin": "ZANCDABS3503",
+                "principal": Decimal("350000000000"),
+                "currency": "EUR",
+                "maturity": "2030-12-17",
+            },
+            {
+                "ncd_id": "NCD-ABSA-2025-500M-ZAR-001",
+                "isin": "ZANCDABS5001",
+                "principal": Decimal("500000000"),
+                "currency": "ZAR",
+                "maturity": "2030-10-31",
+            },
         ],
-        "relationship_manager": {"name": "Francois Venter", "title": "Senior Relationship Manager", "email": "francois.venter@absa.co.za", "phone": "+27 11 350 4000"},
-        "bank_officer": {"name": "Zanele Khumalo", "title": "Treasury Operations Manager", "email": "zanele.khumalo@absa.co.za", "phone": "+27 11 350 4000"},
-        "compliance_officer": {"name": "ABSA Compliance Division", "title": "Chief Compliance Officer", "email": "compliance@absa.co.za", "phone": "+27 11 350 4000"},
+        "relationship_manager": {
+            "name": "Francois Venter",
+            "title": "Senior Relationship Manager",
+            "email": "francois.venter@absa.co.za",
+            "phone": "+27 11 350 4000",
+        },
+        "bank_officer": {
+            "name": "Zanele Khumalo",
+            "title": "Treasury Operations Manager",
+            "email": "zanele.khumalo@absa.co.za",
+            "phone": "+27 11 350 4000",
+        },
+        "compliance_officer": {
+            "name": "ABSA Compliance Division",
+            "title": "Chief Compliance Officer",
+            "email": "compliance@absa.co.za",
+            "phone": "+27 11 350 4000",
+        },
         "country": "ZA",
         "regulator": "SARB",
     },
@@ -202,9 +305,24 @@ BANKS = {
         "credit_line": Decimal("5000000000.00"),
         "reserve_capacity": Decimal("10000000000.00"),
         "ncd_holdings": [],
-        "relationship_manager": {"name": "Ithala Corporate Banking", "title": "Relationship Manager", "email": "corporate@ithala.co.za", "phone": "+27 31 907 8911"},
-        "bank_officer": {"name": "Ithala Treasury Operations", "title": "Treasury Manager", "email": "treasury@ithala.co.za", "phone": "+27 31 907 8911"},
-        "compliance_officer": {"name": "Ithala Compliance", "title": "Compliance Officer", "email": "compliance@ithala.co.za", "phone": "+27 31 907 8911"},
+        "relationship_manager": {
+            "name": "Ithala Corporate Banking",
+            "title": "Relationship Manager",
+            "email": "corporate@ithala.co.za",
+            "phone": "+27 31 907 8911",
+        },
+        "bank_officer": {
+            "name": "Ithala Treasury Operations",
+            "title": "Treasury Manager",
+            "email": "treasury@ithala.co.za",
+            "phone": "+27 31 907 8911",
+        },
+        "compliance_officer": {
+            "name": "Ithala Compliance",
+            "title": "Compliance Officer",
+            "email": "compliance@ithala.co.za",
+            "phone": "+27 31 907 8911",
+        },
         "country": "ZA",
         "regulator": "SARB",
     },
@@ -227,9 +345,24 @@ BANKS = {
         "credit_line": Decimal("10000000000.00"),
         "reserve_capacity": Decimal("50000000000.00"),
         "ncd_holdings": [],
-        "relationship_manager": {"name": "Barclays Corporate Services", "title": "Senior Relationship Director", "email": "corporate@barclays.com", "phone": "+44 20 7116 1000"},
-        "bank_officer": {"name": "Barclays Treasury Ops", "title": "Treasury Operations Director", "email": "treasury.ops@barclays.com", "phone": "+44 20 7116 1000"},
-        "compliance_officer": {"name": "Barclays Compliance", "title": "Chief Compliance Officer", "email": "compliance@barclays.com", "phone": "+44 20 7116 1000"},
+        "relationship_manager": {
+            "name": "Barclays Corporate Services",
+            "title": "Senior Relationship Director",
+            "email": "corporate@barclays.com",
+            "phone": "+44 20 7116 1000",
+        },
+        "bank_officer": {
+            "name": "Barclays Treasury Ops",
+            "title": "Treasury Operations Director",
+            "email": "treasury.ops@barclays.com",
+            "phone": "+44 20 7116 1000",
+        },
+        "compliance_officer": {
+            "name": "Barclays Compliance",
+            "title": "Chief Compliance Officer",
+            "email": "compliance@barclays.com",
+            "phone": "+44 20 7116 1000",
+        },
         "country": "GB",
         "regulator": "FCA / PRA",
     },
@@ -252,9 +385,24 @@ BANKS = {
         "credit_line": Decimal("50000000000.00"),
         "reserve_capacity": Decimal("100000000000.00"),
         "ncd_holdings": [],
-        "relationship_manager": {"name": "Citibank Global Services", "title": "Global Relationship Director", "email": "globalservices@citi.com", "phone": "+1 212 559 1000"},
-        "bank_officer": {"name": "Citibank Treasury", "title": "Treasury Operations Director", "email": "treasury@citi.com", "phone": "+1 212 559 1000"},
-        "compliance_officer": {"name": "Citibank Compliance", "title": "Chief Compliance Officer", "email": "compliance@citi.com", "phone": "+1 212 559 1000"},
+        "relationship_manager": {
+            "name": "Citibank Global Services",
+            "title": "Global Relationship Director",
+            "email": "globalservices@citi.com",
+            "phone": "+1 212 559 1000",
+        },
+        "bank_officer": {
+            "name": "Citibank Treasury",
+            "title": "Treasury Operations Director",
+            "email": "treasury@citi.com",
+            "phone": "+1 212 559 1000",
+        },
+        "compliance_officer": {
+            "name": "Citibank Compliance",
+            "title": "Chief Compliance Officer",
+            "email": "compliance@citi.com",
+            "phone": "+1 212 559 1000",
+        },
         "country": "US",
         "regulator": "OCC / Federal Reserve",
     },
@@ -277,9 +425,24 @@ BANKS = {
         "credit_line": Decimal("250000000000.00"),
         "reserve_capacity": Decimal("500000000000.00"),
         "ncd_holdings": [],
-        "relationship_manager": {"name": "JPMorgan Global Services", "title": "Global Relationship Director", "email": "globalservices@jpmorgan.com", "phone": "+1 212 270 6000"},
-        "bank_officer": {"name": "JPMorgan Treasury", "title": "Treasury Operations Director", "email": "treasury@jpmorgan.com", "phone": "+1 212 270 6000"},
-        "compliance_officer": {"name": "JPMorgan Compliance", "title": "Chief Compliance Officer", "email": "compliance@jpmorgan.com", "phone": "+1 212 270 6000"},
+        "relationship_manager": {
+            "name": "JPMorgan Global Services",
+            "title": "Global Relationship Director",
+            "email": "globalservices@jpmorgan.com",
+            "phone": "+1 212 270 6000",
+        },
+        "bank_officer": {
+            "name": "JPMorgan Treasury",
+            "title": "Treasury Operations Director",
+            "email": "treasury@jpmorgan.com",
+            "phone": "+1 212 270 6000",
+        },
+        "compliance_officer": {
+            "name": "JPMorgan Compliance",
+            "title": "Chief Compliance Officer",
+            "email": "compliance@jpmorgan.com",
+            "phone": "+1 212 270 6000",
+        },
         "country": "US",
         "regulator": "OCC / Federal Reserve",
     },
@@ -306,6 +469,7 @@ ACB_AFRA = {
 # UTILITY FUNCTIONS
 # =============================================================================
 
+
 def generate_doc_id(prefix="KC-KYC"):
     ts = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     uid = uuid.uuid4().hex[:8].upper()
@@ -313,10 +477,16 @@ def generate_doc_id(prefix="KC-KYC"):
 
 
 def generate_lick_signature(payload_str, variant="omega777"):
-    lick_key = os.getenv("LICK_HMAC_SECRET", "korenet-production-lick-key")
+    lick_key = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+    if not lick_key:
+        raise RuntimeError(
+            "[PRODUCTION ENFORCEMENT] LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable is required."
+        )
     timestamp = int(datetime.now(timezone.utc).timestamp())
     message = f"{variant}:{payload_str}\n{timestamp}"
-    signature = hmac.new(lick_key.encode(), message.encode(), hashlib.sha256).hexdigest()
+    signature = hmac.new(
+        lick_key, message.encode(), hashlib.sha256
+    ).hexdigest()
     return signature, str(timestamp)
 
 
@@ -341,15 +511,22 @@ def fmt_amount(amount, currency="ZAR"):
 # BLACKSCREEN GENERATOR
 # =============================================================================
 
+
 class BlackscreenGenerator:
     """Generates enhanced terminal-style blackscreen PNG images for KYC documents"""
 
     def __init__(self):
         try:
             self.font_large = PILImage.core  # trigger import check
-            self.font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 18)
-            self.font_medium = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14)
-            self.font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 11)
+            self.font_large = ImageFont.truetype(
+                "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 18
+            )
+            self.font_medium = ImageFont.truetype(
+                "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14
+            )
+            self.font_small = ImageFont.truetype(
+                "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 11
+            )
         except Exception:
             self.font_large = ImageFont.load_default()
             self.font_medium = ImageFont.load_default()
@@ -370,45 +547,159 @@ class BlackscreenGenerator:
         ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
         # Header
-        draw.text((20, y), "=" * 95, fill=self.green, font=self.font_medium); y += 18
-        draw.text((20, y), f"  KORE COLLECTIVE PTY LTD | REG: {ENTITY['registration_number']}", fill=self.cyan, font=self.font_large); y += 22
-        draw.text((20, y), f"  KYC DOCUMENT: {doc_type.upper().replace('_', ' ')}", fill=self.yellow, font=self.font_large); y += 22
-        draw.text((20, y), f"  BANK: {bank_cfg['bank_name']}", fill=self.cyan, font=self.font_medium); y += 18
-        draw.text((20, y), f"  SWIFT: {bank_cfg['swift_code']}  |  BRANCH: {bank_cfg['branch_code']}  |  COUNTRY: {bank_cfg['country']}", fill=self.white, font=self.font_medium); y += 18
-        draw.text((20, y), "=" * 95, fill=self.green, font=self.font_medium); y += 22
+        draw.text((20, y), "=" * 95, fill=self.green, font=self.font_medium)
+        y += 18
+        draw.text(
+            (20, y),
+            f"  KORE COLLECTIVE PTY LTD | REG: {ENTITY['registration_number']}",
+            fill=self.cyan,
+            font=self.font_large,
+        )
+        y += 22
+        draw.text(
+            (20, y),
+            f"  KYC DOCUMENT: {doc_type.upper().replace('_', ' ')}",
+            fill=self.yellow,
+            font=self.font_large,
+        )
+        y += 22
+        draw.text(
+            (20, y),
+            f"  BANK: {bank_cfg['bank_name']}",
+            fill=self.cyan,
+            font=self.font_medium,
+        )
+        y += 18
+        draw.text(
+            (20, y),
+            f"  SWIFT: {bank_cfg['swift_code']}  |  BRANCH: {bank_cfg['branch_code']}  |  COUNTRY: {bank_cfg['country']}",
+            fill=self.white,
+            font=self.font_medium,
+        )
+        y += 18
+        draw.text((20, y), "=" * 95, fill=self.green, font=self.font_medium)
+        y += 22
 
         # Document info
-        draw.text((20, y), f"  Document ID:    {doc_id}", fill=self.amber, font=self.font_medium); y += 18
-        draw.text((20, y), f"  Generated:      {ts}", fill=self.amber, font=self.font_medium); y += 18
-        draw.text((20, y), f"  Classification: CONFIDENTIAL - KYC PACK", fill=self.red, font=self.font_medium); y += 22
+        draw.text(
+            (20, y),
+            f"  Document ID:    {doc_id}",
+            fill=self.amber,
+            font=self.font_medium,
+        )
+        y += 18
+        draw.text(
+            (20, y), f"  Generated:      {ts}", fill=self.amber, font=self.font_medium
+        )
+        y += 18
+        draw.text(
+            (20, y),
+            f"  Classification: CONFIDENTIAL - KYC PACK",
+            fill=self.red,
+            font=self.font_medium,
+        )
+        y += 22
 
         # Bank account details
-        draw.text((20, y), "-" * 95, fill=self.green, font=self.font_medium); y += 18
-        draw.text((20, y), "  ACCOUNT DETAILS", fill=self.cyan, font=self.font_large); y += 22
-        draw.text((20, y), f"  Account Number:  {bank_cfg['account_number']}", fill=self.white, font=self.font_medium); y += 18
-        draw.text((20, y), f"  Account Type:    {bank_cfg['account_type']}", fill=self.white, font=self.font_medium); y += 18
-        draw.text((20, y), f"  Account Holder:  {ENTITY['legal_name']}", fill=self.white, font=self.font_medium); y += 18
-        draw.text((20, y), f"  Currency:        {bank_cfg['currency']}", fill=self.white, font=self.font_medium); y += 18
-        draw.text((20, y), f"  Balance:         {fmt_amount(bank_cfg['current_balance'], bank_cfg['currency'])}", fill=self.green, font=self.font_medium); y += 18
-        draw.text((20, y), f"  Credit Line:     {fmt_amount(bank_cfg['credit_line'], bank_cfg['currency'])}", fill=self.green, font=self.font_medium); y += 18
-        draw.text((20, y), f"  Reserve Cap:     {fmt_amount(bank_cfg['reserve_capacity'], bank_cfg['currency'])}", fill=self.green, font=self.font_medium); y += 18
-        draw.text((20, y), f"  Vault ID:        {bank_cfg['vault_id']}", fill=self.white, font=self.font_medium); y += 22
+        draw.text((20, y), "-" * 95, fill=self.green, font=self.font_medium)
+        y += 18
+        draw.text((20, y), "  ACCOUNT DETAILS", fill=self.cyan, font=self.font_large)
+        y += 22
+        draw.text(
+            (20, y),
+            f"  Account Number:  {bank_cfg['account_number']}",
+            fill=self.white,
+            font=self.font_medium,
+        )
+        y += 18
+        draw.text(
+            (20, y),
+            f"  Account Type:    {bank_cfg['account_type']}",
+            fill=self.white,
+            font=self.font_medium,
+        )
+        y += 18
+        draw.text(
+            (20, y),
+            f"  Account Holder:  {ENTITY['legal_name']}",
+            fill=self.white,
+            font=self.font_medium,
+        )
+        y += 18
+        draw.text(
+            (20, y),
+            f"  Currency:        {bank_cfg['currency']}",
+            fill=self.white,
+            font=self.font_medium,
+        )
+        y += 18
+        draw.text(
+            (20, y),
+            f"  Balance:         {fmt_amount(bank_cfg['current_balance'], bank_cfg['currency'])}",
+            fill=self.green,
+            font=self.font_medium,
+        )
+        y += 18
+        draw.text(
+            (20, y),
+            f"  Credit Line:     {fmt_amount(bank_cfg['credit_line'], bank_cfg['currency'])}",
+            fill=self.green,
+            font=self.font_medium,
+        )
+        y += 18
+        draw.text(
+            (20, y),
+            f"  Reserve Cap:     {fmt_amount(bank_cfg['reserve_capacity'], bank_cfg['currency'])}",
+            fill=self.green,
+            font=self.font_medium,
+        )
+        y += 18
+        draw.text(
+            (20, y),
+            f"  Vault ID:        {bank_cfg['vault_id']}",
+            fill=self.white,
+            font=self.font_medium,
+        )
+        y += 22
 
         # Extra lines for document-specific content
         if extra_lines:
-            draw.text((20, y), "-" * 95, fill=self.green, font=self.font_medium); y += 18
+            draw.text((20, y), "-" * 95, fill=self.green, font=self.font_medium)
+            y += 18
             for line_text, line_color in extra_lines:
                 if y > height - 100:
                     break
-                draw.text((20, y), f"  {line_text}", fill=line_color, font=self.font_medium); y += 16
+                draw.text(
+                    (20, y), f"  {line_text}", fill=line_color, font=self.font_medium
+                )
+                y += 16
 
         # Footer - authentication
         y = height - 120
-        draw.text((20, y), "-" * 95, fill=self.green, font=self.font_medium); y += 18
-        draw.text((20, y), "  AUTHENTICATION & VERIFICATION", fill=self.cyan, font=self.font_large); y += 20
-        draw.text((20, y), "  LICK: HMAC-SHA256 ACTIVE | UV: OMEGA | Omnivision: ACTIVE | Sovereign: INFINITY+++", fill=self.green, font=self.font_medium); y += 16
+        draw.text((20, y), "-" * 95, fill=self.green, font=self.font_medium)
+        y += 18
+        draw.text(
+            (20, y),
+            "  AUTHENTICATION & VERIFICATION",
+            fill=self.cyan,
+            font=self.font_large,
+        )
+        y += 20
+        draw.text(
+            (20, y),
+            "  LICK: HMAC-SHA256 ACTIVE | UV: OMEGA | Omnivision: ACTIVE | Sovereign: INFINITY+++",
+            fill=self.green,
+            font=self.font_medium,
+        )
+        y += 16
         lick_sig, lick_ts = generate_lick_signature(doc_id)
-        draw.text((20, y), f"  Signature: {lick_sig[:32]}...  TS: {lick_ts}", fill=self.amber, font=self.font_small); y += 16
+        draw.text(
+            (20, y),
+            f"  Signature: {lick_sig[:32]}...  TS: {lick_ts}",
+            fill=self.amber,
+            font=self.font_small,
+        )
+        y += 16
         draw.text((20, y), "=" * 95, fill=self.green, font=self.font_medium)
 
         return img
@@ -417,6 +708,7 @@ class BlackscreenGenerator:
 # =============================================================================
 # PDF DOCUMENT GENERATOR
 # =============================================================================
+
 
 class KYCPackGenerator:
     """Generates comprehensive KYC document PDFs on Kore Collective letterhead"""
@@ -441,14 +733,69 @@ class KYCPackGenerator:
         except Exception:
             self.bank_color = self.kore_blue
 
-        self.title_style = ParagraphStyle("KoreTitle", parent=self.styles["Heading1"], fontSize=22, spaceAfter=15, alignment=TA_CENTER, textColor=self.kore_blue, fontName="Helvetica-Bold")
-        self.subtitle_style = ParagraphStyle("KoreSubtitle", parent=self.styles["Heading2"], fontSize=14, spaceAfter=10, alignment=TA_CENTER, textColor=self.kore_gold, fontName="Helvetica-Bold")
-        self.header_style = ParagraphStyle("KoreHeader", parent=self.styles["Heading2"], fontSize=13, spaceAfter=10, spaceBefore=12, textColor=self.kore_blue, fontName="Helvetica-Bold")
-        self.normal_style = ParagraphStyle("KoreNormal", parent=self.styles["Normal"], fontSize=10, spaceAfter=6, leading=14)
-        self.small_style = ParagraphStyle("KoreSmall", parent=self.styles["Normal"], fontSize=8, spaceAfter=4, textColor=colors.grey)
-        self.center_style = ParagraphStyle("KoreCenter", parent=self.styles["Normal"], fontSize=10, spaceAfter=6, alignment=TA_CENTER)
-        self.footer_style = ParagraphStyle("KoreFooter", parent=self.styles["Normal"], fontSize=8, alignment=TA_CENTER, textColor=colors.grey)
-        self.body_style = ParagraphStyle("KoreBody", parent=self.styles["Normal"], fontSize=10, spaceAfter=8, alignment=TA_JUSTIFY, leading=14)
+        self.title_style = ParagraphStyle(
+            "KoreTitle",
+            parent=self.styles["Heading1"],
+            fontSize=22,
+            spaceAfter=15,
+            alignment=TA_CENTER,
+            textColor=self.kore_blue,
+            fontName="Helvetica-Bold",
+        )
+        self.subtitle_style = ParagraphStyle(
+            "KoreSubtitle",
+            parent=self.styles["Heading2"],
+            fontSize=14,
+            spaceAfter=10,
+            alignment=TA_CENTER,
+            textColor=self.kore_gold,
+            fontName="Helvetica-Bold",
+        )
+        self.header_style = ParagraphStyle(
+            "KoreHeader",
+            parent=self.styles["Heading2"],
+            fontSize=13,
+            spaceAfter=10,
+            spaceBefore=12,
+            textColor=self.kore_blue,
+            fontName="Helvetica-Bold",
+        )
+        self.normal_style = ParagraphStyle(
+            "KoreNormal",
+            parent=self.styles["Normal"],
+            fontSize=10,
+            spaceAfter=6,
+            leading=14,
+        )
+        self.small_style = ParagraphStyle(
+            "KoreSmall",
+            parent=self.styles["Normal"],
+            fontSize=8,
+            spaceAfter=4,
+            textColor=colors.grey,
+        )
+        self.center_style = ParagraphStyle(
+            "KoreCenter",
+            parent=self.styles["Normal"],
+            fontSize=10,
+            spaceAfter=6,
+            alignment=TA_CENTER,
+        )
+        self.footer_style = ParagraphStyle(
+            "KoreFooter",
+            parent=self.styles["Normal"],
+            fontSize=8,
+            alignment=TA_CENTER,
+            textColor=colors.grey,
+        )
+        self.body_style = ParagraphStyle(
+            "KoreBody",
+            parent=self.styles["Normal"],
+            fontSize=10,
+            spaceAfter=8,
+            alignment=TA_JUSTIFY,
+            leading=14,
+        )
 
     # -------------------------------------------------------------------------
     # Common elements
@@ -457,11 +804,55 @@ class KYCPackGenerator:
     def letterhead(self):
         elements = []
         lh = Table(
-            [[Paragraph("<b>KORE COLLECTIVE PTY LTD</b>", ParagraphStyle("LH", parent=self.styles["Normal"], fontSize=18, textColor=self.kore_blue, fontName="Helvetica-Bold", alignment=TA_CENTER))],
-             [Paragraph(f"Registration No: {ENTITY['registration_number']}", ParagraphStyle("LHR", parent=self.styles["Normal"], fontSize=9, textColor=colors.grey, alignment=TA_CENTER))],
-             [Paragraph("Sovereign Financial Infrastructure | Global Treasury Operations", ParagraphStyle("LHT", parent=self.styles["Normal"], fontSize=9, textColor=self.kore_gold, alignment=TA_CENTER))]],
-            colWidths=[6 * inch])
-        lh.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER"), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
+            [
+                [
+                    Paragraph(
+                        "<b>KORE COLLECTIVE PTY LTD</b>",
+                        ParagraphStyle(
+                            "LH",
+                            parent=self.styles["Normal"],
+                            fontSize=18,
+                            textColor=self.kore_blue,
+                            fontName="Helvetica-Bold",
+                            alignment=TA_CENTER,
+                        ),
+                    )
+                ],
+                [
+                    Paragraph(
+                        f"Registration No: {ENTITY['registration_number']}",
+                        ParagraphStyle(
+                            "LHR",
+                            parent=self.styles["Normal"],
+                            fontSize=9,
+                            textColor=colors.grey,
+                            alignment=TA_CENTER,
+                        ),
+                    )
+                ],
+                [
+                    Paragraph(
+                        "Sovereign Financial Infrastructure | Global Treasury Operations",
+                        ParagraphStyle(
+                            "LHT",
+                            parent=self.styles["Normal"],
+                            fontSize=9,
+                            textColor=self.kore_gold,
+                            alignment=TA_CENTER,
+                        ),
+                    )
+                ],
+            ],
+            colWidths=[6 * inch],
+        )
+        lh.setStyle(
+            TableStyle(
+                [
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
+        )
         elements.append(lh)
         elements.append(Spacer(1, 5))
         line = Table([[""]], colWidths=[6.5 * inch])
@@ -482,11 +873,17 @@ class KYCPackGenerator:
             ["Classification:", "CONFIDENTIAL - KYC DOCUMENTATION"],
         ]
         ref_table = Table(ref_data, colWidths=[2 * inch, 4 * inch])
-        ref_table.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"), ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("TEXTCOLOR", (0, 0), (0, -1), self.kore_blue), ("ALIGN", (0, 0), (0, -1), "RIGHT"),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-        ]))
+        ref_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("TEXTCOLOR", (0, 0), (0, -1), self.kore_blue),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         elements.append(ref_table)
         elements.append(Spacer(1, 15))
         return elements
@@ -497,26 +894,37 @@ class KYCPackGenerator:
         if header_color is None:
             header_color = self.kore_blue
         t = Table(data, colWidths=col_widths)
-        t.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), header_color),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("LEFTPADDING", (0, 0), (-1, -1), 8),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("WORDWRAP", (0, 0), (-1, -1), True),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), header_color),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.Color(0.95, 0.95, 0.95)],
+                    ),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         return t
 
     def signature_section(self, doc_id):
         elements = []
         elements.append(PageBreak())
-        elements.append(Paragraph("AUTHORIZATION & DIGITAL SIGNATURES", self.header_style))
+        elements.append(
+            Paragraph("AUTHORIZATION & DIGITAL SIGNATURES", self.header_style)
+        )
         auth_text = (
             "This document has been prepared and verified in accordance with international AML regulations, "
             "KYC requirements, and financial industry best practices. All information herein has been verified "
@@ -527,18 +935,36 @@ class KYCPackGenerator:
 
         sig_data = [["Signatory", "Role", "Digital Signature", "Date"]]
         for sig in DIGITAL_SIGNATORIES:
-            sig_data.append([sig["name"], sig["role"], "Digitally Signed", self.timestamp.strftime("%Y-%m-%d")])
-        sig_table = Table(sig_data, colWidths=[2.1 * inch, 1.6 * inch, 1.3 * inch, 1.3 * inch])
-        sig_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), self.kore_blue),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-        ]))
+            sig_data.append(
+                [
+                    sig["name"],
+                    sig["role"],
+                    "Digitally Signed",
+                    self.timestamp.strftime("%Y-%m-%d"),
+                ]
+            )
+        sig_table = Table(
+            sig_data, colWidths=[2.1 * inch, 1.6 * inch, 1.3 * inch, 1.3 * inch]
+        )
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), self.kore_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.Color(0.95, 0.95, 0.95)],
+                    ),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         elements.append(sig_table)
         elements.append(Spacer(1, 15))
 
@@ -548,24 +974,41 @@ class KYCPackGenerator:
         elements.append(Paragraph("LICK VERIFICATION", self.header_style))
         lick_data = [
             ["Verification Type", "Status", "Reference"],
-            ["Universal LICK Authentication", "VERIFIED", f"LICK-{lick_sig[:8].upper()}"],
-            ["UV OpenBanking Verification", "100% SPENDABLE", f"UV-{lick_sig[8:16].upper()}"],
+            [
+                "Universal LICK Authentication",
+                "VERIFIED",
+                f"LICK-{lick_sig[:8].upper()}",
+            ],
+            [
+                "UV OpenBanking Verification",
+                "100% SPENDABLE",
+                f"UV-{lick_sig[8:16].upper()}",
+            ],
             ["CoreLedger Synchronization", "SYNCHRONIZED", f"CL-{lick_ts}"],
             ["Blockchain Anchor", "ANCHORED", f"BCA-{ver_hash[:12].upper()}"],
         ]
         lick_table = Table(lick_data, colWidths=[2.5 * inch, 1.5 * inch, 2.5 * inch])
-        lick_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), self.bank_color),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.95)]),
-            ("TEXTCOLOR", (1, 1), (1, -1), colors.darkgreen),
-            ("FONTNAME", (1, 1), (1, -1), "Helvetica-Bold"),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-        ]))
+        lick_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), self.bank_color),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.Color(0.95, 0.95, 0.95)],
+                    ),
+                    ("TEXTCOLOR", (1, 1), (1, -1), colors.darkgreen),
+                    ("FONTNAME", (1, 1), (1, -1), "Helvetica-Bold"),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         elements.append(lick_table)
         elements.append(Spacer(1, 15))
 
@@ -581,8 +1024,14 @@ class KYCPackGenerator:
         return elements
 
     def build_pdf(self, filename, elements):
-        doc = SimpleDocTemplate(filename, pagesize=A4, rightMargin=0.75 * inch, leftMargin=0.75 * inch,
-                                topMargin=0.5 * inch, bottomMargin=0.5 * inch)
+        doc = SimpleDocTemplate(
+            filename,
+            pagesize=A4,
+            rightMargin=0.75 * inch,
+            leftMargin=0.75 * inch,
+            topMargin=0.5 * inch,
+            bottomMargin=0.5 * inch,
+        )
         doc.build(elements)
         return filename
 
@@ -592,19 +1041,28 @@ class KYCPackGenerator:
 
     def generate_origin_of_funds(self, output_dir):
         doc_id = generate_doc_id("KC-OOF")
-        filename = os.path.join(output_dir, f"01_Origin_of_Funds_{self.bank_key}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf")
+        filename = os.path.join(
+            output_dir,
+            f"01_Origin_of_Funds_{self.bank_key}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf",
+        )
 
         elements = []
         elements.extend(self.letterhead())
-        elements.extend(self.doc_header("ORIGIN OF FUNDS DECLARATION", f"{self.bank['bank_name']}", doc_id))
+        elements.extend(
+            self.doc_header(
+                "ORIGIN OF FUNDS DECLARATION", f"{self.bank['bank_name']}", doc_id
+            )
+        )
 
         elements.append(Paragraph("1. ENTITY DETAILS", self.header_style))
-        entity_data = [["Field", "Details"],
-                       ["Legal Entity Name", ENTITY["legal_name"]],
-                       ["Registration Number", ENTITY["registration_number"]],
-                       ["Entity Type", ENTITY["entity_type"]],
-                       ["Business Activity", ENTITY["business_activity"]],
-                       ["Jurisdiction", ENTITY["jurisdiction"]]]
+        entity_data = [
+            ["Field", "Details"],
+            ["Legal Entity Name", ENTITY["legal_name"]],
+            ["Registration Number", ENTITY["registration_number"]],
+            ["Entity Type", ENTITY["entity_type"]],
+            ["Business Activity", ENTITY["business_activity"]],
+            ["Jurisdiction", ENTITY["jurisdiction"]],
+        ]
         elements.append(self.make_table(entity_data))
         elements.append(Spacer(1, 10))
 
@@ -628,24 +1086,58 @@ class KYCPackGenerator:
         elements.append(Spacer(1, 10))
 
         elements.append(Paragraph("3. FUND FLOW SUMMARY", self.header_style))
-        flow_data = [["Source Category", "Description", "Verification"],
-                     ["Treasury Revenue", "Operational income from treasury management", "Audited Financial Statements"],
-                     ["NCD Principal", "Institutional deposit certificates", "ISIN Registry / Clearstream"],
-                     ["Settlement Fees", "KoreNet settlement and clearing fees", "CoreLedger Audit Trail"],
-                     ["Credit Facilities", f"Approved by {self.bank['bank_short']}", "Bank Approval Documentation"],
-                     ["Vault Custody Fees", "Institutional custody revenue", "Vault Reconciliation Reports"]]
-        elements.append(self.make_table(flow_data, col_widths=[1.8 * inch, 2.5 * inch, 2 * inch]))
+        flow_data = [
+            ["Source Category", "Description", "Verification"],
+            [
+                "Treasury Revenue",
+                "Operational income from treasury management",
+                "Audited Financial Statements",
+            ],
+            [
+                "NCD Principal",
+                "Institutional deposit certificates",
+                "ISIN Registry / Clearstream",
+            ],
+            [
+                "Settlement Fees",
+                "KoreNet settlement and clearing fees",
+                "CoreLedger Audit Trail",
+            ],
+            [
+                "Credit Facilities",
+                f"Approved by {self.bank['bank_short']}",
+                "Bank Approval Documentation",
+            ],
+            [
+                "Vault Custody Fees",
+                "Institutional custody revenue",
+                "Vault Reconciliation Reports",
+            ],
+        ]
+        elements.append(
+            self.make_table(flow_data, col_widths=[1.8 * inch, 2.5 * inch, 2 * inch])
+        )
         elements.append(Spacer(1, 10))
 
-        elements.append(Paragraph("4. AML / COMPLIANCE VERIFICATION", self.header_style))
-        aml_data = [["Check", "Status", "Reference"],
-                    ["Source of Funds Verification", "VERIFIED", f"SOF-{doc_id[-8:]}"],
-                    ["Source of Wealth Verification", "VERIFIED", f"SOW-{doc_id[-8:]}"],
-                    ["Sanctions Screening (OFAC/UN/EU)", "CLEAR", f"SAN-{doc_id[-8:]}"],
-                    ["PEP Screening", "CLEAR", f"PEP-{doc_id[-8:]}"],
-                    ["Adverse Media Check", "CLEAR", f"AMC-{doc_id[-8:]}"],
-                    ["Enhanced Due Diligence", "COMPLETED", f"EDD-{doc_id[-8:]}"]]
-        elements.append(self.make_table(aml_data, col_widths=[2.3 * inch, 1.5 * inch, 2.5 * inch], header_color=colors.darkgreen))
+        elements.append(
+            Paragraph("4. AML / COMPLIANCE VERIFICATION", self.header_style)
+        )
+        aml_data = [
+            ["Check", "Status", "Reference"],
+            ["Source of Funds Verification", "VERIFIED", f"SOF-{doc_id[-8:]}"],
+            ["Source of Wealth Verification", "VERIFIED", f"SOW-{doc_id[-8:]}"],
+            ["Sanctions Screening (OFAC/UN/EU)", "CLEAR", f"SAN-{doc_id[-8:]}"],
+            ["PEP Screening", "CLEAR", f"PEP-{doc_id[-8:]}"],
+            ["Adverse Media Check", "CLEAR", f"AMC-{doc_id[-8:]}"],
+            ["Enhanced Due Diligence", "COMPLETED", f"EDD-{doc_id[-8:]}"],
+        ]
+        elements.append(
+            self.make_table(
+                aml_data,
+                col_widths=[2.3 * inch, 1.5 * inch, 2.5 * inch],
+                header_color=colors.darkgreen,
+            )
+        )
 
         elements.extend(self.signature_section(doc_id))
         self.build_pdf(filename, elements)
@@ -664,7 +1156,9 @@ class KYCPackGenerator:
             ("PEP Status:        CLEAR", self.blackscreen.green),
             ("EDD:               COMPLETED", self.blackscreen.green),
         ]
-        bs_img = self.blackscreen.generate(self.bank_key, self.bank, "origin_of_funds", doc_id, bs_lines)
+        bs_img = self.blackscreen.generate(
+            self.bank_key, self.bank, "origin_of_funds", doc_id, bs_lines
+        )
         bs_path = filename.replace(".pdf", "_blackscreen.png")
         bs_img.save(bs_path)
         print(f"  [OK] Origin of Funds: {filename}")
@@ -676,35 +1170,79 @@ class KYCPackGenerator:
 
     def generate_proof_of_reserves(self, output_dir):
         doc_id = generate_doc_id("KC-POR")
-        filename = os.path.join(output_dir, f"02_Proof_of_Reserves_{self.bank_key}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf")
+        filename = os.path.join(
+            output_dir,
+            f"02_Proof_of_Reserves_{self.bank_key}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf",
+        )
 
         elements = []
         elements.extend(self.letterhead())
-        elements.extend(self.doc_header("PROOF OF RESERVES", f"{self.bank['bank_name']}", doc_id))
+        elements.extend(
+            self.doc_header("PROOF OF RESERVES", f"{self.bank['bank_name']}", doc_id)
+        )
 
         elements.append(Paragraph("1. RESERVE HOLDINGS SUMMARY", self.header_style))
-        res_data = [["Reserve Component", "Value", "Status"],
-                    ["Cash Balance", fmt_amount(self.bank["current_balance"], self.bank["currency"]), "VERIFIED"],
-                    ["Credit Line (Approved)", fmt_amount(self.bank["credit_line"], self.bank["currency"]), "ACTIVE"],
-                    ["Reserve Capacity", fmt_amount(self.bank["reserve_capacity"], self.bank["currency"]), "CONFIRMED"],
-                    ["Total Available", fmt_amount(self.bank["current_balance"] + self.bank["credit_line"], self.bank["currency"]), "SPENDABLE"]]
-        elements.append(self.make_table(res_data, col_widths=[2.3 * inch, 2 * inch, 2 * inch]))
+        res_data = [
+            ["Reserve Component", "Value", "Status"],
+            [
+                "Cash Balance",
+                fmt_amount(self.bank["current_balance"], self.bank["currency"]),
+                "VERIFIED",
+            ],
+            [
+                "Credit Line (Approved)",
+                fmt_amount(self.bank["credit_line"], self.bank["currency"]),
+                "ACTIVE",
+            ],
+            [
+                "Reserve Capacity",
+                fmt_amount(self.bank["reserve_capacity"], self.bank["currency"]),
+                "CONFIRMED",
+            ],
+            [
+                "Total Available",
+                fmt_amount(
+                    self.bank["current_balance"] + self.bank["credit_line"],
+                    self.bank["currency"],
+                ),
+                "SPENDABLE",
+            ],
+        ]
+        elements.append(
+            self.make_table(res_data, col_widths=[2.3 * inch, 2 * inch, 2 * inch])
+        )
         elements.append(Spacer(1, 10))
 
         if self.bank["ncd_holdings"]:
             elements.append(Paragraph("2. NCD HOLDINGS", self.header_style))
             ncd_data = [["NCD ID", "ISIN", "Principal", "Maturity"]]
             for ncd in self.bank["ncd_holdings"]:
-                ncd_data.append([ncd["ncd_id"], ncd["isin"], fmt_amount(ncd["principal"], ncd["currency"]), ncd["maturity"]])
-            elements.append(self.make_table(ncd_data, col_widths=[2.2 * inch, 1.6 * inch, 1.3 * inch, 1.2 * inch]))
+                ncd_data.append(
+                    [
+                        ncd["ncd_id"],
+                        ncd["isin"],
+                        fmt_amount(ncd["principal"], ncd["currency"]),
+                        ncd["maturity"],
+                    ]
+                )
+            elements.append(
+                self.make_table(
+                    ncd_data,
+                    col_widths=[2.2 * inch, 1.6 * inch, 1.3 * inch, 1.2 * inch],
+                )
+            )
             elements.append(Spacer(1, 10))
 
         elements.append(Paragraph("3. VAULT INFRASTRUCTURE", self.header_style))
-        vault_data = [["Vault Type", "Vault ID", "Status"],
-                      ["Primary Account Vault", self.bank["vault_id"], "ACTIVE"],
-                      ["Sovereign Vault", self.bank["sovereign_vault_id"], "ACTIVE"],
-                      ["Institutional Vault", self.bank["institutional_vault_id"], "ACTIVE"]]
-        elements.append(self.make_table(vault_data, col_widths=[2 * inch, 3 * inch, 1.3 * inch]))
+        vault_data = [
+            ["Vault Type", "Vault ID", "Status"],
+            ["Primary Account Vault", self.bank["vault_id"], "ACTIVE"],
+            ["Sovereign Vault", self.bank["sovereign_vault_id"], "ACTIVE"],
+            ["Institutional Vault", self.bank["institutional_vault_id"], "ACTIVE"],
+        ]
+        elements.append(
+            self.make_table(vault_data, col_widths=[2 * inch, 3 * inch, 1.3 * inch])
+        )
         elements.append(Spacer(1, 10))
 
         elements.append(Paragraph("4. RESERVE ATTESTATION", self.header_style))
@@ -722,24 +1260,50 @@ class KYCPackGenerator:
         self.build_pdf(filename, elements)
 
         # Blackscreen
-        total_res = self.bank["current_balance"] + self.bank["credit_line"] + self.bank["reserve_capacity"]
+        total_res = (
+            self.bank["current_balance"]
+            + self.bank["credit_line"]
+            + self.bank["reserve_capacity"]
+        )
         bs_lines = [
             ("PROOF OF RESERVES - VERIFIED", self.blackscreen.green),
             ("", self.blackscreen.white),
-            (f"Cash Balance:       {fmt_amount(self.bank['current_balance'], self.bank['currency'])}", self.blackscreen.green),
-            (f"Credit Line:        {fmt_amount(self.bank['credit_line'], self.bank['currency'])}", self.blackscreen.green),
-            (f"Reserve Capacity:   {fmt_amount(self.bank['reserve_capacity'], self.bank['currency'])}", self.blackscreen.green),
-            (f"TOTAL RESERVES:     {fmt_amount(total_res, self.bank['currency'])}", self.blackscreen.yellow),
+            (
+                f"Cash Balance:       {fmt_amount(self.bank['current_balance'], self.bank['currency'])}",
+                self.blackscreen.green,
+            ),
+            (
+                f"Credit Line:        {fmt_amount(self.bank['credit_line'], self.bank['currency'])}",
+                self.blackscreen.green,
+            ),
+            (
+                f"Reserve Capacity:   {fmt_amount(self.bank['reserve_capacity'], self.bank['currency'])}",
+                self.blackscreen.green,
+            ),
+            (
+                f"TOTAL RESERVES:     {fmt_amount(total_res, self.bank['currency'])}",
+                self.blackscreen.yellow,
+            ),
             ("", self.blackscreen.white),
             (f"Vault ID:           {self.bank['vault_id']}", self.blackscreen.white),
-            (f"Sovereign Vault:    {self.bank['sovereign_vault_id']}", self.blackscreen.white),
+            (
+                f"Sovereign Vault:    {self.bank['sovereign_vault_id']}",
+                self.blackscreen.white,
+            ),
             ("Ledger Status:      ALL SYNCED & RECONCILED", self.blackscreen.green),
         ]
         if self.bank["ncd_holdings"]:
             bs_lines.append(("", self.blackscreen.white))
             for ncd in self.bank["ncd_holdings"]:
-                bs_lines.append((f"NCD: {ncd['isin']} | {fmt_amount(ncd['principal'], ncd['currency'])}", self.blackscreen.cyan))
-        bs_img = self.blackscreen.generate(self.bank_key, self.bank, "proof_of_reserves", doc_id, bs_lines)
+                bs_lines.append(
+                    (
+                        f"NCD: {ncd['isin']} | {fmt_amount(ncd['principal'], ncd['currency'])}",
+                        self.blackscreen.cyan,
+                    )
+                )
+        bs_img = self.blackscreen.generate(
+            self.bank_key, self.bank, "proof_of_reserves", doc_id, bs_lines
+        )
         bs_path = filename.replace(".pdf", "_blackscreen.png")
         bs_img.save(bs_path)
         print(f"  [OK] Proof of Reserves: {filename}")
@@ -751,33 +1315,59 @@ class KYCPackGenerator:
 
     def generate_proof_of_funds(self, output_dir):
         doc_id = generate_doc_id("KC-POF")
-        filename = os.path.join(output_dir, f"03_Proof_of_Funds_{self.bank_key}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf")
+        filename = os.path.join(
+            output_dir,
+            f"03_Proof_of_Funds_{self.bank_key}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf",
+        )
 
         elements = []
         elements.extend(self.letterhead())
-        elements.extend(self.doc_header("PROOF OF FUNDS", f"{self.bank['bank_name']}", doc_id))
+        elements.extend(
+            self.doc_header("PROOF OF FUNDS", f"{self.bank['bank_name']}", doc_id)
+        )
 
         elements.append(Paragraph("1. ACCOUNT DETAILS", self.header_style))
-        acct_data = [["Field", "Details"],
-                     ["Bank Name", self.bank["bank_name"]],
-                     ["SWIFT/BIC Code", self.bank["swift_code"]],
-                     ["Branch Code", self.bank["branch_code"]],
-                     ["Account Number", self.bank["account_number"]],
-                     ["Account Type", self.bank["account_type"]],
-                     ["Account Holder", ENTITY["legal_name"]],
-                     ["Currency", self.bank["currency"]],
-                     ["Account Status", "ACTIVE - FULLY OPERATIONAL"]]
+        acct_data = [
+            ["Field", "Details"],
+            ["Bank Name", self.bank["bank_name"]],
+            ["SWIFT/BIC Code", self.bank["swift_code"]],
+            ["Branch Code", self.bank["branch_code"]],
+            ["Account Number", self.bank["account_number"]],
+            ["Account Type", self.bank["account_type"]],
+            ["Account Holder", ENTITY["legal_name"]],
+            ["Currency", self.bank["currency"]],
+            ["Account Status", "ACTIVE - FULLY OPERATIONAL"],
+        ]
         elements.append(self.make_table(acct_data))
         elements.append(Spacer(1, 10))
 
         elements.append(Paragraph("2. FUNDS AVAILABILITY", self.header_style))
-        funds_data = [["Component", "Amount", "Status"],
-                      ["Current Balance", fmt_amount(self.bank["current_balance"], self.bank["currency"]), "AVAILABLE"],
-                      ["Credit Line", fmt_amount(self.bank["credit_line"], self.bank["currency"]), "APPROVED"],
-                      ["Total Available Funds", fmt_amount(self.bank["current_balance"] + self.bank["credit_line"], self.bank["currency"]), "SPENDABLE"],
-                      ["Holds/Encumbrances", "NONE", "CLEAR"],
-                      ["Pending Transactions", "NONE", "CLEAR"]]
-        elements.append(self.make_table(funds_data, col_widths=[2.3 * inch, 2 * inch, 2 * inch]))
+        funds_data = [
+            ["Component", "Amount", "Status"],
+            [
+                "Current Balance",
+                fmt_amount(self.bank["current_balance"], self.bank["currency"]),
+                "AVAILABLE",
+            ],
+            [
+                "Credit Line",
+                fmt_amount(self.bank["credit_line"], self.bank["currency"]),
+                "APPROVED",
+            ],
+            [
+                "Total Available Funds",
+                fmt_amount(
+                    self.bank["current_balance"] + self.bank["credit_line"],
+                    self.bank["currency"],
+                ),
+                "SPENDABLE",
+            ],
+            ["Holds/Encumbrances", "NONE", "CLEAR"],
+            ["Pending Transactions", "NONE", "CLEAR"],
+        ]
+        elements.append(
+            self.make_table(funds_data, col_widths=[2.3 * inch, 2 * inch, 2 * inch])
+        )
         elements.append(Spacer(1, 10))
 
         elements.append(Paragraph("3. FUNDS ATTESTATION", self.header_style))
@@ -797,9 +1387,18 @@ class KYCPackGenerator:
         bs_lines = [
             ("PROOF OF FUNDS - CONFIRMED", self.blackscreen.green),
             ("", self.blackscreen.white),
-            (f"Current Balance:    {fmt_amount(self.bank['current_balance'], self.bank['currency'])}", self.blackscreen.green),
-            (f"Credit Line:        {fmt_amount(self.bank['credit_line'], self.bank['currency'])}", self.blackscreen.green),
-            (f"TOTAL AVAILABLE:    {fmt_amount(self.bank['current_balance'] + self.bank['credit_line'], self.bank['currency'])}", self.blackscreen.yellow),
+            (
+                f"Current Balance:    {fmt_amount(self.bank['current_balance'], self.bank['currency'])}",
+                self.blackscreen.green,
+            ),
+            (
+                f"Credit Line:        {fmt_amount(self.bank['credit_line'], self.bank['currency'])}",
+                self.blackscreen.green,
+            ),
+            (
+                f"TOTAL AVAILABLE:    {fmt_amount(self.bank['current_balance'] + self.bank['credit_line'], self.bank['currency'])}",
+                self.blackscreen.yellow,
+            ),
             ("", self.blackscreen.white),
             ("Holds:              NONE", self.blackscreen.green),
             ("Encumbrances:       NONE", self.blackscreen.green),
@@ -807,7 +1406,9 @@ class KYCPackGenerator:
             ("Spendable Status:   100% SPENDABLE", self.blackscreen.green),
             ("UV Verification:    CONFIRMED", self.blackscreen.green),
         ]
-        bs_img = self.blackscreen.generate(self.bank_key, self.bank, "proof_of_funds", doc_id, bs_lines)
+        bs_img = self.blackscreen.generate(
+            self.bank_key, self.bank, "proof_of_funds", doc_id, bs_lines
+        )
         bs_path = filename.replace(".pdf", "_blackscreen.png")
         bs_img.save(bs_path)
         print(f"  [OK] Proof of Funds: {filename}")
@@ -819,36 +1420,55 @@ class KYCPackGenerator:
 
     def generate_passport(self, output_dir):
         doc_id = generate_doc_id("KC-PPT")
-        filename = os.path.join(output_dir, f"04_Passport_Bryan_Wayne_Maiden_{self.bank_key}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf")
+        filename = os.path.join(
+            output_dir,
+            f"04_Passport_Bryan_Wayne_Maiden_{self.bank_key}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf",
+        )
 
         elements = []
         elements.extend(self.letterhead())
-        elements.extend(self.doc_header("PASSPORT VERIFICATION CERTIFICATE", f"For submission to {self.bank['bank_name']}", doc_id))
+        elements.extend(
+            self.doc_header(
+                "PASSPORT VERIFICATION CERTIFICATE",
+                f"For submission to {self.bank['bank_name']}",
+                doc_id,
+            )
+        )
 
         elements.append(Paragraph("1. PASSPORT HOLDER DETAILS", self.header_style))
-        pp_data = [["Field", "Details"],
-                   ["Full Legal Name", DIRECTOR_PRIMARY["full_name"]],
-                   ["Nationality", DIRECTOR_PRIMARY["nationality"]],
-                   ["Document Type", DIRECTOR_PRIMARY["id_document"]],
-                   ["Passport Number", DIRECTOR_PRIMARY["passport_number"]],
-                   ["Position", DIRECTOR_PRIMARY["position"]],
-                   ["Entity", ENTITY["legal_name"]],
-                   ["Entity Registration", ENTITY["registration_number"]],
-                   ["PEP Status", DIRECTOR_PRIMARY["pep_status"]],
-                   ["Sanctions Screening", DIRECTOR_PRIMARY["sanctions_screening"]]]
+        pp_data = [
+            ["Field", "Details"],
+            ["Full Legal Name", DIRECTOR_PRIMARY["full_name"]],
+            ["Nationality", DIRECTOR_PRIMARY["nationality"]],
+            ["Document Type", DIRECTOR_PRIMARY["id_document"]],
+            ["Passport Number", DIRECTOR_PRIMARY["passport_number"]],
+            ["Position", DIRECTOR_PRIMARY["position"]],
+            ["Entity", ENTITY["legal_name"]],
+            ["Entity Registration", ENTITY["registration_number"]],
+            ["PEP Status", DIRECTOR_PRIMARY["pep_status"]],
+            ["Sanctions Screening", DIRECTOR_PRIMARY["sanctions_screening"]],
+        ]
         elements.append(self.make_table(pp_data))
         elements.append(Spacer(1, 10))
 
         elements.append(Paragraph("2. VERIFICATION STATUS", self.header_style))
-        ver_data = [["Verification Check", "Status", "Reference"],
-                    ["Identity Verification", "VERIFIED", f"IDV-{doc_id[-8:]}"],
-                    ["Address Verification", "VERIFIED", f"ADV-{doc_id[-8:]}"],
-                    ["Document Authenticity", "VERIFIED", f"DOC-{doc_id[-8:]}"],
-                    ["Biometric Match", "VERIFIED", f"BIO-{doc_id[-8:]}"],
-                    ["OFAC Screening", "CLEAR", f"OFAC-{doc_id[-8:]}"],
-                    ["UN Sanctions", "CLEAR", f"UN-{doc_id[-8:]}"],
-                    ["EU Sanctions", "CLEAR", f"EU-{doc_id[-8:]}"]]
-        elements.append(self.make_table(ver_data, col_widths=[2.3 * inch, 1.5 * inch, 2.5 * inch], header_color=colors.darkgreen))
+        ver_data = [
+            ["Verification Check", "Status", "Reference"],
+            ["Identity Verification", "VERIFIED", f"IDV-{doc_id[-8:]}"],
+            ["Address Verification", "VERIFIED", f"ADV-{doc_id[-8:]}"],
+            ["Document Authenticity", "VERIFIED", f"DOC-{doc_id[-8:]}"],
+            ["Biometric Match", "VERIFIED", f"BIO-{doc_id[-8:]}"],
+            ["OFAC Screening", "CLEAR", f"OFAC-{doc_id[-8:]}"],
+            ["UN Sanctions", "CLEAR", f"UN-{doc_id[-8:]}"],
+            ["EU Sanctions", "CLEAR", f"EU-{doc_id[-8:]}"],
+        ]
+        elements.append(
+            self.make_table(
+                ver_data,
+                col_widths=[2.3 * inch, 1.5 * inch, 2.5 * inch],
+                header_color=colors.darkgreen,
+            )
+        )
         elements.append(Spacer(1, 10))
 
         elements.append(Paragraph("3. CERTIFICATION", self.header_style))
@@ -869,10 +1489,22 @@ class KYCPackGenerator:
         bs_lines = [
             ("PASSPORT VERIFICATION - CONFIRMED", self.blackscreen.green),
             ("", self.blackscreen.white),
-            (f"Name:              {DIRECTOR_PRIMARY['full_name']}", self.blackscreen.white),
-            (f"Passport No:       {DIRECTOR_PRIMARY['passport_number']}", self.blackscreen.white),
-            (f"Nationality:       {DIRECTOR_PRIMARY['nationality']}", self.blackscreen.white),
-            (f"Position:          {DIRECTOR_PRIMARY['position']}", self.blackscreen.white),
+            (
+                f"Name:              {DIRECTOR_PRIMARY['full_name']}",
+                self.blackscreen.white,
+            ),
+            (
+                f"Passport No:       {DIRECTOR_PRIMARY['passport_number']}",
+                self.blackscreen.white,
+            ),
+            (
+                f"Nationality:       {DIRECTOR_PRIMARY['nationality']}",
+                self.blackscreen.white,
+            ),
+            (
+                f"Position:          {DIRECTOR_PRIMARY['position']}",
+                self.blackscreen.white,
+            ),
             ("", self.blackscreen.white),
             ("Identity:          VERIFIED", self.blackscreen.green),
             ("Document:          AUTHENTIC", self.blackscreen.green),
@@ -880,7 +1512,9 @@ class KYCPackGenerator:
             ("OFAC/UN/EU:        CLEAR", self.blackscreen.green),
             (f"Submitted to:      {self.bank['bank_short']}", self.blackscreen.cyan),
         ]
-        bs_img = self.blackscreen.generate(self.bank_key, self.bank, "passport_verification", doc_id, bs_lines)
+        bs_img = self.blackscreen.generate(
+            self.bank_key, self.bank, "passport_verification", doc_id, bs_lines
+        )
         bs_path = filename.replace(".pdf", "_blackscreen.png")
         bs_img.save(bs_path)
         print(f"  [OK] Passport: {filename}")
@@ -892,41 +1526,70 @@ class KYCPackGenerator:
 
     def generate_cipc_document(self, output_dir):
         doc_id = generate_doc_id("KC-CIPC")
-        filename = os.path.join(output_dir, f"05_CIPC_Document_{self.bank_key}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf")
+        filename = os.path.join(
+            output_dir,
+            f"05_CIPC_Document_{self.bank_key}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf",
+        )
 
         elements = []
         elements.extend(self.letterhead())
-        elements.extend(self.doc_header("COMPANIES AND INTELLECTUAL PROPERTY COMMISSION (CIPC)", f"Company Registration Certificate - For {self.bank['bank_name']}", doc_id))
+        elements.extend(
+            self.doc_header(
+                "COMPANIES AND INTELLECTUAL PROPERTY COMMISSION (CIPC)",
+                f"Company Registration Certificate - For {self.bank['bank_name']}",
+                doc_id,
+            )
+        )
 
         elements.append(Paragraph("1. COMPANY REGISTRATION DETAILS", self.header_style))
-        cipc_data = [["Field", "Details"],
-                     ["Company Name", ENTITY["legal_name"]],
-                     ["Trading Name", ENTITY["trading_name"]],
-                     ["Registration Number", ENTITY["registration_number"]],
-                     ["Company Type", ENTITY["entity_type"]],
-                     ["Date of Incorporation", ENTITY["date_of_incorporation"]],
-                     ["Registered Address", ENTITY["registered_address"]],
-                     ["Business Activity", ENTITY["business_activity"]],
-                     ["Industry Classification", ENTITY["industry_sector"]],
-                     ["Tax Status", f"Registered with {ENTITY['tax_jurisdiction']}"],
-                     ["Company Status", "ACTIVE - IN GOOD STANDING"]]
+        cipc_data = [
+            ["Field", "Details"],
+            ["Company Name", ENTITY["legal_name"]],
+            ["Trading Name", ENTITY["trading_name"]],
+            ["Registration Number", ENTITY["registration_number"]],
+            ["Company Type", ENTITY["entity_type"]],
+            ["Date of Incorporation", ENTITY["date_of_incorporation"]],
+            ["Registered Address", ENTITY["registered_address"]],
+            ["Business Activity", ENTITY["business_activity"]],
+            ["Industry Classification", ENTITY["industry_sector"]],
+            ["Tax Status", f"Registered with {ENTITY['tax_jurisdiction']}"],
+            ["Company Status", "ACTIVE - IN GOOD STANDING"],
+        ]
         elements.append(self.make_table(cipc_data))
         elements.append(Spacer(1, 10))
 
         elements.append(Paragraph("2. DIRECTORS", self.header_style))
-        dir_data = [["Director", "Position", "Nationality", "Signatory Authority"],
-                    [DIRECTOR_PRIMARY["full_name"], DIRECTOR_PRIMARY["position"], DIRECTOR_PRIMARY["nationality"], "Primary & Sole Signatory"],
-                    [DIRECTOR_SECONDARY["full_name"], DIRECTOR_SECONDARY["position"], DIRECTOR_SECONDARY["nationality"], "Secondary Signatory"]]
-        elements.append(self.make_table(dir_data, col_widths=[1.8 * inch, 1.6 * inch, 1.3 * inch, 1.6 * inch]))
+        dir_data = [
+            ["Director", "Position", "Nationality", "Signatory Authority"],
+            [
+                DIRECTOR_PRIMARY["full_name"],
+                DIRECTOR_PRIMARY["position"],
+                DIRECTOR_PRIMARY["nationality"],
+                "Primary & Sole Signatory",
+            ],
+            [
+                DIRECTOR_SECONDARY["full_name"],
+                DIRECTOR_SECONDARY["position"],
+                DIRECTOR_SECONDARY["nationality"],
+                "Secondary Signatory",
+            ],
+        ]
+        elements.append(
+            self.make_table(
+                dir_data, col_widths=[1.8 * inch, 1.6 * inch, 1.3 * inch, 1.6 * inch]
+            )
+        )
         elements.append(Spacer(1, 10))
 
         elements.append(Paragraph("3. BENEFICIAL OWNERSHIP", self.header_style))
-        ubo_data = [["UBO Details", "Information"],
-                    ["Ultimate Beneficial Owner", DIRECTOR_PRIMARY["full_name"]],
-                    ["Ownership Percentage", "100%"],
-                    ["Verified Through", "CIPC Records / KoreNet UBO Register"],
-                    ["PEP Status", "Not a Politically Exposed Person"],
-                    ["Sanctions Check", "CLEAR"]]
+        ubo_data = [
+            ["UBO Details", "Information"],
+            ["Ultimate Beneficial Owner", DIRECTOR_PRIMARY["full_name"]],
+            ["Ownership Percentage", "100%"],
+            ["Verified Through", "CIPC Records / KoreNet UBO Register"],
+            ["PEP Status", "Not a Politically Exposed Person"],
+            ["Sanctions Check", "CLEAR"],
+        ]
         elements.append(self.make_table(ubo_data))
         elements.append(Spacer(1, 10))
 
@@ -948,17 +1611,31 @@ class KYCPackGenerator:
             ("CIPC COMPANY REGISTRATION - VERIFIED", self.blackscreen.green),
             ("", self.blackscreen.white),
             (f"Company:           {ENTITY['legal_name']}", self.blackscreen.white),
-            (f"Reg No:            {ENTITY['registration_number']}", self.blackscreen.white),
+            (
+                f"Reg No:            {ENTITY['registration_number']}",
+                self.blackscreen.white,
+            ),
             (f"Type:              {ENTITY['entity_type']}", self.blackscreen.white),
             (f"Status:            ACTIVE - IN GOOD STANDING", self.blackscreen.green),
             ("", self.blackscreen.white),
-            (f"Director 1:        {DIRECTOR_PRIMARY['full_name']} (Executive)", self.blackscreen.white),
-            (f"Director 2:        {DIRECTOR_SECONDARY['full_name']} (Non-Executive)", self.blackscreen.white),
-            (f"UBO:               {DIRECTOR_PRIMARY['full_name']} (100%)", self.blackscreen.white),
+            (
+                f"Director 1:        {DIRECTOR_PRIMARY['full_name']} (Executive)",
+                self.blackscreen.white,
+            ),
+            (
+                f"Director 2:        {DIRECTOR_SECONDARY['full_name']} (Non-Executive)",
+                self.blackscreen.white,
+            ),
+            (
+                f"UBO:               {DIRECTOR_PRIMARY['full_name']} (100%)",
+                self.blackscreen.white,
+            ),
             ("Annual Returns:    UP TO DATE", self.blackscreen.green),
             (f"Submitted to:      {self.bank['bank_short']}", self.blackscreen.cyan),
         ]
-        bs_img = self.blackscreen.generate(self.bank_key, self.bank, "cipc_document", doc_id, bs_lines)
+        bs_img = self.blackscreen.generate(
+            self.bank_key, self.bank, "cipc_document", doc_id, bs_lines
+        )
         bs_path = filename.replace(".pdf", "_blackscreen.png")
         bs_img.save(bs_path)
         print(f"  [OK] CIPC Document: {filename}")
@@ -970,11 +1647,18 @@ class KYCPackGenerator:
 
     def generate_instruction_to_post(self, output_dir):
         doc_id = generate_doc_id("KC-ITP")
-        filename = os.path.join(output_dir, f"06_Instruction_to_Post_{self.bank_key}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf")
+        filename = os.path.join(
+            output_dir,
+            f"06_Instruction_to_Post_{self.bank_key}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf",
+        )
 
         elements = []
         elements.extend(self.letterhead())
-        elements.extend(self.doc_header("INSTRUCTION TO POST", f"To: {self.bank['bank_name']}", doc_id))
+        elements.extend(
+            self.doc_header(
+                "INSTRUCTION TO POST", f"To: {self.bank['bank_name']}", doc_id
+            )
+        )
 
         elements.append(Paragraph("1. INSTRUCTION DETAILS", self.header_style))
         inst_text = (
@@ -1008,15 +1692,23 @@ class KYCPackGenerator:
         elements.append(Spacer(1, 10))
 
         elements.append(Paragraph("3. ACCOUNT DETAILS FOR POSTING", self.header_style))
-        acct_data = [["Field", "Details"],
-                     ["Account Number", self.bank["account_number"]],
-                     ["Account Holder", ENTITY["legal_name"]],
-                     ["Account Type", self.bank["account_type"]],
-                     ["Currency", self.bank["currency"]],
-                     ["Balance to Post", fmt_amount(self.bank["current_balance"], self.bank["currency"])],
-                     ["Credit Line", fmt_amount(self.bank["credit_line"], self.bank["currency"])],
-                     ["Vault ID", self.bank["vault_id"]],
-                     ["Posting Status", "INSTRUCTED - IMMEDIATE"]]
+        acct_data = [
+            ["Field", "Details"],
+            ["Account Number", self.bank["account_number"]],
+            ["Account Holder", ENTITY["legal_name"]],
+            ["Account Type", self.bank["account_type"]],
+            ["Currency", self.bank["currency"]],
+            [
+                "Balance to Post",
+                fmt_amount(self.bank["current_balance"], self.bank["currency"]),
+            ],
+            [
+                "Credit Line",
+                fmt_amount(self.bank["credit_line"], self.bank["currency"]),
+            ],
+            ["Vault ID", self.bank["vault_id"]],
+            ["Posting Status", "INSTRUCTED - IMMEDIATE"],
+        ]
         elements.append(self.make_table(acct_data))
 
         elements.extend(self.signature_section(doc_id))
@@ -1027,16 +1719,27 @@ class KYCPackGenerator:
             ("INSTRUCTION TO POST - ISSUED", self.blackscreen.yellow),
             ("", self.blackscreen.white),
             (f"To:                {self.bank['bank_name']}", self.blackscreen.white),
-            (f"Account:           {self.bank['account_number']}", self.blackscreen.white),
-            (f"Amount to Post:    {fmt_amount(self.bank['current_balance'], self.bank['currency'])}", self.blackscreen.green),
-            (f"Credit Line:       {fmt_amount(self.bank['credit_line'], self.bank['currency'])}", self.blackscreen.green),
+            (
+                f"Account:           {self.bank['account_number']}",
+                self.blackscreen.white,
+            ),
+            (
+                f"Amount to Post:    {fmt_amount(self.bank['current_balance'], self.bank['currency'])}",
+                self.blackscreen.green,
+            ),
+            (
+                f"Credit Line:       {fmt_amount(self.bank['credit_line'], self.bank['currency'])}",
+                self.blackscreen.green,
+            ),
             ("", self.blackscreen.white),
             ("Instruction:       POST IMMEDIATELY", self.blackscreen.yellow),
             ("Settlement:        T+0", self.blackscreen.yellow),
             ("Visibility:        UV + OMNIVISION ENABLED", self.blackscreen.green),
             ("Authorized by:     Bryan Wayne Maiden", self.blackscreen.white),
         ]
-        bs_img = self.blackscreen.generate(self.bank_key, self.bank, "instruction_to_post", doc_id, bs_lines)
+        bs_img = self.blackscreen.generate(
+            self.bank_key, self.bank, "instruction_to_post", doc_id, bs_lines
+        )
         bs_path = filename.replace(".pdf", "_blackscreen.png")
         bs_img.save(bs_path)
         print(f"  [OK] Instruction to Post: {filename}")
@@ -1048,11 +1751,20 @@ class KYCPackGenerator:
 
     def generate_mandate_acb_afra(self, output_dir):
         doc_id = generate_doc_id("KC-MND")
-        filename = os.path.join(output_dir, f"07_Mandate_Sole_Signatory_ACB_AFRA_{self.bank_key}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf")
+        filename = os.path.join(
+            output_dir,
+            f"07_Mandate_Sole_Signatory_ACB_AFRA_{self.bank_key}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf",
+        )
 
         elements = []
         elements.extend(self.letterhead())
-        elements.extend(self.doc_header("MANDATE AS SOLE SIGNATORY", f"ACB & AFRA | For submission to {self.bank['bank_name']}", doc_id))
+        elements.extend(
+            self.doc_header(
+                "MANDATE AS SOLE SIGNATORY",
+                f"ACB & AFRA | For submission to {self.bank['bank_name']}",
+                doc_id,
+            )
+        )
 
         elements.append(Paragraph("1. MANDATE DECLARATION", self.header_style))
         mandate_text = (
@@ -1065,37 +1777,79 @@ class KYCPackGenerator:
         elements.append(Spacer(1, 10))
 
         elements.append(Paragraph("2. ORGANIZATIONAL STRUCTURE", self.header_style))
-        org_data = [["Entity", "Role", "Relationship"],
-                    [ACB_AFRA["sovereign_principal"], "Sovereign Principal", "Ultimate Authority"],
-                    [ACB_AFRA["regulatory_vehicle"], "Regulatory Vehicle", "Parent Entity"],
-                    [ACB_AFRA["afra_name"], "Regulatory Authority", "Trading As (Mudzimrema Group)"],
-                    [ACB_AFRA["acb_name"], "Central Banking Authority", "Trading As (Mudzimrema Group)"],
-                    [ACB_AFRA["governance_entity"], "Sovereign Governance", "Governance & Mandate Issuance"],
-                    [ACB_AFRA["ownership_entity"], "Ownership Entity", "Ownership & Capital Governance"],
-                    [ENTITY["legal_name"], "Operating Entity", "Account Holder (Holds Bank Accounts)"]]
-        elements.append(self.make_table(org_data, col_widths=[2.5 * inch, 1.8 * inch, 2 * inch]))
+        org_data = [
+            ["Entity", "Role", "Relationship"],
+            [
+                ACB_AFRA["sovereign_principal"],
+                "Sovereign Principal",
+                "Ultimate Authority",
+            ],
+            [ACB_AFRA["regulatory_vehicle"], "Regulatory Vehicle", "Parent Entity"],
+            [
+                ACB_AFRA["afra_name"],
+                "Regulatory Authority",
+                "Trading As (Mudzimrema Group)",
+            ],
+            [
+                ACB_AFRA["acb_name"],
+                "Central Banking Authority",
+                "Trading As (Mudzimrema Group)",
+            ],
+            [
+                ACB_AFRA["governance_entity"],
+                "Sovereign Governance",
+                "Governance & Mandate Issuance",
+            ],
+            [
+                ACB_AFRA["ownership_entity"],
+                "Ownership Entity",
+                "Ownership & Capital Governance",
+            ],
+            [
+                ENTITY["legal_name"],
+                "Operating Entity",
+                "Account Holder (Holds Bank Accounts)",
+            ],
+        ]
+        elements.append(
+            self.make_table(org_data, col_widths=[2.5 * inch, 1.8 * inch, 2 * inch])
+        )
         elements.append(Spacer(1, 10))
 
         elements.append(Paragraph("3. SIGNATORY APPOINTMENT", self.header_style))
-        sig_data = [["Field", "Details"],
-                    ["Appointed Signatory", DIRECTOR_PRIMARY["full_name"]],
-                    ["Signatory Authority", "SOLE SIGNATORY - FULL AUTHORITY"],
-                    ["Passport Number", DIRECTOR_PRIMARY["passport_number"]],
-                    ["Position", DIRECTOR_PRIMARY["position"]],
-                    ["Entity", ENTITY["legal_name"]],
-                    ["Scope of Authority", "All ACB and AFRA accounts and transactions"],
-                    ["Transaction Limits", "UNLIMITED"],
-                    ["Effective Date", self.timestamp.strftime("%d %B %Y")],
-                    ["Expiry", "PERPETUAL (Until Revoked)"]]
+        sig_data = [
+            ["Field", "Details"],
+            ["Appointed Signatory", DIRECTOR_PRIMARY["full_name"]],
+            ["Signatory Authority", "SOLE SIGNATORY - FULL AUTHORITY"],
+            ["Passport Number", DIRECTOR_PRIMARY["passport_number"]],
+            ["Position", DIRECTOR_PRIMARY["position"]],
+            ["Entity", ENTITY["legal_name"]],
+            ["Scope of Authority", "All ACB and AFRA accounts and transactions"],
+            ["Transaction Limits", "UNLIMITED"],
+            ["Effective Date", self.timestamp.strftime("%d %B %Y")],
+            ["Expiry", "PERPETUAL (Until Revoked)"],
+        ]
         elements.append(self.make_table(sig_data))
         elements.append(Spacer(1, 10))
 
         elements.append(Paragraph("4. QUORUM REQUIREMENTS", self.header_style))
-        quorum_data = [["Entity / Group", "Signatories", "Quorum Rule"],
-                       ["Mudzimrema Group / AFRA / ACB", ", ".join(ACB_AFRA["signatories_mudzimrema"]), ACB_AFRA["quorum_mudzimrema"]],
-                       [ACB_AFRA["sovereign_principal"], ", ".join(ACB_AFRA["signatories_kingdom"]), ACB_AFRA["quorum_kingdom"]],
-                       [ENTITY["legal_name"], DIRECTOR_PRIMARY["full_name"], "Sole Signatory"]]
-        elements.append(self.make_table(quorum_data, col_widths=[2.3 * inch, 2 * inch, 2 * inch]))
+        quorum_data = [
+            ["Entity / Group", "Signatories", "Quorum Rule"],
+            [
+                "Mudzimrema Group / AFRA / ACB",
+                ", ".join(ACB_AFRA["signatories_mudzimrema"]),
+                ACB_AFRA["quorum_mudzimrema"],
+            ],
+            [
+                ACB_AFRA["sovereign_principal"],
+                ", ".join(ACB_AFRA["signatories_kingdom"]),
+                ACB_AFRA["quorum_kingdom"],
+            ],
+            [ENTITY["legal_name"], DIRECTOR_PRIMARY["full_name"], "Sole Signatory"],
+        ]
+        elements.append(
+            self.make_table(quorum_data, col_widths=[2.3 * inch, 2 * inch, 2 * inch])
+        )
         elements.append(Spacer(1, 10))
 
         elements.append(Paragraph("5. BOARD RESOLUTION", self.header_style))
@@ -1122,12 +1876,27 @@ class KYCPackGenerator:
         bs_lines = [
             ("MANDATE: SOLE SIGNATORY FOR ACB & AFRA", self.blackscreen.yellow),
             ("", self.blackscreen.white),
-            (f"Appointed:         {DIRECTOR_PRIMARY['full_name']}", self.blackscreen.white),
-            (f"Authority:         SOLE SIGNATORY - FULL AUTHORITY", self.blackscreen.yellow),
-            (f"Passport:          {DIRECTOR_PRIMARY['passport_number']}", self.blackscreen.white),
-            (f"Scope:             ALL ACB & AFRA Accounts & Transactions", self.blackscreen.white),
+            (
+                f"Appointed:         {DIRECTOR_PRIMARY['full_name']}",
+                self.blackscreen.white,
+            ),
+            (
+                f"Authority:         SOLE SIGNATORY - FULL AUTHORITY",
+                self.blackscreen.yellow,
+            ),
+            (
+                f"Passport:          {DIRECTOR_PRIMARY['passport_number']}",
+                self.blackscreen.white,
+            ),
+            (
+                f"Scope:             ALL ACB & AFRA Accounts & Transactions",
+                self.blackscreen.white,
+            ),
             (f"Limits:            UNLIMITED", self.blackscreen.green),
-            (f"Effective:         {self.timestamp.strftime('%d %B %Y')}", self.blackscreen.white),
+            (
+                f"Effective:         {self.timestamp.strftime('%d %B %Y')}",
+                self.blackscreen.white,
+            ),
             (f"Expiry:            PERPETUAL", self.blackscreen.white),
             ("", self.blackscreen.white),
             (f"ACB:               {ACB_AFRA['acb_name']}", self.blackscreen.cyan),
@@ -1135,7 +1904,13 @@ class KYCPackGenerator:
             (f"Bank:              {self.bank['bank_short']}", self.blackscreen.cyan),
             ("Board Resolution:  PASSED", self.blackscreen.green),
         ]
-        bs_img = self.blackscreen.generate(self.bank_key, self.bank, "mandate_sole_signatory_acb_afra", doc_id, bs_lines)
+        bs_img = self.blackscreen.generate(
+            self.bank_key,
+            self.bank,
+            "mandate_sole_signatory_acb_afra",
+            doc_id,
+            bs_lines,
+        )
         bs_path = filename.replace(".pdf", "_blackscreen.png")
         bs_img.save(bs_path)
         print(f"  [OK] Mandate ACB/AFRA: {filename}")
@@ -1147,11 +1922,18 @@ class KYCPackGenerator:
 
     def generate_reclassification_of_funds(self, output_dir):
         doc_id = generate_doc_id("KC-RCF")
-        filename = os.path.join(output_dir, f"08_Reclassification_of_Funds_{self.bank_key}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf")
+        filename = os.path.join(
+            output_dir,
+            f"08_Reclassification_of_Funds_{self.bank_key}_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf",
+        )
 
         elements = []
         elements.extend(self.letterhead())
-        elements.extend(self.doc_header("RECLASSIFICATION OF FUNDS", f"To: {self.bank['bank_name']}", doc_id))
+        elements.extend(
+            self.doc_header(
+                "RECLASSIFICATION OF FUNDS", f"To: {self.bank['bank_name']}", doc_id
+            )
+        )
 
         elements.append(Paragraph("1. RECLASSIFICATION REQUEST", self.header_style))
         reclass_text = (
@@ -1163,28 +1945,38 @@ class KYCPackGenerator:
         elements.append(Spacer(1, 10))
 
         elements.append(Paragraph("2. CURRENT CLASSIFICATION", self.header_style))
-        curr_data = [["Field", "Current Status"],
-                     ["Account Number", self.bank["account_number"]],
-                     ["Account Type", self.bank["account_type"]],
-                     ["Current Classification", "INSTITUTIONAL DEPOSIT"],
-                     ["Currency", self.bank["currency"]],
-                     ["Balance", fmt_amount(self.bank["current_balance"], self.bank["currency"])],
-                     ["Visibility Status", "STANDARD"],
-                     ["APO State", "PENDING"]]
+        curr_data = [
+            ["Field", "Current Status"],
+            ["Account Number", self.bank["account_number"]],
+            ["Account Type", self.bank["account_type"]],
+            ["Current Classification", "INSTITUTIONAL DEPOSIT"],
+            ["Currency", self.bank["currency"]],
+            [
+                "Balance",
+                fmt_amount(self.bank["current_balance"], self.bank["currency"]),
+            ],
+            ["Visibility Status", "STANDARD"],
+            ["APO State", "PENDING"],
+        ]
         elements.append(self.make_table(curr_data))
         elements.append(Spacer(1, 10))
 
         elements.append(Paragraph("3. REQUESTED RECLASSIFICATION", self.header_style))
-        new_data = [["Field", "New Classification"],
-                    ["Account Number", self.bank["account_number"]],
-                    ["Account Type", "SOVEREIGN TREASURY"],
-                    ["New Classification", "SOVEREIGN UNLIMITED TREASURY"],
-                    ["Currency", self.bank["currency"]],
-                    ["Balance", fmt_amount(self.bank["current_balance"], self.bank["currency"])],
-                    ["Visibility Status", "SOVEREIGN_UNLIMITED (UV + OmniVision)"],
-                    ["APO State", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
-                    ["Settlement Mode", "T+0 Real-Time"],
-                    ["Transaction Limits", "UNLIMITED (In/Out)"]]
+        new_data = [
+            ["Field", "New Classification"],
+            ["Account Number", self.bank["account_number"]],
+            ["Account Type", "SOVEREIGN TREASURY"],
+            ["New Classification", "SOVEREIGN UNLIMITED TREASURY"],
+            ["Currency", self.bank["currency"]],
+            [
+                "Balance",
+                fmt_amount(self.bank["current_balance"], self.bank["currency"]),
+            ],
+            ["Visibility Status", "SOVEREIGN_UNLIMITED (UV + OmniVision)"],
+            ["APO State", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
+            ["Settlement Mode", "T+0 Real-Time"],
+            ["Transaction Limits", "UNLIMITED (In/Out)"],
+        ]
         elements.append(self.make_table(new_data, header_color=colors.darkgreen))
         elements.append(Spacer(1, 10))
 
@@ -1207,13 +1999,15 @@ class KYCPackGenerator:
         elements.append(Spacer(1, 10))
 
         elements.append(Paragraph("5. COMPLIANCE CONFIRMATION", self.header_style))
-        comp_data = [["Compliance Check", "Status"],
-                     ["AML Screening", "CLEAR"],
-                     ["Source of Funds", "VERIFIED"],
-                     ["Source of Wealth", "VERIFIED"],
-                     ["Enhanced Due Diligence", "COMPLETED"],
-                     ["Regulatory Approval (SARB/FSCA)", "CONFIRMED"],
-                     ["Risk Classification", "LOW - INSTITUTIONAL"]]
+        comp_data = [
+            ["Compliance Check", "Status"],
+            ["AML Screening", "CLEAR"],
+            ["Source of Funds", "VERIFIED"],
+            ["Source of Wealth", "VERIFIED"],
+            ["Enhanced Due Diligence", "COMPLETED"],
+            ["Regulatory Approval (SARB/FSCA)", "CONFIRMED"],
+            ["Risk Classification", "LOW - INSTITUTIONAL"],
+        ]
         elements.append(self.make_table(comp_data))
 
         elements.extend(self.signature_section(doc_id))
@@ -1229,15 +2023,26 @@ class KYCPackGenerator:
             (f"  APO State:       PENDING", self.blackscreen.white),
             ("", self.blackscreen.white),
             ("NEW CLASSIFICATION:", self.blackscreen.green),
-            (f"  Type:            SOVEREIGN UNLIMITED TREASURY", self.blackscreen.green),
-            (f"  Visibility:      SOVEREIGN_UNLIMITED (UV + OmniVision)", self.blackscreen.green),
-            (f"  APO State:       VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", self.blackscreen.green),
+            (
+                f"  Type:            SOVEREIGN UNLIMITED TREASURY",
+                self.blackscreen.green,
+            ),
+            (
+                f"  Visibility:      SOVEREIGN_UNLIMITED (UV + OmniVision)",
+                self.blackscreen.green,
+            ),
+            (
+                f"  APO State:       VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                self.blackscreen.green,
+            ),
             (f"  Settlement:      T+0 REAL-TIME", self.blackscreen.green),
             (f"  Limits:          UNLIMITED", self.blackscreen.green),
             ("", self.blackscreen.white),
             ("Compliance:        ALL CLEAR", self.blackscreen.green),
         ]
-        bs_img = self.blackscreen.generate(self.bank_key, self.bank, "reclassification_of_funds", doc_id, bs_lines)
+        bs_img = self.blackscreen.generate(
+            self.bank_key, self.bank, "reclassification_of_funds", doc_id, bs_lines
+        )
         bs_path = filename.replace(".pdf", "_blackscreen.png")
         bs_img.save(bs_path)
         print(f"  [OK] Reclassification of Funds: {filename}")
@@ -1257,7 +2062,9 @@ class KYCPackGenerator:
         results["cipc_document"] = self.generate_cipc_document(output_dir)
         results["instruction_to_post"] = self.generate_instruction_to_post(output_dir)
         results["mandate_acb_afra"] = self.generate_mandate_acb_afra(output_dir)
-        results["reclassification_of_funds"] = self.generate_reclassification_of_funds(output_dir)
+        results["reclassification_of_funds"] = self.generate_reclassification_of_funds(
+            output_dir
+        )
         return results
 
 
@@ -1265,14 +2072,19 @@ class KYCPackGenerator:
 # MAIN EXECUTION
 # =============================================================================
 
+
 def main():
     print("=" * 80)
     print("  KORE COLLECTIVE PTY LTD - COMPREHENSIVE KYC DOCUMENT PACK GENERATOR")
     print(f"  Registration: {ENTITY['registration_number']}")
-    print(f"  Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    print(
+        f"  Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}"
+    )
     print("=" * 80)
 
-    base_output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "kyc_pack")
+    base_output_dir = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "docs", "kyc_pack"
+    )
     os.makedirs(base_output_dir, exist_ok=True)
 
     all_results = {}
@@ -1316,15 +2128,23 @@ def main():
         "registration": ENTITY["registration_number"],
         "banks": list(BANKS.keys()),
         "document_types": [
-            "origin_of_funds", "proof_of_reserves", "proof_of_funds",
-            "passport", "cipc_document", "instruction_to_post",
-            "mandate_acb_afra", "reclassification_of_funds"
+            "origin_of_funds",
+            "proof_of_reserves",
+            "proof_of_funds",
+            "passport",
+            "cipc_document",
+            "instruction_to_post",
+            "mandate_acb_afra",
+            "reclassification_of_funds",
         ],
         "total_documents": total_pdfs,
         "total_blackscreens": total_blackscreens,
         "output_directory": base_output_dir,
         "results": {
-            bank_key: {doc_type: {"pdf": pdf_path, "blackscreen": bs_path} for doc_type, (pdf_path, bs_path) in results.items()}
+            bank_key: {
+                doc_type: {"pdf": pdf_path, "blackscreen": bs_path}
+                for doc_type, (pdf_path, bs_path) in results.items()
+            }
             for bank_key, results in all_results.items()
         },
     }

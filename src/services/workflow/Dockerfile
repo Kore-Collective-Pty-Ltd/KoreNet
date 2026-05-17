@@ -5,7 +5,7 @@
 FROM python:3.11-slim
 
 LABEL maintainer="KoreNet Development Team"
-LABEL version="77.7.7"
+LABEL version="7.7.7"
 LABEL description="KoreNet Workflow Orchestrator Service"
 
 # Set environment variables

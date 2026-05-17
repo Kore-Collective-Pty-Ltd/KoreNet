@@ -10,7 +10,9 @@ builder.Services.AddDbContext<SovereignDbContext>(options =>
 {
     var connectionString = builder.Configuration.GetConnectionString("SovereignDb")
         ?? Environment.GetEnvironmentVariable("SOVEREIGN_DB_CONNECTION_STRING")
-        ?? "Host=localhost;Database=korenet_sovereign;Username=postgres;Password=postgres";
+        ?? throw new InvalidOperationException(
+            "[PRODUCTION ENFORCEMENT] SovereignDb connection string is required. " +
+            "Set ConnectionStrings:SovereignDb or SOVEREIGN_DB_CONNECTION_STRING. No localhost fallback allowed.");
     options.UseNpgsql(connectionString);
 });
 
@@ -30,7 +32,7 @@ app.MapHealthChecks("/health/live");
 app.MapGet("/", () => Results.Ok(new
 {
     Service = "KoreNet.Sovereign.Core",
-    Version = "77.7.7",
+    Version = "7.7.7",
     Description = "Kore Nation Sovereign Financial Architecture",
     Modules = new[]
     {

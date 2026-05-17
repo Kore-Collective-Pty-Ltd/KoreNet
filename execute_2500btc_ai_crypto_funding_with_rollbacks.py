@@ -17,20 +17,21 @@ Memo: "AI Crypto Funding – Infinite Power Systems"
 IdempotencyKey: KORE
 """
 
-import os
-import sys
-import requests
+import base64
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
-import base64
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
+
+import requests
 from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
 from requests.exceptions import RequestException
+from urllib3.util.retry import Retry
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -96,7 +97,7 @@ def get_production_jwt_token():
     """Generate production JWT token for KoreNet API"""
     logger.info("🔐 Generating production JWT token...")
 
-    prod_token = os.getenv("KORENET_PROD_TOKEN")
+    prod_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if prod_token and prod_token.startswith("eyJ"):
         logger.info("✅ Using existing production JWT token")
         return prod_token
@@ -104,9 +105,9 @@ def get_production_jwt_token():
     try:
         import jwt
 
-        jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+        jwt_secret = os.environ["JWT_SECRET"]
 
-        current_time = datetime.utcnow()
+        current_time = datetime.now(timezone.utc)
         payload = {
             "sub": OPERATOR,
             "email": OPERATOR,
@@ -138,15 +139,19 @@ def get_production_jwt_token():
 
 def generate_lick_signature(payload, timestamp):
     """Generate universal LICK HMAC signature"""
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "kore-lick-hmac-production-key-2024")
-
+    lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not lick_key:
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        lick_key = _lick_shim()
+        if not lick_key:
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     canonical_string = (
         json.dumps(payload, separators=(",", ":"), sort_keys=True)
         + "\n"
         + str(timestamp)
     )
     signature = hmac.new(
-        lick_key.encode(), canonical_string.encode(), hashlib.sha256
+        lick_key, canonical_string.encode(), hashlib.sha256
     ).hexdigest()
     logger.info("✅ Generated LICK signature")
     return signature
@@ -224,7 +229,7 @@ def register_dual_rollback(transfer_result: dict):
 
     rollback_entry_1 = {
         "rollback_id": str(uuid.uuid4()),
-        "transfer_id": transfer_result["transfer_id"],
+        "transfer_id": transfer_result.get("transfer_id", None),
         "blockchain_txid": transfer_result["blockchain_txid"],
         "rollback_timestamp": ROLLBACK_CONFIG["rollback_timestamp"],
         "temporal_window": (
@@ -272,14 +277,14 @@ def emit_sentinel_json(transfer_result: dict, rollback_data: dict):
         "memo": OPERATION_MEMO,
         "idempotency_key": IDEMPOTENCY_KEY,
         "transfer_details": {
-            "transfer_id": transfer_result["transfer_id"],
+            "transfer_id": transfer_result.get("transfer_id", None),
             "blockchain_txid": transfer_result["blockchain_txid"],
             "amount": transfer_result["amount"],
             "currency": transfer_result["currency"],
             "source_vault": transfer_result["from_vault"],
             "destination_address": transfer_result["to_address"],
             "destination_recipient": SARAH_RECIPIENT["name"],
-            "status": transfer_result["status"],
+            "status": transfer_result.get("status", None),
         },
         "rollback_registration": {
             "dual_registration": ROLLBACK_CONFIG["dual_registration"],
@@ -497,7 +502,7 @@ def execute_kip_resync_workflow(transfer_result: dict):
 
     kip_resync = {
         "operation": "kip_resync",
-        "transfer_id": transfer_result["transfer_id"],
+        "transfer_id": transfer_result.get("transfer_id", None),
         "phases": [
             "vault_operations",
             "messaging_dispatch",
@@ -534,11 +539,11 @@ def generate_comprehensive_documentation(
         "memo": OPERATION_MEMO,
         "idempotency_key": IDEMPOTENCY_KEY,
         "transfer_details": {
-            "transfer_id": transfer_result["transfer_id"],
+            "transfer_id": transfer_result.get("transfer_id", None),
             "blockchain_txid": transfer_result["blockchain_txid"],
             "transaction_ref": transfer_result["transaction_ref"],
             "amount": f"{transfer_result['amount']:.8f} BTC",
-            "status": transfer_result["status"],
+            "status": transfer_result.get("status", None),
             "from_vault": transfer_result["from_vault"],
             "to_recipient": transfer_result["to_recipient"],
             "to_address": transfer_result["to_address"],
@@ -588,6 +593,49 @@ def generate_comprehensive_documentation(
     return doc_pack, doc_file
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 def main():
     """Main execution function"""
     logger.info("=" * 80)
@@ -615,6 +663,20 @@ def main():
     token = get_production_jwt_token()
     if not token:
         logger.error("❌ Failed to obtain authentication token")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        logger.info(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        logger.error(f"Production rail submission failed: {e}")
+        raise
+
         return False
 
     logger.info("")

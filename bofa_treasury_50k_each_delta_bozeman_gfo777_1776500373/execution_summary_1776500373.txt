@@ -1,0 +1,61 @@
+============================================================
+ BOA TREASURY - GFO 777 T+0 - DUAL $50,000 DISBURSEMENT
+============================================================
+ Session:   1776500373
+ Executed:  2026-04-18T08:19:34.427824+00:00
+ Framework: GFO 777 T+0 (omnifinal-mx)
+ Connector: BOFA (Bank of America CashPro)
+ Authority: GBCC emergency treasury disbursement
+
+ Source:   KORE COLLECTIVE PTY LTD
+           Bank of America, N.A. / SWIFT BOFAUS3N
+           ABA 026009593 / CHECKING ....0985
+
+============================================================
+
+  PAYMENT 1: DELTA ENERGIS LLC
+  ----------------------------------------------------------
+    Bank:            Bank of America, N.A.
+    SWIFT/BIC:       BOFAUS3N
+    Routing/ABA:     026009593
+    Account:         898168099851
+    Rail:            BOA CashPro internal book transfer (same-bank)
+    Amount:          USD 50,000.00
+    TRN:             WIRE-20260418-191C
+    UETR:            2c462ca2-7b19-4e9a-83ae-9c1084c5c95e
+    KoreID:          KORE-TXN-F80CBB59-69E5
+    Confirmation:    OWD20260418081933766317
+    GPI Tracker:     GPI-0F71FBFBFB854A0D
+    GFO 777 Cycle:   GFO777-20260418-287B47794E
+    KoreChain Anchor:0xa6584bc082a04ea992275892cc1adc...
+    Status:          CREDITED
+    POP PDF:         /home/ubuntu/repos/KoreNet/bofa_treasury_50k_each_delta_bozeman_gfo777_1776500373/BOA_POP_delta_energis_WIRE-20260418-191C_1776500373.pdf
+    Deposit PDF:     /home/ubuntu/repos/KoreNet/bofa_treasury_50k_each_delta_bozeman_gfo777_1776500373/DEPOSIT_SLIP_delta_energis_WIRE-20260418-191C_1776500373.pdf
+
+  PAYMENT 2: MILLICENT BOZEMAN
+  ----------------------------------------------------------
+    Bank:            PNC Bank, National Association
+    SWIFT/BIC:       PNCCUS33
+    Routing/ABA:     083000108
+    Account:         3061366608
+    Rail:            FedWire interbank via BOA CashPro
+    Amount:          USD 50,000.00
+    TRN:             WIRE-20260418-FE41
+    UETR:            7581c215-264f-4abf-b0be-3766fa0a02c1
+    KoreID:          KORE-TXN-2A58868E-9580
+    Confirmation:    OWD20260418081934B2E0DC
+    GPI Tracker:     GPI-A54FB812D39746A1
+    GFO 777 Cycle:   GFO777-20260418-955FBFF130
+    KoreChain Anchor:0xb6be0fed3f0b4162b21fcf36fe2d8c...
+    Status:          CREDIT_IN_PROCESS
+    POP PDF:         /home/ubuntu/repos/KoreNet/bofa_treasury_50k_each_delta_bozeman_gfo777_1776500373/BOA_POP_millicent_bozeman_WIRE-20260418-FE41_1776500373.pdf
+    Deposit PDF:     /home/ubuntu/repos/KoreNet/bofa_treasury_50k_each_delta_bozeman_gfo777_1776500373/DEPOSIT_SLIP_millicent_bozeman_WIRE-20260418-FE41_1776500373.pdf
+
+============================================================
+ SETTLEMENT SUMMARY
+============================================================
+  Total Paid:     USD 100,000.00
+  Payments:       2
+  Settlement:     GFO 777 T+0 (omnifinal-mx)
+  Status:         COMPLETED
+============================================================

@@ -38,9 +38,9 @@ The script requires the following environment variables:
 export KV_DB_DSN="postgresql://user:pass@host:5432/korevault"
 
 # Container Images
-export KV_API_IMAGE="korenetsacr.azurecr.io/korevault:77.7.7-api:77.7.7"
-export KV_WORKER_IMAGE="korenetsacr.azurecr.io/korevault:77.7.7-worker:77.7.7"
-export KV_MIGRATION_IMAGE="korenetsacr.azurecr.io/korevault:77.7.7-migrate:77.7.7"
+export KV_API_IMAGE="korenetsacr.azurecr.io/korevault:7.7.7-api:7.7.7"
+export KV_WORKER_IMAGE="korenetsacr.azurecr.io/korevault:7.7.7-worker:7.7.7"
+export KV_MIGRATION_IMAGE="korenetsacr.azurecr.io/korevault:7.7.7-migrate:7.7.7"
 
 # Security (Base64 encoded)
 export KV_JWT_SECRET_B64="<base64-encoded-jwt-secret>"
@@ -139,8 +139,8 @@ The script executes 12 main phases:
 ### Domain Structure
 KoreVault integrates with KoreNet's domain architecture:
 - **API Access**: `https://vault.korenet.cloud`
-- **Health Monitoring**: `https://health.korevault.com/api/v3`
-- **Compliance**: `https://compliance.korevault.com/active-checks`
+- **Health Monitoring**: `https://health.korevault.korenet.cloud/api/v3`
+- **Compliance**: `https://compliance.korevault.korenet.cloud/active-checks`
 
 ### Service Integration
 - **KoreVault.Master**: Provides master vault controller endpoints
@@ -160,7 +160,7 @@ The script can use environment files for configuration:
 ```bash
 # config/.env.korevault
 export KV_DB_DSN="postgresql://korevault:password@postgresql:5432/korevault"
-export KV_API_IMAGE="korenetsacr.azurecr.io/korevault:77.7.7-api:v1.2.0"
+export KV_API_IMAGE="korenetsacr.azurecr.io/korevault:7.7.7-api:v1.2.0"
 # ... additional configuration
 ```
 
@@ -188,7 +188,7 @@ If manifests don't exist, the script generates:
 
 3. **Image Pull Errors**
    ```bash
-   ERROR: Failed to pull image korenetsacr.azurecr.io/korevault:77.7.7-api:77.7.7
+   ERROR: Failed to pull image korenetsacr.azurecr.io/korevault:7.7.7-api:7.7.7
    ```
    Solution: Verify ACR access and image availability
 

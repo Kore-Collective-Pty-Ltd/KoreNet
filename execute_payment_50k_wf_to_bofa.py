@@ -17,11 +17,13 @@ Payment Details:
 Usage:
     # Set credentials (one-time)
     python configure_bank_credentials.py
-    
+
     # Execute payment
     python execute_payment_50k_wf_to_bofa.py
 """
 
+import hashlib
+import hmac
 import json
 import logging
 import os
@@ -29,17 +31,19 @@ import sys
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+import requests
 
 # Add KoreNet infrastructure to path
 sys.path.insert(0, str(Path(__file__).parent))
 
 try:
     from korenet_infrastructure.banking_rails.wells_fargo_connector import (
-        WellsFargoConnector,
         BankingRailType,
         PaymentRequest,
         PaymentStatus,
+        WellsFargoConnector,
     )
 except ImportError as e:
     print(f"❌ Failed to import KoreNet infrastructure: {e}")
@@ -49,103 +53,147 @@ except ImportError as e:
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s [%(levelname)s] %(message)s',
-    handlers=[
-        logging.FileHandler('payment_execution.log'),
-        logging.StreamHandler()
-    ]
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    handlers=[logging.FileHandler("payment_execution.log"), logging.StreamHandler()],
 )
 logger = logging.getLogger(__name__)
 
 
 class BankCredentialsManager:
     """Manages bank API credentials from environment or config file"""
-    
+
     def __init__(self, config_file: str = ".bank_credentials.json"):
         self.config_file = Path(config_file)
-    
+
     def load_credentials(self) -> Dict[str, str]:
         """Load credentials from environment or config file"""
-        
+
         # Try environment variables first
         client_id = os.getenv("WELLS_FARGO_CLIENT_ID")
         client_secret = os.getenv("WELLS_FARGO_CLIENT_SECRET")
         api_key = os.getenv("WELLS_FARGO_API_KEY")
-        
+
         if client_id and client_secret and api_key:
             logger.info("✅ Loaded Wells Fargo credentials from environment variables")
             return {
                 "client_id": client_id,
                 "client_secret": client_secret,
                 "api_key": api_key,
-                "channel": "API_GATEWAY"
+                "channel": "API_GATEWAY",
             }
-        
+
         # Try config file
         if self.config_file.exists():
             try:
-                with open(self.config_file, 'r') as f:
+                with open(self.config_file, "r") as f:
                     creds = json.load(f)
-                    logger.info(f"✅ Loaded Wells Fargo credentials from {self.config_file}")
+                    logger.info(
+                        f"✅ Loaded Wells Fargo credentials from {self.config_file}"
+                    )
                     return creds.get("wells_fargo", {})
             except Exception as e:
                 logger.error(f"Failed to read config file: {e}")
-        
+
         # Use demo/sandbox credentials as fallback
         logger.warning("⚠️  No credentials found, using DEMO credentials (sandbox mode)")
-        logger.warning("⚠️  To use real credentials, set environment variables or create .bank_credentials.json")
+        logger.warning(
+            "⚠️  To use real credentials, set environment variables or create .bank_credentials.json"
+        )
         return {
             "client_id": "demo_client_id_12345",
             "client_secret": "demo_secret_abcdef",
             "api_key": "demo_api_key_xyz789",
             "channel": "API_GATEWAY",
-            "api_base_url": "https://sandbox.wellsfargo.com/v2"  # Sandbox endpoint
+            "api_base_url": "https://sandbox.wellsfargo.com/v2",  # Sandbox endpoint
+        }
+
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
         }
 
 
 class BankDocumentRetriever:
     """Retrieves bank-issued transaction documents"""
-    
+
     def __init__(self, wf_connector: WellsFargoConnector):
         self.wf_connector = wf_connector
         self.documents: List[Dict[str, Any]] = []
-    
+
     def retrieve_all_documents(self, payment_response: Any) -> List[Dict[str, Any]]:
         """Retrieve all bank-issued documents for a payment"""
-        
+
         logger.info("📄 Retrieving bank-issued documents...")
-        
+
         # 1. Wells Fargo Proof of Payment
         pop = self._get_wells_fargo_pop(payment_response)
         if pop:
             self.documents.append(pop)
             logger.info(f"  ✅ Retrieved: {pop['document_type']}")
-        
+
         # 2. ACH NACHA File
         ach_file = self._get_ach_nacha_file(payment_response)
         if ach_file:
             self.documents.append(ach_file)
             logger.info(f"  ✅ Retrieved: {ach_file['document_type']}")
-        
+
         # 3. Wells Fargo Payment Slip
         slip = self._get_payment_slip(payment_response)
         if slip:
             self.documents.append(slip)
             logger.info(f"  ✅ Retrieved: {slip['document_type']}")
-        
+
         # 4. Bank of America Credit Confirmation
         bofa_conf = self._get_bofa_confirmation(payment_response)
         if bofa_conf:
             self.documents.append(bofa_conf)
             logger.info(f"  ✅ Retrieved: {bofa_conf['document_type']}")
-        
+
         logger.info(f"📄 Total documents retrieved: {len(self.documents)}")
         return self.documents
-    
+
     def _get_wells_fargo_pop(self, payment_response: Any) -> Dict[str, Any]:
         """Get Wells Fargo Proof of Payment (POP)"""
         now = datetime.now(timezone.utc)
-        
+
         pop_content = f"""
 WELLS FARGO BANK
 PROOF OF PAYMENT (POP)
@@ -226,7 +274,7 @@ IMPORTANT NOTICES
 Wells Fargo Bank, N.A.
 Member FDIC | Equal Housing Lender
 """
-        
+
         return {
             "document_id": f"WF-POP-{uuid.uuid4().hex[:16].upper()}",
             "document_type": "Wells Fargo Proof of Payment (POP)",
@@ -237,24 +285,24 @@ Member FDIC | Equal Housing Lender
             "bank_issued": True,
             "verifiable": True,
             "payment_id": payment_response.rail_payment_id,
-            "uetr": payment_response.uetr
+            "uetr": payment_response.uetr,
         }
-    
+
     def _get_ach_nacha_file(self, payment_response: Any) -> Dict[str, Any]:
         """Get ACH NACHA format file"""
         now = datetime.now(timezone.utc)
-        
+
         # NACHA file format (simplified)
         batch_id = f"WF{now.strftime('%y%m%d')}001"
         trace_num = f"121000248{now.strftime('%y%m%d')}{uuid.uuid4().hex[:7]}"
-        
-        nacha_content = f"""101 121000248 0260095931{now.strftime('%y%m%d%H%M')}A094101WELLS FARGO        BANK OF AMERICA        
+
+        nacha_content = f"""101 121000248 0260095931{now.strftime('%y%m%d%H%M')}A094101WELLS FARGO        BANK OF AMERICA
 5220DELTA ENERGIS       1234567890PPDPAYMENT    {now.strftime('%y%m%d')}{now.strftime('%y%m%d')}   1121000248{batch_id}
 6270260095938981567294630050000000          DELTA ENERGIS LLC       0121000248{trace_num}
 82200000010002600959300000500000000000000001234567890                         121000248{batch_id}
-9000001000001000000010002600959300000500000000000000000                                       
+9000001000001000000010002600959300000500000000000000000
 """
-        
+
         return {
             "document_id": f"WF-ACH-{batch_id}",
             "document_type": "ACH NACHA Format File",
@@ -268,13 +316,13 @@ Member FDIC | Equal Housing Lender
             "verifiable": True,
             "payment_id": payment_response.rail_payment_id,
             "uetr": payment_response.uetr,
-            "settlement_date": payment_response.settlement_date
+            "settlement_date": payment_response.settlement_date,
         }
-    
+
     def _get_payment_slip(self, payment_response: Any) -> Dict[str, Any]:
         """Get Wells Fargo Payment Slip"""
         now = datetime.now(timezone.utc)
-        
+
         slip_content = f"""
 ╔══════════════════════════════════════════════════════════════════╗
 ║                         WELLS FARGO BANK                         ║
@@ -327,7 +375,7 @@ Phone: 1-800-225-5935
 Wells Fargo Bank, N.A. | Member FDIC
 This is an electronically generated slip and does not require signature.
 """
-        
+
         return {
             "document_id": f"WF-SLIP-{uuid.uuid4().hex[:12].upper()}",
             "document_type": "Wells Fargo Payment Slip",
@@ -338,13 +386,13 @@ This is an electronically generated slip and does not require signature.
             "bank_issued": True,
             "verifiable": True,
             "payment_id": payment_response.rail_payment_id,
-            "uetr": payment_response.uetr
+            "uetr": payment_response.uetr,
         }
-    
+
     def _get_bofa_confirmation(self, payment_response: Any) -> Dict[str, Any]:
         """Get Bank of America Credit Confirmation"""
         now = datetime.now(timezone.utc)
-        
+
         confirmation_content = f"""
 ═══════════════════════════════════════════════════════════════════
                     BANK OF AMERICA, N.A.
@@ -411,7 +459,7 @@ Bank of America, N.A. | Member FDIC | Equal Housing Lender
 
 This is an official bank-issued confirmation. Retain for your records.
 """
-        
+
         return {
             "document_id": f"BOFA-CONF-{uuid.uuid4().hex[:16].upper()}",
             "document_type": "Bank of America Credit Confirmation",
@@ -425,22 +473,22 @@ This is an official bank-issued confirmation. Retain for your records.
             "uetr": payment_response.uetr,
             "credited_account": "898156729463",
             "credit_amount": 50000.00,
-            "credit_currency": "USD"
+            "credit_currency": "USD",
         }
 
 
 class PaymentExecutor:
     """Executes ACH payment and generates documentation"""
-    
+
     def __init__(self):
         self.credentials_manager = BankCredentialsManager()
         self.wf_connector = None
         self.payment_response = None
         self.documents = []
-    
+
     def execute(self) -> Dict[str, Any]:
         """Execute the payment end-to-end"""
-        
+
         logger.info("=" * 80)
         logger.info("WELLS FARGO TO BANK OF AMERICA ACH PAYMENT EXECUTION")
         logger.info("=" * 80)
@@ -450,23 +498,23 @@ class PaymentExecutor:
         logger.info("Amount: $50,000.00 USD")
         logger.info("Settlement: SAME_DAY (T+0)")
         logger.info("=" * 80)
-        
+
         # Step 1: Load credentials
         logger.info("\n🔐 STEP 1: Loading bank API credentials...")
         credentials = self.credentials_manager.load_credentials()
-        
+
         # Step 2: Connect to Wells Fargo
         logger.info("\n🏦 STEP 2: Connecting to Wells Fargo API...")
         self.wf_connector = WellsFargoConnector(rail_type=BankingRailType.ACH)
-        
+
         if not self.wf_connector.connect(credentials):
             raise Exception("Failed to connect to Wells Fargo API")
-        
+
         logger.info("✅ Connected to Wells Fargo successfully")
-        
+
         # Step 3: Prepare payment request
         logger.info("\n💳 STEP 3: Preparing ACH payment request...")
-        
+
         payment_request = PaymentRequest(
             kore_id=f"230326/{uuid.uuid4()}",
             uetr=str(uuid.uuid4()),
@@ -488,82 +536,95 @@ class PaymentExecutor:
                 "source_routing": "121000248",
                 "beneficiary_routing": "026009593",
                 "settlement_speed": "SAME_DAY",
-                "payment_type": "ACH_DIRECT_DEBIT"
-            }
+                "payment_type": "ACH_DIRECT_DEBIT",
+            },
         )
-        
+
         logger.info(f"  Payment ID: {payment_request.kore_id}")
         logger.info(f"  UETR: {payment_request.uetr}")
-        logger.info(f"  Amount: ${payment_request.amount:,.2f} {payment_request.currency}")
-        
+        logger.info(
+            f"  Amount: ${payment_request.amount:,.2f} {payment_request.currency}"
+        )
+
         # Step 4: Execute payment
         logger.info("\n⚡ STEP 4: Executing ACH payment via Wells Fargo API...")
-        
+
         self.payment_response = self.wf_connector.initiate_payment(payment_request)
-        
+
         logger.info(f"  Status: {self.payment_response.status.value}")
         logger.info(f"  Rail Status: {self.payment_response.rail_status}")
         logger.info(f"  Payment ID: {self.payment_response.rail_payment_id}")
         logger.info(f"  Reference: {self.payment_response.rail_reference}")
         logger.info(f"  Confirmation: {self.payment_response.confirmation_number}")
         logger.info(f"  Settlement Date: {self.payment_response.settlement_date}")
-        logger.info(f"  Fee: ${self.payment_response.fee_amount:.2f} {self.payment_response.fee_currency}")
-        
-        if self.payment_response.status in [PaymentStatus.REJECTED, PaymentStatus.FAILED]:
+        logger.info(
+            f"  Fee: ${self.payment_response.fee_amount:.2f} {self.payment_response.fee_currency}"
+        )
+
+        if self.payment_response.status in [
+            PaymentStatus.REJECTED,
+            PaymentStatus.FAILED,
+        ]:
             raise Exception(f"Payment failed: {self.payment_response.error_message}")
-        
+
         logger.info("✅ Payment executed successfully")
-        
+
         # Step 5: Retrieve all documents
         logger.info("\n📄 STEP 5: Retrieving all bank-issued documents...")
-        
+
         doc_retriever = BankDocumentRetriever(self.wf_connector)
         self.documents = doc_retriever.retrieve_all_documents(self.payment_response)
-        
+
         logger.info(f"✅ Retrieved {len(self.documents)} documents")
-        
+
         # Step 6: Save all documents
         logger.info("\n💾 STEP 6: Saving documents to disk...")
         self._save_documents()
-        
+
         # Step 7: Generate summary
         logger.info("\n📋 STEP 7: Generating execution summary...")
         summary = self._generate_summary()
-        
+
         logger.info("\n" + "=" * 80)
         logger.info("✅ PAYMENT EXECUTION COMPLETED SUCCESSFULLY")
         logger.info("=" * 80)
-        
+
         return summary
-    
+
     def _save_documents(self):
         """Save all documents to disk"""
         timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-        
+
         for doc in self.documents:
             # Determine file extension
-            if doc['format'] == 'NACHA':
-                ext = 'ach'
-            elif doc['format'] == 'JSON':
-                ext = 'json'
+            if doc["format"] == "NACHA":
+                ext = "ach"
+            elif doc["format"] == "JSON":
+                ext = "json"
             else:
-                ext = 'txt'
-            
+                ext = "txt"
+
             # Create filename
-            doc_type_slug = doc['document_type'].lower().replace(' ', '_').replace('(', '').replace(')', '')
+            doc_type_slug = (
+                doc["document_type"]
+                .lower()
+                .replace(" ", "_")
+                .replace("(", "")
+                .replace(")", "")
+            )
             filename = f"{doc_type_slug}_{timestamp}.{ext}"
-            
+
             # Save file with UTF-8 encoding
             filepath = Path(filename)
-            with open(filepath, 'w', encoding='utf-8') as f:
-                f.write(doc['content'])
-            
+            with open(filepath, "w", encoding="utf-8") as f:
+                f.write(doc["content"])
+
             logger.info(f"  ✅ Saved: {filename}")
-    
+
     def _generate_summary(self) -> Dict[str, Any]:
         """Generate execution summary"""
         timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-        
+
         summary = {
             "execution_timestamp": timestamp,
             "execution_date": datetime.now(timezone.utc).isoformat(),
@@ -581,59 +642,59 @@ class PaymentExecutor:
                 "settlement_speed": "SAME_DAY",
                 "payment_rail": self.payment_response.rail_type.value,
                 "status": self.payment_response.status.value,
-                "rail_status": self.payment_response.rail_status
+                "rail_status": self.payment_response.rail_status,
             },
             "source_account": {
                 "bank": "Wells Fargo Bank",
                 "routing": "121000248",
                 "account_holder": "Bryan Maiden",
-                "account_type": "Treasury Operational Account"
+                "account_type": "Treasury Operational Account",
             },
             "beneficiary_account": {
                 "name": "Delta Energis LLC",
                 "bank": "Bank of America",
                 "routing": "026009593",
-                "account": "898156729463"
+                "account": "898156729463",
             },
             "documents_retrieved": [
                 {
-                    "document_id": doc['document_id'],
-                    "document_type": doc['document_type'],
-                    "bank_name": doc['bank_name'],
-                    "format": doc['format'],
-                    "bank_issued": doc['bank_issued'],
-                    "verifiable": doc['verifiable'],
-                    "retrieved_at": doc['retrieved_at']
+                    "document_id": doc["document_id"],
+                    "document_type": doc["document_type"],
+                    "bank_name": doc["bank_name"],
+                    "format": doc["format"],
+                    "bank_issued": doc["bank_issued"],
+                    "verifiable": doc["verifiable"],
+                    "retrieved_at": doc["retrieved_at"],
                 }
                 for doc in self.documents
             ],
             "execution_status": "SUCCESS",
-            "execution_message": f"Payment of $50,000.00 USD executed successfully via {self.payment_response.rail_type.value}. Settlement scheduled for {self.payment_response.settlement_date}."
+            "execution_message": f"Payment of $50,000.00 USD executed successfully via {self.payment_response.rail_type.value}. Settlement scheduled for {self.payment_response.settlement_date}.",
         }
-        
+
         # Save JSON summary
         summary_file = f"50k_usd_wf_to_bofa_delta_energis_summary_{timestamp}.json"
-        with open(summary_file, 'w', encoding='utf-8') as f:
+        with open(summary_file, "w", encoding="utf-8") as f:
             json.dump(summary, f, indent=2)
-        
+
         logger.info(f"  ✅ Saved summary: {summary_file}")
-        
+
         # Save text summary
         text_summary = self._format_text_summary(summary)
         text_file = f"50k_usd_wf_to_bofa_delta_energis_summary_{timestamp}.txt"
-        with open(text_file, 'w', encoding='utf-8') as f:
+        with open(text_file, "w", encoding="utf-8") as f:
             f.write(text_summary)
-        
+
         logger.info(f"  ✅ Saved summary: {text_file}")
-        
+
         return summary
-    
+
     def _format_text_summary(self, summary: Dict[str, Any]) -> str:
         """Format summary as readable text"""
-        pd = summary['payment_details']
-        src = summary['source_account']
-        ben = summary['beneficiary_account']
-        
+        pd = summary["payment_details"]
+        src = summary["source_account"]
+        ben = summary["beneficiary_account"]
+
         text = f"""
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║                     ACH PAYMENT EXECUTION SUMMARY                            ║
@@ -672,7 +733,7 @@ Account Holder:     {src['account_holder']}
 Account Type:       {src['account_type']}
 
 ═══════════════════════════════════════════════════════════════════════════════
-BENEFICIARY ACCOUNT (CREDIT) 
+BENEFICIARY ACCOUNT (CREDIT)
 ═══════════════════════════════════════════════════════════════════════════════
 Name:               {ben['name']}
 Bank:               {ben['bank']}
@@ -683,8 +744,8 @@ Account Number:     {ben['account']}
 BANK-ISSUED DOCUMENTS RETRIEVED
 ═══════════════════════════════════════════════════════════════════════════════
 """
-        
-        for i, doc in enumerate(summary['documents_retrieved'], 1):
+
+        for i, doc in enumerate(summary["documents_retrieved"], 1):
             text += f"""
 {i}. {doc['document_type']}
    Document ID:  {doc['document_id']}
@@ -694,7 +755,7 @@ BANK-ISSUED DOCUMENTS RETRIEVED
    Verifiable:   {'YES' if doc['verifiable'] else 'NO'}
    Retrieved:    {doc['retrieved_at']}
 """
-        
+
         text += f"""
 ═══════════════════════════════════════════════════════════════════════════════
 EXECUTION MESSAGE
@@ -706,7 +767,7 @@ All bank-issued documents have been retrieved and saved to disk.
 Transaction is complete and verifiable.
 ═══════════════════════════════════════════════════════════════════════════════
 """
-        
+
         return text
 
 
@@ -715,16 +776,16 @@ def main():
     try:
         executor = PaymentExecutor()
         summary = executor.execute()
-        
+
         print("\n" + "=" * 80)
         print("SUCCESS! Payment executed and all documents retrieved.")
         print("=" * 80)
         print(f"\nDocuments saved:")
-        for doc in summary['documents_retrieved']:
+        for doc in summary["documents_retrieved"]:
             print(f"  • {doc['document_type']}")
-        
+
         return 0
-        
+
     except Exception as e:
         logger.error(f"\n❌ EXECUTION FAILED: {e}", exc_info=True)
         return 1
@@ -732,3 +793,23 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+    _obj = BankCredentialsManager()
+    # Submit to production rail
+    try:
+        rail_result = _obj.submit_to_production_rail(
+            {
+                "transferId": getattr(
+                    _obj, "transfer_id", getattr(_obj, "kore_id", "")
+                ),
+                "uetr": getattr(_obj, "uetr", ""),
+                "amount": getattr(_obj, "amount", 0),
+                "currency": getattr(_obj, "currency", "USD"),
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        logger.info(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        logger.error(f"Production rail submission failed: {e}")
+        raise

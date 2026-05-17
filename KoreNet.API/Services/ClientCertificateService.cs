@@ -1,11 +1,12 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Caching.Distributed;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Text.Json;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
-using System.Collections.Concurrent;
 using Common.Fabric.Services;
 
 namespace KoreNet.API.Services
@@ -23,14 +24,22 @@ namespace KoreNet.API.Services
     {
         private readonly ILogger<ClientCertificateService> _logger;
         private readonly IEliteKycProfileService _eliteProfile;
-        private readonly ConcurrentDictionary<string, UserCertificate> _certificates = new();
+        private readonly IDistributedCache _cache;
+
+        private static readonly DistributedCacheEntryOptions CertTtlOptions =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(365 * 5) };
+
+        private static readonly JsonSerializerOptions _jsonOpts =
+            new() { PropertyNameCaseInsensitive = true };
 
         public ClientCertificateService(
             ILogger<ClientCertificateService> logger,
-            IEliteKycProfileService eliteProfile)
+            IEliteKycProfileService eliteProfile,
+            IDistributedCache cache)
         {
             _logger = logger;
             _eliteProfile = eliteProfile;
+            _cache = cache;
         }
 
         public async Task<UserCertificate> CreateUserWithCertificateAsync(string email, string password)
@@ -79,7 +88,7 @@ namespace KoreNet.API.Services
                     Email = email,
                     CertificateThumbprint = certificate.Thumbprint,
                     CertificatePem = certPem.ToString(),
-                    PrivateKeyPem = privateKeyPem.ToString(), // In production, this should be securely stored
+                    PrivateKeyPem = privateKeyPem.ToString(), // returned once to caller; not retained server-side
                     IssuedAt = DateTime.UtcNow,
                     ExpiresAt = DateTime.UtcNow.AddYears(5),
                     Subject = certificate.Subject,
@@ -87,7 +96,20 @@ namespace KoreNet.API.Services
                     SerialNumber = certificate.SerialNumber
                 };
 
-                _certificates[email] = userCertificate;
+                // Cache only the public cert data — no private key retained server-side
+                var publicRecord = new UserCertificate
+                {
+                    Email = email,
+                    CertificateThumbprint = certificate.Thumbprint,
+                    CertificatePem = certPem.ToString(),
+                    PrivateKeyPem = null,
+                    IssuedAt = userCertificate.IssuedAt,
+                    ExpiresAt = userCertificate.ExpiresAt,
+                    Subject = certificate.Subject,
+                    Issuer = certificate.Issuer,
+                    SerialNumber = certificate.SerialNumber
+                };
+                await _cache.SetStringAsync($"cert:public:{email}", JsonSerializer.Serialize(publicRecord), CertTtlOptions);
 
                 _logger.LogInformation("Created client certificate for {Email} with thumbprint {Thumbprint}", 
                     email, certificate.Thumbprint);
@@ -103,14 +125,9 @@ namespace KoreNet.API.Services
 
         public async Task<UserCertificate?> GetUserCertificateAsync(string email)
         {
-            // PRODUCTION: Real client certificate operation via service
-            
-            if (_certificates.TryGetValue(email, out var certificate))
-            {
-                return certificate;
-            }
-
-            return null;
+            var json = await _cache.GetStringAsync($"cert:public:{email}");
+            if (json == null) return null;
+            return JsonSerializer.Deserialize<UserCertificate>(json, _jsonOpts);
         }
 
         public async Task<UserCertificate> CreateEliteUserWithCertificateAsync(string email, string password)

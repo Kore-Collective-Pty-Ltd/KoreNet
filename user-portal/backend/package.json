@@ -1,6 +1,6 @@
 {
   "name": "korenet-welcome-portal-backend",
-  "version": "77.7.7",
+  "version": "7.7.7",
   "description": "KoreNet Welcome Pack Portal Backend API",
   "main": "server.js",
   "scripts": {

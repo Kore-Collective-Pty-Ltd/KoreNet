@@ -9,44 +9,49 @@ Generate comprehensive payment documentation for all 33 Investec accounts:
 6. Detailed activation instructions
 """
 
+import hashlib
 import json
 import os
-from datetime import datetime, timedelta
 import uuid
-import hashlib
+from datetime import datetime, timedelta
 
-def generate_uetr():
-    """Generate Unique End-to-End Transaction Reference"""
+
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
+
 
 def generate_trn(account_number):
     """Generate Transaction Reference Number"""
-    date_str = datetime.now().strftime('%Y%m%d')
+    date_str = datetime.now().strftime("%Y%m%d")
     return f"PAY-{date_str}-{account_number[-4:]}"
+
 
 def format_swift_date():
     """Format date for SWIFT messages (YYMMDD)"""
-    return datetime.now().strftime('%y%m%d')
+    return datetime.now().strftime("%y%m%d")
+
 
 def format_iso_datetime():
     """Format datetime for ISO messages"""
     return datetime.now().isoformat()
 
+
 def generate_mt103(account_data):
     """Generate SWIFT MT103 payment message"""
-    entity = account_data['entity']
-    account_number = account_data['account_number']
-    region = account_data['region']
-    welcome = account_data['welcome_pack']
-    payment = account_data['payment_documentation']
-    
+    entity = account_data["entity"]
+    account_number = account_data["account_number"]
+    region = account_data["region"]
+    welcome = account_data["welcome_pack"]
+    payment = account_data["payment_documentation"]
+
     trn = generate_trn(account_number)
     uetr = generate_uetr()
     swift_date = format_swift_date()
-    
+
     amount = "100000,00"
-    currency = "ZAR" if region in ['SA', 'ZA'] else ("EUR" if region == 'NL' else "GBP")
-    
+    currency = "ZAR" if region in ["SA", "ZA"] else ("EUR" if region == "NL" else "GBP")
+
     mt103 = f"""
 ================================================================================
                         SWIFT MT103 PAYMENT MESSAGE
@@ -160,21 +165,22 @@ UETR: {uetr}
 Generated: {datetime.now().isoformat()}
 ================================================================================
 """
-    
+
     return {
-        'mt103_message': mt103,
-        'uetr': uetr,
-        'trn': trn,
-        'amount': amount,
-        'currency': currency
+        "mt103_message": mt103,
+        "uetr": uetr,
+        "trn": trn,
+        "amount": amount,
+        "currency": currency,
     }
+
 
 def generate_pacs008(account_data, mt103_data):
     """Generate PACS.008 payment initiation message"""
-    entity = account_data['entity']
-    account_number = account_data['account_number']
-    payment = account_data['payment_documentation']
-    
+    entity = account_data["entity"]
+    account_number = account_data["account_number"]
+    payment = account_data["payment_documentation"]
+
     pacs008 = f"""
 ================================================================================
                     PACS.008 PAYMENT INITIATION MESSAGE
@@ -289,16 +295,17 @@ UETR: {mt103_data['uetr']}
 Generated: {format_iso_datetime()}
 ================================================================================
 """
-    
+
     return pacs008
+
 
 def generate_kip_report_pack(account_data, mt103_data):
     """Generate KIP Report Pack with comprehensive traces"""
-    entity = account_data['entity']
-    account_number = account_data['account_number']
-    payment = account_data['payment_documentation']
-    welcome = account_data['welcome_pack']
-    
+    entity = account_data["entity"]
+    account_number = account_data["account_number"]
+    payment = account_data["payment_documentation"]
+    welcome = account_data["welcome_pack"]
+
     kip_pack = f"""
 ================================================================================
                         KIP TRANSACTION REPORT PACK
@@ -629,19 +636,19 @@ Downstream Path Analysis:
   Step 1: KoreNet Vault → KoreNet Settlement Node
     Status: READY
     Expected Time: Immediate
-    
+
   Step 2: KoreNet Settlement Node → SWIFT Network
     Status: READY FOR TRANSMISSION
     Expected Time: < 1 minute
-    
+
   Step 3: SWIFT Network → {payment['swift_code']}
     Status: PENDING TRANSMISSION
     Expected Time: < 5 minutes
-    
+
   Step 4: {payment['swift_code']} → Account {account_number}
     Status: PENDING RECEIPT
     Expected Time: < 10 minutes
-    
+
 Total Expected Settlement Time: T+0 (< 15 minutes)
 
 Hummingbird Trace (Levels 1-6)
@@ -847,16 +854,17 @@ Transaction Reference: {mt103_data['trn']}
 Generated: {format_iso_datetime()}
 ================================================================================
 """
-    
+
     return kip_pack
+
 
 def generate_compliance_documentation(account_data):
     """Generate comprehensive compliance documentation"""
-    entity = account_data['entity']
-    account_number = account_data['account_number']
-    payment = account_data['payment_documentation']
-    welcome = account_data['welcome_pack']
-    
+    entity = account_data["entity"]
+    account_number = account_data["account_number"]
+    payment = account_data["payment_documentation"]
+    welcome = account_data["welcome_pack"]
+
     compliance_doc = f"""
 ================================================================================
                     COMPREHENSIVE COMPLIANCE DOCUMENTATION
@@ -1152,18 +1160,19 @@ KoreID: {payment['kore_id']}
 Generated: {format_iso_datetime()}
 ================================================================================
 """
-    
+
     return compliance_doc
+
 
 def generate_activation_instructions(account_data):
     """Generate detailed activation instructions"""
-    entity = account_data['entity']
-    account_number = account_data['account_number']
-    region = account_data['region']
-    welcome = account_data['welcome_pack']
-    payment = account_data['payment_documentation']
-    online = account_data['online_banking_test']
-    
+    entity = account_data["entity"]
+    account_number = account_data["account_number"]
+    region = account_data["region"]
+    welcome = account_data["welcome_pack"]
+    payment = account_data["payment_documentation"]
+    online = account_data["online_banking_test"]
+
     instructions = f"""
 ================================================================================
                     DETAILED ACCOUNT ACTIVATION INSTRUCTIONS
@@ -1640,99 +1649,104 @@ Entity: {entity}
 Generated: {format_iso_datetime()}
 ================================================================================
 """
-    
+
     return instructions
+
 
 def main():
     print("=" * 80)
     print("GENERATING COMPREHENSIVE PAYMENT DOCUMENTATION")
     print("=" * 80)
     print()
-    
-    with open('comprehensive_deliverables_20251118_015136.json', 'r') as f:
+
+    with open("comprehensive_deliverables_20251118_015136.json", "r") as f:
         deliverables = json.load(f)
-    
+
     print(f"Loaded {len(deliverables)} account deliverables")
     print()
-    
+
     output_dir = f"Comprehensive_Payment_Documentation_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
     os.makedirs(output_dir, exist_ok=True)
-    
+
     print(f"Creating documentation in {output_dir}/")
     print()
-    
+
     all_results = []
-    
+
     for i, deliverable in enumerate(deliverables, 1):
-        entity = deliverable['entity']
-        account_number = deliverable['account_number']
-        region = deliverable['region']
-        
-        print(f"[{i}/{len(deliverables)}] Processing {entity} ({region}) - {account_number}")
-        
-        entity_dir = os.path.join(output_dir, entity.replace(' ', '_').replace('/', '_'))
+        entity = deliverable["entity"]
+        account_number = deliverable["account_number"]
+        region = deliverable["region"]
+
+        print(
+            f"[{i}/{len(deliverables)}] Processing {entity} ({region}) - {account_number}"
+        )
+
+        entity_dir = os.path.join(
+            output_dir, entity.replace(" ", "_").replace("/", "_")
+        )
         os.makedirs(entity_dir, exist_ok=True)
-        
+
         mt103_data = generate_mt103(deliverable)
-        with open(os.path.join(entity_dir, 'MT103_Payment_Message.txt'), 'w') as f:
-            f.write(mt103_data['mt103_message'])
-        
+        with open(os.path.join(entity_dir, "MT103_Payment_Message.txt"), "w") as f:
+            f.write(mt103_data["mt103_message"])
+
         pacs008 = generate_pacs008(deliverable, mt103_data)
-        with open(os.path.join(entity_dir, 'PACS008_Payment_Initiation.txt'), 'w') as f:
+        with open(os.path.join(entity_dir, "PACS008_Payment_Initiation.txt"), "w") as f:
             f.write(pacs008)
-        
+
         kip_pack = generate_kip_report_pack(deliverable, mt103_data)
-        with open(os.path.join(entity_dir, 'KIP_Report_Pack.txt'), 'w') as f:
+        with open(os.path.join(entity_dir, "KIP_Report_Pack.txt"), "w") as f:
             f.write(kip_pack)
-        
+
         compliance_doc = generate_compliance_documentation(deliverable)
-        with open(os.path.join(entity_dir, 'Compliance_Documentation.txt'), 'w') as f:
+        with open(os.path.join(entity_dir, "Compliance_Documentation.txt"), "w") as f:
             f.write(compliance_doc)
-        
+
         activation_instructions = generate_activation_instructions(deliverable)
-        with open(os.path.join(entity_dir, 'Activation_Instructions.txt'), 'w') as f:
+        with open(os.path.join(entity_dir, "Activation_Instructions.txt"), "w") as f:
             f.write(activation_instructions)
-        
+
         summary = {
-            'entity': entity,
-            'account_number': account_number,
-            'region': region,
-            'uetr': mt103_data['uetr'],
-            'trn': mt103_data['trn'],
-            'test_payment_amount': f"{mt103_data['currency']} {mt103_data['amount']}",
-            'documents_generated': [
-                'MT103_Payment_Message.txt',
-                'PACS008_Payment_Initiation.txt',
-                'KIP_Report_Pack.txt',
-                'Compliance_Documentation.txt',
-                'Activation_Instructions.txt'
+            "entity": entity,
+            "account_number": account_number,
+            "region": region,
+            "uetr": mt103_data["uetr"],
+            "trn": mt103_data["trn"],
+            "test_payment_amount": f"{mt103_data['currency']} {mt103_data['amount']}",
+            "documents_generated": [
+                "MT103_Payment_Message.txt",
+                "PACS008_Payment_Initiation.txt",
+                "KIP_Report_Pack.txt",
+                "Compliance_Documentation.txt",
+                "Activation_Instructions.txt",
             ],
-            'generated_at': format_iso_datetime()
+            "generated_at": format_iso_datetime(),
         }
-        
-        with open(os.path.join(entity_dir, 'summary.json'), 'w') as f:
+
+        with open(os.path.join(entity_dir, "summary.json"), "w") as f:
             json.dump(summary, f, indent=2)
-        
+
         all_results.append(summary)
-        
+
         print(f"    ✓ Generated 5 documents + summary")
-    
+
     print()
     print(f"✓ Generated documentation for {len(deliverables)} accounts")
     print(f"✓ Output directory: {output_dir}/")
     print()
-    
-    with open(os.path.join(output_dir, 'all_results.json'), 'w') as f:
+
+    with open(os.path.join(output_dir, "all_results.json"), "w") as f:
         json.dump(all_results, f, indent=2)
-    
-    summary_file = os.path.join(output_dir, 'MASTER_DOCUMENTATION_SUMMARY.txt')
-    with open(summary_file, 'w') as f:
+
+    summary_file = os.path.join(output_dir, "MASTER_DOCUMENTATION_SUMMARY.txt")
+    with open(summary_file, "w") as f:
         f.write("=" * 80 + "\n")
         f.write("COMPREHENSIVE PAYMENT DOCUMENTATION - MASTER SUMMARY\n")
         f.write("=" * 80 + "\n\n")
         f.write(f"Generated: {datetime.now().isoformat()}\n")
         f.write(f"Total Accounts: {len(deliverables)}\n\n")
-        
+
         f.write("=" * 80 + "\n")
         f.write("DOCUMENTATION GENERATED PER ACCOUNT\n")
         f.write("=" * 80 + "\n\n")
@@ -1743,11 +1757,11 @@ def main():
         f.write("4. Compliance_Documentation.txt - AML/KYC/Sanctions documentation\n")
         f.write("5. Activation_Instructions.txt - Detailed activation guide\n")
         f.write("6. summary.json - Account summary with UETR and TRN\n\n")
-        
+
         f.write("=" * 80 + "\n")
         f.write("ACCOUNT LIST WITH TRANSACTION REFERENCES\n")
         f.write("=" * 80 + "\n\n")
-        
+
         for i, result in enumerate(all_results, 1):
             f.write(f"{i}. {result['entity']}\n")
             f.write(f"   Account: {result['account_number']}\n")
@@ -1756,7 +1770,7 @@ def main():
             f.write(f"   TRN: {result['trn']}\n")
             f.write(f"   Test Payment: {result['test_payment_amount']}\n")
             f.write("\n")
-        
+
         f.write("=" * 80 + "\n")
         f.write("DOCUMENTATION FEATURES\n")
         f.write("=" * 80 + "\n\n")
@@ -1766,13 +1780,13 @@ def main():
         f.write("  - Multi-signature validation\n")
         f.write("  - Settlement details\n")
         f.write("  - Regulatory compliance information\n\n")
-        
+
         f.write("PACS.008 Payment Initiation:\n")
         f.write("  - ISO 20022 compliant XML structure\n")
         f.write("  - Complete payment initiation details\n")
         f.write("  - UETR integration\n")
         f.write("  - Schema validation confirmation\n\n")
-        
+
         f.write("KIP Report Packs:\n")
         f.write("  - 8 comprehensive sections\n")
         f.write("  - Transaction core with SSI\n")
@@ -1783,7 +1797,7 @@ def main():
         f.write("  - Multi-level traces (Hummingbird, SniffSniff, Deep Ledger)\n")
         f.write("  - Confirmations and branded letters\n")
         f.write("  - Assurance anchors (LICK, Benjii, Lloyd's, Blockchain)\n\n")
-        
+
         f.write("Compliance Documentation:\n")
         f.write("  - AML screening results\n")
         f.write("  - KYC verification details\n")
@@ -1793,7 +1807,7 @@ def main():
         f.write("  - Regulatory compliance status\n")
         f.write("  - Transaction monitoring configuration\n")
         f.write("  - Complete audit trail\n\n")
-        
+
         f.write("Activation Instructions:\n")
         f.write("  - Step-by-step activation guide\n")
         f.write("  - Online banking setup\n")
@@ -1805,12 +1819,12 @@ def main():
         f.write("  - Security best practices\n")
         f.write("  - Troubleshooting guide\n")
         f.write("  - Complete activation checklist\n\n")
-        
+
         f.write("=" * 80 + "\n")
         f.write("All documentation generated with real production data\n")
         f.write("No placeholders, mocks, or simulations\n")
         f.write("=" * 80 + "\n")
-    
+
     print(f"✓ Created master summary: {summary_file}")
     print()
     print("=" * 80)
@@ -1821,5 +1835,6 @@ def main():
     print(f"Documentation types: 5 per account + 1 summary")
     print(f"Output directory: {output_dir}/")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

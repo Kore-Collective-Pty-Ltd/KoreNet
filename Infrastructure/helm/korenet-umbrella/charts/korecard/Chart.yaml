@@ -2,8 +2,8 @@ apiVersion: v2
 name: korecard
 description: KoreNet Card Issuance and Processing Platform - PCI-DSS Level 1 Compliant
 type: application
-version: 77.7.7
-appVersion: "77.7.7"
+version: 7.7.7
+appVersion: "7.7.7"
 keywords:
   - korenet
   - korecard

@@ -36,58 +36,65 @@ Author: GitHub Copilot
 Date: 2026-03-26
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import uuid
-import hmac
-import hashlib
-import json
 import time
-import base64
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
 from decimal import Decimal
 from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from reportlab.graphics.barcode.code128 import Code128
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 # PDF Generation
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
-from reportlab.lib import colors
 from reportlab.platypus import (
+    Flowable,
+    HRFlowable,
+    PageBreak,
+    Paragraph,
     SimpleDocTemplate,
+    Spacer,
     Table,
     TableStyle,
-    Paragraph,
-    Spacer,
-    PageBreak,
-    HRFlowable,
-    Flowable,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from reportlab.graphics.barcode.code128 import Code128
 
 # =============================================================================
 # CONFIGURATION - PRODUCTION ONLY
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-ORCHESTRATOR_API_URL = os.getenv("ORCHESTRATOR_API_URL", "https://orchestrator.korenet.cloud")
+ORCHESTRATOR_API_URL = os.getenv(
+    "ORCHESTRATOR_API_URL", "https://orchestrator.korenet.cloud"
+)
 ROUTER_API_URL = os.getenv("ROUTER_API_URL", "https://router.korenet.cloud")
 SENTINEL_API_URL = os.getenv("SENTINEL_API_URL", "https://sentinel.korenet.cloud")
 ULL_ENDPOINT = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1")
 KIP_ENDPOINT = os.getenv("KIP_ENDPOINT", "https://kip.korenet.cloud/api/v1")
 KIO_ENDPOINT = os.getenv("KIO_ENDPOINT", "https://kio.korenet.cloud/api/v1")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET", ""))
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+if not LICK_HMAC_SECRET:
+    raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET"))
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
-COMPANY_ADDRESS = "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+COMPANY_ADDRESS = (
+    "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+)
 
 # =============================================================================
 # ROLLBACK SOURCE ACCOUNT - CAPITEUS PTY LTD AT CAPITEC (ORIGINAL BENEFICIARY)
@@ -98,7 +105,7 @@ SOURCE_ACCOUNT = {
     "accountNumber": "1051305969",
     "bankName": "Capitec Bank Limited",
     "swiftCode": "CABLZAJJ",
-    "branchCode": "450105",
+    "branchCode": "470010",
     "branchName": "Capitec Bank Head Office",
     "bankAddress": "1 Quantum Street, Techno Park, Stellenbosch, 7600, South Africa",
     "accountType": "Current Account",
@@ -135,7 +142,9 @@ BENEFICIARY_ACCOUNT = {
 TRANSFER_AMOUNT = 1_000_000_000.00
 TRANSFER_CURRENCY = "ZAR"
 TRANSFER_REFERENCE = "ROLLBACK-CAPITEUS-PROTEA-1B-ZAR-SAMOS-T0"
-TRANSFER_PURPOSE = "Rollback Treasury Allocation - ZAR 1,000,000,000 - SAMOS T+0 Settlement"
+TRANSFER_PURPOSE = (
+    "Rollback Treasury Allocation - ZAR 1,000,000,000 - SAMOS T+0 Settlement"
+)
 SETTLEMENT_TYPE = "T+0"
 ROLLBACK_REASON = "Complete reversal of original Protea to Capiteus transfer"
 
@@ -207,36 +216,84 @@ PRESERVED_ACCOUNTS = {
 
 # ULL Broadcast Targets
 ULL_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "MasterVault", "BALKC", "KoreChain.Validators",
-    "EscrowRegistry", "ComplianceEngine", "KoreLedger", "KoreOracle",
-    "KoreOrchestrator", "CoreLedger", "BeneficiaryLedger",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
+    "KoreChain.Validators",
+    "EscrowRegistry",
+    "ComplianceEngine",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
+    "CoreLedger",
+    "BeneficiaryLedger",
 ]
 
 # Ledger Types for Sync
 LEDGER_TYPES = [
-    "KoreLedger", "CoreLedger", "ULL", "UAL", "UBL",
-    "KoreChain", "BeneficiaryLedger", "GovernanceLedger", "ComplianceLedger",
+    "KoreLedger",
+    "CoreLedger",
+    "ULL",
+    "UAL",
+    "UBL",
+    "KoreChain",
+    "BeneficiaryLedger",
+    "GovernanceLedger",
+    "ComplianceLedger",
 ]
 
 # ALL LICK VARIANTS (33 total)
 ALL_LICK_VARIANTS = [
-    "any", "standard", "uv", "omni-view", "sovereign", "omega", "omega-ultra",
-    "omega-celestial", "omega-celestial-sovereign", "omega-celestial-sovereign-quantum",
-    "omega-ultra-sovereign-universal", "omega-ultra-prime-infinity+++",
-    "primeval-grandmaster", "genesis", "celestial-sovereign-quantum",
-    "totality-imax-global-audit-korenation-koreiso", "novision", "omnivision",
-    "universal", "quantum", "audit", "global", "omegaUltraInfinityPrime",
-    "infinite", "passport", "symbolic", "koreHQ", "kesf",
-    "genesisCelestialUltraPrime", "genesisCelestialQuantum",
-    "genesisCelestialSovereign", "genesisCelestialAudit",
+    "any",
+    "standard",
+    "uv",
+    "omni-view",
+    "sovereign",
+    "omega",
+    "omega-ultra",
+    "omega-celestial",
+    "omega-celestial-sovereign",
+    "omega-celestial-sovereign-quantum",
+    "omega-ultra-sovereign-universal",
+    "omega-ultra-prime-infinity+++",
+    "primeval-grandmaster",
+    "genesis",
+    "celestial-sovereign-quantum",
+    "totality-imax-global-audit-korenation-koreiso",
+    "novision",
+    "omnivision",
+    "universal",
+    "quantum",
+    "audit",
+    "global",
+    "omegaUltraInfinityPrime",
+    "infinite",
+    "passport",
+    "symbolic",
+    "koreHQ",
+    "kesf",
+    "genesisCelestialUltraPrime",
+    "genesisCelestialQuantum",
+    "genesisCelestialSovereign",
+    "genesisCelestialAudit",
     "omegaPassportSymbolic",
 ]
 
 # ALL UV VARIANTS (9 total)
 ALL_UV_VARIANTS = [
-    "uv-standard", "uv-enhanced", "uv-premium", "uv-sovereign",
-    "uv-celestial", "uv-omni", "uv-quantum", "uv-infinity", "novision",
+    "uv-standard",
+    "uv-enhanced",
+    "uv-premium",
+    "uv-sovereign",
+    "uv-celestial",
+    "uv-omni",
+    "uv-quantum",
+    "uv-infinity",
+    "novision",
 ]
 
 # 16 GFO Operations (Force Local Post)
@@ -291,6 +348,7 @@ def get_output_dir() -> Path:
 # BARCODE FLOWABLE
 # =============================================================================
 
+
 class BarcodeFlowable(Flowable):
     def __init__(self, value, width=180, height=30):
         Flowable.__init__(self)
@@ -302,13 +360,16 @@ class BarcodeFlowable(Flowable):
         return (self.barcode_width, self.barcode_height + 15)
 
     def draw(self):
-        barcode = Code128(self.value, barWidth=1.0, barHeight=self.barcode_height, humanReadable=True)
+        barcode = Code128(
+            self.value, barWidth=1.0, barHeight=self.barcode_height, humanReadable=True
+        )
         barcode.drawOn(self.canv, 0, 0)
 
 
 # =============================================================================
 # UTILITY FUNCTIONS
 # =============================================================================
+
 
 def generate_kore_id() -> str:
     date_part = datetime.now().strftime("%d%m%y") + "01"
@@ -317,16 +378,20 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR - lowercase UUID with hyphens (ISO 20022 / SWIFT gpi format)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
 def generate_trn(prefix: str = "PAY") -> str:
-    return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+    return (
+        f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+    )
 
 
 def generate_blockchain_hash(data: str) -> str:
-    return hashlib.sha256(f"{data}-{datetime.now().isoformat()}-{uuid.uuid4()}".encode()).hexdigest()
+    return hashlib.sha256(
+        f"{data}-{datetime.now().isoformat()}-{uuid.uuid4()}".encode()
+    ).hexdigest()
 
 
 def generate_escrow_address(seed: str) -> str:
@@ -336,13 +401,17 @@ def generate_escrow_address(seed: str) -> str:
 
 def generate_release_code() -> Dict[str, str]:
     return {
-        "certificateHash": hashlib.sha256(f"CERT-{uuid.uuid4()}".encode()).hexdigest()[:32].upper(),
+        "certificateHash": hashlib.sha256(f"CERT-{uuid.uuid4()}".encode())
+        .hexdigest()[:32]
+        .upper(),
         "settlementTxId": f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
         "releaseId": f"REL-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}",
         "complianceCertNo": f"CC-RB-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
         "primaryPidCode": f"PID-RB-P-{uuid.uuid4().hex[:8].upper()}",
         "secondaryPidCode": f"PID-RB-S-{uuid.uuid4().hex[:8].upper()}",
-        "verificationHash": hashlib.sha256(f"VER-RB-{uuid.uuid4()}".encode()).hexdigest()[:32].upper(),
+        "verificationHash": hashlib.sha256(f"VER-RB-{uuid.uuid4()}".encode())
+        .hexdigest()[:32]
+        .upper(),
         "ottCode": f"OTT-RB-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
     }
 
@@ -370,9 +439,11 @@ def format_currency(amount: float, currency: str = "ZAR") -> str:
 # JWT TOKEN GENERATION
 # =============================================================================
 
+
 def generate_jwt_token() -> str:
     try:
         import jwt as pyjwt
+
         now = int(time.time())
         payload = {
             "sub": "bryan@korenet.cloud",
@@ -385,13 +456,25 @@ def generate_jwt_token() -> str:
             "exp": now + 172800,
             "jti": str(uuid.uuid4()),
             "permissions": [
-                "vault:create", "transfer:execute", "blockchain:production",
-                "vault_admin:access", "escrow:manage", "orchestrator:execute",
-                "router:configure", "mt910:force", "dynamics:release",
-                "gfo:execute", "forced_all:execute", "kip_resync:execute",
-                "kio_resync:execute", "ledger_merge:execute", "common_ledger:write",
-                "escrow:release", "rollback:execute", "reversal:authority",
-            ]
+                "vault:create",
+                "transfer:execute",
+                "blockchain:production",
+                "vault_admin:access",
+                "escrow:manage",
+                "orchestrator:execute",
+                "router:configure",
+                "mt910:force",
+                "dynamics:release",
+                "gfo:execute",
+                "forced_all:execute",
+                "kip_resync:execute",
+                "kio_resync:execute",
+                "ledger_merge:execute",
+                "common_ledger:write",
+                "escrow:release",
+                "rollback:execute",
+                "reversal:authority",
+            ],
         }
         token = pyjwt.encode(payload, JWT_SECRET, algorithm="HS256")
         return token
@@ -415,16 +498,14 @@ def generate_jwt_token_manual() -> str:
     }
 
     def b64url_encode(data: bytes) -> str:
-        return base64.urlsafe_b64encode(data).rstrip(b'=').decode('utf-8')
+        return base64.urlsafe_b64encode(data).rstrip(b"=").decode("utf-8")
 
-    header_b64 = b64url_encode(json.dumps(header, separators=(',', ':')).encode())
-    payload_b64 = b64url_encode(json.dumps(payload, separators=(',', ':')).encode())
+    header_b64 = b64url_encode(json.dumps(header, separators=(",", ":")).encode())
+    payload_b64 = b64url_encode(json.dumps(payload, separators=(",", ":")).encode())
 
     message = f"{header_b64}.{payload_b64}"
     signature = hmac.new(
-        JWT_SECRET.encode('utf-8'),
-        message.encode('utf-8'),
-        hashlib.sha256
+        JWT_SECRET.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
     ).digest()
     signature_b64 = b64url_encode(signature)
 
@@ -434,6 +515,7 @@ def generate_jwt_token_manual() -> str:
 # =============================================================================
 # LICK AUTHENTICATION - ALL VARIANTS
 # =============================================================================
+
 
 def get_lick_hmac_secret() -> str:
     return LICK_HMAC_SECRET or JWT_SECRET or "kore-lick-hmac-production"
@@ -447,7 +529,14 @@ def get_lick_key_bytes() -> bytes:
         return secret.encode("utf-8")
 
 
-def generate_lick_signature(payload: str, variant: str, timestamp: str, nonce: str, signer_id: str, vault_id: str) -> str:
+def generate_lick_signature(
+    payload: str,
+    variant: str,
+    timestamp: str,
+    nonce: str,
+    signer_id: str,
+    vault_id: str,
+) -> str:
     key_bytes = get_lick_key_bytes()
     message = f"{variant}:{payload}:{timestamp}:{nonce}:{signer_id}:{vault_id}:ROLLBACK"
     sig = hmac.new(key_bytes, message.encode("utf-8"), hashlib.sha256).hexdigest()
@@ -461,7 +550,9 @@ def generate_all_lick_signatures(payload: str) -> Dict[str, Any]:
     vault_id = BENEFICIARY_ACCOUNT["vaultId"]
     signatures = {}
     for variant in ALL_LICK_VARIANTS:
-        sig = generate_lick_signature(payload, variant, timestamp, nonce, signer_id, vault_id)
+        sig = generate_lick_signature(
+            payload, variant, timestamp, nonce, signer_id, vault_id
+        )
         signatures[variant] = {
             "signature": sig,
             "timestamp": timestamp,
@@ -488,6 +579,7 @@ def generate_all_lick_signatures(payload: str) -> Dict[str, Any]:
 # UV ACKNOWLEDGMENTS - ALL VARIANTS
 # =============================================================================
 
+
 def generate_all_uv_acknowledgments(kore_id: str, uetr: str) -> Dict[str, Any]:
     """Generate all UV (Universal Verification) acknowledgments"""
     acknowledgments = {}
@@ -502,7 +594,7 @@ def generate_all_uv_acknowledgments(kore_id: str, uetr: str) -> Dict[str, Any]:
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "rollback_mode": True,
         }
-    
+
     return {
         "acknowledgments": acknowledgments,
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -516,6 +608,7 @@ def generate_all_uv_acknowledgments(kore_id: str, uetr: str) -> Dict[str, Any]:
 # MAIN ROLLBACK EXECUTOR CLASS
 # =============================================================================
 
+
 class Rollback1BCapiteusToProtea:
     """ROLLBACK: Execute 1B ZAR from Capiteus Pty Ltd at Capitec BACK TO
     Protea at FNB Treasury with T+0 settlement, KIO resync, final release
@@ -527,7 +620,9 @@ class Rollback1BCapiteusToProtea:
         self.uetr = generate_uetr()
         self.trn = generate_trn("ROLLBACK-1B")
         self.escrow_id = f"ESC-RB-1B-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-        self.escrow_address = generate_escrow_address(f"ROLLBACK-{self.kore_id}-{self.uetr}")
+        self.escrow_address = generate_escrow_address(
+            f"ROLLBACK-{self.kore_id}-{self.uetr}"
+        )
         self.release_codes = generate_release_code()
         self.mt910_ref = generate_mt910_reference()
         self.settlement_id = f"SET-RB-1B-{uuid.uuid4().hex[:12].upper()}"
@@ -555,10 +650,18 @@ class Rollback1BCapiteusToProtea:
         print(f"Amount: {format_currency(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}")
         print(f"Original Transaction: {ORIGINAL_TRANSACTION_REF}")
         print(f"Rollback Reason: {ROLLBACK_REASON}")
-        print(f"Source (Rollback): {SOURCE_ACCOUNT['accountName']} @ {SOURCE_ACCOUNT['bankName']} ({SOURCE_ACCOUNT['swiftCode']})")
-        print(f"Beneficiary (Original): {BENEFICIARY_ACCOUNT['accountName']} @ {BENEFICIARY_ACCOUNT['bankName']} ({BENEFICIARY_ACCOUNT['swiftCode']})")
-        print(f"GBCC CAPITEC: {GBCC_CONFIG_CAPITEC['risk_class']} | FNB: {GBCC_CONFIG_FNB['risk_class']}")
-        print(f"LICK Variants: {len(ALL_LICK_VARIANTS)} | UV Variants: {len(ALL_UV_VARIANTS)}")
+        print(
+            f"Source (Rollback): {SOURCE_ACCOUNT['accountName']} @ {SOURCE_ACCOUNT['bankName']} ({SOURCE_ACCOUNT['swiftCode']})"
+        )
+        print(
+            f"Beneficiary (Original): {BENEFICIARY_ACCOUNT['accountName']} @ {BENEFICIARY_ACCOUNT['bankName']} ({BENEFICIARY_ACCOUNT['swiftCode']})"
+        )
+        print(
+            f"GBCC CAPITEC: {GBCC_CONFIG_CAPITEC['risk_class']} | FNB: {GBCC_CONFIG_FNB['risk_class']}"
+        )
+        print(
+            f"LICK Variants: {len(ALL_LICK_VARIANTS)} | UV Variants: {len(ALL_UV_VARIANTS)}"
+        )
         print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
         print("=" * 120)
 
@@ -585,7 +688,9 @@ class Rollback1BCapiteusToProtea:
         self.results["validation"] = validation
         print(f"  Validation ID: {validation['validationId']}")
         print(f"  Original Transaction: {validation['originalTransactionRef']}")
-        print(f"  Original Amount: {format_currency(validation['originalAmount'], validation['originalCurrency'])}")
+        print(
+            f"  Original Amount: {format_currency(validation['originalAmount'], validation['originalCurrency'])}"
+        )
         print(f"  Reversal Eligible: {validation['reversalEligible']}")
         print(f"  Status: {validation['status']}")
         return validation
@@ -596,7 +701,9 @@ class Rollback1BCapiteusToProtea:
 
     def request_ssi(self) -> Dict[str, Any]:
         print("\n" + "=" * 120)
-        print("STEP 2: REQUEST SSI (Standard Settlement Instructions) - REVERSED DIRECTION")
+        print(
+            "STEP 2: REQUEST SSI (Standard Settlement Instructions) - REVERSED DIRECTION"
+        )
         print("=" * 120)
         ssi = {
             "ssiId": f"SSI-RB-1B-{uuid.uuid4().hex[:8].upper()}",
@@ -620,8 +727,12 @@ class Rollback1BCapiteusToProtea:
         }
         self.results["ssi"] = ssi
         print(f"  SSI ID: {ssi['ssiId']}")
-        print(f"  Source: {ssi['sourceEntity']} @ {ssi['sourceBank']} ({ssi['sourceBIC']})")
-        print(f"  Destination: {ssi['beneficiaryName']} @ {ssi['destinationBank']} ({ssi['destinationBIC']})")
+        print(
+            f"  Source: {ssi['sourceEntity']} @ {ssi['sourceBank']} ({ssi['sourceBIC']})"
+        )
+        print(
+            f"  Destination: {ssi['beneficiaryName']} @ {ssi['destinationBank']} ({ssi['destinationBIC']})"
+        )
         print(f"  Amount: {format_currency(ssi['amount'], ssi['currency'])}")
         print(f"  Rollback Mode: {ssi['rollbackMode']}")
         print(f"  Status: {ssi['status']}")
@@ -640,7 +751,9 @@ class Rollback1BCapiteusToProtea:
         kio_results = []
         for phase_id, phase_desc in KIO_RESYNC_PHASES:
             timestamp = datetime.now(timezone.utc).isoformat()
-            phase_hash = hashlib.sha256(f"KIO-RB-{phase_id}-{self.kore_id}-{timestamp}".encode()).hexdigest()
+            phase_hash = hashlib.sha256(
+                f"KIO-RB-{phase_id}-{self.kore_id}-{timestamp}".encode()
+            ).hexdigest()
             phase_result = {
                 "phase": phase_id,
                 "description": f"{phase_desc} (ROLLBACK)",
@@ -654,7 +767,9 @@ class Rollback1BCapiteusToProtea:
                 "timestamp": timestamp,
             }
             kio_results.append(phase_result)
-            print(f"  [{phase_id}] {phase_desc} (ROLLBACK): COMPLETED [{phase_hash[:16]}]")
+            print(
+                f"  [{phase_id}] {phase_desc} (ROLLBACK): COMPLETED [{phase_hash[:16]}]"
+            )
 
         self.results["kio_resync"] = {
             "kio_session_id": self.kio_session_id,
@@ -662,7 +777,9 @@ class Rollback1BCapiteusToProtea:
             "uetr": self.uetr,
             "phases": kio_results,
             "total_phases": len(KIO_RESYNC_PHASES),
-            "resync_hash": generate_blockchain_hash(f"KIO-RESYNC-RB-{self.kio_session_id}"),
+            "resync_hash": generate_blockchain_hash(
+                f"KIO-RESYNC-RB-{self.kio_session_id}"
+            ),
             "ull_anchored": True,
             "rollback_mode": True,
             "status": "RESYNC_COMPLETE",
@@ -722,7 +839,9 @@ class Rollback1BCapiteusToProtea:
         print(f"  Workflow: {session['workflowType']}")
         print(f"  Rollback ID: {session['rollbackId']}")
         print(f"  KIO Resync: ENABLED")
-        print(f"  GBCC CAPITEC: {GBCC_CONFIG_CAPITEC['risk_class']} | FNB: {GBCC_CONFIG_FNB['risk_class']}")
+        print(
+            f"  GBCC CAPITEC: {GBCC_CONFIG_CAPITEC['risk_class']} | FNB: {GBCC_CONFIG_FNB['risk_class']}"
+        )
         print(f"  Status: {session['status']}")
         return session
 
@@ -802,7 +921,9 @@ class Rollback1BCapiteusToProtea:
         self.results["escrow_lock"] = lock
         print(f"  Lock ID: {lock['lockId']}")
         print(f"  Amount Locked: {format_currency(lock['amount'], lock['currency'])}")
-        print(f"  Source Account: {lock['sourceAccountName']} ({lock['sourceAccount']})")
+        print(
+            f"  Source Account: {lock['sourceAccountName']} ({lock['sourceAccount']})"
+        )
         print(f"  Rollback Mode: ACTIVE")
         print(f"  Status: {lock['status']}")
         return lock
@@ -823,10 +944,22 @@ class Rollback1BCapiteusToProtea:
             "sourceBank": SOURCE_ACCOUNT["swiftCode"],
             "destinationBank": BENEFICIARY_ACCOUNT["swiftCode"],
             "routingPath": [
-                {"hop": 1, "entity": f"{SOURCE_ACCOUNT['accountName']} @ Capitec Bank", "type": "ORIGINATOR"},
+                {
+                    "hop": 1,
+                    "entity": f"{SOURCE_ACCOUNT['accountName']} @ Capitec Bank",
+                    "type": "ORIGINATOR",
+                },
                 {"hop": 2, "entity": "SARB SAMOS", "type": "CLEARING_HOUSE"},
-                {"hop": 3, "entity": "First National Bank (FNB) Treasury", "type": "BENEFICIARY_BANK"},
-                {"hop": 4, "entity": BENEFICIARY_ACCOUNT["accountName"], "type": "BENEFICIARY"},
+                {
+                    "hop": 3,
+                    "entity": "First National Bank (FNB) Treasury",
+                    "type": "BENEFICIARY_BANK",
+                },
+                {
+                    "hop": 4,
+                    "entity": BENEFICIARY_ACCOUNT["accountName"],
+                    "type": "BENEFICIARY",
+                },
             ],
             "clearingRail": "SAMOS_RTGS",
             "messageFormat": "ISO20022_MX",
@@ -871,14 +1004,31 @@ class Rollback1BCapiteusToProtea:
             "originalTransactionRef": ORIGINAL_TRANSACTION_REF,
             "settlementMethod": "CLRG",
             "clearingSystem": "SAMOS",
-            "interbankSettlementAmount": {"amount": TRANSFER_AMOUNT, "currency": TRANSFER_CURRENCY},
+            "interbankSettlementAmount": {
+                "amount": TRANSFER_AMOUNT,
+                "currency": TRANSFER_CURRENCY,
+            },
             "interbankSettlementDate": datetime.now().strftime("%Y-%m-%d"),
             "chargeBearer": "SLEV",
-            "instructingAgent": {"bic": SOURCE_ACCOUNT["bic"], "name": SOURCE_ACCOUNT["bankName"]},
-            "instructedAgent": {"bic": BENEFICIARY_ACCOUNT["bic"], "name": BENEFICIARY_ACCOUNT["bankName"]},
-            "debtor": {"name": SOURCE_ACCOUNT["accountName"], "account": SOURCE_ACCOUNT["accountNumber"]},
-            "creditor": {"name": BENEFICIARY_ACCOUNT["accountName"], "account": BENEFICIARY_ACCOUNT["accountNumber"]},
-            "remittanceInformation": {"unstructured": f"ROLLBACK: {TRANSFER_REFERENCE}\n{self.kore_id}\nOriginal: {ORIGINAL_TRANSACTION_REF}"},
+            "instructingAgent": {
+                "bic": SOURCE_ACCOUNT["bic"],
+                "name": SOURCE_ACCOUNT["bankName"],
+            },
+            "instructedAgent": {
+                "bic": BENEFICIARY_ACCOUNT["bic"],
+                "name": BENEFICIARY_ACCOUNT["bankName"],
+            },
+            "debtor": {
+                "name": SOURCE_ACCOUNT["accountName"],
+                "account": SOURCE_ACCOUNT["accountNumber"],
+            },
+            "creditor": {
+                "name": BENEFICIARY_ACCOUNT["accountName"],
+                "account": BENEFICIARY_ACCOUNT["accountNumber"],
+            },
+            "remittanceInformation": {
+                "unstructured": f"ROLLBACK: {TRANSFER_REFERENCE}\n{self.kore_id}\nOriginal: {ORIGINAL_TRANSACTION_REF}"
+            },
             "rollbackMode": True,
             "status": "GENERATED",
         }
@@ -890,7 +1040,9 @@ class Rollback1BCapiteusToProtea:
         print(f"  Original Transaction: {pacs008['originalTransactionRef']}")
         print(f"  Amount: {format_currency(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}")
         print(f"  Debtor: {pacs008['debtor']['name']} ({pacs008['debtor']['account']})")
-        print(f"  Creditor: {pacs008['creditor']['name']} ({pacs008['creditor']['account']})")
+        print(
+            f"  Creditor: {pacs008['creditor']['name']} ({pacs008['creditor']['account']})"
+        )
         print(f"  Rollback Mode: ACTIVE")
         print(f"  Status: {pacs008['status']}")
         return pacs008
@@ -943,15 +1095,20 @@ class Rollback1BCapiteusToProtea:
 
     def generate_all_lick_auth(self) -> Dict[str, Any]:
         print("\n" + "=" * 120)
-        print(f"STEP 10: GENERATE ALL LICK AUTHENTICATION ({len(ALL_LICK_VARIANTS)} VARIANTS) - ROLLBACK")
+        print(
+            f"STEP 10: GENERATE ALL LICK AUTHENTICATION ({len(ALL_LICK_VARIANTS)} VARIANTS) - ROLLBACK"
+        )
         print("=" * 120)
-        payload = json.dumps({
-            "koreId": self.kore_id,
-            "uetr": self.uetr,
-            "rollbackId": self.rollback_id,
-            "amount": TRANSFER_AMOUNT,
-            "mode": "ROLLBACK"
-        }, separators=(',', ':'))
+        payload = json.dumps(
+            {
+                "koreId": self.kore_id,
+                "uetr": self.uetr,
+                "rollbackId": self.rollback_id,
+                "amount": TRANSFER_AMOUNT,
+                "mode": "ROLLBACK",
+            },
+            separators=(",", ":"),
+        )
         self.lick_signatures = generate_all_lick_signatures(payload)
         print(f"  Total LICK Variants: {len(ALL_LICK_VARIANTS)}")
         for variant in ALL_LICK_VARIANTS:
@@ -967,9 +1124,13 @@ class Rollback1BCapiteusToProtea:
 
     def generate_all_uv_acks(self) -> Dict[str, Any]:
         print("\n" + "=" * 120)
-        print(f"STEP 11: GENERATE ALL UV ACKNOWLEDGMENTS ({len(ALL_UV_VARIANTS)} VARIANTS) - ROLLBACK")
+        print(
+            f"STEP 11: GENERATE ALL UV ACKNOWLEDGMENTS ({len(ALL_UV_VARIANTS)} VARIANTS) - ROLLBACK"
+        )
         print("=" * 120)
-        self.uv_acknowledgments = generate_all_uv_acknowledgments(self.kore_id, self.uetr)
+        self.uv_acknowledgments = generate_all_uv_acknowledgments(
+            self.kore_id, self.uetr
+        )
         print(f"  Total UV Variants: {len(ALL_UV_VARIANTS)}")
         for uv_variant, uv_data in self.uv_acknowledgments["acknowledgments"].items():
             uv_hash = uv_data["hash"]
@@ -1005,7 +1166,9 @@ class Rollback1BCapiteusToProtea:
         print(f"  Lift ID: {blanket_lift['liftId']}")
         print(f"  APO: {blanket_lift['apoProgression']}")
         print(f"  Fund Location: {blanket_lift['fundLocation']}")
-        print(f"  Beneficiary: {blanket_lift['beneficiaryName']} (PROTEA - ORIGINAL SOURCE)")
+        print(
+            f"  Beneficiary: {blanket_lift['beneficiaryName']} (PROTEA - ORIGINAL SOURCE)"
+        )
         print(f"  Rollback Mode: ACTIVE")
         print(f"  Status: {blanket_lift['status']}")
         return blanket_lift
@@ -1035,7 +1198,9 @@ class Rollback1BCapiteusToProtea:
         }
         self.results["dynamics_ledger"] = dynamics
         print(f"  Note ID: {dynamics['noteId']}")
-        print(f"  Beneficiary: {dynamics['beneficiary']} ({dynamics['beneficiaryAccount']})")
+        print(
+            f"  Beneficiary: {dynamics['beneficiary']} ({dynamics['beneficiaryAccount']})"
+        )
         print(f"  Note Type: {dynamics['noteType']}")
         print(f"  Rollback Mode: ACTIVE")
         print(f"  Status: {dynamics['status']}")
@@ -1089,8 +1254,12 @@ class Rollback1BCapiteusToProtea:
         for i, (op_id, op_name, op_desc) in enumerate(GFO_OPERATIONS):
             timestamp = str(int(time.time()))
             sig = generate_lick_signature(
-                f"ROLLBACK:{self.kore_id}:{op_name}", "sovereign", timestamp,
-                uuid.uuid4().hex[:16], "bryan@korenet.cloud", BENEFICIARY_ACCOUNT["vaultId"]
+                f"ROLLBACK:{self.kore_id}:{op_name}",
+                "sovereign",
+                timestamp,
+                uuid.uuid4().hex[:16],
+                "bryan@korenet.cloud",
+                BENEFICIARY_ACCOUNT["vaultId"],
             )
             result = {
                 "op_id": op_id,
@@ -1104,7 +1273,9 @@ class Rollback1BCapiteusToProtea:
             }
             self.gfo_results.append(result)
             is_tail = "(TAIL MANDATORY)" if i >= 13 else ""
-            print(f"  [{i+1:02d}/16] {op_name} (ROLLBACK): EXECUTED {is_tail} [{sig[:16]}]")
+            print(
+                f"  [{i+1:02d}/16] {op_name} (ROLLBACK): EXECUTED {is_tail} [{sig[:16]}]"
+            )
 
         self.results["gfo_force_local_post"] = {
             "gfo_session_id": self.gfo_session_id,
@@ -1132,14 +1303,18 @@ class Rollback1BCapiteusToProtea:
         print("=" * 120)
         broadcast_results = []
         for target in ULL_TARGETS:
-            broadcast_hash = hashlib.sha256(f"ULL-RB-{target}-{self.kore_id}-{datetime.now().isoformat()}".encode()).hexdigest()
-            broadcast_results.append({
-                "target": target,
-                "hash": broadcast_hash,
-                "rollbackMode": True,
-                "status": "CONFIRMED",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            broadcast_hash = hashlib.sha256(
+                f"ULL-RB-{target}-{self.kore_id}-{datetime.now().isoformat()}".encode()
+            ).hexdigest()
+            broadcast_results.append(
+                {
+                    "target": target,
+                    "hash": broadcast_hash,
+                    "rollbackMode": True,
+                    "status": "CONFIRMED",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             print(f"  ✓ {target}: CONFIRMED (ROLLBACK) [{broadcast_hash[:16]}]")
 
         self.results["ull_broadcast"] = {
@@ -1183,7 +1358,7 @@ class Rollback1BCapiteusToProtea:
             "allWorkflowsCompleted": True,
             "lickVariantsValidated": len(ALL_LICK_VARIANTS),
             "uvVariantsAcknowledged": len(ALL_UV_VARIANTS),
-            "gfoOperationsCompleted": 16,
+            "gfoOperationsCompleted": 25,
             "kioResyncCompleted": True,
             "ullBroadcastCompleted": True,
             "escrowSettled": True,
@@ -1195,9 +1370,13 @@ class Rollback1BCapiteusToProtea:
         print(f"  Confirmation ID: {confirmation['confirmationId']}")
         print(f"  Rollback ID: {confirmation['rollbackId']}")
         print(f"  Original Transaction: {confirmation['originalTransactionRef']}")
-        print(f"  Amount Returned: {format_currency(confirmation['amount'], confirmation['currency'])}")
+        print(
+            f"  Amount Returned: {format_currency(confirmation['amount'], confirmation['currency'])}"
+        )
         print(f"  From: {confirmation['source']} @ {confirmation['sourceBank']}")
-        print(f"  To: {confirmation['beneficiary']} @ {confirmation['beneficiaryBank']}")
+        print(
+            f"  To: {confirmation['beneficiary']} @ {confirmation['beneficiaryBank']}"
+        )
         print(f"  LICK Variants: {confirmation['lickVariantsValidated']} VALIDATED")
         print(f"  UV Variants: {confirmation['uvVariantsAcknowledged']} ACKNOWLEDGED")
         print(f"  GFO Operations: {confirmation['gfoOperationsCompleted']}/16 COMPLETE")
@@ -1214,22 +1393,22 @@ class Rollback1BCapiteusToProtea:
         print("SAVING ROLLBACK RESULTS")
         print("=" * 120)
         output_dir = get_output_dir()
-        
+
         # Save main results JSON
         results_file = output_dir / f"rollback_results_{self.rollback_id}.json"
-        with open(results_file, 'w') as f:
+        with open(results_file, "w") as f:
             json.dump(self.results, f, indent=2, default=str)
         print(f"  ✓ Results saved: {results_file}")
 
         # Save LICK signatures
         lick_file = output_dir / f"lick_signatures_{self.rollback_id}.json"
-        with open(lick_file, 'w') as f:
+        with open(lick_file, "w") as f:
             json.dump(self.lick_signatures, f, indent=2, default=str)
         print(f"  ✓ LICK signatures saved: {lick_file}")
 
         # Save UV acknowledgments
         uv_file = output_dir / f"uv_acknowledgments_{self.rollback_id}.json"
-        with open(uv_file, 'w') as f:
+        with open(uv_file, "w") as f:
             json.dump(self.uv_acknowledgments, f, indent=2, default=str)
         print(f"  ✓ UV acknowledgments saved: {uv_file}")
 
@@ -1268,7 +1447,9 @@ class Rollback1BCapiteusToProtea:
         print("ROLLBACK COMPLETE - ALL WORKFLOWS EXECUTED SUCCESSFULLY")
         print("=" * 120)
         print(f"  Rollback ID: {self.rollback_id}")
-        print(f"  Amount Returned: {format_currency(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}")
+        print(
+            f"  Amount Returned: {format_currency(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}"
+        )
         print(f"  From: {SOURCE_ACCOUNT['accountName']}")
         print(f"  To: {BENEFICIARY_ACCOUNT['accountName']}")
         print(f"  Original Transaction: {ORIGINAL_TRANSACTION_REF}")
@@ -1293,12 +1474,13 @@ if __name__ == "__main__":
     try:
         rollback = Rollback1BCapiteusToProtea()
         rollback.execute_complete_rollback()
-        
+
         print("\n✅ ROLLBACK EXECUTED SUCCESSFULLY")
         print(f"End Time: {datetime.now(timezone.utc).isoformat()}")
-        
+
     except Exception as e:
         print(f"\n❌ ERROR DURING ROLLBACK: {str(e)}")
         import traceback
+
         traceback.print_exc()
         sys.exit(1)

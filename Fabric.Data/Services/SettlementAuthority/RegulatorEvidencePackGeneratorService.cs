@@ -58,7 +58,7 @@ namespace Fabric.Data.Services.SettlementAuthority
         public async Task<EvidencePackResult> GeneratePackAsync(EvidencePackInput input, CancellationToken ct = default)
         {
             var operationId = $"REPG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
-            _logger.LogInformation("REPG_V77.7.7: Generating evidence pack - EventId={EventId}, Regulator={Regulator}", input.EventId, input.Regulator);
+            _logger.LogInformation("REPG_V7.7.7: Generating evidence pack - EventId={EventId}, Regulator={Regulator}", input.EventId, input.Regulator);
 
             try
             {
@@ -107,7 +107,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                     GeneratedAt = DateTime.UtcNow,
                     IsSubmitted = false,
                     CreatedAt = DateTime.UtcNow,
-                    CreatedBy = "REPG_V77.7.7"
+                    CreatedBy = "REPG_V7.7.7"
                 };
                 pack.PackHash = ComputeHash($"{pack.PackId}|{pack.EventId}|{pack.TargetRegulator}|{DateTime.UtcNow:O}");
 
@@ -119,7 +119,7 @@ namespace Fabric.Data.Services.SettlementAuthority
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "REPG_V77.7.7: Failed to generate evidence pack");
+                _logger.LogError(ex, "REPG_V7.7.7: Failed to generate evidence pack");
                 throw;
             }
         }
@@ -241,7 +241,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                     "Posting delay constitutes bank fault, not settlement failure"
                 },
                 LegalBasis = $"Settlement Authority assertion under {config.Jurisdiction} jurisdiction",
-                Authority = "KORENET_SETTLEMENT_AUTHORITY_V77.7.7"
+                Authority = "KORENET_SETTLEMENT_AUTHORITY_V7.7.7"
             };
         }
 

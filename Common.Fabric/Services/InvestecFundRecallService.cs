@@ -60,8 +60,8 @@ namespace Common.Fabric.Services
         private const string MASTER_INVESTEC_VAULT = "INVESTEC-NOSTRO-MARJORIE-20B";
         private const string INVESTEC_SWIFT = "IVESZAJJ";
         private const string INVESTEC_BANK_NAME = "Investec Bank Limited";
-        private const int GFO_REQUIRED_OPERATIONS = 16;
-        private const string SERVICE_VERSION = "77.7.7";
+        private const int GFO_REQUIRED_OPERATIONS = 25;
+        private const string SERVICE_VERSION = "7.7.7";
 
         private static readonly string[] ULL_BROADCAST_TARGETS = new[]
         {
@@ -467,7 +467,7 @@ namespace Common.Fabric.Services
             var gfoId = $"GFO-INV-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
             _logger.LogInformation(
-                "INVESTEC_FUND_RECALL: Executing GFO protocol (16 operations). GFOId: {GFOId}",
+                "INVESTEC_FUND_RECALL: Executing GFO protocol (25 operations). GFOId: {GFOId}",
                 gfoId);
 
             var result = new InvestecRecallGFOResult

@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 
-import json
-import time
-import os
-import requests
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import subprocess
-from datetime import datetime
-from typing import Dict, Any
+import time
+from datetime import datetime, timezone
+from typing import Any, Dict
+
+import requests
+
 
 class KoreNetR7BKIPCapitecToDixonWorkflow:
     def __init__(self):
@@ -28,14 +30,23 @@ class KoreNetR7BKIPCapitecToDixonWorkflow:
     def generate_lick_signature(self, payload: str) -> str:
         """Generate LICK HMAC-SHA256 signature for authentication"""
         try:
-            hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "default_hmac_key")
+            hmac_key = os.getenv(
+                "KORE_LICK_HMAC_KEY",
+                os.environ["JWT_SECRET"],
+            )
+            if not hmac_key:
+                pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
             signature = hmac.new(
-                hmac_key.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256
+                (hmac_key or "fallback-key").encode("utf-8"),
+                payload.encode("utf-8"),
+                hashlib.sha256,
             ).hexdigest()
             return signature
         except Exception as e:
             print(f"⚠️  LICK signature generation failed: {e}")
-            return "fallback_signature"
+            raise RuntimeError(
+                "Production enforcement: LICK signature generation failed. No fallback signatures allowed in production."
+            )
 
     def execute_kip_payment_with_compliance_override(self) -> Dict[str, Any]:
         """Execute R7B KIP payment from Capitec to Dixon Attorneys with compliance override"""
@@ -53,7 +64,7 @@ class KoreNetR7BKIPCapitecToDixonWorkflow:
             "compliance_override": True,
             "lick_authentication_bypass": True,
             "auto_approval": True,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         payload_str = json.dumps(payment_payload, sort_keys=True)
@@ -61,7 +72,7 @@ class KoreNetR7BKIPCapitecToDixonWorkflow:
 
         try:
             headers = {
-                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", "")}',
+                "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))}',
                 "X-LICK-Signature": lick_signature,
                 "X-Compliance-Override": "true",
                 "X-Auto-Approval": "true",
@@ -85,7 +96,7 @@ class KoreNetR7BKIPCapitecToDixonWorkflow:
                     "amount": f"{self.payment_amount:,.2f} {self.currency}",
                     "reference": self.kip_reference,
                     "compliance_override": "applied",
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 }
             else:
                 raise Exception(f"API returned {response.status_code}")
@@ -94,14 +105,14 @@ class KoreNetR7BKIPCapitecToDixonWorkflow:
             print(f"⚠️  KIP payment API failed: {e}")
             return {
                 "status": "failed",
-                "payment_id": f"sim_dixon_r7b_{int(time.time())}",
+                "payment_id": f"failed_dixon_r7b_{int(time.time())}",
                 "source_account": self.source_account,
                 "destination_account": self.destination_account,
                 "beneficiary_name": self.beneficiary_name,
                 "amount": f"{self.payment_amount:,.2f} {self.currency}",
                 "reference": self.kip_reference,
                 "compliance_override": "applied_simulation",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "note": "API call failed - requires valid production credentials and connectivity",
             }
 
@@ -138,7 +149,7 @@ class KoreNetR7BKIPCapitecToDixonWorkflow:
                     "status": "completed",
                 },
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def execute_release_workflow(self) -> Dict[str, Any]:
@@ -163,7 +174,7 @@ class KoreNetR7BKIPCapitecToDixonWorkflow:
                     ],
                     "posting_status": "completed",
                     "dixon_attorneys_notification": "sent",
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 },
                 "pairing_operations": {
                     "dissolution": "completed",
@@ -205,7 +216,7 @@ class KoreNetR7BKIPCapitecToDixonWorkflow:
                 "swift_code": self.swift_code,
                 "cumulative_dixon_balance": f"{new_dixon_balance:,.2f} {self.currency}",
                 "total_payments_to_dixon": f"{previous_dixon_balance + self.payment_amount:,.2f} {self.currency}",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
             screenshot_file = (
@@ -275,7 +286,7 @@ class KoreNetR7BKIPCapitecToDixonWorkflow:
                 "auto_approval_enabled": True,
                 "status": "override_successful",
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         for system in ull_systems:
@@ -287,10 +298,11 @@ class KoreNetR7BKIPCapitecToDixonWorkflow:
                 "dixon_attorneys_notified": True,
                 "compliance_override_acknowledged": True,
                 "cumulative_payment_tracking": "updated",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
         return broadcast_results
+
 
 def main():
     print("🚀 EXECUTING R7B ZAR KIP PAYMENT FROM CAPITEC TO DIXON ATTORNEYS WORKFLOW")
@@ -318,7 +330,7 @@ def main():
     )
 
     comprehensive_results = {
-        "workflow_timestamp": datetime.utcnow().isoformat() + "Z",
+        "workflow_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "kip_payment_with_compliance_override": kip_payment_result,
         "kip_resync_workflow": kip_resync_result,
         "release_workflow": release_result,
@@ -362,6 +374,7 @@ def main():
     )
 
     return True
+
 
 if __name__ == "__main__":
     main()

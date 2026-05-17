@@ -20,22 +20,20 @@ import json
 import os
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
 import requests
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
-JWT_SECRET = os.getenv("JWT_API_KEY", "")
+JWT_SECRET = os.getenv("JWT_API_KEY")
 
-LICK_SECRET_B64 = os.getenv("KORE_LICK_HMAC_KEY", "")
-
-ESCROW_REQUEST = {
+LICK_SECRET_B64 = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()ESCROW_REQUEST = {
     "amount": 2000000000.00,
     "currency": "USD",
     "purpose": "Escrow settlement — client funds deposit, visible & spendable on posting",
-    "valueDate": datetime.utcnow().strftime("%Y-%m-%d"),
+    "valueDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
     "beneficiary": {
         "accountName": "Hire One Vet",
         "accountNumber": "701988997",
@@ -234,7 +232,7 @@ def execute_real_escrow_settlement() -> Dict[str, Any]:
                 print("3. Update client portal with visible/spendable flags")
                 print("4. Generate comprehensive KIP Report Pack PDF")
 
-                output_file = f"/tmp/real_escrow_settlement_result_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+                output_file = f"/tmp/real_escrow_settlement_result_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
                 with open(output_file, "w") as f:
                     json.dump(result, f, indent=2)
                 print(f"\n✓ Result saved to: {output_file}")

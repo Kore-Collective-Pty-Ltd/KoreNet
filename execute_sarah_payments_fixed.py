@@ -7,6 +7,7 @@ Uses kubectl exec for Bitcoin transfers and proper Wise recipient creation
 import hashlib
 import hmac
 import json
+import os
 import subprocess
 import sys
 import time
@@ -22,12 +23,12 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 KORENET_API_BASE = "https://api.korenet.cloud/api/v1"
 WISE_API_BASE = "https://api.transferwise.com"
 
-LICK_HMAC_KEY_B64 = os.getenv("KORE_LICK_HMAC_KEY", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "")
-WISE_API_TOKEN = os.getenv("WISE_API_TOKEN", "")
+LICK_HMAC_KEY_B64 = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+JWT_SECRET = os.environ["JWT_SECRET"]
+WISE_API_TOKEN = os.getenv("WISE_API_TOKEN")
 WISE_PROFILE_ID = "Infinitepowersystemsllc"
-BTC_RPC_USER = os.getenv("BITCOIN_RPC_USER", "")
-BTC_RPC_PASSWORD = os.getenv("BITCOIN_RPC_PASSWORD", "")
+BTC_RPC_USER = os.getenv("BITCOIN_RPC_USER")
+BTC_RPC_PASSWORD = os.getenv("BITCOIN_RPC_PASSWORD")
 
 BITCOIN_POD = "korenet-bitcoinservice-69bf8c8c6b-ngmsr"
 BITCOIN_NAMESPACE = "korenet"
@@ -148,7 +149,7 @@ def execute_btc_transfer_kubectl(payment):
     print(f"📊 Checking wallet balance...")
     balance_result = exec_kubectl_bitcoin_cli(["getbalance"])
     if balance_result["success"]:
-        balance = float(balance_result["data"])
+        balance = float(balance_result.get("data", None))
         print(f"💰 Wallet Balance: {balance} BTC")
         if balance < payment["amount"]:
             print(
@@ -169,7 +170,7 @@ def execute_btc_transfer_kubectl(payment):
     result = exec_kubectl_bitcoin_cli(cmd_args)
 
     if result["success"]:
-        txid = result["data"]
+        txid = result.get("data", None)
         print(f"✅ BITCOIN TRANSACTION BROADCASTED!")
         print(f"   TXID: {txid}")
         print(f"   Explorer: https://mempool.space/tx/{txid}")
@@ -179,8 +180,8 @@ def execute_btc_transfer_kubectl(payment):
             "explorer": f"https://mempool.space/tx/{txid}",
         }
     else:
-        print(f"❌ Bitcoin transfer failed: {result['error']}")
-        return {"success": False, "error": result["error"]}
+        print(f"❌ Bitcoin transfer failed: {result.get('error', '')}")
+        return {"success": False, "error": result.get("error", "")}
 
 
 def create_wise_recipient(payment):

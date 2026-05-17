@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 
-import os
 import json
-import requests
+import os
 import time
-from datetime import datetime
+from datetime import datetime, timezone
+
+import requests
 
 
 class KoreNetProductionCardFunding:
@@ -12,7 +13,9 @@ class KoreNetProductionCardFunding:
         self.api_base_url = os.getenv(
             "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
         )
-        self.korenet_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+        self.korenet_token = os.getenv(
+            "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+        ) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
         self.wise_api_token = os.getenv("WISE_API")
         self.wise_profile_id = os.getenv("WISE_PROFILEID")
 
@@ -103,7 +106,7 @@ class KoreNetProductionCardFunding:
 
         print("🚀 SARAH BETH THOMPSON PRODUCTION FUNDING VIA KORENET")
         print("=" * 80)
-        print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+        print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
         print(f"🌍 Environment: {os.getenv('ASPNETCORE_ENVIRONMENT', 'UNKNOWN')}")
         print(f"🔗 Blockchain Mode: {os.getenv('BLOCKCHAIN_MODE', 'UNKNOWN')}")
 
@@ -136,10 +139,10 @@ class KoreNetProductionCardFunding:
 
             if result["success"]:
                 print(f"✅ {operation['currency']} funding: SUCCESS")
-                print(f"   Transaction ID: {result['transaction_id']}")
+                print(f"   Transaction ID: {result.get('transaction_id', '')}")
             else:
                 print(f"❌ {operation['currency']} funding: FAILED")
-                print(f"   Error: {result['error']}")
+                print(f"   Error: {result.get('error', '')}")
 
         successful_operations = sum(1 for _, result in results if result["success"])
         total_operations = len(results)

@@ -159,7 +159,7 @@ spec:
           restartPolicy: OnFailure
           containers:
           - name: cert-sync
-            image: mcr.microsoft.com/azure-cli:77.7.7
+            image: mcr.microsoft.com/azure-cli:latest
             command: ["/bin/bash", "-c"]
             args:
             - |

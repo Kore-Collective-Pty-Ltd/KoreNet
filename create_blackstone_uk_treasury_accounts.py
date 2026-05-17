@@ -95,10 +95,8 @@ logger = logging.getLogger(__name__)
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 OPENBANKING_URL = os.getenv("OPENBANKING_URL", "https://openbanking.korenet.cloud")
 VAULT_API_URL = os.getenv("VAULT_API_URL", "https://vault.korenet.cloud")
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", "kore-lick-hmac-secret-key-2024")
-JWT_SECRET_KEY = os.getenv(
-    "JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-)
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")  # Must be set via Key Vault CSI or env injection
+JWT_SECRET_KEY = os.environ["JWT_SECRET"]
 
 # Output directory
 OUTPUT_DIR = Path("/home/ubuntu/repos/KoreNet/blackstone_uk_treasury_accounts_output")

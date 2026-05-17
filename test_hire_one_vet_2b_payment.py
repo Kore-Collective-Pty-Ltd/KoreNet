@@ -4,7 +4,7 @@ Test script for $2B USD Hire One Vet escrow settlement via production endpoints
 """
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 
@@ -21,7 +21,7 @@ def test_escrow_settlement_endpoint():
         "amount": 2000000000.00,
         "currency": "USD",
         "purpose": "Escrow settlement — client funds deposit, visible & spendable on posting",
-        "valueDate": datetime.utcnow().isoformat() + "Z",
+        "valueDate": datetime.now(timezone.utc).isoformat() + "Z",
         "beneficiary": {
             "accountName": "Hire One Vet",
             "accountNumber": "701988997",
@@ -49,11 +49,11 @@ def test_escrow_settlement_endpoint():
             },
         },
         "preExecutionChecks": {
-            "kycDocId": f"KYC-HIRE-ONE-VET-{datetime.utcnow().strftime('%Y%m%d')}",
-            "sanctionsScreeningResult": f"CLEARED-{datetime.utcnow().strftime('%Y%m%d')}-001",
-            "sourceOfFundsDocId": f"SOF-KORENET-TREASURY-{datetime.utcnow().strftime('%Y%m%d')}",
-            "treasuryBalanceProofId": f"TREASURY-BALANCE-2B-USD-{datetime.utcnow().strftime('%Y%m%d')}",
-            "boardApprovalDocId": f"BOARD-APPROVAL-2B-ESCROW-{datetime.utcnow().strftime('%Y%m%d')}",
+            "kycDocId": f"KYC-HIRE-ONE-VET-{datetime.now(timezone.utc).strftime('%Y%m%d')}",
+            "sanctionsScreeningResult": f"CLEARED-{datetime.now(timezone.utc).strftime('%Y%m%d')}-001",
+            "sourceOfFundsDocId": f"SOF-KORENET-TREASURY-{datetime.now(timezone.utc).strftime('%Y%m%d')}",
+            "treasuryBalanceProofId": f"TREASURY-BALANCE-2B-USD-{datetime.now(timezone.utc).strftime('%Y%m%d')}",
+            "boardApprovalDocId": f"BOARD-APPROVAL-2B-ESCROW-{datetime.now(timezone.utc).strftime('%Y%m%d')}",
             "correspondentBankConfirmed": True,
         },
     }
@@ -157,7 +157,7 @@ def test_quantum_postman_endpoint():
 if __name__ == "__main__":
     print(f"Testing Hire One Vet $2B USD Escrow Settlement")
     print(f"API Base URL: {API_BASE_URL}")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z\n")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z\n")
 
     # Test both endpoints
     result1 = test_escrow_settlement_endpoint()

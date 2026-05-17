@@ -13,7 +13,7 @@
       "duration_seconds": 0.360895,
       "status": "failed",
       "return_code": 1,
-      "stdout": "\u26a0\ufe0f  Service principal not configured, using DefaultAzureCredential\n\n================================================================================\n\ud83c\udf0d GLOBAL VAULT INVENTORY - AUTHORITATIVE SOURCE\n================================================================================\n\ud83d\udcc5 Timestamp: 2025-11-11T01:58:43.165179\n\ud83d\udd12 Production Mode: True\n\ud83d\udeab Allow Mocks: False\n\u26a1 Strict Production: True\n================================================================================\n\n\ud83d\udd0c Connecting to gRPC Fabric.Data: fabric-data.korenet.svc.cluster.local:50051\n\u274c gRPC connection failed: PRODUCTION MODE: Only TLS gRPC connections allowed - use <service>.korenet.cloud:443 or <service>.korenet.com:443 endpoints\n\n\u274c INVENTORY FAILED: STRICT PRODUCTION MODE: Cannot proceed without gRPC connectivity - PRODUCTION MODE: Only TLS gRPC connections allowed - use <service>.korenet.cloud:443 or <service>.korenet.com:443 endpoints\n\u26a0\ufe0f  PRODUCTION MODE: Cannot proceed with unreliable inventory\n",
+      "stdout": "\u26a0\ufe0f  Service principal not configured, using DefaultAzureCredential\n\n================================================================================\n\ud83c\udf0d GLOBAL VAULT INVENTORY - AUTHORITATIVE SOURCE\n================================================================================\n\ud83d\udcc5 Timestamp: 2025-11-11T01:58:43.165179\n\ud83d\udd12 Production Mode: True\n\ud83d\udeab Allow Mocks: False\n\u26a1 Strict Production: True\n================================================================================\n\n\ud83d\udd0c Connecting to gRPC Fabric.Data: fabric-data.korenet.svc.cluster.local:50051\n\u274c gRPC connection failed: PRODUCTION MODE: Only TLS gRPC connections allowed - use <service>.korenet.cloud:443 or <service>.korenet.cloud:443 endpoints\n\n\u274c INVENTORY FAILED: STRICT PRODUCTION MODE: Cannot proceed without gRPC connectivity - PRODUCTION MODE: Only TLS gRPC connections allowed - use <service>.korenet.cloud:443 or <service>.korenet.cloud:443 endpoints\n\u26a0\ufe0f  PRODUCTION MODE: Cannot proceed with unreliable inventory\n",
       "stderr": "/home/ubuntu/repos/KoreNet/global_vault_inventory.py:39: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).\n  self.inventory_timestamp = datetime.utcnow()\n"
     }
   ],
@@ -51,7 +51,7 @@
   "release_gate": true,
   "resync_pass": 2,
   "resync_timestamp": "2026-03-12T10:02:31.172077+00:00",
-  "resync_version": "77.7.7",
+  "resync_version": "7.7.7",
   "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
   "visibility_visible": true,
   "visibility_visible_timestamp": "2026-03-12T10:02:31.172077+00:00",

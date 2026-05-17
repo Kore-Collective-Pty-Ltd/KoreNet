@@ -1,5 +1,5 @@
 // ILegalStructureServices.cs
-// Version 77.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 5: Legal Structure Encoding Interfaces
 // Legal ownership graph, Insolvency waterfalls, Netting rules, Trust boundaries
 

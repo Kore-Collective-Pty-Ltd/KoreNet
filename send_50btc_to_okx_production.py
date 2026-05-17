@@ -12,12 +12,12 @@ import sys
 import hashlib
 import hmac
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 import subprocess
 
 TRANSACTION_ID = f"OKX_50BTC_{int(time.time())}"
-TIMESTAMP = datetime.utcnow().isoformat() + "Z"
+TIMESTAMP = datetime.now(timezone.utc).isoformat() + "Z"
 
 OKX_BTC_ADDRESS = "3QJmV3qfvL9SuYo34YihAf3sRCW3qSinyC"
 
@@ -30,14 +30,14 @@ def generate_kore_id():
 def generate_lick_signature(payload, timestamp):
     """Generate LICK signature for authentication"""
     try:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY")
         if not lick_key:
             print("⚠️  KORE_LICK_HMAC_KEY not found in environment")
             lick_key = "default-hmac-key-for-signing"
         
         canonical = json.dumps(payload, separators=(',', ':'), sort_keys=True) + '\n' + str(timestamp)
         signature = hmac.new(
-            lick_key.encode(),
+            lick_key,
             canonical.encode(),
             hashlib.sha256
         ).hexdigest()
@@ -107,7 +107,7 @@ def execute_btc_transfer_via_api(from_vault, to_address, amount_btc):
     print(f"\n🔄 Executing API-based transfer...")
     
     korenet_api = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-    bearer_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("KORENET_BEARER_TOKEN", ""))
+    bearer_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("KORENET_BEARER_TOKEN"))
     
     timestamp = int(time.time() * 1000)
     payload = {

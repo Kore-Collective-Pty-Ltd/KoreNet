@@ -4,11 +4,12 @@ Execute all 6 payments from source account 1560706447
 All payments via internal HTTP API (server-side execution)
 """
 
-import requests
 import json
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
+
+import requests
 
 INTERNAL_API = "http://korenet-api.korenet-prod.svc.cluster.local:8080"
 SOURCE_ACCOUNT = "1560706447"
@@ -52,7 +53,7 @@ PAYMENTS = [
         "name": "Nkeza Trading (Capitec)",
         "bank": "Capitec",
         "account_number": "1051447178",
-        "branch_code": "450105",
+        "branch_code": "470010",
         "amount": 100000000.00,
         "currency": "ZAR",
         "beneficiary_name": "Nkeza trading and projects pty ltd",
@@ -102,7 +103,7 @@ def execute_sa_bank_payment_internal(payment):
         "swiftCode": payment["swift_code"],
         "amount": payment["amount"],
         "currency": payment["currency"],
-        "reference": payment["reference"],
+        "reference": payment.get("reference", None),
         "transactionType": "vault_to_bank",
         "idempotencyKey": str(uuid.uuid4()),
         "timestamp": int(time.time() * 1000),
@@ -123,16 +124,18 @@ def execute_sa_bank_payment_internal(payment):
             "response": (
                 response.json() if response.status_code == 200 else response.text
             ),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         if result["success"]:
             print(f"✅ SUCCESS: {payment['name']}")
-            print(f"   Response: {json.dumps(result['response'], indent=2)}")
+            print(
+                f"   Response: {json.dumps(result.get('response', ''), indent=2, default=str)}"
+            )
         else:
             print(f"❌ FAILED: {payment['name']}")
             print(f"   Status: {result['status_code']}")
-            print(f"   Error: {result['response']}")
+            print(f"   Error: {result.get('response', '')}")
 
         return result
 
@@ -143,7 +146,7 @@ def execute_sa_bank_payment_internal(payment):
             "payment": payment["name"],
             "success": False,
             "error": str(e),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
 
@@ -166,7 +169,7 @@ def execute_gbp_payment_grpc():
         "swiftCode": GBP_PAYMENT["swift_code"],
         "amount": GBP_PAYMENT["amount"],
         "currency": GBP_PAYMENT["currency"],
-        "reference": GBP_PAYMENT["reference"],
+        "reference": GBP_PAYMENT.get("reference", ""),
         "transactionType": "international_wire",
         "idempotencyKey": str(uuid.uuid4()),
         "timestamp": int(time.time() * 1000),
@@ -187,16 +190,18 @@ def execute_gbp_payment_grpc():
             "response": (
                 response.json() if response.status_code == 200 else response.text
             ),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         if result["success"]:
             print(f"✅ SUCCESS: {GBP_PAYMENT['name']}")
-            print(f"   Response: {json.dumps(result['response'], indent=2)}")
+            print(
+                f"   Response: {json.dumps(result.get('response', ''), indent=2, default=str)}"
+            )
         else:
             print(f"❌ FAILED: {GBP_PAYMENT['name']}")
             print(f"   Status: {result['status_code']}")
-            print(f"   Error: {result['response']}")
+            print(f"   Error: {result.get('response', '')}")
 
         return result
 
@@ -207,7 +212,7 @@ def execute_gbp_payment_grpc():
             "payment": GBP_PAYMENT["name"],
             "success": False,
             "error": str(e),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
 
@@ -215,7 +220,7 @@ def main():
     print("\n" + "=" * 80)
     print("🚀 EXECUTING ALL 6 PAYMENTS FROM SOURCE ACCOUNT 1560706447")
     print(f"   Source Vault: {SOURCE_VAULT_ID}")
-    print(f"   Execution Time: {datetime.utcnow().isoformat()}Z")
+    print(f"   Execution Time: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
 
     results = []
@@ -250,7 +255,7 @@ def main():
     with open(output_file, "w") as f:
         json.dump(
             {
-                "execution_time": datetime.utcnow().isoformat(),
+                "execution_time": datetime.now(timezone.utc, default=str).isoformat(),
                 "source_account": SOURCE_ACCOUNT,
                 "total_payments": 6,
                 "successful": len(successful),

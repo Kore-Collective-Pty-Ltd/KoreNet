@@ -5,7 +5,7 @@ metadata:
   namespace: korenet
   labels:
     app: korepulse
-    version: "77.7.7"
+    version: "7.7.7"
 spec:
   replicas: 2
   selector:
@@ -15,11 +15,11 @@ spec:
     metadata:
       labels:
         app: korepulse
-        version: "77.7.7"
+        version: "7.7.7"
     spec:
       containers:
       - name: korepulse
-        image: korenetsacr.azurecr.io/korenet/korepulse:77.7.7
+        image: korenetsacr.azurecr.io/korenet/korepulse:7.7.7
         ports:
         - containerPort: 5006
         env:

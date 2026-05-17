@@ -1,0 +1,15 @@
+﻿
+=== korenet-akskoreneet-sentinel-enforce-9d9749755-xgt6m ===
+      Content root path: /app
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+info: Sentinel.Inbound.Worker.SentinelInboundWorker[0]
+      Sentinel Inbound Worker stopping...
+[previous]
+      Content root path: /app
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+info: Sentinel.Inbound.Worker.SentinelInboundWorker[0]
+      Sentinel Inbound Worker stopping...
+
+=== korenet-akskoreneet-quest-6969579787-wc69w ===

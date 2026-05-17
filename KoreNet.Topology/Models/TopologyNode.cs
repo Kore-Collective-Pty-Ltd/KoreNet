@@ -36,17 +36,22 @@ public sealed class TopologyGraph
 {
     public List<TopologyNode> Nodes { get; set; } = new();
     public List<TopologyEdge> Edges { get; set; } = new();
+    public Dictionary<string, string> Metadata { get; set; } = new();
     public DateTimeOffset GeneratedAtUtc { get; set; } = DateTimeOffset.UtcNow;
     public string GeneratedBy { get; set; } = "KoreNet.Topology";
 }
 
 public enum TopologyNodeType
 {
+    Lane,
     Bank,
     Vault,
     Account,
     Wallet,
     Ledger,
+    Institution,
+    ExternalInstitution,
+    DataStore,
     TreasuryNode,
     LiquidityPool,
     Connector,
@@ -61,6 +66,13 @@ public enum TopologyNodeType
 
 public enum TopologyEdgeType
 {
+    LaneMembership,
+    HostedOn,
+    ReadsFrom,
+    WritesTo,
+    ExecutionFlow,
+    InteroperatesWith,
+    TreatyEnforcement,
     SettlementRoute,
     CorridorLink,
     VaultPairing,

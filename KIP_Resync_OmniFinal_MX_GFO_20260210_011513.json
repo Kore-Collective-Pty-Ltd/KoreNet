@@ -1,6 +1,6 @@
 {
   "operation": "KIP_RESYNC_OMNIFINAL_MX_RELEASE_ANCHOR_GFO_POST_TRANSFER_COMPLETION",
-  "version": "77.7.7",
+  "version": "7.7.7",
   "transfer": {
     "transferId": "TX-202602092042570766",
     "koreId": "KORE-TXN-EF8123D9-1770669582",

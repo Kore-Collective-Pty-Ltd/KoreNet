@@ -102,13 +102,13 @@ To create distributable ZIP packages of all welcome packs:
 ```
 
 This creates ZIP files in the `packages/` directory:
-- `korenet-sarb-welcome-pack-v77.7.7.zip`
-- `korenet-capitec-welcome-pack-v77.7.7.zip`
-- `korenet-standard-bank-welcome-pack-v77.7.7.zip`
-- `korenet-fnb-welcome-pack-v77.7.7.zip`
-- `korenet-nedbank-welcome-pack-v77.7.7.zip`
-- `korenet-absa-welcome-pack-v77.7.7.zip`
-- `korenet-investec-welcome-pack-v77.7.7.zip`
+- `korenet-sarb-welcome-pack-v7.7.7.zip`
+- `korenet-capitec-welcome-pack-v7.7.7.zip`
+- `korenet-standard-bank-welcome-pack-v7.7.7.zip`
+- `korenet-fnb-welcome-pack-v7.7.7.zip`
+- `korenet-nedbank-welcome-pack-v7.7.7.zip`
+- `korenet-absa-welcome-pack-v7.7.7.zip`
+- `korenet-investec-welcome-pack-v7.7.7.zip`
 
 ## User Portal
 
@@ -193,7 +193,7 @@ For bank-specific support, refer to each pack's README.md.
 
 ## Version
 
-- v77.7.7 - Current production version
+- v7.7.7 - Current production version
 - Released: November 2025
 - Maintained by: Kore Collective Pty Ltd
 

@@ -22,22 +22,23 @@ seal is broadcast on completion.
 
 from __future__ import annotations
 
-import hmac
 import hashlib
+import hmac
 import json
 import logging
 import os
 import sys
 import uuid
-from concurrent.futures import ThreadPoolExecutor, as_completed, Future
+from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
 try:
     import jwt
+
     JWT_AVAILABLE = True
 except ImportError:
     JWT_AVAILABLE = False
@@ -50,66 +51,204 @@ logger = logging.getLogger("KoreNet.MASSOrchestrator")
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
-LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "korenet-lick-sovereign-hmac-key")
-JWT_SECRET = os.getenv("GODMODE_JWT_SECRET", "korenet-godmode-sovereign-secret")
+_lick_hmac_key_raw = (os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("UNIVERSAL_LICK_HMAC_KEY"))
+if not _lick_hmac_key_raw:
+    raise RuntimeError("[LICK_KEY_MISSING] LICK_HMAC_KEY env var not set — refusing to load with an insecure default. Set from Azure Key Vault.")
+LICK_HMAC_KEY: str = _lick_hmac_key_raw
+_jwt_secret_raw = os.getenv("GODMODE_JWT_SECRET")
+if not _jwt_secret_raw:
+    raise RuntimeError("[GODMODE_JWT_SECRET_MISSING] GODMODE_JWT_SECRET env var not set — refusing to load with an insecure default. Set from Azure Key Vault.")
+JWT_SECRET: str = _jwt_secret_raw
+
+# Wildcard cloud certificate from Azure Key Vault (korenet-kv) for *.korenet.cloud
+_SSL_CERT = os.environ.get(
+    "KORENET_SSL_CERT_PATH", "/etc/ssl/certs/wildcardcloudcert.pem"
+)
+_SSL_VERIFY = _SSL_CERT if os.path.isfile(_SSL_CERT) else True
 
 AUTH_TIERS: List[str] = [
-    "celestial", "transcendental", "totality", "cinematic", "IMAX", "4K",
-    "primeval grandmaster", "world", "expert", "military", "passport",
-    "global", "symbolic", "OneKore", "Quest", "KoreHQ", "KESF", "omega",
-    "omega prime infinity++", "omega ultra prime infinity+++", "apex",
-    "sovereign", "infinite", "NoVision", "universal", "omniversal", "audit",
+    "celestial",
+    "transcendental",
+    "totality",
+    "cinematic",
+    "IMAX",
+    "4K",
+    "primeval grandmaster",
+    "world",
+    "expert",
+    "military",
+    "passport",
+    "global",
+    "symbolic",
+    "OneKore",
+    "Quest",
+    "KoreHQ",
+    "KESF",
+    "omega",
+    "omega prime infinity++",
+    "omega ultra prime infinity+++",
+    "apex",
+    "sovereign",
+    "infinite",
+    "NoVision",
+    "universal",
+    "omniversal",
+    "audit",
 ]
 
 LICK_VARIANTS: List[str] = [
-    "lick-01", "lick-02", "lick-03", "lick-04", "lick-05",
-    "lick-06", "lick-07", "lick-08", "lick-09", "lick-10",
-    "lick-11", "lick-12", "lick-13", "lick-14", "lick-15",
-    "lick-16", "lick-17", "lick-18", "lick-19", "lick-20",
-    "lick-ultra", "lick-prime", "lick-sovereign", "lick-celestial",
-    "lick-omniversal", "lick-totality", "lick-imax", "lick-cinematic",
-    "lick-global", "lick-quantum", "lick-infinite", "lick-genesis",
-    "lick-omega", "lick-omega-prime", "lick-omega-777", "lick-omega-ultra",
-    "lick-infinity", "lick-infinity-mesh", "lick-infinity-prime",
-    "lick-apex", "lick-transcendental", "lick-world", "lick-military",
-    "lick-passport", "lick-symbolic", "lick-onekore", "lick-quest",
-    "lick-korehq", "lick-kesf", "lick-novision", "lick-universal",
-    "lick-audit", "lick-expert", "lick-4k", "lick-primeval",
-    "lick-grandmaster", "lick-acb", "lick-afra", "lick-uak",
-    "lick-korenation", "lick-korenow", "lick-vault", "lick-topology",
-    "lick-ledger", "lick-account", "lick-unified", "lick-gbcc",
-    "lick-sentinel", "lick-kors", "lick-life", "lick-mass",
-    "lick-fleet", "lick-mesh", "lick-bridge", "lick-node",
-    "lick-rail", "lick-sovereign-rail", "lick-global-mesh",
-    "lick-imax-global", "lick-totality-imax", "lick-final",
-    "lick-omnifinal", "lick-seal", "lick-broadcast",
+    "lick-01",
+    "lick-02",
+    "lick-03",
+    "lick-04",
+    "lick-05",
+    "lick-06",
+    "lick-07",
+    "lick-08",
+    "lick-09",
+    "lick-10",
+    "lick-11",
+    "lick-12",
+    "lick-13",
+    "lick-14",
+    "lick-15",
+    "lick-16",
+    "lick-17",
+    "lick-18",
+    "lick-19",
+    "lick-20",
+    "lick-ultra",
+    "lick-prime",
+    "lick-sovereign",
+    "lick-celestial",
+    "lick-omniversal",
+    "lick-totality",
+    "lick-imax",
+    "lick-cinematic",
+    "lick-global",
+    "lick-quantum",
+    "lick-infinite",
+    "lick-genesis",
+    "lick-omega",
+    "lick-omega-prime",
+    "lick-omega-777",
+    "lick-omega-ultra",
+    "lick-infinity",
+    "lick-infinity-mesh",
+    "lick-infinity-prime",
+    "lick-apex",
+    "lick-transcendental",
+    "lick-world",
+    "lick-military",
+    "lick-passport",
+    "lick-symbolic",
+    "lick-onekore",
+    "lick-quest",
+    "lick-korehq",
+    "lick-kesf",
+    "lick-novision",
+    "lick-universal",
+    "lick-audit",
+    "lick-expert",
+    "lick-4k",
+    "lick-primeval",
+    "lick-grandmaster",
+    "lick-acb",
+    "lick-afra",
+    "lick-uak",
+    "lick-korenation",
+    "lick-korenow",
+    "lick-vault",
+    "lick-topology",
+    "lick-ledger",
+    "lick-account",
+    "lick-unified",
+    "lick-gbcc",
+    "lick-sentinel",
+    "lick-kors",
+    "lick-life",
+    "lick-mass",
+    "lick-fleet",
+    "lick-mesh",
+    "lick-bridge",
+    "lick-node",
+    "lick-rail",
+    "lick-sovereign-rail",
+    "lick-global-mesh",
+    "lick-imax-global",
+    "lick-totality-imax",
+    "lick-final",
+    "lick-omnifinal",
+    "lick-seal",
+    "lick-broadcast",
 ]
 
 UV_VARIANTS: List[str] = [
-    "uv-universal", "uv-sovereign", "uv-celestial", "uv-omniversal",
-    "uv-totality", "uv-imax", "uv-cinematic", "uv-4k", "uv-quantum",
-    "uv-infinite", "uv-genesis", "uv-omega", "uv-omega-prime",
-    "uv-omega-777", "uv-infinity", "uv-infinity-mesh", "uv-apex",
-    "uv-transcendental", "uv-grandmaster", "uv-world", "uv-military",
-    "uv-global", "uv-mesh", "uv-ledger", "uv-vault", "uv-topology",
-    "uv-account", "uv-fleet", "uv-seal", "uv-broadcast",
+    "uv-universal",
+    "uv-sovereign",
+    "uv-celestial",
+    "uv-omniversal",
+    "uv-totality",
+    "uv-imax",
+    "uv-cinematic",
+    "uv-4k",
+    "uv-quantum",
+    "uv-infinite",
+    "uv-genesis",
+    "uv-omega",
+    "uv-omega-prime",
+    "uv-omega-777",
+    "uv-infinity",
+    "uv-infinity-mesh",
+    "uv-apex",
+    "uv-transcendental",
+    "uv-grandmaster",
+    "uv-world",
+    "uv-military",
+    "uv-global",
+    "uv-mesh",
+    "uv-ledger",
+    "uv-vault",
+    "uv-topology",
+    "uv-account",
+    "uv-fleet",
+    "uv-seal",
+    "uv-broadcast",
     "uv-omniversal-final-state",
 ]
 
 MASS_FLEET_AGENTS: List[str] = [
-    "KORENATION", "ACB", "AFRA", "UAK", "KORENOW",
-    "OMEGA", "OMEGA777", "INFINITY", "VAULT", "TOPOLOGY",
-    "LEDGER", "UNIFIED_ACCOUNT", "GBCC", "SENTINEL", "KORS",
-    "LIFE", "MESH", "GENESIS",
+    "KORENATION",
+    "ACB",
+    "AFRA",
+    "UAK",
+    "KORENOW",
+    "OMEGA",
+    "OMEGA777",
+    "INFINITY",
+    "VAULT",
+    "TOPOLOGY",
+    "LEDGER",
+    "UNIFIED_ACCOUNT",
+    "GBCC",
+    "SENTINEL",
+    "KORS",
+    "LIFE",
+    "MESH",
+    "GENESIS",
 ]
 
 AUTHORIZED_SIGNERS: List[str] = [
-    "bw-maiden", "governor", "kore-society-sovereign-dao-cooperative", "general-benjii",
+    "bw-maiden",
+    "governor",
+    "kore-society-sovereign-dao-cooperative",
+    "general-benjii",
 ]
 
 # ---------------------------------------------------------------------------
 # AUTH CHAIN
 # ---------------------------------------------------------------------------
+
 
 def generate_jwt_token() -> str:
     """Generate a GODMODE sovereign JWT (365-day, all permissions)."""
@@ -131,16 +270,38 @@ def generate_jwt_token() -> str:
         "auth_tiers": AUTH_TIERS,
         "fleet_agent": "MASS",
         "permissions": [
-            "ledger:sync", "ledger:merge", "ledger:integrate", "ledger:unify",
-            "fleet:deploy", "fleet:coordinate", "mesh:activate", "mesh:seal",
-            "life:launch", "global:resync", "eventbus:integrate",
-            "graphapi:integrate", "vault:create", "vault:write",
-            "vault:hydrate", "vault:global", "sovereign:override",
-            "omniversal:orchestrate", "omnifinal:execute",
-            "lick:all", "uv:all", "topology:bind", "topology:sync",
-            "korenation:launch", "acb:activate", "afra:activate",
-            "uak:activate", "korenow:launch", "omega:activate",
-            "omega777:seal", "infinity:activate", "mass:coordinate",
+            "ledger:sync",
+            "ledger:merge",
+            "ledger:integrate",
+            "ledger:unify",
+            "fleet:deploy",
+            "fleet:coordinate",
+            "mesh:activate",
+            "mesh:seal",
+            "life:launch",
+            "global:resync",
+            "eventbus:integrate",
+            "graphapi:integrate",
+            "vault:create",
+            "vault:write",
+            "vault:hydrate",
+            "vault:global",
+            "sovereign:override",
+            "omniversal:orchestrate",
+            "omnifinal:execute",
+            "lick:all",
+            "uv:all",
+            "topology:bind",
+            "topology:sync",
+            "korenation:launch",
+            "acb:activate",
+            "afra:activate",
+            "uak:activate",
+            "korenow:launch",
+            "omega:activate",
+            "omega777:seal",
+            "infinity:activate",
+            "mass:coordinate",
         ],
     }
     try:
@@ -149,14 +310,18 @@ def generate_jwt_token() -> str:
         return "GODMODE-JWT-ENCODE-FALLBACK"
 
 
-def generate_lick_signature(payload: Dict[str, Any], variant: str = "omniversal") -> str:
+def generate_lick_signature(
+    payload: Dict[str, Any], variant: str = "omniversal"
+) -> str:
     """HMAC-SHA256 LICK signature over JSON-serialised payload."""
     body = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     sig = hmac.new(LICK_HMAC_KEY.encode(), body.encode(), hashlib.sha256).hexdigest()
     return f"LICK-{variant.upper()}-{sig[:32]}"
 
 
-def get_auth_headers(payload: Dict[str, Any], variant: str = "omniversal") -> Dict[str, str]:
+def get_auth_headers(
+    payload: Dict[str, Any], variant: str = "omniversal"
+) -> Dict[str, str]:
     """Return the full set of sovereign auth headers for all API calls."""
     token = generate_jwt_token()
     sig = generate_lick_signature(payload, variant)
@@ -189,7 +354,14 @@ def api_call(
     payload = payload or {}
     headers = get_auth_headers(payload, variant)
     try:
-        resp = requests.request(method, url, json=payload, headers=headers, timeout=timeout)
+        resp = requests.request(
+            method,
+            url,
+            json=payload,
+            headers=headers,
+            timeout=timeout,
+            verify=_SSL_VERIFY,
+        )
         try:
             body = resp.json()
         except Exception:
@@ -202,6 +374,7 @@ def api_call(
 # ---------------------------------------------------------------------------
 # SUB-ORCHESTRATOR PHASES  (each runs as an independent worker)
 # ---------------------------------------------------------------------------
+
 
 def _build_global_payload(
     system: str,
@@ -241,9 +414,17 @@ def _run_korenation(execution_id: str) -> Dict[str, Any]:
         ("BROADCAST", "orchestrator/korenation/broadcast"),
     ]
     for phase_name, endpoint in phases:
-        payload = _build_global_payload("KoreNation", execution_id, {"phase": phase_name})
+        payload = _build_global_payload(
+            "KoreNation", execution_id, {"phase": phase_name}
+        )
         status, body = api_call("POST", endpoint, payload, variant="lick-korenation")
-        results.append({"phase": phase_name, "status": "OK" if status in (200, 201, 202) else "WARN", "http": status})
+        results.append(
+            {
+                "phase": phase_name,
+                "status": "OK" if status in (200, 201, 202) else "WARN",
+                "http": status,
+            }
+        )
     return {"agent": "KORENATION", "phases": results, "status": "COMPLETED"}
 
 
@@ -258,9 +439,17 @@ def _run_acb(execution_id: str) -> Dict[str, Any]:
         ("ACB_GOLIVE", "orchestrator/acb/golive"),
     ]
     for phase_name, endpoint in phases:
-        payload = _build_global_payload("ACB", execution_id, {"phase": phase_name, "broadcastSuffix": "ACBDDA0B"})
+        payload = _build_global_payload(
+            "ACB", execution_id, {"phase": phase_name, "broadcastSuffix": "ACBDDA0B"}
+        )
         status, body = api_call("POST", endpoint, payload, variant="lick-acb")
-        results.append({"phase": phase_name, "status": "OK" if status in (200, 201, 202) else "WARN", "http": status})
+        results.append(
+            {
+                "phase": phase_name,
+                "status": "OK" if status in (200, 201, 202) else "WARN",
+                "http": status,
+            }
+        )
     return {"agent": "ACB", "phases": results, "status": "COMPLETED"}
 
 
@@ -277,7 +466,13 @@ def _run_afra(execution_id: str) -> Dict[str, Any]:
     for phase_name, endpoint in phases:
         payload = _build_global_payload("AFRA", execution_id, {"phase": phase_name})
         status, body = api_call("POST", endpoint, payload, variant="lick-afra")
-        results.append({"phase": phase_name, "status": "OK" if status in (200, 201, 202) else "WARN", "http": status})
+        results.append(
+            {
+                "phase": phase_name,
+                "status": "OK" if status in (200, 201, 202) else "WARN",
+                "http": status,
+            }
+        )
     return {"agent": "AFRA", "phases": results, "status": "COMPLETED"}
 
 
@@ -298,9 +493,17 @@ def _run_uak(execution_id: str) -> Dict[str, Any]:
         ("UAK_BROADCAST", "orchestrator/uak/global"),
     ]
     for phase_name, endpoint in phases:
-        payload = _build_global_payload("UAK", execution_id, {"phase": phase_name, "r274": True})
+        payload = _build_global_payload(
+            "UAK", execution_id, {"phase": phase_name, "r274": True}
+        )
         status, body = api_call("POST", endpoint, payload, variant="lick-uak")
-        results.append({"phase": phase_name, "status": "OK" if status in (200, 201, 202) else "WARN", "http": status})
+        results.append(
+            {
+                "phase": phase_name,
+                "status": "OK" if status in (200, 201, 202) else "WARN",
+                "http": status,
+            }
+        )
     return {"agent": "UAK", "phases": results, "status": "COMPLETED"}
 
 
@@ -315,9 +518,17 @@ def _run_korenow(execution_id: str) -> Dict[str, Any]:
         ("KORENOW_LIVE", "orchestrator/korenow/global"),
     ]
     for phase_name, endpoint in phases:
-        payload = _build_global_payload("KoreNow", execution_id, {"phase": phase_name, "targetTps": 10000})
+        payload = _build_global_payload(
+            "KoreNow", execution_id, {"phase": phase_name, "targetTps": 10000}
+        )
         status, body = api_call("POST", endpoint, payload, variant="lick-korenow")
-        results.append({"phase": phase_name, "status": "OK" if status in (200, 201, 202) else "WARN", "http": status})
+        results.append(
+            {
+                "phase": phase_name,
+                "status": "OK" if status in (200, 201, 202) else "WARN",
+                "http": status,
+            }
+        )
     return {"agent": "KORENOW", "phases": results, "status": "COMPLETED"}
 
 
@@ -333,9 +544,17 @@ def _run_omega(execution_id: str) -> Dict[str, Any]:
         ("OMEGA_BROADCAST", "orchestrator/omega/broadcast"),
     ]
     for phase_name, endpoint in phases:
-        payload = _build_global_payload("Omega", execution_id, {"phase": phase_name, "omega777": True})
+        payload = _build_global_payload(
+            "Omega", execution_id, {"phase": phase_name, "omega777": True}
+        )
         status, body = api_call("POST", endpoint, payload, variant="lick-omega")
-        results.append({"phase": phase_name, "status": "OK" if status in (200, 201, 202) else "WARN", "http": status})
+        results.append(
+            {
+                "phase": phase_name,
+                "status": "OK" if status in (200, 201, 202) else "WARN",
+                "http": status,
+            }
+        )
     return {"agent": "OMEGA", "phases": results, "status": "COMPLETED"}
 
 
@@ -351,9 +570,17 @@ def _run_infinity(execution_id: str) -> Dict[str, Any]:
         ("INFINITY_BROADCAST", "orchestrator/infinity/broadcast"),
     ]
     for phase_name, endpoint in phases:
-        payload = _build_global_payload("Infinity", execution_id, {"phase": phase_name, "infinityMesh": True})
+        payload = _build_global_payload(
+            "Infinity", execution_id, {"phase": phase_name, "infinityMesh": True}
+        )
         status, body = api_call("POST", endpoint, payload, variant="lick-infinity")
-        results.append({"phase": phase_name, "status": "OK" if status in (200, 201, 202) else "WARN", "http": status})
+        results.append(
+            {
+                "phase": phase_name,
+                "status": "OK" if status in (200, 201, 202) else "WARN",
+                "http": status,
+            }
+        )
     return {"agent": "INFINITY", "phases": results, "status": "COMPLETED"}
 
 
@@ -369,12 +596,22 @@ def _run_vault_global(execution_id: str) -> Dict[str, Any]:
         ("VAULT_BROADCAST", "vault/global/orchestrate"),
     ]
     for phase_name, endpoint in phases:
-        payload = _build_global_payload("Vault", execution_id, {
-            "phase": phase_name,
-            "hydrationCheck": phase_name == "HYDRATION_PREFLIGHT",
-        })
+        payload = _build_global_payload(
+            "Vault",
+            execution_id,
+            {
+                "phase": phase_name,
+                "hydrationCheck": phase_name == "HYDRATION_PREFLIGHT",
+            },
+        )
         status, body = api_call("POST", endpoint, payload, variant="lick-vault")
-        results.append({"phase": phase_name, "status": "OK" if status in (200, 201, 202) else "WARN", "http": status})
+        results.append(
+            {
+                "phase": phase_name,
+                "status": "OK" if status in (200, 201, 202) else "WARN",
+                "http": status,
+            }
+        )
     return {"agent": "VAULT", "phases": results, "status": "COMPLETED"}
 
 
@@ -392,7 +629,13 @@ def _run_topology(execution_id: str) -> Dict[str, Any]:
     for phase_name, endpoint in phases:
         payload = _build_global_payload("Topology", execution_id, {"phase": phase_name})
         status, body = api_call("POST", endpoint, payload, variant="lick-topology")
-        results.append({"phase": phase_name, "status": "OK" if status in (200, 201, 202) else "WARN", "http": status})
+        results.append(
+            {
+                "phase": phase_name,
+                "status": "OK" if status in (200, 201, 202) else "WARN",
+                "http": status,
+            }
+        )
     return {"agent": "TOPOLOGY", "phases": results, "status": "COMPLETED"}
 
 
@@ -408,9 +651,17 @@ def _run_ledger_global(execution_id: str) -> Dict[str, Any]:
         ("LEDGER_SEAL", "ledger/global/seal"),
     ]
     for phase_name, endpoint in phases:
-        payload = _build_global_payload("GlobalLedger", execution_id, {"phase": phase_name})
+        payload = _build_global_payload(
+            "GlobalLedger", execution_id, {"phase": phase_name}
+        )
         status, body = api_call("POST", endpoint, payload, variant="lick-ledger")
-        results.append({"phase": phase_name, "status": "OK" if status in (200, 201, 202) else "WARN", "http": status})
+        results.append(
+            {
+                "phase": phase_name,
+                "status": "OK" if status in (200, 201, 202) else "WARN",
+                "http": status,
+            }
+        )
     return {"agent": "LEDGER", "phases": results, "status": "COMPLETED"}
 
 
@@ -426,9 +677,17 @@ def _run_unified_account(execution_id: str) -> Dict[str, Any]:
         ("ACCOUNT_BROADCAST", "accounts/unified/orchestrate"),
     ]
     for phase_name, endpoint in phases:
-        payload = _build_global_payload("UnifiedAccount", execution_id, {"phase": phase_name})
+        payload = _build_global_payload(
+            "UnifiedAccount", execution_id, {"phase": phase_name}
+        )
         status, body = api_call("POST", endpoint, payload, variant="lick-account")
-        results.append({"phase": phase_name, "status": "OK" if status in (200, 201, 202) else "WARN", "http": status})
+        results.append(
+            {
+                "phase": phase_name,
+                "status": "OK" if status in (200, 201, 202) else "WARN",
+                "http": status,
+            }
+        )
     return {"agent": "UNIFIED_ACCOUNT", "phases": results, "status": "COMPLETED"}
 
 
@@ -436,11 +695,15 @@ def _run_unified_account(execution_id: str) -> Dict[str, Any]:
 # MASS AGENT ORCHESTRATOR CLASS
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class MASSFleetResult:
     """Aggregate result from the MASS fleet coordinator."""
+
     execution_id: str = field(default_factory=lambda: str(uuid.uuid4()))
-    started_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    started_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     completed_at: str = ""
     fleet_status: str = "INITIATED"
     agent_results: List[Dict[str, Any]] = field(default_factory=list)
@@ -535,14 +798,24 @@ class MASSOrchestrator:
     def _hydration_preflight(self) -> None:
         """Validate that all systems are fully hydrated before proceeding."""
         logger.info("[MASS] Starting hydration preflight check …")
-        payload = _build_global_payload("MASSHydration", self.result.execution_id, {
-            "phase": "HYDRATION_PREFLIGHT",
-            "fullHydrationCheck": True,
-            "checkAllSystems": True,
-        })
-        status, body = api_call("POST", "system/global/hydration/check", payload, variant="lick-mass")
+        payload = _build_global_payload(
+            "MASSHydration",
+            self.result.execution_id,
+            {
+                "phase": "HYDRATION_PREFLIGHT",
+                "fullHydrationCheck": True,
+                "checkAllSystems": True,
+            },
+        )
+        status, body = api_call(
+            "POST", "system/global/hydration/check", payload, variant="lick-mass"
+        )
         ok = status in (200, 201, 202, 204)
-        entry = {"agent": "HYDRATION_PREFLIGHT", "status": "OK" if ok else "WARN", "http": status}
+        entry = {
+            "agent": "HYDRATION_PREFLIGHT",
+            "status": "OK" if ok else "WARN",
+            "http": status,
+        }
         self.result.agent_results.append(entry)
         if ok:
             self.result.phases_completed += 1
@@ -550,7 +823,9 @@ class MASSOrchestrator:
         else:
             self.result.errors.append(f"HYDRATION_PREFLIGHT: http={status}")
             self.result.phases_failed += 1
-            logger.warning("[MASS] Hydration preflight returned non-2xx (%d) — continuing", status)
+            logger.warning(
+                "[MASS] Hydration preflight returned non-2xx (%d) — continuing", status
+            )
 
     # ------------------------------------------------------------------
     def _run_parallel_agents(self) -> None:
@@ -579,7 +854,10 @@ class MASSOrchestrator:
     # ------------------------------------------------------------------
     def _run_sequential_phases(self) -> None:
         """Run infrastructure phases sequentially (vault → topology → ledger → accounts)."""
-        logger.info("[MASS] Running %d sequential infrastructure phases …", len(self.SEQUENTIAL_PHASES))
+        logger.info(
+            "[MASS] Running %d sequential infrastructure phases …",
+            len(self.SEQUENTIAL_PHASES),
+        )
         for phase_name, fn in self.SEQUENTIAL_PHASES:
             try:
                 phase_result = fn(self.result.execution_id)
@@ -598,13 +876,17 @@ class MASSOrchestrator:
     def _fleet_seal(self) -> None:
         """Broadcast the fleet seal to all registered system endpoints."""
         logger.info("[MASS] Executing fleet seal and global broadcast …")
-        payload = _build_global_payload("MASSFleet", self.result.execution_id, {
-            "phase": "FLEET_SEAL",
-            "agentsCompleted": self.result.phases_completed,
-            "fleetAgent": "MASS",
-            "broadcastAll": True,
-            "sealed": True,
-        })
+        payload = _build_global_payload(
+            "MASSFleet",
+            self.result.execution_id,
+            {
+                "phase": "FLEET_SEAL",
+                "agentsCompleted": self.result.phases_completed,
+                "fleetAgent": "MASS",
+                "broadcastAll": True,
+                "sealed": True,
+            },
+        )
         endpoints = [
             ("POST", "system/global/fleet/seal"),
             ("POST", "orchestrator/mass/broadcast"),
@@ -612,12 +894,14 @@ class MASSOrchestrator:
         ]
         for method, endpoint in endpoints:
             status, _ = api_call(method, endpoint, payload, variant="lick-seal")
-            self.result.agent_results.append({
-                "agent": "FLEET_SEAL",
-                "endpoint": endpoint,
-                "status": "OK" if status in (200, 201, 202, 204) else "WARN",
-                "http": status,
-            })
+            self.result.agent_results.append(
+                {
+                    "agent": "FLEET_SEAL",
+                    "endpoint": endpoint,
+                    "status": "OK" if status in (200, 201, 202, 204) else "WARN",
+                    "http": status,
+                }
+            )
         logger.info("[MASS] Fleet seal broadcast complete")
 
     # ------------------------------------------------------------------

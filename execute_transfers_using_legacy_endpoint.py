@@ -3,7 +3,7 @@
 import requests
 import json
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def test_legacy_crypto_transfer_endpoint():
@@ -50,7 +50,7 @@ def test_legacy_crypto_transfer_endpoint():
 
     print("🎯 TESTING LEGACY CRYPTO-TRANSFER ENDPOINT (NO AUTH REQUIRED)")
     print("=" * 80)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print()
 
     results = []
@@ -137,7 +137,7 @@ def test_legacy_crypto_transfer_endpoint():
         print("❌ This indicates issues beyond authentication")
         print("❌ May be infrastructure, SpectroCoin API, or transfer logic issues")
 
-    print(f"\n⏰ Completed at: {datetime.utcnow().isoformat()}Z")
+    print(f"\n⏰ Completed at: {datetime.now(timezone.utc).isoformat()}Z")
 
     return all_successful
 

@@ -22,7 +22,7 @@ public class AlieConfigValidationService : IAlieConfigValidationService
     private readonly ILogger<AlieConfigValidationService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly JsonSchema _objectiveSchema;
-    private const string VERSION = "777.7.7";
+    private const string VERSION = "7.7.7";
 
     public AlieConfigValidationService(
         ILogger<AlieConfigValidationService> logger,

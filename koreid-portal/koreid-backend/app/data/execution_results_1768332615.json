@@ -167,7 +167,7 @@
         {
           "name": "Kore Society Sovereign DAO Cooperative",
           "role": "DAO Authority",
-          "email": "dao@koresociety.org",
+          "email": "dao@koresociety.korenet.cloud",
           "status": "AUTO-APPROVED",
           "signature_id": "SIG-DAO-003",
           "signature_hash": "a1e5e0ab4cc7de38dbe6046882fb7c3b",
@@ -827,7 +827,7 @@
   "release_gate": true,
   "resync_pass": 2,
   "resync_timestamp": "2026-03-12T10:02:31.259346+00:00",
-  "resync_version": "77.7.7",
+  "resync_version": "7.7.7",
   "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
   "visibility_visible": true,
   "visibility_visible_timestamp": "2026-03-12T10:02:31.259346+00:00",

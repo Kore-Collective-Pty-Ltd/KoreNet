@@ -11,6 +11,7 @@ Kore Collective Pty Ltd - Registration: 2020/118214/07
 
 import json
 import datetime
+from datetime import timezone
 import hashlib
 import hmac
 import secrets
@@ -33,7 +34,7 @@ from xml.sax.saxutils import escape as xml_escape
 # BOND DATA: Tongaat Hulett 30B ZAR
 # ─────────────────────────────────────────────────────────────
 
-TIMESTAMP = datetime.datetime.utcnow()
+TIMESTAMP = datetime.datetime.now(timezone.utc)
 TIMESTAMP_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
 BOND_UUID = str(uuid.uuid4())
 TRANSFER_UUID = str(uuid.uuid4())

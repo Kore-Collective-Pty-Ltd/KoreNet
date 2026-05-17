@@ -4,15 +4,16 @@ Execute all transfers using exact JWT processing logic from KoreNet API Program.
 Matches the server's JWT secret processing: double base64 -> single base64 -> UTF8 -> SHA256
 """
 
-import os
-import sys
-import json
-import requests
-import jwt
-import time
 import base64
 import hashlib
+import json
+import os
+import sys
+import time
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 from requests.exceptions import RequestException
 
 print("🚀 EXECUTING ALL TRANSFERS WITH SERVER JWT PROCESSING LOGIC")
@@ -33,7 +34,7 @@ SPECTROCOIN_CLIENT_SECRET = (
 SPECTROCOIN_ETH_ADDRESS = "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87"
 SPECTROCOIN_BTC_ADDRESS = "bc1qqaf334wjnmg2lug4ppyzvd46m7fya"
 
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 
 def process_jwt_secret_like_server(jwt_secret):
@@ -64,7 +65,7 @@ def process_jwt_secret_like_server(jwt_secret):
         except Exception as ex2:
             print(f"❌ Single base64 failed: {ex2}")
             print("🔄 Using UTF8 encoding...")
-            key_bytes = jwt_secret.encode("utf-8")
+            key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
             print(f"✅ UTF8 encoding successful, length: {len(key_bytes)} bytes")
 
     if len(key_bytes) not in [16, 24, 32]:

@@ -24,8 +24,8 @@ def generate_jwt_secret():
     print(f"URL-safe string version: {jwt_secret_string}")
     print(f"String length: {len(jwt_secret_string)} characters")
 
-    current_jwt_secret = os.environ.get("JWT_SECRET", "")
-    current_jwt_bearer = os.environ.get("JWT_BEARER", "")
+    current_jwt_secret = os.environ.get("JWT_SECRET")
+    current_jwt_bearer = os.environ.get("JWT_BEARER")
 
     print("\n📋 CURRENT ENVIRONMENT SECRETS")
     print("=" * 50)

@@ -47,7 +47,7 @@ DEBTOR_INFO = {
 
 
 CREDITOR_INFO = {
-    "name": "Bank of America Beneficiary",  
+    "name": "Bank of America Beneficiary",
     "address": "Bank of America Branch",
     "city": "Various Locations",
     "state": "US",
@@ -210,7 +210,7 @@ if __name__ == "__main__":
 
     result = execute_280k_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
 
         print("\n🎯 REAL $280K USD SETTLEMENT TO BANK OF AMERICA COMPLETE")
 
@@ -291,7 +291,7 @@ DEBTOR_INFO = {
 
 
 CREDITOR_INFO = {
-    "name": "Bank of America Beneficiary",  
+    "name": "Bank of America Beneficiary",
     "address": "Bank of America Branch",
     "city": "Various Locations",
     "state": "US",
@@ -454,7 +454,7 @@ if __name__ == "__main__":
 
     result = execute_280k_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
 
         print("\n🎯 REAL $280K USD SETTLEMENT TO BANK OF AMERICA COMPLETE")
 

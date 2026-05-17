@@ -1,11 +1,11 @@
 #!/usr/bin/env pwsh
-# Fix ACR cross-contamination: import korenet-api:77.7.7 -> all 152 contaminated repos
-# Source: korenetsacr.azurecr.io/korenet-api:77.7.7 (sha256:f2ff7e67... VERIFIED CLEAN)
+# Fix ACR cross-contamination: import korenet-api:7.7.7 -> all 152 contaminated repos
+# Source: korenetsacr.azurecr.io/korenet-api:7.7.7 (sha256:f2ff7e67... VERIFIED CLEAN)
 # Contaminating digest: sha256:e840f777...
 
 $registry = "korenetsacr"
-$sourceImage = "korenet-api:77.7.7"
-$tag = "77.7.7"
+$sourceImage = "korenet-api:7.7.7"
+$tag = "7.7.7"
 
 $repos = @(
     # Non-prefixed contaminated repos
@@ -37,7 +37,6 @@ $repos = @(
     "community-projects-tax",
     "compliance-policy",
     "configmap-governance",
-    "credential-lifecycle",
     "crypto",
     "cryptohostservice",
     "deploy-job",

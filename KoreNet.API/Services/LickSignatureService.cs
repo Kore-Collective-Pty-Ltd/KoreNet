@@ -4,6 +4,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services
@@ -16,22 +17,29 @@ namespace KoreNet.API.Services
         Task<Dictionary<string, string>> GenerateBatchLickSignatures(Dictionary<string, string> dataItems, string authorizedBy);
         Task<Dictionary<string, bool>> ValidateBatchLickSignatures(Dictionary<string, string> signatures, string authorizedBy);
         Task<LickSignatureLifecycle> ManageSignatureLifecycle(string operationId, string data, string authorizedBy);
+        Task<bool> ValidateSignatureAsync(string data, string signature, string authorizedBy);
+        Task<string> SignOperationAsync(string operationId, string operationType, string authorizedBy);
     }
 
     public class LickSignatureService : ILickSignatureService
     {
         private readonly ILogger<LickSignatureService> _logger;
         private readonly ISentinelTracerService _tracerService;
-        private readonly HashSet<string> _usedSignatures = new HashSet<string>();
+        private readonly IDistributedCache _cache;
         private const string GENERAL_BENJII_KEY = "GENERAL_BENJII_LICK_AUTH_2025";
         private const int MAX_SIGNATURE_AGE_HOURS = 24;
 
+        private static readonly DistributedCacheEntryOptions SignatureTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(MAX_SIGNATURE_AGE_HOURS + 1) };
+
         public LickSignatureService(
             ILogger<LickSignatureService> logger,
-            ISentinelTracerService tracerService)
+            ISentinelTracerService tracerService,
+            IDistributedCache cache)
         {
             _logger = logger;
             _tracerService = tracerService;
+            _cache = cache;
         }
 
         public async Task<bool> VerifyLickSignature(string signature, string authorizedBy)
@@ -58,7 +66,7 @@ namespace KoreNet.API.Services
                     return false;
                 }
 
-                if (_usedSignatures.Contains(signature))
+                if (await _cache.GetStringAsync($"lick:used:{signature}") != null)
                 {
                     _logger.LogWarning("LICK signature verification failed: Signature already used (replay attack detected)");
                     await _tracerService.TraceSignatureValidation(operationId, "LickSignatureService", false);
@@ -73,7 +81,7 @@ namespace KoreNet.API.Services
                     return false;
                 }
 
-                _usedSignatures.Add(signature);
+                await _cache.SetStringAsync($"lick:used:{signature}", "1", SignatureTtl);
 
                 _logger.LogInformation($"LICK signature verified successfully for {authorizedBy}");
                 await _tracerService.TraceSignatureValidation(operationId, "LickSignatureService", true);
@@ -203,6 +211,16 @@ namespace KoreNet.API.Services
             };
             _logger.LogInformation($"LICK signature lifecycle created for operation {operationId}");
             return lifecycle;
+        }
+
+        public async Task<bool> ValidateSignatureAsync(string data, string signature, string authorizedBy)
+        {
+            return await VerifyLickSignature(signature, authorizedBy);
+        }
+
+        public async Task<string> SignOperationAsync(string operationId, string operationType, string authorizedBy)
+        {
+            return await GenerateLickSignature($"{operationId}:{operationType}", authorizedBy);
         }
     }
 

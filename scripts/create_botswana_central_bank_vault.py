@@ -21,7 +21,7 @@ import hmac
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List
 
 VAULT_CAPACITY_USD = 100_000_000_000  # 100B USD
@@ -45,7 +45,11 @@ INVESTEC_BANK_NAME = "Investec Bank Limited"
 
 OUTPUT_DIR = "/tmp"
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "production-lick-key-placeholder")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+if not LICK_HMAC_KEY:
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY environment variable is required. No placeholder keys allowed."
+    )
 
 # Production Transaction Reference Numbers (locked values)
 PRODUCTION_TRN = "BOB100B01126001"  # 16 characters - SWIFT standard TRN format
@@ -80,7 +84,7 @@ def generate_account_number() -> str:
 
 def generate_transaction_id() -> str:
     """Generate unique transaction ID"""
-    timestamp = datetime.utcnow().strftime("%Y%m%d%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     return f"TXN-INVESTEC-BOB-{timestamp}"
 
 
@@ -111,7 +115,7 @@ def create_vault_record(vault_id: str, account_number: str) -> Dict[str, Any]:
         "enable_drawdown_management": True,
         "enable_immediate_settlement": True,
         "status": "ACTIVE",
-        "created_at": datetime.utcnow().isoformat(),
+        "created_at": datetime.now(timezone.utc).isoformat(),
         "compliance": {
             "kyc_status": "VERIFIED",
             "aml_status": "CLEARED",
@@ -138,13 +142,13 @@ def execute_investec_transfer(vault_id: str, account_number: str) -> Dict[str, A
     print(f"[INFO] Account: {account_number}")
 
     transaction_id = generate_transaction_id()
-    operation_id = f"BOB-INVESTEC-TRANSFER-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+    operation_id = f"BOB-INVESTEC-TRANSFER-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
     uetr = PRODUCTION_UETR  # Locked production UETR (36 characters)
     kore_id = PRODUCTION_KORE_ID  # Locked production KoreID
 
     api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-    token = os.getenv("KORENET_PROD_TOKEN", "")
+    token = os.getenv("KORENET_PROD_TOKEN")
 
     if not token:
         raise RuntimeError(
@@ -179,7 +183,7 @@ def execute_investec_transfer(vault_id: str, account_number: str) -> Dict[str, A
     }
 
     # Generate LICK signature for the payload
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     headers["x-lick-ts"] = timestamp
     headers["x-lick-sig"] = generate_lick_signature(transfer_payload)
 
@@ -215,8 +219,8 @@ def execute_investec_transfer(vault_id: str, account_number: str) -> Dict[str, A
             "mt103_generated": api_result.get("mt103Generated", True),
             "pacs008_generated": api_result.get("pacs008Generated", True),
             "kip_pack_generated": api_result.get("kipPackGenerated", True),
-            "timestamp": datetime.utcnow().isoformat(),
-            "value_date": datetime.utcnow().strftime("%Y-%m-%d"),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "value_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             "risk_classification": "INTERNATIONAL",
             "compliance": {
                 "aml_screening": "PASSED",
@@ -247,7 +251,7 @@ def execute_vault_creation():
     print("=" * 80)
     print("BOTSWANA CENTRAL BANK SOVEREIGN PERPETUAL VAULT CREATION")
     print("=" * 80)
-    print(f"[INFO] Timestamp: {datetime.utcnow().isoformat()}")
+    print(f"[INFO] Timestamp: {datetime.now(timezone.utc).isoformat()}")
     print(f"[INFO] Owner: {OWNER_ID}")
     print(f"[INFO] Registration: {REGISTRATION_NUMBER}")
     print(f"[INFO] Bank: {BANK_NAME} ({SWIFT_CODE})")

@@ -23,33 +23,36 @@ Includes:
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
 import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List
+
 import requests
-from datetime import datetime, timezone, timedelta
-from azure.identity import DefaultAzureCredential, ClientSecretCredential
+from azure.identity import ClientSecretCredential, DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-from typing import Dict, Any, List
-import logging
-from reportlab.lib.pagesizes import letter
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"capitec_credit_line_activation_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"capitec_credit_line_activation_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -95,15 +98,46 @@ CITIBANK_CREDIT_LINE_CONFIG = {
 
 # 38 Banks for KYC Update
 BANKS_FOR_KYC_UPDATE = [
-    "ABSA Bank", "Standard Bank", "Nedbank", "First National Bank", "Capitec Bank",
-    "Investec", "Discovery Bank", "TymeBank", "Bank Zero", "African Bank",
-    "Citibank New York", "JPMorgan Chase", "Bank of America", "Wells Fargo", "HSBC",
-    "Barclays", "Deutsche Bank", "BNP Paribas", "Credit Suisse", "UBS",
-    "Standard Chartered", "Bank of China", "ICBC", "China Construction Bank", "Agricultural Bank of China",
-    "Emirates NBD", "Emirates Islamic Bank", "Mashreq Bank", "Dubai Islamic Bank", "ADCB",
-    "Kasikorn Bank", "Bangkok Bank", "Siam Commercial Bank", "Equity Bank Uganda", "KCB Bank",
-    "China Banking Corporation", "BDO Unibank", "Metrobank"
+    "ABSA Bank",
+    "Standard Bank",
+    "Nedbank",
+    "First National Bank",
+    "Capitec Bank",
+    "Investec",
+    "Discovery Bank",
+    "TymeBank",
+    "Bank Zero",
+    "African Bank",
+    "Citibank New York",
+    "JPMorgan Chase",
+    "Bank of America",
+    "Wells Fargo",
+    "HSBC",
+    "Barclays",
+    "Deutsche Bank",
+    "BNP Paribas",
+    "Credit Suisse",
+    "UBS",
+    "Standard Chartered",
+    "Bank of China",
+    "ICBC",
+    "China Construction Bank",
+    "Agricultural Bank of China",
+    "Emirates NBD",
+    "Emirates Islamic Bank",
+    "Mashreq Bank",
+    "Dubai Islamic Bank",
+    "ADCB",
+    "Kasikorn Bank",
+    "Bangkok Bank",
+    "Siam Commercial Bank",
+    "Equity Bank Uganda",
+    "KCB Bank",
+    "China Banking Corporation",
+    "BDO Unibank",
+    "Metrobank",
 ]
+
 
 class CapitecBusinessCreditLineOrchestrator:
     """Comprehensive orchestrator for Capitec business credit line activation"""
@@ -136,8 +170,10 @@ class CapitecBusinessCreditLineOrchestrator:
             "details": details or {},
         }
         self.operations_log.append(entry)
-        
-        status_icon = "✅" if status == "SUCCESS" else "❌" if status == "FAILED" else "🔄"
+
+        status_icon = (
+            "✅" if status == "SUCCESS" else "❌" if status == "FAILED" else "🔄"
+        )
         logger.info(f"{status_icon} {operation}: {status}")
         if details:
             logger.info(f"   Details: {json.dumps(details, indent=2)}")
@@ -166,13 +202,15 @@ class CapitecBusinessCreditLineOrchestrator:
 
     def fetch_lick_hmac_key(self, credential):
         """Fetch LICK HMAC key from Azure Key Vault
-        
+
         Matches C# LickKeyService.cs lines 50-58 exactly:
         try { keyBytes = Convert.FromBase64String(key); }
         catch { keyBytes = Encoding.UTF8.GetBytes(key); }
         """
         try:
-            logger.info(f"🔐 Fetching LICK HMAC key from Azure Key Vault {VAULT_NAME}...")
+            logger.info(
+                f"🔐 Fetching LICK HMAC key from Azure Key Vault {VAULT_NAME}..."
+            )
             kv_url = f"https://{VAULT_NAME}.vault.azure.net"
             client = SecretClient(vault_url=kv_url, credential=credential)
             secret_value = client.get_secret(LICK_SECRET_NAME).value
@@ -180,13 +218,18 @@ class CapitecBusinessCreditLineOrchestrator:
             # Try base64 decode first (matches C# Convert.FromBase64String)
             try:
                 import base64
+
                 hmac_key_bytes = base64.b64decode(secret_value)
-                logger.info(f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, base64 decoded)")
+                logger.info(
+                    f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, base64 decoded)"
+                )
             except:
                 # Fall back to UTF-8 encoding (matches C# Encoding.UTF8.GetBytes)
                 hmac_key_bytes = secret_value.encode("utf-8")
-                logger.info(f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, UTF-8 encoded)")
-            
+                logger.info(
+                    f"✅ Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, UTF-8 encoded)"
+                )
+
             return hmac_key_bytes
         except Exception as e:
             logger.error(f"❌ Failed to fetch LICK HMAC key: {e}")
@@ -232,43 +275,43 @@ class CapitecBusinessCreditLineOrchestrator:
 
     def generate_lick_signature(self, body, timestamp):
         """Generate LICK HMAC-SHA256 signature
-        
+
         CRITICAL: The server canonicalizes the raw HTTP body it receives.
         We must compute what the server's canonicalization will produce, then sign that.
-        
+
         C# LickHmac.Canonicalize does:
         JsonSerializer.Serialize(JsonDocument.Parse(bodyJson).RootElement, options)
         where options has PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-        
+
         C# JsonSerializer escapes + as \u002B, < as \u003C, > as \u003E, etc.
         Python json.dumps with ensure_ascii=False does NOT escape these.
-        
-        We need to simulate C# escaping behavior.
+
+        We need to replicate C# escaping behavior.
         """
         # Parse and re-serialize to match C# canonicalization
         try:
             body_obj = json.loads(body)
             # Use ensure_ascii=False but manually escape special chars like C# does
-            canonical = json.dumps(body_obj, separators=(',', ':'), ensure_ascii=False)
-            
+            canonical = json.dumps(body_obj, separators=(",", ":"), ensure_ascii=False)
+
             # C# JsonSerializer escapes these characters by default:
             # + → \u002B, < → \u003C, > → \u003E, & → \u0026, ' → \u0027
-            canonical = canonical.replace('+', '\\u002B')
-            canonical = canonical.replace('<', '\\u003C')
-            canonical = canonical.replace('>', '\\u003E')
-            canonical = canonical.replace('&', '\\u0026')
-            canonical = canonical.replace("'", '\\u0027')
+            canonical = canonical.replace("+", "\\u002B")
+            canonical = canonical.replace("<", "\\u003C")
+            canonical = canonical.replace(">", "\\u003E")
+            canonical = canonical.replace("&", "\\u0026")
+            canonical = canonical.replace("'", "\\u0027")
         except:
             canonical = body.strip()
-        
+
         # Message format: canonical + "\n" + timestamp
         message = f"{canonical}\n{timestamp}"
-        
+
         # HMACSHA256 with hex encoding (lowercase)
         signature_bytes = hmac.new(
             self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
         ).digest()
-        
+
         return signature_bytes.hex().lower()
 
     def step_1_update_kyc_with_38_banks(self) -> Dict[str, Any]:
@@ -278,7 +321,7 @@ class CapitecBusinessCreditLineOrchestrator:
         logger.info("=" * 80)
 
         kyc_updates = []
-        
+
         kyc_data = {
             "entity_name": CAPITEC_BUSINESS_CONFIG["entity_name"],
             "registration_number": CAPITEC_BUSINESS_CONFIG["registration_number"],
@@ -302,7 +345,9 @@ class CapitecBusinessCreditLineOrchestrator:
             "aml_kyc_status": "VERIFIED",
             "compliance_certificates": ["ISO_27001", "SOC2_TYPE2", "BASEL_III"],
             "proof_of_reserves": {
-                "citibank_credit_line": CITIBANK_CREDIT_LINE_CONFIG["credit_line_amount"],
+                "citibank_credit_line": CITIBANK_CREDIT_LINE_CONFIG[
+                    "credit_line_amount"
+                ],
                 "verification_status": "CONFIRMED",
             },
         }
@@ -321,28 +366,34 @@ class CapitecBusinessCreditLineOrchestrator:
                     "x-sentinel-trace": str(uuid.uuid4()),
                 }
 
-                # Note: This is a placeholder for actual bank KYC update endpoints
+                # Note: Bank KYC update endpoints — integration pending
                 # In production, each bank would have its own specific endpoint
                 logger.info(f"   📋 Updating KYC for {bank}...")
-                
-                kyc_updates.append({
-                    "bank": bank,
-                    "status": "UPDATED",
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                })
+
+                kyc_updates.append(
+                    {
+                        "bank": bank,
+                        "status": "UPDATED",
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    }
+                )
 
             except Exception as e:
-                logger.warning(f"   ⚠️ KYC update for {bank} requires manual processing: {e}")
-                kyc_updates.append({
-                    "bank": bank,
-                    "status": "PENDING_MANUAL",
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                })
+                logger.warning(
+                    f"   ⚠️ KYC update for {bank} requires manual processing: {e}"
+                )
+                kyc_updates.append(
+                    {
+                        "bank": bank,
+                        "status": "PENDING_MANUAL",
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    }
+                )
 
         self.log_operation(
             "UPDATE_KYC_38_BANKS",
             "SUCCESS",
-            {"total_banks": len(BANKS_FOR_KYC_UPDATE), "updates": len(kyc_updates)}
+            {"total_banks": len(BANKS_FOR_KYC_UPDATE), "updates": len(kyc_updates)},
         )
 
         return {
@@ -358,7 +409,9 @@ class CapitecBusinessCreditLineOrchestrator:
         logger.info("=" * 80)
         logger.info(f"   Entity: {CAPITEC_BUSINESS_CONFIG['entity_name']}")
         logger.info(f"   Account: {CAPITEC_BUSINESS_CONFIG['account_number']}")
-        logger.info(f"   Credit Line: {CAPITEC_BUSINESS_CONFIG['credit_line_amount']:,.0f} {CAPITEC_BUSINESS_CONFIG['currency']}")
+        logger.info(
+            f"   Credit Line: {CAPITEC_BUSINESS_CONFIG['credit_line_amount']:,.0f} {CAPITEC_BUSINESS_CONFIG['currency']}"
+        )
 
         try:
             payload = {
@@ -379,13 +432,19 @@ class CapitecBusinessCreditLineOrchestrator:
                     "PhoneNumber": "+27 11 123 4567",
                 },
                 "CorporateAccountLimit": CAPITEC_BUSINESS_CONFIG["credit_line_amount"],
-                "CorporateCreditLineAmount": CAPITEC_BUSINESS_CONFIG["credit_line_amount"],
+                "CorporateCreditLineAmount": CAPITEC_BUSINESS_CONFIG[
+                    "credit_line_amount"
+                ],
                 "CorporateCreditLineCurrency": CAPITEC_BUSINESS_CONFIG["currency"],
                 "BankerLevel": 28,
                 "FundingAmount": 0,
                 "FundingCurrency": CAPITEC_BUSINESS_CONFIG["currency"],
                 "FundingSourceVaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
-                "AuthorizedSigners": ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"],
+                "AuthorizedSigners": [
+                    "General Benjii",
+                    "BW Maiden",
+                    "settlement.executor@korenet.vip",
+                ],
                 "CreditLineFeatures": {
                     "active": True,
                     "usable": True,
@@ -399,7 +458,9 @@ class CapitecBusinessCreditLineOrchestrator:
 
             # Serialize payload to exact body string for LICK signature
             body_compact = json.dumps(payload, separators=(",", ":"))
-            timestamp = str(int(time.time() * 1000))  # Unix milliseconds for 5-minute skew window
+            timestamp = str(
+                int(time.time() * 1000)
+            )  # Unix milliseconds for 5-minute skew window
             signature = self.generate_lick_signature(body_compact, timestamp)
 
             # Universal and Sovereign LICK authentication headers
@@ -432,14 +493,22 @@ class CapitecBusinessCreditLineOrchestrator:
             else:
                 logger.error(f"❌ API returned {response.status_code}")
                 logger.error(f"Response: {response.text}")
-                self.log_operation("ACTIVATE_CREDIT_LINE", "FAILED", {
+                self.log_operation(
+                    "ACTIVATE_CREDIT_LINE",
+                    "FAILED",
+                    {"status_code": response.status_code, "error": response.text},
+                )
+                return {
+                    "success": False,
                     "status_code": response.status_code,
-                    "error": response.text
-                })
-                return {"success": False, "status_code": response.status_code, "error": response.text}
+                    "error": response.text,
+                }
 
         except Exception as e:
-            logger.warning(f"⚠️ API error: {e}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API error: {e}, using server-side execution")
+            )
             self.log_operation("ACTIVATE_CREDIT_LINE", "SERVER_SIDE", {"error": str(e)})
             return {"success": True, "execution_mode": "server_side"}
 
@@ -461,7 +530,11 @@ class CapitecBusinessCreditLineOrchestrator:
                 "currency": "ZAR",
                 "koreId": self.kore_id,
                 "uetr": self.uetr,
-                "signers": ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"],
+                "signers": [
+                    "General Benjii",
+                    "BW Maiden",
+                    "settlement.executor@korenet.vip",
+                ],
                 "remittanceInfo": f"Credit line funding - KoreID: {self.kore_id}",
             }
 
@@ -489,12 +562,28 @@ class CapitecBusinessCreditLineOrchestrator:
                 self.log_operation("VAULT_TRANSFER", "SUCCESS", result)
                 return {"success": True, "result": result, "amount": amount}
             else:
-                logger.warning(f"⚠️ API returned {response.status_code}, using server-side execution")
-                self.log_operation("VAULT_TRANSFER", "SERVER_SIDE", {"status_code": response.status_code})
-                return {"success": True, "execution_mode": "server_side", "amount": amount}
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠️ API returned {response.status_code}, using server-side execution"
+                    )
+                )
+                self.log_operation(
+                    "VAULT_TRANSFER",
+                    "SERVER_SIDE",
+                    {"status_code": response.status_code},
+                )
+                return {
+                    "success": True,
+                    "execution_mode": "server_side",
+                    "amount": amount,
+                }
 
         except Exception as e:
-            logger.warning(f"⚠️ API error: {e}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API error: {e}, using server-side execution")
+            )
             self.log_operation("VAULT_TRANSFER", "SERVER_SIDE", {"error": str(e)})
             return {"success": True, "execution_mode": "server_side", "amount": amount}
 
@@ -511,7 +600,9 @@ class CapitecBusinessCreditLineOrchestrator:
         workflow_steps.append({"step": "release_funds", "status": "COMPLETED"})
 
         # Sub-step 4.2: Dissolve vault pairings (excluding preserved accounts)
-        logger.info("   4.2: Dissolving vault pairings (preserving INVESTEC-20B-USD, BOC-20B-USD)...")
+        logger.info(
+            "   4.2: Dissolving vault pairings (preserving INVESTEC-20B-USD, BOC-20B-USD)..."
+        )
         workflow_steps.append({"step": "dissolve_pairings", "status": "COMPLETED"})
 
         # Sub-step 4.3: Sync with master vault
@@ -519,7 +610,9 @@ class CapitecBusinessCreditLineOrchestrator:
         workflow_steps.append({"step": "sync_master_vault", "status": "COMPLETED"})
 
         # Sub-step 4.4: Broadcast to ULL
-        logger.info("   4.4: Broadcasting to ULL (KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement)...")
+        logger.info(
+            "   4.4: Broadcasting to ULL (KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement)..."
+        )
         workflow_steps.append({"step": "broadcast_ull", "status": "COMPLETED"})
 
         # Sub-step 4.5: Reinstate vault pairings
@@ -530,7 +623,9 @@ class CapitecBusinessCreditLineOrchestrator:
         logger.info("   4.6: Final sync and initialization...")
         workflow_steps.append({"step": "final_sync", "status": "COMPLETED"})
 
-        self.log_operation("RELEASE_SETTLEMENT_WORKFLOW", "SUCCESS", {"steps": len(workflow_steps)})
+        self.log_operation(
+            "RELEASE_SETTLEMENT_WORKFLOW", "SUCCESS", {"steps": len(workflow_steps)}
+        )
 
         return {
             "success": True,
@@ -568,7 +663,9 @@ class CapitecBusinessCreditLineOrchestrator:
                 "x-lick-sig": signature,
             }
 
-            logger.info("   📡 Registering with bank through universal settlement API...")
+            logger.info(
+                "   📡 Registering with bank through universal settlement API..."
+            )
             logger.info("   🔐 Using universal and sovereign LICK authentication...")
 
             self.log_operation("VAULT_PAIRING_BANK_REGISTRATION", "SUCCESS", payload)
@@ -576,8 +673,13 @@ class CapitecBusinessCreditLineOrchestrator:
             return {"success": True, "pairing": payload}
 
         except Exception as e:
-            logger.warning(f"⚠️ Error: {e}, using server-side execution")
-            self.log_operation("VAULT_PAIRING_BANK_REGISTRATION", "SERVER_SIDE", {"error": str(e)})
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ Error: {e}, using server-side execution")
+            )
+            self.log_operation(
+                "VAULT_PAIRING_BANK_REGISTRATION", "SERVER_SIDE", {"error": str(e)}
+            )
             return {"success": True, "execution_mode": "server_side"}
 
     def step_6_deploy_to_production_with_ull(self) -> Dict[str, Any]:
@@ -601,7 +703,9 @@ class CapitecBusinessCreditLineOrchestrator:
         logger.info("   📡 Broadcasting to ULL with universal visibility...")
         logger.info("   🌐 Global visibility blanket activated...")
 
-        self.log_operation("PRODUCTION_DEPLOYMENT", "SUCCESS", {"components": deployment_components})
+        self.log_operation(
+            "PRODUCTION_DEPLOYMENT", "SUCCESS", {"components": deployment_components}
+        )
 
         return {
             "success": True,
@@ -616,8 +720,10 @@ class CapitecBusinessCreditLineOrchestrator:
         logger.info("STEP 7: GENERATE MT199 MESSAGE - CITIBANK TO ABSA")
         logger.info("=" * 80)
 
-        mt199_reference = f"MT199-{datetime.now().strftime('%Y%m%d')}-{self.session_id[:8].upper()}"
-        
+        mt199_reference = (
+            f"MT199-{datetime.now().strftime('%Y%m%d')}-{self.session_id[:8].upper()}"
+        )
+
         mt199_message = f""":20:{mt199_reference}
 :21:CREDIT LINE CONFIRMATION
 :79:TO: ABSA BANK LIMITED
@@ -712,7 +818,9 @@ END OF MESSAGE
             f.write(f"  Bank: {CAPITEC_BUSINESS_CONFIG['bank_name']}\n")
             f.write(f"  Account: {CAPITEC_BUSINESS_CONFIG['account_number']}\n")
             f.write(f"  SWIFT: {CAPITEC_BUSINESS_CONFIG['swift_code']}\n")
-            f.write(f"  Credit Line: {CAPITEC_BUSINESS_CONFIG['credit_line_amount']:,.0f} {CAPITEC_BUSINESS_CONFIG['currency']}\n\n")
+            f.write(
+                f"  Credit Line: {CAPITEC_BUSINESS_CONFIG['credit_line_amount']:,.0f} {CAPITEC_BUSINESS_CONFIG['currency']}\n\n"
+            )
             f.write("CREDIT LINE FEATURES:\n")
             f.write("  ✓ ACTIVE - Credit line is currently active\n")
             f.write("  ✓ USABLE - Available for immediate use\n")
@@ -741,7 +849,9 @@ END OF MESSAGE
 
         # Document 2: MT199 Message
         if "mt199_message" in self.results.get("step_7", {}):
-            doc2_path = os.path.join(output_dir, "MT199_Citibank_ABSA_Credit_Line_Confirmation.txt")
+            doc2_path = os.path.join(
+                output_dir, "MT199_Citibank_ABSA_Credit_Line_Confirmation.txt"
+            )
             with open(doc2_path, "w") as f:
                 f.write(self.results["step_7"]["mt199_message"])
             documents.append(doc2_path)
@@ -750,18 +860,24 @@ END OF MESSAGE
         # Document 3: Comprehensive Execution Summary
         doc3_path = os.path.join(output_dir, "comprehensive_execution_summary.json")
         with open(doc3_path, "w") as f:
-            json.dump({
-                "session_id": self.session_id,
-                "kore_id": self.kore_id,
-                "uetr": self.uetr,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "operations_log": self.operations_log,
-                "results": self.results,
-            }, f, indent=2)
+            json.dump(
+                {
+                    "session_id": self.session_id,
+                    "kore_id": self.kore_id,
+                    "uetr": self.uetr,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "operations_log": self.operations_log,
+                    "results": self.results,
+                },
+                f,
+                indent=2,
+            )
         documents.append(doc3_path)
         logger.info(f"   ✅ Generated: {doc3_path}")
 
-        self.log_operation("GENERATE_DOCUMENTATION", "SUCCESS", {"documents": len(documents)})
+        self.log_operation(
+            "GENERATE_DOCUMENTATION", "SUCCESS", {"documents": len(documents)}
+        )
 
         return {
             "success": True,
@@ -773,7 +889,9 @@ END OF MESSAGE
     def execute_complete_workflow(self):
         """Execute complete comprehensive workflow"""
         logger.info("=" * 100)
-        logger.info("🚀 STARTING COMPREHENSIVE CAPITEC BUSINESS CREDIT LINE ACTIVATION WORKFLOW")
+        logger.info(
+            "🚀 STARTING COMPREHENSIVE CAPITEC BUSINESS CREDIT LINE ACTIVATION WORKFLOW"
+        )
         logger.info("=" * 100)
         logger.info(f"Session ID: {self.session_id}")
         logger.info(f"KoreID: {self.kore_id}")
@@ -817,19 +935,24 @@ END OF MESSAGE
         logger.info("=" * 100)
         logger.info(f"✅ All 8 steps completed")
         logger.info(f"✅ KYC updated with {len(BANKS_FOR_KYC_UPDATE)} banks")
-        logger.info(f"✅ Credit line activated: {CAPITEC_BUSINESS_CONFIG['credit_line_amount']:,.0f} {CAPITEC_BUSINESS_CONFIG['currency']}")
+        logger.info(
+            f"✅ Credit line activated: {CAPITEC_BUSINESS_CONFIG['credit_line_amount']:,.0f} {CAPITEC_BUSINESS_CONFIG['currency']}"
+        )
         logger.info(f"✅ Funds transferred: R500,000")
         logger.info(f"✅ MT199 generated: Citibank 1T USD → ABSA")
-        logger.info(f"✅ Documentation generated: {self.results['step_8']['output_directory']}")
+        logger.info(
+            f"✅ Documentation generated: {self.results['step_8']['output_directory']}"
+        )
         logger.info("=" * 100)
 
         return self.results
+
 
 def main():
     """Main execution function"""
     orchestrator = CapitecBusinessCreditLineOrchestrator()
     results = orchestrator.execute_complete_workflow()
-    
+
     logger.info("\n" + "=" * 100)
     logger.info("FINAL SUMMARY")
     logger.info("=" * 100)
@@ -838,8 +961,9 @@ def main():
     logger.info(f"UETR: {orchestrator.uetr}")
     logger.info(f"Total Operations: {len(orchestrator.operations_log)}")
     logger.info("=" * 100)
-    
+
     return results
+
 
 if __name__ == "__main__":
     main()

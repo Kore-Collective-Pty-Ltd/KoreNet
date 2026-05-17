@@ -72,7 +72,7 @@ INTERNATIONAL_BANKS = [
 def generate_production_jwt_token():
     """Use production JWT token from Azure Key Vault"""
     try:
-        production_token = os.getenv("KORENET_PROD_TOKEN", "")
+        production_token = os.getenv("KORENET_PROD_TOKEN")
 
         logger.info("✅ Using production JWT token from Azure Key Vault")
         return production_token

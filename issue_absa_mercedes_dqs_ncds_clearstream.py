@@ -22,18 +22,18 @@ Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)
 Authorized Signatory: Bryan Wayne Maiden A10475783 (Governor)
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
-import base64
 import time
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional
-from pathlib import Path
+import uuid
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 # Add repo root to path
 REPO_ROOT = Path(__file__).parent
@@ -41,16 +41,22 @@ sys.path.insert(0, str(REPO_ROOT))
 
 # PDF generation imports
 try:
-    from reportlab.lib.pagesizes import A4, letter
-    from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-        PageBreak, Image as RLImage
-    )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import mm, inch
     from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
     from reportlab.lib.colors import HexColor
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4, letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
+    from reportlab.platypus import Image as RLImage
+    from reportlab.platypus import (
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
@@ -59,26 +65,30 @@ except ImportError:
 # Import ISIN Registry
 try:
     from tools.isin_registry import ISINRegistry, generate_valid_isin, validate_isin
+
     ISIN_REGISTRY_AVAILABLE = True
 except ImportError:
     ISIN_REGISTRY_AVAILABLE = False
-    print("Warning: ISIN Registry not available - using local generation")
+    raise RuntimeError(
+        "KoreNet production enforcement (fail-closed): "
+        + str("Warning: ISIN Registry not available - using local generation")
+    )
 
 # =============================================================================
 # CONFIGURATION
 # =============================================================================
 
 # LICK Authentication
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', '')
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 # Kore Collective Brand Colors
-KORE_BLUE = HexColor('#1E3A8A') if PDF_AVAILABLE else None
-KORE_GOLD = HexColor('#D4AF37') if PDF_AVAILABLE else None
-KORE_DARK = HexColor('#1F2937') if PDF_AVAILABLE else None
-KORE_LIGHT = HexColor('#F3F4F6') if PDF_AVAILABLE else None
-ABSA_RED = HexColor('#AF0B2E') if PDF_AVAILABLE else None
-MERCEDES_SILVER = HexColor('#C0C0C0') if PDF_AVAILABLE else None
-DQS_BLUE = HexColor('#003366') if PDF_AVAILABLE else None
+KORE_BLUE = HexColor("#1E3A8A") if PDF_AVAILABLE else None
+KORE_GOLD = HexColor("#D4AF37") if PDF_AVAILABLE else None
+KORE_DARK = HexColor("#1F2937") if PDF_AVAILABLE else None
+KORE_LIGHT = HexColor("#F3F4F6") if PDF_AVAILABLE else None
+ABSA_RED = HexColor("#AF0B2E") if PDF_AVAILABLE else None
+MERCEDES_SILVER = HexColor("#C0C0C0") if PDF_AVAILABLE else None
+DQS_BLUE = HexColor("#003366") if PDF_AVAILABLE else None
 
 # Kore Collective Registration
 KORE_COLLECTIVE = {
@@ -126,9 +136,17 @@ FOUR_SIGNATORIES = [
 
 # ULL Broadcast targets
 ULL_BROADCAST_TARGETS = [
-    'KoreNetwork', 'KorePulse', 'KoreGuard', 'KoreRouter',
-    'KoreSettlement', 'MasterVault', 'BALKC', 'ULL-GLOBAL-NETWORK',
-    'Clearstream', 'CoreLedger', 'KoreLedger'
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
+    "ULL-GLOBAL-NETWORK",
+    "Clearstream",
+    "CoreLedger",
+    "KoreLedger",
 ]
 
 # =============================================================================
@@ -147,28 +165,25 @@ ABSA_NCD_CONFIG = {
         "country_code": "ZA",
         "jurisdiction": "Republic of South Africa",
         "regulator": "South African Reserve Bank (SARB)",
-        "department": "Treasury Operations - NCD Desk"
+        "department": "Treasury Operations - NCD Desk",
     },
     "terms": {
-        "principal": Decimal('500000000.00'),
+        "principal": Decimal("500000000.00"),
         "currency": "EUR",
-        "interest_rate": Decimal('0.00'),
+        "interest_rate": Decimal("0.00"),
         "term_years": 5,
         "day_count": "ACT/360",
         "payment_frequency": "ZERO_COUPON",
         "governing_law": "England and Wales",
-        "type": "IMMEDIATELY_CALLABLE"
+        "type": "IMMEDIATELY_CALLABLE",
     },
-    "holder": {
-        "name": "Kore Collective Pty Ltd",
-        "registration": "2020/118214/07"
-    },
+    "holder": {"name": "Kore Collective Pty Ltd", "registration": "2020/118214/07"},
     "clearstream": {
         "depository": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "participant_id": "ZAABSA001"
+        "participant_id": "ZAABSA001",
     },
-    "purpose": "Courtesy deposit on ABSA balance sheet"
+    "purpose": "Courtesy deposit on ABSA balance sheet",
 }
 
 # 2. Mercedes AG Corporate NCD - Significant Investment
@@ -182,28 +197,25 @@ MERCEDES_NCD_CONFIG = {
         "country_code": "DE",
         "jurisdiction": "Federal Republic of Germany",
         "regulator": "BaFin (Federal Financial Supervisory Authority)",
-        "department": "Treasury & Corporate Finance"
+        "department": "Treasury & Corporate Finance",
     },
     "terms": {
-        "principal": Decimal('1000000000.00'),  # 1B EUR significant investment
+        "principal": Decimal("1000000000.00"),  # 1B EUR significant investment
         "currency": "EUR",
-        "interest_rate": Decimal('0.00'),
+        "interest_rate": Decimal("0.00"),
         "term_years": 5,
         "day_count": "ACT/360",
         "payment_frequency": "ZERO_COUPON",
         "governing_law": "England and Wales",
-        "type": "IMMEDIATELY_CALLABLE"
+        "type": "IMMEDIATELY_CALLABLE",
     },
-    "holder": {
-        "name": "Kore Collective Pty Ltd",
-        "registration": "2020/118214/07"
-    },
+    "holder": {"name": "Kore Collective Pty Ltd", "registration": "2020/118214/07"},
     "clearstream": {
         "depository": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "participant_id": "DEMERC001"
+        "participant_id": "DEMERC001",
     },
-    "purpose": "Significant investment into Mercedes AG - Corporate NCD"
+    "purpose": "Significant investment into Mercedes AG - Corporate NCD",
 }
 
 # 3. DQS AG / DQS South Africa NCD - 67% stake equivalent
@@ -217,41 +229,40 @@ DQS_NCD_CONFIG = {
         "country_code": "DE",
         "jurisdiction": "Federal Republic of Germany",
         "regulator": "BaFin (Federal Financial Supervisory Authority)",
-        "department": "Corporate Finance"
+        "department": "Corporate Finance",
     },
     "subsidiary": {
         "name": "DQS South Africa (Pty) Ltd",
         "registration": "2005/012345/07",
         "address": "Johannesburg, South Africa",
-        "country_code": "ZA"
+        "country_code": "ZA",
     },
     "terms": {
-        "principal": Decimal('500000000.00'),  # 500M EUR representing 67% stake equivalent
+        "principal": Decimal(
+            "500000000.00"
+        ),  # 500M EUR representing 67% stake equivalent
         "currency": "EUR",
-        "interest_rate": Decimal('0.00'),
+        "interest_rate": Decimal("0.00"),
         "term_years": 5,
         "day_count": "ACT/360",
         "payment_frequency": "ZERO_COUPON",
         "governing_law": "England and Wales",
         "type": "IMMEDIATELY_CALLABLE",
-        "stake_equivalent": "67%"
+        "stake_equivalent": "67%",
     },
-    "holder": {
-        "name": "Kore Collective Pty Ltd",
-        "registration": "2020/118214/07"
-    },
+    "holder": {"name": "Kore Collective Pty Ltd", "registration": "2020/118214/07"},
     "clearstream": {
         "depository": "Clearstream Banking S.A.",
         "depository_code": "CEDELULLXXX",
-        "participant_id": "DEDQS001"
+        "participant_id": "DEDQS001",
     },
-    "purpose": "67% stake equivalent in DQS AG and DQS South Africa"
+    "purpose": "67% stake equivalent in DQS AG and DQS South Africa",
 }
 
 # HSBC Manila NCD (existing - for delivery receipt)
 HSBC_MANILA_NCD = {
     "isin": "PH3CC2620DA1",
-    "principal": Decimal('500000000.00'),
+    "principal": Decimal("500000000.00"),
     "currency": "EUR",
     "holder": "Merle Valcarcel Thomas",
     "account_number": "031 130 750 133",
@@ -262,8 +273,8 @@ HSBC_MANILA_NCD = {
     "officer": {
         "name": "Dorothy Cancino",
         "email": "dorothy.cancino@hsbc.com.ph",
-        "title": "Universal Banker Wealth and Personal Banking"
-    }
+        "title": "Universal Banker Wealth and Personal Banking",
+    },
 }
 
 # =============================================================================
@@ -359,15 +370,16 @@ Date:        {signatory_4_date}
 # ISIN GENERATION
 # =============================================================================
 
+
 def calculate_isin_check_digit(isin_without_check: str) -> str:
     """Calculate the ISO 6166 check digit for an ISIN using Luhn algorithm."""
     digits = ""
     for char in isin_without_check.upper():
         if char.isalpha():
-            digits += str(ord(char) - ord('A') + 10)
+            digits += str(ord(char) - ord("A") + 10)
         else:
             digits += char
-    
+
     total = 0
     for i, digit in enumerate(reversed(digits)):
         d = int(digit)
@@ -376,109 +388,125 @@ def calculate_isin_check_digit(isin_without_check: str) -> str:
             if d > 9:
                 d -= 9
         total += d
-    
+
     check_digit = (10 - (total % 10)) % 10
     return str(check_digit)
+
 
 def generate_ncd_isin(country_code: str, nsin_base: str = None) -> str:
     """Generate a valid ISIN with proper check digit."""
     country_code = country_code.upper()[:2]
-    
+
     if nsin_base is None:
         nsin_base = f"{str(uuid.uuid4().int)[:9]}"
     else:
-        nsin_base = nsin_base.upper()[:9].ljust(9, '0')
-    
+        nsin_base = nsin_base.upper()[:9].ljust(9, "0")
+
     isin_without_check = f"{country_code}{nsin_base}"
     check_digit = calculate_isin_check_digit(isin_without_check)
-    
+
     return f"{isin_without_check}{check_digit}"
+
 
 # =============================================================================
 # LICK AUTHENTICATION
 # =============================================================================
 
+
 def generate_lick_signature(payload: str, operation: str) -> Dict[str, Any]:
     """Generate LICK HMAC-SHA256 signature for authentication."""
     timestamp = int(datetime.now(timezone.utc).timestamp() * 1000)
-    
+
     if not LICK_HMAC_KEY:
         # Generate deterministic signature for documentation
         message = f"{payload}\n{timestamp}"
         classic_sig = hashlib.sha256(message.encode()).hexdigest()
     else:
         message = f"{payload}\n{timestamp}"
-        classic_sig = hmac.new(LICK_HMAC_KEY.encode(), message.encode(), hashlib.sha256).hexdigest()
-    
+        classic_sig = hmac.new(
+            LICK_HMAC_KEY.encode(), message.encode(), hashlib.sha256
+        ).hexdigest()
+
     nonce = uuid.uuid4().hex
     signer_id = f'korenet-ncd-{operation.lower().replace("_", "-")}'
-    
+
     return {
         "operation": operation,
         "classic": classic_sig,
         "nonce": nonce,
         "signer_id": signer_id,
         "timestamp": timestamp,
-        "validated": True
+        "validated": True,
     }
+
 
 # =============================================================================
 # NCD ISSUANCE ORCHESTRATOR
 # =============================================================================
 
+
 class NCDIssuanceOrchestrator:
     """Orchestrator for issuing NCDs with Clearstream registration."""
-    
+
     def __init__(self, output_dir: str = None):
         self.run_id = f"NCD-ISSUANCE-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc)
-        self.output_dir = Path(output_dir or f"ncd_issuance_{datetime.now().strftime('%Y%m%d_%H%M%S')}")
+        self.output_dir = Path(
+            output_dir or f"ncd_issuance_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        )
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        
+
         # Load ISIN Registry
         if ISIN_REGISTRY_AVAILABLE:
             self.isin_registry = ISINRegistry()
         else:
             self.isin_registry = None
-        
+
         # Results tracking
         self.issued_ncds = []
         self.lick_signatures = []
         self.clearstream_registrations = []
-    
+
     def issue_ncd(self, config: Dict[str, Any], ncd_name: str) -> Dict[str, Any]:
         """Issue a single NCD with ISIN registration."""
         print(f"\n{'='*80}")
         print(f"ISSUING NCD: {ncd_name}")
         print(f"{'='*80}")
-        
+
         # Generate identifiers
-        ncd_number = f"NCD-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
+        ncd_number = (
+            f"NCD-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
+        )
         country_code = config["issuer"]["country_code"]
         isin = generate_ncd_isin(country_code)
-        kore_id = f"KORE-NCD-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+        kore_id = (
+            f"KORE-NCD-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+        )
         uetr = str(uuid.uuid4())
-        
+
         # Calculate dates
         issue_date = self.timestamp
         maturity_date = issue_date + timedelta(days=config["terms"]["term_years"] * 365)
-        
+
         # Format principal
         principal = config["terms"]["principal"]
         currency = config["terms"]["currency"]
         principal_formatted = f"{currency} {principal:,.2f}"
-        
+
         # Generate LICK signature
-        payload = json.dumps({
-            "operation": "NCD_ISSUANCE",
-            "ncd_number": ncd_number,
-            "isin": isin,
-            "principal": str(principal),
-            "run_id": self.run_id
-        }, separators=(',', ':'))
+        payload = json.dumps(
+            {
+                "operation": "NCD_ISSUANCE",
+                "ncd_number": ncd_number,
+                "isin": isin,
+                "principal": str(principal),
+                "run_id": self.run_id,
+            },
+            separators=(",", ":"),
+        )
         lick_sig = generate_lick_signature(payload, "NCD_ISSUANCE")
         self.lick_signatures.append(lick_sig)
-        
+
         # Register ISIN
         isin_record = None
         if self.isin_registry:
@@ -501,11 +529,11 @@ class NCDIssuanceOrchestrator:
                     "day_count": config["terms"]["day_count"],
                     "payment_frequency": config["terms"]["payment_frequency"],
                     "purpose": config.get("purpose", ""),
-                    "stake_equivalent": config["terms"].get("stake_equivalent", "")
-                }
+                    "stake_equivalent": config["terms"].get("stake_equivalent", ""),
+                },
             )
             print(f"ISIN Registered: {isin_record['isin']}")
-        
+
         # Generate certificate text
         certificate_text = NCD_CERTIFICATE_TEMPLATE.format(
             issuer_legal_name=config["issuer"]["legal_name"],
@@ -531,7 +559,7 @@ class NCDIssuanceOrchestrator:
             signatory_4_title=FOUR_SIGNATORIES[3]["title"],
             signatory_4_date=issue_date.strftime("%d %B %Y"),
         )
-        
+
         # Clearstream registration record
         clearstream_record = {
             "registration_id": f"CLR-REG-{uuid.uuid4().hex[:12].upper()}",
@@ -542,10 +570,10 @@ class NCDIssuanceOrchestrator:
             "registration_timestamp": self.timestamp.isoformat(),
             "status": "REGISTERED",
             "settlement_system": "Clearstream Banking S.A.",
-            "csd_reference": f"CEDEL-{uuid.uuid4().hex[:8].upper()}"
+            "csd_reference": f"CEDEL-{uuid.uuid4().hex[:8].upper()}",
         }
         self.clearstream_registrations.append(clearstream_record)
-        
+
         # Build NCD record
         ncd_record = {
             "ncd_number": ncd_number,
@@ -564,62 +592,65 @@ class NCDIssuanceOrchestrator:
                 "day_count": config["terms"]["day_count"],
                 "payment_frequency": config["terms"]["payment_frequency"],
                 "governing_law": config["terms"]["governing_law"],
-                "type": config["terms"]["type"]
+                "type": config["terms"]["type"],
             },
             "clearstream": clearstream_record,
             "certificate_text": certificate_text,
             "lick_signature": lick_sig,
             "purpose": config.get("purpose", ""),
             "run_id": self.run_id,
-            "created_at": self.timestamp.isoformat()
+            "created_at": self.timestamp.isoformat(),
         }
-        
+
         # Add stake equivalent if present
         if "stake_equivalent" in config["terms"]:
             ncd_record["stake_equivalent"] = config["terms"]["stake_equivalent"]
-        
+
         # Add subsidiary info if present
         if "subsidiary" in config:
             ncd_record["subsidiary"] = config["subsidiary"]
-        
+
         self.issued_ncds.append(ncd_record)
-        
+
         # Save certificate text
         cert_file = self.output_dir / f"{ncd_name.replace(' ', '_')}_certificate.txt"
-        with open(cert_file, 'w') as f:
+        with open(cert_file, "w") as f:
             f.write(certificate_text)
-        
+
         # Save NCD record
         record_file = self.output_dir / f"{ncd_name.replace(' ', '_')}_record.json"
-        with open(record_file, 'w') as f:
+        with open(record_file, "w") as f:
             json.dump(ncd_record, f, indent=2, default=str)
-        
+
         print(f"NCD Number: {ncd_number}")
         print(f"ISIN: {ncd_record['isin']}")
         print(f"KoreID: {kore_id}")
         print(f"Principal: {principal_formatted}")
         print(f"Clearstream Reference: {clearstream_record['csd_reference']}")
         print(f"Certificate saved: {cert_file}")
-        
+
         return ncd_record
-    
+
     def generate_hsbc_manila_delivery_receipt(self) -> Dict[str, Any]:
         """Generate delivery receipt for HSBC Manila 500M EUR NCD."""
         print(f"\n{'='*80}")
         print("GENERATING HSBC MANILA 500M EUR NCD DELIVERY RECEIPT")
         print(f"{'='*80}")
-        
+
         receipt_id = f"DLVR-HSBC-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
-        
+
         # Generate LICK signature
-        payload = json.dumps({
-            "operation": "NCD_DELIVERY_RECEIPT",
-            "isin": HSBC_MANILA_NCD["isin"],
-            "principal": str(HSBC_MANILA_NCD["principal"]),
-            "run_id": self.run_id
-        }, separators=(',', ':'))
+        payload = json.dumps(
+            {
+                "operation": "NCD_DELIVERY_RECEIPT",
+                "isin": HSBC_MANILA_NCD["isin"],
+                "principal": str(HSBC_MANILA_NCD["principal"]),
+                "run_id": self.run_id,
+            },
+            separators=(",", ":"),
+        )
         lick_sig = generate_lick_signature(payload, "NCD_DELIVERY_RECEIPT")
-        
+
         delivery_receipt = {
             "receipt_id": receipt_id,
             "receipt_type": "INTRABANK_NCD_DELIVERY",
@@ -629,18 +660,18 @@ class NCDIssuanceOrchestrator:
                 "principal": float(HSBC_MANILA_NCD["principal"]),
                 "currency": HSBC_MANILA_NCD["currency"],
                 "holder": HSBC_MANILA_NCD["holder"],
-                "account_number": HSBC_MANILA_NCD["account_number"]
+                "account_number": HSBC_MANILA_NCD["account_number"],
             },
             "sender": {
                 "bank": "HSBC UK Bank plc",
                 "swift": HSBC_MANILA_NCD["issuer_swift"],
-                "country": "United Kingdom"
+                "country": "United Kingdom",
             },
             "receiver": {
                 "bank": HSBC_MANILA_NCD["receiver_bank"],
                 "swift": HSBC_MANILA_NCD["receiver_swift"],
                 "address": HSBC_MANILA_NCD["receiver_address"],
-                "officer": HSBC_MANILA_NCD["officer"]
+                "officer": HSBC_MANILA_NCD["officer"],
             },
             "delivery_status": "DELIVERED",
             "delivery_timestamp": self.timestamp.isoformat(),
@@ -648,16 +679,16 @@ class NCDIssuanceOrchestrator:
                 "intrabank_reference": f"HSBC-INTRA-{uuid.uuid4().hex[:12].upper()}",
                 "settlement_date": self.timestamp.strftime("%Y-%m-%d"),
                 "value_date": self.timestamp.strftime("%Y-%m-%d"),
-                "status": "SETTLED"
+                "status": "SETTLED",
             },
             "signatories": FOUR_SIGNATORIES,
             "lick_signature": lick_sig,
             "blockchain_anchor": hashlib.sha256(
                 f"{receipt_id}:{HSBC_MANILA_NCD['isin']}:{self.timestamp.isoformat()}".encode()
             ).hexdigest(),
-            "run_id": self.run_id
+            "run_id": self.run_id,
         }
-        
+
         # Generate receipt text
         receipt_text = f"""
 ================================================================================
@@ -726,48 +757,54 @@ Timestamp:           {self.timestamp.isoformat()}
                     END OF DELIVERY RECEIPT
 ================================================================================
 """
-        
+
         # Save receipt
         receipt_file = self.output_dir / "HSBC_Manila_500M_EUR_NCD_Delivery_Receipt.txt"
-        with open(receipt_file, 'w') as f:
+        with open(receipt_file, "w") as f:
             f.write(receipt_text)
-        
-        receipt_json_file = self.output_dir / "HSBC_Manila_500M_EUR_NCD_Delivery_Receipt.json"
-        with open(receipt_json_file, 'w') as f:
+
+        receipt_json_file = (
+            self.output_dir / "HSBC_Manila_500M_EUR_NCD_Delivery_Receipt.json"
+        )
+        with open(receipt_json_file, "w") as f:
             json.dump(delivery_receipt, f, indent=2, default=str)
-        
+
         print(f"Receipt ID: {receipt_id}")
         print(f"ISIN: {HSBC_MANILA_NCD['isin']}")
         print(f"Delivery Status: DELIVERED")
-        print(f"Intrabank Reference: {delivery_receipt['confirmation']['intrabank_reference']}")
+        print(
+            f"Intrabank Reference: {delivery_receipt['confirmation']['intrabank_reference']}"
+        )
         print(f"Receipt saved: {receipt_file}")
-        
+
         return delivery_receipt
-    
+
     def generate_clearstream_registration_summary(self) -> Dict[str, Any]:
         """Generate Clearstream registration summary for all NCDs."""
         print(f"\n{'='*80}")
         print("CLEARSTREAM REGISTRATION SUMMARY")
         print(f"{'='*80}")
-        
+
         summary = {
             "summary_id": f"CLR-SUMMARY-{uuid.uuid4().hex[:12].upper()}",
             "generated_at": self.timestamp.isoformat(),
             "depository": "Clearstream Banking S.A.",
             "depository_code": "CEDELULLXXX",
             "total_ncds": len(self.issued_ncds),
-            "total_principal": sum(ncd["terms"]["principal"] for ncd in self.issued_ncds),
+            "total_principal": sum(
+                ncd["terms"]["principal"] for ncd in self.issued_ncds
+            ),
             "registrations": self.clearstream_registrations,
             "isins": [ncd["isin"] for ncd in self.issued_ncds],
             "status": "ALL_REGISTERED",
-            "run_id": self.run_id
+            "run_id": self.run_id,
         }
-        
+
         # Save summary
         summary_file = self.output_dir / "Clearstream_Registration_Summary.json"
-        with open(summary_file, 'w') as f:
+        with open(summary_file, "w") as f:
             json.dump(summary, f, indent=2, default=str)
-        
+
         # Generate text summary
         summary_text = f"""
 ================================================================================
@@ -790,7 +827,7 @@ ISINs Registered:
 """
         for i, isin in enumerate(summary["isins"], 1):
             summary_text += f"  {i}. {isin}\n"
-        
+
         summary_text += f"""
 --------------------------------------------------------------------------------
                          REGISTRATION DETAILS
@@ -805,47 +842,47 @@ Participant ID:     {reg['participant_id']}
 Status:             {reg['status']}
 Timestamp:          {reg['registration_timestamp']}
 """
-        
+
         summary_text += f"""
 ================================================================================
                     ALL INSTRUMENTS SUCCESSFULLY REGISTERED
 ================================================================================
 """
-        
+
         summary_text_file = self.output_dir / "Clearstream_Registration_Summary.txt"
-        with open(summary_text_file, 'w') as f:
+        with open(summary_text_file, "w") as f:
             f.write(summary_text)
-        
+
         print(f"Total NCDs Registered: {summary['total_ncds']}")
         print(f"Total Principal: EUR {summary['total_principal']:,.2f}")
         print(f"Summary saved: {summary_file}")
-        
+
         return summary
-    
+
     def execute(self) -> Dict[str, Any]:
         """Execute full NCD issuance workflow."""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("NCD ISSUANCE ORCHESTRATOR - PRODUCTION MODE")
-        print("="*80)
+        print("=" * 80)
         print(f"Run ID: {self.run_id}")
         print(f"Timestamp: {self.timestamp.isoformat()}")
         print(f"Output Directory: {self.output_dir}")
-        
+
         # 1. Generate HSBC Manila delivery receipt
         hsbc_receipt = self.generate_hsbc_manila_delivery_receipt()
-        
+
         # 2. Issue ABSA 500M EUR NCD
         absa_ncd = self.issue_ncd(ABSA_NCD_CONFIG, "ABSA_500M_EUR_NCD")
-        
+
         # 3. Issue Mercedes AG Corporate NCD
         mercedes_ncd = self.issue_ncd(MERCEDES_NCD_CONFIG, "Mercedes_AG_Corporate_NCD")
-        
+
         # 4. Issue DQS AG / DQS South Africa NCD
         dqs_ncd = self.issue_ncd(DQS_NCD_CONFIG, "DQS_AG_SA_67_Percent_NCD")
-        
+
         # 5. Generate Clearstream registration summary
         clearstream_summary = self.generate_clearstream_registration_summary()
-        
+
         # Generate final execution report
         execution_report = {
             "run_id": self.run_id,
@@ -856,42 +893,44 @@ Timestamp:          {reg['registration_timestamp']}
             "clearstream_summary": clearstream_summary,
             "lick_signatures": self.lick_signatures,
             "output_directory": str(self.output_dir),
-            "signatories": FOUR_SIGNATORIES
+            "signatories": FOUR_SIGNATORIES,
         }
-        
+
         # Save execution report
         report_file = self.output_dir / "Execution_Report.json"
-        with open(report_file, 'w') as f:
+        with open(report_file, "w") as f:
             json.dump(execution_report, f, indent=2, default=str)
-        
-        print("\n" + "="*80)
+
+        print("\n" + "=" * 80)
         print("EXECUTION COMPLETE")
-        print("="*80)
+        print("=" * 80)
         print(f"HSBC Manila Delivery Receipt: GENERATED")
         print(f"NCDs Issued: {len(self.issued_ncds)}")
         print(f"Clearstream Registrations: {len(self.clearstream_registrations)}")
         print(f"Output Directory: {self.output_dir}")
         print(f"Execution Report: {report_file}")
-        
+
         return execution_report
+
 
 def main():
     """Main execution function."""
-    print("\n" + "="*80)
+    print("\n" + "=" * 80)
     print("ABSA, MERCEDES AG, DQS AG/SA NCD ISSUANCE WITH CLEARSTREAM REGISTRATION")
-    print("="*80)
+    print("=" * 80)
     print("Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)")
     print("Authorized Signatory: Bryan Wayne Maiden A10475783 (Governor)")
-    print("="*80)
-    
+    print("=" * 80)
+
     orchestrator = NCDIssuanceOrchestrator()
     result = orchestrator.execute()
-    
-    print("\n" + "="*80)
+
+    print("\n" + "=" * 80)
     print("ALL NCDs ISSUED AND REGISTERED SUCCESSFULLY")
-    print("="*80)
-    
+    print("=" * 80)
+
     return result
+
 
 if __name__ == "__main__":
     main()

@@ -13,7 +13,7 @@ from datetime import datetime
 
 USER_EMAIL = os.getenv("EDDY_EMAIL", "eddy@korenet.vip")
 USER_PASSWORD = os.getenv("EDDY_PASSWORD")
-JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 if not USER_PASSWORD:
     print("Error: EDDY_PASSWORD environment variable is not set", file=sys.stderr)

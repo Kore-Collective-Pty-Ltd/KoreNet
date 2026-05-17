@@ -1,5 +1,5 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-LABEL version="77.7.7"
+LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 8081
@@ -15,6 +15,7 @@ WORKDIR /src
 
 COPY ["OmniView.Module/OmniView.Module.csproj", "OmniView.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 
 RUN dotnet restore "OmniView.Module/OmniView.Module.csproj"

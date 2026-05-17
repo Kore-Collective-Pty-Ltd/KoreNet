@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -12,6 +11,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Messaging;
 using Common.Fabric.DLT;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace Common.Fabric.SettlementTruth
@@ -167,21 +167,27 @@ namespace Common.Fabric.SettlementTruth
         private readonly IAuditTrail _auditTrail;
         private readonly ILickSigner _lickSigner;
         private readonly IMessageBus _messageBus;
-
-        // In-memory storage for node desk states
-        private static readonly Dictionary<string, NodeDeskState> _nodeDeskStates = new();
-        private static readonly object _lock = new();
+        private readonly ISettlementTruthStateRepository _stateRepository;
+        private readonly IConfiguration _configuration;
 
         public NodeDeskVerificationService(
             ILogger<NodeDeskVerificationService> logger,
             IAuditTrail auditTrail,
             ILickSigner lickSigner,
-            IMessageBus messageBus)
+            IMessageBus messageBus,
+            ISettlementTruthStateRepository stateRepository,
+            IConfiguration configuration)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _lickSigner = lickSigner;
             _messageBus = messageBus;
+            _stateRepository = stateRepository;
+            _configuration = configuration;
+
+            SettlementTruthProductionGuard.EnsurePersistentStoreConfigured(
+                _configuration,
+                nameof(NodeDeskVerificationService));
         }
 
         public async Task<NodeDeskSubmissionResult> SubmitToNodeDeskAsync(
@@ -217,10 +223,7 @@ namespace Common.Fabric.SettlementTruth
                 }
             };
 
-            lock (_lock)
-            {
-                _nodeDeskStates[request.KoreId] = state;
-            }
+            await _stateRepository.SetNodeDeskStateAsync(state, ct);
 
             // Publish submission event
             await _messageBus.PublishAsync("node-desk-submission", new
@@ -272,57 +275,55 @@ namespace Common.Fabric.SettlementTruth
                 Timestamp = DateTime.UtcNow
             });
 
-            lock (_lock)
+            var state = await _stateRepository.GetNodeDeskStateAsync(koreId, ct);
+            if (state == null)
             {
-                if (!_nodeDeskStates.TryGetValue(koreId, out var state))
+                _logger.LogWarning(
+                    "REJECTED: Cannot mark {KoreId} as CREDITED - no node desk submission found",
+                    koreId);
+
+                return new NodeDeskVerificationResult
                 {
-                    _logger.LogWarning(
-                        "REJECTED: Cannot mark {KoreId} as CREDITED - no node desk submission found",
-                        koreId);
+                    KoreId = koreId,
+                    IsAllowed = false,
+                    CurrentStatus = NodeDeskStatus.NOT_SUBMITTED,
+                    RequiredStatus = NodeDeskStatus.VERIFIED,
+                    Reason = "REJECTED: Transaction has not been submitted to node desk. " +
+                            "PASA Rails must cross the node desk before CREDITED status can be set."
+                };
+            }
 
-                    return new NodeDeskVerificationResult
-                    {
-                        KoreId = koreId,
-                        IsAllowed = false,
-                        CurrentStatus = NodeDeskStatus.NOT_SUBMITTED,
-                        RequiredStatus = NodeDeskStatus.VERIFIED,
-                        Reason = "REJECTED: Transaction has not been submitted to node desk. " +
-                                "PASA Rails must cross the node desk before CREDITED status can be set."
-                    };
-                }
-
-                // CREDITED requires NodeDeskStatus >= VERIFIED
-                if (state.Status < NodeDeskStatus.VERIFIED)
-                {
-                    _logger.LogWarning(
-                        "REJECTED: Cannot mark {KoreId} as CREDITED - NodeDeskStatus is {Status}, requires VERIFIED",
-                        koreId, state.Status);
-
-                    return new NodeDeskVerificationResult
-                    {
-                        KoreId = koreId,
-                        IsAllowed = false,
-                        CurrentStatus = state.Status,
-                        RequiredStatus = NodeDeskStatus.VERIFIED,
-                        Reason = $"REJECTED: PASA Rails have NOT crossed the node desk. " +
-                                $"Current status: {state.Status}. Required: VERIFIED or higher. " +
-                                "Cannot mark as CREDITED until node desk verification completes."
-                    };
-                }
-
-                _logger.LogInformation(
-                    "APPROVED: {KoreId} can be marked as CREDITED - NodeDeskStatus is {Status}",
+            // CREDITED requires NodeDeskStatus >= VERIFIED
+            if (state.Status < NodeDeskStatus.VERIFIED)
+            {
+                _logger.LogWarning(
+                    "REJECTED: Cannot mark {KoreId} as CREDITED - NodeDeskStatus is {Status}, requires VERIFIED",
                     koreId, state.Status);
 
                 return new NodeDeskVerificationResult
                 {
                     KoreId = koreId,
-                    IsAllowed = true,
+                    IsAllowed = false,
                     CurrentStatus = state.Status,
                     RequiredStatus = NodeDeskStatus.VERIFIED,
-                    Reason = "APPROVED: PASA Rails have crossed the node desk and verification is complete."
+                    Reason = $"REJECTED: PASA Rails have NOT crossed the node desk. " +
+                            $"Current status: {state.Status}. Required: VERIFIED or higher. " +
+                            "Cannot mark as CREDITED until node desk verification completes."
                 };
             }
+
+            _logger.LogInformation(
+                "APPROVED: {KoreId} can be marked as CREDITED - NodeDeskStatus is {Status}",
+                koreId, state.Status);
+
+            return new NodeDeskVerificationResult
+            {
+                KoreId = koreId,
+                IsAllowed = true,
+                CurrentStatus = state.Status,
+                RequiredStatus = NodeDeskStatus.VERIFIED,
+                Reason = "APPROVED: PASA Rails have crossed the node desk and verification is complete."
+            };
         }
 
         public async Task<NodeDeskVerificationResult> CanMarkAsPostedAsync(
@@ -338,57 +339,55 @@ namespace Common.Fabric.SettlementTruth
                 Timestamp = DateTime.UtcNow
             });
 
-            lock (_lock)
+            var state = await _stateRepository.GetNodeDeskStateAsync(koreId, ct);
+            if (state == null)
             {
-                if (!_nodeDeskStates.TryGetValue(koreId, out var state))
+                _logger.LogWarning(
+                    "REJECTED: Cannot mark {KoreId} as POSTED - no node desk submission found",
+                    koreId);
+
+                return new NodeDeskVerificationResult
                 {
-                    _logger.LogWarning(
-                        "REJECTED: Cannot mark {KoreId} as POSTED - no node desk submission found",
-                        koreId);
+                    KoreId = koreId,
+                    IsAllowed = false,
+                    CurrentStatus = NodeDeskStatus.NOT_SUBMITTED,
+                    RequiredStatus = NodeDeskStatus.SETTLED,
+                    Reason = "REJECTED: Transaction has not been submitted to node desk. " +
+                            "PASA Rails must cross the node desk and settle before POSTED status can be set."
+                };
+            }
 
-                    return new NodeDeskVerificationResult
-                    {
-                        KoreId = koreId,
-                        IsAllowed = false,
-                        CurrentStatus = NodeDeskStatus.NOT_SUBMITTED,
-                        RequiredStatus = NodeDeskStatus.SETTLED,
-                        Reason = "REJECTED: Transaction has not been submitted to node desk. " +
-                                "PASA Rails must cross the node desk and settle before POSTED status can be set."
-                    };
-                }
-
-                // POSTED requires NodeDeskStatus >= SETTLED
-                if (state.Status < NodeDeskStatus.SETTLED)
-                {
-                    _logger.LogWarning(
-                        "REJECTED: Cannot mark {KoreId} as POSTED - NodeDeskStatus is {Status}, requires SETTLED",
-                        koreId, state.Status);
-
-                    return new NodeDeskVerificationResult
-                    {
-                        KoreId = koreId,
-                        IsAllowed = false,
-                        CurrentStatus = state.Status,
-                        RequiredStatus = NodeDeskStatus.SETTLED,
-                        Reason = $"REJECTED: PASA Rails have NOT settled at the node desk. " +
-                                $"Current status: {state.Status}. Required: SETTLED or higher. " +
-                                "Cannot mark as POSTED until node desk settlement completes."
-                    };
-                }
-
-                _logger.LogInformation(
-                    "APPROVED: {KoreId} can be marked as POSTED - NodeDeskStatus is {Status}",
+            // POSTED requires NodeDeskStatus >= SETTLED
+            if (state.Status < NodeDeskStatus.SETTLED)
+            {
+                _logger.LogWarning(
+                    "REJECTED: Cannot mark {KoreId} as POSTED - NodeDeskStatus is {Status}, requires SETTLED",
                     koreId, state.Status);
 
                 return new NodeDeskVerificationResult
                 {
                     KoreId = koreId,
-                    IsAllowed = true,
+                    IsAllowed = false,
                     CurrentStatus = state.Status,
                     RequiredStatus = NodeDeskStatus.SETTLED,
-                    Reason = "APPROVED: PASA Rails have crossed the node desk and settlement is complete."
+                    Reason = $"REJECTED: PASA Rails have NOT settled at the node desk. " +
+                            $"Current status: {state.Status}. Required: SETTLED or higher. " +
+                            "Cannot mark as POSTED until node desk settlement completes."
                 };
             }
+
+            _logger.LogInformation(
+                "APPROVED: {KoreId} can be marked as POSTED - NodeDeskStatus is {Status}",
+                koreId, state.Status);
+
+            return new NodeDeskVerificationResult
+            {
+                KoreId = koreId,
+                IsAllowed = true,
+                CurrentStatus = state.Status,
+                RequiredStatus = NodeDeskStatus.SETTLED,
+                Reason = "APPROVED: PASA Rails have crossed the node desk and settlement is complete."
+            };
         }
 
         public async Task<NodeDeskVerificationResult> CanProgressVisibilityAsync(
@@ -408,94 +407,89 @@ namespace Common.Fabric.SettlementTruth
                 Timestamp = DateTime.UtcNow
             });
 
-            lock (_lock)
+            var state = await _stateRepository.GetNodeDeskStateAsync(koreId, ct);
+            if (state == null)
             {
-                if (!_nodeDeskStates.TryGetValue(koreId, out var state))
-                {
-                    return new NodeDeskVerificationResult
-                    {
-                        KoreId = koreId,
-                        IsAllowed = false,
-                        CurrentStatus = NodeDeskStatus.NOT_SUBMITTED,
-                        RequiredStatus = NodeDeskStatus.FINAL,
-                        Reason = "REJECTED: Transaction has not been submitted to node desk."
-                    };
-                }
-
-                // All visibility states require NodeDeskStatus >= FINAL
-                if (state.Status < NodeDeskStatus.FINAL)
-                {
-                    return new NodeDeskVerificationResult
-                    {
-                        KoreId = koreId,
-                        IsAllowed = false,
-                        CurrentStatus = state.Status,
-                        RequiredStatus = NodeDeskStatus.FINAL,
-                        Reason = $"REJECTED: Cannot progress to {targetState}. " +
-                                $"Current node desk status: {state.Status}. Required: FINAL. " +
-                                "PASA Rails must complete final confirmation at node desk."
-                    };
-                }
-
-                // Additional checks for specific visibility states
-                switch (targetState)
-                {
-                    case VisibilityState.DEPENDABLE:
-                        // Requires FINAL + 1 hour elapsed
-                        if (state.FinalConfirmedAt == null ||
-                            DateTime.UtcNow - state.FinalConfirmedAt.Value < TimeSpan.FromHours(1))
-                        {
-                            return new NodeDeskVerificationResult
-                            {
-                                KoreId = koreId,
-                                IsAllowed = false,
-                                CurrentStatus = state.Status,
-                                RequiredStatus = NodeDeskStatus.FINAL,
-                                Reason = "REJECTED: DEPENDABLE requires 1 hour elapsed since FINAL confirmation."
-                            };
-                        }
-                        break;
-
-                    case VisibilityState.AVAILABLE:
-                        // Requires beneficiary bank confirmation
-                        if (!state.BeneficiaryBankConfirmed)
-                        {
-                            return new NodeDeskVerificationResult
-                            {
-                                KoreId = koreId,
-                                IsAllowed = false,
-                                CurrentStatus = state.Status,
-                                RequiredStatus = NodeDeskStatus.FINAL,
-                                Reason = "REJECTED: AVAILABLE requires confirmation from beneficiary bank."
-                            };
-                        }
-                        break;
-
-                    case VisibilityState.SPENDABLE:
-                        // Requires beneficiary bank posting confirmed
-                        if (!state.BeneficiaryBankPosted)
-                        {
-                            return new NodeDeskVerificationResult
-                            {
-                                KoreId = koreId,
-                                IsAllowed = false,
-                                CurrentStatus = state.Status,
-                                RequiredStatus = NodeDeskStatus.FINAL,
-                                Reason = "REJECTED: SPENDABLE requires beneficiary bank posting confirmation."
-                            };
-                        }
-                        break;
-                }
-
                 return new NodeDeskVerificationResult
                 {
                     KoreId = koreId,
-                    IsAllowed = true,
-                    CurrentStatus = state.Status,
+                    IsAllowed = false,
+                    CurrentStatus = NodeDeskStatus.NOT_SUBMITTED,
                     RequiredStatus = NodeDeskStatus.FINAL,
-                    Reason = $"APPROVED: Can progress to {targetState}."
+                    Reason = "REJECTED: Transaction has not been submitted to node desk."
                 };
             }
+
+            // All visibility states require NodeDeskStatus >= FINAL
+            if (state.Status < NodeDeskStatus.FINAL)
+            {
+                return new NodeDeskVerificationResult
+                {
+                    KoreId = koreId,
+                    IsAllowed = false,
+                    CurrentStatus = state.Status,
+                    RequiredStatus = NodeDeskStatus.FINAL,
+                    Reason = $"REJECTED: Cannot progress to {targetState}. " +
+                            $"Current node desk status: {state.Status}. Required: FINAL. " +
+                            "PASA Rails must complete final confirmation at node desk."
+                };
+            }
+
+            // Additional checks for specific visibility states
+            switch (targetState)
+            {
+                case VisibilityState.DEPENDABLE:
+                    if (state.FinalConfirmedAt == null ||
+                        DateTime.UtcNow - state.FinalConfirmedAt.Value < TimeSpan.FromHours(1))
+                    {
+                        return new NodeDeskVerificationResult
+                        {
+                            KoreId = koreId,
+                            IsAllowed = false,
+                            CurrentStatus = state.Status,
+                            RequiredStatus = NodeDeskStatus.FINAL,
+                            Reason = "REJECTED: DEPENDABLE requires 1 hour elapsed since FINAL confirmation."
+                        };
+                    }
+                    break;
+
+                case VisibilityState.AVAILABLE:
+                    if (!state.BeneficiaryBankConfirmed)
+                    {
+                        return new NodeDeskVerificationResult
+                        {
+                            KoreId = koreId,
+                            IsAllowed = false,
+                            CurrentStatus = state.Status,
+                            RequiredStatus = NodeDeskStatus.FINAL,
+                            Reason = "REJECTED: AVAILABLE requires confirmation from beneficiary bank."
+                        };
+                    }
+                    break;
+
+                case VisibilityState.SPENDABLE:
+                    if (!state.BeneficiaryBankPosted)
+                    {
+                        return new NodeDeskVerificationResult
+                        {
+                            KoreId = koreId,
+                            IsAllowed = false,
+                            CurrentStatus = state.Status,
+                            RequiredStatus = NodeDeskStatus.FINAL,
+                            Reason = "REJECTED: SPENDABLE requires beneficiary bank posting confirmation."
+                        };
+                    }
+                    break;
+            }
+
+            return new NodeDeskVerificationResult
+            {
+                KoreId = koreId,
+                IsAllowed = true,
+                CurrentStatus = state.Status,
+                RequiredStatus = NodeDeskStatus.FINAL,
+                Reason = $"APPROVED: Can progress to {targetState}."
+            };
         }
 
         public async Task<NodeDeskStatusResult> GetNodeDeskStatusAsync(
@@ -509,35 +503,33 @@ namespace Common.Fabric.SettlementTruth
                 Timestamp = DateTime.UtcNow
             });
 
-            lock (_lock)
+            var state = await _stateRepository.GetNodeDeskStateAsync(koreId, ct);
+            if (state == null)
             {
-                if (!_nodeDeskStates.TryGetValue(koreId, out var state))
-                {
-                    return new NodeDeskStatusResult
-                    {
-                        KoreId = koreId,
-                        Found = false,
-                        Status = NodeDeskStatus.NOT_SUBMITTED
-                    };
-                }
-
                 return new NodeDeskStatusResult
                 {
                     KoreId = koreId,
-                    Found = true,
-                    Status = state.Status,
-                    Rail = state.Rail,
-                    RailReference = state.RailReference,
-                    VerificationCode = state.VerificationCode,
-                    SubmittedAt = state.CreatedAt,
-                    VerifiedAt = state.VerifiedAt,
-                    SettledAt = state.SettledAt,
-                    FinalConfirmedAt = state.FinalConfirmedAt,
-                    CanBeCredited = state.Status >= NodeDeskStatus.VERIFIED,
-                    CanBePosted = state.Status >= NodeDeskStatus.SETTLED,
-                    CanProgressVisibility = state.Status >= NodeDeskStatus.FINAL
+                    Found = false,
+                    Status = NodeDeskStatus.NOT_SUBMITTED
                 };
             }
+
+            return new NodeDeskStatusResult
+            {
+                KoreId = koreId,
+                Found = true,
+                Status = state.Status,
+                Rail = state.Rail,
+                RailReference = state.RailReference,
+                VerificationCode = state.VerificationCode,
+                SubmittedAt = state.CreatedAt,
+                VerifiedAt = state.VerifiedAt,
+                SettledAt = state.SettledAt,
+                FinalConfirmedAt = state.FinalConfirmedAt,
+                CanBeCredited = state.Status >= NodeDeskStatus.VERIFIED,
+                CanBePosted = state.Status >= NodeDeskStatus.SETTLED,
+                CanProgressVisibility = state.Status >= NodeDeskStatus.FINAL
+            };
         }
 
         public async Task<NodeDeskUpdateResult> UpdateNodeDeskStatusAsync(
@@ -551,34 +543,31 @@ namespace Common.Fabric.SettlementTruth
                 "Updating node desk status for {KoreId}: {NewStatus}",
                 koreId, newStatus);
 
-            lock (_lock)
+            var state = await _stateRepository.GetNodeDeskStateAsync(koreId, ct);
+            if (state == null)
             {
-                if (!_nodeDeskStates.TryGetValue(koreId, out var state))
+                return new NodeDeskUpdateResult
                 {
-                    return new NodeDeskUpdateResult
-                    {
-                        Success = false,
-                        ErrorMessage = $"Transaction {koreId} not found in node desk"
-                    };
-                }
+                    Success = false,
+                    ErrorMessage = $"Transaction {koreId} not found in node desk"
+                };
+            }
 
-                var previousStatus = state.Status;
+            var previousStatus = state.Status;
 
-                // Validate status progression (can only move forward)
-                if (newStatus <= state.Status)
+            if (newStatus <= state.Status)
+            {
+                return new NodeDeskUpdateResult
                 {
-                    return new NodeDeskUpdateResult
-                    {
-                        Success = false,
-                        ErrorMessage = $"Cannot move from {state.Status} to {newStatus}. Status can only progress forward."
-                    };
-                }
+                    Success = false,
+                    ErrorMessage = $"Cannot move from {state.Status} to {newStatus}. Status can only progress forward."
+                };
+            }
 
-                // Update status
-                state.Status = newStatus;
-                state.RailReference = railReference;
-                state.VerificationCode = verificationCode;
-                state.UpdatedAt = DateTime.UtcNow;
+            state.Status = newStatus;
+            state.RailReference = railReference;
+            state.VerificationCode = verificationCode;
+            state.UpdatedAt = DateTime.UtcNow;
 
                 // Set timestamps based on status
                 switch (newStatus)
@@ -605,21 +594,22 @@ namespace Common.Fabric.SettlementTruth
                     Reason = $"Status updated via PASA rail callback"
                 });
 
-                _logger.LogInformation(
-                    "Node desk status updated for {KoreId}: {PrevStatus} -> {NewStatus}",
-                    koreId, previousStatus, newStatus);
+            await _stateRepository.SetNodeDeskStateAsync(state, ct);
 
-                return new NodeDeskUpdateResult
-                {
-                    Success = true,
-                    KoreId = koreId,
-                    PreviousStatus = previousStatus,
-                    NewStatus = newStatus,
-                    CanNowBeCredited = newStatus >= NodeDeskStatus.VERIFIED,
-                    CanNowBePosted = newStatus >= NodeDeskStatus.SETTLED,
-                    CanNowProgressVisibility = newStatus >= NodeDeskStatus.FINAL
-                };
-            }
+            _logger.LogInformation(
+                "Node desk status updated for {KoreId}: {PrevStatus} -> {NewStatus}",
+                koreId, previousStatus, newStatus);
+
+            return new NodeDeskUpdateResult
+            {
+                Success = true,
+                KoreId = koreId,
+                PreviousStatus = previousStatus,
+                NewStatus = newStatus,
+                CanNowBeCredited = newStatus >= NodeDeskStatus.VERIFIED,
+                CanNowBePosted = newStatus >= NodeDeskStatus.SETTLED,
+                CanNowProgressVisibility = newStatus >= NodeDeskStatus.FINAL
+            };
         }
 
         public async Task<NodeDeskTrace> GetNodeDeskTraceAsync(
@@ -633,46 +623,44 @@ namespace Common.Fabric.SettlementTruth
                 Timestamp = DateTime.UtcNow
             });
 
-            lock (_lock)
+            var state = await _stateRepository.GetNodeDeskStateAsync(koreId, ct);
+            if (state == null)
             {
-                if (!_nodeDeskStates.TryGetValue(koreId, out var state))
-                {
-                    return new NodeDeskTrace
-                    {
-                        KoreId = koreId,
-                        Found = false
-                    };
-                }
-
                 return new NodeDeskTrace
                 {
                     KoreId = koreId,
-                    Found = true,
-                    Uetr = state.Uetr,
-                    Rail = state.Rail,
-                    RailCategory = state.RailCategory,
-                    Amount = state.Amount,
-                    Currency = state.Currency,
-                    SourceBank = state.SourceBank,
-                    BeneficiaryBank = state.BeneficiaryBank,
-                    BeneficiaryAccount = state.BeneficiaryAccount,
-                    BeneficiaryName = state.BeneficiaryName,
-                    CurrentStatus = state.Status,
-                    RailReference = state.RailReference,
-                    VerificationCode = state.VerificationCode,
-                    SwiftGpiStatus = state.SwiftGpiStatus,
-                    CreatedAt = state.CreatedAt,
-                    VerifiedAt = state.VerifiedAt,
-                    SettledAt = state.SettledAt,
-                    FinalConfirmedAt = state.FinalConfirmedAt,
-                    StatusHistory = state.StatusHistory,
-                    CanBeCredited = state.Status >= NodeDeskStatus.VERIFIED,
-                    CanBePosted = state.Status >= NodeDeskStatus.SETTLED,
-                    CanProgressVisibility = state.Status >= NodeDeskStatus.FINAL,
-                    BeneficiaryBankConfirmed = state.BeneficiaryBankConfirmed,
-                    BeneficiaryBankPosted = state.BeneficiaryBankPosted
+                    Found = false
                 };
             }
+
+            return new NodeDeskTrace
+            {
+                KoreId = koreId,
+                Found = true,
+                Uetr = state.Uetr,
+                Rail = state.Rail,
+                RailCategory = state.RailCategory,
+                Amount = state.Amount,
+                Currency = state.Currency,
+                SourceBank = state.SourceBank,
+                BeneficiaryBank = state.BeneficiaryBank,
+                BeneficiaryAccount = state.BeneficiaryAccount,
+                BeneficiaryName = state.BeneficiaryName,
+                CurrentStatus = state.Status,
+                RailReference = state.RailReference,
+                VerificationCode = state.VerificationCode,
+                SwiftGpiStatus = state.SwiftGpiStatus,
+                CreatedAt = state.CreatedAt,
+                VerifiedAt = state.VerifiedAt,
+                SettledAt = state.SettledAt,
+                FinalConfirmedAt = state.FinalConfirmedAt,
+                StatusHistory = state.StatusHistory,
+                CanBeCredited = state.Status >= NodeDeskStatus.VERIFIED,
+                CanBePosted = state.Status >= NodeDeskStatus.SETTLED,
+                CanProgressVisibility = state.Status >= NodeDeskStatus.FINAL,
+                BeneficiaryBankConfirmed = state.BeneficiaryBankConfirmed,
+                BeneficiaryBankPosted = state.BeneficiaryBankPosted
+            };
         }
 
         public async Task<NodeDeskSubmissionResult> SubmitSwiftGpiToNodeDeskAsync(
@@ -710,10 +698,7 @@ namespace Common.Fabric.SettlementTruth
                 }
             };
 
-            lock (_lock)
-            {
-                _nodeDeskStates[request.KoreId] = state;
-            }
+            await _stateRepository.SetNodeDeskStateAsync(state, ct);
 
             await _messageBus.PublishAsync("node-desk-submission", new
             {
@@ -766,31 +751,30 @@ namespace Common.Fabric.SettlementTruth
                 "Updating SWIFT gpi status for {KoreId}: {GpiStatus}",
                 koreId, gpiStatus);
 
-            lock (_lock)
+            var state = await _stateRepository.GetNodeDeskStateAsync(koreId, ct);
+            if (state == null)
             {
-                if (!_nodeDeskStates.TryGetValue(koreId, out var state))
+                return new NodeDeskUpdateResult
                 {
-                    return new NodeDeskUpdateResult
-                    {
-                        Success = false,
-                        ErrorMessage = $"Transaction {koreId} not found in node desk"
-                    };
-                }
+                    Success = false,
+                    ErrorMessage = $"Transaction {koreId} not found in node desk"
+                };
+            }
 
-                if (state.RailCategory != SettlementRailCategory.SWIFT_GPI_INTERNATIONAL)
+            if (state.RailCategory != SettlementRailCategory.SWIFT_GPI_INTERNATIONAL)
+            {
+                return new NodeDeskUpdateResult
                 {
-                    return new NodeDeskUpdateResult
-                    {
-                        Success = false,
-                        ErrorMessage = $"Transaction {koreId} is not a SWIFT gpi transaction (rail: {state.RailCategory})"
-                    };
-                }
+                    Success = false,
+                    ErrorMessage = $"Transaction {koreId} is not a SWIFT gpi transaction (rail: {state.RailCategory})"
+                };
+            }
 
-                var previousStatus = state.Status;
-                var normalizedGpiStatus = gpiStatus.ToUpperInvariant();
-                state.SwiftGpiStatus = normalizedGpiStatus;
-                state.RailReference = gpiReference;
-                state.UpdatedAt = DateTime.UtcNow;
+            var previousStatus = state.Status;
+            var normalizedGpiStatus = gpiStatus.ToUpperInvariant();
+            state.SwiftGpiStatus = normalizedGpiStatus;
+            state.RailReference = gpiReference;
+            state.UpdatedAt = DateTime.UtcNow;
 
                 var newNodeDeskStatus = MapGpiStatusToNodeDeskStatus(normalizedGpiStatus);
 
@@ -823,21 +807,22 @@ namespace Common.Fabric.SettlementTruth
                     });
                 }
 
-                _logger.LogInformation(
-                    "SWIFT gpi status updated for {KoreId}: gpi={GpiStatus}, NodeDesk={PrevStatus}->{NewStatus}",
-                    koreId, normalizedGpiStatus, previousStatus, state.Status);
+            await _stateRepository.SetNodeDeskStateAsync(state, ct);
 
-                return new NodeDeskUpdateResult
-                {
-                    Success = true,
-                    KoreId = koreId,
-                    PreviousStatus = previousStatus,
-                    NewStatus = state.Status,
-                    CanNowBeCredited = state.Status >= NodeDeskStatus.VERIFIED,
-                    CanNowBePosted = state.Status >= NodeDeskStatus.SETTLED,
-                    CanNowProgressVisibility = state.Status >= NodeDeskStatus.FINAL
-                };
-            }
+            _logger.LogInformation(
+                "SWIFT gpi status updated for {KoreId}: gpi={GpiStatus}, NodeDesk={PrevStatus}->{NewStatus}",
+                koreId, normalizedGpiStatus, previousStatus, state.Status);
+
+            return new NodeDeskUpdateResult
+            {
+                Success = true,
+                KoreId = koreId,
+                PreviousStatus = previousStatus,
+                NewStatus = state.Status,
+                CanNowBeCredited = state.Status >= NodeDeskStatus.VERIFIED,
+                CanNowBePosted = state.Status >= NodeDeskStatus.SETTLED,
+                CanNowProgressVisibility = state.Status >= NodeDeskStatus.FINAL
+            };
         }
 
         private static NodeDeskStatus MapGpiStatusToNodeDeskStatus(string gpiStatus)

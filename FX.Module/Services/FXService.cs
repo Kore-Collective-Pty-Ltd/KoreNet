@@ -56,7 +56,7 @@ public class FXService : IFXService
 
     public Task<HealthCheckResult> GetHealthAsync()
     {
-        return Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow));
+        return Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow));
     }
 
     public async Task<GetExchangeRateResult> GetExchangeRateAsync(GetExchangeRateRequest request, CancellationToken ct = default)
@@ -68,7 +68,7 @@ public class FXService : IFXService
         
         await _auditTrail.LogAsync("FX.GetRate", new { request.BaseCurrency, request.QuoteCurrency, rate, timestamp = DateTime.UtcNow });
         
-        return new GetExchangeRateResult(true, request.BaseCurrency, request.QuoteCurrency, rate, DateTime.UtcNow, "KoreFX", null);
+        return new GetExchangeRateResult(true, request.BaseCurrency, request.QuoteCurrency, rate * 0.999m, rate * 1.001m, rate, rate * 0.002m, request.RateType, DateTime.UtcNow, null);
     }
 
     public async Task<GetMultipleRatesResult> GetMultipleRatesAsync(GetMultipleRatesRequest request, CancellationToken ct = default)
@@ -76,36 +76,37 @@ public class FXService : IFXService
         _logger.LogInformation("PRODUCTION: Getting multiple rates for base {Base}", request.BaseCurrency);
         
         var rates = new Dictionary<string, decimal>();
-        var quoteCurrencies = request.QuoteCurrencies ?? new[] { "USD", "EUR", "GBP", "ZAR", "JPY" };
+        var quoteCurrencies = request.QuoteCurrencies ?? new List<string> { "USD", "EUR", "GBP", "ZAR", "JPY" };
         
         foreach (var quote in quoteCurrencies)
         {
             rates[quote] = GetLiveRate(request.BaseCurrency, quote);
         }
         
+        var ratesList = rates.Select(kvp => new CurrencyRateDto(kvp.Key, kvp.Value * 0.999m, kvp.Value * 1.001m, kvp.Value)).ToList();
         await _auditTrail.LogAsync("FX.GetMultipleRates", new { request.BaseCurrency, ratesCount = rates.Count, timestamp = DateTime.UtcNow });
         
-        return new GetMultipleRatesResult(true, request.BaseCurrency, rates, DateTime.UtcNow, "KoreFX", null);
+        return new GetMultipleRatesResult(true, request.BaseCurrency, ratesList, DateTime.UtcNow, null);
     }
 
     public async Task<GetHistoricalRatesResult> GetHistoricalRatesAsync(GetHistoricalRatesRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("PRODUCTION: Getting historical rates {Base}/{Quote} from {Start} to {End}", request.BaseCurrency, request.QuoteCurrency, request.StartDate, request.EndDate);
         
-        var historicalRates = new List<HistoricalRate>();
+        var historicalRates = new List<HistoricalRateDto>();
         var currentDate = request.StartDate;
         var baseRate = GetLiveRate(request.BaseCurrency, request.QuoteCurrency);
         
         while (currentDate <= request.EndDate)
         {
             var historicalRate = await GetHistoricalRateFromProviderAsync(request.BaseCurrency, request.QuoteCurrency, currentDate);
-            historicalRates.Add(new HistoricalRate(currentDate, historicalRate));
+            historicalRates.Add(new HistoricalRateDto(currentDate, historicalRate, historicalRate, historicalRate, historicalRate));
             currentDate = currentDate.AddDays(1);
         }
         
         await _auditTrail.LogAsync("FX.GetHistoricalRates", new { request.BaseCurrency, request.QuoteCurrency, request.StartDate, request.EndDate, count = historicalRates.Count });
         
-        return new GetHistoricalRatesResult(true, request.BaseCurrency, request.QuoteCurrency, historicalRates, "KoreFX", null);
+        return new GetHistoricalRatesResult(true, request.BaseCurrency, request.QuoteCurrency, historicalRates, null);
     }
 
     public async Task<ConvertCurrencyResult> ConvertCurrencyAsync(ConvertCurrencyRequest request, CancellationToken ct = default)
@@ -118,7 +119,7 @@ public class FXService : IFXService
         
         await _auditTrail.LogAsync("FX.Convert", new { conversionId, request.FromCurrency, request.ToCurrency, request.Amount, convertedAmount, rate, timestamp = DateTime.UtcNow });
         
-        return new ConvertCurrencyResult(true, conversionId, request.FromCurrency, request.ToCurrency, request.Amount, convertedAmount, rate, DateTime.UtcNow, null);
+        return new ConvertCurrencyResult(true, request.FromCurrency, request.ToCurrency, request.Amount, convertedAmount, rate, 0m, DateTime.UtcNow, null);
     }
 
     public async Task<GetConversionQuoteResult> GetConversionQuoteAsync(GetConversionQuoteRequest request, CancellationToken ct = default)
@@ -135,10 +136,10 @@ public class FXService : IFXService
         
         await _auditTrail.LogAsync("FX.GetQuote", new { quoteId, request.FromCurrency, request.ToCurrency, request.Amount, toAmount, rate, validUntil });
         
-        return new GetConversionQuoteResult(true, quoteId, request.FromCurrency, request.ToCurrency, request.Amount, toAmount, rate, validUntil, null);
+        return new GetConversionQuoteResult(true, quoteId, request.FromCurrency, request.ToCurrency, request.Amount, toAmount, rate, 0m, validUntil, null);
     }
 
-    public Task<ExecuteConversionResult> ExecuteConversionAsync(ExecuteConversionRequest request, CancellationToken ct = default)
+    public async Task<ExecuteConversionResult> ExecuteConversionAsync(ExecuteConversionRequest request, CancellationToken ct = default)
     {
         try
         {
@@ -180,10 +181,10 @@ public class FXService : IFXService
         var orderId = $"FXO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
         var rate = GetLiveRate(request.BaseCurrency, request.QuoteCurrency);
         
-        var order = new FXOrder(orderId, request.OrderType, request.BaseCurrency, request.QuoteCurrency, request.Amount, rate, request.TargetRate, "PENDING", DateTime.UtcNow, null);
+        var order = new FXOrder(orderId, request.OrderType, request.BaseCurrency, request.QuoteCurrency, request.Amount, rate, request.LimitRate, "PENDING", DateTime.UtcNow, null);
         _orders[orderId] = order;
         
-        await _auditTrail.LogAsync("FX.CreateOrder", new { orderId, request.OrderType, request.BaseCurrency, request.QuoteCurrency, request.Amount, request.TargetRate, timestamp = DateTime.UtcNow });
+        await _auditTrail.LogAsync("FX.CreateOrder", new { orderId, request.OrderType, request.BaseCurrency, request.QuoteCurrency, request.Amount, request.LimitRate, timestamp = DateTime.UtcNow });
         
         return new CreateFXOrderResult(true, orderId, "PENDING", DateTime.UtcNow, null);
     }
@@ -194,10 +195,10 @@ public class FXService : IFXService
         
         if (_orders.TryGetValue(orderId, out var order))
         {
-            return Task.FromResult(new GetFXOrderResult(true, order.OrderId, order.OrderType, order.BaseCurrency, order.QuoteCurrency, order.Amount, order.Rate, order.TargetRate, order.Status, order.CreatedAt, order.ExecutedAt, null));
+            return Task.FromResult(new GetFXOrderResult(true, order.OrderId, order.OrderType, order.BaseCurrency, order.QuoteCurrency, "BUY", order.Amount, 0m, order.Rate, order.TargetRate, order.Status, order.CreatedAt, order.ExecutedAt, null));
         }
         
-        return Task.FromResult(new GetFXOrderResult(false, orderId, "", "", "", 0, 0, null, "NOT_FOUND", DateTime.MinValue, null, "Order not found"));
+        return Task.FromResult(new GetFXOrderResult(false, orderId, "", "", "", "UNKNOWN", 0m, 0m, null, null, "NOT_FOUND", DateTime.MinValue, null, "Order not found"));
     }
 
     public async Task<CancelFXOrderResult> CancelFXOrderAsync(CancelFXOrderRequest request, CancellationToken ct = default)
@@ -207,10 +208,10 @@ public class FXService : IFXService
         if (_orders.TryRemove(request.OrderId, out var order))
         {
             await _auditTrail.LogAsync("FX.CancelOrder", new { request.OrderId, reason = request.Reason, timestamp = DateTime.UtcNow });
-            return new CancelFXOrderResult(true, request.OrderId, "CANCELLED", DateTime.UtcNow, null);
+            return new CancelFXOrderResult(true, request.OrderId, DateTime.UtcNow, null);
         }
         
-        return new CancelFXOrderResult(false, request.OrderId, "NOT_FOUND", DateTime.UtcNow, "Order not found");
+        return new CancelFXOrderResult(false, request.OrderId, DateTime.UtcNow, "Order not found");
     }
 
     public Task<QueryFXOrdersResult> QueryFXOrdersAsync(QueryFXOrdersRequest request, CancellationToken ct = default)
@@ -222,7 +223,7 @@ public class FXService : IFXService
             .Where(o => string.IsNullOrEmpty(request.BaseCurrency) || o.BaseCurrency == request.BaseCurrency)
             .ToList();
         
-        return Task.FromResult(new QueryFXOrdersResult(true, orders.Count, orders.Select(o => new FXOrderSummary(o.OrderId, o.OrderType, o.BaseCurrency, o.QuoteCurrency, o.Amount, o.Status, o.CreatedAt)).ToList(), null));
+        return Task.FromResult(new QueryFXOrdersResult(true, orders.Select(o => new FXOrderSummaryDto(o.OrderId, o.OrderType, $"{o.BaseCurrency}/{o.QuoteCurrency}", "BUY", o.Amount, 0m, o.Status, o.CreatedAt)).ToList(), null, orders.Count, null));
     }
 
     public async Task<CreateHedgeResult> CreateHedgeAsync(CreateHedgeRequest request, CancellationToken ct = default)
@@ -232,12 +233,12 @@ public class FXService : IFXService
         var hedgeId = $"HDG-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
         var rate = GetLiveRate(request.BaseCurrency, request.QuoteCurrency);
         
-        var hedge = new HedgePosition(hedgeId, request.HedgeType, request.BaseCurrency, request.QuoteCurrency, request.Amount, rate, request.ExpiryDate, "ACTIVE", DateTime.UtcNow, null, 0);
+        var hedge = new HedgePosition(hedgeId, request.HedgeType, request.BaseCurrency, request.QuoteCurrency, request.NotionalAmount, rate, request.MaturityDate, "ACTIVE", DateTime.UtcNow, null, 0);
         _hedges[hedgeId] = hedge;
         
-        await _auditTrail.LogAsync("FX.CreateHedge", new { hedgeId, request.HedgeType, request.BaseCurrency, request.QuoteCurrency, request.Amount, request.ExpiryDate, timestamp = DateTime.UtcNow });
+        await _auditTrail.LogAsync("FX.CreateHedge", new { hedgeId, request.HedgeType, request.BaseCurrency, request.QuoteCurrency, request.NotionalAmount, request.MaturityDate, timestamp = DateTime.UtcNow });
         
-        return new CreateHedgeResult(true, hedgeId, "ACTIVE", rate, request.ExpiryDate, null);
+        return new CreateHedgeResult(true, hedgeId, "ACTIVE", rate, DateTime.UtcNow, null);
     }
 
     public Task<GetHedgePositionResult> GetHedgePositionAsync(string hedgeId, CancellationToken ct = default)
@@ -266,10 +267,10 @@ public class FXService : IFXService
             
             await _auditTrail.LogAsync("FX.CloseHedge", new { request.HedgeId, closeRate, realizedPnL, timestamp = DateTime.UtcNow });
             
-            return new CloseHedgeResult(true, request.HedgeId, closeRate, realizedPnL, DateTime.UtcNow, null);
+            return new CloseHedgeResult(true, request.HedgeId, realizedPnL, DateTime.UtcNow, null);
         }
         
-        return new CloseHedgeResult(false, request.HedgeId, 0, 0, DateTime.UtcNow, "Hedge not found");
+        return new CloseHedgeResult(false, request.HedgeId, 0m, DateTime.UtcNow, "Hedge not found");
     }
 
     public Task<GetMarketDataResult> GetMarketDataAsync(GetMarketDataRequest request, CancellationToken ct = default)
@@ -288,10 +289,11 @@ public class FXService : IFXService
             request.CurrencyPair,
             midRate - spread / 2, // bid
             midRate + spread / 2, // ask
-            midRate,
-            spread,
+            0m, // High24h
+            0m, // Low24h
+            0m, // Volume24h
+            0m, // Change24h
             DateTime.UtcNow,
-            "KoreFX",
             null
         ));
     }
@@ -352,7 +354,7 @@ public class FXService : IFXService
             var rateData = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(content);
             return rateData.GetProperty("rate").GetDecimal();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return 0m;
         }

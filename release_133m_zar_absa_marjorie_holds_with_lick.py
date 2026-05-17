@@ -5,6 +5,7 @@ Uses LICK authentication and executes comprehensive release workflow via REST AP
 """
 
 import datetime
+from datetime import timezone
 import hashlib
 import hmac
 import json
@@ -24,7 +25,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 PAYMENT_DETAILS = {
     "messageId": "PAY-20250813-0002",
@@ -45,7 +46,7 @@ ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
 
 def generate_lick_signature(endpoint: str, payload: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
-    timestamp = datetime.datetime.utcnow().isoformat()
+    timestamp = datetime.datetime.now(timezone.utc).isoformat()
     signing_string = f"{endpoint}|{timestamp}|{payload}"
 
     signature = hmac.new(
@@ -65,7 +66,7 @@ def get_production_jwt_token():
             "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems",
         )
 
-        current_time = datetime.datetime.utcnow()
+        current_time = datetime.datetime.now(timezone.utc)
         payload = {
             "sub": "settlement.executor@korenet.vip",
             "email": "settlement.executor@korenet.vip",
@@ -88,10 +89,10 @@ def get_production_jwt_token():
 
     except ImportError:
         logger.warning("⚠️ PyJWT not available, using environment token...")
-        return os.getenv("JWT_BEARER", "")
+        return os.getenv("JWT_BEARER")
     except Exception as e:
         logger.error(f"❌ Failed to generate JWT token: {e}")
-        return os.getenv("JWT_BEARER", "")
+        return os.getenv("JWT_BEARER")
 
 
 def make_api_request(
@@ -107,7 +108,7 @@ def make_api_request(
         "Authorization": f"Bearer {auth_token}",
         "Content-Type": "application/json",
         "X-LICK-Signature": lick_signature,
-        "X-LICK-Timestamp": datetime.datetime.utcnow().isoformat(),
+        "X-LICK-Timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         "X-Sentinel-Trace": "hummingbird:5,ledger:deep",
         "X-Idempotency-Key": str(uuid.uuid4()),
     }
@@ -322,7 +323,7 @@ def execute_settlement():
         "Authorization": f"Bearer {auth_token}",
         "Content-Type": "application/json",
         "X-LICK-Signature": lick_signature,
-        "X-LICK-Timestamp": datetime.datetime.utcnow().isoformat(),
+        "X-LICK-Timestamp": datetime.datetime.now(timezone.utc).isoformat(),
     }
 
     settlement_payload = {
@@ -465,7 +466,7 @@ def execute_complete_release_workflow():
     """Execute the complete release workflow with all steps"""
     logger.info("🚀 STARTING COMPREHENSIVE 133M ZAR RELEASE WORKFLOW")
     logger.info("=" * 80)
-    logger.info(f"Timestamp: {datetime.datetime.utcnow().isoformat()}Z")
+    logger.info(f"Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}Z")
     logger.info(f"Beneficiary: Marjorie Bingham")
     logger.info(f"Bank: ABSA")
     logger.info(f"Amount: 133,000,000.00 ZAR")
@@ -476,7 +477,7 @@ def execute_complete_release_workflow():
 
     results = {
         "workflow_id": str(uuid.uuid4()),
-        "timestamp": datetime.datetime.utcnow().isoformat(),
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         "steps": [],
     }
 

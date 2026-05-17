@@ -50,7 +50,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
                     };
                 }
 
-                return JsonSerializer.Deserialize<AccountBalance>(data!) ?? new AccountBalance { AccountId = accountId, Currency = currency };
+                return JsonSerializer.Deserialize<AccountBalance>((string)data!) ?? new AccountBalance { AccountId = accountId, Currency = currency };
             }
             catch (Exception ex)
             {
@@ -74,7 +74,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
                 if (data.IsNullOrEmpty)
                     return new List<AccountBalance>(); // Production: empty list return
 
-                return JsonSerializer.Deserialize<List<AccountBalance>>(data!) ?? new List<AccountBalance>();
+                return JsonSerializer.Deserialize<List<AccountBalance>>((string)data!) ?? new List<AccountBalance>();
             }
             catch (Exception ex)
             {
@@ -126,7 +126,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
 
                 if (!data.IsNullOrEmpty)
                 {
-                    var entries = JsonSerializer.Deserialize<List<BalanceHistoryEntry>>(data!);
+                    var entries = JsonSerializer.Deserialize<List<BalanceHistoryEntry>>((string)data!);
                     if (entries != null)
                     {
                         history.Entries = entries.FindAll(e => e.Timestamp >= fromDate && e.Timestamp <= toDate);
@@ -158,6 +158,8 @@ namespace KoreNet.JPM.LedgerOracle.Services
         public decimal CurrentBalance { get; set; }
         public decimal PendingBalance { get; set; }
         public decimal HoldBalance { get; set; }
+        public decimal HeldBalance { get; set; }
+        public decimal TotalBalance { get; set; }
         public DateTime LastUpdated { get; set; }
         public string? LastTransactionId { get; set; }
         public string? ErrorMessage { get; set; }

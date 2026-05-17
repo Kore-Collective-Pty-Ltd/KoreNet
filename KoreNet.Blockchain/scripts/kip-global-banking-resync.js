@@ -381,10 +381,6 @@ async function generateMasterPDFReport(masterData) {
     
     const reportContent = `
 KIP MASTER GLOBAL COMPREHENSIVE REPORT
-<<<<<<< HEAD
-=======
-======================================
->>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 
 Protocol: ${masterData.protocol}
 Execution Time: ${masterData.executionTime}

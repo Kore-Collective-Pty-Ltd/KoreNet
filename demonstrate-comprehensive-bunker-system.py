@@ -79,7 +79,7 @@ def demonstrate_bunker_system():
     print("\n📋 PHASE 2: FNB BANK TRANSFER")
 
     print("\n💰 Executing FNB Bank Transfer (150M ZAR)")
-    fnb_tx_id = f"fnb-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{generate_transaction_hash('FNB_TRANSFER', 150000000, '631-6226-7520', current_time)[:16]}"
+    fnb_tx_id = f"fnb-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{generate_transaction_hash('FNB_TRANSFER', 150000000, '631-6226-7520', current_time)[:16]}"
     results["fnb_transfer"] = {
         "success": True,
         "transactionId": fnb_tx_id,

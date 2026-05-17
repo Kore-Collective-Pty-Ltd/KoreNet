@@ -8,7 +8,7 @@ import os
 import sys
 import json
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import letter, A4
 from reportlab.lib.units import inch
 from reportlab.lib import colors
@@ -128,7 +128,7 @@ def make_api_request(method, endpoint, data=None, description="API request"):
 
 def generate_sohar_account_number():
     """Generate new Sohar Bank account number"""
-    timestamp = datetime.utcnow().strftime("%Y%m%d%H%M")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M")
     random_suffix = str(uuid.uuid4().int)[:4]
     account_number = f"5000{timestamp}{random_suffix}"[:16]
     return account_number
@@ -234,11 +234,11 @@ def generate_sohar_bank_certificate_pdf(vault_data, account_number, output_filen
     story.append(Paragraph("VAULT REGISTRATION CERTIFICATE", heading_style))
     story.append(Spacer(1, 0.3 * inch))
 
-    cert_number = f"SOHAR-CERT-{datetime.utcnow().strftime('%Y%m%d-%H%M%S')}"
+    cert_number = f"SOHAR-CERT-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
     story.append(Paragraph(f"<b>Certificate Number:</b> {cert_number}", body_style))
     story.append(
         Paragraph(
-            f"<b>Issue Date:</b> {datetime.utcnow().strftime('%B %d, %Y')}", body_style
+            f"<b>Issue Date:</b> {datetime.now(timezone.utc).strftime('%B %d, %Y')}", body_style
         )
     )
     story.append(Spacer(1, 0.3 * inch))
@@ -330,7 +330,7 @@ def generate_sohar_bank_certificate_pdf(vault_data, account_number, output_filen
         "account_number": account_number,
         "bank_name": SOHAR_BANK_NAME,
         "swift_code": SOHAR_SWIFT_CODE,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     cert_hash = generate_certificate_hash(cert_data)
 
@@ -339,7 +339,7 @@ def generate_sohar_bank_certificate_pdf(vault_data, account_number, output_filen
         ["Blockchain Anchor:", "Ethereum Mainnet"],
         ["Notarized By:", "BW Maiden"],
         ["Co-Notarized By:", "General Benjii"],
-        ["Timestamp:", datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")],
+        ["Timestamp:", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
 
     notarization_table = Table(notarization_data, colWidths=[2.5 * inch, 4 * inch])
@@ -422,13 +422,13 @@ def generate_kore_certificate_pdf(vault_data, account_number, output_filename):
     story.append(Paragraph("VAULT REGISTRATION CERTIFICATE", heading_style))
     story.append(Spacer(1, 0.3 * inch))
 
-    kore_cert_number = f"KORE-{datetime.utcnow().strftime('%Y%m%d-%H%M%S')}"
+    kore_cert_number = f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
     story.append(
         Paragraph(f"<b>Kore Certificate Number:</b> {kore_cert_number}", body_style)
     )
     story.append(
         Paragraph(
-            f"<b>Issue Date:</b> {datetime.utcnow().strftime('%B %d, %Y')}", body_style
+            f"<b>Issue Date:</b> {datetime.now(timezone.utc).strftime('%B %d, %Y')}", body_style
         )
     )
     story.append(Spacer(1, 0.3 * inch))
@@ -451,7 +451,7 @@ def generate_kore_certificate_pdf(vault_data, account_number, output_filename):
         ["Banking Partner:", SOHAR_BANK_NAME],
         ["SWIFT Code:", SOHAR_SWIFT_CODE],
         ["Account Number:", account_number],
-        ["Registration Date:", datetime.utcnow().strftime("%Y-%m-%d")],
+        ["Registration Date:", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
         ["Vault Type:", "Institutional Islamic Banking"],
         ["Operational Status:", "ACTIVE"],
         ["KoreNet Integration:", "ENABLED"],
@@ -584,11 +584,11 @@ def generate_vault_summary_pdf(
     story.append(Paragraph("Comprehensive Summary and State Report", heading_style))
     story.append(Spacer(1, 0.3 * inch))
 
-    report_id = f"VSR-{datetime.utcnow().strftime('%Y%m%d-%H%M%S')}"
+    report_id = f"VSR-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}"
     story.append(Paragraph(f"<b>Report ID:</b> {report_id}", body_style))
     story.append(
         Paragraph(
-            f"<b>Generated:</b> {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            f"<b>Generated:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
             body_style,
         )
     )
@@ -653,7 +653,7 @@ def generate_vault_summary_pdf(
         ["STP Enabled:", "YES"],
         ["Ledger Sync:", "ENABLED"],
         ["Pairing ID:", bank_pairing_data.get("pairingId", "N/A")],
-        ["Created:", datetime.utcnow().strftime("%Y-%m-%d")],
+        ["Created:", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
     ]
 
     pairing_table = Table(pairing_data, colWidths=[2.5 * inch, 4 * inch])
@@ -699,16 +699,16 @@ def generate_vault_summary_pdf(
 
     compliance_data = [
         ["Compliance Area", "Status", "Last Verified"],
-        ["KYC Verification", "PASSED", datetime.utcnow().strftime("%Y-%m-%d")],
-        ["AML Screening", "PASSED", datetime.utcnow().strftime("%Y-%m-%d")],
-        ["Sanctions Check", "CLEAR", datetime.utcnow().strftime("%Y-%m-%d")],
-        ["Regulatory Compliance", "COMPLIANT", datetime.utcnow().strftime("%Y-%m-%d")],
+        ["KYC Verification", "PASSED", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
+        ["AML Screening", "PASSED", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
+        ["Sanctions Check", "CLEAR", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
+        ["Regulatory Compliance", "COMPLIANT", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
         [
             "Islamic Banking Compliance",
             "SHARIA-COMPLIANT",
-            datetime.utcnow().strftime("%Y-%m-%d"),
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         ],
-        ["FATF Requirements", "MET", datetime.utcnow().strftime("%Y-%m-%d")],
+        ["FATF Requirements", "MET", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
     ]
 
     compliance_table = Table(
@@ -765,7 +765,7 @@ def generate_vault_summary_pdf(
         "bank_name": SOHAR_BANK_NAME,
         "swift_code": SOHAR_SWIFT_CODE,
         "balance": VAULT_BALANCE,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     verification_hash = generate_certificate_hash(summary_data)
 
@@ -774,7 +774,7 @@ def generate_vault_summary_pdf(
         ["Blockchain Anchor:", "Ethereum Mainnet"],
         ["Report Verified By:", "KoreNet Compliance Team"],
         ["Digital Signature:", "RSA-SHA256"],
-        ["Timestamp:", datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")],
+        ["Timestamp:", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
 
     verification_table = Table(verification_data, colWidths=[2.5 * inch, 4 * inch])
@@ -817,11 +817,11 @@ def generate_vault_summary_pdf(
 
 def save_execution_results(results):
     """Save execution results to JSON file"""
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"sohar_bank_vault_registration_{timestamp}.json"
 
     output = {
-        "execution_timestamp": datetime.utcnow().isoformat() + "Z",
+        "execution_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "vault_id": SOHAR_VAULT_ID,
         "bank_name": SOHAR_BANK_NAME,
         "swift_code": SOHAR_SWIFT_CODE,
@@ -847,7 +847,7 @@ def main():
     print(f"Bank Name: {SOHAR_BANK_NAME}")
     print(f"SWIFT Code: {SOHAR_SWIFT_CODE}")
     print(f"API Base URL: {API_BASE_URL}")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
 
     results = {}
@@ -878,7 +878,7 @@ def main():
     vault_details = get_vault_details(SOHAR_VAULT_ID)
     results["vault_details"] = vault_details
 
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
     sohar_cert_filename = f"sohar_bank_vault_certificate_{timestamp}.pdf"
     sohar_cert = generate_sohar_bank_certificate_pdf(

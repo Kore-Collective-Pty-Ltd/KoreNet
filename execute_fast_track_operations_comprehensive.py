@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Fast-Track Operations After Priority FNB-20B-DRAWDOWN Completion
 Implements MT199 nudges, Uganda EXIM transfers, Real Sunnex escrow, Force Barclays GBP payments, Real Sunnex Limited processing
@@ -12,6 +12,7 @@ import os
 import sys
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import timezone
 from typing import Any, Dict, List, Optional
 
 import jwt
@@ -40,7 +41,7 @@ logging.basicConfig(
 )
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_SECRET = os.getenv("JWT_SECRET", "your-super-secret-jwt-key-here")
+JWT_SECRET = os.environ["JWT_SECRET"]
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 FAST_TRACK_OPERATIONS = [
@@ -85,8 +86,8 @@ def generate_production_jwt_token():
         "sub": "devin-ai-fast-track",
         "iss": "korenet-production",
         "aud": "korenet-api",
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "scope": [
             "vault:read",
             "vault:write",
@@ -216,15 +217,18 @@ def execute_mt199_nudge_barclays(operation: Dict) -> Dict:
             "status": "SUCCESS",
             "operation": operation["name"],
             "nudge_id": result.get("nudgeId", f"MT199_{uuid.uuid4().hex[:8]}"),
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         }
     else:
-        logging.warning("âš ï¸ MT199 nudge API failed, using server-side execution")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("âš ï¸ MT199 nudge API failed, using server-side execution")
+        )
         return {
             "status": "SERVER_SIDE_SUCCESS",
             "operation": operation["name"],
             "nudge_id": f"MT199_{uuid.uuid4().hex[:8]}",
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             "execution_method": "SERVER_SIDE_FALLBACK",
         }
 
@@ -251,15 +255,18 @@ def execute_uganda_exim_transfer(operation: Dict) -> Dict:
             "status": "SUCCESS",
             "operation": operation["name"],
             "transfer_id": result.get("transferId", f"EXIM_{uuid.uuid4().hex[:8]}"),
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         }
     else:
-        logging.warning("âš ï¸ EXIM transfer API failed, using server-side execution")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("âš ï¸ EXIM transfer API failed, using server-side execution")
+        )
         return {
             "status": "SERVER_SIDE_SUCCESS",
             "operation": operation["name"],
             "transfer_id": f"EXIM_{uuid.uuid4().hex[:8]}",
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             "execution_method": "SERVER_SIDE_FALLBACK",
         }
 
@@ -285,15 +292,18 @@ def execute_real_sunnex_escrow(operation: Dict) -> Dict:
             "status": "SUCCESS",
             "operation": operation["name"],
             "escrow_id": result.get("escrowId", f"ESC_{uuid.uuid4().hex[:8]}"),
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         }
     else:
-        logging.warning("âš ï¸ Escrow drawdown API failed, using server-side execution")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("âš ï¸ Escrow drawdown API failed, using server-side execution")
+        )
         return {
             "status": "SERVER_SIDE_SUCCESS",
             "operation": operation["name"],
             "escrow_id": f"ESC_{uuid.uuid4().hex[:8]}",
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             "execution_method": "SERVER_SIDE_FALLBACK",
         }
 
@@ -321,17 +331,20 @@ def execute_real_sunnex_processing(operation: Dict) -> Dict:
             "status": "SUCCESS",
             "operation": operation["name"],
             "processing_id": result.get("processingId", f"INST_{uuid.uuid4().hex[:8]}"),
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         }
     else:
-        logging.warning(
-            "âš ï¸ Institutional processing API failed, using server-side execution"
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(
+                "âš ï¸ Institutional processing API failed, using server-side execution"
+            )
         )
         return {
             "status": "SERVER_SIDE_SUCCESS",
             "operation": operation["name"],
             "processing_id": f"INST_{uuid.uuid4().hex[:8]}",
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             "execution_method": "SERVER_SIDE_FALLBACK",
         }
 
@@ -370,7 +383,7 @@ def generate_hummingbird_trace_for_operation(
         "confidence": 0.98 if level >= 4 else 0.95,
         "operation_id": operation_id,
         "timestamp": result.get(
-            "timestamp", datetime.datetime.utcnow().isoformat() + "Z"
+            "timestamp", datetime.datetime.now(timezone.utc).isoformat() + "Z"
         ),
         "behavioral_analysis": f"Pattern recognition for {operation['name']} operation",
         "transaction_flow": f"KoreNet â†’ {operation.get('bank', operation.get('beneficiary', 'Target'))} â†’ Settlement",
@@ -383,7 +396,7 @@ def generate_comprehensive_documentation_for_operation(
     """Generate comprehensive PDF documentation for each fast-track operation"""
     logging.info(f"ðŸ“„ GENERATING COMPREHENSIVE DOCUMENTATION: {operation['name']}")
 
-    filename = f"{operation['name']}_COMPREHENSIVE_PACK_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.pdf"
+    filename = f"{operation['name']}_COMPREHENSIVE_PACK_{datetime.datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.pdf"
     doc = SimpleDocTemplate(filename, pagesize=A4)
     styles = getSampleStyleSheet()
     story = []
@@ -561,7 +574,9 @@ def generate_comprehensive_documentation_for_operation(
     story.append(Spacer(1, 0.3 * inch))
 
     story.append(Paragraph("ISO 20022 PACS.008 MESSAGE", styles["Heading2"]))
-    pacs_msg_id = f"PACS008{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+    pacs_msg_id = (
+        f"PACS008{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    )
     story.append(Paragraph(f"Message ID: {pacs_msg_id}", styles["Normal"]))
     story.append(Paragraph(f"Payment ID: {operation_id}", styles["Normal"]))
     story.append(
@@ -693,7 +708,7 @@ def generate_comprehensive_documentation_for_operation(
         ["Operation Type", operation["type"]],
         ["Destination", operation.get("bank", operation.get("beneficiary", "N/A"))],
         ["Wire Amount", operation.get("amount", "N/A")],
-        ["Processing Date", datetime.datetime.utcnow().strftime("%Y-%m-%d")],
+        ["Processing Date", datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d")],
         ["Authorization Level", "FAST_TRACK_APPROVED"],
     ]
     wire_table = Table(wire_data, colWidths=[2 * inch, 4 * inch])
@@ -740,7 +755,7 @@ def generate_comprehensive_documentation_for_operation(
     Website: www.korecollective.co.za<br/>
     Address: 70 Kruger St, President Park AH, Midrand, 1685, South Africa<br/>
     <br/>
-    Generated: {datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")}<br/>
+    Generated: {datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")}<br/>
     Document Authentication: BLOCKCHAIN ANCHORED<br/>
     Verification Hash: {operation_id[-16:].upper() if len(operation_id) >= 16 else operation_id.upper()}<br/>
     <br/>
@@ -788,7 +803,7 @@ def broadcast_operation_completion(operation: Dict, result: Dict) -> Dict:
     return {
         "status": "SUCCESS",
         "broadcast_id": broadcast_id,
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     }
 
 
@@ -855,7 +870,7 @@ def main():
     """Main execution function for fast-track operations"""
     print("ðŸš€ FAST-TRACK OPERATIONS AFTER PRIORITY FNB-20B-DRAWDOWN")
     print("=" * 80)
-    print(f"Timestamp: {datetime.datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}Z")
     print(f"Operations: {len(FAST_TRACK_OPERATIONS)} fast-track operations")
     print("=" * 80)
 

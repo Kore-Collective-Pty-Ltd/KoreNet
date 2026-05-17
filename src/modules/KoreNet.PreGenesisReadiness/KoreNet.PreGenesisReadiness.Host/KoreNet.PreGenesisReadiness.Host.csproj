@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591</NoWarn>
@@ -13,10 +13,7 @@
     <Description>KoreNet Pre-Genesis Readiness - Host Layer - API controllers, background workers</Description>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Core" Version="2.2.5" />
-    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.3" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.3" />
-  </ItemGroup>
+</ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../KoreNet.PreGenesisReadiness.Application/KoreNet.PreGenesisReadiness.Application.csproj" />
     <ProjectReference Include="../KoreNet.PreGenesisReadiness.Infrastructure/KoreNet.PreGenesisReadiness.Infrastructure.csproj" />

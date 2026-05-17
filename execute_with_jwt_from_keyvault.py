@@ -2,30 +2,48 @@
 """
 Execute 100K ZAR FNB Payment with JWT from Azure Key Vault
 """
-import os
-import sys
+import base64
+import hashlib
+import hmac
 import json
+import os
+import subprocess
+import sys
 import time
 import uuid
-import hmac
-import hashlib
-import base64
-import subprocess
+from datetime import datetime, timedelta, timezone
+
 import requests
-from datetime import datetime, timezone, timedelta
+
 
 # Get secrets from Azure Key Vault
 def get_keyvault_secret(vault_name, secret_name):
     try:
         result = subprocess.run(
-            ["az", "keyvault", "secret", "show", "--vault-name", vault_name, "--name", secret_name, "--query", "value", "-o", "tsv"],
-            capture_output=True, text=True, timeout=30
+            [
+                "az",
+                "keyvault",
+                "secret",
+                "show",
+                "--vault-name",
+                vault_name,
+                "--name",
+                secret_name,
+                "--query",
+                "value",
+                "-o",
+                "tsv",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
         )
         if result.returncode == 0:
             return result.stdout.strip()
     except Exception as e:
         print(f"Error getting secret {secret_name}: {e}")
     return None
+
 
 print("=" * 60)
 print("100K ZAR FNB PAYMENT - JWT FROM KEY VAULT")
@@ -40,15 +58,16 @@ if JWT_SECRET:
     print(f"JWT Secret: Found (length: {len(JWT_SECRET)})")
 else:
     print("JWT Secret: Not found")
-    JWT_SECRET = os.getenv("JWT_SECRET", "")
+    JWT_SECRET = os.environ["JWT_SECRET"]
 
 if LICK_KEY:
     print(f"LICK Key: Found (length: {len(LICK_KEY)})")
 else:
     print("LICK Key: Not found")
-    LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_KEY = _lick_shim()
     if not LICK_KEY:
-        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable must be set.")
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 
 # Generate JWT token
 try:
@@ -65,7 +84,7 @@ PAYMENT = {
     "swift_bic": "FIRNZAJJ",
     "amount": 100000,
     "currency": "ZAR",
-    "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV"
+    "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV",
 }
 
 # Generate identifiers
@@ -88,20 +107,32 @@ jwt_payload = {
     "email": "bryan@korenet.cloud",
     "roles": ["superadmin", "vault_admin", "transfer_admin"],
     "permissions": [
-        "vault:create", "vault:read", "vault:write", "vault:delete",
-        "transfer:execute", "transfer:read", "transfer:write",
-        "blockchain:production", "korevault.write", "transfers.read", "transfers.write"
+        "vault:create",
+        "vault:read",
+        "vault:write",
+        "vault:delete",
+        "transfer:execute",
+        "transfer:read",
+        "transfer:write",
+        "blockchain:production",
+        "korevault.write",
+        "transfers.read",
+        "transfers.write",
     ],
     "iss": "korenet.cloud",
     "aud": "api.korenet.cloud",
     "iat": int(now.timestamp()),
     "exp": int((now + timedelta(hours=24)).timestamp()),
-    "jti": str(uuid.uuid4())
+    "jti": str(uuid.uuid4()),
 }
 
 # Try different key formats
 jwt_token = None
-for key_format in [JWT_SECRET, JWT_SECRET.encode(), base64.b64decode(JWT_SECRET) if JWT_SECRET else b""]:
+for key_format in [
+    JWT_SECRET,
+    JWT_SECRET.encode(),
+    base64.b64decode(JWT_SECRET) if JWT_SECRET else b"",
+]:
     try:
         if isinstance(key_format, str):
             key_format = key_format.encode()
@@ -129,13 +160,13 @@ payload = {
     "generateSwiftMT103": True,
     "enableAuditTrail": True,
     "complianceLevel": "ENHANCED",
-    "beneficiaryCountry": "SOUTH AFRICA"
+    "beneficiaryCountry": "SOUTH AFRICA",
 }
 
 # Generate LICK signature
 timestamp = str(int(time.time() * 1000))
-body_json = json.dumps(payload, separators=(',', ':'))
-canonical = body_json + '\n' + timestamp
+body_json = json.dumps(payload, separators=(",", ":"))
+canonical = body_json + "\n" + timestamp
 
 try:
     key_bytes = base64.b64decode(LICK_KEY)
@@ -152,7 +183,7 @@ headers = {
     "x-lick-sig": signature,
     "x-sentinel-trace": SENTINEL_TRACE,
     "idempotency_key": IDEMPOTENCY_KEY,
-    "X-KoreNet-Client": "payment-executor/v1.0"
+    "X-KoreNet-Client": "payment-executor/v1.0",
 }
 
 print(f"\nLICK Timestamp: {timestamp}")
@@ -167,7 +198,7 @@ results = {
     "timestamp": datetime.now(timezone.utc).isoformat(),
     "payment": PAYMENT,
     "jwt_generated": jwt_token is not None,
-    "endpoints_tried": []
+    "endpoints_tried": [],
 }
 
 # Try nostro-transfer endpoint
@@ -180,16 +211,16 @@ try:
         f"{API_BASE}/transfer/nostro-transfer",
         json=payload,
         headers=headers,
-        timeout=30
+        timeout=30,
     )
     print(f"Status: {response.status_code}")
     print(f"Response: {response.text[:500]}")
-    
+
     results["nostro_transfer"] = {
         "status": response.status_code,
-        "response": response.text[:1000]
+        "response": response.text[:1000],
     }
-    
+
     if response.status_code == 200:
         try:
             resp_json = response.json()
@@ -204,8 +235,10 @@ except Exception as e:
     results["nostro_transfer"] = {"error": str(e)}
 
 # Save results
-output_file = f"fnb_100k_jwt_keyvault_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-with open(output_file, 'w') as f:
+output_file = (
+    f"fnb_100k_jwt_keyvault_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
+)
+with open(output_file, "w") as f:
     json.dump(results, f, indent=2)
 
 print(f"\n{'=' * 60}")

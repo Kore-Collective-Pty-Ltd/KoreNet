@@ -1,12 +1,12 @@
 apiVersion: v2
 name: rail-maturity-scoring
 description: KoreNet Rail Maturity Scoring Engine - 7-dimension scoring with roadmap
-version: 77.7.7
-appVersion: "77.7.7"
+version: 7.7.7
+appVersion: "7.7.7"
 type: application
 keywords:
   - korenet
   - core-platform
 maintainers:
   - name: KoreNet Platform Engineering
-    email: ops@korenet.cloud
+    email: acbops@korenet.cloud

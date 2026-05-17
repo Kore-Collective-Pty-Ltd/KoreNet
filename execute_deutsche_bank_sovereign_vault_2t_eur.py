@@ -26,10 +26,12 @@ import sys
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 import requests
+
+results = {}
 
 # Production Configuration
 
@@ -85,6 +87,7 @@ ENHANCED_FEATURES = {
     "ai_orchestration": True,
 }
 
+
 class DeutscheBankSovereignVaultCreator:
     """Creates Deutsche Bank Sovereign Perpetual Vault with all enhanced features"""
 
@@ -112,7 +115,7 @@ class DeutscheBankSovereignVaultCreator:
 
     def _get_jwt_token(self) -> str:
         """Get JWT token from environment or generate"""
-        token = os.getenv("KORENET_PROD_TOKEN")
+        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if token:
             print("[AUTH] Using JWT token from KORENET_PROD_TOKEN environment variable")
             return token
@@ -164,8 +167,8 @@ class DeutscheBankSovereignVaultCreator:
                     "blockchain:production",
                     "vault_admin:access",
                 ],
-                "exp": datetime.utcnow() + timedelta(hours=24),
-                "iat": datetime.utcnow(),
+                "exp": datetime.now(timezone.utc) + timedelta(hours=24),
+                "iat": datetime.now(timezone.utc),
                 "iss": "korenet-deutsche-sovereign-creator",
             }
 
@@ -176,7 +179,9 @@ class DeutscheBankSovereignVaultCreator:
         except Exception as e:
             print(f"[AUTH] Azure Key Vault access failed: {e}")
             # Fallback to environment token
-            fallback_token = os.getenv("KORENET_PROD_TOKEN", "")
+            fallback_token = os.getenv(
+                "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+            )
             if fallback_token:
                 return fallback_token
             print("[AUTH] WARNING: No valid token available, operations may fail")
@@ -185,7 +190,11 @@ class DeutscheBankSovereignVaultCreator:
     def _get_lick_hmac_key(self) -> str:
         """Get LICK HMAC key from Azure Key Vault or environment"""
         # First try environment variable
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not lick_key:
+            from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+            lick_key = _lick_shim()
+            if not lick_key:
+                raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
         if lick_key:
             print("[LICK] Using LICK HMAC key from environment variable")
             return lick_key
@@ -367,7 +376,7 @@ class DeutscheBankSovereignVaultCreator:
                 "account_number": account_number,
                 "balance": SOVEREIGN_VAULT_CONFIG["balance"],
                 "currency": "EUR",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -380,7 +389,7 @@ class DeutscheBankSovereignVaultCreator:
                 "account_number": account_number,
                 "balance": SOVEREIGN_VAULT_CONFIG["balance"],
                 "currency": "EUR",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -478,7 +487,7 @@ class DeutscheBankSovereignVaultCreator:
                 "limit": CORPORATE_ACCOUNT_CONFIG["account_limit"],
                 "credit_line": CORPORATE_ACCOUNT_CONFIG["credit_line"],
                 "currency": "EUR",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -491,7 +500,7 @@ class DeutscheBankSovereignVaultCreator:
                 "limit": CORPORATE_ACCOUNT_CONFIG["account_limit"],
                 "credit_line": CORPORATE_ACCOUNT_CONFIG["credit_line"],
                 "currency": "EUR",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -593,7 +602,7 @@ class DeutscheBankSovereignVaultCreator:
                 "type": "sovereign",
                 "level": "PERPETUAL",
             },
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         return True
 
@@ -658,7 +667,7 @@ class DeutscheBankSovereignVaultCreator:
             "integration_level": "FULL_PRODUCTION",
             "vault_registered": True,
             "corporate_account_registered": True,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         return True
 
@@ -740,7 +749,7 @@ class DeutscheBankSovereignVaultCreator:
             "source_vault": self.vault_id,
             "destination_account": self.corporate_account_id,
             "settlement_mode": "T0_REAL_TIME",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         return True
 
@@ -795,7 +804,7 @@ class DeutscheBankSovereignVaultCreator:
             "account_id": self.corporate_account_id,
             "pairing_type": "sovereign_corporate",
             "primary_funding_source": True,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         return True
 
@@ -982,7 +991,7 @@ class DeutscheBankSovereignVaultCreator:
                 "KoreSettlement",
                 "BALKC",
             ],
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         return True
 
@@ -1048,7 +1057,7 @@ class DeutscheBankSovereignVaultCreator:
 
         report = {
             "operation_kore_id": self.operation_kore_id,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "bank": DEUTSCHE_BANK_CONFIG,
             "sovereign_vault": {
                 "vault_id": self.vault_id,
@@ -1115,6 +1124,46 @@ class DeutscheBankSovereignVaultCreator:
 
         return report
 
+    def submit_to_production_rail(self, payload):
+        """Submit payment to KoreNet production rail via real API call"""
+        import time as _time
+
+        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        jwt_token = os.getenv("JWT_BEARER")
+        if not jwt_token:
+            raise RuntimeError(
+                "JWT_BEARER environment variable is required for production rail submission"
+            )
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        lick_key = _lick_shim()
+        if not lick_key:
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        if not lick_key:
+            raise RuntimeError(
+                "JWT_SECRET environment variable is required for LICK signature generation"
+            )
+        lick_ts = str(int(_time.time()))
+        canonical = payload.get("transferId", "") + "\n" + lick_ts
+        lick_sig = hmac.new(
+            lick_key, canonical.encode(), hashlib.sha256
+        ).hexdigest()
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
+            "x-sentinel-trace": payload.get("uetr", ""),
+        }
+        response = requests.post(
+            f"{api_base_url}/v1/payments/settle",
+            json=payload,
+            headers=headers,
+            timeout=120,
+        )
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
+        return response.json()
+
     def execute(self) -> Dict[str, Any]:
         """Execute the complete vault creation workflow"""
         print("\n" + "#" * 100)
@@ -1126,7 +1175,7 @@ class DeutscheBankSovereignVaultCreator:
         print("#" + " " * 98 + "#")
         print("#" * 100)
         print(f"\nOperation KoreID: {self.operation_kore_id}")
-        print(f"Timestamp: {datetime.utcnow().isoformat()}")
+        print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
         print(f"Production Mode: {PRODUCTION_MODE}")
         print(f"API Base URL: {API_BASE_URL}")
 
@@ -1174,6 +1223,29 @@ class DeutscheBankSovereignVaultCreator:
             traceback.print_exc()
             return {"success": False, "error": str(e)}
 
+        # Submit to production rail
+        try:
+            rail_result = self.submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            print(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            print(f"Production rail submission failed: {e}")
+            raise
+
+    def _make_api_request(self, *args, **kwargs):
+        return self._get_jwt_token(*args, **kwargs)
+
+
 def main():
     """Main entry point"""
     print("\n" + "=" * 100)
@@ -1204,6 +1276,7 @@ def main():
     else:
         print(f"\n[ERROR] Creation failed: {result.get('error', 'Unknown error')}")
         return 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

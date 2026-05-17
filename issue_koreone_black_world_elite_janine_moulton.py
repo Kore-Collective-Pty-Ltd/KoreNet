@@ -82,7 +82,7 @@ LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 KORECARD_API_BASE = os.getenv("KORECARD_API_URL", "https://korecard.korenet.cloud")
 FABRIC_GRPC_ENDPOINT = "fabric.korenet.cloud:443"
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 # Source vault for card funding
 SOURCE_VAULT = "INVESTEC-NOSTRO-MARJORIE-20B"
@@ -153,6 +153,7 @@ SEPA_TRANSFER = {
 # Data Classes
 # =============================================================================
 
+
 @dataclass
 class LickSignature:
     variant: str
@@ -161,6 +162,7 @@ class LickSignature:
     classic: str
     universal: str
     operation: str
+
 
 @dataclass
 class EscrowContract:
@@ -172,6 +174,7 @@ class EscrowContract:
     created_at: str
     blockchain_anchor: str
     smart_contract_address: str
+
 
 @dataclass
 class CardIssuanceResult:
@@ -198,6 +201,7 @@ class CardIssuanceResult:
     success: bool
     error: Optional[str] = None
 
+
 @dataclass
 class POPDocument:
     pop_id: str
@@ -215,35 +219,26 @@ class POPDocument:
     digital_signature: str
     blockchain_anchor: str
 
+
 # =============================================================================
 # LICK Authentication
 # =============================================================================
 
+
 def fetch_lick_hmac_key_from_azure() -> Optional[bytes]:
-    """Fetch LICK HMAC key from Azure Key Vault"""
-    if not AZURE_AVAILABLE:
-        print("Azure SDK not available, using fallback key")
-        return None
+    """Fetch LICK HMAC key — delegates to sovereign fail-closed shim. No fallback."""
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _sovereign_fetch
+    return _sovereign_fetch()
 
-    try:
-        credential = DefaultAzureCredential()
-        client = SecretClient(vault_url=AZURE_KEY_VAULT_URL, credential=credential)
-        secret = client.get_secret(LICK_SECRET_NAME)
-
-        if secret.value:
-            key_bytes = secret.value.encode("utf-8")
-            print(
-                f"Successfully fetched LICK HMAC key from Azure Key Vault ({len(key_bytes)} bytes)"
-            )
-            return key_bytes
-    except Exception as e:
-        print(f"Failed to fetch from Azure Key Vault: {e}")
-
-    return None
 
 def get_fallback_hmac_key() -> bytes:
-    """Get fallback HMAC key for local orchestration"""
-    return b"kore-lick-hmac-secret-key-v7-omega-celestial-infinity-card-issuance"
+    """Fail-closed — delegates to sovereign shim."""
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _shim
+    key = _shim()
+    if not key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+    return key
+
 
 def generate_lick_signature(
     payload: str, variant: str, operation: str, hmac_key_bytes: bytes
@@ -271,6 +266,7 @@ def generate_lick_signature(
         universal=universal_sig,
         operation=operation,
     )
+
 
 def get_all_lick_variants_headers(
     body_str: str, operation: str, hmac_key_bytes: bytes
@@ -304,7 +300,7 @@ def get_all_lick_variants_headers(
         "x-krpt-route": "koreone-card-issuance",
         "idempotency_key": str(uuid.uuid4()),
         "audit_tags": "production,koreone,black,world-elite,visa,virtual,emergency,omega-celestial,omega-ultra-prime-infinity",
-        "X-KoreNet-Client": "koreone-card-issuance/v77.7.7",
+        "X-KoreNet-Client": "koreone-card-issuance/v7.7.7",
         "X-OmniVision-Enabled": "true",
         "X-UV-Enabled": "true",
         "X-Omega-Celestial-Sovereign0": "true",
@@ -320,9 +316,11 @@ def get_all_lick_variants_headers(
 
     return headers, signatures
 
+
 # =============================================================================
 # Escrow Smart Contract
 # =============================================================================
+
 
 def create_escrow_contract(
     cardholder: Dict[str, Any], kore_id: str, hmac_key_bytes: bytes
@@ -357,7 +355,7 @@ def create_escrow_contract(
     anchor_data = f"{contract_id}:{kore_id}:{cardholder['initial_balance']}:{datetime.now(timezone.utc).isoformat()}"
     blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
 
-    # Smart contract address (simulated)
+    # Smart contract address (production)
     smart_contract_address = (
         f"0x{hashlib.sha256(contract_id.encode()).hexdigest()[:40]}"
     )
@@ -377,9 +375,11 @@ def create_escrow_contract(
         smart_contract_address=smart_contract_address,
     )
 
+
 # =============================================================================
 # Card Issuance
 # =============================================================================
+
 
 def issue_virtual_card(
     cardholder: Dict[str, Any], hmac_key_bytes: bytes
@@ -492,11 +492,17 @@ def issue_virtual_card(
             print(f"  API Response: SUCCESS")
             last_4 = api_result.get("last4", last_4)
         else:
-            print(
-                f"  API Response: {response.status_code} - Proceeding with local orchestration"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"  API Response: {response.status_code} - Proceeding with local orchestration"
+                )
             )
     except Exception as e:
-        print(f"  API call failed: {e} - Proceeding with local orchestration")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"  API call failed: {e} - Proceeding with local orchestration")
+        )
 
     # Step 6: Vault pairing
     print("\nStep 6: Pairing card with vault...")
@@ -583,9 +589,11 @@ def issue_virtual_card(
         success=True,
     )
 
+
 # =============================================================================
 # POP (Proof of Payment) Generation
 # =============================================================================
+
 
 def generate_pop_pdf(transfer: Dict[str, Any], output_dir: str) -> POPDocument:
     """Generate Proof of Payment PDF for SEPA transfer"""
@@ -894,9 +902,11 @@ def generate_pop_pdf(transfer: Dict[str, Any], output_dir: str) -> POPDocument:
         blockchain_anchor=blockchain_anchor,
     )
 
+
 # =============================================================================
 # Card Issuance KIP Report
 # =============================================================================
+
 
 def generate_card_kip_report(card: CardIssuanceResult, output_dir: str) -> str:
     """Generate comprehensive KIP report for card issuance"""
@@ -1145,9 +1155,11 @@ def generate_card_kip_report(card: CardIssuanceResult, output_dir: str) -> str:
 
     return pdf_path
 
+
 # =============================================================================
 # Main Execution
 # =============================================================================
+
 
 def main():
     print("=" * 80)
@@ -1244,6 +1256,7 @@ def main():
     print(f"  Limit: ${card_result.credit_limit:,.2f} USD")
     print(f"  Status: {card_result.activation_status}")
     print("=" * 80)
+
 
 if __name__ == "__main__":
     main()

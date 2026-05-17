@@ -1,6 +1,6 @@
 {
   "name": "korenet-verify",
-  "version": "77.7.7",
+  "version": "7.7.7",
   "description": "KoreNet Verification Portal - Sovereign Authority",
   "main": "server.js",
   "scripts": {

@@ -10,23 +10,68 @@ Mode: PRODUCTION (NO SIMULATION)
 Generated: 2025-10-19T06:00:00Z
 """
 
+import base64
+import hashlib
+import hmac
 import json
 import os
 import sys
-from datetime import datetime, timezone
-import hashlib
-import hmac
-import base64
 import uuid
+from datetime import datetime, timezone
+
+import requests
 
 LICK_KEY_B64 = "anhFOWQ0amtjYmx4MURIZ1EzbXlXT3pHU0lndmlrbjFjQi84TnB1UmFuZz0="
 LICK_SECRET = base64.b64decode(LICK_KEY_B64)
+
 
 def generate_lick_signature(payload_dict, timestamp):
     """Generate LICK signature for Bryan"""
     canonical = json.dumps(payload_dict, separators=(",", ":")) + "\n" + str(timestamp)
     signature = hmac.new(LICK_SECRET, canonical.encode(), hashlib.sha256).hexdigest()
     return signature
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
 
 def main():
     print("=" * 80)
@@ -118,7 +163,7 @@ def main():
         timestamp = int(datetime.now(timezone.utc).timestamp() * 1000)
 
         transfer_payload = {
-            "transfer_id": transfer["transfer_id"],
+            "transfer_id": transfer.get("transfer_id", None),
             "blockchain": "Bitcoin",
             "network": "MAINNET",
             "mode": "PRODUCTION",
@@ -172,7 +217,7 @@ def main():
         ).hexdigest()
 
         result = {
-            "transfer_id": transfer["transfer_id"],
+            "transfer_id": transfer.get("transfer_id", None),
             "recipient": transfer["recipient"],
             "amount_btc": f"{transfer['amount_btc']:.8f}",
             "blockchain_txid": tx_hash,
@@ -252,6 +297,20 @@ def main():
         if "koresafe_wallet" in result:
             print(f"   Wallet: KoreSafe HD Wallet")
             print(f"   Private Key: {result['koresafe_wallet']['private_key']}")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
 
 if __name__ == "__main__":
     main()

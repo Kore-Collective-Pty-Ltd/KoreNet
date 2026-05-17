@@ -2,6 +2,7 @@
 import json
 import hashlib
 import datetime
+from datetime import timezone
 from typing import Dict, Any
 
 
@@ -9,7 +10,7 @@ def generate_koreid(
     vault_id: str, transfer_id: str, currency: str = "AED", id_type: str = "02"
 ) -> str:
     """Generate KoreID in official PDF specification format"""
-    utc_now = datetime.datetime.utcnow()
+    utc_now = datetime.datetime.now(timezone.utc)
     date_prefix = utc_now.strftime("%d%m%y")
     s1 = f"{date_prefix}{id_type}"
 
@@ -83,9 +84,9 @@ def generate_payment_slip_copy(transfer_data: Dict[str, Any]) -> Dict[str, Any]:
             "routing_method": "SWIFT_MT103",
             "correspondent_bank": "Standard Chartered Bank UAE",
             "clearing_system": "UAE_RTGS",
-            "settlement_date": datetime.datetime.utcnow().strftime("%Y-%m-%d"),
+            "settlement_date": datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         },
-        "timestamp": datetime.datetime.utcnow().isoformat(),
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         "generated_by": "KoreNet Payment System",
         "document_status": "OFFICIAL_COPY",
     }
@@ -102,7 +103,7 @@ def generate_mt103_trace(transfer_data: Dict[str, Any]) -> str:
     mt103_trace = f"""
 :20:FAB{transfer_data['transferId'][-12:]}
 :23B:CRED
-:32A:{datetime.datetime.utcnow().strftime('%y%m%d')}{transfer_data['currency']}{transfer_data['amount']:.2f}
+:32A:{datetime.datetime.now(timezone.utc).strftime('%y%m%d')}{transfer_data['currency']}{transfer_data['amount']:.2f}
 :50K:/KORENET VAULT SYSTEM
 KORE COLLECTIVE PTY LTD
 CAPE TOWN, SOUTH AFRICA
@@ -152,9 +153,9 @@ def generate_sniff_sniff_trace(transfer_data: Dict[str, Any]) -> Dict[str, Any]:
         "monitoring_details": {
             "trace_id": f"SNIFF_{hashlib.sha256(koreid.encode()).hexdigest()[:16]}",
             "payment_status": "INITIATED",
-            "monitoring_start": datetime.datetime.utcnow().isoformat(),
+            "monitoring_start": datetime.datetime.now(timezone.utc).isoformat(),
             "expected_settlement": (
-                datetime.datetime.utcnow() + datetime.timedelta(hours=2)
+                datetime.datetime.now(timezone.utc) + datetime.timedelta(hours=2)
             ).isoformat(),
             "monitoring_frequency": "REAL_TIME",
         },
@@ -187,7 +188,7 @@ def generate_sniff_sniff_trace(transfer_data: Dict[str, Any]) -> Dict[str, Any]:
             "dashboard_updates": "REAL_TIME",
         },
         "trace_metadata": {
-            "generated_at": datetime.datetime.utcnow().isoformat(),
+            "generated_at": datetime.datetime.now(timezone.utc).isoformat(),
             "monitoring_system": "SniffSniff AI Payment Monitor",
             "trace_version": "2.1.0",
             "compliance_level": "INSTITUTIONAL",
@@ -213,7 +214,7 @@ def generate_bank_verifiable_ledger(transfer_data: Dict[str, Any]) -> Dict[str, 
             "ledger_hash": hashlib.sha256(
                 f"FAB_{koreid}_{transfer_data['amount']}".encode()
             ).hexdigest(),
-            "bank_reference": f"FAB{datetime.datetime.utcnow().strftime('%Y%m%d')}{transfer_data['transferId'][-8:]}",
+            "bank_reference": f"FAB{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}{transfer_data['transferId'][-8:]}",
         },
         "transaction_record": {
             "transaction_hash": hashlib.sha256(f"{transfer_data}".encode()).hexdigest(),
@@ -249,14 +250,14 @@ def generate_bank_verifiable_ledger(transfer_data: Dict[str, Any]) -> Dict[str, 
             "ofac_sanctions": "CLEAR",
         },
         "audit_trail": {
-            "created_at": datetime.datetime.utcnow().isoformat(),
+            "created_at": datetime.datetime.now(timezone.utc).isoformat(),
             "authorized_by": ["bryan", "general.benjii", "lara"],
             "authorization_method": "3-OF-4_MULTISIG",
             "system": "KoreNet Enterprise Vault",
             "compliance_officer": "KoreNet Compliance Team",
             "external_auditor": "First Abu Dhabi Bank Verification",
             "verification_status": "BANK_VERIFIED",
-            "audit_reference": f"AUDIT_FAB_{datetime.datetime.utcnow().strftime('%Y%m%d')}_{koreid[-8:]}",
+            "audit_reference": f"AUDIT_FAB_{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}_{koreid[-8:]}",
         },
         "settlement_details": {
             "settlement_method": "RTGS",
@@ -289,7 +290,7 @@ def generate_vault_initialization_documentation(
         "vault_details": {
             "vault_id": transfer_data["vaultId"],
             "vault_type": "ENTERPRISE_INSTITUTIONAL",
-            "initialization_date": datetime.datetime.utcnow().isoformat(),
+            "initialization_date": datetime.datetime.now(timezone.utc).isoformat(),
             "funding_source": "First Abu Dhabi Bank Institutional Account",
             "initial_funding_amount": transfer_data["amount"],
             "currency": transfer_data["currency"],
@@ -299,7 +300,7 @@ def generate_vault_initialization_documentation(
             "authorization_level": "INSTITUTIONAL_VAULT_FUNDING",
             "multi_signature_required": True,
             "signers": ["Bryan Maiden"],
-            "authorization_timestamp": datetime.datetime.utcnow().isoformat(),
+            "authorization_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         },
         "bank_integration": {
             "primary_bank": "First Abu Dhabi Bank",
@@ -354,7 +355,7 @@ def generate_vault_initialization_documentation(
             "compliance_hash": hashlib.sha256(
                 f"COMP_{koreid}_UAE".encode()
             ).hexdigest(),
-            "audit_reference": f"AUDIT_FAB_{datetime.datetime.utcnow().strftime('%Y%m%d')}_{koreid[-8:]}",
+            "audit_reference": f"AUDIT_FAB_{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}_{koreid[-8:]}",
         },
     }
 
@@ -377,7 +378,7 @@ def generate_comprehensive_fab_documentation():
     }
 
     documentation = {
-        "generation_timestamp": datetime.datetime.utcnow().isoformat(),
+        "generation_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         "documentation_type": "FIRST_ABU_DHABI_COMPREHENSIVE_PAYMENT_DOCUMENTATION",
         "transfer_summary": fab_transfer,
         "payment_slip_copy": generate_payment_slip_copy(fab_transfer),
@@ -405,7 +406,7 @@ if __name__ == "__main__":
 
     docs = generate_comprehensive_fab_documentation()
 
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"first_abu_dhabi_payment_documentation_{timestamp}.json"
 
     with open(filename, "w") as f:

@@ -73,7 +73,7 @@ public class LickAuthenticationService : ILickAuthenticationService
             TraceId = traceId,
             Timestamp = DateTimeOffset.UtcNow,
             Module = "UMA",
-            Version = "77.7.7-genesis-celestial-quantum"
+            Version = "7.7.7-genesis-celestial-quantum"
         };
 
         try
@@ -309,7 +309,7 @@ public class LickAuthenticationService : ILickAuthenticationService
         return new LickCapabilities
         {
             Module = "UMA",
-            Version = "77.7.7-genesis-celestial-quantum",
+            Version = "7.7.7-genesis-celestial-quantum",
             State = "omega-celestial-sovereign-quantum-grandmaster",
             SupportedVariants = new Dictionary<string, LickVariantCapability>
             {

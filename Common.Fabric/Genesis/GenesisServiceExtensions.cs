@@ -13,7 +13,7 @@ namespace Common.Fabric.Genesis
 {
     /// <summary>
     /// Dependency injection extensions for KoreNet Phases 1-5 Genesis services.
-    /// Version: 77.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
+    /// Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
     /// 
     /// Enhanced with:
     /// - Repeat 30 execution cycles for maximum reliability

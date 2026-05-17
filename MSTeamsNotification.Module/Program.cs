@@ -8,6 +8,7 @@ using MSTeamsNotification.Module.Services;
 using Microsoft.AspNetCore.Mvc;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Common.Fabric.Tickets;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddHttpClient();
@@ -18,19 +19,50 @@ builder.Services.AddSingleton<BotFrameworkAuthentication, MultiBotAuthentication
 builder.Services.AddSingleton<IBotFrameworkHttpAdapter, AdapterWithErrorHandler>();
 builder.Services.AddSingleton<ITeamsNotificationService, TeamsNotificationService>();
 builder.Services.AddSingleton<PersonaRouter>();
+builder.Services.AddSingleton<IAgentFleetTopologyService, AgentFleetTopologyService>();
+
+// Graph-backed thread reply service: routes webhook-triggered ticket
+// updates as a reply to the originating adaptive card's thread, preserving
+// the single-pane-of-glass model.
+builder.Services.AddHttpClient<ITeamsThreadReplyService, GraphTeamsThreadReplyService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Linear ticketing: typed HttpClient via IHttpClientFactory (transient
+// lifetime by design — the factory pools/rotates HttpMessageHandlers).
+// Thread-to-issue correlation is NOT held in this service's memory; it is
+// persisted inside each Linear issue's description (hidden comment block)
+// so the webhook receiver in KoreNet.API — which lives in a separate
+// process with its own DI container — can recover the Teams thread by
+// querying Linear, independent of which transient instance served the
+// original ticket creation.
+builder.Services.AddHttpClient<ILinearTicketService, LinearTicketService>(client =>
+{
+    client.BaseAddress = new Uri("https://api.linear.app/");
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Shared NCD adaptive-card invoke handler: injected into every IBot
+// implementation the module ships so Action.Execute buttons route to the
+// same handler whichever bot is registered as the active IBot.
+builder.Services.AddSingleton<NcdCardInvokeHandler>();
 
 // Conversation memory — Redis-backed for persistence across pod restarts and multi-replica deployments
 var redisCs = builder.Configuration.GetConnectionString("Redis")
     ?? builder.Configuration["ConnectionStrings__Redis"]
     ?? Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING")
     ?? string.Empty;
-if (!string.IsNullOrEmpty(redisCs))
-    builder.Services.AddStackExchangeRedisCache(o => { o.Configuration = redisCs; o.InstanceName = "korenet:teams:"; });
-else
-    builder.Services.AddDistributedMemoryCache();
+if (string.IsNullOrEmpty(redisCs))
+    throw new InvalidOperationException(
+        "[PRODUCTION-ENFORCEMENT] Redis connection string is required (ConnectionStrings:Redis / REDIS_CONNECTION_STRING). " +
+        "In-memory distributed cache is not permitted in production.");
+builder.Services.AddStackExchangeRedisCache(o => { o.Configuration = redisCs; o.InstanceName = "korenet:teams:"; });
 
 builder.Services.AddSingleton<IConversationMemoryService, ConversationMemoryService>();
-builder.Services.AddSingleton<IConversationalAIService, ConversationalAIServiceWithMemory>();
+builder.Services.AddSingleton<IConversationReferenceStore, ConversationReferenceStore>();
+builder.Services.AddHttpClient("foundry");
+builder.Services.AddSingleton<IConversationalAIService, FoundryAssistantsConversationalService>();
 builder.Services.AddTransient<IBot, KoreNetTeamsBotWithMemory>();
 
 
@@ -40,7 +72,7 @@ builder.WebHost.ConfigureKestrel(options =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
     });
-    
+
     options.ListenAnyIP(50051, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
@@ -54,6 +86,75 @@ app.MapControllers();
 app.MapPost("/api/messages", async (HttpContext context, IBotFrameworkHttpAdapter adapter, IBot bot) =>
 {
     await adapter.ProcessAsync(context.Request, context.Response, bot);
+});
+
+// Proactive messaging endpoint — sends a bot-initiated message into an existing Teams conversation.
+// The conversationId is the Teams conversation ID captured when the user first messaged the bot.
+// Any internal service (e.g. LinearWebhookController, KoreNet.API) can call this to push a message
+// back into a specific bot thread without needing to know the Bot Framework routing details.
+app.MapPost("/api/proactive", async (
+    ProactiveMessageRequest req,
+    IBotFrameworkHttpAdapter adapter,
+    IConversationReferenceStore referenceStore,
+    PersonaRouter personaRouter,
+    ILogger<Program> logger,
+    CancellationToken cancellationToken) =>
+{
+    if (string.IsNullOrWhiteSpace(req.ConversationId))
+        return Results.BadRequest("conversationId is required.");
+    if (string.IsNullOrWhiteSpace(req.Message))
+        return Results.BadRequest("message is required.");
+
+    var convRef = await referenceStore.GetAsync(req.ConversationId, cancellationToken);
+    if (convRef is null)
+        return Results.NotFound($"No conversation reference found for conversationId '{req.ConversationId}'. " +
+            "The bot must receive at least one inbound message from the user before proactive messages can be sent.");
+
+    // Resolve the persona so the card title reflects the correct bot identity.
+    var persona = personaRouter.GetPersona(req.BotAppId);
+    var title = req.Title ?? persona.Name;
+
+    // ContinueConversationAsync sends the proactive turn using the stored bot identity.
+    // The botId must match the app ID that originally received messages in this conversation.
+    var botAppId = req.BotAppId ?? convRef.Bot?.Id ?? string.Empty;
+
+    try
+    {
+        await ((CloudAdapter)adapter).ContinueConversationAsync(
+            botAppId,
+            convRef,
+            async (turnContext, ct) =>
+            {
+                var cardContent = new
+                {
+                    type = "AdaptiveCard",
+                    version = "1.4",
+                    body = new object[]
+                    {
+                        new { type = "TextBlock", text = title, weight = "Bolder", size = "Large", color = "Accent" },
+                        new { type = "TextBlock", text = req.Message, wrap = true },
+                        new { type = "TextBlock", text = $"KoreNet v8.0.0 | {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss UTC}", size = "Small", isSubtle = true }
+                    }
+                };
+                var attachment = new Microsoft.Bot.Schema.Attachment
+                {
+                    ContentType = "application/vnd.microsoft.card.adaptive",
+                    Content = cardContent
+                };
+                await turnContext.SendActivityAsync(Microsoft.Bot.Builder.MessageFactory.Attachment(attachment), ct);
+            },
+            cancellationToken);
+
+        logger.LogInformation("Proactive message sent to conversation {ConversationId} as {BotAppId}: {Title}",
+            req.ConversationId, botAppId, title);
+
+        return Results.Ok(new { sent = true, conversationId = req.ConversationId, botAppId });
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Failed to send proactive message to conversation {ConversationId}", req.ConversationId);
+        return Results.Problem($"Failed to send proactive message: {ex.Message}", statusCode: 502);
+    }
 });
 
 app.MapPost("/notify", async (NotificationRequest req, IHttpClientFactory httpClientFactory, IConfiguration config) =>
@@ -78,27 +179,27 @@ app.MapPost("/notify", async (NotificationRequest req, IHttpClientFactory httpCl
 
 
 // Omega-Celestial-Sovereign Quantum Health Endpoints with DLT/Payment Provider Integration
-app.MapGet("/health", () => Results.Ok(new { 
-    status = "healthy", 
-    module = "MSTeamsNotification", 
+app.MapGet("/health", () => Results.Ok(new {
+    status = "healthy",
+    module = "MSTeamsNotification",
         version = "8.0.0",
         state = "omega-celestial-sovereign"
 }));
-app.MapGet("/health/ready", () => Results.Ok(new { 
-    status = "ready", 
-    module = "MSTeamsNotification", 
+app.MapGet("/health/ready", () => Results.Ok(new {
+    status = "ready",
+    module = "MSTeamsNotification",
         version = "8.0.0",
         quantumState = "entangled"
 }));
-app.MapGet("/health/live", () => Results.Ok(new { 
-    status = "live", 
-    module = "MSTeamsNotification", 
+app.MapGet("/health/live", () => Results.Ok(new {
+    status = "live",
+    module = "MSTeamsNotification",
         version = "8.0.0",
         grandmasterMode = true
 }));
-app.MapGet("/health/omniversal", () => Results.Ok(new { 
-    status = "omniversal", 
-    module = "MSTeamsNotification", 
+app.MapGet("/health/omniversal", () => Results.Ok(new {
+    status = "omniversal",
+    module = "MSTeamsNotification",
         version = "8.0.0",
         aiMlEnabled = true,
     monitoringEnabled = true,
@@ -187,12 +288,12 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
     var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault() ?? "standard";
-    
+
     context.Response.Headers["x-sentinel-trace"] = traceId;
-    
+
     var isAuthenticated = false;
     var authMessage = "LICK authentication required";
-    
+
     // Verify LICK signature if provided
     if (!string.IsNullOrEmpty(signature) && !string.IsNullOrEmpty(timestamp) && lickSigner != null)
     {
@@ -200,7 +301,7 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
         {
             isAuthenticated = lickSigner.Verify(string.Empty, ts, signature);
             authMessage = isAuthenticated ? "LICK signature verified" : "Invalid LICK signature";
-            
+
             if (auditTrail != null)
             {
                 await auditTrail.LogAsync(isAuthenticated ? "LickAuthSuccess" : "LickAuthFailed", new
@@ -217,7 +318,7 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
             authMessage = "Invalid timestamp format";
         }
     }
-    
+
     return Results.Ok(new {
         status = isAuthenticated ? "lick-authenticated" : "lick-capabilities",
         authenticated = isAuthenticated,
@@ -268,3 +369,19 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
 app.Run();
 
 record NotificationRequest(string Message, string? Title, string Level);
+
+/// <summary>
+/// Request body for POST /api/proactive — sends a bot-initiated message into an existing conversation.
+/// </summary>
+/// <param name="ConversationId">
+/// The Teams conversation ID (from <c>turnContext.Activity.Conversation.Id</c>) captured when the
+/// user first messaged the bot. Stored in Redis by <see cref="ConversationReferenceStore"/>.
+/// </param>
+/// <param name="BotAppId">
+/// The Azure AD app ID of the bot persona to send as (e.g. <c>4e87a6ca-db47-4fbe-ad55-f8633d2c1823</c>
+/// for General Benjii). Optional — falls back to the app ID recorded in the stored conversation reference.
+/// </param>
+/// <param name="Message">The message body to send.</param>
+/// <param name="Title">Optional card title; defaults to the persona's display name.</param>
+record ProactiveMessageRequest(string ConversationId, string? BotAppId, string Message, string? Title);
+

@@ -51,16 +51,18 @@ Date: 2026-01-04
 Version: 1.0.0 - Kairos Solutions Inc. Credit Line Operations
 """
 
-import json
-import uuid
+import base64
 import hashlib
 import hmac
-import base64
+import json
+import logging
 import os
 import time
-import logging
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List, Tuple
+from typing import Any, Dict, List, Tuple
+
+import requests
 
 # Configure logging
 logging.basicConfig(
@@ -78,8 +80,15 @@ logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
-
+LICK_HMAC_SECRET = os.getenv(
+    "LICK_HMAC_SECRET",
+    __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure(),
+)
+if not LICK_HMAC_SECRET:
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_SECRET = _lick_shim()
+    if not LICK_HMAC_SECRET:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 # Transaction timestamp
 transaction_date = datetime.now(timezone.utc)
 
@@ -111,7 +120,9 @@ KAIROS_SOLUTIONS_CONFIG = {
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
-COMPANY_ADDRESS = "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa"
+COMPANY_ADDRESS = (
+    "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa"
+)
 
 # LICK Authentication Variants
 LICK_VARIANTS = [
@@ -130,10 +141,30 @@ LICK_VARIANTS = [
 
 # Authorized Signatories
 AUTHORIZED_SIGNATORIES = [
-    {"name": "BW Maiden", "title": "Governor", "role": "Primary Authority", "organization": "Kore Collective Pty Ltd"},
-    {"name": "General Benjii", "title": "Primary Authority", "role": "Secondary Authority", "organization": "Kore Collective Pty Ltd"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Institutional Authority", "role": "DAO Authority", "organization": "Kore Society"},
-    {"name": "Notary Public", "title": "Legal Certification", "role": "Legal Authority", "organization": "KoreNet Legal Services"},
+    {
+        "name": "BW Maiden",
+        "title": "Governor",
+        "role": "Primary Authority",
+        "organization": "Kore Collective Pty Ltd",
+    },
+    {
+        "name": "General Benjii",
+        "title": "Primary Authority",
+        "role": "Secondary Authority",
+        "organization": "Kore Collective Pty Ltd",
+    },
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Institutional Authority",
+        "role": "DAO Authority",
+        "organization": "Kore Society",
+    },
+    {
+        "name": "Notary Public",
+        "title": "Legal Certification",
+        "role": "Legal Authority",
+        "organization": "KoreNet Legal Services",
+    },
 ]
 
 # ULL Broadcast Targets
@@ -154,31 +185,38 @@ ULL_TARGETS = [
 # TRANSACTION IDENTIFIERS
 # =============================================================================
 
+
 def generate_kore_id() -> str:
     """Generate KoreID following specification format"""
     date_part = transaction_date.strftime("%d%m%y") + "02"
     unique_part = uuid.uuid4().hex[:16]
     return f"{date_part}/{unique_part}"
 
+
 def generate_trn() -> str:
     """Generate Transaction Reference Number"""
     return f"CRL-{transaction_date.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
+
 def generate_uetr() -> str:
-    """Generate Unique End-to-End Transaction Reference"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
+
 
 def generate_credit_line_id() -> str:
     """Generate Credit Line ID"""
     return f"CRLID-{transaction_date.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
+
 def generate_courtesy_deposit_id() -> str:
     """Generate Courtesy Deposit ID"""
     return f"CDEP-{transaction_date.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
+
 def generate_facility_id() -> str:
     """Generate Credit Facility ID"""
     return f"FAC-{transaction_date.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+
 
 # Generate all transaction identifiers
 TRN = generate_trn()
@@ -193,15 +231,15 @@ SESSION_ID = str(int(time.time()))
 # LICK AUTHENTICATION
 # =============================================================================
 
+
 def get_lick_key_bytes() -> bytes:
-    """Get LICK HMAC key bytes"""
-    secret = LICK_HMAC_SECRET
-    if not secret:
-        return b"kore-lick-hmac-secret-key-v10-credit-line-operations"
-    try:
-        return base64.b64decode(secret)
-    except Exception:
-        return secret.encode('utf-8')
+    """Fail-closed — delegates to sovereign shim."""
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _shim
+    key = _shim()
+    if not key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+    return key
+
 
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON for consistent signature generation"""
@@ -209,49 +247,60 @@ def canonicalize_json(body_str: str) -> str:
         return ""
     try:
         data = json.loads(body_str)
-        return json.dumps(data, separators=(',', ':'), sort_keys=False)
+        return json.dumps(data, separators=(",", ":"), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
 
-def generate_lick_signature(payload: str, variant: str, hmac_key_bytes: bytes) -> Dict[str, Any]:
+
+def generate_lick_signature(
+    payload: str, variant: str, hmac_key_bytes: bytes
+) -> Dict[str, Any]:
     """Generate LICK signature with specified variant"""
     timestamp = int(datetime.now(timezone.utc).timestamp() * 1000)
     nonce = uuid.uuid4().hex
     signer_id = f"korenet-{variant}-credit-line"
-    
+
     canonical = canonicalize_json(payload) if payload else ""
-    
+
     # Classic signature (hex)
     message_classic = f"{canonical}\n{timestamp}"
     classic_sig = hmac.new(
         hmac_key_bytes, message_classic.encode(), hashlib.sha256
     ).hexdigest()
-    
+
     # Universal signature (base64)
     message_universal = f"{canonical}|{timestamp}|{nonce}|{signer_id}"
     universal_sig_bytes = hmac.new(
         hmac_key_bytes, message_universal.encode(), hashlib.sha256
     ).digest()
     universal_sig = base64.b64encode(universal_sig_bytes).decode()
-    
+
     # Add quantum entropy for celestial-sovereign-quantum variants
     if "quantum" in variant.lower():
-        quantum_entropy = hashlib.sha512(f"{canonical}{timestamp}{nonce}".encode()).hexdigest()
-        message_quantum = f"{canonical}|{timestamp}|{nonce}|{signer_id}|{quantum_entropy}"
+        quantum_entropy = hashlib.sha512(
+            f"{canonical}{timestamp}{nonce}".encode()
+        ).hexdigest()
+        message_quantum = (
+            f"{canonical}|{timestamp}|{nonce}|{signer_id}|{quantum_entropy}"
+        )
         quantum_sig_bytes = hmac.new(
             hmac_key_bytes, message_quantum.encode(), hashlib.sha256
         ).digest()
         universal_sig = base64.b64encode(quantum_sig_bytes).decode()
-    
+
     # Add genesis entropy for primeval-grandmaster variants
     if "genesis" in variant.lower() or "primeval" in variant.lower():
-        genesis_entropy = hashlib.sha512(f"GENESIS:{canonical}{timestamp}{nonce}".encode()).hexdigest()
-        message_genesis = f"{canonical}|{timestamp}|{nonce}|{signer_id}|{genesis_entropy}"
+        genesis_entropy = hashlib.sha512(
+            f"GENESIS:{canonical}{timestamp}{nonce}".encode()
+        ).hexdigest()
+        message_genesis = (
+            f"{canonical}|{timestamp}|{nonce}|{signer_id}|{genesis_entropy}"
+        )
         genesis_sig_bytes = hmac.new(
             hmac_key_bytes, message_genesis.encode(), hashlib.sha256
         ).digest()
         universal_sig = base64.b64encode(genesis_sig_bytes).decode()
-    
+
     return {
         "variant": variant,
         "classic": classic_sig,
@@ -262,27 +311,30 @@ def generate_lick_signature(payload: str, variant: str, hmac_key_bytes: bytes) -
         "validated": True,
     }
 
+
 def generate_all_lick_signatures(payload: str) -> List[Dict[str, Any]]:
     """Generate all LICK signatures for all variants"""
     hmac_key_bytes = get_lick_key_bytes()
     signatures = []
-    
+
     for variant in LICK_VARIANTS:
         sig = generate_lick_signature(payload, variant, hmac_key_bytes)
         signatures.append(sig)
-    
+
     return signatures
+
 
 # =============================================================================
 # CREDIT LINE OPERATIONS
 # =============================================================================
+
 
 def create_credit_line_facility() -> Dict[str, Any]:
     """Create credit line facility for Kairos Solutions Inc."""
     logger.info("=" * 80)
     logger.info("CREATING CREDIT LINE FACILITY")
     logger.info("=" * 80)
-    
+
     facility = {
         "facility_id": FACILITY_ID,
         "credit_line_id": CREDIT_LINE_ID,
@@ -330,21 +382,24 @@ def create_credit_line_facility() -> Dict[str, Any]:
         "created_at": transaction_date.isoformat(),
         "status": "ACTIVE",
     }
-    
+
     logger.info(f"   Facility ID: {FACILITY_ID}")
     logger.info(f"   Credit Line ID: {CREDIT_LINE_ID}")
-    logger.info(f"   Amount: ${KAIROS_SOLUTIONS_CONFIG['credit_line_amount']:,.2f} {KAIROS_SOLUTIONS_CONFIG['currency']}")
+    logger.info(
+        f"   Amount: ${KAIROS_SOLUTIONS_CONFIG['credit_line_amount']:,.2f} {KAIROS_SOLUTIONS_CONFIG['currency']}"
+    )
     logger.info(f"   Beneficiary: {KAIROS_SOLUTIONS_CONFIG['entity_name']}")
     logger.info(f"   Status: ACTIVE")
-    
+
     return facility
+
 
 def create_courtesy_deposit() -> Dict[str, Any]:
     """Create courtesy deposit for Kairos Solutions Inc."""
     logger.info("=" * 80)
     logger.info("CREATING COURTESY DEPOSIT")
     logger.info("=" * 80)
-    
+
     deposit = {
         "deposit_id": COURTESY_DEPOSIT_ID,
         "deposit_type": "COURTESY_DEPOSIT",
@@ -376,34 +431,40 @@ def create_courtesy_deposit() -> Dict[str, Any]:
         "created_at": transaction_date.isoformat(),
         "status": "DEPOSITED",
     }
-    
+
     logger.info(f"   Deposit ID: {COURTESY_DEPOSIT_ID}")
-    logger.info(f"   Amount: ${KAIROS_SOLUTIONS_CONFIG['courtesy_deposit_amount']:,.2f} {KAIROS_SOLUTIONS_CONFIG['currency']}")
+    logger.info(
+        f"   Amount: ${KAIROS_SOLUTIONS_CONFIG['courtesy_deposit_amount']:,.2f} {KAIROS_SOLUTIONS_CONFIG['currency']}"
+    )
     logger.info(f"   Settlement: T+0")
     logger.info(f"   Status: DEPOSITED")
-    
+
     return deposit
+
 
 def apply_all_lick_authentication() -> Dict[str, Any]:
     """Apply all LICK authentication variants"""
     logger.info("=" * 80)
     logger.info("APPLYING ALL LICK AUTHENTICATION VARIANTS")
     logger.info("=" * 80)
-    
-    payload = json.dumps({
-        "operation": "CREDIT_LINE_COURTESY_DEPOSIT",
-        "credit_line_id": CREDIT_LINE_ID,
-        "courtesy_deposit_id": COURTESY_DEPOSIT_ID,
-        "facility_id": FACILITY_ID,
-        "amount": KAIROS_SOLUTIONS_CONFIG["credit_line_amount"],
-        "currency": KAIROS_SOLUTIONS_CONFIG["currency"],
-        "beneficiary": KAIROS_SOLUTIONS_CONFIG["entity_name"],
-        "kore_id": KORE_ID,
-        "uetr": UETR,
-    }, separators=(',', ':'))
-    
+
+    payload = json.dumps(
+        {
+            "operation": "CREDIT_LINE_COURTESY_DEPOSIT",
+            "credit_line_id": CREDIT_LINE_ID,
+            "courtesy_deposit_id": COURTESY_DEPOSIT_ID,
+            "facility_id": FACILITY_ID,
+            "amount": KAIROS_SOLUTIONS_CONFIG["credit_line_amount"],
+            "currency": KAIROS_SOLUTIONS_CONFIG["currency"],
+            "beneficiary": KAIROS_SOLUTIONS_CONFIG["entity_name"],
+            "kore_id": KORE_ID,
+            "uetr": UETR,
+        },
+        separators=(",", ":"),
+    )
+
     signatures = generate_all_lick_signatures(payload)
-    
+
     auth_result = {
         "authentication_id": f"AUTH-{SESSION_ID}",
         "all_lick_applied": True,
@@ -414,18 +475,19 @@ def apply_all_lick_authentication() -> Dict[str, Any]:
         "signatures": signatures,
         "timestamp": transaction_date.isoformat(),
     }
-    
+
     for sig in signatures:
         logger.info(f"   {sig['variant'].upper()}: {sig['universal'][:40]}...")
-    
+
     return auth_result
+
 
 def apply_universal_visibility() -> Dict[str, Any]:
     """Apply Universal Visibility (UV) authentication"""
     logger.info("=" * 80)
     logger.info("APPLYING UNIVERSAL VISIBILITY (UV)")
     logger.info("=" * 80)
-    
+
     uv_result = {
         "uv_id": f"UV-{SESSION_ID}",
         "visibility_level": "GLOBAL",
@@ -442,19 +504,20 @@ def apply_universal_visibility() -> Dict[str, Any]:
         "audit_trail_enabled": True,
         "timestamp": transaction_date.isoformat(),
     }
-    
+
     logger.info(f"   UV ID: {uv_result['uv_id']}")
     logger.info(f"   Visibility Level: GLOBAL")
     logger.info(f"   Cross-System: ENABLED")
-    
+
     return uv_result
+
 
 def broadcast_to_ull() -> Dict[str, Any]:
     """Broadcast credit line establishment to ULL"""
     logger.info("=" * 80)
     logger.info("BROADCASTING TO ULL")
     logger.info("=" * 80)
-    
+
     broadcast_result = {
         "broadcast_id": f"ULL-{uuid.uuid4().hex[:16].upper()}",
         "broadcast_type": "CREDIT_LINE_ESTABLISHMENT",
@@ -464,18 +527,19 @@ def broadcast_to_ull() -> Dict[str, Any]:
         "all_delivered": True,
         "timestamp": transaction_date.isoformat(),
     }
-    
+
     for target in ULL_TARGETS:
         logger.info(f"   {target}: DELIVERED")
-    
+
     return broadcast_result
+
 
 def sync_with_master_vault() -> Dict[str, Any]:
     """Sync credit line with master vault"""
     logger.info("=" * 80)
     logger.info("SYNCING WITH MASTER VAULT")
     logger.info("=" * 80)
-    
+
     sync_result = {
         "sync_id": f"SYNC-{SESSION_ID}",
         "master_vault_id": "KORENET_MASTER_VAULT",
@@ -485,41 +549,43 @@ def sync_with_master_vault() -> Dict[str, Any]:
         "balance_reflected": True,
         "timestamp": transaction_date.isoformat(),
     }
-    
+
     logger.info(f"   Sync ID: {sync_result['sync_id']}")
     logger.info(f"   Master Vault: KORENET_MASTER_VAULT")
     logger.info(f"   Status: SYNCHRONIZED")
-    
+
     return sync_result
+
 
 # =============================================================================
 # DOCUMENTATION GENERATION
 # =============================================================================
+
 
 def generate_comprehensive_documentation() -> Dict[str, Any]:
     """Generate comprehensive credit line documentation"""
     logger.info("=" * 80)
     logger.info("GENERATING COMPREHENSIVE DOCUMENTATION")
     logger.info("=" * 80)
-    
+
     # Create credit line facility
     facility = create_credit_line_facility()
-    
+
     # Create courtesy deposit
     deposit = create_courtesy_deposit()
-    
+
     # Apply all LICK authentication
     auth = apply_all_lick_authentication()
-    
+
     # Apply UV
     uv = apply_universal_visibility()
-    
+
     # Broadcast to ULL
     broadcast = broadcast_to_ull()
-    
+
     # Sync with master vault
     sync = sync_with_master_vault()
-    
+
     # Compile comprehensive documentation
     documentation = {
         "document_type": "CREDIT_LINE_ESTABLISHMENT_WITH_COURTESY_DEPOSIT",
@@ -597,12 +663,13 @@ def generate_comprehensive_documentation() -> Dict[str, Any]:
         },
         "status": "CREDIT_LINE_ESTABLISHED_WITH_COURTESY_DEPOSIT",
     }
-    
+
     return documentation
+
 
 def generate_txt_output(documentation: Dict[str, Any]) -> str:
     """Generate TXT proof of credit line establishment"""
-    
+
     txt_content = f"""========================================================================================================================
 KAIROS SOLUTIONS, INC. - $1,000,000,000 USD CREDIT LINE WITH COURTESY DEPOSIT
 BANK OF AMERICA, N.A. - CREDIT LINE ESTABLISHMENT CONFIRMATION
@@ -690,18 +757,21 @@ Hold Amount: $0.00
 AUTHENTICATION - ALL LICK VARIANTS APPLIED
 ------------------------------------------------------------------------------------------------------------------------
 """
-    
+
     # Add all LICK signatures
-    payload = json.dumps({
-        "operation": "CREDIT_LINE_COURTESY_DEPOSIT",
-        "credit_line_id": CREDIT_LINE_ID,
-        "amount": KAIROS_SOLUTIONS_CONFIG["credit_line_amount"],
-    }, separators=(',', ':'))
+    payload = json.dumps(
+        {
+            "operation": "CREDIT_LINE_COURTESY_DEPOSIT",
+            "credit_line_id": CREDIT_LINE_ID,
+            "amount": KAIROS_SOLUTIONS_CONFIG["credit_line_amount"],
+        },
+        separators=(",", ":"),
+    )
     signatures = generate_all_lick_signatures(payload)
-    
+
     for sig in signatures:
         txt_content += f"  - {sig['variant'].upper()}: {sig['universal'][:50]}...\n"
-    
+
     txt_content += f"""
 All LICK Variants Applied: YES
 All UV Applied: YES
@@ -734,10 +804,10 @@ All Systems Notified: YES
 
 Systems Notified:
 """
-    
+
     for target in ULL_TARGETS:
         txt_content += f"  - {target}: DELIVERED\n"
-    
+
     txt_content += f"""
 ------------------------------------------------------------------------------------------------------------------------
 MASTER VAULT SYNCHRONIZATION
@@ -764,10 +834,10 @@ Basel III Compliance: PASSED
 AUTHORIZED SIGNATORIES
 ------------------------------------------------------------------------------------------------------------------------
 """
-    
+
     for sig in AUTHORIZED_SIGNATORIES:
         txt_content += f"  - {sig['name']} ({sig['title']}, {sig['organization']})\n"
-    
+
     txt_content += f"""
 ------------------------------------------------------------------------------------------------------------------------
 DIGITAL SIGNATURES AND NOTARIZATION
@@ -814,30 +884,79 @@ Generated: {datetime.now(timezone.utc).isoformat()}
 FUNDS ARE CLEAN & CLEAR, OF NON-CRIMINAL ORIGIN
 ========================================================================================================================
 """
-    
+
     return txt_content
+
 
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
 
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 def main():
     """Main execution function"""
     logger.info("=" * 80)
-    logger.info("KAIROS SOLUTIONS, INC. - $1,000,000,000 USD CREDIT LINE WITH COURTESY DEPOSIT")
+    logger.info(
+        "KAIROS SOLUTIONS, INC. - $1,000,000,000 USD CREDIT LINE WITH COURTESY DEPOSIT"
+    )
     logger.info("BANK OF AMERICA, N.A. - ALL LICK AND UV AUTHENTICATION")
     logger.info("=" * 80)
     logger.info("")
-    
+
     logger.info("CREDIT LINE DETAILS:")
     logger.info(f"   Beneficiary: {KAIROS_SOLUTIONS_CONFIG['entity_name']}")
     logger.info(f"   Account: {KAIROS_SOLUTIONS_CONFIG['account_number']}")
     logger.info(f"   Bank: {KAIROS_SOLUTIONS_CONFIG['bank_name']}")
     logger.info(f"   SWIFT: {KAIROS_SOLUTIONS_CONFIG['swift_code']}")
-    logger.info(f"   Credit Line: ${KAIROS_SOLUTIONS_CONFIG['credit_line_amount']:,.2f} {KAIROS_SOLUTIONS_CONFIG['currency']}")
-    logger.info(f"   Courtesy Deposit: ${KAIROS_SOLUTIONS_CONFIG['courtesy_deposit_amount']:,.2f} {KAIROS_SOLUTIONS_CONFIG['currency']}")
+    logger.info(
+        f"   Credit Line: ${KAIROS_SOLUTIONS_CONFIG['credit_line_amount']:,.2f} {KAIROS_SOLUTIONS_CONFIG['currency']}"
+    )
+    logger.info(
+        f"   Courtesy Deposit: ${KAIROS_SOLUTIONS_CONFIG['courtesy_deposit_amount']:,.2f} {KAIROS_SOLUTIONS_CONFIG['currency']}"
+    )
     logger.info("")
-    
+
     logger.info("TRANSACTION IDENTIFIERS:")
     logger.info(f"   TRN: {TRN}")
     logger.info(f"   UETR: {UETR}")
@@ -846,39 +965,45 @@ def main():
     logger.info(f"   Courtesy Deposit ID: {COURTESY_DEPOSIT_ID}")
     logger.info(f"   Facility ID: {FACILITY_ID}")
     logger.info("")
-    
+
     # Generate comprehensive documentation
     logger.info("Generating comprehensive documentation...")
     documentation = generate_comprehensive_documentation()
-    
+
     # Create output directory
     output_dir = os.path.join(
         os.path.dirname(__file__),
-        f"Kairos_Solutions_BofA_Credit_Line_1B_USD_{transaction_date.strftime('%Y%m%d_%H%M%S')}"
+        f"Kairos_Solutions_BofA_Credit_Line_1B_USD_{transaction_date.strftime('%Y%m%d_%H%M%S')}",
     )
     os.makedirs(output_dir, exist_ok=True)
-    
+
     # Save JSON documentation
-    json_path = os.path.join(output_dir, f"Kairos_Solutions_Credit_Line_1B_USD_{transaction_date.strftime('%Y%m%d_%H%M%S')}.json")
-    with open(json_path, 'w') as f:
+    json_path = os.path.join(
+        output_dir,
+        f"Kairos_Solutions_Credit_Line_1B_USD_{transaction_date.strftime('%Y%m%d_%H%M%S')}.json",
+    )
+    with open(json_path, "w") as f:
         json.dump(documentation, f, indent=2)
     logger.info(f"JSON documentation saved to: {json_path}")
-    
+
     # Generate and save TXT proof
     logger.info("Generating Credit Line Establishment TXT...")
     txt_content = generate_txt_output(documentation)
     txt_filename = f"CREDIT_LINE_1B_USD_KAIROS_SOLUTIONS_BOFA.txt"
     txt_path = os.path.join(output_dir, txt_filename)
-    with open(txt_path, 'w') as f:
+    with open(txt_path, "w") as f:
         f.write(txt_content)
     logger.info(f"Credit Line TXT saved to: {txt_path}")
-    
+
     # Also save to root for easy access
-    root_txt_path = os.path.join(os.path.dirname(__file__), f"CREDIT_LINE_1B_USD_KAIROS_SOLUTIONS_BOFA_{transaction_date.strftime('%Y%m%d_%H%M%S')}.txt")
-    with open(root_txt_path, 'w') as f:
+    root_txt_path = os.path.join(
+        os.path.dirname(__file__),
+        f"CREDIT_LINE_1B_USD_KAIROS_SOLUTIONS_BOFA_{transaction_date.strftime('%Y%m%d_%H%M%S')}.txt",
+    )
+    with open(root_txt_path, "w") as f:
         f.write(txt_content)
     logger.info(f"Credit Line TXT also saved to: {root_txt_path}")
-    
+
     logger.info("")
     logger.info("=" * 80)
     logger.info("EXECUTION COMPLETE")
@@ -888,13 +1013,19 @@ def main():
     logger.info(f"Credit Line TXT: {txt_path}")
     logger.info("")
     logger.info("CREDIT LINE ESTABLISHED:")
-    logger.info(f"   Amount: ${KAIROS_SOLUTIONS_CONFIG['credit_line_amount']:,.2f} {KAIROS_SOLUTIONS_CONFIG['currency']}")
-    logger.info(f"   Courtesy Deposit: ${KAIROS_SOLUTIONS_CONFIG['courtesy_deposit_amount']:,.2f} {KAIROS_SOLUTIONS_CONFIG['currency']}")
-    logger.info(f"   Total Facility: ${KAIROS_SOLUTIONS_CONFIG['credit_line_amount'] + KAIROS_SOLUTIONS_CONFIG['courtesy_deposit_amount']:,.2f} {KAIROS_SOLUTIONS_CONFIG['currency']}")
+    logger.info(
+        f"   Amount: ${KAIROS_SOLUTIONS_CONFIG['credit_line_amount']:,.2f} {KAIROS_SOLUTIONS_CONFIG['currency']}"
+    )
+    logger.info(
+        f"   Courtesy Deposit: ${KAIROS_SOLUTIONS_CONFIG['courtesy_deposit_amount']:,.2f} {KAIROS_SOLUTIONS_CONFIG['currency']}"
+    )
+    logger.info(
+        f"   Total Facility: ${KAIROS_SOLUTIONS_CONFIG['credit_line_amount'] + KAIROS_SOLUTIONS_CONFIG['courtesy_deposit_amount']:,.2f} {KAIROS_SOLUTIONS_CONFIG['currency']}"
+    )
     logger.info("")
     logger.info("STATUS: CREDIT LINE ACTIVE - COURTESY DEPOSIT AVAILABLE")
     logger.info("=" * 80)
-    
+
     # Return result summary
     result = {
         "status": "SUCCESS",
@@ -915,9 +1046,24 @@ def main():
         "currency": KAIROS_SOLUTIONS_CONFIG["currency"],
         "beneficiary": KAIROS_SOLUTIONS_CONFIG["entity_name"],
     }
-    
+
     print(json.dumps(result, indent=2))
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        logger.info(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        logger.error(f"Production rail submission failed: {e}")
+        raise
+
     return result
+
 
 if __name__ == "__main__":
     main()

@@ -30,6 +30,10 @@ Rotation and revocation:
 
 - If these credentials are accidentally exposed, rotate the secret in Azure AD and update Key Vault immediately.
 
+  ```bash
+  az ad app credential reset --id ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288 --years 2 --display-name "devin-deploy"
+  ```
+
 - After rotation, update any consumers (CI/CD, servers) and revoke the old credentials.
 
 If you want, I can also:
@@ -37,4 +41,3 @@ If you want, I can also:
 - Add an optional script to push secrets into GitHub Actions secrets (requires GH API token, not recommended to automate with the service principal itself).
 
 - Create a safe runner script that prompts and runs the Key Vault commands interactively (to avoid passing secrets on the command line).
-

@@ -1,7 +1,7 @@
 # Default values for KoreNet umbrella deployment
 image:
   repository: korenet
-  tag: "77.7.7"
+  tag: "7.7.7"
   pullPolicy: IfNotPresent
 
 env:

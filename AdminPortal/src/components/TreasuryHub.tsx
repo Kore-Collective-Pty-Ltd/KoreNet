@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { DollarSign, TrendingUp, BarChart3, Shield, Globe, Activity, FileText, AlertTriangle, Zap, Route as RouteIcon, Brain, Cpu, RefreshCw } from 'lucide-react';
+import { DollarSign, TrendingUp, BarChart3, Shield, Globe, Activity, FileText, AlertTriangle, Zap, Route as RouteIcon, Brain, Cpu } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { DashboardHealthMonitor } from './DashboardHealthMonitor';
 import { InsightsPanel } from './InsightsPanel';

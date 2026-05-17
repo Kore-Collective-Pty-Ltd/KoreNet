@@ -2,6 +2,7 @@ using System;
 using System.CommandLine;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -19,7 +20,7 @@ namespace MLG.AnomalyHunt.Module
     /// <summary>
     /// MLG Banking Anomaly Hunt Module
     /// Production-grade system for detecting and documenting banking anomalies
-    /// Version 77.7.7
+    /// Version 7.7.7
     /// </summary>
     public class Program
     {
@@ -41,13 +42,23 @@ namespace MLG.AnomalyHunt.Module
             catch (Exception ex)
             {
                 var logger = services.GetRequiredService<ILogger<Program>>();
-                logger.LogWarning(ex, "Database migration failed, continuing with in-memory fallback if configured");
+                logger.LogCritical(ex, "FATAL: Database migration failed. Refusing to start.");
+                throw;
             }
 
-            var cli = services.GetRequiredService<MLGAnomalyHuntCLI>();
-            var rootCommand = cli.BuildRootCommand();
+            // If CLI args provided → run batch command and exit (e.g. kubectl exec or Job)
+            if (args.Length > 0)
+            {
+                var cli = services.GetRequiredService<MLGAnomalyHuntCLI>();
+                var rootCommand = cli.BuildRootCommand();
+                return await rootCommand.InvokeAsync(args);
+            }
 
-            return await rootCommand.InvokeAsync(args);
+            // No args → serve mode: long-lived background worker for Kubernetes Deployment
+            var serveLogger = services.GetRequiredService<ILogger<Program>>();
+            serveLogger.LogInformation("MLG Anomaly Hunt starting in serve mode. DB migration complete. Ready.");
+            await host.RunAsync();
+            return 0;
         }
 
         public static IHostBuilder CreateHostBuilder(string[] args) =>
@@ -104,7 +115,7 @@ namespace MLG.AnomalyHunt.Module
                 {
                     npgsqlOptions.EnableRetryOnFailure(3);
                     npgsqlOptions.CommandTimeout(60);
-                }));
+                }).ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
 
             services.AddScoped<CSVStatementAdapter>();
             services.AddScoped<SwiftGpiAdapter>();

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Execute 150M EUR payment to Hamilton Reserve for Denzil Thomas Hamilton
+Execute 150M EUR payment to Hamilton Reserve for Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)
 Approved payment from Hamilton vault using existing transfer infrastructure
 """
 
@@ -29,11 +29,11 @@ def get_auth_token():
 
 
 def execute_hamilton_150m_eur_payment():
-    """Execute approved 150M EUR payment to Hamilton Reserve for Denzil Thomas Hamilton"""
+    """Execute approved 150M EUR payment to Hamilton Reserve for Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)"""
 
     print("💰 EXECUTING APPROVED 150M EUR HAMILTON RESERVE PAYMENT")
     print("=" * 70)
-    print(f"Target: Denzil Thomas Hamilton")
+    print(f"Target: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)")
     print(f"Amount: 150,000,000 EUR")
     print(f"Account: EUR account 0010000023823")
     print(f"Routing: SEPA via Barclays GB29BARC20031234567890")
@@ -81,7 +81,9 @@ def execute_hamilton_150m_eur_payment():
             print(f"   Message: {result.get('message')}")
             print(f"   Timestamp: {result.get('timestamp')}")
             print(f"   Status: Hamilton Reserve transfer initiated")
-            print(f"   Beneficiary: Denzil Thomas Hamilton")
+            print(
+                f"   Beneficiary: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)"
+            )
             print(f"   Routing: SEPA via Barclays GB29BARC20031234567890")
             return result.get("result", {}).get("transferId")
         else:
@@ -96,7 +98,7 @@ def execute_hamilton_150m_eur_payment():
 
 def main():
     print("🏦 HAMILTON RESERVE 150M EUR PAYMENT EXECUTION")
-    print("Target: Denzil Thomas Hamilton")
+    print("Target: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)")
     print("Source: Hamilton Vault (Approved)")
     print("=" * 70)
 
@@ -105,7 +107,7 @@ def main():
     if transfer_id:
         print(f"\n🎉 SUCCESS: Hamilton Reserve payment completed")
         print(f"Transfer ID: {transfer_id}")
-        print(f"Beneficiary: Denzil Thomas Hamilton")
+        print(f"Beneficiary: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)")
         print(f"Amount: 150,000,000 EUR")
         print(f"Status: SEPA transfer initiated via MT103 SWIFT")
     else:

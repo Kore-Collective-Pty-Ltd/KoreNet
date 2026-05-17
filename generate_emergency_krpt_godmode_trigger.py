@@ -31,7 +31,7 @@ TRIGGER_TYPE = "KRPT.SOVEREIGN.EMERGENCY.GODMODE.48H"
 CORPORATE_ACCOUNT = {
     "entity_name": "Kore Collective Pty Ltd",
     "registration_number": "2020/118214/07",
-    "email": "corporate@korecollective.com"
+    "email": "corporate@korecollective.korenet.cloud"
 }
 
 # Authorized Signatories (4 required)
@@ -314,7 +314,7 @@ def generate_emergency_trigger():
         
         "metadata": {
             "generated_by": "KoreNet Emergency KRPT Trigger System",
-            "version": "77.7.7",
+            "version": "7.7.7",
             "environment": "PRODUCTION",
             "classification": "SOVEREIGN - TOP SECRET",
             "uv_modes_count": len(UV_MODES),

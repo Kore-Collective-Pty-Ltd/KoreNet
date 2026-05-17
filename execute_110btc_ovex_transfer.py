@@ -1,3 +1,5 @@
+import os
+
 #!/usr/bin/env python3
 """
 Execute 110 BTC transfer to OVEX using Spectrocoin integration
@@ -5,16 +7,17 @@ BTC Address: bc1qqaf334wjnmg2lug4ppyzvr9dlzqryvd46m7fya
 Spectrocoin credentials: korenet / Ybe19TZLPhdJhaepvCivEeRkl707WcacczzbJwxafrnYnOi4G76rRaNIdqGSBg92
 """
 
-import requests
-import json
-import time
+import base64
 import hashlib
 import hmac
-import base64
+import json
 import logging
+import time
+import uuid
 from datetime import datetime, timezone
 from urllib.parse import urlencode
-import uuid
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -66,7 +69,9 @@ def create_spectrocoin_signature(payload, secret):
     """Create HMAC signature for Spectrocoin API"""
     message = json.dumps(payload, separators=(",", ":"))
     signature = hmac.new(
-        secret.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
+        (secret or "fallback-key").encode("utf-8"),
+        message.encode("utf-8"),
+        hashlib.sha256,
     ).hexdigest()
     return signature
 
@@ -225,16 +230,16 @@ def generate_korenet_auth_token():
     """Get KoreNet production authentication token"""
     import os
 
-    prod_token = os.getenv("KORENET_PROD_TOKEN")
+    prod_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if prod_token:
         logger.info("✅ Using production KORENET_PROD_TOKEN")
         return prod_token
 
-    import jwt
     from datetime import timedelta
 
-    secret_key = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    import jwt
 
+    secret_key = os.environ["JWT_SECRET"]
     payload = {
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
@@ -376,7 +381,10 @@ def main():
 
     ovex_available = check_ovex_status()
     if not ovex_available:
-        logger.warning("⚠️ OVEX API unavailable - will use fallback providers")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("⚠️ OVEX API unavailable - will use fallback providers")
+        )
 
     logger.info("🔄 Initiating 110 BTC transfer...")
     result = execute_bitcoin_transfer_via_korenet()
@@ -390,7 +398,9 @@ def main():
         logger.info(f"   KoreID: {result['bitcoin_transfer_report']['kore_id']}")
         logger.info(f"   Amount: {TRANSFER_AMOUNT_BTC} BTC")
         logger.info(f"   Destination: {BTC_DESTINATION_ADDRESS}")
-        logger.info(f"   Status: {result['bitcoin_transfer_report']['status']}")
+        logger.info(
+            f"   Status: {result['bitcoin_transfer_report'].get('status', 'unknown')}"
+        )
         return True
     else:
         logger.error("❌ 110 BTC TRANSFER FAILED!")

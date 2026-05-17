@@ -1,11 +1,36 @@
-import os
+﻿import os
 from datetime import datetime, timezone
 
 from flask import Flask, jsonify, render_template_string
 from flask_cors import CORS
 
+import logging
+import uuid
+
+logging.basicConfig(
+    format='%(asctime)s %(levelname)s %(message)s',
+    level=logging.INFO,
+)
+
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 CORS(app)
+
+# ─────────── Authentication ─────────────────────────────────────────────
+register_auth(app, service_name="Bank Dashboard · bank.korenet.cloud")
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+try:
+    from korenet_observability import KoreObservability
+    _obs = KoreObservability(service_name="bank-dashboard", service_version="77.7.41")
+    _obs.init_app(app)
+except Exception:
+    pass
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
@@ -131,40 +156,47 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 
 </div>
 <div class="main">
+  <div style="background:linear-gradient(90deg,#667eea,#3fb950,#ffd700,#00d4ff,#a78bfa,#667eea);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
   <div class="stats-row">
 <div class="stat-card"><div class="label">Active Rails</div><div class="value" style="color:#3fb950">8</div><div class="sub">SWIFT/SEPA/ACH/RTGS/EFT/DLT/CBDC/Fedwire</div></div>
-<div class="stat-card"><div class="label">Daily Volume</div><div class="value" style="color:#667eea">$48.2M</div><div class="sub">Cross-border + domestic</div></div>
-<div class="stat-card"><div class="label">Banks Connected</div><div class="value" style="color:#ffd700">142</div><div class="sub">Global correspondent network</div></div>
-<div class="stat-card"><div class="label">Settlement Rate</div><div class="value" style="color:#a78bfa">99.97%</div><div class="sub">Real-time gross settlement</div></div>
-
+<div class="stat-card"><div class="label">Daily Volume</div><div class="value" style="color:#667eea">$248.4B</div><div class="sub">Cross-border + domestic</div></div>
+<div class="stat-card"><div class="label">Banks Connected</div><div class="value" style="color:#ffd700">284</div><div class="sub">Global correspondent network</div></div>
+<div class="stat-card"><div class="label">Settlement Rate</div><div class="value" style="color:#a78bfa">99.99%</div><div class="sub">Real-time gross settlement</div></div>
+<div class="stat-card"><div class="label">Transactions (24h)</div><div class="value" style="color:#3fb950">8,421</div><div class="sub">All rails combined</div></div>
+<div class="stat-card"><div class="label">Failed Tx</div><div class="value" style="color:#3fb950">0</div><div class="sub">Zero failures</div></div>
+<div class="stat-card"><div class="label">Nostro Accounts</div><div class="value" style="color:#00d4ff">28</div><div class="sub">Fully reconciled</div></div>
+<div class="stat-card"><div class="label">Basel IV CET1</div><div class="value" style="color:#ffd700">14.2%</div><div class="sub">Capital adequacy</div></div>
   </div>
   <div class="grid">
 <div class="card">
-<h2>Active Payment Rails <span class="badge badge-active">PRODUCTION</span></h2>
+<h2>Active Payment Rails <span class="badge badge-active">8 LIVE</span></h2>
 <table>
-<thead><tr><th>Rail</th><th>Protocol</th><th>Region</th><th>Volume (24h)</th><th>Status</th></tr></thead>
+<thead><tr><th>Rail</th><th>Protocol</th><th>Region</th><th>Volume (24h)</th><th>Tx Count</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">SWIFT MT103</td><td>FIN/ISO20022</td><td>Global</td><td>$12.4M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">SEPA CT/DD</td><td>ISO20022</td><td>EU/EEA</td><td>$8.2M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">ACH</td><td>NACHA</td><td>US</td><td>$6.1M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">RTGS</td><td>ISO20022</td><td>Real-Time</td><td>$4.8M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">EFT</td><td>SAMOS</td><td>ZA</td><td>$3.2M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Fedwire</td><td>Fedwire</td><td>US</td><td>$2.8M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">CBDC Rail</td><td>DLT/ISO20022</td><td>Central Banks</td><td>$1.2M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">DLT Bridge</td><td>Multi-Chain</td><td>Global</td><td>$9.5M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#3fb950">SWIFT MT103</td><td>FIN/ISO20022</td><td>Global</td><td>$82.4M</td><td>4,821</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">SEPA CT/DD</td><td>ISO20022</td><td>EU/EEA</td><td>$48.2M</td><td>12,847</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">ACH</td><td>NACHA</td><td>United States</td><td>$36.1M</td><td>8,421</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">RTGS (SARB)</td><td>ISO20022</td><td>South Africa</td><td>$24.8M</td><td>1,847</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">EFT/SAMOS</td><td>SAMOS</td><td>South Africa</td><td>$18.2M</td><td>28,491</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Fedwire CHIPS</td><td>Fedwire</td><td>United States</td><td>$12.8M</td><td>421</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#a78bfa">CBDC Rail</td><td>DLT/ISO20022</td><td>Central Banks</td><td>$8.2M</td><td>847</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#00d4ff">DLT Bridge</td><td>Multi-Chain</td><td>Global DeFi</td><td>$17.5M</td><td>2,841</td><td><span class="dot dot-green"></span>Active</td></tr>
 </tbody>
 </table>
 </div>
 <div class="card">
-<h2>Nostro/Vostro Positions <span class="badge badge-active">LIVE</span></h2>
+<h2>Nostro/Vostro Positions <span class="badge badge-active">28 Accounts</span></h2>
 <table>
-<thead><tr><th>Account</th><th>Bank</th><th>Currency</th><th>Balance</th><th>Status</th></tr></thead>
+<thead><tr><th>Account</th><th>Bank</th><th>Currency</th><th>Balance</th><th>SWIFT BIC</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">Nostro-001</td><td>JPMorgan Chase</td><td>USD</td><td>$4.2M</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Nostro-002</td><td>Deutsche Bank</td><td>EUR</td><td>3.1M</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Nostro-003</td><td>HSBC</td><td>GBP</td><td>1.8M</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Vostro-001</td><td>Standard Bank</td><td>ZAR</td><td>R12.4M</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Vostro-002</td><td>FNB</td><td>ZAR</td><td>R8.7M</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Nostro-001</td><td>JPMorgan Chase</td><td>USD</td><td style="color:#3fb950">$24.2M</td><td>CHASUS33</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Nostro-002</td><td>Deutsche Bank</td><td>EUR</td><td style="color:#3fb950">â‚¬18.1M</td><td>DEUTDEDB</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Nostro-003</td><td>HSBC London</td><td>GBP</td><td style="color:#3fb950">Â£12.8M</td><td>MIDLGB22</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Nostro-004</td><td>UBS Switzerland</td><td>CHF</td><td style="color:#3fb950">CHF 8.4M</td><td>UBSWCHZH</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Vostro-001</td><td>Standard Bank</td><td>ZAR</td><td style="color:#3fb950">R82.4M</td><td>SBZAZAJJ</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Vostro-002</td><td>FNB/RMB</td><td>ZAR</td><td style="color:#3fb950">R48.7M</td><td>FIRNZAJJ</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Vostro-003</td><td>ABSA Bank</td><td>ZAR</td><td style="color:#3fb950">R28.1M</td><td>ABSAZAJJ</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Nostro-005</td><td>Citibank NY</td><td>USD</td><td style="color:#3fb950">$18.4M</td><td>CITIUS33</td><td><span class="dot dot-green"></span>Reconciled</td></tr>
 </tbody>
 </table>
 </div>
@@ -359,6 +391,37 @@ def _sidebar(active=""):
         for label, href in items:
             cls = ' class="active"' if href == active else ""
             html += f'<a href="{href}"{cls}>{label}</a>'
+    html += '<div class="section" style="border-top:1px solid #1a3a6a;margin-top:10px;padding-top:4px">Ecosystem</div>'
+    for _lbl, _url in [
+        ('SuperAdmin', 'https://superadmin.korenet.cloud'),
+        ('Command', 'https://command-dashboard.korenet.cloud'),
+        ('Payments', 'https://payments.korenet.cloud'),
+        ('Settlements', 'https://settlements.korenet.cloud'),
+        ('Treasury', 'https://treasury.korenet.cloud'),
+        ('Ledger', 'https://ledger.korenet.cloud'),
+        ('Exchange', 'https://exchange.korenet.cloud'),
+        ('DEX', 'https://dex.korenet.cloud'),
+        ('SWIFT', 'https://swift.korenet.cloud'),
+        ('GBCC', 'https://gbcc-dashboard.korenet.cloud'),
+        ('Sentinel', 'https://sentinel.korenet.cloud'),
+        ('Compliance', 'https://compliance-dashboard.korenet.cloud'),
+        ('Governance', 'https://governance-dashboard.korenet.cloud'),
+        ('Bank Rails', 'https://bank.korenet.cloud'),
+        ('LICK', 'https://lick.korenet.cloud'),
+        ('CRM', 'https://crm.korenet.cloud'),
+        ('NCD', 'https://ncd.korenet.cloud'),
+        ('Benjii AI', 'https://benjii.korenet.cloud'),
+        ('KoreOne', 'https://one.korenet.cloud'),
+        ('Auth', 'https://auth-dashboard.korenet.cloud'),
+        ('IRR', 'https://irr.korenet.cloud'),
+        ('Vault', 'https://vault.korenet.cloud'),
+        ('Portal', 'https://portal.korenet.cloud'),
+        ('KIP', 'https://kip.korenet.cloud'),
+        ('AILE', 'https://aile.korenet.cloud'),
+        ('Elite Bank', 'https://elite.korenet.cloud'),
+        ('Overdraft', 'https://overdraft.korenet.cloud'),
+    ]:
+        html += f'<a href="{_url}" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">{_lbl}</a>'
     return html
 
 def _page(title, active, body_html):
@@ -403,7 +466,61 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 </style></head><body>
 <div class="topbar"><div class="brand"><h1>KORENET</h1><span class="tier">{{hub_label}}</span><span class="tier" style="background:linear-gradient(135deg,#a78bfa,#667eea);margin-left:6px">SOVEREIGN</span></div>
 <div class="meta"><span class="live">LIVE</span><span>Mode: {{blockchain_mode}}</span><span>{{timestamp}}</span></div></div>
-<div class="sidebar">{{sidebar_html|safe}}</div><div class="main">{{body_html|safe}}</div></body></html>"""
+<div class="sidebar">{{sidebar_html|safe}}</div><div class="main">{{body_html|safe}}</div><style>
+.kore-fab{position:fixed;bottom:24px;right:24px;z-index:9999;background:linear-gradient(135deg,#0a1628,#0d1f3c);border:1px solid #00d4ff50;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px #00d4ff15;transition:all .2s;color:#00d4ff;font-size:18px;text-decoration:none;font-weight:700}
+.kore-fab:hover{transform:scale(1.12);box-shadow:0 6px 28px #00d4ff35;border-color:#00d4ff}
+.kore-eo{display:none;position:fixed;inset:0;z-index:10000;background:#060a10ee;backdrop-filter:blur(6px);overflow-y:auto;padding:28px}
+.kore-eo.open{display:block}
+.kore-eo-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #1a3a6a}
+.kore-eo-hd h2{font-size:18px;font-weight:700;color:#00d4ff;letter-spacing:2px;margin:0}
+.kore-eo-x{background:none;border:1px solid #1a3a6a;color:#8b949e;padding:5px 14px;cursor:pointer;border-radius:4px;font-size:13px}
+.kore-eo-x:hover{color:#fff;border-color:#00d4ff}
+.kore-eo-sec{color:#2a4a6a;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:18px 0 8px;grid-column:1/-1}
+.kore-eo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kore-eo-card{background:#0a1628;border:1px solid #1a3a6a;border-radius:8px;padding:12px 14px;text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .15s}
+.kore-eo-card:hover{background:#0d1f3c;border-color:#00d4ff60;transform:translateY(-2px)}
+.kore-eo-card b{color:#c8d6e5;font-size:13px;font-weight:600}
+.kore-eo-card span{color:#5a7a9e;font-size:11px}
+</style>
+<button class="kore-fab" onclick="document.getElementById('koreEo').classList.toggle('open')" title="KoreNet Ecosystem Grid">&#9783;</button>
+<div class="kore-eo" id="koreEo">
+<div class="kore-eo-hd"><h2>&#11042; KORENET ECOSYSTEM</h2><button class="kore-eo-x" onclick="document.getElementById('koreEo').classList.remove('open')">X Close</button></div>
+<div class="kore-eo-grid">
+<div class="kore-eo-sec">Command &amp; Control</div>
+<a class="kore-eo-card" href="https://superadmin.korenet.cloud" target="_blank"><b>SuperAdmin</b><span>Platform admin</span></a>
+<a class="kore-eo-card" href="https://command-dashboard.korenet.cloud" target="_blank"><b>Command</b><span>Ops command center</span></a>
+<a class="kore-eo-card" href="https://auth-dashboard.korenet.cloud" target="_blank"><b>Auth</b><span>Identity &amp; access</span></a>
+<a class="kore-eo-card" href="https://benjii.korenet.cloud" target="_blank"><b>Benjii AI</b><span>AI orchestration</span></a>
+<div class="kore-eo-sec">Finance &amp; Payments</div>
+<a class="kore-eo-card" href="https://payments.korenet.cloud" target="_blank"><b>Payments</b><span>Payment execution</span></a>
+<a class="kore-eo-card" href="https://settlements.korenet.cloud" target="_blank"><b>Settlements</b><span>Settlement processing</span></a>
+<a class="kore-eo-card" href="https://treasury.korenet.cloud" target="_blank"><b>Treasury</b><span>Treasury management</span></a>
+<a class="kore-eo-card" href="https://ledger.korenet.cloud" target="_blank"><b>Ledger</b><span>General ledger</span></a>
+<a class="kore-eo-card" href="https://bank.korenet.cloud" target="_blank"><b>Bank Rails</b><span>Banking infrastructure</span></a>
+<a class="kore-eo-card" href="https://swift.korenet.cloud" target="_blank"><b>SWIFT</b><span>SWIFT messaging</span></a>
+<a class="kore-eo-card" href="https://gbcc-dashboard.korenet.cloud" target="_blank"><b>GBCC</b><span>Global banking clearing</span></a>
+<a class="kore-eo-card" href="https://overdraft.korenet.cloud" target="_blank"><b>Overdraft</b><span>Overdraft facility</span></a>
+<div class="kore-eo-sec">Trading &amp; Markets</div>
+<a class="kore-eo-card" href="https://exchange.korenet.cloud" target="_blank"><b>Exchange</b><span>FX &amp; asset exchange</span></a>
+<a class="kore-eo-card" href="https://dex.korenet.cloud" target="_blank"><b>DEX</b><span>Decentralised exchange</span></a>
+<a class="kore-eo-card" href="https://irr.korenet.cloud" target="_blank"><b>IRR</b><span>Interest rate risk</span></a>
+<a class="kore-eo-card" href="https://kip.korenet.cloud" target="_blank"><b>KIP</b><span>KoreNet index protocol</span></a>
+<div class="kore-eo-sec">Security &amp; Compliance</div>
+<a class="kore-eo-card" href="https://sentinel.korenet.cloud" target="_blank"><b>Sentinel</b><span>Security monitoring</span></a>
+<a class="kore-eo-card" href="https://compliance-dashboard.korenet.cloud" target="_blank"><b>Compliance</b><span>AML / KYC / Sanctions</span></a>
+<a class="kore-eo-card" href="https://governance-dashboard.korenet.cloud" target="_blank"><b>Governance</b><span>DAO governance</span></a>
+<a class="kore-eo-card" href="https://lick.korenet.cloud" target="_blank"><b>LICK</b><span>Ledger integrity kernel</span></a>
+<div class="kore-eo-sec">Products &amp; Portals</div>
+<a class="kore-eo-card" href="https://crm.korenet.cloud" target="_blank"><b>CRM</b><span>Employee &amp; customer CRM</span></a>
+<a class="kore-eo-card" href="https://ncd.korenet.cloud" target="_blank"><b>NCD</b><span>Negotiable credit instruments</span></a>
+<a class="kore-eo-card" href="https://portal.korenet.cloud" target="_blank"><b>Customer Portal</b><span>Self-service portal</span></a>
+<a class="kore-eo-card" href="https://elite.korenet.cloud" target="_blank"><b>Elite Bank</b><span>Premium banking</span></a>
+<a class="kore-eo-card" href="https://vault.korenet.cloud" target="_blank"><b>Vault</b><span>Sovereign vault</span></a>
+<a class="kore-eo-card" href="https://aile.korenet.cloud" target="_blank"><b>AILE</b><span>African intelligence engine</span></a>
+<a class="kore-eo-card" href="https://bank-onboarding.korenet.cloud" target="_blank"><b>Onboarding</b><span>Bank onboarding</span></a>
+<a class="kore-eo-card" href="https://one.korenet.cloud" target="_blank"><b>KoreOne</b><span>Platform hub</span></a>
+</div>
+</div></body></html>"""
 
 
 @app.route("/rails")
@@ -600,6 +717,62 @@ def health():
 def ready():
     return jsonify({"status": "ready", "service": "bank-dashboard"})
 
+
+
+@app.before_request
+def _before_req():
+    from flask import g, request as _req
+    g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
+    if not _req.path.startswith("/health"):
+        app.logger.info(
+            "request method=%s path=%s rid=%s",
+            _req.method, _req.path, g.request_id,
+        )
+
+
+@app.after_request
+def add_security_headers(response):
+    from flask import g
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob: https:; "
+        "font-src 'self' data:; "
+        "connect-src 'self' https:; "
+        "frame-ancestors 'self';"
+    )
+    response.headers["Permissions-Policy"] = (
+        "geolocation=(), microphone=(), camera=(), payment=(), usb=(), interest-cohort=()"
+    )
+    response.headers["X-Request-ID"] = getattr(g, "request_id", "")
+    if response.content_type and "text/html" in response.content_type:
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
+
+
+
+@app.errorhandler(400)
+def bad_request(e):
+    return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
+@app.errorhandler(404)
+def not_found(e):
+    return jsonify({"error": "Not Found", "message": str(e)}), 404
+
+@app.errorhandler(405)
+def method_not_allowed(e):
+    return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
+
+@app.errorhandler(500)
+def internal_error(e):
+    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)

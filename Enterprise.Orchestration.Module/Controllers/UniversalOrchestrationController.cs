@@ -349,7 +349,7 @@ public class UniversalOrchestrationController : ControllerBase
         {
             status = "healthy",
             service = "Universal AI/ML Orchestration",
-            version = "77.7.7",
+            version = "7.7.7",
             capabilities = new[]
             {
                 "AI/ML Orchestration",

@@ -1,5 +1,5 @@
 // IProgrammableBalanceSheetServices.cs
-// Version 77.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 8: Programmable Balance Sheet Interfaces
 
 using System.Collections.Generic;

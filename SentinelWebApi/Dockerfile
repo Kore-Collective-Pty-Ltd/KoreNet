@@ -1,5 +1,5 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-LABEL version="77.7.7"
+LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 8080
 
@@ -9,6 +9,7 @@ WORKDIR /src
 # Copy project files
 COPY ["SentinelWebApi/SentinelWebApi.csproj", "SentinelWebApi/"]
 COPY ["Sentinel.Core/Sentinel.Core.csproj", "Sentinel.Core/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 
 # Restore dependencies
 RUN dotnet restore "SentinelWebApi/SentinelWebApi.csproj"

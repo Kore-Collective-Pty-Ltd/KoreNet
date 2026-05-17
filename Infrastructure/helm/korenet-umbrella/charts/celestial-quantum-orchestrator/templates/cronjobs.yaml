@@ -3,8 +3,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-genesis-monitor
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: genesis-monitor
 spec:
   schedule: {{ .Values.cronJobs.genesisMonitor.schedule | quote }}
@@ -15,8 +14,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: genesis-monitor
         spec:
           {{- with .Values.imagePullSecrets }}
@@ -56,8 +54,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-health-aggregation
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: health-aggregation
 spec:
   schedule: {{ .Values.cronJobs.healthAggregation.schedule | quote }}
@@ -68,8 +65,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: health-aggregation
         spec:
           {{- with .Values.imagePullSecrets }}
@@ -107,8 +103,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-krpt-retention
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: krpt-retention
 spec:
   schedule: {{ .Values.cronJobs.krptRetention.schedule | quote }}
@@ -119,8 +114,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: krpt-retention
         spec:
           {{- with .Values.imagePullSecrets }}
@@ -160,8 +154,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-proof-pack-emission
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: proof-pack-emission
 spec:
   schedule: {{ .Values.cronJobs.proofPackEmission.schedule | quote }}
@@ -172,8 +165,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: proof-pack-emission
         spec:
           {{- with .Values.imagePullSecrets }}
@@ -211,8 +203,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-cross-integration-sync
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: cross-integration-sync
 spec:
   schedule: {{ .Values.cronJobs.crossIntegrationSync.schedule | quote }}
@@ -223,8 +214,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: cross-integration-sync
         spec:
           {{- with .Values.imagePullSecrets }}
@@ -263,8 +253,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-portal-health-check
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: portal-health-check
 spec:
   schedule: {{ .Values.cronJobs.portalHealthCheck.schedule | quote }}
@@ -275,8 +264,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: portal-health-check
         spec:
           {{- with .Values.imagePullSecrets }}
@@ -314,8 +302,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-dashboard-sync
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: dashboard-sync
 spec:
   schedule: {{ .Values.cronJobs.dashboardSync.schedule | quote }}
@@ -326,8 +313,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: dashboard-sync
         spec:
           {{- with .Values.imagePullSecrets }}
@@ -365,8 +351,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-portal-correlation
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: portal-correlation
 spec:
   schedule: {{ .Values.cronJobs.portalCorrelation.schedule | quote }}
@@ -377,8 +362,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: portal-correlation
         spec:
           {{- with .Values.imagePullSecrets }}
@@ -416,8 +400,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-module-integration
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: module-integration
 spec:
   schedule: {{ .Values.cronJobs.moduleIntegration.schedule | quote }}
@@ -428,8 +411,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: module-integration
         spec:
           {{- with .Values.imagePullSecrets }}
@@ -467,8 +449,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-unified-status
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: unified-status
 spec:
   schedule: {{ .Values.cronJobs.unifiedStatus.schedule | quote }}
@@ -479,8 +460,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: unified-status
         spec:
           {{- with .Values.imagePullSecrets }}
@@ -520,8 +500,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-priority-health
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: priority-health
     korenet.cloud/phase: "4"
 spec:
@@ -533,8 +512,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: priority-health
             korenet.cloud/phase: "4"
         spec:
@@ -574,8 +552,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-priority-integrate
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: priority-integrate
     korenet.cloud/phase: "4"
 spec:
@@ -587,8 +564,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: priority-integrate
             korenet.cloud/phase: "4"
         spec:
@@ -628,8 +604,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-priority-sync
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: priority-sync
     korenet.cloud/phase: "4"
 spec:
@@ -641,8 +616,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: priority-sync
             korenet.cloud/phase: "4"
         spec:
@@ -682,8 +656,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-priority-status
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: priority-status
     korenet.cloud/phase: "4"
 spec:
@@ -695,8 +668,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: priority-status
             korenet.cloud/phase: "4"
         spec:
@@ -736,8 +708,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-genesis-phase4
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: genesis-phase4
     korenet.cloud/phase: "4"
 spec:
@@ -749,8 +720,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: genesis-phase4
             korenet.cloud/phase: "4"
         spec:
@@ -789,7 +759,7 @@ spec:
 
 # ============================================================================
 # Phase 5 CronJobs - Military-Sovereign Orchestration with Parallel 20 Concurrency
-# Version 77.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+# Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
 # ============================================================================
 
 # Military-Sovereign Health Aggregation CronJob
@@ -800,8 +770,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-military-health
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: military-health
     korenet.cloud/phase: "5"
 spec:
@@ -813,8 +782,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: military-health
             korenet.cloud/phase: "5"
         spec:
@@ -859,8 +827,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-blockchain-bridges
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: blockchain-bridges
     korenet.cloud/phase: "5"
 spec:
@@ -872,8 +839,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: blockchain-bridges
             korenet.cloud/phase: "5"
         spec:
@@ -922,8 +888,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-compliance-orchestration
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: compliance-orchestration
     korenet.cloud/phase: "5"
 spec:
@@ -935,8 +900,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: compliance-orchestration
             korenet.cloud/phase: "5"
         spec:
@@ -981,8 +945,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-military-commands
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: military-commands
     korenet.cloud/phase: "5"
 spec:
@@ -994,8 +957,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: military-commands
             korenet.cloud/phase: "5"
         spec:
@@ -1041,8 +1003,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "celestial-quantum-orchestrator.fullname" . }}-genesis-phase5
-  labels:
-    {{- include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "celestial-quantum-orchestrator.labels" . | nindent 4 }}
     korenet.cloud/cronjob: genesis-phase5
     korenet.cloud/phase: "5"
 spec:
@@ -1054,8 +1015,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
+          labels: {{ include "celestial-quantum-orchestrator.selectorLabels" . | nindent 12 }}
             korenet.cloud/cronjob: genesis-phase5
             korenet.cloud/phase: "5"
         spec:

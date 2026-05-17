@@ -2,7 +2,7 @@
 set -euo pipefail
 IFS=$'\n\t'
 
-VERSION="77.7.7"
+VERSION="7.7.7"
 ACR_NAME="korenetsacr"
 ACR_LOGIN_SERVER="${ACR_NAME}.azurecr.io"
 

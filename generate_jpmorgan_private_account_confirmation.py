@@ -20,7 +20,7 @@ OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/omniview_godmode_12month"
 
 def generate_lick_signature(data: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
-    secret = os.environ.get("LICK_HMAC_SECRET", "")
+    secret = os.environ.get("LICK_HMAC_SECRET")
     if not secret:
         raise ValueError("LICK_HMAC_SECRET environment variable is required")
     return hmac.new(secret.encode(), data.encode(), hashlib.sha256).hexdigest()

@@ -42,6 +42,24 @@ public interface ITeamsRoutingPolicy
     ChannelRoutingResult GetTreasuryChannelRouting();
 
     /// <summary>
+    /// Gets the GBCC channel routing.
+    /// </summary>
+    /// <returns>Channel routing result for GBCC channel</returns>
+    ChannelRoutingResult GetGbccChannelRouting();
+
+    /// <summary>
+    /// Gets the errors channel routing.
+    /// </summary>
+    /// <returns>Channel routing result for errors channel</returns>
+    ChannelRoutingResult GetErrorsChannelRouting();
+
+    /// <summary>
+    /// Gets the payment mirror channel routing.
+    /// </summary>
+    /// <returns>Channel routing result for payment mirror channel</returns>
+    ChannelRoutingResult GetPaymentMirrorChannelRouting();
+
+    /// <summary>
     /// Gets the compliance channel routing.
     /// </summary>
     /// <returns>Channel routing result for compliance channel</returns>

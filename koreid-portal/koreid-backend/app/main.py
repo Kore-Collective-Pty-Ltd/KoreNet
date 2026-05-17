@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="KoreID Transaction Portal API", version="77.7.7")
+app = FastAPI(title="KoreID Transaction Portal API", version="7.7.7")
 
 # Serve frontend static files if dist directory exists
 FRONTEND_DIR = Path(__file__).parent.parent.parent / "koreid-frontend" / "dist"
@@ -27,7 +27,7 @@ app.add_middleware(
 )
 
 DATA_DIR = Path(__file__).parent / "data"
-SUPERADMIN_TOKEN = os.environ.get("KOREID_SUPERADMIN_TOKEN", "")
+SUPERADMIN_TOKEN = os.environ.get("KOREID_SUPERADMIN_TOKEN")
 
 TRANSACTIONS: dict = {}
 
@@ -35,7 +35,7 @@ SUPERADMIN_ACTIONS = [
     {"id": "SA-001", "label": "Initiate Reversal", "description": "Request reversal of this transaction", "type": "reversal", "enabled": True},
     {"id": "SA-002", "label": "Hold Escrow", "description": "Place a hold on escrow for this transaction", "type": "escrow_hold", "enabled": False},
     {"id": "SA-003", "label": "Release Escrow", "description": "Release held escrow funds", "type": "escrow_release", "enabled": False},
-    {"id": "SA-004", "label": "Generate New Pay Pack", "description": "Generate a new Pay Pack v77.7.7 PDF", "type": "generate_paypack", "enabled": True},
+    {"id": "SA-004", "label": "Generate New Pay Pack", "description": "Generate a new Pay Pack v7.7.7 PDF", "type": "generate_paypack", "enabled": True},
     {"id": "SA-005", "label": "Flag for Compliance Review", "description": "Flag this transaction for manual compliance review", "type": "compliance_flag", "enabled": True},
     {"id": "SA-006", "label": "Export Full Audit Trail", "description": "Export complete audit trail as JSON", "type": "export_audit", "enabled": True},
     {"id": "SA-007", "label": "Regenerate SWIFT Messages", "description": "Regenerate MT103/MT199 SWIFT confirmations", "type": "regenerate_swift", "enabled": True},
@@ -394,7 +394,7 @@ def _build_transaction(data: dict) -> dict:
             {"id": "ACT-002", "title": "Escrow Released", "description": "Escrow funds released after settlement", "status": "completed", "completedAt": timestamp, "type": "escrow"},
             {"id": "ACT-003", "title": "SWIFT Confirmation Sent", "description": "SWIFT messages acknowledged", "status": "completed" if has_mt103 else "pending", "completedAt": timestamp if has_mt103 else "", "type": "swift"},
             {"id": "ACT-004", "title": "Compliance Cleared", "description": "AML, OFAC, sanctions, and PEP checks all cleared", "status": "completed", "completedAt": timestamp, "type": "compliance"},
-            {"id": "ACT-005", "title": "Download Proof of Payment", "description": "Official Pay Pack v77.7.7 PDF available for download", "status": "available", "type": "document"},
+            {"id": "ACT-005", "title": "Download Proof of Payment", "description": "Official Pay Pack v7.7.7 PDF available for download", "status": "available", "type": "document"},
         ],
         "_admin": {
             "fullExecutionData": data,
@@ -468,7 +468,7 @@ class ActionRequest(BaseModel):
 
 @app.get("/healthz")
 async def healthz():
-    return {"status": "ok", "service": "KoreID Transaction Portal", "version": "77.7.7"}
+    return {"status": "ok", "service": "KoreID Transaction Portal", "version": "7.7.7"}
 
 @app.post("/api/lookup")
 async def lookup_transaction(req: KoreIdLookup, authorization: Optional[str] = Header(None), x_admin_token: Optional[str] = Header(None)):

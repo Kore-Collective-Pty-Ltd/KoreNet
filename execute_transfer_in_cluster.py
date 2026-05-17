@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-import os
-import requests
-import json
 import datetime
+import json
+import os
 import sys
 
-AUTH_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+import requests
+
+AUTH_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 API_ENDPOINT = "http://korenet-korenet-api/api/Transfer/fnb-from-vault"
 
@@ -31,7 +32,7 @@ print(f"From: {transfer_data['vaultId']}")
 print(
     f"To: {transfer_data['beneficiaryName']} - FNB {transfer_data['accountId']} (Branch: {transfer_data['branchCode']})"
 )
-print(f"Purpose: {transfer_data['reference']}")
+print(f"Purpose: {transfer_data.get('reference', '')}")
 print(f"API: {API_ENDPOINT}")
 print("=" * 80)
 print()
@@ -55,7 +56,7 @@ try:
         try:
             result = response.json()
             print("Response:")
-            print(json.dumps(result, indent=2))
+            print(json.dumps(result, indent=2, default=str))
         except:
             print(f"Response: {response.text}")
 

@@ -4,15 +4,16 @@ Execute 3000 ZAR Internal Transfer: Vault 1560706447 → Capitec Account 1053597
 Uses superadmin JWT + LICK authentication for auto-approval
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import hmac
-import hashlib
 import time
 import uuid
+from datetime import datetime, timezone
+
 import requests
-from datetime import datetime
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -25,7 +26,7 @@ class InternalCapitecTransfer:
         self.amount = 3000.00
         self.currency = "ZAR"
 
-        self.jwt_token = os.getenv("KORENET_PROD_TOKEN")
+        self.jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         self.lick_key = None
 
     def fetch_lick_key_from_azure(self):
@@ -74,7 +75,7 @@ class InternalCapitecTransfer:
         canonical = f"{body_json}\n{timestamp}"
 
         signature = hmac.new(
-            self.lick_key.encode(), canonical.encode(), hashlib.sha256
+            self.lick_key, canonical.encode(), hashlib.sha256
         ).hexdigest()
 
         return signature
@@ -111,7 +112,7 @@ class InternalCapitecTransfer:
             "accountId": self.account_id,
             "amount": self.amount,
             "currency": self.currency,
-            "reference": f"Internal Transfer - Card 5456 Funding Test - {datetime.utcnow().isoformat()}",
+            "reference": f"Internal Transfer - Card 5456 Funding Test - {datetime.now(timezone.utc).isoformat()}",
             "autoApprove": True,
             "signers": ["General Benjii", "BW Maiden"],
         }
@@ -159,7 +160,7 @@ class InternalCapitecTransfer:
                     print(f"{'='*70}")
                     print(f"\n   Transfer ID: {result.get('transferId', 'N/A')}")
                     print(f"   Status: {result.get('status', 'N/A')}")
-                    print(f"   Timestamp: {datetime.utcnow().isoformat()}")
+                    print(f"   Timestamp: {datetime.now(timezone.utc).isoformat()}")
                     print(f"\n   💡 Next steps:")
                     print(f"      1. Verify account balance via Capitec online banking")
                     print(f"      2. Test card 5456 with R100 transaction")

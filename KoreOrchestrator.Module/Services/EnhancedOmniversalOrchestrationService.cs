@@ -136,12 +136,11 @@ public class EnhancedOmniversalOrchestrationService : IOmniversalOrchestrationSe
 
     public async Task<E2EPaymentResponse> ExecuteE2EPaymentAsync(E2EPaymentRequest request, CancellationToken ct = default)
     {
-        var correlationId = Guid.NewGuid().ToString("N");
+        // PRODUCTION: Generate cryptographically secure correlation ID
+        var idBytes = new byte[16];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
+        var correlationId = $"e2e-{Convert.ToHexString(idBytes).ToLowerInvariant()}";
 
-//        var correlationId = Guid.NewGuid().ToString();
-        // PRODUCTION: Correlation ID generation requires real KoreID service integration
-        _msLogger.LogError("PRODUCTION: ExecuteE2EPaymentAsync requires real KoreID service for correlation ID generation");
-        return new E2EPaymentResponse { Status = "PENDING", CurrentStage = "SERVICE_INTEGRATION_PENDING" };
         var response = new E2EPaymentResponse
         {
             KoreId = request.KoreId,
@@ -450,18 +449,22 @@ public class EnhancedOmniversalOrchestrationService : IOmniversalOrchestrationSe
 
         if (kipResponse.Success)
         {
-            var correlationId = Guid.NewGuid().ToString();
             var reportPack = await _reportService.GenerateReportPackAsync(new ReportPackRequest
             {
-                CorrelationId = correlationId,
                 KoreId = request.KoreId,
-                ReportType = "KIP_PAYMENT_PACK",
+                Uetr = request.Uetr,
                 IncludeTraces = true,
-                IncludeCompliance = true,
-                IncludeNotarization = true
+                IncludeComplianceApprovals = true,
+                IncludeDigitalNotarization = true,
+                OutputFormat = "PDF"
             }, ct);
 
-            kipResponse.ReportPackPath = reportPack.PdfPath;
+            if (!string.IsNullOrWhiteSpace(reportPack.PdfPath))
+            {
+                kipResponse.ReconciliationReport = string.IsNullOrWhiteSpace(kipResponse.ReconciliationReport)
+                    ? $"Report Pack PDF: {reportPack.PdfPath}"
+                    : $"{kipResponse.ReconciliationReport}{Environment.NewLine}Report Pack PDF: {reportPack.PdfPath}";
+            }
         }
 
         return kipResponse;
