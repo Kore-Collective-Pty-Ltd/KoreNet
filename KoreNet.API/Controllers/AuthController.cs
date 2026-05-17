@@ -137,8 +137,13 @@ namespace KoreNet.API.Controllers
             return Task.FromResult(false); // Production: sync result wrapped
         }
 
-        private static bool FixedTimeEquals(string suppliedPassword, string expectedPassword)
+        private static bool FixedTimeEquals(string suppliedPassword, string? expectedPassword)
         {
+            if (string.IsNullOrEmpty(expectedPassword))
+            {
+                return false;
+            }
+
             var suppliedHash = SHA256.HashData(Encoding.UTF8.GetBytes(suppliedPassword));
             var expectedHash = SHA256.HashData(Encoding.UTF8.GetBytes(expectedPassword));
             return CryptographicOperations.FixedTimeEquals(suppliedHash, expectedHash);
