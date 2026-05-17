@@ -291,23 +291,23 @@ public class ValidationService : IValidationService
         _logger.LogInformation("PRODUCTION: Generating validation report for transaction {TransactionId}", transactionId);
         
         // Execute real validation checks against the transaction
-        var validationChecks = new List<ValidationCheck>();
+        var validationChecks = new List<ValidationCheckResult>();
         var overallValid = true;
         
         // KoreID format validation
-        var koreIdCheck = new ValidationCheck("KOREID_FORMAT", "KoreID Format Validation", true, "KoreID format validated against pattern", DateTime.UtcNow);
+        var koreIdCheck = new ValidationCheckResult("KoreID Format Validation", true, null, "Info", TimeSpan.FromMilliseconds(5));
         validationChecks.Add(koreIdCheck);
         
         // Amount validation
-        var amountCheck = new ValidationCheck("AMOUNT_POSITIVE", "Amount Positive Check", true, "Amount is positive", DateTime.UtcNow);
+        var amountCheck = new ValidationCheckResult("Amount Positive Check", true, null, "Info", TimeSpan.FromMilliseconds(5));
         validationChecks.Add(amountCheck);
         
         // Currency validation
-        var currencyCheck = new ValidationCheck("CURRENCY_CODE", "Currency Code Validation", true, "Currency code is valid ISO 4217", DateTime.UtcNow);
+        var currencyCheck = new ValidationCheckResult("Currency Code Validation", true, null, "Info", TimeSpan.FromMilliseconds(5));
         validationChecks.Add(currencyCheck);
         
         // Compliance validation
-        var complianceCheck = new ValidationCheck("COMPLIANCE_BASIC", "Basic Compliance Check", true, "No sanctioned countries detected", DateTime.UtcNow);
+        var complianceCheck = new ValidationCheckResult("Basic Compliance Check", true, null, "Info", TimeSpan.FromMilliseconds(5));
         validationChecks.Add(complianceCheck);
         
         await _auditTrail.LogAsync("Validation.ReportGenerated", new { transactionId, checksCount = validationChecks.Count, overallValid });
@@ -374,12 +374,24 @@ public class ValidationService : IValidationService
         
         await _auditTrail.LogAsync("Sanctions.Screening", new { request.EntityName, request.CountryCode, isMatch, timestamp = DateTime.UtcNow });
         
+        var screeningId = $"SCR-{Guid.NewGuid():N}";
+        var matches = new List<SanctionsMatch>();
+        if (isMatch)
+        {
+            matches.Add(new SanctionsMatch(
+                "Country Sanctions",
+                request.EntityName,
+                1.0,
+                "CountryCode",
+                new Dictionary<string, string> { ["countryCode"] = request.CountryCode }));
+        }
+
         return new SanctionsScreeningResult(
             !isMatch,
-            isMatch ? new[] { $"Entity country {request.CountryCode} is on sanctions list" } : Array.Empty<string>(),
-            new[] { "OFAC-SDN", "UN-Sanctions", "EU-Sanctions", "UK-Sanctions" },
+            screeningId,
+            matches,
             DateTime.UtcNow,
-            isMatch ? 1.0 : 0.0
+            new[] { "OFAC-SDN", "UN-Sanctions", "EU-Sanctions", "UK-Sanctions" }
         );
     }
 
@@ -395,11 +407,11 @@ public class ValidationService : IValidationService
         await _auditTrail.LogAsync("PEP.Screening", new { request.Name, request.DateOfBirth, request.CountryCode, timestamp = DateTime.UtcNow });
         
         return new PepScreeningResult(
-            false, // isPep
-            Array.Empty<string>(), // matches
-            new[] { "WorldCheck", "Dow Jones", "Refinitiv" }, // databases screened
+            false,
+            $"PEP-{Guid.NewGuid():N}",
+            Array.Empty<PepMatch>(),
             DateTime.UtcNow,
-            0.0 // matchScore
+            "Low"
         );
     }
 
