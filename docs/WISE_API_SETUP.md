@@ -52,6 +52,7 @@ Add the following secrets to the GitHub repository:
 |-------------|-------|-------------|
 | `WISE_BUSINESS_API_TOKEN` | Your Wise API token | Used to authenticate with Wise Business API |
 | `WISE_BUSINESS_PROFILE_ID` | Your Wise Profile ID (e.g., "Infinitepowersystemsllc") | Identifies the Wise Business profile |
+| `WISE_BUSINESS_EURO_ACCOUNT_ID` | Your Wise Euro account ID | Identifies the Wise Business Euro account used for IBAN/BIC lookups |
 
 ### 3. Verify Deployment Configuration
 
@@ -127,6 +128,7 @@ bash scripts/setup_wise_secrets.sh
 ## Related Files
 
 - `.github/workflows/deploy-full-blockchain-production.yml` - Creates the Kubernetes secret
+- `.github/workflows/deploy-omniversal-umbrella-parallel.yml` - Creates per-instance Wise Kubernetes secrets
 - `Infrastructure/helm/korenet-umbrella/charts/korenet-api/templates/deployment.yaml` - References the secret
 - `Infrastructure/helm/korenet-umbrella/charts/korenet-api/values.yaml` - Configures Wise API base URL
 - `KoreNet.API/Services/WiseBusinessService.cs` - Uses the Wise API credentials
