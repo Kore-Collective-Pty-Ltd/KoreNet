@@ -39,7 +39,7 @@ interface PaymentsManagementProps {
 }
 
 const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'crypto' | 'send' | 'razorpay'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'crypto' | 'send' | 'razorpay' | 'emergencyPayroll'>('overview');
   const [wallets, setWallets] = useState<CryptoWallet[]>([]);
   const [recentPayments, setRecentPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -52,12 +52,76 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
     rail: string;
     message: string;
   }
+
+  type EmergencyPayrollFlow = 'new-run-t0' | 'override-existing-batch';
+
+  interface EmergencyPayrollIntent {
+    flow: EmergencyPayrollFlow;
+    intentId: string;
+    signedArmingResolutionRef: string;
+    payPackReference: string;
+    evidenceHash: string;
+    overrideBatchId: string;
+    humanOpsAuthority: boolean;
+    cfoApproval: boolean;
+    ceoApproval: boolean;
+    evidenceFrameworkIntact: boolean;
+    armingBound: boolean;
+  }
+
   const [executionLog, setExecutionLog] = useState<ExecutionLogEntry[]>([]);
   const [logExpanded, setLogExpanded] = useState(true);
+  const [emergencyPayrollIntent, setEmergencyPayrollIntent] = useState<EmergencyPayrollIntent>({
+    flow: 'new-run-t0',
+    intentId: '',
+    signedArmingResolutionRef: '',
+    payPackReference: '',
+    evidenceHash: '',
+    overrideBatchId: '',
+    humanOpsAuthority: false,
+    cfoApproval: false,
+    ceoApproval: false,
+    evidenceFrameworkIntact: false,
+    armingBound: false
+  });
+
+  const emergencyPayrollArmingReady = Boolean(
+    emergencyPayrollIntent.intentId.trim() &&
+    emergencyPayrollIntent.signedArmingResolutionRef.trim() &&
+    emergencyPayrollIntent.payPackReference.trim() &&
+    emergencyPayrollIntent.evidenceHash.trim() &&
+    emergencyPayrollIntent.humanOpsAuthority &&
+    emergencyPayrollIntent.cfoApproval &&
+    emergencyPayrollIntent.ceoApproval &&
+    emergencyPayrollIntent.evidenceFrameworkIntact &&
+    (emergencyPayrollIntent.flow === 'new-run-t0' || emergencyPayrollIntent.overrideBatchId.trim())
+  );
+  const emergencyPayrollArmingState = emergencyPayrollIntent.armingBound && emergencyPayrollArmingReady
+    ? 'ARMED – NON-EXECUTING'
+    : 'READINESS - FAIL CLOSED';
 
   const appendLog = (kind: 'error' | 'success', message: string, rail = '') => {
     const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     setExecutionLog(prev => [...prev, { ts, kind, message, rail }]);
+  };
+
+  const updateEmergencyPayrollIntent = (updates: Partial<EmergencyPayrollIntent>) => {
+    setEmergencyPayrollIntent(prev => ({ ...prev, ...updates, armingBound: false }));
+  };
+
+  const bindEmergencyPayrollIntent = () => {
+    setError('');
+    setSuccess('');
+    if (!emergencyPayrollArmingReady) {
+      const msg = 'Emergency Payroll remains in READINESS. Missing approval, evidence, arming resolution, or human authority.';
+      setError(msg);
+      appendLog('error', msg, 'PAYROLL_ARMING');
+      return;
+    }
+    setEmergencyPayrollIntent(prev => ({ ...prev, armingBound: true }));
+    const msg = 'Emergency Payroll intent bound: ARMED – NON-EXECUTING. No execution job or payment instruction was created.';
+    setSuccess(msg);
+    appendLog('success', msg, 'PAYROLL_ARMING');
   };
 
   const [paymentForm, setPaymentForm] = useState<{
@@ -617,6 +681,138 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
     </div>
   );
 
+  const renderEmergencyPayroll = () => (
+    <div className="emergency-payroll-section">
+      <div className="emergency-payroll-header">
+        <div>
+          <h2>Emergency Payroll Arming</h2>
+          <p>READINESS to ARMING only. This screen binds intent and cannot submit execution jobs.</p>
+        </div>
+        <span className={`emergency-payroll-state ${emergencyPayrollIntent.armingBound ? 'armed' : 'readiness'}`}>
+          {emergencyPayrollArmingState}
+        </span>
+      </div>
+
+      <div className="emergency-payroll-grid">
+        <div className="emergency-payroll-card">
+          <h3>Intent Flow</h3>
+          <div className="form-group">
+            <label>Capability</label>
+            <select
+              value={emergencyPayrollIntent.flow}
+              onChange={(e) => updateEmergencyPayrollIntent({ flow: e.target.value as EmergencyPayrollFlow })}
+              aria-label="Emergency payroll arming flow"
+              title="Emergency payroll arming flow"
+            >
+              <option value="new-run-t0">Emergency Payroll - New Run (T+0)</option>
+              <option value="override-existing-batch">Emergency Payroll - Override Existing Batch</option>
+            </select>
+          </div>
+          <div className="form-group">
+            <label>Intent ID</label>
+            <input
+              type="text"
+              value={emergencyPayrollIntent.intentId}
+              onChange={(e) => updateEmergencyPayrollIntent({ intentId: e.target.value })}
+              placeholder="EP-ARMING-INTENT-..."
+            />
+          </div>
+          {emergencyPayrollIntent.flow === 'override-existing-batch' && (
+            <div className="form-group">
+              <label>Existing Batch ID</label>
+              <input
+                type="text"
+                value={emergencyPayrollIntent.overrideBatchId}
+                onChange={(e) => updateEmergencyPayrollIntent({ overrideBatchId: e.target.value })}
+                placeholder="Batch identifier to override"
+              />
+            </div>
+          )}
+          <div className="form-group">
+            <label>Signed Arming Resolution Reference</label>
+            <input
+              type="text"
+              value={emergencyPayrollIntent.signedArmingResolutionRef}
+              onChange={(e) => updateEmergencyPayrollIntent({ signedArmingResolutionRef: e.target.value })}
+              placeholder="Signed resolution reference"
+            />
+          </div>
+        </div>
+
+        <div className="emergency-payroll-card">
+          <h3>Pay Pack v7.7.7 Evidence</h3>
+          <div className="form-group">
+            <label>Pay Pack Reference</label>
+            <input
+              type="text"
+              value={emergencyPayrollIntent.payPackReference}
+              onChange={(e) => updateEmergencyPayrollIntent({ payPackReference: e.target.value })}
+              placeholder="Pay Pack v7.7.7 reference or hash"
+            />
+          </div>
+          <div className="form-group">
+            <label>Evidence Hash</label>
+            <input
+              type="text"
+              value={emergencyPayrollIntent.evidenceHash}
+              onChange={(e) => updateEmergencyPayrollIntent({ evidenceHash: e.target.value })}
+              placeholder="SHA-256 evidence hash"
+            />
+          </div>
+          <label className="emergency-payroll-check">
+            <input
+              type="checkbox"
+              checked={emergencyPayrollIntent.evidenceFrameworkIntact}
+              onChange={(e) => updateEmergencyPayrollIntent({ evidenceFrameworkIntact: e.target.checked })}
+            />
+            Evidence framework intact and complete
+          </label>
+        </div>
+
+        <div className="emergency-payroll-card">
+          <h3>Non-Delegable Human Gate</h3>
+          <label className="emergency-payroll-check">
+            <input
+              type="checkbox"
+              checked={emergencyPayrollIntent.humanOpsAuthority}
+              onChange={(e) => updateEmergencyPayrollIntent({ humanOpsAuthority: e.target.checked })}
+            />
+            Human Ops authority present
+          </label>
+          <label className="emergency-payroll-check">
+            <input
+              type="checkbox"
+              checked={emergencyPayrollIntent.cfoApproval}
+              onChange={(e) => updateEmergencyPayrollIntent({ cfoApproval: e.target.checked })}
+            />
+            CFO approval present
+          </label>
+          <label className="emergency-payroll-check">
+            <input
+              type="checkbox"
+              checked={emergencyPayrollIntent.ceoApproval}
+              onChange={(e) => updateEmergencyPayrollIntent({ ceoApproval: e.target.checked })}
+            />
+            CEO approval present
+          </label>
+        </div>
+      </div>
+
+      <div className="emergency-payroll-safety">
+        <div>Runbooks are registered, execution-disabled, and eligible only after arming.</div>
+        <div>No payroll schedule, payment rail, bank instruction, retry, cron, or fund movement is created.</div>
+        <button
+          type="button"
+          className="btn-bind-intent"
+          disabled={!emergencyPayrollArmingReady}
+          onClick={bindEmergencyPayrollIntent}
+        >
+          Bind Intent Only
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <div className="payments-management-container">
       <div className="payments-header">
@@ -694,6 +890,12 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
         >
           Razorpay
         </button>
+        <button
+          className={`tab ${activeTab === 'emergencyPayroll' ? 'active' : ''}`}
+          onClick={() => setActiveTab('emergencyPayroll')}
+        >
+          Emergency Payroll
+        </button>
       </div>
 
       <div className="payments-content">
@@ -707,6 +909,7 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
             {activeTab === 'overview' && renderOverview()}
             {activeTab === 'crypto' && renderCrypto()}
             {activeTab === 'send' && renderSendPayment()}
+            {activeTab === 'emergencyPayroll' && renderEmergencyPayroll()}
             {activeTab === 'razorpay' && (
               <RazorpayCheckout
                 token={user.token}
