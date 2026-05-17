@@ -13,11 +13,11 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy requirements first for better caching
-COPY webhook-requirements.txt .
+COPY services/external_integrations/webhooks/webhook-requirements.txt .
 RUN pip install --no-cache-dir -r webhook-requirements.txt
 
 # Copy application code
-COPY webhooks/ ./webhooks/
+COPY services/external_integrations/webhooks/ ./webhooks/
 
 # Create necessary directories
 RUN mkdir -p /app/fabric /app/logs /app/webhook-secrets
