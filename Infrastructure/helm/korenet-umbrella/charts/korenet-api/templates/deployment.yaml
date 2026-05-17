@@ -187,6 +187,13 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
+            - name: SuperAdmin__Email
+              value: "bryan@korenet.cloud"
+            - name: SuperAdmin__Password
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_ADMIN_PASSWORD
             - name: FABRIC_DATA_API_ENDPOINT
               value: "http://localhost:8080/api/v1"
           envFrom:

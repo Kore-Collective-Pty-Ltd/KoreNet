@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 20260429-live1
+  tag: 7.7.7
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
@@ -23,7 +23,7 @@ service:
   type: ClusterIP
   http:
     port: 80
-    targetPort: 8080
+    targetPort: 8000
   grpc:
     port: 50051
     targetPort: 50051
@@ -36,7 +36,7 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: ASPNETCORE_URLS
-    value: http://+:8080
+    value: http://+:8000
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: FLASHMINT_ENABLED
@@ -250,7 +250,7 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 ingress:
-  enabled: true
+  enabled: false
   className: nginx
   host: koreops.korenet.cloud
   annotations:
